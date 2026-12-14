@@ -29,5 +29,11 @@ Only the east authority is connected in this example. The plan blocks DNS public
 Rehearsal exercises the local fixture. To rehearse rollback, use the Wide IP
 as the rejected object and inspect the resulting transaction mode.
 
-Set `input.reject = &input.manifest.publication` and call
-`client.rehearseestate(ctx, input)`.
+```go
+input.Reject = &input.Manifest.Publication
+result, err := client.RehearseEstate(ctx, input)
+if err != nil {
+    return err
+}
+fmt.Println(result.Mode, result.Pending)
+```

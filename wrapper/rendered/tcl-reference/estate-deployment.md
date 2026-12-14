@@ -27,8 +27,8 @@ Only the east authority is connected in this example. The plan blocks DNS public
 
 ## Rehearse apply and rollback
 
-Rehearsal exercises the local fixture. To rehearse rollback, use the Wide IP
-as the rejected object and inspect the resulting transaction mode.
+The bridge can rehearse a JSON fixture from disk while preserving its nested
+property types. The supplied example reports `complete`.
 
 ```tcl
 package require bigip::binding
@@ -42,9 +42,22 @@ try {
 }
 set request [::json::write object version 1 operation [::json::write string estate_rehearse] input $fixture]
 set bridge [::bigip::Bridge new]
-set response [::json::json2dict [$bridge invoke $request]]
-$bridge destroy
-puts [dict get $response result mode]
+try {
+    set response [::json::json2dict [$bridge invoke $request]]
+    puts [dict get $response result mode]
+} finally {
+    $bridge destroy
+}
 ```
 
-Use `$estate rehearse $fixture` for a Tcl dictionary. Object-specific `desired` and observation `value` fields accept JSON fragments.
+With a Tcl fixture dictionary, set `reject` to the publication object to test
+compensation. Kind-specific `desired` and observation `value` fields accept
+JSON fragments.
+
+```tcl
+dict set fixture reject [dict get $fixture manifest publication]
+set result [$estate rehearse $fixture]
+puts [dict get $result mode]
+```
+
+A successful compensation reports `rolled_back` with an empty `pending` list.
