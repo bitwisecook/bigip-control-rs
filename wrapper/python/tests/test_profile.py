@@ -22,6 +22,16 @@ class ProfileTests(unittest.TestCase):
         self.assertIsInstance(result.instructions[0].pc, int)
         self.assertIsInstance(result.control_flow.blocks, tuple)
 
+        decoded = profile.disassemble(profile.Bytecode(
+            code=bytes.fromhex(bytecode.code_hex), source=bytes.fromhex(bytecode.source_hex),
+            command_count=bytecode.command_count, command_map=bytes.fromhex(bytecode.command_map_hex),
+            command_map_offsets=tuple(bytecode.command_map_offsets),
+            literals=tuple(bytes.fromhex(value) for value in bytecode.literal_hex)
+            if bytecode.literal_hex is not None else None,
+        ))
+        self.assertEqual(decoded, result)
+        self.assertIs(decoded.instruction_at(decoded.instructions[0].pc), decoded.instructions[0])
+
     def test_stack_counts_use_native_integers(self):
         captured = profile.Capture(
             "/Common/__tcl_lsp_probe_fu21_s1_vs_b",

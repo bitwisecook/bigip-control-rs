@@ -10,7 +10,11 @@
 | Application | A `Release` with that topology, revision pair, ingress targets and strategy | A plan whose stages expose per-site before and after weights and ordered estate steps. Built-in traffic execution is isolated in the fixture. |
 
 Keep driver details at construction. An object handle uses the same
-driver for its property reads and linked objects. Use `handle.id` when
+driver for its property reads and linked objects. The path, folder and partition
+are string-compatible Python types. An endpoint gives a native IP address and
+preserves the distinction between an omitted scope or port and explicit zero.
+Use `pool.named_members` for member names and optional endpoints, or
+`pool.destinations` for the resolved endpoints. Use `handle.id` when
 the estate needs an identity. The identity contains authority, partition,
 kind and path and carries no connection. It can be used in a manifest,
 printed in diagnostics and compared across reads.
@@ -28,7 +32,9 @@ for the available properties by kind.
 ## Adaptor to estate
 
 Create a `Manifest` with `Authority`, `Site` and `DesiredObject`
-instances. A desired destination accepts the same `Endpoint` that a
+instances. Choose `PoolConfiguration`, `ListenerConfiguration`,
+`MonitorConfiguration`, `RuleConfiguration` or `DNSConfiguration` for
+a typed desired value. A desired destination accepts the same `Endpoint` that a
 virtual's destination property returns. A desired linked object can be
 specified by its handle or identity. The estate converts those values
 at its operation boundary.

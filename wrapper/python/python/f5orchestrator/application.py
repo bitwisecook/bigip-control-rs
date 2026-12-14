@@ -2,9 +2,11 @@
 
 """Plan blue/green and canary application releases."""
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 
+from . import FixtureRollout
 from ._protocol import request
 from .adaptor import ObjectId
 from .estate import ManifestInput, _identity, _manifest_input
@@ -75,8 +77,7 @@ class Release:
     rollout: BlueGreen | Canary = BlueGreen()
 
 
-def plan(release: Release | Mapping[str, object]) -> ReleasePlan:
-    """Validate a release and return its ordered traffic allocation stages."""
+def _release_input(release: Release | Mapping[str, object]) -> dict[str, object]:
     if isinstance(release, Release):
         strategy = release.rollout
         rollout = (
@@ -84,15 +85,24 @@ def plan(release: Release | Mapping[str, object]) -> ReleasePlan:
             if isinstance(strategy, Canary)
             else {"strategy": "blue_green"}
         )
-        payload = {
+        return {
             "topology": _manifest_input(release.topology),
             "blue_revision": release.blue_revision,
             "green_revision": release.green_revision,
             "ingress": {name: asdict(ingress) for name, ingress in release.ingress.items()},
             "rollout": rollout,
         }
-    else:
-        payload = dict(release)
+    return dict(release)
+
+
+def rehearse(release: Release) -> FixtureRollout:
+    """Open an isolated all-blue fixture from a typed release."""
+    return FixtureRollout.from_json(json.dumps(_release_input(release)))
+
+
+def plan(release: Release | Mapping[str, object]) -> ReleasePlan:
+    """Validate a release and return its ordered traffic allocation stages."""
+    payload = _release_input(release)
     result = request("application_plan", payload)
     return ReleasePlan(
         result["application"], result["blue_revision"], result["green_revision"],

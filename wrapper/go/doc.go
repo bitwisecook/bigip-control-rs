@@ -1,14 +1,15 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Package bigip runs offline BIG-IP operations using bigip-control-bridge from PATH or
-// a caller-selected executable. Import this module from a local Go module
-// replacement and run go doc for the API. Calls accept contexts and cancel
-// the child process when the context expires.
+// Package bigip reads and coordinates BIG-IP configuration with typed Go values.
+// Install bigip-control-bridge on PATH or set [Client.Executable] explicitly.
+// Calls take contexts so a cancelled request stops its bridge process.
 //
-//	client := bigip.Client{}
-//	policy, err := client.ParseMonitorPolicy(ctx, "min 1 of { /Common/tcp /Common/https }")
+// Bind [Adaptor] to an archive or connected driver to follow virtual servers,
+// pools, monitors and DNS objects. Use [Estate] to preview or preflight those
+// authorities and exercise fixture deployment. [Client.PlanApplication] plans
+// staged release allocations over an estate. [Client.ReplayProfile] and
+// [Client.DisassembleProfile] return typed captures and bytecode.
 //
-// The generic Invoke method accepts the input shapes in the parent README.
-// Pass a result pointer. Protocol rejection returns *APIError.
+// Use [Client.Invoke] for direct access to the versioned binding protocol.
 package bigip

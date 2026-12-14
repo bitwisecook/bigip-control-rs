@@ -10,11 +10,11 @@ import json
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from enum import Enum
-from posixpath import join
-from typing import cast
+from typing import Generic, TypeVar, cast
 
 from . import Endpoint, drivers
 from ._native import ManagedSession, NativeDriverError
+from .model import Folder, ObjectPath, Partition
 from .rest import RestClient
 
 
@@ -41,6 +41,16 @@ class ObjectId:
     partition: str
     kind: ObjectKind
     name: str
+
+    @property
+    def path(self) -> ObjectPath:
+        return ObjectPath(self.name)
+
+    @classmethod
+    def from_path(cls, authority: str, kind: ObjectKind, path: str) -> ObjectId:
+        """Construct an identity using the path's partition."""
+        qualified = ObjectPath(path)
+        return cls(authority, qualified.partition, kind, qualified)
 
 
 class ObservationState(str, Enum):
@@ -139,12 +149,14 @@ class Adaptor:
         return RestClient(self._session)
 
     def _identity(self, path: str, kind: ObjectKind) -> ObjectId:
-        parts = path.split("/")
-        if not path.startswith("/") or len(parts) < 3 or any(
-            part in ("", ".", "..") for part in parts[1:]
-        ):
-            raise ValueError(f"expected a fully qualified BIG-IP object path: {path!r}")
-        return ObjectId(self._authority, parts[1], kind, path)
+        return ObjectId.from_path(self._authority, kind, path)
+
+    def resolve(self, identity: ObjectId) -> ManagedObject:
+        """Bind an identity from this authority to its managed object class."""
+        target = self.reference(identity.kind, identity.name)
+        if target.id != identity:
+            raise ValueError(f"identity does not belong to {self._authority!r} and its path partition")
+        return target
 
     def virtual_server(self, path: str) -> ManagedVirtualServer:
         """Return a virtual-server handle. Properties read through this adaptor."""
@@ -195,8 +207,24 @@ class ManagedObject:
     id: ObjectId
 
     @property
-    def path(self) -> str:
-        return self.id.name
+    def path(self) -> ObjectPath:
+        return self.id.path
+
+    @property
+    def partition(self) -> Partition:
+        return self.path.partition
+
+    @property
+    def folder(self) -> Folder:
+        return self.path.folder
+
+    @property
+    def name(self) -> str:
+        return self.path.name
+
+    def observe(self, *fields: str) -> Observation:
+        """Read selected fields and retain revision and availability."""
+        return self._adaptor.observe(self.id, fields=fields)
 
     def _property(self, name: str) -> object:
         result = self._adaptor.observe(self.id, fields=(name,))
@@ -205,7 +233,7 @@ class ManagedObject:
         return result.value[name]
 
     def _linked_path(self, path: str) -> str:
-        return join(self.path.rsplit("/", 1)[0], path)
+        return self.path.resolve(path)
 
 
 @dataclass(frozen=True)
@@ -222,12 +250,43 @@ class ManagedVirtualServer(ManagedObject):
         return self._adaptor.pool(self._linked_path(path)) if path is not None else None
 
     @property
+    def pool_link(self) -> ObjectLink[ManagedPool] | None:
+        """Return the default pool and the property that references it."""
+        pool = self.pool
+        return ObjectLink(self, "pool", pool) if pool is not None else None
+
+    @property
     def rule_paths(self) -> tuple[str, ...]:
         return tuple(cast(list[str], self._property("rule_paths")))
 
     @property
     def rules(self) -> tuple[ManagedRule, ...]:
         return tuple(self._adaptor.rule(self._linked_path(path)) for path in self.rule_paths)
+
+
+_Target = TypeVar("_Target", bound=ManagedObject, covariant=True)
+
+
+@dataclass(frozen=True)
+class ObjectLink(Generic[_Target]):
+    """A managed object reference with its origin."""
+
+    parent: ManagedObject
+    parent_prop: str
+    target: _Target
+
+
+@dataclass(frozen=True)
+class ManagedPoolMember:
+    """A named member whose address may be unresolved."""
+
+    parent: ManagedPool
+    name: str
+    endpoint: Endpoint | None
+
+    @property
+    def parent_prop(self) -> str:
+        return "members"
 
 
 @dataclass(frozen=True)
@@ -237,6 +296,24 @@ class ManagedPool(ManagedObject):
     @property
     def members(self) -> tuple[Endpoint, ...]:
         return tuple(Endpoint.parse(value) for value in cast(list[str], self._property("members")))
+
+    @property
+    def named_members(self) -> tuple[ManagedPoolMember, ...]:
+        """Read member names and any resolvable endpoints."""
+        rows = cast(list[dict[str, str | None]], self._property("member_endpoints"))
+        return tuple(
+            ManagedPoolMember(self, cast(str, row["name"]), Endpoint.parse(raw) if (raw := row["endpoint"]) is not None else None)
+            for row in rows
+        )
+
+    @property
+    def destinations(self) -> tuple[Endpoint, ...]:
+        """Return the resolvable member endpoints in pool order."""
+        return tuple(member.endpoint for member in self.named_members if member.endpoint is not None)
+
+    @property
+    def monitors(self) -> tuple[ManagedMonitor, ...]:
+        return tuple(self._adaptor.monitor(self._linked_path(path)) for path in self.monitor_policy.monitors)
 
     @property
     def monitor_policy(self) -> MonitorPolicy:

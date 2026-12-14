@@ -6,7 +6,7 @@
 from html import escape
 import json
 
-from manual_examples import REST_ENV, example_block, go_read, python_driver, tcl_read
+from manual_examples import REST_ENV, example_block, go_client, python_driver, tcl_read
 
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -72,15 +72,20 @@ def example_programs(path, method):
         "puts [$reply body]"
     )
     arguments = ", ".join(json.dumps(value) for value in parameters)
-    go_options = f"    Parameters: []string{{{arguments}}},\n" if parameters else ""
     python_options = f", {arguments}" if parameters else ""
+    route_args = f", {arguments}" if parameters else ""
+    go_query = "nil"
     if virtual_list:
-        go_options += '    Query: map[string]string{"$select": "name,partition,destination,pool", "$top": "10"},\n'
+        go_query = 'url.Values{"$select": {"name,partition,destination,pool"}, "$top": {"10"}}'
         python_options += ', select=("name", "partition", "destination", "pool"), top=10'
-    go = go_read(
-        "client.InspectREST(context.Background(), bigip.RESTInspection{\n"
-        f"    Driver: driver, Method: {json.dumps(method)}, Route: {json.dumps(path)},\n{go_options}"
-        "})"
+    go = go_client(
+        'appliance := client.Adaptor("east", driver)\n'
+        f'route, err := appliance.Route({json.dumps(path)}{route_args})\n'
+        'if err != nil {\n\tlog.Fatal(err)\n}\n'
+        f'reply, err := route.{method.title()}(context.Background(), {go_query})\n'
+        'if err != nil {\n\tlog.Fatal(err)\n}\n'
+        'result := struct { Status int; Body string }{reply.StatusCode, string(reply.Body)}',
+        packages=("net/url",) if virtual_list else (),
     )
     python = (
         "import os\nfrom f5orchestrator import adaptor, drivers\n\n"

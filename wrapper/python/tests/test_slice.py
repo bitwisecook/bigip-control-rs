@@ -11,6 +11,7 @@ from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 
 from f5orchestrator import (
+    Endpoint,
     FixtureRollout,
     Graph,
     Pool,
@@ -88,6 +89,29 @@ class AdaptorTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 client.virtual_server("relative")
 
+
+    def test_native_paths_members_and_route_domain(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.scf"
+            path.write_text(SCF)
+            client = adaptor.Adaptor(driver=drivers.SCF(path), authority="east")
+            virtual = client.virtual_server("/Common/App/vs")
+            self.assertEqual(virtual.folder.segments, ("App",))
+            self.assertEqual(virtual.partition.root, "/Common")
+            self.assertEqual(client.resolve(virtual.id), virtual)
+            self.assertEqual(virtual.destination.partition, "Common")
+            self.assertEqual(virtual.destination.folder.parent, "/Common")
+            self.assertEqual(virtual.destination.ip, IPv6Address("2001:db8::10"))
+            self.assertIn("%0", virtual.destination.to_wire())
+            self.assertEqual(str(Endpoint.parse("[2001:db8::10%0]:any")), "[2001:db8::10%0]:any")
+            self.assertEqual(virtual.pool_link.parent_prop, "pool")
+            pool = virtual.pool
+            self.assertEqual(virtual.pool_link.target, pool)
+            member = pool.named_members[1]
+            self.assertEqual(member.parent, pool)
+            self.assertEqual(member.endpoint.route_domain, 7)
+            self.assertEqual(pool.destinations[1].address, IPv6Address("2001:db8::21"))
+            self.assertEqual(Endpoint.parse("backend.example.net").hostname, "backend.example.net")
 
     def test_dns_pool_links_are_bound_objects(self):
         with tempfile.TemporaryDirectory() as directory:

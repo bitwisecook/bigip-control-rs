@@ -18,7 +18,7 @@ member anchors where the binding exposes them. See the
 | --- | --- | --- | --- |
 | Rust | [Rust binding](rendered/rust.md) | [Rustdoc](../rust/tcl-bigip-rest/src/bindings.rs) | [Example](examples/README.md#rust) |
 | Python | [Python binding](python/docs/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/wrapper/python/docs/index.rst) | [Example](examples/README.md#python) |
-| Go | [Go binding](rendered/go.md) | [Package documentation](go/doc.go) | [Example](examples/README.md#go) |
+| Go | [Go binding](go/doc.go) | [Package documentation](https://github.com/bitwisecook/bigip-control-rs/blob/main/wrapper/go/doc.go) | [Example](examples/README.md#go) |
 | C | [C binding](rendered/c.md) | [Doxygen](c/manual.dox) | [Example](examples/README.md#c-c11) |
 | C++ | [C++ binding](rendered/cpp.md) | [Doxygen](cpp/manual.dox) | [Example](examples/README.md#c-c17) |
 | Tcl | [Tcl binding](tcl/bigip.man) | [doctools](https://github.com/bitwisecook/bigip-control-rs/blob/main/wrapper/tcl/bigip.man) | [Example](examples/README.md#tcl) |

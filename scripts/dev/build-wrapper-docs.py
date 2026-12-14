@@ -7,6 +7,7 @@
 import argparse
 from functools import cache
 from html import escape, unescape
+import json
 import os
 from pathlib import Path
 import re
@@ -29,11 +30,13 @@ PYTHON_SOURCE = ROOT / "wrapper/python/docs"
 PYTHON_MANUAL = "python-api"
 TCL_SOURCE = ROOT / "wrapper/tcl/bigip.man"
 TCL_MANUAL = "tcl-api"
+GO_SOURCE = ROOT / "wrapper/go/doc.go"
+GO_MANUAL = "go-api"
 REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
 MANUALS = {
     "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "rustdoc"),
     "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", "wrapper/rendered/python-reference", PYTHON_MANUAL),
-    "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", "wrapper/rendered/go-reference"),
+    "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", "wrapper/rendered/go-reference", GO_MANUAL),
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
     "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
     "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference", TCL_MANUAL),
@@ -47,7 +50,7 @@ EXAMPLE_FILES = {
     "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
             "wrapper/examples/tcl_rollout.tcl"),
     "go": (
-        "wrapper/examples/go/estate/main.go", "wrapper/examples/go/go.mod",
+        "wrapper/examples/go/estate/main.go", "wrapper/examples/go/managed/main.go", "wrapper/examples/go/go.mod",
         "wrapper/go/go.mod",
         *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "wrapper/go").glob("*.go"))
           if not path.name.endswith("_test.go")),
@@ -221,7 +224,41 @@ def build_tcl_manual(out):
         page.write_text(text, encoding="utf-8")
 
 
-def build(out, ref, rustdoc, python_docs, tcl_docs):
+def build_go_manual(out):
+    location = out / GO_MANUAL
+    location.mkdir(parents=True, exist_ok=True)
+    symbols = json.loads(subprocess.run(
+        ["go", "run", str(ROOT / "scripts/dev/render-go-manual.go"), str(GO_SOURCE.parent)],
+        check=True, stdout=subprocess.PIPE,
+    ).stdout)
+
+    def format_entry(entry):
+        return entry["HTML"] + (highlighted_code("Go", entry["Declaration"]) if entry["Declaration"] else "")
+
+    for name, page in symbols.items():
+        entry = page["Entry"]
+        title = escape(entry["Name"])
+        body = f"<h1>{title}</h1>" + format_entry(entry)
+        if name == "index":
+            example = (ROOT / "wrapper/examples/go/managed/main.go").read_text(encoding="utf-8")
+            body += ('<p><a href="../wrapper/rendered/go.html">Go guide and catalogues</a></p>'
+                     "<h2>Read a managed snapshot</h2>"
+                     "<p>Run the script with an SCF and a qualified virtual server path.</p>"
+                     + highlighted_code("Go", example))
+            body += "<h2>Types</h2><ul>"
+            body += "".join(f'<li><a href="{symbol}.html">{symbol}</a></li>'
+                            for symbol in sorted(symbols) if symbol != "index") + "</ul>"
+        else:
+            body += '<p><a href="index.html">Go package index</a></p>'
+        for member in page["Members"] or ():
+            label = escape(member["Name"])
+            body += f'<h2 id="{label}">{label}</h2>' + format_entry(member)
+        (location / f"{name}.html").write_text(
+            PAGE.format(title=title, body=body, css="../style.css", home="../index.html"), encoding="utf-8",
+        )
+
+
+def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs):
     check_coverage()
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the wrapper manuals (make docs)")
@@ -247,6 +284,11 @@ def build(out, ref, rustdoc, python_docs, tcl_docs):
         resources[TCL_SOURCE] = out / TCL_MANUAL / "index.html"
     else:
         resources[TCL_SOURCE] = pages[ROOT / "wrapper/rendered/tcl.md"]
+    if go_docs:
+        build_go_manual(out)
+        resources[GO_SOURCE] = out / GO_MANUAL / "index.html"
+    else:
+        resources[GO_SOURCE] = pages[ROOT / "wrapper/rendered/go.md"]
     (out / "style.css").write_text(CSS + pandoc_example_styles() + example_styles())
     (out / ".nojekyll").touch()
     for path, dest in pages.items():
@@ -265,13 +307,13 @@ def build(out, ref, rustdoc, python_docs, tcl_docs):
 
         def reference_page(path, title, body, api=None):
             dest = location / path
-            if api and ((language == "Python" and python_docs) or (language == "Tcl" and tcl_docs)):
+            if api and {"Python": python_docs, "Tcl": tcl_docs, "Go": go_docs}[language]:
                 label, symbol, member = api
                 if language == "Python":
                     target = out / PYTHON_MANUAL / "api" / f"{symbol}.html"
                     anchor = f"{symbol}.{member}" if member else ""
                 else:
-                    target = out / TCL_MANUAL / f"{symbol}.html"
+                    target = out / (TCL_MANUAL if language == "Tcl" else GO_MANUAL) / f"{symbol}.html"
                     anchor = member
                 check_reference_target(target, anchor)
                 fragment = f"#{anchor}" if anchor else ""
@@ -290,13 +332,13 @@ def build(out, ref, rustdoc, python_docs, tcl_docs):
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
-def pack_manuals(site, out, python_docs, tcl_docs):
+def pack_manuals(site, out, python_docs, tcl_docs, go_docs):
     out.mkdir(parents=True, exist_ok=True)
     downloads = site / "downloads"
     downloads.mkdir(exist_ok=True)
     links = []
     for language, entries in MANUALS.items():
-        native = {"python": (PYTHON_MANUAL, python_docs), "tcl": (TCL_MANUAL, tcl_docs)}
+        native = {"python": (PYTHON_MANUAL, python_docs), "tcl": (TCL_MANUAL, tcl_docs), "go": (GO_MANUAL, go_docs)}
         directory, enabled = native.get(language, ("", False))
         if directory and not enabled:
             entries = tuple(entry for entry in entries if entry != directory)
@@ -353,7 +395,8 @@ if __name__ == "__main__":
     parser.add_argument("--packs", type=Path)
     parser.add_argument("--python-docs", action="store_true")
     parser.add_argument("--tcl-docs", action="store_true")
+    parser.add_argument("--go-docs", action="store_true")
     args = parser.parse_args()
-    build(args.out.resolve(), args.ref, args.rustdoc, args.python_docs, args.tcl_docs)
+    build(args.out.resolve(), args.ref, args.rustdoc, args.python_docs, args.tcl_docs, args.go_docs)
     if args.packs:
-        pack_manuals(args.out.resolve(), args.packs.resolve(), args.python_docs, args.tcl_docs)
+        pack_manuals(args.out.resolve(), args.packs.resolve(), args.python_docs, args.tcl_docs, args.go_docs)

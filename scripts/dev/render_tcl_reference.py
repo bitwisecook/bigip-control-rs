@@ -15,7 +15,7 @@ import tomllib
 from urllib.parse import urldefrag, urljoin
 
 import render_rest_usage as usage
-from manual_examples import REST_ENV, example_block, go_program, go_read, python_driver, tcl_read
+from manual_examples import REST_ENV, example_block, go_client, go_program, python_driver, tcl_read
 
 TMSH = "https://clouddocs.f5.com/cli/tmsh-reference/latest/"
 TMSH_READS = {
@@ -66,9 +66,6 @@ def identifier(value):
     return f"{name}-{sha256(value.encode()).hexdigest()[:10]}"
 
 
-def go_identity(kind, authority="east"):
-    return f'bigip.ObjectID{{Authority: "{authority}", Partition: "Common", Kind: "{kind}", Name: "/Common/example"}}'
-
 
 # Python projects supported fields onto bound objects. Keep the low-level
 # observation API available for callers that need revision or read state.
@@ -105,16 +102,51 @@ def tcl_read_properties(fields):
     return "\n".join(statements.get(field, f"puts [$obj {field}]") for field in fields.split())
 
 
+def go_managed_reads(fields):
+    methods = {
+        "destination": ("Destination", "value.String()"),
+        "pool": ("Pool", 'if value != nil { result["pool"] = value.ID() }'),
+        "rule_paths": ("Rules", "value"),
+        "source": ("Source", "value"),
+        "members": ("Members", "value"),
+        "monitor_policy": ("MonitorPolicy", "value"),
+        "interval": ("Interval", "value"),
+        "timeout": ("Timeout", "value"),
+        "record_type": ("RecordType", "value"),
+        "member_names": ("MemberNames", "value"),
+        "pools": ("Pools", "value"),
+    }
+    lines = []
+    for field in fields.split():
+        method, value = methods[field]
+        if field in {"rule_paths", "pools"}:
+            body = ('paths := make([]bigip.ObjectPath, 0, len(value))\n'
+                    '\tfor _, target := range value { paths = append(paths, target.Path()) }\n'
+                    f'\tresult["{field}"] = paths')
+        elif field == "pool":
+            body = value
+        else:
+            body = f'result["{field}"] = {value}'
+        lines.append(f'if value, err := obj.{method}(ctx); err != nil {{\n'
+                     '\tlog.Fatal(err)\n'
+                     '} else {\n'
+                     f'\t{body}\n'
+                     '}')
+    return "\n".join(lines)
+
+
 def read_programs(kind, fields, *, ssh):
-    ids = go_identity(kind)
-    field_names = ", ".join(json.dumps(field) for field in fields.split())
     method, _ = PYTHON_OBJECTS[kind]
+    go_method = "VirtualServer" if kind == "virtual" else kind.title()
     return {
         "Tcl": tcl_read(f"set obj [$adaptor {method} /Common/example]\n" + tcl_read_properties(fields), ssh=ssh),
-        "Go": go_read(
-            "client.Observe(context.Background(), bigip.ObserveInput{\n"
-            f"    Driver: driver, ID: {ids}, Fields: []string{{{field_names}}},\n"
-            "})", ssh=ssh,
+        "Go": go_client(
+            'ctx := context.Background()\n'
+            'appliance := client.Adaptor("east", driver)\n'
+            f'obj, err := appliance.{go_method}("/Common/example")\n'
+            'if err != nil {\n\tlog.Fatal(err)\n}\n'
+            'result := map[string]any{"object": obj.ID()}\n'
+            + go_managed_reads(fields), ssh=ssh,
         ),
         "Python": python_read_program(kind, fields, ssh=ssh),
     }
@@ -195,6 +227,8 @@ def render_rest(root, page, language):
                     api = (f"Python API for Route.{method.lower()}", "f5orchestrator.rest.Route", method.lower())
                 elif language == "Tcl":
                     api = (f"TclOO API for RestRoute {method.lower()}", "RestRoute", method.lower())
+                else:
+                    api = (f"Go API for Route.{method.title()}", "Route", method.title())
             page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html", api)
     for group, routes in sorted(groups.items()):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
@@ -231,6 +265,9 @@ def render_tmsh(root, page, language):
                 api = (f"Python API for Adaptor.{member}", "f5orchestrator.adaptor.Adaptor", member)
             elif language == "Tcl":
                 api = (f"TclOO API for Adaptor {member}", "Adaptor", member)
+            else:
+                method = "VirtualServer" if kind == "virtual" else kind.title()
+                api = (f"Go API for Adaptor.{method}", "Adaptor", method)
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
@@ -312,13 +349,30 @@ def render_objects(root, page, language):
                 + example_block(language, program)
             )
         else:
-            identities = go_identity(kind, authority_id)
+            method, available = {
+                "virtual": ("VirtualServer", "destination pool"),
+                "pool": ("Pool", "members monitor_policy"),
+                "rule": ("Rule", "source"),
+                "monitor": ("Monitor", "interval timeout"),
+                "dns_pool": ("DNSPool", "record_type member_names"),
+                "wide_ip": ("WideIP", "record_type pools"),
+            }.get(kind, ("Reference", ""))
+            arguments = "os.Args[2]" if available else f'{json.dumps(kind)}, os.Args[2]'
+            program = go_program(
+                'if len(os.Args) != 3 {\n\tlog.Fatal("usage: object SNAPSHOT.scf OBJECT_PATH")\n}\n'
+                f'appliance := (bigip.Client{{}}).Adaptor("{authority_id}", bigip.Archive(os.Args[1], bigip.SCF))\n'
+                f'obj, err := appliance.{method}({arguments})\n'
+                'if err != nil {\n\tlog.Fatal(err)\n}\n'
+                'result := map[string]any{"object": obj.ID()}'
+                + ("\nctx := context.Background()\n" + go_managed_reads(available) if available else ""),
+                packages=("context",) if available else (),
+            )
             body = (
                 f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
-                "<h2>Managed identity</h2>"
-                "<p>Use this object ID in an observation or estate manifest.</p>"
-                + example_block(language, go_program(f"result := {identities}"))
+                "<h2>Go object</h2><p>Pass an SCF and the fully qualified object path.</p>"
+                + example_block(language, program)
             )
+
         api = None
         if language == "Python":
             managed_class = {
@@ -331,6 +385,10 @@ def render_objects(root, page, language):
                    "dns_server_virtual": "DnsServerVirtual", "waf_policy": "WafPolicy",
                    "firewall_policy": "FirewallPolicy"}.get(kind, kind.title())
             api = (f"TclOO API for {cls}", cls, None)
+        else:
+            cls = {"virtual": "VirtualServer", "wide_ip": "WideIP", "dns_pool": "DNSPool",
+                   "pool": "Pool", "rule": "Rule", "monitor": "Monitor"}.get(kind, "ManagedObject")
+            api = (f"Go API for {cls}", cls, None)
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html", api)
     page(
         "objects/index.html", "Managed BIG-IP objects",

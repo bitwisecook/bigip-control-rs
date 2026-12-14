@@ -23,7 +23,10 @@ Run this example with a path to an SCF and the full path of a virtual server:
    virtual = appliance.virtual_server(sys.argv[2])
    print(virtual.destination.address)
    if (pool := virtual.pool) is not None:
-       print(pool.path)
+       print(pool.partition, pool.folder)
+       for member in pool.named_members:
+           if (endpoint := member.endpoint) is not None:
+               print(member.name, endpoint.address, endpoint.route_domain, endpoint.port)
 
 The `Adaptor, estate and application walkthrough`_ shows how to pass typed
 objects through the layers. See the `iRule profiling examples`_ for
@@ -94,6 +97,11 @@ Managed adaptor and objects
    f5orchestrator.adaptor.ManagedObject
    f5orchestrator.adaptor.ManagedVirtualServer
    f5orchestrator.adaptor.ManagedPool
+   f5orchestrator.adaptor.ManagedPoolMember
+   f5orchestrator.adaptor.ObjectLink
+   f5orchestrator.model.ObjectPath
+   f5orchestrator.model.Folder
+   f5orchestrator.model.Partition
    f5orchestrator.adaptor.ManagedRule
    f5orchestrator.adaptor.ManagedMonitor
    f5orchestrator.adaptor.ManagedDnsPool
@@ -135,6 +143,12 @@ Estate preview and deployment
    f5orchestrator.estate.deploy
    f5orchestrator.estate.Authority
    f5orchestrator.estate.DesiredObject
+   f5orchestrator.estate.PoolMemberSpec
+   f5orchestrator.estate.PoolConfiguration
+   f5orchestrator.estate.ListenerConfiguration
+   f5orchestrator.estate.MonitorConfiguration
+   f5orchestrator.estate.DNSConfiguration
+   f5orchestrator.estate.RuleConfiguration
    f5orchestrator.estate.Manifest
    f5orchestrator.estate.Site
    f5orchestrator.estate.preview
@@ -166,6 +180,7 @@ Application rollouts
    f5orchestrator.application.ReleasePlan
    f5orchestrator.application.ReleaseStage
    f5orchestrator.application.plan
+   f5orchestrator.application.rehearse
 
 iRule profiling
 ~~~~~~~~~~~~~~~
@@ -175,6 +190,7 @@ iRule profiling
    :nosignatures:
 
    f5orchestrator.profile.BytecodeRecord
+   f5orchestrator.profile.Bytecode
    f5orchestrator.profile.Capture
    f5orchestrator.profile.Frame
    f5orchestrator.profile.OpcodeOccurrence

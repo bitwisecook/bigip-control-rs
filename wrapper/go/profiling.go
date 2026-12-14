@@ -5,7 +5,9 @@ package bigip
 
 import (
 	"context"
+	"encoding/hex"
 	"encoding/json"
+	"sort"
 )
 
 // ReplayInput selects an event and supplies captured profiler records.
@@ -78,9 +80,35 @@ type BytecodeRecord struct {
 	CodeHex           string   `json:"code_hex"`
 	SourceHex         string   `json:"source_hex"`
 	CommandCount      int      `json:"command_count"`
-	LiteralHex        []string `json:"literal_hex,omitempty"`
+	LiteralHex        []string `json:"literal_hex"`
 	CommandMapHex     string   `json:"command_map_hex"`
 	CommandMapOffsets [4]int   `json:"command_map_offsets"`
+}
+
+// Bytecode contains the captured instruction stream and command map as bytes.
+type Bytecode struct {
+	Code              []byte
+	Source            []byte
+	CommandCount      int
+	Literals          [][]byte
+	CommandMap        []byte
+	CommandMapOffsets [4]int
+}
+
+// Disassemble reads native byte slices and maps the opcodes to source ranges.
+func (client Client) Disassemble(ctx context.Context, bytecode Bytecode) (Disassembly, error) {
+	record := BytecodeRecord{
+		CodeHex: hex.EncodeToString(bytecode.Code), SourceHex: hex.EncodeToString(bytecode.Source),
+		CommandCount: bytecode.CommandCount, CommandMapHex: hex.EncodeToString(bytecode.CommandMap),
+		CommandMapOffsets: bytecode.CommandMapOffsets,
+	}
+	if bytecode.Literals != nil {
+		record.LiteralHex = make([]string, len(bytecode.Literals))
+		for i, literal := range bytecode.Literals {
+			record.LiteralHex[i] = hex.EncodeToString(literal)
+		}
+	}
+	return client.DisassembleProfile(ctx, record)
 }
 
 // OperandKind is a signed or unsigned one-byte or four-byte operand.
@@ -169,4 +197,23 @@ func (client Client) DisassembleProfile(ctx context.Context, bytecode BytecodeRe
 	}
 	err = client.Invoke(ctx, "profile_disassemble", string(record), &result)
 	return result, err
+}
+
+// InstructionAt looks up an opcode by its bytecode address.
+func (disassembly Disassembly) InstructionAt(pc int) (Instruction, bool) {
+	i := sort.Search(len(disassembly.Instructions), func(i int) bool {
+		return disassembly.Instructions[i].PC >= pc
+	})
+	if i >= len(disassembly.Instructions) || disassembly.Instructions[i].PC != pc {
+		return Instruction{}, false
+	}
+	return disassembly.Instructions[i], true
+}
+
+// Target follows a decoded branch to its instruction.
+func (disassembly Disassembly) Target(instruction Instruction) (Instruction, bool) {
+	if instruction.TargetPC == nil {
+		return Instruction{}, false
+	}
+	return disassembly.InstructionAt(*instruction.TargetPC)
 }

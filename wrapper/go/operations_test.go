@@ -6,6 +6,7 @@ package bigip
 import (
 	"bytes"
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -77,6 +78,31 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 	if err != nil || len(disassembly.Instructions) == 0 || len(disassembly.ControlFlow.Blocks) == 0 {
 		t.Fatalf("disassembly = %+v, %v", disassembly, err)
 	}
+	decode := func(text string) []byte {
+		t.Helper()
+		value, err := hex.DecodeString(text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return value
+	}
+	literals := make([][]byte, len(record.LiteralHex))
+	for i, value := range record.LiteralHex {
+		literals[i] = decode(value)
+	}
+	fromBytes, err := client.Disassemble(ctx, Bytecode{
+		Code: decode(record.CodeHex), Source: decode(record.SourceHex),
+		CommandCount: record.CommandCount, Literals: literals,
+		CommandMap: decode(record.CommandMapHex), CommandMapOffsets: record.CommandMapOffsets,
+	})
+	if err != nil || len(fromBytes.Instructions) != len(disassembly.Instructions) {
+		t.Fatalf("native bytecode differs: %v", err)
+	}
+	first, found := fromBytes.InstructionAt(fromBytes.Instructions[0].PC)
+	if !found || first.Mnemonic != disassembly.Instructions[0].Mnemonic {
+		t.Fatal("instruction lookup did not preserve the first opcode")
+	}
+
 }
 
 func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {

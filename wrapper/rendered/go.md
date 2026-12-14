@@ -1,5 +1,26 @@
 # BIG-IP Go binding
 
+[Go package reference](../go/doc.go)
+
+Bind an authority to a driver with `client.Adaptor`. The virtual server's
+`Pool(ctx)` method follows the default pool, and `Members(ctx)` returns
+configured names alongside any resolvable `Endpoint` values. Endpoints
+expose `netip.Addr`, an optional route domain and an optional port. A missing
+managed projection returns `*ProjectionError`; a confirmed unset default pool
+returns `nil` with no error.
+
+```sh
+cd wrapper/examples/go
+go run ./managed ../../../docs/design/f5/examples/checkout.scf /Common/checkout
+```
+
+<!-- example: source wrapper/examples/go/managed/main.go -->
+
+`Client.Estate` binds a manifest and target for previews, preflight and
+deployment. Use `NewDesiredObject` with a typed pool, listener, monitor,
+rule or DNS configuration to build desired objects. Route inspection
+uses `Adaptor.Route` and returns HTTP status, `http.Header` and body bytes.
+
 [API and driver coverage](coverage.md) · [Preview and rehearse an estate](go/estate-deployment.md)
 
 [Manual index](../README.md) · [Source](../go/doc.go)

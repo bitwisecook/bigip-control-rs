@@ -18,7 +18,9 @@ use tcl_bigip::{
     graph::{GraphContext, build_bigip_object_graph},
     model::ModelObject,
     parser::{driver::Placed, parse_bigip_conf},
-    value::{Address, Destination, ListItemValue, ObjectPath},
+    value::{
+        Address, Destination, Endpoint as NativeEndpoint, ListItemValue, ObjectPath, RouteDomain,
+    },
 };
 
 use tcl_bigip_io::{PassphraseOptions, ucs::ConfigMember};
@@ -491,7 +493,27 @@ impl Endpoint {
     }
 
     fn __str__(&self) -> String {
-        self.0.to_string()
+        let wire = self.to_wire();
+        match (self.port_spelling(), wire.rsplit_once(':')) {
+            (Some(spelling), Some((host, _))) => format!("{host}:{spelling}"),
+            _ => wire,
+        }
+    }
+
+    /// Return the managed endpoint spelling, including an explicit route domain zero.
+    fn to_wire(&self) -> String {
+        let mut address = self.0.address.clone();
+        let scoped_domain = match &mut address {
+            Address::Ip(ip) => ip.route_domain.take().map(RouteDomain::new),
+            Address::Fqdn(_) => None,
+        };
+        NativeEndpoint {
+            address,
+            folder: self.0.folder.clone(),
+            route_domain: scoped_domain.or_else(|| self.0.route_domain.clone()),
+            port: self.port(),
+        }
+        .to_string()
     }
 
     #[getter]
@@ -505,15 +527,28 @@ impl Endpoint {
     }
 
     #[getter]
+    fn ip<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        match &self.0.address {
+            Address::Ip(_) => self.address(py).map(Some),
+            Address::Fqdn(_) => Ok(None),
+        }
+    }
+
+    #[getter]
+    fn hostname(&self) -> Option<String> {
+        match &self.0.address {
+            Address::Ip(_) => None,
+            Address::Fqdn(name) => Some(name.to_string()),
+        }
+    }
+
+    #[getter]
     fn route_domain(&self) -> Option<u32> {
-        self.0
-            .route_domain
-            .as_ref()
-            .map(|domain| domain.id)
-            .or(match &self.0.address {
-                Address::Ip(ip) => ip.route_domain,
-                Address::Fqdn(_) => None,
-            })
+        let scoped_domain = match &self.0.address {
+            Address::Ip(ip) => ip.route_domain,
+            Address::Fqdn(_) => None,
+        };
+        scoped_domain.or_else(|| self.0.route_domain.as_ref().map(|domain| domain.id))
     }
 
     #[getter]
@@ -527,8 +562,23 @@ impl Endpoint {
     }
 
     #[getter]
-    fn folder(&self) -> Option<String> {
-        self.0.folder.as_ref().map(ToString::to_string)
+    fn folder<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        self.0
+            .folder
+            .as_ref()
+            .map(|folder| {
+                py.import("f5orchestrator.model")?
+                    .getattr("Folder")?
+                    .call1((folder.to_string(),))
+            })
+            .transpose()
+    }
+
+    #[getter]
+    fn partition<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
+        self.folder(py)?
+            .map(|folder| folder.getattr("partition"))
+            .transpose()
     }
 }
 

@@ -36,8 +36,8 @@ def example_block(language, program):
     return f'<h3 id="{language.lower()}">{language}</h3>' + highlighted_code(language, program)
 
 
-def go_program(body, *, connection=False):
-    imports = ["encoding/json", "log", "os"]
+def go_program(body, *, connection=False, packages=()):
+    imports = ["encoding/json", "log", "os", *packages]
     if connection:
         imports.insert(0, "context")
     imports = "\n".join(f'\t"{item}"' for item in imports)
@@ -53,17 +53,16 @@ def go_program(body, *, connection=False):
     )
 
 
-def go_read(call, *, ssh=False):
+def go_client(body, *, ssh=False, packages=()):
     known = ', KnownHosts: required("BIGIP_KNOWN_HOSTS")' if ssh else ''
     kind = "SSHDriver" if ssh else "RESTDriver"
-    body = (
+    setup = (
         'driver := bigip.ReadDriver{Kind: bigip.' + kind + ', Host: required("BIGIP_HOST"),\n'
         '\tUsername: required("BIGIP_USERNAME"), Password: required("BIGIP_PASSWORD")' + known + '}\n'
         'client := bigip.Client{}\n'
-        'result, err := ' + call + '\n'
-        'if err != nil {\n\tlog.Fatal(err)\n}'
     )
-    return go_program(body, connection=True)
+    return go_program(setup + body, connection=True, packages=packages)
+
 
 
 def tcl_read(body, *, ssh=False):

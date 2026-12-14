@@ -26,7 +26,7 @@ docs:
 
 docs-native: setup
 	cargo doc --locked --workspace --no-deps --all-features
-	$(PYTHON) scripts/dev/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)" --rustdoc --python-docs --tcl-docs
+	$(PYTHON) scripts/dev/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)" --rustdoc --python-docs --tcl-docs --go-docs
 
 clean:
 	cargo clean

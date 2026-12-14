@@ -51,15 +51,15 @@ func run(args []string) (any, error) {
 			input.Reject = &input.Manifest.Publication
 			mode = bigip.TransactionRolledBack
 		}
-		target := bigip.FixtureBackend(input)
-		check, err := client.CheckDeployment(ctx, target)
+		estate := client.Estate(bigip.FixtureBackend(input))
+		check, err := estate.Check(ctx)
 		if err != nil {
 			return nil, err
 		}
 		if !check.Ready {
 			return nil, fmt.Errorf("deployment blocked: %v", check.Blockers)
 		}
-		result, err := client.Deploy(ctx, target)
+		result, err := estate.Deploy(ctx)
 		if err == nil && (result.Mode != mode || len(result.Pending) != 0) {
 			return result, fmt.Errorf("fixture did not reach %s", mode)
 		}

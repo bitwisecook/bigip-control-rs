@@ -2,6 +2,7 @@
 
 """Replay captured iRule events and decode deployed bytecode."""
 
+from bisect import bisect_left
 from dataclasses import asdict, dataclass
 from typing import Literal
 
@@ -25,6 +26,28 @@ class BytecodeRecord:
     command_map_hex: str
     command_map_offsets: tuple[int, int, int, int]
     literal_hex: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class Bytecode:
+    """A captured instruction stream and command map as Python bytes."""
+
+    code: bytes
+    source: bytes
+    command_count: int
+    command_map: bytes
+    command_map_offsets: tuple[int, int, int, int]
+    literals: tuple[bytes, ...] | None = None
+
+    def _record(self) -> BytecodeRecord:
+        return BytecodeRecord(
+            code_hex=self.code.hex(),
+            source_hex=self.source.hex(),
+            command_count=self.command_count,
+            command_map_hex=self.command_map.hex(),
+            command_map_offsets=self.command_map_offsets,
+            literal_hex=None if self.literals is None else tuple(value.hex() for value in self.literals),
+        )
 
 
 @dataclass(frozen=True)
@@ -147,10 +170,22 @@ class Disassembly:
     instructions: tuple[Instruction, ...]
     control_flow: ControlFlow
 
+    def instruction_at(self, pc: int) -> Instruction | None:
+        """Find the instruction at a bytecode address."""
+        index = bisect_left(self.instructions, pc, key=lambda instruction: instruction.pc)
+        if index < len(self.instructions) and self.instructions[index].pc == pc:
+            return self.instructions[index]
+        return None
 
-def disassemble(record: BytecodeRecord) -> Disassembly:
+    def target(self, instruction: Instruction) -> Instruction | None:
+        """Follow a decoded branch to its target instruction."""
+        return None if instruction.target_pc is None else self.instruction_at(instruction.target_pc)
+
+
+def disassemble(record: Bytecode | BytecodeRecord) -> Disassembly:
     """Decode bytecode into typed instructions, source ranges and jump edges."""
-    result = request("profile_disassemble", asdict(record))
+    wire = record._record() if isinstance(record, Bytecode) else record
+    result = request("profile_disassemble", asdict(wire))
     flow = result["control_flow"]
     return Disassembly(
         build=result["build"],

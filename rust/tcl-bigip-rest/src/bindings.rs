@@ -177,8 +177,19 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
 }
 
 fn endpoint_projection(input: Value) -> Result<Value, Failure> {
+    if input.is_array() {
+        let sources: Vec<String> = serde_json::from_value(input).map_err(invalid)?;
+        return sources
+            .iter()
+            .map(|source| endpoint_fields(source))
+            .collect();
+    }
     let source: String = serde_json::from_value(input).map_err(invalid)?;
-    let value = Destination::parse(&source).map_err(invalid)?;
+    endpoint_fields(&source)
+}
+
+fn endpoint_fields(source: &str) -> Result<Value, Failure> {
+    let value = Destination::parse(source).map_err(invalid)?;
     let (address, family, scoped_domain) = match &value.address {
         Address::Ip(ip) => (
             ip.addr.to_string(),

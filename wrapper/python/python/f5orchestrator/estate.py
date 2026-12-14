@@ -4,7 +4,7 @@
 """Estate previews, deployment preflight and fixture transactions."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 from os import fspath
 from typing import Literal, TypedDict, cast
@@ -28,12 +28,73 @@ class Site:
     dns_member: ObjectId
 
 
+@dataclass(frozen=True, kw_only=True)
+class PoolMemberSpec:
+    """A desired pool endpoint with an optional configured member name."""
+
+    address: Endpoint
+    name: str | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class PoolConfiguration:
+    """Desired LTM members and optional monitor policy."""
+
+    members: Sequence[Endpoint | PoolMemberSpec]
+    monitor_policy: MonitorPolicy | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ListenerConfiguration:
+    """A desired listener destination and optional linked objects."""
+
+    destination: Endpoint
+    pool: str | ObjectId | ManagedObject | None = None
+    rules: Sequence[str | ObjectId | ManagedObject] | None = None
+
+
+@dataclass(frozen=True, kw_only=True)
+class MonitorConfiguration:
+    """TCP monitor interval and timeout in seconds."""
+
+    interval: int
+    timeout: int
+
+
+@dataclass(frozen=True, kw_only=True)
+class DNSConfiguration:
+    """A DNS pool or Wide IP's record type."""
+
+    record_type: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class RuleConfiguration:
+    """The source text of a desired iRule."""
+
+    source: str
+
+
+Configuration = PoolConfiguration | ListenerConfiguration | MonitorConfiguration | DNSConfiguration | RuleConfiguration
+
+
 @dataclass(frozen=True)
 class DesiredObject:
     id: ObjectId
-    desired: Mapping[str, object]
+    desired: Configuration | Mapping[str, object]
     requires: Sequence[ObjectId] = ()
     borrowed: bool = False
+
+    def __post_init__(self) -> None:
+        supported = {
+            PoolConfiguration: (ObjectKind.POOL,),
+            ListenerConfiguration: (ObjectKind.VIRTUAL, ObjectKind.DNS_SERVER_VIRTUAL),
+            MonitorConfiguration: (ObjectKind.MONITOR,),
+            DNSConfiguration: (ObjectKind.DNS_POOL, ObjectKind.WIDE_IP),
+            RuleConfiguration: (ObjectKind.RULE,),
+        }
+        if not isinstance(self.desired, Mapping) and self.id.kind not in supported.get(type(self.desired), ()):
+            raise ValueError(f"{type(self.desired).__name__} does not describe {self.id.kind.value}")
 
 
 @dataclass(frozen=True)
@@ -52,19 +113,32 @@ ManifestInput = Manifest | Mapping[str, object]
 
 
 def _configuration(value: object) -> object:
-    if isinstance(value, (Endpoint, IPv4Address, IPv6Address, IPv4Network, IPv6Network)):
+    if isinstance(value, Endpoint):
+        return value.to_wire()
+    if isinstance(value, (IPv4Address, IPv6Address, IPv4Network, IPv6Network)):
         return str(value)
     if isinstance(value, ManagedObject):
         return value.path
     if isinstance(value, ObjectId):
         return value.name
     if isinstance(value, MonitorPolicy):
-        fields: dict[str, object] = {"mode": value.mode}
+        policy: dict[str, object] = {"mode": value.mode}
         if value.monitors:
-            fields["monitors"] = list(value.monitors)
+            policy["monitors"] = list(value.monitors)
         if value.minimum is not None:
-            fields["minimum"] = value.minimum
-        return fields
+            policy["minimum"] = value.minimum
+        return policy
+    if isinstance(value, PoolMemberSpec):
+        address = value.address.to_wire()
+        return address if value.name is None else {"name": value.name, "address": address}
+    if isinstance(value, RuleConfiguration):
+        return {"apiAnonymous": value.source}
+    if isinstance(value, (PoolConfiguration, ListenerConfiguration, MonitorConfiguration, DNSConfiguration)):
+        return {
+            attribute.name: _configuration(current)
+            for attribute in fields(value)
+            if (current := getattr(value, attribute.name)) is not None
+        }
     if isinstance(value, Mapping):
         return {key: _configuration(field) for key, field in value.items()}
     if isinstance(value, (list, tuple)):

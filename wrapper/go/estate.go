@@ -123,6 +123,17 @@ func (input ConnectedEstateInput) deploymentRequest() deploymentRequest {
 // FixtureBackend carries baselines and optional failure injection for a deployment.
 type FixtureBackend RehearsalInput
 
+func validDeploymentTarget(target DeploymentTarget) bool {
+	switch value := target.(type) {
+	case *ConnectedEstateInput:
+		return value != nil
+	case *FixtureBackend:
+		return value != nil
+	default:
+		return value != nil
+	}
+}
+
 func (input FixtureBackend) deploymentRequest() deploymentRequest {
 	return deploymentRequest{"estate_check_fixture", "estate_deploy_fixture", input}
 }
@@ -141,7 +152,7 @@ type DeploymentCheck struct {
 
 // CheckDeployment checks the proposed changes and their inverses before deployment.
 func (client Client) CheckDeployment(ctx context.Context, target DeploymentTarget) (DeploymentCheck, error) {
-	if target == nil {
+	if !validDeploymentTarget(target) {
 		return DeploymentCheck{}, errors.New("deployment target is required")
 	}
 	request := target.deploymentRequest()
@@ -152,7 +163,7 @@ func (client Client) CheckDeployment(ctx context.Context, target DeploymentTarge
 
 // Deploy runs the estate transaction. Unqualified connected changes return an APIError.
 func (client Client) Deploy(ctx context.Context, target DeploymentTarget) (RehearsalResult, error) {
-	if target == nil {
+	if !validDeploymentTarget(target) {
 		return RehearsalResult{}, errors.New("deployment target is required")
 	}
 	request := target.deploymentRequest()
@@ -206,4 +217,45 @@ func (client Client) InspectREST(ctx context.Context, input RESTInspection) (RES
 	var result RESTResponse
 	err := client.Invoke(ctx, "rest_inspect", input, &result)
 	return result, err
+}
+
+// Estate binds a deployment target to its coordinator.
+type Estate struct {
+	client Client
+	target DeploymentTarget
+}
+
+// Estate binds the client to a fixture or connected deployment target.
+func (client Client) Estate(target DeploymentTarget) Estate {
+	return Estate{client: client, target: target}
+}
+
+// Preview observes the connected authorities or uses the fixture's baseline.
+func (estate Estate) Preview(ctx context.Context) (ConnectedPreview, error) {
+	switch target := estate.target.(type) {
+	case ConnectedEstateInput:
+		return estate.client.PreviewEstateWithDrivers(ctx, target)
+	case *ConnectedEstateInput:
+		if target != nil {
+			return estate.client.PreviewEstateWithDrivers(ctx, *target)
+		}
+	case FixtureBackend:
+		steps, err := estate.client.PreviewEstate(ctx, EstateInput{Manifest: target.Manifest, Observed: target.Observed})
+		return ConnectedPreview{Steps: steps}, err
+	case *FixtureBackend:
+		if target != nil {
+			return estate.client.Estate(*target).Preview(ctx)
+		}
+	}
+	return ConnectedPreview{}, errors.New("deployment target is required")
+}
+
+// Check checks all forward and inverse steps against the bound target.
+func (estate Estate) Check(ctx context.Context) (DeploymentCheck, error) {
+	return estate.client.CheckDeployment(ctx, estate.target)
+}
+
+// Deploy runs the coordinator against the bound target.
+func (estate Estate) Deploy(ctx context.Context) (RehearsalResult, error) {
+	return estate.client.Deploy(ctx, estate.target)
 }

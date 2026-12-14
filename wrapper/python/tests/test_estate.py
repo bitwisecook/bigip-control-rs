@@ -89,6 +89,22 @@ class EstateTests(unittest.TestCase):
         self.assertIs(allocation.ingress.kind, ObjectKind.VIRTUAL)
         self.assertEqual(sum(target.basis_points for target in allocation.after), 10_000)
 
+        def identity(value):
+            return ObjectId(value["authority"], value["partition"], ObjectKind(value["kind"]), value["name"])
+
+        typed_release = application.Release(
+            release["topology"], release["blue_revision"], release["green_revision"],
+            {name: application.Ingress(**{key: identity(value) for key, value in ingress.items()})
+             for name, ingress in release["ingress"].items()},
+            application.Canary(release["rollout"]["stages"]),
+        )
+        rehearsal = application.rehearse(typed_release)
+        self.assertEqual(rehearsal.weights("east").green, 0)
+        rehearsal.apply()
+        self.assertEqual(rehearsal.weights("east").green, 500)
+        rehearsal.rollback()
+        self.assertEqual(rehearsal.weights("east").green, 0)
+
     def test_native_rest_inspection_rejects_writes_before_connecting(self):
         driver = drivers.IControlRest("test.invalid", "reader", "fixture")
         with self.assertRaisesRegex(RuntimeError, "unknown variant"):

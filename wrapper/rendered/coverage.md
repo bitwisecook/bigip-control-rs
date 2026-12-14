@@ -51,8 +51,10 @@ contains the broader command reference. [Driver architecture](../layers/managed-
   `ipaddress`, and an [adaptor](python/adaptor.md) with native driver
   options, managed identities, observation states and typed destinations.
 - **Go** provides typed requests and results for all five offline
-  operations. Large counters are native `uint64` values. Kind-specific
-  configuration payloads use `json.RawMessage`. [Go API](go.md)
+  operations. Bound managed objects expose linked pools, monitors and
+  named members with `netip.Addr` endpoint values. Typed desired
+  configurations compose estate objects. Large counters use `uint64`.
+  [Go API](go.md)
 - **TypeScript** has typed requests and results for all five offline
   operations. Convert decimal profiler counters to `bigint` for arithmetic.
   [TypeScript declarations](../js/index.d.mts)

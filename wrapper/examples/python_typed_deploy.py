@@ -11,11 +11,11 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--scf", help="Use an SCF snapshot to supply the desired LTM destination and pool")
 args = parser.parse_args()
 
-backend = ObjectId("east", "Common", ObjectKind.POOL, "/Common/checkout-backend")
-listener = ObjectId("east", "Common", ObjectKind.VIRTUAL, "/Common/checkout")
-member = ObjectId("dns", "Common", ObjectKind.DNS_SERVER_VIRTUAL, "/Common/checkout-east")
-dns_pool = ObjectId("dns", "Common", ObjectKind.DNS_POOL, "/Common/checkout-a")
-wide_ip = ObjectId("dns", "Common", ObjectKind.WIDE_IP, "/Common/checkout.example.net")
+backend = ObjectId.from_path("east", ObjectKind.POOL, "/Common/checkout-backend")
+listener = ObjectId.from_path("east", ObjectKind.VIRTUAL, "/Common/checkout")
+member = ObjectId.from_path("dns", ObjectKind.DNS_SERVER_VIRTUAL, "/Common/checkout-east")
+dns_pool = ObjectId.from_path("dns", ObjectKind.DNS_POOL, "/Common/checkout-a")
+wide_ip = ObjectId.from_path("dns", ObjectKind.WIDE_IP, "/Common/checkout.example.net")
 destination = Endpoint.parse("192.0.2.10:443")
 members = [Endpoint.parse("192.0.2.20:8443")]
 if args.scf:
@@ -25,7 +25,11 @@ if args.scf:
     if pool is None:
         parser.error("the source virtual server needs a default pool")
     listener, backend = virtual.id, pool.id
-    destination, members = virtual.destination, list(pool.members)
+    destination = virtual.destination
+    members = [
+        estate.PoolMemberSpec(name=member.name, address=member.endpoint)
+        for member in pool.named_members if member.endpoint is not None
+    ]
 
 manifest = estate.Manifest(
     application="checkout",
@@ -37,11 +41,11 @@ manifest = estate.Manifest(
     sites=[estate.Site("east", listener, member)],
     publication=wide_ip,
     objects=[
-        estate.DesiredObject(backend, {"members": members}),
-        estate.DesiredObject(listener, {"destination": destination, "pool": backend}, (backend,)),
-        estate.DesiredObject(member, {"destination": destination}, (listener,)),
-        estate.DesiredObject(dns_pool, {"record_type": "A"}, (member,)),
-        estate.DesiredObject(wide_ip, {"record_type": "A"}, (dns_pool,)),
+        estate.DesiredObject(backend, estate.PoolConfiguration(members=members)),
+        estate.DesiredObject(listener, estate.ListenerConfiguration(destination=destination, pool=backend), (backend,)),
+        estate.DesiredObject(member, estate.ListenerConfiguration(destination=destination), (listener,)),
+        estate.DesiredObject(dns_pool, estate.DNSConfiguration(record_type="A"), (member,)),
+        estate.DesiredObject(wide_ip, estate.DNSConfiguration(record_type="A"), (dns_pool,)),
     ],
 )
 

@@ -11,7 +11,7 @@ as input to any binding.
 | --- | --- | --- |
 | Rust | `cargo doc --locked --manifest-path Cargo.toml -p tcl-bigip-rest --no-deps` | `target/doc/tcl_bigip_rest/index.html`, with separate items and Rustdoc anchors such as `estate/struct.Plan.html#method.build`. |
 | Python | Sphinx autosummary and autodoc | [Published Sphinx manual](https://bitwisecook.github.io/bigip-control-rs/python-api/index.html), with a page per public symbol and member anchors such as `api/f5orchestrator.Graph.html#f5orchestrator.Graph.pool_links`. |
-| Go | `cd wrapper/go && go doc -all .` | Use `go doc Client.Invoke` for a method. `go test ./...` checks the native examples. |
+| Go | `cd wrapper/go && go doc -all .` | [Published Go package reference](https://bitwisecook.github.io/bigip-control-rs/go-api/index.html) uses the same Go documentation comments. `go test ./...` checks the native examples. |
 | C and C++ | `cd wrapper && doxygen c/Doxyfile` | `doxygen-output/html/index.html` and `cpp_binding.html`. The header and namespace pages link functions and enumerators. |
 | Tcl | Tcllib doctools | Use `html` for browser links or `nroff` for the package manpage. |
 | Ruby | `cd wrapper/ruby && rdoc --main README.rdoc README.rdoc lib/bigip.rb` | `doc/index.html`, with `BigIP/Client.html#method-i-invoke` and `BigIP/BindingError.html`. |

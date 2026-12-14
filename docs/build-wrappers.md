@@ -88,8 +88,9 @@ use the Rust library in-process.
 
 Install Pandoc and run `make docs` to build the guides and catalogues.
 Open `dist/pages/index.html` in a browser. To build the same site as CI,
-install Tcllib and generate Rustdoc, the Tcllib doctools manual, and the
-Sphinx reference against the Python binding:
+install Tcllib and Go. The build generates Rustdoc, the Tcllib doctools
+manual, the Go package reference, and the Sphinx reference against the
+Python binding:
 
 ```sh
 python3 -m venv .venv
@@ -100,7 +101,7 @@ maturin develop --locked --manifest-path wrapper/python/Cargo.toml
 make docs-native
 ```
 
-Open `dist/pages/tcl-api/index.html` for the TclOO reference.
+Open `dist/pages/tcl-api/index.html` for TclOO and `dist/pages/go-api/index.html` for Go.
 Open `dist/pages/python-api/index.html` for the Python API signatures,
 class and member links, and search. Sphinx reads the reStructuredText
 manual and imports the installed PyO3 module for autodoc. The generated
