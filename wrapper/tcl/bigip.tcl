@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 namespace eval ::bigip {
-    namespace export invoke monitor_policy preview_estate plan_application replay_profile disassemble_profile
+    namespace export invoke monitor_policy preview_estate plan_application replay_profile disassemble_profile rehearse_estate preview_estate_with_drivers observe
     variable shapes {
         object_id {authority text partition text kind text name text}
         authority {kind text writer text members {list text}}
@@ -12,6 +12,10 @@ namespace eval ::bigip {
         observation {state text revision text owner text value json restorable bool}
         observed {id object_id observation observation}
         estate {manifest manifest observed {list observed}}
+        rehearsal {manifest manifest observed {list observed} reject object_id fail_verification object_id rollback_after_apply bool block_drain bool}
+        driver {kind text path text format text passphrase text host text port uint username text password text verify_tls bool timeout_seconds number tmsh bool known_hosts text}
+        connected_estate {manifest manifest drivers {map driver}}
+        projection {driver driver id object_id fields {list text} writer text}
         ingress {listener object_id blue object_id green object_id}
         rollout {strategy text stages {list {map uint}}}
         release {topology manifest blue_revision text green_revision text ingress {map ingress} rollout rollout}
@@ -32,6 +36,12 @@ proc ::bigip::_encode {shape value} {
         uint {
             if {![regexp {^(0|[1-9][0-9]*)$} $value]} {
                 return -code error "expected an unsigned decimal integer"
+            }
+            return $value
+        }
+        number {
+            if {![regexp {^(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$} $value]} {
+                return -code error "expected an unsigned decimal number"
             }
             return $value
         }
@@ -108,6 +118,18 @@ proc ::bigip::replay_profile {capture {executable bigip-control-bridge}} {
 
 proc ::bigip::disassemble_profile {record {executable bigip-control-bridge}} {
     return [_call profile_disassemble record $record $executable]
+}
+
+proc ::bigip::rehearse_estate {fixture {executable bigip-control-bridge}} {
+    return [_call estate_rehearse rehearsal $fixture $executable]
+}
+
+proc ::bigip::preview_estate_with_drivers {input {executable bigip-control-bridge}} {
+    return [_call estate_preview_drivers connected_estate $input $executable]
+}
+
+proc ::bigip::observe {input {executable bigip-control-bridge}} {
+    return [_call managed_observe projection $input $executable]
 }
 
 package provide bigip::binding 1.0

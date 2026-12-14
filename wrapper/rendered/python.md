@@ -1,6 +1,6 @@
 # BIG-IP Python bindings
 
-[Managed adaptor](python/adaptor.md) · [API and driver coverage](coverage.md)
+[Managed adaptor](python/adaptor.md) · [API and driver coverage](coverage.md) · [Preview and rehearse an estate](../layers/estate-deployment.md#python)
 
 [Manual index](../README.md) · [Source](../python/docs/index.rst)
 

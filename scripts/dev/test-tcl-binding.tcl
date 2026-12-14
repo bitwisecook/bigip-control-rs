@@ -36,6 +36,16 @@ proc prepare_manifest {manifest} {
                     }
                 }
                 lappend properties $key [::json::write array {*}$members]
+            } elseif {$key eq "monitor_policy"} {
+                set monitors {}
+                foreach monitor [dict get $value monitors] {
+                    lappend monitors [::json::write string $monitor]
+                }
+                lappend properties $key [::json::write object \
+                    mode [::json::write string [dict get $value mode]] \
+                    monitors [::json::write array {*}$monitors]]
+            } elseif {$key in {interval timeout}} {
+                lappend properties $key $value
             } else {
                 lappend properties $key [::json::write string $value]
             }
@@ -89,4 +99,34 @@ if {![catch {::bigip::monitor_policy {invalid monitor expression}} message optio
     [dict get $options -errorcode] ne {BIGIP invalid_request}} {
     error "expected a structured bridge rejection"
 }
-puts "Verified all five typed Tcl operations"
+set rehearsal [::json::json2dict [fixture docs/design/f5/examples/checkout-rehearsal.json]]
+dict set rehearsal manifest [prepare_manifest [dict get $rehearsal manifest]]
+set complete [::bigip::rehearse_estate $rehearsal]
+if {[dict get $complete mode] ne "complete" || [llength [dict get $complete writes]] != 6} {
+    error "rehearsal did not publish the fixture: $complete"
+}
+dict set rehearsal reject [dict get $rehearsal manifest publication]
+set rollback [::bigip::rehearse_estate $rehearsal]
+if {[dict get $rollback mode] ne "rolled_back" || [dict get $rollback pending] ne {} ||
+    [llength [dict get $rollback writes]] != 11} {
+    error "failed publication did not compensate: $rollback"
+}
+foreach item [dict get $rollback observed] {
+    if {[dict get $item observation state] ne "versioned_absent"} {
+        error "rollback left a fixture object: $item"
+    }
+}
+
+set scf [dict create kind archive format scf path [file join $root docs design f5 examples checkout.scf]]
+set manifest [dict get $rehearsal manifest]
+set listener [dict get [lindex [dict get $manifest sites] 0] listener]
+set observed [::bigip::observe [dict create driver $scf id $listener fields {pool}]]
+if {[dict get $observed observation value pool] ne "/Common/checkout-backend"} {
+    error "expected a managed SCF observation: $observed"
+}
+set preview [::bigip::preview_estate_with_drivers [dict create manifest $manifest drivers [dict create east $scf]]]
+if {[llength [dict get $preview diagnostics]] != 3 ||
+    [dict get [lindex [dict get $preview steps] end] action] ne "blocked"} {
+    error "connected preview did not block publication: $preview"
+}
+puts "Verified Tcl operations, managed reads and estate compensation"

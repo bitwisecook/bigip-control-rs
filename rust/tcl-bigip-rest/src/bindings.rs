@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Versioned, offline requests for language bindings and Wasm hosts.
+//! Versioned requests for language bindings and Wasm hosts.
 //!
 //! ```
 //! use tcl_bigip_rest::bindings::invoke;
@@ -19,11 +19,16 @@ use serde_json::{Value, json};
 
 use crate::{
     application::{Release, Stage},
-    estate::{Manifest, Plan},
-    lifecycle::{ObjectId, Observation},
+    estate::{
+        Manifest, Plan,
+        fixture::{ObservedObject, Rehearsal},
+    },
     managed::MonitorPolicy,
     profile::{RecordOrder, ReplayScope, disassemble, replay},
 };
+
+#[cfg(not(target_family = "wasm"))]
+mod native;
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const VERSION: u32 = 1;
@@ -41,14 +46,7 @@ struct Request {
 struct EstateInput {
     manifest: Manifest,
     #[serde(default)]
-    observed: Vec<Observed>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Observed {
-    id: ObjectId,
-    observation: Observation,
+    observed: Vec<ObservedObject>,
 }
 
 #[derive(Deserialize)]
@@ -119,6 +117,14 @@ fn dispatch(request: Request) -> Result<Value, Failure> {
                 }
             }
             serde_json::to_value(plan.preview(&observed)).map_err(invalid)
+        }
+        #[cfg(not(target_family = "wasm"))]
+        "managed_observe" => native::observe(request.input),
+        #[cfg(not(target_family = "wasm"))]
+        "estate_preview_drivers" => native::preview(request.input),
+        "estate_rehearse" => {
+            let input: Rehearsal = serde_json::from_value(request.input).map_err(invalid)?;
+            serde_json::to_value(input.run().map_err(invalid)?).map_err(invalid)
         }
         "monitor_policy" => {
             let expression: String = serde_json::from_value(request.input).map_err(invalid)?;

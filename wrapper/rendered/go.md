@@ -1,6 +1,6 @@
 # BIG-IP Go binding
 
-[API and driver coverage](coverage.md)
+[API and driver coverage](coverage.md) · [Preview and rehearse an estate](../layers/estate-deployment.md#go)
 
 [Manual index](../README.md) · [Source](../go/doc.go)
 

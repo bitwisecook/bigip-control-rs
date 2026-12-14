@@ -7,10 +7,14 @@
 mod connections;
 #[cfg(not(target_family = "wasm"))]
 mod native;
+#[cfg(not(target_family = "wasm"))]
+mod session;
 #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
 pub use crate::ssh::fetch as collect_ssh_configuration;
 #[cfg(not(target_family = "wasm"))]
 pub use native::{BasicConnection, NativeAppliance, allows_ssh_fallback};
+#[cfg(not(target_family = "wasm"))]
+pub use session::{ArchiveFormat, ReadConnection, ReadSession};
 mod monitors;
 #[cfg(not(target_family = "wasm"))]
 mod rest;
@@ -91,8 +95,14 @@ impl<T: Transport> ReadDriver for Appliance<T> {
         if id.kind == Kind::Pool {
             return self.observe_pool_monitor(writer, id, projection);
         }
-        projected(id.kind, projection, |_| {
-            Ok(self.estate_observation(writer, id)?)
+        projected(id.kind, projection, |native| match id.kind {
+            Kind::Monitor => self.observe_ltm_fields(writer, id, native),
+            Kind::Virtual
+                if native.get("destination").is_some() || native.get("pool").is_some() =>
+            {
+                self.observe_ltm_fields(writer, id, native)
+            }
+            _ => Ok(self.estate_observation(writer, id)?),
         })
     }
 }

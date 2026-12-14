@@ -3,13 +3,14 @@
 
 //! Managed response shapes for the native iControl REST driver.
 
-use serde_json::Value;
+use serde_json::{Map, Value};
+use tcl_bigip::value::{Endpoint, ObjectPath};
 
 use crate::{
     api::{Collection, DeviceIdentity, ObjectRequest},
     appliance::{Appliance, Error},
     http::{HeaderMap, Method, Response},
-    lifecycle::{ObjectId, Observation},
+    lifecycle::{Kind, ObjectId, Observation},
     routes::{EndpointPath, RouteCatalog},
     transport::Transport,
 };
@@ -140,6 +141,98 @@ impl<T: Transport> Appliance<T> {
             Some(_) => Err(ReadError::Driver("pool monitor must be a string".into())),
         }?;
         Ok((revision, policy))
+    }
+
+    pub(super) fn observe_ltm_fields(
+        &self,
+        writer: &str,
+        id: &ObjectId,
+        fields: &Value,
+    ) -> Result<Observation, ReadError> {
+        if self.identity().is_none_or(|device| device.member != writer)
+            || !id.qualified_in_partition()
+        {
+            return Err(Error::WrongDevice(id.name.clone()).into());
+        }
+        let (template, kind, supported): (_, _, &[_]) = match id.kind {
+            Kind::Monitor => (
+                "/mgmt/tm/ltm/monitor/tcp/{resource-id}",
+                "tm:ltm:monitor:tcp:tcpstate",
+                &["interval", "timeout"],
+            ),
+            Kind::Virtual => (
+                "/mgmt/tm/ltm/virtual/{resource-id}",
+                "tm:ltm:virtual:virtualstate",
+                &["destination", "pool", "rules"],
+            ),
+            _ => return Ok(Observation::Unknown),
+        };
+        let Some(fields) = fields.as_object() else {
+            return Ok(Observation::Unknown);
+        };
+        if !fields.keys().all(|key| supported.contains(&key.as_str())) {
+            return Ok(Observation::Unknown);
+        }
+        let select = ["fullPath", "generation"]
+            .into_iter()
+            .chain(fields.keys().map(String::as_str))
+            .collect::<Vec<_>>()
+            .join(",");
+        let endpoint = RouteCatalog::v21()
+            .endpoint(template)
+            .ok_or_else(|| ReadError::Driver("object endpoint is missing from the catalog".into()))?
+            .bind(&[&id.name])
+            .map_err(|error| ReadError::Driver(error.to_string()))?
+            .with_query(&[("$select", &select)]);
+        let result = self.read_endpoint(
+            &endpoint,
+            ReadShape::Object {
+                kind,
+                full_path: &id.name,
+                projected: true,
+            },
+        )?;
+        let ReadValue::Document(response) = result.value else {
+            return Ok(Observation::Unknown);
+        };
+        let value: Option<Map<_, _>> = fields
+            .keys()
+            .map(|field| {
+                let raw = response.body().get(field)?;
+                let value = match field.as_str() {
+                    "destination" => serde_json::json!(Endpoint::parse(raw.as_str()?).ok()?),
+                    "pool" => serde_json::json!(
+                        ObjectPath::parse_qualified(raw.as_str()?).ok()?.to_string()
+                    ),
+                    "rules"
+                        if raw.as_array()?.iter().all(|rule| {
+                            rule.as_str()
+                                .is_some_and(|path| ObjectPath::parse_qualified(path).is_ok())
+                        }) =>
+                    {
+                        raw.clone()
+                    }
+                    "interval" | "timeout" => serde_json::json!(raw.as_u64()?),
+                    _ => return None,
+                };
+                Some((field.clone(), value))
+            })
+            .collect();
+        let Some(generation) = response.body().get("generation").and_then(Value::as_u64) else {
+            return Ok(Observation::Unknown);
+        };
+        let device = result.device;
+        Ok(
+            value.map_or(Observation::Unknown, |value| Observation::Present {
+                revision: format!(
+                    "{}:{}:{}:{generation}",
+                    device.member, device.version, device.build
+                ),
+                owner: None,
+                value: Value::Object(value),
+                restorable: false,
+            }),
+        )
     }
 
     /// Apply a managed response contract to a catalogued native read.

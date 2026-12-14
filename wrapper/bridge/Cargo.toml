@@ -11,7 +11,7 @@ license = "MIT"
 publish = false
 
 [dependencies]
-tcl-bigip-rest = { path = "../../rust/tcl-bigip-rest" }
+tcl-bigip-rest = { path = "../../rust/tcl-bigip-rest", features = ["ssh"] }
 
 [lints.rust]
 unsafe_code = "forbid"

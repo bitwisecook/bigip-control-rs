@@ -283,3 +283,64 @@ fn the_pool_adapter_normalises_the_captured_monitor_forms() {
     );
     assert!(script.0.borrow().is_empty());
 }
+
+#[test]
+fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
+    // Synthetic response shapes. Appliance-specific write qualification is separate.
+    let script = Script::new(
+        local_device("east")
+            .into_iter()
+            .chain(local_device("east"))
+            .chain([Step::json(
+                "GET",
+                "/mgmt/tm/ltm/virtual/~Common~checkout?%24select=fullPath%2Cgeneration%2Cdestination%2Cpool",
+                &json!({
+                    "fullPath":"/Common/checkout","generation":8,
+                    "destination":"/Common/192.0.2.10%0:443","pool":"/Common/checkout-backend"
+                }),
+            )])
+            .chain(local_device("east"))
+            .chain(local_device("east"))
+            .chain([Step::json(
+                "GET",
+                "/mgmt/tm/ltm/monitor/tcp/~Common~checkout-tcp?%24select=fullPath%2Cgeneration%2Cinterval%2Ctimeout",
+                &json!({"fullPath":"/Common/checkout-tcp","generation":9,"interval":5,"timeout":16}),
+            )])
+            .chain(local_device("east")),
+    );
+    let appliance = Appliance::connect(Api::new(&script)).unwrap();
+    let virtual_id = ObjectId {
+        authority: "site".into(),
+        partition: "Common".into(),
+        kind: Kind::Virtual,
+        name: "/Common/checkout".into(),
+    };
+    let monitor_id = ObjectId {
+        kind: Kind::Monitor,
+        name: "/Common/checkout-tcp".into(),
+        ..virtual_id.clone()
+    };
+    let object = appliance
+        .observe(
+            "machineId:east",
+            &virtual_id,
+            &json!({"destination":null,"pool":null}),
+        )
+        .unwrap();
+    assert!(
+        matches!(object, Observation::Present { value, owner: None, restorable: false, .. }
+        if value == json!({"destination":"/Common/192.0.2.10%0:443","pool":"/Common/checkout-backend"}))
+    );
+    let monitor = appliance
+        .observe(
+            "machineId:east",
+            &monitor_id,
+            &json!({"interval":null,"timeout":null}),
+        )
+        .unwrap();
+    assert!(
+        matches!(monitor, Observation::Present { value, owner: None, restorable: false, .. }
+        if value == json!({"interval":5,"timeout":16}))
+    );
+    assert!(script.0.borrow().is_empty());
+}

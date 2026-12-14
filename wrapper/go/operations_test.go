@@ -78,3 +78,73 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 		t.Fatalf("disassembly = %+v, %v", disassembly, err)
 	}
 }
+
+func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
+	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
+	if bridge == "" {
+		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
+	}
+	root, err := filepath.Abs(filepath.Join("..", "..", "docs", "design", "f5", "examples"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture, err := os.ReadFile(filepath.Join(root, "checkout-rehearsal.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input RehearsalInput
+	if err := json.Unmarshal(fixture, &input); err != nil {
+		t.Fatal(err)
+	}
+	client := Client{Executable: bridge}
+	ctx := context.Background()
+	success, err := client.RehearseEstate(ctx, input)
+	if err != nil || success.Mode != TransactionComplete || len(success.Writes) != 6 ||
+		success.Writes[5].Object.Kind != WideIPKind {
+		t.Fatalf("apply = %+v, %v", success, err)
+	}
+
+	input.Reject = &input.Manifest.Publication
+	rollback, err := client.RehearseEstate(ctx, input)
+	if err != nil || rollback.Mode != TransactionRolledBack || rollback.Failure == nil ||
+		len(rollback.Pending) != 0 || len(rollback.Writes) != 11 {
+		t.Fatalf("rollback = %+v, %v", rollback, err)
+	}
+	if rollback.Writes[5].Applied || rollback.Writes[5].Restoring {
+		t.Fatalf("expected rejected publication, got %+v", rollback.Writes[5])
+	}
+	for i, write := range rollback.Writes[6:] {
+		if !write.Restoring || write.Object != rollback.Writes[4-i].Object {
+			t.Fatalf("invalid compensation order: %+v", rollback.Writes)
+		}
+	}
+	for _, object := range rollback.Observed {
+		if object.Observation.State != VersionedAbsent {
+			t.Fatalf("rollback left %+v", object)
+		}
+	}
+
+	input.Reject = nil
+	input.RollbackAfterApply = true
+	input.BlockDrain = true
+	draining, err := client.RehearseEstate(ctx, input)
+	if err != nil || draining.Mode != TransactionRollback || len(draining.Pending) != 6 ||
+		len(draining.Writes) != 7 || !draining.Writes[6].Restoring ||
+		draining.Writes[6].Object.Kind != WideIPKind {
+		t.Fatalf("drain barrier = %+v, %v", draining, err)
+	}
+
+	driver := ReadDriver{Kind: ArchiveDriver, Format: "scf", Path: filepath.Join(root, "checkout.scf")}
+	result, err := client.Observe(ctx, ObserveInput{Driver: driver, ID: input.Manifest.Sites[0].Listener, Fields: []string{"pool"}})
+	if err != nil || result.Observation.State != Present || string(result.Observation.Value) != `{"pool":"/Common/checkout-backend"}` {
+		t.Fatalf("observation = %+v, %v", result, err)
+	}
+	preview, err := client.PreviewEstateWithDrivers(ctx, ConnectedEstateInput{
+		Manifest: input.Manifest,
+		Drivers:  map[string]ReadDriver{"east": driver},
+	})
+	if err != nil || len(preview.Steps) != 6 || len(preview.Diagnostics) != 3 ||
+		preview.Steps[5].Action != Blocked {
+		t.Fatalf("connected preview = %+v, %v", preview, err)
+	}
+}

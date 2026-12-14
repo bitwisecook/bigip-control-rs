@@ -27,7 +27,7 @@ from ._native import (
 
 
 def invoke(operation: str, input_data: object) -> dict[str, object]:
-    """Execute a version 1 offline request and return its response envelope."""
+    """Execute a version 1 request and return its response envelope."""
     return json.loads(
         invoke_json(
             json.dumps({"version": 1, "operation": operation, "input": input_data})

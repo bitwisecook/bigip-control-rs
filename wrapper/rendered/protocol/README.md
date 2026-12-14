@@ -33,3 +33,8 @@ operation as an error.
 Subprocess launch, cancellation, output decoding and transport errors belong
 to the host binding. The command-line entry point may reject an oversized
 request before the dispatcher and exit with a failure status.
+
+The [estate deployment guide](../../layers/estate-deployment.md) describes
+`managed_observe`, `estate_preview_drivers`, and `estate_rehearse`.
+The rehearsal operation is portable. The connected operations require a
+native host and cannot submit mutations.

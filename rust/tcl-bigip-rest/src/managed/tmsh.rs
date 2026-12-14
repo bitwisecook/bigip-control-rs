@@ -34,6 +34,7 @@ impl<'a> TmshList<'a> {
             Kind::Rule => "ltm rule",
             Kind::Virtual => "ltm virtual",
             Kind::Pool => "ltm pool",
+            Kind::Monitor => "ltm monitor tcp",
             _ => return None,
         };
         Some(Self {
@@ -141,7 +142,8 @@ fn decode(
     };
     if config.generic_objects.len() != 1
         || row.full_path != request.path
-        || model_kind(&row.object) != Some(request.kind)
+        || model_kind(&row.object, row.table_name) != Some(request.kind)
+        || matches!(&row.object, tcl_bigip::model::ModelObject::Monitor(monitor) if monitor.monitor_type != "tcp")
     {
         return Err(unexpected());
     }

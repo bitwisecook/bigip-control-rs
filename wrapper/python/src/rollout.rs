@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use pyo3::{
     exceptions::{PyKeyError, PyRuntimeError, PyValueError},
@@ -9,8 +9,11 @@ use pyo3::{
 };
 use tcl_bigip_rest::{
     application::{GateDecision, Ingress, Release, Rollout},
-    estate::{Authority, Backend, Error, Journal, JournalStore, Mode, PlanStep, WeightedTarget},
-    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
+    estate::{
+        Error, Mode, WeightedTarget,
+        fixture::{FixtureBackend, FixtureCheckpoint, FixtureWrite},
+    },
+    lifecycle::{ObjectId, Observation},
 };
 
 #[pyclass(module = "f5orchestrator")]
@@ -53,10 +56,7 @@ impl FixtureRollout {
         Ok(Self {
             rollout,
             ingress,
-            backend: FixtureBackend {
-                values,
-                ..FixtureBackend::default()
-            },
+            backend: FixtureBackend::new(values),
             checkpoint: FixtureCheckpoint::default(),
         })
     }
@@ -83,8 +83,8 @@ impl FixtureRollout {
                 .transpose()
         };
         let reject = listener(reject_site)?;
-        self.backend.fail_verification = listener(fail_verification_site)?;
-        self.backend.reject = reject;
+        let fail_verification = listener(fail_verification_site)?;
+        self.backend.failures(reject, fail_verification);
         let result = self.rollout.advance(
             &mut self.backend,
             &mut self.checkpoint,
@@ -110,7 +110,7 @@ impl FixtureRollout {
 
     fn weights(&self, site: &str) -> PyResult<TrafficWeights> {
         let ingress = self.site(site)?;
-        let Some(Observation::Present { value, .. }) = self.backend.values.get(&ingress.listener)
+        let Some(Observation::Present { value, .. }) = self.backend.observation(&ingress.listener)
         else {
             return Err(PyRuntimeError::new_err("fixture ingress is unavailable"));
         };
@@ -132,7 +132,12 @@ impl FixtureRollout {
 
     #[getter]
     fn writes(&self) -> Vec<WriteReceipt> {
-        self.backend.writes.clone()
+        self.backend
+            .writes()
+            .iter()
+            .cloned()
+            .map(WriteReceipt::from)
+            .collect()
     }
 }
 
@@ -218,102 +223,12 @@ pub(crate) struct WriteReceipt {
     applied: bool,
 }
 
-#[derive(Default)]
-struct FixtureBackend {
-    values: BTreeMap<ObjectId, Observation>,
-    fences: BTreeSet<String>,
-    reject: Option<ObjectId>,
-    fail_verification: Option<ObjectId>,
-    writes: Vec<WriteReceipt>,
-}
-
-impl Backend for FixtureBackend {
-    fn observe(&mut self, _: &Authority, object: &ObjectId) -> Result<Observation, String> {
-        self.values
-            .get(object)
-            .cloned()
-            .ok_or_else(|| "object is outside the fixture".into())
-    }
-
-    fn qualify(&mut self, _: &Authority, change: CheckedChange<'_>) -> Result<(), String> {
-        change
-            .operations()
-            .map(|_| ())
-            .ok_or_else(|| "fixture change has no inverse".into())
-    }
-
-    fn write(&mut self, authority: &Authority, change: CheckedChange<'_>) -> WriteResult {
-        let Ok(fence) = change.cooperative_fence() else {
-            return WriteResult::Refused("fixture baseline has no fence".into());
-        };
-        if self.observe(authority, change.object).as_ref() != Ok(change.expected)
-            || self.fences.contains(fence.name())
-        {
-            return WriteResult::Refused("fixture baseline changed".into());
+impl From<FixtureWrite> for WriteReceipt {
+    fn from(write: FixtureWrite) -> Self {
+        Self {
+            object: ManagedObjectId(write.object),
+            restoring: write.restoring,
+            applied: write.applied,
         }
-        let restoring = !matches!(change.change, Change::Ensure(_));
-        let applied = restoring || self.reject.as_ref() != Some(change.object);
-        self.writes.push(WriteReceipt {
-            object: ManagedObjectId(change.object.clone()),
-            restoring,
-            applied,
-        });
-        if !applied {
-            return WriteResult::Refused("fixture rejected the site promotion".into());
-        }
-        let revision = format!("write-{}", self.writes.len());
-        let next = match change.change {
-            Change::Ensure(value) => Observation::Present {
-                revision,
-                value: value.clone(),
-                owner: Some(change.owner.into()),
-                restorable: true,
-            },
-            Change::Restore(Observation::Present {
-                value,
-                owner,
-                restorable,
-                ..
-            }) => Observation::Present {
-                revision,
-                value: value.clone(),
-                owner: owner.clone(),
-                restorable: *restorable,
-            },
-            Change::Restore(_) | Change::Delete => Observation::VersionedAbsent { revision },
-        };
-        self.fences.insert(fence.name().to_owned());
-        self.values.insert(change.object.clone(), next);
-        WriteResult::Applied
-    }
-
-    fn verify(&mut self, _: &Authority, step: &PlanStep) -> Result<(), String> {
-        if self.fail_verification.as_ref() == Some(&step.object.id) {
-            return Err("fixture could not verify the site after promotion".into());
-        }
-        Ok(())
-    }
-
-    fn verify_restored(
-        &mut self,
-        _: &Authority,
-        _: &PlanStep,
-        _: &Observation,
-    ) -> Result<(), String> {
-        Ok(())
-    }
-
-    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), String> {
-        Ok(())
-    }
-}
-
-#[derive(Default)]
-struct FixtureCheckpoint(Option<serde_json::Value>);
-
-impl JournalStore for FixtureCheckpoint {
-    fn checkpoint(&mut self, journal: &Journal) -> Result<(), String> {
-        self.0 = Some(serde_json::to_value(journal).map_err(|error| error.to_string())?);
-        Ok(())
     }
 }

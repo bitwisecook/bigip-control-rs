@@ -11,7 +11,7 @@ import (
 	"os/exec"
 )
 
-// Client runs one offline request through the specified bigip-control-bridge executable.
+// Client runs one binding request through the specified bigip-control-bridge executable.
 type Client struct {
 	// Executable is a path or program name. The zero value uses bigip-control-bridge.
 	Executable string

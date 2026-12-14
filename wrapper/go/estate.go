@@ -1,0 +1,123 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package bigip
+
+import "context"
+
+// RehearsalInput describes an isolated estate transaction and its baseline.
+type RehearsalInput struct {
+	Manifest           Manifest         `json:"manifest"`
+	Observed           []ObservedObject `json:"observed,omitempty"`
+	Reject             *ObjectID        `json:"reject,omitempty"`
+	FailVerification   *ObjectID        `json:"fail_verification,omitempty"`
+	RollbackAfterApply bool             `json:"rollback_after_apply,omitempty"`
+	BlockDrain         bool             `json:"block_drain,omitempty"`
+}
+
+// TransactionMode reports the final phase of a virtual transaction.
+type TransactionMode string
+
+const (
+	TransactionApply      TransactionMode = "apply"
+	TransactionRollback   TransactionMode = "rollback"
+	TransactionComplete   TransactionMode = "complete"
+	TransactionRolledBack TransactionMode = "rolled_back"
+)
+
+// FixtureWrite records an attempted mutation or compensation.
+type FixtureWrite struct {
+	Object    ObjectID `json:"object"`
+	Restoring bool     `json:"restoring"`
+	Applied   bool     `json:"applied"`
+}
+
+// RehearsalResult reports the outcome and final fixture observations.
+type RehearsalResult struct {
+	Mode     TransactionMode  `json:"mode"`
+	Failure  *string          `json:"failure"`
+	Pending  []ObjectID       `json:"pending"`
+	Writes   []FixtureWrite   `json:"writes"`
+	Observed []ObservedObject `json:"observed"`
+}
+
+// RehearseEstate exercises the estate coordinator and compensation in memory.
+func (client Client) RehearseEstate(ctx context.Context, input RehearsalInput) (RehearsalResult, error) {
+	var result RehearsalResult
+	err := client.Invoke(ctx, "estate_rehearse", input, &result)
+	return result, err
+}
+
+// DriverKind selects the read-only management carrier.
+type DriverKind string
+
+const (
+	ArchiveDriver DriverKind = "archive"
+	RESTDriver    DriverKind = "rest"
+	SSHDriver     DriverKind = "ssh"
+)
+
+// ReadDriver configures an archive, REST, or SSH carrier. Credentials travel
+// on the bridge's stdin. A nil VerifyTLS uses certificate verification.
+type ReadDriver struct {
+	Kind           DriverKind `json:"kind"`
+	Path           string     `json:"path,omitempty"`
+	Format         string     `json:"format,omitempty"`
+	Passphrase     *string    `json:"passphrase,omitempty"`
+	Host           string     `json:"host,omitempty"`
+	Port           uint16     `json:"port,omitempty"`
+	Username       string     `json:"username,omitempty"`
+	Password       string     `json:"password,omitempty"`
+	VerifyTLS      *bool      `json:"verify_tls,omitempty"`
+	TimeoutSeconds float64    `json:"timeout_seconds,omitempty"`
+	Tmsh           bool       `json:"tmsh,omitempty"`
+	KnownHosts     string     `json:"known_hosts,omitempty"`
+}
+
+// ObserveInput describes the typed projection to read from one driver.
+type ObserveInput struct {
+	Driver ReadDriver `json:"driver"`
+	ID     ObjectID   `json:"id"`
+	Fields []string   `json:"fields"`
+	Writer string     `json:"writer,omitempty"`
+}
+
+// ObserveResult contains a projection and the connected writer, if any.
+type ObserveResult struct {
+	Writer      *string     `json:"writer"`
+	Observation Observation `json:"observation"`
+}
+
+// Observe reads a managed object projection through the selected driver.
+func (client Client) Observe(ctx context.Context, input ObserveInput) (ObserveResult, error) {
+	var result ObserveResult
+	err := client.Invoke(ctx, "managed_observe", input, &result)
+	return result, err
+}
+
+// ConnectedEstateInput routes each authority to its own read-only driver.
+type ConnectedEstateInput struct {
+	Manifest Manifest              `json:"manifest"`
+	Drivers  map[string]ReadDriver `json:"drivers"`
+}
+
+// ReadDiagnostic preserves a failed observation and protocol details.
+type ReadDiagnostic struct {
+	ID       ObjectID `json:"id"`
+	Message  string   `json:"message"`
+	Class    *string  `json:"class"`
+	Delivery *string  `json:"delivery"`
+}
+
+// ConnectedPreview includes both the plan and any individual read failures.
+type ConnectedPreview struct {
+	Steps       []PreviewStep    `json:"steps"`
+	Diagnostics []ReadDiagnostic `json:"diagnostics"`
+}
+
+// PreviewEstateWithDrivers opens read-only drivers and previews the estate.
+func (client Client) PreviewEstateWithDrivers(ctx context.Context, input ConnectedEstateInput) (ConnectedPreview, error) {
+	var result ConnectedPreview
+	err := client.Invoke(ctx, "estate_preview_drivers", input, &result)
+	return result, err
+}

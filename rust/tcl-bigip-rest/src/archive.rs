@@ -169,7 +169,7 @@ impl ArchiveDriver {
 
     fn add(&mut self, source: &str, partition: &str) {
         for row in parse_bigip_conf(source, partition).objects {
-            let Some(kind) = model_kind(&row.object) else {
+            let Some(kind) = model_kind(&row.object, row.table_name) else {
                 continue;
             };
             self.objects
@@ -224,11 +224,12 @@ impl crate::estate::ReadSource for ArchiveDriver {
     }
 }
 
-pub(crate) fn model_kind(object: &ModelObject) -> Option<Kind> {
+pub(crate) fn model_kind(object: &ModelObject, table: &str) -> Option<Kind> {
     Some(match object {
         ModelObject::Rule(_) => Kind::Rule,
         ModelObject::VirtualServer(_) => Kind::Virtual,
         ModelObject::Pool(_) => Kind::Pool,
+        ModelObject::Monitor(_) if table == "monitors" => Kind::Monitor,
         ModelObject::GtmPool(_) => Kind::DnsPool,
         ModelObject::GtmWideip(_) => Kind::WideIp,
         _ => return None,
@@ -278,6 +279,28 @@ pub(crate) fn project(
                 })
                 .collect::<Option<Vec<_>>>()?;
             Some(json!(members))
+        }
+        (ModelObject::Monitor(monitor), "type") if !monitor.monitor_type.is_empty() => {
+            Some(json!(monitor.monitor_type))
+        }
+        (ModelObject::Monitor(monitor), "interval") => monitor
+            .interval
+            .parse::<u64>()
+            .ok()
+            .map(|value| json!(value)),
+        (ModelObject::Monitor(monitor), "timeout") => monitor
+            .timeout
+            .parse::<u64>()
+            .ok()
+            .map(|value| json!(value)),
+        (ModelObject::GtmPool(pool), "members") if !pool.members.is_empty() => Some(json!(
+            pool.members
+                .iter()
+                .map(|row| row.name.as_str())
+                .collect::<Vec<_>>()
+        )),
+        (ModelObject::GtmWideip(wide_ip), "pools") if !wide_ip.pools.is_empty() => {
+            Some(json!(wide_ip.pools))
         }
         (ModelObject::GtmPool(pool), "record_type") if !pool.record_type.is_empty() => {
             Some(json!(pool.record_type))

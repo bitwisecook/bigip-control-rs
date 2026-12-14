@@ -1,0 +1,14 @@
+ltm monitor tcp /Common/checkout-tcp {
+    interval 5
+    timeout 16
+}
+ltm pool /Common/checkout-backend {
+    monitor /Common/checkout-tcp
+    members {
+        /Common/192.0.2.20:8443 { }
+    }
+}
+ltm virtual /Common/checkout {
+    destination /Common/192.0.2.10:443
+    pool /Common/checkout-backend
+}

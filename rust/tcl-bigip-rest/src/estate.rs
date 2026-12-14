@@ -5,6 +5,7 @@
 
 mod allocation;
 mod coordinator;
+pub mod fixture;
 #[cfg(unix)]
 mod journal;
 mod plan;
