@@ -20,10 +20,13 @@ import render_tcl_reference
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 SITE = "https://bitwisecook.github.io/bigip-control-rs/"
+MANAGEMENT_REFERENCE = tuple(
+    f"wrapper/rendered/tcl-reference/{section}" for section in ("catalogue.html", "rest", "tmsh", "objects")
+)
 MANUALS = {
     "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "rustdoc"),
-    "python": ("wrapper/rendered/python.html", "wrapper/rendered/python"),
-    "go": ("wrapper/rendered/go.html", "wrapper/rendered/go"),
+    "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", *MANAGEMENT_REFERENCE),
+    "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", *MANAGEMENT_REFERENCE),
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
     "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
     "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference"),
@@ -127,7 +130,7 @@ def build(out, ref, rustdoc):
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True)
-    print(f"Rendered {len(pages)} manual pages and {reference_count} Tcl reference pages into {out}")
+    print(f"Rendered {len(pages)} manual pages and {reference_count} shared management reference pages into {out}")
 
 
 def pack_manuals(site, out):
@@ -162,7 +165,7 @@ def pack_manuals(site, out):
                     if url.scheme or url.netloc or not url.path:
                         return match.group()
                     target = (path.parent / unquote(url.path)).resolve()
-                    if not target.is_relative_to(site) or target in paths:
+                    if not target.is_relative_to(site) or target in paths or target == site / "index.html":
                         return match.group()
                     absolute = SITE + quote(target.relative_to(site).as_posix())
                     if url.query:

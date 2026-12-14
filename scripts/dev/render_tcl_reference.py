@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Render Tcl reference pages from the public endpoint and topic inventories."""
+"""Render shared reference pages from the public endpoint and topic inventories."""
 
 from collections import defaultdict
 from hashlib import sha256
@@ -38,9 +38,9 @@ OBJECTS = {
     "pool": ("Pool", "LTM", "Backend members and monitor policy. REST exposes the monitor policy; configuration and tmsh expose supported member lists."),
     "rule": ("iRule", "LTM", "Source text exposed as the managed source field."),
     "virtual": ("Virtual server", "LTM", "Destination, default pool and configured iRule attachments."),
-    "profile": ("Profile", "LTM", "Estate identity. A managed Tcl profile observation is unavailable."),
-    "firewall_policy": ("Firewall policy", "AFM", "Borrowed estate dependency. A managed Tcl firewall observation is unavailable."),
-    "waf_policy": ("WAF policy", "Advanced WAF", "Borrowed estate dependency. A managed Tcl WAF observation is unavailable."),
+    "profile": ("Profile", "LTM", "Estate identity. A managed profile observation is unqualified."),
+    "firewall_policy": ("Firewall policy", "AFM", "Borrowed estate dependency. A managed firewall observation is unqualified."),
+    "waf_policy": ("WAF policy", "Advanced WAF", "Borrowed estate dependency. A managed WAF observation is unqualified."),
     "dns_server_virtual": ("DNS server virtual", "GTM", "Connects a DNS serving member to an LTM listener in the estate plan."),
     "dns_pool": ("DNS pool", "GTM", "Archive projections can expose record type and members. The planner uses DNS server virtual dependencies."),
     "wide_ip": ("Wide IP", "GTM", "Archive projections can expose record type and pools. An A Wide IP is the estate publication step."),
@@ -60,13 +60,54 @@ def identifier(value):
     return f"{name}-{sha256(value.encode()).hexdigest()[:10]}"
 
 
-def read_example(kind, fields):
-    return (
-        'set driver [dict create kind ssh host bigip.example.net username reader \\\n'
-        '    password $password known_hosts ~/.ssh/known_hosts]\n'
-        f'set id [dict create authority east partition Common kind {kind} name /Common/example]\n'
-        f'::bigip::observe [dict create driver $driver id $id fields {{{fields}}}]'
+def example_blocks(examples):
+    return "".join(
+        f'<h3 id="{language.lower()}">{language}</h3><pre><code>{escape(code)}</code></pre>'
+        for language, code in examples.items()
     )
+
+
+def identity_examples(kind, authority="east"):
+    return {
+        "Tcl": f"dict create authority {authority} partition Common kind {kind} name /Common/example",
+        "Go": f'bigip.ObjectID{{Authority: "{authority}", Partition: "Common", Kind: "{kind}", Name: "/Common/example"}}',
+        "Python": f'adaptor.ObjectId("{authority}", "Common", adaptor.ObjectKind.{kind.upper()}, "/Common/example")',
+    }
+
+
+def read_examples(kind, fields, *, ssh):
+    ids = identity_examples(kind)
+    field_names = ", ".join(json.dumps(field) for field in fields.split())
+    tcl_driver = (
+        "set driver [dict create kind ssh host bigip.example.net username reader "
+        "password $password known_hosts [file join $::env(HOME) .ssh known_hosts]]"
+        if ssh else
+        "set driver [dict create kind rest host bigip.example.net username reader password $password]"
+    )
+    go_driver = (
+        'Kind: bigip.SSHDriver, Host: "bigip.example.net", Username: "reader", Password: password, KnownHosts: knownHosts'
+        if ssh else
+        'Kind: bigip.RESTDriver, Host: "bigip.example.net", Username: "reader", Password: password'
+    )
+    python_driver = (
+        'drivers.TMSH(drivers.SSH("bigip.example.net", "reader", password, known_hosts=known_hosts))'
+        if ssh else
+        'drivers.IControlRest("bigip.example.net", "reader", password)'
+    )
+    return example_blocks({
+        "Tcl": f"{tcl_driver}\nset id [{ids['Tcl']}]\n"
+               f"::bigip::observe [dict create driver $driver id $id fields {{{fields}}}]",
+        "Go": f"client := bigip.Client{{}}\n"
+              f"result, err := client.Observe(ctx, bigip.ObserveInput{{\n"
+              f"    Driver: bigip.ReadDriver{{{go_driver}}},\n"
+              f"    ID: {ids['Go']},\n"
+              f"    Fields: []string{{{field_names}}},\n"
+              f"}})",
+        "Python": f"from f5orchestrator import adaptor, drivers\n\n"
+                  f"client = adaptor.Adaptor(driver={python_driver})\n"
+                  f"object_id = {ids['Python']}\n"
+                  f"result = client.observe(object_id, fields=[{field_names}])",
+    })
 
 
 def native_links(row):
@@ -118,14 +159,9 @@ def render_rest(root, page):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
             if method == "GET" and path in REST_READS:
                 kind, fields = REST_READS[path]
-                example = (
-                    'set driver [dict create kind rest host bigip.example.net username reader password $password]\n'
-                    f'set id [dict create authority east partition Common kind {kind} name /Common/example]\n'
-                    f'::bigip::observe [dict create driver $driver id $id fields {{{fields}}}]'
-                )
-                body += f"<h2>Tcl managed projection</h2><pre><code>{escape(example)}</code></pre>"
+                body += "<h2>Managed projection</h2>" + read_examples(kind, fields, ssh=False)
             else:
-                body += "<p>Tcl availability: reference only.</p>"
+                body += "<p>Tcl, Go and Python availability: reference only.</p>"
             body += "<h2>Method evidence</h2>" + listing(escape(item) for item in sorted(set(evidence)))
             page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html")
     for group, routes in sorted(groups.items()):
@@ -135,7 +171,7 @@ def render_rest(root, page):
         "An exercised method can have returned an error. Live writes remain disabled.</p>"
         + listing(link(f"{group}.html", f"{group} ({len(routes)} routes)") for group, routes in sorted(groups.items()))
     )
-    page("rest/index.html", "iControl REST endpoint reference", body, "../index.html")
+    page("rest/index.html", "iControl REST endpoint reference", body, "../catalogue.html")
 
 
 def render_tmsh(root, page):
@@ -151,20 +187,20 @@ def render_tmsh(root, page):
         if title in TMSH_READS:
             kind, fields = TMSH_READS[title]
             body += (
-                f"<h2>Tcl managed list</h2><p>The SSH adaptor reads <code>tmsh list {escape(title)}</code> "
-                f"for one qualified object.</p><pre><code>{escape(read_example(kind, fields))}</code></pre>"
+                f"<h2>Managed list</h2><p>The SSH adaptor reads <code>tmsh list {escape(title)}</code> "
+                f"for one qualified object.</p>" + read_examples(kind, fields, ssh=True)
             )
         else:
-            body += "<p>Tcl availability: reference only.</p>"
+            body += "<p>Tcl, Go and Python availability: reference only.</p>"
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html")
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
     page(
         "tmsh/index.html", "tmsh command and topic reference",
         "<p>Browse the public F5 v17 command and topic inventory by module. "
-        "Each topic links to the vendor syntax and indicates the Tcl managed call where available.</p>"
+        "Each topic links to the vendor syntax and indicates managed calls in Tcl, Go and Python where available.</p>"
         + listing(link(f"{module}.html", f"{module} ({len(topics)} topics)") for module, topics in sorted(modules.items())),
-        "../index.html",
+        "../catalogue.html",
     )
 
 
@@ -179,16 +215,15 @@ def render_objects(root, page):
         authority_id = {"LTM": "east", "GTM": "dns", "AFM": "firewall", "Advanced WAF": "waf"}[authority]
         body = (
             f"<p>{escape(fields)}</p><p>Authority type: {authority}.</p>"
-            "<h2>Managed identity</h2><pre><code>"
-            f"dict create authority {authority_id} partition Common kind {kind} name /Common/example"
-            "</code></pre>"
-            "<p>Use this dictionary as the object ID in an observation or estate manifest.</p>"
+            "<h2>Managed identity</h2>"
+            "<p>Use this object ID in an observation or estate manifest.</p>"
+            + example_blocks(identity_examples(kind, authority_id))
         )
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html")
     page(
         "objects/index.html", "Managed BIG-IP objects",
         listing(link(f"{kind.replace('_', '-')}.html", row[0]) for kind, row in OBJECTS.items()),
-        "../index.html",
+        "../catalogue.html",
     )
 
 

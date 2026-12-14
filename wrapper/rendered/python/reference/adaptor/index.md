@@ -1,0 +1,9 @@
+# Python managed adaptor
+
+[Python manual](../../../python.md) · [Adaptor quick start](../../adaptor.md)
+
+- [Adaptor.observe](observe.md)
+- [IControlRest](rest.md)
+- [SSH and TMSH](ssh.md)
+- [SCF, UCS and QKView](archive.md)
+- [Managed object reference](../../../tcl-reference/objects/index.html)

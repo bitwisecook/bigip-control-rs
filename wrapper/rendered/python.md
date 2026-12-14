@@ -16,9 +16,18 @@ print(graph.virtual_server("/Common/checkout").destination.address)
 
 `invoke` runs in-process and returns a result or error envelope. The typed graph uses Python ipaddress values. FixtureRollout supports promotion and rollback entirely in memory. See the package README for the fixture example.
 
+## Reference manuals
+
+- [iControl REST routes and methods](tcl-reference/rest/index.html)
+- [tmsh commands and topics](tcl-reference/tmsh/index.html)
+- [Managed BIG-IP objects](tcl-reference/objects/index.html)
+- [Adaptor and drivers](python/reference/adaptor/index.md)
+- [Estate previews and transactions](python/reference/estate/index.md)
+- [Application releases](python/reference/application/index.md)
+
 ## `invoke(operation: str, input_data: object) -> dict[str, object]`
 
-Execute a version 1 offline request and return its response envelope.
+Execute a version 1 request and return its response envelope.
 
 ## `Graph`
 

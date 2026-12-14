@@ -4,7 +4,7 @@
 
 [Manual index](../README.md) · [Source](../go/doc.go)
 
-Package bigip runs offline BIG-IP operations using bigip-control-bridge from PATH or a caller-selected executable. Import this module from a local Go module replacement and run go doc for the API. Calls accept contexts and cancel the child process when the context expires.
+Package bigip runs BIG-IP reads and offline operations using bigip-control-bridge from PATH or a caller-selected executable. Import this module from a local Go module replacement and run go doc for the API. Calls accept contexts and cancel the child process when the context expires.
 
 ```go
 client := bigip.Client{}
@@ -12,6 +12,15 @@ policy, err := client.ParseMonitorPolicy(ctx, "min 1 of { /Common/tcp /Common/ht
 ```
 
 The generic Invoke method accepts the input shapes in the parent README. Pass a result pointer. Protocol rejection returns `*APIError`.
+
+## Reference manuals
+
+- [iControl REST routes and methods](tcl-reference/rest/index.html)
+- [tmsh commands and topics](tcl-reference/tmsh/index.html)
+- [Managed BIG-IP objects](tcl-reference/objects/index.html)
+- [Adaptor and drivers](go/reference/adaptor/index.md)
+- [Estate previews and transactions](go/reference/estate/index.md)
+- [Application releases](go/reference/application/index.md)
 
 ## API reference
 

@@ -54,6 +54,12 @@ API reference
    f5orchestrator.drivers.SCF
    f5orchestrator.drivers.UCS
    f5orchestrator.drivers.QKView
+   f5orchestrator.estate.ConnectedPreview
+   f5orchestrator.estate.FixtureWrite
+   f5orchestrator.estate.ObservedObject
+   f5orchestrator.estate.RehearsalResult
+   f5orchestrator.estate.preview_with_drivers
+   f5orchestrator.estate.rehearse
 
 Examples
 --------
