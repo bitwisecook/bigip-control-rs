@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+cd "$root"
+export PATH="${CARGO_TARGET_DIR:-$root/target}/debug:$PATH"
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+examples="$root/wrapper/examples"
+python3 "$examples/prepare.py" "$scratch"
+requests=("$scratch"/*.json)
+if (( $# == 0 )); then
+    set -- c cpp go java js ts tcl ruby
+fi
+
+for request in "${requests[@]}"; do
+    bigip-control-bridge binding < "$request"
+done > "$scratch/reference.jsonl"
+
+for language in "$@"; do
+    case "$language" in
+        c|cpp)
+            cc -std=c11 -Wall -Wextra -Werror -c wrapper/c/bigip.c -o "$scratch/bigip.o"
+            if [[ "$language" == c ]]; then
+                cc -std=c11 -Wall -Wextra -Werror "$examples/c_layers.c" "$scratch/bigip.o" -o "$scratch/client"
+            else
+                c++ -std=c++17 -Wall -Wextra -Werror "$examples/cpp_layers.cpp" "$scratch/bigip.o" -o "$scratch/client"
+            fi
+            "$scratch/client" "${requests[@]}"
+            ;;
+        go)
+            (cd wrapper/go && go test ./... >&2)
+            (cd "$examples/go" && go run . "${requests[@]}")
+            ;;
+        java)
+            javac -d "$scratch" wrapper/java/src/org/tcllsp/bigip/*.java "$examples/BigipLayers.java"
+            java -cp "$scratch" BigipLayers "${requests[@]}"
+            ;;
+        js) node "$examples/node_layers.mjs" "${requests[@]}" ;;
+        ts) node "$examples/typescript_layers.mts" "${requests[@]}" ;;
+        tcl) tclsh "$examples/tcl_layers.tcl" "${requests[@]}" ;;
+        ruby) ruby "$examples/ruby_layers.rb" "${requests[@]}" ;;
+        python) python3 "$examples/python_layers.py" "${requests[@]}" ;;
+        *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;
+    esac > "$scratch/$language.jsonl"
+
+    python3 - "$language" "$scratch/reference.jsonl" "$scratch/$language.jsonl" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+language, reference_path, actual_path = sys.argv[1:]
+reference, actual = (
+    [json.loads(line) for line in Path(path).read_text().splitlines()]
+    for path in (reference_path, actual_path)
+)
+assert len(reference) == 6 and all("result" in reply for reply in reference[:5])
+assert reference[5]["error"]["code"] == "invalid_request"
+assert len(actual) == len(reference), f"{language} returned {len(actual)} envelopes"
+for index, (observed, expected) in enumerate(zip(actual, reference, strict=True), start=1):
+    assert observed == expected, f"{language} differs on request {index}"
+print(f"{language}: {len(actual)} matching management operation responses")
+PY
+done

@@ -1,0 +1,51 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+require "json"
+require "open3"
+
+# Offline BIG-IP management operations.
+module BigIP
+  # A rejection returned by the versioned request protocol.
+  class BindingError < StandardError
+    # Machine-readable rejection code. The inherited message carries the diagnostic.
+    attr_reader :code
+
+    def initialize(code, message)
+      @code = code
+      super(message)
+    end
+  end
+
+  # Calls the installed bigip-control-bridge executable for an offline operation.
+  class Client
+    # Use an explicit executable path or bigip-control-bridge from PATH.
+    def initialize(executable: "bigip-control-bridge")
+      @executable = executable
+    end
+
+    # Returns the operation result with string keys. Raises BindingError for a
+    # rejected operation and IOError for a subprocess failure.
+    #
+    #   client = BigIP::Client.new
+    #   policy = client.invoke("monitor_policy", "/Common/tcp")
+    #   puts policy.fetch("mode")
+    def invoke(operation, input)
+      payload = JSON.generate(version: 1, operation: operation, input: input)
+      output, diagnostic, status = Open3.capture3(@executable, "binding", stdin_data: payload)
+      raise IOError, diagnostic.strip unless status.success?
+
+      envelope = JSON.parse(output)
+      unless envelope.is_a?(Hash) && envelope["version"] == 1 &&
+             envelope.key?("result") != envelope.key?("error")
+        raise IOError, "invalid BIG-IP response envelope"
+      end
+
+      if (error = envelope["error"])
+        raise BindingError.new(error.fetch("code"), error.fetch("message"))
+      end
+
+      envelope.fetch("result")
+    end
+  end
+end

@@ -1,0 +1,20 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-control-bridge"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Process bridge for the BIG-IP management binding protocol"
+license = "MIT"
+publish = false
+
+[dependencies]
+tcl-bigip-rest = { path = "../../rust/tcl-bigip-rest" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = "warn"

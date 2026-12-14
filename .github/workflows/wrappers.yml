@@ -1,0 +1,61 @@
+name: Management wrappers
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bindings:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wrappers
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/wrappers/target
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - name: Check out source and dependencies
+        working-directory: .
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" wrappers
+          git -C wrappers fetch --no-tags origin "$GITHUB_REF"
+          git -C wrappers checkout --detach "$GITHUB_SHA"
+          bash wrappers/scripts/dev/sync-bigip-conf-rs.sh
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+          target: wasm32-unknown-unknown
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check Rust builds
+        run: |
+          cargo fmt --all --check
+          cargo fmt --manifest-path wrapper/python/Cargo.toml --check
+          cargo fmt --manifest-path wrapper/wasm/Cargo.toml --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo build --locked --bin bigip-control-bridge
+          CC_wasm32_unknown_unknown=clang cargo check --locked \
+            --target wasm32-unknown-unknown --manifest-path wrapper/wasm/Cargo.toml
+      - name: Check native Python
+        run: |
+          export PYTHONPATH="$PWD/wrapper/python/python"
+          cargo build --locked --manifest-path wrapper/python/Cargo.toml
+          ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/f5orchestrator/_native.so"
+          python -m unittest discover -s wrapper/python/tests
+          python wrapper/examples/python_layers.py --typed
+          bash scripts/dev/test-bindings.sh python
+      - name: Check process clients
+        run: |
+          if ! command -v tclsh >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y tcl
+          fi
+          bash scripts/dev/test-bindings.sh

@@ -1,0 +1,18 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[build-system]
+requires = ["maturin>=1.16,<2"]
+build-backend = "maturin"
+
+[project]
+name = "f5orchestrator"
+version = "0.1.0"
+description = "Typed BIG-IP snapshots and fixture-backed rollouts"
+requires-python = ">=3.10"
+license = "MIT"
+readme = "README.md"
+
+[tool.maturin]
+python-source = "python"
+module-name = "f5orchestrator._native"
