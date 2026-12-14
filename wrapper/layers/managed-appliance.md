@@ -1,6 +1,6 @@
 # Managed appliance and drivers
 
-[Stack manual](README.md) · [tmsh reference](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/bindings/bigip/tmsh/README.md) · [Managed API](../rendered/rust-api/tcl_bigip_rest/managed/index.md) · [Appliance API](../rendered/rust-api/tcl_bigip_rest/appliance/index.md)
+[Stack manual](README.md) · [tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/) · [Managed API](../rendered/rust-api/tcl_bigip_rest/managed/index.md) · [Appliance API](../rendered/rust-api/tcl_bigip_rest/appliance/index.md)
 
 Read one configuration authority through its designated writer. The managed
 layer translates native names and result shapes into a common observation,

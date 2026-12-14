@@ -1,6 +1,6 @@
 # iControl REST protocol
 
-[Stack manual](README.md) · [iControl REST endpoint reference](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/bindings/bigip/icontrolrest/README.md) · [REST API](../rendered/rust-api/tcl_bigip_rest/api/index.md)
+[Stack manual](README.md) · [iControl REST endpoint reference](https://clouddocs.f5.com/api/icontrol-rest/) · [REST API](../rendered/rust-api/tcl_bigip_rest/api/index.md)
 
 `Api<T>` takes a transport and uses operation-specific decoders for native
 iControl REST. It preserves native paths and transaction IDs. Managed names
@@ -9,8 +9,8 @@ and desired state belong to the layer above.
 
 ## Catalogued v21 reads
 
-`RouteCatalog::v21()` exposes the same paths and templates as the endpoint
-reference. Look up the canonical path, bind unescaped resource keys in path
+`RouteCatalog::v21()` exposes the paths and templates in the
+[adapter route catalogue](../../rust/tcl-bigip-rest/data/v21-routes.json). Look up the canonical path, bind unescaped resource keys in path
 order, and pass native query options separately. The catalog retains OPTIONS
 and method evidence per capture profile plus the sources for dynamic templates
 and vendor declarations. An exact release and build can narrow the available

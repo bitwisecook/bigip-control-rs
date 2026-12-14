@@ -31,10 +31,10 @@ Read the [layer manuals](layers/README.md) for transport, REST, managed
 appliance operations, the typed model and archives, object lifecycle,
 estate orchestration, traffic allocation, profiling and host integration.
 Each layer links to its reference, examples, and qualification limits.
-The [iControl REST endpoint reference](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/bindings/bigip/icontrolrest/README.md) indexes the
-F5-documented surface and the complete captured 21.1.0.1 route inventory.
-The [tmsh reference](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/bindings/bigip/tmsh/README.md) indexes F5's native shell manual and
-locally rendered BIG-IP 21.x evidence.
+Use the [F5 iControl REST reference](https://clouddocs.f5.com/api/icontrol-rest/)
+and [F5 tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/)
+for vendor documentation. The [adapter route catalogue](../rust/tcl-bigip-rest/data/v21-routes.json)
+records versioned BIG-IP discovery and method evidence.
 
 ## Requests and responses
 
