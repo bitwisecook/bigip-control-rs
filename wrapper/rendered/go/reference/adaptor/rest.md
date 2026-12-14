@@ -13,7 +13,9 @@ matches the identified device. [PreviewEstateWithDrivers](../estate/preview-with
 
 ## Inspect a catalogued route
 
-[Complete virtual-server REST script](../../../go-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html)
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+
+<!-- example: rest Go -->
 
 The result preserves the native HTTP status, repeated header pairs and
 body. Inspect the status and the response document. Use `Parameters`

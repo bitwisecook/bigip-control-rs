@@ -15,7 +15,11 @@ Inject an object-level refusal or verification failure by passing its
 successful apply. `block_drain` leaves protected dependencies pending
 after simulated publication withdrawal.
 
-[Complete script and inputs](../../estate-deployment.md)
+<!-- example: source wrapper/examples/python_estate.py -->
+
+```sh
+python3 wrapper/examples/python_estate.py rollback docs/design/f5/examples/checkout-rehearsal.json
+```
 
 The result contains the transaction phase, failure, pending IDs, write
 receipts and final observations. Rehearsal uses an isolated fixture.

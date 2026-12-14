@@ -10,6 +10,8 @@ Run these commands from the repository root with Go and
 `bigip-control-bridge` installed. The [checkout rehearsal fixture](../../../docs/design/f5/examples/checkout-rehearsal.json)
 defines the writers, sites, objects and dependency edges.
 
+<!-- example: source wrapper/examples/go/estate/main.go -->
+
 ## Preview with real observations
 
 The preview reads the east authority from the SCF file and blocks DNS

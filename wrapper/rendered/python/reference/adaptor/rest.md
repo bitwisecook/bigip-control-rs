@@ -14,7 +14,9 @@ Use the identified writer when binding this driver to an estate authority.
 
 ## Inspect a catalogued route
 
-[Complete virtual-server REST script](../../../python-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html)
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+
+<!-- example: rest Python -->
 
 The result preserves the native HTTP status, repeated header pairs and
 body. Inspect the status and the response document. Use `parameters`

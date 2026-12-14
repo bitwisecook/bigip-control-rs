@@ -77,10 +77,10 @@ def identity_examples(kind, authority="east"):
     }
 
 
-def read_example(language, kind, fields, *, ssh):
+def read_programs(kind, fields, *, ssh):
     ids = identity_examples(kind)
     field_names = ", ".join(json.dumps(field) for field in fields.split())
-    examples = {
+    return {
         "Tcl": tcl_read(f"set id [{ids['Tcl']}]\nputs [$adaptor observe $id {{{fields}}}]", ssh=ssh),
         "Go": go_read(
             "client.Observe(context.Background(), bigip.ObserveInput{\n"
@@ -92,10 +92,14 @@ def read_example(language, kind, fields, *, ssh):
                   f"object_id = {ids['Python']}\n"
                   f"print(client.observe(object_id, fields=[{field_names}]))",
     }
+
+
+def read_example(language, kind, fields, *, ssh):
+    programs = read_programs(kind, fields, ssh=ssh)
     inputs = REST_ENV
     if ssh:
         inputs += " Set BIGIP_KNOWN_HOSTS to your OpenSSH known-hosts file."
-    return f"<p>{inputs}</p>" + example_block(language, examples[language])
+    return f"<p>{inputs}</p>" + example_block(language, programs[language])
 
 
 def native_links(row):

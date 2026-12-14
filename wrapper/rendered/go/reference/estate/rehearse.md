@@ -13,7 +13,11 @@ Set the manifest and fixture observations in `RehearsalInput`.
 verification failure. Set `RollbackAfterApply` for an explicit rollback and
 `BlockDrain` to exercise the publication drain barrier.
 
-[Complete script and inputs](../../estate-deployment.md)
+<!-- example: source wrapper/examples/go/estate/main.go -->
+
+```sh
+(cd wrapper/examples/go && go run ./estate rollback ../../../docs/design/f5/examples/checkout-rehearsal.json)
+```
 
 Inspect `Mode`, `Failure`, `Pending`, `Writes` and final `Observed` state.
 The transaction uses an isolated fixture.

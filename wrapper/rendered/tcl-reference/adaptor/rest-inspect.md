@@ -9,7 +9,9 @@ $adaptor rest_inspect method route ?parameters? ?query?
 Create the adaptor with an iControl REST driver. It accepts GET, HEAD and OPTIONS with a catalogued route. Use `parameters` to bind
 route segments in order and `query` to pass native query options.
 
-[Complete driver script](../rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html)
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+
+<!-- example: rest Tcl -->
 
 The reply holds `status`, repeated `headers`, `encoding` and `body`.
 JSON responses become Tcl dictionaries, lists or scalars. Other responses

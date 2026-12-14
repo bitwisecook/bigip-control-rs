@@ -12,6 +12,8 @@ The result holds that writer, when known, and an `Observation` with its state,
 revision and kind-specific values. Check the state before reading `Value`.
 Process and protocol failures are returned as errors.
 
-[Complete managed observation script](../../../go-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html)
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+
+<!-- example: observe Go -->
 
 [ReadDriver source](../../../../go/estate.go) · [ObjectID and Observation source](../../../../go/planning.go)

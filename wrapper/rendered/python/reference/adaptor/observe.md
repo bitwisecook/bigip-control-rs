@@ -12,7 +12,11 @@ Pass the managed properties you need in `fields`. Unsupported projections
 return an unknown observation. `DriverError` carries a diagnostic and may
 include REST classification and delivery information.
 
-[Complete Python observation script](../../adaptor.md)
+<!-- example: source wrapper/examples/python_observe.py -->
+
+```sh
+python3 wrapper/examples/python_observe.py wrapper/examples/checkout.scf
+```
 
 An `Endpoint` uses Python's `ipaddress` types for IP values and preserves
 the route domain and port when present.

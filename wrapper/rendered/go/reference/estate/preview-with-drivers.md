@@ -12,4 +12,8 @@ Pass a `Manifest` and a map of `ReadDriver` values keyed by authority.
 The result includes ordered `Steps` and `Diagnostics` for individual read
 failures. An unavailable observation leaves its dependants blocked.
 
-[Complete script and inputs](../../estate-deployment.md)
+<!-- example: source wrapper/examples/go/estate/main.go -->
+
+```sh
+(cd wrapper/examples/go && go run ./estate preview ../../../docs/design/f5/examples/checkout-rehearsal.json ../../../docs/design/f5/examples/checkout.scf)
+```

@@ -12,4 +12,8 @@ Pass a [Release](release.md) whose ingress maps refer to the topology.
 The plan contains the revision names and ordered stages, including
 before/after allocations and estate steps.
 
-[Complete script and inputs](../../estate-deployment.md)
+<!-- example: source wrapper/examples/go/estate/main.go -->
+
+```sh
+(cd wrapper/examples/go && go run ./estate release ../../../docs/design/f5/examples/checkout-two-site-release.json)
+```

@@ -29,6 +29,8 @@ Optionally set `EAST_PEER` to record the HA peer's identity in the manifest.
 tclsh9.0 wrapper/examples/tcl_estate.tcl rest
 ```
 
+<!-- example: source wrapper/examples/tcl_estate.tcl -->
+
 ## Rehearse apply and rollback
 
 [Download the Tcl fixture runner](../../examples/tcl_plan.tcl). Pass the
@@ -43,6 +45,8 @@ trap 'rm -f "$fixture"' EXIT
 jq '.reject = .manifest.publication' docs/design/f5/examples/checkout-rehearsal.json > "$fixture"
 tclsh9.0 wrapper/examples/tcl_plan.tcl estate_rehearse "$fixture"
 ```
+
+<!-- example: source wrapper/examples/tcl_plan.tcl -->
 
 ## Plan a blue/green or canary release
 

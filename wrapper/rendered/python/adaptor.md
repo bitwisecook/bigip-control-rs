@@ -5,21 +5,7 @@
 The public modules are `f5orchestrator.adaptor` for operations and managed
 values, and `f5orchestrator.drivers` for driver options.
 
-```python
-import sys
-from f5orchestrator import adaptor, drivers
-
-snapshot = adaptor.Adaptor(driver=drivers.SCF(sys.argv[1]))
-virtual = adaptor.ObjectId(
-    authority="east",
-    partition="Common",
-    kind=adaptor.ObjectKind.VIRTUAL,
-    name="/Common/checkout",
-)
-view = snapshot.observe(virtual, fields=("destination", "pool"))
-if view.state is adaptor.ObservationState.PRESENT and view.destination:
-    print(view.destination.address, view.destination.route_domain, view.destination.port)
-```
+<!-- example: source wrapper/examples/python_observe.py -->
 
 Choose the backend at construction and keep the same observation calls.
 

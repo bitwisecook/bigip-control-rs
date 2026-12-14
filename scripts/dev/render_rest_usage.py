@@ -59,9 +59,7 @@ def properties(rows, descriptions):
     )
 
 
-def examples(path, method, language):
-    if method not in READ_METHODS:
-        return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an appliance-side operation listed for reference.</p>'
+def example_programs(path, method):
     parameters = [
         "/Common/checkout" if n == 0 else "/Common/member"
         for n, segment in enumerate(part for part in path.split("/") if part.startswith(("{", "<")))
@@ -92,6 +90,13 @@ def examples(path, method, language):
         f"reply = estate.inspect_rest(driver, {json.dumps(method)}, {json.dumps(path)}{python_options})\n"
         'print(reply["status"], reply["body"])'
     )
+    return parameters, virtual_list, {"Tcl": tcl, "Go": go, "Python": python}
+
+
+def examples(path, method, language):
+    if method not in READ_METHODS:
+        return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an appliance-side operation listed for reference.</p>'
+    parameters, virtual_list, programs = example_programs(path, method)
     body = (
         f"<h2>Call this route</h2><p>{REST_ENV} "
         "Replace example keys with the object's natural key. <code>status</code> is the native "
@@ -105,4 +110,4 @@ def examples(path, method, language):
             "<p><code>$select</code> projects the named item fields. <code>$top</code> limits "
             "the page. This example reads one page. BIG-IP can omit fields from individual items.</p>"
         )
-    return body + code(language, {"Tcl": tcl, "Go": go, "Python": python}[language])
+    return body + code(language, programs[language])

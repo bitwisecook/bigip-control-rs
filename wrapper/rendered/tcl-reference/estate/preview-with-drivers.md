@@ -12,4 +12,8 @@ Pass a manifest and a `drivers` dictionary keyed by manifest authority.
 The result dictionary contains `steps` and `diagnostics`. A failed read
 preserves the error and blocks dependent steps.
 
-[Complete script and inputs](../estate-deployment.md)
+<!-- example: source wrapper/examples/tcl_estate.tcl -->
+
+```sh
+tclsh9.0 wrapper/examples/tcl_estate.tcl scf docs/design/f5/examples/checkout.scf
+```

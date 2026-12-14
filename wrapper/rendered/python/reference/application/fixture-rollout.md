@@ -13,4 +13,8 @@ release as JSON text. `stage_count` and `current_stage` describe progress.
 - `weights(site)` returns the site's blue and green basis points.
 - `writes` lists attempted fixture changes, with restoration and application flags.
 
-[Complete script and inputs](../../stack-examples.md)
+<!-- example: source wrapper/examples/python_rollout.py -->
+
+```sh
+python3 wrapper/examples/python_rollout.py docs/design/f5/examples/checkout-two-site-release.json
+```

@@ -64,6 +64,8 @@ cargo run --locked --manifest-path Cargo.toml -p tcl-bigip-rest --example layers
 cargo run --locked --manifest-path Cargo.toml -p tcl-bigip-rest --example layers -- "$requests_dir"/*.json
 ```
 
+<!-- example: source rust/tcl-bigip-rest/examples/layers.rs -->
+
 ## Python
 
 In an active virtual environment with maturin installed, run the
@@ -83,6 +85,8 @@ python wrapper/examples/python_layers.py "$requests_dir"/*.json
 python wrapper/examples/python_layers.py --typed
 ```
 
+<!-- example: source wrapper/examples/python_layers.py -->
+
 ## Go
 
 The [Go example](go/main.go) calls `Client.Invoke` under a context deadline
@@ -94,6 +98,8 @@ trap 'rm -rf "$requests_dir"' EXIT
 python3 wrapper/examples/prepare.py "$requests_dir"
 (cd wrapper/examples/go && go run . "$requests_dir"/*.json)
 ```
+
+<!-- example: source wrapper/examples/go/main.go -->
 
 ## C (C11)
 
@@ -110,6 +116,8 @@ cc -std=c11 wrapper/examples/c_layers.c "$build_examples/bigip.o" -o "$build_exa
 "$build_examples/c-layers" "$requests_dir"/*.json
 ```
 
+<!-- example: source wrapper/examples/c_layers.c -->
+
 ## C++ (C++17)
 
 The [C++ example](cpp_layers.cpp) calls `bigip::invoke` and handles a
@@ -125,6 +133,8 @@ c++ -std=c++17 wrapper/examples/cpp_layers.cpp "$build_examples/bigip.o" -o "$bu
 "$build_examples/cpp-layers" "$requests_dir"/*.json
 ```
 
+<!-- example: source wrapper/examples/cpp_layers.cpp -->
+
 ## Tcl
 
 The [Tcl example](tcl_layers.tcl) loads the native `bigip::binding` package
@@ -138,6 +148,8 @@ make tcl
 tclsh9.0 wrapper/examples/tcl_layers.tcl "$requests_dir"/*.json
 ```
 
+<!-- example: source wrapper/examples/tcl_layers.tcl -->
+
 ## Ruby
 
 The [Ruby example](ruby_layers.rb) calls `BigIP::Client#invoke` and catches
@@ -149,6 +161,8 @@ trap 'rm -rf "$requests_dir"' EXIT
 python3 wrapper/examples/prepare.py "$requests_dir"
 ruby wrapper/examples/ruby_layers.rb "$requests_dir"/*.json
 ```
+
+<!-- example: source wrapper/examples/ruby_layers.rb -->
 
 ## Java
 
@@ -164,6 +178,8 @@ javac -d "$build_examples" wrapper/java/src/org/tcllsp/bigip/*.java wrapper/exam
 java -cp "$build_examples" BigipLayers "$requests_dir"/*.json
 ```
 
+<!-- example: source wrapper/examples/BigipLayers.java -->
+
 ## JavaScript
 
 The [Node.js example](node_layers.mjs) invokes the operations and catches
@@ -175,6 +191,8 @@ trap 'rm -rf "$requests_dir"' EXIT
 python3 wrapper/examples/prepare.py "$requests_dir"
 node wrapper/examples/node_layers.mjs "$requests_dir"/*.json
 ```
+
+<!-- example: source wrapper/examples/node_layers.mjs -->
 
 ## TypeScript
 
@@ -189,6 +207,8 @@ python3 wrapper/examples/prepare.py "$requests_dir"
 node wrapper/examples/typescript_layers.mts "$requests_dir"/*.json
 ```
 
+<!-- example: source wrapper/examples/typescript_layers.mts -->
+
 ## WebAssembly
 
 Build the web bindings by following the [browser manual](../wasm/README.md).
@@ -202,3 +222,5 @@ const { run } = await import("./browser.mjs");
 const response = await run(await fetch("./requests/03-release.json"));
 console.log(response.result);
 ```
+
+<!-- example: source wrapper/examples/wasm/browser.mjs -->

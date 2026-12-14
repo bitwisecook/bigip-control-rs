@@ -8,6 +8,8 @@
 and use the [checkout rehearsal fixture](../../../docs/design/f5/examples/checkout-rehearsal.json)
 or your own fixture. Run from the checkout root with the Python package installed.
 
+<!-- example: source wrapper/examples/python_estate.py -->
+
 ## Preview with real observations
 
 The script reads the east authority from the SCF file. The DNS authority

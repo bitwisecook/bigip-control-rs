@@ -13,4 +13,8 @@ pair contains an object `id` and an `observation`. The result is a list of
 dependency-ordered steps. Inspect `id`, `action`, `reason`, `requires` and
 `activation` on each step. Missing observations block affected changes.
 
-[Complete script and inputs](../estate-deployment.md#define-and-preview-the-estate).
+<!-- example: source wrapper/examples/tcl_plan.tcl -->
+
+```sh
+tclsh9.0 wrapper/examples/tcl_plan.tcl estate_preview docs/design/f5/examples/checkout-estate.json
+```

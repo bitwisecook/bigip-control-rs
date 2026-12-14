@@ -12,4 +12,8 @@ Pass a `Manifest` and optional `ObservedObject` entries. The result is a
 dependency-ordered slice with proposed actions and optional reasons.
 A missing observation blocks its change and dependent changes.
 
-[Complete script and inputs](../../estate-deployment.md)
+<!-- example: source wrapper/examples/go/estate/main.go -->
+
+```sh
+(cd wrapper/examples/go && go run ./estate plan ../../../docs/design/f5/examples/checkout-rehearsal.json)
+```

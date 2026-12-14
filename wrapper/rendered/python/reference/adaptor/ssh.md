@@ -11,4 +11,6 @@ Use SSH for qualified live tmsh list commands. The driver verifies stored host
 keys and records first-seen keys in `known_hosts`. The REST utility carrier
 requires a POST, which the native transport currently blocks.
 
-[Complete tmsh virtual-server script](../../../python-reference/tmsh/topics/ltm/ltm_virtual.html)
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`.
+
+<!-- example: tmsh Python -->

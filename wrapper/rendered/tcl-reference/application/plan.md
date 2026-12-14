@@ -12,4 +12,8 @@ Pass a [release dictionary](release.md). The result identifies the application
 and its blue and green revisions. `stages` contains ordered allocations and
 estate steps. This command builds the plan in memory.
 
-[Complete Tcl release script and input](../estate-deployment.md#plan-a-bluegreen-or-canary-release).
+<!-- example: source wrapper/examples/tcl_plan.tcl -->
+
+```sh
+tclsh9.0 wrapper/examples/tcl_plan.tcl application_plan docs/design/f5/examples/checkout-two-site-release.json
+```

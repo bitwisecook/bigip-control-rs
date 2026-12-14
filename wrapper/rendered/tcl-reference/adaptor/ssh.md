@@ -7,7 +7,9 @@ Create a `TMSH` driver with `host`, `username`, `password` and
 host keys and records first-seen keys in the supplied store. The writer is
 the configured host.
 
-[Complete driver script](../tmsh/topics/ltm/ltm_virtual.html)
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`.
+
+<!-- example: tmsh Tcl -->
 
 The adaptor uses fixed list commands for supported projections. For a live
 tmsh read, select SSH. The `TMSH new options rest` form selects the REST utility carrier. It requires a POST, which the

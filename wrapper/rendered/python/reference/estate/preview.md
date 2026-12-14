@@ -7,7 +7,11 @@
 Use the versioned binding with an estate manifest and optional observed
 identities and values.
 
-[Complete script and inputs](../../estate-deployment.md)
+<!-- example: source wrapper/examples/python_estate.py -->
+
+```sh
+python3 wrapper/examples/python_estate.py plan docs/design/f5/examples/checkout-rehearsal.json
+```
 
 The result envelope carries dependency-ordered steps. Each has an object ID,
 prerequisites, proposed action, activation flag and optional reason.

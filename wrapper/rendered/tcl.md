@@ -56,7 +56,9 @@ constructor. The caller owns a supplied instance. `Bridge new` uses the
 native extension. Pass an executable explicitly to use the standalone
 JSON bridge.
 
-[Complete shared bridge script](../examples/tcl_plan.tcl)
+<!-- example: source wrapper/examples/tcl_plan.tcl -->
+
+[Download this script](../examples/tcl_plan.tcl).
 
 `$bridge invoke request` accepts one JSON protocol request and returns its
 JSON response. Use it with an existing JSON protocol document. Typed

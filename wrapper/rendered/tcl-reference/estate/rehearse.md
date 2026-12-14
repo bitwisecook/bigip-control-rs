@@ -17,4 +17,11 @@ The response contains the transaction `mode`, optional `failure`,
 `pending` objects, a `writes` trace, and the final `observed` states.
 Rehearsal uses an isolated fixture.
 
-[Complete script and inputs](../estate-deployment.md#rehearse-apply-and-rollback).
+<!-- example: source wrapper/examples/tcl_plan.tcl -->
+
+```sh
+fixture=$(mktemp)
+trap 'rm -f "$fixture"' EXIT
+jq '.reject = .manifest.publication' docs/design/f5/examples/checkout-rehearsal.json > "$fixture"
+tclsh9.0 wrapper/examples/tcl_plan.tcl estate_rehearse "$fixture"
+```

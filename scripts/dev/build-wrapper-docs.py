@@ -15,6 +15,7 @@ import tomllib
 import zipfile
 from urllib.parse import quote, unquote, urlsplit
 
+import render_rest_usage
 import render_tcl_reference
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,7 +43,11 @@ EXAMPLE_FILES = {
         *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "wrapper/go").glob("*.go"))
           if not path.name.endswith("_test.go")),
     ),
-    "python": ("wrapper/examples/python_estate.py", "wrapper/examples/python_layers.py", "wrapper/examples/checkout.scf"),
+    "python": (
+        "wrapper/examples/python_estate.py", "wrapper/examples/python_layers.py",
+        "wrapper/examples/python_observe.py", "wrapper/examples/python_rollout.py",
+        "wrapper/examples/checkout.scf",
+    ),
 }
 ESTATE_FIXTURES = tuple(f"docs/design/f5/examples/{name}" for name in (
     "checkout.scf", "checkout-estate.json", "checkout-rehearsal.json", "checkout-two-site-release.json",
@@ -60,6 +65,11 @@ img {{ max-width: 100%; height: auto; }}
 code {{ font-size: .9em; }} table {{ border-collapse: collapse; display: block; overflow: auto; }}
 td, th {{ border: 1px solid GrayText; padding: .35rem .65rem; text-align: left; }}
 """.replace("{{", "{").replace("}}", "}")
+EXAMPLE = re.compile(r"^<!-- example: (source|rest|observe|tmsh) (\S+) -->$", re.MULTILINE)
+SOURCE_LANGUAGES = {
+    ".c": "c", ".cpp": "cpp", ".go": "go", ".java": "java", ".mjs": "javascript",
+    ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust", ".tcl": "tcl",
+}
 LINK = re.compile(r'\b(href|src)="([^"]+)"')
 
 
@@ -67,10 +77,36 @@ def relative(path, start):
     return Path(os.path.relpath(path, start)).as_posix()
 
 
+def example_blocks(path, source):
+    """Expand example directives into visible, copyable code blocks."""
+    def expand(match):
+        kind, target = match.groups()
+        if kind == "source":
+            script = (ROOT / target).resolve()
+            if not script.is_relative_to(ROOT) or not script.is_file() or script.suffix not in SOURCE_LANGUAGES:
+                raise ValueError(f"{path}: invalid example source {target}")
+            language = SOURCE_LANGUAGES[script.suffix]
+            program = script.read_text(encoding="utf-8")
+        elif target not in REFERENCE_LANGUAGES:
+            raise ValueError(f"{path}: unsupported example language {target}")
+        else:
+            language = target.lower()
+            if kind == "rest":
+                _, _, programs = render_rest_usage.example_programs(render_rest_usage.VIRTUAL, "GET")
+            else:
+                programs = render_tcl_reference.read_programs(
+                    "virtual", "destination pool", ssh=kind == "tmsh",
+                )
+            program = programs[target]
+        return f"```{language}\n{program.rstrip()}\n```"
+
+    return EXAMPLE.sub(expand, source)
+
+
 def convert(path, destination, resources, ref):
     source = path.read_text(encoding="utf-8")
     html = subprocess.run(
-        ["pandoc", "-f", "gfm", "-t", "html5"], input=source, text=True,
+        ["pandoc", "-f", "gfm", "-t", "html5"], input=example_blocks(path, source), text=True,
         check=True, stdout=subprocess.PIPE,
     ).stdout
 
