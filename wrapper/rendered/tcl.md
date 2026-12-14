@@ -4,6 +4,15 @@
 
 [Manual index](../README.md) · [Source](../tcl/bigip.man)
 
+## Reference manuals
+
+- [iControl REST routes and methods](tcl-reference/rest/index.html)
+- [tmsh commands and topics](tcl-reference/tmsh/index.html)
+- [Managed BIG-IP objects](tcl-reference/objects/index.html)
+- [Adaptor and drivers](tcl-reference/adaptor/index.md)
+- [Estate previews and transactions](tcl-reference/estate/index.md)
+- [Application releases](tcl-reference/application/index.md)
+
 ## Synopsis
 
 - package require **Tcl 8.6**

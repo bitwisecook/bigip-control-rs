@@ -15,6 +15,8 @@ import tomllib
 import zipfile
 from urllib.parse import quote, unquote, urlsplit
 
+import render_tcl_reference
+
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 SITE = "https://bitwisecook.github.io/bigip-control-rs/"
@@ -24,7 +26,7 @@ MANUALS = {
     "go": ("wrapper/rendered/go.html", "wrapper/rendered/go"),
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
     "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
-    "tcl": ("wrapper/rendered/tcl.html",),
+    "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference"),
     "ruby": ("wrapper/rendered/ruby.html", "wrapper/rendered/ruby"),
     "java": ("wrapper/rendered/java.html", "wrapper/rendered/java"),
     "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript"),
@@ -114,10 +116,18 @@ def build(out, ref, rustdoc):
         dest.write_text(PAGE.format(title=title, body=html,
                                     css=relative(out / "style.css", dest.parent),
                                     home=relative(out / "index.html", dest.parent)))
+    def reference_page(path, title, body):
+        dest = out / "wrapper/rendered/tcl-reference" / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(PAGE.format(title=escape(title), body=body,
+                                    css=relative(out / "style.css", dest.parent),
+                                    home=relative(out / "index.html", dest.parent)))
+
+    reference_count = render_tcl_reference.render(ROOT, reference_page)
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True)
-    print(f"Rendered {len(pages)} documentation pages into {out}")
+    print(f"Rendered {len(pages)} manual pages and {reference_count} Tcl reference pages into {out}")
 
 
 def pack_manuals(site, out):

@@ -1,0 +1,13 @@
+# Tcl release and stage schema
+
+[Tcl applications](index.md) · [Two-site release fixture](../../../../docs/design/f5/examples/checkout-two-site-release.json)
+
+A release dictionary contains `topology`, `blue_revision`, `green_revision`,
+`ingress` and `rollout`. The topology is an estate manifest. Each ingress
+entry names a site listener and its blue and green targets. The rollout
+strategy is `blue_green` or `canary`. For canary, provide ordered stage
+dictionaries containing green weights in basis points for every ingress.
+
+A planned stage contains `stage`, `promotion`, `estate_revision`,
+`allocations` and `steps`. An allocation identifies its ingress and before
+and after target weights. A weight of 10000 represents all of the traffic.
