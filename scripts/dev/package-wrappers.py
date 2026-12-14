@@ -244,11 +244,13 @@ def ruby_package(package, scratch, env):
     source = scratch / "gem-source"
     shutil.copytree(WRAPPER / "ruby", source)
     shutil.copy(ROOT / "LICENSE", source)
+    for path in (source / "LICENSE", source / "README.rdoc", source / "lib/bigip.rb"):
+        path.chmod(0o644)
     gem = package / f"bigip-control-{VERSION}.gem"
     run("gem", "build", "--strict", "bigip-control.gemspec", "--output", gem, cwd=source,
         env=dict(env, BIGIP_CONTROL_VERSION=VERSION))
     home = scratch / "gem-home"
-    run("gem", "install", "--local", "--ignore-dependencies", "--no-document", "--install-dir", home, gem)
+    run("gem", "install", "--local", "--ignore-dependencies", "--no-document", "--install-dir", home, gem, env=env)
     code = ('require "bigip"; request = JSON.parse(STDIN.read); '
             'puts JSON.generate({version: 1, result: BigIP::Client.new.invoke(request["operation"], request["input"])})')
     assert_response(run("ruby", "-e", code, capture=True, input=REQUEST,
