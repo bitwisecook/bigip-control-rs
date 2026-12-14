@@ -14,7 +14,7 @@ import tomllib
 from urllib.parse import urldefrag, urljoin
 
 import render_rest_usage as usage
-from manual_examples import REST_ENV, go_program, go_read, python_driver, tcl_read
+from manual_examples import REST_ENV, example_block, go_program, go_read, python_driver, tcl_read
 
 TMSH = "https://clouddocs.f5.com/cli/tmsh-reference/latest/"
 TMSH_READS = {
@@ -65,10 +65,6 @@ def identifier(value):
     return f"{name}-{sha256(value.encode()).hexdigest()[:10]}"
 
 
-def example_block(language, code):
-    return f'<h3 id="{language.lower()}">{language}</h3><pre><code>{escape(code)}</code></pre>'
-
-
 def identity_examples(kind, authority="east"):
     return {
         "Tcl": f"dict create authority {authority} partition Common kind {kind} name /Common/example",
@@ -99,7 +95,6 @@ def python_read_program(kind, fields, *, ssh):
         f'obj = appliance.{method}("/Common/example")\n'
         + "".join(properties.get(field, f"print(obj.{field})\n") for field in fields.split())
     )
-
 
 
 def read_programs(kind, fields, *, ssh):
@@ -185,7 +180,10 @@ def render_rest(root, page, language):
                 body += "<h2>Virtual server properties</h2>" + usage.properties(rows, virtual["fields"]) + property_links
             elif not rows:
                 body += "<p>The collected vendor references do not provide a property table for this route.</p>"
-            page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html")
+            api = None
+            if language == "Python" and method in {"GET", "HEAD", "OPTIONS"}:
+                api = (f"Python API for Route.{method.lower()}", "f5orchestrator.rest.Route", method.lower())
+            page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html", api)
     for group, routes in sorted(groups.items()):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
     body = (
@@ -214,7 +212,11 @@ def render_tmsh(root, page, language):
             )
         else:
             body += "<p>Binding availability: reference only.</p>"
-        page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html")
+        api = None
+        if language == "Python" and title in TMSH_READS:
+            member, _ = PYTHON_OBJECTS[kind]
+            api = (f"Python API for Adaptor.{member}", "f5orchestrator.adaptor.Adaptor", member)
+        page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
     page(
@@ -280,7 +282,14 @@ def render_objects(root, page, language):
                     "Go": go_program(f"result := {identities['Go']}"),
                 }[language])
             )
-        page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html")
+        api = None
+        if language == "Python":
+            managed_class = {
+                "monitor": "ManagedMonitor", "pool": "ManagedPool", "rule": "ManagedRule",
+                "virtual": "ManagedVirtualServer", "dns_pool": "ManagedDnsPool", "wide_ip": "ManagedWideIp",
+            }.get(kind, "ManagedObject")
+            api = (f"Python API for {managed_class}", f"f5orchestrator.adaptor.{managed_class}", None)
+        page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html", api)
     page(
         "objects/index.html", "Managed BIG-IP objects",
         listing(link(f"{kind.replace('_', '-')}.html", row[0]) for kind, row in OBJECTS.items()),
@@ -291,9 +300,9 @@ def render_objects(root, page, language):
 def render(root, language, write):
     count = 0
 
-    def page(path, title, body, parent):
+    def page(path, title, body, parent, api=None):
         nonlocal count
-        write(path, title, f'<p>{link(parent, "Reference index")}</p><h1>{escape(title)}</h1>{body}')
+        write(path, title, f'<p>{link(parent, "Reference index")}</p><h1>{escape(title)}</h1>{body}', api)
         count += 1
 
     page(

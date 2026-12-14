@@ -2,9 +2,37 @@
 
 """Entrypoints for generated, single-language manual examples."""
 
+from functools import lru_cache
+from html import escape
 from textwrap import indent
 
+try:
+    from pygments import highlight
+    from pygments.formatters import HtmlFormatter
+    from pygments.lexers import get_lexer_by_name
+except ImportError:
+    highlight = None
+
 REST_ENV = "Set BIGIP_HOST and BIGIP_USERNAME to the management host and account, and BIGIP_PASSWORD to its password."
+
+
+def example_styles():
+    if highlight is None:
+        return ""
+    light = HtmlFormatter(style="default").get_style_defs(".catalogue-code")
+    dark = HtmlFormatter(style="native").get_style_defs(".catalogue-code")
+    return f"{light}\n@media (prefers-color-scheme: dark) {{\n{dark}\n}}\n"
+
+
+@lru_cache(maxsize=256)
+def example_block(language, program):
+    name = language.lower()
+    code = (
+        highlight(program, get_lexer_by_name(name, stripnl=False), HtmlFormatter(cssclass="catalogue-code"))
+        if highlight is not None
+        else f"<pre><code>{escape(program)}</code></pre>"
+    )
+    return f'<h3 id="{name}">{language}</h3>{code}'
 
 
 def go_program(body, *, connection=False):

@@ -5,26 +5,32 @@
 """Render the existing language manuals into a portable GitHub Pages site."""
 
 import argparse
+from functools import cache
 from html import escape, unescape
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import tomllib
 import zipfile
 from urllib.parse import quote, unquote, urlsplit
 
+from manual_examples import example_styles
 import render_rest_usage
 import render_tcl_reference
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 SITE = "https://bitwisecook.github.io/bigip-control-rs/"
+PYTHON_SOURCE = ROOT / "wrapper/python/docs"
+PYTHON_MANUAL = "python-api"
 REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
 MANUALS = {
     "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "rustdoc"),
-    "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", "wrapper/rendered/python-reference"),
+    "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", "wrapper/rendered/python-reference", PYTHON_MANUAL),
     "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", "wrapper/rendered/go-reference"),
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
     "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
@@ -46,6 +52,7 @@ EXAMPLE_FILES = {
     "python": (
         "wrapper/examples/python_estate.py", "wrapper/examples/python_layers.py",
         "wrapper/examples/python_observe.py", "wrapper/examples/python_rollout.py",
+        "wrapper/examples/python_typed_deploy.py",
         "wrapper/examples/checkout.scf",
     ),
 }
@@ -153,7 +160,40 @@ def check_coverage():
         raise SystemExit(f"Update binding operation coverage for: {', '.join(sorted(operations ^ documented_operations))}")
 
 
-def build(out, ref, rustdoc):
+def pandoc_example_styles():
+    with TemporaryDirectory(prefix="bigip-pandoc-") as directory:
+        template = Path(directory) / "highlight.html"
+        template.write_text("$highlighting-css$\n")
+
+        def stylesheet(theme):
+            return subprocess.run(
+                ["pandoc", "-f", "gfm", "-t", "html5", "--metadata=title:Examples",
+                 f"--template={template}", f"--highlight-style={theme}"],
+                input="```python\nprint('example')\n```\n", text=True, check=True, stdout=subprocess.PIPE,
+            ).stdout
+
+        return stylesheet("pygments") + "\n@media (prefers-color-scheme: dark) {\n" + stylesheet("breezedark") + "\n}\n"
+
+
+@cache
+def check_python_target(target, anchor):
+    if not target.is_file() or (anchor and f'id="{anchor}"' not in target.read_text()):
+        raise SystemExit(f"Python API reference is missing {target.name}{'#' + anchor if anchor else ''}")
+
+
+def build_python_manual(out):
+    with TemporaryDirectory(prefix="bigip-sphinx-") as directory:
+        staging = Path(directory)
+        sources = staging / "sources"
+        shutil.copytree(PYTHON_SOURCE, sources)
+        subprocess.run(
+            [sys.executable, "-m", "sphinx", "-W", "-b", "html", "-d", str(staging / "doctrees"),
+             "-D", "bigip_manual_root=../", str(sources), str(out / PYTHON_MANUAL)],
+            check=True,
+        )
+
+
+def build(out, ref, rustdoc, python_docs):
     check_coverage()
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the wrapper manuals (make docs)")
@@ -169,11 +209,19 @@ def build(out, ref, rustdoc):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
     resources = pages | assets
-    (out / "style.css").write_text(CSS)
+    if python_docs:
+        build_python_manual(out)
+        resources[PYTHON_SOURCE / "index.rst"] = out / PYTHON_MANUAL / "index.html"
+    else:
+        resources[PYTHON_SOURCE / "index.rst"] = pages[ROOT / "wrapper/rendered/python.md"]
+    (out / "style.css").write_text(CSS + pandoc_example_styles() + example_styles())
     (out / ".nojekyll").touch()
     for path, dest in pages.items():
         dest.parent.mkdir(parents=True, exist_ok=True)
         title, html = convert(path, dest, resources, ref)
+        if python_docs and path == ROOT / "wrapper/rendered/python.md":
+            html = html.replace("</h1>", '</h1><p><a href="../../python-api/index.html">'
+                                'Python API reference and search (Sphinx)</a></p>', 1)
         if rustdoc and path.name == "rust.md":
             html += '<p><a href="../../rustdoc/tcl_bigip_rest/index.html">Generated Rust API documentation</a></p>'
         dest.write_text(PAGE.format(title=title, body=html,
@@ -182,8 +230,15 @@ def build(out, ref, rustdoc):
     def render_reference(language):
         location = out / f"wrapper/rendered/{language.lower()}-reference"
 
-        def reference_page(path, title, body):
+        def reference_page(path, title, body, api=None):
             dest = location / path
+            if api and python_docs:
+                label, symbol, member = api
+                target = out / PYTHON_MANUAL / "api" / f"{symbol}.html"
+                anchor = f"{symbol}.{member}" if member else ""
+                check_python_target(target, anchor)
+                fragment = f"#{anchor}" if anchor else ""
+                body += f'<p><a href="{relative(target, dest.parent)}{fragment}">{escape(label)}</a></p>'
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(PAGE.format(title=escape(title), body=body,
                                         css=relative(out / "style.css", dest.parent),
@@ -198,13 +253,15 @@ def build(out, ref, rustdoc):
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
-def pack_manuals(site, out):
+def pack_manuals(site, out, python_docs):
     out.mkdir(parents=True, exist_ok=True)
     downloads = site / "downloads"
     downloads.mkdir(exist_ok=True)
     links = []
     for language, entries in MANUALS.items():
-        first = entries[0]
+        if language == "python" and not python_docs:
+            entries = tuple(entry for entry in entries if entry != PYTHON_MANUAL)
+        first = f"{PYTHON_MANUAL}/index.html" if language == "python" and python_docs else entries[0]
         paths = {site / "style.css"}
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
@@ -255,7 +312,8 @@ if __name__ == "__main__":
     parser.add_argument("--ref", default="main")
     parser.add_argument("--rustdoc", action="store_true")
     parser.add_argument("--packs", type=Path)
+    parser.add_argument("--python-docs", action="store_true")
     args = parser.parse_args()
-    build(args.out.resolve(), args.ref, args.rustdoc)
+    build(args.out.resolve(), args.ref, args.rustdoc, args.python_docs)
     if args.packs:
-        pack_manuals(args.out.resolve(), args.packs.resolve())
+        pack_manuals(args.out.resolve(), args.packs.resolve(), args.python_docs)

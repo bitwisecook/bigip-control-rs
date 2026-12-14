@@ -86,12 +86,29 @@ use the Rust library in-process.
 
 ## Build the manuals
 
-Install Pandoc and run `make docs`. Open `dist/pages/index.html` in a
-browser. Run `make docs-native` to add generated Rustdoc. Both targets write
-a ZIP manual pack for each language under `dist/`. CI uploads those packs
-and an archive of the complete site. The main branch publishes the site
-when **Settings → Pages → Source** is set to **GitHub Actions**.
-[GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/).
+Install Pandoc and run `make docs` to build the guides and catalogues.
+Open `dist/pages/index.html` in a browser. To build the same site as CI,
+also generate Rustdoc and the Sphinx reference against the Python binding:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
+make setup
+maturin develop --locked --manifest-path wrapper/python/Cargo.toml
+make docs-native
+```
+
+Open `dist/pages/python-api/index.html` for the Python API signatures,
+class and member links, and search. Sphinx reads the reStructuredText
+manual and imports the installed PyO3 module for autodoc. The generated
+route and object catalogues link to those API entries. Code examples use
+Sphinx, Pandoc or Pygments highlighting where available.
+
+Both targets write a ZIP manual pack for each language under `dist/`.
+CI uploads those packs and an archive of the complete site. The main
+branch publishes the site when **Settings → Pages → Source** is set to
+**GitHub Actions**. [GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/).
 See the [manual index](../wrapper/README.md) for all language entries.
 
 The stack diagram is checked in as SVG for browsers and offline manual packs.

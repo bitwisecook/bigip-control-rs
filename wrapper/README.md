@@ -17,7 +17,7 @@ member anchors where the binding exposes them. See the
 | Language | Rendered manual | Documentation source | Runnable example |
 | --- | --- | --- | --- |
 | Rust | [Rust binding](rendered/rust.md) | [Rustdoc](../rust/tcl-bigip-rest/src/bindings.rs) | [Example](examples/README.md#rust) |
-| Python | [Python binding](rendered/python.md) | [Sphinx](python/docs/index.rst) | [Example](examples/README.md#python) |
+| Python | [Python binding](python/docs/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/wrapper/python/docs/index.rst) | [Example](examples/README.md#python) |
 | Go | [Go binding](rendered/go.md) | [Package documentation](go/doc.go) | [Example](examples/README.md#go) |
 | C | [C binding](rendered/c.md) | [Doxygen](c/manual.dox) | [Example](examples/README.md#c-c11) |
 | C++ | [C++ binding](rendered/cpp.md) | [Doxygen](cpp/manual.dox) | [Example](examples/README.md#c-c17) |

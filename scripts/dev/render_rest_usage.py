@@ -6,7 +6,7 @@
 from html import escape
 import json
 
-from manual_examples import REST_ENV, go_read, python_driver, tcl_read
+from manual_examples import REST_ENV, example_block, go_read, python_driver, tcl_read
 
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -30,10 +30,6 @@ COLLECTION_FIELDS = {
     "startIndex": ("integer", "Index of the first returned item, when supplied."),
     "itemsPerPage": ("integer", "Reported page size, when supplied."),
 }
-
-
-def code(language, example):
-    return f'<h3 id="{language.lower()}">{language}</h3><pre><code>{escape(example)}</code></pre>'
 
 
 def response_table(fields):
@@ -110,4 +106,4 @@ def examples(path, method, language):
             "<p><code>$select</code> projects the named item fields. <code>$top</code> limits "
             "the page. This example reads one page. BIG-IP can omit fields from individual items.</p>"
         )
-    return body + code(language, programs[language])
+    return body + example_block(language, programs[language])

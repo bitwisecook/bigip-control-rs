@@ -10,7 +10,7 @@ as input to any binding.
 | Language | Native documentation tool | Entry point and member links |
 | --- | --- | --- |
 | Rust | `cargo doc --locked --manifest-path Cargo.toml -p tcl-bigip-rest --no-deps` | `target/doc/tcl_bigip_rest/index.html`, with separate items and Rustdoc anchors such as `estate/struct.Plan.html#method.build`. |
-| Python | Sphinx autosummary and autodoc | `index.html`, with a page per public symbol such as `api/f5orchestrator.Graph.html#f5orchestrator.Graph.pool_links`. |
+| Python | Sphinx autosummary and autodoc | [Published Sphinx manual](https://bitwisecook.github.io/bigip-control-rs/python-api/index.html), with a page per public symbol and member anchors such as `api/f5orchestrator.Graph.html#f5orchestrator.Graph.pool_links`. |
 | Go | `cd wrapper/go && go doc -all .` | Use `go doc Client.Invoke` for a method. `go test ./...` checks the native examples. |
 | C and C++ | `cd wrapper && doxygen c/Doxyfile` | `doxygen-output/html/index.html` and `cpp_binding.html`. The header and namespace pages link functions and enumerators. |
 | Tcl | Tcllib doctools | Use `html` for browser links or `nroff` for the package manpage. |
@@ -48,7 +48,8 @@ manual destroy
 
 ## Build the Rust API reference
 
-Build the whole Pages manual with Rustdoc and per-language ZIPs.
+Build the whole Pages manual with Rustdoc, the Python Sphinx reference and
+per-language ZIPs. [Build prerequisites](../../docs/build-wrappers.md#build-the-manuals).
 
 ```sh
 make docs-native

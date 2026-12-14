@@ -20,10 +20,12 @@ class Response:
     content: bytes
 
     def json(self) -> object:
+        """Decode the response body as a Python JSON value."""
         return json.loads(self.content)
 
     @property
     def text(self) -> str:
+        """Decode the response body as UTF-8 text."""
         return self.content.decode("utf-8")
 
 
@@ -69,9 +71,11 @@ class Route:
         return self._inspect("GET", parameters, options)
 
     def head(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> Response:
+        """Read the response headers for a bound route."""
         return self._inspect("HEAD", parameters, query or {})
 
     def options(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> Response:
+        """Inspect the methods the appliance advertises for a bound route."""
         return self._inspect("OPTIONS", parameters, query or {})
 
 

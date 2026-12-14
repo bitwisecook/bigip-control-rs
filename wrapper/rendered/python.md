@@ -1,10 +1,10 @@
-# BIG-IP Python bindings
+# BIG-IP Python management guide
 
 [Managed adaptor](python/adaptor.md) · [API and driver coverage](coverage.md) · [Preview and rehearse an estate](python/estate-deployment.md)
 
 [Manual index](../README.md) · [Source](../python/docs/index.rst)
 
-Build the PyO3 wheel with `maturin develop --manifest-path wrapper/python/Cargo.toml`. In that environment run `sphinx-build -b html wrapper/python/docs /tmp/bigip-python-manual`.
+[Build the Sphinx reference locally](native-tools.md#python).
 
 ```python
 import sys
