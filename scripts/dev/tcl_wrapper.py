@@ -103,7 +103,7 @@ def build(root, out, env, *, release=False):
     if configured_target and configured_target != host:
         flags.extend(("--target", host))
     target = Path(native_env["CARGO_TARGET_DIR"])
-    command = ["cargo", "rustc", "--locked", "-p", "bigip-control-tcl", *flags,
+    command = ["cargo", "rustc", "--color", "never", "--locked", "-p", "bigip-control-tcl", *flags,
                "--", "--print=native-static-libs"]
     output = subprocess.run(command, cwd=root, env=native_env, text=True,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
