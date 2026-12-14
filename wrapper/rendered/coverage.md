@@ -24,7 +24,7 @@ level you need before using an endpoint in an estate plan.
 | [managed](../../rust/tcl-bigip-rest/src/managed.rs) | Backend-neutral observations, monitor policies and connection reads | All bindings can parse a monitor policy. Python, Go and Tcl expose observations with selectable drivers. |
 | [objects](../../rust/tcl-bigip-rest/src/objects.rs) | Object kind to native CRUD route mapping | Rust-specific. |
 | [profile](../../rust/tcl-bigip-rest/src/profile.rs) | Timing and connection statistics, log replay and source-mapped bytecode | All bindings can replay captures and disassemble bytecode. Native timing and connection statistics are Rust-specific. |
-| [routes](../../rust/tcl-bigip-rest/src/routes.rs) | Versioned endpoint catalogue, route binding and inspection | The [catalogue](../../rust/tcl-bigip-rest/data/v21-routes.json) is readable as JSON. Route inspection is Rust-specific. |
+| [routes](../../rust/tcl-bigip-rest/src/routes.rs) | Versioned endpoint catalogue, route binding and inspection | The [catalogue](../../rust/tcl-bigip-rest/data/v21-routes.json) is readable as JSON. Rust, Tcl, Go and Python can inspect catalogued routes using GET, HEAD and OPTIONS. |
 | [ssh](../../rust/tcl-bigip-rest/src/ssh.rs) | SSH and SFTP carrier | Python, Go and Tcl can select the SSH read carrier. |
 | [transport](../../rust/tcl-bigip-rest/src/transport.rs) | HTTPS transport, credentials and delivery evidence | Python's REST connection options select the HTTPS transport. |
 

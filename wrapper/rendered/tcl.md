@@ -10,6 +10,7 @@
 - [tmsh commands and topics](tcl-reference/tmsh/index.html)
 - [Managed BIG-IP objects](tcl-reference/objects/index.html)
 - [Adaptor and drivers](tcl-reference/adaptor/index.md)
+- [Inspect an individual REST route](tcl-reference/adaptor/rest-inspect.md)
 - [Estate previews and transactions](tcl-reference/estate/index.md)
 - [Application releases](tcl-reference/application/index.md)
 

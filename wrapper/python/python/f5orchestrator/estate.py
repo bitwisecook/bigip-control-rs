@@ -154,3 +154,28 @@ def preview_with_drivers(
             "drivers": {authority: _driver(driver) for authority, driver in connections.items()},
         },
     ))
+
+
+class RESTResponse(TypedDict):
+    status: int
+    headers: list[list[str]]
+    encoding: Literal["json", "text", "base64"]
+    body: object
+
+
+def inspect_rest(
+    driver: drivers.IControlRest,
+    method: Literal["GET", "HEAD", "OPTIONS"],
+    route: str,
+    *,
+    parameters: Sequence[str] = (),
+    query: Mapping[str, str] | None = None,
+) -> RESTResponse:
+    """Read a catalogued route and retain its native response."""
+    return cast(RESTResponse, _request("rest_inspect", {
+        "driver": _driver(driver),
+        "method": method,
+        "route": route,
+        "parameters": list(parameters),
+        "query": dict(query or {}),
+    }))

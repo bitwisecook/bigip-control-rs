@@ -65,6 +65,42 @@ impl From<ArchiveFormat> for Format {
     }
 }
 
+impl ReadConnection {
+    /// Connect to the REST origin and establish the appliance identity.
+    ///
+    /// # Errors
+    /// Rejects invalid REST options and failures to identify the connected peer.
+    pub(crate) fn rest_appliance(&self) -> Result<NativeAppliance, ReadError> {
+        let Self::Rest {
+            host,
+            username,
+            password,
+            port,
+            verify_tls,
+            timeout_seconds,
+            ..
+        } = self
+        else {
+            return Err(ReadError::Driver("expected a REST connection".into()));
+        };
+        if !timeout_seconds.is_finite() || *timeout_seconds <= 0.0 {
+            return Err(ReadError::Driver(
+                "timeout must be a positive finite number".into(),
+            ));
+        }
+        Ok(NativeAppliance::basic(&BasicConnection {
+            host,
+            port: *port,
+            username,
+            password,
+            verify_tls: *verify_tls,
+            timeout_seconds: *timeout_seconds,
+        })
+        .map_err(crate::appliance::Error::from)?
+        .identify()?)
+    }
+}
+
 fn https_port() -> u16 {
     443
 }
@@ -109,30 +145,8 @@ impl ReadSession {
                     writer: None,
                 })
             }
-            ReadConnection::Rest {
-                host,
-                username,
-                password,
-                port,
-                verify_tls,
-                timeout_seconds,
-                tmsh,
-            } => {
-                if !timeout_seconds.is_finite() || timeout_seconds <= 0.0 {
-                    return Err(ReadError::Driver(
-                        "timeout must be a positive finite number".into(),
-                    ));
-                }
-                let session = NativeAppliance::basic(&BasicConnection {
-                    host: &host,
-                    port,
-                    username: &username,
-                    password: &password,
-                    verify_tls,
-                    timeout_seconds,
-                })
-                .map_err(crate::appliance::Error::from)?
-                .identify()?;
+            options @ ReadConnection::Rest { tmsh, .. } => {
+                let session = options.rest_appliance()?;
                 let writer = session
                     .identity()
                     .ok_or_else(|| ReadError::Driver("device identity was not established".into()))?

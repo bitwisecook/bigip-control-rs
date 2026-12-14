@@ -3,7 +3,10 @@
 
 package bigip
 
-import "context"
+import (
+	"context"
+	"encoding/json"
+)
 
 // RehearsalInput describes an isolated estate transaction and its baseline.
 type RehearsalInput struct {
@@ -119,5 +122,31 @@ type ConnectedPreview struct {
 func (client Client) PreviewEstateWithDrivers(ctx context.Context, input ConnectedEstateInput) (ConnectedPreview, error) {
 	var result ConnectedPreview
 	err := client.Invoke(ctx, "estate_preview_drivers", input, &result)
+	return result, err
+}
+
+// RESTInspection selects a catalogued REST route and its immutable inputs.
+// Method is GET, HEAD or OPTIONS. Parameters bind template segments in order.
+type RESTInspection struct {
+	Driver     ReadDriver        `json:"driver"`
+	Method     string            `json:"method"`
+	Route      string            `json:"route"`
+	Parameters []string          `json:"parameters,omitempty"`
+	Query      map[string]string `json:"query,omitempty"`
+}
+
+// RESTResponse preserves the native status and repeated headers.
+// Body is a JSON value, UTF-8 string or base64 string, as indicated by Encoding.
+type RESTResponse struct {
+	Status   uint16          `json:"status"`
+	Headers  [][2]string     `json:"headers"`
+	Encoding string          `json:"encoding"`
+	Body     json.RawMessage `json:"body"`
+}
+
+// InspectREST sends a read-only request to a catalogued REST endpoint.
+func (client Client) InspectREST(ctx context.Context, input RESTInspection) (RESTResponse, error) {
+	var result RESTResponse
+	err := client.Invoke(ctx, "rest_inspect", input, &result)
 	return result, err
 }

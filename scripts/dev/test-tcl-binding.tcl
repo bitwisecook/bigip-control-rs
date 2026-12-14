@@ -130,3 +130,9 @@ if {[llength [dict get $preview diagnostics]] != 3 ||
     error "connected preview did not block publication: $preview"
 }
 puts "Verified Tcl operations, managed reads and estate compensation"
+
+set rest [dict create kind rest host test.invalid username reader password fixture]
+if {![catch {::bigip::rest_inspect [dict create driver $rest method POST route /mgmt/tm/ltm/virtual]} message options] ||
+    [dict get $options -errorcode] ne {BIGIP invalid_request}} {
+    error "REST inspection accepted a mutation"
+}

@@ -60,7 +60,7 @@ struct ReplayInput {
     newest_first: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 struct Failure {
     code: &'static str,
     message: String,
@@ -120,6 +120,8 @@ fn dispatch(request: Request) -> Result<Value, Failure> {
         }
         #[cfg(not(target_family = "wasm"))]
         "managed_observe" => native::observe(request.input),
+        #[cfg(not(target_family = "wasm"))]
+        "rest_inspect" => native::inspect(request.input),
         #[cfg(not(target_family = "wasm"))]
         "estate_preview_drivers" => native::preview(request.input),
         "estate_rehearse" => {

@@ -17,3 +17,18 @@ client = adaptor.Adaptor(driver=config)
 ```
 
 [Observe a projection](observe.md) · [Preview an estate with drivers](../estate/preview-with-drivers.md)
+
+## Inspect a catalogued route
+
+```python
+from f5orchestrator import drivers, estate
+
+driver = drivers.IControlRest("ltm.example.net", "reader", password)
+reply = estate.inspect_rest(driver, "GET", "/mgmt/tm/ltm/virtual",
+                            query={"$select": "name,partition,destination,pool", "$top": "10"})
+```
+
+The result preserves the native HTTP status, repeated header pairs and
+body. Inspect the status and the response document. Use `parameters`
+for ordered template substitutions. GET, HEAD and OPTIONS are supported.
+[REST routes and methods](../../../tcl-reference/rest/index.html)

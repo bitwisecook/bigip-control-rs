@@ -60,6 +60,7 @@ API reference
    f5orchestrator.estate.RehearsalResult
    f5orchestrator.estate.preview_with_drivers
    f5orchestrator.estate.rehearse
+   f5orchestrator.estate.inspect_rest
 
 Examples
 --------

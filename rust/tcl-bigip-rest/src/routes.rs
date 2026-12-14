@@ -229,7 +229,8 @@ impl EndpointPath {
 }
 
 /// Native requests for inspecting a catalogued route.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+#[serde(rename_all = "UPPERCASE")]
 pub enum InspectMethod {
     Get,
     Head,

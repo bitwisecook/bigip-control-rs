@@ -148,3 +148,20 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 		t.Fatalf("connected preview = %+v, %v", preview, err)
 	}
 }
+
+func TestRESTInspectRejectsMutationBeforeConnecting(t *testing.T) {
+	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
+	if bridge == "" {
+		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
+	}
+	client := Client{Executable: bridge}
+	_, err := client.InspectREST(context.Background(), RESTInspection{
+		Driver: ReadDriver{Kind: RESTDriver, Host: "test.invalid", Username: "reader", Password: "fixture"},
+		Method: "POST",
+		Route:  "/mgmt/tm/ltm/virtual",
+	})
+	rejection, ok := err.(*APIError)
+	if !ok || rejection.Code != "invalid_request" {
+		t.Fatalf("inspect POST = %v", err)
+	}
+}

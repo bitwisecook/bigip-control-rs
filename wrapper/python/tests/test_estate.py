@@ -51,3 +51,8 @@ class EstateTests(unittest.TestCase):
         )
         self.assertEqual(len(result["diagnostics"]), 3)
         self.assertEqual(result["steps"][-1]["action"], "blocked")
+
+    def test_native_rest_inspection_rejects_writes_before_connecting(self):
+        driver = drivers.IControlRest("test.invalid", "reader", "fixture")
+        with self.assertRaisesRegex(RuntimeError, "unknown variant"):
+            estate.inspect_rest(driver, "POST", "/mgmt/tm/ltm/virtual")

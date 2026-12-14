@@ -4,12 +4,16 @@
 """Render shared reference pages from the public endpoint and topic inventories."""
 
 from collections import defaultdict
+import gzip
 from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
 import re
-from urllib.parse import urljoin
+import tomllib
+from urllib.parse import urldefrag, urljoin
+
+import render_rest_usage as usage
 
 TMSH = "https://clouddocs.f5.com/cli/tmsh-reference/latest/"
 TMSH_READS = {
@@ -142,6 +146,8 @@ def method_rows(row):
 
 def render_rest(root, page):
     catalogue = json.loads((root / "rust/tcl-bigip-rest/data/v21-routes.json").read_text())
+    metadata = json.loads(gzip.decompress((root / "docs/reference/rest-property-metadata.json.gz").read_bytes()))
+    virtual = tomllib.loads((root / "docs/reference/ltm-virtual-fields.toml").read_text())
     groups = defaultdict(list)
     for row in catalogue["routes"]:
         path = row["path"]
@@ -153,15 +159,35 @@ def render_rest(root, page):
         content = listing(link(f"{method.lower()}.html", method) for method in sorted(methods))
         if not methods:
             content = "<p>The catalogue has an endpoint entry with no method-specific evidence.</p>"
-        sources = listing(link(url, "Vendor endpoint reference") for url in native_links(row))
-        page(f"rest/{route}/index.html", path, content + sources, "../../index.html")
+        vendor = native_links(row)
+        sources = listing(link(url, "Vendor endpoint reference") for url in vendor)
+        property_sources = sorted({urldefrag(url).url for url in vendor} & metadata.keys())
+        property_links = listing(link(url + "#properties", "Vendor property definitions") for url in property_sources)
+        rows = [field for url in property_sources for field in metadata[url]]
+        is_virtual = path in {usage.VIRTUAL, usage.VIRTUAL + "/{resource-id}"}
+        property_link = ""
+        if rows:
+            property_link = '<p><a href="properties.html">Property reference</a></p>'
+            definitions = "<p>The vendor table describes resource fields. Types, defaults and access can vary by BIG-IP build. For a collection GET, these describe its items.</p>"
+            if is_virtual:
+                definitions += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)
+            definitions += "<h2>Published properties</h2>" + usage.properties(rows, virtual["fields"] if is_virtual else {})
+            page(f"rest/{route}/properties.html", f"Properties of {path}", definitions + property_links, "index.html")
+        page(f"rest/{route}/index.html", path, content + property_link + sources, "../../index.html")
         for method, evidence in sorted(methods.items()):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
+            body += usage.examples(path, method)
+            if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
+                body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
             if method == "GET" and path in REST_READS:
                 kind, fields = REST_READS[path]
-                body += "<h2>Managed projection</h2>" + read_examples(kind, fields, ssh=False)
-            else:
-                body += "<p>Tcl, Go and Python availability: reference only.</p>"
+                body += "<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields without handling the native response envelope.</p>" + read_examples(kind, fields, ssh=False)
+            body += property_link
+            if is_virtual and method == "GET":
+                body += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)
+                body += "<h2>Virtual server properties</h2>" + usage.properties(rows, virtual["fields"]) + property_links
+            elif not rows:
+                body += "<p>The collected vendor references do not provide a property table for this route.</p>"
             body += "<h2>Method evidence</h2>" + listing(escape(item) for item in sorted(set(evidence)))
             page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html")
     for group, routes in sorted(groups.items()):

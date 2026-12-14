@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 namespace eval ::bigip {
-    namespace export invoke monitor_policy preview_estate plan_application replay_profile disassemble_profile rehearse_estate preview_estate_with_drivers observe
+    namespace export invoke monitor_policy preview_estate plan_application replay_profile disassemble_profile rehearse_estate preview_estate_with_drivers observe rest_inspect
     variable shapes {
         object_id {authority text partition text kind text name text}
         authority {kind text writer text members {list text}}
@@ -15,6 +15,7 @@ namespace eval ::bigip {
         rehearsal {manifest manifest observed {list observed} reject object_id fail_verification object_id rollback_after_apply bool block_drain bool}
         driver {kind text path text format text passphrase text host text port uint username text password text verify_tls bool timeout_seconds number tmsh bool known_hosts text}
         connected_estate {manifest manifest drivers {map driver}}
+        inspection {driver driver method text route text parameters {list text} query {map text}}
         projection {driver driver id object_id fields {list text} writer text}
         ingress {listener object_id blue object_id green object_id}
         rollout {strategy text stages {list {map uint}}}
@@ -130,6 +131,10 @@ proc ::bigip::preview_estate_with_drivers {input {executable bigip-control-bridg
 
 proc ::bigip::observe {input {executable bigip-control-bridge}} {
     return [_call managed_observe projection $input $executable]
+}
+
+proc ::bigip::rest_inspect {input {executable bigip-control-bridge}} {
+    return [_call rest_inspect inspection $input $executable]
 }
 
 package provide bigip::binding 1.0
