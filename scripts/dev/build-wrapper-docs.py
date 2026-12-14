@@ -60,7 +60,7 @@ PAGE = """<!doctype html>
 CSS = """html {{ color-scheme: light dark; }} body {{ font: 1rem/1.6 system-ui, sans-serif;
 margin: 2rem auto; padding: 0 1.25rem; max-width: 76rem; }}
 nav {{ border-bottom: 1px solid GrayText; padding-bottom: .6rem; }}
-pre {{ overflow: auto; padding: .8rem; background: color-mix(in srgb, CanvasText 9%, Canvas); }}
+pre {{ overflow: auto; tab-size: 4; padding: .8rem; background: color-mix(in srgb, CanvasText 9%, Canvas); }}
 img {{ max-width: 100%; height: auto; }}
 code {{ font-size: .9em; }} table {{ border-collapse: collapse; display: block; overflow: auto; }}
 td, th {{ border: 1px solid GrayText; padding: .35rem .65rem; text-align: left; }}
@@ -106,7 +106,7 @@ def example_blocks(path, source):
 def convert(path, destination, resources, ref):
     source = path.read_text(encoding="utf-8")
     html = subprocess.run(
-        ["pandoc", "-f", "gfm", "-t", "html5"], input=example_blocks(path, source), text=True,
+        ["pandoc", "--preserve-tabs", "-f", "gfm", "-t", "html5"], input=example_blocks(path, source), text=True,
         check=True, stdout=subprocess.PIPE,
     ).stdout
 
