@@ -6,7 +6,7 @@
 These clients share version 1 of the offline BIG-IP API. The native process
 clients run `bigip-control-bridge binding`, which reads one UTF-8 JSON request from stdin
 and writes one JSON response. [Build the bridge](../docs/build-wrappers.md#build-from-source) for the
-process clients. Rust and Python invoke the same operations in-process, and
+process clients. Rust, Python and Tcl invoke the same operations in-process, and
 the browser runs them in WebAssembly.
 
 Start with the [runnable SDK examples by layer and language](examples/README.md).

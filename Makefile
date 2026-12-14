@@ -2,8 +2,9 @@ PYTHON ?= python3
 DIST ?= dist
 PAGES ?= $(DIST)/pages
 SOURCE_REF ?= main
+TCL_PACKAGE ?= $(DIST)/tcl
 
-.PHONY: tools setup bundle bundle-all docs docs-native clean
+.PHONY: tools setup bundle bundle-all tcl docs docs-native clean
 
 tools:
 	$(PYTHON) scripts/dev/package-wrappers.py --tools
@@ -16,6 +17,9 @@ bundle:
 
 bundle-all:
 	$(PYTHON) scripts/dev/package-wrappers.py --strict --out "$(DIST)"
+
+tcl: setup
+	$(PYTHON) scripts/dev/package-wrappers.py --tcl-build "$(TCL_PACKAGE)"
 
 docs:
 	$(PYTHON) scripts/dev/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)"

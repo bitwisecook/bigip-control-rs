@@ -51,8 +51,8 @@ try {
 ```
 
 With a Tcl fixture dictionary, set `reject` to the publication object to test
-compensation. Kind-specific `desired` and observation `value` fields accept
-JSON fragments.
+compensation. Use [`::bigip::value`](values.md#kind-specific-properties) for kind-specific
+`desired` and observation `value` fields.
 
 ```tcl
 dict set fixture reject [dict get $fixture manifest publication]

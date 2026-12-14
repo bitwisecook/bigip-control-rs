@@ -61,9 +61,9 @@ struct ReplayInput {
 }
 
 #[derive(Debug, Serialize)]
-struct Failure {
-    code: &'static str,
-    message: String,
+pub struct Failure {
+    pub code: &'static str,
+    pub message: String,
 }
 
 /// Dispatch one request. The returned JSON always carries the protocol version.
@@ -102,13 +102,17 @@ fn dispatch(request: Request) -> Result<Value, Failure> {
             message: format!("expected version {VERSION}, received {}", request.version),
         });
     }
-    match request.operation.as_str() {
+    invoke_value(&request.operation, request.input)
+}
+
+/// Dispatch a typed binding operation in-process.
+pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
+    match operation {
         "application_plan" => {
-            application_preview(serde_json::from_value(request.input).map_err(invalid)?)
-                .map_err(invalid)
+            application_preview(serde_json::from_value(input).map_err(invalid)?).map_err(invalid)
         }
         "estate_preview" => {
-            let input: EstateInput = serde_json::from_value(request.input).map_err(invalid)?;
+            let input: EstateInput = serde_json::from_value(input).map_err(invalid)?;
             let plan = Plan::build(input.manifest).map_err(invalid)?;
             let mut observed = BTreeMap::new();
             for entry in input.observed {
@@ -119,23 +123,23 @@ fn dispatch(request: Request) -> Result<Value, Failure> {
             serde_json::to_value(plan.preview(&observed)).map_err(invalid)
         }
         #[cfg(not(target_family = "wasm"))]
-        "managed_observe" => native::observe(request.input),
+        "managed_observe" => native::observe(input),
         #[cfg(not(target_family = "wasm"))]
-        "rest_inspect" => native::inspect(request.input),
+        "rest_inspect" => native::inspect(input),
         #[cfg(not(target_family = "wasm"))]
-        "estate_preview_drivers" => native::preview(request.input),
+        "estate_preview_drivers" => native::preview(input),
         "estate_rehearse" => {
-            let input: Rehearsal = serde_json::from_value(request.input).map_err(invalid)?;
+            let input: Rehearsal = serde_json::from_value(input).map_err(invalid)?;
             serde_json::to_value(input.run().map_err(invalid)?).map_err(invalid)
         }
         "monitor_policy" => {
-            let expression: String = serde_json::from_value(request.input).map_err(invalid)?;
+            let expression: String = serde_json::from_value(input).map_err(invalid)?;
             Ok(MonitorPolicy::parse(&expression)
                 .map_err(invalid)?
                 .projection())
         }
         "profile_replay" => {
-            let input: ReplayInput = serde_json::from_value(request.input).map_err(invalid)?;
+            let input: ReplayInput = serde_json::from_value(input).map_err(invalid)?;
             let order = if input.newest_first {
                 RecordOrder::NewestFirst
             } else {
@@ -149,12 +153,15 @@ fn dispatch(request: Request) -> Result<Value, Failure> {
             serde_json::to_value(replay(&input.records, &scope, order)).map_err(invalid)
         }
         "profile_disassemble" => {
-            let bytecode: String = serde_json::from_value(request.input).map_err(invalid)?;
-            serde_json::to_value(disassemble(&bytecode).map_err(invalid)?).map_err(invalid)
+            let output = match input {
+                Value::String(bytecode) => disassemble(&bytecode),
+                value => crate::profile::disassemble_value(value),
+            };
+            serde_json::to_value(output.map_err(invalid)?).map_err(invalid)
         }
         _ => Err(Failure {
             code: "unknown_operation",
-            message: format!("unknown operation {}", request.operation),
+            message: format!("unknown operation {operation}"),
         }),
     }
 }

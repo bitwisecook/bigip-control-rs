@@ -2,9 +2,15 @@
 
 [Manual index](../README.md) · [API and driver coverage](coverage.md) · [Tcl manpage source](../tcl/bigip.man)
 
-Requires Tcl 9.0 or later, Tcllib, and `bigip-control-bridge` on `PATH`.
-Add the directory containing `pkgIndex.tcl` to `auto_path`. Package 2.0 uses TclOO
-client methods in place of the 1.0 namespace procedures.
+Install the native Tcl package and Tcllib, then add the package directory
+to `auto_path`. Tcl 9.0 is the default. The package also supports Tcl 8.6
+and 9.1. On Linux or macOS, `make tcl` builds an unpacked package in
+`dist/tcl` using the available Tcl SDKs.
+
+The package loads a C extension for the interpreter's Tcl stubs ABI.
+TclOO methods call the Rust library in-process and return Tcl dicts, lists
+and scalars. Calls run synchronously in the calling Tcl interpreter.
+[Build and install](../../docs/build-wrappers.md#build-the-native-tcl-package)
 
 ```tcl
 package require bigip::binding 2.0
@@ -43,18 +49,19 @@ with `-errorcode {BIGIP code}`.
 ## Object ownership and bridge
 
 Create clients with `new`, or use `create name` to give the object a Tcl
-command name. Call `destroy` when done. A client owns its default bridge.
-An adaptor borrows its driver. To specify a bridge executable or share a
-bridge across clients, pass it to the constructor. The caller owns a
-supplied bridge.
+command name. Call `destroy` when done. A client owns its default native connection.
+An adaptor borrows its driver. To share a connection across clients, pass a `Bridge` instance to the
+constructor. The caller owns a supplied instance. `Bridge new` uses the
+native extension. Pass an executable explicitly to use the standalone
+JSON bridge.
 
 ```tcl
-set bridge [::bigip::Bridge new /opt/bigip/bin/bigip-control-bridge]
+set bridge [::bigip::Bridge new]
 set estate [::bigip::Estate new $bridge]
 set application [::bigip::Application new $bridge]
 # Use the clients here, then destroy them before the bridge.
 ```
 
 `$bridge invoke request` accepts one JSON protocol request and returns its
-JSON response. This is useful for sending an existing JSON document without
-decoding and re-encoding it. Typed clients handle the envelope for you.
+JSON response. Use it with an existing JSON protocol document. Typed
+clients dispatch directly and handle structured errors for you.

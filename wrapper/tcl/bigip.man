@@ -1,11 +1,11 @@
 [manpage_begin bigip::binding n 2.0]
 [moddesc {BIG-IP management}]
 [titledesc {TclOO drivers, adaptor and orchestration clients}]
-[require Tcl 9.0]
+[require Tcl 8.6]
 [require bigip::binding 2.0]
 [description]
-Install Tcllib and put bigip-control-bridge on PATH. Add the package
-directory to auto_path. Create clients with [method new] and release them
+Install the native package and Tcllib. Add the package directory to
+auto_path. Tcl 9.0 is the default, with Tcl 8.6 and 9.1 also supported. Create clients with [method new] and release them
 with [method destroy]. An adaptor borrows its driver. A client creates its
 own bridge unless you pass one to its constructor.
 [section Drivers]
@@ -37,12 +37,14 @@ Call [method plan] [arg release] to plan a rollout.
 Call [method replay] [arg capture] for trace replay or
 [method disassemble] [arg record] for bytecode and source ranges.
 [call [cmd ::bigip::Bridge] new [opt [arg executable]]]
-Call [method invoke] [arg request] to submit and receive raw JSON.
+Call [method invoke] [arg request] to submit and receive raw JSON in-process.
+Pass an executable explicitly to opt into the subprocess protocol.
 [list_end]
 [para]
 Typed methods return Tcl lists and dictionaries. A protocol rejection
 raises a Tcl error with errorcode BIGIP followed by the protocol error code.
-Use JSON fragments for kind-specific desired and observed values.
+Use [cmd ::bigip::value] to tag kind-specific values or pass existing JSON
+fragments. [cmd ::bigip::value] accepts null, text, number, bool, list and dict.
 [section Values]
 [list_begin definitions]
 [call [cmd ::bigip::IPAddress] new [arg host] [opt [arg routeDomain]]]

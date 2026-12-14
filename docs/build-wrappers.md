@@ -21,12 +21,13 @@ package. For a build directory outside the checkout, set `DIST=/path/to/dist`
 and an absolute `CARGO_TARGET_DIR` as needed.
 
 Install a C and C++ compiler and archiver for C/C++, Go for the Go module,
-JDK 17+ for Java, Ruby and RubyGems for the gem, Tcl 9.0+ and Tcllib for the complete Tcl package,
+JDK 17+ for Java, Ruby and RubyGems for the gem, the Tcl 8.6 and Tcl 9.0 SDKs and Tcllib for the complete Tcl package,
 Node and npm for JavaScript, and maturin for the Python wheel. For WebAssembly,
 install the Rust target and the wasm-bindgen version reported by `make tools`.
 Set `CC_wasm32_unknown_unknown` to a WASM-capable clang if your default clang
 lacks that target. Set `BIGIP_TCLSH` to select a specific Tcl interpreter.
-The Tcl builder searches for `tclsh9.0` first, then an eligible `tclsh`.
+The Tcl builder searches for `tclsh9.0` first. It also recognises Tcl 8.6
+and 9.1.
 
 ```sh
 python3 -m pip install 'maturin>=1.16,<2'
@@ -36,6 +37,28 @@ cargo install --locked wasm-bindgen-cli --version 0.2.130
 
 For just the Rust workspace and bridge, run `make setup`, then
 `cargo build --locked --release --workspace --all-features`.
+
+## Build the native Tcl package
+
+On Linux or macOS, install Tcllib and a Tcl SDK with headers, the Tcl stubs
+library and `tclConfig.sh`. With both the 8.6 and 9.0 SDKs installed, the
+builder emits one binary per Tcl ABI. The Tcl 9.0 binary also loads on 9.1.
+An SDK for a single ABI is enough for a local build. Use `BIGIP_TCL86_CONFIG`
+and `BIGIP_TCL90_CONFIG` to point to SDKs outside the search path.
+
+```sh
+make tcl
+tclsh9.0
+```
+
+```tcl
+lappend auto_path [file normalize dist/tcl]
+package require bigip::binding 2.0
+```
+
+The packaged TclOO clients use the native extension automatically. The
+subprocess JSON protocol remains available by explicitly passing an
+executable to `::bigip::Bridge new`.
 
 ## Install from a bundle
 
@@ -50,7 +73,7 @@ wrappers. Use the packages under `packages/`.
 | Rust | Extract the Cargo source archive and run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml` from the directory containing the extracted sibling repositories. Use the Rust crate through a Cargo path dependency. |
 | Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.10+ and uses the native extension. The Linux wheel targets the build host's glibc ABI. |
 | Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. |
-| Tcl | With Tcl 9.0+ and Tcllib installed, extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
+| Tcl | With Tcl 8.6, 9.0 or 9.1 and Tcllib installed, extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
 | Java | Add the JAR to your classpath and import `org.tcllsp.bigip.Client`. |
 | C and C++ | Extract the headers and static library, add the `include` directory to your compiler search path, and link `lib/libbigip-control.a`. |
 | Go | Extract the proxy archive. Set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/wrapper/go` for your local module, then run `go get github.com/bitwisecook/bigip-control-rs/wrapper/go@v0.1.0`. |
@@ -58,7 +81,7 @@ wrappers. Use the packages under `packages/`.
 | WebAssembly | Install the `tcl-lsp-bigip-wasm-*.tgz` package and import `@tcl-lsp/bigip-wasm`. Serve its Wasm file beside the ES module. |
 
 The bundle contains one shared native bridge. C, C++, Go, Java, JavaScript,
-TypeScript, Ruby, and Tcl invoke it as a subprocess. Python and WebAssembly
+TypeScript and Ruby invoke it as a subprocess. Python, Tcl and WebAssembly
 use the Rust library in-process.
 
 ## Build the manuals

@@ -56,9 +56,9 @@ contains the broader command reference. [Driver architecture](../layers/managed-
 - **TypeScript** has typed requests and results for all five offline
   operations. Convert decimal profiler counters to `bigint` for arithmetic.
   [TypeScript declarations](../js/index.d.mts)
-- **Tcl** uses TclOO drivers and clients. Typed methods use Tcl dictionaries
-  and lists, with Tcllib-backed IP address and network values.
-  Object-kind-specific properties accept JSON fragments. [Tcl API](tcl.md)
+- **Tcl** uses TclOO drivers and clients backed by a C extension and the
+  shared Rust library. Typed methods use Tcl dictionaries and lists, with
+  Tcllib-backed IP address and network values. [Tcl API](tcl.md)
 - **C, C++, Java, JavaScript, Ruby and WebAssembly** have a versioned
   request interface. Their manuals document the protocol and its value shapes.
   They currently use strings or JSON representations for managed objects.

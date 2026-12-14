@@ -185,6 +185,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-control-tcl"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tcl-bigip-rest",
+]
+
+[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

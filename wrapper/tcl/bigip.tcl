@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-package require Tcl 9.0
+package require Tcl 8.6 9.0
 
 namespace eval ::bigip {
     variable shapes {
@@ -26,54 +26,110 @@ namespace eval ::bigip {
     }
 }
 
-# Only variant-specific object properties use the raw JSON type.
-proc ::bigip::_encode {shape value} {
+proc ::bigip::_typed {shape value} {
     variable shapes
     switch -- [lindex $shape 0] {
-        text {return [::json::write string $value]}
-        uint {
-            if {![regexp {^(0|[1-9][0-9]*)$} $value]} {
-                return -code error "expected an unsigned decimal integer"
+        text {return [list 1 $value]}
+        uint - number {
+            set pattern {^(0|[1-9][0-9]*)$}
+            if {$shape eq "number"} {
+                set pattern {^(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$}
             }
-            return $value
-        }
-        number {
-            if {![regexp {^(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$} $value]} {
-                return -code error "expected an unsigned decimal number"
+            if {![regexp $pattern $value]} {
+                return -code error "expected an unsigned decimal $shape"
             }
-            return $value
+            return [list 2 $value]
         }
         bool {
             if {![string is boolean -strict $value]} {
                 return -code error "expected a boolean"
             }
-            return [expr {$value ? "true" : "false"}]
+            return [list [expr {$value ? 4 : 3}] {}]
         }
-        json {return $value}
-        list {
-            set encoded {}
-            foreach item $value {
-                lappend encoded [_encode [lindex $shape 1] $item]
+        json {
+            if {[string match {@bigip/value *} $value]} {
+                return [lindex $value 1]
             }
-            return [::json::write array {*}$encoded]
+            return [list 7 $value]
+        }
+        list {
+            set encoded [lmap item $value {_typed [lindex $shape 1] $item}]
+            return [list 5 $encoded]
         }
         map {
-            set encoded {}
-            dict for {key item} $value {
-                lappend encoded $key [_encode [lindex $shape 1] $item]
-            }
-            return [::json::write object {*}$encoded]
+            set encoded [dict map {key item} $value {_typed [lindex $shape 1] $item}]
+            return [list 6 $encoded]
         }
         default {
             set fields [dict get $shapes $shape]
-            set encoded {}
-            dict for {key item} $value {
+            set encoded [dict map {key item} $value {
                 if {![dict exists $fields $key]} {
                     return -code error "unknown $shape field: $key"
                 }
-                lappend encoded $key [_encode [dict get $fields $key] $item]
+                _typed [dict get $fields $key] $item
+            }]
+            return [list 6 $encoded]
+        }
+    }
+}
+
+proc ::bigip::value {type {data {}}} {
+    switch -- $type {
+        null {set node {0 {}}}
+        text {set node [list 1 $data]}
+        number {
+            if {![regexp {^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$} $data]} {
+                return -code error "expected a decimal number"
             }
-            return [::json::write object {*}$encoded]
+            set node [list 2 $data]
+        }
+        bool {set node [_typed bool $data]}
+        list {set node [_typed {list json} $data]}
+        dict {set node [_typed {map json} $data]}
+        default {return -code error "unknown BIG-IP value type: $type"}
+    }
+    return [list @bigip/value $node]
+}
+
+proc ::bigip::_pack {node buffer {depth 0}} {
+    upvar 1 $buffer tokens
+    if {$depth > 128} {
+        return -code error -errorcode {BIGIP invalid_request} "typed values are limited to 128 levels"
+    }
+    lassign $node kind value
+    switch -- $kind {
+        5 {
+            lappend tokens [list $kind [llength $value]]
+            foreach child $value {
+                _pack $child tokens [expr {$depth + 1}]
+            }
+        }
+        6 {
+            lappend tokens [list $kind [dict size $value]]
+            dict for {key child} $value {
+                lappend tokens [list 1 $key]
+                _pack $child tokens [expr {$depth + 1}]
+            }
+        }
+        default {lappend tokens $node}
+    }
+}
+
+proc ::bigip::_json {node} {
+    lassign $node kind value
+    switch -- $kind {
+        0 {return null}
+        1 {return [::json::write string $value]}
+        2 - 7 {return $value}
+        3 {return false}
+        4 {return true}
+        5 {return [::json::write array {*}[lmap child $value {_json $child}]]}
+        6 {
+            set fields {}
+            dict for {key child} $value {
+                lappend fields $key [_json $child]
+            }
+            return [::json::write object {*}$fields]
         }
     }
 }
@@ -81,18 +137,29 @@ proc ::bigip::_encode {shape value} {
 oo::class create ::bigip::Bridge {
     variable executable
 
-    constructor {{command bigip-control-bridge}} {
+    constructor {{command {}}} {
         set executable $command
     }
 
     method invoke {request} {
-        return [exec -- $executable binding << $request]
+        if {$executable ne {}} {
+            return [exec -- $executable binding << $request]
+        }
+        package require bigip::native 1.0
+        tailcall ::bigip::_native_json $request
     }
 
     method call {operation shape input} {
+        set node [::bigip::_typed $shape $input]
+        if {$executable eq {}} {
+            package require bigip::native 1.0
+            set tokens {}
+            ::bigip::_pack $node tokens
+            tailcall ::bigip::_native_call $operation $tokens
+        }
         package require json
         package require json::write
-        set value [::bigip::_encode $shape $input]
+        set value [::bigip::_json $node]
         if {$operation eq "profile_disassemble"} {
             set value [::json::write string $value]
         }

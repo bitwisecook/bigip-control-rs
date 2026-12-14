@@ -207,13 +207,20 @@ struct Instruction {
 /// # Errors
 /// Rejects malformed records and unknown instruction encodings.
 pub fn disassemble(bytecode: &str) -> Result<Disassembly, BytecodeError> {
-    let (mut output, map) = load(bytecode)?;
+    disassemble_record(serde_json::from_str(bytecode)?)
+}
+
+pub(crate) fn disassemble_value(value: serde_json::Value) -> Result<Disassembly, BytecodeError> {
+    disassemble_record(serde_json::from_value(value)?)
+}
+
+fn disassemble_record(record: Record) -> Result<Disassembly, BytecodeError> {
+    let (mut output, map) = load(record)?;
     output.instructions = instruction_rows(map, None);
     Ok(output)
 }
 
-fn load(bytecode: &str) -> Result<(Disassembly, BTreeMap<usize, Instruction>), BytecodeError> {
-    let record: Record = serde_json::from_str(bytecode)?;
+fn load(record: Record) -> Result<(Disassembly, BTreeMap<usize, Instruction>), BytecodeError> {
     let table: Table = serde_json::from_str(OPCODES)?;
     let source = hex::decode(&record.source_hex).map_err(|_| BytecodeError::Invalid)?;
     let handler_source = String::from_utf8(source).map_err(|_| BytecodeError::Invalid)?;
@@ -235,7 +242,7 @@ fn load(bytecode: &str) -> Result<(Disassembly, BTreeMap<usize, Instruction>), B
 /// # Errors
 /// Rejects malformed records and unknown instruction encodings.
 pub fn attribute(replay: &Replay, bytecode: &str) -> Result<Attribution, BytecodeError> {
-    let (disassembly, map) = load(bytecode)?;
+    let (disassembly, map) = load(serde_json::from_str(bytecode)?)?;
     let mut output = Attribution {
         disassembly,
         replay_unsupported: map

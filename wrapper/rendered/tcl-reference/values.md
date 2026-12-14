@@ -19,7 +19,6 @@ Tcllib's `ip` package handles address normalisation and prefix arithmetic.
 
 ```tcl
 package require bigip::binding
-package require json::write
 
 set address [::bigip::IPAddress new 192.0.2.10 0]
 set network [::bigip::IPNetwork new 192.0.2.0/24]
@@ -27,11 +26,20 @@ try {
     if {![$network contains $address]} {
         error "virtual destination is outside the site's network"
     }
-    set desired [::json::write object \
-        destination [::json::write string [$address endpoint 443 /Common/App]] \
-        pool [::json::write string /Common/App/checkout-backend]]
+    set desired [::bigip::value dict [dict create \
+        destination [::bigip::value text [$address endpoint 443 /Common/App]] \
+        pool [::bigip::value text /Common/App/checkout-backend]]]
 } finally {
     $network destroy
     $address destroy
 }
 ```
+
+## Kind-specific properties
+
+Use `::bigip::value type ?value?` where a managed object has free-form
+`desired` or observation `value` fields. The types are `text`, `number`,
+`bool`, `null`, `list` and `dict`. Wrap each member of a list or dict so empty
+strings, lists and dicts retain their intended types. Existing JSON
+fragments can also be supplied to these fields. Other inputs have declared
+types and take ordinary Tcl values directly.

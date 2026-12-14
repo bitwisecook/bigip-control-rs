@@ -4,7 +4,7 @@
 
 | Need | Library used or available |
 | --- | --- |
-| JSON | Tcllib's `json` and `json::write` handle the bridge protocol. Use `json2dict` for JSON input and `json::write` to construct kind-specific properties with explicit string, number, array or object values. |
+| JSON | Tcllib's `json` and `json::write` are available for JSON files and for the optional subprocess bridge. Native TclOO methods use Tcl values directly. |
 | IP and CIDR | Tcllib's `ip` package handles address normalisation and prefix arithmetic. The TclOO [address and network types](values.md) add BIG-IP route domains and endpoint formatting. |
 | HTTP(S) in Tcl applications | Tcl ships `http`. TclTLS adds a TLS socket for HTTPS. These are useful for application health checks. BIG-IP management calls use the shared Rust transport, including its response classification and device identity checks. |
 | SSH in Tcl applications | OpenSSH can be called with Tcl's `exec` and an argument list. For BIG-IP, the Tcl `TMSH` client uses the shared Rust carrier and its host-key handling. |

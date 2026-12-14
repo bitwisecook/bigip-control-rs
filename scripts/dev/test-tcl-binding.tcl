@@ -28,33 +28,46 @@ proc prepare_manifest {manifest} {
                 set members {}
                 foreach member $value {
                     if {[dict exists $member name]} {
-                        lappend members [::json::write object \
-                            name [::json::write string [dict get $member name]] \
-                            address [::json::write string [dict get $member address]]]
+                        lappend members [::bigip::value dict [dict create \
+                            name [::bigip::value text [dict get $member name]] \
+                            address [::bigip::value text [dict get $member address]]]]
                     } else {
-                        lappend members [::json::write string $member]
+                        lappend members [::bigip::value text $member]
                     }
                 }
-                lappend properties $key [::json::write array {*}$members]
+                dict set properties $key [::bigip::value list $members]
             } elseif {$key eq "monitor_policy"} {
-                set monitors {}
-                foreach monitor [dict get $value monitors] {
-                    lappend monitors [::json::write string $monitor]
-                }
-                lappend properties $key [::json::write object \
-                    mode [::json::write string [dict get $value mode]] \
-                    monitors [::json::write array {*}$monitors]]
+                set monitors [lmap monitor [dict get $value monitors] {::bigip::value text $monitor}]
+                dict set properties $key [::bigip::value dict [dict create \
+                    mode [::bigip::value text [dict get $value mode]] \
+                    monitors [::bigip::value list $monitors]]]
             } elseif {$key in {interval timeout}} {
-                lappend properties $key $value
+                dict set properties $key [::bigip::value number $value]
             } else {
-                lappend properties $key [::json::write string $value]
+                dict set properties $key [::bigip::value text $value]
             }
         }
-        dict set object desired [::json::write object {*}$properties]
+        dict set object desired [::bigip::value dict $properties]
         lappend objects $object
     }
     dict set manifest objects $objects
     return $manifest
+}
+
+# Every client and the raw compatibility method must work without exec.
+rename ::exec {}
+set request {{"version":1,"operation":"monitor_policy","input":"/Common/tcp"}}
+set native [::bigip::Bridge new]
+if {[dict get [::json::json2dict [$native invoke $request]] result mode] ne "all_of"} {
+    error "native JSON compatibility failed"
+}
+$native destroy
+
+set unicode [encoding convertfrom utf-8 [binary format H* f09f9a8000c3a9]]
+if {![catch {::bigip::_native_call $unicode {{0 {}}}} message options] ||
+    [dict get $options -errorcode] ne {BIGIP unknown_operation} ||
+    $message ne "unknown operation $unicode"} {
+    error "native error did not preserve Unicode and embedded NUL"
 }
 
 set source [::bigip::SCF new [file join $root docs design f5 examples checkout.scf]]
@@ -135,7 +148,7 @@ if {[llength [dict get $preview diagnostics]] != 3 ||
     [dict get [lindex [dict get $preview steps] end] action] ne "blocked"} {
     error "connected preview did not block publication: $preview"
 }
-puts "Verified Tcl operations, managed reads and estate compensation"
+
 
 set rest [::bigip::IControlRest new {host test.invalid username reader password fixture}]
 set restClient [::bigip::Adaptor new $rest]
@@ -189,3 +202,4 @@ foreach cidr {192.0.2.1/33 ::/129 192.0.2.1/24/24} {
 foreach object [list $v4 $v6 $network $defaultNetwork] {
     $object destroy
 }
+puts "Tcl [info patchlevel]: native operations, managed reads and estate compensation verified"

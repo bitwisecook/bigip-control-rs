@@ -6,6 +6,7 @@
 mod attribution;
 mod replay;
 
+pub(crate) use attribution::disassemble_value;
 pub use attribution::{Attribution, BytecodeError, Disassembly, attribute, disassemble};
 
 pub use replay::{

@@ -27,7 +27,7 @@ for response shapes.
 ## Set up the examples
 
 Run the following from the repository root. The process bindings find
-`bigip-control-bridge` on `PATH`. Python and the browser use their in-process runtimes.
+`bigip-control-bridge` on `PATH`. Python, Tcl and the browser use their in-process runtimes.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -107,10 +107,11 @@ c++ -std=c++17 wrapper/examples/cpp_layers.cpp "$build_examples/bigip.o" -o "$bu
 
 ## Tcl
 
-The [Tcl example](tcl_layers.tcl) loads `bigip::binding` and invokes
-the TclOO bridge’s `invoke` method for each request.
+The [Tcl example](tcl_layers.tcl) loads the native `bigip::binding` package
+and passes each existing JSON request to its in-process protocol method.
 
 ```sh
+make tcl
 tclsh9.0 wrapper/examples/tcl_layers.tcl "$requests_dir"/*.json
 ```
 
