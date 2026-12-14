@@ -20,13 +20,11 @@ import render_tcl_reference
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 SITE = "https://bitwisecook.github.io/bigip-control-rs/"
-MANAGEMENT_REFERENCE = tuple(
-    f"wrapper/rendered/tcl-reference/{section}" for section in ("catalogue.html", "rest", "tmsh", "objects")
-)
+REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
 MANUALS = {
     "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "rustdoc"),
-    "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", *MANAGEMENT_REFERENCE),
-    "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", *MANAGEMENT_REFERENCE),
+    "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", "wrapper/rendered/python-reference"),
+    "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", "wrapper/rendered/go-reference"),
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
     "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
     "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference"),
@@ -119,18 +117,23 @@ def build(out, ref, rustdoc):
         dest.write_text(PAGE.format(title=title, body=html,
                                     css=relative(out / "style.css", dest.parent),
                                     home=relative(out / "index.html", dest.parent)))
-    def reference_page(path, title, body):
-        dest = out / "wrapper/rendered/tcl-reference" / path
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(PAGE.format(title=escape(title), body=body,
-                                    css=relative(out / "style.css", dest.parent),
-                                    home=relative(out / "index.html", dest.parent)))
+    def render_reference(language):
+        location = out / f"wrapper/rendered/{language.lower()}-reference"
 
-    reference_count = render_tcl_reference.render(ROOT, reference_page)
+        def reference_page(path, title, body):
+            dest = location / path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(PAGE.format(title=escape(title), body=body,
+                                        css=relative(out / "style.css", dest.parent),
+                                        home=relative(out / "index.html", dest.parent)))
+
+        return render_tcl_reference.render(ROOT, language, reference_page)
+
+    reference_count = sum(render_reference(language) for language in REFERENCE_LANGUAGES)
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True)
-    print(f"Rendered {len(pages)} manual pages and {reference_count} shared management reference pages into {out}")
+    print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
 def pack_manuals(site, out):

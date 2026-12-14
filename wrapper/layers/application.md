@@ -48,23 +48,7 @@ f5-query application-plan docs/design/f5/examples/checkout-two-site-release.json
 
 Apply the east canary and rehearse a west refusal during promotion.
 
-```python
-from pathlib import Path
-from f5orchestrator import FixtureRollout
-
-manifest = Path("docs/design/f5/examples/checkout-two-site-release.json").read_text()
-release = FixtureRollout.from_json(manifest)
-release.apply()
-assert release.weights("east").green == 500
-assert release.weights("west").green == 0
-
-failed = release.apply(reject_site="west")
-assert failed.failure is not None
-assert release.weights("east").green == 500
-assert release.weights("west").green == 0
-for item in failed.pending:
-    print(item.authority, item.path)
-```
+[Python example](../rendered/python/stack-examples.md#traffic-allocation-and-application-releases)
 
 The failed promotion restores the preceding canary allocation. A policy
 that returns the entire application to blue must also reverse that canary

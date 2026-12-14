@@ -64,11 +64,8 @@ def identifier(value):
     return f"{name}-{sha256(value.encode()).hexdigest()[:10]}"
 
 
-def example_blocks(examples):
-    return "".join(
-        f'<h3 id="{language.lower()}">{language}</h3><pre><code>{escape(code)}</code></pre>'
-        for language, code in examples.items()
-    )
+def example_block(language, code):
+    return f'<h3 id="{language.lower()}">{language}</h3><pre><code>{escape(code)}</code></pre>'
 
 
 def identity_examples(kind, authority="east"):
@@ -79,14 +76,14 @@ def identity_examples(kind, authority="east"):
     }
 
 
-def read_examples(kind, fields, *, ssh):
+def read_example(language, kind, fields, *, ssh):
     ids = identity_examples(kind)
     field_names = ", ".join(json.dumps(field) for field in fields.split())
     tcl_driver = (
-        "set driver [dict create kind ssh host bigip.example.net username reader "
-        "password $password known_hosts [file join $::env(HOME) .ssh known_hosts]]"
+        "set driver [::bigip::TMSH new [dict create host bigip.example.net username reader "
+        "password $password known_hosts [file join $::env(HOME) .ssh known_hosts]]]"
         if ssh else
-        "set driver [dict create kind rest host bigip.example.net username reader password $password]"
+        "set driver [::bigip::IControlRest new [dict create host bigip.example.net username reader password $password]]"
     )
     go_driver = (
         'Kind: bigip.SSHDriver, Host: "bigip.example.net", Username: "reader", Password: password, KnownHosts: knownHosts'
@@ -98,9 +95,12 @@ def read_examples(kind, fields, *, ssh):
         if ssh else
         'drivers.IControlRest("bigip.example.net", "reader", password)'
     )
-    return example_blocks({
-        "Tcl": f"{tcl_driver}\nset id [{ids['Tcl']}]\n"
-               f"::bigip::observe [dict create driver $driver id $id fields {{{fields}}}]",
+    examples = {
+        "Tcl": f"package require bigip::binding\n{tcl_driver}\n"
+               f"set adaptor [::bigip::Adaptor new $driver]\nset id [{ids['Tcl']}]\n"
+               f"try {{\n    set result [$adaptor observe $id {{{fields}}}]\n"
+               f"    puts [dict get $result observation]\n"
+               f"}} finally {{\n    $adaptor destroy\n    $driver destroy\n}}",
         "Go": f"client := bigip.Client{{}}\n"
               f"result, err := client.Observe(ctx, bigip.ObserveInput{{\n"
               f"    Driver: bigip.ReadDriver{{{go_driver}}},\n"
@@ -111,40 +111,28 @@ def read_examples(kind, fields, *, ssh):
                   f"client = adaptor.Adaptor(driver={python_driver})\n"
                   f"object_id = {ids['Python']}\n"
                   f"result = client.observe(object_id, fields=[{field_names}])",
-    })
+    }
+    return example_block(language, examples[language])
 
 
 def native_links(row):
     return sorted({ref["source"] for ref in row.get("vendor", [])})
 
 
-def method_rows(row):
-    result = defaultdict(list)
-    for profile, capture in row.get("captures", {}).items():
-        for method in set(capture["exercised"]) | set(capture["allow"]):
-            observed = method in capture["exercised"]
-            result[method].append(
-                f"{profile}: {'exercised' if observed else 'advertised'}"
-            )
+def route_methods(row):
+    methods = set()
+    for capture in row.get("captures", {}).values():
+        methods.update(capture["exercised"], capture["allow"])
+        if capture["options_status"] is not None:
+            methods.add("OPTIONS")
     for item in row.get("templates", []):
-        for method in set(item["documented"]) | set(item["advertised"]) | set(item["exercised"]):
-            status = "exercised" if method in item["exercised"] else (
-                "advertised" if method in item["advertised"] else "documented"
-            )
-            result[method].append(f'{item["source"]}: {status}')
+        methods.update(item["documented"], item["advertised"], item["exercised"])
     for item in row.get("vendor", []):
-        for method in item["methods"]:
-            result[method].append("Vendor reference: documented")
-    if row.get("captures"):
-        result["OPTIONS"].extend(
-            f"{profile}: OPTIONS returned {capture['options_status']}"
-            for profile, capture in row["captures"].items()
-            if capture["options_status"] is not None
-        )
-    return result
+        methods.update(item["methods"])
+    return methods
 
 
-def render_rest(root, page):
+def render_rest(root, page, language):
     catalogue = json.loads((root / "rust/tcl-bigip-rest/data/v21-routes.json").read_text())
     metadata = json.loads(gzip.decompress((root / "docs/reference/rest-property-metadata.json.gz").read_bytes()))
     virtual = tomllib.loads((root / "docs/reference/ltm-virtual-fields.toml").read_text())
@@ -155,10 +143,10 @@ def render_rest(root, page):
         group = parts[3] if len(parts) > 3 and parts[2] == "tm" else parts[2]
         route = f"routes/{identifier(path)}"
         groups[group].append(link(f"{route}/index.html", path))
-        methods = method_rows(row)
+        methods = route_methods(row)
         content = listing(link(f"{method.lower()}.html", method) for method in sorted(methods))
         if not methods:
-            content = "<p>The catalogue has an endpoint entry with no method-specific evidence.</p>"
+            content = "<p>This route has no method pages.</p>"
         vendor = native_links(row)
         sources = listing(link(url, "Vendor endpoint reference") for url in vendor)
         property_sources = sorted({urldefrag(url).url for url in vendor} & metadata.keys())
@@ -174,33 +162,32 @@ def render_rest(root, page):
             definitions += "<h2>Published properties</h2>" + usage.properties(rows, virtual["fields"] if is_virtual else {})
             page(f"rest/{route}/properties.html", f"Properties of {path}", definitions + property_links, "index.html")
         page(f"rest/{route}/index.html", path, content + property_link + sources, "../../index.html")
-        for method, evidence in sorted(methods.items()):
+        for method in sorted(methods):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
-            body += usage.examples(path, method)
+            body += usage.examples(path, method, language)
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
                 body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
             if method == "GET" and path in REST_READS:
                 kind, fields = REST_READS[path]
-                body += "<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields without handling the native response envelope.</p>" + read_examples(kind, fields, ssh=False)
+                body += "<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields without handling the native response envelope.</p>" + read_example(language, kind, fields, ssh=False)
             body += property_link
             if is_virtual and method == "GET":
                 body += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)
                 body += "<h2>Virtual server properties</h2>" + usage.properties(rows, virtual["fields"]) + property_links
             elif not rows:
                 body += "<p>The collected vendor references do not provide a property table for this route.</p>"
-            body += "<h2>Method evidence</h2>" + listing(escape(item) for item in sorted(set(evidence)))
             page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html")
     for group, routes in sorted(groups.items()):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
     body = (
-        "<p>Use the route page to find a method and its recorded evidence. "
-        "An exercised method can have returned an error. Live writes remain disabled.</p>"
+        "<p>Open a route to find method examples, properties and vendor documentation. "
+        "Live writes are disabled.</p>"
         + listing(link(f"{group}.html", f"{group} ({len(routes)} routes)") for group, routes in sorted(groups.items()))
     )
     page("rest/index.html", "iControl REST endpoint reference", body, "../catalogue.html")
 
 
-def render_tmsh(root, page):
+def render_tmsh(root, page, language):
     modules = defaultdict(list)
     inventory = root / "docs/reference/tmsh-v17-topics.tsv"
     for line in inventory.read_text().splitlines():
@@ -214,36 +201,36 @@ def render_tmsh(root, page):
             kind, fields = TMSH_READS[title]
             body += (
                 f"<h2>Managed list</h2><p>The SSH adaptor reads <code>tmsh list {escape(title)}</code> "
-                f"for one qualified object.</p>" + read_examples(kind, fields, ssh=True)
+                f"for one qualified object.</p>" + read_example(language, kind, fields, ssh=True)
             )
         else:
-            body += "<p>Tcl, Go and Python availability: reference only.</p>"
+            body += "<p>Binding availability: reference only.</p>"
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html")
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
     page(
         "tmsh/index.html", "tmsh command and topic reference",
         "<p>Browse the public F5 v17 command and topic inventory by module. "
-        "Each topic links to the vendor syntax and indicates managed calls in Tcl, Go and Python where available.</p>"
+        f"Each topic links to the vendor syntax and shows {language} calls where available.</p>"
         + listing(link(f"{module}.html", f"{module} ({len(topics)} topics)") for module, topics in sorted(modules.items())),
         "../catalogue.html",
     )
 
 
-def render_objects(root, page):
+def render_objects(root, page, language):
     text = (root / "rust/tcl-bigip-rest/src/lifecycle.rs").read_text()
     variants = re.search(r"pub enum Kind \{([^}]+)\}", text).group(1).split(",")
     kinds = {re.sub(r"(?<!^)(?=[A-Z])", "_", variant.strip()).lower()
              for variant in variants if variant.strip()}
     if kinds != OBJECTS.keys():
-        raise ValueError(f"Update Tcl managed object reference for {sorted(kinds ^ OBJECTS.keys())}")
+        raise ValueError(f"Update managed object reference for {sorted(kinds ^ OBJECTS.keys())}")
     for kind, (name, authority, fields) in OBJECTS.items():
         authority_id = {"LTM": "east", "GTM": "dns", "AFM": "firewall", "Advanced WAF": "waf"}[authority]
         body = (
             f"<p>{escape(fields)}</p><p>Authority type: {authority}.</p>"
             "<h2>Managed identity</h2>"
             "<p>Use this object ID in an observation or estate manifest.</p>"
-            + example_blocks(identity_examples(kind, authority_id))
+            + example_block(language, identity_examples(kind, authority_id)[language])
         )
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html")
     page(
@@ -253,7 +240,7 @@ def render_objects(root, page):
     )
 
 
-def render(root, write):
+def render(root, language, write):
     count = 0
 
     def page(path, title, body, parent):
@@ -261,7 +248,16 @@ def render(root, write):
         write(path, title, f'<p>{link(parent, "Reference index")}</p><h1>{escape(title)}</h1>{body}')
         count += 1
 
-    render_rest(root, page)
-    render_tmsh(root, page)
-    render_objects(root, page)
+    page(
+        "catalogue.html", f"BIG-IP {language} management reference",
+        listing(link(path, label) for path, label in (
+            ("rest/index.html", "iControl REST routes and their methods"),
+            ("tmsh/index.html", "tmsh commands and topics"),
+            ("objects/index.html", "Managed BIG-IP objects"),
+        )),
+        f"../{language.lower()}.html",
+    )
+    render_rest(root, page, language)
+    render_tmsh(root, page, language)
+    render_objects(root, page, language)
     return count

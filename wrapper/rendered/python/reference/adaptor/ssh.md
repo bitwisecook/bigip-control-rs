@@ -1,6 +1,6 @@
 # Python SSH and TMSH drivers
 
-[Python adaptor](index.md) · [tmsh command pages](../../../tcl-reference/tmsh/index.html)
+[Python adaptor](index.md) · [tmsh command pages](../../../python-reference/tmsh/index.html)
 
 ```python
 drivers.SSH(host, username, password, known_hosts, port=22)

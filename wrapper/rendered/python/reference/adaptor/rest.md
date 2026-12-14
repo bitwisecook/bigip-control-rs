@@ -1,6 +1,6 @@
 # Python IControlRest driver
 
-[Python adaptor](index.md) · [REST method reference](../../../tcl-reference/rest/index.html)
+[Python adaptor](index.md) · [REST method reference](../../../python-reference/rest/index.html)
 
 ```python
 drivers.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)
@@ -31,4 +31,4 @@ reply = estate.inspect_rest(driver, "GET", "/mgmt/tm/ltm/virtual",
 The result preserves the native HTTP status, repeated header pairs and
 body. Inspect the status and the response document. Use `parameters`
 for ordered template substitutions. GET, HEAD and OPTIONS are supported.
-[REST routes and methods](../../../tcl-reference/rest/index.html)
+[REST routes and methods](../../../python-reference/rest/index.html)

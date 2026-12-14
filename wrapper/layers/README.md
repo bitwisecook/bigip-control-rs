@@ -19,7 +19,7 @@ directly when diagnosing a wire exchange or implementing an adapter.
 | [Object lifecycle](object-lifecycle.md) | Observations, forward and inverse mutations, checked attachment edits, fencing and recovery |
 | [Estate orchestration](estate.md) | Authorities, plan validation, preflight, journalling, worker routing, compensation and retirement |
 | [Traffic and application releases](application.md) | Blue/green and canary stages, baseline checks, decisions, telemetry and fixture rollback |
-| [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet evidence |
+| [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet data |
 | [Hosts and execution](hosts-and-execution.md) | CLI, language coverage, editor workflows, worker and persistence boundaries |
 
 ## Which execution paths are available?
@@ -31,10 +31,10 @@ directly when diagnosing a wire exchange or implementing an adapter.
 | Preview multi-device changes | Native Rust, the CLI or the versioned offline binding API. |
 | Rehearse a release and rollback | In-process Rust coordinator using fixture workers, or Python's `FixtureRollout`. |
 | Read or replay profiling data | Native timing and connection reads, plus offline log replay and bytecode import. |
-| Apply mutations to a live estate | Live writes are disabled. The lab register records the remaining device and role qualification work. |
+| Apply mutations to a live estate | Live writes are disabled. |
 
 A single operation may cross several layers. For example, a release selects
 the ingress and targets, estate validates the dependencies, lifecycle
 defines the inverse, and the managed layer supplies qualified observations.
 The lower layers retain diagnostics that explain why a higher-level step
-was blocked. [Evidence register](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-lab-evidence-register.md)
+was blocked.

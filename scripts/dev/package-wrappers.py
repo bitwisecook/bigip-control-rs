@@ -33,7 +33,7 @@ REQUIREMENTS = {
     "javascript": ("cargo", "node", "npm"),
     "python": ("cargo", "maturin"),
     "ruby": ("cargo", "gem", "ruby"),
-    "tcl": ("cargo", "tclsh"),
+    "tcl": ("cargo",),
     "wasm": ("cargo", "rustup", "wasm-bindgen", "node", "npm"),
 }
 
@@ -48,11 +48,20 @@ def run(*args, cwd=ROOT, env=None, capture=False, input=None):
     ).stdout
 
 
-def has_tcl_json():
-    if not shutil.which("tclsh"):
-        return False
-    return subprocess.run(
-        ["tclsh"], input="exit [catch {package require json; package require json::write}]",
+def tcl_shell():
+    candidates = [os.environ["BIGIP_TCLSH"]] if os.environ.get("BIGIP_TCLSH") else ["tclsh9.0", "tclsh"]
+    for candidate in candidates:
+        shell = shutil.which(candidate)
+        if shell and subprocess.run(
+            [shell], input="exit [catch {package require Tcl 9.0}]", text=True, check=False,
+        ).returncode == 0:
+            return shell
+    return None
+
+
+def has_tcllib(shell):
+    return shell is not None and subprocess.run(
+        [shell], input="exit [catch {package require json; package require json::write; package require ip}]",
         text=True, check=False,
     ).returncode == 0
 
@@ -62,6 +71,8 @@ def requirements():
         name: [tool for tool in tools if not shutil.which(tool)]
         for name, tools in REQUIREMENTS.items()
     }
+    if not has_tcllib(tcl_shell()):
+        result["tcl"].append("Tcl 9.0+ with Tcllib")
     if not result["go"]:
         version = subprocess.run(["go", "version"], capture_output=True, text=True, check=False)
         release = re.match(r"go version go(\d+)\.(\d+)", version.stdout)
@@ -275,12 +286,12 @@ def tcl_package(package, scratch, env):
     installed.mkdir()
     with tarfile.open(archive) as packed:
         packed.extractall(installed, filter="data")
-    script = f"package require bigip::binding\nputs [::bigip::invoke {{{REQUEST}}}]"
+    script = f"package require bigip::binding\nset bridge [::bigip::Bridge new]\nputs [$bridge invoke {{{REQUEST}}}]"
     tcl_env = dict(env, BIGIP_TCL_PACKAGE_DIR=str(installed))
     script = "lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)\n" + script
-    assert_response(run("tclsh", input=script, capture=True, env=tcl_env))
-    if has_tcl_json():
-        run("tclsh", ROOT / "scripts/dev/test-tcl-binding.tcl", env=tcl_env)
+    shell = tcl_shell()
+    assert_response(run(shell, input=script, capture=True, env=tcl_env))
+    run(shell, ROOT / "scripts/dev/test-tcl-binding.tcl", env=tcl_env)
 
 
 def bundle(out, strict):
@@ -288,7 +299,7 @@ def bundle(out, strict):
     for name, tools in missing.items():
         if tools:
             print(f"{name}: missing {', '.join(tools)}", file=sys.stderr)
-    if strict and (any(missing.values()) or not has_tcl_json()):
+    if strict and any(missing.values()):
         raise RuntimeError("Install the missing package tools and Tcllib to build the complete bundle")
     available = [name for name, tools in missing.items() if not tools]
     if not available:
@@ -342,15 +353,20 @@ def bundle(out, strict):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tcl-shell", action="store_true", help="print the selected Tcl interpreter")
     parser.add_argument("--tools", action="store_true", help="show available builders")
     parser.add_argument("--strict", action="store_true", help="require every builder")
     parser.add_argument("--out", type=Path, default=ROOT / "dist")
     parser.add_argument("--version", action="version", version=VERSION)
     args = parser.parse_args()
-    if args.tools:
+    if args.tcl_shell:
+        if shell := tcl_shell():
+            print(shell)
+        else:
+            parser.error("Tcl 9.0+ shell not found. Set BIGIP_TCLSH to the interpreter path.")
+    elif args.tools:
         for name, missing in requirements().items():
             print(f"{name}: " + (f"missing {', '.join(missing)}" if missing else "ready"))
-        print("typed Tcl operations: " + ("ready" if has_tcl_json() else "missing Tcllib JSON packages"))
         print("docs: " + ("ready" if shutil.which("pandoc") else "missing pandoc"))
     else:
         bundle(args.out.resolve(), args.strict)

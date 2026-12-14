@@ -2,5 +2,5 @@
 
 [Tcl API reference](../index.md) · [Application layer](../../../layers/application.md)
 
-- [`::bigip::plan_application`](plan.md)
+- [`$application plan`](plan.md)
 - [Release and stage schema](release.md)

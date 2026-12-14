@@ -3,6 +3,8 @@
 
 //! Native iControl REST transport, protocol adapter and checked appliance operations.
 
+#![doc(html_no_source)]
+
 #[cfg(not(target_family = "wasm"))]
 pub mod api;
 #[cfg(not(target_family = "wasm"))]

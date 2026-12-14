@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
-package require bigip::binding 1.0
+package require bigip::binding 2.0
 package require json
 package require json::write
 
@@ -57,26 +57,33 @@ proc prepare_manifest {manifest} {
     return $manifest
 }
 
-set policy [::bigip::monitor_policy /Common/tcp]
+set source [::bigip::SCF new [file join $root docs design f5 examples checkout.scf]]
+set bridge [::bigip::Bridge new]
+set adaptor [::bigip::Adaptor new $source $bridge]
+set planner [::bigip::Estate new $bridge]
+set app [::bigip::Application new $bridge]
+set profiler [::bigip::Profiler new $bridge]
+
+set policy [$adaptor monitor_policy /Common/tcp]
 if {[dict get $policy mode] ne "all_of" || [dict get $policy monitors] ne "/Common/tcp"} {
     error "unexpected monitor policy: $policy"
 }
 
 set estate [::json::json2dict [fixture docs/design/f5/examples/checkout-estate.json]]
 dict set estate manifest [prepare_manifest [dict get $estate manifest]]
-set preview [::bigip::preview_estate $estate]
+set preview [$planner preview [dict get $estate manifest] [dict get $estate observed]]
 if {[dict get [lindex $preview end] id kind] ne "wide_ip"} {
     error "unexpected estate preview: $preview"
 }
 
 set release [::json::json2dict [fixture docs/design/f5/examples/checkout-two-site-release.json]]
 dict set release topology [prepare_manifest [dict get $release topology]]
-set stages [dict get [::bigip::plan_application $release] stages]
+set stages [dict get [$app plan $release] stages]
 if {[llength $stages] != 2 || ![dict get [lindex $stages end] promotion]} {
     error "unexpected release stages: $stages"
 }
 
-set replay [::bigip::replay_profile [dict create virtual_path /Common/vs rule /Common/r event HTTP_REQUEST records ""]]
+set replay [$profiler replay [dict create virtual_path /Common/vs rule /Common/r event HTTP_REQUEST records ""]]
 if {[dict get $replay frames] ne {}} {
     error "unexpected replay for an empty capture: $replay"
 }
@@ -90,23 +97,23 @@ foreach field $required {
         dict set selected $field [dict get $record $field]
     }
 }
-set disassembly [::bigip::disassemble_profile $selected]
+set disassembly [$profiler disassemble $selected]
 if {![llength [dict get $disassembly instructions]]} {
     error "expected disassembled instructions"
 }
 
-if {![catch {::bigip::monitor_policy {invalid monitor expression}} message options] ||
+if {![catch {$adaptor monitor_policy {invalid monitor expression}} message options] ||
     [dict get $options -errorcode] ne {BIGIP invalid_request}} {
     error "expected a structured bridge rejection"
 }
 set rehearsal [::json::json2dict [fixture docs/design/f5/examples/checkout-rehearsal.json]]
 dict set rehearsal manifest [prepare_manifest [dict get $rehearsal manifest]]
-set complete [::bigip::rehearse_estate $rehearsal]
+set complete [$planner rehearse $rehearsal]
 if {[dict get $complete mode] ne "complete" || [llength [dict get $complete writes]] != 6} {
     error "rehearsal did not publish the fixture: $complete"
 }
 dict set rehearsal reject [dict get $rehearsal manifest publication]
-set rollback [::bigip::rehearse_estate $rehearsal]
+set rollback [$planner rehearse $rehearsal]
 if {[dict get $rollback mode] ne "rolled_back" || [dict get $rollback pending] ne {} ||
     [llength [dict get $rollback writes]] != 11} {
     error "failed publication did not compensate: $rollback"
@@ -117,22 +124,68 @@ foreach item [dict get $rollback observed] {
     }
 }
 
-set scf [dict create kind archive format scf path [file join $root docs design f5 examples checkout.scf]]
 set manifest [dict get $rehearsal manifest]
 set listener [dict get [lindex [dict get $manifest sites] 0] listener]
-set observed [::bigip::observe [dict create driver $scf id $listener fields {pool}]]
+set observed [$adaptor observe $listener {pool}]
 if {[dict get $observed observation value pool] ne "/Common/checkout-backend"} {
     error "expected a managed SCF observation: $observed"
 }
-set preview [::bigip::preview_estate_with_drivers [dict create manifest $manifest drivers [dict create east $scf]]]
+set preview [$planner preview_with_drivers $manifest [dict create east $source]]
 if {[llength [dict get $preview diagnostics]] != 3 ||
     [dict get [lindex [dict get $preview steps] end] action] ne "blocked"} {
     error "connected preview did not block publication: $preview"
 }
 puts "Verified Tcl operations, managed reads and estate compensation"
 
-set rest [dict create kind rest host test.invalid username reader password fixture]
-if {![catch {::bigip::rest_inspect [dict create driver $rest method POST route /mgmt/tm/ltm/virtual]} message options] ||
+set rest [::bigip::IControlRest new {host test.invalid username reader password fixture}]
+set restClient [::bigip::Adaptor new $rest]
+if {![catch {$restClient rest_inspect POST /mgmt/tm/ltm/virtual} message options] ||
     [dict get $options -errorcode] ne {BIGIP invalid_request}} {
     error "REST inspection accepted a mutation"
+}
+
+set tmsh [::bigip::TMSH new {host test.invalid} rest]
+if {[dict get [$tmsh configuration] kind] ne "rest" ||
+    ![dict get [$tmsh configuration] tmsh]} {
+    error "REST carrier did not select tmsh"
+}
+foreach {class format} {UCS ucs QKView qkview} {
+    set archive [::bigip::$class new fixture]
+    if {[dict get [$archive configuration] format] ne $format} {
+        error "unexpected archive format"
+    }
+    $archive destroy
+}
+foreach object [list $tmsh $restClient $rest $profiler $app $planner $adaptor] {
+    $object destroy
+}
+if {![info object isa object $bridge] || ![info object isa object $source]} {
+    error "destroying a client destroyed a shared object"
+}
+$bridge destroy
+$source destroy
+
+set v4 [::bigip::IPAddress new 192.0.2.10 0]
+set v6 [::bigip::IPAddress new 2001:db8::1 7]
+set network [::bigip::IPNetwork new 192.0.2.15/24]
+set defaultNetwork [::bigip::IPNetwork new ::/0]
+if {[$v4 endpoint any /Common/App] ne "/Common/App/192.0.2.10%0:0" ||
+    [$v4 endpoint] ne "192.0.2.10%0" ||
+    [$v6 endpoint 443] ne {[2001:0db8:0000:0000:0000:0000:0000:0001%7]:443} ||
+    [$network cidr] ne "192.0.2.0/24" || ![$network contains $v4] ||
+    [$network contains $v6] || ![$defaultNetwork contains $v6]} {
+    error "unexpected address, endpoint or network"
+}
+foreach host {127.1 ::: 192.0.2.1/24 300.0.0.1} {
+    if {![catch {::bigip::IPAddress new $host}]} {
+        error "invalid address accepted: $host"
+    }
+}
+foreach cidr {192.0.2.1/33 ::/129 192.0.2.1/24/24} {
+    if {![catch {::bigip::IPNetwork new $cidr}]} {
+        error "invalid network accepted: $cidr"
+    }
+}
+foreach object [list $v4 $v6 $network $defaultNetwork] {
+    $object destroy
 }

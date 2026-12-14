@@ -21,11 +21,12 @@ package. For a build directory outside the checkout, set `DIST=/path/to/dist`
 and an absolute `CARGO_TARGET_DIR` as needed.
 
 Install a C and C++ compiler and archiver for C/C++, Go for the Go module,
-JDK 17+ for Java, Ruby and RubyGems for the gem, Tcl 8.6+ and Tcllib for the complete Tcl package,
+JDK 17+ for Java, Ruby and RubyGems for the gem, Tcl 9.0+ and Tcllib for the complete Tcl package,
 Node and npm for JavaScript, and maturin for the Python wheel. For WebAssembly,
 install the Rust target and the wasm-bindgen version reported by `make tools`.
 Set `CC_wasm32_unknown_unknown` to a WASM-capable clang if your default clang
-lacks that target.
+lacks that target. Set `BIGIP_TCLSH` to select a specific Tcl interpreter.
+The Tcl builder searches for `tclsh9.0` first, then an eligible `tclsh`.
 
 ```sh
 python3 -m pip install 'maturin>=1.16,<2'
@@ -49,7 +50,7 @@ wrappers. Use the packages under `packages/`.
 | Rust | Extract the Cargo source archive and run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml` from the directory containing the extracted sibling repositories. Use the Rust crate through a Cargo path dependency. |
 | Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.10+ and uses the native extension. The Linux wheel targets the build host's glibc ABI. |
 | Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. |
-| Tcl | Extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
+| Tcl | With Tcl 9.0+ and Tcllib installed, extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
 | Java | Add the JAR to your classpath and import `org.tcllsp.bigip.Client`. |
 | C and C++ | Extract the headers and static library, add the `include` directory to your compiler search path, and link `lib/libbigip-control.a`. |
 | Go | Extract the proxy archive. Set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/wrapper/go` for your local module, then run `go get github.com/bitwisecook/bigip-control-rs/wrapper/go@v0.1.0`. |

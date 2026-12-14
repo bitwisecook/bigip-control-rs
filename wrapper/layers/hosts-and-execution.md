@@ -40,7 +40,7 @@ from an appliance readback or a verified stage.
 An operator or host can read the error at the layer where the failure
 originated and keep its meaning as it travels upward.
 
-| Failure | Evidence to preserve |
+| Failure | Diagnostics to retain |
 | --- | --- |
 | Transport or protocol | Origin, delivery, operation class and sanitised native diagnostic. |
 | Managed object read | Writer, authority, device identity, qualified path, requested projection and coverage. |

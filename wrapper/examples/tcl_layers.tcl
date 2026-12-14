@@ -2,15 +2,20 @@
 # SPDX-License-Identifier: MIT
 
 lappend auto_path [file normalize [file join [file dirname [info script]] .. tcl]]
-package require bigip::binding 1.0
+package require bigip::binding 2.0
 
-foreach path $argv {
-    set input [open $path r]
-    try {
-        fconfigure $input -encoding utf-8
-        set request [read $input]
-    } finally {
-        close $input
+set bridge [::bigip::Bridge new]
+try {
+    foreach path $argv {
+        set input [open $path r]
+        try {
+            fconfigure $input -encoding utf-8
+            set request [read $input]
+        } finally {
+            close $input
+        }
+        puts [$bridge invoke $request]
     }
-    puts [::bigip::invoke $request]
+} finally {
+    $bridge destroy
 }

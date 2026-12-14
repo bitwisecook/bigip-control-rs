@@ -1,6 +1,6 @@
 # Client.RehearseEstate
 
-[Go estate](index.md) · [Deployment guide](../../../../layers/estate-deployment.md#rehearse-apply-and-rollback)
+[Go estate](index.md) · [Deployment guide](../../estate-deployment.md#rehearse-apply-and-rollback)
 
 ```go
 func (client Client) RehearseEstate(ctx context.Context, input RehearsalInput) (RehearsalResult, error)

@@ -3,7 +3,7 @@
 [Stack manual](README.md) · [Profiler API](../rendered/rust-api/tcl_bigip_rest/profile/index.md) · [Editor profiler](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-irule-profiler-v1.md#use-the-read-only-profiler)
 
 Choose the measurement based on the question. The profiler combines
-separate inputs. Keep each input's evidence and limitations visible when
+separate inputs. Keep the source and limits of each input visible when
 interpreting a chart.
 
 | Source | What it supports |
@@ -55,9 +55,5 @@ f5-query profile replay \
 
 The importer uses the captured 21.1.0.1 opcode table. A matching source
 digest and comparable capture scope are required before associating counts
-with a source range. Profiler session creation, automatic acquisition,
-per-line duration and packet-latency views have separate evidence and
-qualification requirements. The lab lifecycle evidence shows one active
-profiler per appliance, per-TMM expiry and the need to stop before deleting
-a session whose records matter.
-[Lifecycle evidence](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-21-profiler-lifecycle.md) · [Source and clock evidence](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-21-source-costs.md)
+with a source range. BIG-IP 21.1.0.1 supports one active profiler per appliance. Expiry is
+per TMM. Stop the profiler before deleting it if you need its records.

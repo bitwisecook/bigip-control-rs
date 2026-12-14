@@ -10,11 +10,8 @@ and desired state belong to the layer above.
 ## Catalogued v21 reads
 
 `RouteCatalog::v21()` exposes the paths and templates in the
-[adapter route catalogue](../../rust/tcl-bigip-rest/data/v21-routes.json). Look up the canonical path, bind unescaped resource keys in path
-order, and pass native query options separately. The catalog retains OPTIONS
-and method evidence per capture profile plus the sources for dynamic templates
-and vendor declarations. An exact release and build can narrow the available
-evidence. Provisioning, role and worker behaviour still depend on the target.
+[REST catalogue](../rendered/tcl-reference/rest/index.html). Look up the canonical path, bind unescaped resource keys in path
+order, and pass native query options separately. Availability depends on the target release, provisioned modules and credentials.
 
 `Api::inspect_endpoint` exposes the status, headers and bytes for GET, HEAD
 or OPTIONS. `Appliance::read_endpoint` takes an explicit response contract
@@ -24,44 +21,19 @@ It uses the shared error classifier and pagination rules, and rechecks the
 connected appliance identity before and after the read. The returned document
 retains native field names. Existing typed iRule timing, connections and
 attachment methods provide their operation-specific representations. Pool
-monitor reads normalise single and all-of forms and use the recorded
-build-specific omission rule. [Pool monitor evidence](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/evidence/bigip/questions/pr-2787/README.md#lab-06-and-lab-07-monitor-evidence)
+monitor reads normalise single and all-of forms and apply the build-specific omission rule.
 
-```rust
-use tcl_bigip_rest::{
-    appliance::Appliance,
-    managed::{EndpointRead, ReadShape},
-    routes::RouteCatalog,
-    transport::Transport,
-};
+[Rust example](../rendered/rust-api/stack-examples.md#icontrol-rest-protocol)
 
-fn pool<T: Transport>(
-    appliance: &Appliance<T>,
-    name: &str,
-) -> Result<EndpointRead, Box<dyn std::error::Error>> {
-    let endpoint = RouteCatalog::v21()
-        .endpoint("/mgmt/tm/ltm/pool/{resource-id}")
-        .ok_or("pool route missing from catalog")?
-        .bind(&[name])?;
-    Ok(appliance.read_endpoint(&endpoint, ReadShape::Object {
-        kind: "tm:ltm:pool:poolstate",
-        full_path: name,
-        projected: false,
-    })?)
-}
-```
-
-Choose the response contract from a qualified exchange. The presence of a
-route, a successful OPTIONS request, or an Allow header supplies discovery
-evidence. Resource properties, effective permissions, task semantics and
-safe inverses still need their own evidence. The native transport continues
-to block live configuration mutations.
+An OPTIONS response lists advertised methods. Check resource properties,
+effective permissions and task semantics separately. The native transport
+blocks live configuration mutations.
 
 ## Operations
 
 | Family | Inputs and results |
 | --- | --- |
-| Identity and version | Read the device identity and software version/build. A managed session uses this evidence to check snapshot ownership. |
+| Identity and version | Read the device identity and software version/build. A managed session uses the identity and build to check snapshot ownership. |
 | Objects and collections | Encode qualified paths with `object_path`. An object operation declares the expected kind and path. The collection result includes completeness. A failed or inconsistent page prevents a complete inventory. |
 | Stats and logs | Decode rule timing, connection rows and scoped log output. A verified empty log query returns `None`. |
 | Transactions | `begin` opens a transaction, `enqueue_with_receipt` preserves queue order, `commit` submits and `transaction_state` inspects. `discard` accepts only qualified absence as an already-gone result. |
@@ -72,30 +44,7 @@ This read keeps the requested identity and selects only the fields needed by
 the caller. The appliance's typed `attachments` method should normally own
 this read.
 
-```rust
-use tcl_bigip_rest::{
-    api::{Api, Error, ObjectRequest, object_path},
-    http::Method,
-    transport::Transport,
-};
-
-fn read_virtual(api: &Api<impl Transport>, name: &str) -> Result<(), Error> {
-    let path = format!(
-        "{}?$select=fullPath,generation,rules",
-        object_path("/mgmt/tm/ltm/virtual", name)
-    );
-    let response = api.object(ObjectRequest {
-        method: Method::GET,
-        path: &path,
-        payload: None,
-        kind: "tm:ltm:virtual:virtualstate",
-        full_path: Some(name),
-        projected: true,
-    })?;
-    println!("{}", response.body()["fullPath"]);
-    Ok(())
-}
-```
+[Rust example](../rendered/rust-api/stack-examples.md#icontrol-rest-protocol)
 
 ## Classifying answers
 
@@ -113,7 +62,7 @@ different handling even if they share an HTTP status.
 | `Unauthenticated` | Authentication failure. Use the recognised issue to select recovery. |
 | `Rejected` | Appliance refusal, for example a transaction compile diagnostic. |
 | `Busy` | Recognised transient response. Apply retry policy only when the operation permits it. |
-| `Unrecognised` | Evidence is insufficient to accept, retry, or treat the response as absence. |
+| `Unrecognised` | The response shape cannot be classified for acceptance, retry or verified absence. |
 
 ## Read retries
 
@@ -126,4 +75,3 @@ A transaction submission whose effect is uncertain belongs to
 original writer and transaction context. The strict decoder deliberately
 reports an observed kindless 404 as `Unrecognised` until the device contract
 qualifies that response shape.
-[Response contract and evidence](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rest-response-contract.md)

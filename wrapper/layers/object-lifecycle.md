@@ -2,7 +2,7 @@
 
 [Stack manual](README.md) · [Lifecycle API](../rendered/rust-api/tcl_bigip_rest/lifecycle/index.md) · [Managed appliance](managed-appliance.md)
 
-Lifecycle translates desired state and evidence into one proposed object
+Lifecycle translates desired state and observations into one proposed object
 transition. Each transition carries the exact observation it depends on
 and a way to reverse it. It exposes the plan even when writes are disabled.
 
@@ -10,8 +10,8 @@ and a way to reverse it. It exposes the plan even when writes are disabled.
 
 | Observation | What it permits the planner to infer |
 | --- | --- |
-| `Unknown` | A decision needs further evidence. Examples include denied reads, missing projections and unmatched error shapes. |
-| `Absent` | Supported evidence of absence. A fenced create still needs an authoritative absence epoch. |
+| `Unknown` | The observation is incomplete. Examples include denied reads, missing projections and unmatched error shapes. |
+| `Absent` | The driver verified absence. A fenced create still needs an authoritative absence epoch. |
 | `VersionedAbsent` | Absence with an epoch that changes across create/delete cycles. |
 | `Present` | A revision, owner when known, and projected value. An inverse update or recreate needs a complete restorable before-image and the required ownership. |
 
@@ -33,33 +33,9 @@ Qualify the operation shape per kind, version and driver.
 ## Preview the forward and inverse operations
 
 This example computes a plan only. The versioned absence below is fixture
-data. A managed driver needs genuine authority evidence to produce it.
+data. A managed driver must obtain it from the configuration authority.
 
-```rust
-use serde_json::json;
-use tcl_bigip_rest::lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation};
-
-fn main() {
-    let object = ObjectId {
-        authority: "east".into(),
-        partition: "Common".into(),
-        kind: Kind::Rule,
-        name: "/Common/App/example".into(),
-    };
-    let expected = Observation::VersionedAbsent {
-        revision: "fixture-absence-1".into(),
-    };
-    let desired = json!({"source": "when HTTP_REQUEST { }"});
-    let edit = CheckedChange {
-        object: &object,
-        expected: &expected,
-        owner: "checkout",
-        change: Change::Ensure(&desired),
-    };
-    assert!(edit.operations().is_some());
-    assert!(edit.cooperative_fence().is_ok());
-}
-```
+[Rust example](../rendered/rust-api/stack-examples.md#checked-object-lifecycle)
 
 ## Fences and before-images
 
@@ -76,11 +52,11 @@ captured membership and values. Secret or write-only fields may make
 recreation incomplete, and response-only fields need stripping. Record
 these limits before preflight. An appliance generation, a tmsh content hash
 or an archive timestamp alone cannot substitute for commit-time protection.
-[Cooperative fencing evidence](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-21-transaction-fencing.md) · [Write safety](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rest-workspace-sync.md#write-safety)
+[Write safety](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rest-workspace-sync.md#write-safety)
 
 ## Reconciliation
 
-Use the same writer, identity and baseline evidence after a failed or
+Use the same writer, identity and baseline after a failed or
 interrupted exchange. A compile rejection is definitive for the qualified
 transaction response. An uncertain commit needs observation before another
 attempt. A completed transaction with a different readback returns

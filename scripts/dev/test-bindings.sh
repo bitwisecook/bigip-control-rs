@@ -43,7 +43,11 @@ for language in "$@"; do
             ;;
         js) node "$examples/node_layers.mjs" "${requests[@]}" ;;
         ts) node "$examples/typescript_layers.mts" "${requests[@]}" ;;
-        tcl) tclsh "$examples/tcl_layers.tcl" "${requests[@]}" ;;
+        tcl)
+            shell=$(python3 scripts/dev/package-wrappers.py --tcl-shell)
+            BIGIP_TCL_PACKAGE_DIR="$root/wrapper/tcl" "$shell" scripts/dev/test-tcl-binding.tcl >&2
+            "$shell" "$examples/tcl_layers.tcl" "${requests[@]}"
+            ;;
         ruby) ruby "$examples/ruby_layers.rb" "${requests[@]}" ;;
         python) python3 "$examples/python_layers.py" "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;

@@ -42,8 +42,6 @@ Expected identity and projection of a single object exchange.
 
 [Error](enum.Error.md "enum tcl_bigip_rest::api::Error")
 
-[Evidence](enum.Evidence.md "enum tcl_bigip_rest::api::Evidence")
-
 [TransactionState](enum.TransactionState.md "enum tcl_bigip_rest::api::TransactionState")
 
 <a name="functions"></a>

@@ -7,4 +7,4 @@
 - [estate.inspect_rest](rest.md#inspect-a-catalogued-route)
 - [SSH and TMSH](ssh.md)
 - [SCF, UCS and QKView](archive.md)
-- [Managed object reference](../../../tcl-reference/objects/index.html)
+- [Managed object reference](../../../python-reference/objects/index.html)

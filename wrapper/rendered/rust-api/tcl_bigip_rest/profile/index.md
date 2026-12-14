@@ -59,10 +59,10 @@ Serialise counters as decimal strings for lossless JSON consumers.
 ## Functions
 
 [attribute](fn.attribute.md "fn tcl_bigip_rest::profile::attribute")
-Compute handler-relative line counts and branch choices for an imported BIG-IP 21.1.0.1 handler. The caller pairs matching deployed evidence.
+Compute handler-relative line counts and branch choices for an imported BIG-IP 21.1.0.1 handler. Pair the trace with bytecode from the matching deployed handler.
 
 [disassemble](fn.disassemble.md "fn tcl_bigip_rest::profile::disassemble")
 Decode a captured BIG-IP 21.1.0.1 handler without a trace.
 
 [replay](fn.replay.md "fn tcl_bigip_rest::profile::replay")
-Normalise one captured log snapshot. Times are opaque ordering evidence. Folded counts come only from complete, unambiguous groups in the requested scope.
+Normalise one captured log snapshot. Timestamps describe ordering. Folded counts come only from complete, unambiguous groups in the requested scope.

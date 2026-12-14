@@ -33,6 +33,7 @@ pub struct McpdCode {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[doc(hidden)]
 pub enum Evidence {
     Transcript {
         path: &'static str,
@@ -69,6 +70,7 @@ pub struct ApplianceError {
     pub message: String,
     pub retry_after: Option<String>,
     pub warning: Option<String>,
+    #[doc(hidden)]
     pub evidence: Option<Evidence>,
     pub authentication_issue: Option<AuthenticationIssue>,
 }

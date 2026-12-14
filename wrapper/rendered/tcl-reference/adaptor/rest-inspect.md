@@ -1,21 +1,21 @@
-# ::bigip::rest_inspect
+# Adaptor rest_inspect
 
 [Tcl adaptor](index.md) · [REST routes and methods](../rest/index.html)
 
 ```tcl
-::bigip::rest_inspect input ?executable?
+$adaptor rest_inspect method route ?parameters? ?query?
 ```
 
-Pass a dictionary with a native REST `driver`, `method`, and the catalogued
-`route`. The client accepts GET, HEAD and OPTIONS. Use `parameters` to bind
+Create the adaptor with an iControl REST driver. It accepts GET, HEAD and OPTIONS with a catalogued route. Use `parameters` to bind
 route segments in order and `query` to pass native query options.
 
 ```tcl
 package require bigip::binding
-set driver [dict create kind rest host ltm.example.net username reader password $password]
-set reply [::bigip::rest_inspect [dict create driver $driver method GET \
-    route /mgmt/tm/ltm/virtual \
-    query [dict create {$select} name,partition,destination,pool {$top} 10]]]
+set driver [::bigip::IControlRest new [dict create host ltm.example.net username reader password $password]]
+set adaptor [::bigip::Adaptor new $driver]
+set reply [$adaptor rest_inspect GET \
+    /mgmt/tm/ltm/virtual {} \
+    [dict create {$select} name,partition,destination,pool {$top} 10]]
 puts [dict get $reply status]
 ```
 

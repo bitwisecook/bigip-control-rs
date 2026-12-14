@@ -1,6 +1,6 @@
 # BIG-IP Python bindings
 
-[Managed adaptor](python/adaptor.md) · [API and driver coverage](coverage.md) · [Preview and rehearse an estate](../layers/estate-deployment.md#python)
+[Managed adaptor](python/adaptor.md) · [API and driver coverage](coverage.md) · [Preview and rehearse an estate](python/estate-deployment.md)
 
 [Manual index](../README.md) · [Source](../python/docs/index.rst)
 
@@ -18,9 +18,9 @@ print(graph.virtual_server("/Common/checkout").destination.address)
 
 ## Reference manuals
 
-- [iControl REST routes and methods](tcl-reference/rest/index.html)
-- [tmsh commands and topics](tcl-reference/tmsh/index.html)
-- [Managed BIG-IP objects](tcl-reference/objects/index.html)
+- [iControl REST routes and methods](python-reference/rest/index.html)
+- [tmsh commands and topics](python-reference/tmsh/index.html)
+- [Managed BIG-IP objects](python-reference/objects/index.html)
 - [Adaptor and drivers](python/reference/adaptor/index.md)
 - [Estate previews and transactions](python/reference/estate/index.md)
 - [Application releases](python/reference/application/index.md)
@@ -108,3 +108,5 @@ assert vs.pool.path == pool.path
 - [`invoke`](python/invoke.md)
 
 See the [fixture walkthrough](../python/README.md) for archive reads and staged promotion with compensation.
+
+[Python management examples](python/stack-examples.md).

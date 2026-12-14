@@ -1,6 +1,6 @@
 # estate.rehearse
 
-[Python estate](index.md) · [Deployment guide](../../../../layers/estate-deployment.md#rehearse-apply-and-rollback)
+[Python estate](index.md) · [Deployment guide](../../estate-deployment.md#rehearse-apply-and-rollback)
 
 ```python
 rehearse(manifest, *, observed=(), reject=None, fail_verification=None,

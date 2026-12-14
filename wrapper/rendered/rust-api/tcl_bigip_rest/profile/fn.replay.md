@@ -10,4 +10,4 @@ pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay
 
 Expand description
 
-Normalise one captured log snapshot. Times are opaque ordering evidence. Folded counts come only from complete, unambiguous groups in the requested scope.
+Normalise one captured log snapshot. Timestamps describe ordering. Folded counts come only from complete, unambiguous groups in the requested scope.

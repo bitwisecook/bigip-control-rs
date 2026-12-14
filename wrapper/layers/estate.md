@@ -21,7 +21,7 @@ object names need explicit authority membership before sharing a plan.
    declarative and omits sensitive deployed and desired configuration values.
 4. For execution, `VirtualTransaction::check` checks every forward and
    inverse operation with the designated writer before any write or
-   checkpoint. Archive evidence can inform planning. It cannot qualify a
+   checkpoint. Archive snapshots can inform planning. It cannot qualify a
    live write.
 
 ```sh
@@ -67,7 +67,7 @@ service-specific ASM/WAF apply and GTM sync require further qualification.
 ## Retirement
 
 Retirement uses a complete, fresh inventory with directed references,
-active roots, retention and drain evidence. Preview marks reachable or
+active roots, retention and drain status. Preview marks reachable or
 protected objects and finds eligible owned candidates. A sweep rechecks
 ownership, references and the baseline before scheduling an individual
 delete. Keep shared, borrowed and unresolved dependencies until their

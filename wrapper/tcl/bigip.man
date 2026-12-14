@@ -1,39 +1,68 @@
-[manpage_begin bigip::binding n 1.0]
-[moddesc {Offline BIG-IP management}]
-[titledesc {Invoke a versioned offline BIG-IP request}]
-[require Tcl 8.6]
-[require bigip::binding 1.0]
+[manpage_begin bigip::binding n 2.0]
+[moddesc {BIG-IP management}]
+[titledesc {TclOO drivers, adaptor and orchestration clients}]
+[require Tcl 9.0]
+[require bigip::binding 2.0]
 [description]
-Add the directory containing pkgIndex.tcl to auto_path. The package uses an
-installed bigip-control-bridge executable.
+Install Tcllib and put bigip-control-bridge on PATH. Add the package
+directory to auto_path. Create clients with [method new] and release them
+with [method destroy]. An adaptor borrows its driver. A client creates its
+own bridge unless you pass one to its constructor.
+[section Drivers]
 [list_begin definitions]
-[call [cmd ::bigip::invoke] [arg request] [opt [arg executable]]]
-Pass one JSON request string. The return value contains result or error.
-A failed process raises a Tcl error.
+[call [cmd ::bigip::IControlRest] new [arg options]]
+Supply host, username and password. Optional fields include port,
+verify_tls and timeout_seconds.
+[call [cmd ::bigip::TMSH] new [arg options] [opt [arg transport]]]
+SSH is the default carrier. Use known_hosts with SSH. The REST carrier is
+represented by rest and requires the API utility route.
+[call [cmd ::bigip::SCF] new [arg path]]
+[call [cmd ::bigip::UCS] new [arg path] [opt [arg options]]]
+[call [cmd ::bigip::QKView] new [arg path]]
+Open a read-only archive driver. UCS options may include a passphrase.
+[list_end]
+[section Clients]
+[list_begin definitions]
+[call [cmd ::bigip::Adaptor] new [arg driver] [opt [arg bridge]]]
+Methods are [method observe] [arg id] [arg fields] [opt [arg writer]],
+[method rest_inspect] [arg method] [arg route] [opt [arg parameters]] [opt [arg query]]
+and [method monitor_policy] [arg expression].
+[call [cmd ::bigip::Estate] new [opt [arg bridge]]]
+Methods are [method preview] [arg manifest] [opt [arg observed]],
+[method preview_with_drivers] [arg manifest] [arg drivers], and
+[method rehearse] [arg fixture].
+[call [cmd ::bigip::Application] new [opt [arg bridge]]]
+Call [method plan] [arg release] to plan a rollout.
+[call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
+Call [method replay] [arg capture] for trace replay or
+[method disassemble] [arg record] for bytecode and source ranges.
+[call [cmd ::bigip::Bridge] new [opt [arg executable]]]
+Call [method invoke] [arg request] to submit and receive raw JSON.
+[list_end]
+[para]
+Typed methods return Tcl lists and dictionaries. A protocol rejection
+raises a Tcl error with errorcode BIGIP followed by the protocol error code.
+Use JSON fragments for kind-specific desired and observed values.
+[section Values]
+[list_begin definitions]
+[call [cmd ::bigip::IPAddress] new [arg host] [opt [arg routeDomain]]]
+Methods [method address], [method family] and [method route_domain] expose
+the IP components. [method endpoint] [opt [arg port]] [opt [arg folder]]
+formats a BIG-IP IP endpoint.
+[call [cmd ::bigip::IPNetwork] new [arg cidr]]
+Methods [method cidr], [method family] and [method contains] [arg ip]
+expose the prefix, its address family and membership.
 [list_end]
 [example {
-lappend auto_path /path/to/wrapper/tcl
 package require bigip::binding
-set request {{"version":1,"operation":"monitor_policy","input":"/Common/tcp"}}
-puts [::bigip::invoke $request]
+set driver [::bigip::SCF new checkout.scf]
+set adaptor [::bigip::Adaptor new $driver]
+try {
+    set id {authority east partition Common kind virtual name /Common/checkout}
+    puts [$adaptor observe $id {pool destination}]
+} finally {
+    $adaptor destroy
+    $driver destroy
+}
 }]
-[section {Typed operations}]
-The following commands require the json and json::write packages from
-Tcllib. They accept Tcl values and return the result as Tcl dicts and lists.
-Every command accepts an optional final executable argument.
-[list_begin definitions]
-[call [cmd ::bigip::monitor_policy] [arg expression]]
-Return the managed form of a native monitor expression.
-[call [cmd ::bigip::preview_estate] [arg input]]
-Compare the manifest and optional observed list in the input dict.
-[call [cmd ::bigip::plan_application] [arg release]]
-Plan rollout stages for a release dict.
-[call [cmd ::bigip::replay_profile] [arg capture]]
-Replay profiler records from a capture dict.
-[call [cmd ::bigip::disassemble_profile] [arg record]]
-Decode the captured bytecode record dict.
-[list_end]
-Use JSON values for kind-specific desired and observed values. All other
-fields follow the typed operation inputs. A rejected request raises a Tcl
-error with errorcode BIGIP followed by the protocol error code.
 [manpage_end]

@@ -8,3 +8,5 @@
 - [Adaptor and drivers](adaptor/index.md)
 - [Estate previews and transactions](estate/index.md)
 - [Application releases](application/index.md)
+- [IP addresses and networks](values.md)
+- [Profiler replay and disassembly](profiler.md)

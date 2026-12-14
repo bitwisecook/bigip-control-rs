@@ -13,7 +13,7 @@ pub fn attribute(
 
 Expand description
 
-Compute handler-relative line counts and branch choices for an imported BIG-IP 21.1.0.1 handler. The caller pairs matching deployed evidence.
+Compute handler-relative line counts and branch choices for an imported BIG-IP 21.1.0.1 handler. Pair the trace with bytecode from the matching deployed handler.
 
 <a name="errors"></a>
 

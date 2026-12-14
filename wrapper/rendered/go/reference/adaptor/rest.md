@@ -1,6 +1,6 @@
 # Go iControl REST driver
 
-[Go adaptor](index.md) · [REST method reference](../../../tcl-reference/rest/index.html)
+[Go adaptor](index.md) · [REST method reference](../../../go-reference/rest/index.html)
 
 Use `bigip.ReadDriver{Kind: bigip.RESTDriver}` with `Host`, `Username`
 and `Password`. Set `Port` or `TimeoutSeconds` to override the defaults of
@@ -29,4 +29,4 @@ reply, err := client.InspectREST(ctx, bigip.RESTInspection{
 The result preserves the native HTTP status, repeated header pairs and
 body. Inspect the status and the response document. Use `Parameters`
 for ordered template substitutions. GET, HEAD and OPTIONS are supported.
-[REST routes and methods](../../../tcl-reference/rest/index.html)
+[REST routes and methods](../../../go-reference/rest/index.html)

@@ -1,9 +1,9 @@
-# ::bigip::plan_application
+# Application plan
 
 [Tcl applications](index.md) · [Protocol](../../protocol/application-plan.md)
 
 ```tcl
-::bigip::plan_application release ?executable?
+$application plan release
 ```
 
 Pass a [release dictionary](release.md). The result identifies the application

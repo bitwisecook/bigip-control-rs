@@ -310,7 +310,7 @@ impl<T: Transport> Appliance<T> {
     }
 
     /// Observe verified LTM projections for an estate preview. Ownership and
-    /// full-object restoration require independent inventory evidence.
+    /// full-object restoration require independent inventory.
     ///
     /// # Errors
     /// Returns REST or device-identity errors. Unqualified kinds are unknown.
@@ -422,6 +422,7 @@ impl<T: Transport> Appliance<T> {
     /// Look up observed REST behaviour for the connected build. This is
     /// independent of write qualification for the device and credentials.
     #[must_use]
+    #[doc(hidden)]
     pub fn operation_evidence(&self, key: CapabilityKey<'_>) -> CapabilityEvidence {
         self.identity
             .as_ref()
@@ -439,6 +440,7 @@ impl<T: Transport> Appliance<T> {
 
     /// Evidence for the native replacement used by a planned attachment edit.
     #[must_use]
+    #[doc(hidden)]
     pub fn attachment_edit_evidence(
         &self,
         plan: &ListTransition<ObjectPath>,

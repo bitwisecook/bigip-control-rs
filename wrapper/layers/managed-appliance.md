@@ -20,7 +20,7 @@ planned and observed state.
 projection. `ReadError` retains REST classification and delivery where they
 exist. Use `Plan::inspect` when a caller needs individual read failures.
 Missing fields, unsupported kinds and unqualified absence can yield an
-unknown observation. These are blockers when the plan needs live evidence.
+unknown observation. These are blockers when the plan needs a complete live observation.
 
 ## Names and structured reads
 
@@ -61,8 +61,7 @@ have permission. The typed carrier and decoder can be exercised with fixtures.
 
 The appliance layer owns job intent, deadlines, readback and artefact
 receipts. UCS collection has a range-download path and a cleanup status.
-Native collection and deletion need operation-specific evidence and stay
-guarded. Opening an existing SCF, UCS or QKView is a separate read-only
+Native collection and deletion are gated by operation. Opening an existing SCF, UCS or QKView is a separate read-only
 operation. Live PCAP collection and managed profiler start/stop have their
 own device qualification boundaries. A credential, successful inventory
 read or saved snapshot supplies no permission to create or update objects.

@@ -118,7 +118,7 @@ Returns an error if identity or the timing response cannot be checked.
 
 #### pub fn [estate_observation](#method.estate_observation)( &self, expected_writer: &[str](https://doc.rust-lang.org/1.100.1/std/primitive.str.html), object: &[ObjectId](../lifecycle/struct.ObjectId.md "struct tcl_bigip_rest::lifecycle::ObjectId"), ) -\> [Result](https://doc.rust-lang.org/1.100.1/core/result/enum.Result.html "enum core::result::Result")\<[Observation](../lifecycle/enum.Observation.md "enum tcl_bigip_rest::lifecycle::Observation"), [Error](enum.Error.md "enum tcl_bigip_rest::appliance::Error")\>
 
-Observe verified LTM projections for an estate preview. Ownership and full-object restoration require independent inventory evidence.
+Observe verified LTM projections for an estate preview. Ownership and full-object restoration require independent inventory.
 
 ##### Errors
 
@@ -159,22 +159,6 @@ Plan a typed attachment edit against the selected virtual’s snapshot. REST low
 ##### Errors
 
 Returns an error for a snapshot from another device or an invalid attachment path in the before-image or the edit.
-
-<a name="method.operation_evidence"></a>
-
-[Source](../../../../../rust/tcl-bigip-rest/src/appliance.rs#L400)
-
-#### pub fn [operation_evidence](#method.operation_evidence)(&self, key: CapabilityKey\<'\_\>) -\> CapabilityEvidence
-
-Look up observed REST behaviour for the connected build. This is independent of write qualification for the device and credentials.
-
-<a name="method.attachment_edit_evidence"></a>
-
-[Source](../../../../../rust/tcl-bigip-rest/src/appliance.rs#L417)
-
-#### pub fn [attachment_edit_evidence](#method.attachment_edit_evidence)( &self, plan: &ListTransition\<ObjectPath\>, ) -\> CapabilityEvidence
-
-Evidence for the native replacement used by a planned attachment edit.
 
 <a name="method.edit_attachments"></a>
 

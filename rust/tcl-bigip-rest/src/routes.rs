@@ -18,7 +18,7 @@ static V21: LazyLock<RouteCatalog> = LazyLock::new(|| {
         .expect("generated BIG-IP v21 route catalog")
 });
 
-/// Reference entries with evidence from each captured profile.
+/// BIG-IP REST paths and resource templates.
 #[derive(Debug, Deserialize)]
 pub struct RouteCatalog {
     pub profiles: BTreeMap<String, CaptureProfile>,
@@ -65,7 +65,7 @@ pub struct CaptureProfile {
     pub build: String,
     pub role: String,
     pub partition: String,
-    /// Manifest path relative to the v21 evidence bundle.
+    #[doc(hidden)]
     pub source: String,
 }
 
@@ -75,10 +75,12 @@ pub struct Endpoint {
     #[serde(default)]
     pub captures: BTreeMap<String, RouteCapture>,
     #[serde(default)]
+    #[doc(hidden)]
     pub templates: Vec<TemplateEvidence>,
     #[serde(default)]
     pub vendor: Vec<VendorReference>,
     #[serde(default)]
+    #[doc(hidden)]
     pub lab: Vec<String>,
     #[serde(default)]
     pub read_semantics: Vec<ReadSemantics>,
@@ -95,6 +97,7 @@ pub struct RouteCapture {
 }
 
 #[derive(Debug, Deserialize)]
+#[doc(hidden)]
 pub struct TemplateEvidence {
     pub source: String,
     pub kind: String,
@@ -111,7 +114,7 @@ pub struct ReadSemantics {
     pub missing: String,
     pub release: String,
     pub build: String,
-    /// Transcript and line numbers relative to the LAB-02 evidence root.
+    #[doc(hidden)]
     pub evidence: String,
 }
 
@@ -129,6 +132,7 @@ impl Endpoint {
     }
 
     #[must_use]
+    #[doc(hidden)]
     pub fn has_v21_evidence(&self) -> bool {
         !self.captures.is_empty() || !self.templates.is_empty() || !self.lab.is_empty()
     }

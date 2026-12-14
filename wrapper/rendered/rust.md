@@ -37,3 +37,5 @@ fn main() -> serde_json::Result<()> {
 For native driver reads, archive access, estate planning and rollout fixture
 examples, use the [Rust and Python walkthrough](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rust-python-examples.md).
 The [offline protocol](protocol/README.md) describes the cross-language wire format.
+
+[Rust management examples](rust-api/stack-examples.md).

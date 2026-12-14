@@ -1,6 +1,6 @@
 # BIG-IP Go binding
 
-[API and driver coverage](coverage.md) · [Preview and rehearse an estate](../layers/estate-deployment.md#go)
+[API and driver coverage](coverage.md) · [Preview and rehearse an estate](go/estate-deployment.md)
 
 [Manual index](../README.md) · [Source](../go/doc.go)
 
@@ -15,9 +15,9 @@ The generic Invoke method accepts the input shapes in the parent README. Pass a 
 
 ## Reference manuals
 
-- [iControl REST routes and methods](tcl-reference/rest/index.html)
-- [tmsh commands and topics](tcl-reference/tmsh/index.html)
-- [Managed BIG-IP objects](tcl-reference/objects/index.html)
+- [iControl REST routes and methods](go-reference/rest/index.html)
+- [tmsh commands and topics](go-reference/tmsh/index.html)
+- [Managed BIG-IP objects](go-reference/objects/index.html)
 - [Adaptor and drivers](go/reference/adaptor/index.md)
 - [Estate previews and transactions](go/reference/estate/index.md)
 - [Application releases](go/reference/application/index.md)

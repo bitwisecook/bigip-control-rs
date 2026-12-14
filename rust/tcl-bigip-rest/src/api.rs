@@ -13,7 +13,9 @@ use serde_json::{Value, json};
 use ureq::http::header::{ACCEPT, CONTENT_RANGE, CONTENT_TYPE, HeaderMap, HeaderValue};
 use ureq::http::{Method, Request, Response};
 
-pub use crate::response::{ApplianceError, AuthenticationIssue, Class, Evidence, McpdCode};
+#[doc(hidden)]
+pub use crate::response::Evidence;
+pub use crate::response::{ApplianceError, AuthenticationIssue, Class, McpdCode};
 use crate::transport::{self, Delivery, Transport};
 
 #[derive(Debug, thiserror::Error)]

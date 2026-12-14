@@ -1,12 +1,12 @@
-# ::bigip::preview_estate
+# Estate preview
 
 [Tcl estate](index.md) · [Protocol](../../protocol/estate-preview.md)
 
 ```tcl
-::bigip::preview_estate input ?executable?
+$estate preview manifest ?observed?
 ```
 
-Pass a dictionary with `manifest` and optional `observed` pairs. Each
+Pass a manifest dictionary and an optional list of observed pairs. Each
 pair contains an object `id` and an `observation`. The result is a list of
 dependency-ordered steps. Inspect `id`, `action`, `reason`, `requires` and
 `activation` on each step. Missing observations block affected changes.

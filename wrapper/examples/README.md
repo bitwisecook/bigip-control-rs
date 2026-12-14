@@ -108,10 +108,10 @@ c++ -std=c++17 wrapper/examples/cpp_layers.cpp "$build_examples/bigip.o" -o "$bu
 ## Tcl
 
 The [Tcl example](tcl_layers.tcl) loads `bigip::binding` and invokes
-`::bigip::invoke` for each request.
+the TclOO bridge’s `invoke` method for each request.
 
 ```sh
-tclsh wrapper/examples/tcl_layers.tcl "$requests_dir"/*.json
+tclsh9.0 wrapper/examples/tcl_layers.tcl "$requests_dir"/*.json
 ```
 
 ## Ruby

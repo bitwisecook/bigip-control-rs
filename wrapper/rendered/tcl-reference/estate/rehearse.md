@@ -1,9 +1,9 @@
-# ::bigip::rehearse_estate
+# Estate rehearse
 
-[Tcl estate](index.md) · [Deployment guide](../../../layers/estate-deployment.md)
+[Tcl estate](index.md) · [Deployment guide](../estate-deployment.md)
 
 ```tcl
-::bigip::rehearse_estate fixture ?executable?
+$estate rehearse fixture
 ```
 
 Supply a `manifest` and the fixture's `observed` baselines. Optional

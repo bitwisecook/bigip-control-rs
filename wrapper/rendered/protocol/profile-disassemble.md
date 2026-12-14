@@ -7,9 +7,7 @@
 A single bytecode record as a JSON **string**. The record contains
 `code_hex`, `source_hex`, `command_count`, `command_map_hex`,
 `command_map_offsets`, and optional `literal_hex`. The supported opcode
-table is from BIG-IP 21.1.0.1. The
-[capture format](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-21-tmm-bytecode.md#goldens-and-validation)
-documents the command-map streams and source bytes.
+table is from BIG-IP 21.1.0.1. The hex fields encode the bytecode, original source bytes and command-map streams.
 
 ## Output
 
@@ -22,10 +20,10 @@ leaves execution counts null.
 
 ## Example
 
-Take the first record from the [synthetic opcode probe](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/scripts/dev/bigip-probes/results/bigip-21-follow-up/tmm-bytecode/opcode-probe.jsonl).
+Given a bytecode export in JSON Lines format, pass its first record to the bridge.
 
 ```sh
-head -n 1 scripts/dev/bigip-probes/results/bigip-21-follow-up/tmm-bytecode/opcode-probe.jsonl |
+head -n 1 bytecode.jsonl |
   jq -Rs '{version:1, operation:"profile_disassemble", input:.}' |
   bigip-control-bridge binding | jq '.result.instructions[:3]'
 ```

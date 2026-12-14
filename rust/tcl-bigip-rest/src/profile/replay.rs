@@ -150,7 +150,7 @@ impl<'a> Record<'a> {
     }
 }
 
-/// Normalise one captured log snapshot. Times are opaque ordering evidence.
+/// Normalise one captured log snapshot. Timestamps describe ordering.
 /// Folded counts come only from complete, unambiguous groups in the requested scope.
 #[must_use]
 pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay {

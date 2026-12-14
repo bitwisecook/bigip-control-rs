@@ -36,8 +36,7 @@ estate orchestration, traffic allocation, profiling and host integration.
 Each layer links to its reference, examples, and qualification limits.
 Use the [F5 iControl REST reference](https://clouddocs.f5.com/api/icontrol-rest/)
 and [F5 tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/)
-for vendor documentation. The [adapter route catalogue](../rust/tcl-bigip-rest/data/v21-routes.json)
-records versioned BIG-IP discovery and method evidence.
+for vendor documentation. The [REST catalogue](rendered/tcl-reference/rest/index.html) links to method examples and resource properties.
 
 ## Requests and responses
 

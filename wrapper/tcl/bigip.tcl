@@ -1,8 +1,9 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
+package require Tcl 9.0
+
 namespace eval ::bigip {
-    namespace export invoke monitor_policy preview_estate plan_application replay_profile disassemble_profile rehearse_estate preview_estate_with_drivers observe rest_inspect
     variable shapes {
         object_id {authority text partition text kind text name text}
         authority {kind text writer text members {list text}}
@@ -23,10 +24,6 @@ namespace eval ::bigip {
         replay {virtual_path text rule text event text records text newest_first bool}
         record {code_hex text source_hex text command_count uint literal_hex {list text} command_map_hex text command_map_offsets {list uint}}
     }
-}
-
-proc ::bigip::invoke {request {executable bigip-control-bridge}} {
-    return [exec -- $executable binding << $request]
 }
 
 # Only variant-specific object properties use the raw JSON type.
@@ -81,60 +78,175 @@ proc ::bigip::_encode {shape value} {
     }
 }
 
-proc ::bigip::_call {operation shape input executable} {
-    package require json
-    package require json::write
-    set value [_encode $shape $input]
-    if {$operation eq "profile_disassemble"} {
-        set value [::json::write string $value]
+oo::class create ::bigip::Bridge {
+    variable executable
+
+    constructor {{command bigip-control-bridge}} {
+        set executable $command
     }
-    set request [::json::write object version 1 operation [::json::write string $operation] input $value]
-    set response [::json::json2dict [invoke $request $executable]]
-    if {[dict get $response version] ne "1" ||
-        [dict exists $response result] == [dict exists $response error]} {
-        return -code error -errorcode {BIGIP INVALID_ENVELOPE} "invalid BIG-IP response envelope"
+
+    method invoke {request} {
+        return [exec -- $executable binding << $request]
     }
-    if {[dict exists $response error]} {
-        set failure [dict get $response error]
-        return -code error -errorcode [list BIGIP [dict get $failure code]] [dict get $failure message]
+
+    method call {operation shape input} {
+        package require json
+        package require json::write
+        set value [::bigip::_encode $shape $input]
+        if {$operation eq "profile_disassemble"} {
+            set value [::json::write string $value]
+        }
+        set request [::json::write object version 1 operation [::json::write string $operation] input $value]
+        set response [::json::json2dict [my invoke $request]]
+        if {[dict get $response version] ne "1" ||
+            [dict exists $response result] == [dict exists $response error]} {
+            return -code error -errorcode {BIGIP INVALID_ENVELOPE} "invalid BIG-IP response envelope"
+        }
+        if {[dict exists $response error]} {
+            set failure [dict get $response error]
+            return -code error -errorcode [list BIGIP [dict get $failure code]] [dict get $failure message]
+        }
+        return [dict get $response result]
     }
-    return [dict get $response result]
 }
 
-proc ::bigip::monitor_policy {expression {executable bigip-control-bridge}} {
-    return [_call monitor_policy text $expression $executable]
+oo::class create ::bigip::Driver {
+    variable settings
+
+    constructor {configuration} {
+        set settings $configuration
+    }
+
+    method configuration {} {
+        return $settings
+    }
 }
 
-proc ::bigip::preview_estate {input {executable bigip-control-bridge}} {
-    return [_call estate_preview estate $input $executable]
+oo::class create ::bigip::IControlRest {
+    superclass ::bigip::Driver
+
+    constructor {configuration} {
+        next [dict replace $configuration kind rest]
+    }
 }
 
-proc ::bigip::plan_application {release {executable bigip-control-bridge}} {
-    return [_call application_plan release $release $executable]
+oo::class create ::bigip::TMSH {
+    superclass ::bigip::Driver
+
+    constructor {configuration {transport ssh}} {
+        switch -- $transport {
+            ssh {next [dict replace $configuration kind ssh]}
+            rest {next [dict replace $configuration kind rest tmsh true]}
+            default {error "unknown tmsh carrier: $transport"}
+        }
+    }
 }
 
-proc ::bigip::replay_profile {capture {executable bigip-control-bridge}} {
-    return [_call profile_replay replay $capture $executable]
+oo::class create ::bigip::Archive {
+    superclass ::bigip::Driver
+
+    constructor {format path {options {}}} {
+        next [dict replace $options kind archive format $format path $path]
+    }
 }
 
-proc ::bigip::disassemble_profile {record {executable bigip-control-bridge}} {
-    return [_call profile_disassemble record $record $executable]
+foreach format {SCF UCS QKView} {
+    oo::class create ::bigip::$format {
+        superclass ::bigip::Archive
+    }
+    oo::define ::bigip::$format constructor {path {options {}}} \
+        [format {next %s $path $options} [string tolower $format]]
+}
+unset format
+
+oo::class create ::bigip::Layer {
+    variable bridge ownBridge
+
+    constructor {{connection {}}} {
+        set ownBridge [expr {$connection eq {}}]
+        if {$ownBridge} {
+            set bridge [::bigip::Bridge new]
+        } else {
+            set bridge $connection
+        }
+    }
+
+    destructor {
+        if {$ownBridge} {
+            $bridge destroy
+        }
+    }
+
+    method call {operation shape input} {
+        tailcall $bridge call $operation $shape $input
+    }
+    unexport call
 }
 
-proc ::bigip::rehearse_estate {fixture {executable bigip-control-bridge}} {
-    return [_call estate_rehearse rehearsal $fixture $executable]
+oo::class create ::bigip::Adaptor {
+    superclass ::bigip::Layer
+    variable driver
+
+    constructor {source {connection {}}} {
+        set driver $source
+        next $connection
+    }
+
+    method monitor_policy {expression} {
+        my call monitor_policy text $expression
+    }
+
+    method observe {id fields {writer {}}} {
+        set input [dict create driver [$driver configuration] id $id fields $fields]
+        if {$writer ne {}} {
+            dict set input writer $writer
+        }
+        my call managed_observe projection $input
+    }
+
+    method rest_inspect {method route {parameters {}} {query {}}} {
+        my call rest_inspect inspection [dict create driver [$driver configuration] \
+            method $method route $route parameters $parameters query $query]
+    }
 }
 
-proc ::bigip::preview_estate_with_drivers {input {executable bigip-control-bridge}} {
-    return [_call estate_preview_drivers connected_estate $input $executable]
+oo::class create ::bigip::Estate {
+    superclass ::bigip::Layer
+
+    method preview {manifest {observed {}}} {
+        my call estate_preview estate [dict create manifest $manifest observed $observed]
+    }
+
+    method preview_with_drivers {manifest drivers} {
+        set settings [dict map {authority driver} $drivers {$driver configuration}]
+        my call estate_preview_drivers connected_estate [dict create manifest $manifest drivers $settings]
+    }
+
+    method rehearse {fixture} {
+        my call estate_rehearse rehearsal $fixture
+    }
 }
 
-proc ::bigip::observe {input {executable bigip-control-bridge}} {
-    return [_call managed_observe projection $input $executable]
+oo::class create ::bigip::Application {
+    superclass ::bigip::Layer
+
+    method plan {release} {
+        my call application_plan release $release
+    }
 }
 
-proc ::bigip::rest_inspect {input {executable bigip-control-bridge}} {
-    return [_call rest_inspect inspection $input $executable]
+oo::class create ::bigip::Profiler {
+    superclass ::bigip::Layer
+
+    method replay {capture} {
+        my call profile_replay replay $capture
+    }
+
+    method disassemble {record} {
+        my call profile_disassemble record $record
+    }
 }
 
-package provide bigip::binding 1.0
+source [file join [file dirname [info script]] values.tcl]
+
+package provide bigip::binding 2.0

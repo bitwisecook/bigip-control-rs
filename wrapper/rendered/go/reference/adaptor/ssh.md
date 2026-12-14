@@ -1,6 +1,6 @@
 # Go tmsh driver over SSH
 
-[Go adaptor](index.md) · [tmsh command pages](../../../tcl-reference/tmsh/index.html)
+[Go adaptor](index.md) · [tmsh command pages](../../../go-reference/tmsh/index.html)
 
 Use `bigip.ReadDriver{Kind: bigip.SSHDriver}` with `Host`, `Username`,
 `Password` and `KnownHosts`. `Port` defaults to 22. SSH is the live tmsh

@@ -57,7 +57,7 @@ def properties(rows, descriptions):
     )
 
 
-def examples(path, method):
+def examples(path, method, language):
     if method not in READ_METHODS:
         return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an appliance-side operation listed for reference.</p>'
     parameters = [
@@ -65,14 +65,20 @@ def examples(path, method):
         for n, segment in enumerate(part for part in path.split("/") if part.startswith(("{", "<")))
     ]
     virtual_list = method == "GET" and path == VIRTUAL
-    tcl_tail = f" parameters [list {' '.join(parameters)}]" if parameters else ""
+    query = " {}"
     if virtual_list:
-        tcl_tail += " query [dict create {$select} name,partition,destination,pool {$top} 10]"
+        query = " [dict create {$select} name,partition,destination,pool {$top} 10]"
+    tcl_parameters = f"[list {' '.join(parameters)}]" if parameters else "{}"
     tcl = (
         "package require bigip::binding\n"
-        "set driver [dict create kind rest host ltm.example.net username reader password $password]\n"
-        f"set reply [::bigip::rest_inspect [dict create driver $driver method {method} "
-        f"route {{{path}}}{tcl_tail}]]\n"
+        "set driver [::bigip::IControlRest new [dict create host ltm.example.net username reader password $password]]\n"
+        "set adaptor [::bigip::Adaptor new $driver]\n"
+        "try {\n"
+        f"    set reply [$adaptor rest_inspect {method} {{{path}}} {tcl_parameters}{query}]\n"
+        "} finally {\n"
+        "    $adaptor destroy\n"
+        "    $driver destroy\n"
+        "}\n"
         "puts [dict get $reply status]"
     )
     if virtual_list:
@@ -125,4 +131,4 @@ def examples(path, method):
             "the page. This example reads one page. BIG-IP can omit a field for an item, "
             "so Tcl prints only the fields that were returned.</p>"
         )
-    return body + code("Tcl", tcl) + code("Go", go) + code("Python", python)
+    return body + code(language, {"Tcl": tcl, "Go": go, "Python": python}[language])
