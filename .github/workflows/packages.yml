@@ -1,0 +1,180 @@
+name: Wrapper packages and manuals
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            wasm_bindgen_host: x86_64-unknown-linux-musl
+          - runner: ubuntu-24.04-arm
+            wasm_bindgen_host: aarch64-unknown-linux-musl
+          - runner: macos-latest
+            wasm_bindgen_host: aarch64-apple-darwin
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: sdk
+    env:
+      CARGO_INCREMENTAL: '0'
+    steps:
+      - name: Check out the SHA-256 repository
+        working-directory: .
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" sdk
+          git -C sdk fetch --no-tags origin "$GITHUB_REF"
+          git -C sdk checkout --detach "$GITHUB_SHA"
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+          target: wasm32-unknown-unknown
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.24'
+          cache: false
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '3.4'
+      - name: Install packaging tools
+        env:
+          WASM_BINDGEN_HOST: ${{ matrix.wasm_bindgen_host }}
+        run: |
+          python -m pip install 'maturin>=1.16,<2'
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            brew install llvm tcl-tk
+            echo "$(brew --prefix tcl-tk)/bin" >> "$GITHUB_PATH"
+            echo "CC_wasm32_unknown_unknown=$(brew --prefix llvm)/bin/clang" >> "$GITHUB_ENV"
+          else
+            sudo apt-get update
+            sudo apt-get install -y tcl clang
+          fi
+          version=$(python -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("wrapper/wasm/Cargo.lock","rb"))["package"] if p["name"] == "wasm-bindgen"))')
+          tools="$RUNNER_TEMP/wasm-bindgen"
+          mkdir -p "$tools"
+          name="wasm-bindgen-$version-$WASM_BINDGEN_HOST"
+          url="https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version"
+          curl --fail --silent --show-error --location "$url/$name.tar.gz" -o "$tools/$name.tar.gz"
+          curl --fail --silent --show-error --location "$url/$name.tar.gz.sha256sum" -o "$tools/$name.sha256sum"
+          expected=$(awk 'NR == 1 {print $1}' "$tools/$name.sha256sum")
+          actual=$(shasum -a 256 "$tools/$name.tar.gz" | awk '{print $1}')
+          [[ "$actual" == "$expected" ]]
+          tar -xzf "$tools/$name.tar.gz" -C "$tools"
+          echo "$tools/$name" >> "$GITHUB_PATH"
+      - name: Build and verify the installable packages
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(python scripts/dev/package-wrappers.py --version)"
+          fi
+          make tools bundle-all
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bigip-control-packages-${{ matrix.wasm_bindgen_host }}
+          path: sdk/dist/bigip-control-*.tar.gz
+          if-no-files-found: error
+
+  manuals:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the SHA-256 repository
+        run: |
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git fetch --no-tags origin "$GITHUB_REF"
+          git checkout --detach "$GITHUB_SHA"
+      - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
+        with:
+          toolchain: stable
+      - name: Create the language manuals and Rustdoc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pandoc
+          make docs-native SOURCE_REF="$GITHUB_SHA"
+          tar -czf "dist/bigip-control-manuals-$(python3 scripts/dev/package-wrappers.py --version).tar.gz" -C dist/pages .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: bigip-control-manuals
+          path: |
+            dist/bigip-control-manuals-*.tar.gz
+            dist/bigip-control-manuals-*.zip
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: dist/pages
+
+  pages:
+    needs: manuals
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    concurrency:
+      group: bigip-control-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check Pages is enabled
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(curl --silent --show-error --output "$RUNNER_TEMP/pages.json" \
+            --write-out '%{http_code}' --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/pages")
+          case "$status" in
+            200) echo "enabled=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "::notice::Set Settings → Pages → Source to GitHub Actions to deploy the manuals." ;;
+            *) cat "$RUNNER_TEMP/pages.json"; exit 1 ;;
+          esac
+      - id: deploy
+        if: steps.pages.outputs.enabled == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346e4 # v4
+
+  release:
+    needs: [packages, manuals]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: bigip-control-*
+          path: dist
+          merge-multiple: true
+      - name: Attach bundles and checksums to the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: dist
+        run: |
+          sha256sum bigip-control-*.tar.gz bigip-control-manuals-*.zip > SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" bigip-control-*.tar.gz bigip-control-manuals-*.zip SHA256SUMS
+          else
+            gh release create "$GITHUB_REF_NAME" bigip-control-*.tar.gz bigip-control-manuals-*.zip SHA256SUMS --verify-tag --generate-notes
+          fi

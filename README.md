@@ -18,16 +18,12 @@ pinned Tcl dependencies are distributed under their own licences.
 See the [tcl-lsp licence](https://github.com/bitwisecook/tcl-lsp/blob/6bf8b9079231beea1c0cc0eca2de1bcfe1e994dd/LICENSE)
 for its AGPL-3.0-or-later terms.
 
-The endpoint catalog is generated from the versioned lab and vendor
-references in the Tcl repository. From that checkout, run the following
-against the two sibling repositories and commit the catalog here.
+## Get the language wrappers
 
-```sh
-python3 bindings/bigip/render-icontrolrest-reference.py \
-  --driver-catalog ../bigip-control-rs/rust/tcl-bigip-rest/data/v21-routes.json
-```
+Run `make tools` to discover available builders, `make bundle` to build the
+supported packages on your laptop, or `make bundle-all` to require every
+package. Run `make docs` to render the manuals locally.
 
-Update the pinned BIG-IP revision in the Tcl consumer after publishing a
-catalog or API change.
-
-[Language wrappers and manuals](wrapper/README.md)
+[Build and install packages](docs/build-wrappers.md) ·
+[Language wrappers and manuals](wrapper/README.md) ·
+[GitHub Actions downloads](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)

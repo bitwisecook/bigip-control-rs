@@ -1,0 +1,71 @@
+# Build and install the BIG-IP wrappers
+
+## Build from source
+
+Use Git with SHA-256 support, Python 3.11 or newer, Make, and stable Rust.
+Build on Linux or macOS for the complete native bundle. The Cargo source
+archive includes tracked working-tree files and the pinned dependency sources.
+
+```sh
+git clone https://github.com/bitwisecook/bigip-control-rs.git
+cd bigip-control-rs
+make tools
+make bundle
+```
+
+`make tools` lists the available builders and missing prerequisites. `make
+bundle` fetches the pinned configuration repositories as siblings and builds
+the packages supported by your installed tools. It reports skipped packages
+in the bundle's `manifest.json`. Use `make bundle-all` to require every
+package. For a build directory outside the checkout, set `DIST=/path/to/dist`
+and an absolute `CARGO_TARGET_DIR` as needed.
+
+Install a C and C++ compiler and archiver for C/C++, Go for the Go module,
+JDK 17+ for Java, Ruby and RubyGems for the gem, Tcl 8.6+ for the Tcl package,
+Node and npm for JavaScript, and maturin for the Python wheel. For WebAssembly,
+install the Rust target and the wasm-bindgen version reported by `make tools`.
+Set `CC_wasm32_unknown_unknown` to a WASM-capable clang if your default clang
+lacks that target.
+
+```sh
+python3 -m pip install 'maturin>=1.16,<2'
+rustup target add wasm32-unknown-unknown
+cargo install --locked wasm-bindgen-cli --version 0.2.130
+```
+
+For just the Rust workspace and bridge, run `make setup`, then
+`cargo build --locked --release --workspace --all-features`.
+
+## Install from a bundle
+
+Download the tarball for your system from a successful
+[wrapper build](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
+or an applicable [GitHub release](https://github.com/bitwisecook/bigip-control-rs/releases).
+Extract the tarball and put its `bin` directory on `PATH` for the process
+wrappers. Use the packages under `packages/`.
+
+| Language | Package and installation |
+| --- | --- |
+| Rust | Extract the Cargo source archive and run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml` from the directory containing the extracted sibling repositories. Use the Rust crate through a Cargo path dependency. |
+| Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.10+ and uses the native extension. The Linux wheel targets the build host's glibc ABI. |
+| Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. |
+| Tcl | Extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
+| Java | Add the JAR to your classpath and import `org.tcllsp.bigip.Client`. |
+| C and C++ | Extract the headers and static library, add the `include` directory to your compiler search path, and link `lib/libbigip-control.a`. |
+| Go | Extract the proxy archive. Set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/wrapper/go` for your local module, then run `go get github.com/bitwisecook/bigip-control-rs/wrapper/go@v0.1.0`. |
+| JavaScript and TypeScript | Run `npm install /path/to/packages/tcl-lsp-bigip-0.1.0.tgz`, substituting the bundle version. Import `@tcl-lsp/bigip`. It includes TypeScript declarations. |
+| WebAssembly | Install the `tcl-lsp-bigip-wasm-*.tgz` package and import `@tcl-lsp/bigip-wasm`. Serve its Wasm file beside the ES module. |
+
+The bundle contains one shared native bridge. C, C++, Go, Java, JavaScript,
+TypeScript, Ruby, and Tcl invoke it as a subprocess. Python and WebAssembly
+use the Rust library in-process.
+
+## Build the manuals
+
+Install Pandoc and run `make docs`. Open `dist/pages/index.html` in a
+browser. Run `make docs-native` to add generated Rustdoc. Both targets write
+a ZIP manual pack for each language under `dist/`. CI uploads those packs
+and an archive of the complete site. The main branch publishes the site
+when **Settings → Pages → Source** is set to **GitHub Actions**.
+[GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/).
+See the [manual index](../wrapper/README.md) for all language entries.

@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+"""Render the existing language manuals into a portable GitHub Pages site."""
+
+import argparse
+from html import escape, unescape
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tomllib
+import zipfile
+from urllib.parse import quote, unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[2]
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
+SITE = "https://bitwisecook.github.io/bigip-control-rs/"
+MANUALS = {
+    "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "rustdoc"),
+    "python": ("wrapper/rendered/python.html", "wrapper/rendered/python"),
+    "go": ("wrapper/rendered/go.html", "wrapper/rendered/go"),
+    "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
+    "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
+    "tcl": ("wrapper/rendered/tcl.html",),
+    "ruby": ("wrapper/rendered/ruby.html", "wrapper/rendered/ruby"),
+    "java": ("wrapper/rendered/java.html", "wrapper/rendered/java"),
+    "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript"),
+    "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript"),
+    "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
+}
+PAGE = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{title}</title><link rel="stylesheet" href="{css}">
+<body><nav><a href="{home}">BIG-IP control manuals</a></nav><main>{body}</main></body></html>
+"""
+CSS = """html {{ color-scheme: light dark; }} body {{ font: 1rem/1.6 system-ui, sans-serif;
+margin: 2rem auto; padding: 0 1.25rem; max-width: 76rem; }}
+nav {{ border-bottom: 1px solid GrayText; padding-bottom: .6rem; }}
+pre {{ overflow: auto; padding: .8rem; background: color-mix(in srgb, CanvasText 9%, Canvas); }}
+code {{ font-size: .9em; }} table {{ border-collapse: collapse; display: block; overflow: auto; }}
+td, th {{ border: 1px solid GrayText; padding: .35rem .65rem; text-align: left; }}
+""".replace("{{", "{").replace("}}", "}")
+LINK = re.compile(r'\b(href|src)="([^"]+)"')
+
+
+def relative(path, start):
+    return Path(os.path.relpath(path, start)).as_posix()
+
+
+def convert(path, destination, pages, ref):
+    source = path.read_text(encoding="utf-8")
+    html = subprocess.run(
+        ["pandoc", "-f", "gfm", "-t", "html5"], input=source, text=True,
+        check=True, stdout=subprocess.PIPE,
+    ).stdout
+
+    def link(match):
+        attr, raw = match.groups()
+        url = urlsplit(unescape(raw))
+        if url.scheme or url.netloc or not url.path:
+            return match.group()
+        resource = (path.parent / unquote(url.path)).resolve()
+        if resource in pages:
+            target = relative(pages[resource], destination.parent)
+        elif resource.is_relative_to(ROOT) and resource.exists():
+            kind = "tree" if resource.is_dir() else "blob"
+            target = f"https://github.com/bitwisecook/bigip-control-rs/{kind}/{ref}/{quote(resource.relative_to(ROOT).as_posix())}"
+        else:
+            return match.group()
+        if url.query:
+            target += "?" + url.query
+        if url.fragment:
+            target += "#" + url.fragment
+        return f'{attr}="{escape(target, quote=True)}"'
+
+    title = next((line[2:].strip() for line in source.splitlines() if line.startswith("# ")), path.stem)
+    return escape(title), LINK.sub(link, html)
+
+
+def build(out, ref, rustdoc):
+    if not shutil.which("pandoc"):
+        raise SystemExit("Install Pandoc to render the wrapper manuals (make docs)")
+    out.mkdir(parents=True, exist_ok=True)
+    sources = sorted((ROOT / "wrapper").rglob("*.md"))
+    sources += [ROOT / "docs/build-wrappers.md"]
+    pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
+    pages[ROOT / "wrapper/README.md"] = out / "index.html"
+    (out / "style.css").write_text(CSS)
+    (out / ".nojekyll").touch()
+    for path, dest in pages.items():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        title, html = convert(path, dest, pages, ref)
+        if rustdoc and path.name == "rust.md":
+            html += '<p><a href="../../rustdoc/tcl_bigip_rest/index.html">Generated Rust API documentation</a></p>'
+        dest.write_text(PAGE.format(title=title, body=html,
+                                    css=relative(out / "style.css", dest.parent),
+                                    home=relative(out / "index.html", dest.parent)))
+    if rustdoc:
+        cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
+        shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True)
+    print(f"Rendered {len(pages)} documentation pages into {out}")
+
+
+def pack_manuals(site, out):
+    out.mkdir(parents=True, exist_ok=True)
+    downloads = site / "downloads"
+    downloads.mkdir(exist_ok=True)
+    links = []
+    for language, entries in MANUALS.items():
+        first = entries[0]
+        paths = {site / "style.css"}
+        for entry in entries:
+            path = site / entry
+            if path.is_dir():
+                paths.update(p for p in path.rglob("*") if p.is_file())
+            elif path.is_file():
+                paths.add(path)
+        filename = f"bigip-control-manuals-{language}-{VERSION}.zip"
+        with zipfile.ZipFile(out / filename, "w", zipfile.ZIP_DEFLATED) as archive:
+            document = PAGE.format(title=f"BIG-IP {language} manual",
+                                   body=f'<p><a href="{first}">Open the {language} manual</a></p>',
+                                   css="style.css", home=SITE)
+            archive.writestr("index.html", document)
+            for path in sorted(paths):
+                name = path.relative_to(site).as_posix()
+                if path.suffix != ".html":
+                    archive.write(path, name)
+                    continue
+
+                def cross_manual_link(match):
+                    attr, raw = match.groups()
+                    url = urlsplit(unescape(raw))
+                    if url.scheme or url.netloc or not url.path:
+                        return match.group()
+                    target = (path.parent / unquote(url.path)).resolve()
+                    if not target.is_relative_to(site) or target in paths:
+                        return match.group()
+                    absolute = SITE + quote(target.relative_to(site).as_posix())
+                    if url.query:
+                        absolute += "?" + url.query
+                    if url.fragment:
+                        absolute += "#" + url.fragment
+                    return f'{attr}="{escape(absolute, quote=True)}"'
+
+                archive.writestr(name, LINK.sub(cross_manual_link, path.read_text()))
+        shutil.copyfile(out / filename, downloads / filename)
+        links.append(f'<li><a href="downloads/{filename}">{language}</a></li>')
+    index = site / "index.html"
+    listing = '<h2>Download the manuals</h2><ul>' + "".join(links) + "</ul>"
+    index.write_text(index.read_text().replace("</main>", listing + "</main>"))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--ref", default="main")
+    parser.add_argument("--rustdoc", action="store_true")
+    parser.add_argument("--packs", type=Path)
+    args = parser.parse_args()
+    build(args.out.resolve(), args.ref, args.rustdoc)
+    if args.packs:
+        pack_manuals(args.out.resolve(), args.packs.resolve())

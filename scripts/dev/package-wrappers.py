@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+"""Build the management bridge and installable wrapper packages."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import tomllib
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[2]
+WRAPPER = ROOT / "wrapper"
+VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
+NAME = f"bigip-control-{VERSION}"
+TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
+GO_MODULE = (WRAPPER / "go/go.mod").read_text().split()[1]
+
+REQUIREMENTS = {
+    "cargo": ("git", "cargo"),
+    "c-cpp": ("cargo", "cc", "ar", "c++"),
+    "go": ("cargo", "go"),
+    "java": ("cargo", "javac", "jar", "java"),
+    "javascript": ("cargo", "node", "npm"),
+    "python": ("cargo", "maturin"),
+    "ruby": ("cargo", "gem", "ruby"),
+    "tcl": ("cargo", "tclsh"),
+    "wasm": ("cargo", "rustup", "wasm-bindgen", "node", "npm"),
+}
+
+REQUEST = json.dumps({"version": 1, "operation": "monitor_policy", "input": "/Common/tcp"})
+
+
+def run(*args, cwd=ROOT, env=None, capture=False, input=None):
+    command = [str(arg) for arg in args]
+    return subprocess.run(
+        command, cwd=cwd, env=env, input=input, text=True, check=True,
+        stdout=subprocess.PIPE if capture else None,
+    ).stdout
+
+
+def requirements():
+    result = {
+        name: [tool for tool in tools if not shutil.which(tool)]
+        for name, tools in REQUIREMENTS.items()
+    }
+    if not result["go"]:
+        version = subprocess.run(["go", "version"], capture_output=True, text=True, check=False)
+        release = re.match(r"go version go(\d+)\.(\d+)", version.stdout)
+        if not release or tuple(map(int, release.groups())) < (1, 22):
+            result["go"].append("Go 1.22+ toolchain")
+    if platform.system() not in ("Linux", "Darwin"):
+        for name in result.keys() - {"cargo", "python", "wasm"}:
+            result[name].append("Linux or macOS bridge host")
+    if not result["wasm"]:
+        targets = run("rustup", "target", "list", "--installed", capture=True)
+        if "wasm32-unknown-unknown" not in targets.splitlines():
+            result["wasm"].append("wasm32-unknown-unknown Rust target")
+        lock = tomllib.loads((WRAPPER / "wasm/Cargo.lock").read_text())
+        version = next(p["version"] for p in lock["package"] if p["name"] == "wasm-bindgen")
+        if run("wasm-bindgen", "--version", capture=True).strip() != f"wasm-bindgen {version}":
+            result["wasm"].append(f"wasm-bindgen {version}")
+        if not (os.environ.get("CC_wasm32_unknown_unknown") or shutil.which("clang")):
+            result["wasm"].append("wasm-capable clang (CC_wasm32_unknown_unknown)")
+    return result
+
+
+def pack_tar(output, files):
+    with tarfile.open(output, "w:gz") as archive:
+        for path, target in files:
+            archive.add(path, arcname=target)
+
+
+def cargo_sources(package, scratch):
+    conf = ROOT.parent / "bigip-conf-rs"
+    tree = ROOT.parent / "bigip-conf-tree-rs"
+    snapshots = {
+        conf: (ROOT / "bigip-conf-rs.rev").read_text().strip(),
+        tree: (conf / "bigip-conf-tree-rs.rev").read_text().strip(),
+    }
+    # Keep the original sibling layout so Cargo resolves the locked path dependencies.
+    source = scratch / "cargo-source"
+    source.mkdir()
+    for path in run("git", "ls-files", "-z", capture=True).split("\0"):
+        tracked = ROOT / path
+        if not path or not tracked.is_file():
+            continue
+        dest = source / "bigip-control-rs" / path
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(tracked, dest, follow_symlinks=False)
+    for repo, revision in snapshots.items():
+        name = repo.name
+        archive = scratch / f"{name}.tar"
+        run("git", "archive", f"--prefix={name}/", "-o", archive, revision, cwd=repo)
+        with tarfile.open(archive) as snapshot:
+            snapshot.extractall(source, filter="data")
+        archive.unlink()
+    pack_tar(package / f"{NAME}-cargo.tar.gz", [(source, NAME)])
+
+
+def c_package(package, scratch, env):
+    native = scratch / "c-sdk"
+    (native / "include/c").mkdir(parents=True)
+    (native / "include/cpp").mkdir()
+    (native / "lib").mkdir()
+    shutil.copy(WRAPPER / "c/bigip.h", native / "include/c")
+    shutil.copy(WRAPPER / "cpp/bigip.hpp", native / "include/cpp")
+    shutil.copy(ROOT / "LICENSE", native)
+    obj = scratch / "bigip.o"
+    library = native / "lib/libbigip-control.a"
+    run("cc", "-std=c11", "-O2", "-fPIC", "-c", WRAPPER / "c/bigip.c", "-o", obj)
+    run("ar", "rcs", library, obj)
+    examples = native / "include/examples"
+    examples.mkdir()
+    for compiler, source in (("cc", "c_layers.c"), ("c++", "cpp_layers.cpp")):
+        shutil.copy(WRAPPER / "examples" / source, examples)
+        binary = scratch / f"{source}.bin"
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            examples / source, library, "-o", binary)
+        assert_response(run(binary, request_file(scratch), capture=True, env=env))
+    shutil.rmtree(examples)
+    pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
+
+
+def request_file(scratch):
+    path = scratch / "request.json"
+    path.write_text(REQUEST)
+    return path
+
+
+def assert_response(output):
+    response = json.loads(output)
+    if response.get("version") != 1 or "result" not in response:
+        raise RuntimeError(f"Package smoke request failed: {response}")
+
+
+def go_package(package, scratch, env):
+    version = f"v{VERSION}"
+    proxy = scratch / "go-proxy"
+    versions = proxy / GO_MODULE / "@v"
+    versions.mkdir(parents=True)
+    shutil.copy(WRAPPER / "go/go.mod", versions / f"{version}.mod")
+    timestamp = run("git", "show", "-s", "--format=%cI", "HEAD", capture=True).strip()
+    (versions / f"{version}.info").write_text(json.dumps({"Version": version, "Time": timestamp}))
+    (versions / "list").write_text(f"{version}\n")
+    with zipfile.ZipFile(versions / f"{version}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        prefix = f"{GO_MODULE}@{version}"
+        for path in sorted((WRAPPER / "go").glob("*")):
+            if path.is_file():
+                archive.write(path, f"{prefix}/{path.name}")
+        archive.write(ROOT / "LICENSE", f"{prefix}/LICENSE")
+    consumer = scratch / "go-consumer"
+    consumer.mkdir()
+    shutil.copy(WRAPPER / "examples/go/main.go", consumer)
+    (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
+    go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off",
+                  GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"))
+    run("go", "mod", "download", GO_MODULE, cwd=consumer, env=go_env)
+    assert_response(run("go", "run", ".", request_file(scratch), cwd=consumer, env=go_env, capture=True))
+    pack_tar(package / f"{NAME}-go-proxy.tar.gz", [(proxy, "go-proxy")])
+
+
+def java_package(package, scratch, env):
+    classes = scratch / "classes"
+    classes.mkdir()
+    jar = package / f"{NAME}.jar"
+    src = WRAPPER / "java/src"
+    run("javac", "--release", "17", "-d", classes, *sorted(src.rglob("*.java")))
+    shutil.copy(ROOT / "LICENSE", classes)
+    run("jar", "--create", "--file", jar, "-C", classes, ".")
+    example = scratch / "java-example"
+    example.mkdir()
+    run("javac", "-cp", jar, "-d", example, WRAPPER / "examples/BigipLayers.java")
+    assert_response(run("java", "-cp", f"{jar}{os.pathsep}{example}",
+                        "BigipLayers", request_file(scratch), env=env, capture=True))
+
+
+def npm_package(package, scratch, env, wasm=False):
+    stage = scratch / ("npm-wasm" if wasm else "npm-js")
+    stage.mkdir()
+    shutil.copy(ROOT / "LICENSE", stage)
+    if wasm:
+        wasm_env = dict(env)
+        wasm_env.setdefault("CC_wasm32_unknown_unknown", "clang")
+        run("cargo", "build", "--release", "--locked", "--target", "wasm32-unknown-unknown",
+            "--manifest-path", WRAPPER / "wasm/Cargo.toml", env=wasm_env)
+        module = TARGET / "wasm32-unknown-unknown/release/tcl_bigip_bindings_wasm.wasm"
+        run("wasm-bindgen", module, "--target", "web", "--out-name", "index", "--out-dir", stage)
+        manifest = {"name": "@tcl-lsp/bigip-wasm", "version": VERSION, "type": "module",
+                    "exports": {"types": "./index.d.ts", "default": "./index.js"},
+                    "license": "MIT"}
+        (stage / "package.json").write_text(json.dumps(manifest))
+        shutil.copy(WRAPPER / "wasm/README.md", stage)
+    else:
+        for name in ("package.json", "index.mjs", "index.d.mts", "README.md"):
+            shutil.copy(WRAPPER / "js" / name, stage)
+    info = json.loads(run("npm", "pack", "--json", "--pack-destination", package, cwd=stage, capture=True))
+    installed = scratch / ("unpacked-wasm" if wasm else "unpacked-js")
+    installed.mkdir()
+    with tarfile.open(package / info[0]["filename"]) as archive:
+        archive.extractall(installed, filter="data")
+    if wasm:
+        entry = (installed / "package/index.js").as_uri()
+        module = json.dumps(str(installed / "package/index_bg.wasm"))
+        smoke = f"""import {{ readFileSync }} from "node:fs";
+import {{ initSync, invoke }} from {json.dumps(entry)};
+initSync({{ module: readFileSync({module}) }});
+console.log(invoke({json.dumps(REQUEST)}));"""
+        assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
+    else:
+        example = installed / "example.mjs"
+        text = (WRAPPER / "examples/node_layers.mjs").read_text()
+        example.write_text(text.replace("../js/index.mjs", "./package/index.mjs"))
+        assert_response(run("node", example, request_file(scratch), env=env, capture=True))
+        if not (installed / "package/index.d.mts").is_file():
+            raise RuntimeError("The npm package is missing its TypeScript declarations")
+
+
+def python_package(package, scratch, env):
+    compatibility = ("--compatibility", "linux") if sys.platform == "linux" else ()
+    run("maturin", "build", "--release", "--locked", *compatibility,
+        "--manifest-path", WRAPPER / "python/Cargo.toml", "--out", package,
+        "--interpreter", sys.executable, env=env)
+    venv = scratch / "wheel-test"
+    run(sys.executable, "-m", "venv", venv)
+    python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+    run(python, "-m", "pip", "--disable-pip-version-check", "install", "--no-deps",
+        *package.glob("*.whl"), env=env)
+    assert_response(run(python, WRAPPER / "examples/python_layers.py", request_file(scratch),
+                        env=env, capture=True))
+    run(python, WRAPPER / "examples/python_layers.py", "--typed", env=env)
+
+
+def ruby_package(package, scratch, env):
+    source = scratch / "gem-source"
+    shutil.copytree(WRAPPER / "ruby", source)
+    shutil.copy(ROOT / "LICENSE", source)
+    gem = package / f"bigip-control-{VERSION}.gem"
+    run("gem", "build", "--strict", "bigip-control.gemspec", "--output", gem, cwd=source,
+        env=dict(env, BIGIP_CONTROL_VERSION=VERSION))
+    home = scratch / "gem-home"
+    run("gem", "install", "--local", "--ignore-dependencies", "--no-document", "--install-dir", home, gem)
+    code = ('require "bigip"; request = JSON.parse(STDIN.read); '
+            'puts JSON.generate({version: 1, result: BigIP::Client.new.invoke(request["operation"], request["input"])})')
+    assert_response(run("ruby", "-e", code, capture=True, input=REQUEST,
+                        env=dict(env, GEM_HOME=str(home), GEM_PATH=str(home))))
+
+
+def tcl_package(package, scratch, env):
+    archive = package / f"{NAME}-tcl.tar.gz"
+    pack_tar(archive, [(WRAPPER / "tcl", "bigip-binding"), (ROOT / "LICENSE", "bigip-binding/LICENSE")])
+    installed = scratch / "tcl-packages"
+    installed.mkdir()
+    with tarfile.open(archive) as packed:
+        packed.extractall(installed, filter="data")
+    script = f"package require bigip::binding\nputs [::bigip::invoke {{{REQUEST}}}]"
+    assert_response(run("tclsh", input=script, capture=True, env=dict(env, TCLLIBPATH=str(installed))))
+
+
+def bundle(out, strict):
+    missing = requirements()
+    for name, tools in missing.items():
+        if tools:
+            print(f"{name}: missing {', '.join(tools)}", file=sys.stderr)
+    if strict and any(missing.values()):
+        raise RuntimeError("Install the missing package tools to build the complete bundle")
+    available = [name for name, tools in missing.items() if not tools]
+    if not available:
+        raise RuntimeError("No packages can be built with the available tools")
+    for name in ("bridge", "python", "wasm"):
+        manifest = WRAPPER / name / "Cargo.toml"
+        if tomllib.loads(manifest.read_text())["package"]["version"] != VERSION:
+            raise RuntimeError(f"{manifest.relative_to(ROOT)} does not match the SDK version {VERSION}")
+    if tomllib.loads((WRAPPER / "python/pyproject.toml").read_text())["project"]["version"] != VERSION:
+        raise RuntimeError("The Python project version does not match the SDK version")
+    if json.loads((WRAPPER / "js/package.json").read_text())["version"] != VERSION:
+        raise RuntimeError("The npm package version does not match the SDK version")
+    run("bash", ROOT / "scripts/dev/sync-bigip-conf-rs.sh")
+    env = dict(os.environ, CARGO_TARGET_DIR=str(TARGET))
+    triplet = f"{sys.platform}-{platform.machine()}"
+    out.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as work:
+        scratch = Path(work)
+        stage = scratch / f"{NAME}-{triplet}"
+        package = stage / "packages"
+        package.mkdir(parents=True)
+        shutil.copy(ROOT / "LICENSE", stage)
+        if any(name in available for name in ("c-cpp", "go", "java", "javascript", "ruby", "tcl")):
+            run("cargo", "build", "--locked", "--release", "-p", "bigip-control-bridge", env=env)
+            binary = stage / "bin"
+            binary.mkdir()
+            shutil.copy2(TARGET / "release/bigip-control-bridge", binary)
+            env["PATH"] = str(binary) + os.pathsep + env["PATH"]
+        builders = {
+            "cargo": lambda: cargo_sources(package, scratch),
+            "c-cpp": lambda: c_package(package, scratch, env),
+            "go": lambda: go_package(package, scratch, env),
+            "java": lambda: java_package(package, scratch, env),
+            "javascript": lambda: npm_package(package, scratch, env),
+            "python": lambda: python_package(package, scratch, env),
+            "ruby": lambda: ruby_package(package, scratch, env),
+            "tcl": lambda: tcl_package(package, scratch, env),
+            "wasm": lambda: npm_package(package, scratch, env, wasm=True),
+        }
+        for name in available:
+            print(f"Packaging {name}", flush=True)
+            builders[name]()
+        shutil.copy(ROOT / "docs/build-wrappers.md", stage / "README.md")
+        (stage / "manifest.json").write_text(json.dumps(
+            {"version": VERSION, "platform": triplet, "packages": available,
+             "skipped": {name: tools for name, tools in missing.items() if tools}}, indent=2) + "\n")
+        filename = out / f"{stage.name}.tar.gz"
+        pack_tar(filename, [(stage, stage.name)])
+        print(filename)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tools", action="store_true", help="show available builders")
+    parser.add_argument("--strict", action="store_true", help="require every builder")
+    parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    parser.add_argument("--version", action="version", version=VERSION)
+    args = parser.parse_args()
+    if args.tools:
+        for name, missing in requirements().items():
+            print(f"{name}: " + (f"missing {', '.join(missing)}" if missing else "ready"))
+        print("docs: " + ("ready" if shutil.which("pandoc") else "missing pandoc"))
+    else:
+        bundle(args.out.resolve(), args.strict)
+
+
+if __name__ == "__main__":
+    main()
