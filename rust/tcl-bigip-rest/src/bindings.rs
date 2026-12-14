@@ -16,6 +16,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use tcl_bigip::value::{Address, Destination};
 
 use crate::{
     application::{Release, Stage},
@@ -108,6 +109,7 @@ fn dispatch(request: Request) -> Result<Value, Failure> {
 /// Dispatch a typed binding operation in-process.
 pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
+        "endpoint_parse" => endpoint_projection(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input).map_err(invalid)?).map_err(invalid)
         }
@@ -172,6 +174,29 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
             message: format!("unknown operation {operation}"),
         }),
     }
+}
+
+fn endpoint_projection(input: Value) -> Result<Value, Failure> {
+    let source: String = serde_json::from_value(input).map_err(invalid)?;
+    let value = Destination::parse(&source).map_err(invalid)?;
+    let (address, family, scoped_domain) = match &value.address {
+        Address::Ip(ip) => (
+            ip.addr.to_string(),
+            Some(if ip.addr.is_ipv4() { 4 } else { 6 }),
+            ip.route_domain,
+        ),
+        Address::Fqdn(name) => (name.to_string(), None, None),
+    };
+    let route_domain = value.route_domain.map(|domain| domain.id).or(scoped_domain);
+    let explicit_port = !value.port.spelling.is_empty();
+    Ok(json!({
+        "address": address,
+        "family": family,
+        "route_domain": route_domain,
+        "port": explicit_port.then_some(value.port.port),
+        "port_spelling": explicit_port.then_some(value.port.spelling),
+        "folder": value.folder.map(|folder| folder.to_string()),
+    }))
 }
 
 fn deployment_check(errors: Vec<EstateError>) -> Value {

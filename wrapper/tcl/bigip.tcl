@@ -47,6 +47,12 @@ proc ::bigip::_typed {shape value} {
             return [list [expr {$value ? 4 : 3}] {}]
         }
         json {
+            if {[info object isa typeof $value ::bigip::Configuration]} {
+                return [_typed json [$value encoded]]
+            }
+            if {[info object isa typeof $value ::bigip::Endpoint]} {
+                return [list 1 [$value text]]
+            }
             if {[string match {@bigip/value *} $value]} {
                 return [lindex $value 1]
             }
@@ -61,6 +67,9 @@ proc ::bigip::_typed {shape value} {
             return [list 6 $encoded]
         }
         default {
+            if {[info object isa typeof $value ::bigip::Record]} {
+                set value [$value to_dict]
+            }
             set fields [dict get $shapes $shape]
             set encoded [dict map {key item} $value {
                 if {![dict exists $fields $key]} {
@@ -226,7 +235,17 @@ foreach format {SCF UCS QKView} {
 }
 unset format
 
+oo::class create ::bigip::Owned {
+    variable nextChild
+
+    method own {class args} {
+        return [$class create [namespace current]::child[incr nextChild] {*}$args]
+    }
+    unexport own
+}
+
 oo::class create ::bigip::Layer {
+    superclass ::bigip::Owned
     variable bridge ownBridge
 
     constructor {{connection {}}} {
@@ -247,16 +266,78 @@ oo::class create ::bigip::Layer {
     method call {operation shape input} {
         tailcall $bridge call $operation $shape $input
     }
-    unexport call
+    method connection {} {return $bridge}
+    method result {input class data} {
+        if {[info object isa typeof $input ::bigip::Record]} {
+            return [my own ::bigip::$class $data]
+        }
+        return $data
+    }
+    unexport call connection result
 }
 
 oo::class create ::bigip::Adaptor {
     superclass ::bigip::Layer
-    variable driver
+    variable driver authority handles endpoints
 
-    constructor {source {connection {}}} {
+    constructor {source args} {
         set driver $source
+        set connection {}
+        set authority offline
+        if {[string match -* [lindex $args 0]]} {
+            if {[llength $args] % 2} {error "adaptor options require values"}
+            foreach {option value} $args {
+                switch -- $option {
+                    -bridge {set connection $value}
+                    -authority {set authority $value}
+                    default {error "unknown adaptor option: $option"}
+                }
+            }
+        } else {
+            if {[llength $args] > 2} {error "expected a bridge and optional authority"}
+            if {[llength $args]} {set connection [lindex $args 0]}
+            if {[llength $args] == 2} {set authority [lindex $args 1]}
+        }
+        set handles {}
+        set endpoints {}
         next $connection
+    }
+
+    method object {kind path} {
+        set class [dict get $::bigip::managed_classes $kind]
+        if {![dict exists $handles $kind $path] ||
+            ![info object isa object [dict get $handles $kind $path]]} {
+            dict set handles $kind $path [my own $class [self] $authority $kind $path]
+        }
+        return [dict get $handles $kind $path]
+    }
+
+    method resolve {id} {
+        if {[$id authority] ne $authority} {
+            return -code error -errorcode {BIGIP wrong_authority} \
+                "object belongs to [$id authority]; adaptor is bound to $authority"
+        }
+        set object [my object [$id kind] [$id name]]
+        if {[[$object partition] name] ne [$id partition]} {
+            return -code error -errorcode {BIGIP invalid_request} "object identity does not match its partition"
+        }
+        return $object
+    }
+
+    method parse_monitor_policy {expression} {
+        return [my own ::bigip::MonitorPolicy [my monitor_policy $expression]]
+    }
+
+    method endpoint {text} {
+        if {![dict exists $endpoints $text] ||
+            ![info object isa object [dict get $endpoints $text]]} {
+            dict set endpoints $text [my own ::bigip::Endpoint $text [my connection]]
+        }
+        return [dict get $endpoints $text]
+    }
+
+    method route {template} {
+        return [my own ::bigip::RestRoute [self] $template]
     }
 
     method monitor_policy {expression} {
@@ -264,11 +345,14 @@ oo::class create ::bigip::Adaptor {
     }
 
     method observe {id fields {writer {}}} {
+        if {[info object isa typeof $id ::bigip::ManagedObject]} {
+            set id [$id id]
+        }
         set input [dict create driver [$driver configuration] id $id fields $fields]
         if {$writer ne {}} {
             dict set input writer $writer
         }
-        my call managed_observe projection $input
+        return [my result $id Projection [my call managed_observe projection $input]]
     }
 
     method rest_inspect {method route {parameters {}} {query {}}} {
@@ -294,32 +378,41 @@ oo::class create ::bigip::Estate {
     superclass ::bigip::Layer
 
     method preview {manifest {observed {}}} {
-        my call estate_preview estate [dict create manifest $manifest observed $observed]
+        set steps [my call estate_preview estate [dict create manifest $manifest observed $observed]]
+        if {[info object isa typeof $manifest ::bigip::Manifest]} {
+            return [my own ::bigip::EstatePreview [dict create steps $steps]]
+        }
+        return $steps
     }
 
     method preview_with_drivers {manifest drivers} {
         set settings [dict map {authority driver} $drivers {$driver configuration}]
-        my call estate_preview_drivers connected_estate [dict create manifest $manifest drivers $settings]
+        set data [my call estate_preview_drivers connected_estate [dict create manifest $manifest drivers $settings]]
+        return [my result $manifest EstatePreview $data]
     }
 
     method check_deployment {manifest target} {
         if {[info object isa typeof $target ::bigip::FixtureBackend]} {
-            return [my call estate_check_fixture rehearsal [$target deployment_input $manifest]]
+            set data [my call estate_check_fixture rehearsal [$target deployment_input $manifest]]
+        } else {
+            set settings [dict map {authority driver} $target {$driver configuration}]
+            set data [my call estate_check_deployment connected_estate [dict create manifest $manifest drivers $settings]]
         }
-        set settings [dict map {authority driver} $target {$driver configuration}]
-        my call estate_check_deployment connected_estate [dict create manifest $manifest drivers $settings]
+        return [my result $manifest DeploymentCheck $data]
     }
 
     method deploy {manifest target} {
         if {[info object isa typeof $target ::bigip::FixtureBackend]} {
-            return [my call estate_deploy_fixture rehearsal [$target deployment_input $manifest]]
+            set data [my call estate_deploy_fixture rehearsal [$target deployment_input $manifest]]
+        } else {
+            set settings [dict map {authority driver} $target {$driver configuration}]
+            set data [my call estate_deploy connected_estate [dict create manifest $manifest drivers $settings]]
         }
-        set settings [dict map {authority driver} $target {$driver configuration}]
-        my call estate_deploy connected_estate [dict create manifest $manifest drivers $settings]
+        return [my result $manifest DeploymentOutcome $data]
     }
 
     method rehearse {fixture} {
-        my call estate_rehearse rehearsal $fixture
+        return [my result $fixture DeploymentOutcome [my call estate_rehearse rehearsal $fixture]]
     }
 }
 
@@ -327,7 +420,7 @@ oo::class create ::bigip::Application {
     superclass ::bigip::Layer
 
     method plan {release} {
-        my call application_plan release $release
+        return [my result $release ReleasePlan [my call application_plan release $release]]
     }
 }
 
@@ -335,14 +428,15 @@ oo::class create ::bigip::Profiler {
     superclass ::bigip::Layer
 
     method replay {capture} {
-        my call profile_replay replay $capture
+        return [my result $capture Replay [my call profile_replay replay $capture]]
     }
 
     method disassemble {record} {
-        my call profile_disassemble record $record
+        return [my result $record Disassembly [my call profile_disassemble record $record]]
     }
 }
 
 source [file join [file dirname [info script]] values.tcl]
+source [file join [file dirname [info script]] model.tcl]
 
 package provide bigip::binding 2.0

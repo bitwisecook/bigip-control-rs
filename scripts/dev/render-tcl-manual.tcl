@@ -1,0 +1,84 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+package require doctools
+
+proc render {source target text} {
+    set renderer [::doctools::new %AUTO% -format html -file $source]
+    try {
+        set html [$renderer format $text]
+        set output [open $target w]
+        try {
+            fconfigure $output -encoding utf-8
+            puts $output $html
+        } finally {
+            close $output
+        }
+    } finally {
+        $renderer destroy
+    }
+}
+
+proc arguments {class method} {
+    if {![catch {info class definition $class $method} definition]} {
+        return [lindex $definition 0]
+    }
+    foreach base [info class superclasses $class] {
+        if {$method in [info class methods $base -all]} {
+            return [arguments $base $method]
+        }
+    }
+    return {}
+}
+
+lassign $argv source destination
+set input [open $source r]
+try {
+    set content [read $input]
+} finally {
+    close $input
+}
+source [file join [file dirname $source] bigip.tcl]
+
+set reference {[section {Class reference}]
+[list_begin itemized]
+}
+foreach class [lsort [info commands ::bigip::*]] {
+    if {![info object isa class $class]} {continue}
+    set name [namespace tail $class]
+    if {$name in {Owned Layer}} {continue}
+    append reference [format {[item] [uri %s.html %s]} $name $name] \n
+    set page [format {[manpage_begin %s n 2.0]
+[moddesc {BIG-IP TclOO reference}]
+[titledesc {%s}]
+[description]
+[uri index.html {TclOO manual and examples}]
+[section Methods]
+[list_begin definitions]
+} $name $class]
+    foreach method [lsort [info class methods $class -all]] {
+        if {$method eq "destroy"} {continue}
+        set synopsis [format {[method %s]} $method]
+        foreach argument [arguments $class $method] {
+            if {[llength $argument] == 2} {
+                append synopsis " " [format {[opt [arg %s]]} [lindex $argument 0]]
+            } else {
+                append synopsis " " [format {[arg %s]} $argument]
+            }
+        }
+        append page [format {[call %s]} $synopsis] \n
+    }
+    if {$name eq "Value"} {
+        foreach method [lsort [info object methods $class]] {
+            append page [format {[call [cmd %s] [method %s] [opt [arg value]]]} $class $method] \n
+        }
+    }
+    append page {[list_end]
+[manpage_end]
+}
+    render $source [file join $destination $name.html] $page
+}
+append reference {[list_end]
+[manpage_end]
+}
+render $source [file join $destination index.html] [string map [list {[manpage_end]} $reference] $content]

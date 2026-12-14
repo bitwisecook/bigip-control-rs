@@ -57,8 +57,9 @@ contains the broader command reference. [Driver architecture](../layers/managed-
   operations. Convert decimal profiler counters to `bigint` for arithmetic.
   [TypeScript declarations](../js/index.d.mts)
 - **Tcl** uses TclOO drivers and clients backed by a C extension and the
-  shared Rust library. Typed methods use Tcl dictionaries and lists, with
-  Tcllib-backed IP address and network values. [Tcl API](tcl.md)
+  shared Rust library. The adaptor returns linked TclOO objects, and estate,
+  release and profiling results compose TclOO records. Collections use Tcl
+  lists of handles and dictionaries keyed by names. [Tcl API](tcl.md)
 - **C, C++, Java, JavaScript, Ruby and WebAssembly** have a versioned
   request interface. Their manuals document the protocol and its value shapes.
   They currently use strings or JSON representations for managed objects.
@@ -67,6 +68,7 @@ contains the broader command reference. [Driver architecture](../layers/managed-
 
 | Versioned operation | Tcl | Go | Python |
 | --- | --- | --- | --- |
+| `endpoint_parse` | `Endpoint` | Protocol invocation | Protocol invocation |
 | `application_plan` | `Application plan` | `Client.PlanApplication` | `application.plan` |
 | `estate_preview` | `Estate preview` | `Client.PreviewEstate` | `estate.preview` |
 | `estate_preview_drivers` | `Estate preview_with_drivers` | `Client.PreviewEstateWithDrivers` | `estate.preview_with_drivers` |
@@ -76,10 +78,10 @@ contains the broader command reference. [Driver architecture](../layers/managed-
 | `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `Client.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
 | `estate_rehearse` | `Estate rehearse` | `Client.RehearseEstate` | `estate.rehearse` |
 | `managed_observe` | `Adaptor observe` | `Client.Observe` | `Adaptor.observe` and managed object properties |
-| `monitor_policy` | `Adaptor monitor_policy` | `Client.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
+| `monitor_policy` | `Adaptor parse_monitor_policy` | `Client.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
 | `profile_replay` | `Profiler replay` | `Client.ReplayProfile` | `profile.replay` |
 | `profile_disassemble` | `Profiler disassemble` | `Client.DisassembleProfile` | `profile.disassemble` |
-| `rest_inspect` | `Adaptor rest_inspect` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
+| `rest_inspect` | `Adaptor route` with `get/head/options` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
 
 The table covers the shared binding protocol. The Rust API also exposes
 durable journal recovery, custom workers, connection and timing statistics,

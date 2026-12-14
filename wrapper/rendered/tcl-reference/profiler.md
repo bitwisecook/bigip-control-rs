@@ -21,8 +21,15 @@ try {
 }
 set profiler [::bigip::Profiler new]
 try {
-    set replay [$profiler replay [dict create virtual_path $virtual rule $rule event $event records $records]]
-    puts [dict get $replay frames]
+    set capture [::bigip::Capture new [dict create virtual_path $virtual rule $rule event $event records $records]]
+    try {
+        set replay [$profiler replay $capture]
+        foreach frame [$replay frames] {
+            puts [list [$frame frame] [$frame subject] [$frame first_line] [$frame last_line]]
+        }
+    } finally {
+        $capture destroy
+    }
 } finally {
     $profiler destroy
 }

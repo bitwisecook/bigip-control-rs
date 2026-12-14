@@ -24,15 +24,16 @@ def example_styles():
     return f"{light}\n@media (prefers-color-scheme: dark) {{\n{dark}\n}}\n"
 
 
+def highlighted_code(language, program):
+    if highlight is None:
+        return f"<pre><code>{escape(program)}</code></pre>"
+    lexer = get_lexer_by_name(language.lower(), stripnl=False)
+    return highlight(program, lexer, HtmlFormatter(cssclass="catalogue-code"))
+
+
 @lru_cache(maxsize=256)
 def example_block(language, program):
-    name = language.lower()
-    code = (
-        highlight(program, get_lexer_by_name(name, stripnl=False), HtmlFormatter(cssclass="catalogue-code"))
-        if highlight is not None
-        else f"<pre><code>{escape(program)}</code></pre>"
-    )
-    return f'<h3 id="{name}">{language}</h3>{code}'
+    return f'<h3 id="{language.lower()}">{language}</h3>' + highlighted_code(language, program)
 
 
 def go_program(body, *, connection=False):

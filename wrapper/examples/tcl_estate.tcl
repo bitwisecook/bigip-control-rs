@@ -4,11 +4,11 @@ lappend auto_path [file normalize [file join [file dirname [info script]] .. .. 
 package require bigip::binding 2.0
 
 proc identify {authority kind name} {
-    dict create authority $authority partition Common kind $kind name $name
+    ::bigip::ObjectId new [dict create authority $authority partition Common kind $kind name $name]
 }
 
 proc desired {id properties requires} {
-    dict create id $id desired [::bigip::value dict $properties] requires $requires
+    ::bigip::DesiredObject new [dict create id $id desired [::bigip::Value dict $properties] requires $requires]
 }
 
 proc rest {prefix} {
@@ -39,14 +39,14 @@ set listener [identify east virtual /Common/checkout]
 set member [identify dns dns_server_virtual /Common/checkout-east]
 set dnsPool [identify dns dns_pool /Common/checkout-a]
 set publication [identify dns wide_ip /Common/checkout.example.net]
-set recordA [dict create record_type [::bigip::value text A]]
+set recordA [dict create record_type [::bigip::Value text A]]
 
 set objects [list \
-    [desired $pool [dict create members [::bigip::value list [list \
-        [::bigip::value text 192.0.2.20:8443]]]] {}] \
-    [desired $listener [dict create destination [::bigip::value text 192.0.2.10:443] \
-        pool [::bigip::value text /Common/checkout-backend]] [list $pool]] \
-    [desired $member [dict create destination [::bigip::value text 192.0.2.10:443]] [list $listener]] \
+    [desired $pool [dict create members [::bigip::Value list [list \
+        [::bigip::Value text 192.0.2.20:8443]]]] {}] \
+    [desired $listener [dict create destination [::bigip::Value text 192.0.2.10:443] \
+        pool [::bigip::Value text [$pool name]]] [list $pool]] \
+    [desired $member [dict create destination [::bigip::Value text 192.0.2.10:443]] [list $listener]] \
     [desired $dnsPool $recordA [list $member]] \
     [desired $publication $recordA [list $dnsPool]]]
 
@@ -57,16 +57,16 @@ if {[info exists ::env(EAST_PEER)] && $::env(EAST_PEER) ne {}} {
 set authorities [dict create \
     east [dict create kind ltm writer $eastWriter members $eastMembers] \
     dns [dict create kind dns writer $dnsWriter members [list $dnsWriter]]]
-set manifest [dict create application checkout revision r1 authorities $authorities \
+set manifest [::bigip::Manifest new [dict create application checkout revision r1 authorities $authorities \
     sites [list [dict create name east listener $listener dns_member $member]] \
-    publication $publication objects $objects]
+    publication $publication objects $objects]]
 
 set estate [::bigip::Estate new]
 try {
     switch -- $operation {
         fixture - fixture-rollback {
             set observed [lmap object $objects {
-                dict create id [dict get $object id] observation {state versioned_absent revision fixture-absence}
+                dict create id [$object id] observation {state versioned_absent revision fixture-absence}
             }]
             set options {}
             if {$operation eq "fixture-rollback"} {
@@ -75,13 +75,13 @@ try {
             set backend [::bigip::FixtureBackend new $observed $options]
             try {
                 set check [$estate check_deployment $manifest $backend]
-                if {![dict get $check ready]} {
-                    error [dict get $check blockers]
+                if {![$check ready]} {
+                    error [lmap blocker [$check blockers] {$blocker reason}]
                 }
                 set result [$estate deploy $manifest $backend]
-                puts "mode [dict get $result mode], pending [llength [dict get $result pending]]"
-                if {[dict get $result failure] ne "null"} {
-                    puts "failure [dict get $result failure]"
+                puts "mode [$result mode], pending [llength [$result pending]]"
+                if {[$result failure] ne {}} {
+                    puts "failure [$result failure]"
                 }
             } finally {
                 $backend destroy
@@ -89,24 +89,26 @@ try {
         }
         rest-check {
             set check [$estate check_deployment $manifest $connections]
-            foreach blocker [dict get $check blockers] {
-                puts $blocker
+            foreach blocker [$check blockers] {
+                puts [$blocker reason]
             }
         }
         rest-deploy {
-            puts [$estate deploy $manifest $connections]
+            puts [[$estate deploy $manifest $connections] mode]
         }
         default {
             set preview [$estate preview_with_drivers $manifest $connections]
-            foreach step [dict get $preview steps] {
-                puts "[dict get $step action] [dict get $step id]"
+            foreach step [$preview steps] {
+                puts "[$step action] [[$step id] name]"
             }
-            foreach diagnostic [dict get $preview diagnostics] {
-                puts stderr $diagnostic
+            foreach diagnostic [$preview diagnostics] {
+                puts stderr [$diagnostic message]
             }
         }
     }
 } finally {
     $estate destroy
+    $manifest destroy
+    foreach object [concat $objects [list $pool $listener $member $dnsPool $publication]] {$object destroy}
     dict for {authority driver} $connections {$driver destroy}
 }

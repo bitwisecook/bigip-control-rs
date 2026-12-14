@@ -122,7 +122,7 @@ def build(root, out, env, *, release=False):
         shared = ["-shared", "-Wl,--gc-sections,--strip-all,--exclude-libs,ALL,-z,defs"]
     source = root / "wrapper/tcl"
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("pkgIndex.tcl", "bigip.tcl", "values.tcl", "bigip.man"):
+    for name in ("pkgIndex.tcl", "bigip.tcl", "values.tcl", "model.tcl", "bigip.man"):
         shutil.copy2(source / name, out)
     for abi, (includes, stubs, suffix) in sorted(configs.items()):
         destination = out / f"libbigipnative{abi}{suffix}"

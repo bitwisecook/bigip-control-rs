@@ -6,10 +6,11 @@
 $adaptor observe id fields ?writer?
 ```
 
-Construct the adaptor with a driver. Optionally pass
-`writer` to require a specific connected writer. `fields` is a list of
-managed property names. The result dictionary contains `writer` and
-`observation`. Inspect the observation's `state` before using its `value`.
+Construct the adaptor with a driver. Pass an ObjectId or a managed object
+handle and a list of managed property names. The Projection exposes
+`writer` and `observation`. Inspect the observation's `state` before using
+its `value`. The optional writer argument requires a particular connected
+writer.
 
 Save the script and pass an SCF snapshot containing /Common/checkout as its first argument.
 
@@ -17,9 +18,11 @@ Save the script and pass an SCF snapshot containing /Common/checkout as its firs
 package require bigip::binding 2.0
 set source [::bigip::SCF new [lindex $argv 0]]
 set adaptor [::bigip::Adaptor new $source]
-set vip [dict create authority east partition Common kind virtual name /Common/checkout]
 try {
-    puts [$adaptor observe $vip {destination pool}]
+    set virtual [$adaptor virtual_server /Common/checkout]
+    set projection [$virtual observe {destination pool}]
+    puts [[$projection observation] state]
+    puts [[$virtual destination] text]
 } finally {
     $adaptor destroy
     $source destroy

@@ -10,6 +10,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
+from textwrap import indent
 import tomllib
 from urllib.parse import urldefrag, urljoin
 
@@ -65,12 +66,8 @@ def identifier(value):
     return f"{name}-{sha256(value.encode()).hexdigest()[:10]}"
 
 
-def identity_examples(kind, authority="east"):
-    return {
-        "Tcl": f"dict create authority {authority} partition Common kind {kind} name /Common/example",
-        "Go": f'bigip.ObjectID{{Authority: "{authority}", Partition: "Common", Kind: "{kind}", Name: "/Common/example"}}',
-        "Python": f'adaptor.ObjectId("{authority}", "Common", adaptor.ObjectKind.{kind.upper()}, "/Common/example")',
-    }
+def go_identity(kind, authority="east"):
+    return f'bigip.ObjectID{{Authority: "{authority}", Partition: "Common", Kind: "{kind}", Name: "/Common/example"}}'
 
 
 # Python projects supported fields onto bound objects. Keep the low-level
@@ -97,14 +94,26 @@ def python_read_program(kind, fields, *, ssh):
     )
 
 
+def tcl_read_properties(fields):
+    statements = {
+        "destination": "puts [[$obj destination] text]",
+        "pool": 'set pool [$obj pool]\nif {$pool ne {}} {puts [$pool path]}',
+        "rule_paths": "puts [lmap rule [$obj rules] {$rule path}]",
+        "members": "puts [lmap endpoint [$obj destinations] {$endpoint text}]",
+        "monitor_policy": "puts [[$obj monitor_policy] mode]",
+    }
+    return "\n".join(statements.get(field, f"puts [$obj {field}]") for field in fields.split())
+
+
 def read_programs(kind, fields, *, ssh):
-    ids = identity_examples(kind)
+    ids = go_identity(kind)
     field_names = ", ".join(json.dumps(field) for field in fields.split())
+    method, _ = PYTHON_OBJECTS[kind]
     return {
-        "Tcl": tcl_read(f"set id [{ids['Tcl']}]\nputs [$adaptor observe $id {{{fields}}}]", ssh=ssh),
+        "Tcl": tcl_read(f"set obj [$adaptor {method} /Common/example]\n" + tcl_read_properties(fields), ssh=ssh),
         "Go": go_read(
             "client.Observe(context.Background(), bigip.ObserveInput{\n"
-            f"    Driver: driver, ID: {ids['Go']}, Fields: []string{{{field_names}}},\n"
+            f"    Driver: driver, ID: {ids}, Fields: []string{{{field_names}}},\n"
             "})", ssh=ssh,
         ),
         "Python": python_read_program(kind, fields, ssh=ssh),
@@ -181,8 +190,11 @@ def render_rest(root, page, language):
             elif not rows:
                 body += "<p>The collected vendor references do not provide a property table for this route.</p>"
             api = None
-            if language == "Python" and method in {"GET", "HEAD", "OPTIONS"}:
-                api = (f"Python API for Route.{method.lower()}", "f5orchestrator.rest.Route", method.lower())
+            if method in {"GET", "HEAD", "OPTIONS"}:
+                if language == "Python":
+                    api = (f"Python API for Route.{method.lower()}", "f5orchestrator.rest.Route", method.lower())
+                elif language == "Tcl":
+                    api = (f"TclOO API for RestRoute {method.lower()}", "RestRoute", method.lower())
             page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html", api)
     for group, routes in sorted(groups.items()):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
@@ -213,9 +225,12 @@ def render_tmsh(root, page, language):
         else:
             body += "<p>Binding availability: reference only.</p>"
         api = None
-        if language == "Python" and title in TMSH_READS:
+        if title in TMSH_READS:
             member, _ = PYTHON_OBJECTS[kind]
-            api = (f"Python API for Adaptor.{member}", "f5orchestrator.adaptor.Adaptor", member)
+            if language == "Python":
+                api = (f"Python API for Adaptor.{member}", "f5orchestrator.adaptor.Adaptor", member)
+            elif language == "Tcl":
+                api = (f"TclOO API for Adaptor {member}", "Adaptor", member)
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
@@ -271,16 +286,38 @@ def render_objects(root, page, language):
                 f"<h2>{title}</h2><p>{escape(inputs)}</p>"
                 + example_block(language, program)
             )
+        elif language == "Tcl":
+            method = "virtual_server" if kind == "virtual" else kind
+            available = {
+                "virtual": "destination pool", "pool": "members monitor_policy",
+                "rule": "source", "monitor": "interval timeout", "dns_pool": "record_type member_names",
+                "wide_ip": "record_type",
+            }.get(kind, "")
+            reads = ("\n" + tcl_read_properties(available)) if available else ""
+            if kind == "wide_ip":
+                reads += "\nputs [lmap pool [$obj pools] {$pool path}]"
+            program = (
+                "package require bigip::binding 2.0\n"
+                "if {$argc != 2} {error {usage: tclsh object.tcl SNAPSHOT.scf OBJECT_PATH}}\n"
+                "lassign $argv snapshot path\n"
+                "set driver [::bigip::SCF new $snapshot]\n"
+                f"set adaptor [::bigip::Adaptor new $driver -authority {authority_id}]\n"
+                "try {\n"
+                + indent(f"set obj [$adaptor {method} $path]\nputs [[$obj partition] name]{reads}", "    ")
+                + "\n} finally {\n    $adaptor destroy\n    $driver destroy\n}\n"
+            )
+            body = (
+                f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
+                "<h2>TclOO object</h2><p>Pass an SCF and the fully qualified object path.</p>"
+                + example_block(language, program)
+            )
         else:
-            identities = identity_examples(kind, authority_id)
+            identities = go_identity(kind, authority_id)
             body = (
                 f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
                 "<h2>Managed identity</h2>"
                 "<p>Use this object ID in an observation or estate manifest.</p>"
-                + example_block(language, {
-                    "Tcl": f"set id [{identities['Tcl']}]\nputs $id",
-                    "Go": go_program(f"result := {identities['Go']}"),
-                }[language])
+                + example_block(language, go_program(f"result := {identities}"))
             )
         api = None
         if language == "Python":
@@ -289,6 +326,11 @@ def render_objects(root, page, language):
                 "virtual": "ManagedVirtualServer", "dns_pool": "ManagedDnsPool", "wide_ip": "ManagedWideIp",
             }.get(kind, "ManagedObject")
             api = (f"Python API for {managed_class}", f"f5orchestrator.adaptor.{managed_class}", None)
+        elif language == "Tcl":
+            cls = {"virtual": "VirtualServer", "wide_ip": "WideIp", "dns_pool": "DnsPool",
+                   "dns_server_virtual": "DnsServerVirtual", "waf_policy": "WafPolicy",
+                   "firewall_policy": "FirewallPolicy"}.get(kind, kind.title())
+            api = (f"TclOO API for {cls}", cls, None)
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html", api)
     page(
         "objects/index.html", "Managed BIG-IP objects",

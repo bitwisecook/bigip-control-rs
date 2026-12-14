@@ -18,7 +18,7 @@ import tomllib
 import zipfile
 from urllib.parse import quote, unquote, urlsplit
 
-from manual_examples import example_styles
+from manual_examples import example_styles, highlighted_code
 import render_rest_usage
 import render_tcl_reference
 
@@ -27,6 +27,8 @@ VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package
 SITE = "https://bitwisecook.github.io/bigip-control-rs/"
 PYTHON_SOURCE = ROOT / "wrapper/python/docs"
 PYTHON_MANUAL = "python-api"
+TCL_SOURCE = ROOT / "wrapper/tcl/bigip.man"
+TCL_MANUAL = "tcl-api"
 REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
 MANUALS = {
     "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "rustdoc"),
@@ -34,7 +36,7 @@ MANUALS = {
     "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", "wrapper/rendered/go-reference"),
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
     "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
-    "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference"),
+    "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference", TCL_MANUAL),
     "ruby": ("wrapper/rendered/ruby.html", "wrapper/rendered/ruby"),
     "java": ("wrapper/rendered/java.html", "wrapper/rendered/java"),
     "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript"),
@@ -42,7 +44,8 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
-    "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl"),
+    "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
+            "wrapper/examples/tcl_rollout.tcl"),
     "go": (
         "wrapper/examples/go/estate/main.go", "wrapper/examples/go/go.mod",
         "wrapper/go/go.mod",
@@ -176,9 +179,9 @@ def pandoc_example_styles():
 
 
 @cache
-def check_python_target(target, anchor):
+def check_reference_target(target, anchor):
     if not target.is_file() or (anchor and f'id="{anchor}"' not in target.read_text()):
-        raise SystemExit(f"Python API reference is missing {target.name}{'#' + anchor if anchor else ''}")
+        raise SystemExit(f"API reference is missing {target.name}{'#' + anchor if anchor else ''}")
 
 
 def build_python_manual(out):
@@ -193,7 +196,32 @@ def build_python_manual(out):
         )
 
 
-def build(out, ref, rustdoc, python_docs):
+def build_tcl_manual(out):
+    target = out / TCL_MANUAL / "index.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [os.environ.get("BIGIP_TCLSH", "tclsh"), str(ROOT / "scripts/dev/render-tcl-manual.tcl"),
+         str(TCL_SOURCE), str(target.parent)],
+        check=True,
+    )
+    html = target.read_text(encoding="utf-8")
+    html = re.sub(r'<pre class="doctools_example">(.*?)</pre>',
+                  lambda match: highlighted_code("Tcl", unescape(match[1])), html, flags=re.DOTALL)
+    html = html.replace("</head>", "<style>" + example_styles() + "</style></head>", 1)
+    html = html.replace('<body><div class="doctools">', '<body><div class="doctools">'
+                        '<p><a href="../index.html">All manuals</a> · '
+                        '<a href="../wrapper/rendered/tcl.html">Tcl guide and catalogues</a></p>', 1)
+    target.write_text(html, encoding="utf-8")
+    for page in target.parent.glob("*.html"):
+        if page == target:
+            continue
+        text = page.read_text(encoding="utf-8")
+        text = re.sub(r'<dt>(<a name="\d+"><b class="method">(\w+)</b>)',
+                      r'<dt id="\2">\1', text)
+        page.write_text(text, encoding="utf-8")
+
+
+def build(out, ref, rustdoc, python_docs, tcl_docs):
     check_coverage()
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the wrapper manuals (make docs)")
@@ -214,6 +242,11 @@ def build(out, ref, rustdoc, python_docs):
         resources[PYTHON_SOURCE / "index.rst"] = out / PYTHON_MANUAL / "index.html"
     else:
         resources[PYTHON_SOURCE / "index.rst"] = pages[ROOT / "wrapper/rendered/python.md"]
+    if tcl_docs:
+        build_tcl_manual(out)
+        resources[TCL_SOURCE] = out / TCL_MANUAL / "index.html"
+    else:
+        resources[TCL_SOURCE] = pages[ROOT / "wrapper/rendered/tcl.md"]
     (out / "style.css").write_text(CSS + pandoc_example_styles() + example_styles())
     (out / ".nojekyll").touch()
     for path, dest in pages.items():
@@ -232,11 +265,15 @@ def build(out, ref, rustdoc, python_docs):
 
         def reference_page(path, title, body, api=None):
             dest = location / path
-            if api and python_docs:
+            if api and ((language == "Python" and python_docs) or (language == "Tcl" and tcl_docs)):
                 label, symbol, member = api
-                target = out / PYTHON_MANUAL / "api" / f"{symbol}.html"
-                anchor = f"{symbol}.{member}" if member else ""
-                check_python_target(target, anchor)
+                if language == "Python":
+                    target = out / PYTHON_MANUAL / "api" / f"{symbol}.html"
+                    anchor = f"{symbol}.{member}" if member else ""
+                else:
+                    target = out / TCL_MANUAL / f"{symbol}.html"
+                    anchor = member
+                check_reference_target(target, anchor)
                 fragment = f"#{anchor}" if anchor else ""
                 body += f'<p><a href="{relative(target, dest.parent)}{fragment}">{escape(label)}</a></p>'
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -253,15 +290,17 @@ def build(out, ref, rustdoc, python_docs):
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
-def pack_manuals(site, out, python_docs):
+def pack_manuals(site, out, python_docs, tcl_docs):
     out.mkdir(parents=True, exist_ok=True)
     downloads = site / "downloads"
     downloads.mkdir(exist_ok=True)
     links = []
     for language, entries in MANUALS.items():
-        if language == "python" and not python_docs:
-            entries = tuple(entry for entry in entries if entry != PYTHON_MANUAL)
-        first = f"{PYTHON_MANUAL}/index.html" if language == "python" and python_docs else entries[0]
+        native = {"python": (PYTHON_MANUAL, python_docs), "tcl": (TCL_MANUAL, tcl_docs)}
+        directory, enabled = native.get(language, ("", False))
+        if directory and not enabled:
+            entries = tuple(entry for entry in entries if entry != directory)
+        first = f"{directory}/index.html" if enabled else entries[0]
         paths = {site / "style.css"}
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
@@ -313,7 +352,8 @@ if __name__ == "__main__":
     parser.add_argument("--rustdoc", action="store_true")
     parser.add_argument("--packs", type=Path)
     parser.add_argument("--python-docs", action="store_true")
+    parser.add_argument("--tcl-docs", action="store_true")
     args = parser.parse_args()
-    build(args.out.resolve(), args.ref, args.rustdoc, args.python_docs)
+    build(args.out.resolve(), args.ref, args.rustdoc, args.python_docs, args.tcl_docs)
     if args.packs:
-        pack_manuals(args.out.resolve(), args.packs.resolve(), args.python_docs)
+        pack_manuals(args.out.resolve(), args.packs.resolve(), args.python_docs, args.tcl_docs)

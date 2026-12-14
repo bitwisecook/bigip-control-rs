@@ -66,8 +66,10 @@ def example_programs(path, method):
         query = " [dict create {$select} name,partition,destination,pool {$top} 10]"
     tcl_parameters = f"[list {' '.join(parameters)}]" if parameters else "{}"
     tcl = tcl_read(
-        f"set reply [$adaptor rest_inspect {method} {{{path}}} {tcl_parameters}{query}]\n"
-        "puts $reply"
+        f"set route [$adaptor route {{{path}}}]\n"
+        f"set reply [$route {method.lower()} {tcl_parameters}{query}]\n"
+        "puts [$reply status]\n"
+        "puts [$reply body]"
     )
     arguments = ", ".join(json.dumps(value) for value in parameters)
     go_options = f"    Parameters: []string{{{arguments}}},\n" if parameters else ""

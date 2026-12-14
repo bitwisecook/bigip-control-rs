@@ -13,7 +13,11 @@ use std::{
 use serde::Serialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use tcl_bigip::{model::ModelObject, parser::parse_bigip_conf, value::Endpoint};
+use tcl_bigip::{
+    model::{BigipPoolMember, ModelObject},
+    parser::parse_bigip_conf,
+    value::{Address, Destination, Endpoint, Folder, ListItemValue, Port, RouteDomain},
+};
 use tcl_bigip_io::{
     PassphraseOptions, UcsError, decrypt_if_encrypted, is_pgp_bytes, resolve_passphrase,
     ucs::{ConfigMember, config_members},
@@ -268,6 +272,20 @@ pub(crate) fn project(
                 .ok()
                 .map(|policy| policy.projection())
         }
+        (ModelObject::Pool(pool), "member_endpoints") if !pool.members.is_empty() => {
+            let members = pool
+                .members
+                .iter()
+                .map(|item| {
+                    let ListItemValue::PoolMember(member) = item else {
+                        return None;
+                    };
+                    let endpoint = pool_member_endpoint(member);
+                    Some(json!({"name": member.name, "endpoint": endpoint}))
+                })
+                .collect::<Option<Vec<_>>>()?;
+            Some(json!(members))
+        }
         (ModelObject::Pool(pool), "members") if !pool.members.is_empty() => {
             let members = pool
                 .members
@@ -311,4 +329,40 @@ pub(crate) fn project(
         }
         _ => None,
     }
+}
+
+fn pool_member_endpoint(member: &BigipPoolMember) -> Option<Endpoint> {
+    let literal = Destination::parse(&member.name).ok();
+    let mut address = member.address.clone().or_else(|| {
+        let address = &literal.as_ref()?.address;
+        matches!(address, Address::Ip(_)).then(|| address.clone())
+    })?;
+    let scoped_domain = match &mut address {
+        Address::Ip(ip) => ip.route_domain.take().map(RouteDomain::new),
+        Address::Fqdn(_) => None,
+    };
+    let folder = member
+        .name
+        .rsplit_once('/')
+        .and_then(|(path, _)| Folder::parse(path).ok());
+    let route_domain = scoped_domain.or_else(|| literal.as_ref()?.route_domain.clone());
+    let port = if member.field_offsets.contains_key("port") {
+        u16::try_from(member.port).ok()
+    } else if let Some(literal) = literal {
+        (!literal.port.spelling.is_empty()).then_some(literal.port.port)
+    } else {
+        member
+            .name
+            .rsplit('/')
+            .next()
+            .and_then(|name| name.rsplit_once(':'))
+            .and_then(|(_, port)| Port::parse(port).ok())
+            .map(|port| port.port)
+    };
+    Some(Endpoint {
+        address,
+        folder,
+        route_domain,
+        port,
+    })
 }

@@ -21,7 +21,7 @@ member anchors where the binding exposes them. See the
 | Go | [Go binding](rendered/go.md) | [Package documentation](go/doc.go) | [Example](examples/README.md#go) |
 | C | [C binding](rendered/c.md) | [Doxygen](c/manual.dox) | [Example](examples/README.md#c-c11) |
 | C++ | [C++ binding](rendered/cpp.md) | [Doxygen](cpp/manual.dox) | [Example](examples/README.md#c-c17) |
-| Tcl | [Tcl binding](rendered/tcl.md) | [doctools](tcl/bigip.man) | [Example](examples/README.md#tcl) |
+| Tcl | [Tcl binding](tcl/bigip.man) | [doctools](https://github.com/bitwisecook/bigip-control-rs/blob/main/wrapper/tcl/bigip.man) | [Example](examples/README.md#tcl) |
 | Ruby | [Ruby binding](rendered/ruby.md) | [RDoc](ruby/README.rdoc) | [Example](examples/README.md#ruby) |
 | Java | [Java binding](rendered/java.md) | [Javadoc](java/src/org/tcllsp/bigip/package-info.java) | [Example](examples/README.md#java) |
 | JavaScript | [Node.js guide](js/README.md) | | [Example](examples/README.md#javascript) |

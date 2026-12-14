@@ -58,6 +58,10 @@ oo::class create ::bigip::IPAddress {
         }
         return $scoped
     }
+    method as_endpoint {{port {}} {folder {}}} {
+        return [::bigip::Endpoint new [my endpoint $port $folder]]
+    }
+
 }
 
 oo::class create ::bigip::IPNetwork {

@@ -21,51 +21,145 @@ represented by rest and requires the API utility route.
 [call [cmd ::bigip::QKView] new [arg path]]
 Open a read-only archive driver. UCS options may include a passphrase.
 [list_end]
-[section Clients]
+[section {Managed objects}]
 [list_begin definitions]
-[call [cmd ::bigip::Adaptor] new [arg driver] [opt [arg bridge]]]
-Methods are [method observe] [arg id] [arg fields] [opt [arg writer]],
-[method rest_inspect] [arg method] [arg route] [opt [arg parameters]] [opt [arg query]]
-and [method monitor_policy] [arg expression].
-[call [cmd ::bigip::Estate] new [opt [arg bridge]]]
-Methods are [method preview] [arg manifest] [opt [arg observed]],
-[method preview_with_drivers] [arg manifest] [arg drivers], and
-[method rehearse] [arg fixture]. Use [method check_deployment] [arg manifest]
-[arg target] and [method deploy] [arg manifest] [arg target] to check and apply.
-[call [cmd ::bigip::FixtureBackend] new [arg observed] [opt [arg options]]]
-Create an isolated target for deployment and compensation.
-[call [cmd ::bigip::Application] new [opt [arg bridge]]]
-Call [method plan] [arg release] to plan a rollout.
-[call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
-Call [method replay] [arg capture] for trace replay or
-[method disassemble] [arg record] for bytecode and source ranges.
-[call [cmd ::bigip::Bridge] new [opt [arg executable]]]
-Call [method invoke] [arg request] to submit and receive raw JSON in-process.
-Pass an executable explicitly to opt into the subprocess protocol.
+[call [cmd ::bigip::Adaptor] new [arg driver] [opt {-bridge bridge}] [opt {-authority authority}]]
+Resolve a qualified path with [method virtual_server], [method pool],
+[method monitor], [method rule], [method dns_pool] or [method wide_ip].
+These methods return TclOO handles. Methods [method profile],
+[method dns_server_virtual], [method firewall_policy] and [method waf_policy]
+expose identities for planning and diagnostics. Pass an ObjectId to
+[method resolve] to recover its handle on the same authority.
+[def {Identity and containment}]
+Each managed handle has [method id], [method name], [method path],
+[method partition] and [method folder]. A folder provides [method path],
+[method name], [method segments], [method partition] and [method parent].
+The root folder has an empty parent. A partition has [method name] and
+[method path].
+[def {VirtualServer}]
+[method destination] returns an Endpoint. [method pool] returns a Pool,
+or an empty value for a confirmed unset pool. [method rules] returns a list
+of linked Rule handles. A Rule has [method source]. Use [method pool_link]
+for an ObjectLink that exposes [method parent], [method parent_prop] and
+[method target].
+[def {Pool and PoolMember}]
+[method members] returns a list of PoolMember objects. Each has
+[method name], [method parent], [method parent_prop] and [method endpoint].
+A member with an unresolved address
+still has its name. [method destinations] collects the available endpoints.
+[method monitor_policy] returns a MonitorPolicy with [method mode],
+[method minimum] and [method monitors]. The pool's own [method monitors]
+method follows those references to Monitor handles. Monitor properties
+include [method interval], [method timeout] and [method type] where available.
+[def {DNS objects}]
+A WideIp returns DnsPool handles from [method pools]. DnsPool exposes
+[method member_names]. Both expose [method record_type].
+[def {Observations and availability}]
+Use [method observe] [arg fields] on a handle or pass the handle to the
+adaptor's [method observe]. The result has [method writer] and
+[method observation]. Inspect the observation's [method state],
+[method revision], [method owner], [method value] and [method restorable].
+When the backend cannot establish a property, its accessor raises
+[const {BIGIP projection_unavailable STATE}]. Pool member records are
+available through SCF and through archive or tmsh reads that include them.
 [list_end]
-[para]
-Typed methods return Tcl lists and dictionaries. A protocol rejection
-raises a Tcl error with errorcode BIGIP followed by the protocol error code.
-Use [cmd ::bigip::value] to tag kind-specific values or pass existing JSON
-fragments. [cmd ::bigip::value] accepts null, text, number, bool, list and dict.
-[section Values]
+[section {Endpoint values}]
 [list_begin definitions]
+[call [cmd ::bigip::Endpoint] new [arg text] [opt [arg bridge]]]
+An endpoint provides [method address], [method ip], [method family],
+[method route_domain], [method port], [method port_spelling], [method text],
+[method folder] and [method partition]. A DNS endpoint has an address and
+an empty IP and address family. An omitted route domain or port is empty.
+An explicit zero remains zero. [method route_domain_object] returns a
+RouteDomain value with [method id] and [method text] when a scope is
+explicit. Objects returned by drivers can carry the
+appliance's normalised spelling.
 [call [cmd ::bigip::IPAddress] new [arg host] [opt [arg routeDomain]]]
 Methods [method address], [method family] and [method route_domain] expose
 the IP components. [method endpoint] [opt [arg port]] [opt [arg folder]]
-formats a BIG-IP IP endpoint.
+formats a BIG-IP IP endpoint. [method as_endpoint] takes the same arguments
+and returns an Endpoint object.
 [call [cmd ::bigip::IPNetwork] new [arg cidr]]
 Methods [method cidr], [method family] and [method contains] [arg ip]
 expose the prefix, its address family and membership.
 [list_end]
+[section {REST inspection}]
+Use the adaptor's [method route] [arg template] method to bind a catalogue
+entry. The route has [method get], [method head] and [method options].
+Each takes an optional list of path parameters and a dictionary of query
+arguments. Its RestResponse exposes [method status], [method headers],
+[method encoding] and [method body].
+[section Estate]
+[list_begin definitions]
+[call [cmd ::bigip::Estate] new [opt [arg bridge]]]
+Use a [cmd ::bigip::Manifest] with [method preview],
+[method preview_with_drivers], [method check_deployment] and [method deploy].
+A manifest provides [method application], [method revision],
+[method authorities], [method sites], [method publication] and
+[method objects]. Authorities and sites contain typed objects and
+publication is an ObjectId. DesiredObject exposes [method id],
+[method desired], [method requires] and [method borrowed].
+[def {Preview and deployment results}]
+EstatePreview provides [method steps] and [method diagnostics].
+DeploymentCheck exposes [method ready] and [method blockers].
+DeploymentOutcome exposes [method mode], [method failure],
+[method pending], [method writes] and [method observed].
+[call [cmd ::bigip::FixtureBackend] new [arg observed] [opt [arg options]]]
+Create an isolated target for deployment and compensation. Use
+[method rehearse] with a [cmd ::bigip::Rehearsal] to run a complete fixture.
+Connected targets support preflight and keep device writes disabled.
+[list_end]
+[section {Application and profiling}]
+[list_begin definitions]
+[call [cmd ::bigip::Application] new [opt [arg bridge]]]
+Use [method plan] with a [cmd ::bigip::Release]. Its [method topology]
+returns a Manifest. [method ingress] maps sites to Ingress objects
+and [method rollout] returns the strategy and stages.
+The plan returns a list from [method stages]. Each stage has
+[method steps] and [method allocations]. Each allocation has
+[method ingress], [method before] and [method after], with [method target]
+and [method basis_points] on each weighted entry.
+[call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
+Use [method replay] with a [cmd ::bigip::Capture] and [method disassemble]
+with a [cmd ::bigip::BytecodeRecord]. Replay exposes frame objects, opcode
+occurrences and stack counts. Disassembly exposes instruction objects,
+their optional source ranges, and the control flow blocks and edges.
+[list_end]
+[section {Ownership and compatibility}]
+A client owns the handles it returns. A record owns any children it creates
+from its input. Supply a record as a constructor argument to share that
+record; its owner must remain alive while you use it.
+A Tcl list contains ordered handles and a Tcl dictionary maps caller-chosen
+names to handles.
+[para]
+Record constructors take Tcl dictionaries, where nested records can be
+supplied as object handles. [method to_dict] exposes the record data for
+interchange. [cmd ::bigip::Configuration] holds desired properties, and
+[cmd ::bigip::Value] provides TclOO class methods for tagging JSON types.
+The existing protocol methods accept dictionaries and return
+dictionary or list results for those calls. [cmd ::bigip::value] tags
+kind-specific JSON values when assembling a configuration. A protocol
+rejection raises a Tcl error with errorcode BIGIP and its error code.
 [example {
-package require bigip::binding
-if {$argc != 1} {error "usage: tclsh observe.tcl checkout.scf"}
-set driver [::bigip::SCF new [lindex $argv 0]]
+package require bigip::binding 2.0
+if {$argc != 2} {error {usage: tclsh objects.tcl SNAPSHOT.scf /PARTITION/FOLDER/VIRTUAL}}
+lassign $argv snapshot path
+set driver [::bigip::SCF new $snapshot]
 set adaptor [::bigip::Adaptor new $driver]
 try {
-    set id {authority east partition Common kind virtual name /Common/checkout}
-    puts [$adaptor observe $id {pool destination}]
+    set virtual [$adaptor virtual_server $path]
+    set destination [$virtual destination]
+    puts [list [[$virtual partition] name] [[$virtual folder] path] \
+        [$destination address] [$destination route_domain] [$destination port]]
+    set pool [$virtual pool]
+    if {$pool ne {}} {
+        foreach member [$pool members] {
+            set endpoint [$member endpoint]
+            if {$endpoint ne {}} {
+                puts [list [$member name] [$endpoint ip] [$endpoint route_domain] [$endpoint port]]
+            }
+        }
+    }
 } finally {
     $adaptor destroy
     $driver destroy

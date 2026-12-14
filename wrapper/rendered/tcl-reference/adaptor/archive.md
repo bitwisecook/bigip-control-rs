@@ -14,8 +14,10 @@ lassign $argv format path
 set driver [::bigip::Archive new $format $path]
 set adaptor [::bigip::Adaptor new $driver]
 try {
-    set id {authority east partition Common kind virtual name /Common/checkout}
-    puts [$adaptor observe $id {destination pool}]
+    set virtual [$adaptor virtual_server /Common/checkout]
+    puts [[$virtual destination] address]
+    set pool [$virtual pool]
+    if {$pool ne {}} {puts [$pool path]}
 } finally {
     $adaptor destroy
     $driver destroy

@@ -111,7 +111,7 @@ jobs:
       - name: Build the manuals, Rustdoc and Python API reference
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc
+          sudo apt-get install -y pandoc tcllib
           python -m venv "$RUNNER_TEMP/manuals-venv"
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
           python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'

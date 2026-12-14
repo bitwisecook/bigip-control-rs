@@ -1,6 +1,6 @@
 # BIG-IP Tcl binding
 
-[Manual index](../README.md) · [API and driver coverage](coverage.md) · [Tcl manpage source](../tcl/bigip.man)
+[Manual index](../README.md) · [API and driver coverage](coverage.md) · [TclOO reference](../tcl/bigip.man)
 
 Install the native Tcl package and Tcllib, then add the package directory
 to `auto_path`. Tcl 9.0 is the default. The package also supports Tcl 8.6
@@ -8,31 +8,38 @@ and 9.1. On Linux or macOS, `make tcl` builds an unpacked package in
 `dist/tcl` using the available Tcl SDKs.
 
 The package loads a C extension for the interpreter's Tcl stubs ABI.
-TclOO methods call the Rust library in-process and return Tcl dicts, lists
-and scalars. Calls run synchronously in the calling Tcl interpreter.
+TclOO objects call the Rust library in-process and synchronously.
 [Build and install](../../docs/build-wrappers.md#build-the-native-tcl-package)
 
 ```tcl
 package require bigip::binding 2.0
 
-if {$argc != 1} {error "usage: tclsh observe.tcl checkout.scf"}
-set source [::bigip::SCF new [lindex $argv 0]]
+if {$argc != 2} {error {usage: tclsh objects.tcl SNAPSHOT.scf /PARTITION/FOLDER/VIRTUAL}}
+lassign $argv snapshot path
+set source [::bigip::SCF new $snapshot]
 set appliance [::bigip::Adaptor new $source]
 try {
-    set vip {authority east partition Common kind virtual name /Common/checkout}
-    set result [$appliance observe $vip {destination pool}]
-    set observation [dict get $result observation]
-    puts $observation
+    set virtual [$appliance virtual_server $path]
+    set destination [$virtual destination]
+    puts [list [[$virtual partition] name] [[$virtual folder] path] \
+        [$destination ip] [$destination route_domain] [$destination port]]
+    set pool [$virtual pool]
+    if {$pool ne {}} {
+        foreach endpoint [$pool destinations] {
+            puts [list [$endpoint address] [$endpoint route_domain] [$endpoint port]]
+        }
+    }
 } finally {
     $appliance destroy
     $source destroy
 }
 ```
 
-Use the same adaptor with an iControl REST, tmsh, UCS or QKView driver.
-Constructors take Tcl dictionaries or named archive paths. Methods return
-ordinary Tcl dicts, lists and scalars. A rejected request raises a Tcl error
-with `-errorcode {BIGIP code}`.
+With a managed handle you can read properties, follow references, or
+obtain a typed observation. Ordered collections use Tcl lists of handles.
+A constructor accepts Tcl dictionaries, including other TclOO records
+as values. A rejected request raises a Tcl error with
+`-errorcode {BIGIP code}`.
 
 ## Reference manuals
 
