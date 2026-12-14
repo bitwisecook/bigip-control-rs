@@ -12,6 +12,9 @@ envelope. An operation rejection appears in the returned `error` member.
 A failure to encode the response raises a JavaScript error.
 
 ```javascript
+import init, { invoke } from "./dist/tcl_bigip_bindings_wasm.js";
+
+await init();
 const reply = JSON.parse(invoke(JSON.stringify({
   version: 1,
   operation: "monitor_policy",

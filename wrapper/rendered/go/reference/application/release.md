@@ -2,6 +2,8 @@
 
 [Go applications](index.md) · [Go planning types](../../../../go/planning.go)
 
+![Promote both sites directly or start with an east canary. Failed promotion restores the preceding allocation.](../../../../layers/blue-green.svg)
+
 `Release` holds the topology, blue and green revisions, ingress map and
 rollout strategy. Use `BlueGreen` for a full cutover or `Canary` with
 stage maps of green weights per ingress.

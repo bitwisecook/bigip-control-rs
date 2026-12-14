@@ -6,6 +6,8 @@
 from html import escape
 import json
 
+from manual_examples import REST_ENV, go_read, python_driver, tcl_read
+
 VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 
@@ -69,56 +71,29 @@ def examples(path, method, language):
     if virtual_list:
         query = " [dict create {$select} name,partition,destination,pool {$top} 10]"
     tcl_parameters = f"[list {' '.join(parameters)}]" if parameters else "{}"
-    tcl = (
-        "package require bigip::binding\n"
-        "set driver [::bigip::IControlRest new [dict create host ltm.example.net username reader password $password]]\n"
-        "set adaptor [::bigip::Adaptor new $driver]\n"
-        "try {\n"
-        f"    set reply [$adaptor rest_inspect {method} {{{path}}} {tcl_parameters}{query}]\n"
-        "} finally {\n"
-        "    $adaptor destroy\n"
-        "    $driver destroy\n"
-        "}\n"
-        "puts [dict get $reply status]"
+    tcl = tcl_read(
+        f"set reply [$adaptor rest_inspect {method} {{{path}}} {tcl_parameters}{query}]\n"
+        "puts $reply"
     )
-    if virtual_list:
-        tcl += (
-            "\nif {[dict get $reply status] != 200 || [dict get $reply encoding] ne \"json\"} {\n"
-            "    error [dict get $reply body]\n"
-            "}\n"
-            "set body [dict get $reply body]\n"
-            "if {[dict exists $body code] && [dict exists $body message]} {\n"
-            "    error [dict get $body message]\n"
-            "}\n"
-            "if {[dict exists $body items]} {\n"
-            "    foreach item [dict get $body items] {\n"
-            "        puts [dict filter $item key name partition destination pool]\n"
-            "    }\n"
-            "}"
-        )
-    else:
-        tcl += "\nputs [dict get $reply body]"
-    arguments = "".join(f", {json.dumps(value)}" for value in parameters).removeprefix(", ")
+    arguments = ", ".join(json.dumps(value) for value in parameters)
     go_options = f"    Parameters: []string{{{arguments}}},\n" if parameters else ""
     python_options = f", parameters=[{arguments}]" if parameters else ""
     if virtual_list:
         go_options += '    Query: map[string]string{"$select": "name,partition,destination,pool", "$top": "10"},\n'
         python_options += ', query={"$select": "name,partition,destination,pool", "$top": "10"}'
-    go = (
-        "reply, err := (bigip.Client{}).InspectREST(ctx, bigip.RESTInspection{\n"
-        '    Driver: bigip.ReadDriver{Kind: bigip.RESTDriver, Host: "ltm.example.net",\n'
-        '        Username: "reader", Password: password},\n'
-        f'    Method: "{method}", Route: {json.dumps(path)},\n{go_options}'
+    go = go_read(
+        "client.InspectREST(context.Background(), bigip.RESTInspection{\n"
+        f"    Driver: driver, Method: {json.dumps(method)}, Route: {json.dumps(path)},\n{go_options}"
         "})"
     )
     python = (
-        "from f5orchestrator import drivers, estate\n\n"
-        'driver = drivers.IControlRest("ltm.example.net", "reader", password)\n'
-        f'reply = estate.inspect_rest(driver, "{method}", {json.dumps(path)}{python_options})\n'
+        "import os\nfrom f5orchestrator import drivers, estate\n\n"
+        f"driver = {python_driver()}\n"
+        f"reply = estate.inspect_rest(driver, {json.dumps(method)}, {json.dumps(path)}{python_options})\n"
         'print(reply["status"], reply["body"])'
     )
     body = (
-        "<h2>Call this route</h2><p>Supply the management host and your own credentials. "
+        f"<h2>Call this route</h2><p>{REST_ENV} "
         "Replace example keys with the object's natural key. <code>status</code> is the native "
         "HTTP status. Check it and the response body for appliance errors, including errors "
         "in a successful HTTP response.</p>"
@@ -128,7 +103,6 @@ def examples(path, method, language):
     if virtual_list:
         body += (
             "<p><code>$select</code> projects the named item fields. <code>$top</code> limits "
-            "the page. This example reads one page. BIG-IP can omit a field for an item, "
-            "so Tcl prints only the fields that were returned.</p>"
+            "the page. This example reads one page. BIG-IP can omit fields from individual items.</p>"
         )
     return body + code(language, {"Tcl": tcl, "Go": go, "Python": python}[language])

@@ -7,7 +7,13 @@ The current direction or terminal state of the rollout.
 ## Example
 
 ```python
-from f5orchestrator import RolloutMode
+import sys
+from pathlib import Path
+from f5orchestrator import FixtureRollout, RolloutMode
+
+# Pass checkout-two-site-release.json as the first argument.
+rollout = FixtureRollout.from_json(Path(sys.argv[1]).read_text(encoding="utf-8"))
+rollout.apply()
 result = rollout.rollback()
 assert result.mode == RolloutMode.RolledBack
 ```

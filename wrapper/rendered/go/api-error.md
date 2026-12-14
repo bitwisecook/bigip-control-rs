@@ -19,9 +19,26 @@ func (err *APIError) Error() string
 
 Use the standard `errors.As` helper when handling a rejected operation.
 
+Save as `main.go` in a module that imports the BIG-IP Go package.
+
 ```go
-var rejection *bigip.APIError
-if errors.As(err, &rejection) {
-    log.Print(rejection.Code, rejection.Message)
+package main
+
+import (
+    "context"
+    "errors"
+    "log"
+
+    bigip "github.com/bitwisecook/bigip-control-rs/wrapper/go"
+)
+
+func main() {
+    _, err := (bigip.Client{}).ParseMonitorPolicy(context.Background(), "min 2 of { /Common/tcp }")
+    var rejection *bigip.APIError
+    if errors.As(err, &rejection) {
+        log.Print(rejection.Code, rejection.Message)
+        return
+    }
+    log.Fatalf("expected a BIG-IP rejection, got %v", err)
 }
 ```

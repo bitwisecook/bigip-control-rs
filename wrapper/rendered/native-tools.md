@@ -46,14 +46,12 @@ close $source
 manual destroy
 ```
 
-## Refresh the GitHub Rust reference
+## Build the Rust API reference
 
-Install Python's `lxml` package and Pandoc, then build Rustdoc and convert
-its item pages. The converter carries Rustdoc member anchors into the
-GitHub pages and rewrites internal and source links.
+Build the whole Pages manual with Rustdoc and per-language ZIPs.
 
 ```sh
-cargo doc --locked --manifest-path Cargo.toml -p tcl-bigip-rest --no-deps
-python3 wrapper/render-rust-reference.py target/doc
-python3 wrapper/render-rust-reference.py target/doc --check
+make docs-native
 ```
+
+Open `dist/pages/rustdoc/tcl_bigip_rest/index.html` to browse the Rust API.

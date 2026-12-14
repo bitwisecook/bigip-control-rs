@@ -1,5 +1,7 @@
 # Estate orchestration
 
+![Wide IP publication links to a DNS member and the LTM listener, pool and origin.](estate-topology.svg)
+
 [Stack manual](README.md) · [Estate API](../rendered/rust-api/tcl_bigip_rest/estate/index.md)
 
 Estate coordinates changes across configuration authorities. A planned

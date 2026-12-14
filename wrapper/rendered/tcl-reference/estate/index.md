@@ -1,5 +1,7 @@
 # Tcl estate operations
 
+![Wide IP publication links to a DNS member and the LTM listener, pool and origin.](../../../layers/estate-topology.svg)
+
 [Tcl API reference](../index.md) · [Deployment guide](../estate-deployment.md)
 
 - [`$estate preview`](preview.md)

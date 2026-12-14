@@ -7,11 +7,21 @@ Create a client with `::bigip::Profiler new ?bridge?`.
 - `$profiler replay capture` takes the virtual path, iRule, event and profiler log records. See the [replay input and output](../protocol/profile-replay.md).
 - `$profiler disassemble record` takes a bytecode record and returns instructions and source ranges. See the [disassembly input and output](../protocol/profile-disassemble.md).
 
+Pass the virtual path, iRule path, event and a profiler log file as four arguments.
+
 ```tcl
-package require bigip::binding
+package require bigip::binding 2.0
+if {$argc != 4} {error "usage: tclsh replay.tcl virtual rule event records.txt"}
+lassign $argv virtual rule event path
+set file [open $path r]
+try {
+    set records [read $file]
+} finally {
+    close $file
+}
 set profiler [::bigip::Profiler new]
 try {
-    set replay [$profiler replay {virtual_path /Common/vip rule /Common/r event HTTP_REQUEST records {}}]
+    set replay [$profiler replay [dict create virtual_path $virtual rule $rule event $event records $records]]
     puts [dict get $replay frames]
 } finally {
     $profiler destroy

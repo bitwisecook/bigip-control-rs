@@ -57,7 +57,8 @@ expose the prefix, its address family and membership.
 [list_end]
 [example {
 package require bigip::binding
-set driver [::bigip::SCF new checkout.scf]
+if {$argc != 1} {error "usage: tclsh observe.tcl checkout.scf"}
+set driver [::bigip::SCF new [lindex $argv 0]]
 set adaptor [::bigip::Adaptor new $driver]
 try {
     set id {authority east partition Common kind virtual name /Common/checkout}

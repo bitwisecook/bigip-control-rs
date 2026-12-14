@@ -24,16 +24,18 @@ Profiler records give counts and order. Use separate timing measurements
 for durations. See the [protocol results and error reference](../rendered/protocol/README.md)
 for response shapes.
 
+## Estate and application examples
+
+- [Tcl estate definitions, live preview and release plans](../rendered/tcl-reference/estate-deployment.md)
+- [Go estate preview, rollback and release plans](../rendered/go/estate-deployment.md)
+- [Python estate preview, rollback and release plans](../rendered/python/estate-deployment.md)
+
 ## Set up the examples
 
 Run the following from the repository root. The process bindings find
 `bigip-control-bridge` on `PATH`. Python, Tcl and the browser use their in-process runtimes.
 
 ```sh
-requests_dir=$(mktemp -d)
-build_examples=$(mktemp -d)
-python3 wrapper/examples/prepare.py "$requests_dir"
-
 bash scripts/dev/sync-bigip-conf-rs.sh
 cargo build --locked --bin bigip-control-bridge
 export PATH="${CARGO_TARGET_DIR:-$PWD/target}/debug:$PATH"
@@ -55,6 +57,9 @@ replay and disassembly data. With request paths it uses
 `bindings::invoke_bytes` instead.
 
 ```sh
+requests_dir=$(mktemp -d)
+trap 'rm -rf "$requests_dir"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 cargo run --locked --manifest-path Cargo.toml -p tcl-bigip-rest --example layers
 cargo run --locked --manifest-path Cargo.toml -p tcl-bigip-rest --example layers -- "$requests_dir"/*.json
 ```
@@ -70,6 +75,9 @@ all-blue after the failed promotion. A separate successful rehearsal
 verifies that both sites reach 100% green.
 
 ```sh
+requests_dir=$(mktemp -d)
+trap 'rm -rf "$requests_dir"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 maturin develop --manifest-path wrapper/python/Cargo.toml
 python wrapper/examples/python_layers.py "$requests_dir"/*.json
 python wrapper/examples/python_layers.py --typed
@@ -81,6 +89,9 @@ The [Go example](go/main.go) calls `Client.Invoke` under a context deadline
 and uses `errors.As` to inspect `*bigip.APIError`.
 
 ```sh
+requests_dir=$(mktemp -d)
+trap 'rm -rf "$requests_dir"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 (cd wrapper/examples/go && go run . "$requests_dir"/*.json)
 ```
 
@@ -90,6 +101,10 @@ The [C example](c_layers.c) calls `bigip_invoke`, checks its return status
 and releases the output buffer.
 
 ```sh
+requests_dir=$(mktemp -d)
+build_examples=$(mktemp -d)
+trap 'rm -rf "$requests_dir" "$build_examples"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 cc -std=c11 -c wrapper/c/bigip.c -o "$build_examples/bigip.o"
 cc -std=c11 wrapper/examples/c_layers.c "$build_examples/bigip.o" -o "$build_examples/c-layers"
 "$build_examples/c-layers" "$requests_dir"/*.json
@@ -98,9 +113,14 @@ cc -std=c11 wrapper/examples/c_layers.c "$build_examples/bigip.o" -o "$build_exa
 ## C++ (C++17)
 
 The [C++ example](cpp_layers.cpp) calls `bigip::invoke` and handles a
-process error via the C++ API. Reuse the C object from the preceding step.
+process error via the C++ API. The command builds the C transport before linking.
 
 ```sh
+requests_dir=$(mktemp -d)
+build_examples=$(mktemp -d)
+trap 'rm -rf "$requests_dir" "$build_examples"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
+cc -std=c11 -c wrapper/c/bigip.c -o "$build_examples/bigip.o"
 c++ -std=c++17 wrapper/examples/cpp_layers.cpp "$build_examples/bigip.o" -o "$build_examples/cpp-layers"
 "$build_examples/cpp-layers" "$requests_dir"/*.json
 ```
@@ -111,6 +131,9 @@ The [Tcl example](tcl_layers.tcl) loads the native `bigip::binding` package
 and passes each existing JSON request to its in-process protocol method.
 
 ```sh
+requests_dir=$(mktemp -d)
+trap 'rm -rf "$requests_dir"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 make tcl
 tclsh9.0 wrapper/examples/tcl_layers.tcl "$requests_dir"/*.json
 ```
@@ -121,6 +144,9 @@ The [Ruby example](ruby_layers.rb) calls `BigIP::Client#invoke` and catches
 `BigIP::BindingError`.
 
 ```sh
+requests_dir=$(mktemp -d)
+trap 'rm -rf "$requests_dir"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 ruby wrapper/examples/ruby_layers.rb "$requests_dir"/*.json
 ```
 
@@ -130,6 +156,10 @@ The [Java example](BigipLayers.java) uses `Client.invoke` to send the
 versioned requests and print each envelope.
 
 ```sh
+requests_dir=$(mktemp -d)
+build_examples=$(mktemp -d)
+trap 'rm -rf "$requests_dir" "$build_examples"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 javac -d "$build_examples" wrapper/java/src/org/tcllsp/bigip/*.java wrapper/examples/BigipLayers.java
 java -cp "$build_examples" BigipLayers "$requests_dir"/*.json
 ```
@@ -140,6 +170,9 @@ The [Node.js example](node_layers.mjs) invokes the operations and catches
 `BindingError`.
 
 ```sh
+requests_dir=$(mktemp -d)
+trap 'rm -rf "$requests_dir"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 node wrapper/examples/node_layers.mjs "$requests_dir"/*.json
 ```
 
@@ -150,6 +183,9 @@ operation overloads and uses the typed error code. Run it with Node.js 26 or
 a TypeScript runner that supports ES modules.
 
 ```sh
+requests_dir=$(mktemp -d)
+trap 'rm -rf "$requests_dir"' EXIT
+python3 wrapper/examples/prepare.py "$requests_dir"
 node wrapper/examples/typescript_layers.mts "$requests_dir"/*.json
 ```
 

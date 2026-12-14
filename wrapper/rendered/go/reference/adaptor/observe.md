@@ -12,13 +12,6 @@ The result holds that writer, when known, and an `Observation` with its state,
 revision and kind-specific values. Check the state before reading `Value`.
 Process and protocol failures are returned as errors.
 
-```go
-result, err := (bigip.Client{}).Observe(ctx, bigip.ObserveInput{
-    Driver: bigip.ReadDriver{Kind: bigip.ArchiveDriver, Format: "scf", Path: "checkout.scf"},
-    ID: bigip.ObjectID{Authority: "east", Partition: "Common",
-        Kind: bigip.VirtualKind, Name: "/Common/checkout"},
-    Fields: []string{"destination", "pool"},
-})
-```
+[Complete managed observation script](../../../go-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html)
 
 [ReadDriver source](../../../../go/estate.go) · [ObjectID and Observation source](../../../../go/planning.go)

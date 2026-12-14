@@ -2,6 +2,8 @@
 
 [Python applications](index.md) · [Python type reference](../../../../python/python/f5orchestrator/__init__.pyi)
 
+![Promote both sites directly or start with an east canary. Failed promotion restores the preceding allocation.](../../../../layers/blue-green.svg)
+
 Construct a fixture with `FixtureRollout.from_json(manifest)`, passing the
 release as JSON text. `stage_count` and `current_stage` describe progress.
 
@@ -11,10 +13,4 @@ release as JSON text. `stage_count` and `current_stage` describe progress.
 - `weights(site)` returns the site's blue and green basis points.
 - `writes` lists attempted fixture changes, with restoration and application flags.
 
-```python
-from f5orchestrator import FixtureRollout
-
-rollout = FixtureRollout.from_json(release_json)
-outcome = rollout.apply()
-print(outcome.mode, rollout.weights("east").green)
-```
+[Complete script and inputs](../../stack-examples.md)

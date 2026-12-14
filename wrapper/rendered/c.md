@@ -14,12 +14,21 @@ doxygen c/Doxyfile
 Link bigip.o into your C application. Put bigip-control-bridge on PATH or pass its path explicitly. Release a successful response with bigip_free.
 
 ```c
-char *response;
-if (bigip_invoke(NULL,
-    "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}",
-    &response) == BIGIP_OK) {
-  puts(response);
-  bigip_free(response);
+#include "c/bigip.h"
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    char *response = NULL;
+    if (bigip_invoke(NULL,
+            "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}",
+            &response) != BIGIP_OK) {
+        fputs("BIG-IP bridge invocation failed\n", stderr);
+        return EXIT_FAILURE;
+    }
+    puts(response);
+    bigip_free(response);
+    return EXIT_SUCCESS;
 }
 ```
 

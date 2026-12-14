@@ -14,8 +14,10 @@ Use the inherited `message` and the [protocol error code](../protocol/README.md#
 The machine-readable rejection identifier.
 
 ```ruby
+require "bigip"
+
 begin
-  BigIP::Client.new.invoke("monitor_policy", "/Common/tcp")
+  BigIP::Client.new.invoke("monitor_policy", "min 2 of { /Common/tcp }")
 rescue BigIP::BindingError => error
   warn "#{error.code}: #{error.message}"
 end

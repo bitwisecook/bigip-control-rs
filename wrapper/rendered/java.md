@@ -7,9 +7,15 @@
 Offline BIG-IP planning and profiler requests from Java. Compile with the JDK and put bigip-control-bridge on PATH. Generate the manual with `javadoc -d api src/org/tcllsp/bigip/*.java`.
 
 ```java
-var client = new org.tcllsp.bigip.Client("bigip-control-bridge");
-var response = client.invoke(
-   "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}");
+import org.tcllsp.bigip.Client;
+
+public class Monitor {
+    public static void main(String[] args) throws Exception {
+        var client = new Client("bigip-control-bridge");
+        System.out.println(client.invoke(
+            "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}"));
+    }
+}
 ```
 
 ## API reference

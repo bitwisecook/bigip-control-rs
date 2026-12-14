@@ -7,10 +7,13 @@
 Build the PyO3 wheel with `maturin develop --manifest-path wrapper/python/Cargo.toml`. In that environment run `sphinx-build -b html wrapper/python/docs /tmp/bigip-python-manual`.
 
 ```python
+import sys
 from f5orchestrator import Graph, invoke
 
+# Pass the checkout.scf fixture as the first argument.
 response = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }")
-graph = Graph.from_archive("east.ucs", format="ucs", authority="east")
+print(response)
+graph = Graph.from_archive(sys.argv[1], format="scf", authority="east")
 print(graph.virtual_server("/Common/checkout").destination.address)
 ```
 
@@ -67,7 +70,7 @@ Compensate the current stage and report any unresolved objects.
 
 ## Graph example
 
-Run this setup before trying the graph object examples.
+Run this script to inspect an inline SCF configuration.
 
 ```python
 from f5orchestrator import Graph

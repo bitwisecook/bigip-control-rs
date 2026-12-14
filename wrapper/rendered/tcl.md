@@ -15,7 +15,8 @@ and scalars. Calls run synchronously in the calling Tcl interpreter.
 ```tcl
 package require bigip::binding 2.0
 
-set source [::bigip::SCF new checkout.scf]
+if {$argc != 1} {error "usage: tclsh observe.tcl checkout.scf"}
+set source [::bigip::SCF new [lindex $argv 0]]
 set appliance [::bigip::Adaptor new $source]
 try {
     set vip {authority east partition Common kind virtual name /Common/checkout}
@@ -55,12 +56,7 @@ constructor. The caller owns a supplied instance. `Bridge new` uses the
 native extension. Pass an executable explicitly to use the standalone
 JSON bridge.
 
-```tcl
-set bridge [::bigip::Bridge new]
-set estate [::bigip::Estate new $bridge]
-set application [::bigip::Application new $bridge]
-# Use the clients here, then destroy them before the bridge.
-```
+[Complete shared bridge script](../examples/tcl_plan.tcl)
 
 `$bridge invoke request` accepts one JSON protocol request and returns its
 JSON response. Use it with an existing JSON protocol document. Typed

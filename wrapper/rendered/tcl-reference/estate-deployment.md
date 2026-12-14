@@ -2,62 +2,55 @@
 
 [Tcl manual](../tcl.md) · [Estate deployment guide](../../layers/estate-deployment.md)
 
-## Preview with real observations
+![Client DNS lookup reaches the Wide IP. The selected virtual serves the HTTPS request through its LTM pool.](../../layers/estate-topology.svg)
 
-```tcl
-package require bigip::binding
-set east [::bigip::SCF new docs/design/f5/examples/checkout.scf]
-set adaptor [::bigip::Adaptor new $east]
-set estate [::bigip::Estate new]
-try {
-    set vip {authority east partition Common kind virtual name /Common/checkout}
-    set observation [$adaptor observe $vip {destination pool}]
-    puts [dict get $observation observation]
+## Define and preview the estate
 
-    # Given an estate manifest dictionary:
-    # set preview [$estate preview_with_drivers $manifest [dict create east $east]]
-} finally {
-    $estate destroy
-    $adaptor destroy
-    $east destroy
-}
+[Download the complete Tcl estate script](../../examples/tcl_estate.tcl).
+Edit the authority IDs, pool members, listener and Wide IP in the script
+to describe your application. Each authority selects a writer and lists its
+members. The site ties the LTM listener to its DNS member. The object's
+`requires` list names the prerequisites for that object.
+
+Run from the checkout root with the [native Tcl package installed](../tcl.md).
+An SCF preview uses the [checkout snapshot](../../../docs/design/f5/examples/checkout.scf).
+The DNS authority has no driver in this invocation, so publication is blocked.
+
+```sh
+tclsh9.0 wrapper/examples/tcl_estate.tcl scf docs/design/f5/examples/checkout.scf
 ```
 
-Only the east authority is connected in this example. The plan blocks DNS publication.
+For live readback, set `EAST_HOST`, `EAST_USERNAME`, `EAST_PASSWORD`,
+`DNS_HOST`, `DNS_USERNAME` and `DNS_PASSWORD`. Set `EAST_WRITER` and
+`DNS_WRITER` to the verified device identities reported by the REST drivers.
+Optionally set `EAST_PEER` to record the HA peer's identity in the manifest.
+
+```sh
+tclsh9.0 wrapper/examples/tcl_estate.tcl rest
+```
 
 ## Rehearse apply and rollback
 
-The bridge can rehearse a JSON fixture from disk while preserving its nested
-property types. The supplied example reports `complete`.
+[Download the Tcl fixture runner](../../examples/tcl_plan.tcl). Pass the
+[checkout rehearsal](../../../docs/design/f5/examples/checkout-rehearsal.json)
+as data. The supplied fixture reports `complete`. This command injects a
+Wide IP failure. Successful compensation reports `rolled_back` with an
+empty `pending` list.
 
-```tcl
-package require bigip::binding
-package require json
-package require json::write
-set file [open docs/design/f5/examples/checkout-rehearsal.json r]
-try {
-    set fixture [read $file]
-} finally {
-    close $file
-}
-set request [::json::write object version 1 operation [::json::write string estate_rehearse] input $fixture]
-set bridge [::bigip::Bridge new]
-try {
-    set response [::json::json2dict [$bridge invoke $request]]
-    puts [dict get $response result mode]
-} finally {
-    $bridge destroy
-}
+```sh
+fixture=$(mktemp)
+trap 'rm -f "$fixture"' EXIT
+jq '.reject = .manifest.publication' docs/design/f5/examples/checkout-rehearsal.json > "$fixture"
+tclsh9.0 wrapper/examples/tcl_plan.tcl estate_rehearse "$fixture"
 ```
 
-With a Tcl fixture dictionary, set `reject` to the publication object to test
-compensation. Use [`::bigip::value`](values.md#kind-specific-properties) for kind-specific
-`desired` and observation `value` fields.
+## Plan a blue/green or canary release
 
-```tcl
-dict set fixture reject [dict get $fixture manifest publication]
-set result [$estate rehearse $fixture]
-puts [dict get $result mode]
+![An east canary retains 5% green if west rejects promotion. A successful promotion sets both sites to 100% green.](../../layers/blue-green.svg)
+
+```sh
+tclsh9.0 wrapper/examples/tcl_plan.tcl application_plan docs/design/f5/examples/checkout-two-site-release.json
 ```
 
-A successful compensation reports `rolled_back` with an empty `pending` list.
+The runner accepts a [release JSON file](../../../docs/design/f5/examples/checkout-two-site-release.json).
+Read `stages` for the intended traffic weights and estate steps at each stage.

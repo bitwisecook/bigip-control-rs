@@ -29,12 +29,27 @@ ParseMonitorPolicy parses a native monitor expression into its managed policy.
 ## Example
 
 ```go
-client := bigip.Client{}
-policy, err := client.ParseMonitorPolicy(context.Background(), "/Common/tcp")
-if err != nil {
-    return err
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"os"
+
+	bigip "github.com/bitwisecook/bigip-control-rs/wrapper/go"
+)
+
+func main() {
+	policy, err := (bigip.Client{}).ParseMonitorPolicy(context.Background(), "/Common/tcp")
+	if err != nil {
+	    log.Fatal(err)
+	}
+	result := policy
+	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+		log.Fatal(err)
+	}
 }
-fmt.Println(policy.Monitors)
 ```
 
 The [typed operations](../go.md#typed-operations) accept native values.

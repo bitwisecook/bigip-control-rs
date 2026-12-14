@@ -7,24 +7,13 @@ and `Password`. Set `Port` or `TimeoutSeconds` to override the defaults of
 443 and 30 seconds. A nil `VerifyTLS` uses certificate verification.
 Credentials travel to the bridge on standard input.
 
-```go
-driver := bigip.ReadDriver{
-    Kind: bigip.RESTDriver, Host: "ltm.example.net",
-    Username: "reader", Password: password,
-}
-```
 
 For an estate preview, bind this driver to the authority whose writer
 matches the identified device. [PreviewEstateWithDrivers](../estate/preview-with-drivers.md)
 
 ## Inspect a catalogued route
 
-```go
-reply, err := client.InspectREST(ctx, bigip.RESTInspection{
-    Driver: driver, Method: "GET", Route: "/mgmt/tm/ltm/virtual",
-    Query: map[string]string{"$select": "name,partition,destination,pool", "$top": "10"},
-})
-```
+[Complete virtual-server REST script](../../../go-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html)
 
 The result preserves the native HTTP status, repeated header pairs and
 body. Inspect the status and the response document. Use `Parameters`

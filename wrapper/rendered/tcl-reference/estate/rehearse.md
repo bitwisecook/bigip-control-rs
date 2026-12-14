@@ -2,6 +2,8 @@
 
 [Tcl estate](index.md) · [Deployment guide](../estate-deployment.md)
 
+![The Wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../layers/estate-topology.svg)
+
 ```tcl
 $estate rehearse fixture
 ```
@@ -14,3 +16,5 @@ Set `block_drain` to leave dependencies protected at the simulated drain barrier
 The response contains the transaction `mode`, optional `failure`,
 `pending` objects, a `writes` trace, and the final `observed` states.
 Rehearsal uses an isolated fixture.
+
+[Complete script and inputs](../estate-deployment.md#rehearse-apply-and-rollback).

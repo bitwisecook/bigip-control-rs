@@ -2,6 +2,8 @@
 
 [Tcl applications](index.md) · [Two-site release fixture](../../../../docs/design/f5/examples/checkout-two-site-release.json)
 
+![Promote both sites directly or start with an east canary. Failed promotion restores the preceding allocation.](../../../layers/blue-green.svg)
+
 A release dictionary contains `topology`, `blue_revision`, `green_revision`,
 `ingress` and `rollout`. The topology is an estate manifest. Each ingress
 entry names a site listener and its blue and green targets. The rollout

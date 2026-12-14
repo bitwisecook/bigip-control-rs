@@ -7,11 +7,6 @@ Use `bigip.ReadDriver{Kind: bigip.SSHDriver}` with `Host`, `Username`,
 read carrier. The REST utility carrier requires a POST, which the current
 transport blocks.
 
-```go
-driver := bigip.ReadDriver{
-    Kind: bigip.SSHDriver, Host: "ltm.example.net",
-    Username: "reader", Password: password, KnownHosts: knownHosts,
-}
-```
+[Complete tmsh virtual-server script](../../../go-reference/tmsh/topics/ltm/ltm_virtual.html)
 
 Pass it to [Observe](observe.md) for a supported managed list projection.

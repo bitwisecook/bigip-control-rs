@@ -1,0 +1,26 @@
+digraph estate {
+    graph [bgcolor="#f5f8fc", pad=0.25, rankdir=LR, fontname="sans-serif", label="Checkout estate traffic path", labelloc=t];
+    node [shape=box, style="rounded,filled", fillcolor=white, color="#67809d", fontname="sans-serif", fontsize=11, margin=0.12];
+    edge [color="#405975", fontname="sans-serif", fontsize=10];
+    client [label="Client"];
+    subgraph cluster_dns {
+        label="dns authority · BIG-IP DNS";
+        color="#9bafd0";
+        wide [label="checkout.example.net\nWide IP (A)"];
+        dnspool [label="checkout-a\nDNS pool"];
+        member [label="checkout-east\nDNS server virtual"];
+        wide -> dnspool -> member;
+    }
+    subgraph cluster_east {
+        label="east authority · LTM HA pair";
+        color="#9bafd0";
+        listener [label="192.0.2.10:443\nLTM listener"];
+        pool [label="checkout-backend\nLTM pool"];
+        listener -> pool;
+    }
+    origin [label="192.0.2.20:8443\nOrigin"];
+    client -> wide [label="DNS lookup"];
+    member -> listener [label="Advertised address"];
+    client -> listener [label="HTTPS after DNS lookup"];
+    pool -> origin;
+}

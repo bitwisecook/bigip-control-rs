@@ -32,12 +32,16 @@
 | `Disassembly` | BIG-IP build, handler source and digest, literal slots, instructions, and the control-flow graph. |
 
 ```typescript
+import { readFileSync } from "node:fs";
 import { invoke, type BytecodeRecord } from "@tcl-lsp/bigip";
 
 function firstBranch(record: BytecodeRecord) {
   const decoded = invoke("profile_disassemble", JSON.stringify(record));
   return decoded.instructions.find(instruction => instruction.target_pc !== null);
 }
+
+const record: BytecodeRecord = JSON.parse(readFileSync(process.argv[2], "utf8"));
+console.log(firstBranch(record));
 ```
 
 [Profile replay](../protocol/profile-replay.md) · [Disassembly](../protocol/profile-disassemble.md)

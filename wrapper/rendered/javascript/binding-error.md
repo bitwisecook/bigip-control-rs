@@ -17,7 +17,7 @@ Machine-readable rejection code.
 import { BindingError, invoke } from "./index.mjs";
 
 try {
-  invoke("monitor_policy", "/Common/tcp");
+  invoke("monitor_policy", "min 2 of { /Common/tcp }");
 } catch (error) {
   if (!(error instanceof BindingError)) throw error;
   console.error(error.code, error.message);

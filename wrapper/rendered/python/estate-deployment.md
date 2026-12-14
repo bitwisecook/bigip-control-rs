@@ -2,43 +2,39 @@
 
 [Python manual](../python.md) · [Estate deployment guide](../../layers/estate-deployment.md)
 
+![The DNS authority publishes the address of the LTM listener, which serves the backend pool.](../../layers/estate-topology.svg)
+
+[Download the complete Python estate script](../../examples/python_estate.py)
+and use the [checkout rehearsal fixture](../../../docs/design/f5/examples/checkout-rehearsal.json)
+or your own fixture. Run from the checkout root with the Python package installed.
+
 ## Preview with real observations
 
-```python
-import json
-from pathlib import Path
-from f5orchestrator import drivers, estate
+The script reads the east authority from the SCF file. The DNS authority
+has no connected driver, so publication is blocked.
 
-examples = Path("docs/design/f5/examples")
-fixture = json.loads((examples / "checkout-rehearsal.json").read_text())
-result = estate.preview_with_drivers(
-    fixture["manifest"],
-    connections={"east": drivers.SCF(examples / "checkout.scf")},
-)
-print(result["steps"])
-print(result["diagnostics"])
+```sh
+python3 wrapper/examples/python_estate.py preview docs/design/f5/examples/checkout-rehearsal.json --scf docs/design/f5/examples/checkout.scf
 ```
 
-Only the east authority is connected in this example. The plan blocks DNS publication.
+Use `plan` with just the JSON file to preview against fixture observations.
 
 ## Rehearse apply and rollback
 
-Rehearsal exercises the local fixture. To rehearse rollback, use the Wide IP
-as the rejected object and inspect the resulting transaction mode.
+The script injects a refusal at the Wide IP and checks that compensation
+completed with no pending objects.
 
-```python
-from f5orchestrator import estate
-from f5orchestrator.adaptor import ObjectId, Observation, ObservationState
-
-manifest = fixture["manifest"]
-baselines = [
-    estate.ObservedObject(
-        ObjectId(**item["id"]),
-        Observation(ObservationState.VERSIONED_ABSENT, item["observation"]["revision"]),
-    )
-    for item in fixture["observed"]
-]
-result = estate.rehearse(manifest, observed=baselines, reject=ObjectId(**manifest["publication"]))
-assert result.mode == "rolled_back"
-assert not result.pending
+```sh
+python3 wrapper/examples/python_estate.py rollback docs/design/f5/examples/checkout-rehearsal.json
 ```
+
+## Plan a blue/green or canary release
+
+![The east canary advances to green at both sites or returns to the preceding allocation after a refusal.](../../layers/blue-green.svg)
+
+```sh
+python3 wrapper/examples/python_estate.py release docs/design/f5/examples/checkout-two-site-release.json
+```
+
+Read the intended allocations and dependency-ordered estate steps in each
+stage. [Rehearse release promotion and compensation](stack-examples.md#traffic-allocation-and-application-releases).

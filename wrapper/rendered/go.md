@@ -4,11 +4,30 @@
 
 [Manual index](../README.md) · [Source](../go/doc.go)
 
-Package bigip runs BIG-IP reads and offline operations using bigip-control-bridge from PATH or a caller-selected executable. Import this module from a local Go module replacement and run go doc for the API. Calls accept contexts and cancel the child process when the context expires.
+Package bigip runs BIG-IP reads and offline operations using bigip-control-bridge from PATH or a caller-selected executable. Import this module from a local Go module replacement and run go doc for the API. Save a Go script as main.go in that module and run go run main.go. Calls accept contexts and cancel the child process when the context expires.
 
 ```go
-client := bigip.Client{}
-policy, err := client.ParseMonitorPolicy(ctx, "min 1 of { /Common/tcp /Common/https }")
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"os"
+
+	bigip "github.com/bitwisecook/bigip-control-rs/wrapper/go"
+)
+
+func main() {
+	policy, err := (bigip.Client{}).ParseMonitorPolicy(context.Background(), "/Common/tcp")
+	if err != nil {
+	    log.Fatal(err)
+	}
+	result := policy
+	if err := json.NewEncoder(os.Stdout).Encode(result); err != nil {
+		log.Fatal(err)
+	}
+}
 ```
 
 The generic Invoke method accepts the input shapes in the parent README. Pass a result pointer. Protocol rejection returns `*APIError`.

@@ -7,6 +7,8 @@ describe an LTM TCP monitor, pool and virtual, then a GTM server virtual,
 A pool and A Wide IP. The coordinator applies dependencies before activation
 and verifies the serving path before publishing the Wide IP.
 
+![DNS publication points clients to the east LTM listener and backend pool.](estate-topology.svg)
+
 ## Preview with real observations
 
 Bind each authority in the manifest to its own read driver. REST uses the

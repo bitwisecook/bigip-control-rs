@@ -10,6 +10,8 @@ targets. A planned rename or migration can use the same approach by
 building a peer serving path first, shifting and verifying traffic, then
 draining the former path before retirement.
 
+![All-blue advances to an east 5% canary. Promotion either moves both sites to green or restores the previous allocation.](blue-green.svg)
+
 ## Allocation
 
 `Plan::allocate` takes an ingress and `before` and `after` target weights

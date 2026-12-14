@@ -1,0 +1,14 @@
+digraph release {
+    graph [bgcolor="#f5f8fc", pad=0.25, rankdir=LR, fontname="sans-serif", label="Two-site release · intended green weights", labelloc=t];
+    node [shape=box, style="rounded,filled", fillcolor=white, color="#67809d", fontname="sans-serif", fontsize=11, margin=0.16];
+    edge [color="#405975", fontname="sans-serif", fontsize=10];
+    blue [label="All blue\nEast 0% · West 0%", fillcolor="#ddeaff"];
+    canary [label="East canary\nEast 5% · West 0%"];
+    green [label="Promotion\nEast 100% · West 100%", fillcolor="#dcf4e3"];
+    refuse [label="West refuses promotion\nRestore East 5% · West 0%", fillcolor="#fff0db"];
+    blue -> green [label="Blue/green direct promotion", style=dashed];
+    blue -> canary [label="Apply stage 1"];
+    canary -> green [label="Apply and verify at both sites"];
+    canary -> refuse [label="Stage 2 fails"];
+    refuse -> canary [label="Compensate to prior allocation"];
+}

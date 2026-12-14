@@ -14,6 +14,7 @@ import tomllib
 from urllib.parse import urldefrag, urljoin
 
 import render_rest_usage as usage
+from manual_examples import REST_ENV, go_program, go_read, python_driver, tcl_read
 
 TMSH = "https://clouddocs.f5.com/cli/tmsh-reference/latest/"
 TMSH_READS = {
@@ -79,40 +80,22 @@ def identity_examples(kind, authority="east"):
 def read_example(language, kind, fields, *, ssh):
     ids = identity_examples(kind)
     field_names = ", ".join(json.dumps(field) for field in fields.split())
-    tcl_driver = (
-        "set driver [::bigip::TMSH new [dict create host bigip.example.net username reader "
-        "password $password known_hosts [file join $::env(HOME) .ssh known_hosts]]]"
-        if ssh else
-        "set driver [::bigip::IControlRest new [dict create host bigip.example.net username reader password $password]]"
-    )
-    go_driver = (
-        'Kind: bigip.SSHDriver, Host: "bigip.example.net", Username: "reader", Password: password, KnownHosts: knownHosts'
-        if ssh else
-        'Kind: bigip.RESTDriver, Host: "bigip.example.net", Username: "reader", Password: password'
-    )
-    python_driver = (
-        'drivers.TMSH(drivers.SSH("bigip.example.net", "reader", password, known_hosts=known_hosts))'
-        if ssh else
-        'drivers.IControlRest("bigip.example.net", "reader", password)'
-    )
     examples = {
-        "Tcl": f"package require bigip::binding\n{tcl_driver}\n"
-               f"set adaptor [::bigip::Adaptor new $driver]\nset id [{ids['Tcl']}]\n"
-               f"try {{\n    set result [$adaptor observe $id {{{fields}}}]\n"
-               f"    puts [dict get $result observation]\n"
-               f"}} finally {{\n    $adaptor destroy\n    $driver destroy\n}}",
-        "Go": f"client := bigip.Client{{}}\n"
-              f"result, err := client.Observe(ctx, bigip.ObserveInput{{\n"
-              f"    Driver: bigip.ReadDriver{{{go_driver}}},\n"
-              f"    ID: {ids['Go']},\n"
-              f"    Fields: []string{{{field_names}}},\n"
-              f"}})",
-        "Python": f"from f5orchestrator import adaptor, drivers\n\n"
-                  f"client = adaptor.Adaptor(driver={python_driver})\n"
+        "Tcl": tcl_read(f"set id [{ids['Tcl']}]\nputs [$adaptor observe $id {{{fields}}}]", ssh=ssh),
+        "Go": go_read(
+            "client.Observe(context.Background(), bigip.ObserveInput{\n"
+            f"    Driver: driver, ID: {ids['Go']}, Fields: []string{{{field_names}}},\n"
+            "})", ssh=ssh,
+        ),
+        "Python": "import os\nfrom f5orchestrator import adaptor, drivers\n\n"
+                  f"client = adaptor.Adaptor(driver={python_driver(ssh=ssh)})\n"
                   f"object_id = {ids['Python']}\n"
-                  f"result = client.observe(object_id, fields=[{field_names}])",
+                  f"print(client.observe(object_id, fields=[{field_names}]))",
     }
-    return example_block(language, examples[language])
+    inputs = REST_ENV
+    if ssh:
+        inputs += " Set BIGIP_KNOWN_HOSTS to your OpenSSH known-hosts file."
+    return f"<p>{inputs}</p>" + example_block(language, examples[language])
 
 
 def native_links(row):
@@ -226,11 +209,17 @@ def render_objects(root, page, language):
         raise ValueError(f"Update managed object reference for {sorted(kinds ^ OBJECTS.keys())}")
     for kind, (name, authority, fields) in OBJECTS.items():
         authority_id = {"LTM": "east", "GTM": "dns", "AFM": "firewall", "Advanced WAF": "waf"}[authority]
+        identities = identity_examples(kind, authority_id)
         body = (
             f"<p>{escape(fields)}</p><p>Authority type: {authority}.</p>"
             "<h2>Managed identity</h2>"
             "<p>Use this object ID in an observation or estate manifest.</p>"
-            + example_block(language, identity_examples(kind, authority_id)[language])
+            + example_block(language, {
+                "Tcl": f"set id [{identities['Tcl']}]\nputs $id",
+                "Go": go_program(f"result := {identities['Go']}"),
+                "Python": "from f5orchestrator import adaptor\n\n"
+                          f"print({identities['Python']})",
+            }[language])
         )
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html")
     page(

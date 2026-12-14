@@ -7,7 +7,10 @@ The four monitor selection modes.
 ## Example
 
 ```python
-from f5orchestrator import PoolMonitorMode
+from f5orchestrator import Graph, PoolMonitorMode
+
+graph = Graph.from_scf("ltm pool /Common/backend { monitor min 1 of { /Common/tcp /Common/https } }")
+pool = graph.pool("/Common/backend")
 policy = pool.monitor_policy
 if policy is not None and policy.mode == PoolMonitorMode.AtLeast:
     print(policy.minimum)

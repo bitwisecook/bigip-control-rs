@@ -34,6 +34,19 @@ MANUALS = {
     "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript"),
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
+EXAMPLE_FILES = {
+    "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl"),
+    "go": (
+        "wrapper/examples/go/estate/main.go", "wrapper/examples/go/go.mod",
+        "wrapper/go/go.mod",
+        *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "wrapper/go").glob("*.go"))
+          if not path.name.endswith("_test.go")),
+    ),
+    "python": ("wrapper/examples/python_estate.py", "wrapper/examples/python_layers.py", "wrapper/examples/checkout.scf"),
+}
+ESTATE_FIXTURES = tuple(f"docs/design/f5/examples/{name}" for name in (
+    "checkout.scf", "checkout-estate.json", "checkout-rehearsal.json", "checkout-two-site-release.json",
+))
 PAGE = """<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>{title}</title><link rel="stylesheet" href="{css}">
@@ -103,6 +116,8 @@ def build(out, ref, rustdoc):
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
     pages[ROOT / "wrapper/README.md"] = out / "index.html"
     assets = {path: out / path.relative_to(ROOT) for path in (ROOT / "wrapper").rglob("*.svg")}
+    for entry in (*ESTATE_FIXTURES, *(entry for paths in EXAMPLE_FILES.values() for entry in paths)):
+        assets[ROOT / entry] = out / entry
     for path, dest in assets.items():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
@@ -144,7 +159,9 @@ def pack_manuals(site, out):
     for language, entries in MANUALS.items():
         first = entries[0]
         paths = {site / "style.css"}
-        for entry in (*entries, "wrapper/layers", "wrapper/rendered/coverage.html"):
+        examples = EXAMPLE_FILES.get(language, ())
+        fixtures = ESTATE_FIXTURES if examples else ()
+        for entry in (*entries, *examples, *fixtures, "wrapper/layers", "wrapper/rendered/coverage.html"):
             path = site / entry
             if path.is_dir():
                 paths.update(p for p in path.rglob("*") if p.is_file())
