@@ -8,30 +8,7 @@ across configuration authorities, and the managed appliance for one
 writer's objects, commands and stats. Use the REST protocol or transport
 directly when diagnosing a wire exchange or implementing an adapter.
 
-```mermaid
-flowchart TD
-    Hosts["CLI · Python · other bindings · editor"]
-    App["Application release · gates · stage recovery"]
-    Traffic["Traffic allocation · listener and target weights"]
-    Estate["Estate planning · virtual transaction · journal"]
-    Lifecycle["Object lifecycle · checked change · inverse"]
-    Managed["Managed adapter · identity · observations · commands · stats"]
-    Rest["iControl REST · operation decoding and classification"]
-    Transport["Origin-bound HTTPS · credentials · delivery"]
-    Tmsh["tmsh read carrier · SSH · REST fixture"]
-    Archive["SCF · UCS · QKView read driver"]
-    Model["Typed BIG-IP model · graph · registry"]
-    Profile["Timing · connection stats · captured trace and bytecode"]
-    Hosts --> App --> Traffic --> Estate --> Lifecycle --> Managed --> Rest --> Transport
-    Managed --> Tmsh
-    Managed --> Archive
-    Managed --> Model
-    Archive --> Model
-    Tmsh -. REST carrier .-> Rest
-    Hosts --> Profile
-    Profile --> Managed
-    Profile --> Model
-```
+[![Hosts call application rollout, traffic allocation, estate planning, object lifecycle and the managed adapter. The adapter connects to iControl REST and HTTPS, tmsh, archives, and the typed model. Profiling connects to the managed adapter and model.](management-stack.svg)](management-stack.svg)
 
 | Layer or integration | Entry points and what the guide covers |
 | --- | --- |

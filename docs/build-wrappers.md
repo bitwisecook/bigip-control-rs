@@ -69,3 +69,10 @@ and an archive of the complete site. The main branch publishes the site
 when **Settings → Pages → Source** is set to **GitHub Actions**.
 [GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/).
 See the [manual index](../wrapper/README.md) for all language entries.
+
+The stack diagram is checked in as SVG for browsers and offline manual packs.
+To regenerate it with Mermaid CLI 12.2.0 after editing the diagram source, run
+
+```sh
+mmdc -i wrapper/layers/management-stack.mmd -o wrapper/layers/management-stack.svg -b white
+```

@@ -40,6 +40,7 @@ CSS = """html {{ color-scheme: light dark; }} body {{ font: 1rem/1.6 system-ui, 
 margin: 2rem auto; padding: 0 1.25rem; max-width: 76rem; }}
 nav {{ border-bottom: 1px solid GrayText; padding-bottom: .6rem; }}
 pre {{ overflow: auto; padding: .8rem; background: color-mix(in srgb, CanvasText 9%, Canvas); }}
+img {{ max-width: 100%; height: auto; }}
 code {{ font-size: .9em; }} table {{ border-collapse: collapse; display: block; overflow: auto; }}
 td, th {{ border: 1px solid GrayText; padding: .35rem .65rem; text-align: left; }}
 """.replace("{{", "{").replace("}}", "}")
@@ -50,7 +51,7 @@ def relative(path, start):
     return Path(os.path.relpath(path, start)).as_posix()
 
 
-def convert(path, destination, pages, ref):
+def convert(path, destination, resources, ref):
     source = path.read_text(encoding="utf-8")
     html = subprocess.run(
         ["pandoc", "-f", "gfm", "-t", "html5"], input=source, text=True,
@@ -63,8 +64,8 @@ def convert(path, destination, pages, ref):
         if url.scheme or url.netloc or not url.path:
             return match.group()
         resource = (path.parent / unquote(url.path)).resolve()
-        if resource in pages:
-            target = relative(pages[resource], destination.parent)
+        if resource in resources:
+            target = relative(resources[resource], destination.parent)
         elif resource.is_relative_to(ROOT) and resource.exists():
             kind = "tree" if resource.is_dir() else "blob"
             target = f"https://github.com/bitwisecook/bigip-control-rs/{kind}/{ref}/{quote(resource.relative_to(ROOT).as_posix())}"
@@ -88,11 +89,16 @@ def build(out, ref, rustdoc):
     sources += [ROOT / "docs/build-wrappers.md"]
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
     pages[ROOT / "wrapper/README.md"] = out / "index.html"
+    assets = {path: out / path.relative_to(ROOT) for path in (ROOT / "wrapper").rglob("*.svg")}
+    for path, dest in assets.items():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, dest)
+    resources = pages | assets
     (out / "style.css").write_text(CSS)
     (out / ".nojekyll").touch()
     for path, dest in pages.items():
         dest.parent.mkdir(parents=True, exist_ok=True)
-        title, html = convert(path, dest, pages, ref)
+        title, html = convert(path, dest, resources, ref)
         if rustdoc and path.name == "rust.md":
             html += '<p><a href="../../rustdoc/tcl_bigip_rest/index.html">Generated Rust API documentation</a></p>'
         dest.write_text(PAGE.format(title=title, body=html,
@@ -112,7 +118,7 @@ def pack_manuals(site, out):
     for language, entries in MANUALS.items():
         first = entries[0]
         paths = {site / "style.css"}
-        for entry in entries:
+        for entry in (*entries, "wrapper/layers"):
             path = site / entry
             if path.is_dir():
                 paths.update(p for p in path.rglob("*") if p.is_file())
