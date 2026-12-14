@@ -19,6 +19,8 @@ from f5orchestrator import (
     UnresolvedReferenceError,
 )
 
+from f5orchestrator import adaptor, drivers
+
 SCF = """\
 ltm pool /Common/App/shared {
     members {
@@ -42,6 +44,29 @@ ltm virtual /Common/unset {
     destination /Common/192.0.2.5
 }
 """
+
+
+class AdaptorTests(unittest.TestCase):
+    def test_scf_driver_projects_a_native_endpoint_and_preserves_unknown(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.scf"
+            path.write_text(SCF)
+            client = adaptor.Adaptor(driver=drivers.SCF(path))
+            vs = adaptor.ObjectId("east", "Common", adaptor.ObjectKind.VIRTUAL, "/Common/App/vs")
+            observed = client.observe(vs, fields=("destination", "pool", "rule_paths"))
+            self.assertEqual(observed.state, adaptor.ObservationState.PRESENT)
+            self.assertEqual(observed.destination.address, IPv6Address("2001:db8::10"))
+            self.assertEqual(observed.destination.route_domain, 0)
+            self.assertEqual(observed.value["pool"], "/Common/App/shared")
+            self.assertEqual(observed.value["rule_paths"], ["/Common/App/select"])
+            self.assertFalse(observed.restorable)
+            self.assertEqual(
+                client.observe(vs, fields=("unsupported",)).state,
+                adaptor.ObservationState.UNKNOWN,
+            )
+            with self.assertRaises(adaptor.DriverError) as raised:
+                adaptor.Adaptor(driver=drivers.SCF(path.with_name("missing.scf")))
+            self.assertIsNone(raised.exception.classification)
 
 
 class GraphTests(unittest.TestCase):
@@ -131,6 +156,14 @@ class GraphTests(unittest.TestCase):
                             member.size = len(content)
                             package.addfile(member, io.BytesIO(content))
                     graph = Graph.from_archive(archive, format=archive_format)
+                    driver = drivers.UCS if archive_format == "ucs" else drivers.QKView
+                    client = adaptor.Adaptor(driver=driver(archive))
+                    identity = adaptor.ObjectId(
+                        "fixture", "Tenant", adaptor.ObjectKind.VIRTUAL, "/Tenant/App/vs"
+                    )
+                    observation = client.observe(identity, fields=("pool",))
+                    self.assertEqual(observation.state, adaptor.ObservationState.PRESENT)
+                    self.assertEqual(observation.value, {"pool": "/Tenant/App/pool"})
                     self.assertEqual(
                         graph.archive_sha256,
                         hashlib.sha256(archive.read_bytes()).hexdigest(),

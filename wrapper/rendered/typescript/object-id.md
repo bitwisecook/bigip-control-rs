@@ -8,7 +8,7 @@ Managed identity independent of the native REST or tmsh spelling.
 export interface ObjectId {
   authority: string;
   partition: string;
-  kind: string;
+  kind: ObjectKind;
   name: string;
 }
 ```
@@ -28,7 +28,7 @@ partition: string;
 ## kind
 
 ```ts
-kind: string;
+kind: ObjectKind;
 ```
 
 ## name

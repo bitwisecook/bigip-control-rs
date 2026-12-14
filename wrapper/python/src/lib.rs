@@ -3,12 +3,18 @@
 
 use pyo3::prelude::*;
 
+mod adaptor;
 mod graph;
 mod rollout;
 
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
+    module.add_class::<adaptor::ManagedSession>()?;
+    module.add(
+        "NativeDriverError",
+        module.py().get_type::<adaptor::NativeDriverError>(),
+    )?;
     module.add_class::<graph::Graph>()?;
     module.add_class::<graph::GraphObject>()?;
     module.add_class::<graph::VirtualServer>()?;

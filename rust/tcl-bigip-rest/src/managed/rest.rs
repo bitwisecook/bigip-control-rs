@@ -9,6 +9,7 @@ use crate::{
     api::{Collection, DeviceIdentity, ObjectRequest},
     appliance::{Appliance, Error},
     http::{HeaderMap, Method, Response},
+    lifecycle::{ObjectId, Observation},
     routes::{EndpointPath, RouteCatalog},
     transport::Transport,
 };
@@ -55,6 +56,45 @@ impl<T: Transport> Appliance<T> {
     /// # Errors
     /// Returns route, readback or monitor expression errors.
     pub fn pool_monitor_policy(&self, name: &str) -> Result<Option<MonitorPolicy>, ReadError> {
+        let (_, policy) = self.read_pool_monitor(name)?;
+        Ok(policy)
+    }
+
+    pub(super) fn observe_pool_monitor(
+        &self,
+        writer: &str,
+        id: &ObjectId,
+        fields: &Value,
+    ) -> Result<Observation, ReadError> {
+        if self
+            .identity()
+            .is_none_or(|identity| identity.member != writer)
+            || !id.qualified_in_partition()
+        {
+            return Err(Error::WrongDevice(id.name.clone()).into());
+        }
+        if fields
+            .as_object()
+            .is_none_or(|fields| fields.len() != 1 || !fields.contains_key("monitor_policy"))
+        {
+            return Ok(Observation::Unknown);
+        }
+        let (revision, policy) = self.read_pool_monitor(&id.name)?;
+        Ok(match (revision, policy) {
+            (Some(revision), Some(policy)) => Observation::Present {
+                revision,
+                owner: None,
+                value: serde_json::json!({"monitor_policy": policy.projection()}),
+                restorable: false,
+            },
+            _ => Observation::Unknown,
+        })
+    }
+
+    fn read_pool_monitor(
+        &self,
+        name: &str,
+    ) -> Result<(Option<String>, Option<MonitorPolicy>), ReadError> {
         let route = RouteCatalog::v21()
             .endpoint("/mgmt/tm/ltm/pool/{resource-id}")
             .ok_or_else(|| ReadError::Driver("pool endpoint is missing from the catalog".into()))?;
@@ -72,7 +112,18 @@ impl<T: Transport> Appliance<T> {
         let ReadValue::Document(response) = result.value else {
             return Err(ReadError::Driver("expected a pool object".into()));
         };
-        match response.body().get("monitor") {
+        let revision = response
+            .body()
+            .get("generation")
+            .and_then(Value::as_u64)
+            .map(|generation| {
+                let device = &result.device;
+                format!(
+                    "{}:{}:{}:{generation}",
+                    device.member, device.version, device.build
+                )
+            });
+        let policy = match response.body().get("monitor") {
             Some(Value::String(expression)) => MonitorPolicy::parse(expression)
                 .map(Some)
                 .map_err(|error| ReadError::Driver(error.to_string())),
@@ -87,7 +138,8 @@ impl<T: Transport> Appliance<T> {
             }
             None => Ok(None),
             Some(_) => Err(ReadError::Driver("pool monitor must be a string".into())),
-        }
+        }?;
+        Ok((revision, policy))
     }
 
     /// Apply a managed response contract to a catalogued native read.

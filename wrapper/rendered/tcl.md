@@ -1,5 +1,7 @@
 # BIG-IP Tcl binding
 
+[API and driver coverage](coverage.md)
+
 [Manual index](../README.md) · [Source](../tcl/bigip.man)
 
 ## Synopsis
@@ -24,13 +26,34 @@ set request {{"version":1,"operation":"monitor_policy","input":"/Common/tcp"}}
 puts [::bigip::invoke $request]
 ```
 
-## JSON integration
+## Typed operations
 
-Applications using Tcllib can build input with json::write and decode the response with json::json2dict. See the shared README for other operations.
+Install Tcllib for `json` and `json::write`. Typed commands return Tcl
+dictionaries and lists and accept an optional final bridge executable path.
 
-## API reference
+| Command | Input |
+| --- | --- |
+| [`::bigip::monitor_policy expression`](protocol/monitor-policy.md) | Native monitor expression. |
+| [`::bigip::preview_estate input`](protocol/estate-preview.md) | Dict containing the manifest and optional observed list. |
+| [`::bigip::plan_application release`](protocol/application-plan.md) | Release dict including the topology and rollout strategy. |
+| [`::bigip::replay_profile capture`](protocol/profile-replay.md) | Capture dict with scope and log records. |
+| [`::bigip::disassemble_profile record`](protocol/profile-disassemble.md) | Dict with bytecode, source and the command map. |
 
-- [::bigip::invoke](#synopsis)
-- [JSON integration](#json-integration)
+```tcl
+package require bigip::binding
+set policy [::bigip::monitor_policy {min 1 of { /Common/tcp /Common/https }}]
+puts [dict get $policy minimum]
 
-[Operations and error codes](protocol/README.md)
+set capture [dict create virtual_path /Common/vs rule /Common/r event HTTP_REQUEST records ""]
+set replay [::bigip::replay_profile $capture]
+puts [dict get $replay frames]
+```
+
+Nested records use dicts. Collections use lists or dicts with named entries
+as shown in the operation reference. Kind-specific `desired` and observation
+`value` fields accept JSON fragments made with `json::write`. Typed commands
+raise a Tcl error with `-errorcode {BIGIP code}` for protocol rejections.
+Tcl integer arithmetic can work with large counters returned as decimal
+strings.
+
+The raw [`::bigip::invoke`](#synopsis) command only needs Tcl and the bridge.

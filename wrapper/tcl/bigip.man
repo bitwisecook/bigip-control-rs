@@ -17,7 +17,23 @@ package require bigip::binding
 set request {{"version":1,"operation":"monitor_policy","input":"/Common/tcp"}}
 puts [::bigip::invoke $request]
 }]
-[section {JSON integration}]
-Applications using Tcllib can build input with json::write and decode the
-response with json::json2dict. See the shared README for other operations.
+[section {Typed operations}]
+The following commands require the json and json::write packages from
+Tcllib. They accept Tcl values and return the result as Tcl dicts and lists.
+Every command accepts an optional final executable argument.
+[list_begin definitions]
+[call [cmd ::bigip::monitor_policy] [arg expression]]
+Return the managed form of a native monitor expression.
+[call [cmd ::bigip::preview_estate] [arg input]]
+Compare the manifest and optional observed list in the input dict.
+[call [cmd ::bigip::plan_application] [arg release]]
+Plan rollout stages for a release dict.
+[call [cmd ::bigip::replay_profile] [arg capture]]
+Replay profiler records from a capture dict.
+[call [cmd ::bigip::disassemble_profile] [arg record]]
+Decode the captured bytecode record dict.
+[list_end]
+Use JSON values for kind-specific desired and observed values. All other
+fields follow the typed operation inputs. A rejected request raises a Tcl
+error with errorcode BIGIP followed by the protocol error code.
 [manpage_end]

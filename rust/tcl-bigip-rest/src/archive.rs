@@ -245,8 +245,13 @@ pub(crate) fn project(
             Some(json!(rule.source))
         }
         (ModelObject::VirtualServer(virtual_server), "destination") => {
-            let destination = virtual_server.destination.as_ref()?.to_string();
-            Some(json!(Endpoint::parse(&destination).ok()?.to_string()))
+            let destination = virtual_server.destination.as_ref()?;
+            Some(json!(Endpoint {
+                address: destination.address.clone(),
+                folder: destination.folder.clone(),
+                route_domain: destination.route_domain.clone(),
+                port: (!destination.port.spelling.is_empty()).then_some(destination.port.port),
+            }))
         }
         (ModelObject::VirtualServer(virtual_server), "rules")
             if implicit_empty_rules || !virtual_server.rules.is_empty() =>

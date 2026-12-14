@@ -1,5 +1,7 @@
 # Node.js JavaScript binding
 
+[API and driver coverage](../rendered/coverage.md)
+
 Use Node.js 18 or later with `bigip-control-bridge` on PATH. Import `index.mjs`.
 For TypeScript, see the [TypeScript guide](typescript.md).
 

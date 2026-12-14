@@ -81,7 +81,17 @@ def convert(path, destination, resources, ref):
     return escape(title), LINK.sub(link, html)
 
 
+def check_coverage():
+    crate = ROOT / "rust/tcl-bigip-rest/src"
+    modules = set(re.findall(r"^pub mod (\w+);", (crate / "lib.rs").read_text(), re.M))
+    coverage = (ROOT / "wrapper/rendered/coverage.md").read_text()
+    documented = set(re.findall(r"^\| \[(\w+)\]\(../../rust/tcl-bigip-rest/src/\w+\.rs\)", coverage, re.M))
+    if modules != documented:
+        raise SystemExit(f"Update the API coverage table for: {', '.join(sorted(modules ^ documented))}")
+
+
 def build(out, ref, rustdoc):
+    check_coverage()
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the wrapper manuals (make docs)")
     out.mkdir(parents=True, exist_ok=True)
@@ -118,7 +128,7 @@ def pack_manuals(site, out):
     for language, entries in MANUALS.items():
         first = entries[0]
         paths = {site / "style.css"}
-        for entry in (*entries, "wrapper/layers"):
+        for entry in (*entries, "wrapper/layers", "wrapper/rendered/coverage.html"):
             path = site / entry
             if path.is_dir():
                 paths.update(p for p in path.rglob("*") if p.is_file())

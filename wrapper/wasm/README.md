@@ -1,5 +1,7 @@
 # BIG-IP browser WebAssembly
 
+[API and driver coverage](../rendered/coverage.md)
+
 Build the offline API with the Rust Wasm target and matching wasm-bindgen CLI.
 
 ```sh

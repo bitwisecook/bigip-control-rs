@@ -2,11 +2,112 @@
 # SPDX-License-Identifier: MIT
 
 namespace eval ::bigip {
-    namespace export invoke
+    namespace export invoke monitor_policy preview_estate plan_application replay_profile disassemble_profile
+    variable shapes {
+        object_id {authority text partition text kind text name text}
+        authority {kind text writer text members {list text}}
+        object {id object_id desired json requires {list object_id} borrowed bool}
+        site {name text listener object_id dns_member object_id}
+        manifest {application text revision text authorities {map authority} sites {list site} publication object_id objects {list object}}
+        observation {state text revision text owner text value json restorable bool}
+        observed {id object_id observation observation}
+        estate {manifest manifest observed {list observed}}
+        ingress {listener object_id blue object_id green object_id}
+        rollout {strategy text stages {list {map uint}}}
+        release {topology manifest blue_revision text green_revision text ingress {map ingress} rollout rollout}
+        replay {virtual_path text rule text event text records text newest_first bool}
+        record {code_hex text source_hex text command_count uint literal_hex {list text} command_map_hex text command_map_offsets {list uint}}
+    }
 }
 
 proc ::bigip::invoke {request {executable bigip-control-bridge}} {
     return [exec -- $executable binding << $request]
+}
+
+# Only variant-specific object properties use the raw JSON type.
+proc ::bigip::_encode {shape value} {
+    variable shapes
+    switch -- [lindex $shape 0] {
+        text {return [::json::write string $value]}
+        uint {
+            if {![regexp {^(0|[1-9][0-9]*)$} $value]} {
+                return -code error "expected an unsigned decimal integer"
+            }
+            return $value
+        }
+        bool {
+            if {![string is boolean -strict $value]} {
+                return -code error "expected a boolean"
+            }
+            return [expr {$value ? "true" : "false"}]
+        }
+        json {return $value}
+        list {
+            set encoded {}
+            foreach item $value {
+                lappend encoded [_encode [lindex $shape 1] $item]
+            }
+            return [::json::write array {*}$encoded]
+        }
+        map {
+            set encoded {}
+            dict for {key item} $value {
+                lappend encoded $key [_encode [lindex $shape 1] $item]
+            }
+            return [::json::write object {*}$encoded]
+        }
+        default {
+            set fields [dict get $shapes $shape]
+            set encoded {}
+            dict for {key item} $value {
+                if {![dict exists $fields $key]} {
+                    return -code error "unknown $shape field: $key"
+                }
+                lappend encoded $key [_encode [dict get $fields $key] $item]
+            }
+            return [::json::write object {*}$encoded]
+        }
+    }
+}
+
+proc ::bigip::_call {operation shape input executable} {
+    package require json
+    package require json::write
+    set value [_encode $shape $input]
+    if {$operation eq "profile_disassemble"} {
+        set value [::json::write string $value]
+    }
+    set request [::json::write object version 1 operation [::json::write string $operation] input $value]
+    set response [::json::json2dict [invoke $request $executable]]
+    if {[dict get $response version] ne "1" ||
+        [dict exists $response result] == [dict exists $response error]} {
+        return -code error -errorcode {BIGIP INVALID_ENVELOPE} "invalid BIG-IP response envelope"
+    }
+    if {[dict exists $response error]} {
+        set failure [dict get $response error]
+        return -code error -errorcode [list BIGIP [dict get $failure code]] [dict get $failure message]
+    }
+    return [dict get $response result]
+}
+
+proc ::bigip::monitor_policy {expression {executable bigip-control-bridge}} {
+    return [_call monitor_policy text $expression $executable]
+}
+
+proc ::bigip::preview_estate {input {executable bigip-control-bridge}} {
+    return [_call estate_preview estate $input $executable]
+}
+
+proc ::bigip::plan_application {release {executable bigip-control-bridge}} {
+    return [_call application_plan release $release $executable]
+}
+
+proc ::bigip::replay_profile {capture {executable bigip-control-bridge}} {
+    return [_call profile_replay replay $capture $executable]
+}
+
+proc ::bigip::disassemble_profile {record {executable bigip-control-bridge}} {
+    return [_call profile_disassemble record $record $executable]
 }
 
 package provide bigip::binding 1.0

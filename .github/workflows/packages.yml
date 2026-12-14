@@ -70,6 +70,16 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y tcl clang
           fi
+          tcllib="$RUNNER_TEMP/tcllib"
+          mkdir -p "$tcllib"
+          curl --fail --silent --show-error --location \
+            https://codeload.github.com/tcltk/tcllib/tar.gz/2a63bf212cc6423efb7a39958596ae2a2333c266 \
+            -o "$tcllib/source.tar.gz"
+          expected=afedb976f5dd0a96fdfab6f028ad617b4d30d3ab1876280e3dea502825a09d37
+          actual=$(shasum -a 256 "$tcllib/source.tar.gz" | awk '{print $1}')
+          [[ "$actual" == "$expected" ]]
+          tar -xzf "$tcllib/source.tar.gz" -C "$tcllib" --strip-components=1
+          echo "TCLLIBPATH=$tcllib/modules" >> "$GITHUB_ENV"
           version=$(python -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("wrapper/wasm/Cargo.lock","rb"))["package"] if p["name"] == "wasm-bindgen"))')
           tools="$RUNNER_TEMP/wasm-bindgen"
           mkdir -p "$tools"

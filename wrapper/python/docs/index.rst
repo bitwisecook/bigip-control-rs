@@ -42,6 +42,18 @@ API reference
    f5orchestrator.VirtualServer
    f5orchestrator.WriteReceipt
    f5orchestrator.invoke
+   f5orchestrator.adaptor.Adaptor
+   f5orchestrator.adaptor.DriverError
+   f5orchestrator.adaptor.ObjectId
+   f5orchestrator.adaptor.ObjectKind
+   f5orchestrator.adaptor.Observation
+   f5orchestrator.adaptor.ObservationState
+   f5orchestrator.drivers.IControlRest
+   f5orchestrator.drivers.SSH
+   f5orchestrator.drivers.TMSH
+   f5orchestrator.drivers.SCF
+   f5orchestrator.drivers.UCS
+   f5orchestrator.drivers.QKView
 
 Examples
 --------

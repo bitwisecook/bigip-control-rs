@@ -1,0 +1,172 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package bigip
+
+import (
+	"context"
+	"encoding/json"
+)
+
+// ReplayInput selects an event and supplies captured profiler records.
+type ReplayInput struct {
+	VirtualPath string `json:"virtual_path"`
+	Rule        string `json:"rule"`
+	Event       string `json:"event"`
+	Records     string `json:"records"`
+	NewestFirst bool   `json:"newest_first,omitempty"`
+}
+
+// Frame describes an event, rule, VM or command occurrence.
+type Frame string
+
+const (
+	EventFrame     Frame = "event"
+	RuleFrame      Frame = "rule"
+	RuleVMFrame    Frame = "rule_vm"
+	CommandFrame   Frame = "command"
+	CommandVMFrame Frame = "command_vm"
+)
+
+// Occurrence describes a frame. Raw times are ordering evidence.
+type Occurrence struct {
+	Frame        Frame   `json:"frame"`
+	Subject      string  `json:"subject"`
+	Parent       *int    `json:"parent"`
+	FirstLine    int     `json:"first_line"`
+	LastLine     *int    `json:"last_line"`
+	FirstRawTime uint64  `json:"first_raw_time,string"`
+	LastRawTime  *uint64 `json:"last_raw_time,string"`
+	Flow         string  `json:"flow"`
+	TMM          string  `json:"tmm"`
+}
+
+// OpcodeOccurrence is an observed opcode in its parent frame.
+type OpcodeOccurrence struct {
+	Opcode string `json:"opcode"`
+	Parent int    `json:"parent"`
+	Line   int    `json:"line"`
+}
+
+// StackCount counts complete occurrences of a stack.
+type StackCount struct {
+	Stack []string `json:"stack"`
+	Count uint64   `json:"count,string"`
+}
+
+// Replay contains matched frames, counts and capture diagnostics.
+type Replay struct {
+	Frames              []Occurrence       `json:"frames"`
+	Instructions        []OpcodeOccurrence `json:"instructions"`
+	CommandStacks       []StackCount       `json:"command_stacks"`
+	OpcodeStacks        []StackCount       `json:"opcode_stacks"`
+	MalformedLines      []int              `json:"malformed_lines"`
+	IncompleteEvents    int                `json:"incomplete_events"`
+	UnattributedRecords int                `json:"unattributed_records"`
+	CaptureNotices      []int              `json:"capture_notices"`
+}
+
+// ReplayProfile interprets captured records within a requested event scope.
+func (client Client) ReplayProfile(ctx context.Context, input ReplayInput) (Replay, error) {
+	var result Replay
+	err := client.Invoke(ctx, "profile_replay", input, &result)
+	return result, err
+}
+
+// BytecodeRecord links captured bytecode to the Tcl source and its command map.
+type BytecodeRecord struct {
+	CodeHex           string   `json:"code_hex"`
+	SourceHex         string   `json:"source_hex"`
+	CommandCount      int      `json:"command_count"`
+	LiteralHex        []string `json:"literal_hex,omitempty"`
+	CommandMapHex     string   `json:"command_map_hex"`
+	CommandMapOffsets [4]int   `json:"command_map_offsets"`
+}
+
+// OperandKind is a signed or unsigned one-byte or four-byte operand.
+type OperandKind string
+
+const (
+	Int1Operand  OperandKind = "int1"
+	Int4Operand  OperandKind = "int4"
+	Uint1Operand OperandKind = "uint1"
+	Uint4Operand OperandKind = "uint4"
+)
+
+// Operand preserves the width and signedness alongside the decoded value.
+type Operand struct {
+	Kind  OperandKind `json:"kind"`
+	Value int64       `json:"value"`
+}
+
+// SourceRange is the instruction's mapped Tcl source span.
+type SourceRange struct {
+	StartByte int `json:"start_byte"`
+	EndByte   int `json:"end_byte"`
+	StartLine int `json:"start_line"`
+	EndLine   int `json:"end_line"`
+}
+
+// Instruction is one disassembled opcode and its optional source and targets.
+type Instruction struct {
+	PC            int          `json:"pc"`
+	Opcode        uint8        `json:"opcode"`
+	Mnemonic      string       `json:"mnemonic"`
+	OperandHex    string       `json:"operand_hex"`
+	Operands      []Operand    `json:"operands"`
+	LiteralIndex  *int         `json:"literal_index"`
+	TargetPC      *int         `json:"target_pc"`
+	FallthroughPC *int         `json:"fallthrough_pc"`
+	Source        *SourceRange `json:"source"`
+	Executions    *uint64      `json:"executions,string"`
+}
+
+// BasicBlock spans one group of instructions in the control-flow graph.
+type BasicBlock struct {
+	StartPC int `json:"start_pc"`
+	EndPC   int `json:"end_pc"`
+}
+
+// EdgeKind describes why control flows between two blocks.
+type EdgeKind string
+
+const (
+	TakenEdge       EdgeKind = "taken"
+	FallthroughEdge EdgeKind = "fallthrough"
+	GotoEdge        EdgeKind = "goto"
+)
+
+// FlowEdge links two branch addresses.
+type FlowEdge struct {
+	FromPC int      `json:"from_pc"`
+	ToPC   int      `json:"to_pc"`
+	Kind   EdgeKind `json:"kind"`
+	Lane   int      `json:"lane"`
+}
+
+// ControlFlow contains the basic blocks and their edges.
+type ControlFlow struct {
+	Blocks []BasicBlock `json:"blocks"`
+	Edges  []FlowEdge   `json:"edges"`
+}
+
+// Disassembly provides a source-mapped instruction listing and control flow.
+type Disassembly struct {
+	Build               string        `json:"build"`
+	HandlerSource       string        `json:"handler_source"`
+	HandlerSourceSHA256 string        `json:"handler_source_sha256"`
+	LiteralHex          []string      `json:"literal_hex"`
+	Instructions        []Instruction `json:"instructions"`
+	ControlFlow         ControlFlow   `json:"control_flow"`
+}
+
+// DisassembleProfile decodes a captured bytecode record.
+func (client Client) DisassembleProfile(ctx context.Context, bytecode BytecodeRecord) (Disassembly, error) {
+	var result Disassembly
+	record, err := json.Marshal(bytecode)
+	if err != nil {
+		return result, err
+	}
+	err = client.Invoke(ctx, "profile_disassemble", string(record), &result)
+	return result, err
+}

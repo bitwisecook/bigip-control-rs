@@ -48,6 +48,15 @@ def run(*args, cwd=ROOT, env=None, capture=False, input=None):
     ).stdout
 
 
+def has_tcl_json():
+    if not shutil.which("tclsh"):
+        return False
+    return subprocess.run(
+        ["tclsh"], input="exit [catch {package require json; package require json::write}]",
+        text=True, check=False,
+    ).returncode == 0
+
+
 def requirements():
     result = {
         name: [tool for tool in tools if not shutil.which(tool)]
@@ -164,6 +173,8 @@ def go_package(package, scratch, env):
     (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"))
+    run("go", "test", "./...", cwd=WRAPPER / "go",
+        env=dict(go_env, BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"])))
     run("go", "mod", "download", GO_MODULE, cwd=consumer, env=go_env)
     assert_response(run("go", "run", ".", request_file(scratch), cwd=consumer, env=go_env, capture=True))
     pack_tar(package / f"{NAME}-go-proxy.tar.gz", [(proxy, "go-proxy")])
@@ -265,7 +276,11 @@ def tcl_package(package, scratch, env):
     with tarfile.open(archive) as packed:
         packed.extractall(installed, filter="data")
     script = f"package require bigip::binding\nputs [::bigip::invoke {{{REQUEST}}}]"
-    assert_response(run("tclsh", input=script, capture=True, env=dict(env, TCLLIBPATH=str(installed))))
+    tcl_env = dict(env, BIGIP_TCL_PACKAGE_DIR=str(installed))
+    script = "lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)\n" + script
+    assert_response(run("tclsh", input=script, capture=True, env=tcl_env))
+    if has_tcl_json():
+        run("tclsh", ROOT / "scripts/dev/test-tcl-binding.tcl", env=tcl_env)
 
 
 def bundle(out, strict):
@@ -273,8 +288,8 @@ def bundle(out, strict):
     for name, tools in missing.items():
         if tools:
             print(f"{name}: missing {', '.join(tools)}", file=sys.stderr)
-    if strict and any(missing.values()):
-        raise RuntimeError("Install the missing package tools to build the complete bundle")
+    if strict and (any(missing.values()) or not has_tcl_json()):
+        raise RuntimeError("Install the missing package tools and Tcllib to build the complete bundle")
     available = [name for name, tools in missing.items() if not tools]
     if not available:
         raise RuntimeError("No packages can be built with the available tools")
@@ -335,6 +350,7 @@ def main():
     if args.tools:
         for name, missing in requirements().items():
             print(f"{name}: " + (f"missing {', '.join(missing)}" if missing else "ready"))
+        print("typed Tcl operations: " + ("ready" if has_tcl_json() else "missing Tcllib JSON packages"))
         print("docs: " + ("ready" if shutil.which("pandoc") else "missing pandoc"))
     else:
         bundle(args.out.resolve(), args.strict)

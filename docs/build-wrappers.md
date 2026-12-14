@@ -21,7 +21,7 @@ package. For a build directory outside the checkout, set `DIST=/path/to/dist`
 and an absolute `CARGO_TARGET_DIR` as needed.
 
 Install a C and C++ compiler and archiver for C/C++, Go for the Go module,
-JDK 17+ for Java, Ruby and RubyGems for the gem, Tcl 8.6+ for the Tcl package,
+JDK 17+ for Java, Ruby and RubyGems for the gem, Tcl 8.6+ and Tcllib for the complete Tcl package,
 Node and npm for JavaScript, and maturin for the Python wheel. For WebAssembly,
 install the Rust target and the wasm-bindgen version reported by `make tools`.
 Set `CC_wasm32_unknown_unknown` to a WASM-capable clang if your default clang

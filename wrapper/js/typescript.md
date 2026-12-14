@@ -1,5 +1,7 @@
 # BIG-IP TypeScript binding
 
+[API and driver coverage](../rendered/coverage.md)
+
 Use Node.js 18 or later and build `bigip-control-bridge` as described in the
 [binding index](../README.md). Import `index.mjs` from an ESM TypeScript file.
 With `module` and `moduleResolution` set to `NodeNext`, TypeScript picks up
@@ -22,6 +24,8 @@ process timeout in milliseconds. See the [Node.js guide](README.md) for the
 runtime interface.
 
 ## API reference
+
+- [Planning inputs and profiling types](../rendered/typescript/operation-types.md)
 
 - [`ObjectId`](../rendered/typescript/object-id.md)
 - [`MonitorPolicy`](../rendered/typescript/monitor-policy.md)

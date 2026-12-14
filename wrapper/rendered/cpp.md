@@ -1,5 +1,7 @@
 # BIG-IP C++ binding
 
+[API and driver coverage](coverage.md)
+
 [Manual index](../README.md) · [Source](../cpp/manual.dox)
 
 Build bigip.o with a C11 compiler as described in the [C manual](c.md). Include cpp/bigip.hpp and link bigip.o into your POSIX C++17 application. Put bigip-control-bridge on PATH or supply its path as the second argument.

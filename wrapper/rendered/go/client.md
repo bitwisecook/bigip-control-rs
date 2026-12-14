@@ -37,5 +37,5 @@ if err != nil {
 fmt.Println(policy.Monitors)
 ```
 
-For an operation without a convenience method, pass a non-nil pointer to
-`Invoke`. Use [APIError](api-error.md) to inspect rejected requests.
+The [typed operations](../go.md#typed-operations) accept native values.
+Use [APIError](api-error.md) to inspect rejected requests.

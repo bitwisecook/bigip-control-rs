@@ -482,6 +482,14 @@ pub(crate) struct Endpoint(Destination);
 
 #[pymethods]
 impl Endpoint {
+    /// Parse a BIG-IP endpoint, including its optional route domain and port.
+    #[staticmethod]
+    fn parse(value: &str) -> PyResult<Self> {
+        Destination::parse(value)
+            .map(Self)
+            .map_err(|error| PyValueError::new_err(error.to_string()))
+    }
+
     #[getter]
     fn address<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         match &self.0.address {

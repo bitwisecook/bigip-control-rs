@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../js/typescript.md#api-reference) · [Declarations](../../js/index.d.mts)
 
-Parse the native monitor expression and return its managed policy.
+The operation selects the request and result types.
 
 ## monitor_policy
 
@@ -15,7 +15,7 @@ export function invoke(operation: "monitor_policy", input: string, options?: Opt
 ## estate_preview
 
 ```ts
-export function invoke(operation: "estate_preview", input: object, options?: Options): PreviewStep[];
+export function invoke(operation: "estate_preview", input: EstateInput, options?: Options): PreviewStep[];
 ```
 
 [Input, result and runnable example](../protocol/estate-preview.md)
@@ -23,7 +23,7 @@ export function invoke(operation: "estate_preview", input: object, options?: Opt
 ## application_plan
 
 ```ts
-export function invoke(operation: "application_plan", input: object, options?: Options): ApplicationPlan;
+export function invoke(operation: "application_plan", input: Release, options?: Options): ApplicationPlan;
 ```
 
 [Input, result and runnable example](../protocol/application-plan.md)
@@ -39,7 +39,7 @@ export function invoke(operation: "profile_replay", input: ReplayInput, options?
 ## profile_disassemble
 
 ```ts
-export function invoke(operation: "profile_disassemble", input: string, options?: Options): unknown;
+export function invoke(operation: "profile_disassemble", input: string, options?: Options): Disassembly;
 ```
 
 [Input, result and runnable example](../protocol/profile-disassemble.md)

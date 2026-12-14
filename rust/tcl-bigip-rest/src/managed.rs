@@ -88,6 +88,9 @@ impl<T: Transport> ReadDriver for Appliance<T> {
         id: &ObjectId,
         projection: &Value,
     ) -> Result<Observation, ReadError> {
+        if id.kind == Kind::Pool {
+            return self.observe_pool_monitor(writer, id, projection);
+        }
         projected(id.kind, projection, |_| {
             Ok(self.estate_observation(writer, id)?)
         })

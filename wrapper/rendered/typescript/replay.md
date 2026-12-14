@@ -6,10 +6,10 @@ Frame order, observed opcodes, per-stack counts and capture diagnostics.
 
 ```ts
 export interface Replay {
-  frames: unknown[];
+  frames: Occurrence[];
   instructions: Array<{ opcode: string; parent: number; line: number }>;
-  command_stacks: Array<{ stack: string[]; count: string }>;
-  opcode_stacks: Array<{ stack: string[]; count: string }>;
+  command_stacks: Array<{ stack: string[]; count: Counter }>;
+  opcode_stacks: Array<{ stack: string[]; count: Counter }>;
   incomplete_events: number;
   malformed_lines: number[];
   unattributed_records: number;
@@ -20,7 +20,7 @@ export interface Replay {
 ## frames
 
 ```ts
-frames: unknown[];
+frames: Occurrence[];
 ```
 
 ## instructions
@@ -32,13 +32,13 @@ instructions: Array<{ opcode: string; parent: number; line: number }>;
 ## command_stacks
 
 ```ts
-command_stacks: Array<{ stack: string[]; count: string }>;
+command_stacks: Array<{ stack: string[]; count: Counter }>;
 ```
 
 ## opcode_stacks
 
 ```ts
-opcode_stacks: Array<{ stack: string[]; count: string }>;
+opcode_stacks: Array<{ stack: string[]; count: Counter }>;
 ```
 
 ## incomplete_events
@@ -67,4 +67,4 @@ capture_notices: number[];
 
 ## Usage
 
-The frame array is untyped in this binding. Use the [wire reference](../protocol/profile-replay.md) for its shape. Convert decimal string counts to `bigint` for arithmetic.
+Use the [profiling types](operation-types.md#profiling) and the [wire reference](../protocol/profile-replay.md) for frame fields. Convert decimal string counts to `bigint` for arithmetic.

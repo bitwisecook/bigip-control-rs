@@ -1,5 +1,7 @@
 # BIG-IP Go binding
 
+[API and driver coverage](coverage.md)
+
 [Manual index](../README.md) · [Source](../go/doc.go)
 
 Package bigip runs offline BIG-IP operations using bigip-control-bridge from PATH or a caller-selected executable. Import this module from a local Go module replacement and run go doc for the API. Calls accept contexts and cancel the child process when the context expires.
@@ -18,3 +20,17 @@ The generic Invoke method accepts the input shapes in the parent README. Pass a 
 - [MonitorPolicy](go/monitor-policy.md)
 
 [Operations and error codes](protocol/README.md)
+
+## Typed operations
+
+| Client method | Input and output |
+| --- | --- |
+| `ParseMonitorPolicy` | Native expression to `MonitorPolicy`. |
+| `PreviewEstate` | `EstateInput` to an ordered slice of `PreviewStep`. |
+| `PlanApplication` | `Release` to `ApplicationPlan` and typed allocations. |
+| `ReplayProfile` | `ReplayInput` to replay frames and counters. |
+| `DisassembleProfile` | `BytecodeRecord` to instructions, source ranges and control flow. |
+
+Use `go doc -all` for type fields and enum constants, or read the
+[planning types](../go/planning.go) and [profiling types](../go/profiling.go).
+Counters are `uint64`; nullable counters and source ranges use pointers.

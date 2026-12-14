@@ -5,7 +5,8 @@ use serde_json::json;
 use tcl_bigip_rest::{
     api::{Api, Class, DeviceIdentity},
     appliance::Appliance,
-    managed::{ReadShape, ReadValue},
+    lifecycle::{Kind, ObjectId, Observation},
+    managed::{ReadDriver, ReadShape, ReadValue},
     routes::{InspectMethod, PathError, RouteCatalog},
     transport::Delivery,
 };
@@ -239,7 +240,8 @@ fn the_adapter_reads_an_unpaged_collection_without_claiming_completeness() {
 fn the_pool_adapter_normalises_the_captured_monitor_forms() {
     let path = "/mgmt/tm/ltm/pool/~Common~example";
     let native = |monitor: Option<&str>| {
-        let mut value = json!({"kind":"tm:ltm:pool:poolstate","fullPath":"/Common/example"});
+        let mut value =
+            json!({"kind":"tm:ltm:pool:poolstate","fullPath":"/Common/example","generation":7});
         if let Some(expression) = monitor {
             value["monitor"] = json!(expression);
         }
@@ -260,14 +262,24 @@ fn the_pool_adapter_normalises_the_captured_monitor_forms() {
         .pool_monitor_policy("/Common/example")
         .unwrap()
         .unwrap();
-    let all = appliance
-        .pool_monitor_policy("/Common/example")
-        .unwrap()
+    let id = ObjectId {
+        authority: "site".into(),
+        partition: "Common".into(),
+        kind: Kind::Pool,
+        name: "/Common/example".into(),
+    };
+    let observed = appliance
+        .observe("machineId:east", &id, &json!({"monitor_policy": null}))
         .unwrap();
     assert_eq!(disabled.projection(), json!({"mode":"disabled"}));
     assert_eq!(
-        all.projection(),
-        json!({"mode":"all_of","monitors":["/Common/tcp", "/Common/http"]})
+        observed,
+        Observation::Present {
+            revision: "machineId:east:21.1.0.1:0.0.26:7".into(),
+            owner: None,
+            value: json!({"monitor_policy":{"mode":"all_of","monitors":["/Common/tcp", "/Common/http"]}}),
+            restorable: false,
+        },
     );
     assert!(script.0.borrow().is_empty());
 }

@@ -1,5 +1,7 @@
 # BIG-IP C binding
 
+[API and driver coverage](coverage.md)
+
 [Manual index](../README.md) · [Source](../c/manual.dox)
 
 From the parent binding directory, build the POSIX transport with

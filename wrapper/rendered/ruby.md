@@ -1,5 +1,7 @@
 # BIG-IP Ruby binding
 
+[API and driver coverage](coverage.md)
+
 [Manual index](../README.md) · [Source](../ruby/README.rdoc)
 
 Put `bigip-control-bridge` on PATH or pass its executable path to BigIP::Client.

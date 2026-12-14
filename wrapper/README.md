@@ -1,10 +1,11 @@
 # BIG-IP language bindings
 
-[Build and install the wrapper packages](../docs/build-wrappers.md)
+[Build and install the wrapper packages](../docs/build-wrappers.md) ·
+[API and driver coverage](rendered/coverage.md)
 
 These clients share version 1 of the offline BIG-IP API. The native process
 clients run `bigip-control-bridge binding`, which reads one UTF-8 JSON request from stdin
-and writes one JSON response. [Build the bridge](../README.md#build) for the
+and writes one JSON response. [Build the bridge](../docs/build-wrappers.md#build-from-source) for the
 process clients. Rust and Python invoke the same operations in-process, and
 the browser runs them in WebAssembly.
 
