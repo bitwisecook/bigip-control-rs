@@ -207,6 +207,28 @@ fn the_adapter_discards_a_successful_read_after_a_peer_change() {
 }
 
 #[test]
+fn bound_native_route_discards_a_response_after_a_peer_change() {
+    let path = "/mgmt/tm/ltm/virtual";
+    let script = Script::new(
+        local_device("east")
+            .into_iter()
+            .chain([Step::json("GET", path, &json!({"items": []}))])
+            .chain(local_device("west")),
+    );
+    let appliance = Appliance::connect(Api::new(&script)).unwrap();
+    let endpoint = RouteCatalog::v21()
+        .endpoint(path)
+        .unwrap()
+        .bind(&[])
+        .unwrap();
+    let error = appliance
+        .inspect_endpoint(&endpoint, InspectMethod::Get)
+        .unwrap_err();
+    assert_eq!(error.to_string(), "REST device changed during inspection");
+    assert!(script.0.borrow().is_empty());
+}
+
+#[test]
 fn the_adapter_reads_an_unpaged_collection_without_claiming_completeness() {
     let path = "/mgmt/tm/ltm/pool/~Common~example/members";
     let kind = "tm:ltm:pool:members:memberscollectionstate";

@@ -1,0 +1,172 @@
+# SPDX-License-Identifier: MIT
+
+"""Replay captured iRule events and decode deployed bytecode."""
+
+from dataclasses import asdict, dataclass
+from typing import Literal
+
+from ._protocol import request
+
+
+@dataclass(frozen=True)
+class Capture:
+    virtual_path: str
+    rule: str
+    event: str
+    records: str
+    newest_first: bool = False
+
+
+@dataclass(frozen=True)
+class BytecodeRecord:
+    code_hex: str
+    source_hex: str
+    command_count: int
+    command_map_hex: str
+    command_map_offsets: tuple[int, int, int, int]
+    literal_hex: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True)
+class Frame:
+    frame: Literal["event", "rule", "rule_vm", "command", "command_vm"]
+    subject: str
+    parent: int | None
+    first_line: int
+    last_line: int | None
+    first_raw_time: int
+    last_raw_time: int | None
+    flow: str
+    tmm: str
+
+
+@dataclass(frozen=True)
+class OpcodeOccurrence:
+    opcode: str
+    parent: int
+    line: int
+
+
+@dataclass(frozen=True)
+class StackCount:
+    stack: tuple[str, ...]
+    count: int
+
+
+@dataclass(frozen=True)
+class Replay:
+    frames: tuple[Frame, ...]
+    instructions: tuple[OpcodeOccurrence, ...]
+    command_stacks: tuple[StackCount, ...]
+    opcode_stacks: tuple[StackCount, ...]
+    malformed_lines: tuple[int, ...]
+    incomplete_events: int
+    unattributed_records: int
+    capture_notices: tuple[int, ...]
+
+
+def _counter(raw: str | None) -> int | None:
+    return int(raw) if raw is not None else None
+
+
+def replay(capture: Capture) -> Replay:
+    """Reconstruct counts and event order from a profiler capture."""
+    result = request("profile_replay", asdict(capture))
+    return Replay(
+        frames=tuple(
+            Frame(**(frame | {
+                "first_raw_time": int(frame["first_raw_time"]),
+                "last_raw_time": _counter(frame["last_raw_time"]),
+            }))
+            for frame in result["frames"]
+        ),
+        instructions=tuple(OpcodeOccurrence(**item) for item in result["instructions"]),
+        command_stacks=tuple(StackCount(tuple(row["stack"]), int(row["count"])) for row in result["command_stacks"]),
+        opcode_stacks=tuple(StackCount(tuple(row["stack"]), int(row["count"])) for row in result["opcode_stacks"]),
+        malformed_lines=tuple(result["malformed_lines"]),
+        incomplete_events=result["incomplete_events"],
+        unattributed_records=result["unattributed_records"],
+        capture_notices=tuple(result["capture_notices"]),
+    )
+
+
+@dataclass(frozen=True)
+class SourceRange:
+    start_byte: int
+    end_byte: int
+    start_line: int
+    end_line: int
+
+
+@dataclass(frozen=True)
+class Operand:
+    kind: Literal["int1", "int4", "uint1", "uint4"]
+    value: int
+
+
+@dataclass(frozen=True)
+class Instruction:
+    pc: int
+    opcode: int
+    mnemonic: str
+    operand_hex: str
+    operands: tuple[Operand, ...]
+    literal_index: int | None
+    target_pc: int | None
+    fallthrough_pc: int | None
+    source: SourceRange | None
+    executions: int | None
+
+
+@dataclass(frozen=True)
+class BasicBlock:
+    start_pc: int
+    end_pc: int
+
+
+@dataclass(frozen=True)
+class FlowEdge:
+    from_pc: int
+    to_pc: int
+    kind: Literal["taken", "fallthrough", "goto"]
+    lane: int
+
+
+@dataclass(frozen=True)
+class ControlFlow:
+    blocks: tuple[BasicBlock, ...]
+    edges: tuple[FlowEdge, ...]
+
+
+@dataclass(frozen=True)
+class Disassembly:
+    build: str
+    handler_source: str
+    handler_source_sha256: str
+    literal_hex: tuple[str, ...] | None
+    instructions: tuple[Instruction, ...]
+    control_flow: ControlFlow
+
+
+def disassemble(record: BytecodeRecord) -> Disassembly:
+    """Decode bytecode into typed instructions, source ranges and jump edges."""
+    result = request("profile_disassemble", asdict(record))
+    flow = result["control_flow"]
+    return Disassembly(
+        build=result["build"],
+        handler_source=result["handler_source"],
+        handler_source_sha256=result["handler_source_sha256"],
+        literal_hex=tuple(result["literal_hex"]) if result["literal_hex"] is not None else None,
+        instructions=tuple(
+            Instruction(**(row | {
+                "operands": tuple(Operand(**operand) for operand in row["operands"]),
+                "source": SourceRange(**row["source"]) if row["source"] is not None else None,
+                "executions": _counter(row["executions"]),
+            }))
+            for row in result["instructions"]
+        ),
+        control_flow=ControlFlow(
+            blocks=tuple(BasicBlock(**block) for block in flow["blocks"]),
+            edges=tuple(FlowEdge(**edge) for edge in flow["edges"]),
+        ),
+    )

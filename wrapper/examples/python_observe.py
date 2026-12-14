@@ -1,15 +1,24 @@
 # SPDX-License-Identifier: MIT
 
-import sys
+import argparse
+import os
+
 from f5orchestrator import adaptor, drivers
 
-snapshot = adaptor.Adaptor(driver=drivers.SCF(sys.argv[1]))
-virtual = adaptor.ObjectId(
-    authority="east",
-    partition="Common",
-    kind=adaptor.ObjectKind.VIRTUAL,
-    name="/Common/checkout",
+parser = argparse.ArgumentParser(description="Read a virtual server and follow its default pool.")
+parser.add_argument("virtual", help="Qualified virtual server path")
+parser.add_argument("--scf", help="Read an SCF snapshot instead of connecting to BIG-IP")
+args = parser.parse_args()
+
+driver = drivers.SCF(args.scf) if args.scf else drivers.IControlRest(
+    host=os.environ["BIGIP_HOST"],
+    username=os.environ["BIGIP_USERNAME"],
+    password=os.environ["BIGIP_PASSWORD"],
 )
-view = snapshot.observe(virtual, fields=("destination", "pool"))
-if view.state is adaptor.ObservationState.PRESENT and view.destination:
-    print(view.destination.address, view.destination.route_domain, view.destination.port)
+appliance = adaptor.Adaptor(driver=driver)
+virtual = appliance.virtual_server(args.virtual)
+print(virtual.destination.address, virtual.destination.port)
+
+pool = virtual.pool
+if pool is not None:
+    print(pool.path, pool.monitor_policy.mode)

@@ -490,6 +490,10 @@ impl Endpoint {
             .map_err(|error| PyValueError::new_err(error.to_string()))
     }
 
+    fn __str__(&self) -> String {
+        self.0.to_string()
+    }
+
     #[getter]
     fn address<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         match &self.0.address {

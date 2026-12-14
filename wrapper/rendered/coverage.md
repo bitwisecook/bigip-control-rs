@@ -19,7 +19,7 @@ level you need before using an endpoint in an estate plan.
 | [application](../../rust/tcl-bigip-rest/src/application.rs) | Blue/green, canary and rollout state | All bindings can plan stages. Python also exposes the fixture rollout. |
 | [archive](../../rust/tcl-bigip-rest/src/archive.rs) | Read-only SCF, UCS and QKView | Python exposes graph views. Python, Go and Tcl support archive-backed observations. |
 | [bindings](../../rust/tcl-bigip-rest/src/bindings.rs) | Versioned protocol | The portable offline operations are available in every binding. Native hosts can also observe through live drivers. |
-| [estate](../../rust/tcl-bigip-rest/src/estate.rs) | Topology, traffic allocation, virtual transactions and journalling | Python, Go and Tcl can preview with drivers and rehearse the shared transaction, including compensation. |
+| [estate](../../rust/tcl-bigip-rest/src/estate.rs) | Topology, traffic allocation, virtual transactions and journalling | Python, Go and Tcl can check and deploy an isolated fixture through the shared transaction, and preview or preflight connected writers. |
 | [lifecycle](../../rust/tcl-bigip-rest/src/lifecycle.rs) | Managed identity, observations, checked mutations and fencing | Planning exchanges identities and observations. Python has a managed observation API. |
 | [managed](../../rust/tcl-bigip-rest/src/managed.rs) | Backend-neutral observations, monitor policies and connection reads | All bindings can parse a monitor policy. Python, Go and Tcl expose observations with selectable drivers. |
 | [objects](../../rust/tcl-bigip-rest/src/objects.rs) | Object kind to native CRUD route mapping | Rust-specific. |
@@ -63,10 +63,28 @@ contains the broader command reference. [Driver architecture](../layers/managed-
   request interface. Their manuals document the protocol and its value shapes.
   They currently use strings or JSON representations for managed objects.
 
-## Completing coverage
+## Native binding entry points
 
-Use the versioned route or topic inventory to check driver entry points.
-Qualify common fields and operations in the Rust adaptor, then test each
-language's native inputs, return values and documented examples against the
-same recorded fixtures. A backend can report an unsupported or unqualified
-operation without changing the caller's managed API.
+| Versioned operation | Tcl | Go | Python |
+| --- | --- | --- | --- |
+| `application_plan` | `Application plan` | `Client.PlanApplication` | `application.plan` |
+| `estate_preview` | `Estate preview` | `Client.PreviewEstate` | `estate.preview` |
+| `estate_preview_drivers` | `Estate preview_with_drivers` | `Client.PreviewEstateWithDrivers` | `estate.preview_with_drivers` |
+| `estate_check_deployment` | `Estate check_deployment` | `Client.CheckDeployment` | `estate.check_deployment` |
+| `estate_deploy` | `Estate deploy` | `Client.Deploy` | `estate.deploy` |
+| `estate_check_fixture` | `Estate check_deployment` with a `FixtureBackend` | `Client.CheckDeployment` with a `FixtureBackend` | `estate.check_deployment` with a `FixtureBackend` |
+| `estate_deploy_fixture` | `Estate deploy` with a `FixtureBackend` | `Client.Deploy` with a `FixtureBackend` | `estate.deploy` with a `FixtureBackend` |
+| `estate_rehearse` | `Estate rehearse` | `Client.RehearseEstate` | `estate.rehearse` |
+| `managed_observe` | `Adaptor observe` | `Client.Observe` | `Adaptor.observe` and managed object properties |
+| `monitor_policy` | `Adaptor monitor_policy` | `Client.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
+| `profile_replay` | `Profiler replay` | `Client.ReplayProfile` | `profile.replay` |
+| `profile_disassemble` | `Profiler disassemble` | `Client.DisassembleProfile` | `profile.disassemble` |
+| `rest_inspect` | `Adaptor rest_inspect` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
+
+The table covers the shared binding protocol. The Rust API also exposes
+durable journal recovery, custom workers, connection and timing statistics,
+lifecycle and retirement primitives, and artefact operations. Those
+surfaces still need native binding APIs. The Python object reference
+distinguishes qualified properties from identity-only kinds. Connected
+deployment preflight reports missing writer qualifications and the
+fixture target exercises the apply and compensation paths.

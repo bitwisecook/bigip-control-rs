@@ -1,15 +1,96 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Read-only previews and isolated rehearsals of estate transactions."""
+"""Estate previews, deployment preflight and fixture transactions."""
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
+from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 from os import fspath
 from typing import Literal, TypedDict, cast
 
-from . import drivers, invoke
-from .adaptor import DriverError, ObjectId, ObjectKind, Observation, ObservationState
+from . import Endpoint, drivers
+from ._protocol import request as _request
+from .adaptor import ManagedObject, MonitorPolicy, ObjectId, ObjectKind, Observation, ObservationState
+
+
+@dataclass(frozen=True)
+class Authority:
+    kind: Literal["ltm", "dns", "waf", "firewall"]
+    writer: str
+    members: Sequence[str]
+
+
+@dataclass(frozen=True)
+class Site:
+    name: str
+    listener: ObjectId
+    dns_member: ObjectId
+
+
+@dataclass(frozen=True)
+class DesiredObject:
+    id: ObjectId
+    desired: Mapping[str, object]
+    requires: Sequence[ObjectId] = ()
+    borrowed: bool = False
+
+
+@dataclass(frozen=True)
+class Manifest:
+    """A desired estate topology built with Python object identities and values."""
+
+    application: str
+    revision: str
+    authorities: Mapping[str, Authority]
+    sites: Sequence[Site]
+    publication: ObjectId
+    objects: Sequence[DesiredObject]
+
+
+ManifestInput = Manifest | Mapping[str, object]
+
+
+def _configuration(value: object) -> object:
+    if isinstance(value, (Endpoint, IPv4Address, IPv6Address, IPv4Network, IPv6Network)):
+        return str(value)
+    if isinstance(value, ManagedObject):
+        return value.path
+    if isinstance(value, ObjectId):
+        return value.name
+    if isinstance(value, MonitorPolicy):
+        fields: dict[str, object] = {"mode": value.mode}
+        if value.monitors:
+            fields["monitors"] = list(value.monitors)
+        if value.minimum is not None:
+            fields["minimum"] = value.minimum
+        return fields
+    if isinstance(value, Mapping):
+        return {key: _configuration(field) for key, field in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_configuration(item) for item in value]
+    return value
+
+
+def _manifest_input(manifest: ManifestInput) -> dict[str, object]:
+    if not isinstance(manifest, Manifest):
+        return dict(manifest)
+    return {
+        "application": manifest.application,
+        "revision": manifest.revision,
+        "authorities": {name: asdict(authority) for name, authority in manifest.authorities.items()},
+        "sites": [asdict(site) for site in manifest.sites],
+        "publication": asdict(manifest.publication),
+        "objects": [
+            {
+                "id": asdict(item.id),
+                "desired": _configuration(item.desired),
+                "requires": [asdict(dependency) for dependency in item.requires],
+                "borrowed": item.borrowed,
+            }
+            for item in manifest.objects
+        ],
+    }
 
 
 @dataclass(frozen=True)
@@ -59,12 +140,14 @@ class ConnectedPreview(TypedDict):
     diagnostics: list[ReadDiagnostic]
 
 
-def _request(operation: str, payload: dict[str, object]) -> dict:
-    response = invoke(operation, payload)
-    if "error" in response:
-        error = cast(dict[str, str], response["error"])
-        raise DriverError(error["message"], error["code"], None)
-    return cast(dict, response["result"])
+def preview(
+    manifest: ManifestInput, *, observed: Sequence[ObservedObject] = ()
+) -> list[PreviewStep]:
+    """Preview an estate using explicit fixture observations."""
+    return _request("estate_preview", {
+        "manifest": _manifest_input(manifest),
+        "observed": [asdict(item) for item in observed],
+    })
 
 
 def _identity(data: dict[str, str]) -> ObjectId:
@@ -81,8 +164,45 @@ def _observation(data: dict) -> Observation:
     )
 
 
+@dataclass(frozen=True)
+class FixtureBackend:
+    """An isolated estate and optional failure injection for a deployment."""
+
+    observed: Sequence[ObservedObject] = ()
+    reject: ObjectId | None = None
+    fail_verification: ObjectId | None = None
+    rollback_after_apply: bool = False
+    block_drain: bool = False
+
+    def _input(self, manifest: ManifestInput) -> dict[str, object]:
+        return {
+            "manifest": _manifest_input(manifest),
+            "observed": [asdict(item) for item in self.observed],
+            "reject": asdict(self.reject) if self.reject is not None else None,
+            "fail_verification": asdict(self.fail_verification) if self.fail_verification is not None else None,
+            "rollback_after_apply": self.rollback_after_apply,
+            "block_drain": self.block_drain,
+        }
+
+
+@dataclass(frozen=True)
+class DeploymentBlocker:
+    """A failed qualification and its affected object."""
+
+    id: ObjectId | None
+    reason: str
+
+
+@dataclass(frozen=True)
+class DeploymentCheck:
+    """The result of checking forward changes and inverses."""
+
+    ready: bool
+    blockers: list[DeploymentBlocker]
+
+
 def rehearse(
-    manifest: Mapping[str, object],
+    manifest: ManifestInput,
     *,
     observed: Sequence[ObservedObject] = (),
     reject: ObjectId | None = None,
@@ -91,17 +211,11 @@ def rehearse(
     block_drain: bool = False,
 ) -> RehearsalResult:
     """Exercise apply, verification and rollback without opening a connection."""
-    result = _request(
-        "estate_rehearse",
-        {
-            "manifest": dict(manifest),
-            "observed": [asdict(item) for item in observed],
-            "reject": asdict(reject) if reject is not None else None,
-            "fail_verification": asdict(fail_verification) if fail_verification is not None else None,
-            "rollback_after_apply": rollback_after_apply,
-            "block_drain": block_drain,
-        },
-    )
+    fixture = FixtureBackend(observed, reject, fail_verification, rollback_after_apply, block_drain)
+    return _transaction_result(_request("estate_rehearse", fixture._input(manifest)))
+
+
+def _transaction_result(result: dict) -> RehearsalResult:
     return RehearsalResult(
         mode=result["mode"],
         failure=result["failure"],
@@ -143,17 +257,113 @@ def _driver(driver: drivers.Driver) -> dict[str, object]:
     raise TypeError("expected an iControl REST, tmsh or archive driver")
 
 
+def _connected_input(
+    manifest: ManifestInput, connections: Mapping[str, drivers.Driver]
+) -> dict[str, object]:
+    return {
+        "manifest": _manifest_input(manifest),
+        "drivers": {authority: _driver(driver) for authority, driver in connections.items()},
+    }
+
+
+def check_deployment(
+    manifest: ManifestInput, target: FixtureBackend | Mapping[str, drivers.Driver]
+) -> DeploymentCheck:
+    """Preflight a fixture or the designated writers without applying changes."""
+    if isinstance(target, FixtureBackend):
+        result = _request("estate_check_fixture", target._input(manifest))
+    else:
+        result = _request("estate_check_deployment", _connected_input(manifest, target))
+    return DeploymentCheck(
+        result["ready"],
+        [
+            DeploymentBlocker(_identity(item["id"]) if item["id"] else None, item["reason"])
+            for item in result["blockers"]
+        ],
+    )
+
+
+def deploy(
+    manifest: ManifestInput, target: FixtureBackend | Mapping[str, drivers.Driver]
+) -> RehearsalResult:
+    """Run a checked deployment. Connected changes without qualified writes raise DriverError."""
+    if isinstance(target, FixtureBackend):
+        result = _request("estate_deploy_fixture", target._input(manifest))
+    else:
+        result = _request("estate_deploy", _connected_input(manifest, target))
+    return _transaction_result(result)
+
+
 def preview_with_drivers(
-    manifest: Mapping[str, object], *, connections: Mapping[str, drivers.Driver]
+    manifest: ManifestInput, *, connections: Mapping[str, drivers.Driver]
 ) -> ConnectedPreview:
     """Read each authority through its configured driver and preview the estate."""
     return cast(ConnectedPreview, _request(
         "estate_preview_drivers",
-        {
-            "manifest": dict(manifest),
-            "drivers": {authority: _driver(driver) for authority, driver in connections.items()},
-        },
+        _connected_input(manifest, connections),
     ))
+
+
+@dataclass(frozen=True)
+class PlannedChange:
+    id: ObjectId
+    requires: tuple[ObjectId, ...]
+    action: Literal["create", "update", "already_satisfied", "blocked"]
+    activation: bool
+    reason: str | None
+
+
+@dataclass(frozen=True)
+class ReadFailure:
+    id: ObjectId
+    message: str
+    classification: str | None
+    delivery: str | None
+
+
+@dataclass(frozen=True)
+class EstatePreview:
+    steps: tuple[PlannedChange, ...]
+    diagnostics: tuple[ReadFailure, ...] = ()
+
+
+@dataclass(frozen=True)
+class Estate:
+    """A desired topology bound to one deployment target."""
+
+    manifest: ManifestInput
+    target: FixtureBackend | Mapping[str, drivers.Driver]
+
+    def preview(self) -> EstatePreview:
+        """Observe the bound authorities and expose the plan as Python objects."""
+        if isinstance(self.target, FixtureBackend):
+            steps = preview(self.manifest, observed=self.target.observed)
+            diagnostics: list[ReadDiagnostic] = []
+        else:
+            projected = preview_with_drivers(self.manifest, connections=self.target)
+            steps, diagnostics = projected["steps"], projected["diagnostics"]
+        return EstatePreview(
+            steps=tuple(
+                PlannedChange(
+                    _identity(step["id"]),
+                    tuple(_identity(item) for item in step["requires"]),
+                    step["action"], step["activation"], step["reason"],
+                )
+                for step in steps
+            ),
+            diagnostics=tuple(
+                ReadFailure(_identity(item["id"]), item["message"], item["class"], item["delivery"])
+                for item in diagnostics
+            ),
+        )
+
+    def check(self) -> DeploymentCheck:
+        """Check the deployment and its required inverse operations."""
+        return check_deployment(self.manifest, self.target)
+
+    def deploy(self) -> RehearsalResult:
+        """Execute through the bound target after rechecking its baselines."""
+        return deploy(self.manifest, self.target)
 
 
 class RESTResponse(TypedDict):

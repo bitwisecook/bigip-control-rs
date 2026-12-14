@@ -7,3 +7,4 @@
 - [Offline estate preview](preview.md)
 - [estate.preview_with_drivers](preview-with-drivers.md)
 - [estate.rehearse](rehearse.md)
+- [Check and deploy](../../estate-deployment.md#deploy-a-fixture)

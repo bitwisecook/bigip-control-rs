@@ -16,16 +16,21 @@ proc rest {prefix} {
         username $::env(${prefix}_USERNAME) password $::env(${prefix}_PASSWORD)]
 }
 
+set operation [lindex $argv 0]
 if {$argc == 2 && [lindex $argv 0] eq "scf"} {
     set eastWriter east-a
     set dnsWriter dns-a
     set connections [dict create east [::bigip::SCF new [lindex $argv 1]]]
-} elseif {$argv eq {rest}} {
+} elseif {$argc == 1 && $operation in {fixture fixture-rollback}} {
+    set eastWriter east-a
+    set dnsWriter dns-a
+    set connections {}
+} elseif {$argc == 1 && $operation in {rest rest-check rest-deploy}} {
     set eastWriter $::env(EAST_WRITER)
     set dnsWriter $::env(DNS_WRITER)
     set connections [dict create east [rest EAST] dns [rest DNS]]
 } else {
-    puts stderr "usage: tclsh tcl_estate.tcl scf checkout.scf | rest"
+    puts stderr "usage: tclsh tcl_estate.tcl scf checkout.scf | rest | rest-check | rest-deploy | fixture | fixture-rollback"
     exit 2
 }
 
@@ -58,12 +63,48 @@ set manifest [dict create application checkout revision r1 authorities $authorit
 
 set estate [::bigip::Estate new]
 try {
-    set preview [$estate preview_with_drivers $manifest $connections]
-    foreach step [dict get $preview steps] {
-        puts "[dict get $step action] [dict get $step id]"
-    }
-    foreach diagnostic [dict get $preview diagnostics] {
-        puts stderr $diagnostic
+    switch -- $operation {
+        fixture - fixture-rollback {
+            set observed [lmap object $objects {
+                dict create id [dict get $object id] observation {state versioned_absent revision fixture-absence}
+            }]
+            set options {}
+            if {$operation eq "fixture-rollback"} {
+                dict set options reject $publication
+            }
+            set backend [::bigip::FixtureBackend new $observed $options]
+            try {
+                set check [$estate check_deployment $manifest $backend]
+                if {![dict get $check ready]} {
+                    error [dict get $check blockers]
+                }
+                set result [$estate deploy $manifest $backend]
+                puts "mode [dict get $result mode], pending [llength [dict get $result pending]]"
+                if {[dict get $result failure] ne "null"} {
+                    puts "failure [dict get $result failure]"
+                }
+            } finally {
+                $backend destroy
+            }
+        }
+        rest-check {
+            set check [$estate check_deployment $manifest $connections]
+            foreach blocker [dict get $check blockers] {
+                puts $blocker
+            }
+        }
+        rest-deploy {
+            puts [$estate deploy $manifest $connections]
+        }
+        default {
+            set preview [$estate preview_with_drivers $manifest $connections]
+            foreach step [dict get $preview steps] {
+                puts "[dict get $step action] [dict get $step id]"
+            }
+            foreach diagnostic [dict get $preview diagnostics] {
+                puts stderr $diagnostic
+            }
+        }
     }
 } finally {
     $estate destroy

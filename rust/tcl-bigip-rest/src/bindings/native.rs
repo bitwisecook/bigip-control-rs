@@ -8,13 +8,16 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::{
-    estate::{Manifest, Plan},
-    lifecycle::{ObjectId, Observation},
-    managed::{ReadConnection, ReadError, ReadSession},
+    estate::{
+        Authority, Backend, Error, Manifest, Plan, PlanStep, VirtualTransaction,
+        fixture::FixtureCheckpoint,
+    },
+    lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
+    managed::{ReadConnection, ReadDriver, ReadError, ReadSession},
     routes::{EndpointPath, InspectMethod, RouteCatalog},
 };
 
-use super::{Failure, invalid};
+use super::{Failure, deployment_check, invalid};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -70,18 +73,8 @@ pub(super) fn inspect(input: Value) -> Result<Value, Failure> {
         .rest_appliance()
         .map_err(|error| driver_failure(&error))?;
     let response = appliance
-        .api()
         .inspect_endpoint(&endpoint, input.method)
-        .map_err(|error| driver_failure(&ReadError::Rest(error.into())))?;
-    let actual = appliance
-        .current_identity()
-        .map_err(|error| driver_failure(&ReadError::Rest(error.into())))?;
-    if appliance.identity() != Some(&actual) {
-        return Err(Failure {
-            code: "driver_error",
-            message: "REST device changed during inspection".into(),
-        });
-    }
+        .map_err(|error| driver_failure(&error))?;
     Ok(inspection_result(&response))
 }
 
@@ -130,28 +123,11 @@ pub(super) fn observe(input: Value) -> Result<Value, Failure> {
 
 pub(super) fn preview(input: Value) -> Result<Value, Failure> {
     let ConnectedPreview { manifest, drivers } = serde_json::from_value(input).map_err(invalid)?;
-    let writers: BTreeMap<_, _> = manifest
-        .authorities
-        .iter()
-        .map(|(id, authority)| (id.clone(), authority.writer.clone()))
-        .collect();
-    let plan = Plan::build(manifest).map_err(invalid)?;
-    let mut sessions = BTreeMap::new();
-    for (id, driver) in drivers {
-        let writer = writers
-            .get(&id)
-            .ok_or_else(|| invalid(format!("unknown authority {id}")))?;
-        let session = ReadSession::open(driver).map_err(|error| driver_failure(&error))?;
-        if session
-            .writer()
-            .is_some_and(|registered| registered != writer)
-        {
-            return Err(invalid(format!(
-                "driver for {id} is bound to a different writer"
-            )));
-        }
-        sessions.insert(id, session);
-    }
+    let ConnectedEstate {
+        plan,
+        writers,
+        sessions,
+    } = connect_estate(manifest, drivers)?;
     let mut observed = BTreeMap::new();
     let mut diagnostics = Vec::new();
     for step in plan.steps() {
@@ -177,6 +153,135 @@ pub(super) fn preview(input: Value) -> Result<Value, Failure> {
         observed.insert(id.clone(), observation);
     }
     Ok(json!({"steps": plan.preview(&observed), "diagnostics": diagnostics}))
+}
+
+struct ConnectedEstate {
+    plan: Plan,
+    writers: BTreeMap<String, String>,
+    sessions: BTreeMap<String, ReadSession>,
+}
+
+fn connect_estate(
+    manifest: Manifest,
+    drivers: BTreeMap<String, ReadConnection>,
+) -> Result<ConnectedEstate, Failure> {
+    let writers: BTreeMap<_, _> = manifest
+        .authorities
+        .iter()
+        .map(|(id, authority)| (id.clone(), authority.writer.clone()))
+        .collect();
+    let plan = Plan::build(manifest).map_err(invalid)?;
+    // Reject invalid bindings before opening any sessions.
+    if let Some(id) = drivers.keys().find(|id| !writers.contains_key(*id)) {
+        return Err(invalid(format!("unknown authority {id}")));
+    }
+    let mut sessions = BTreeMap::new();
+    for (id, driver) in drivers {
+        let session = ReadSession::open(driver).map_err(|error| driver_failure(&error))?;
+        if session
+            .writer()
+            .is_some_and(|registered| registered != writers[&id])
+        {
+            return Err(invalid(format!(
+                "driver for {id} is bound to a different writer"
+            )));
+        }
+        sessions.insert(id, session);
+    }
+    Ok(ConnectedEstate {
+        plan,
+        writers,
+        sessions,
+    })
+}
+
+const LIVE_WRITE_BLOCKER: &str =
+    "no qualified estate mutation and inverse are available on this transport";
+
+struct ConnectedBackend<'a> {
+    sessions: &'a BTreeMap<String, ReadSession>,
+    desired: BTreeMap<&'a ObjectId, &'a Value>,
+}
+
+impl Backend for ConnectedBackend<'_> {
+    fn observe(&mut self, authority: &Authority, object: &ObjectId) -> Result<Observation, String> {
+        let session = self
+            .sessions
+            .get(&object.authority)
+            .ok_or("no driver for this authority")?;
+        if session.writer() != Some(authority.writer.as_str()) {
+            return Err("deployment requires a live connection to the designated writer".into());
+        }
+        session
+            .observe(Some(&authority.writer), object, self.desired[object])
+            .map_err(|error| error.to_string())
+    }
+
+    fn qualify(&mut self, _: &Authority, _: CheckedChange<'_>) -> Result<(), String> {
+        Err(LIVE_WRITE_BLOCKER.into())
+    }
+
+    fn write(&mut self, _: &Authority, _: CheckedChange<'_>) -> WriteResult {
+        WriteResult::Refused(LIVE_WRITE_BLOCKER.into())
+    }
+
+    fn verify(&mut self, _: &Authority, _: &PlanStep) -> Result<(), String> {
+        Err("serving readiness and writer convergence are unqualified".into())
+    }
+
+    fn verify_restored(
+        &mut self,
+        authority: &Authority,
+        step: &PlanStep,
+        _: &Observation,
+    ) -> Result<(), String> {
+        self.verify(authority, step)
+    }
+
+    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), String> {
+        Err("traffic drain is unqualified".into())
+    }
+}
+
+fn deployment_blockers(input: Value) -> Result<Vec<Error>, Failure> {
+    let ConnectedPreview { manifest, drivers } = serde_json::from_value(input).map_err(invalid)?;
+    let publication = manifest.publication.clone();
+    let ConnectedEstate { plan, sessions, .. } = connect_estate(manifest, drivers)?;
+    let desired = plan
+        .steps()
+        .iter()
+        .map(|step| (&step.object.id, &step.object.desired))
+        .collect();
+    let mut backend = ConnectedBackend {
+        sessions: &sessions,
+        desired,
+    };
+    let mut store = FixtureCheckpoint::default();
+    let mut blockers = VirtualTransaction::new(&plan, &mut backend, &mut store)
+        .check()
+        .err()
+        .unwrap_or_default();
+    blockers.push(Error::Blocked {
+        object: Box::new(publication),
+        reason: LIVE_WRITE_BLOCKER.into(),
+    });
+    Ok(blockers)
+}
+
+pub(super) fn check_deployment(input: Value) -> Result<Value, Failure> {
+    deployment_blockers(input).map(deployment_check)
+}
+
+pub(super) fn deploy(input: Value) -> Result<Value, Failure> {
+    let blockers = deployment_blockers(input)?;
+    Err(Failure {
+        code: "deployment_blocked",
+        message: blockers
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("\n"),
+    })
 }
 
 fn driver_failure(error: &ReadError) -> Failure {

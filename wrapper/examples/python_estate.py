@@ -12,7 +12,7 @@ from f5orchestrator.adaptor import ObjectId, Observation, ObservationState
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("preview", "plan", "rollback", "release"))
+    parser.add_argument("operation", choices=("preview", "plan", "deploy", "rollback", "release"))
     parser.add_argument("fixture", type=Path)
     parser.add_argument("--scf", type=Path)
     args = parser.parse_args()
@@ -39,10 +39,16 @@ def main():
             )
             for item in fixture["observed"]
         ]
-        outcome = estate.rehearse(manifest, observed=baselines, reject=ObjectId(**manifest["publication"]))
+        reject = ObjectId(**manifest["publication"]) if args.operation == "rollback" else None
+        target = estate.FixtureBackend(observed=baselines, reject=reject)
+        check = estate.check_deployment(manifest, target)
+        if not check.ready:
+            raise SystemExit(check.blockers)
+        outcome = estate.deploy(manifest, target)
         print(outcome.mode, outcome.pending)
-        if outcome.mode != "rolled_back" or outcome.pending:
-            raise SystemExit("compensation did not finish")
+        expected = "rolled_back" if reject else "complete"
+        if outcome.mode != expected or outcome.pending:
+            raise SystemExit(f"fixture did not reach {expected}")
 
 
 if __name__ == "__main__":

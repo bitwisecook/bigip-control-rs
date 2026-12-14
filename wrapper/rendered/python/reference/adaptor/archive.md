@@ -15,7 +15,7 @@ or property can remain unknown when the archive has incomplete coverage.
 <!-- example: source wrapper/examples/python_observe.py -->
 
 ```sh
-python3 wrapper/examples/python_observe.py wrapper/examples/checkout.scf
+python3 wrapper/examples/python_observe.py /Common/checkout --scf wrapper/examples/checkout.scf
 ```
 
 Use [Adaptor.observe](observe.md) for a managed projection, or

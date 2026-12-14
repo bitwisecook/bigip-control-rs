@@ -14,7 +14,7 @@ import (
 
 func run(args []string) (any, error) {
 	if len(args) < 2 {
-		return nil, fmt.Errorf("usage: estate preview|plan|rollback|release fixture.json [checkout.scf]")
+		return nil, fmt.Errorf("usage: estate preview|plan|deploy|rollback|release fixture.json [checkout.scf]")
 	}
 	data, err := os.ReadFile(args[1])
 	if err != nil {
@@ -45,11 +45,23 @@ func run(args []string) (any, error) {
 				"east": {Kind: bigip.ArchiveDriver, Format: "scf", Path: args[2]},
 			},
 		})
-	case "rollback":
-		input.Reject = &input.Manifest.Publication
-		result, err := client.RehearseEstate(ctx, input)
-		if err == nil && (result.Mode != "rolled_back" || len(result.Pending) != 0) {
-			return result, fmt.Errorf("compensation did not finish")
+	case "deploy", "rollback":
+		mode := bigip.TransactionComplete
+		if args[0] == "rollback" {
+			input.Reject = &input.Manifest.Publication
+			mode = bigip.TransactionRolledBack
+		}
+		target := bigip.FixtureBackend(input)
+		check, err := client.CheckDeployment(ctx, target)
+		if err != nil {
+			return nil, err
+		}
+		if !check.Ready {
+			return nil, fmt.Errorf("deployment blocked: %v", check.Blockers)
+		}
+		result, err := client.Deploy(ctx, target)
+		if err == nil && (result.Mode != mode || len(result.Pending) != 0) {
+			return result, fmt.Errorf("fixture did not reach %s", mode)
 		}
 		return result, err
 	default:

@@ -277,6 +277,19 @@ oo::class create ::bigip::Adaptor {
     }
 }
 
+oo::class create ::bigip::FixtureBackend {
+    variable baseline faults
+
+    constructor {observed {options {}}} {
+        set baseline $observed
+        set faults $options
+    }
+
+    method deployment_input {manifest} {
+        return [dict replace $faults manifest $manifest observed $baseline]
+    }
+}
+
 oo::class create ::bigip::Estate {
     superclass ::bigip::Layer
 
@@ -287,6 +300,22 @@ oo::class create ::bigip::Estate {
     method preview_with_drivers {manifest drivers} {
         set settings [dict map {authority driver} $drivers {$driver configuration}]
         my call estate_preview_drivers connected_estate [dict create manifest $manifest drivers $settings]
+    }
+
+    method check_deployment {manifest target} {
+        if {[info object isa typeof $target ::bigip::FixtureBackend]} {
+            return [my call estate_check_fixture rehearsal [$target deployment_input $manifest]]
+        }
+        set settings [dict map {authority driver} $target {$driver configuration}]
+        my call estate_check_deployment connected_estate [dict create manifest $manifest drivers $settings]
+    }
+
+    method deploy {manifest target} {
+        if {[info object isa typeof $target ::bigip::FixtureBackend]} {
+            return [my call estate_deploy_fixture rehearsal [$target deployment_input $manifest]]
+        }
+        set settings [dict map {authority driver} $target {$driver configuration}]
+        my call estate_deploy connected_estate [dict create manifest $manifest drivers $settings]
     }
 
     method rehearse {fixture} {

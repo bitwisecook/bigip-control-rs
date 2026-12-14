@@ -141,6 +141,17 @@ def check_coverage():
     if modules != documented:
         raise SystemExit(f"Update the API coverage table for: {', '.join(sorted(modules ^ documented))}")
 
+    bindings = (crate / "bindings.rs").read_text()
+    dispatch = bindings.split("match operation {", 1)[1].split('        _ =>', 1)[0]
+    operations = {
+        operation
+        for line in re.findall(r'^        (".*?") =>', dispatch, re.M)
+        for operation in re.findall(r'"(\w+)"', line)
+    }
+    documented_operations = set(re.findall(r"^\| `(\w+)` \|", coverage, re.M))
+    if operations != documented_operations:
+        raise SystemExit(f"Update binding operation coverage for: {', '.join(sorted(operations ^ documented_operations))}")
+
 
 def build(out, ref, rustdoc):
     check_coverage()

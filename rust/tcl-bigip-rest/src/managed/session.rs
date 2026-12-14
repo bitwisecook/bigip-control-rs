@@ -192,6 +192,15 @@ impl ReadSession {
         self.writer.as_deref()
     }
 
+    /// Inspect a bound catalogue route through the connected driver's native REST interface.
+    pub fn inspect_endpoint(
+        &self,
+        endpoint: &crate::routes::EndpointPath,
+        method: crate::routes::InspectMethod,
+    ) -> Result<crate::http::Response<Vec<u8>>, ReadError> {
+        self.driver.inspect_endpoint(endpoint, method)
+    }
+
     /// Read a projection without converting unverified results into absence.
     ///
     /// # Errors

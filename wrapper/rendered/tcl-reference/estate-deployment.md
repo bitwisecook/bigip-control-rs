@@ -31,6 +31,10 @@ tclsh9.0 wrapper/examples/tcl_estate.tcl rest
 
 <!-- example: source wrapper/examples/tcl_estate.tcl -->
 
+## Deploy a fixture
+
+See the [complete deploy program and connected inputs](estate/deploy.md).
+
 ## Rehearse apply and rollback
 
 [Download the Tcl fixture runner](../../examples/tcl_plan.tcl). Pass the

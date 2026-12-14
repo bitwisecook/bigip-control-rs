@@ -104,11 +104,20 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 		t.Fatalf("apply = %+v, %v", success, err)
 	}
 
+	check, err := client.CheckDeployment(ctx, FixtureBackend(input))
+	if err != nil || !check.Ready || len(check.Blockers) != 0 {
+		t.Fatalf("check = %+v, %v", check, err)
+	}
 	input.Reject = &input.Manifest.Publication
 	rollback, err := client.RehearseEstate(ctx, input)
 	if err != nil || rollback.Mode != TransactionRolledBack || rollback.Failure == nil ||
 		len(rollback.Pending) != 0 || len(rollback.Writes) != 11 {
 		t.Fatalf("rollback = %+v, %v", rollback, err)
+	}
+	deploy, err := client.Deploy(ctx, FixtureBackend(input))
+	if err != nil || deploy.Mode != TransactionRolledBack || len(deploy.Pending) != 0 ||
+		len(deploy.Writes) != len(rollback.Writes) {
+		t.Fatalf("deploy = %+v, %v", deploy, err)
 	}
 	if rollback.Writes[5].Applied || rollback.Writes[5].Restoring {
 		t.Fatalf("expected rejected publication, got %+v", rollback.Writes[5])

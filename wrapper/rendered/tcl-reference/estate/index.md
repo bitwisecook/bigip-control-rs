@@ -7,3 +7,4 @@
 - [`$estate preview`](preview.md)
 - [`$estate preview_with_drivers`](preview-with-drivers.md)
 - [`$estate rehearse`](rehearse.md)
+- [`$estate deploy` and `check_deployment`](deploy.md)

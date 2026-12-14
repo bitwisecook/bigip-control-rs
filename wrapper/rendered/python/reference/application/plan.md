@@ -4,7 +4,9 @@
 
 ![Promote both sites directly or start with an east canary. Failed promotion restores the preceding allocation.](../../../../layers/blue-green.svg)
 
-Use the versioned planning operation with a [release dictionary](release.md).
+Pass a typed `application.Release` or a [release dictionary](release.md) to
+`application.plan`. The resulting stages, allocations and target identities
+are Python objects. [Complete typed planning script](../../layers.md#estate-to-application).
 
 <!-- example: source wrapper/examples/python_estate.py -->
 

@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 import unittest
 
-from f5orchestrator import drivers, estate
-from f5orchestrator.adaptor import ObjectId, ObjectKind, Observation, ObservationState
+from f5orchestrator import application, drivers, estate
+from f5orchestrator.adaptor import DriverError, ObjectId, ObjectKind, Observation, ObservationState
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "docs" / "design" / "f5" / "examples"
 
@@ -45,12 +45,49 @@ class EstateTests(unittest.TestCase):
             all(item.observation.state is ObservationState.VERSIONED_ABSENT for item in rejected.observed)
         )
 
+    def test_deploy_fixture_and_reject_connected_mutation(self):
+        backend = estate.FixtureBackend(
+            observed=self.observed,
+            reject=ObjectId(**self.manifest["publication"]),
+        )
+        self.assertTrue(estate.check_deployment(self.manifest, backend).ready)
+        result = estate.deploy(self.manifest, backend)
+        self.assertEqual(result.mode, "rolled_back")
+        self.assertEqual(result.pending, [])
+        self.assertEqual(
+            [write.object for write in result.writes if write.restoring],
+            [write.object for write in reversed(result.writes) if write.applied and not write.restoring],
+        )
+
+        connections = {"east": drivers.SCF(EXAMPLES / "checkout.scf")}
+        check = estate.check_deployment(self.manifest, connections)
+        self.assertFalse(check.ready)
+        self.assertTrue(any("live connection" in blocker.reason for blocker in check.blockers))
+        with self.assertRaises(DriverError) as error:
+            estate.deploy(self.manifest, connections)
+        self.assertEqual(error.exception.classification, "deployment_blocked")
+
     def test_archive_preview_blocks_unbound_dns_authority(self):
         result = estate.preview_with_drivers(
             self.manifest, connections={"east": drivers.SCF(EXAMPLES / "checkout.scf")}
         )
         self.assertEqual(len(result["diagnostics"]), 3)
         self.assertEqual(result["steps"][-1]["action"], "blocked")
+
+    def test_estate_and_release_have_typed_results(self):
+        target = estate.FixtureBackend(observed=self.observed)
+        deployment = estate.Estate(self.manifest, target)
+        self.assertIs(deployment.preview().steps[-1].id.kind, ObjectKind.WIDE_IP)
+        self.assertTrue(deployment.check().ready)
+        self.assertEqual(deployment.deploy().mode, "complete")
+
+        release = json.loads((EXAMPLES / "checkout-two-site-release.json").read_text())
+        plan = application.plan(release)
+        self.assertEqual(len(plan.stages), 2)
+        self.assertTrue(plan.stages[-1].promotion)
+        allocation = plan.stages[0].allocations["east"]
+        self.assertIs(allocation.ingress.kind, ObjectKind.VIRTUAL)
+        self.assertEqual(sum(target.basis_points for target in allocation.after), 10_000)
 
     def test_native_rest_inspection_rejects_writes_before_connecting(self):
         driver = drivers.IControlRest("test.invalid", "reader", "fixture")

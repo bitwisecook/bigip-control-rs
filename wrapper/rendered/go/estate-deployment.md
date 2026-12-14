@@ -24,6 +24,16 @@ publication because that authority has no connected driver.
 For an offline preview from the observations in a fixture, use `plan` with
 the same JSON file and omit the SCF argument.
 
+## Deploy a fixture
+
+Use `Client.CheckDeployment` and `Client.Deploy` with a `FixtureBackend`
+or `ConnectedEstateInput`. Run the program above in `deploy` mode for a
+successful fixture or `rollback` to refuse publication.
+
+```sh
+(cd wrapper/examples/go && go run ./estate deploy ../../../docs/design/f5/examples/checkout-rehearsal.json)
+```
+
 ## Rehearse apply and rollback
 
 The program injects a refusal at the Wide IP and checks that compensation

@@ -201,6 +201,9 @@ impl<T: Transport> Appliance<T> {
                 let raw = response.body().get(field)?;
                 let value = match field.as_str() {
                     "destination" => serde_json::json!(Endpoint::parse(raw.as_str()?).ok()?),
+                    "pool" if raw.is_null() || matches!(raw.as_str(), Some("none" | "")) => {
+                        Value::Null
+                    }
                     "pool" => serde_json::json!(
                         ObjectPath::parse_qualified(raw.as_str()?).ok()?.to_string()
                     ),

@@ -15,7 +15,7 @@ include REST classification and delivery information.
 <!-- example: source wrapper/examples/python_observe.py -->
 
 ```sh
-python3 wrapper/examples/python_observe.py wrapper/examples/checkout.scf
+python3 wrapper/examples/python_observe.py /Common/checkout --scf wrapper/examples/checkout.scf
 ```
 
 An `Endpoint` uses Python's `ipaddress` types for IP values and preserves

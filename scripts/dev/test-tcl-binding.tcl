@@ -137,6 +137,34 @@ foreach item [dict get $rollback observed] {
     }
 }
 
+set deploymentManifest [dict get $rehearsal manifest]
+set deploymentBaseline [dict get $rehearsal observed]
+set backend [::bigip::FixtureBackend new $deploymentBaseline]
+set check [$planner check_deployment $deploymentManifest $backend]
+if {![dict get $check ready] || [dict get $check blockers] ne {}} {
+    error "deployment preflight did not qualify the fixture: $check"
+}
+if {[dict get [$planner deploy $deploymentManifest $backend] mode] ne "complete"} {
+    error "fixture deploy did not publish"
+}
+$backend destroy
+set backend [::bigip::FixtureBackend new $deploymentBaseline \
+    [dict create reject [dict get $deploymentManifest publication]]]
+set outcome [$planner deploy $deploymentManifest $backend]
+if {[dict get $outcome mode] ne "rolled_back" || [dict get $outcome pending] ne {} ||
+    [llength [dict get $outcome writes]] != 11} {
+    error "fixture deploy did not compensate: $outcome"
+}
+$backend destroy
+set check [$planner check_deployment $deploymentManifest [dict create east $source]]
+if {[dict get $check ready] || ![llength [dict get $check blockers]]} {
+    error "an archive unexpectedly qualified a connected deployment"
+}
+if {![catch {$planner deploy $deploymentManifest [dict create east $source]} message options] ||
+    [dict get $options -errorcode] ne {BIGIP deployment_blocked}} {
+    error "connected deployment did not fail closed: $message"
+}
+
 set manifest [dict get $rehearsal manifest]
 set listener [dict get [lindex [dict get $manifest sites] 0] listener]
 set observed [$adaptor observe $listener {pool}]

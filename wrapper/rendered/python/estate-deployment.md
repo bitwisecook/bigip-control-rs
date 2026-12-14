@@ -21,6 +21,25 @@ python3 wrapper/examples/python_estate.py preview docs/design/f5/examples/checko
 
 Use `plan` with just the JSON file to preview against fixture observations.
 
+## Deploy a fixture
+
+Use `estate.check_deployment(manifest, target)` and
+`estate.deploy(manifest, target)`. A target is a `FixtureBackend` or a
+mapping from authority names to driver objects. The complete script above
+accepts `deploy` and `rollback` modes.
+
+```sh
+python3 wrapper/examples/python_estate.py deploy docs/design/f5/examples/checkout-rehearsal.json
+```
+
+### Build a topology in Python
+
+Use `Manifest`, `Authority`, `Site` and `DesiredObject` to define the
+desired topology in Python. Configuration values accept native `Endpoint`
+instances. A bound object handle can supply its `id` to a plan.
+
+<!-- example: source wrapper/examples/python_typed_deploy.py -->
+
 ## Rehearse apply and rollback
 
 The script injects a refusal at the Wide IP and checks that compensation

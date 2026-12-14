@@ -74,6 +74,21 @@ impl ReadError {
 
 /// Read the projection used to compare a desired object with an observed one.
 pub trait ReadDriver {
+    /// Inspect a native REST route through an already bound session.
+    ///
+    /// # Errors
+    /// An archive or tmsh driver cannot supply a native REST response.
+    #[cfg(not(target_family = "wasm"))]
+    fn inspect_endpoint(
+        &self,
+        _: &crate::routes::EndpointPath,
+        _: crate::routes::InspectMethod,
+    ) -> Result<crate::http::Response<Vec<u8>>, ReadError> {
+        Err(ReadError::Driver(
+            "this driver has no native REST route interface".into(),
+        ))
+    }
+
     /// # Errors
     /// Returns the original failure when the driver cannot complete the read.
     fn observe(
@@ -86,6 +101,24 @@ pub trait ReadDriver {
 
 #[cfg(not(target_family = "wasm"))]
 impl<T: Transport> ReadDriver for Appliance<T> {
+    fn inspect_endpoint(
+        &self,
+        endpoint: &crate::routes::EndpointPath,
+        method: crate::routes::InspectMethod,
+    ) -> Result<crate::http::Response<Vec<u8>>, ReadError> {
+        let response = self
+            .api()
+            .inspect_endpoint(endpoint, method)
+            .map_err(appliance::Error::from)?;
+        let identity = self.current_identity().map_err(appliance::Error::from)?;
+        if self.identity() != Some(&identity) {
+            return Err(ReadError::Driver(
+                "REST device changed during inspection".into(),
+            ));
+        }
+        Ok(response)
+    }
+
     fn observe(
         &self,
         writer: &str,

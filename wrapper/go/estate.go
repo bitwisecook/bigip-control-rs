@@ -6,6 +6,7 @@ package bigip
 import (
 	"context"
 	"encoding/json"
+	"errors"
 )
 
 // RehearsalInput describes an isolated estate transaction and its baseline.
@@ -102,6 +103,62 @@ func (client Client) Observe(ctx context.Context, input ObserveInput) (ObserveRe
 type ConnectedEstateInput struct {
 	Manifest Manifest              `json:"manifest"`
 	Drivers  map[string]ReadDriver `json:"drivers"`
+}
+
+// DeploymentTarget selects connected authorities or an isolated fixture.
+type DeploymentTarget interface {
+	deploymentRequest() deploymentRequest
+}
+
+type deploymentRequest struct {
+	check string
+	apply string
+	input any
+}
+
+func (input ConnectedEstateInput) deploymentRequest() deploymentRequest {
+	return deploymentRequest{"estate_check_deployment", "estate_deploy", input}
+}
+
+// FixtureBackend carries baselines and optional failure injection for a deployment.
+type FixtureBackend RehearsalInput
+
+func (input FixtureBackend) deploymentRequest() deploymentRequest {
+	return deploymentRequest{"estate_check_fixture", "estate_deploy_fixture", input}
+}
+
+// DeploymentBlocker identifies a failed preflight check.
+type DeploymentBlocker struct {
+	ID     *ObjectID `json:"id"`
+	Reason string    `json:"reason"`
+}
+
+// DeploymentCheck is the coordinator preflight result.
+type DeploymentCheck struct {
+	Ready    bool                `json:"ready"`
+	Blockers []DeploymentBlocker `json:"blockers"`
+}
+
+// CheckDeployment checks the proposed changes and their inverses before deployment.
+func (client Client) CheckDeployment(ctx context.Context, target DeploymentTarget) (DeploymentCheck, error) {
+	if target == nil {
+		return DeploymentCheck{}, errors.New("deployment target is required")
+	}
+	request := target.deploymentRequest()
+	var result DeploymentCheck
+	err := client.Invoke(ctx, request.check, request.input, &result)
+	return result, err
+}
+
+// Deploy runs the estate transaction. Unqualified connected changes return an APIError.
+func (client Client) Deploy(ctx context.Context, target DeploymentTarget) (RehearsalResult, error) {
+	if target == nil {
+		return RehearsalResult{}, errors.New("deployment target is required")
+	}
+	request := target.deploymentRequest()
+	var result RehearsalResult
+	err := client.Invoke(ctx, request.apply, request.input, &result)
+	return result, err
 }
 
 // ReadDiagnostic preserves a failed observation and protocol details.

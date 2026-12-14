@@ -259,9 +259,10 @@ pub(crate) fn project(
         {
             Some(json!(virtual_server.rules.paths()))
         }
-        (ModelObject::VirtualServer(virtual_server), "pool") if !virtual_server.pool.is_empty() => {
-            Some(json!(virtual_server.pool))
-        }
+        (ModelObject::VirtualServer(virtual_server), "pool") => Some(json!(
+            (!virtual_server.pool.is_empty() && virtual_server.pool != "none")
+                .then_some(&virtual_server.pool)
+        )),
         (ModelObject::Pool(pool), "monitor_policy") => {
             crate::managed::MonitorPolicy::parse(&pool.monitor)
                 .ok()
@@ -303,10 +304,10 @@ pub(crate) fn project(
             Some(json!(wide_ip.pools))
         }
         (ModelObject::GtmPool(pool), "record_type") if !pool.record_type.is_empty() => {
-            Some(json!(pool.record_type))
+            Some(json!(pool.record_type.to_ascii_uppercase()))
         }
         (ModelObject::GtmWideip(wide_ip), "record_type") if !wide_ip.record_type.is_empty() => {
-            Some(json!(wide_ip.record_type))
+            Some(json!(wide_ip.record_type.to_ascii_uppercase()))
         }
         _ => None,
     }

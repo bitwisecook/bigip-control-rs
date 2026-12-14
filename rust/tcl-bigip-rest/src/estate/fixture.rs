@@ -194,11 +194,7 @@ pub enum RehearsalError {
 }
 
 impl Rehearsal {
-    /// Apply a plan through the fixture backend, including compensation on failure.
-    ///
-    /// # Errors
-    /// Rejects invalid plans, duplicate baselines and objects outside the plan.
-    pub fn run(self) -> Result<RehearsalResult, RehearsalError> {
+    fn prepare(self) -> Result<(Plan, FixtureBackend, bool), RehearsalError> {
         let plan = Plan::build(self.manifest)?;
         let mut values = BTreeMap::new();
         let objects: BTreeSet<_> = plan.steps().iter().map(|step| &step.object.id).collect();
@@ -212,17 +208,36 @@ impl Rehearsal {
                 return Err(RehearsalError::OutsidePlan(Box::new(id)));
             }
             if values.insert(id.clone(), observation).is_some() {
-                return Err(RehearsalError::Duplicate(Box::new(id)));
+                return Err(RehearsalError::Duplicate(Box::new(id.clone())));
             }
         }
         let mut backend = FixtureBackend::new(values);
         backend.failures(self.reject, self.fail_verification);
         backend.block_drain = self.block_drain;
+        Ok((plan, backend, self.rollback_after_apply))
+    }
+
+    /// Check all forward changes and inverses against the fixture baseline.
+    pub fn check(self) -> Result<Vec<Error>, RehearsalError> {
+        let (plan, mut backend, _) = self.prepare()?;
+        let mut store = FixtureCheckpoint::default();
+        Ok(VirtualTransaction::new(&plan, &mut backend, &mut store)
+            .check()
+            .err()
+            .unwrap_or_default())
+    }
+
+    /// Apply a plan through the fixture backend, including compensation on failure.
+    ///
+    /// # Errors
+    /// Rejects invalid plans, duplicate baselines and objects outside the plan.
+    pub fn run(self) -> Result<RehearsalResult, RehearsalError> {
+        let (plan, mut backend, rollback_after_apply) = self.prepare()?;
         let mut store = FixtureCheckpoint::default();
         let mut journal = Journal::new(&plan);
         let mut transaction = VirtualTransaction::new(&plan, &mut backend, &mut store);
         let (failure, pending) = match transaction.apply(&mut journal) {
-            Ok(()) if self.rollback_after_apply => (None, transaction.rollback(&mut journal)?),
+            Ok(()) if rollback_after_apply => (None, transaction.rollback(&mut journal)?),
             Ok(()) => (None, Vec::new()),
             Err(Error::ApplyFailed { cause, pending }) => (Some(cause.to_string()), pending),
             Err(error) => return Err(error.into()),

@@ -7,3 +7,4 @@
 - [Client.PreviewEstate](preview.md)
 - [Client.PreviewEstateWithDrivers](preview-with-drivers.md)
 - [Client.RehearseEstate](rehearse.md)
+- [Check and deploy](../../estate-deployment.md#deploy-a-fixture)

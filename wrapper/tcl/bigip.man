@@ -30,7 +30,10 @@ and [method monitor_policy] [arg expression].
 [call [cmd ::bigip::Estate] new [opt [arg bridge]]]
 Methods are [method preview] [arg manifest] [opt [arg observed]],
 [method preview_with_drivers] [arg manifest] [arg drivers], and
-[method rehearse] [arg fixture].
+[method rehearse] [arg fixture]. Use [method check_deployment] [arg manifest]
+[arg target] and [method deploy] [arg manifest] [arg target] to check and apply.
+[call [cmd ::bigip::FixtureBackend] new [arg observed] [opt [arg options]]]
+Create an isolated target for deployment and compensation.
 [call [cmd ::bigip::Application] new [opt [arg bridge]]]
 Call [method plan] [arg release] to plan a rollout.
 [call [cmd ::bigip::Profiler] new [opt [arg bridge]]]

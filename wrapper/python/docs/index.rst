@@ -43,6 +43,17 @@ API reference
    f5orchestrator.WriteReceipt
    f5orchestrator.invoke
    f5orchestrator.adaptor.Adaptor
+   f5orchestrator.adaptor.ManagedObject
+   f5orchestrator.adaptor.ManagedVirtualServer
+   f5orchestrator.adaptor.ManagedPool
+   f5orchestrator.adaptor.ManagedRule
+   f5orchestrator.adaptor.ManagedMonitor
+   f5orchestrator.adaptor.ManagedDnsPool
+   f5orchestrator.adaptor.ManagedWideIp
+   f5orchestrator.rest.RestClient
+   f5orchestrator.rest.Route
+   f5orchestrator.rest.Response
+   f5orchestrator.adaptor.ProjectionUnavailableError
    f5orchestrator.adaptor.DriverError
    f5orchestrator.adaptor.ObjectId
    f5orchestrator.adaptor.ObjectKind
@@ -54,6 +65,46 @@ API reference
    f5orchestrator.drivers.SCF
    f5orchestrator.drivers.UCS
    f5orchestrator.drivers.QKView
+   f5orchestrator.estate.Estate
+   f5orchestrator.estate.EstatePreview
+   f5orchestrator.estate.PlannedChange
+   f5orchestrator.estate.DeploymentBlocker
+   f5orchestrator.estate.DeploymentCheck
+   f5orchestrator.estate.FixtureBackend
+   f5orchestrator.estate.check_deployment
+   f5orchestrator.estate.deploy
+   f5orchestrator.adaptor.MonitorPolicy
+   f5orchestrator.adaptor.parse_monitor_policy
+   f5orchestrator.application.BlueGreen
+   f5orchestrator.application.Canary
+   f5orchestrator.application.Ingress
+   f5orchestrator.application.Release
+   f5orchestrator.estate.Authority
+   f5orchestrator.estate.DesiredObject
+   f5orchestrator.estate.Manifest
+   f5orchestrator.estate.Site
+   f5orchestrator.application.TrafficAllocation
+   f5orchestrator.application.WeightedTarget
+   f5orchestrator.application.StageStep
+   f5orchestrator.application.ReleasePlan
+   f5orchestrator.application.ReleaseStage
+   f5orchestrator.application.plan
+   f5orchestrator.estate.preview
+   f5orchestrator.profile.BytecodeRecord
+   f5orchestrator.profile.Capture
+   f5orchestrator.profile.Frame
+   f5orchestrator.profile.OpcodeOccurrence
+   f5orchestrator.profile.StackCount
+   f5orchestrator.profile.SourceRange
+   f5orchestrator.profile.Operand
+   f5orchestrator.profile.Instruction
+   f5orchestrator.profile.BasicBlock
+   f5orchestrator.profile.FlowEdge
+   f5orchestrator.profile.ControlFlow
+   f5orchestrator.profile.Disassembly
+   f5orchestrator.profile.Replay
+   f5orchestrator.profile.replay
+   f5orchestrator.profile.disassemble
    f5orchestrator.estate.ConnectedPreview
    f5orchestrator.estate.FixtureWrite
    f5orchestrator.estate.ObservedObject

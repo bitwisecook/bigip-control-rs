@@ -3,11 +3,12 @@
 
 use std::path::PathBuf;
 
-use pyo3::{create_exception, exceptions::PyValueError, prelude::*};
+use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyBytes};
 use serde_json::{Map, Value};
 use tcl_bigip_rest::{
     lifecycle::ObjectId,
     managed::{ArchiveFormat, ReadConnection, ReadError, ReadSession},
+    routes::{InspectMethod, RouteCatalog},
 };
 
 create_exception!(
@@ -18,6 +19,8 @@ create_exception!(
 
 #[pyclass(frozen, module = "f5orchestrator._native")]
 pub(crate) struct ManagedSession(ReadSession);
+
+type NativeInspection = (u16, Vec<(String, String)>, Py<PyBytes>);
 
 fn read_error(error: &ReadError) -> PyErr {
     let class = error.class().map(|class| format!("{class:?}"));
@@ -96,6 +99,52 @@ impl ManagedSession {
                 known_hosts,
             },
         )
+    }
+
+    fn inspect(
+        &self,
+        py: Python<'_>,
+        method: &str,
+        route: &str,
+        parameters: &Bound<'_, PyAny>,
+        query: &Bound<'_, PyAny>,
+    ) -> PyResult<NativeInspection> {
+        let method = match method {
+            "GET" => InspectMethod::Get,
+            "HEAD" => InspectMethod::Head,
+            "OPTIONS" => InspectMethod::Options,
+            _ => {
+                return Err(PyValueError::new_err(
+                    "native inspection accepts GET, HEAD and OPTIONS",
+                ));
+            }
+        };
+        let parameters = parameters.extract::<Vec<String>>()?;
+        let query = query.extract::<Vec<(String, String)>>()?;
+        let parameters: Vec<_> = parameters.iter().map(String::as_str).collect();
+        let query: Vec<_> = query
+            .iter()
+            .map(|(key, value)| (key.as_str(), value.as_str()))
+            .collect();
+        let endpoint = RouteCatalog::v21()
+            .endpoint(route)
+            .ok_or_else(|| PyValueError::new_err("route is not in the v21 catalogue"))?
+            .bind(&parameters)
+            .map_err(|error| PyValueError::new_err(error.to_string()))?
+            .with_query(&query);
+        let response = py
+            .detach(|| self.0.inspect_endpoint(&endpoint, method))
+            .map_err(|error| read_error(&error))?;
+        let headers = response
+            .headers()
+            .iter()
+            .filter_map(|(name, value)| Some((name.as_str().into(), value.to_str().ok()?.into())))
+            .collect();
+        Ok((
+            response.status().as_u16(),
+            headers,
+            PyBytes::new(py, response.body()).unbind(),
+        ))
     }
 
     fn observe(&self, py: Python<'_>, identity: &str, fields: Vec<String>) -> PyResult<String> {

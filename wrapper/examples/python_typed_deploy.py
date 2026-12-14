@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT
+
+"""Deploy a typed checkout topology in an isolated estate."""
+
+import argparse
+
+from f5orchestrator import Endpoint, drivers, estate
+from f5orchestrator.adaptor import Adaptor, ObjectId, ObjectKind, Observation, ObservationState
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--scf", help="Use an SCF snapshot to supply the desired LTM destination and pool")
+args = parser.parse_args()
+
+backend = ObjectId("east", "Common", ObjectKind.POOL, "/Common/checkout-backend")
+listener = ObjectId("east", "Common", ObjectKind.VIRTUAL, "/Common/checkout")
+member = ObjectId("dns", "Common", ObjectKind.DNS_SERVER_VIRTUAL, "/Common/checkout-east")
+dns_pool = ObjectId("dns", "Common", ObjectKind.DNS_POOL, "/Common/checkout-a")
+wide_ip = ObjectId("dns", "Common", ObjectKind.WIDE_IP, "/Common/checkout.example.net")
+destination = Endpoint.parse("192.0.2.10:443")
+members = [Endpoint.parse("192.0.2.20:8443")]
+if args.scf:
+    appliance = Adaptor(driver=drivers.SCF(args.scf), authority="east")
+    virtual = appliance.virtual_server(listener.name)
+    pool = virtual.pool
+    if pool is None:
+        parser.error("the source virtual server needs a default pool")
+    listener, backend = virtual.id, pool.id
+    destination, members = virtual.destination, list(pool.members)
+
+manifest = estate.Manifest(
+    application="checkout",
+    revision="r1",
+    authorities={
+        "east": estate.Authority("ltm", "east-a", ("east-a",)),
+        "dns": estate.Authority("dns", "dns-a", ("dns-a",)),
+    },
+    sites=[estate.Site("east", listener, member)],
+    publication=wide_ip,
+    objects=[
+        estate.DesiredObject(backend, {"members": members}),
+        estate.DesiredObject(listener, {"destination": destination, "pool": backend}, (backend,)),
+        estate.DesiredObject(member, {"destination": destination}, (listener,)),
+        estate.DesiredObject(dns_pool, {"record_type": "A"}, (member,)),
+        estate.DesiredObject(wide_ip, {"record_type": "A"}, (dns_pool,)),
+    ],
+)
+
+target = estate.FixtureBackend(
+    observed=[
+        estate.ObservedObject(obj.id, Observation(ObservationState.VERSIONED_ABSENT, "fixture-baseline"))
+        for obj in manifest.objects
+    ]
+)
+
+deployment = estate.Estate(manifest, target)
+check = deployment.check()
+if not check.ready:
+    raise SystemExit(check.blockers)
+result = deployment.deploy()
+print(result.mode)

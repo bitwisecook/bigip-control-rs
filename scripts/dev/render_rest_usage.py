@@ -75,20 +75,20 @@ def example_programs(path, method):
     )
     arguments = ", ".join(json.dumps(value) for value in parameters)
     go_options = f"    Parameters: []string{{{arguments}}},\n" if parameters else ""
-    python_options = f", parameters=[{arguments}]" if parameters else ""
+    python_options = f", {arguments}" if parameters else ""
     if virtual_list:
         go_options += '    Query: map[string]string{"$select": "name,partition,destination,pool", "$top": "10"},\n'
-        python_options += ', query={"$select": "name,partition,destination,pool", "$top": "10"}'
+        python_options += ', select=("name", "partition", "destination", "pool"), top=10'
     go = go_read(
         "client.InspectREST(context.Background(), bigip.RESTInspection{\n"
         f"    Driver: driver, Method: {json.dumps(method)}, Route: {json.dumps(path)},\n{go_options}"
         "})"
     )
     python = (
-        "import os\nfrom f5orchestrator import drivers, estate\n\n"
-        f"driver = {python_driver()}\n"
-        f"reply = estate.inspect_rest(driver, {json.dumps(method)}, {json.dumps(path)}{python_options})\n"
-        'print(reply["status"], reply["body"])'
+        "import os\nfrom f5orchestrator import adaptor, drivers\n\n"
+        f"appliance = adaptor.Adaptor(driver={python_driver()})\n"
+        f"reply = appliance.rest[{json.dumps(path)}].{method.lower()}({python_options.removeprefix(', ')})\n"
+        "print(reply.status, reply.content)"
     )
     return parameters, virtual_list, {"Tcl": tcl, "Go": go, "Python": python}
 

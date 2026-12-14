@@ -77,6 +77,31 @@ def identity_examples(kind, authority="east"):
     }
 
 
+# Python projects supported fields onto bound objects. Keep the low-level
+# observation API available for callers that need revision or read state.
+PYTHON_OBJECTS = {
+    "virtual": ("virtual_server", ("destination", "pool", "rules")),
+    "pool": ("pool", ("members", "monitor_policy")),
+    "rule": ("rule", ("source",)),
+    "monitor": ("monitor", ("interval", "timeout")),
+}
+
+
+def python_read_program(kind, fields, *, ssh):
+    method, _ = PYTHON_OBJECTS[kind]
+    properties = {
+        "pool": "pool = obj.pool\nprint(pool.path if pool is not None else None)\n",
+        "rule_paths": "print([rule.path for rule in obj.rules])\n",
+    }
+    return (
+        "import os\nfrom f5orchestrator import adaptor, drivers\n\n"
+        f"appliance = adaptor.Adaptor(driver={python_driver(ssh=ssh)})\n"
+        f'obj = appliance.{method}("/Common/example")\n'
+        + "".join(properties.get(field, f"print(obj.{field})\n") for field in fields.split())
+    )
+
+
+
 def read_programs(kind, fields, *, ssh):
     ids = identity_examples(kind)
     field_names = ", ".join(json.dumps(field) for field in fields.split())
@@ -87,10 +112,7 @@ def read_programs(kind, fields, *, ssh):
             f"    Driver: driver, ID: {ids['Go']}, Fields: []string{{{field_names}}},\n"
             "})", ssh=ssh,
         ),
-        "Python": "import os\nfrom f5orchestrator import adaptor, drivers\n\n"
-                  f"client = adaptor.Adaptor(driver={python_driver(ssh=ssh)})\n"
-                  f"object_id = {ids['Python']}\n"
-                  f"print(client.observe(object_id, fields=[{field_names}]))",
+        "Python": python_read_program(kind, fields, ssh=ssh),
     }
 
 
@@ -211,20 +233,53 @@ def render_objects(root, page, language):
              for variant in variants if variant.strip()}
     if kinds != OBJECTS.keys():
         raise ValueError(f"Update managed object reference for {sorted(kinds ^ OBJECTS.keys())}")
-    for kind, (name, authority, fields) in OBJECTS.items():
+    for kind, (name, authority, fields_description) in OBJECTS.items():
         authority_id = {"LTM": "east", "GTM": "dns", "AFM": "firewall", "Advanced WAF": "waf"}[authority]
-        identities = identity_examples(kind, authority_id)
-        body = (
-            f"<p>{escape(fields)}</p><p>Authority type: {authority}.</p>"
-            "<h2>Managed identity</h2>"
-            "<p>Use this object ID in an observation or estate manifest.</p>"
-            + example_block(language, {
-                "Tcl": f"set id [{identities['Tcl']}]\nputs $id",
-                "Go": go_program(f"result := {identities['Go']}"),
-                "Python": "from f5orchestrator import adaptor\n\n"
-                          f"print({identities['Python']})",
-            }[language])
-        )
+        if language == "Python":
+            if kind == "virtual":
+                program = (root / "wrapper/examples/python_observe.py").read_text()
+                inputs = (
+                    "Pass the virtual path as the first argument. For a live read, set BIGIP_HOST, "
+                    "BIGIP_USERNAME and BIGIP_PASSWORD. To use a snapshot, pass --scf and its filename."
+                )
+            elif kind in PYTHON_OBJECTS:
+                _, properties = PYTHON_OBJECTS[kind]
+                fields = " ".join(field for field in properties if kind != "pool" or field != "members")
+                program = python_read_program(kind, fields, ssh=False)
+                inputs = REST_ENV
+            else:
+                lookup = {
+                    "wide_ip": "obj = appliance.wide_ip(sys.argv[2])\n"
+                               "print(obj.path, obj.record_type)\n"
+                               "for pool in obj.pools:\n    print(pool.path, pool.record_type)",
+                    "dns_pool": "obj = appliance.dns_pool(sys.argv[2])\n"
+                                "print(obj.path, obj.record_type, obj.member_names)",
+                }.get(kind,
+                    f"obj = appliance.reference(adaptor.ObjectKind.{kind.upper()}, sys.argv[2])\n"
+                    "print(obj.path, obj.id.kind.value)")
+                program = (
+                    "import sys\nfrom f5orchestrator import adaptor, drivers\n\n"
+                    "appliance = adaptor.Adaptor(driver=drivers.SCF(sys.argv[1]))\n"
+                    + lookup
+                )
+                inputs = "Pass the SCF path and the fully qualified object path as arguments."
+            title = "Read a managed object" if kind in {*PYTHON_OBJECTS, "dns_pool", "wide_ip"} else "Create a managed reference"
+            body = (
+                f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
+                f"<h2>{title}</h2><p>{escape(inputs)}</p>"
+                + example_block(language, program)
+            )
+        else:
+            identities = identity_examples(kind, authority_id)
+            body = (
+                f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
+                "<h2>Managed identity</h2>"
+                "<p>Use this object ID in an observation or estate manifest.</p>"
+                + example_block(language, {
+                    "Tcl": f"set id [{identities['Tcl']}]\nputs $id",
+                    "Go": go_program(f"result := {identities['Go']}"),
+                }[language])
+            )
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html")
     page(
         "objects/index.html", "Managed BIG-IP objects",

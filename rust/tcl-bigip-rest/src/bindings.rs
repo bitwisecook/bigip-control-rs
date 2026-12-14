@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 use crate::{
     application::{Release, Stage},
     estate::{
-        Manifest, Plan,
+        Error as EstateError, Manifest, Plan,
         fixture::{ObservedObject, Rehearsal},
     },
     managed::MonitorPolicy,
@@ -128,9 +128,17 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         "rest_inspect" => native::inspect(input),
         #[cfg(not(target_family = "wasm"))]
         "estate_preview_drivers" => native::preview(input),
-        "estate_rehearse" => {
+        #[cfg(not(target_family = "wasm"))]
+        "estate_deploy" => native::deploy(input),
+        #[cfg(not(target_family = "wasm"))]
+        "estate_check_deployment" => native::check_deployment(input),
+        "estate_deploy_fixture" | "estate_rehearse" => {
             let input: Rehearsal = serde_json::from_value(input).map_err(invalid)?;
             serde_json::to_value(input.run().map_err(invalid)?).map_err(invalid)
+        }
+        "estate_check_fixture" => {
+            let input: Rehearsal = serde_json::from_value(input).map_err(invalid)?;
+            Ok(deployment_check(input.check().map_err(invalid)?))
         }
         "monitor_policy" => {
             let expression: String = serde_json::from_value(input).map_err(invalid)?;
@@ -164,6 +172,17 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
             message: format!("unknown operation {operation}"),
         }),
     }
+}
+
+fn deployment_check(errors: Vec<EstateError>) -> Value {
+    let blockers: Vec<_> = errors
+        .into_iter()
+        .map(|error| match error {
+            EstateError::Blocked { object, reason } => json!({"id": object, "reason": reason}),
+            other => json!({"id": null, "reason": other.to_string()}),
+        })
+        .collect();
+    json!({"ready": blockers.is_empty(), "blockers": blockers})
 }
 
 /// Render the same offline application preview used by the command line.

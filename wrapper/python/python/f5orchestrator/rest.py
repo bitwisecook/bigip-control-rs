@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: MIT
+
+"""Read catalogued REST routes through an existing appliance connection."""
+
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+
+from ._native import ManagedSession, NativeDriverError
+
+QueryValue = str | int | bool
+
+
+@dataclass(frozen=True)
+class Response:
+    """Native HTTP status, repeated headers and bytes."""
+
+    status: int
+    headers: tuple[tuple[str, str], ...]
+    content: bytes
+
+    def json(self) -> object:
+        return json.loads(self.content)
+
+    @property
+    def text(self) -> str:
+        return self.content.decode("utf-8")
+
+
+@dataclass(frozen=True)
+class Route:
+    """A catalogue template with ordered path parameters."""
+
+    _session: ManagedSession = field(repr=False)
+    template: str
+
+    def _inspect(self, method: str, parameters: tuple[str, ...], query: Mapping[str, QueryValue]) -> Response:
+        from .adaptor import DriverError
+
+        pairs = [(key, str(value).lower() if isinstance(value, bool) else str(value))
+                 for key, value in query.items()]
+        try:
+            status, headers, content = self._session.inspect(method, self.template, list(parameters), pairs)
+        except NativeDriverError as error:
+            raise DriverError(*error.args) from error
+        return Response(status, tuple(headers), content)
+
+    def get(
+        self,
+        *parameters: str,
+        select: Sequence[str] = (),
+        top: int | None = None,
+        query: Mapping[str, QueryValue] | None = None,
+    ) -> Response:
+        """Read a route, optionally projecting fields or limiting the first page."""
+        if isinstance(select, str):
+            raise TypeError("select must be a sequence of field names")
+        options = dict(query or {})
+        if select:
+            if "$select" in options:
+                raise ValueError("specify select or $select once")
+            options["$select"] = ",".join(select)
+        if top is not None:
+            if "$top" in options:
+                raise ValueError("specify top or $top once")
+            if type(top) is not int or top <= 0:
+                raise ValueError("top must be a positive integer")
+            options["$top"] = top
+        return self._inspect("GET", parameters, options)
+
+    def head(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> Response:
+        return self._inspect("HEAD", parameters, query or {})
+
+    def options(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> Response:
+        return self._inspect("OPTIONS", parameters, query or {})
+
+
+@dataclass(frozen=True)
+class RestClient:
+    """An index of the native REST routes on a connected adaptor."""
+
+    _session: ManagedSession = field(repr=False)
+
+    def __getitem__(self, template: str) -> Route:
+        return Route(self._session, template)

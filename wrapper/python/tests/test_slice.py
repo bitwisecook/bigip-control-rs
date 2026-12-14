@@ -69,6 +69,46 @@ class AdaptorTests(unittest.TestCase):
             self.assertIsNone(raised.exception.classification)
 
 
+    def test_virtual_properties_and_linked_objects_use_the_adaptor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.scf"
+            path.write_text(SCF)
+            client = adaptor.Adaptor(driver=drivers.SCF(path), authority="east")
+            virtual = client.virtual_server("/Common/App/vs")
+            self.assertEqual(virtual.id.authority, "east")
+            self.assertEqual(virtual.destination.address, IPv6Address("2001:db8::10"))
+            self.assertEqual(virtual.pool.path, "/Common/App/shared")
+            member = virtual.pool.members[1]
+            self.assertEqual(member.address, IPv6Address("2001:db8::21"))
+            self.assertEqual(member.route_domain, 7)
+            self.assertIn("CLIENT_ACCEPTED", virtual.rules[0].source)
+            self.assertIsNone(client.virtual_server("/Common/unset").pool)
+            with self.assertRaises(adaptor.ProjectionUnavailableError):
+                client.virtual_server("/Common/missing").pool.members
+            with self.assertRaises(ValueError):
+                client.virtual_server("relative")
+
+
+    def test_dns_pool_links_are_bound_objects(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "snapshot.scf"
+            path.write_text("""
+gtm pool a /Common/checkout-a {
+    members { /Common/east:/Common/checkout { } }
+}
+gtm wideip a /Common/checkout.example.net {
+    pools { /Common/checkout-a { order 0 } }
+}
+""")
+            client = adaptor.Adaptor(driver=drivers.SCF(path), authority="dns")
+            wide_ip = client.wide_ip("/Common/checkout.example.net")
+            self.assertEqual(wide_ip.record_type, "A")
+            self.assertEqual(wide_ip.pools[0].path, "/Common/checkout-a")
+            self.assertEqual(wide_ip.pools[0].member_names, ("/Common/east:/Common/checkout",))
+            with self.assertRaises(TypeError):
+                _ = client.rest
+
+
 class GraphTests(unittest.TestCase):
     def test_native_addresses_and_pool_reference_sources(self):
         graph = Graph.from_scf(SCF, authority="east")

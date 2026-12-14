@@ -19,6 +19,13 @@ print(graph.virtual_server("/Common/checkout").destination.address)
 
 `invoke` runs in-process and returns a result or error envelope. The typed graph uses Python ipaddress values. FixtureRollout supports promotion and rollback entirely in memory. See the package README for the fixture example.
 
+Use the [managed adaptor](python/adaptor.md#managed-object-handles) for
+bound virtual servers, pools, rules, monitors and DNS objects. The
+[REST route interface](python/reference/adaptor/rest.md) preserves native
+status, headers and body on the same connection.
+
+[How the adaptor, estate and application layers fit together](python/layers.md)
+
 ## Reference manuals
 
 - [iControl REST routes and methods](python-reference/rest/index.html)
@@ -27,6 +34,7 @@ print(graph.virtual_server("/Common/checkout").destination.address)
 - [Adaptor and drivers](python/reference/adaptor/index.md)
 - [Estate previews and transactions](python/reference/estate/index.md)
 - [Application releases](python/reference/application/index.md)
+- [iRule replay and disassembly](python/profiling.md)
 
 ## `invoke(operation: str, input_data: object) -> dict[str, object]`
 
