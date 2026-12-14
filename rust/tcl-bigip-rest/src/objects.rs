@@ -14,7 +14,7 @@ use crate::{
 /// Object kinds with a native resource endpoint.
 ///
 /// The CLI builds both subcommands'
-/// `value_parser` from [`OBJECT_KINDS`], and [`kind_to_endpoint`] resolves
+/// `value_parser` from [`OBJECT_KINDS`], and `kind_to_endpoint` resolves
 /// against these rows. The set used to be written out three times — twice in
 /// clap and once in the match plus its error string — and the copies had
 /// drifted: clap allowed four kinds while the three monitor and data-group
