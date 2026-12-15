@@ -5,6 +5,7 @@ require "json"
 require "open3"
 require_relative "bigip/types"
 require_relative "bigip/estate"
+require_relative "bigip/archive"
 require_relative "bigip/rest"
 
 # BIG-IP management operations.
@@ -41,14 +42,17 @@ module BigIP
 
     # Parse a tmsh monitor expression into a MonitorPolicy.
     def monitor_policy(expression)
-      fields = invoke("monitor_policy", expression)
-      monitors = fields.fetch("monitors", []).map { |path| ObjectPath.new(path) }
-      MonitorPolicy.new(mode: fields.fetch("mode").to_sym, minimum: fields["minimum"], monitors: monitors)
+      MonitorPolicy.from_projection(invoke("monitor_policy", expression))
     end
 
     # Bind an on-disk fixture. Set reject_publication to exercise rollback.
     def estate_fixture(path, reject_publication: false)
       EstateFixture.new(self, path, reject_publication: reject_publication)
+    end
+
+    # Bind read-only objects to a saved SCF, UCS or QKView.
+    def archive(path, format:, authority: "snapshot", passphrase: nil)
+      ArchiveAdaptor.new(self, path, format: format, authority: authority, passphrase: passphrase)
     end
 
     # Bind a read-only iControl REST driver.

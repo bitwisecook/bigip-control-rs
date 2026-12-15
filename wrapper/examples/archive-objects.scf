@@ -25,3 +25,9 @@ gtm pool a /Tenant/App/dns {
 gtm wideip a /Tenant/App/checkout.example.test {
     pools { /Tenant/App/dns { } }
 }
+ltm pool /Tenant/App/unresolved {
+    members {
+        /Tenant/App/resolved:8443 { address 192.0.2.31 }
+        /Tenant/App/unknown:8443 { }
+    }
+}

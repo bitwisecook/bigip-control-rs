@@ -64,6 +64,12 @@ module BigIP
     # The monitored ObjectPath values in expression order.
     attr_reader :monitors
 
+    # Decode the shared monitor policy projection.
+    def self.from_projection(fields)
+      monitors = fields.fetch("monitors", []).map { |path| ObjectPath.new(path) }
+      new(mode: fields.fetch("mode").to_sym, minimum: fields["minimum"], monitors: monitors)
+    end
+
     def initialize(mode:, minimum:, monitors:)
       @mode = mode
       @minimum = minimum

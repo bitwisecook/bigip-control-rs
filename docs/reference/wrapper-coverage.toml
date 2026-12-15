@@ -567,3 +567,11 @@ symbol = "ArchiveReader and BrowserClient.archive"
 manual = "wasm-api/index.html#read-a-topology-snapshot"
 example = "wrapper/examples/wasm/archive.mjs"
 test = "wrapper/wasm/test/archive.mjs"
+
+[[proof]]
+language = "ruby"
+group = "archive_topology"
+symbol = "BigIP::ArchiveAdaptor and managed objects"
+manual = "ruby-api/index.html#label-Read+a+topology+snapshot"
+example = "wrapper/examples/ruby_archive.rb"
+test = "wrapper/ruby/test/archive_fixture_test.rb"

@@ -307,6 +307,8 @@ def ruby_package(package, scratch, env):
     installed = dict(env, GEM_HOME=str(home), GEM_PATH=str(home))
     assert_response(run("ruby", "-e", code, capture=True, input=REQUEST, env=installed))
     run("ruby", WRAPPER / "ruby/test/types_test.rb", env=installed)
+    run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "ruby",
+        WRAPPER / "ruby/test/archive_fixture_test.rb", env=installed)
     run("ruby", WRAPPER / "ruby/test/estate_test.rb",
         ROOT / "docs/design/f5/examples/checkout-rehearsal.json", env=installed)
 
