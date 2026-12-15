@@ -70,3 +70,6 @@ image = "wrapper/examples/c-canary.svg"
 [checkout_canary.examples.cpp]
 caption = "C++ · bigip::plan_release, ReleasePlan and TrafficAllocation"
 image = "wrapper/examples/cpp-canary.svg"
+[checkout_canary.examples.java]
+caption = "Java · Application.plan, ReleasePlan.stages and TrafficAllocation.after"
+image = "wrapper/examples/java-canary.svg"

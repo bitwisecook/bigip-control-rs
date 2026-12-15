@@ -236,14 +236,21 @@ def java_package(package, scratch, env):
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
                  WRAPPER / "examples/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
-    run("javac", "--release", "17", "-cp", jar, "-d", example,
+    run("javac", "--release", "17", "-encoding", "UTF-8", "-cp", jar, "-d", example,
         WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
+        WRAPPER / "examples/BigipRollout.java", WRAPPER / "java/test/RolloutTest.java",
         WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java",
         WRAPPER / "examples/BigipRestTarget.java", WRAPPER / "examples/BigipRuleTiming.java",
         WRAPPER / "examples/BigipSampleTiming.java", WRAPPER / "examples/BigipSampleConnections.java")
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
+    run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "RolloutTest",
+        ROOT / "docs/design/f5/examples/checkout-two-site-release.json", env=env)
+    run(sys.executable, ROOT / "scripts/dev/test_native_rollout.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipRollout", env=env)
     run(sys.executable, ROOT / "scripts/dev/test_rest_target.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipRestTarget", env=env)

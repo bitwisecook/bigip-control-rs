@@ -54,7 +54,7 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm", "wrapper/rendered/wasm-reference"),
 }
 EXAMPLE_FILES = {
-    "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipInspectRest.java", "wrapper/examples/BigipRestTarget.java",
+    "java": ("wrapper/examples/BigipRollout.java", "wrapper/examples/java-canary.svg", "wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipInspectRest.java", "wrapper/examples/BigipRestTarget.java",
              "wrapper/examples/BigipRuleTiming.java", "wrapper/examples/BigipSampleTiming.java", "wrapper/examples/BigipSampleConnections.java", "wrapper/examples/BigipPoolMembers.java", "wrapper/examples/BigipMonitorTiming.java", "wrapper/examples/BigipVirtualConfiguration.java", "wrapper/examples/rule-timing.json",
              "wrapper/examples/archive-objects.scf"),
     "c": ("wrapper/examples/c_rollout.c", "wrapper/examples/c-canary.svg", "wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/c_rest.c", "wrapper/examples/c_inspect_rest.c", "wrapper/examples/c_rest_target.c", "wrapper/examples/archive-objects.scf",

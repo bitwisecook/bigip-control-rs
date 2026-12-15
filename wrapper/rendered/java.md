@@ -143,6 +143,17 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 <!-- example: source wrapper/examples/BigipVirtualConfiguration.java -->
 
+## Plan a two-site canary
+
+![Java plans an east canary before promotion at both sites.](../examples/java-canary.svg)
+
+Extract the Java SDK. The [native application reference](../../java-api/org/tcllsp/bigip/Application.html#plan(java.nio.file.Path))
+shows how to run this program against the checkout release fixture. The
+plan contains immutable Java records for stages, object identities,
+prerequisites and traffic weights.
+
+<!-- example: source wrapper/examples/BigipRollout.java -->
+
 ## Inspect a catalogue route
 
 [Browse iControl REST routes and their methods](java-reference/rest/index.html)

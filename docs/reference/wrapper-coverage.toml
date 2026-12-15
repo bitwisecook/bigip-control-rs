@@ -705,6 +705,16 @@ scenario = "multi-device"
 site_diagram = ["wrapper/examples/cpp-canary.svg"]
 
 [[proof]]
+language = "java"
+items = ["operation:application_plan"]
+symbol = "Application.plan"
+manual = "java-api/org/tcllsp/bigip/Application.html#plan(java.nio.file.Path)"
+example = "wrapper/examples/BigipRollout.java"
+test = "scripts/dev/test_native_rollout.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/java-canary.svg"]
+
+[[proof]]
 language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"
