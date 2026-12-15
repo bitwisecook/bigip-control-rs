@@ -2,6 +2,14 @@
 
 [Python manual](../python.md) · [Profiling inputs and output](../../layers/profiling.md)
 
+## Decode a saved timing response
+
+Run `python wrapper/examples/python_timing.py /Common/checkout wrapper/examples/rule-timing.json`
+with the Python package installed. The output gives the event, execution count,
+minimum cycles and abort count. A dash means the counter was absent.
+
+<!-- example: source wrapper/examples/python_timing.py -->
+
 Replay takes a `Capture` with the virtual, iRule, event and log records.
 Frames, opcode occurrences and stack counts are Python objects. Counters
 are Python integers. The timestamps provide ordering information.

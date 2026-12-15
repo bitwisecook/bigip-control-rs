@@ -22,6 +22,7 @@ namespace eval ::bigip {
         ingress {listener object_id blue object_id green object_id}
         rollout {strategy text stages {list {map uint}}}
         release {topology manifest blue_revision text green_revision text ingress {map ingress} rollout rollout}
+        timing {rule text document text}
         replay {virtual_path text rule text event text records text newest_first bool}
         record {code_hex text source_hex text command_count uint literal_hex {list text} command_map_hex text command_map_offsets {list uint}}
     }
@@ -439,6 +440,10 @@ oo::class create ::bigip::Application {
 
 oo::class create ::bigip::Profiler {
     superclass ::bigip::Layer
+
+    method parse_timing {rule document} {
+        my own ::bigip::RuleTiming [my call profile_timing_decode timing [dict create rule $rule document $document]]
+    }
 
     method replay {capture} {
         return [my result $capture Replay [my call profile_replay replay $capture]]

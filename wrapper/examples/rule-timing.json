@@ -1,0 +1,21 @@
+{
+  "kind": "tm:ltm:rule:rulestats",
+  "generation": 12,
+  "entries": {
+    "sample": {
+      "nestedStats": {
+        "kind": "tm:ltm:rule:rulestats",
+        "entries": {
+          "tmName": {"description": "/Common/checkout"},
+          "eventType": {"description": "HTTP_REQUEST"},
+          "priority": {"value": 500},
+          "totalExecutions": {"value": 9007199254740993},
+          "failures": {"value": 0},
+          "minCycles": {"value": 0},
+          "avgCycles": {"value": 18},
+          "maxCycles": {"value": 41}
+        }
+      }
+    }
+  }
+}

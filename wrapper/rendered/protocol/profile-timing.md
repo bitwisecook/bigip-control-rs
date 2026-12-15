@@ -1,0 +1,21 @@
+# Decode a saved rule timing response
+
+Send `profile_timing_decode` with two input fields. `rule` is the qualified
+rule path. `document` is the original JSON body text from that rule's stats
+endpoint. Pass the original text so the host JSON decoder cannot round a
+large counter before Rust sees it.
+
+The result has a rule `path`, an optional `generation`, a list of event
+rows and a `warning` field that is null for a saved body. Rows are ordered
+by event name and priority. Each row has optional execution, failure,
+abort and cycle counters. Counters are decimal strings on the wire, and
+the native APIs expose the host language's integer type. Missing counters
+are null. A reported minimum of zero is preserved as zero.
+
+Each timing row reports aggregate measurements for an event handler.
+The decoder requires a rule stats response and checks that every row
+belongs to the requested rule. Duplicate event and priority pairs and
+malformed responses produce `invalid_request`.
+
+[Sample stats body](../../examples/rule-timing.json) · [Python example](../python/profiling.md)
+· [Go example](../go.md#decode-a-saved-timing-response) · [Tcl example](../tcl-reference/profiler.md#decode-a-saved-timing-response)

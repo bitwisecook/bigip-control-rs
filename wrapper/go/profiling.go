@@ -7,8 +7,44 @@ import (
 	"context"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"sort"
+	"unicode/utf8"
 )
+
+// EventTiming holds optional counts and CPU cycles for one event and priority.
+type EventTiming struct {
+	Event      string  `json:"event"`
+	Priority   *uint64 `json:"priority,string"`
+	Executions *uint64 `json:"executions,string"`
+	Failures   *uint64 `json:"failures,string"`
+	Aborts     *uint64 `json:"aborts,string"`
+	MinCycles  *uint64 `json:"min_cycles,string"`
+	AvgCycles  *uint64 `json:"avg_cycles,string"`
+	MaxCycles  *uint64 `json:"max_cycles,string"`
+}
+
+// RuleTiming holds the counters in a saved rule stats response.
+type RuleTiming struct {
+	Path       string        `json:"path"`
+	Generation *uint64       `json:"generation,string"`
+	Events     []EventTiming `json:"events"`
+}
+
+// ParseRuleTiming reads saved JSON without opening a connection.
+// Pass the original document to preserve full 64-bit counts.
+func (client Client) ParseRuleTiming(ctx context.Context, rule string, document []byte) (RuleTiming, error) {
+	if !utf8.Valid(document) {
+		return RuleTiming{}, errors.New("rule timing document must be UTF-8")
+	}
+	input := struct {
+		Rule     string `json:"rule"`
+		Document string `json:"document"`
+	}{rule, string(document)}
+	var result RuleTiming
+	err := client.Invoke(ctx, "profile_timing_decode", input, &result)
+	return result, err
+}
 
 // ReplayInput selects an event and supplies captured profiler records.
 type ReplayInput struct {

@@ -79,9 +79,19 @@ The generic Invoke method accepts the input shapes in the parent README. Pass a 
 | `PlanApplication` | `Release` to `ApplicationPlan` and typed allocations. |
 | `ReplayProfile` | `ReplayInput` to replay frames and counters. |
 | `DisassembleProfile` | `BytecodeRecord` to instructions, source ranges and control flow. |
+| `ParseRuleTiming` | Saved rule stats body to `RuleTiming` with optional `uint64` counters. |
 
 Use `go doc -all` for type fields and enum constants, or read the
 [planning types](../go/planning.go) and [profiling types](../go/profiling.go).
+
+## Decode a saved timing response
+
+Put `bigip-control-bridge` on PATH. From `wrapper/examples/go`, run
+`go run ./timing /Common/checkout ../rule-timing.json`. The output gives
+the event, execution count, minimum cycles and abort count. A dash means
+the counter was absent.
+
+<!-- example: source wrapper/examples/go/timing/main.go -->
 Counters are `uint64`; nullable counters and source ranges use pointers.
 
 ## Read a pool monitor policy

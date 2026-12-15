@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Replay captured iRule events and decode deployed bytecode."""
+"""Read saved iRule timing counters, replay events and decode deployed bytecode."""
 
 from bisect import bisect_left
 from dataclasses import asdict, dataclass
@@ -90,6 +90,50 @@ class Replay:
 
 def _counter(raw: str | None) -> int | None:
     return int(raw) if raw is not None else None
+
+
+@dataclass(frozen=True)
+class EventTiming:
+    """Optional execution counts and CPU cycles for one event and priority."""
+
+    event: str
+    priority: int | None
+    executions: int | None
+    failures: int | None
+    aborts: int | None
+    min_cycles: int | None
+    avg_cycles: int | None
+    max_cycles: int | None
+
+
+@dataclass(frozen=True)
+class RuleTiming:
+    """Counters from one saved rule stats response."""
+
+    path: str
+    generation: int | None
+    events: tuple[EventTiming, ...]
+
+
+def parse_timing(rule: str, document: str) -> RuleTiming:
+    """Decode saved rule stats JSON without a connection.
+
+    Pass the original JSON text. Counters are native integers and missing
+    values are None. Cycle counters describe the entire event handler.
+    """
+    result = request("profile_timing_decode", {"rule": rule, "document": document})
+    return RuleTiming(
+        path=result["path"],
+        generation=_counter(result["generation"]),
+        events=tuple(
+            EventTiming(
+                row["event"], _counter(row["priority"]), _counter(row["executions"]),
+                _counter(row["failures"]), _counter(row["aborts"]), _counter(row["min_cycles"]),
+                _counter(row["avg_cycles"]), _counter(row["max_cycles"]),
+            )
+            for row in result["events"]
+        ),
+    )
 
 
 def replay(capture: Capture) -> Replay:

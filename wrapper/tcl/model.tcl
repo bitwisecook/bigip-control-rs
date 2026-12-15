@@ -147,6 +147,7 @@ oo::class create ::bigip::Record {
         if {$shape eq "-"} {return $value}
         if {$shape eq "?"} {return [expr {$value eq "null" ? {} : $value}]}
         if {$value in {{} null}} {return {}}
+        if {$shape eq "counter"} {return [expr {$value + 0}]}
         if {![dict exists $cache $name]} {
             dict set cache $name [my wrap $shape $value]
         }
@@ -195,6 +196,9 @@ foreach {name fields} {
     ReleaseStage {stage - promotion - estate_revision - allocations {map TrafficAllocation} steps {list PlannedChange}}
     TrafficAllocation {ingress ObjectId before {list WeightedTarget} after {list WeightedTarget}}
     WeightedTarget {target ObjectId basis_points -}
+    RuleTiming {path - generation counter events {list EventTiming}}
+    EventTiming {event - priority counter executions counter failures counter aborts counter
+                 min_cycles counter avg_cycles counter max_cycles counter}
     Capture {virtual_path - rule - event - records - newest_first -}
     BytecodeRecord {code_hex - source_hex - command_count - literal_hex - command_map_hex - command_map_offsets -}
     Replay {frames {list Frame} instructions {list OpcodeOccurrence} command_stacks {list StackCount}

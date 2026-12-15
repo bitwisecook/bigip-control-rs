@@ -24,7 +24,7 @@ use crate::{
         fixture::{ObservedObject, Rehearsal},
     },
     managed::{Address, Destination, MonitorPolicy},
-    profile::{RecordOrder, ReplayScope, disassemble, replay},
+    profile::{RecordOrder, ReplayScope, disassemble, parse_rule_timing, replay},
 };
 
 #[cfg(not(target_family = "wasm"))]
@@ -59,6 +59,13 @@ struct ReplayInput {
     records: String,
     #[serde(default)]
     newest_first: bool,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TimingInput {
+    rule: String,
+    document: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -169,6 +176,11 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
                 value => crate::profile::disassemble_value(value),
             };
             serde_json::to_value(output.map_err(invalid)?).map_err(invalid)
+        }
+        "profile_timing_decode" => {
+            let input: TimingInput = serde_json::from_value(input).map_err(invalid)?;
+            let timing = parse_rule_timing(&input.rule, &input.document).map_err(invalid)?;
+            serde_json::to_value(timing).map_err(invalid)
         }
         _ => Err(Failure {
             code: "unknown_operation",

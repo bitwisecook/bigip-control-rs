@@ -56,6 +56,10 @@ jobs:
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rest_catalogue_fixture
           python scripts/dev/test_rest_catalogue.py -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_fixture"
+      - name: Check native Rust saved rule timing
+        run: |
+          cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing
+          python scripts/dev/test_rule_timing.py -- "$CARGO_TARGET_DIR/debug/examples/rule_timing"
       - name: Check native Rust tmsh observations
         run: |
           cargo clippy --locked -p tcl-bigip-rest --features ssh --example tmsh_topology -- -D warnings
@@ -167,6 +171,7 @@ jobs:
           export PYTHONPATH="$PWD/wrapper/python/python"
           for interpreter in "$PYTHON_MIN" "$PYTHON_MAX"; do
             python scripts/dev/test_rest_catalogue.py -- "$interpreter" wrapper/python/tests/rest_catalogue_fixture.py
+            python scripts/dev/test_rule_timing.py -- "$interpreter" wrapper/examples/python_timing.py
           done
       - name: Install Tcl SDKs and Tcllib
         run: bash scripts/dev/install-tcl-ci.sh --test-91
@@ -179,6 +184,7 @@ jobs:
             python scripts/dev/test_rest_fixture.py -- "$shell" scripts/dev/test-rest-fixture.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rest_target.py -- "$shell" wrapper/examples/tcl_rest_target.tcl
             python scripts/dev/test_rest_catalogue.py -- "$shell" scripts/dev/test-rest-catalogue.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rule_timing.py -- "$shell" wrapper/examples/tcl_timing.tcl
             python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$shell" scripts/dev/test-tmsh-fixture.tcl
             python scripts/dev/test_archive_fixture.py -- "$shell" wrapper/examples/tcl_archive.tcl
           done
@@ -189,6 +195,8 @@ jobs:
           (cd wrapper/go && python ../../scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- go test -run '^TestManagedTmshFixture$' -v)
           cd wrapper/examples/go
           python ../../../scripts/dev/test_rest_target.py -- go run ./rest-target
+          python ../../../scripts/dev/test_rule_timing.py -- go run ./timing
+          python ../../../scripts/dev/test_rule_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./timing
           python ../../../scripts/dev/test_archive_fixture.py -- go run ./archive
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:

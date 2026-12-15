@@ -166,6 +166,11 @@ Use [method replay] with a [cmd ::bigip::Capture] and [method disassemble]
 with a [cmd ::bigip::BytecodeRecord]. Replay exposes frame objects, opcode
 occurrences and stack counts. Disassembly exposes instruction objects,
 their optional source ranges, and the control flow blocks and edges.
+Use [method parse_timing] [arg rule] [arg document] with a qualified rule
+path and the original JSON body of a saved rule stats response. The
+[cmd ::bigip::RuleTiming] result contains [method events], each an
+[cmd ::bigip::EventTiming] with integer event counters. A missing value
+is the empty Tcl value and a reported zero stays zero.
 [list_end]
 [section {Ownership and compatibility}]
 A client owns the handles it returns. A record owns any children it creates

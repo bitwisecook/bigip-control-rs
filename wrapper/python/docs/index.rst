@@ -242,6 +242,15 @@ Application rollouts
 iRule profiling
 ~~~~~~~~~~~~~~~
 
+Pass the original UTF-8 stats response body and the rule path to
+:func:`f5orchestrator.profile.parse_timing`. This offline example accepts
+the rule path and a JSON filename. The values it prints are the event,
+execution count, minimum cycles and abort count. A missing counter prints
+as a dash.
+
+.. literalinclude:: examples/python_timing.py
+   :language: python
+
 .. autosummary::
    :toctree: api
    :nosignatures:
@@ -260,5 +269,8 @@ iRule profiling
    f5orchestrator.profile.ControlFlow
    f5orchestrator.profile.Disassembly
    f5orchestrator.profile.Replay
+   f5orchestrator.profile.EventTiming
+   f5orchestrator.profile.RuleTiming
+   f5orchestrator.profile.parse_timing
    f5orchestrator.profile.replay
    f5orchestrator.profile.disassemble

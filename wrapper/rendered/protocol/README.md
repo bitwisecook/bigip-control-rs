@@ -11,6 +11,7 @@ requests to 16 MiB, including the envelope.
 - [Application plan](application-plan.md)
 - [Profile replay](profile-replay.md)
 - [Profile disassembly](profile-disassemble.md)
+- [Rule timing](profile-timing.md)
 - [Errors](#errors)
 
 ## Response

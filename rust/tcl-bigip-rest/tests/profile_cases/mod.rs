@@ -6,7 +6,10 @@ use std::time::Duration;
 use serde_json::Value;
 use tcl_bigip_rest::{
     api::{Api, DeviceIdentity},
-    profile::{Counter, RecordOrder, ReplayScope, TimingSample, replay},
+    profile::{
+        Counter, RecordOrder, ReplayScope, TimingDecodeError, TimingSample, parse_rule_timing,
+        replay,
+    },
 };
 
 use super::{Script, Step, answered};
@@ -31,6 +34,24 @@ fn evidence(kind: &str, index: usize) -> Value {
         .filter(|row| row.get("kind").and_then(Value::as_str) == Some(kind))
         .nth(index)
         .unwrap()
+}
+
+#[test]
+fn saved_timing_rejects_malformed_and_ambiguous_documents() {
+    let before = evidence("tm:ltm:rule:rulestats", 0);
+    assert!(parse_rule_timing(RULE, &before.to_string()).is_ok());
+    assert!(matches!(
+        parse_rule_timing(RULE, "{"),
+        Err(TimingDecodeError::Json(_))
+    ));
+    let mut duplicated = before;
+    let entries = duplicated["entries"].as_object_mut().unwrap();
+    let repeated = entries.values().next().unwrap().clone();
+    entries.insert("duplicate".into(), repeated);
+    assert!(matches!(
+        parse_rule_timing(RULE, &duplicated.to_string()),
+        Err(TimingDecodeError::Shape(_))
+    ));
 }
 
 #[test]

@@ -145,6 +145,38 @@ example = "rust/tcl-bigip-rest/examples/layers.rs"
 test = "rust/tcl-bigip-rest/tests/profile_cases/mod.rs"
 
 [[proof]]
+language = "rust"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "profile::parse_rule_timing"
+manual = "rustdoc/tcl_bigip_rest/profile/fn.parse_rule_timing.html"
+example = "rust/tcl-bigip-rest/examples/rule_timing.rs"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
+language = "python"
+items = ["operation:profile_timing_decode"]
+symbol = "f5orchestrator.profile.parse_timing"
+manual = "python-api/api/f5orchestrator.profile.parse_timing.html#f5orchestrator.profile.parse_timing"
+example = "wrapper/examples/python_timing.py"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
+language = "go"
+items = ["operation:profile_timing_decode"]
+symbol = "Client.ParseRuleTiming"
+manual = "go-api/Client.html#ParseRuleTiming"
+example = "wrapper/examples/go/timing/main.go"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:profile_timing_decode"]
+symbol = "Profiler parse_timing"
+manual = "tcl-api/Profiler.html#parse_timing"
+example = "wrapper/examples/tcl_timing.tcl"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
 language = "go"
 items = ["operation:endpoint_parse"]
 symbol = "Client.ParseEndpoint"

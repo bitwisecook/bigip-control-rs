@@ -6,6 +6,19 @@ Create a client with `::bigip::Profiler new ?bridge?`.
 
 - `$profiler replay capture` takes the virtual path, iRule, event and profiler log records. See the [replay input and output](../protocol/profile-replay.md).
 - `$profiler disassemble record` takes a bytecode record and returns instructions and source ranges. See the [disassembly input and output](../protocol/profile-disassemble.md).
+- `$profiler parse_timing rule document` decodes the JSON body of a saved
+  rule stats response. Event timing rows expose Tcl integers with an empty
+  value for each missing counter.
+
+## Decode a saved timing response
+
+Run `tclsh wrapper/examples/tcl_timing.tcl /Common/checkout wrapper/examples/rule-timing.json`
+with the native package on `TCLLIBPATH`. The output gives the event, execution
+count, minimum cycles and abort count. A dash means the counter was absent.
+
+<!-- example: source wrapper/examples/tcl_timing.tcl -->
+
+## Replay a profile log
 
 Pass the virtual path, iRule path, event and a profiler log file as four arguments.
 

@@ -92,6 +92,15 @@ property can be handled independently of other confirmed properties.
 
 <!-- example: source rust/tcl-bigip-rest/examples/tmsh_topology.rs -->
 
+## Decode a saved timing response
+
+From the checkout root, run
+`cargo run -p tcl-bigip-rest --example rule_timing -- /Common/checkout wrapper/examples/rule-timing.json`.
+The output gives the event, execution count, minimum cycles and abort count.
+A dash means the counter was absent.
+
+<!-- example: source rust/tcl-bigip-rest/examples/rule_timing.rs -->
+
 ## Audit catalogue requests
 
 Run `make rest-request-report` to exercise each recorded GET, HEAD and

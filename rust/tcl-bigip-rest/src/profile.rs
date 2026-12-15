@@ -13,17 +13,16 @@ pub use replay::{
     Frame, Occurrence, OpcodeOccurrence, RecordOrder, Replay, ReplayScope, StackCount, replay,
 };
 
+use std::collections::BTreeSet;
 #[cfg(not(target_family = "wasm"))]
-use std::{collections::BTreeSet, time::Duration};
+use std::time::Duration;
 
 use serde::Serialize;
-#[cfg(not(target_family = "wasm"))]
 use serde_json::Value;
 
 #[cfg(not(target_family = "wasm"))]
 use crate::api::DeviceIdentity;
 
-#[cfg(not(target_family = "wasm"))]
 pub(crate) const RULE_STATS_KIND: &str = "tm:ltm:rule:rulestats";
 #[cfg(not(target_family = "wasm"))]
 pub(crate) const CONNECTION_STATS_KIND: &str = "tm:sys:connection:connectionstats";
@@ -141,12 +140,34 @@ pub struct ConnectionLeg {
     pub packets_out: Option<Counter>,
 }
 
-#[cfg(not(target_family = "wasm"))]
+/// A saved rule timing response could not be decoded.
+#[derive(Debug, thiserror::Error)]
+pub enum TimingDecodeError {
+    #[error("invalid rule timing JSON: {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("unexpected rule timing response for {0}")]
+    Shape(String),
+}
+
+/// Read the JSON body of a saved rule stats response without a connection.
+///
+/// Counters are cycles or counts, and each row belongs to one event and priority.
+///
+/// # Errors
+/// Rejects invalid JSON, unrelated stats and ambiguous event rows.
+pub fn parse_rule_timing(rule: &str, document: &str) -> Result<RuleTiming, TimingDecodeError> {
+    let body = serde_json::from_str(document)?;
+    decode_timing(&body, rule, None).ok_or_else(|| TimingDecodeError::Shape(rule.into()))
+}
+
 pub(crate) fn decode_timing(
     body: &Value,
     rule: &str,
     warning: Option<String>,
 ) -> Option<RuleTiming> {
+    if body.get("kind")?.as_str()? != RULE_STATS_KIND {
+        return None;
+    }
     let mut keys = BTreeSet::new();
     let mut events = Vec::new();
     for row in body.get("entries")?.as_object()?.values() {
@@ -243,12 +264,10 @@ fn leg(fields: &Value, prefix: &str) -> ConnectionLeg {
     }
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn description<'a>(fields: &'a Value, key: &str) -> Option<&'a str> {
     fields.get(key)?.get("description")?.as_str()
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn counter(fields: &Value, key: &str) -> Option<Counter> {
     fields.get(key)?.get("value")?.as_u64().map(Counter)
 }
