@@ -1037,3 +1037,27 @@ symbol = "BigIP::Client#rest_request_target"
 manual = "ruby-api/index.html#label-Preview+a+REST+request+target"
 example = "wrapper/examples/ruby_rest_target.rb"
 test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "c"
+items = ["operation:rest_bind"]
+symbol = "bigip_rest_request_target"
+manual = "c-family-api/c_rest_target_example.html"
+example = "wrapper/examples/c_rest_target.c"
+test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "cpp"
+items = ["operation:rest_bind"]
+symbol = "bigip::rest_request_target"
+manual = "c-family-api/cpp_rest_target_example.html"
+example = "wrapper/examples/cpp_rest_target.cpp"
+test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "java"
+items = ["operation:rest_bind"]
+symbol = "ReadSession.restRequestTarget"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map)"
+example = "wrapper/examples/BigipRestTarget.java"
+test = "scripts/dev/test_rest_target.py"

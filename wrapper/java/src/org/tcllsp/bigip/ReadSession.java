@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /** A read-only native management session. Use try-with-resources to release it. */
 public final class ReadSession implements AutoCloseable {
@@ -161,18 +162,11 @@ public final class ReadSession implements AutoCloseable {
     public RestResponse inspect(RestMethod method, String route, List<String> parameters,
                                 Map<String, String> query) throws IOException {
         Objects.requireNonNull(method, "method");
-        byte[] template = NativeText.encode(route, "route template");
-        var keys = parameters.stream().map(value -> NativeText.encode(value, "route parameter"))
-            .toArray(byte[][]::new);
-        var entries = new byte[Math.multiplyExact(query.size(), 2)][];
-        int i = 0;
-        for (var entry : query.entrySet()) {
-            entries[i++] = NativeText.encode(entry.getKey(), "query name");
-            entries[i++] = NativeText.encode(entry.getValue(), "query value");
-        }
+        var arguments = encodeRequest(route, parameters, query);
         synchronized (handle) {
             if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
-            long response = Archive.Native.inspectRest(handle.pointer, method.code, template, keys, entries);
+            long response = Archive.Native.inspectRest(handle.pointer, method.code,
+                arguments.template(), arguments.keys(), arguments.query());
             try {
                 return new RestResponse(Archive.Native.restStatus(response),
                     Archive.Native.restHeaders(response), Archive.Native.restBody(response));
@@ -180,6 +174,46 @@ public final class ReadSession implements AutoCloseable {
                 Archive.Native.freeRest(response);
             }
         }
+    }
+
+    /**
+     * Bind a v21 template and query to an encoded target without a connection.
+     * Save the complete example as {@code BigipRestTarget.java} and run
+     * it with the native library on {@code java.library.path}.
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipRestTarget.java /Common/app/pool
+     * }</pre>
+     *
+     * {@snippet file="BigipRestTarget.java"}
+     *
+     * @param route v21 catalogue route template
+     * @param parameters unescaped template parameters in path order
+     * @param query unescaped query keys and values
+     * @return the encoded origin-relative request target
+     * @throws IOException if the template or parameters cannot be bound
+     */
+    public static String restRequestTarget(String route, List<String> parameters,
+                                           Map<String, String> query) throws IOException {
+        var arguments = encodeRequest(route, parameters, query);
+        return NativeText.decode(Archive.Native.restRequestTarget(
+            arguments.template(), arguments.keys(), arguments.query()));
+    }
+
+    private record RequestArguments(byte[] template, byte[][] keys, byte[][] query) {}
+
+    private static RequestArguments encodeRequest(String route, List<String> parameters,
+                                                   Map<String, String> query) {
+        byte[] template = NativeText.encode(route, "route template");
+        var keys = parameters.stream().map(value -> NativeText.encode(value, "route parameter"))
+            .toArray(byte[][]::new);
+        var entries = new byte[Math.multiplyExact(query.size(), 2)][];
+        int i = 0;
+        for (var entry : new TreeMap<>(query).entrySet()) {
+            entries[i++] = NativeText.encode(entry.getKey(), "query name");
+            entries[i++] = NativeText.encode(entry.getValue(), "query value");
+        }
+        return new RequestArguments(template, keys, entries);
     }
 
     /**

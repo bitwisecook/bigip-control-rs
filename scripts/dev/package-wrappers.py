@@ -158,6 +158,11 @@ def c_package(package, scratch, env):
         shutil.copy(WRAPPER / "examples" / source, examples)
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+    for compiler, source in (("cc", "c_rest_target.c"), ("c++", "cpp_rest_target.cpp")):
+        shutil.copy(WRAPPER / "examples" / source, examples)
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+        run(sys.executable, ROOT / "scripts/dev/test_rest_target.py", "--", binary, env=env)
     binary.unlink()
     shutil.rmtree(examples)
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
@@ -220,10 +225,15 @@ def java_package(package, scratch, env):
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
     run("javac", "--release", "17", "-cp", jar, "-d", example,
         WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
-        WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java")
+        WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java",
+        WRAPPER / "examples/BigipRestTarget.java")
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
+    run(sys.executable, ROOT / "scripts/dev/test_rest_target.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipRestTarget", env=env)
+
 
 
 def npm_package(package, scratch, env, wasm=False):

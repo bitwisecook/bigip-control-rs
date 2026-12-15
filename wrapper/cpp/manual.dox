@@ -22,7 +22,7 @@
  *
  * Run doxygen c/Doxyfile from the binding directory to generate this manual.
  * See @ref cpp_endpoint_example, @ref cpp_archive_example and @ref cpp_tmsh_example for the native typed API.
- * See @ref cpp_rest_example for HTTP inspection.
+ * See @ref cpp_rest_example for HTTP inspection and @ref cpp_rest_target_example to preview a route.
  */
 
 /**
@@ -99,4 +99,19 @@
  * Each response retains the HTTP status, repeated header entries and bytes.
  *
  * @include cpp_rest.cpp
+ */
+
+/**
+ * @page cpp_rest_target_example Preview a REST request target in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as rest_target.cpp.
+ * The program binds the pool and member keys and query values without
+ * an appliance connection. Pass an optional qualified pool path.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rest_target.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rest-target
+ * ./rest-target /Common/app/pool
+ * @endcode
+ *
+ * @include cpp_rest_target.cpp
  */

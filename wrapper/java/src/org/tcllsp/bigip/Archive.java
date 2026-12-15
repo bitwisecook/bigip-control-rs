@@ -282,6 +282,7 @@ public final class Archive implements AutoCloseable {
             throws IOException;
         static native long inspectRest(long session, int method, byte[] route, byte[][] parameters, byte[][] query)
             throws IOException;
+        static native byte[] restRequestTarget(byte[] route, byte[][] parameters, byte[][] query) throws IOException;
         static native byte[][] restHeaders(long response);
         static native byte[] restBody(long response);
         static native int restStatus(long response);

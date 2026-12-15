@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
-    ffi::c_char,
+    ffi::{CString, c_char},
     panic::{AssertUnwindSafe, catch_unwind},
     slice,
 };
@@ -10,7 +10,7 @@ use std::{
 use tcl_bigip_rest::{
     http::Response,
     managed::{ReadConnection, ReadSession},
-    routes::{InspectMethod, RouteCatalog},
+    routes::{EndpointPath, InspectMethod, RouteCatalog},
 };
 
 use crate::{
@@ -106,6 +106,46 @@ pub unsafe extern "C" fn bigip_session_open_rest(
     unsafe { boxed_reply(result, "REST session failed", error) }
 }
 
+unsafe fn bind_request(request: &RestRequest) -> Result<EndpointPath> {
+    let route = RouteCatalog::v21()
+        .endpoint(unsafe { string(request.route) }?)
+        .ok_or("route is not in the v21 catalogue")?;
+    let parameters = unsafe { array(request.parameters, request.parameter_count) }?
+        .iter()
+        .map(|&value| unsafe { string(value) })
+        .collect::<Result<Vec<_>>>()?;
+    let query = unsafe { array(request.query, request.query_count) }?
+        .iter()
+        .map(|pair| {
+            Ok((unsafe { string(pair.name) }?, unsafe {
+                string(pair.value)
+            }?))
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(route.bind(&parameters)?.with_query(&query))
+}
+
+/// # Safety
+/// Non-null request and its counted arrays are readable. All supplied
+/// strings are NUL-terminated. Non-null error is writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_rest_request_target(
+    request: *const RestRequest,
+    error: *mut *mut c_char,
+) -> *mut c_char {
+    let result = catch_unwind(|| {
+        let request = unsafe { request.as_ref() }.ok_or("missing REST request")?;
+        let endpoint = unsafe { bind_request(request) }?;
+        Ok(CString::new(endpoint.as_str())?)
+    });
+    let target = unsafe { boxed_reply(result, "REST request binding failed", error) };
+    if target.is_null() {
+        target.cast()
+    } else {
+        unsafe { *Box::from_raw(target) }.into_raw()
+    }
+}
+
 /// # Safety
 /// Non-null session is live. Non-null request and its counted arrays are readable.
 /// All supplied strings are NUL-terminated. Non-null error is writable.
@@ -124,22 +164,7 @@ pub unsafe extern "C" fn bigip_session_inspect_rest(
             3 => InspectMethod::Options,
             _ => return Err("unsupported REST inspection method".into()),
         };
-        let route = RouteCatalog::v21()
-            .endpoint(unsafe { string(request.route) }?)
-            .ok_or("route is not in the v21 catalogue")?;
-        let parameters = unsafe { array(request.parameters, request.parameter_count) }?
-            .iter()
-            .map(|&value| unsafe { string(value) })
-            .collect::<Result<Vec<_>>>()?;
-        let query = unsafe { array(request.query, request.query_count) }?
-            .iter()
-            .map(|pair| {
-                Ok((unsafe { string(pair.name) }?, unsafe {
-                    string(pair.value)
-                }?))
-            })
-            .collect::<Result<Vec<_>>>()?;
-        let endpoint = route.bind(&parameters)?.with_query(&query);
+        let endpoint = unsafe { bind_request(request) }?;
         Ok(RestResponse(
             session.reader.inspect_endpoint(&endpoint, method)?,
         ))

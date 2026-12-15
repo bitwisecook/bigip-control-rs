@@ -75,6 +75,14 @@ jobs:
           for program in "$RUNNER_TEMP/c-rest" "$RUNNER_TEMP/cpp-rest"; do
             python scripts/dev/test_rest_fixture.py --native -- "$program" /Tenant/Apps/checkout
           done
+      - name: Check native C and C++ offline REST targets
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_rest_target.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-rest-target"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_rest_target.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-rest-target"
+          for program in "$RUNNER_TEMP/c-rest-target" "$RUNNER_TEMP/cpp-rest-target"; do
+            python scripts/dev/test_rest_target.py -- "$program"
+          done
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

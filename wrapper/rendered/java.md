@@ -51,3 +51,9 @@ Use `ReadSession.openRest` and `inspect` with GET, HEAD or OPTIONS.
 The Java response owns its HTTP status, repeated header entries and bytes.
 The [Java REST reference](../../java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int))
 includes a runnable example for a virtual-server collection and instance.
+
+## Preview a REST request target
+
+Use `ReadSession.restRequestTarget` with unescaped path components and a
+query map. The [Java route preview reference](../../java-api/org/tcllsp/bigip/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map))
+includes a runnable example that requires no appliance connection.

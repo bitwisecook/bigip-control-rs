@@ -60,9 +60,9 @@ static const char **copy_strings(JNIEnv *env, jobjectArray source, jsize count) 
     return strings;
 }
 
-JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_inspectRest(
+static intptr_t rest_request(
     JNIEnv *env, jclass type, jlong session, jint method, jbyteArray route,
-    jobjectArray parameters, jobjectArray query
+    jobjectArray parameters, jobjectArray query, bool preview
 ) {
     if (parameters == NULL || query == NULL) {
         jni_throw(env, "java/lang/NullPointerException", "missing REST arguments");
@@ -80,7 +80,7 @@ JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_inspectRest(
     const char **keys = copy_strings(env, parameters, parameter_count);
     const char **values = NULL;
     bigip_rest_query *pairs = NULL;
-    const bigip_rest_response *response = NULL;
+    intptr_t response = 0;
     if (keys == NULL) goto cleanup;
     values = copy_strings(env, query, query_parts);
     if (values == NULL) goto cleanup;
@@ -98,15 +98,34 @@ JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_inspectRest(
         .query = pairs, .query_count = query_count, .method = (bigip_rest_method)method,
     };
     char *error = NULL;
-    response = bigip_session_inspect_rest(SESSION(session), &request, &error);
-    if (response == NULL) jni_fail(env, type, error);
+    response = preview
+        ? (intptr_t)bigip_rest_request_target(&request, &error)
+        : (intptr_t)bigip_session_inspect_rest(SESSION(session), &request, &error);
+    if (response == 0) jni_fail(env, type, error);
 
 cleanup:
     free(pairs);
     free_strings(values, query_parts);
     free_strings(keys, parameter_count);
     free(path);
-    return (jlong)(intptr_t)response;
+    return response;
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_inspectRest(
+    JNIEnv *env, jclass type, jlong session, jint method, jbyteArray route,
+    jobjectArray parameters, jobjectArray query
+) {
+    return (jlong)rest_request(env, type, session, method, route, parameters, query, false);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_org_tcllsp_bigip_Archive_00024Native_restRequestTarget(
+    JNIEnv *env, jclass type, jbyteArray route, jobjectArray parameters, jobjectArray query
+) {
+    char *target = (char *)rest_request(env, type, 0, 0, route, parameters, query, true);
+    if (target == NULL) return NULL;
+    jbyteArray result = jni_text(env, target);
+    bigip_parse_error_free(target);
+    return result;
 }
 
 JNIEXPORT jint JNICALL Java_org_tcllsp_bigip_Archive_00024Native_restStatus(

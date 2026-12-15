@@ -255,6 +255,42 @@ private:
     }
 };
 
+namespace detail {
+template <typename Use>
+auto with_rest_request(std::string_view route,
+    std::initializer_list<std::string_view> parameters,
+    std::initializer_list<std::pair<std::string_view, std::string_view>> query,
+    std::uint32_t method, Use use) {
+    const auto path = detail::managed_string(route);
+    std::vector<std::string> arguments;
+    for (const auto param : parameters) arguments.push_back(detail::managed_string(param));
+    std::vector<const char *> pointers;
+    for (const auto &argument : arguments) pointers.push_back(argument.c_str());
+    std::vector<std::pair<std::string, std::string>> pairs;
+    for (const auto &[name, value] : query) pairs.emplace_back(detail::managed_string(name), detail::managed_string(value));
+    std::vector<bigip_rest_query> request_query;
+    for (const auto &[name, value] : pairs) request_query.push_back({name.c_str(), value.c_str()});
+    const bigip_rest_request request{path.c_str(), pointers.data(), pointers.size(),
+        request_query.data(), request_query.size(), method};
+    return use(request);
+}
+}
+
+/** Bind an encoded v21 REST request target without a session. See @ref cpp_rest_target_example. */
+inline std::string rest_request_target(std::string_view route,
+    std::initializer_list<std::string_view> parameters = {},
+    std::initializer_list<std::pair<std::string_view, std::string_view>> query = {}) {
+    return detail::with_rest_request(route, parameters, query, 0,
+        [](const bigip_rest_request &request) {
+            char *message = nullptr;
+            const std::unique_ptr<char, decltype(&bigip_parse_error_free)> target(
+                bigip_rest_request_target(&request, &message), bigip_parse_error_free);
+            const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+            if (!target) throw std::invalid_argument(error ? error.get() : "Cannot bind BIG-IP REST route");
+            return std::string(target.get());
+        });
+}
+
 /** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
 public:
@@ -287,22 +323,14 @@ public:
     RestResponse inspect(RestMethod method, std::string_view route,
         std::initializer_list<std::string_view> parameters = {},
         std::initializer_list<std::pair<std::string_view, std::string_view>> query = {}) const {
-        const auto path = detail::managed_string(route);
-        std::vector<std::string> arguments;
-        for (const auto param : parameters) arguments.push_back(detail::managed_string(param));
-        std::vector<const char *> pointers;
-        for (const auto &argument : arguments) pointers.push_back(argument.c_str());
-        std::vector<std::pair<std::string, std::string>> pairs;
-        for (const auto &[name, value] : query) pairs.emplace_back(detail::managed_string(name), detail::managed_string(value));
-        std::vector<bigip_rest_query> request_query;
-        for (const auto &[name, value] : pairs) request_query.push_back({name.c_str(), value.c_str()});
-        const bigip_rest_request request{path.c_str(), pointers.data(), pointers.size(),
-            request_query.data(), request_query.size(), static_cast<std::uint32_t>(method)};
-        char *message = nullptr;
-        const auto *response = bigip_session_inspect_rest(session_.get(), &request, &message);
-        const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-        if (!response) throw std::runtime_error(error ? error.get() : "Cannot inspect BIG-IP REST route");
-        return RestResponse(response);
+        return detail::with_rest_request(route, parameters, query, static_cast<std::uint32_t>(method),
+            [this](const bigip_rest_request &request) {
+                char *message = nullptr;
+                const auto *response = bigip_session_inspect_rest(session_.get(), &request, &message);
+                const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+                if (!response) throw std::runtime_error(error ? error.get() : "Cannot inspect BIG-IP REST route");
+                return RestResponse(response);
+            });
     }
 
     /** Read managed fields of a qualified object. Results can outlive the session. */

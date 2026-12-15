@@ -152,6 +152,14 @@ typedef struct {
     bigip_rest_method method; /**< One of the BIGIP_REST_* inspection methods. */
 } bigip_rest_request;
 
+/**
+ * Bind an encoded origin-relative REST request target without a session.
+ * The request method is ignored. Release the target or optional error
+ * with bigip_parse_error_free(). Returns NULL on failure.
+ * See @ref c_rest_target_example for a complete program.
+ */
+char *bigip_rest_request_target(const bigip_rest_request *request, char **error);
+
 /** Borrowed response bytes. Empty buffers have length zero. */
 typedef struct {
     const uint8_t *data; /**< Data pointer, NULL for an empty buffer. */
