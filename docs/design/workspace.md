@@ -6,6 +6,8 @@ A platform team can embed the planner, run a deployment in one process, or route
 
 This proposal describes a target Cargo workspace. Nothing depends on the current layout, so the code can be reorganised without compatibility layers. The implementation at baseline `d19626a` lives in `rust/tcl-bigip-rest`. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
 
+See the [public API design](api/README.md) for shared records, signatures and examples. Start with the [appliance adaptor](api/adapter.md) for direct access.
+
 ## Choosing an integration point
 
 | What the operator wants to change | Smallest extension |
@@ -34,7 +36,8 @@ flowchart TD
   P --> D["Dispatcher · direct or customer queue"]
   D --> W["Worker · one authority"]
   W -->|"claim, receipt and result"| S
-  W --> M["Managed appliance"]
+  W --> M["Appliance adaptor and pack bindings"]
+  U["Script or external tool"] --> M
   M --> A["Archive driver"]
   M --> T["tmsh driver"]
   M --> I["iControl REST driver"]
@@ -65,10 +68,11 @@ Create a package only for a heavy dependency, a portability boundary or an inter
 |---|---|---|
 | `model` | Logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | — |
 | `catalogue` | Public pack data, catalogue compiler that can also read [private packs](shared-catalogue.md#public-and-private-packs), and generators for JSON Schema, Rust, wrappers and reference pages. A build tool, not a runtime dependency. | — |
-| `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional device |
+| `adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
+| `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
 | `orchestrator` | Schema expansion, naming, ownership, estate and release planning, bounded decision function and runner | model, execution |
 | `execution` | Store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
-| `device` | Archive, tmsh and iControl REST drivers, HTTPS and SSH transports, sessions, route catalogue and worker backend, each behind a feature | model, optional execution and profiler |
+| `device` | Archive, tmsh and iControl REST drivers, HTTPS and SSH transports, sessions and route catalogue, each behind a feature | model, optional profiler |
 | `journal` | Unix encrypted store and atomic claims | execution |
 | `profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | model |
 | `bigip-control` | Public re-exports, feature bundles, language-neutral binding protocol, examples and cross-package tests | Selected packages above |
@@ -80,20 +84,23 @@ flowchart BT
   orchestrator --> execution
   profiler --> model
   device --> model
-  device -.-> execution
+  adapter --> model
+  adapter -.-> execution
   device -.-> profiler
   modules --> model
   modules -. worker .-> device
+  modules -. worker .-> adapter
   journal --> execution
-  control["bigip-control"] --> orchestrator
+  control["bigip-control"] -.-> orchestrator
+  control -.-> adapter
   control --> modules
   control -.-> device
   control -.-> journal
 ```
 
-Dotted arrows are optional features. `catalogue` is not shown because it runs at build time. Its compiled output ships inside `modules`, where `describe` reads it. The orchestrator takes packs from a registry and has no dependency on `modules`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote worker depends on `execution`, `device` and the packs it serves. It doesn't need the orchestrator.
+Dotted arrows are optional features. `catalogue` is not shown because it runs at build time. Its compiled output ships inside `modules`, where `describe` reads it. The orchestrator takes packs from a registry and has no dependency on `modules`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote device worker depends on `execution`, `adapter`, its drivers and the packs it serves. An appliance-only build omits `orchestrator`, `execution` and `journal`.
 
-Execution uses a protocol-independent worker outcome. The worker backend in `device` maps driver diagnostics into that outcome.
+Execution uses a protocol-independent worker outcome. The optional worker backend in `adapter` maps normalised operations and classified diagnostics into that outcome.
 
 ### Where today's code goes
 
@@ -105,7 +112,7 @@ Paths in this table are relative to the current crate's `src/`. Move tests with 
 | `estate/plan.rs`, `estate/allocation.rs`, `estate/retirement.rs`, `application.rs`, `application/rollout.rs` | `orchestrator`, rewritten for the [service graph](planning.md#composable-plan-shapes). Remove `Manifest`, `Site`, `Ingress`, `Release` and `AuthorityKind`. Keep the dependency ordering, allocation and retirement checks. |
 | `estate/coordinator.rs`, `estate/router.rs`, `estate/fixture.rs` | Transition logic in `orchestrator`. Interfaces, direct dispatch and fixtures in `execution`. |
 | `estate/journal.rs` | `journal`, with a new checkpoint schema |
-| `managed.rs`, `managed/monitors.rs`, projections in `archive.rs` and `managed/rest.rs`, kind table in `objects.rs` | Read traits in `device`. Field projections, property names and monitor policy in the LTM and GTM packs. Every kind uses the pack's normalisation. |
+| `managed.rs`, `managed/monitors.rs`, projections in `archive.rs` and `managed/rest.rs`, kind table in `objects.rs` | `ObservationSource` in `model`, appliance API in `adapter`, native driver traits in `device`. Field projections, property names and monitor policy in the LTM and GTM packs. Every kind uses the pack's normalisation. |
 | `archive.rs`, `managed/tmsh.rs`, `managed/tmsh/rest.rs`, `managed/native.rs`, `managed/session.rs`, `managed/ltm.rs`, `managed/connections.rs` | `device`, with archive and tmsh decoding available to browser builds |
 | `api.rs`, `response.rs`, `routes.rs`, `route_path.rs`, `appliance.rs`, `appliance/`, `transport.rs`, `ssh.rs` | `device`. Keep byte exchange, BIG-IP login and typed operations in separate modules. Keep the portable catalogue as its own feature. |
 | `profile.rs`, `profile/` | `profiler`, with optional replay and bytecode features. `DeviceIdentity` moves to `model`. |
@@ -129,7 +136,7 @@ The signatures below describe behaviour and data ownership. Names are proposed. 
 
 **REST over HTTPS.** The REST driver defines an opaque prepared request with private constructors for ordinary reads, managed authentication and validated utility reads. It owns login, refresh, revocation, response envelopes, API classification, same-origin page validation and bounded retry decisions. The HTTPS implementation consumes this interface with only the exchange feature enabled. It enforces method and request-purpose policy at the native boundary. A raw POST remains refused, even if its body matches a supported utility read. A custom HTTP carrier receives the same prepared request interface. Fixture permissions stay isolated from native sessions.
 
-**tmsh over REST or SSH.** A list constructor accepts only kinds for which a module pack declares a tmsh component, and canonical matching paths. The first set is virtuals, pools, iRules and TCP monitors. The two adapters consume the same validated request. SSH runs it through an exec channel and checks complete output, stderr and exit status. REST uses the existing iControl REST driver, its authenticated HTTPS session, the typed utility POST and the exit-status trailer. The tmsh driver requires exactly one matching, fully parsed stanza. It uses the shared projection code, including pool membership and monitor semantics. Transport choice stays explicit. A fallback policy may switch on a confirmed connection failure before sending. Denials and uncertain delivery retain the original failure.
+**tmsh over REST or SSH.** A list constructor accepts only kinds for which a module pack declares a tmsh component, and canonical matching paths. The first set is virtuals, pools, iRules and TCP monitors. The two adapters consume the same validated request. SSH runs it through an exec channel and checks complete output, stderr and exit status. REST uses the existing iControl REST driver, its authenticated HTTPS session, the typed utility POST and the exit-status trailer. For one object the tmsh driver requires exactly one matching, fully parsed stanza on a present result. For a collection it checks every stanza, scope and completion evidence before reporting coverage. It uses the shared projection code, including pool membership and monitor semantics. Transport choice stays explicit. A fallback policy may switch on a confirmed connection failure before sending. Denials and uncertain delivery retain the original failure.
 
 **Read evidence.** `Unknown`, confirmed absence, versioned absence and present observations keep distinct meanings. Preserve the object revision, owner, restoration evidence, source, writer, device build and warning fields where available. A digest of tmsh output identifies a read. A cooperative write needs a qualified device revision or absence epoch. A snapshot can inform preview. Historical evidence cannot qualify a live submit.
 
@@ -150,14 +157,14 @@ For example, one group can use REST for timing, tmsh over SSH for selected confi
 
 Resolve each operation against the intersection of registered capabilities, target build and provisioning, authorised scope, verified session identity and local policy. A capability record includes operation, kind, schema, field coverage, direction, evidence source and expiry. Return the chosen provider chain and diagnostics for rejected candidates. A plan records the required capabilities. The worker confirms them again on the selected target. A read-capable fallback cannot inherit write, ownership or restoration claims from another provider.
 
-Place the neutral resource schema, module pack interface and normalised comparison in `model`. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
+Place the neutral resource schema, module pack interface and comparison contract in `model`. Packs provide the comparison rules. The [adaptor](api/adapter.md#binding-a-driver) composes them with a bound reader. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
 
 ## Order of work
 
 There are no forwarding packages, old module paths, legacy manifest frontend or journal import. Change the model first, then update its consumers.
 
 1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `model` with the shapes, parts and link settings, then the LTM, GTM and generic catalogue packs. Define the [catalogue format](shared-catalogue.md#sources) first and generate the profile and monitor families from it. Generate linked Rust, Python and Tcl classes for virtuals, pools and self IPs, and follow them from an archive, REST and tmsh. Describe one access policy, LTM policy, PEM policy, iRule and data group as test data before fixing the pack interface. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
-2. **Devices.** Move the drivers and transports into `device` and add discovery. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
+2. **Devices and standalone adaptor.** Move the drivers and transports into `device`, bind them through `adapter` and add discovery. Run the [equivalence cases](api/adapter.md#equivalence-cases) without an orchestrator. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
 3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
 4. **Planner.** Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
 5. **Consumers.** Generate the remaining wrappers, bindings, manuals and coverage inventory from the catalogue. Remove the handwritten field lists and classes. Update the examples, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
