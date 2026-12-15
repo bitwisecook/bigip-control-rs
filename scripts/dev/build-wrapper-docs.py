@@ -54,7 +54,7 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm", "wrapper/rendered/wasm-reference"),
 }
 EXAMPLE_FILES = {
-    "java": ("wrapper/examples/BigipRollout.java", "wrapper/examples/java-canary.svg", "wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipInspectRest.java", "wrapper/examples/BigipRestTarget.java",
+    "java": ("wrapper/examples/BigipEstate.java", "wrapper/examples/java-estate.svg", "wrapper/examples/BigipRollout.java", "wrapper/examples/java-canary.svg", "wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipInspectRest.java", "wrapper/examples/BigipRestTarget.java",
              "wrapper/examples/BigipRuleTiming.java", "wrapper/examples/BigipSampleTiming.java", "wrapper/examples/BigipSampleConnections.java", "wrapper/examples/BigipPoolMembers.java", "wrapper/examples/BigipMonitorTiming.java", "wrapper/examples/BigipVirtualConfiguration.java", "wrapper/examples/rule-timing.json",
              "wrapper/examples/archive-objects.scf"),
     "c": ("wrapper/examples/c_estate.c", "wrapper/examples/c-estate.svg",

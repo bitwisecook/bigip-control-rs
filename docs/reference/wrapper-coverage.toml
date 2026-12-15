@@ -805,6 +805,26 @@ scenario = "multi-device"
 site_diagram = ["wrapper/examples/cpp-estate.svg"]
 
 [[proof]]
+language = "java"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.preflight"
+manual = "java-api/org/tcllsp/bigip/Estate.html#preflight(java.nio.file.Path)"
+example = "wrapper/examples/BigipEstate.java"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/java-estate.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:estate_rehearse"]
+symbol = "Estate.rehearse"
+manual = "java-api/org/tcllsp/bigip/Estate.html#rehearse(java.nio.file.Path)"
+example = "wrapper/examples/BigipEstate.java"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/java-estate.svg"]
+
+[[proof]]
 language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"

@@ -28,7 +28,7 @@ def main():
     applied = execute(FIXTURE)
     assert applied[:2] == ["blockers 0", "mode complete"], applied
     assert "apply dns /Common/checkout.example.net accepted" in applied, applied
-    final = [line.split(" configuration ", 1) for line in applied if line.startswith("observed 2 ")]
+    final = [line.split(" configuration ", 1) for line in applied if line.startswith(("observed 2 ", "observed present "))]
     assert len(final) == 6 and all(isinstance(json.loads(fields[1]), dict) for fields in final), final
 
     with TemporaryDirectory() as work:
@@ -42,7 +42,7 @@ def main():
         successful = [line[6:] for line in rolled_back if line.startswith("apply ") and line.endswith(" accepted")]
         restores = [line[8:] for line in rolled_back if line.startswith("restore ")]
         assert len(restores) == 5 and restores == successful[::-1], rolled_back
-        assert sum(line.startswith("observed 4 ") for line in rolled_back) == 6, rolled_back
+        assert sum(line.startswith(("observed 4 ", "observed versioned_absent ")) for line in rolled_back) == 6, rolled_back
 
         fixture["observed"] = []
         path.write_text(json.dumps(fixture), encoding="utf-8")

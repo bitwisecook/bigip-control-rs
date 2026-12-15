@@ -143,6 +143,16 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 <!-- example: source wrapper/examples/BigipVirtualConfiguration.java -->
 
+## Rehearse an estate transaction
+
+![Java applies LTM changes and compensates them when DNS publication is refused.](../examples/java-estate.svg)
+
+Extract the Java SDK. The [native estate reference](../../java-api/org/tcllsp/bigip/Estate.html#rehearse(java.nio.file.Path))
+shows how to run this program against the checkout estate fixture. It prints
+preflight blockers, write receipts and any compensation still pending.
+
+<!-- example: source wrapper/examples/BigipEstate.java -->
+
 ## Plan a two-site canary
 
 ![Java plans an east canary before promotion at both sites.](../examples/java-canary.svg)

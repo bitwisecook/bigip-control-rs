@@ -1,0 +1,227 @@
+// SPDX-License-Identifier: MIT
+
+package org.tcllsp.bigip;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import org.tcllsp.bigip.Application.ObjectIdentity;
+
+/** Preflight and compensation of isolated BIG-IP estate fixtures. */
+public final class Estate {
+    private Estate() {}
+
+    /**
+     * A failed qualification, optionally tied to an object.
+     *
+     * @param object affected object, if identified
+     * @param reason reason the operation is blocked
+     */
+    public record Blocker(Optional<ObjectIdentity> object, String reason) {}
+
+    /**
+     * Readiness of the fixture's proposed changes and inverse operations.
+     *
+     * @param blockers all failed qualifications in dependency order
+     */
+    public record Preflight(List<Blocker> blockers) {
+        /** Create a preflight result and copy its blockers. */
+        public Preflight { blockers = List.copyOf(blockers); }
+
+        /**
+         * Report fixture readiness.
+         *
+         * @return true when each proposed change and inverse was qualified
+         */
+        public boolean ready() { return blockers.isEmpty(); }
+    }
+
+    /** Phase reached by the fixture transaction. */
+    public enum Mode {
+        /** Forward changes are being applied. */ APPLY,
+        /** Compensation still has work pending. */ ROLLBACK,
+        /** Forward changes completed. */ COMPLETE,
+        /** Compensation completed. */ ROLLED_BACK;
+
+        private static final Mode[] BY_CODE = values();
+
+        private static Mode fromNative(int code) {
+            if (code < 1 || code > BY_CODE.length) throw new IllegalStateException("Unknown fixture mode");
+            return BY_CODE[code - 1];
+        }
+    }
+
+    /** Configuration availability in the final fixture. */
+    public enum ObservationState {
+        /** The configuration could not be established. */ UNKNOWN,
+        /** The object is present. */ PRESENT,
+        /** The object is absent. */ ABSENT,
+        /** The object is absent and has a verified revision. */ VERSIONED_ABSENT;
+
+        private static final ObservationState[] BY_CODE = values();
+
+        private static ObservationState fromNative(int code) {
+            if (code < 1 || code > BY_CODE.length) throw new IllegalStateException("Unknown observation state");
+            return BY_CODE[code - 1];
+        }
+    }
+
+    /**
+     * One write attempt in forward or reverse transaction order.
+     *
+     * @param object object targeted by the write
+     * @param restoring whether this write compensates a prior change
+     * @param applied whether the fixture accepted the write
+     */
+    public record Receipt(ObjectIdentity object, boolean restoring, boolean applied) {}
+
+    /**
+     * Final state of one object in the fixture.
+     *
+     * @param object observed object
+     * @param state configuration availability
+     * @param revision verified revision, when available
+     * @param owner recorded owner, when available
+     * @param restorable whether the configuration can be restored
+     * @param configurationJson kind-specific configuration of a present object
+     */
+    public record Observation(ObjectIdentity object, ObservationState state, Optional<String> revision,
+                              Optional<String> owner, boolean restorable, Optional<String> configurationJson) {}
+
+    /**
+     * Immutable fixture outcome, including changes and compensation.
+     *
+     * @param mode current transaction phase
+     * @param failure failure diagnostic, when a write did not complete
+     * @param writes attempted writes in execution order
+     * @param pending objects with unresolved compensation operations
+     * @param observations final observed state in dependency order
+     */
+    public record Outcome(Mode mode, Optional<String> failure, List<Receipt> writes,
+                          List<ObjectIdentity> pending, List<Observation> observations) {
+        /** Create an outcome and copy its retained records. */
+        public Outcome {
+            writes = List.copyOf(writes);
+            pending = List.copyOf(pending);
+            observations = List.copyOf(observations);
+        }
+    }
+
+    /**
+     * Read a fixture and check forward changes and inverses without applying them.
+     *
+     * @param path path to the UTF-8 estate fixture
+     * @return the qualifications rejected by the fixture
+     * @throws IOException if the fixture cannot be read
+     * @throws IllegalArgumentException if the fixture is invalid
+     */
+    public static Preflight preflight(Path path) throws IOException {
+        return preflight(Files.readAllBytes(path));
+    }
+
+    /**
+     * Check a fixture's proposed changes from its UTF-8 document.
+     *
+     * @param document the encoded estate fixture
+     * @return the qualifications rejected by the fixture
+     * @throws IllegalArgumentException if the fixture is invalid
+     */
+    public static Preflight preflight(byte[] document) {
+        long handle = Native.check(Objects.requireNonNull(document));
+        try {
+            int count = Native.blockerCount(handle);
+            var blockers = new ArrayList<Blocker>(count);
+            for (int index = 0; index < count; index++) blockers.add(Native.blocker(handle, index));
+            return new Preflight(blockers);
+        } finally {
+            Native.freeCheck(handle);
+        }
+    }
+
+    /**
+     * Rehearse a deployment and any resulting compensation against an isolated fixture.
+     * Extract the Java SDK and save the complete example below as {@code BigipEstate.java}.
+     * With JDK 17 or newer, run
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages      *   -cp packages/bigip-control-0.1.0.jar BigipEstate.java /path/to/checkout-rehearsal.json
+     * }</pre>
+     *
+     * <img src="../../../../wrapper/examples/java-estate.svg"
+     *      alt="Java applies the LTM changes and compensates them when DNS publication is refused.">
+     * {@snippet file="BigipEstate.java"}
+     *
+     * @param path path to the UTF-8 estate fixture
+     * @return an owned Java value containing the outcome
+     * @throws IOException if the fixture cannot be read
+     * @throws IllegalArgumentException if the fixture is invalid or fails preflight
+     */
+    public static Outcome rehearse(Path path) throws IOException {
+        return rehearse(Files.readAllBytes(path));
+    }
+
+    /**
+     * Rehearse a deployment using an encoded fixture document.
+     *
+     * @param document the UTF-8 estate fixture
+     * @return an owned Java value containing the outcome
+     * @throws IllegalArgumentException if the fixture is invalid or fails preflight
+     */
+    public static Outcome rehearse(byte[] document) {
+        long handle = Native.start(Objects.requireNonNull(document));
+        try {
+            var info = Native.info(handle);
+            var writes = new ArrayList<Receipt>(info.writes());
+            var pending = new ArrayList<ObjectIdentity>(info.pending());
+            var observations = new ArrayList<Observation>(info.observations());
+            for (int index = 0; index < info.writes(); index++) writes.add(Native.write(handle, index));
+            for (int index = 0; index < info.pending(); index++) pending.add(Native.pending(handle, index));
+            for (int index = 0; index < info.observations(); index++) observations.add(Native.observation(handle, index));
+            return new Outcome(info.mode(), info.failure(), writes, pending, observations);
+        } finally {
+            Native.freeOutcome(handle);
+        }
+    }
+
+    private record Info(Mode mode, Optional<String> failure, int writes, int pending, int observations) {}
+
+    private static final class Native {
+        static { System.loadLibrary("bigip_control_jni"); }
+
+        private static native long check(byte[] document);
+        private static native void freeCheck(long check);
+        private static native int blockerCount(long check);
+        private static native Blocker blocker(long check, int index);
+        private static native long start(byte[] document);
+        private static native void freeOutcome(long outcome);
+        private static native Info info(long outcome);
+        private static native Receipt write(long outcome, int index);
+        private static native ObjectIdentity pending(long outcome, int index);
+        private static native Observation observation(long outcome, int index);
+
+        private static void fail(byte[] message) {
+            throw new IllegalArgumentException(message == null ? "Cannot run BIG-IP fixture" : NativeText.decode(message));
+        }
+
+        private static Optional<String> optionalText(byte[] text) {
+            return Optional.ofNullable(text).map(NativeText::decode);
+        }
+
+        private static Blocker decodeBlocker(ObjectIdentity object, byte[] reason) {
+            return new Blocker(Optional.ofNullable(object), NativeText.decode(reason));
+        }
+
+        private static Info decodeInfo(int mode, byte[] failure, int writes, int pending, int observations) {
+            return new Info(Mode.fromNative(mode), optionalText(failure), writes, pending, observations);
+        }
+
+        private static Observation decodeObservation(ObjectIdentity object, int state, byte[] revision,
+                                                      byte[] owner, boolean restorable, byte[] configurationJson) {
+            return new Observation(object, ObservationState.fromNative(state), optionalText(revision),
+                optionalText(owner), restorable, optionalText(configurationJson));
+        }
+    }
+}

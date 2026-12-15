@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: MIT
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import org.tcllsp.bigip.Application.ObjectKind;
+import org.tcllsp.bigip.Estate;
+
+public class EstateTest {
+    public static void main(String[] args) throws Exception {
+        var path = Path.of(args[0]);
+        assert Estate.preflight(path).ready();
+        var result = Estate.rehearse(path);
+        assert result.mode() == Estate.Mode.COMPLETE;
+        assert result.failure().isEmpty();
+        assert result.pending().isEmpty();
+        var writes = result.writes();
+        var publication = writes.get(writes.size() - 1).object();
+        assert publication.kind() == ObjectKind.WIDE_IP;
+        assert publication.path().orElseThrow().name().equals("checkout.example.net");
+        assert result.observations().stream().allMatch(item -> item.revision().isPresent() &&
+            item.owner().orElseThrow().equals("checkout") && item.restorable());
+        try {
+            result.writes().clear();
+            throw new AssertionError("write receipts were mutable");
+        } catch (UnsupportedOperationException expected) {
+            assert result.writes().size() == 6;
+        }
+        for (byte[] invalid : new byte[][] {new byte[0], "{}".getBytes(StandardCharsets.UTF_8)}) {
+            try {
+                Estate.rehearse(invalid);
+                throw new AssertionError("invalid fixture was accepted");
+            } catch (IllegalArgumentException expected) {
+                assert !expected.getMessage().isEmpty();
+            }
+        }
+    }
+}

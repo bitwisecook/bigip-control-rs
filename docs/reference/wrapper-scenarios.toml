@@ -46,6 +46,10 @@ image = "wrapper/examples/c-estate.svg"
 caption = "C++ · bigip::fixture_preflight, bigip::fixture_rehearse and FixtureOutcome"
 image = "wrapper/examples/cpp-estate.svg"
 
+[checkout.examples.java]
+caption = "Java · Estate.preflight, Estate.rehearse and Outcome receipts"
+image = "wrapper/examples/java-estate.svg"
+
 [checkout_canary]
 topology = "examples/checkout-two-site-release.json"
 manifest_key = "topology"

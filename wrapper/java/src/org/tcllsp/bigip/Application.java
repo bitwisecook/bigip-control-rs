@@ -45,6 +45,11 @@ public final class Application {
      * @param name original object name, qualified when available
      */
     public record ObjectIdentity(String authority, String partition, ObjectKind kind, String name) {
+        private static ObjectIdentity fromNative(byte[] authority, byte[] partition, int kind, byte[] name) {
+            return new ObjectIdentity(NativeText.decode(authority), NativeText.decode(partition),
+                ObjectKind.fromNative(kind), NativeText.decode(name));
+        }
+
         /**
          * Navigate the original name if it is qualified in the recorded partition.
          *
@@ -234,11 +239,6 @@ public final class Application {
 
         private static void fail(byte[] message) {
             throw new IllegalArgumentException(message == null ? "Cannot plan BIG-IP release" : NativeText.decode(message));
-        }
-
-        private static ObjectIdentity identity(byte[] authority, byte[] partition, int kind, byte[] name) {
-            return new ObjectIdentity(NativeText.decode(authority), NativeText.decode(partition),
-                ObjectKind.fromNative(kind), NativeText.decode(name));
         }
 
         private static PlanInfo planInfo(byte[] application, byte[] blue, byte[] green, int stages) {

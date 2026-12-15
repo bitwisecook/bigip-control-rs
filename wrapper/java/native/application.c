@@ -1,29 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 #include "org_tcllsp_bigip_Application_Native.h"
-#include "text.h"
+#include "plan-object.h"
 
 #define APPLICATION "org/tcllsp/bigip/Application"
-#define IDENTITY "L" APPLICATION "$ObjectIdentity;"
-
-static jbyteArray plan_text(JNIEnv *env, bigip_bytes text) {
-    return jni_bytes(env, text.length ? text.data : (const uint8_t *)"", text.length);
-}
-
-static bool valid_view(JNIEnv *env, bool valid) {
-    if (!valid) jni_throw(env, "java/lang/IllegalStateException", "Invalid native release plan view");
-    return valid;
-}
-
-static jobject plan_identity(JNIEnv *env, jclass type, const bigip_plan_object *object) {
-    jmethodID decode = (*env)->GetStaticMethodID(env, type, "identity", "([B[BI[B)" IDENTITY);
-    if (decode == NULL) return NULL;
-    jbyteArray authority = plan_text(env, object->authority);
-    jbyteArray partition = plan_text(env, object->partition);
-    jbyteArray name = plan_text(env, object->name);
-    if (authority == NULL || partition == NULL || name == NULL || (*env)->ExceptionCheck(env)) return NULL;
-    return (*env)->CallStaticObjectMethod(env, type, decode, authority, partition, (jint)object->kind, name);
-}
 
 JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Application_00024Native_open(
     JNIEnv *env, jclass type, jbyteArray source
@@ -50,7 +30,7 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_info(
     JNIEnv *env, jclass type, jlong plan
 ) {
     bigip_release_info info;
-    if (!valid_view(env, bigip_release_plan_info((const bigip_release_plan *)(intptr_t)plan, &info) &&
+    if (!valid_plan_view(env, bigip_release_plan_info((const bigip_release_plan *)(intptr_t)plan, &info) &&
                          info.stage_count <= INT_MAX)) return NULL;
     jmethodID decode = (*env)->GetStaticMethodID(env, type, "planInfo", "([B[B[BI)L" APPLICATION "$PlanInfo;");
     if (decode == NULL) return NULL;
@@ -65,7 +45,7 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_stage(
     JNIEnv *env, jclass type, jlong plan, jint index
 ) {
     bigip_release_stage stage;
-    if (!valid_view(env, bigip_release_stage_at((const bigip_release_plan *)(intptr_t)plan, (size_t)index, &stage) &&
+    if (!valid_plan_view(env, bigip_release_stage_at((const bigip_release_plan *)(intptr_t)plan, (size_t)index, &stage) &&
                          stage.number <= INT_MAX && stage.allocation_count <= INT_MAX && stage.step_count <= INT_MAX)) {
         return NULL;
     }
@@ -81,7 +61,7 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_allocati
     JNIEnv *env, jclass type, jlong plan, jint stage, jint index
 ) {
     bigip_release_allocation allocation;
-    if (!valid_view(env, bigip_release_allocation_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
+    if (!valid_plan_view(env, bigip_release_allocation_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
                   (size_t)index, &allocation) && allocation.before_count <= INT_MAX && allocation.after_count <= INT_MAX)) {
         return NULL;
     }
@@ -89,7 +69,7 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_allocati
     if (decode == NULL) return NULL;
     jbyteArray site = plan_text(env, allocation.site);
     if (site == NULL || (*env)->ExceptionCheck(env)) return NULL;
-    jobject ingress = plan_identity(env, type, &allocation.ingress);
+    jobject ingress = plan_identity(env, &allocation.ingress);
     if (ingress == NULL || (*env)->ExceptionCheck(env)) return NULL;
     return (*env)->CallStaticObjectMethod(env, type, decode, site, ingress,
                                          (jint)allocation.before_count, (jint)allocation.after_count);
@@ -98,14 +78,15 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_allocati
 JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_target(
     JNIEnv *env, jclass type, jlong plan, jint stage, jint allocation, jboolean after, jint index
 ) {
+    (void)type;
     bigip_release_target target;
-    if (!valid_view(env, bigip_release_target_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
+    if (!valid_plan_view(env, bigip_release_target_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
                          (size_t)allocation, after != JNI_FALSE, (size_t)index, &target))) return NULL;
     jclass result = (*env)->FindClass(env, APPLICATION "$WeightedTarget");
     if (result == NULL) return NULL;
     jmethodID constructor = (*env)->GetMethodID(env, result, "<init>", "(" IDENTITY "I)V");
     if (constructor == NULL) return NULL;
-    jobject object = plan_identity(env, type, &target.object);
+    jobject object = plan_identity(env, &target.object);
     if (object == NULL || (*env)->ExceptionCheck(env)) return NULL;
     return (*env)->NewObject(env, result, constructor, object, (jint)target.basis_points);
 }
@@ -113,14 +94,15 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_target(
 JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_step(
     JNIEnv *env, jclass type, jlong plan, jint stage, jint index
 ) {
+    (void)type;
     bigip_release_step step;
-    if (!valid_view(env, bigip_release_step_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
+    if (!valid_plan_view(env, bigip_release_step_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
                          (size_t)index, &step) && step.requires_count <= INT_MAX)) return NULL;
     jclass result = (*env)->FindClass(env, APPLICATION "$StepInfo");
     if (result == NULL) return NULL;
     jmethodID constructor = (*env)->GetMethodID(env, result, "<init>", "(" IDENTITY "ZI)V");
     if (constructor == NULL) return NULL;
-    jobject object = plan_identity(env, type, &step.object);
+    jobject object = plan_identity(env, &step.object);
     if (object == NULL || (*env)->ExceptionCheck(env)) return NULL;
     return (*env)->NewObject(env, result, constructor, object, (jboolean)step.activation, (jint)step.requires_count);
 }
@@ -128,8 +110,9 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_step(
 JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Application_00024Native_dependency(
     JNIEnv *env, jclass type, jlong plan, jint stage, jint step, jint index
 ) {
+    (void)type;
     bigip_plan_object dependency;
-    if (!valid_view(env, bigip_release_dependency_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
+    if (!valid_plan_view(env, bigip_release_dependency_at((const bigip_release_plan *)(intptr_t)plan, (size_t)stage,
                          (size_t)step, (size_t)index, &dependency))) return NULL;
-    return plan_identity(env, type, &dependency);
+    return plan_identity(env, &dependency);
 }
