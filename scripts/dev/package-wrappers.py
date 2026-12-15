@@ -380,6 +380,8 @@ def ruby_package(package, scratch, env):
         WRAPPER / "ruby/test/archive_fixture_test.rb", env=installed)
     run("ruby", WRAPPER / "ruby/test/estate_test.rb",
         ROOT / "docs/design/f5/examples/checkout-rehearsal.json", env=installed)
+    run("ruby", WRAPPER / "ruby/test/application_test.rb",
+        ROOT / "docs/design/f5/examples/checkout-two-site-release.json", env=installed)
 
 
 def tcl_package(package, scratch, env):

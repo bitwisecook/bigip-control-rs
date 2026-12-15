@@ -665,6 +665,26 @@ scenario = "multi-device"
 site_diagram = ["wrapper/examples/tcl-canary.svg"]
 
 [[proof]]
+language = "ruby"
+items = ["operation:estate_preview"]
+symbol = "BigIP::EstateFixture#preview"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-preview"
+example = "wrapper/examples/ruby_estate.rb"
+test = "wrapper/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/ruby-estate.svg"]
+
+[[proof]]
+language = "ruby"
+items = ["operation:application_plan"]
+symbol = "BigIP::Client#plan_release"
+manual = "ruby-api/BigIP/Client.html#method-i-plan_release"
+example = "wrapper/examples/ruby_rollout.rb"
+test = "wrapper/ruby/test/application_test.rb"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/ruby-canary.svg"]
+
+[[proof]]
 language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"

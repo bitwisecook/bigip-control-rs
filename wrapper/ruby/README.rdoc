@@ -69,6 +69,19 @@ compensation order. Use BigIP::EstateFixture#deploy to apply the fixture
 without injecting a publication refusal.
 
 
+== Plan a two-site canary
+
+Run from the repository root with the gem and bridge installed:
+
+  ruby wrapper/examples/ruby_rollout.rb docs/design/f5/examples/checkout-two-site-release.json
+
+BigIP::Client#plan_release returns a BigIP::ReleasePlan. Each stage contains
+its before and after traffic allocations and its planned estate changes.
+See the {Ruby canary diagram}[../wrapper/examples/ruby-canary.svg].
+
+  :include: ruby_rollout.rb
+
+
 == Inspect virtual-server routes
 
 Put bigip-control-bridge on PATH and set BIGIP_HOST, BIGIP_USERNAME and

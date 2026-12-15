@@ -43,6 +43,18 @@ ruby wrapper/examples/ruby_estate.rb docs/design/f5/examples/checkout-rehearsal.
 
 <!-- example: source wrapper/examples/ruby_estate.rb -->
 
+## Plan a two-site canary
+
+![Ruby plans an east canary followed by promotion at both sites.](../examples/ruby-canary.svg)
+
+Run from the checkout with the gem and bridge installed.
+
+```sh
+ruby wrapper/examples/ruby_rollout.rb docs/design/f5/examples/checkout-two-site-release.json
+```
+
+<!-- example: source wrapper/examples/ruby_rollout.rb -->
+
 ## Sample a connection table
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Install the gem,

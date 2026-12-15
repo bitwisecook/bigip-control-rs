@@ -61,3 +61,6 @@ image = "wrapper/examples/python-canary.svg"
 [checkout_canary.examples.tcl]
 caption = "Tcl · Application plan, ReleaseStage allocations and WeightedTarget basis_points"
 image = "wrapper/examples/tcl-canary.svg"
+[checkout_canary.examples.ruby]
+caption = "Ruby · Client#plan_release, ReleasePlan#stages and TrafficAllocation#after"
+image = "wrapper/examples/ruby-canary.svg"

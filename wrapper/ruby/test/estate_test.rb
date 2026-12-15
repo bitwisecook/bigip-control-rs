@@ -6,6 +6,11 @@ require "tempfile"
 path = ARGV.fetch(0)
 client = BigIP::Client.new
 estate = client.estate_fixture(path)
+publication = estate.preview.last
+raise "expected a typed activation step" unless publication.activation? && publication.action == :create
+raise "missing typed prerequisite" unless publication.requires.first.path.folder.to_s == "/Common"
+raise "publication path wrong" unless publication.id.path.name == "checkout.example.net"
+
 raise "valid fixture blocked" unless estate.check.ready? && estate.check.blockers.empty?
 deployed = estate.deploy
 raise "publication did not complete" unless deployed.mode == :complete && deployed.pending.empty?
@@ -26,3 +31,9 @@ Tempfile.create(["unknown-estate", ".json"]) do |fixture|
   check = client.estate_fixture(fixture.path).check
   raise "unknown baselines passed preflight" if check.ready? || check.blockers.empty?
 end
+
+missing_path = BigIP::ObjectIdentity.new(authority: "dns", partition: "Common",
+                                        kind: :wide_ip, name: "checkout.example.net")
+raise "unqualified authority name was interpreted as a path" unless missing_path.path.nil?
+missing_path.name = "/Other/checkout.example.net"
+raise "cross-partition name was interpreted as a path" unless missing_path.path.nil?

@@ -399,6 +399,7 @@ jobs:
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
           ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/application_test.rb docs/design/f5/examples/checkout-two-site-release.json
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
@@ -423,6 +424,7 @@ jobs:
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
           ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/application_test.rb docs/design/f5/examples/checkout-two-site-release.json
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
@@ -445,6 +447,8 @@ jobs:
       - name: Check the Ruby binding on Ruby 4
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/application_test.rb docs/design/f5/examples/checkout-two-site-release.json
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb

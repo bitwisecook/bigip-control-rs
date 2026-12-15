@@ -5,6 +5,7 @@ require "json"
 require "open3"
 require_relative "bigip/types"
 require_relative "bigip/estate"
+require_relative "bigip/application"
 require_relative "bigip/archive"
 require_relative "bigip/rest"
 require_relative "bigip/profile"
@@ -56,6 +57,11 @@ module BigIP
     # Bind an on-disk fixture. Set reject_publication to exercise rollback.
     def estate_fixture(path, reject_publication: false)
       EstateFixture.new(self, path, reject_publication: reject_publication)
+    end
+
+    # Plan a release with the shared coordinator and return native stages and allocations.
+    def plan_release(release)
+      ReleasePlan.from_projection(invoke("application_plan", release.to_h))
     end
 
     # Bind read-only objects to a saved SCF, UCS or QKView.
