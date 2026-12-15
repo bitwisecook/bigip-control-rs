@@ -22,6 +22,7 @@ See the [public API design](api/README.md) for shared records, signatures and ex
 | A placement algorithm, or how traffic shifts | [Expression, process or Rust extension](planning.md#writing-an-extension) |
 | Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |
 | A protocol, command carrier, or a particular device's access method | [Driver or transport registration](#registration-and-capability-selection) |
+| Periodic, offline or event-driven compliance | [Independent audit](api/audit.md) with optional repair proposals |
 | Local execution, queue or database | [Execution adapter](execution-contracts.md#adapter-implementation-guide) |
 | Separate orchestrator and site agents, with Kafka, RabbitMQ, Resque or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
 | Kubernetes, OpenTofu, Terraform, Ansible or a portal | [External host](reconciliation.md#external-controller-integration) |
@@ -38,6 +39,11 @@ flowchart TD
   W -->|"claim, receipt and result"| S
   W --> M["Appliance adaptor and pack bindings"]
   U["Script or external tool"] --> M
+  C["Read-only collector"] --> M
+  C --> F["Audit comparator"]
+  E["Expected projections"] --> F
+  F --> J["Compliance history"]
+  F -. repair proposal .-> H
   M --> A["Archive driver"]
   M --> T["tmsh driver"]
   M --> I["iControl REST driver"]
@@ -51,6 +57,7 @@ Arrows show calls and data flow. The host can use the supplied runner to handle 
 | Deployment | State | Work delivery | Process boundary |
 |---|---|---|---|
 | Offline plan or preview | Input documents and supplied observations | None | Browser, CLI or binding |
+| Independent audit | Supplied expectations and observations, optional history | Direct, pushed or fetched records | Collector, comparator and compliance consumers can scale separately |
 | Fixture rehearsal | In-memory store | Direct | One process, disposable state |
 | Restartable local service | Encrypted local store on a supported filesystem | Direct | One writer process with restart recovery |
 | Replicated controller | Shared store with conditional commits and authority claims | Direct or customer dispatcher | Multiple reconcilers, bounded worker concurrency |
@@ -70,7 +77,8 @@ Create a package only for a heavy dependency, a portability boundary or an inter
 | `catalogue` | Public pack data, catalogue compiler that can also read [private packs](shared-catalogue.md#public-and-private-packs), and generators for JSON Schema, Rust, wrappers and reference pages. A build tool, not a runtime dependency. | — |
 | `adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
 | `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
-| `orchestrator` | Schema expansion, naming, ownership, estate and release planning, bounded decision function and runner | model, execution |
+| `audit` | Read-only scheduling, partitioning, comparison, aggregation, drift policy and compliance interfaces. Uses shared observation and projection records. | model |
+| `orchestrator` | Schema expansion, naming, ownership, estate and release planning, remediation planning, bounded decision function and runner | model, execution |
 | `execution` | Store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
 | `device` | Archive, tmsh and iControl REST drivers, HTTPS and SSH transports, sessions and route catalogue, each behind a feature | model, optional profiler |
 | `journal` | Unix encrypted store and atomic claims | execution |
@@ -79,6 +87,7 @@ Create a package only for a heavy dependency, a portability boundary or an inter
 
 ```mermaid
 flowchart BT
+  audit --> model
   execution --> model
   orchestrator --> model
   orchestrator --> execution
@@ -93,6 +102,7 @@ flowchart BT
   journal --> execution
   control["bigip-control"] -.-> orchestrator
   control -.-> adapter
+  control -.-> audit
   control --> modules
   control -.-> device
   control -.-> journal
@@ -166,7 +176,7 @@ There are no forwarding packages, old module paths, legacy manifest frontend or 
 1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `model` with the shapes, parts and link settings, then the LTM, GTM and generic catalogue packs. Define the [catalogue format](shared-catalogue.md#sources) first and generate the profile and monitor families from it. Generate linked Rust, Python and Tcl classes for virtuals, pools and self IPs, and follow them from an archive, REST and tmsh. Describe one access policy, LTM policy, PEM policy, iRule and data group as test data before fixing the pack interface. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
 2. **Devices and standalone adaptor.** Move the drivers and transports into `device`, bind them through `adapter` and add discovery. Run the [equivalence cases](api/adapter.md#equivalence-cases) without an orchestrator. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
 3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
-4. **Planner.** Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
+4. **Planner and audit.** Run the [independent audit](api/audit.md) on supplied projections and observations with a fake clock. Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
 5. **Consumers.** Generate the remaining wrappers, bindings, manuals and coverage inventory from the catalogue. Remove the handwritten field lists and classes. Update the examples, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
 6. **Durable local execution.** Build the encrypted single-writer journal, direct dispatcher and recovery path. Rehearse a virtual, pool, members and monitor from discovery through adoption, a staged rollout and rollback with fixture authorities. Pass the [restart checks](execution-contracts.md#local-restart-and-recovery) with the actual journal and fresh processes before enabling any live mutation.
 7. **First live write.** Change one field on an adopted pool, on one qualified device version, using the durable store. Prove the fence, lost-response inspection, restart and verified restoration before adding another operation.
@@ -185,6 +195,7 @@ The execution wire version, checkpoint schema, binding protocol, module packs an
 - A naming rule, composite kind, process extension and module pack can each be supplied from outside this repository.
 - SSH and HTTPS loopbacks yield identical topology projections for every tmsh component a pack declares. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.
 - Attempting a live change with a disposable store fails before submission. A direct worker recovers the original run after process death from the local journal, inspecting any uncertain effect before another write.
+- An auditor can compare records offline with only `model` and `audit`. A disconnected audit or an unverified persistence observation cannot issue work. Repair proposals require fresh validation.
 - A downstream project can implement a store, dispatcher or worker using public interfaces. The same release passes the [execution conformance scenarios](execution-contracts.md#conformance-suite) under direct and queued delivery. An external host can drive a listener-only reconciliation using the [controller integration contract](reconciliation.md#external-controller-integration).
 - Every wrapper and its documentation covers the new model before the first published version.
 - From a virtual server, every wrapper can reach a pool member's address, a firewall rule, an access policy agent and a WAF policy by following typed links. The address is accepted by that language's own network library. A link that cannot be followed names itself and the reason.

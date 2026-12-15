@@ -42,6 +42,7 @@ An implementation may wrap these operations in an async runner. Expose a pull AP
 | `naming/` | Rendering, recognition, label resolution, name bindings, ownership decisions and adoption |
 | `estate/` | Inventory views, role binding, resource and traffic graphs, placement, allocation, dependencies, activation, retirement |
 | `application/` | Release policy, blue/green, canary, environment promotion, gates, rollback target and retention |
+| `remediation/` | Project a verified checkpoint, revalidate repair requests and call the ordinary estate compiler. Audit scheduling, collection and comparison live outside the orchestrator. |
 | `reconcile/` | Validated input events, pure state transitions, scheduling, recovery and status projection |
 | `runner/` | Bounded calls to the store, outbox relay, clock and direct or remote adapter interfaces |
 
@@ -81,7 +82,7 @@ In the [two-site checkout example](f5/examples/checkout-two-site-release.json), 
 
 A wake-up asks the host to re-read desired state. Multiple events may coalesce. A new accepted revision supersedes unstarted work. For a partially applied run, record the latest requested successor and stop issuing obsolete forward work. Settle active attempts and reach the configured safe boundary by verification or compensation. Rebuild the successor against actual state and re-evaluate approval. Never splice new desired values into a committed step. Deletion or cancellation follows the same discipline. Cancellation of a host call stops local waiting. A durable signal changes deployment intent.
 
-A settled run is immutable. A periodic observation can detect drift and produce a separate repair plan subject to ownership and approval. Compare managed fields only. Report changes to [operational fields](application-schema.md#field-classes), such as a pool member disabled by an operator, without reverting them. For conflicting ownership or an unexpected after-image, surface the conflict for resolution. Avoid a continuous fight between hosts over a shared resource.
+A settled run is immutable. An [independent audit](api/audit.md) can detect drift without a running orchestrator. A separate consumer may request a new repair plan subject to ownership and approval. The shared `model` records let a host replace either side independently. Compare managed fields only. Report changes to [operational fields](application-schema.md#field-classes), such as a pool member disabled by an operator, without reverting them. For conflicting ownership or an unexpected after-image, surface the conflict for resolution. Avoid a continuous fight between hosts over a shared resource.
 
 ## External controller integration
 
