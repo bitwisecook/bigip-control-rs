@@ -5,6 +5,7 @@
 import argparse
 from functools import partial
 from http import HTTPStatus
+from ipaddress import ip_address
 import json
 import os
 from pathlib import Path
@@ -12,7 +13,7 @@ import re
 import subprocess
 
 from test_rest_fixture import AUTHORIZATION, Handler, serve_https
-from test_tmsh_fixture import EXPECTED, check_topology
+from test_tmsh_fixture import EXPECTED, check_topology, check_topology_lines
 
 
 SNAPSHOT = Path(__file__).resolve().parents[2] / "wrapper/examples/archive-objects.scf"
@@ -57,6 +58,7 @@ class TmshHandler(Handler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     checks = parser.add_mutually_exclusive_group()
+    checks.add_argument("--check-topology-lines", action="store_true", help="check the native example's line output")
     checks.add_argument("--self-check", action="store_true", help="the fixture client checks its own topology")
     checks.add_argument("--virtual-configuration", action="store_true", help="check the combined virtual read example")
     parser.add_argument("command", nargs=argparse.REMAINDER)
@@ -72,14 +74,17 @@ def main():
         result = subprocess.run(command, env=env, check=True, text=True,
                                 stdout=None if args.self_check else subprocess.PIPE, timeout=180)
     if args.virtual_configuration:
-        expected = "2001:db8::10 0 443 tmsh:[0-9a-f]{64}\npool /Tenant/App/backend\nrule /Tenant/App/policy\n"
-        if not re.fullmatch(expected, result.stdout):
+        expected = "0 443 tmsh:[0-9a-f]{64}\npool /Tenant/App/backend\nrule /Tenant/App/policy\n"
+        address, _, fields = result.stdout.partition(" ")
+        if not re.fullmatch(expected, fields) or ip_address(address) != ip_address("2001:db8::10"):
             raise SystemExit(f"unexpected virtual configuration: {result.stdout!r}")
         if requests != ["tmsh list ltm virtual /Tenant/App/checkout"]:
             raise SystemExit(f"unexpected tmsh requests for one virtual observation: {requests}")
         print("HTTPS fixture: virtual configuration matched one tmsh read")
     else:
-        if not args.self_check:
+        if args.check_topology_lines:
+            check_topology_lines(result.stdout)
+        elif not args.self_check:
             check_topology(result.stdout)
         if set(requests) != EXPECTED:
             raise SystemExit(f"unexpected tmsh fixture reads: {requests}")

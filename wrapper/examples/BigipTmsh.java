@@ -21,11 +21,22 @@ public class BigipTmsh {
         return result.value().orElseThrow(() -> new IOException(path + ": " + result.state()));
     }
 
+    static ReadSession openSession() throws IOException {
+        var host = required("BIGIP_HOST");
+        var username = required("BIGIP_USERNAME");
+        var password = required("BIGIP_PASSWORD");
+        return switch (System.getenv().getOrDefault("BIGIP_TMSH_TRANSPORT", "ssh")) {
+            case "ssh" -> ReadSession.openSsh(host, username, password, Path.of(required("BIGIP_KNOWN_HOSTS")),
+                Integer.parseInt(System.getenv().getOrDefault("BIGIP_SSH_PORT", "22")));
+            case "rest" -> ReadSession.openTmshOverRest(host, username, password,
+                Integer.parseInt(System.getenv().getOrDefault("BIGIP_REST_PORT", "443")),
+                !(host.equals("127.0.0.1") && "1".equals(System.getenv("BIGIP_REST_TEST_INSECURE"))));
+            default -> throw new IllegalArgumentException("BIGIP_TMSH_TRANSPORT must be ssh or rest");
+        };
+    }
+
     public static void main(String[] args) throws IOException {
-        var port = System.getenv("BIGIP_SSH_PORT");
-        try (var session = ReadSession.openSsh(required("BIGIP_HOST"), required("BIGIP_USERNAME"),
-                required("BIGIP_PASSWORD"), Path.of(required("BIGIP_KNOWN_HOSTS")),
-                port == null ? 22 : Integer.parseInt(port))) {
+        try (var session = openSession()) {
             var virtual = read(session, VIRTUAL_SERVER, args.length > 0 ? args[0] : "/Common/checkout",
                 "destination", "pool", "rule_paths");
             var destination = virtual.field("destination").text();

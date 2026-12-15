@@ -112,4 +112,6 @@ cc -std=c11 -Iinclude c_virtual_configuration.c packages/libbigip_control_c.a -l
 The observation contains a typed listener, optional pool path and ordered
 iRule paths at one revision. The REST driver requires all three fields.
 
+Append `--tmsh` to read through tmsh over the same HTTPS connection.
+
 <!-- example: source wrapper/examples/c_virtual_configuration.c -->

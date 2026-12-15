@@ -79,6 +79,12 @@
  * The session, read and projection objects manage their storage through RAII.
  * Use bigip::ObjectRead::state() to inspect availability.
  *
+ * Set BIGIP_TMSH_TRANSPORT=rest to use bigip::ReadSession::tmsh_over_rest() with the
+ * same management credentials. Set BIGIP_REST_PORT for a port other than 443.
+ * @code{.sh}
+ * BIGIP_TMSH_TRANSPORT=rest ./cpp_tmsh /Common/checkout
+ * @endcode
+ *
  * @include cpp_tmsh.cpp
  */
 
@@ -226,5 +232,7 @@
  *
  * The result retains a typed listener, optional pool and ordered rule paths
  * from one observation. A missing required field makes the read unavailable.
+ * Append --tmsh to read through tmsh over the same HTTPS connection.
+ *
  * @include cpp_virtual_configuration.cpp
  */

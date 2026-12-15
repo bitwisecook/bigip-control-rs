@@ -280,6 +280,8 @@ public final class Archive implements AutoCloseable {
             throws IOException;
         static native long openRest(byte[] host, byte[] username, byte[] password, int port, boolean verifyTls)
             throws IOException;
+        static native long openTmshOverRest(byte[] host, byte[] username, byte[] password, int port, boolean verifyTls)
+            throws IOException;
         static native long inspectRest(long session, int method, byte[] route, byte[][] parameters, byte[][] query)
             throws IOException;
         static native byte[] restRequestTarget(byte[] route, byte[][] parameters, byte[][] query) throws IOException;

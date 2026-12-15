@@ -132,11 +132,58 @@ public final class ReadSession implements AutoCloseable {
      */
     public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls)
         throws IOException {
+        return openHttps(host, username, password, port, verifyTls, false);
+    }
+
+    /**
+     * Open a read-only tmsh session over HTTPS with certificate verification.
+     *
+     * @param host management address or hostname
+     * @param username HTTPS account
+     * @param password HTTPS password
+     * @param port HTTPS port, from 1 to 65535
+     * @return the identified read-only session
+     * @throws IOException if the session cannot establish a device identity
+     */
+    public static ReadSession openTmshOverRest(String host, String username, String password, int port)
+        throws IOException {
+        return openTmshOverRest(host, username, password, port, true);
+    }
+
+    /**
+     * Open a read-only tmsh session over HTTPS with an explicit TLS policy.
+     * Save this program as {@code BigipTmsh.java}, set
+     * {@code BIGIP_HOST}, {@code BIGIP_USERNAME}, {@code BIGIP_PASSWORD} and
+     * {@code BIGIP_TMSH_TRANSPORT=rest}, then run
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipTmsh.java /Common/checkout
+     * }</pre>
+     *
+     * {@snippet file="BigipTmsh.java"}
+     *
+     * @param host management address or hostname
+     * @param username HTTPS account
+     * @param password HTTPS password
+     * @param port HTTPS port, from 1 to 65535
+     * @param verifyTls whether to verify the server certificate
+     * @return the identified read-only session
+     * @throws IOException if the session cannot establish a device identity
+     */
+    public static ReadSession openTmshOverRest(String host, String username, String password,
+                                              int port, boolean verifyTls) throws IOException {
+        return openHttps(host, username, password, port, verifyTls, true);
+    }
+
+    private static ReadSession openHttps(String host, String username, String password, int port,
+                                         boolean verifyTls, boolean tmsh) throws IOException {
         if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid HTTPS port");
+        byte[] address = NativeText.encode(host, "host");
+        byte[] account = NativeText.encode(username, "username");
         byte[] secret = NativeText.encode(password, "password");
         try {
-            return own(Archive.Native.openRest(NativeText.encode(host, "host"),
-                NativeText.encode(username, "username"), secret, port, verifyTls));
+            return own(tmsh ? Archive.Native.openTmshOverRest(address, account, secret, port, verifyTls) :
+                Archive.Native.openRest(address, account, secret, port, verifyTls));
         } finally {
             Arrays.fill(secret, (byte) 0);
         }

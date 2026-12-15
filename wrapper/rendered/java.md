@@ -135,4 +135,6 @@ java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages -cp package
 The observation contains a typed listener, optional pool path and ordered
 iRule paths at one revision. The REST driver requires all three fields.
 
+Append `--tmsh` to read through tmsh over the same HTTPS connection.
+
 <!-- example: source wrapper/examples/BigipVirtualConfiguration.java -->

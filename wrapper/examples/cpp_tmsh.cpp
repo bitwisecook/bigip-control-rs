@@ -11,22 +11,39 @@ static std::string_view required_env(const char *key) {
     return value;
 }
 
-static std::uint16_t ssh_port() {
-    const auto *text = std::getenv("BIGIP_SSH_PORT");
-    if (!text) return 22;
+static std::uint16_t port_option(const char *key, std::uint16_t fallback) {
+    const auto *text = std::getenv(key);
+    if (!text) return fallback;
     std::size_t end{};
     const auto port = std::stoi(text, &end);
-    if (port < 1 || port > 65535 || text[end]) throw std::invalid_argument("Invalid BIGIP_SSH_PORT");
+    if (port < 1 || port > 65535 || text[end]) throw std::invalid_argument(key);
     return static_cast<std::uint16_t>(port);
+}
+
+static bigip::ReadSession open_session() {
+    const auto host = required_env("BIGIP_HOST");
+    const auto username = required_env("BIGIP_USERNAME");
+    const auto password = required_env("BIGIP_PASSWORD");
+    const auto *transport = std::getenv("BIGIP_TMSH_TRANSPORT");
+    if (!transport || std::string_view(transport) == "ssh") {
+        return bigip::ReadSession(bigip::SshOptions{
+            host, username, password, required_env("BIGIP_KNOWN_HOSTS"), port_option("BIGIP_SSH_PORT", 22)
+        });
+    }
+    if (std::string_view(transport) == "rest") {
+        const auto *insecure = std::getenv("BIGIP_REST_TEST_INSECURE");
+        return bigip::ReadSession::tmsh_over_rest(bigip::RestOptions{
+            host, username, password, port_option("BIGIP_REST_PORT", 443),
+            host == "127.0.0.1" && insecure && std::string_view(insecure) == "1"
+        });
+    }
+    throw std::invalid_argument("BIGIP_TMSH_TRANSPORT must be ssh or rest");
 }
 
 int main(int argc, char **argv) {
     try {
         using bigip::ObjectKind;
-        const bigip::ReadSession session({
-            required_env("BIGIP_HOST"), required_env("BIGIP_USERNAME"), required_env("BIGIP_PASSWORD"),
-            required_env("BIGIP_KNOWN_HOSTS"), ssh_port()
-        });
+        const auto session = open_session();
         const auto virtual_server = session.read(ObjectKind::virtual_server,
             argc > 1 ? argv[1] : "/Common/checkout", {"destination", "pool", "rule_paths"}).value().value();
         const auto destination = virtual_server.at("destination").text();

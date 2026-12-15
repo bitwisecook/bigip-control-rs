@@ -96,4 +96,6 @@ c++ -std=c++17 -Iinclude cpp_virtual_configuration.cpp packages/libbigip_control
 The observation contains a typed listener, optional pool path and ordered
 iRule paths at one revision. The REST driver requires all three fields.
 
+Append `--tmsh` to read through tmsh over the same HTTPS connection.
+
 <!-- example: source wrapper/examples/cpp_virtual_configuration.cpp -->

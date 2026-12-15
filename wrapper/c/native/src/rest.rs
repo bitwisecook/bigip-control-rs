@@ -70,6 +70,24 @@ pub unsafe extern "C" fn bigip_session_open_rest(
     options: *const RestOptions,
     error: *mut *mut c_char,
 ) -> *mut Session {
+    unsafe { open_https(options, error, false) }
+}
+
+/// # Safety
+/// Non-null options and its NUL-terminated strings are readable. Non-null error is writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_session_open_tmsh_rest(
+    options: *const RestOptions,
+    error: *mut *mut c_char,
+) -> *mut Session {
+    unsafe { open_https(options, error, true) }
+}
+
+unsafe fn open_https(
+    options: *const RestOptions,
+    error: *mut *mut c_char,
+    tmsh: bool,
+) -> *mut Session {
     let result = catch_unwind(|| {
         let options = unsafe { options.as_ref() }.ok_or("missing REST options")?;
         let host = unsafe { string(options.host) }?.to_owned();
@@ -81,7 +99,7 @@ pub unsafe extern "C" fn bigip_session_open_rest(
             port: if options.port == 0 { 443 } else { options.port },
             verify_tls: !options.insecure,
             timeout_seconds: 30.0,
-            tmsh: false,
+            tmsh,
         })?;
         Ok(Session { reader, authority })
     });

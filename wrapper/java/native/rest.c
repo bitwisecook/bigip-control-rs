@@ -8,9 +8,9 @@
 #define SESSION(value) ((const bigip_session *)(intptr_t)(value))
 #define RESPONSE(value) ((const bigip_rest_response *)(intptr_t)(value))
 
-JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_openRest(
+static jlong open_https(
     JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password,
-    jint port, jboolean verify_tls
+    jint port, jboolean verify_tls, bool tmsh
 ) {
     char *inputs[3] = {NULL};
     const jbyteArray settings[] = {host, username, password};
@@ -24,7 +24,8 @@ JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_openRest(
         .port = (uint16_t)port, .insecure = verify_tls == JNI_FALSE,
     };
     char *error = NULL;
-    session = bigip_session_open_rest(&options, &error);
+    session = tmsh ? bigip_session_open_tmsh_rest(&options, &error)
+                   : bigip_session_open_rest(&options, &error);
     if (session == NULL) jni_fail(env, type, error);
 
 cleanup:
@@ -34,6 +35,20 @@ cleanup:
     }
     for (size_t i = 0; i < sizeof(inputs) / sizeof(*inputs); ++i) free(inputs[i]);
     return (jlong)(intptr_t)session;
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_openRest(
+    JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password,
+    jint port, jboolean verify_tls
+) {
+    return open_https(env, type, host, username, password, port, verify_tls, false);
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_openTmshOverRest(
+    JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password,
+    jint port, jboolean verify_tls
+) {
+    return open_https(env, type, host, username, password, port, verify_tls, true);
 }
 
 static void free_strings(const char **strings, jsize count) {

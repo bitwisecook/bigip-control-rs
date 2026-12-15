@@ -5,6 +5,7 @@
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
 
@@ -44,18 +45,42 @@ static uint64_t number(const bigip_archive_value *value) {
     return result;
 }
 
+static uint16_t port_option(const char *key, uint16_t fallback) {
+    const char *value = getenv(key);
+    if (!value) return fallback;
+    char *end;
+    const unsigned long port = strtoul(value, &end, 10);
+    if (end == value || *end != '\0' || port == 0 || port > UINT16_MAX) fail(key, NULL);
+    return (uint16_t)port;
+}
+
+static const bigip_session *open_session(char **error) {
+    const char *host = required_env("BIGIP_HOST");
+    const char *username = required_env("BIGIP_USERNAME");
+    const char *password = required_env("BIGIP_PASSWORD");
+    const char *transport = getenv("BIGIP_TMSH_TRANSPORT");
+    if (!transport || strcmp(transport, "ssh") == 0) {
+        const bigip_ssh_options options = {
+            .host = host, .username = username, .password = password,
+            .known_hosts = required_env("BIGIP_KNOWN_HOSTS"), .port = port_option("BIGIP_SSH_PORT", 22),
+        };
+        return bigip_session_open_ssh(&options, error);
+    }
+    if (strcmp(transport, "rest") == 0) {
+        const char *insecure = getenv("BIGIP_REST_TEST_INSECURE");
+        const bigip_rest_options options = {
+            .host = host, .username = username, .password = password,
+            .port = port_option("BIGIP_REST_PORT", 443),
+            .insecure = strcmp(host, "127.0.0.1") == 0 && insecure && strcmp(insecure, "1") == 0,
+        };
+        return bigip_session_open_tmsh_rest(&options, error);
+    }
+    fail("BIGIP_TMSH_TRANSPORT must be ssh or rest", NULL);
+}
+
 int main(int argc, char **argv) {
-    const char *port_text = getenv("BIGIP_SSH_PORT");
-    char *end = NULL;
-    long port = port_text ? strtol(port_text, &end, 10) : 22;
-    if (port < 1 || port > UINT16_MAX || (port_text && *end)) fail("Invalid BIGIP_SSH_PORT", NULL);
-    const bigip_ssh_options options = {
-        .host = required_env("BIGIP_HOST"), .username = required_env("BIGIP_USERNAME"),
-        .password = required_env("BIGIP_PASSWORD"), .known_hosts = required_env("BIGIP_KNOWN_HOSTS"),
-        .port = (uint16_t)port,
-    };
     char *error = NULL;
-    const bigip_session *session = bigip_session_open_ssh(&options, &error);
+    const bigip_session *session = open_session(&error);
     if (!session) fail("Cannot bind tmsh session", error);
 
     const char *virtual_fields[] = {"destination", "pool", "rule_paths"};

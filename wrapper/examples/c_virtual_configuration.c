@@ -11,7 +11,8 @@ int main(int argc, char **argv) {
     const char *host = getenv("BIGIP_HOST");
     const char *username = getenv("BIGIP_USERNAME");
     const char *password = getenv("BIGIP_PASSWORD");
-    if (argc != 2 || !host || !username || !password) {
+    const bool tmsh = argc == 3 && strcmp(argv[2], "--tmsh") == 0;
+    if ((argc != 2 && !tmsh) || !host || !username || !password) {
         fputs("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the qualified virtual-server path\n", stderr);
         return EXIT_FAILURE;
     }
@@ -29,7 +30,8 @@ int main(int argc, char **argv) {
     const bigip_rest_options options = {host, username, password, (uint16_t)port,
         strcmp(host, "127.0.0.1") == 0 && insecure && strcmp(insecure, "1") == 0};
     char *error = NULL;
-    const bigip_session *session = bigip_session_open_rest(&options, &error);
+    const bigip_session *session = tmsh ? bigip_session_open_tmsh_rest(&options, &error)
+                                       : bigip_session_open_rest(&options, &error);
     if (!session) {
         fprintf(stderr, "%s\n", error ? error : "Cannot open the REST session");
         bigip_parse_error_free(error);

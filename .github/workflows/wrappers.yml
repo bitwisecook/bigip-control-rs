@@ -92,6 +92,7 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_tmsh.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-tmsh"
           for program in "$RUNNER_TEMP/c-tmsh" "$RUNNER_TEMP/cpp-tmsh"; do
             python scripts/dev/test_tmsh_fixture.py --check-topology-lines "$fixture" -- "$program" /Tenant/App/checkout
+            python scripts/dev/test_tmsh_https.py --check-topology-lines -- "$program" /Tenant/App/checkout
           done
       - name: Check native C and C++ REST inspection
         run: |
@@ -156,7 +157,9 @@ jobs:
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_virtual_configuration.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-virtual-configuration"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_virtual_configuration.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-virtual-configuration"
           python scripts/dev/test_rest_virtual_configuration.py -- "$RUNNER_TEMP/c-virtual-configuration"
+          python scripts/dev/test_tmsh_https.py --virtual-configuration -- "$RUNNER_TEMP/c-virtual-configuration" /Tenant/App/checkout --tmsh
           python scripts/dev/test_rest_virtual_configuration.py -- "$RUNNER_TEMP/cpp-virtual-configuration"
+          python scripts/dev/test_tmsh_https.py --virtual-configuration -- "$RUNNER_TEMP/cpp-virtual-configuration" /Tenant/App/checkout --tmsh
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

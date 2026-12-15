@@ -85,6 +85,10 @@ for language in "$@"; do
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipMonitorTiming >&2
             python3 scripts/dev/test_rest_virtual_configuration.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipVirtualConfiguration >&2
+            python3 scripts/dev/test_tmsh_https.py --check-topology-lines -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" TmshTest /Tenant/App/checkout >&2
+            python3 scripts/dev/test_tmsh_https.py --virtual-configuration -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipVirtualConfiguration /Tenant/App/checkout --tmsh >&2
             if [[ -n ${BIGIP_TMSH_FIXTURE:-} ]]; then
                 python3 scripts/dev/test_tmsh_fixture.py --check-topology-lines "$BIGIP_TMSH_FIXTURE" -- \
                     java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \

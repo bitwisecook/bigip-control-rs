@@ -12,12 +12,17 @@ public class BigipVirtualConfiguration {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 1) throw new IllegalArgumentException("usage: BigipVirtualConfiguration QUALIFIED_VIRTUAL");
+        boolean tmsh = args.length == 2 && args[1].equals("--tmsh");
+        if (args.length != 1 && !tmsh) {
+            throw new IllegalArgumentException("usage: BigipVirtualConfiguration QUALIFIED_VIRTUAL [--tmsh]");
+        }
         var host = required("BIGIP_HOST");
         var port = Integer.parseInt(System.getenv().getOrDefault("BIGIP_REST_PORT", "443"));
         boolean verify = !(host.equals("127.0.0.1") && "1".equals(System.getenv("BIGIP_REST_TEST_INSECURE")));
-        try (var session = ReadSession.openRest(host, required("BIGIP_USERNAME"), required("BIGIP_PASSWORD"),
-            port, verify)) {
+        var username = required("BIGIP_USERNAME");
+        var password = required("BIGIP_PASSWORD");
+        try (var session = tmsh ? ReadSession.openTmshOverRest(host, username, password, port, verify) :
+                                 ReadSession.openRest(host, username, password, port, verify)) {
             var readback = session.virtualConfiguration(args[0]);
             var destination = readback.destination();
             var hostName = destination.host() instanceof Endpoint.Ip ip

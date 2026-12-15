@@ -80,6 +80,12 @@
  * Release each read result with bigip_archive_read_free(). Use
  * bigip_read_state() to distinguish unknown fields from a confirmed value.
  *
+ * Set BIGIP_TMSH_TRANSPORT=rest to use bigip_session_open_tmsh_rest() with the
+ * same management credentials. Set BIGIP_REST_PORT for a port other than 443.
+ * @code{.sh}
+ * BIGIP_TMSH_TRANSPORT=rest ./c_tmsh /Common/checkout
+ * @endcode
+ *
  * @include c_tmsh.c
  */
 
@@ -230,5 +236,7 @@
  *
  * The result retains a typed listener, optional pool and ordered rule paths
  * from one observation. A missing required field makes the read unavailable.
+ * Append --tmsh to read through tmsh over the same HTTPS connection.
+ *
  * @include c_virtual_configuration.c
  */

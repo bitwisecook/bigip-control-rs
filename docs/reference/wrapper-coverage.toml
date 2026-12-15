@@ -2531,3 +2531,27 @@ symbol = "BigIP::RestDriver#tmsh"
 manual = "ruby-api/BigIP/RestDriver.html#method-i-tmsh"
 example = "wrapper/examples/ruby_tmsh.rb"
 test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "bigip_session_open_tmsh_rest"
+manual = "c-family-api/bigip_8h.html#tmsh_over_https_c"
+example = "wrapper/examples/c_tmsh.c"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "bigip::ReadSession::tmsh_over_rest"
+manual = "c-family-api/classbigip_1_1ReadSession.html#tmsh_over_https_cpp"
+example = "wrapper/examples/cpp_tmsh.cpp"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "ReadSession.openTmshOverRest"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openTmshOverRest(java.lang.String,java.lang.String,java.lang.String,int,boolean)"
+example = "wrapper/examples/BigipTmsh.java"
+test = "scripts/dev/test_tmsh_https.py"

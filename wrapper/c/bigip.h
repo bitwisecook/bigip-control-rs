@@ -132,6 +132,14 @@ typedef struct {
 /** Open a read-only iControl REST session and establish the device identity. */
 const bigip_session *bigip_session_open_rest(const bigip_rest_options *options, char **error);
 
+/**
+ * @anchor tmsh_over_https_c
+ * Open a read-only tmsh session over HTTPS using the REST connection settings.
+ * Release the session with bigip_session_free() and any returned error with
+ * bigip_parse_error_free(). See @ref c_tmsh_example.
+ */
+const bigip_session *bigip_session_open_tmsh_rest(const bigip_rest_options *options, char **error);
+
 /** Read-only inspection methods. */
 typedef uint32_t bigip_rest_method;
 enum { BIGIP_REST_GET = 1, BIGIP_REST_HEAD, BIGIP_REST_OPTIONS };

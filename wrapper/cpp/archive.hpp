@@ -327,16 +327,10 @@ public:
     }
 
     /** Open an HTTPS session and establish the device identity. */
-    explicit ReadSession(const RestOptions &options) {
-        const auto host = detail::managed_string(options.host);
-        const auto username = detail::managed_string(options.username);
-        const auto password = detail::managed_string(options.password);
-        const bigip_rest_options native{host.c_str(), username.c_str(), password.c_str(), options.port, options.insecure};
-        char *message = nullptr;
-        session_.reset(bigip_session_open_rest(&native, &message));
-        const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-        if (!session_) throw std::runtime_error(error ? error.get() : "Cannot open BIG-IP REST session");
-    }
+    explicit ReadSession(const RestOptions &options) : ReadSession(options, false) {}
+
+    /** @anchor tmsh_over_https_cpp Open a read-only tmsh session over HTTPS. See @ref cpp_tmsh_example. */
+    static ReadSession tmsh_over_rest(const RestOptions &options) { return ReadSession(options, true); }
 
     /** Sample timing and verify the appliance identity. See @ref cpp_sample_timing_example. */
     TimingSample sample_rule_timing(std::string_view rule) const;
@@ -380,6 +374,18 @@ public:
     }
 
 private:
+    ReadSession(const RestOptions &options, bool tmsh) {
+        const auto host = detail::managed_string(options.host);
+        const auto username = detail::managed_string(options.username);
+        const auto password = detail::managed_string(options.password);
+        const bigip_rest_options native{host.c_str(), username.c_str(), password.c_str(), options.port, options.insecure};
+        char *message = nullptr;
+        session_.reset(tmsh ? bigip_session_open_tmsh_rest(&native, &message)
+                            : bigip_session_open_rest(&native, &message));
+        const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+        if (!session_) throw std::runtime_error(error ? error.get() : "Cannot open BIG-IP REST session");
+    }
+
     template <typename Parameters, typename Query>
     RestResponse inspect_parameters(RestMethod method, std::string_view route, const Parameters& parameters,
         const Query& query) const {

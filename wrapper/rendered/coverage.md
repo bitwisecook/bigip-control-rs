@@ -36,8 +36,8 @@ level you need before using an endpoint in an estate plan.
 | tmsh | `list ltm rule`, `list ltm pool`, `list ltm virtual` and `list ltm monitor tcp` through SSH | Rule source, virtual destination, pool links and rule attachments, pool members and monitor policy, and TCP monitor fields where the returned configuration can establish them. Rust, Python, Go, Tcl, C, C++, Java, Ruby, JavaScript and TypeScript exercise all four commands over loopback SSH. |
 | SCF, UCS and QKView | Configuration sources extracted from a snapshot | The same managed projection contract for supported objects. A missing object or field may be unknown when snapshot coverage is incomplete. |
 
-The Rust, Python, Go, Tcl, Ruby, JavaScript and TypeScript fixtures read the same virtual server, pool,
-TCP monitor and iRule through the REST tmsh carrier on loopback HTTPS.
+The fixtures for all ten native SDKs read the same virtual server, pool, TCP
+monitor and iRule through the REST tmsh carrier on loopback HTTPS.
 The fixture checks the four exact read commands and the decoded topology.
 
 Catalogue discovery and OPTIONS describe advertised routes. Qualified response

@@ -25,7 +25,10 @@ static std::string address_text(const bigip::Endpoint &endpoint) {
 }
 
 int main(int argc, char **argv) try {
-    if (argc != 2) throw std::invalid_argument("usage: cpp_virtual_configuration QUALIFIED_VIRTUAL");
+    const bool tmsh = argc == 3 && std::string_view(argv[2]) == "--tmsh";
+    if (argc != 2 && !tmsh) {
+        throw std::invalid_argument("usage: cpp_virtual_configuration QUALIFIED_VIRTUAL [--tmsh]");
+    }
     const auto host = required("BIGIP_HOST");
     std::uint16_t port = 443;
     if (const char *setting = std::getenv("BIGIP_REST_PORT")) {
@@ -38,7 +41,8 @@ int main(int argc, char **argv) try {
     const auto *insecure = std::getenv("BIGIP_REST_TEST_INSECURE");
     const bigip::RestOptions settings{host, required("BIGIP_USERNAME"), required("BIGIP_PASSWORD"), port,
         host == "127.0.0.1" && insecure && std::string_view(insecure) == "1"};
-    const auto observation = bigip::ReadSession(settings).virtual_configuration(argv[1]);
+    const auto session = tmsh ? bigip::ReadSession::tmsh_over_rest(settings) : bigip::ReadSession(settings);
+    const auto observation = session.virtual_configuration(argv[1]);
     if (observation.state != bigip::ReadState::present || !observation.configuration || !observation.revision) {
         throw std::runtime_error("Cannot establish virtual configuration");
     }
