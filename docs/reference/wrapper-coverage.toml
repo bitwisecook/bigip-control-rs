@@ -1400,7 +1400,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "LtmReader::pool_configuration"
 manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.LtmReader.html#method.pool_configuration"
 example = "rust/tcl-bigip-rest/examples/pool_members.rs"
@@ -1432,7 +1432,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "ManagedPool.read_configuration"
 manual = "python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.read_configuration"
 example = "wrapper/examples/python_pool_members.py"
@@ -1464,7 +1464,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "Pool.ReadConfiguration"
 manual = "go-api/Pool.html#ReadConfiguration"
 example = "wrapper/examples/go/pool-members/main.go"
@@ -1480,7 +1480,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "Pool read_configuration"
 manual = "tcl-api/Pool.html#read_configuration"
 example = "wrapper/examples/tcl_pool_members.tcl"
@@ -1512,7 +1512,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "BigIP::ManagedPool#read_configuration"
 manual = "ruby-api/BigIP/ManagedPool.html#method-i-read_configuration"
 example = "wrapper/examples/ruby_pool_members.rb"
@@ -1528,7 +1528,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "Pool.readConfiguration"
 manual = "javascript-api/Pool.html#readConfiguration"
 example = "wrapper/examples/javascript_pool_members.mjs"
@@ -1544,7 +1544,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "Pool.readConfiguration"
 manual = "typescript-api/classes/Pool.html#readconfiguration"
 example = "wrapper/examples/typescript_pool_members.mts"
@@ -1616,7 +1616,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolConfiguration"]
 symbol = "bigip_session_pool_configuration"
 manual = "c-family-api/c_pool_members_example.html"
 example = "wrapper/examples/c_pool_members.c"
@@ -1624,7 +1624,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolConfiguration"]
 symbol = "ReadSession::pool_configuration"
 manual = "c-family-api/cpp_pool_members_example.html"
 example = "wrapper/examples/cpp_pool_members.cpp"
@@ -1632,7 +1632,7 @@ test = "scripts/dev/test_rest_pool_members.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "ReadSession.poolConfiguration"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#poolConfiguration(java.lang.String)"
 example = "wrapper/examples/BigipPoolMembers.java"

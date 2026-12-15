@@ -19,9 +19,16 @@ from manual_examples import REST_ENV, example_block, go_client, go_program, pyth
 
 from wrapper_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
+POOL_ROUTE = "/mgmt/tm/ltm/pool/{resource-id}"
+POOL_MEMBERS_ROUTE = f"{POOL_ROUTE}/members"
+POOL_EXAMPLES = {
+    "Go": ("go/pool-members/main.go", "go run ./pool-members"),
+    "Python": ("python_pool_members.py", "python python_pool_members.py"),
+    "Tcl": ("tcl_pool_members.tcl", "tclsh tcl_pool_members.tcl"),
+}
+
 REST_READS = {
     "/mgmt/tm/ltm/monitor/tcp/{resource-id}": ("monitor", "interval timeout"),
-    "/mgmt/tm/ltm/pool/{resource-id}": ("pool", "monitor_policy"),
     "/mgmt/tm/ltm/rule/{resource-id}": ("rule", "source"),
     "/mgmt/tm/ltm/virtual/{resource-id}": ("virtual", "destination pool rule_paths"),
 }
@@ -36,7 +43,7 @@ METHODS = {
 }
 OBJECTS = {
     "monitor": ("Monitor", "LTM", "TCP interval and timeout, with the monitor type available from configuration."),
-    "pool": ("Pool", "LTM", "Backend members and monitor policy. REST exposes the monitor policy; configuration and tmsh expose supported member lists."),
+    "pool": ("Pool", "LTM", "Backend members and monitor policy through the managed REST, tmsh and configuration drivers."),
     "rule": ("iRule", "LTM", "Source text exposed as the managed source field."),
     "virtual": ("Virtual server", "LTM", "Destination, default pool and configured iRule attachments."),
     "profile": ("Profile", "LTM", "Estate identity. A managed profile observation is unqualified."),
@@ -155,6 +162,26 @@ def read_example(language, kind, fields, *, ssh, anchor=None):
     return f"<p>{inputs}</p>" + example_block(language, programs[language], anchor=anchor)
 
 
+def pool_example(root, language, *, configuration):
+    source, command = POOL_EXAMPLES[language]
+    arguments = " /Common/backend" + (" --with-monitor" if configuration else "")
+    if language == "Go":
+        setup = "Run from the Go examples module."
+    else:
+        setup = f"Save the script as {source}."
+    details = (
+        "The adaptor rechecks the pool generation and monitor policy around the paged member read."
+        if configuration else
+        "The adaptor verifies the complete member collection and keeps unresolved member names."
+    )
+    return (
+        f"<p>{REST_ENV} {setup} {details}</p>"
+        f"<p><code>{escape(command + arguments)}</code></p>"
+        + example_block(language, (root / "wrapper/examples" / source).read_text(encoding="utf-8"),
+                        anchor=f"managed-{language.lower()}")
+    )
+
+
 def native_links(row):
     return sorted({ref["source"] for ref in row.get("vendor", [])})
 
@@ -193,7 +220,13 @@ def render_rest(root, page, language):
             body += usage.examples(path, method, language)
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
                 body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
-            if method == "GET" and path in REST_READS:
+            if method == "GET" and path in {POOL_ROUTE, POOL_MEMBERS_ROUTE}:
+                configuration = path == POOL_ROUTE
+                other = POOL_MEMBERS_ROUTE if configuration else POOL_ROUTE
+                body += "<h2>Managed pool example</h2>"
+                body += pool_example(root, language, configuration=configuration)
+                body += f"<p>{link(f'../{identifier(other)}/get.html', f'GET {other}')}</p>"
+            elif method == "GET" and path in REST_READS:
                 kind, fields = REST_READS[path]
                 projection = read_example(language, kind, fields, ssh=False, anchor=f"managed-{language.lower()}")
                 body += ("<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields "
@@ -268,7 +301,16 @@ def render_objects(root, page, language):
         raise ValueError(f"Update managed object reference for {sorted(kinds ^ OBJECTS.keys())}")
     for kind, (name, authority, fields_description) in OBJECTS.items():
         authority_id = {"LTM": "east", "GTM": "dns", "AFM": "firewall", "Advanced WAF": "waf"}[authority]
-        if language == "Python":
+        if kind == "pool":
+            body = (
+                f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
+                "<h2>Read the pool configuration over iControl REST</h2>"
+                + pool_example(root, language, configuration=True)
+                + "<p>" + link(f"../rest/routes/{identifier(POOL_ROUTE)}/get.html", "REST pool resource")
+                + " · " + link(f"../rest/routes/{identifier(POOL_MEMBERS_ROUTE)}/get.html", "REST pool members")
+                + "</p>"
+            )
+        elif language == "Python":
             if kind == "virtual":
                 program = (root / "wrapper/examples/python_observe.py").read_text()
                 inputs = (
@@ -277,7 +319,7 @@ def render_objects(root, page, language):
                 )
             elif kind in PYTHON_OBJECTS:
                 _, properties = PYTHON_OBJECTS[kind]
-                fields = " ".join(field for field in properties if kind != "pool" or field != "members")
+                fields = " ".join(properties)
                 program = python_read_program(kind, fields, ssh=False)
                 inputs = REST_ENV
             else:
@@ -305,7 +347,7 @@ def render_objects(root, page, language):
         elif language == "Tcl":
             method = "virtual_server" if kind == "virtual" else kind
             available = {
-                "virtual": "destination pool", "pool": "members monitor_policy",
+                "virtual": "destination pool",
                 "rule": "source", "monitor": "interval timeout", "dns_pool": "record_type member_names",
                 "wide_ip": "record_type",
             }.get(kind, "")
@@ -330,7 +372,6 @@ def render_objects(root, page, language):
         else:
             method, available = {
                 "virtual": ("VirtualServer", "destination pool"),
-                "pool": ("Pool", "members monitor_policy"),
                 "rule": ("Rule", "source"),
                 "monitor": ("Monitor", "interval timeout"),
                 "dns_pool": ("DNSPool", "record_type member_names"),

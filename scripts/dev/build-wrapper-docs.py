@@ -489,7 +489,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
-def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=()):
+def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(), *, ref="main"):
     data = wrapper_coverage.load_inventory(rustdoc_json, out, rest_requests, rest_https_requests)
     directory = out / "coverage"
     directory.mkdir(exist_ok=True)
@@ -548,14 +548,26 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
             body += f"<li>{escape(runtime)} · {len(keys)} requests</li>"
         body += ('</ul><p><a href="../wrapper/rendered/coverage.html#catalogue-requests-over-https">'
                  'Run the HTTPS request audit</a></p>')
+    def source_href(path):
+        location = out / path
+        if location.is_file():
+            return "../" + quote(path)
+        repo = "https://github.com/bitwisecook/bigip-control-rs"
+        return f"{repo}/blob/{quote(ref, safe='')}/{quote(path)}"
+
     body += "<h2>Verified native references</h2>"
-    body += "<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th></tr></thead><tbody>"
+    body += ("<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th>"
+             "<th>Example</th><th>Fixture test</th></tr></thead><tbody>")
     for language, records in data["covered"].items():
         for item, record in records.items():
             path = escape("../" + record["manual"], quote=True)
+            example = escape(source_href(record["example"]), quote=True)
+            test = escape(source_href(record["test"]), quote=True)
             body += (
                 f"<tr><td>{escape(language)}</td><td><code>{escape(item)}</code></td>"
-                f'<td><a href="{path}">{escape(record["symbol"])}</a></td></tr>'
+                f'<td><a href="{path}">{escape(record["symbol"])}</a></td>'
+                f'<td><a href="{example}">Example source</a></td>'
+                f'<td><a href="{test}">Fixture test</a></td></tr>'
             )
     body += "</tbody></table>"
     (directory / "index.html").write_text(
@@ -647,6 +659,6 @@ if __name__ == "__main__":
     build(site, args.ref, args.rustdoc, args.python_docs, args.tcl_docs, args.go_docs,
           args.extra_native_docs, args.api_inventory)
     if args.api_inventory:
-        build_inventory(site, args.api_inventory, args.rest_requests, args.rest_https_requests)
+        build_inventory(site, args.api_inventory, args.rest_requests, args.rest_https_requests, ref=args.ref)
     if args.packs:
         pack_manuals(site, args.packs.resolve(), args.python_docs, args.tcl_docs, args.go_docs, args.extra_native_docs)
