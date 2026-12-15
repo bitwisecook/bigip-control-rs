@@ -199,7 +199,19 @@ def example_blocks(path, source):
     return EXAMPLE.sub(expand, source)
 
 
+def generated_reference_target(resource, out):
+    rendered = ROOT / "wrapper/rendered"
+    if resource.suffix != ".html" or not resource.is_relative_to(rendered):
+        return None
+    language, *parts = resource.relative_to(rendered).parts
+    if parts and language.endswith("-reference") and language.removesuffix("-reference") in MANUALS:
+        return out / resource.relative_to(ROOT)
+    return None
+
+
 def build_extra_native_manuals(out, resources, ref):
+    reference_targets = set()
+
     def stage_readme(guide, destination):
         def link(match):
             url = urlsplit(match[1])
@@ -208,6 +220,9 @@ def build_extra_native_manuals(out, resources, ref):
             resource = (guide.parent / unquote(url.path)).resolve()
             if resource in resources:
                 target = SITE + quote(resources[resource].relative_to(out).as_posix())
+            elif generated := generated_reference_target(resource, out):
+                reference_targets.add(generated)
+                target = SITE + quote(generated.relative_to(out).as_posix())
             elif resource.is_relative_to(ROOT) and resource.exists():
                 kind = "tree" if resource.is_dir() else "blob"
                 target = f"https://github.com/bitwisecook/bigip-control-rs/{kind}/{ref}/{quote(resource.relative_to(ROOT).as_posix())}"
@@ -255,6 +270,7 @@ def build_extra_native_manuals(out, resources, ref):
 
             source = document.read_text(encoding="utf-8")
             document.write_text(LINK.sub(local_link, source), encoding="utf-8")
+    return reference_targets
 
 
 def convert(path, destination, resources, ref):
@@ -439,8 +455,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         resources[GO_SOURCE] = out / GO_MANUAL / "index.html"
     else:
         resources[GO_SOURCE] = pages[ROOT / "wrapper/rendered/go.md"]
-    if extra_docs:
-        build_extra_native_manuals(out, resources, ref)
+    reference_targets = build_extra_native_manuals(out, resources, ref) if extra_docs else ()
     (out / "style.css").write_text(CSS + pandoc_example_styles() + example_styles())
     (out / ".nojekyll").touch()
     for path, dest in pages.items():
@@ -522,6 +537,8 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
 
     reference_count = sum(render_reference(language) for language in render_tcl_reference.REST_REFERENCE_LANGUAGES)
     reference_count += render_reference(render_archive_reference.BROWSER)
+    for target in sorted(reference_targets):
+        check_reference_target(target, "")
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 

@@ -3,7 +3,10 @@
 """Check that each archive projection has a native, runnable reference page."""
 
 from pathlib import Path
+from runpy import run_path
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from render_archive_reference import BROWSER, FORMATS, PROGRAMS, archive_inventory, language_slug, render
 
@@ -11,6 +14,21 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ArchiveManualTest(unittest.TestCase):
+    def test_native_readmes_link_to_generated_archive_indexes(self):
+        build = run_path(str(ROOT / "scripts/dev/build-wrapper-docs.py"))
+        with TemporaryDirectory() as work:
+            out = Path(work)
+
+            def check_staged_readmes(_out, readmes):
+                for language in ("javascript", "typescript", "wasm"):
+                    index = f"wrapper/rendered/{language}-reference/archive/index.html"
+                    self.assertIn(build["SITE"] + index, readmes[language].read_text())
+                    self.assertFalse((out / index).exists())
+
+            with patch("native_wrapper_docs.build", side_effect=check_staged_readmes):
+                targets = build["build_extra_native_manuals"](out, {}, "main")
+            self.assertEqual(len(targets), 7)
+
     def test_formats_and_projected_fields(self):
         inventory = archive_inventory(ROOT)
         expected = {
