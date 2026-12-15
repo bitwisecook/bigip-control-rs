@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: MIT
+
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const [moduleUrl, browserUrl, format, path] = process.argv.slice(2);
+const { initSync, invoke, ArchiveReader } = await import(moduleUrl);
+const { createBrowserClient } = await import(browserUrl);
+initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
+
+assert.throws(() => new ArchiveReader(new Uint8Array(), "unknown"), /expected scf, ucs or qkview/);
+assert.throws(() => new ArchiveReader(Uint8Array.of(255), "scf"), /UTF-8/);
+const encryptedHeader = new TextEncoder().encode("-----BEGIN PGP MESSAGE-----");
+assert.throws(() => new ArchiveReader(encryptedHeader, "ucs"), /decrypted UCS/);
+const bytes = readFileSync(path);
+const reader = new ArchiveReader(bytes, format);
+bytes.fill(0);
+try {
+  const snapshot = createBrowserClient(invoke).archive(reader);
+  const virtual = snapshot.virtualServer("/Tenant/App/checkout");
+  console.log(String(virtual.destination));
+  const pool = virtual.pool;
+  console.log(String(pool.path));
+  const [rule] = virtual.rules;
+  console.log(String(rule.path));
+  console.log(rule.source);
+  console.log(String(pool.configuredEndpoints[0]));
+  const [member] = pool.members;
+  console.log(member.name);
+  console.log(String(member.endpoint));
+  console.log(pool.monitorPolicy.mode);
+  const [monitor] = pool.monitors;
+  console.log(monitor.type);
+  console.log(monitor.interval);
+  console.log(monitor.timeout);
+  const wideIp = snapshot.wideIp("/Tenant/App/checkout.example.test");
+  const [dnsPool] = wideIp.pools;
+  console.log(String(dnsPool.path));
+  console.log(wideIp.recordType);
+  console.log(dnsPool.recordType);
+  console.log(...dnsPool.memberNames);
+  console.log(snapshot.virtualServer("/Tenant/App/without-rules").observe("rule_paths").observation.state);
+} finally {
+  reader.free();
+}

@@ -56,6 +56,8 @@ pub enum Error {
     Size,
     #[error("configuration is not UTF-8: {0}")]
     Encoding(#[from] std::str::Utf8Error),
+    #[error("the in-memory reader requires a decrypted UCS snapshot")]
+    EncryptedUcs,
     #[error(transparent)]
     Container(#[from] UcsError),
 }
@@ -89,11 +91,7 @@ impl ArchiveSnapshot {
                 "expected a regular configuration snapshot file",
             )));
         }
-        let limit = if matches!(format, Format::Scf) {
-            CONFIG_LIMIT
-        } else {
-            INPUT_LIMIT
-        };
+        let limit = input_limit(format);
         if metadata.len() > limit {
             return Err(Error::Size);
         }
@@ -102,26 +100,41 @@ impl ArchiveSnapshot {
             .take(limit + 1)
             .read_to_end(&mut bytes)
             .map_err(read_error)?;
-        if bytes.len() as u64 > limit {
+        Self::decode(path, &bytes, format, Some(passphrase))
+    }
+
+    /// Parse a caller-supplied snapshot without opening a file or invoking a decryptor.
+    pub fn from_bytes(bytes: &[u8], format: Format) -> Result<Self, Error> {
+        Self::decode(Path::new("memory"), bytes, format, None)
+    }
+
+    fn decode(
+        path: &Path,
+        bytes: &[u8],
+        format: Format,
+        passphrase: Option<&PassphraseOptions>,
+    ) -> Result<Self, Error> {
+        if bytes.len() as u64 > input_limit(format) {
             return Err(Error::Size);
         }
         let sources = if matches!(format, Format::Scf) {
             vec![ConfigMember {
                 path: "snapshot.scf".into(),
                 partition: "Common".into(),
-                source: std::str::from_utf8(&bytes)?.to_owned(),
+                source: std::str::from_utf8(bytes)?.to_owned(),
             }]
         } else {
             let decrypted;
-            let decoded = if matches!(format, Format::Ucs) && is_pgp_bytes(&bytes) {
+            let decoded = if matches!(format, Format::Ucs) && is_pgp_bytes(bytes) {
+                let passphrase = passphrase.ok_or(Error::EncryptedUcs)?;
                 decrypted = decrypt_if_encrypted(
-                    &bytes,
+                    bytes,
                     &|| resolve_passphrase(passphrase),
                     "UCS snapshot",
                 )?;
                 &decrypted
             } else {
-                &bytes
+                bytes
             };
             config_members(decoded, CONFIG_LIMIT, EXPANDED_LIMIT)?
         };
@@ -134,11 +147,18 @@ impl ArchiveSnapshot {
             provenance: Provenance {
                 format,
                 path: path.to_owned(),
-                sha256: hex::encode(Sha256::digest(&bytes)),
+                sha256: hex::encode(Sha256::digest(bytes)),
                 members,
             },
             sources,
         })
+    }
+}
+
+const fn input_limit(format: Format) -> u64 {
+    match format {
+        Format::Scf => CONFIG_LIMIT,
+        Format::Ucs | Format::Qkview => INPUT_LIMIT,
     }
 }
 
@@ -157,10 +177,24 @@ impl ArchiveDriver {
         format: Format,
         passphrase: &PassphraseOptions,
     ) -> Result<Self, Error> {
-        let ArchiveSnapshot {
+        Ok(Self::from_snapshot(ArchiveSnapshot::open(
+            path, format, passphrase,
+        )?))
+    }
+
+    /// Index an in-memory SCF, decrypted UCS or `QKView` for read-only observation.
+    pub fn from_bytes(bytes: &[u8], format: Format) -> Result<Self, Error> {
+        Ok(Self::from_snapshot(ArchiveSnapshot::from_bytes(
+            bytes, format,
+        )?))
+    }
+
+    fn from_snapshot(
+        ArchiveSnapshot {
             provenance,
             sources,
-        } = ArchiveSnapshot::open(path, format, passphrase)?;
+        }: ArchiveSnapshot,
+    ) -> Self {
         let mut driver = Self {
             provenance,
             objects: BTreeMap::new(),
@@ -168,7 +202,7 @@ impl ArchiveDriver {
         for member in sources {
             driver.add(&member.source, &member.partition);
         }
-        Ok(driver)
+        driver
     }
 
     fn add(&mut self, source: &str, partition: &str) {

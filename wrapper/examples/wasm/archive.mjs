@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: MIT
+
+import init, { ArchiveReader, invoke } from "@tcl-lsp/bigip-wasm";
+import { createBrowserClient } from "@tcl-lsp/bigip-wasm/browser";
+
+export async function readVirtualServer(file, format, path = "/Tenant/App/checkout") {
+  await init();
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const reader = new ArchiveReader(bytes, format);
+  try {
+    const snapshot = createBrowserClient(invoke).archive(reader);
+    const virtual = snapshot.virtualServer(path);
+    const pool = virtual.pool;
+    return {
+      destination: virtual.destination.toString(),
+      pool: pool?.path.toString() ?? null,
+      members: pool?.members.map(member => ({
+        name: member.name,
+        endpoint: member.endpoint?.toString() ?? null,
+      })) ?? [],
+      rules: virtual.rules.map(rule => rule.path.toString()),
+    };
+  } finally {
+    reader.free();
+  }
+}

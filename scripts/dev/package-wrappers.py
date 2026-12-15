@@ -256,6 +256,8 @@ if (endpoint.routeDomain !== 0 || endpoint.port !== 0 || endpoint.folder.path !=
 }}
 console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
+        run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "node",
+            WRAPPER / "wasm/test/archive.mjs", entry, browser, env=env)
     else:
         example = installed / "example.mjs"
         text = (WRAPPER / "examples/node_layers.mjs").read_text()

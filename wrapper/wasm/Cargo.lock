@@ -1397,6 +1397,8 @@ dependencies = [
 name = "tcl-bigip-bindings-wasm"
 version = "0.1.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "tcl-bigip-rest",
  "wasm-bindgen",
 ]

@@ -34,6 +34,16 @@ export function createBrowserClient(invoke) {
     planRelease: client.planRelease.bind(client),
     replay: client.replay.bind(client),
     disassemble: client.disassemble.bind(client),
+    archive(reader, { authority = "snapshot" } = {}) {
+      const archive = new ManagementClient((operation, input) => {
+        if (operation === "managed_observe") {
+          const { id, fields } = input;
+          return JSON.parse(reader.observe(JSON.stringify({ id, fields })));
+        }
+        return client._request(operation, input);
+      });
+      return archive.adaptor({ authority, driver: reader });
+    },
     estate(manifest, target = {}) {
       if (target.drivers !== undefined) throw new TypeError("The browser estate requires an offline fixture");
       return client.estate(manifest, target);

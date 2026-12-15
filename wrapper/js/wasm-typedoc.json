@@ -1,21 +1,33 @@
 {
   "extends": "./typedoc.json",
   "name": "BIG-IP browser binding",
-  "entryPoints": ["browser.d.mts"],
+  "entryPoints": [
+    "browser.d.mts"
+  ],
   "externalSymbolLinkMappings": {
     "@tcl-lsp/bigip": {
       "Bytecode": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/Bytecode.html",
       "Capture": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/Capture.html",
       "DecodedBytecode": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/DecodedBytecode.html",
       "DesiredManifest": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/DesiredManifest.html",
+      "DnsPool": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/DnsPool.html",
       "Endpoint": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Endpoint.html",
       "Estate": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Estate.html",
+      "ManagedObject": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/ManagedObject.html",
+      "Monitor": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Monitor.html",
       "NativeMonitorPolicy": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/NativeMonitorPolicy.html",
       "NativeRelease": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/NativeRelease.html",
       "ObjectId": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ObjectId.html",
+      "ObjectKind": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/ObjectKind.html",
+      "ObjectPath": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/ObjectPath.html",
       "Observation": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/Observation.html",
+      "Pool": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Pool.html",
+      "Projection": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/Projection.html",
       "ReleasePlan": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReleasePlan.html",
-      "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html"
+      "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html",
+      "Rule": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Rule.html",
+      "VirtualServer": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/VirtualServer.html",
+      "WideIp": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/WideIp.html"
     }
   }
 }

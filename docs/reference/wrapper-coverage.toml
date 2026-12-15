@@ -559,3 +559,11 @@ symbol = "ArchiveDriver and Adaptor"
 manual = "typescript-api/index.html#read-a-topology-snapshot"
 example = "wrapper/examples/typescript_archive.mts"
 test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "wasm"
+group = "archive_topology"
+symbol = "ArchiveReader and BrowserClient.archive"
+manual = "wasm-api/index.html#read-a-topology-snapshot"
+example = "wrapper/examples/wasm/archive.mjs"
+test = "wrapper/wasm/test/archive.mjs"

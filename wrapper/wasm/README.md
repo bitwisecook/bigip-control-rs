@@ -27,6 +27,48 @@ The module uses the [shared operation table](../README.md#requests-and-responses
 It runs on in-memory data. Build API documentation with
 `cargo doc --manifest-path wrapper/wasm/Cargo.toml --target wasm32-unknown-unknown --no-deps`.
 
+## Read a topology snapshot
+
+This example accepts a browser `File` containing an SCF, UCS or QKView and
+the explicit format string `scf`, `ucs` or `qkview`. UCS bytes must
+already be decrypted. The reader indexes the snapshot once, then exposes
+the same linked virtual servers, pools, monitors, iRules, DNS pools and
+Wide IPs as the other bindings. The example copies the result values and
+releases the WebAssembly reader before returning them.
+
+<!-- example: source wrapper/examples/wasm/archive.mjs -->
+
+Save the module as `archive.mjs` and use this page as the bundler's entry point.
+The shipped `archive-objects.scf` example uses `/Tenant/App/checkout`.
+
+```html
+<!doctype html>
+<label>Archive <input id="snapshot" type="file"></label>
+<label>Format
+  <select id="format">
+    <option value="scf">SCF</option>
+    <option value="ucs">UCS</option>
+    <option value="qkview">QKView</option>
+  </select>
+</label>
+<pre id="result"></pre>
+<script type="module">
+  import { readVirtualServer } from "./archive.mjs";
+  const input = document.querySelector("#snapshot");
+  const format = document.querySelector("#format");
+  const result = document.querySelector("#result");
+  input.addEventListener("change", async () => {
+    if (!input.files.length) return;
+    try {
+      const fields = await readVirtualServer(input.files[0], format.value);
+      result.textContent = JSON.stringify(fields, null, 2);
+    } catch (error) {
+      result.textContent = error.message;
+    }
+  });
+</script>
+```
+
 ## API reference
 
 - [Module initialisation](#big-ip-browser-webassembly)

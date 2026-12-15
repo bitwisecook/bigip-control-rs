@@ -50,12 +50,19 @@ fn check_archive(format: Format, bytes: &[u8], partition: &str) {
     let driver = ArchiveDriver::open(&file, format, &PassphraseOptions::default());
     fs::remove_file(&file).unwrap();
     let driver = driver.unwrap();
+    let memory = ArchiveDriver::from_bytes(bytes, format).unwrap();
+    assert_eq!(memory.provenance().sha256, driver.provenance().sha256);
+    assert_eq!(
+        memory.inventory().collect::<Vec<_>>(),
+        driver.inventory().collect::<Vec<_>>()
+    );
     let rule = id(Kind::Rule, partition, "test");
     let reading = driver.observe(&rule, &json!({"apiAnonymous": ""}));
     assert!(
-        matches!(reading, Observation::Present { value, restorable: false, owner: None, .. }
+        matches!(&reading, Observation::Present { value, restorable: false, owner: None, .. }
         if value["apiAnonymous"].as_str().unwrap().contains("HTTP_REQUEST"))
     );
+    assert_eq!(memory.observe(&rule, &json!({"apiAnonymous": ""})), reading);
     assert!(
         driver
             .inventory()
