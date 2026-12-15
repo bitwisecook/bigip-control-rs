@@ -16,12 +16,13 @@ const [collection, instance] = queries;
 
 const list: RestResponse = collection.get({ $select: "name,partition,destination,pool", $top: 10 });
 const cookies = list.headerEntries.filter(([name]) => name === "set-cookie").map(([, value]) => value);
-if (list.status !== 200 || !list.text().includes('"name":"checkout"') || cookies.join(" ") !== "a=1 b=2") {
+if (list.status !== 200 || !list.text().includes('"name": "checkout"') || cookies.join(" ") !== "a=1 b=2") {
   throw new Error("invalid collection GET");
 }
 
 const detail: RestResponse = instance.get();
-if (detail.status !== 200 || !detail.text().includes('"fullPath":"' + key + '"')) {
+if (detail.status !== 200 || !detail.text().includes('"fullPath": "' + key + '"') ||
+    !detail.text().startsWith('  {"name": "checkout",') || !detail.text().endsWith("}  ")) {
   throw new Error("invalid instance GET");
 }
 

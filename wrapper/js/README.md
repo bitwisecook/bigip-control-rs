@@ -64,8 +64,9 @@ on PATH. Pass a quoted tmsh monitor expression to use your own policy.
 Put `bigip-control-bridge` on PATH and set `BIGIP_HOST`, `BIGIP_USERNAME`,
 and `BIGIP_PASSWORD`. Run `node wrapper/examples/javascript_rest.mjs /Common/checkout`.
 The example reads one collection page and a qualified object, then prints
-the advertised methods for both. HTTP status, repeated headers in
-`headerEntries`, and the body are available on each `RestResponse`.
+the advertised methods for both. Each `RestResponse` provides the HTTP status,
+repeated headers in `headerEntries`, and the original body as a `Uint8Array`.
+Use `text()` or `json()` to decode it.
 
 <!-- example: source wrapper/examples/javascript_rest.mjs -->
 

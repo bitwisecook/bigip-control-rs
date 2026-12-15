@@ -37,8 +37,7 @@ func (adaptor Adaptor) Route(template string, parameters ...string) (Route, erro
 	return Route{adaptor: adaptor, template: template, parameters: append([]string(nil), parameters...)}, nil
 }
 
-// Response contains HTTP status, repeated headers and body. JSON bodies are
-// serialised by the shared bridge and can be decoded into a caller-owned type.
+// Response contains HTTP status, repeated headers and the original body bytes.
 type Response struct {
 	StatusCode int
 	Header     http.Header
@@ -111,6 +110,10 @@ func (route Route) inspect(ctx context.Context, method string, query url.Values)
 	response := Response{StatusCode: int(native.Status), Header: make(http.Header)}
 	for _, pair := range native.Headers {
 		response.Header.Add(pair[0], pair[1])
+	}
+	if native.BodyBytes != nil {
+		response.Body = native.BodyBytes
+		return response, nil
 	}
 	switch native.Encoding {
 	case "json":

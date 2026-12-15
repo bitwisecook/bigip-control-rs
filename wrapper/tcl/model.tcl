@@ -220,6 +220,17 @@ foreach {name fields} {
 }
 unset name fields field shape
 
+oo::define ::bigip::RestResponse method bytes {} {
+    set raw [my read body_base64 -]
+    if {$raw ne {}} {return [binary decode base64 $raw]}
+    switch -- [my encoding] {
+        base64 {return [binary decode base64 [my body]]}
+        text {return [encoding convertto utf-8 [my body]]}
+        json {error "the binding did not supply the original JSON bytes"}
+        default {error "unknown BIG-IP response encoding"}
+    }
+}
+
 oo::class create ::bigip::RestRoute {
     superclass ::bigip::Owned
     variable adaptor template

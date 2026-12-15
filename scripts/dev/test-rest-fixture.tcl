@@ -28,8 +28,11 @@ try {
     if {[$reply status] != 200 || [dict get [$reply body] fullPath] ne $objectKey} {
         error "unexpected virtual server instance"
     }
+    if {![regexp {^  \{"name": "checkout",.*\}  $} [$reply bytes]]} {
+        error "instance bytes changed"
+    }
     foreach reply [list [$collection options] [$instance options [list $objectKey]]] {
-        if {[$reply status] != 204 || {allow {GET, OPTIONS}} ni [$reply headers] || [$reply body] ne {}} {
+        if {[$reply status] != 204 || {allow {GET, OPTIONS}} ni [$reply headers] || [$reply bytes] ne {}} {
             error "unexpected virtual server OPTIONS"
         }
     }

@@ -19,6 +19,7 @@ raise "incorrect cookies" unless reply.header_values("set-cookie") == ["a=1", "b
 
 reply = instance.get
 raise "invalid instance GET" unless reply.status == 200 && reply.json.fetch("fullPath") == key
+raise "instance bytes changed" unless reply.body.start_with?('  {"name": "checkout",') && reply.body.end_with?("}  ")
 
 [collection, instance].each do |route|
   reply = route.options

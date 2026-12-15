@@ -113,7 +113,24 @@ Use the adaptor's [method route] [arg template] method to bind a catalogue
 entry. The route has [method get], [method head] and [method options].
 Each takes an optional list of path parameters and a dictionary of query
 arguments. Its RestResponse exposes [method status], [method headers],
-[method encoding] and [method body].
+[method encoding] and [method body]. Use [method bytes] for the original
+response body as a Tcl byte array.
+[example {
+package require bigip::binding 2.0
+
+# Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
+set driver [::bigip::IControlRest new [dict create host $::env(BIGIP_HOST) \
+    username $::env(BIGIP_USERNAME) password $::env(BIGIP_PASSWORD)]]
+set adaptor [::bigip::Adaptor new $driver]
+try {
+    set route [$adaptor route {/mgmt/tm/ltm/virtual/{resource-id}}]
+    set reply [$route get [list /Common/checkout]]
+    puts [list status [$reply status] body_bytes [string length [$reply bytes]]]
+} finally {
+    $adaptor destroy
+    $driver destroy
+}
+}]
 [section Estate]
 [list_begin definitions]
 [call [cmd ::bigip::Estate] new [opt [arg bridge]]]

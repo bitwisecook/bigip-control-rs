@@ -60,6 +60,8 @@ class LoopbackFixtureTests(unittest.TestCase):
         response = instance.get(key)
         self.assertEqual(response.status, 200)
         self.assertEqual(response.json()["fullPath"], key)
+        self.assertTrue(response.content.startswith(b'  {"name": "checkout",'))
+        self.assertTrue(response.content.endswith(b"}  "))
         for response in (collection.options(), instance.options(key)):
             self.assertEqual(response.status, 204)
             self.assertIn(("allow", "GET, OPTIONS"), response.headers)

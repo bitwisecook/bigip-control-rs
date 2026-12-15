@@ -205,11 +205,13 @@ type RESTInspection struct {
 
 // RESTResponse preserves the native status and repeated headers.
 // Body is a JSON value, UTF-8 string or base64 string, as indicated by Encoding.
+// JSON and text replies also carry their original bytes in BodyBytes.
 type RESTResponse struct {
-	Status   uint16          `json:"status"`
-	Headers  [][2]string     `json:"headers"`
-	Encoding string          `json:"encoding"`
-	Body     json.RawMessage `json:"body"`
+	Status    uint16          `json:"status"`
+	Headers   [][2]string     `json:"headers"`
+	Encoding  string          `json:"encoding"`
+	Body      json.RawMessage `json:"body"`
+	BodyBytes []byte          `json:"body_base64,omitempty"`
 }
 
 // InspectREST sends a read-only request to a catalogued REST endpoint.

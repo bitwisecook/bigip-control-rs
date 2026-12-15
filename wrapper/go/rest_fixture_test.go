@@ -4,6 +4,7 @@
 package bigip
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"net/url"
@@ -55,6 +56,10 @@ func TestVirtualRouteFixture(t *testing.T) {
 	var virtual struct{ FullPath string }
 	if err := reply.DecodeJSON(&virtual); err != nil || virtual.FullPath != key {
 		t.Fatalf("instance body: %+v %v", virtual, err)
+	}
+	if !bytes.HasPrefix(reply.Body, []byte(`  {"name": "checkout",`)) ||
+		!bytes.HasSuffix(reply.Body, []byte("}  ")) {
+		t.Fatalf("instance bytes changed: %q", reply.Body)
 	}
 	for _, route := range []Route{collection, instance} {
 		reply, err := route.Options(ctx, nil)

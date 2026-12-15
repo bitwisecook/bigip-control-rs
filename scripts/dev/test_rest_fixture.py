@@ -31,13 +31,17 @@ IDENTITY = {
 AUTHORIZATION = "Basic " + b64encode(b"reader:fixture").decode("ascii")
 
 
+def json_payload(body):
+    return b"  " + json.dumps(body).encode() + b"  "
+
+
 class Handler(BaseHTTPRequestHandler):
     def __init__(self, requests, *args):
         self.requests = requests
         super().__init__(*args)
 
     def send(self, status, body=None, headers=()):
-        payload = b"" if body is None else json.dumps(body).encode()
+        payload = b"" if body is None else json_payload(body)
         self.send_response(status)
         if body is not None:
             self.send_header("Content-Type", "application/json")
@@ -93,7 +97,7 @@ class Handler(BaseHTTPRequestHandler):
 def check_native_output(output):
     lines = output.splitlines()
     exchanges = [line for line in lines if line.startswith((b"GET ", b"HEAD ", b"OPTIONS "))]
-    bodies = tuple(json.dumps(value).encode() for value in ({"items": [VIRTUAL]}, VIRTUAL))
+    bodies = tuple(json_payload(value) for value in ({"items": [VIRTUAL]}, VIRTUAL))
     expected = [f"GET 200 {len(body)}".encode() for body in bodies]
     expected += [b"HEAD 200 0", b"HEAD 403 0", b"OPTIONS 204 0", b"OPTIONS 204 0"]
     cookies = [line for line in lines if line.lower().startswith(b"set-cookie:")]

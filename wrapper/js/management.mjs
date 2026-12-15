@@ -301,12 +301,12 @@ export class Route {
 
 /** Inspected HTTP response with status, repeated headers and native bytes. */
 export class RestResponse {
-  constructor({ status, headers, encoding, body }) {
+  constructor({ status, headers, encoding, body, body_base64 }) {
     this.status = status;
     this.headerEntries = headers;
     this.headers = new Headers(headers);
-    this.body = encoding === "base64"
-      ? Uint8Array.from(atob(body), byte => byte.charCodeAt(0))
+    this.body = body_base64 !== undefined || encoding === "base64"
+      ? Uint8Array.from(atob(body_base64 ?? body), byte => byte.charCodeAt(0))
       : new TextEncoder().encode(encoding === "json" ? JSON.stringify(body) : body);
   }
 

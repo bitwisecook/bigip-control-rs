@@ -202,6 +202,7 @@ export class RestResponse {
   readonly status: number;
   readonly headerEntries: ReadonlyArray<readonly [string, string]>;
   readonly headers: Headers;
+  /** Body bytes as returned by the REST driver. */
   readonly body: Uint8Array;
   text(): string;
   json(): JsonValue;

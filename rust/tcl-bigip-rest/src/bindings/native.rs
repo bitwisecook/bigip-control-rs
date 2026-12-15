@@ -79,7 +79,14 @@ fn inspection_result(response: &crate::http::Response<Vec<u8>>) -> Value {
         .iter()
         .filter_map(|(name, value)| Some([name.as_str(), value.to_str().ok()?]))
         .collect();
-    json!({"status":response.status().as_u16(), "headers":headers, "encoding":encoding, "body":body})
+    let mut result = json!({
+        "status":response.status().as_u16(), "headers":headers, "encoding":encoding, "body":body
+    });
+    if encoding != "base64" && !response.body().is_empty() {
+        result["body_base64"] =
+            json!(base64::engine::general_purpose::STANDARD.encode(response.body()));
+    }
+    result
 }
 
 #[derive(Serialize)]
@@ -349,12 +356,20 @@ mod tests {
         let response = Response::builder()
             .status(400)
             .header("content-type", "application/json")
-            .body(br#"{"code":400,"message":"fixture response","apiError":7}"#.to_vec())
+            .body(br#"  {"code": 400, "message": "fixture response", "apiError": 7}  "#.to_vec())
             .unwrap();
         let result = inspection_result(&response);
         assert_eq!(result["status"], 400);
         assert_eq!(result["encoding"], "json");
         assert_eq!(result["body"]["apiError"], 7);
+        assert_eq!(
+            base64::Engine::decode(
+                &base64::engine::general_purpose::STANDARD,
+                result["body_base64"].as_str().unwrap(),
+            )
+            .unwrap(),
+            *response.body()
+        );
         assert_eq!(
             result["headers"],
             json!([["content-type", "application/json"]])

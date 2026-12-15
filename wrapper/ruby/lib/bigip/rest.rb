@@ -38,11 +38,15 @@ module BigIP
     def initialize(fields)
       @status = fields.fetch("status")
       @headers = fields.fetch("headers").map { |key, value| [key.freeze, value.freeze].freeze }.freeze
-      @body = case fields.fetch("encoding")
-              when "base64" then fields.fetch("body").unpack1("m0")
-              when "text" then fields.fetch("body").b
-              when "json" then JSON.generate(fields.fetch("body")).b
-              else raise IOError, "unknown BIG-IP response encoding"
+      @body = if fields.key?("body_base64")
+                fields.fetch("body_base64").unpack1("m0")
+              else
+                case fields.fetch("encoding")
+                when "base64" then fields.fetch("body").unpack1("m0")
+                when "text" then fields.fetch("body").b
+                when "json" then JSON.generate(fields.fetch("body")).b
+                else raise IOError, "unknown BIG-IP response encoding"
+                end
               end.freeze
     end
 

@@ -440,7 +440,11 @@ class Estate:
         return deploy(self.manifest, self.target)
 
 
-class RESTResponse(TypedDict):
+class _RESTOriginalBody(TypedDict, total=False):
+    body_base64: str
+
+
+class RESTResponse(_RESTOriginalBody):
     status: int
     headers: list[list[str]]
     encoding: Literal["json", "text", "base64"]

@@ -144,6 +144,7 @@ test("the native REST carrier preserves route and response fields",
   const detail = instance.get();
   assert.equal(detail.status, 200);
   assert.equal(detail.json().fullPath, key);
+  assert.match(detail.text(), /^  \{"name": "checkout",.*\}  $/);
 
   for (const route of [collection, instance]) {
     const reply = route.options();
