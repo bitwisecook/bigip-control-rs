@@ -68,3 +68,18 @@ the advertised methods for both. HTTP status, repeated headers in
 `headerEntries`, and the body are available on each `RestResponse`.
 
 <!-- example: source wrapper/examples/javascript_rest.mjs -->
+
+## Read a topology snapshot
+
+Put `bigip-control-bridge` on PATH. The complete script below reads LTM and
+BIG-IP DNS objects from SCF, UCS or QKView. Run it from the checkout root.
+
+```sh
+node wrapper/examples/javascript_archive.mjs scf wrapper/examples/archive-objects.scf
+```
+
+Pass a format, a snapshot path, and optionally an object folder. The sample
+objects use `/Tenant/App`. The output ends with the availability state of
+omitted iRule attachments.
+
+<!-- example: source wrapper/examples/javascript_archive.mjs -->

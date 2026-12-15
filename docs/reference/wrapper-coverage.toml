@@ -122,7 +122,7 @@ test = "rust/tcl-bigip-rest/tests/archive_cases/mod.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:archive::ArchiveDriver::open","archive:scf"]
+items = ["rust:archive::ArchiveDriver::open"]
 symbol = "ArchiveDriver::open"
 manual = "rustdoc/tcl_bigip_rest/archive/struct.ArchiveDriver.html#method.open"
 example = "rust/tcl-bigip-rest/examples/layers.rs"
@@ -534,4 +534,28 @@ group = "archive_topology"
 symbol = "Archive and Adaptor"
 manual = "wrapper/rendered/tcl.html#read-a-topology-snapshot"
 example = "wrapper/examples/tcl_archive.tcl"
+test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "rust"
+group = "archive_topology"
+symbol = "ReadSession archive topology"
+manual = "wrapper/rendered/rust.html#read-a-topology-snapshot"
+example = "rust/tcl-bigip-rest/examples/archive_topology.rs"
+test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "javascript"
+group = "archive_topology"
+symbol = "ArchiveDriver and Adaptor"
+manual = "wrapper/js/README.html#read-a-topology-snapshot"
+example = "wrapper/examples/javascript_archive.mjs"
+test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "typescript"
+group = "archive_topology"
+symbol = "ArchiveDriver and Adaptor"
+manual = "typescript-api/index.html#read-a-topology-snapshot"
+example = "wrapper/examples/typescript_archive.mts"
 test = "scripts/dev/test_archive_fixture.py"

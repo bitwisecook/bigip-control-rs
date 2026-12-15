@@ -29,7 +29,7 @@ export class ObjectPath {
   readonly name: string;
   readonly folder: Folder;
   readonly partition: string;
-  resolve(reference: string): ObjectPath;
+  resolve(reference: string | ObjectPath): ObjectPath;
   toString(): string;
 }
 
@@ -132,6 +132,8 @@ export interface NativeMonitorPolicy {
 /** Bound LTM pool. */
 export class Pool extends ManagedObject {
   readonly members: PoolMember[];
+  /** Endpoint-shaped member names as written in the configuration. */
+  readonly configuredEndpoints: Endpoint[];
   readonly destinations: Endpoint[];
   readonly monitorPolicy: NativeMonitorPolicy;
   readonly monitors: Monitor[];
@@ -144,6 +146,8 @@ export class Rule extends ManagedObject {
 
 /** Bound TCP monitor. */
 export class Monitor extends ManagedObject {
+  /** Monitor type recorded by the driver. */
+  readonly type: string;
   readonly interval: number;
   readonly timeout: number;
 }

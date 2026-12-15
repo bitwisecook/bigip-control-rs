@@ -49,6 +49,7 @@ export class ObjectPath {
 
   /** Resolve a relative reference within the containing folder. */
   resolve(reference) {
+    if (reference instanceof ObjectPath) return reference;
     return new ObjectPath(reference.startsWith("/") ? reference : `${this.folder}/${reference}`);
   }
 
@@ -182,6 +183,9 @@ export class Pool extends ManagedObject {
     return rows.map(({ name, endpoint }) => new PoolMember(this, name, endpoint === null ? null : endpoints[index++]));
   }
 
+  /** Read endpoint-shaped member names as written in the configuration. */
+  get configuredEndpoints() { return this.adaptor.client.endpoints(this._property("members")); }
+
   get destinations() { return this.members.flatMap(member => member.endpoint === null ? [] : [member.endpoint]); }
   get monitorPolicy() { return monitorPolicy(this._property("monitor_policy")); }
   get monitors() { return this.monitorPolicy.monitors.map(path => this.adaptor.monitor(this.path.resolve(path))); }
@@ -194,6 +198,9 @@ export class Rule extends ManagedObject {
 
 /** A TCP monitor with probe timing in seconds. */
 export class Monitor extends ManagedObject {
+  /** Read the monitor type recorded by the driver. */
+  get type() { return this._property("type"); }
+
   get interval() { return this._property("interval"); }
   get timeout() { return this._property("timeout"); }
 }

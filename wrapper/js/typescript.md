@@ -82,3 +82,17 @@ The typed routes accept unique query values. The response exposes HTTP status,
 repeated headers in `headerEntries`, and a byte array body.
 
 <!-- example: source wrapper/examples/typescript_rest.mts -->
+
+## Read a topology snapshot
+
+Put `bigip-control-bridge` on PATH. Run the typed script below from the
+checkout root on a Node.js release with TypeScript stripping.
+
+```sh
+node wrapper/examples/typescript_archive.mts scf wrapper/examples/archive-objects.scf
+```
+
+Pass a format, a snapshot path, and optionally an object folder. The sample
+objects use `/Tenant/App`. The archive driver handles SCF, UCS and QKView.
+
+<!-- example: source wrapper/examples/typescript_archive.mts -->

@@ -62,3 +62,15 @@ cargo run --locked -p tcl-bigip-rest --example destination -- '/Common/apps/[200
 <!-- example: source rust/tcl-bigip-rest/examples/destination.rs -->
 
 [Download the Rust example](../../rust/tcl-bigip-rest/examples/destination.rs)
+
+## Read a topology snapshot
+
+Use the managed Rust session to read projected LTM and BIG-IP DNS fields
+from an SCF, UCS or QKView. Pass the snapshot format, a path and optionally
+the object folder. The sample objects use `/Tenant/App`.
+
+```sh
+cargo run --locked -p tcl-bigip-rest --example archive_topology -- scf wrapper/examples/archive-objects.scf
+```
+
+<!-- example: source rust/tcl-bigip-rest/examples/archive_topology.rs -->

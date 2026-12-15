@@ -45,6 +45,10 @@ jobs:
           cargo build --locked -p bigip-control-c
           CC_wasm32_unknown_unknown=clang cargo check --locked \
             --target wasm32-unknown-unknown --manifest-path wrapper/wasm/Cargo.toml
+      - name: Check native Rust archive projections
+        run: |
+          cargo build --locked -p tcl-bigip-rest --features ssh --example archive_topology
+          python scripts/dev/test_archive_fixture.py -- "$CARGO_TARGET_DIR/debug/examples/archive_topology"
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge
@@ -57,9 +61,13 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node --test --test-name-pattern 'native REST carrier' wrapper/js/management.test.mjs
           python scripts/dev/test_rest_fixture.py -- node wrapper/js/rest.fixture.mts
           transpiled="$RUNNER_TEMP/ts-rest-fixture"
-          npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --outDir "$transpiled" wrapper/js/rest.fixture.mts
-          cp wrapper/js/{index,management}.mjs "$transpiled/"
-          python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/rest.fixture.mjs"
+          npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" wrapper/js/rest.fixture.mts wrapper/examples/typescript_archive.mts
+          cp wrapper/js/{index,management}.mjs "$transpiled/js/"
+          python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/js/rest.fixture.mjs"
+          python scripts/dev/test_archive_fixture.py -- node wrapper/examples/javascript_archive.mjs
+          python scripts/dev/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_archive.mjs
+          python scripts/dev/test_archive_fixture.py -- node wrapper/examples/typescript_archive.mts
+          python scripts/dev/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_archive.mjs"
           fixture=docs/design/f5/examples/checkout-rehearsal.json
           node wrapper/examples/javascript_estate.mjs "$fixture" rollback | tee "$RUNNER_TEMP/js-estate.log"
           node wrapper/examples/typescript_estate.mts "$fixture" rollback | tee "$RUNNER_TEMP/ts-estate.log"
