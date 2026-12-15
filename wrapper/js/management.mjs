@@ -261,8 +261,11 @@ export class Route {
     this.parameters = Object.freeze([...parameters]);
   }
 
+  /** Read the collection or resource with optional query arguments. */
   get(query) { return this._inspect("GET", query); }
+  /** Read the response headers for the bound route. */
   head(query) { return this._inspect("HEAD", query); }
+  /** Inspect the methods this route advertises. */
   options(query) { return this._inspect("OPTIONS", query); }
 
   _inspect(method, query = {}) {

@@ -5,8 +5,9 @@ require "json"
 require "open3"
 require_relative "bigip/types"
 require_relative "bigip/estate"
+require_relative "bigip/rest"
 
-# Offline BIG-IP management operations.
+# BIG-IP management operations.
 module BigIP
   # A rejection returned by the versioned request protocol.
   class BindingError < StandardError
@@ -19,7 +20,7 @@ module BigIP
     end
   end
 
-  # Calls the installed bigip-control-bridge executable for an offline operation.
+  # Calls the installed bigip-control-bridge executable.
   class Client
     # Use an explicit executable path or bigip-control-bridge from PATH.
     def initialize(executable: "bigip-control-bridge")
@@ -48,6 +49,13 @@ module BigIP
     # Bind an on-disk fixture. Set reject_publication to exercise rollback.
     def estate_fixture(path, reject_publication: false)
       EstateFixture.new(self, path, reject_publication: reject_publication)
+    end
+
+    # Bind a read-only iControl REST driver.
+    def rest(driver)
+      raise ArgumentError, "expected a direct REST driver" unless driver.is_a?(RestDriver)
+
+      RestClient.new(self, driver)
     end
 
     # Returns the operation result with string keys. Raises BindingError for a

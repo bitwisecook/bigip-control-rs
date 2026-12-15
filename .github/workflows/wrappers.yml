@@ -53,6 +53,13 @@ jobs:
           npm exec --yes --package=node@18.20.8 -- node --test wrapper/js/management.test.mjs
           npm exec --yes --package=typescript@5.9.3 -- tsc --project wrapper/js/tsconfig.check.json
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          python scripts/dev/test_rest_fixture.py -- node --test --test-name-pattern 'native REST carrier' wrapper/js/management.test.mjs
+          python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node --test --test-name-pattern 'native REST carrier' wrapper/js/management.test.mjs
+          python scripts/dev/test_rest_fixture.py -- node wrapper/js/rest.fixture.mts
+          transpiled="$RUNNER_TEMP/ts-rest-fixture"
+          npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --outDir "$transpiled" wrapper/js/rest.fixture.mts
+          cp wrapper/js/{index,management}.mjs "$transpiled/"
+          python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/rest.fixture.mjs"
           fixture=docs/design/f5/examples/checkout-rehearsal.json
           node wrapper/examples/javascript_estate.mjs "$fixture" rollback | tee "$RUNNER_TEMP/js-estate.log"
           node wrapper/examples/typescript_estate.mts "$fixture" rollback | tee "$RUNNER_TEMP/ts-estate.log"
@@ -96,6 +103,7 @@ jobs:
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
           ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
+          python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: '3.4'
@@ -104,6 +112,14 @@ jobs:
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
           ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
+          python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '4.0'
+      - name: Check the Ruby REST binding on Ruby 4
+        run: |
+          export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin

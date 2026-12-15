@@ -1,4 +1,4 @@
-= BIG-IP offline binding
+= BIG-IP Ruby binding
 
 Put bigip-control-bridge on PATH or pass its executable path to BigIP::Client.
 Load lib/bigip.rb with Ruby's load path. The binding uses JSON and Open3.
@@ -67,6 +67,38 @@ refuses publication at the DNS authority after the LTM changes.
 The {Ruby estate diagram}[../wrapper/examples/ruby-estate.svg] shows the
 compensation order. Use BigIP::EstateFixture#deploy to apply the fixture
 without injecting a publication refusal.
+
+
+== Inspect virtual-server routes
+
+Put bigip-control-bridge on PATH and set BIGIP_HOST, BIGIP_USERNAME and
+BIGIP_PASSWORD. Save and run the complete program with Ruby, passing a
+qualified virtual server name as the first argument. The GET requests
+read one page of the collection and a bound resource, and the OPTIONS
+requests show the methods each route advertises.
+
+  require "bigip"
+
+  driver = BigIP::RestDriver.new(
+    host: ENV.fetch("BIGIP_HOST"), username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD")
+  )
+  rest = BigIP::Client.new.rest(driver)
+  path = "/mgmt/tm/ltm/virtual"
+  collection = rest[path]
+  instance = rest["#{path}/{resource-id}", ARGV.fetch(0, "/Common/checkout")]
+
+  [
+    collection.get("$select" => "name,partition,destination,pool", "$top" => 10),
+    instance.get
+  ].each { |response| p [response.status, response.body] }
+
+  [collection, instance].each do |route|
+    response = route.options
+    p [response.status, response.header_values("Allow")]
+  end
+
+BigIP::RestResponse exposes the HTTP status, repeated headers and bytes.
+Use BigIP::RestResponse#json to decode the body when the route returns JSON.
 
 Render this guide and the API documentation using
 <tt>rdoc README.rdoc lib</tt>. See the parent README for operations.

@@ -183,8 +183,11 @@ export type Query = URLSearchParams | Record<string, string | number | boolean>;
 export class Route {
   readonly template: string;
   readonly parameters: readonly string[];
+  /** Read the collection or resource with optional query arguments. */
   get(query?: Query): RestResponse;
+  /** Read the response headers for the bound route. */
   head(query?: Query): RestResponse;
+  /** Inspect the methods this route advertises. */
   options(query?: Query): RestResponse;
 }
 

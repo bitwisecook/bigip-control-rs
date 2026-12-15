@@ -58,3 +58,13 @@ Run `node wrapper/examples/javascript_monitor_policy.mjs` with the bridge
 on PATH. Pass a quoted tmsh monitor expression to use your own policy.
 
 <!-- example: source wrapper/examples/javascript_monitor_policy.mjs -->
+
+## Inspect virtual-server routes
+
+Put `bigip-control-bridge` on PATH and set `BIGIP_HOST`, `BIGIP_USERNAME`,
+and `BIGIP_PASSWORD`. Run `node wrapper/examples/javascript_rest.mjs /Common/checkout`.
+The example reads one collection page and a qualified object, then prints
+the advertised methods for both. HTTP status, repeated headers in
+`headerEntries`, and the body are available on each `RestResponse`.
+
+<!-- example: source wrapper/examples/javascript_rest.mjs -->

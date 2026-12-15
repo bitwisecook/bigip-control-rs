@@ -438,3 +438,51 @@ symbol = "RestRoute options"
 manual = "wrapper/rendered/tcl-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#tcl"
 example = "scripts/dev/render_rest_usage.py"
 test = "scripts/dev/test-rest-fixture.tcl"
+
+[[proof]]
+language = "javascript"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.get"
+manual = "javascript-api/Route.html#get"
+example = "wrapper/examples/javascript_rest.mjs"
+test = "wrapper/js/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "javascript-api/Route.html#options"
+example = "wrapper/examples/javascript_rest.mjs"
+test = "wrapper/js/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.get"
+manual = "typescript-api/classes/Route.html#get"
+example = "wrapper/examples/typescript_rest.mts"
+test = "wrapper/js/rest.fixture.mts"
+
+[[proof]]
+language = "typescript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "typescript-api/classes/Route.html#options"
+example = "wrapper/examples/typescript_rest.mts"
+test = "wrapper/js/rest.fixture.mts"
+
+[[proof]]
+language = "ruby"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "BigIP::RestRoute#get"
+manual = "ruby-api/BigIP/RestRoute.html#method-i-get"
+example = "wrapper/examples/ruby_rest.rb"
+test = "wrapper/ruby/test/rest_fixture_test.rb"
+
+[[proof]]
+language = "ruby"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "BigIP::RestRoute#options"
+manual = "ruby-api/BigIP/RestRoute.html#method-i-options"
+example = "wrapper/examples/ruby_rest.rb"
+test = "wrapper/ruby/test/rest_fixture_test.rb"

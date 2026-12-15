@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: MIT
+
+require "bigip"
+
+driver = BigIP::RestDriver.new(
+  host: "127.0.0.1", username: "reader", password: "fixture",
+  port: Integer(ENV.fetch("BIGIP_REST_FIXTURE_PORT")), verify_tls: false
+)
+rest = BigIP::Client.new.rest(driver)
+path = "/mgmt/tm/ltm/virtual"
+key = "/Tenant/Apps/checkout"
+collection = rest[path]
+instance = rest["#{path}/{resource-id}", BigIP::ObjectPath.new(key)]
+raise "connection credentials leaked" if [driver, rest, instance].any? { |value| value.inspect.include?("fixture") }
+
+reply = collection.get("$select" => "name,partition,destination,pool", "$top" => 10)
+raise "invalid collection GET" unless reply.status == 200 && reply.json.fetch("items").first.fetch("name") == "checkout"
+raise "incorrect cookies" unless reply.header_values("set-cookie") == ["a=1", "b=2"]
+
+reply = instance.get
+raise "invalid instance GET" unless reply.status == 200 && reply.json.fetch("fullPath") == key
+
+[collection, instance].each do |route|
+  reply = route.options
+  raise "invalid OPTIONS" unless reply.status == 204 && reply.header_values("allow") == ["GET, OPTIONS"] && reply.body.empty?
+end
+
+begin
+  collection.get("$top" => 10, :"$top" => 20)
+  raise "accepted repeated query parameter"
+rescue ArgumentError
+  # The query is rejected before the fixture receives another exchange.
+end

@@ -113,3 +113,33 @@ test("the browser surface unwraps results and rejects a connected estate before 
   assert.equal(calls.length, 2);
   assert.equal(browser.adaptor, undefined);
 });
+
+test("the native REST carrier preserves route and response fields",
+     { skip: !process.env.BIGIP_REST_FIXTURE_PORT }, () => {
+  const driver = new RestDriver({
+    host: "127.0.0.1", username: "reader", password: "fixture",
+    port: Number(process.env.BIGIP_REST_FIXTURE_PORT), verifyTLS: false,
+  });
+  const appliance = client.adaptor({ authority: "fixture", driver });
+  const path = "/mgmt/tm/ltm/virtual";
+  const key = "/Tenant/Apps/checkout";
+  const collection = appliance.route(path);
+  const instance = appliance.route(path + "/{resource-id}", key);
+
+  const list = collection.get({ $select: "name,partition,destination,pool", $top: 10 });
+  assert.equal(list.status, 200);
+  assert.equal(list.json().items[0].name, "checkout");
+  assert.deepEqual(list.headerEntries.filter(([name]) => name === "set-cookie").map(([, value]) => value),
+                   ["a=1", "b=2"]);
+
+  const detail = instance.get();
+  assert.equal(detail.status, 200);
+  assert.equal(detail.json().fullPath, key);
+
+  for (const route of [collection, instance]) {
+    const reply = route.options();
+    assert.equal(reply.status, 204);
+    assert.equal(reply.headers.get("allow"), "GET, OPTIONS");
+    assert.equal(reply.body.length, 0);
+  }
+});

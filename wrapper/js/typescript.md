@@ -73,3 +73,12 @@ on PATH. Pass a quoted tmsh monitor expression as the first argument.
 The policy exposes each explicit monitor as a qualified object path.
 
 <!-- example: source wrapper/examples/typescript_monitor_policy.mts -->
+
+## Inspect virtual-server routes
+
+Put `bigip-control-bridge` on PATH and set `BIGIP_HOST`, `BIGIP_USERNAME`,
+and `BIGIP_PASSWORD`. Run `npx tsx wrapper/examples/typescript_rest.mts /Common/checkout`.
+The typed routes accept unique query values. The response exposes HTTP status,
+repeated headers in `headerEntries`, and a byte array body.
+
+<!-- example: source wrapper/examples/typescript_rest.mts -->
