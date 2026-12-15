@@ -6,6 +6,7 @@
 
 #include <stdint.h>
 
+#define SESSION(value) ((const bigip_session *)(intptr_t)(value))
 #define ARCHIVE(value) ((const bigip_archive *)(intptr_t)(value))
 #define READ(value) ((const bigip_archive_read *)(intptr_t)(value))
 #define VALUE(value) ((const bigip_archive_value *)(intptr_t)(value))
@@ -50,8 +51,44 @@ JNIEXPORT void JNICALL Java_org_tcllsp_bigip_Archive_00024Native_free(
     bigip_archive_free(ARCHIVE(archive));
 }
 
-JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_read(
-    JNIEnv *env, jclass type, jlong archive, jint kind, jbyteArray name, jobjectArray selected
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_openSsh(
+    JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password,
+    jbyteArray known_hosts, jint port
+) {
+    char *inputs[4] = {NULL};
+    const jbyteArray settings[] = {host, username, password, known_hosts};
+    const bigip_session *session = NULL;
+    for (size_t i = 0; i < sizeof(settings) / sizeof(*settings); ++i) {
+        inputs[i] = jni_copy_text(env, settings[i]);
+        if (inputs[i] == NULL) goto cleanup;
+    }
+    const bigip_ssh_options options = {
+        .host = inputs[0], .username = inputs[1], .password = inputs[2],
+        .known_hosts = inputs[3], .port = (uint16_t)port,
+    };
+    char *error = NULL;
+    session = bigip_session_open_ssh(&options, &error);
+    if (session == NULL) fail(env, type, error);
+
+cleanup:
+    if (inputs[2] != NULL) {
+        volatile char *secret = inputs[2];
+        for (size_t size = strlen(inputs[2]); size != 0; --size) *secret++ = '\0';
+    }
+    for (size_t i = 0; i < sizeof(inputs) / sizeof(*inputs); ++i) free(inputs[i]);
+    return (jlong)(intptr_t)session;
+}
+
+JNIEXPORT void JNICALL Java_org_tcllsp_bigip_Archive_00024Native_freeSession(
+    JNIEnv *env, jclass type, jlong session
+) {
+    (void)env;
+    (void)type;
+    bigip_session_free(SESSION(session));
+}
+
+static jlong read_object(
+    JNIEnv *env, jclass type, jlong handle, bool connected, jint kind, jbyteArray name, jobjectArray selected
 ) {
     if (selected == NULL) {
         jni_throw(env, "java/lang/NullPointerException", "missing BIG-IP field names");
@@ -79,7 +116,10 @@ JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_read(
     const bigip_archive_read *read = NULL;
     if (copied == count) {
         char *error = NULL;
-        read = bigip_archive_read_object(ARCHIVE(archive), (bigip_object_kind)kind,
+        read = connected
+            ? bigip_session_read_object(SESSION(handle), (bigip_object_kind)kind,
+                                        path, fields, (size_t)count, &error)
+            : bigip_archive_read_object(ARCHIVE(handle), (bigip_object_kind)kind,
                                         path, fields, (size_t)count, &error);
         if (read == NULL) fail(env, type, error);
     }
@@ -87,6 +127,26 @@ JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_read(
     free(fields);
     free(path);
     return (jlong)(intptr_t)read;
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_read(
+    JNIEnv *env, jclass type, jlong archive, jint kind, jbyteArray name, jobjectArray selected
+) {
+    return read_object(env, type, archive, false, kind, name, selected);
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_readSession(
+    JNIEnv *env, jclass type, jlong session, jint kind, jbyteArray name, jobjectArray selected
+) {
+    return read_object(env, type, session, true, kind, name, selected);
+}
+
+JNIEXPORT jint JNICALL Java_org_tcllsp_bigip_Archive_00024Native_state(
+    JNIEnv *env, jclass type, jlong read
+) {
+    (void)env;
+    (void)type;
+    return (jint)bigip_read_state(READ(read));
 }
 
 JNIEXPORT void JNICALL Java_org_tcllsp_bigip_Archive_00024Native_freeRead(

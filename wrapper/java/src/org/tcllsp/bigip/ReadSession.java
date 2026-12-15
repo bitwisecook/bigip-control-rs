@@ -1,0 +1,119 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package org.tcllsp.bigip;
+
+import java.io.IOException;
+import java.lang.ref.Cleaner;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Objects;
+import java.util.Optional;
+
+/** A read-only native tmsh session. Use try-with-resources to release it. */
+public final class ReadSession implements AutoCloseable {
+    private final Archive.Handle handle;
+    private final Cleaner.Cleanable cleanable;
+
+    /** Availability established by a managed driver. */
+    public enum State {
+        /** The driver could not establish the requested fields. */ UNKNOWN,
+        /** The driver established the requested fields. */ PRESENT,
+        /** The driver verified absence. */ ABSENT,
+        /** The driver verified absence and an authoritative revision. */ VERSIONED_ABSENT;
+
+        private static State decode(int state) throws IOException {
+            return switch (state) {
+                case 1 -> UNKNOWN;
+                case 2 -> PRESENT;
+                case 3 -> ABSENT;
+                case 4 -> VERSIONED_ABSENT;
+                default -> throw new IOException("Unexpected native observation state");
+            };
+        }
+    }
+
+    /**
+     * A native observation whose Java values can outlive the session.
+     * @param state availability established by the driver
+     * @param value projected fields, if present
+     * @param revision revision of a present or versioned absent result
+     */
+    public record Observation(State state, Optional<Archive.Fields> value, Optional<String> revision) {}
+
+    private ReadSession(long pointer) {
+        this.handle = new Archive.Handle(pointer, Archive.Native::freeSession);
+        this.cleanable = Archive.CLEANER.register(this, handle);
+    }
+
+    /**
+     * Bind a native read-only tmsh session. The connection opens on a read.
+     * Save the complete example below as {@code BigipTmsh.java} and set
+     * {@code BIGIP_HOST}, {@code BIGIP_USERNAME}, {@code BIGIP_PASSWORD} and
+     * {@code BIGIP_KNOWN_HOSTS} to the SSH connection settings. Set
+     * {@code BIGIP_SSH_PORT} for a custom port.
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipTmsh.java /Common/checkout
+     * }</pre>
+     *
+     * {@snippet file="BigipTmsh.java"}
+     *
+     * @param host management address or hostname
+     * @param username SSH account
+     * @param password SSH password
+     * @param knownHosts path to an OpenSSH known-hosts file
+     * @param port SSH port, from 1 to 65535
+     * @return the configured session
+     * @throws IOException if the native session cannot be bound
+     */
+    public static ReadSession openSsh(String host, String username, String password, Path knownHosts, int port)
+        throws IOException {
+        if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid SSH port");
+        byte[] secret = NativeText.encode(password, "password");
+        try {
+            long pointer = Archive.Native.openSsh(NativeText.encode(host, "host"),
+                NativeText.encode(username, "username"), secret,
+                NativeText.encode(knownHosts.toString(), "known-hosts path"), port);
+            try {
+                return new ReadSession(pointer);
+            } catch (RuntimeException | Error failure) {
+                Archive.Native.freeSession(pointer);
+                throw failure;
+            }
+        } finally {
+            Arrays.fill(secret, (byte) 0);
+        }
+    }
+
+    /**
+     * Read selected managed fields of one partition-qualified object.
+     * @param kind object kind
+     * @param name qualified object path
+     * @param fields managed field names
+     * @return observed fields, availability and revision
+     * @throws IOException if the native read fails
+     * @throws IllegalStateException if the session has been closed
+     */
+    public Observation observe(Archive.Kind kind, String name, String... fields) throws IOException {
+        Objects.requireNonNull(kind, "kind");
+        var selected = Archive.selectFields(fields);
+        synchronized (handle) {
+            if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
+            long read = Archive.Native.readSession(handle.pointer, kind.code,
+                NativeText.encode(name, "object path"), selected);
+            try {
+                return new Observation(State.decode(Archive.Native.state(read)),
+                    Archive.readFields(read), Archive.readRevision(read));
+            } finally {
+                Archive.Native.freeRead(read);
+            }
+        }
+    }
+
+    /** Release the session. Repeated calls are safe. */
+    @Override public void close() {
+        handle.run();
+        cleanable.clean();
+    }
+}

@@ -36,3 +36,11 @@ their values when the archive closes.
 
 The [Java archive reference](../../java-api/org/tcllsp/bigip/Archive.html)
 includes the complete example and its SDK command.
+
+## Read managed objects over SSH
+
+The native `ReadSession.openSsh` binds a read-only tmsh session. Use
+`observe` to read confirmed fields, check availability and retain the
+revision. The [Java SSH reference](../../java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int))
+includes a complete program that reads a virtual server and follows its
+iRules, pool members and TCP monitors.

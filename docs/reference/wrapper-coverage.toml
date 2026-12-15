@@ -895,3 +895,35 @@ symbol = "bigip::ReadSession::read"
 manual = "c-family-api/cpp_tmsh_example.html"
 example = "wrapper/examples/cpp_tmsh.cpp"
 test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "ReadSession.observe"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+example = "wrapper/examples/BigipTmsh.java"
+test = "wrapper/java/test/TmshTest.java"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "ReadSession.observe"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+example = "wrapper/examples/BigipTmsh.java"
+test = "wrapper/java/test/TmshTest.java"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "ReadSession.observe"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+example = "wrapper/examples/BigipTmsh.java"
+test = "wrapper/java/test/TmshTest.java"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "ReadSession.observe"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+example = "wrapper/examples/BigipTmsh.java"
+test = "wrapper/java/test/TmshTest.java"

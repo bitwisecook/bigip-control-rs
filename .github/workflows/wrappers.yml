@@ -15,6 +15,7 @@ jobs:
         working-directory: wrappers
     env:
       CARGO_TARGET_DIR: ${{ github.workspace }}/wrappers/target
+      BIGIP_TMSH_FIXTURE: ${{ github.workspace }}/wrappers/target/debug/examples/tmsh_fixture
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
     steps:

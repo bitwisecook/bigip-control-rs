@@ -16,10 +16,11 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.LongConsumer;
 
 /** A read-only BIG-IP snapshot indexed in-process. Use try-with-resources to release it. */
 public final class Archive implements AutoCloseable {
-    private static final Cleaner CLEANER = Cleaner.create();
+    static final Cleaner CLEANER = Cleaner.create();
     private final Handle handle;
     private final Cleaner.Cleanable cleanable;
 
@@ -33,7 +34,7 @@ public final class Archive implements AutoCloseable {
         Format(int code) { this.code = code; }
     }
 
-    /** Managed object kinds projected by the archive reader. */
+    /** Managed object kinds used by read drivers. */
     public enum Kind {
         /** LTM virtual server. */ VIRTUAL_SERVER(1),
         /** LTM pool. */ POOL(2),
@@ -42,11 +43,11 @@ public final class Archive implements AutoCloseable {
         /** BIG-IP DNS pool. */ DNS_POOL(5),
         /** BIG-IP DNS Wide IP. */ WIDE_IP(6);
 
-        private final int code;
+        final int code;
         Kind(int code) { this.code = code; }
     }
 
-    /** A native archive field value. */
+    /** A native managed field value. */
     public sealed interface Value permits Text, Unsigned, Elements, Fields, NullValue {
         /**
          * Get this value as text.
@@ -134,7 +135,7 @@ public final class Archive implements AutoCloseable {
     public record Observation(Optional<Fields> value, Optional<String> revision) {}
 
     private Archive(long pointer) {
-        this.handle = new Handle(pointer);
+        this.handle = new Handle(pointer, Native::free);
         this.cleanable = CLEANER.register(this, handle);
     }
 
@@ -142,7 +143,8 @@ public final class Archive implements AutoCloseable {
      * Open a read-only archive using the bundled native library. Extract the SDK
      * and run the complete example below after saving it as {@code BigipArchive.java}.
      * <pre>{@code
-     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages      *   -cp packages/bigip-control-0.1.0.jar BigipArchive.java scf /path/to/archive-objects.scf
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipArchive.java scf /path/to/archive-objects.scf
      * }</pre>
      *
      * {@snippet file="BigipArchive.java"}
@@ -191,18 +193,12 @@ public final class Archive implements AutoCloseable {
      */
     public Observation observe(Kind kind, String name, String... fields) throws IOException {
         Objects.requireNonNull(kind, "kind");
-        var selected = new byte[fields.length][];
-        for (int i = 0; i < fields.length; i++) {
-            selected[i] = NativeText.encode(fields[i], "field name");
-        }
+        var selected = selectFields(fields);
         synchronized (handle) {
             if (handle.pointer == 0) throw new IllegalStateException("Archive is closed");
             long read = Native.read(handle.pointer, kind.code, NativeText.encode(name, "object path"), selected);
             try {
-                long value = Native.value(read);
-                if (value == 0) return new Observation(Optional.empty(), Optional.empty());
-                return new Observation(Optional.of(decode(value).object()),
-                    Optional.of(NativeText.decode(Native.revision(read))));
+                return new Observation(readFields(read), readRevision(read));
             } finally {
                 Native.freeRead(read);
             }
@@ -213,6 +209,24 @@ public final class Archive implements AutoCloseable {
     @Override public void close() {
         handle.run();
         cleanable.clean();
+    }
+
+    static byte[][] selectFields(String[] fields) {
+        var selected = new byte[fields.length][];
+        for (int i = 0; i < fields.length; i++) {
+            selected[i] = NativeText.encode(fields[i], "field name");
+        }
+        return selected;
+    }
+
+    static Optional<Fields> readFields(long read) throws IOException {
+        long value = Native.value(read);
+        return value == 0 ? Optional.empty() : Optional.of(decode(value).object());
+    }
+
+    static Optional<String> readRevision(long read) {
+        byte[] revision = Native.revision(read);
+        return revision == null ? Optional.empty() : Optional.of(NativeText.decode(revision));
     }
 
     private static Value decode(long value) throws IOException {
@@ -235,30 +249,39 @@ public final class Archive implements AutoCloseable {
                 }
                 yield new Fields(fields);
             }
-            default -> throw new IOException("Unexpected native archive value type");
+            default -> throw new IOException("Unexpected native managed value type");
         };
     }
 
-    private static final class Handle implements Runnable {
-        private long pointer;
+    static final class Handle implements Runnable {
+        private final LongConsumer release;
+        long pointer;
 
-        private Handle(long pointer) { this.pointer = pointer; }
+        Handle(long pointer, LongConsumer release) {
+            this.pointer = pointer;
+            this.release = release;
+        }
 
         @Override public synchronized void run() {
             if (pointer != 0) {
-                Native.free(pointer);
+                release.accept(pointer);
                 pointer = 0;
             }
         }
     }
 
-    private static final class Native {
+    static final class Native {
         static { System.loadLibrary("bigip_control_jni"); }
 
         private static native long open(byte[] path, int format, byte[] passphrase) throws IOException;
         private static native void free(long archive);
         private static native long read(long archive, int kind, byte[] name, byte[][] fields) throws IOException;
-        private static native void freeRead(long read);
+        static native long openSsh(byte[] host, byte[] username, byte[] password, byte[] knownHosts, int port)
+            throws IOException;
+        static native void freeSession(long session);
+        static native long readSession(long session, int kind, byte[] name, byte[][] fields) throws IOException;
+        static native int state(long read);
+        static native void freeRead(long read);
         private static native long value(long read);
         private static native byte[] revision(long read);
         private static native int kind(long value);
@@ -270,7 +293,7 @@ public final class Archive implements AutoCloseable {
         private static native long fieldAt(long value, int index);
 
         private static void fail(byte[] message) throws IOException {
-            throw new IOException(message == null ? "BIG-IP archive operation failed" : NativeText.decode(message));
+            throw new IOException(message == null ? "BIG-IP read operation failed" : NativeText.decode(message));
         }
     }
 }
