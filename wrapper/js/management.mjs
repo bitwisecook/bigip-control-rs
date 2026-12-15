@@ -325,6 +325,27 @@ function hex(bytes) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Counters for one event and priority.
+ * @typedef {object} EventTiming
+ * @property {string} event Event name.
+ * @property {bigint|null} priority Handler priority.
+ * @property {bigint|null} executions Total invocations.
+ * @property {bigint|null} failures Failure count.
+ * @property {bigint|null} aborts Abort count.
+ * @property {bigint|null} minCycles Reported minimum CPU cycles.
+ * @property {bigint|null} avgCycles Reported average CPU cycles.
+ * @property {bigint|null} maxCycles Reported maximum CPU cycles.
+ */
+
+/**
+ * Counters from a saved rule stats response.
+ * @typedef {object} RuleTiming
+ * @property {string} path Qualified rule path.
+ * @property {bigint|null} generation Configuration generation.
+ * @property {EventTiming[]} events Event timing rows.
+ */
+
 /** Layered client over the shared Rust request interface. */
 export class ManagementClient {
   /** Supply a synchronous function that returns an unwrapped binding result. */
@@ -359,6 +380,31 @@ export class ManagementClient {
       topology: manifestInput(release.topology), blue_revision: release.blueRevision,
       green_revision: release.greenRevision, ingress: release.ingress, rollout: release.rollout,
     }));
+  }
+
+  /**
+   * Decode the original JSON body of a saved rule stats response.
+   * @param {string} rule Qualified rule path.
+   * @param {string} document Original JSON text.
+   * @returns {RuleTiming} Event timing rows and optional counters as bigint values.
+   */
+  parseRuleTiming(rule, document) {
+    const timing = this._request("profile_timing_decode", { rule, document });
+    const counter = value => value === null ? null : BigInt(value);
+    return {
+      path: timing.path,
+      generation: counter(timing.generation),
+      events: timing.events.map(row => ({
+        event: row.event,
+        priority: counter(row.priority),
+        executions: counter(row.executions),
+        failures: counter(row.failures),
+        aborts: counter(row.aborts),
+        minCycles: counter(row.min_cycles),
+        avgCycles: counter(row.avg_cycles),
+        maxCycles: counter(row.max_cycles),
+      })),
+    };
   }
 
   /** Replay records with lossless counters and raw timestamp values. */

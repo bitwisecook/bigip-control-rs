@@ -287,6 +287,25 @@ export interface ReleasePlan {
   stages: ReleaseStage[];
 }
 
+/** Optional execution counts and CPU cycles for one event and priority. */
+export interface EventTiming {
+  event: string;
+  priority: bigint | null;
+  executions: bigint | null;
+  failures: bigint | null;
+  aborts: bigint | null;
+  minCycles: bigint | null;
+  avgCycles: bigint | null;
+  maxCycles: bigint | null;
+}
+
+/** Counters from a saved rule stats response. */
+export interface RuleTiming {
+  path: string;
+  generation: bigint | null;
+  events: EventTiming[];
+}
+
 /** Input for a captured event replay. */
 export interface Capture {
   virtualPath: string;
@@ -361,6 +380,8 @@ export class ManagementClient {
   monitorPolicy(expression: string): NativeMonitorPolicy;
   estate(manifest: DesiredManifest, target?: EstateTarget): Estate;
   planRelease(release: NativeRelease): ReleasePlan;
+  /** Decode the original JSON body of a saved rule stats response. */
+  parseRuleTiming(rule: string, document: string): RuleTiming;
   replay(capture: Capture): ReplayReport;
   disassemble(bytecode: Bytecode): DecodedBytecode;
 }

@@ -26,6 +26,7 @@
       "Query": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/Query.html",
       "ReleasePlan": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReleasePlan.html",
       "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html",
+      "RuleTiming": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/RuleTiming.html",
       "Rule": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Rule.html",
       "VirtualServer": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/VirtualServer.html",
       "WideIp": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/WideIp.html"

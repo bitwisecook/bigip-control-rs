@@ -11,6 +11,18 @@ const client = createClient({ executable: bridge });
 const root = new URL("../../", import.meta.url);
 const fixture = path => JSON.parse(readFileSync(new URL(path, root), "utf8"));
 
+test("saved timing preserves full-width, zero and missing counters", { skip: !bridge }, () => {
+  const document = readFileSync(new URL("wrapper/examples/rule-timing.json", root), "utf8");
+  const timing = client.parseRuleTiming("/Common/checkout", document);
+  assert.equal(timing.path, "/Common/checkout");
+  assert.equal(timing.generation, 12n);
+  assert.deepEqual(timing.events, [{
+    event: "HTTP_REQUEST", priority: 500n, executions: 9007199254740993n,
+    failures: 0n, aborts: null, minCycles: 0n, avgCycles: 18n, maxCycles: 41n,
+  }]);
+  assert.throws(() => client.parseRuleTiming("/Common/another-rule", document), { code: "invalid_request" });
+});
+
 function manifest(topology) {
   return {
     ...topology, sites: topology.sites.map(({ name, listener, dns_member: dnsMember }) => ({ name, listener, dnsMember })),

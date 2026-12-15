@@ -118,3 +118,13 @@ node wrapper/examples/javascript_rest_target.mjs
 ```
 
 <!-- example: source wrapper/examples/javascript_rest_target.mjs -->
+
+## Decode a saved timing response
+
+Put `bigip-control-bridge` on PATH and run
+`node wrapper/examples/javascript_timing.mjs /Common/checkout wrapper/examples/rule-timing.json`.
+The original JSON text goes to `parseRuleTiming`. Event counters are
+`bigint` values, with `null` for missing counters. The script prints the
+event, execution count, minimum cycles and abort count.
+
+<!-- example: source wrapper/examples/javascript_timing.mjs -->

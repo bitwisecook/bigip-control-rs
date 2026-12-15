@@ -177,6 +177,38 @@ example = "wrapper/examples/tcl_timing.tcl"
 test = "scripts/dev/test_rule_timing.py"
 
 [[proof]]
+language = "javascript"
+items = ["operation:profile_timing_decode"]
+symbol = "ManagementClient.parseRuleTiming"
+manual = "javascript-api/ManagementClient.html#parseRuleTiming"
+example = "wrapper/examples/javascript_timing.mjs"
+test = "wrapper/js/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:profile_timing_decode"]
+symbol = "ManagementClient.parseRuleTiming"
+manual = "typescript-api/classes/ManagementClient.html#parseruletiming"
+example = "wrapper/examples/typescript_timing.mts"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:profile_timing_decode"]
+symbol = "BigIP::Client#parse_rule_timing"
+manual = "ruby-api/BigIP/Client.html#method-i-parse_rule_timing"
+example = "wrapper/examples/ruby_timing.rb"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
+language = "wasm"
+items = ["operation:profile_timing_decode"]
+symbol = "BrowserClient.parseRuleTiming"
+manual = "wasm-api/index.html#decode-a-saved-timing-response"
+example = "wrapper/examples/wasm/timing.mjs"
+test = "wrapper/wasm/test/timing.mjs"
+
+[[proof]]
 language = "go"
 items = ["operation:endpoint_parse"]
 symbol = "Client.ParseEndpoint"

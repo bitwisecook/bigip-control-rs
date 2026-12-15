@@ -40,6 +40,7 @@ export function createBrowserClient(invoke) {
     endpoints: client.endpoints.bind(client),
     monitorPolicy: client.monitorPolicy.bind(client),
     planRelease: client.planRelease.bind(client),
+    parseRuleTiming: client.parseRuleTiming.bind(client),
     replay: client.replay.bind(client),
     disassemble: client.disassemble.bind(client),
     archive(reader, { authority = "snapshot" } = {}) {

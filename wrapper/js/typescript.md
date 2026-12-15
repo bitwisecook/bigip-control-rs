@@ -126,3 +126,13 @@ node wrapper/examples/typescript_rest_target.mts
 ```
 
 <!-- example: source wrapper/examples/typescript_rest_target.mts -->
+
+## Decode a saved timing response
+
+Put `bigip-control-bridge` on PATH and run
+`node wrapper/examples/typescript_timing.mts /Common/checkout wrapper/examples/rule-timing.json`
+on a Node version with TypeScript support. On Node 18, compile the script
+with TypeScript and the Node type declarations first. `RuleTiming` gives
+each event its own row, with `bigint | null` for optional counters.
+
+<!-- example: source wrapper/examples/typescript_timing.mts -->

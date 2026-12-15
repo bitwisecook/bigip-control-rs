@@ -49,6 +49,16 @@ encoded request target without opening a connection.
 
 <!-- example: source wrapper/examples/wasm/rest-target.mjs -->
 
+## Decode a saved timing response
+
+Use this module as your browser bundler's entry point. Select the
+[sample rule stats JSON](../examples/rule-timing.json) or supply a saved stats
+body for the rule path in the script. `parseRuleTiming` takes the original
+text and returns event counters as `bigint` values, with `null` for missing
+counters. The file is decoded in the browser.
+
+<!-- example: source wrapper/examples/wasm/timing.mjs -->
+
 ## Read a topology snapshot
 
 This example accepts a browser `File` containing an SCF, UCS or QKView and

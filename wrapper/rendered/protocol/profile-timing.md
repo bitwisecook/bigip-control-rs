@@ -19,3 +19,5 @@ malformed responses produce `invalid_request`.
 
 [Sample stats body](../../examples/rule-timing.json) · [Python example](../python/profiling.md)
 · [Go example](../go.md#decode-a-saved-timing-response) · [Tcl example](../tcl-reference/profiler.md#decode-a-saved-timing-response)
+· [JavaScript example](../../js/README.md#decode-a-saved-timing-response) · [TypeScript example](../../js/typescript.md#decode-a-saved-timing-response)
+· [Ruby example](../../examples/ruby_timing.rb) · [Browser example](../../wasm/README.md#decode-a-saved-timing-response)

@@ -7,6 +7,7 @@ require_relative "bigip/types"
 require_relative "bigip/estate"
 require_relative "bigip/archive"
 require_relative "bigip/rest"
+require_relative "bigip/profile"
 require_relative "bigip/ssh"
 
 # BIG-IP management operations.
@@ -44,6 +45,11 @@ module BigIP
     # Parse a tmsh monitor expression into a MonitorPolicy.
     def monitor_policy(expression)
       MonitorPolicy.from_projection(invoke("monitor_policy", expression))
+    end
+
+    # Decode the original JSON body of a saved rule stats response.
+    def parse_rule_timing(rule, document)
+      RuleTiming.new(invoke("profile_timing_decode", rule: rule, document: document))
     end
 
     # Bind an on-disk fixture. Set reject_publication to exercise rollback.

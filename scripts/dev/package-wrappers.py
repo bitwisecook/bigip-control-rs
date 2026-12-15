@@ -287,6 +287,8 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             WRAPPER / "wasm/test/archive.mjs", entry, browser, env=env)
         run("node", WRAPPER / "wasm/test/rest-target.mjs", entry, browser,
             ROOT / "rust/tcl-bigip-rest/data/v21-routes.json", env=env)
+        run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "node",
+            WRAPPER / "wasm/test/timing.mjs", entry, browser, env=env)
     else:
         example = installed / "example.mjs"
         text = (WRAPPER / "examples/node_layers.mjs").read_text()
@@ -303,6 +305,10 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
 }}
 """
         run("node", "--input-type=module", "-", input=smoke, env=env, capture=True)
+        timing_example = installed / "timing.mjs"
+        text = (WRAPPER / "examples/javascript_timing.mjs").read_text()
+        timing_example.write_text(text.replace("../js/index.mjs", "./package/index.mjs"))
+        run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "node", timing_example, env=env)
 
 
 def python_package(package, scratch, env):
@@ -336,6 +342,8 @@ def ruby_package(package, scratch, env):
     installed = dict(env, GEM_HOME=str(home), GEM_PATH=str(home))
     assert_response(run("ruby", "-e", code, capture=True, input=REQUEST, env=installed))
     run("ruby", WRAPPER / "ruby/test/types_test.rb", env=installed)
+    run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "ruby",
+        WRAPPER / "examples/ruby_timing.rb", env=installed)
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "ruby",
         WRAPPER / "ruby/test/archive_fixture_test.rb", env=installed)
     run("ruby", WRAPPER / "ruby/test/estate_test.rb",
