@@ -22,6 +22,15 @@ func TMSHOverSSH(host, username, password, knownHosts string) ReadDriver {
 	return ReadDriver{Kind: SSHDriver, Host: host, Username: username, Password: password, KnownHosts: knownHosts}
 }
 
+// TMSHOverREST selects the managed tmsh carrier on a REST connection.
+func TMSHOverREST(driver ReadDriver) (ReadDriver, error) {
+	if driver.Kind != RESTDriver {
+		return ReadDriver{}, fmt.Errorf("tmsh over HTTPS requires a REST driver")
+	}
+	driver.Tmsh = true
+	return driver, nil
+}
+
 // Route is a read-only catalogue route bound to its adaptor.
 type Route struct {
 	adaptor    Adaptor

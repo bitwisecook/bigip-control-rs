@@ -205,6 +205,7 @@ virtual server path to the script. [method read_configuration] returns an
 owned TclOO [uri VirtualReadback.html VirtualReadback] with the [method revision]
 and the [method destination], optional [method pool] and ordered [method rules]
 handles from that observation. An incomplete projection raises an error.
+Append --tmsh to select the tmsh carrier over the HTTPS connection.
 [comment {example tcl_virtual_configuration.tcl}]
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the listener

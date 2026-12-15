@@ -20,15 +20,27 @@ func fixtureValue[T any](t *testing.T, value T, err error) T {
 }
 
 func TestManagedTmshFixture(t *testing.T) {
-	portText := os.Getenv("BIGIP_SSH_FIXTURE_PORT")
-	if portText == "" {
-		t.Skip("requires loopback SSH fixture")
+	var driver ReadDriver
+	var portText string
+	if os.Getenv("BIGIP_TMSH_TRANSPORT") == "rest" {
+		host := os.Getenv("BIGIP_HOST")
+		connection := REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
+		verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
+		connection.VerifyTLS = &verify
+		tmsh, err := TMSHOverREST(connection)
+		driver = fixtureValue(t, tmsh, err)
+		portText = os.Getenv("BIGIP_REST_PORT")
+	} else {
+		portText = os.Getenv("BIGIP_SSH_FIXTURE_PORT")
+		if portText == "" {
+			t.Skip("requires a loopback tmsh fixture")
+		}
+		driver = TMSHOverSSH("127.0.0.1", "reader", "fixture", os.Getenv("BIGIP_SSH_FIXTURE_KNOWN_HOSTS"))
 	}
 	port, err := strconv.ParseUint(portText, 10, 16)
 	if err != nil {
 		t.Fatal(err)
 	}
-	driver := TMSHOverSSH("127.0.0.1", "reader", "fixture", os.Getenv("BIGIP_SSH_FIXTURE_KNOWN_HOSTS"))
 	driver.Port = uint16(port)
 	appliance := (Client{}).Adaptor("fixture", driver)
 	ctx := context.Background()
@@ -37,24 +49,25 @@ func TestManagedTmshFixture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	destination, err := virtual.Destination(ctx)
-	fixtureValue(t, destination, err)
+	readback, err := virtual.ReadConfiguration(ctx)
+	observation := fixtureValue(t, readback, err)
+	destination := observation.Destination
 	domain, explicit := destination.RouteDomain()
 	listener, hasPort := destination.Port()
 	if destination.IP() != netip.MustParseAddr("2001:db8::10") || !explicit || domain != 0 || !hasPort || listener != 443 {
 		t.Fatalf("unexpected destination: %v", destination)
 	}
-	rules, err := virtual.Rules(ctx)
-	if err != nil || len(rules) != 1 {
-		t.Fatalf("rules: %v, %v", rules, err)
+	rules := observation.Rules
+	if len(rules) != 1 {
+		t.Fatalf("rules: %v", rules)
 	}
 	source, err := rules[0].Source(ctx)
 	if err != nil || !strings.Contains(source, "HTTP_REQUEST") {
 		t.Fatalf("rule source: %q, %v", source, err)
 	}
-	pool, err := virtual.Pool(ctx)
-	if err != nil || pool == nil || pool.Path() != "/Tenant/App/backend" {
-		t.Fatalf("pool: %v, %v", pool, err)
+	pool := observation.Pool
+	if pool == nil || pool.Path() != "/Tenant/App/backend" {
+		t.Fatalf("pool: %v", pool)
 	}
 	members, err := pool.Members(ctx)
 	if err != nil || len(members) != 1 || members[0].Endpoint == nil {

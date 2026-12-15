@@ -4,17 +4,19 @@ import argparse
 from os import environ
 
 from f5orchestrator.adaptor import Adaptor
-from f5orchestrator.drivers import IControlRest
+from f5orchestrator.drivers import IControlRest, TMSH
 
 parser = argparse.ArgumentParser(description="Read a BIG-IP virtual server's listener and links")
 parser.add_argument("virtual", help="Qualified virtual server path")
+parser.add_argument("--tmsh", action="store_true", help="Read through tmsh over the HTTPS connection")
 args = parser.parse_args()
 host = environ["BIGIP_HOST"]
-driver = IControlRest(
+connection = IControlRest(
     host, environ["BIGIP_USERNAME"], environ["BIGIP_PASSWORD"],
     port=int(environ.get("BIGIP_REST_PORT", "443")),
     verify_tls=not (host == "127.0.0.1" and environ.get("BIGIP_REST_TEST_INSECURE") == "1"),
 )
+driver = TMSH(connection) if args.tmsh else connection
 readback = Adaptor(driver=driver).virtual_server(args.virtual).read_configuration()
 endpoint = readback.destination
 domain = endpoint.route_domain if endpoint.route_domain is not None else "-"

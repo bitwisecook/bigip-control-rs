@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"log"
 	"os"
@@ -13,8 +14,10 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 2 {
-		log.Fatal("usage: virtual-configuration QUALIFIED_VIRTUAL")
+	tmsh := flag.Bool("tmsh", false, "read through tmsh over HTTPS")
+	flag.Parse()
+	if flag.NArg() != 1 {
+		log.Fatal("usage: virtual-configuration [-tmsh] QUALIFIED_VIRTUAL")
 	}
 	host := os.Getenv("BIGIP_HOST")
 	driver := bigip.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
@@ -27,7 +30,14 @@ func main() {
 	}
 	verify := host != "127.0.0.1" || os.Getenv("BIGIP_REST_TEST_INSECURE") != "1"
 	driver.VerifyTLS = &verify
-	virtual, err := (bigip.Client{}).Adaptor("site", driver).VirtualServer(os.Args[1])
+	if *tmsh {
+		connection, err := bigip.TMSHOverREST(driver)
+		if err != nil {
+			log.Fatal(err)
+		}
+		driver = connection
+	}
+	virtual, err := (bigip.Client{}).Adaptor("site", driver).VirtualServer(flag.Arg(0))
 	if err != nil {
 		log.Fatal(err)
 	}

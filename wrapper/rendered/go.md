@@ -177,4 +177,6 @@ The managed read returns the listener, optional pool and ordered iRule links
 with a single revision. The REST driver requires all three fields to be
 present. An explicit empty iRule list and an unset pool are valid results.
 
+Run `go run ./virtual-configuration -tmsh /Common/frontend` to read through tmsh over HTTPS.
+
 <!-- example: source wrapper/examples/go/virtual-configuration/main.go -->

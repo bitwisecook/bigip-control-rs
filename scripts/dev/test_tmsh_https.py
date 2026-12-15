@@ -8,6 +8,7 @@ from http import HTTPStatus
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 
 from test_rest_fixture import AUTHORIZATION, Handler, serve_https
@@ -37,11 +38,13 @@ class TmshHandler(Handler):
 
     def do_POST(self):
         if self.headers.get("Authorization") != AUTHORIZATION:
+            self.requests.append("unexpected POST authentication")
             self.send(HTTPStatus.UNAUTHORIZED)
             return
         payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         match = self.expected.get(payload.get("utilCmdArgs"))
         if self.path != "/mgmt/tm/util/bash" or payload.get("command") != "run" or match is None:
+            self.requests.append("unexpected REST utility command")
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected tmsh fixture request"})
             return
         command, output = match
@@ -53,20 +56,34 @@ class TmshHandler(Handler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("example", type=Path)
-    parser.add_argument("virtual")
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument("--self-check", action="store_true", help="the fixture client checks its own topology")
+    checks.add_argument("--virtual-configuration", action="store_true", help="check the combined virtual read example")
+    parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        parser.error("supply the fixture client command")
     requests = []
     with serve_https(partial(TmshHandler, dict(expected_requests()), requests)) as port:
         env = dict(os.environ, BIGIP_TMSH_TRANSPORT="rest", BIGIP_HOST="127.0.0.1",
                    BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
                    BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
-        result = subprocess.run([args.example, args.virtual], env=env, check=True,
-                                text=True, stdout=subprocess.PIPE, timeout=30)
-    check_topology(result.stdout)
-    if set(requests) != EXPECTED:
-        raise SystemExit(f"unexpected tmsh fixture reads: {requests}")
-    print("HTTPS fixture: all four managed tmsh commands matched")
+        result = subprocess.run(command, env=env, check=True, text=True,
+                                stdout=None if args.self_check else subprocess.PIPE, timeout=180)
+    if args.virtual_configuration:
+        expected = "2001:db8::10 0 443 tmsh:[0-9a-f]{64}\npool /Tenant/App/backend\nrule /Tenant/App/policy\n"
+        if not re.fullmatch(expected, result.stdout):
+            raise SystemExit(f"unexpected virtual configuration: {result.stdout!r}")
+        if requests != ["tmsh list ltm virtual /Tenant/App/checkout"]:
+            raise SystemExit(f"unexpected tmsh requests for one virtual observation: {requests}")
+        print("HTTPS fixture: virtual configuration matched one tmsh read")
+    else:
+        if not args.self_check:
+            check_topology(result.stdout)
+        if set(requests) != EXPECTED:
+            raise SystemExit(f"unexpected tmsh fixture reads: {requests}")
+        print("HTTPS fixture: all four managed tmsh commands matched")
 
 
 if __name__ == "__main__":

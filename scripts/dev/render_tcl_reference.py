@@ -204,13 +204,18 @@ def monitor_example(root, language):
     )
 
 
-def virtual_example(root, language):
+def virtual_example(root, language, *, tmsh=False):
     source, command = VIRTUAL_EXAMPLES[language]
     setup = "Run from the Go examples module." if language == "Go" else f"Save the script as {source}."
+    if tmsh:
+        command = f"{command} -tmsh /Common/frontend" if language == "Go" else f"{command} /Common/frontend --tmsh"
+        detail = "The tmsh carrier uses the configured HTTPS connection."
+    else:
+        command += " /Common/frontend"
+        detail = "An omitted requested field makes the REST read unavailable."
     return (
-        f"<p>{REST_ENV} {setup} Read the listener, default pool and ordered iRules with one revision. "
-        "An omitted requested field makes the REST read unavailable.</p>"
-        f"<p><code>{escape(command)} /Common/frontend</code></p>"
+        f"<p>{REST_ENV} {setup} Read the listener, default pool and ordered iRules with one revision. {detail}</p>"
+        f"<p><code>{escape(command)}</code></p>"
         + example_block(language, (root / "wrapper/examples" / source).read_text(encoding="utf-8"),
                         anchor=f"managed-{language.lower()}")
     )
@@ -306,6 +311,8 @@ def render_tmsh(root, page, language):
                 f"<h2>Managed list</h2><p>The SSH adaptor reads <code>tmsh list {escape(title)}</code> "
                 f"for one qualified object.</p>" + read_example(language, kind, fields, ssh=True)
             )
+            if kind == "virtual":
+                body += "<h2>Read through tmsh over HTTPS</h2>" + virtual_example(root, language, tmsh=True)
         else:
             body += "<p>Binding availability: reference only.</p>"
         api = None

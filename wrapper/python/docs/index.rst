@@ -344,5 +344,8 @@ iRule handles. The readback reports the revision they share. A driver that
 cannot supply all the fields raises
 :class:`~f5orchestrator.adaptor.ProjectionUnavailableError`.
 
+Pass ``--tmsh`` to select the tmsh carrier over the HTTPS connection.
+The destination and object links use the same readback type.
+
 .. literalinclude:: examples/python_virtual_configuration.py
    :language: python

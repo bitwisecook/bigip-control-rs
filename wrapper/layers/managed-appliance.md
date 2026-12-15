@@ -12,7 +12,7 @@ planned and observed state.
 | Driver | Usage | Coverage |
 | --- | --- | --- |
 | iControl REST | `Appliance::connect(Api::new(transport))` | Device-stamped iRule source and ordered attachments, log and profiling reads, connection stats, and qualified estate projections for rule source and virtual attachments. |
-| tmsh | `ReadSession::open(ReadConnection::Ssh { … })` | Read a qualified rule, virtual, pool or TCP monitor over SSH. The REST carrier is available to scripted tests. The decoder needs exactly one stanza matching the requested kind and path. |
+| tmsh | `ReadSession::open(ReadConnection::Ssh { … })` | Read a qualified rule, virtual, pool or TCP monitor over SSH or with `ReadConnection::Rest { tmsh: true, … }`. The decoder needs exactly one stanza matching the requested kind and path. |
 | Archive | `ArchiveDriver::open(path, format, passphrase)` | Read captured projections, inventory and provenance. Archive observations are historical. |
 | Fixture | A scripted transport or typed read driver | Replay exact responses and exercise error, recovery and change planning paths offline. |
 
@@ -60,9 +60,11 @@ f5-query tmsh-read virtual /Common/checkout --via ssh --host bigip.example.net \
 f5-query profile connections 443 --host bigip.example.net
 ```
 
-The REST tmsh carrier uses the Bash utility POST. The native transport
-rejects that POST before sending it, even if the credential would otherwise
-have permission. The typed carrier and decoder can be exercised with fixtures.
+The HTTPS tmsh carrier sends a typed, read-only `tmsh list` through the REST
+utility. The transport permits this narrowly scoped request and rejects
+generic write requests. Fixture coverage checks the command, output status
+and the native SDK projection. Appliance credentials still need permission
+to use the REST utility.
 
 ## Commands, artefacts and qualification
 
