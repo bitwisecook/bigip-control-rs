@@ -188,7 +188,10 @@ dependencies = [
 name = "bigip-control-c"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "tcl-bigip",
+ "tcl-bigip-io",
+ "tcl-bigip-rest",
 ]
 
 [[package]]

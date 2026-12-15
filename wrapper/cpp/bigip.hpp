@@ -5,6 +5,7 @@
 #define TCL_LSP_BIGIP_BINDING_HPP
 
 #include "../c/bigip.h"
+#include "archive.hpp"
 
 #include <algorithm>
 #include <array>

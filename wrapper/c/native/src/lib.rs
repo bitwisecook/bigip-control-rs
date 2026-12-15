@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod archive;
+
 use std::ffi::{CStr, CString, c_char};
 use std::net::IpAddr;
 use std::ptr;
@@ -75,16 +77,24 @@ pub unsafe extern "C" fn bigip_endpoint_parse(
         let source = unsafe { CStr::from_ptr(source) }.to_str()?;
         Endpoint::parse(source)
     });
-    let (endpoint, message) = match result {
-        Ok(Ok(endpoint)) => (Box::into_raw(Box::new(endpoint)), None),
+    unsafe { boxed_reply(result, "endpoint parser failed", error) }
+}
+
+unsafe fn boxed_reply<T>(
+    result: std::thread::Result<Result<T, Box<dyn std::error::Error>>>,
+    panic_message: &str,
+    error: *mut *mut c_char,
+) -> *mut T {
+    let (value, message) = match result {
+        Ok(Ok(value)) => (Box::into_raw(Box::new(value)), None),
         Ok(Err(error)) => (ptr::null_mut(), Some(error.to_string())),
-        Err(_) => (ptr::null_mut(), Some("endpoint parser failed".to_owned())),
+        Err(_) => (ptr::null_mut(), Some(panic_message.to_owned())),
     };
     if !error.is_null() {
         let message = message.and_then(|message| CString::new(message).ok());
         unsafe { *error = message.map_or(ptr::null_mut(), CString::into_raw) };
     }
-    endpoint
+    value
 }
 
 /// # Safety

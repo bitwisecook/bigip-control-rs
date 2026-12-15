@@ -53,6 +53,8 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
+    "c": ("wrapper/examples/c_archive.c", "wrapper/examples/archive-objects.scf"),
+    "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/archive-objects.scf"),
     "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs",
              "rust/tcl-bigip-rest/examples/destination.rs", "rust/tcl-bigip-rest/examples/layers.rs",
              "rust/tcl-bigip-rest/examples/archive_topology.rs", "wrapper/examples/archive-objects.scf"),

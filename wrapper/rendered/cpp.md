@@ -28,3 +28,11 @@ Parse typed destinations from the static SDK. See the [complete C++ example](../
 - [bigip::invoke](cpp/invoke.md)
 
 [Operations and error codes](protocol/README.md)
+
+## Read a topology snapshot
+
+Use the static SDK to open an SCF, UCS or QKView and follow the qualified
+references between LTM and BIG-IP DNS objects. The native manual includes a
+complete C++ program with build commands.
+
+[Read a topology snapshot](../../c-family-api/cpp_archive_example.html)

@@ -575,3 +575,19 @@ symbol = "BigIP::ArchiveAdaptor and managed objects"
 manual = "ruby-api/index.html#label-Read+a+topology+snapshot"
 example = "wrapper/examples/ruby_archive.rb"
 test = "wrapper/ruby/test/archive_fixture_test.rb"
+
+[[proof]]
+language = "c"
+group = "archive_topology"
+symbol = "bigip_archive_read_object"
+manual = "c-family-api/c_archive_example.html"
+example = "wrapper/examples/c_archive.c"
+test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "cpp"
+group = "archive_topology"
+symbol = "bigip::Archive::read"
+manual = "c-family-api/cpp_archive_example.html"
+example = "wrapper/examples/cpp_archive.cpp"
+test = "scripts/dev/test_archive_fixture.py"

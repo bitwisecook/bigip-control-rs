@@ -125,6 +125,7 @@ def c_package(package, scratch, env):
     (native / "lib").mkdir()
     shutil.copy(WRAPPER / "c/bigip.h", native / "include/c")
     shutil.copy(WRAPPER / "cpp/bigip.hpp", native / "include/cpp")
+    shutil.copy(WRAPPER / "cpp/archive.hpp", native / "include/cpp")
     shutil.copy(ROOT / "LICENSE", native)
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
@@ -133,9 +134,9 @@ def c_package(package, scratch, env):
     run("ar", "rcs", library, obj)
     examples = native / "include/examples"
     examples.mkdir()
+    binary = scratch / "c-sdk-smoke"
     for compiler, source in (("cc", "c_layers.c"), ("c++", "cpp_layers.cpp")):
         shutil.copy(WRAPPER / "examples" / source, examples)
-        binary = scratch / f"{source}.bin"
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             examples / source, library, "-o", binary)
         assert_response(run(binary, request_file(scratch), capture=True, env=env))
@@ -144,10 +145,15 @@ def c_package(package, scratch, env):
         ("c++", "cpp_endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
     ):
         shutil.copy(WRAPPER / "examples" / source, examples)
-        binary = scratch / f"{source}.bin"
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         assert run(binary, capture=True, env=env).strip() == expected
+    for compiler, source in (("cc", "c_archive.c"), ("c++", "cpp_archive.cpp")):
+        shutil.copy(WRAPPER / "examples" / source, examples)
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+        run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", binary, env=env)
+    binary.unlink()
     shutil.rmtree(examples)
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
 

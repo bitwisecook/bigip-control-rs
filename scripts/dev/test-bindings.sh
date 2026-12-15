@@ -42,6 +42,8 @@ for language in "$@"; do
             "$scratch/endpoint-test"
             "${compiler[@]}" -Iwrapper "$examples/${language}_endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
+            "${compiler[@]}" -Iwrapper "$examples/${language}_archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
+            python3 scripts/dev/test_archive_fixture.py -- "$scratch/archive-example" >&2
             "$scratch/client" "${requests[@]}"
             ;;
         go)

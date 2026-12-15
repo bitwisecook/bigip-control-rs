@@ -13,7 +13,10 @@ publish.workspace = true
 crate-type = ["staticlib"]
 
 [dependencies]
+serde_json = "1"
 tcl-bigip = { path = "../../../../bigip-conf-rs/rust/tcl-bigip" }
+tcl-bigip-io = { path = "../../../../bigip-conf-rs/rust/tcl-bigip-io" }
+tcl-bigip-rest = { path = "../../../rust/tcl-bigip-rest" }
 
 [lints.clippy]
 pedantic = "warn"

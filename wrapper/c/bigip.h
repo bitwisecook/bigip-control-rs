@@ -51,8 +51,84 @@ const bigip_endpoint *bigip_endpoint_parse(const char *source, char **error);
 /** Release an endpoint and its strings. NULL is accepted. */
 void bigip_endpoint_free(const bigip_endpoint *endpoint);
 
-/** Release a parse error. NULL is accepted. */
+/** Release a native parser or archive error. NULL is accepted. */
 void bigip_parse_error_free(char *error);
+
+/** Indexed, read-only snapshot. */
+typedef struct bigip_archive bigip_archive;
+/** Owned result of one object read. */
+typedef struct bigip_archive_read bigip_archive_read;
+/** Value borrowed from its read result. */
+typedef struct bigip_archive_value bigip_archive_value;
+
+/** Use one of BIGIP_ARCHIVE_SCF, BIGIP_ARCHIVE_UCS or BIGIP_ARCHIVE_QKVIEW. */
+typedef uint32_t bigip_archive_format;
+enum { BIGIP_ARCHIVE_SCF = 1, BIGIP_ARCHIVE_UCS, BIGIP_ARCHIVE_QKVIEW };
+
+/** Use one of the BIGIP_OBJECT_* constants to select the object kind. */
+typedef uint32_t bigip_object_kind;
+enum { BIGIP_OBJECT_VIRTUAL = 1, BIGIP_OBJECT_POOL, BIGIP_OBJECT_MONITOR,
+       BIGIP_OBJECT_RULE, BIGIP_OBJECT_DNS_POOL, BIGIP_OBJECT_WIDE_IP };
+
+/** Native representation of a projected archive value. */
+typedef uint32_t bigip_archive_value_type;
+enum { BIGIP_VALUE_INVALID = 0, BIGIP_VALUE_NULL, BIGIP_VALUE_TEXT,
+       BIGIP_VALUE_UNSIGNED, BIGIP_VALUE_LIST, BIGIP_VALUE_OBJECT };
+
+/**
+ * Index an SCF, UCS or QKView snapshot.
+ * @param path UTF-8 filesystem path.
+ * @param format Explicit snapshot format.
+ * @param passphrase Optional UTF-8 UCS passphrase, or NULL.
+ * @param error Optional allocated error output, released with bigip_parse_error_free().
+ * @return Owned archive on success, NULL on error. Release with bigip_archive_free().
+ * See the complete @ref c_archive_example "C archive example".
+ */
+const bigip_archive *bigip_archive_open(const char *path, bigip_archive_format format,
+                                       const char *passphrase, char **error);
+
+/** Release an archive. Existing read results retain their values. NULL is accepted. */
+void bigip_archive_free(const bigip_archive *archive);
+
+/**
+ * Read managed fields of a partition-qualified object.
+ * The object name and field names are UTF-8. A successful read with unknown
+ * fields has no value or revision. Release a successful read with
+ * bigip_archive_read_free(), or an allocated error with bigip_parse_error_free().
+ */
+const bigip_archive_read *bigip_archive_read_object(
+    const bigip_archive *archive, bigip_object_kind kind, const char *name,
+    const char *const *fields, size_t field_count, char **error);
+
+/** Release a read and its values. NULL is accepted. */
+void bigip_archive_read_free(const bigip_archive_read *read);
+
+/** Borrow the read's object value, or NULL when the requested fields are unknown. */
+const bigip_archive_value *bigip_archive_read_value(const bigip_archive_read *read);
+
+/** Borrow the snapshot revision, or NULL when the requested fields are unknown. */
+const char *bigip_archive_read_revision(const bigip_archive_read *read);
+
+/** Return the native value type. NULL yields BIGIP_VALUE_INVALID. */
+bigip_archive_value_type bigip_archive_value_kind(const bigip_archive_value *value);
+
+/** Borrow a string value. Return NULL for any other type. */
+const char *bigip_archive_value_text(const bigip_archive_value *value);
+
+/** Write the number to output and return true when the input is unsigned. */
+bool bigip_archive_value_unsigned(const bigip_archive_value *value, uint64_t *output);
+
+/** Return the size of a list or object, or zero for any other type. */
+size_t bigip_archive_value_size(const bigip_archive_value *value);
+
+/** Borrow a list item. Return NULL for a missing item or a non-list value. */
+const bigip_archive_value *bigip_archive_value_at(const bigip_archive_value *value, size_t index);
+
+/** Borrow an object field by name. Return NULL for a missing field or a non-object value. */
+const bigip_archive_value *bigip_archive_value_field(const bigip_archive_value *value, const char *key);
+
+/** Borrow an object field name by index in lexical order, or NULL outside the object. */
+const char *bigip_archive_value_field_name(const bigip_archive_value *value, size_t index);
 
 /**
  * Invoke a complete UTF-8 JSON request.
