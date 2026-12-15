@@ -40,6 +40,14 @@ Each managed handle has [method id], [method name], [method path],
 [method name], [method segments], [method partition] and [method parent].
 The root folder has an empty parent. A partition has [method name] and
 [method path].
+[call [cmd ::bigip::ObjectPath] new [arg qualifiedPath]]
+An ObjectPath provides [method text] for the full path, [method name] for
+the leaf, and TclOO handles from [method folder] and [method partition].
+[call [cmd ::bigip::ObjectId] [method from_path] [arg authority] [arg kind] [arg path]]
+Create an identity and derive its partition from the path.
+An ObjectId returns an owned ObjectPath from [method path] when its name
+is qualified in the recorded partition. An unqualified authority name
+has an empty path and remains available through [method name].
 [def {VirtualServer}]
 [method destination] returns an Endpoint. [method pool] returns a Pool,
 or an empty value for a confirmed unset pool. [method rules] returns a list
@@ -167,6 +175,10 @@ The plan returns a list from [method stages]. Each stage has
 [method steps] and [method allocations]. Each allocation has
 [method ingress], [method before] and [method after], with [method target]
 and [method basis_points] on each weighted entry.
+Run [example {tclsh9.0 wrapper/examples/tcl_rollout.tcl checkout.example.net 500}]
+after building the package with [cmd {make tcl}]. See the
+[uri ../wrapper/rendered/tcl-reference/application/plan.html {two-site allocation diagram}].
+[comment {example tcl_rollout.tcl}]
 [call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
 Use [method replay] with a [cmd ::bigip::Capture] and [method disassemble]
 with a [cmd ::bigip::BytecodeRecord]. Replay exposes frame objects, opcode

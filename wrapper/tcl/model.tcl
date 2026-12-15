@@ -61,6 +61,25 @@ oo::class create ::bigip::Folder {
     }
 }
 
+oo::class create ::bigip::ObjectPath {
+    superclass ::bigip::Owned
+    variable path names folder
+
+    constructor {qualifiedPath} {
+        set path $qualifiedPath
+        set names [::bigip::_path_parts $path 2]
+    }
+    method text {} {return $path}
+    method name {} {return [lindex $names end]}
+    method folder {} {
+        if {![info exists folder] || ![info object isa object $folder]} {
+            set folder [my own ::bigip::Folder /[join [lrange $names 0 end-1] /]]
+        }
+        return $folder
+    }
+    method partition {} {return [[my folder] partition]}
+}
+
 oo::class create ::bigip::Endpoint {
     superclass ::bigip::Owned
     variable raw values folder domain
@@ -235,6 +254,26 @@ foreach {name fields} {
     }
 }
 unset name fields field shape
+
+oo::objdefine ::bigip::ObjectId method from_path {authority kind path} {
+    set parts [::bigip::_path_parts $path 2]
+    my new [dict create authority $authority partition [lindex $parts 0] kind $kind name $path]
+}
+
+oo::define ::bigip::ObjectId {
+    variable qualifiedPath
+
+    method path {} {
+        if {![info exists qualifiedPath] || ![info object isa object $qualifiedPath]} {
+            set name [my name]
+            if {[catch {::bigip::_path_parts $name 2} parts] || [lindex $parts 0] ne [my partition]} {
+                return {}
+            }
+            set qualifiedPath [my own ::bigip::ObjectPath $name]
+        }
+        return $qualifiedPath
+    }
+}
 
 oo::define ::bigip::ConnectionEndpoint {
     variable address

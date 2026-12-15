@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: MIT
 
-lappend auto_path [file normalize [file join [file dirname [info script]] .. .. dist tcl]]
-package require bigip::binding 2.0
-
-proc identify {authority kind name} {
-    ::bigip::ObjectId new [dict create authority $authority partition Common kind $kind name $name]
+if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)]} {
+    lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
+} else {
+    lappend auto_path [file normalize [file join [file dirname [info script]] .. .. dist tcl]]
 }
+package require bigip::binding 2.0
 
 proc desired {id properties requires} {
     ::bigip::DesiredObject new [dict create id $id desired [::bigip::Value dict $properties] requires $requires]
@@ -34,11 +34,11 @@ if {$argc == 2 && [lindex $argv 0] eq "scf"} {
     exit 2
 }
 
-set pool [identify east pool /Common/checkout-backend]
-set listener [identify east virtual /Common/checkout]
-set member [identify dns dns_server_virtual /Common/checkout-east]
-set dnsPool [identify dns dns_pool /Common/checkout-a]
-set publication [identify dns wide_ip /Common/checkout.example.net]
+set pool [::bigip::ObjectId from_path east pool /Common/checkout-backend]
+set listener [::bigip::ObjectId from_path east virtual /Common/checkout]
+set member [::bigip::ObjectId from_path dns dns_server_virtual /Common/checkout-east]
+set dnsPool [::bigip::ObjectId from_path dns dns_pool /Common/checkout-a]
+set publication [::bigip::ObjectId from_path dns wide_ip /Common/checkout.example.net]
 set recordA [dict create record_type [::bigip::Value text A]]
 
 set objects [list \
@@ -80,6 +80,13 @@ try {
                 }
                 set result [$estate deploy $manifest $backend]
                 puts "mode [$result mode], pending [llength [$result pending]]"
+                foreach receipt [$result writes] {
+                    set id [$receipt object]
+                    set path [$id path]
+                    set name [expr {$path eq {} ? [$id name] : [$path text]}]
+                    set action [expr {[$receipt restoring] ? "restore" : "apply"}]
+                    puts [list $action [$id authority] $name [$receipt applied]]
+                }
                 if {[$result failure] ne {}} {
                     puts "failure [$result failure]"
                 }

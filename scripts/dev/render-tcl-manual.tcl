@@ -31,6 +31,18 @@ proc arguments {class method} {
     return {}
 }
 
+proc signature {arguments} {
+    set signature {}
+    foreach argument $arguments {
+        if {[llength $argument] == 2} {
+            append signature " " [format {[opt [arg %s]]} [lindex $argument 0]]
+        } else {
+            append signature " " [format {[arg %s]} $argument]
+        }
+    }
+    return $signature
+}
+
 lassign $argv source destination
 set input [open $source r]
 try {
@@ -69,20 +81,13 @@ foreach class [lsort [info commands ::bigip::*]] {
 } $name $class]
     foreach method [lsort [info class methods $class -all]] {
         if {$method eq "destroy"} {continue}
-        set synopsis [format {[method %s]} $method]
-        foreach argument [arguments $class $method] {
-            if {[llength $argument] == 2} {
-                append synopsis " " [format {[opt [arg %s]]} [lindex $argument 0]]
-            } else {
-                append synopsis " " [format {[arg %s]} $argument]
-            }
-        }
+        set synopsis [format {[method %s]%s} $method [signature [arguments $class $method]]]
         append page [format {[call %s]} $synopsis] \n
     }
-    if {$name eq "Value"} {
-        foreach method [lsort [info object methods $class]] {
-            append page [format {[call [cmd %s] [method %s] [opt [arg value]]]} $class $method] \n
-        }
+    foreach method [lsort [info object methods $class]] {
+        lassign [info object definition $class $method] args
+        set synopsis [format {[cmd %s] [method %s]%s} $class $method [signature $args]]
+        append page [format {[call %s]} $synopsis] \n
     }
     append page {[list_end]
 [manpage_end]

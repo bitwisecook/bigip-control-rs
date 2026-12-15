@@ -116,7 +116,7 @@ EXAMPLE_FILES = {
             "wrapper/examples/tcl_virtual_configuration.tcl",
             "wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
             "wrapper/examples/tcl_rollout.tcl", "wrapper/examples/tcl_monitor_policy.tcl",
-            "wrapper/examples/tcl-estate.svg"),
+            "wrapper/examples/tcl-estate.svg", "wrapper/examples/tcl-canary.svg"),
     "go": ("wrapper/examples/go/archive/main.go", "wrapper/examples/go/rest-target/main.go", "wrapper/examples/archive-objects.scf",
         "wrapper/examples/go/timing/main.go", "wrapper/examples/rule-timing.json",
         "wrapper/examples/go/sample-timing/main.go",
@@ -384,7 +384,7 @@ def build_tcl_manual(out):
         if page == target:
             continue
         text = page.read_text(encoding="utf-8")
-        text = re.sub(r'<dt>(<a name="\d+"><b class="method">(\w+)</b>)',
+        text = re.sub(r'<dt>(<a name="\d+">(?:<b class="cmd">[^<]+</b> )?<b class="method">(\w+)</b>)',
                       r'<dt id="\2">\1', text)
         page.write_text(text, encoding="utf-8")
 

@@ -58,3 +58,6 @@ image = "wrapper/examples/go-canary.svg"
 [checkout_canary.examples.python]
 caption = "Python · application.plan(), ReleasePlan.stages and TrafficAllocation.after"
 image = "wrapper/examples/python-canary.svg"
+[checkout_canary.examples.tcl]
+caption = "Tcl · Application plan, ReleaseStage allocations and WeightedTarget basis_points"
+image = "wrapper/examples/tcl-canary.svg"

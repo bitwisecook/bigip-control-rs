@@ -222,6 +222,29 @@ set mId [$m publication]
 if {[[$site listener] kind] ne "virtual" || [$mId kind] ne "wide_ip"} {
     error "manifest did not return linked TclOO values"
 }
+set publicationPath [$mId path]
+set publicationFolder [$publicationPath folder]
+if {![info object isa typeof $publicationPath ::bigip::ObjectPath] ||
+    [$publicationPath text] ne "/Common/checkout.example.net" ||
+    [$publicationPath name] ne "checkout.example.net" ||
+    [$publicationFolder path] ne "/Common" ||
+    [[$publicationPath partition] name] ne "Common" ||
+    [$mId path] ne $publicationPath} {
+    error "qualified identity did not expose a stable TclOO object path"
+}
+set qualified [::bigip::ObjectId from_path east pool /Tenant/App/backend]
+if {[$qualified partition] ne "Tenant" || [[$qualified path] name] ne "backend" ||
+    [catch {::bigip::ObjectId from_path east pool backend}] != 1} {
+    error "constructing an ObjectId did not validate and derive its partition"
+}
+$qualified destroy
+set dnsIdentity [::bigip::ObjectId new {authority dns kind wide_ip partition Common name checkout.example.net}]
+set mismatched [::bigip::ObjectId new {authority dns kind wide_ip partition Common name /Tenant/checkout.example.net}]
+if {[$dnsIdentity path] ne {} || [$dnsIdentity name] ne "checkout.example.net" || [$mismatched path] ne {}} {
+    error "authority-only name was treated as a qualified path"
+}
+$dnsIdentity destroy
+$mismatched destroy
 set connected [$planner preview_with_drivers $m [dict create east $source]]
 if {[[lindex [$connected diagnostics] 0] id] eq {}} {
     error "connected preview lost typed diagnostic identity"
@@ -229,7 +252,9 @@ if {[[lindex [$connected diagnostics] 0] id] eq {}} {
 set checkTarget [::bigip::FixtureBackend new $deploymentBaseline [dict create reject $mId]]
 if {![[$planner check_deployment $m $checkTarget] ready]} {error "unexpected typed preflight blocker"}
 set result [$planner deploy $m $checkTarget]
-if {[$result mode] ne "rolled_back" || [[[lindex [$result writes] end] object] kind] eq {}} {
+set restored [[lindex [$result writes] end] object]
+if {[$result mode] ne "rolled_back" || [$restored kind] ne "monitor" ||
+    [[$restored path] name] ne "checkout-tcp"} {
     error "typed deployment outcome did not preserve compensation receipts"
 }
 $checkTarget destroy
@@ -237,7 +262,13 @@ set r [::bigip::Release new $release]
 set plan [$app plan $r]
 set first [lindex [$plan stages] 0]
 set allocation [dict get [$first allocations] east]
-if {[$first promotion] || [[lindex [$allocation after] end] basis_points] ni {500 9500}} {
+set greenFound 0
+foreach entry [$allocation after] {
+    if {[[[$entry target] path] name] eq "checkout-green" && [$entry basis_points] == 500} {
+        set greenFound 1
+    }
+}
+if {[$first promotion] || !$greenFound} {
     error "application stages did not expose typed traffic allocations"
 }
 set cap [::bigip::Capture new {virtual_path /Common/vs rule /Common/r event HTTP_REQUEST records {}}]
@@ -248,6 +279,9 @@ if {[[lindex [$dis instructions] 0] mnemonic] eq {} || ![llength [[$dis control_
     error "typed disassembly did not expose its instructions and blocks"
 }
 foreach input [list $bytecode $cap $r $m] {$input destroy}
+if {[info object isa object $publicationPath] || [info object isa object $publicationFolder]} {
+    error "destroying the manifest left owned paths or folders alive"
+}
 
 oo::class create ScriptedRest {
     method call {operation shape input} {

@@ -1,6 +1,6 @@
 # Application plan
 
-![Green traffic goes from zero to an east canary to promotion at both sites. On refusal the previous canary allocation is restored.](../../../layers/blue-green.svg)
+![Tcl plans an east canary followed by promotion at both sites.](../../../examples/tcl-canary.svg)
 
 [Tcl applications](index.md) · [Protocol](../../protocol/application-plan.md)
 
@@ -8,12 +8,14 @@
 $application plan release
 ```
 
-Pass a [release dictionary](release.md). The result identifies the application
-and its blue and green revisions. `stages` contains ordered allocations and
-estate steps. This command builds the plan in memory.
+Pass a [Release](release.md) object. The plan returns ordered TclOO stage
+objects. Each allocation's target returns an ObjectId. Use its `path` method
+to read the qualified name, folder and partition. The first stage changes
+east only. The second stage promotes both sites.
 
 <!-- example: source wrapper/examples/tcl_rollout.tcl -->
 
 ```sh
+make tcl
 tclsh9.0 wrapper/examples/tcl_rollout.tcl checkout.example.net 500
 ```

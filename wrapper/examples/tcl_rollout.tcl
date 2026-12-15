@@ -1,5 +1,10 @@
 # SPDX-License-Identifier: MIT
 
+if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)]} {
+    lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
+} else {
+    lappend auto_path [file normalize [file join [file dirname [info script]] .. .. dist tcl]]
+}
 package require bigip::binding 2.0
 
 if {$argc != 2} {error {usage: tclsh tcl_rollout.tcl FQDN GREEN_BASIS_POINTS}}
@@ -11,37 +16,51 @@ proc id {authority kind name} {
 proc desired {id values {requires {}}} {
     dict create id $id desired [::bigip::Value dict $values] requires $requires
 }
+proc pool {id address} {
+    set members [::bigip::Value list [list [::bigip::Value text $address]]]
+    desired $id [dict create members $members]
+}
 
-set listener [id east virtual checkout]
-set blue [id east pool checkout-blue]
-set green [id east pool checkout-green]
-set member [id dns dns_server_virtual checkout-east]
 set dnsPool [id dns dns_pool checkout-a]
 set publication [id dns wide_ip $fqdn]
-set target [::bigip::Endpoint new {192.0.2.10%0:443}]
-set a [::bigip::Value text A]
+set recordA [dict create record_type [::bigip::Value text A]]
+set authorities {dns {kind dns writer dns-a members dns-a}}
+set ingress {}
+set sites {}
+set dnsMembers {}
+set objects {}
+foreach {name address blueAddress greenAddress} {
+    east 192.0.2.10 192.0.2.20 192.0.2.21
+    west 198.51.100.10 198.51.100.20 198.51.100.21
+} {
+    set listener [id $name virtual checkout]
+    set blue [id $name pool checkout-blue]
+    set green [id $name pool checkout-green]
+    set member [id dns dns_server_virtual checkout-$name]
+    set target [::bigip::Value text ${address}%0:443]
+    dict set authorities $name [dict create kind ltm writer $name-a members [list $name-a]]
+    dict set ingress $name [dict create listener $listener blue $blue green $green]
+    lappend sites [dict create name $name listener $listener dns_member $member]
+    lappend dnsMembers $member
+    lappend objects [pool $blue $blueAddress:8443] [pool $green $greenAddress:8443] \
+        [desired $listener [dict create destination $target] [list $blue $green]] \
+        [desired $member [dict create destination $target] [list $listener]]
+}
+lappend objects [desired $dnsPool $recordA $dnsMembers] [desired $publication $recordA [list $dnsPool]]
 
 set topology [::bigip::Manifest new [dict create application checkout revision r1 \
-    authorities {east {kind ltm writer east-a members east-a} dns {kind dns writer dns-a members dns-a}} \
-    sites [list [dict create name east listener $listener dns_member $member]] \
-    publication $publication objects [list \
-        [desired $blue [dict create members [::bigip::Value list [list [::bigip::Value text 192.0.2.20:8443]]]]] \
-        [desired $green [dict create members [::bigip::Value list [list [::bigip::Value text 192.0.2.21:8443]]]]] \
-        [desired $listener [dict create destination $target] [list $blue $green]] \
-        [desired $member [dict create destination $target] [list $listener]] \
-        [desired $dnsPool [dict create record_type $a] [list $member]] \
-        [desired $publication [dict create record_type $a] [list $dnsPool]]]]]
-
+    authorities $authorities sites $sites publication $publication objects $objects]]
 set release [::bigip::Release new [dict create topology $topology blue_revision v1 green_revision v2 \
-    ingress [dict create east [dict create listener $listener blue $blue green $green]] \
-    rollout [dict create strategy canary stages [list [dict create east $weight] {east 10000}]]]]
+    ingress $ingress rollout [dict create strategy canary stages [list [dict create east $weight] \
+        {east 10000 west 10000}]]]]
 set application [::bigip::Application new]
 try {
     set plan [$application plan $release]
     foreach stage [$plan stages] {
         dict for {site allocation} [$stage allocations] {
             set weights [lmap entry [$allocation after] {
-                list [[$entry target] name] [$entry basis_points]
+                set path [[$entry target] path]
+                list [$path text] [$entry basis_points]
             }]
             puts [list stage [$stage stage] promotion [$stage promotion] site $site weights $weights]
         }
@@ -50,5 +69,4 @@ try {
     $application destroy
     $release destroy
     $topology destroy
-    $target destroy
 }

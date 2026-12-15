@@ -635,6 +635,36 @@ scenario = "multi-device"
 site_diagram = ["wrapper/examples/go-canary.svg"]
 
 [[proof]]
+language = "tcl"
+items = ["operation:estate_preview_drivers"]
+symbol = "Estate preview_with_drivers"
+manual = "tcl-api/Estate.html#preview_with_drivers"
+example = "wrapper/examples/tcl_estate.tcl"
+test = "scripts/dev/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/tcl-estate.svg"]
+
+[[proof]]
+language = "tcl"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate check_deployment"
+manual = "tcl-api/Estate.html#check_deployment"
+example = "wrapper/examples/tcl_estate.tcl"
+test = "scripts/dev/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/tcl-estate.svg"]
+
+[[proof]]
+language = "tcl"
+items = ["operation:application_plan"]
+symbol = "Application plan"
+manual = "tcl-api/Application.html#plan"
+example = "wrapper/examples/tcl_rollout.tcl"
+test = "scripts/dev/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/tcl-canary.svg"]
+
+[[proof]]
 language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"

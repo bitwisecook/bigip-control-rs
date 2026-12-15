@@ -336,6 +336,11 @@ jobs:
         run: |
           export BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"
           for shell in tclsh8.6 tclsh9.0 tclsh9.1; do
+            "$shell" wrapper/examples/tcl_rollout.tcl checkout.example.net 500 > "$RUNNER_TEMP/tcl-rollout.log"
+            grep -Fxq 'stage 1 promotion 0 site east weights {{/Common/checkout-blue 9500} {/Common/checkout-green 500}}' "$RUNNER_TEMP/tcl-rollout.log"
+            grep -Fxq 'stage 2 promotion 1 site west weights {{/Common/checkout-blue 0} {/Common/checkout-green 10000}}' "$RUNNER_TEMP/tcl-rollout.log"
+            "$shell" wrapper/examples/tcl_estate.tcl fixture-rollback > "$RUNNER_TEMP/tcl-rollback.log"
+            grep -Fxq 'mode rolled_back, pending 0' "$RUNNER_TEMP/tcl-rollback.log"
             python scripts/dev/test_rest_fixture.py -- "$shell" scripts/dev/test-rest-fixture.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rest_target.py -- "$shell" wrapper/examples/tcl_rest_target.tcl
             python scripts/dev/test_rest_catalogue.py -- "$shell" scripts/dev/test-rest-catalogue.tcl
