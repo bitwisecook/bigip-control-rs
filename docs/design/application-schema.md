@@ -197,7 +197,7 @@ An existing policy or document can be converted to structured form. Render the r
 | `{artifact: digest, format}` | Content-addressed document, such as an iRule, WAF policy or exported access policy. The pack validates it and extracts its references. |
 | `{code: text, language}` | Short inline source, such as a branch expression. Longer source is an artefact with a `language`. |
 | `{ref: component}` | A link from inside `spec`. It follows the same rules as a reference in `uses`. |
-| `{secret: name}` | Resolved only at the worker. Compared by version or fingerprint, never by value |
+| `{secret: name}` | Pin a [version proof](api/operations.md#secrets-and-sessions). Resolve the material only at the authorised worker. Compare by version or fingerprint, never by value |
 
 ### Field classes
 

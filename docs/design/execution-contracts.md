@@ -102,7 +102,7 @@ These signatures specify responsibilities and outcomes, independent of SDK or br
 | `ActionProvider` | `run / inspect / undo` | Perform an external action once per attempt ID. Declare whether `undo` is supported. |
 | `OwnershipProvider` | `read / claim / relinquish` | Return [ownership evidence](naming.md#ownership), or a claim to commit with the related transition. |
 | `EvidenceProvider` | `sample(query, window, scope) → Evidence` | Report subject, scope, source, value and units, sample window, freshness, completeness and provenance. Missing mandatory data holds the gate. |
-| `CredentialProvider` | `resolve(binding, purpose, deadline) → ScopedSession` | Resolve worker-local credentials for the admitted target and operation. Limit lifetime to the authorised exchange or session. |
+| [`CredentialProvider`](api/operations.md#secrets-and-sessions) | `resolve(binding, purpose, deadline) → ScopedSession or CredentialGrant` | Resolve worker-local credentials for the admitted target and operation. Limit lifetime to the authorised exchange or session. |
 
 A provider may expose a single transactional implementation of the store ports. A remote worker may use an authenticated ledger service with access limited to its own route. The interfaces are independent integration points, **with one consistency boundary for authorisation and progress**. Separate databases require an equivalent atomic protocol. A queue alone cannot satisfy that contract.
 
@@ -121,7 +121,7 @@ A provider may expose a single transactional implementation of the store ports. 
 
 Use [separate conditional records](api/runtime.md#store-scaling) for work, evidence and run transitions. Store a plan once. Reference immutable content by digest, verify it on load, and write durable blobs before committing a reference. Checkpoint only changed rows plus a versioned run summary. Large plans can pre-stage immutable chunks, then atomically publish the manifest and ready-set pointer. An incomplete staged plan cannot issue work. Retain the ability to reconstruct a consistent snapshot at the committed version.
 
-Use authenticated, access-controlled storage for desired values, before-images and worker evidence. The supplied local store must preserve encrypted checkpoints and authority claims. A customer store must implement the same observable guarantees, including failure on an unavailable key or incompatible schema. Define limits for object, result and checkpoint sizes and reject oversized inputs before committing dependent work.
+Follow the [artefact and evidence contract](api/operations.md#artefacts-and-evidence) for externally stored content. Use authenticated, access-controlled storage for desired values, before-images and worker evidence. The supplied local store must preserve encrypted checkpoints and authority claims. A customer store must implement the same observable guarantees, including failure on an unavailable key or incompatible schema. Define limits for object, result and checkpoint sizes and reject oversized inputs before committing dependent work.
 
 ### Local restart and recovery
 
@@ -160,7 +160,7 @@ The v1 delivery envelope is a UTF-8 JSON object. The example uses opaque IDs. Ro
 }
 ```
 
-All fields except `trace_id` are required. The envelope is a lookup hint. Authorise the caller and compare its tenant, route and run to the ledger. Resolve device endpoints, operations and credentials from trusted bindings. Ignore broker ordering for correctness. Keep the payload free of secrets, shell commands, before-images and writable destinations.
+All fields except `trace_id` are required. The sample trace value is an opaque correlation hint. Use [separate carrier metadata](api/operations.md#telemetry-without-coupling) for distributed tracing. The envelope is a lookup hint. Authorise the caller and compare its tenant, route and run to the ledger. Resolve device endpoints, operations and credentials from trusted bindings. Ignore broker ordering for correctness. Keep the payload free of secrets, shell commands, before-images and writable destinations.
 
 The claimed request contains the identity tuple, operation schema, target and member ID, binding revision, observed role epoch, expected baseline reference, desired or inverse reference, evidence requirements, logical claim epoch, deadline and capability requirements. Return a claim token scoped to this work and worker. Single-use submit authorisation is recorded separately.
 

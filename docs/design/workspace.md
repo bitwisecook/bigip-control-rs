@@ -23,6 +23,7 @@ See the [public API design](api/README.md) for shared records, signatures and ex
 | Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |
 | A protocol, command carrier, or a particular device's access method | [Driver or transport registration](#registration-and-capability-selection) |
 | Periodic, offline or event-driven compliance | [Independent audit](api/audit.md) with optional repair proposals |
+| Supplied secrets, access policies, structured logging, OpenTelemetry or history | [Per-instance host providers](api/operations.md) |
 | Local execution, queue or database | [Execution adapter](execution-contracts.md#adapter-implementation-guide) |
 | Separate orchestrator and site agents, with Kafka, RabbitMQ, Resque or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
 | Kubernetes, OpenTofu, Terraform, Ansible or a portal | [External host](reconciliation.md#external-controller-integration) |
@@ -169,6 +170,8 @@ For example, one group can use REST for timing, tmsh over SSH for selected confi
 Resolve each operation against the intersection of registered capabilities, target build and provisioning, authorised scope, verified session identity and local policy. A capability record includes operation, kind, schema, field coverage, direction, evidence source and expiry. Return the chosen provider chain and diagnostics for rejected candidates. A plan records the required capabilities. The worker confirms them again on the selected target. A read-capable fallback cannot inherit write, ownership or restoration claims from another provider.
 
 Place the neutral resource schema, module pack interface and comparison contract in `model`. Packs provide the comparison rules. The [adaptor](api/adapter.md#binding-a-driver) composes them with a bound reader. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
+
+Keep [operational providers](api/operations.md) injectable per host. The initial local facade accepts supplied credentials and an optional structured event callback. Metrics and tracing can default to no-op. No broker, vault client, logging framework or telemetry SDK is required in the core packages.
 
 ## Order of work
 
