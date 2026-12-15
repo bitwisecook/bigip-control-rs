@@ -136,3 +136,13 @@ with TypeScript and the Node type declarations first. `RuleTiming` gives
 each event its own row, with `bigint | null` for optional counters.
 
 <!-- example: source wrapper/examples/typescript_timing.mts -->
+
+## Sample timing from a connected rule
+
+Put `bigip-control-bridge` on PATH and set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Run `node wrapper/examples/typescript_sample_timing.mts /Common/checkout`
+on Node 26. The example uses `TimingSample` to access the verified device and
+the event counters as `bigint | null`. A changed device raises a
+`BindingError` with code `wrong_device`.
+
+<!-- example: source wrapper/examples/typescript_sample_timing.mts -->

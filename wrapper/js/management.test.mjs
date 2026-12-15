@@ -16,6 +16,7 @@ test("saved timing preserves full-width, zero and missing counters", { skip: !br
   const timing = client.parseRuleTiming("/Common/checkout", document);
   assert.equal(timing.path, "/Common/checkout");
   assert.equal(timing.generation, 12n);
+  assert.equal(timing.warning, null);
   assert.deepEqual(timing.events, [{
     event: "HTTP_REQUEST", priority: 500n, executions: 9007199254740993n,
     failures: 0n, aborts: null, minCycles: 0n, avgCycles: 18n, maxCycles: 41n,
@@ -131,6 +132,7 @@ test("the browser surface unwraps results and rejects a connected estate before 
   assert.equal(browser.monitorPolicy("/Common/tcp").monitors[0].name, "tcp");
   assert.throws(() => browser.monitorPolicy("bad"), error => error instanceof BrowserBindingError && error.code === "invalid_request");
   assert.throws(() => browser.estate({}, { drivers: { east: {} } }), TypeError);
+  assert.throws(() => browser.archive({}).rule("/Common/checkout").sampleTiming(), /requires direct REST/);
   assert.equal(calls.length, 2);
   assert.equal(browser.adaptor, undefined);
 });

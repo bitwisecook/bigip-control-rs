@@ -23,7 +23,7 @@ level you need before using an endpoint in an estate plan.
 | [lifecycle](../../rust/tcl-bigip-rest/src/lifecycle.rs) | Managed identity, observations, checked mutations and fencing | Planning exchanges identities and observations. Python has a managed observation API. |
 | [managed](../../rust/tcl-bigip-rest/src/managed.rs) | Backend-neutral observations, monitor policies and connection reads | All bindings can parse a monitor policy. Python, Go and Tcl expose observations with selectable drivers. |
 | [objects](../../rust/tcl-bigip-rest/src/objects.rs) | Object kind to native CRUD route mapping | Rust-specific. |
-| [profile](../../rust/tcl-bigip-rest/src/profile.rs) | Timing and connection statistics, log replay and source-mapped bytecode | Rust, Python, Go and Tcl read live rule timing. Rust reads live connection statistics. All bindings decode saved timing responses. The binding protocol also supports capture replay and bytecode disassembly. |
+| [profile](../../rust/tcl-bigip-rest/src/profile.rs) | Timing and connection statistics, log replay and source-mapped bytecode | Rust, Python, Go, Tcl, JavaScript, TypeScript and Ruby read live rule timing. Rust reads live connection statistics. All bindings decode saved timing responses. The binding protocol also supports capture replay and bytecode disassembly. |
 | [routes](../../rust/tcl-bigip-rest/src/routes.rs) | Versioned endpoint catalogue, route binding and inspection | Rust, Tcl, Go and Python can inspect catalogued routes using GET, HEAD and OPTIONS. |
 | [ssh](../../rust/tcl-bigip-rest/src/ssh.rs) | SSH and SFTP carrier | Python, Go and Tcl can select the SSH read carrier. |
 | [transport](../../rust/tcl-bigip-rest/src/transport.rs) | HTTPS transport, credentials and delivery status | Python's REST connection options select the HTTPS transport. |
@@ -102,11 +102,13 @@ managed projections have their own coverage records.
 | `monitor_policy` | `Adaptor parse_monitor_policy` | `Client.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
 | `profile_replay` | `Profiler replay` | `Client.ReplayProfile` | `profile.replay` |
 | `profile_disassemble` | `Profiler disassemble` | `Client.DisassembleProfile` | `profile.disassemble` |
+| `profile_timing_decode` | `Profiler parse_timing` | `Client.ParseRuleTiming` | `profile.parse_timing` |
+| `profile_timing_sample` | `Rule sample_timing` | `Rule.SampleTiming` | `ManagedRule.sample_timing` through the native session |
 | `rest_bind` | `RestCatalogue request_target` | `Client.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `Adaptor route` with `get/head/options` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
 
 The table covers the shared binding protocol. The Rust API also exposes
-durable journal recovery, custom workers, connection and timing statistics,
+durable journal recovery, custom workers, connection statistics,
 lifecycle and retirement primitives, and artefact operations. Those
 surfaces still need native binding APIs. The Python object reference
 distinguishes qualified properties from identity-only kinds. Connected

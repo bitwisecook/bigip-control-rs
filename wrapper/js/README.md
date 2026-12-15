@@ -128,3 +128,13 @@ The original JSON text goes to `parseRuleTiming`. Event counters are
 event, execution count, minimum cycles and abort count.
 
 <!-- example: source wrapper/examples/javascript_timing.mjs -->
+
+## Sample timing from a connected rule
+
+Put `bigip-control-bridge` on PATH and set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Run `node wrapper/examples/javascript_sample_timing.mjs /Common/checkout`.
+`Rule.sampleTiming()` returns the verified member and software version, the
+event counters and any warning. If the device changes during the read, the
+method throws a `BindingError` with code `wrong_device`.
+
+<!-- example: source wrapper/examples/javascript_sample_timing.mjs -->

@@ -142,6 +142,8 @@ export class Pool extends ManagedObject {
 /** Bound iRule. */
 export class Rule extends ManagedObject {
   readonly source: string;
+  /** Read timing counters and verify the bound iControl REST device. */
+  sampleTiming(): TimingSample;
 }
 
 /** Bound TCP monitor. */
@@ -299,11 +301,25 @@ export interface EventTiming {
   maxCycles: bigint | null;
 }
 
-/** Counters from a saved rule stats response. */
+/** Counters from a rule stats response. */
 export interface RuleTiming {
   path: string;
   generation: bigint | null;
   events: EventTiming[];
+  warning: string | null;
+}
+
+/** The local member and software version verified around the stats read. */
+export interface DeviceIdentity {
+  member: string;
+  version: string;
+  build: string;
+}
+
+/** Appliance identity and counters from one connected read. */
+export interface TimingSample {
+  device: DeviceIdentity;
+  timing: RuleTiming;
 }
 
 /** Input for a captured event replay. */

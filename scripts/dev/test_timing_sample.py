@@ -45,7 +45,7 @@ class TimingHandler(Handler):
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected timing fixture GET"})
 
 
-def verify(command, mode, expected_error=None):
+def verify(command, mode, expected_error=None, expected_code=None):
     requests = []
     with serve_https(partial(TimingHandler, mode, requests)) as port:
         env = dict(
@@ -63,20 +63,23 @@ def verify(command, mode, expected_error=None):
         success = result.returncode == 0 and result.stdout == expected_output
     else:
         success = result.returncode != 0 and expected_error in result.stderr and not result.stdout
+        if expected_code is not None:
+            success = success and result.stderr.startswith(f"{expected_code}: ")
     if not success:
         raise SystemExit(f"{mode}: unexpected timing result {result.stdout!r} {result.stderr!r}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-codes", action="store_true", help="require the error code at the start of stderr")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     if not command:
         parser.error("supply the timing example command")
     verify(command, "read")
-    verify(command, "peer_change", "belongs to another device or build")
-    verify(command, "denied", "doesn't have access")
+    verify(command, "peer_change", "belongs to another device or build", "wrong_device" if args.check_codes else None)
+    verify(command, "denied", "doesn't have access", "denied" if args.check_codes else None)
 
 
 if __name__ == "__main__":

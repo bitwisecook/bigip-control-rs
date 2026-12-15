@@ -148,19 +148,24 @@ jobs:
           node wrapper/examples/typescript_monitor_policy.mts > "$RUNNER_TEMP/ts-monitor.log"
           cmp "$RUNNER_TEMP/js-monitor.log" "$RUNNER_TEMP/ts-monitor.log"
           grep -Fxq 'at_least 1' "$RUNNER_TEMP/ts-monitor.log"
-      - name: Check saved rule timing on Node 18 and 26
+      - name: Check rule timing on Node 18 and 26
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           transpiled="$RUNNER_TEMP/ts-rule-timing"
           npm install --prefix "$transpiled" --no-save --ignore-scripts typescript@5.9.3 @types/node@18.19.130
           "$transpiled/node_modules/.bin/tsc" --types node --typeRoots "$transpiled/node_modules/@types" \
-            --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" wrapper/examples/typescript_timing.mts
+            --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" \
+            wrapper/examples/typescript_timing.mts wrapper/examples/typescript_sample_timing.mts
           mkdir -p "$transpiled/js"
           cp wrapper/js/{index,management}.mjs "$transpiled/js/"
           python scripts/dev/test_rule_timing.py -- node wrapper/examples/javascript_timing.mjs
           python scripts/dev/test_rule_timing.py -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_timing.mjs
           python scripts/dev/test_rule_timing.py -- node wrapper/examples/typescript_timing.mts
           python scripts/dev/test_rule_timing.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_timing.mjs"
+          python scripts/dev/test_timing_sample.py --check-codes -- node wrapper/examples/javascript_sample_timing.mjs
+          python scripts/dev/test_timing_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_sample_timing.mjs
+          python scripts/dev/test_timing_sample.py --check-codes -- node wrapper/examples/typescript_sample_timing.mts
+          python scripts/dev/test_timing_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_sample_timing.mjs"
       - name: Check native Python
         run: |
           export PYTHONPATH="$PWD/wrapper/python/python"
@@ -235,6 +240,7 @@ jobs:
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
+          python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -249,6 +255,7 @@ jobs:
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
+          python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -261,6 +268,7 @@ jobs:
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
+          python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

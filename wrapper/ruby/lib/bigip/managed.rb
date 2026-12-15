@@ -63,6 +63,15 @@ module BigIP
       )
     end
 
+    # Read a rule's timing while verifying the bound REST appliance.
+    def sample_rule_timing(path)
+      unless @configuration.fetch(:kind) == "rest" && !@configuration[:tmsh]
+        raise ArgumentError, "rule timing requires direct REST"
+      end
+
+      TimingSample.new(@client.invoke("profile_timing_sample", driver: @configuration, rule: path.to_s))
+    end
+
     # Parse endpoints in their original order.
     def endpoints(sources)
       return [] if sources.empty?
@@ -160,6 +169,11 @@ module BigIP
   class ManagedRule < ManagedObject
     def source
       property("source")
+    end
+
+    # Read event timing and retain the appliance identity and any warning.
+    def sample_timing
+      adaptor.sample_rule_timing(path)
     end
   end
 

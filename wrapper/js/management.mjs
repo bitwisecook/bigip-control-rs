@@ -194,6 +194,17 @@ export class Pool extends ManagedObject {
 /** A source-bearing iRule. */
 export class Rule extends ManagedObject {
   get source() { return this._property("source"); }
+
+  /**
+   * Read event counters and verify the appliance identity around the read.
+   * @returns {TimingSample}
+   */
+  sampleTiming() {
+    const { client, driver } = this.adaptor;
+    if (!(driver instanceof RestDriver)) throw new TypeError("rule timing requires direct REST");
+    const result = client._request("profile_timing_sample", { driver: driver.configuration, rule: this.id.name });
+    return { device: result.device, timing: ruleTiming(result.timing) };
+  }
 }
 
 /** A TCP monitor with probe timing in seconds. */
@@ -339,12 +350,47 @@ function hex(bytes) {
  */
 
 /**
- * Counters from a saved rule stats response.
+ * Counters from a rule stats response.
  * @typedef {object} RuleTiming
  * @property {string} path Qualified rule path.
  * @property {bigint|null} generation Configuration generation.
  * @property {EventTiming[]} events Event timing rows.
+ * @property {string|null} warning Appliance warning when reported.
  */
+
+/**
+ * Local appliance identity verified during a read.
+ * @typedef {object} DeviceIdentity
+ * @property {string} member Local member identity.
+ * @property {string} version Running software version.
+ * @property {string} build Running software build.
+ */
+
+/**
+ * Verified device and timing counters from one sample.
+ * @typedef {object} TimingSample
+ * @property {DeviceIdentity} device Device identity.
+ * @property {RuleTiming} timing Event counters.
+ */
+
+function ruleTiming(timing) {
+  const counter = value => value === null ? null : BigInt(value);
+  return {
+    path: timing.path,
+    generation: counter(timing.generation),
+    events: timing.events.map(row => ({
+      event: row.event,
+      priority: counter(row.priority),
+      executions: counter(row.executions),
+      failures: counter(row.failures),
+      aborts: counter(row.aborts),
+      minCycles: counter(row.min_cycles),
+      avgCycles: counter(row.avg_cycles),
+      maxCycles: counter(row.max_cycles),
+    })),
+    warning: timing.warning,
+  };
+}
 
 /** Layered client over the shared Rust request interface. */
 export class ManagementClient {
@@ -389,22 +435,7 @@ export class ManagementClient {
    * @returns {RuleTiming} Event timing rows and optional counters as bigint values.
    */
   parseRuleTiming(rule, document) {
-    const timing = this._request("profile_timing_decode", { rule, document });
-    const counter = value => value === null ? null : BigInt(value);
-    return {
-      path: timing.path,
-      generation: counter(timing.generation),
-      events: timing.events.map(row => ({
-        event: row.event,
-        priority: counter(row.priority),
-        executions: counter(row.executions),
-        failures: counter(row.failures),
-        aborts: counter(row.aborts),
-        minCycles: counter(row.min_cycles),
-        avgCycles: counter(row.avg_cycles),
-        maxCycles: counter(row.max_cycles),
-      })),
-    };
+    return ruleTiming(this._request("profile_timing_decode", { rule, document }));
   }
 
   /** Replay records with lossless counters and raw timestamp values. */

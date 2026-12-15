@@ -50,15 +50,17 @@ result and error contract for each operation.
 | [application_plan](rendered/protocol/application-plan.md) | Plan blue/green or canary stages and their traffic allocations. |
 | [profile_replay](rendered/protocol/profile-replay.md) | Replay captured profiler records and count stacks. |
 | [profile_disassemble](rendered/protocol/profile-disassemble.md) | Decode instructions, branch targets and source ranges. |
+| [profile_timing_decode](rendered/protocol/profile-timing.md) | Decode saved event timing counters. |
+| [profile_timing_sample](rendered/protocol/profile-timing.md#sample-connected-timing) | Read event timing and verify the appliance identity. |
 
 See the [estate fixture](../docs/design/f5/examples/checkout-estate.json)
 and [release fixture](../docs/design/f5/examples/checkout-two-site-release.json).
 Disassembly accepts the same document as `f5-query profile disassemble`.
 Counters use decimal strings to preserve large counts in JSON.
 
-These operations plan, decode and inspect supplied data. For live reads use
-the native managed API. Python also provides a typed graph and fixture rollout.
-The process clients do not hold appliance credentials or rollout sessions.
+Saved data can be decoded offline. Connected reads use the native managed
+API. Python also provides a typed graph and fixture rollout. The standalone
+bridge takes connection options per request.
 
 
 ## Rust dependency source

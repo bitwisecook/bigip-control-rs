@@ -185,6 +185,30 @@ example = "wrapper/examples/tcl_sample_timing.tcl"
 test = "scripts/dev/test_timing_sample.py"
 
 [[proof]]
+language = "javascript"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule.sampleTiming"
+manual = "javascript-api/Rule.html#sampleTiming"
+example = "wrapper/examples/javascript_sample_timing.mjs"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "typescript"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule.sampleTiming"
+manual = "typescript-api/classes/Rule.html#sampletiming"
+example = "wrapper/examples/typescript_sample_timing.mts"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:profile_timing_sample"]
+symbol = "BigIP::ManagedRule#sample_timing"
+manual = "ruby-api/BigIP/ManagedRule.html#method-i-sample_timing"
+example = "wrapper/examples/ruby_sample_timing.rb"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
 language = "c"
 items = ["rust:profile::parse_rule_timing"]
 symbol = "bigip_parse_rule_timing"
