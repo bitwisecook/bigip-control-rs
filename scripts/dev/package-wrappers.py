@@ -166,6 +166,8 @@ def c_package(package, scratch, env):
         ("cc", "c_sample_timing.c", "test_timing_sample.py", "--check-codes"),
         ("c++", "cpp_rule_timing.cpp", "test_rule_timing.py"),
         ("c++", "cpp_sample_timing.cpp", "test_timing_sample.py", "--check-codes"),
+        ("cc", "c_sample_connections.c", "test_connection_sample.py", "--check-codes"),
+        ("c++", "cpp_sample_connections.cpp", "test_connection_sample.py", "--check-codes"),
     ):
         shutil.copy(WRAPPER / "examples" / source, examples)
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
@@ -235,7 +237,7 @@ def java_package(package, scratch, env):
         WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
         WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java",
         WRAPPER / "examples/BigipRestTarget.java", WRAPPER / "examples/BigipRuleTiming.java",
-        WRAPPER / "examples/BigipSampleTiming.java")
+        WRAPPER / "examples/BigipSampleTiming.java", WRAPPER / "examples/BigipSampleConnections.java")
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
@@ -248,6 +250,9 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "scripts/dev/test_timing_sample.py", "--check-codes", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipSampleTiming", env=env)
+    run(sys.executable, ROOT / "scripts/dev/test_connection_sample.py", "--check-codes", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipSampleConnections", env=env)
 
 
 

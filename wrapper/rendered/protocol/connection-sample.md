@@ -19,4 +19,7 @@ from zero.
 [Tcl](../tcl.md#sample-a-connection-table) ·
 [Ruby](../ruby.md#sample-a-connection-table) ·
 [JavaScript](../../js/README.md#sample-a-connection-table) ·
-[TypeScript](../../js/typescript.md#sample-a-connection-table)
+[TypeScript](../../js/typescript.md#sample-a-connection-table) ·
+[C](../c.md#sample-a-connection-table) ·
+[C++](../cpp.md#sample-a-connection-table) ·
+[Java](../java.md#sample-a-connection-table)

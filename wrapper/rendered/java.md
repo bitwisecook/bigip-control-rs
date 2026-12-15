@@ -77,3 +77,14 @@ counters after the session closes.
 <!-- example: source wrapper/examples/BigipSampleTiming.java -->
 
 [Java sampling reference](../../java-api/org/tcllsp/bigip/ReadSession.html#sampleRuleTiming(java.lang.String))
+
+## Sample a connection table
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the SDK jar on
+the class path and its JNI library on `java.library.path`. Pass the listener
+port to the example. The result uses `InetAddress` for addresses and
+`BigInteger` for full-width unsigned counters.
+
+<!-- example: source wrapper/examples/BigipSampleConnections.java -->
+
+[Java sampling reference](../../java-api/org/tcllsp/bigip/ReadSession.html#sampleConnections(int))

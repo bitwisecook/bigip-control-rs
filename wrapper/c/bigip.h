@@ -171,17 +171,26 @@ typedef struct bigip_rule_timing bigip_rule_timing;
 /** Owned timing sample from one verified session read. */
 typedef struct bigip_timing_sample bigip_timing_sample;
 
-/** Result of sampling rule timing through a session. */
-typedef uint32_t bigip_timing_status;
-enum { BIGIP_TIMING_OK = 0, BIGIP_TIMING_DRIVER_ERROR, BIGIP_TIMING_DENIED,
-       BIGIP_TIMING_UNAUTHENTICATED, BIGIP_TIMING_WRONG_DEVICE };
+/** Classified outcome of a connected statistics read. */
+typedef uint32_t bigip_read_status;
+enum { BIGIP_READ_OK = 0, BIGIP_READ_DRIVER_ERROR, BIGIP_READ_DENIED,
+       BIGIP_READ_UNAUTHENTICATED, BIGIP_READ_WRONG_DEVICE };
 
-/** Device identity borrowed from a connected timing sample. */
+/** Result of sampling rule timing through a session. */
+typedef bigip_read_status bigip_timing_status;
+enum { BIGIP_TIMING_OK = BIGIP_READ_OK, BIGIP_TIMING_DRIVER_ERROR = BIGIP_READ_DRIVER_ERROR,
+       BIGIP_TIMING_DENIED = BIGIP_READ_DENIED, BIGIP_TIMING_UNAUTHENTICATED = BIGIP_READ_UNAUTHENTICATED,
+       BIGIP_TIMING_WRONG_DEVICE = BIGIP_READ_WRONG_DEVICE };
+
+/** Device identity borrowed from a connected sample. */
 typedef struct {
     bigip_bytes member; /**< Verified local appliance member. */
     bigip_bytes version; /**< Running software version. */
     bigip_bytes build; /**< Running software build. */
-} bigip_timing_device;
+} bigip_read_device;
+
+/** Device identity borrowed from a connected timing sample. */
+typedef bigip_read_device bigip_timing_device;
 
 /** An optional full-width unsigned counter. */
 typedef struct {
@@ -236,6 +245,67 @@ void bigip_timing_sample_free(const bigip_timing_sample *sample);
 const bigip_rule_timing *bigip_timing_sample_rule(const bigip_timing_sample *sample);
 /** Borrow device identity fields until the sample is released. */
 bool bigip_timing_sample_device(const bigip_timing_sample *sample, bigip_timing_device *output);
+
+/** Owned snapshot of connections to a listener port. */
+typedef struct bigip_connection_sample bigip_connection_sample;
+
+/** The verified member, filter and row count. Text borrows the sample. */
+typedef struct {
+    bigip_read_device device; /**< Device verified around the read. */
+    uint16_t listener_port; /**< Client-side listener port. */
+    size_t count; /**< Number of connection rows. */
+    bigip_bytes warning; /**< Optional appliance warning. */
+    bool has_warning; /**< Distinguishes an empty warning from an absent warning. */
+} bigip_connection_info;
+
+/** A network-order endpoint with an optional scope and port. */
+typedef struct {
+    uint8_t ip_bytes[16]; /**< Four IPv4 or sixteen IPv6 bytes. */
+    uint32_t route_domain; /**< Route domain when has_route_domain is true. */
+    uint16_t port; /**< Port when has_port is true. */
+    uint8_t family; /**< 4 for IPv4, 6 for IPv6, or 0 for an absent endpoint. */
+    bool has_route_domain; /**< Whether the route domain was reported. */
+    bool has_port; /**< Whether the port was reported. */
+} bigip_connection_endpoint;
+
+/** Counters relative to the appliance on one leg. */
+typedef struct {
+    bigip_optional_counter bytes_received; /**< Incoming bytes. */
+    bigip_optional_counter bytes_sent; /**< Outgoing bytes. */
+    bigip_optional_counter packets_received; /**< Incoming packets. */
+    bigip_optional_counter packets_sent; /**< Outgoing packets. */
+} bigip_leg_counters;
+
+/** A client and optional origin leg. The slot text borrows the sample. */
+typedef struct {
+    bigip_connection_endpoint client; /**< External client. */
+    bigip_connection_endpoint listener; /**< Listener on the appliance. */
+    bigip_connection_endpoint appliance; /**< Appliance source on the origin leg. */
+    bigip_connection_endpoint origin; /**< Backend endpoint. */
+    bigip_leg_counters client_leg; /**< Client-facing counters. */
+    bigip_leg_counters origin_leg; /**< Origin-facing counters. */
+    bigip_optional_counter ip_protocol; /**< IP protocol number. */
+    bigip_optional_counter idle_seconds; /**< Idle time in seconds. */
+    bigip_optional_counter tmm; /**< Traffic management microkernel index. */
+    bigip_bytes slot; /**< Appliance slot when present. */
+    bool has_slot; /**< Whether the slot was reported. */
+} bigip_connection_row;
+
+/**
+ * Read both legs of connections to a listener port through native REST.
+ * The sample owns its data and survives session closure. Returns NULL on
+ * failure. Status and allocated error outputs are optional. Free the
+ * error with bigip_parse_error_free(). See @ref c_sample_connections_example.
+ */
+const bigip_connection_sample *bigip_session_sample_connections(
+    const bigip_session *session, uint16_t listener_port, bigip_read_status *status, char **error);
+/** Release the sample and borrowed data. NULL is accepted. */
+void bigip_connection_sample_free(const bigip_connection_sample *sample);
+/** Copy sample metadata. Returns false if either pointer is NULL. */
+bool bigip_connection_sample_info(const bigip_connection_sample *sample, bigip_connection_info *output);
+/** Copy an indexed row. Returns false if either pointer is NULL or the index is outside the sample. */
+bool bigip_connection_sample_row(
+    const bigip_connection_sample *sample, size_t index, bigip_connection_row *output);
 
 /** A borrowed native HTTP header entry. */
 typedef struct {

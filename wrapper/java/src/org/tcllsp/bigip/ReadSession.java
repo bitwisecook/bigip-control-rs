@@ -194,6 +194,25 @@ public final class ReadSession implements AutoCloseable {
     }
 
     /**
+     * Sample both legs of connections to a listener port using native REST.
+     *
+     * {@snippet file="BigipSampleConnections.java"}
+     *
+     * @param listenerPort listener port from 0 to 65535
+     * @return the verified device and owned connection table
+     * @throws ConnectionSample.ReadException if the read or appliance verification fails
+     * @throws IllegalStateException if the session has been closed
+     * @throws IllegalArgumentException if the listener port is outside the unsigned 16-bit range
+     */
+    public ConnectionSample sampleConnections(int listenerPort) throws ConnectionSample.ReadException {
+        if (listenerPort < 0 || listenerPort > 65535) throw new IllegalArgumentException("Invalid listener port");
+        synchronized (handle) {
+            if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
+            return ConnectionSample.read(handle.pointer, listenerPort);
+        }
+    }
+
+    /**
      * Bind a v21 template and query to an encoded target without a connection.
      * Save the complete example as {@code BigipRestTarget.java} and run
      * it with the native library on {@code java.library.path}.

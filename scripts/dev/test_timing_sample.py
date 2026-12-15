@@ -22,6 +22,12 @@ class TimingHandler(Handler):
     stats_path = "/mgmt/tm/ltm/rule/~Common~checkout/stats"
     expected_output = "machineId:sdk-fixture 21.1.0 0.0.26\nFIXTURE_WARNING\nHTTP_REQUEST 9007199254740993 0 -\n"
 
+    extra_modes = ()
+
+    @classmethod
+    def matches_output(cls, output, mode):
+        return output == cls.expected_output
+
     def __init__(self, mode, requests, *args):
         self.mode = mode
         super().__init__(requests, *args)
@@ -61,7 +67,7 @@ def verify(handler, command, mode, expected_error=None, expected_code=None):
     if requests != expected_requests:
         raise SystemExit(f"{mode}: unexpected requests {requests}, client stderr {result.stderr!r}")
     if expected_error is None:
-        success = result.returncode == 0 and result.stdout == handler.expected_output
+        success = result.returncode == 0 and handler.matches_output(result.stdout, mode)
     else:
         success = result.returncode != 0 and expected_error in result.stderr and not result.stdout
         if expected_code is not None:
@@ -79,6 +85,8 @@ def main(handler=TimingHandler):
     if not command:
         parser.error("supply the sampling example command")
     verify(handler, command, "read")
+    for mode in handler.extra_modes:
+        verify(handler, command, mode)
     verify(handler, command, "peer_change", "belongs to another device or build", "wrong_device" if args.check_codes else None)
     verify(handler, command, "denied", "doesn't have access", "denied" if args.check_codes else None)
 

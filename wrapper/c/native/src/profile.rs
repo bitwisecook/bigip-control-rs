@@ -7,7 +7,7 @@ use std::{
 };
 
 use tcl_bigip_rest::{
-    api::Class,
+    api::{Class, DeviceIdentity},
     appliance::Error,
     managed::ReadError,
     profile::{Counter, RuleTiming, TimingSample, parse_rule_timing},
@@ -43,7 +43,7 @@ pub struct TimingEvent {
 }
 
 #[repr(u32)]
-pub enum TimingStatus {
+pub enum ReadStatus {
     Ok = 0,
     DriverError,
     Denied,
@@ -52,10 +52,20 @@ pub enum TimingStatus {
 }
 
 #[repr(C)]
-pub struct TimingDevice {
+pub struct ReadDevice {
     member: Bytes,
     version: Bytes,
     build: Bytes,
+}
+
+impl From<&DeviceIdentity> for ReadDevice {
+    fn from(device: &DeviceIdentity) -> Self {
+        Self {
+            member: device.member.as_bytes().into(),
+            version: device.version.as_bytes().into(),
+            build: device.build.as_bytes().into(),
+        }
+    }
 }
 
 /// # Safety
@@ -65,7 +75,7 @@ pub struct TimingDevice {
 pub unsafe extern "C" fn bigip_session_sample_rule_timing(
     session: *const Session,
     rule: *const c_char,
-    status: *mut TimingStatus,
+    status: *mut ReadStatus,
     error: *mut *mut c_char,
 ) -> *mut TimingSample {
     let result = catch_unwind(AssertUnwindSafe(|| {
@@ -74,23 +84,32 @@ pub unsafe extern "C" fn bigip_session_sample_rule_timing(
         let rule = unsafe { string(rule) }.map_err(|error| ReadError::Driver(error.to_string()))?;
         session.reader.profile_timing(rule)
     }));
+    unsafe { read_reply(result, "rule timing read failed", status, error) }
+}
+
+pub(super) unsafe fn read_reply<T>(
+    result: std::thread::Result<Result<T, ReadError>>,
+    panic_message: &str,
+    status: *mut ReadStatus,
+    error: *mut *mut c_char,
+) -> *mut T {
     if !status.is_null() {
         let code = match &result {
-            Ok(Ok(_)) => TimingStatus::Ok,
-            Ok(Err(ReadError::Rest(Error::WrongDevice(_)))) => TimingStatus::WrongDevice,
+            Ok(Ok(_)) => ReadStatus::Ok,
+            Ok(Err(ReadError::Rest(Error::WrongDevice(_)))) => ReadStatus::WrongDevice,
             Ok(Err(error)) => match error.class() {
-                Some(Class::Denied) => TimingStatus::Denied,
-                Some(Class::Unauthenticated) => TimingStatus::Unauthenticated,
-                _ => TimingStatus::DriverError,
+                Some(Class::Denied) => ReadStatus::Denied,
+                Some(Class::Unauthenticated) => ReadStatus::Unauthenticated,
+                _ => ReadStatus::DriverError,
             },
-            Err(_) => TimingStatus::DriverError,
+            Err(_) => ReadStatus::DriverError,
         };
         unsafe { status.write(code) };
     }
     unsafe {
         boxed_reply(
             result.map(|sample| sample.map_err(Into::into)),
-            "rule timing read failed",
+            panic_message,
             error,
         )
     }
@@ -120,7 +139,7 @@ pub unsafe extern "C" fn bigip_timing_sample_rule(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_timing_sample_device(
     sample: *const TimingSample,
-    output: *mut TimingDevice,
+    output: *mut ReadDevice,
 ) -> bool {
     let Some(value) = (unsafe { sample.as_ref() }) else {
         return false;
@@ -128,13 +147,7 @@ pub unsafe extern "C" fn bigip_timing_sample_device(
     if output.is_null() {
         return false;
     }
-    unsafe {
-        output.write(TimingDevice {
-            member: value.device.member.as_bytes().into(),
-            version: value.device.version.as_bytes().into(),
-            build: value.device.build.as_bytes().into(),
-        });
-    }
+    unsafe { output.write((&value.device).into()) };
     true
 }
 

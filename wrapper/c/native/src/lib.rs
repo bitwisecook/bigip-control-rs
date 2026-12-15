@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 mod archive;
+mod connections;
 mod profile;
 mod rest;
 mod session;
@@ -42,25 +43,26 @@ pub struct Endpoint {
     ip_bytes: [u8; 16],
 }
 
+fn ip_octets(address: IpAddr) -> (u8, [u8; 16]) {
+    match address {
+        IpAddr::V4(address) => {
+            let mut bytes = [0; 16];
+            bytes[..4].copy_from_slice(&address.octets());
+            (4, bytes)
+        }
+        IpAddr::V6(address) => (6, address.octets()),
+    }
+}
+
 impl Endpoint {
     fn parse(source: &str) -> Result<Self, Box<dyn std::error::Error>> {
         let value = Destination::parse(source)?;
-        let mut ip_bytes = [0; 16];
-        let (address, family, scoped_domain) = match value.address {
+        let (address, family, scoped_domain, ip_bytes) = match value.address {
             Address::Ip(ip) => {
-                let family = match ip.addr {
-                    IpAddr::V4(addr) => {
-                        ip_bytes[..4].copy_from_slice(&addr.octets());
-                        4
-                    }
-                    IpAddr::V6(addr) => {
-                        ip_bytes = addr.octets();
-                        6
-                    }
-                };
-                (ip.addr.to_string(), family, ip.route_domain)
+                let (family, bytes) = ip_octets(ip.addr);
+                (ip.addr.to_string(), family, ip.route_domain, bytes)
             }
-            Address::Fqdn(name) => (name.to_string(), 0, None),
+            Address::Fqdn(name) => (name.to_string(), 0, None, [0; 16]),
         };
         let route_domain = value.route_domain.map(|domain| domain.id).or(scoped_domain);
         let address = CString::new(address)?;

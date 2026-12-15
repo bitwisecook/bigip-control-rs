@@ -2,6 +2,7 @@
 
 """Verify native addresses and exact two-leg counters through loopback REST."""
 
+from ipaddress import ip_address
 import json
 from http import HTTPStatus
 from pathlib import Path
@@ -19,7 +20,7 @@ EXPECTED = (
 )
 
 
-def response():
+def response(mode):
     for line in DATA.read_text(encoding="utf-8").splitlines():
         body = json.loads(line)
         if body.get("kind") == "tm:sys:connection:connectionstats":
@@ -29,6 +30,9 @@ def response():
             fields["csBytesIn"]["value"] = (1 << 64) - 1
             fields["ssBytesOut"]["value"] = 0
             del fields["ssPacketsIn"]
+            if mode == "client_only":
+                for key in ("ssClientAddr", "ssClientPort", "ssServerAddr", "ssServerPort", "ssBytesOut"):
+                    del fields[key]
             return body
     raise AssertionError("connection stats fixture missing")
 
@@ -37,6 +41,22 @@ class ConnectionHandler(fixture.TimingHandler):
     argument = str(PORT)
     stats_path = f"{STATS}?options=cs-server-port,{PORT},all-properties"
     expected_output = EXPECTED
+    extra_modes = ("client_only",)
+
+    @classmethod
+    def matches_output(cls, output, mode):
+        lines = output.splitlines(keepends=True)
+        if len(lines) < 3 or not (fields := lines[2].split(" ", 1))[0]:
+            return False
+        try:
+            address = ip_address(fields[0]).compressed
+        except ValueError:
+            return False
+        lines[2] = " ".join([address, *fields[1:]])
+        expected = cls.expected_output
+        if mode == "client_only":
+            expected = expected.replace("192.0.2.80 true\n", "").replace("18446744073709551615 0 -", "18446744073709551615 - -")
+        return "".join(lines) == expected
 
     def do_GET(self):
         target = urlsplit(self.path)
@@ -52,7 +72,7 @@ class ConnectionHandler(fixture.TimingHandler):
                 "code": 401, "message": "user doesn't have access to show sys connection", "apiError": 1,
             })
         else:
-            self.send(HTTPStatus.OK, response(), (("X-F5-Api-Status", "FIXTURE_WARNING"),))
+            self.send(HTTPStatus.OK, response(self.mode), (("X-F5-Api-Status", "FIXTURE_WARNING"),))
 
 
 if __name__ == "__main__":

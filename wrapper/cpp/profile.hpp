@@ -28,11 +28,14 @@ struct RuleTiming {
 };
 
 /** Verified local appliance and running software. */
-struct TimingDevice {
+struct DeviceIdentity {
     std::string member; /**< Local appliance member. */
     std::string version; /**< Running software version. */
     std::string build; /**< Running software build. */
 };
+
+/** Device information from a timing read. */
+using TimingDevice = DeviceIdentity;
 
 /** A connected timing result that owns both the counters and device identity. */
 struct TimingSample {
@@ -53,17 +56,18 @@ private:
 };
 
 namespace detail {
-inline std::string timing_text(bigip_bytes raw) {
+inline std::string read_text(bigip_bytes raw) {
     return raw.length ? std::string(reinterpret_cast<const char *>(raw.data), raw.length) : std::string{};
 }
 
+inline std::optional<std::uint64_t> counter(bigip_optional_counter raw) {
+    return raw.present ? std::optional{raw.value} : std::nullopt;
+}
+
 inline RuleTiming own_rule_timing(const bigip_rule_timing *native) {
-    const auto counter = [](bigip_optional_counter raw) -> std::optional<std::uint64_t> {
-        return raw.present ? std::optional{raw.value} : std::nullopt;
-    };
-    RuleTiming result{timing_text(bigip_rule_timing_path(native)), counter(bigip_rule_timing_generation(native)), {}};
+    RuleTiming result{read_text(bigip_rule_timing_path(native)), counter(bigip_rule_timing_generation(native)), {}};
     bigip_bytes warning{};
-    if (bigip_rule_timing_warning(native, &warning)) result.warning = timing_text(warning);
+    if (bigip_rule_timing_warning(native, &warning)) result.warning = read_text(warning);
     const auto count = bigip_rule_timing_event_count(native);
     result.events.reserve(count);
     for (std::size_t index = 0; index < count; ++index) {
@@ -71,7 +75,7 @@ inline RuleTiming own_rule_timing(const bigip_rule_timing *native) {
         if (!bigip_rule_timing_event(native, index, &row)) {
             throw std::logic_error("Invalid BIG-IP timing row index");
         }
-        result.events.push_back({timing_text(row.event), counter(row.priority), counter(row.executions),
+        result.events.push_back({read_text(row.event), counter(row.priority), counter(row.executions),
             counter(row.failures), counter(row.aborts), counter(row.min_cycles),
             counter(row.avg_cycles), counter(row.max_cycles)});
     }
@@ -107,7 +111,7 @@ inline TimingSample ReadSession::sample_rule_timing(std::string_view rule) const
     if (!sample) throw TimingReadError(status, error ? error.get() : "Cannot sample BIG-IP rule timing");
     bigip_timing_device device{};
     if (!bigip_timing_sample_device(sample.get(), &device)) throw std::logic_error("Missing timing device identity");
-    return {{detail::timing_text(device.member), detail::timing_text(device.version), detail::timing_text(device.build)},
+    return {{detail::read_text(device.member), detail::read_text(device.version), detail::read_text(device.build)},
         detail::own_rule_timing(bigip_timing_sample_rule(sample.get()))};
 }
 

@@ -306,6 +306,7 @@ std::string rest_request_target(std::string_view route,
 }
 
 struct TimingSample;
+struct ConnectionSample;
 
 /** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
@@ -337,6 +338,9 @@ public:
 
     /** Sample timing and verify the appliance identity. See @ref cpp_sample_timing_example. */
     TimingSample sample_rule_timing(std::string_view rule) const;
+
+    /** Sample both legs of connections through native REST. See @ref cpp_sample_connections_example. */
+    ConnectionSample sample_connections(std::uint16_t listener_port) const;
 
     /** Inspect a v21 route with unescaped template parameters and query pairs. */
     RestResponse inspect(RestMethod method, std::string_view route,

@@ -73,6 +73,118 @@ inline Endpoint parse_endpoint(std::string_view source) {
     return endpoint;
 }
 
+/** A network endpoint with optional BIG-IP scope and service. */
+struct ConnectionEndpoint {
+    std::variant<IPv4Address, IPv6Address> ip; /**< Network-order address bytes. */
+    std::optional<std::uint32_t> route_domain; /**< Route domain when reported. */
+    std::optional<std::uint16_t> port; /**< TCP or UDP port when reported. */
+};
+
+/** Counters relative to the appliance on one leg. */
+struct LegCounters {
+    std::optional<std::uint64_t> bytes_received; /**< Incoming bytes. */
+    std::optional<std::uint64_t> bytes_sent; /**< Outgoing bytes. */
+    std::optional<std::uint64_t> packets_received; /**< Incoming packets. */
+    std::optional<std::uint64_t> packets_sent; /**< Outgoing packets. */
+};
+
+/** One client-side connection and its optional origin-side endpoints. */
+struct Connection {
+    ConnectionEndpoint client; /**< External client. */
+    ConnectionEndpoint listener; /**< Appliance listener. */
+    std::optional<ConnectionEndpoint> appliance; /**< Appliance source on the origin leg. */
+    std::optional<ConnectionEndpoint> origin; /**< Backend endpoint. */
+    LegCounters client_leg; /**< Client-facing counters. */
+    LegCounters origin_leg; /**< Origin-facing counters. */
+    std::optional<std::uint8_t> ip_protocol; /**< IP protocol number. */
+    std::optional<std::uint64_t> idle_seconds; /**< Idle time in seconds. */
+    std::optional<std::uint64_t> tmm; /**< Traffic management microkernel index. */
+    std::optional<std::string> slot; /**< Appliance slot. */
+};
+
+/** Connection table for one listener port. */
+struct ConnectionTable {
+    std::uint16_t listener_port; /**< Requested listener port. */
+    std::vector<Connection> connections; /**< Connection rows. */
+    std::optional<std::string> warning; /**< Appliance warning when reported. */
+};
+
+/** Owned table and verified appliance identity from one read. */
+struct ConnectionSample {
+    DeviceIdentity device; /**< Verified local member and software. */
+    ConnectionTable table; /**< Connection table for the requested listener. */
+};
+
+/** A connection-table read failed. */
+class ConnectionReadError : public std::runtime_error {
+public:
+    /** Construct a failed read with a driver classification. */
+    ConnectionReadError(bigip_read_status code, const char *message) : std::runtime_error(message), code_(code) {}
+    /** Return the BIGIP_READ_* status. */
+    bigip_read_status code() const noexcept { return code_; }
+
+private:
+    bigip_read_status code_;
+};
+
+namespace detail {
+inline ConnectionEndpoint connection_endpoint(const bigip_connection_endpoint &native) {
+    ConnectionEndpoint endpoint{
+        {}, native.has_route_domain ? std::optional{native.route_domain} : std::nullopt,
+        native.has_port ? std::optional{native.port} : std::nullopt
+    };
+    if (native.family == 4) {
+        std::copy_n(native.ip_bytes, 4, std::get<IPv4Address>(endpoint.ip).begin());
+    } else {
+        IPv6Address ip;
+        std::copy_n(native.ip_bytes, ip.size(), ip.begin());
+        endpoint.ip = ip;
+    }
+    return endpoint;
+}
+
+inline LegCounters leg_counters(const bigip_leg_counters &leg) {
+    return {counter(leg.bytes_received), counter(leg.bytes_sent),
+        counter(leg.packets_received), counter(leg.packets_sent)};
+}
+
+inline Connection own_connection(const bigip_connection_row &row) {
+    const auto optional_endpoint = [](const bigip_connection_endpoint &endpoint) -> std::optional<ConnectionEndpoint> {
+        if (endpoint.family == 0) return std::nullopt;
+        return connection_endpoint(endpoint);
+    };
+    return {connection_endpoint(row.client), connection_endpoint(row.listener),
+        optional_endpoint(row.appliance), optional_endpoint(row.origin),
+        leg_counters(row.client_leg), leg_counters(row.origin_leg),
+        row.ip_protocol.present ? std::optional{static_cast<std::uint8_t>(row.ip_protocol.value)} : std::nullopt,
+        counter(row.idle_seconds), counter(row.tmm),
+        row.has_slot ? std::optional{read_text(row.slot)} : std::nullopt};
+}
+}
+
+inline ConnectionSample ReadSession::sample_connections(std::uint16_t listener_port) const {
+    bigip_read_status status = BIGIP_READ_DRIVER_ERROR;
+    char *message = nullptr;
+    const std::unique_ptr<const bigip_connection_sample, decltype(&bigip_connection_sample_free)> sample(
+        bigip_session_sample_connections(session_.get(), listener_port, &status, &message),
+        bigip_connection_sample_free);
+    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+    if (!sample) throw ConnectionReadError(status, error ? error.get() : "Cannot sample BIG-IP connections");
+    bigip_connection_info info{};
+    if (!bigip_connection_sample_info(sample.get(), &info)) throw std::logic_error("Missing connection sample");
+    ConnectionSample result{
+        {detail::read_text(info.device.member), detail::read_text(info.device.version), detail::read_text(info.device.build)},
+        {info.listener_port, {}, info.has_warning ? std::optional{detail::read_text(info.warning)} : std::nullopt}
+    };
+    result.table.connections.reserve(info.count);
+    for (std::size_t i = 0; i < info.count; ++i) {
+        bigip_connection_row row{};
+        if (!bigip_connection_sample_row(sample.get(), i, &row)) throw std::logic_error("Invalid BIG-IP connection index");
+        result.table.connections.push_back(detail::own_connection(row));
+    }
+    return result;
+}
+
 /**
  * Execute a version 1 request and return its complete JSON envelope.
  * @param request UTF-8 request as a JSON object.

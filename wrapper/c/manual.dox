@@ -150,3 +150,20 @@
  *
  * @include c_sample_timing.c
  */
+
+/**
+ * @page c_sample_connections_example Sample a connection table in C
+ *
+ * Extract the C/C++ SDK and save the complete program below as sample_connections.c.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * BIGIP_REST_PORT defaults to 443. Pass the client-facing listener port.
+ * The sample owns the verified appliance identity and counters after the
+ * session closes. The two sets of counters are relative to the appliance.
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude sample_connections.c lib/libbigip-control.a -lpthread -ldl -lm -o sample-connections
+ * ./sample-connections 19960
+ * @endcode
+ *
+ * @include c_sample_connections.c
+ */

@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import static org.tcllsp.bigip.NativeStats.counter;
+
 /**
  * Counters from a rule stats response.
  *
@@ -82,11 +84,6 @@ public record RuleTiming(String path, Optional<BigInteger> generation, List<Even
         }
         var warning = Optional.ofNullable(nativeTiming.warning).map(NativeText::decode);
         return new RuleTiming(rule, counter(nativeTiming.generation, 0), events, warning);
-    }
-
-    private static Optional<BigInteger> counter(long[] row, int field) {
-        return (row[0] & (1L << field)) == 0 ? Optional.empty()
-            : Optional.of(new BigInteger(Long.toUnsignedString(row[field + 1])));
     }
 
     private record NativeTiming(long[] generation, byte[][] names, long[][] counters, byte[] warning) {}

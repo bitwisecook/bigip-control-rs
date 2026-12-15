@@ -1293,3 +1293,27 @@ symbol = "Adaptor.sampleConnections"
 manual = "typescript-api/classes/Adaptor.html#sampleconnections"
 example = "wrapper/examples/typescript_sample_connections.mts"
 test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "bigip_session_sample_connections"
+manual = "c-family-api/c_sample_connections_example.html"
+example = "wrapper/examples/c_sample_connections.c"
+test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "ReadSession::sample_connections"
+manual = "c-family-api/cpp_sample_connections_example.html"
+example = "wrapper/examples/cpp_sample_connections.cpp"
+test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "ReadSession.sampleConnections"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#sampleConnections(int)"
+example = "wrapper/examples/BigipSampleConnections.java"
+test = "scripts/dev/test_connection_sample.py"

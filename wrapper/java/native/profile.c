@@ -1,20 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "org_tcllsp_bigip_RuleTiming_Native.h"
-#include "text.h"
-
-static jlongArray counter_array(JNIEnv *env, const bigip_optional_counter *counters, size_t count) {
-    /* A presence mask followed by the unsigned counter bits. */
-    jlong values[8] = {0};
-    for (size_t i = 0; i < count; ++i) {
-        if (!counters[i].present) continue;
-        values[0] |= (jlong)1 << i;
-        memcpy(&values[i + 1], &counters[i].value, sizeof(jlong));
-    }
-    jlongArray array = (*env)->NewLongArray(env, (jsize)(count + 1));
-    if (array != NULL) (*env)->SetLongArrayRegion(env, array, 0, (jsize)(count + 1), values);
-    return (*env)->ExceptionCheck(env) ? NULL : array;
-}
+#include "statistics.h"
 
 static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
     size_t count = bigip_rule_timing_event_count(timing);
@@ -38,12 +25,8 @@ static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
     jlongArray revision = counter_array(env, &generation, 1);
     if (revision == NULL) return NULL;
     bigip_bytes warning;
-    jbyteArray message = NULL;
-    if (bigip_rule_timing_warning(timing, &warning)) {
-        message = warning.length == 0 ? (*env)->NewByteArray(env, 0)
-                                      : jni_bytes(env, warning.data, warning.length);
-        if (message == NULL) return NULL;
-    }
+    jbyteArray message = bigip_rule_timing_warning(timing, &warning) ? optional_text(env, warning) : NULL;
+    if ((*env)->ExceptionCheck(env)) return NULL;
     for (size_t i = 0; i < count; ++i) {
         bigip_timing_event row;
         if (!bigip_rule_timing_event(timing, i, &row)) {
@@ -88,15 +71,6 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_RuleTiming_00024Native_parse(
     jobject result = timing_result(env, timing);
     bigip_rule_timing_free(timing);
     return result;
-}
-
-static void fail_sample(JNIEnv *env, jclass type, bigip_timing_status status, char *error) {
-    jmethodID method = (*env)->GetStaticMethodID(env, type, "failSample", "(I[B)V");
-    if (method != NULL) {
-        jbyteArray message = jni_text(env, error);
-        if (!(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, method, (jint)status, message);
-    }
-    bigip_parse_error_free(error);
 }
 
 static jobject sample_result(JNIEnv *env, const bigip_timing_sample *sample) {

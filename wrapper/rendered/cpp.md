@@ -48,3 +48,11 @@ counters. The native manual includes a complete program and build commands.
 Use the read-only REST session to collect event counters and verify the
 appliance identity before and after the read.
 [C++ sampling reference](../../c-family-api/cpp_sample_timing_example.html)
+
+## Sample a connection table
+
+Use the native REST read session with a listener port to read the verified
+appliance identity and the client and origin legs. The sample preserves
+binary addresses, optional route domains, ports and unsigned counters.
+
+[C++ sampling reference](../../c-family-api/cpp_sample_connections_example.html)

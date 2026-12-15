@@ -97,7 +97,7 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/cpp/rest_catalogue_fixture.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-rest-catalogue"
           python scripts/dev/test_rest_catalogue.py -- "$RUNNER_TEMP/c-rest-catalogue"
           python scripts/dev/test_rest_catalogue.py -- "$RUNNER_TEMP/cpp-rest-catalogue"
-      - name: Check native C and C++ rule timing
+      - name: Check native C and C++ rule and connection statistics
         run: |
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_rule_timing.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-rule-timing"
@@ -108,6 +108,10 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_sample_timing.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-sample-timing"
           python scripts/dev/test_timing_sample.py --check-codes -- "$RUNNER_TEMP/c-sample-timing"
           python scripts/dev/test_timing_sample.py --check-codes -- "$RUNNER_TEMP/cpp-sample-timing"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_sample_connections.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-sample-connections"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_sample_connections.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-sample-connections"
+          python scripts/dev/test_connection_sample.py --check-codes -- "$RUNNER_TEMP/c-sample-connections"
+          python scripts/dev/test_connection_sample.py --check-codes -- "$RUNNER_TEMP/cpp-sample-connections"
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge
