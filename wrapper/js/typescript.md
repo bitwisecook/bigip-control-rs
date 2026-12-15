@@ -156,3 +156,15 @@ both connection legs and exact `bigint` counters. Optional counters use
 `null` when the appliance leaves them out.
 
 <!-- example: source wrapper/examples/typescript_sample_connections.mts -->
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put
+`bigip-control-bridge` on PATH and run
+`node wrapper/examples/typescript_pool_members.mts /Tenant/Apps/backend`
+on a Node version with TypeScript stripping. Compile the script to JavaScript
+for earlier Node versions. The getter returns a typed array of `PoolMember`
+objects. Each `endpoint` is an `Endpoint` or `null` if the address is unresolved.
+If completeness cannot be verified from the page data, the read raises a binding error.
+
+<!-- example: source wrapper/examples/typescript_pool_members.mts -->

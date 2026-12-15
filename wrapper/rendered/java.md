@@ -88,3 +88,21 @@ port to the example. The result uses `InetAddress` for addresses and
 <!-- example: source wrapper/examples/BigipSampleConnections.java -->
 
 [Java sampling reference](../../java-api/org/tcllsp/bigip/ReadSession.html#sampleConnections(int))
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. With the JAR and
+native library in `packages`, pass the qualified pool path to the script.
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+  -cp packages/bigip-control-0.1.0.jar BigipPoolMembers.java /Tenant/Apps/backend
+```
+
+`ReadSession.poolMembers` returns a list of members. Each has a name and an
+optional endpoint backed by an `InetAddress` for IP literals. An empty list
+means the driver verified the pool has no members.
+
+<!-- example: source wrapper/examples/BigipPoolMembers.java -->
+
+[Java API reference](../../java-api/org/tcllsp/bigip/ReadSession.html#poolMembers(java.lang.String))

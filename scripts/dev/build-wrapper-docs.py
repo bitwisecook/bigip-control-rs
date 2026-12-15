@@ -54,7 +54,7 @@ MANUALS = {
 }
 EXAMPLE_FILES = {
     "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipRestTarget.java",
-             "wrapper/examples/BigipRuleTiming.java", "wrapper/examples/BigipSampleTiming.java", "wrapper/examples/BigipSampleConnections.java", "wrapper/examples/rule-timing.json",
+             "wrapper/examples/BigipRuleTiming.java", "wrapper/examples/BigipSampleTiming.java", "wrapper/examples/BigipSampleConnections.java", "wrapper/examples/BigipPoolMembers.java", "wrapper/examples/rule-timing.json",
              "wrapper/examples/archive-objects.scf"),
     "c": ("wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/c_rest.c", "wrapper/examples/c_rest_target.c", "wrapper/examples/archive-objects.scf",
           "wrapper/examples/c_rule_timing.c", "wrapper/examples/c_sample_timing.c", "wrapper/examples/c_sample_connections.c", "wrapper/examples/rule-timing.json"),
@@ -74,6 +74,7 @@ EXAMPLE_FILES = {
              "wrapper/examples/ruby_timing.rb", "wrapper/examples/rule-timing.json",
              "wrapper/examples/ruby_sample_timing.rb",
              "wrapper/examples/ruby_sample_connections.rb",
+             "wrapper/examples/ruby_pool_members.rb",
              "wrapper/examples/archive-objects.scf"),
     "wasm": ("wrapper/examples/wasm/endpoint.mjs", "wrapper/examples/wasm/archive.mjs",
              "wrapper/examples/wasm/drivers.mjs", "wrapper/examples/wasm/rest-target.mjs",
@@ -86,6 +87,7 @@ EXAMPLE_FILES = {
                    "wrapper/examples/javascript_timing.mjs", "wrapper/examples/rule-timing.json",
                    "wrapper/examples/javascript_sample_timing.mjs",
                    "wrapper/examples/javascript_sample_connections.mjs",
+                   "wrapper/examples/javascript_pool_members.mjs",
                    "wrapper/examples/archive-objects.scf"),
     "typescript": ("wrapper/examples/typescript_endpoint.mts", "wrapper/examples/typescript_monitor_policy.mts",
                    "wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg",
@@ -94,6 +96,7 @@ EXAMPLE_FILES = {
                    "wrapper/examples/typescript_timing.mts", "wrapper/examples/rule-timing.json",
                    "wrapper/examples/typescript_sample_timing.mts",
                    "wrapper/examples/typescript_sample_connections.mts",
+                   "wrapper/examples/typescript_pool_members.mts",
                    "wrapper/examples/archive-objects.scf"),
     "tcl": ("wrapper/examples/tcl_archive.tcl", "wrapper/examples/tcl_rest_target.tcl", "wrapper/examples/archive-objects.scf",
             "wrapper/examples/tcl_timing.tcl", "wrapper/examples/rule-timing.json",

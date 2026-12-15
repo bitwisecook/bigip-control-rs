@@ -1349,3 +1349,35 @@ symbol = "Pool members"
 manual = "tcl-api/Pool.html#members"
 example = "wrapper/examples/tcl_pool_members.tcl"
 test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "BigIP::ManagedPool#members"
+manual = "ruby-api/BigIP/ManagedPool.html#method-i-members"
+example = "wrapper/examples/ruby_pool_members.rb"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool.members"
+manual = "javascript-api/Pool.html#members"
+example = "wrapper/examples/javascript_pool_members.mjs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool.members"
+manual = "typescript-api/classes/Pool.html#members"
+example = "wrapper/examples/typescript_pool_members.mts"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "ReadSession.poolMembers"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#poolMembers(java.lang.String)"
+example = "wrapper/examples/BigipPoolMembers.java"
+test = "scripts/dev/test_rest_pool_members.py"

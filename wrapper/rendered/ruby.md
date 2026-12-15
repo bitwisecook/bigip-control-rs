@@ -49,3 +49,15 @@ counters for the client and origin legs.
 <!-- example: source wrapper/examples/ruby_sample_connections.rb -->
 
 [Ruby API reference](../../ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections)
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Install the gem, put the
+bridge on PATH and run `ruby ruby_pool_members.rb /Tenant/Apps/backend`.
+Each member has a name, its parent pool and an optional endpoint with an
+`IPAddr` value. The read raises `BigIP::BindingError` when the pagination
+data is insufficient to verify completeness.
+
+<!-- example: source wrapper/examples/ruby_pool_members.rb -->
+
+[Ruby API reference](../../ruby-api/BigIP/ManagedPool.html#method-i-members)

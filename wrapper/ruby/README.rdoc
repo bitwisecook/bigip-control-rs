@@ -264,5 +264,15 @@ values as nil. A denied read or a device change raises BigIP::BindingError.
 
   :include: ruby_sample_connections.rb
 
+== Read a pool's configured members
+
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Install the gem, put the
+bridge on PATH and run <tt>ruby ruby_pool_members.rb /Tenant/Apps/backend</tt>.
+BigIP::ManagedPool#members follows the collection pages and returns named
+members with IPAddr endpoints when the address is known. A member can have
+a nil endpoint. Incomplete page metadata raises BigIP::BindingError.
+
+  :include: ruby_pool_members.rb
+
 Render this guide and the API documentation from the checkout using
 <tt>rdoc -i ../examples README.rdoc lib</tt>. See the parent README for operations.

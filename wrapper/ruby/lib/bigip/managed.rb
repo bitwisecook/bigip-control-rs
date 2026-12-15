@@ -156,7 +156,8 @@ module BigIP
       adaptor.endpoints(property("members"))
     end
 
-    # Member names and any resolvable endpoints.
+    # Member names and any resolvable endpoints. A REST read raises
+    # BindingError if the collection pages cannot be verified.
     def members
       rows = property("member_endpoints")
       endpoints = adaptor.endpoints(rows.filter_map { |row| row.fetch("endpoint") }).each

@@ -148,3 +148,14 @@ both connection legs and exact `bigint` counters. Optional counters use
 `null` when the appliance leaves them out.
 
 <!-- example: source wrapper/examples/javascript_sample_connections.mjs -->
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put
+`bigip-control-bridge` on PATH and run
+`node wrapper/examples/javascript_pool_members.mjs /Tenant/Apps/backend`.
+`Pool.members` follows the collection pages and returns named members with
+typed endpoints. Unresolved addresses use `null`. If the response lacks the
+pagination data needed to verify completeness, the read raises a binding error.
+
+<!-- example: source wrapper/examples/javascript_pool_members.mjs -->

@@ -175,6 +175,11 @@ export class PoolMember {
 
 /** An LTM pool with named members and its associated monitors. */
 export class Pool extends ManagedObject {
+  /**
+   * Configured members, with a null endpoint when the address is unresolved.
+   * @type {PoolMember[]}
+   * @throws {BindingError} If the driver cannot verify the collection pages.
+   */
   get members() {
     const rows = this._property("member_endpoints");
     const values = rows.flatMap(row => row.endpoint === null ? [] : [row.endpoint]);

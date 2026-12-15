@@ -277,6 +277,42 @@ public final class ReadSession implements AutoCloseable {
         }
     }
 
+    /**
+     * A configured member and its resolved endpoint, if available.
+     * @param name fully qualified member name
+     * @param endpoint endpoint with address, port and route domain when known
+     */
+    public record PoolMember(String name, Optional<Endpoint> endpoint) {}
+
+    /**
+     * Read the configured members of a qualified LTM pool. An empty list means
+     * the driver verified that the pool has no members.
+     * Save the complete example as {@code BigipPoolMembers.java}. Set
+     * {@code BIGIP_HOST}, {@code BIGIP_USERNAME} and {@code BIGIP_PASSWORD} and run
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipPoolMembers.java /Tenant/Apps/backend
+     * }</pre>
+     *
+     * {@snippet file="BigipPoolMembers.java"}
+     *
+     * @param name qualified pool path
+     * @return the configured members in the order reported by the driver
+     * @throws IOException if the driver cannot establish the member list
+     * @throws IllegalStateException if the session has been closed
+     */
+    public List<PoolMember> poolMembers(String name) throws IOException {
+        var observation = observe(Archive.Kind.POOL, name, "member_endpoints");
+        var fields = observation.value().orElseThrow(() ->
+            new IOException("Pool members are unavailable for " + name + " (" + observation.state() + ")"));
+        return fields.field("member_endpoints").elements().stream().map(value -> {
+            var member = value.object();
+            var endpoint = member.field("endpoint");
+            return new PoolMember(member.field("name").text(),
+                endpoint == Archive.NullValue.INSTANCE ? Optional.empty() : Optional.of(Endpoint.parse(endpoint.text())));
+        }).toList();
+    }
+
     /** Release the session. Repeated calls are safe. */
     @Override public void close() {
         handle.run();

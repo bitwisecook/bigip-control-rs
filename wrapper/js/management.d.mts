@@ -131,6 +131,7 @@ export interface NativeMonitorPolicy {
 
 /** Bound LTM pool. */
 export class Pool extends ManagedObject {
+  /** Configured members. A REST read throws if the collection pages cannot be verified. */
   readonly members: PoolMember[];
   /** Endpoint-shaped member names as written in the configuration. */
   readonly configuredEndpoints: Endpoint[];

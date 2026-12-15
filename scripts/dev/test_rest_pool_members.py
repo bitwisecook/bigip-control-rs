@@ -5,6 +5,7 @@
 import argparse
 from functools import partial
 from http import HTTPStatus
+from ipaddress import ip_address
 import os
 import subprocess
 
@@ -24,6 +25,19 @@ EXPECTED = (
     "/Tenant/Apps/pending:443 -\n"
     "/Common/192.0.2.10%7:443 192.0.2.10 7 443\n"
 )
+
+
+def canonical_members(output):
+    lines = []
+    for line in output.splitlines(keepends=True):
+        fields = line.rstrip("\n").split(" ")
+        if len(fields) == 4:
+            try:
+                fields[1] = str(ip_address(fields[1]))
+            except ValueError:
+                return None
+        lines.append(" ".join(fields) + ("\n" if line.endswith("\n") else ""))
+    return "".join(lines)
 
 
 class PoolHandler(Handler):
@@ -64,7 +78,7 @@ def verify(command, mode):
     if mode == "unqualified":
         success = requests == [MEMBERS] and result.returncode != 0 and not result.stdout
     else:
-        success = requests == [MEMBERS, CONTINUATION] and result.returncode == 0 and result.stdout == EXPECTED
+        success = requests == [MEMBERS, CONTINUATION] and result.returncode == 0 and canonical_members(result.stdout) == EXPECTED
     if not success:
         raise SystemExit(f"{mode}: pool member fixture returned {result.stdout!r} {result.stderr!r} for {requests!r}")
 
