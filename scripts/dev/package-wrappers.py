@@ -208,12 +208,16 @@ def npm_package(package, scratch, env, wasm=False):
         module = TARGET / "wasm32-unknown-unknown/release/tcl_bigip_bindings_wasm.wasm"
         run("wasm-bindgen", module, "--target", "web", "--out-name", "index", "--out-dir", stage)
         manifest = {"name": "@tcl-lsp/bigip-wasm", "version": VERSION, "type": "module",
-                    "exports": {"types": "./index.d.ts", "default": "./index.js"},
-                    "license": "MIT"}
+                    "exports": {
+                        ".": {"types": "./index.d.ts", "default": "./index.js"},
+                        "./browser": {"types": "./browser.d.mts", "default": "./browser.mjs"},
+                    }, "license": "MIT"}
         (stage / "package.json").write_text(json.dumps(manifest))
+        for name in ("browser.mjs", "browser.d.mts", "management.mjs", "management.d.mts", "index.d.mts"):
+            shutil.copy(WRAPPER / "js" / name, stage)
         shutil.copy(WRAPPER / "wasm/README.md", stage)
     else:
-        for name in ("package.json", "index.mjs", "index.d.mts", "README.md"):
+        for name in ("package.json", "index.mjs", "index.d.mts", "management.mjs", "management.d.mts", "README.md"):
             shutil.copy(WRAPPER / "js" / name, stage)
     info = json.loads(run("npm", "pack", "--json", "--pack-destination", package, cwd=stage, capture=True))
     installed = scratch / ("unpacked-wasm" if wasm else "unpacked-js")
@@ -223,9 +227,18 @@ def npm_package(package, scratch, env, wasm=False):
     if wasm:
         entry = (installed / "package/index.js").as_uri()
         module = json.dumps(str(installed / "package/index_bg.wasm"))
+        browser = (installed / "package/browser.mjs").as_uri()
         smoke = f"""import {{ readFileSync }} from "node:fs";
 import {{ initSync, invoke }} from {json.dumps(entry)};
+import {{ createBrowserClient }} from {json.dumps(browser)};
 initSync({{ module: readFileSync({module}) }});
+const client = createBrowserClient(invoke);
+if (client.monitorPolicy("/Common/tcp").monitors[0].name !== "tcp") {{
+  throw new Error("The packaged browser shim did not return a native path");
+}}
+if (client.endpoint("[2001:db8::1%0]:any").routeDomain !== 0) {{
+  throw new Error("The packaged browser shim lost the route domain");
+}}
 console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
     else:
@@ -233,8 +246,17 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         text = (WRAPPER / "examples/node_layers.mjs").read_text()
         example.write_text(text.replace("../js/index.mjs", "./package/index.mjs"))
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
-        if not (installed / "package/index.d.mts").is_file():
-            raise RuntimeError("The npm package is missing its TypeScript declarations")
+        for declaration in ("index.d.mts", "management.d.mts"):
+            if not (installed / "package" / declaration).is_file():
+                raise RuntimeError(f"The npm package is missing {declaration}")
+        entry = (installed / "package/index.mjs").as_uri()
+        smoke = f"""import {{ createClient }} from {json.dumps(entry)};
+const endpoint = createClient().endpoint("/Common/App/[2001:db8::1%0]:any");
+if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.routeDomain !== 0) {{
+  throw new Error("The packaged management client lost endpoint fields");
+}}
+"""
+        run("node", "--input-type=module", "-", input=smoke, env=env, capture=True)
 
 
 def python_package(package, scratch, env):

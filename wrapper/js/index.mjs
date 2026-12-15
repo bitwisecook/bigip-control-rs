@@ -47,3 +47,17 @@ export function invoke(operation, input, { executable = "bigip-control-bridge", 
   if (envelope.error) throw new BindingError(envelope.error.code, envelope.error.message);
   return envelope.result;
 }
+
+export * from "./management.mjs";
+import { ManagementClient } from "./management.mjs";
+
+/**
+ * Create a layered Node.js client over the installed BIG-IP bridge.
+ * @param {object} [options] Settings forwarded to the process carrier.
+ * @param {string} [options.executable] Explicit path to bigip-control-bridge.
+ * @param {number} [options.timeout] Deadline for each request in milliseconds.
+ * @returns {ManagementClient} Client that converts protocol results into native objects.
+ */
+export function createClient(options) {
+  return new ManagementClient((operation, input) => invoke(operation, input, options));
+}

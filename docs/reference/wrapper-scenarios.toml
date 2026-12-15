@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+
+[checkout]
+topology = "examples/checkout-rehearsal.json"
+nodes = [
+  ["preflight", "Check fixture before changes"],
+  ["east", "East LTM · monitor, pool, listener"],
+  ["dns", "DNS authority · member, pool, Wide IP"],
+  ["verify", "Verify readback"],
+  ["rollback", "Compensate DNS, then LTM"],
+]
+edges = [
+  ["preflight", "east", "ready"],
+  ["east", "dns", "LTM ready"],
+  ["dns", "verify", "publication accepted"],
+  ["dns", "rollback", "publication rejected"],
+]
+[checkout.examples.javascript]
+caption = "JavaScript · estate.check(), estate.deploy(), estate.rehearse()"
+image = "wrapper/examples/javascript-estate.svg"
+[checkout.examples.typescript]
+caption = "TypeScript · Estate, DeploymentOutcome and compensation receipts"
+image = "wrapper/examples/typescript-estate.svg"

@@ -24,3 +24,22 @@ See the [operations](../README.md#requests-and-responses) and
 - [invoke](../rendered/javascript/invoke.md)
 - [BindingError](../rendered/javascript/binding-error.md)
 - [Operations and error codes](../rendered/protocol/README.md)
+
+## Native management objects
+
+Install the Node binding and put `bigip-control-bridge` on PATH. The manual's
+estate example reads the checkout rehearsal fixture and uses its LTM and
+DNS authorities to deploy or compensate in isolation.
+
+```sh
+node wrapper/examples/javascript_estate.mjs docs/design/f5/examples/checkout-rehearsal.json rollback
+```
+
+<!-- example: source wrapper/examples/javascript_estate.mjs -->
+
+![The JavaScript estate checks, applies and compensates the LTM and DNS authorities.](../examples/javascript-estate.svg)
+
+Use `createClient().adaptor({ authority, driver })` with an `ArchiveDriver`,
+`RestDriver`, or `TmshDriver`. Managed objects expose bound references,
+including `virtual.pool.members`. A named member without a qualified
+address has a null endpoint. Profile replay exposes counters as `bigint`.

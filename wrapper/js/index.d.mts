@@ -236,3 +236,10 @@ export function invoke(operation: "application_plan", input: Release, options?: 
 export function invoke(operation: "profile_replay", input: ReplayInput, options?: Options): Replay;
 /** Decode one captured bytecode record supplied as a JSON string. */
 export function invoke(operation: "profile_disassemble", input: string, options?: Options): Disassembly;
+
+export * from "./management.mjs";
+
+import type { ManagementClient } from "./management.mjs";
+
+/** Open a layered Node.js client using the installed BIG-IP bridge. */
+export function createClient(options?: Options): ManagementClient;

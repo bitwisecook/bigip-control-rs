@@ -1,0 +1,207 @@
+# SPDX-License-Identifier: MIT
+
+"""Inventory the public management contract and audit explicit wrapper coverage."""
+
+import argparse
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import tomllib
+
+from wrapper_catalogue import ROOT, TMSH_READS, rest_routes, route_methods, tmsh_topics
+
+EVIDENCE = ROOT / "docs/reference/wrapper-coverage.toml"
+CRATE = ROOT / "rust/tcl-bigip-rest/src"
+SAFE_INSPECTION = {"GET", "HEAD", "OPTIONS"}
+
+
+def public_api(data):
+    """Walk the compiled exports, including local re-exports and associated items."""
+    index = data["index"]
+    items = {}
+
+    def get(item_id):
+        return index.get(str(item_id))
+
+    def children(path, ids, *, public_only):
+        for item_id in ids:
+            item = get(item_id)
+            if item and (not public_only or item["visibility"] == "public"):
+                item_name = item["name"] or str(ids.index(item_id))
+                walk(item, (*path, item_name))
+
+    def fields(path, shape, *, public_only):
+        if isinstance(shape, dict):
+            ids = shape.get("tuple", shape.get("plain", {}).get("fields", []))
+            children(path, ids, public_only=public_only)
+
+    def walk(item, path):
+        if item["crate_id"] != 0:
+            return
+        (kind, body), = item["inner"].items()
+        if kind == "use":
+            if body["is_glob"]:
+                raise ValueError(f"glob re-export needs an explicit inventory rule: {body['source']}")
+            target = get(body["id"])
+            alias = (*path[:-1], body["name"])
+            if target and target["crate_id"] == 0:
+                walk(target, alias)
+            else:
+                items["::".join(alias)] = {"kind": "external re-export", "source": body["source"]}
+            return
+        if path:
+            items["::".join(path)] = {
+                "kind": kind,
+                "source": (item["span"] or {}).get("filename"),
+            }
+        if kind in {"module", "trait"}:
+            children(path, body["items"], public_only=kind == "module")
+        if kind == "struct":
+            fields(path, body["kind"], public_only=True)
+        if kind == "union":
+            children(path, body["fields"], public_only=True)
+        if kind == "variant":
+            fields(path, body["kind"], public_only=False)
+            if isinstance(body["kind"], dict) and "struct" in body["kind"]:
+                children(path, body["kind"]["struct"]["fields"], public_only=False)
+        if kind == "enum":
+            children(path, body["variants"], public_only=False)
+        for impl_id in body.get("impls", ()) if isinstance(body, dict) else ():
+            impl = get(impl_id)
+            if not impl or not impl["span"]:
+                continue
+            declaration = impl["inner"]["impl"]
+            if declaration["trait"] is None:
+                children(path, declaration["items"], public_only=True)
+            elif declaration["blanket_impl"] is None and not declaration["is_synthetic"]:
+                trait = declaration["trait"]["path"]
+                implementation = (*path, f"impl {trait}")
+                items["::".join(implementation)] = {
+                    "kind": "trait implementation", "source": impl["span"]["filename"],
+                }
+                children(implementation, declaration["items"], public_only=False)
+
+    root = get(data["root"])
+    if root is None or data["includes_private"]:
+        raise ValueError("use the public rustdoc JSON for tcl-bigip-rest")
+    walk(root, ())
+    return dict(sorted(items.items()))
+
+
+def operations():
+    source = (CRATE / "bindings.rs").read_text(encoding="utf-8")
+    dispatch = source.split("match operation {", 1)[1].split('        _ =>', 1)[0]
+    return {
+        method
+        for line in re.findall(r'^        (".*?") =>', dispatch, re.M)
+        for method in re.findall(r'"(\w+)"', line)
+    }
+
+
+def inventory(rustdoc, settings):
+    public = public_api(rustdoc)
+    items = {f"rust:{name}": {"family": "Rust API", **entry} for name, entry in public.items()}
+    for name in sorted(operations()):
+        items[f"operation:{name}"] = {"family": "Binding protocol"}
+    for row in rest_routes():
+        for method in sorted(route_methods(row)):
+            items[f"rest:{method} {row['path']}"] = {
+                "family": "iControl REST",
+                "driver": "inspection" if method in SAFE_INSPECTION else "catalogue only",
+            }
+    for path, title in tmsh_topics():
+        items[f"tmsh:{path}"] = {
+            "family": "tmsh",
+            "title": title,
+            "driver": "managed list" if title in TMSH_READS else "catalogue only",
+        }
+    archive = "archive::Format::"
+    for name, entry in public.items():
+        if not name.startswith(archive) or entry["kind"] != "variant":
+            continue
+        format_name = name.removeprefix(archive).lower()
+        items[f"archive:{format_name}"] = {"family": "Archive"}
+        for kind, properties in settings["archive_projections"].items():
+            for field in properties:
+                items[f"archive:{format_name}:{kind}.{field}"] = {
+                    "family": "Archive", "driver": "conditional projection",
+                }
+    return dict(sorted(items.items()))
+
+
+def audit(rustdoc, settings, site=None):
+    items = inventory(rustdoc, settings)
+    languages = settings["languages"]
+    covered = {name: {} for name in languages}
+    for record in settings.get("proof", ()):
+        language = record["language"]
+        if language not in covered:
+            raise ValueError(f"unknown language: {language}")
+        for key in ("example", "test"):
+            path = (ROOT / record[key]).resolve()
+            if not path.is_relative_to(ROOT) or not path.is_file():
+                raise ValueError(f"missing {language} {key}: {record[key]}")
+        if record.get("scenario") in {"multi-device", "stateful"} and not (
+            record.get("diagram") or record.get("site_diagram")
+        ):
+            raise ValueError(f"{record['symbol']} needs a scenario diagram")
+        for diagram in record.get("diagram", ()):
+            if not (ROOT / diagram).is_file():
+                raise ValueError(f"missing diagram: {diagram}")
+        if not record["symbol"] or not record["manual"]:
+            raise ValueError(f"missing native reference: {record}")
+        if site is not None:
+            path, _, anchor = record["manual"].partition("#")
+            document = site / path
+            if not document.is_file() or (anchor and f'id="{anchor}"' not in document.read_text()):
+                raise ValueError(f"missing rendered reference: {record['manual']}")
+            for diagram in record.get("site_diagram", ()):
+                rendered = (site / diagram).resolve()
+                if not rendered.is_relative_to(site.resolve()) or not rendered.is_file():
+                    raise ValueError(f"missing rendered scenario diagram: {diagram}")
+        for item in record["items"]:
+            if item not in items:
+                raise ValueError(f"unknown inventory item: {item}")
+            if item in covered[language]:
+                raise ValueError(f"duplicate {language} coverage: {item}")
+            covered[language][item] = {
+                key: value for key, value in record.items() if key not in {"language", "items"}
+            }
+    return {
+        "rustdoc_format": rustdoc["format_version"],
+        "items": items,
+        "languages": languages,
+        "covered": covered,
+    }
+
+
+def load_inventory(path, site=None):
+    return audit(json.loads(path.read_text()), tomllib.loads(EVIDENCE.read_text()), site)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("rustdoc", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--site", type=Path, help="verify the native documentation targets")
+    parser.add_argument("--require-complete", action="store_true")
+    args = parser.parse_args()
+    result = load_inventory(args.rustdoc, args.site)
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    totals = Counter(item["family"] for item in result["items"].values())
+    for family, count in sorted(totals.items()):
+        print(f"{family}: {count}")
+    total = sum(totals.values())
+    incomplete = False
+    for language, covered in result["covered"].items():
+        print(f"{language}: {len(covered)} of {total} native coverage records")
+        incomplete |= len(covered) != total
+    if args.require_complete and incomplete:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

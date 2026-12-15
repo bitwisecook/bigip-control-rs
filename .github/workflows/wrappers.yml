@@ -44,6 +44,19 @@ jobs:
           cargo build --locked --bin bigip-control-bridge
           CC_wasm32_unknown_unknown=clang cargo check --locked \
             --target wasm32-unknown-unknown --manifest-path wrapper/wasm/Cargo.toml
+      - name: Check JavaScript and TypeScript management
+        env:
+          BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge
+        run: |
+          node --test wrapper/js/management.test.mjs
+          npm exec --yes --package=node@18.20.8 -- node --test wrapper/js/management.test.mjs
+          npm exec --yes --package=typescript@5.9.3 -- tsc --project wrapper/js/tsconfig.check.json
+          export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          fixture=docs/design/f5/examples/checkout-rehearsal.json
+          node wrapper/examples/javascript_estate.mjs "$fixture" rollback | tee "$RUNNER_TEMP/js-estate.log"
+          node wrapper/examples/typescript_estate.mts "$fixture" rollback | tee "$RUNNER_TEMP/ts-estate.log"
+          cmp "$RUNNER_TEMP/js-estate.log" "$RUNNER_TEMP/ts-estate.log"
+          grep -qx rolled_back "$RUNNER_TEMP/ts-estate.log"
       - name: Check native Python
         run: |
           export PYTHONPATH="$PWD/wrapper/python/python"

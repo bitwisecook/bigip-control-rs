@@ -86,16 +86,19 @@ use the Rust library in-process.
 
 ## Build the manuals
 
-Install Pandoc and run `make docs` to build the guides and catalogues.
+Install Pandoc and Graphviz and run `make docs` to build the guides, catalogues
+and generated diagrams.
 Open `dist/pages/index.html` in a browser. To build the same site as CI,
-install Tcllib and Go. The build generates Rustdoc, the Tcllib doctools
-manual, the Go package reference, and the Sphinx reference against the
-Python binding:
+also install Tcllib, Go, Doxygen, a JDK, Ruby with RDoc, Node.js with npm
+and the Rust WebAssembly target. The build runs Rustdoc, Tcllib doctools,
+Go's documentation tooling, Sphinx against the installed Python binding,
+Doxygen, Javadoc, RDoc, JSDoc and TypeDoc.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
+rustup target add wasm32-unknown-unknown
 make setup
 maturin develop --locked --manifest-path wrapper/python/Cargo.toml
 make docs-native
@@ -107,6 +110,11 @@ class and member links, and search. Sphinx reads the reStructuredText
 manual and imports the installed PyO3 module for autodoc. The generated
 route and object catalogues link to those API entries. Code examples use
 Sphinx, Pandoc or Pygments highlighting where available.
+
+`make coverage-inventory` writes the machine-readable Rust and driver
+inventory and the reviewed native binding records. `make coverage-goal`
+exits with a failure while any language lacks a record for an item.
+The native documentation build also verifies each recorded reference link.
 
 Both targets write a ZIP manual pack for each language under `dist/`.
 CI uploads those packs and an archive of the complete site. The main

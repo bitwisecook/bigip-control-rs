@@ -14,6 +14,15 @@ and credential.
   unspecified.
 - `tmsh-v17-topics.tsv` stores public topic titles and links from the F5
   Sphinx inventory.
+- `wrapper-coverage.toml` maps inventory IDs to native member pages,
+  runnable examples and fixture tests. It lists the managed properties
+  that an archive driver can project when present in the input.
+- `wrapper-scenarios.toml` defines estate scenario diagrams from shared
+  topology fixtures and language-specific captions.
 
 `make docs` renders the manuals from these inputs without fetching the
 vendor website. The full vendor definitions remain linked from the pages.
+
+The strict `make coverage-goal` check reports gaps against the compiled
+Rust API, indexed REST methods and tmsh topics, and the archive
+projections. Catalogue entries alone do not count as callable coverage.

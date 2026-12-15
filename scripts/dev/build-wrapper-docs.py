@@ -20,7 +20,10 @@ import zipfile
 from urllib.parse import quote, unquote, urlsplit
 
 from manual_examples import example_styles, highlighted_code
+import native_wrapper_docs
 import render_rest_usage
+import wrapper_coverage
+import wrapper_scenarios
 import render_tcl_reference
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,11 +45,15 @@ MANUALS = {
     "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference", TCL_MANUAL),
     "ruby": ("wrapper/rendered/ruby.html", "wrapper/rendered/ruby"),
     "java": ("wrapper/rendered/java.html", "wrapper/rendered/java"),
-    "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript"),
-    "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript"),
+    "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript", "wrapper/js/index.mjs",
+                   "wrapper/js/management.mjs"),
+    "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript", "wrapper/js/index.mjs",
+                   "wrapper/js/management.mjs", "wrapper/js/index.d.mts", "wrapper/js/management.d.mts"),
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
+    "javascript": ("wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg"),
+    "typescript": ("wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg"),
     "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
             "wrapper/examples/tcl_rollout.tcl"),
     "go": (
@@ -114,6 +121,57 @@ def example_blocks(path, source):
         return f"```{language}\n{program.rstrip()}\n```"
 
     return EXAMPLE.sub(expand, source)
+
+
+def build_extra_native_manuals(out, resources, ref):
+    def stage_readme(guide, destination):
+        def link(match):
+            url = urlsplit(match[1])
+            if url.scheme or url.netloc or not url.path:
+                return match[0]
+            resource = (guide.parent / unquote(url.path)).resolve()
+            if resource in resources:
+                target = SITE + quote(resources[resource].relative_to(out).as_posix())
+            elif resource.is_relative_to(ROOT) and resource.exists():
+                kind = "tree" if resource.is_dir() else "blob"
+                target = f"https://github.com/bitwisecook/bigip-control-rs/{kind}/{ref}/{quote(resource.relative_to(ROOT).as_posix())}"
+            else:
+                return match[0]
+            if url.query:
+                target += "?" + url.query
+            if url.fragment:
+                target += "#" + url.fragment
+            return f"]({target})"
+
+        source = re.sub(r"\]\(([^\s()]+)\)", link, guide.read_text(encoding="utf-8"))
+        destination.write_text(example_blocks(guide, source), encoding="utf-8")
+        return destination
+
+    with TemporaryDirectory(prefix="bigip-node-manuals-") as directory:
+        guides = {"javascript": "README.md", "typescript": "typescript.md"}
+        readmes = {
+            language: stage_readme(ROOT / "wrapper/js" / filename, Path(directory) / filename)
+            for language, filename in guides.items()
+        }
+        native_wrapper_docs.build(out, readmes)
+
+    for language in guides:
+        directory, _ = native_wrapper_docs.NATIVE[language]
+        for document in (out / directory).rglob("*.html"):
+            def local_link(match):
+                attr, raw = match.groups()
+                if not raw.startswith(SITE):
+                    return match[0]
+                url = urlsplit(unescape(raw.removeprefix(SITE)))
+                target = relative(out / unquote(url.path), document.parent)
+                if url.query:
+                    target += "?" + url.query
+                if url.fragment:
+                    target += "#" + url.fragment
+                return f'{attr}="{escape(target, quote=True)}"'
+
+            source = document.read_text(encoding="utf-8")
+            document.write_text(LINK.sub(local_link, source), encoding="utf-8")
 
 
 def convert(path, destination, resources, ref):
@@ -258,7 +316,7 @@ def build_go_manual(out):
         )
 
 
-def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs):
+def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, api_inventory=None):
     check_coverage()
     if not shutil.which("pandoc"):
         raise SystemExit("Install Pandoc to render the wrapper manuals (make docs)")
@@ -269,11 +327,12 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs):
     pages[ROOT / "wrapper/README.md"] = out / "index.html"
     assets = {path: out / path.relative_to(ROOT) for path in (ROOT / "wrapper").rglob("*.svg")}
     for entry in (*ESTATE_FIXTURES, *(entry for paths in EXAMPLE_FILES.values() for entry in paths)):
-        assets[ROOT / entry] = out / entry
+        if (ROOT / entry).is_file():
+            assets[ROOT / entry] = out / entry
     for path, dest in assets.items():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
-    resources = pages | assets
+    resources = pages | assets | wrapper_scenarios.render(out)
     if python_docs:
         build_python_manual(out)
         resources[PYTHON_SOURCE / "index.rst"] = out / PYTHON_MANUAL / "index.html"
@@ -289,6 +348,8 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs):
         resources[GO_SOURCE] = out / GO_MANUAL / "index.html"
     else:
         resources[GO_SOURCE] = pages[ROOT / "wrapper/rendered/go.md"]
+    if extra_docs:
+        build_extra_native_manuals(out, resources, ref)
     (out / "style.css").write_text(CSS + pandoc_example_styles() + example_styles())
     (out / ".nojekyll").touch()
     for path, dest in pages.items():
@@ -297,6 +358,23 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs):
         if python_docs and path == ROOT / "wrapper/rendered/python.md":
             html = html.replace("</h1>", '</h1><p><a href="../../python-api/index.html">'
                                 'Python API reference and search (Sphinx)</a></p>', 1)
+        if extra_docs:
+            for language, (directory, entry) in native_wrapper_docs.NATIVE.items():
+                if dest == out / MANUALS[language][0]:
+                    href = relative(out / directory / entry, dest.parent)
+                    html = html.replace("</h1>", f'</h1><p><a href="{href}">Native API reference</a></p>', 1)
+            if dest == out / "index.html":
+                labels = {
+                    "c": "C (Doxygen)", "cpp": "C++ (Doxygen)", "ruby": "Ruby (RDoc)",
+                    "java": "Java (Javadoc)", "javascript": "JavaScript (JSDoc)",
+                    "typescript": "TypeScript (TypeDoc)", "wasm": "WebAssembly (Rustdoc)",
+                }
+                html += "<h2>Native API references</h2><ul>"
+                for language, (directory, entry) in native_wrapper_docs.NATIVE.items():
+                    html += f'<li><a href="{directory}/{entry}">{labels[language]}</a></li>'
+                html += "</ul>"
+        if api_inventory and path == ROOT / "wrapper/rendered/coverage.md":
+            html = html.replace("</h1>", '</h1><p><a href="../../coverage/index.html">Full API inventory</a></p>', 1)
         if rustdoc and path.name == "rust.md":
             html += '<p><a href="../../rustdoc/tcl_bigip_rest/index.html">Generated Rust API documentation</a></p>'
         dest.write_text(PAGE.format(title=title, body=html,
@@ -328,11 +406,43 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs):
     reference_count = sum(render_reference(language) for language in REFERENCE_LANGUAGES)
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
-        shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True)
+        shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
-def pack_manuals(site, out, python_docs, tcl_docs, go_docs):
+def build_inventory(out, rustdoc_json):
+    data = wrapper_coverage.load_inventory(rustdoc_json, out)
+    directory = out / "coverage"
+    directory.mkdir(exist_ok=True)
+    (directory / "inventory.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    totals = {}
+    for value in data["items"].values():
+        family = value["family"]
+        totals[family] = totals.get(family, 0) + 1
+    total = sum(totals.values())
+    body = ('<h1>Native wrapper coverage</h1>'
+            '<p>Each language is measured against the same compiled API and catalogues. '
+            'Recorded coverage requires a native reference, runnable example and a fixture test. '
+            'Numbers count reviewed records in the register. Unrecorded items may already have bindings.</p>'
+            '<p><a href="inventory.json">Download the complete inventory and coverage records</a></p>'
+            '<h2>Inventory</h2><ul>')
+    body += "".join(f"<li>{escape(name)} · {count}</li>" for name, count in sorted(totals.items()))
+    body += "</ul><h2>Recorded language coverage</h2><ul>"
+    body += "".join(
+        f"<li>{escape(name)} ({escape(runtime)}) · {len(data['covered'][name])} of {total}</li>"
+        for name, runtime in data["languages"].items()
+    )
+    body += "</ul>"
+    (directory / "index.html").write_text(
+        PAGE.format(title="Native wrapper coverage", body=body, css="../style.css", home="../index.html"),
+        encoding="utf-8",
+    )
+    index = out / "index.html"
+    index.write_text(index.read_text().replace("</main>",
+        '<p><a href="coverage/index.html">Full native wrapper coverage inventory</a></p></main>'))
+
+
+def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
     out.mkdir(parents=True, exist_ok=True)
     downloads = site / "downloads"
     downloads.mkdir(exist_ok=True)
@@ -343,10 +453,14 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs):
         if directory and not enabled:
             entries = tuple(entry for entry in entries if entry != directory)
         first = f"{directory}/index.html" if enabled else entries[0]
+        if extra_docs and language in native_wrapper_docs.NATIVE:
+            directory, index = native_wrapper_docs.NATIVE[language]
+            entries = (*entries, directory)
+            first = f"{directory}/{index}"
         paths = {site / "style.css"}
         examples = EXAMPLE_FILES.get(language, ())
         fixtures = ESTATE_FIXTURES if examples else ()
-        for entry in (*entries, *examples, *fixtures, "wrapper/layers", "wrapper/rendered/coverage.html"):
+        for entry in (*entries, *examples, *fixtures, "wrapper/layers", "wrapper/rendered/coverage.html", "coverage"):
             path = site / entry
             if path.is_dir():
                 paths.update(p for p in path.rglob("*") if p.is_file())
@@ -396,7 +510,13 @@ if __name__ == "__main__":
     parser.add_argument("--python-docs", action="store_true")
     parser.add_argument("--tcl-docs", action="store_true")
     parser.add_argument("--go-docs", action="store_true")
+    parser.add_argument("--extra-native-docs", action="store_true")
+    parser.add_argument("--api-inventory", type=Path)
     args = parser.parse_args()
-    build(args.out.resolve(), args.ref, args.rustdoc, args.python_docs, args.tcl_docs, args.go_docs)
+    site = args.out.resolve()
+    build(site, args.ref, args.rustdoc, args.python_docs, args.tcl_docs, args.go_docs,
+          args.extra_native_docs, args.api_inventory)
+    if args.api_inventory:
+        build_inventory(site, args.api_inventory)
     if args.packs:
-        pack_manuals(args.out.resolve(), args.packs.resolve(), args.python_docs, args.tcl_docs, args.go_docs)
+        pack_manuals(site, args.packs.resolve(), args.python_docs, args.tcl_docs, args.go_docs, args.extra_native_docs)

@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: MIT
+
+[languages]
+rust = "Rust 1.100.1+"
+python = "Python 3.10+"
+go = "Go 1.22+"
+tcl = "Tcl 8.6, 9.0, 9.1"
+c = "C11 on POSIX"
+cpp = "C++17 on POSIX"
+ruby = "Ruby 2.7+"
+java = "Java 17+"
+javascript = "Node.js 18+"
+typescript = "TypeScript ES2022 on Node.js 18+"
+wasm = "wasm-bindgen browser module"
+
+# Fields the archive adaptor can qualify when the selected snapshot contains
+# this object and field. Each format has a separate inventory entry.
+[archive_projections]
+virtual = ["destination", "pool", "rule_paths"]
+pool = ["members", "member_endpoints", "monitor_policy"]
+monitor = ["type", "interval", "timeout"]
+rule = ["source"]
+dns_pool = ["members", "record_type"]
+wide_ip = ["pools", "record_type"]
+
+[[proof]]
+language = "go"
+items = ["operation:endpoint_parse"]
+symbol = "Client.ParseEndpoint"
+manual = "go-api/Client.html#ParseEndpoint"
+example = "wrapper/examples/go/managed/main.go"
+test = "wrapper/go/native_test.go"
+
+[[proof]]
+language = "python"
+items = ["operation:endpoint_parse"]
+symbol = "Endpoint.parse"
+manual = "python-api/api/f5orchestrator.Endpoint.html#f5orchestrator.Endpoint.parse"
+example = "wrapper/examples/python_typed_deploy.py"
+test = "wrapper/python/tests/test_slice.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:endpoint_parse"]
+symbol = "Endpoint"
+manual = "tcl-api/Endpoint.html"
+example = "wrapper/examples/tcl_rollout.tcl"
+test = "scripts/dev/test-tcl-binding.tcl"
+
+[[proof]]
+language = "javascript"
+items = ["operation:estate_rehearse"]
+symbol = "Estate.rehearse"
+manual = "javascript-api/Estate.html#rehearse"
+example = "wrapper/examples/javascript_estate.mjs"
+test = "wrapper/js/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_rehearse"]
+symbol = "Estate.rehearse"
+manual = "typescript-api/classes/Estate.html#rehearse"
+example = "wrapper/examples/typescript_estate.mts"
+test = "wrapper/js/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/typescript-estate.svg"]

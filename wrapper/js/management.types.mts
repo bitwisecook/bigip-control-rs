@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+
+import {
+  ArchiveDriver, createClient,
+  type DesiredManifest, type Endpoint, type ObjectLink, type Pool, type ReleasePlan,
+} from "./index.mjs";
+
+const client = createClient();
+const adaptor = client.adaptor({ authority: "east", driver: new ArchiveDriver("checkout.scf") });
+const virtual = adaptor.virtualServer("/Common/checkout");
+const link: ObjectLink<Pool> | null = virtual.poolLink;
+const address: Endpoint | null | undefined = link?.target.members[0]?.endpoint;
+
+if (address) {
+  const numericPort: number | null = address.port;
+  void numericPort;
+}
+
+export function preview(manifest: DesiredManifest): string {
+  return client.estate(manifest).preview().steps[0].action;
+}
+
+export function rehearse(manifest: DesiredManifest): boolean {
+  const result = client.estate(manifest, { reject: manifest.publication }).rehearse();
+  return result.writes.some(write => write.restoring);
+}
+
+export function rewire(manifest: DesiredManifest, blue: Pool, green: Pool): ReleasePlan {
+  return client.planRelease({
+    topology: manifest,
+    blueRevision: "blue",
+    greenRevision: "green",
+    ingress: { east: { listener: virtual.id, blue: blue.id, green: green.id } },
+    rollout: { strategy: "blue_green" },
+  });
+}

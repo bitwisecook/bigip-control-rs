@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: MIT
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { ArchiveDriver, ProjectionError, RestDriver, createClient } from "./index.mjs";
+
+const bridge = process.env.BIGIP_TEST_BRIDGE;
+const client = createClient({ executable: bridge });
+const root = new URL("../../", import.meta.url);
+const fixture = path => JSON.parse(readFileSync(new URL(path, root), "utf8"));
+
+function manifest(topology) {
+  return {
+    ...topology, sites: topology.sites.map(({ name, listener, dns_member: dnsMember }) => ({ name, listener, dnsMember })),
+  };
+}
+
+test("native links expose named members, typed endpoints and unavailable fields", { skip: !bridge }, () => {
+  const repository = new URL("wrapper/examples/checkout.scf", root);
+  const appliance = client.adaptor({ authority: "east", driver: new ArchiveDriver(fileURLToPath(repository)) });
+  const listener = appliance.virtualServer("/Common/checkout");
+  assert.equal(listener.folder.path, "/Common");
+  assert.equal(listener.destination.ip, "2001:db8::10");
+  assert.equal(listener.poolLink.parent, listener);
+  assert.equal(listener.poolLink.target.path.name, "backend");
+  const [member] = listener.pool.members;
+  assert.equal(member.name, "/Common/192.0.2.20:8443");
+  assert.equal(member.endpoint.port, 8443);
+  assert.equal(appliance.resolve(listener.id).path.name, "checkout");
+  assert.throws(() => appliance.virtualServer("/Common/missing").destination, ProjectionError);
+  const ipv6 = client.endpoint("/Common/App/[2001:db8::1%0]:any");
+  assert.equal(ipv6.routeDomain, 0);
+  assert.equal(ipv6.port, 0);
+  assert.equal(ipv6.portSpelling, "any");
+});
+
+test("fixture deployment, compensation, and application traffic stay typed", { skip: !bridge }, () => {
+  const scenario = fixture("docs/design/f5/examples/checkout-rehearsal.json");
+  const topology = manifest(scenario.manifest);
+  const estate = client.estate(topology, { observed: scenario.observed });
+  assert.equal(estate.preview().steps.at(-1).id.kind, "wide_ip");
+  assert.equal(estate.check().ready, true);
+  assert.equal(estate.deploy().mode, "complete");
+
+  const rejected = client.estate(topology, { observed: scenario.observed, reject: topology.publication });
+  const result = rejected.rehearse();
+  assert.equal(result.mode, "rolled_back");
+  assert.ok(result.writes.some(write => write.restoring));
+  assert.deepEqual(result.pending, []);
+
+  const canary = fixture("docs/design/f5/examples/checkout-two-site-release.json");
+  const plan = client.planRelease({
+    topology: manifest(canary.topology), ingress: canary.ingress, rollout: canary.rollout,
+    blueRevision: canary.blue_revision, greenRevision: canary.green_revision,
+  });
+  assert.equal(plan.stages[0].allocations.get("east").after.at(-1).basisPoints, 500);
+  assert.equal(plan.stages.at(-1).promotion, true);
+});
+
+test("native profiler counters and bytecode navigation", { skip: !bridge }, () => {
+  const raw = readFileSync(new URL("wrapper/examples/opcode-probe.jsonl", root), "utf8");
+  const bytecode = JSON.parse(raw.split("\n")[0]);
+  const bytes = text => Buffer.from(text, "hex");
+  const disassembly = client.disassemble({
+    code: bytes(bytecode.code_hex), source: bytes(bytecode.source_hex), commandCount: bytecode.command_count,
+    commandMap: bytes(bytecode.command_map_hex), commandMapOffsets: bytecode.command_map_offsets,
+    literals: bytecode.literal_hex?.map(bytes),
+  });
+  const first = disassembly.instructions[0];
+  assert.equal(disassembly.instructionAt(first.pc), first);
+  const records = readFileSync(new URL("wrapper/examples/branch-trace.txt", root), "utf8");
+  const replay = client.replay({
+    virtualPath: "/Common/__tcl_lsp_probe_fu21_s1_vs_b",
+    rule: "/Common/__tcl_lsp_probe_fu21_s1_branch", event: "HTTP_REQUEST", records,
+  });
+  assert.equal(typeof replay.opcodeStacks[0].count, "bigint");
+  assert.equal(typeof replay.frames[0].firstRawTime, "bigint");
+});
+
+test("REST route refuses repeated query values before opening a connection", () => {
+  const appliance = client.adaptor({
+    authority: "east", driver: new RestDriver({ host: "invalid.example", username: "reader", password: "fixture" }),
+  });
+  const route = appliance.route("/mgmt/tm/ltm/virtual");
+  assert.throws(() => route.get(new URLSearchParams("$top=1&$top=2")), TypeError);
+});
+
+test("the browser surface unwraps results and rejects a connected estate before invoking WASM", async () => {
+  const { createBrowserClient, BrowserBindingError } = await import("./browser.mjs");
+  const calls = [];
+  const browser = createBrowserClient(request => {
+    calls.push(JSON.parse(request));
+    if (calls.at(-1).input === "bad") {
+      return JSON.stringify({ version: 1, error: { code: "invalid_request", message: "bad monitor" } });
+    }
+    return JSON.stringify({ version: 1, result: { mode: "all_of", monitors: ["/Common/tcp"] } });
+  });
+  assert.equal(browser.monitorPolicy("/Common/tcp").monitors[0].name, "tcp");
+  assert.throws(() => browser.monitorPolicy("bad"), error => error instanceof BrowserBindingError && error.code === "invalid_request");
+  assert.throws(() => browser.estate({}, { drivers: { east: {} } }), TypeError);
+  assert.equal(calls.length, 2);
+  assert.equal(browser.adaptor, undefined);
+});

@@ -1,0 +1,464 @@
+// SPDX-License-Identifier: MIT
+
+/** A field the selected driver could not qualify. */
+export class ProjectionError extends Error {
+  constructor(id, property, state) {
+    super(`${id.name}: cannot establish ${property} (${state})`);
+    this.id = id;
+    this.property = property;
+    this.state = state;
+  }
+}
+
+/** An administrative folder including its partition. */
+export class Folder {
+  constructor(path) {
+    this.path = path;
+    const [partition, ...segments] = pathParts(path, 1);
+    this.partition = partition;
+    this.segments = Object.freeze(segments);
+    Object.freeze(this);
+  }
+
+  /** Return the enclosing folder, or null at the partition root. */
+  get parent() {
+    return this.segments.length ? new Folder(this.path.slice(0, this.path.lastIndexOf("/"))) : null;
+  }
+
+  toString() { return this.path; }
+}
+
+function pathParts(path, minimum) {
+  const parts = path.split("/").slice(1);
+  if (!path.startsWith("/") || parts.length < minimum || parts.some(part => !part || part === "." || part === "..")) {
+    throw new TypeError(`expected a qualified BIG-IP path: ${path}`);
+  }
+  return parts;
+}
+
+/** A qualified object path independent of the appliance carrier. */
+export class ObjectPath {
+  constructor(path) {
+    this.path = path;
+    this.name = pathParts(path, 2).at(-1);
+    this.folder = new Folder(path.slice(0, path.lastIndexOf("/")));
+    Object.freeze(this);
+  }
+
+  get partition() { return this.folder.partition; }
+
+  /** Resolve a relative reference within the containing folder. */
+  resolve(reference) {
+    return new ObjectPath(reference.startsWith("/") ? reference : `${this.folder}/${reference}`);
+  }
+
+  toString() { return this.path; }
+}
+
+/** Parsed BIG-IP endpoint. Missing ports and route domains are null. */
+export class Endpoint {
+  constructor(source, fields) {
+    this.source = source;
+    this.address = fields.address;
+    this.family = fields.family;
+    this.folder = fields.folder === null ? null : new Folder(fields.folder);
+    this.routeDomain = fields.route_domain;
+    this.port = fields.port;
+    this.portSpelling = fields.port_spelling;
+    Object.freeze(this);
+  }
+
+  get ip() { return this.family === null ? null : this.address; }
+  get hostname() { return this.family === null ? this.address : null; }
+  get partition() { return this.folder?.partition ?? null; }
+
+  toString() { return this.source; }
+  toJSON() { return this.source; }
+}
+
+/** Read-only saved configuration in SCF, UCS or QKView format. */
+export class ArchiveDriver {
+  constructor(path, { format = "scf", passphrase } = {}) {
+    this.configuration = Object.freeze({
+      kind: "archive", path, format, ...(passphrase === undefined ? {} : { passphrase }),
+    });
+  }
+}
+
+/** Direct iControl REST connection settings. */
+export class RestDriver {
+  constructor({ host, username, password, port, verifyTLS = true, timeoutSeconds }) {
+    this.configuration = Object.freeze({
+      kind: "rest", host, username, password, port, verify_tls: verifyTLS, timeout_seconds: timeoutSeconds,
+    });
+  }
+}
+
+/** A read-only tmsh carrier via SSH or the native REST utility. */
+export class TmshDriver {
+  static overSSH({ host, username, password, port, knownHosts }) {
+    return new TmshDriver({ kind: "ssh", host, username, password, port, known_hosts: knownHosts });
+  }
+
+  static overREST(driver) {
+    if (!(driver instanceof RestDriver)) throw new TypeError("expected a direct REST driver");
+    return new TmshDriver({ ...driver.configuration, tmsh: true });
+  }
+
+  constructor(configuration) { this.configuration = Object.freeze(configuration); }
+}
+
+/** A source and target reference in the managed object graph. */
+export class ObjectLink {
+  constructor(parent, property, target) {
+    this.parent = parent;
+    this.property = property;
+    this.target = target;
+    Object.freeze(this);
+  }
+}
+
+/** An object identity bound to a read adaptor. */
+export class ManagedObject {
+  constructor(adaptor, path, kind) {
+    this.adaptor = adaptor;
+    this.path = new ObjectPath(String(path));
+    this.id = Object.freeze({
+      authority: adaptor.authority, partition: this.path.partition, kind, name: String(this.path),
+    });
+  }
+
+  get folder() { return this.path.folder; }
+  get partition() { return this.path.partition; }
+
+  /** Read selected fields with their observed revision and availability. */
+  observe(...fields) { return this.adaptor.observe(this.id, fields); }
+
+  _property(property) {
+    const { observation } = this.observe(property);
+    if (observation.state !== "present" || !Object.hasOwn(observation.value, property)) {
+      throw new ProjectionError(this.id, property, observation.state);
+    }
+    return observation.value[property];
+  }
+}
+
+/** A virtual server and its outgoing pool and iRule references. */
+export class VirtualServer extends ManagedObject {
+  get destination() { return this.adaptor.client.endpoint(this._property("destination")); }
+
+  get pool() {
+    const reference = this._property("pool");
+    return reference === null ? null : this.adaptor.pool(this.path.resolve(reference));
+  }
+
+  get poolLink() {
+    const pool = this.pool;
+    return pool === null ? null : new ObjectLink(this, "pool", pool);
+  }
+
+  get rules() { return this._property("rule_paths").map(path => this.adaptor.rule(this.path.resolve(path))); }
+}
+
+/** A configured pool member, including unresolved names. */
+export class PoolMember {
+  constructor(pool, name, endpoint) {
+    this.parent = pool;
+    this.name = name;
+    this.endpoint = endpoint;
+    Object.freeze(this);
+  }
+
+  get property() { return "members"; }
+}
+
+/** An LTM pool with named members and its associated monitors. */
+export class Pool extends ManagedObject {
+  get members() {
+    const rows = this._property("member_endpoints");
+    const values = rows.flatMap(row => row.endpoint === null ? [] : [row.endpoint]);
+    const endpoints = this.adaptor.client.endpoints(values);
+    let index = 0;
+    return rows.map(({ name, endpoint }) => new PoolMember(this, name, endpoint === null ? null : endpoints[index++]));
+  }
+
+  get destinations() { return this.members.flatMap(member => member.endpoint === null ? [] : [member.endpoint]); }
+  get monitorPolicy() { return monitorPolicy(this._property("monitor_policy")); }
+  get monitors() { return this.monitorPolicy.monitors.map(path => this.adaptor.monitor(this.path.resolve(path))); }
+}
+
+/** A source-bearing iRule. */
+export class Rule extends ManagedObject {
+  get source() { return this._property("source"); }
+}
+
+/** A TCP monitor with probe timing in seconds. */
+export class Monitor extends ManagedObject {
+  get interval() { return this._property("interval"); }
+  get timeout() { return this._property("timeout"); }
+}
+
+/** A BIG-IP DNS pool with server-qualified member names. */
+export class DnsPool extends ManagedObject {
+  get recordType() { return this._property("record_type"); }
+  get memberNames() { return this._property("members"); }
+}
+
+/** A BIG-IP Wide IP with outgoing DNS pool references. */
+export class WideIp extends ManagedObject {
+  get recordType() { return this._property("record_type"); }
+  get pools() { return this._property("pools").map(path => this.adaptor.dnsPool(this.path.resolve(path))); }
+}
+
+const objectClasses = new Map([
+  ["virtual", VirtualServer], ["pool", Pool], ["rule", Rule], ["monitor", Monitor],
+  ["dns_pool", DnsPool], ["wide_ip", WideIp],
+]);
+
+/** Managed reads over one authority and one interchangeable driver. */
+export class Adaptor {
+  constructor(client, { authority, driver }) {
+    this.client = client;
+    this.authority = authority;
+    this.driver = driver;
+  }
+
+  reference(kind, path) {
+    const Type = objectClasses.get(kind) ?? ManagedObject;
+    return new Type(this, path, kind);
+  }
+
+  virtualServer(path) { return this.reference("virtual", path); }
+  pool(path) { return this.reference("pool", path); }
+  rule(path) { return this.reference("rule", path); }
+  monitor(path) { return this.reference("monitor", path); }
+  dnsPool(path) { return this.reference("dns_pool", path); }
+  wideIp(path) { return this.reference("wide_ip", path); }
+
+  resolve(id) {
+    const object = this.reference(id.kind, id.name);
+    if (id.authority !== this.authority || id.partition !== object.partition) {
+      throw new TypeError("identity belongs to another authority or partition");
+    }
+    return object;
+  }
+
+  observe(id, fields) {
+    return this.client._request("managed_observe", { id, fields, driver: this.driver.configuration });
+  }
+
+  route(template, ...parameters) {
+    if (!(this.driver instanceof RestDriver)) throw new TypeError("route inspection requires direct REST");
+    return new Route(this, template, parameters);
+  }
+}
+
+/** A catalogue route bound to its native REST path parameters. */
+export class Route {
+  constructor(adaptor, template, parameters) {
+    this.adaptor = adaptor;
+    this.template = template;
+    this.parameters = Object.freeze([...parameters]);
+  }
+
+  get(query) { return this._inspect("GET", query); }
+  head(query) { return this._inspect("HEAD", query); }
+  options(query) { return this._inspect("OPTIONS", query); }
+
+  _inspect(method, query = {}) {
+    const entries = query instanceof URLSearchParams ? [...query.entries()] : Object.entries(query);
+    if (new Set(entries.map(([name]) => name)).size !== entries.length) {
+      throw new TypeError("route queries accept one value per name");
+    }
+    return new RestResponse(this.adaptor.client._request("rest_inspect", {
+      driver: this.adaptor.driver.configuration, method, route: this.template,
+      parameters: this.parameters, query: Object.fromEntries(entries.map(([key, value]) => [key, String(value)])),
+    }));
+  }
+}
+
+/** Inspected HTTP response with status, repeated headers and native bytes. */
+export class RestResponse {
+  constructor({ status, headers, encoding, body }) {
+    this.status = status;
+    this.headerEntries = headers;
+    this.headers = new Headers(headers);
+    this.body = encoding === "base64"
+      ? Uint8Array.from(atob(body), byte => byte.charCodeAt(0))
+      : new TextEncoder().encode(encoding === "json" ? JSON.stringify(body) : body);
+  }
+
+  text() { return new TextDecoder().decode(this.body); }
+  json() { return JSON.parse(this.text()); }
+}
+
+function monitorPolicy(policy) {
+  return {
+    mode: policy.mode, minimum: policy.minimum ?? null,
+    monitors: (policy.monitors ?? []).map(path => new ObjectPath(path)),
+  };
+}
+
+function hex(bytes) {
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Layered client over the shared Rust request interface. */
+export class ManagementClient {
+  /** Supply a synchronous function that returns an unwrapped binding result. */
+  constructor(request) { this._request = request; }
+
+  /** Bind a driver to one configuration authority. */
+  adaptor(options) { return new Adaptor(this, options); }
+
+  /** Parse an address, optional route domain and port using the BIG-IP dialect. */
+  endpoint(source) { return new Endpoint(source, this._request("endpoint_parse", source)); }
+
+  /** Parse multiple endpoints in one request. */
+  endpoints(sources) {
+    if (!sources.length) return [];
+    return this._request("endpoint_parse", sources).map((fields, index) => new Endpoint(sources[index], fields));
+  }
+
+  /** Parse a monitor expression and return linked object paths. */
+  monitorPolicy(expression) { return monitorPolicy(this._request("monitor_policy", expression)); }
+
+  /** Bind a topology to drivers or an isolated rehearsal fixture. */
+  estate(manifest, target) { return new Estate(this, manifest, target); }
+
+  /** Plan traffic allocation for a progressive application release. */
+  planRelease(release) {
+    return releasePlan(this._request("application_plan", {
+      topology: manifestInput(release.topology), blue_revision: release.blueRevision,
+      green_revision: release.greenRevision, ingress: release.ingress, rollout: release.rollout,
+    }));
+  }
+
+  /** Replay records with lossless counters and raw timestamp values. */
+  replay(capture) {
+    const report = this._request("profile_replay", {
+      virtual_path: capture.virtualPath, rule: capture.rule, event: capture.event,
+      records: capture.records, newest_first: capture.newestFirst,
+    });
+    const stackCounts = rows => rows.map(({ stack, count }) => ({ stack, count: BigInt(count) }));
+    return {
+      frames: report.frames.map(row => ({
+        frame: row.frame, subject: row.subject, parent: row.parent, firstLine: row.first_line,
+        lastLine: row.last_line, flow: row.flow, tmm: row.tmm,
+        firstRawTime: BigInt(row.first_raw_time),
+        lastRawTime: row.last_raw_time === null ? null : BigInt(row.last_raw_time),
+      })),
+      instructions: report.instructions,
+      commandStacks: stackCounts(report.command_stacks),
+      opcodeStacks: stackCounts(report.opcode_stacks),
+      malformedLines: report.malformed_lines, incompleteEvents: report.incomplete_events,
+      unattributedRecords: report.unattributed_records, captureNotices: report.capture_notices,
+    };
+  }
+
+  /** Decode bytecode and link instructions to source spans and branch targets. */
+  disassemble(bytecode) {
+    const encoded = this._request("profile_disassemble", {
+      code_hex: hex(bytecode.code), source_hex: hex(bytecode.source),
+      command_count: bytecode.commandCount, command_map_hex: hex(bytecode.commandMap),
+      command_map_offsets: bytecode.commandMapOffsets, literal_hex: bytecode.literals?.map(hex),
+    });
+    return new DecodedBytecode(encoded);
+  }
+}
+
+/** A bound estate with a connected read target or an isolated fixture. */
+export class Estate {
+  constructor(client, manifest, target = {}) {
+    this.client = client;
+    this.manifest = manifest;
+    this.target = target;
+  }
+
+  _input() {
+    const { drivers, observed, reject, failVerification, rollbackAfterApply, blockDrain } = this.target;
+    return drivers === undefined ? {
+      manifest: manifestInput(this.manifest), observed, reject, fail_verification: failVerification,
+      rollback_after_apply: rollbackAfterApply, block_drain: blockDrain,
+    } : {
+      manifest: manifestInput(this.manifest), drivers: Object.fromEntries(
+        Object.entries(drivers).map(([authority, driver]) => [authority, driver.configuration]),
+      ),
+    };
+  }
+
+  /** Resolve the ordered changes and any observation errors. */
+  preview() {
+    if (this.target.drivers !== undefined) {
+      const result = this.client._request("estate_preview_drivers", this._input());
+      return { steps: result.steps, diagnostics: result.diagnostics.map(({ id, message, class: classification, delivery }) => ({
+        id, message, classification, delivery,
+      })) };
+    }
+    const { manifest, observed } = this._input();
+    return { steps: this.client._request("estate_preview", { manifest, observed }), diagnostics: [] };
+  }
+
+  /** Check capabilities and deployment inputs. */
+  check() {
+    return this.client._request(this.target.drivers === undefined ? "estate_check_fixture" : "estate_check_deployment", this._input());
+  }
+
+  /** Run an isolated fixture deployment or return the connected deployment guard. */
+  deploy() {
+    return this.client._request(this.target.drivers === undefined ? "estate_deploy_fixture" : "estate_deploy", this._input());
+  }
+
+  /** Exercise apply and compensation against an isolated fixture. */
+  rehearse() {
+    if (this.target.drivers !== undefined) throw new TypeError("rehearsal requires a fixture");
+    return this.client._request("estate_rehearse", this._input());
+  }
+}
+
+function manifestInput(manifest) {
+  return {
+    ...manifest,
+    sites: manifest.sites.map(({ name, listener, dnsMember }) => ({ name, listener, dns_member: dnsMember })),
+  };
+}
+
+function releasePlan(result) {
+  const weights = entries => entries.map(({ target, basis_points }) => ({ target, basisPoints: basis_points }));
+  return {
+    application: result.application, blueRevision: result.blue_revision, greenRevision: result.green_revision,
+    stages: result.stages.map(stage => ({
+      number: stage.stage, promotion: stage.promotion, estateRevision: stage.estate_revision, steps: stage.steps,
+      allocations: new Map(Object.entries(stage.allocations).map(([site, allocation]) => [
+        site, { ingress: allocation.ingress, before: weights(allocation.before), after: weights(allocation.after) },
+      ])),
+    })),
+  };
+}
+
+/** Decoded bytecode with direct navigation by address and branch target. */
+export class DecodedBytecode {
+  constructor(data) {
+    this.build = data.build;
+    this.source = data.handler_source;
+    this.sourceDigest = data.handler_source_sha256;
+    this.literalHex = data.literal_hex;
+    this.instructions = data.instructions.map(row => ({
+      pc: row.pc, opcode: row.opcode, mnemonic: row.mnemonic, operandHex: row.operand_hex,
+      operands: row.operands, literalIndex: row.literal_index, targetPC: row.target_pc,
+      fallthroughPC: row.fallthrough_pc, executions: row.executions === null ? null : BigInt(row.executions),
+      source: row.source === null ? null : {
+        startByte: row.source.start_byte, endByte: row.source.end_byte,
+        startLine: row.source.start_line, endLine: row.source.end_line,
+      },
+    }));
+    this.controlFlow = {
+      blocks: data.control_flow.blocks.map(({ start_pc, end_pc }) => ({ startPC: start_pc, endPC: end_pc })),
+      edges: data.control_flow.edges.map(({ from_pc, to_pc, kind, lane }) => ({ fromPC: from_pc, toPC: to_pc, kind, lane })),
+    };
+    this._byPC = new Map(this.instructions.map(instruction => [instruction.pc, instruction]));
+  }
+
+  instructionAt(pc) { return this._byPC.get(pc) ?? null; }
+  target(instruction) { return instruction.targetPC === null ? null : this.instructionAt(instruction.targetPC); }
+}

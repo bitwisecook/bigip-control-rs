@@ -17,13 +17,8 @@ from urllib.parse import urldefrag, urljoin
 import render_rest_usage as usage
 from manual_examples import REST_ENV, example_block, go_client, go_program, python_driver, tcl_read
 
-TMSH = "https://clouddocs.f5.com/cli/tmsh-reference/latest/"
-TMSH_READS = {
-    "ltm monitor tcp": ("monitor", "interval timeout"),
-    "ltm pool": ("pool", "members monitor_policy"),
-    "ltm rule": ("rule", "source"),
-    "ltm virtual": ("virtual", "destination pool rule_paths"),
-}
+from wrapper_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
+
 REST_READS = {
     "/mgmt/tm/ltm/monitor/tcp/{resource-id}": ("monitor", "interval timeout"),
     "/mgmt/tm/ltm/pool/{resource-id}": ("pool", "monitor_policy"),
@@ -164,25 +159,11 @@ def native_links(row):
     return sorted({ref["source"] for ref in row.get("vendor", [])})
 
 
-def route_methods(row):
-    methods = set()
-    for capture in row.get("captures", {}).values():
-        methods.update(capture["exercised"], capture["allow"])
-        if capture["options_status"] is not None:
-            methods.add("OPTIONS")
-    for item in row.get("templates", []):
-        methods.update(item["documented"], item["advertised"], item["exercised"])
-    for item in row.get("vendor", []):
-        methods.update(item["methods"])
-    return methods
-
-
 def render_rest(root, page, language):
-    catalogue = json.loads((root / "rust/tcl-bigip-rest/data/v21-routes.json").read_text())
     metadata = json.loads(gzip.decompress((root / "docs/reference/rest-property-metadata.json.gz").read_bytes()))
     virtual = tomllib.loads((root / "docs/reference/ltm-virtual-fields.toml").read_text())
     groups = defaultdict(list)
-    for row in catalogue["routes"]:
+    for row in rest_routes(root):
         path = row["path"]
         parts = path.split("/")
         group = parts[3] if len(parts) > 3 and parts[2] == "tm" else parts[2]
@@ -242,11 +223,7 @@ def render_rest(root, page, language):
 
 def render_tmsh(root, page, language):
     modules = defaultdict(list)
-    inventory = root / "docs/reference/tmsh-v17-topics.tsv"
-    for line in inventory.read_text().splitlines():
-        if line.startswith("#"):
-            continue
-        path, title = line.split("\t", 1)
+    for path, title in tmsh_topics(root):
         _, module, filename = path.split("/")
         modules[module].append(link(f"topics/{module}/{filename}", title))
         body = "<p>" + link(urljoin(TMSH, path), "F5 syntax, options and examples") + "</p>"

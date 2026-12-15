@@ -12,17 +12,24 @@ wasm-bindgen --target web --out-dir dist /tmp/bigip-wasm-build/wasm32-unknown-un
 ```
 
 Set `CC_wasm32_unknown_unknown` to the pinned wasi-sdk clang if required.
-Serve the generated directory alongside the app and instantiate the ES module.
+When using the package produced by `make bundle`, initialise the generated
+module and pass its invoke export to the browser client.
 
 ```js
-import init, { invoke } from "./dist/tcl_bigip_bindings_wasm.js";
+import init, { invoke } from "@tcl-lsp/bigip-wasm";
+import { createBrowserClient } from "@tcl-lsp/bigip-wasm/browser";
 
 await init();
-const envelope = JSON.parse(invoke(JSON.stringify({
-  version: 1, operation: "monitor_policy", input: "/Common/tcp",
-})));
-console.log(envelope.result);
+const client = createBrowserClient(invoke);
+const policy = client.monitorPolicy("/Common/tcp");
+console.log(policy.monitors[0].name);
+const destination = client.endpoint("/Common/App/[2001:db8::1%0]:any");
+console.log(destination.address, destination.routeDomain, destination.port);
 ```
+
+The browser client exposes in-memory endpoint parsing, monitor policies,
+estate fixtures, rollout plans and profiling. It requires no appliance
+credentials.
 
 The module uses the [shared operation table](../README.md#requests-and-responses).
 It runs on in-memory data. Build API documentation with

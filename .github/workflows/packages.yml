@@ -105,6 +105,7 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           toolchain: stable
+          target: wasm32-unknown-unknown
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
         with:
           python-version: '3.12'
@@ -112,10 +113,22 @@ jobs:
         with:
           go-version: '1.24'
           cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973
+        with:
+          ruby-version: '3.4'
       - name: Build the language manuals and native API references
+        env:
+          CC_wasm32_unknown_unknown: clang
         run: |
           sudo apt-get update
-          sudo apt-get install -y pandoc tcllib
+          sudo apt-get install -y pandoc tcllib doxygen graphviz clang
           python -m venv "$RUNNER_TEMP/manuals-venv"
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
           python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'

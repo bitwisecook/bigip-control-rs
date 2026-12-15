@@ -38,3 +38,21 @@ runtime interface.
 - [`Options`](../rendered/typescript/options.md)
 - [`BindingError`](../rendered/typescript/binding-error.md)
 - [`invoke`](../rendered/typescript/invoke.md)
+
+## Typed estate deployment
+
+Install the Node binding, TypeScript and the Node type declarations, and
+put `bigip-control-bridge` on PATH. The script below uses an isolated
+fixture with an LTM writer and a DNS writer.
+
+```sh
+npx tsx wrapper/examples/typescript_estate.mts docs/design/f5/examples/checkout-rehearsal.json rollback
+```
+
+<!-- example: source wrapper/examples/typescript_estate.mts -->
+
+![The TypeScript estate applies LTM resources before DNS publication and compensates in reverse order.](../examples/typescript-estate.svg)
+
+The package exposes native declarations for the linked object model,
+read-only drivers, HTTP inspection, estate outcomes, rollout stages,
+and bytecode with source ranges and jump targets.
