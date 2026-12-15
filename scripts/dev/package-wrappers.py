@@ -153,6 +153,10 @@ def c_package(package, scratch, env):
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", binary, env=env)
+    for compiler, source in (("cc", "c_tmsh.c"), ("c++", "cpp_tmsh.cpp")):
+        shutil.copy(WRAPPER / "examples" / source, examples)
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
     binary.unlink()
     shutil.rmtree(examples)
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])

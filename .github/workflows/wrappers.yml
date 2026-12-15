@@ -57,6 +57,15 @@ jobs:
           cargo test --locked -p tcl-bigip-rest --features ssh --test appliance typed_ltm_preserves_unavailable_archive_fields
           cargo build --locked -p tcl-bigip-rest --features ssh --example tmsh_topology
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$CARGO_TARGET_DIR/debug/examples/tmsh_topology" /Tenant/App/checkout
+      - name: Check native C and C++ tmsh observations
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          fixture="$CARGO_TARGET_DIR/debug/examples/tmsh_fixture"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_tmsh.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-tmsh"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_tmsh.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-tmsh"
+          for program in "$RUNNER_TEMP/c-tmsh" "$RUNNER_TEMP/cpp-tmsh"; do
+            python scripts/dev/test_tmsh_fixture.py --check-topology-lines "$fixture" -- "$program" /Tenant/App/checkout
+          done
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

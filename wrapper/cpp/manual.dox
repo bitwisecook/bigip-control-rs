@@ -21,7 +21,7 @@
  * failure throws std::runtime_error. An embedded NUL throws std::invalid_argument.
  *
  * Run doxygen c/Doxyfile from the binding directory to generate this manual.
- * See the @ref cpp_endpoint_example and @ref cpp_archive_example for the native typed API.
+ * See @ref cpp_endpoint_example, @ref cpp_archive_example and @ref cpp_tmsh_example for the native typed API.
  */
 
 /**
@@ -57,4 +57,26 @@
  * ucs and qkview snapshots.
  *
  * @include cpp_archive.cpp
+ */
+
+/**
+ * @page cpp_tmsh_example Read managed objects over SSH in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as tmsh.cpp.
+ * Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS
+ * to your connection settings and OpenSSH known-hosts file.
+ * Set BIGIP_SSH_PORT to use a custom port.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude tmsh.cpp lib/libbigip-control.a -lpthread -ldl -lm -o tmsh
+ * ./tmsh /Common/checkout
+ * @endcode
+ *
+ * The program uses bigip::ReadSession::read() to follow a virtual server to
+ * its iRules, default pool, named members and TCP monitors. The native
+ * endpoint parser exposes the listener address, route domain and port.
+ * The session, read and projection objects manage their storage through RAII.
+ * Use bigip::ObjectRead::state() to inspect availability.
+ *
+ * @include cpp_tmsh.cpp
  */

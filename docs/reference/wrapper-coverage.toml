@@ -831,3 +831,67 @@ symbol = "BigIP::ReadAdaptor#observe"
 manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-observe"
 example = "wrapper/examples/ruby_tmsh.rb"
 test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "bigip_session_read_object"
+manual = "c-family-api/c_tmsh_example.html"
+example = "wrapper/examples/c_tmsh.c"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "bigip_session_read_object"
+manual = "c-family-api/c_tmsh_example.html"
+example = "wrapper/examples/c_tmsh.c"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "bigip_session_read_object"
+manual = "c-family-api/c_tmsh_example.html"
+example = "wrapper/examples/c_tmsh.c"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "bigip_session_read_object"
+manual = "c-family-api/c_tmsh_example.html"
+example = "wrapper/examples/c_tmsh.c"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "bigip::ReadSession::read"
+manual = "c-family-api/cpp_tmsh_example.html"
+example = "wrapper/examples/cpp_tmsh.cpp"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "bigip::ReadSession::read"
+manual = "c-family-api/cpp_tmsh_example.html"
+example = "wrapper/examples/cpp_tmsh.cpp"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "bigip::ReadSession::read"
+manual = "c-family-api/cpp_tmsh_example.html"
+example = "wrapper/examples/cpp_tmsh.cpp"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "bigip::ReadSession::read"
+manual = "c-family-api/cpp_tmsh_example.html"
+example = "wrapper/examples/cpp_tmsh.cpp"
+test = "scripts/dev/test_tmsh_fixture.py"

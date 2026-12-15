@@ -51,7 +51,7 @@ const bigip_endpoint *bigip_endpoint_parse(const char *source, char **error);
 /** Release an endpoint and its strings. NULL is accepted. */
 void bigip_endpoint_free(const bigip_endpoint *endpoint);
 
-/** Release a native parser or archive error. NULL is accepted. */
+/** Release a native parser or driver error. NULL is accepted. */
 void bigip_parse_error_free(char *error);
 
 /** Indexed, read-only snapshot. */
@@ -70,7 +70,7 @@ typedef uint32_t bigip_object_kind;
 enum { BIGIP_OBJECT_VIRTUAL = 1, BIGIP_OBJECT_POOL, BIGIP_OBJECT_MONITOR,
        BIGIP_OBJECT_RULE, BIGIP_OBJECT_DNS_POOL, BIGIP_OBJECT_WIDE_IP };
 
-/** Native representation of a projected archive value. */
+/** Native representation of a projected managed value. */
 typedef uint32_t bigip_archive_value_type;
 enum { BIGIP_VALUE_INVALID = 0, BIGIP_VALUE_NULL, BIGIP_VALUE_TEXT,
        BIGIP_VALUE_UNSIGNED, BIGIP_VALUE_LIST, BIGIP_VALUE_OBJECT };
@@ -100,13 +100,54 @@ const bigip_archive_read *bigip_archive_read_object(
     const bigip_archive *archive, bigip_object_kind kind, const char *name,
     const char *const *fields, size_t field_count, char **error);
 
+/** Read-only management session. */
+typedef struct bigip_session bigip_session;
+
+/** SSH management options. Each string is required and uses UTF-8. */
+typedef struct {
+    const char *host; /**< Management address or hostname. */
+    const char *username; /**< SSH account. */
+    const char *password; /**< SSH password. */
+    const char *known_hosts; /**< Path to an OpenSSH known-hosts file. */
+    uint16_t port; /**< SSH port. Zero selects 22. */
+} bigip_ssh_options;
+
+/**
+ * Bind a read-only tmsh session over SSH. The library copies the options.
+ * The connection opens on a read. Release the session with bigip_session_free().
+ * On failure, returns NULL and supplies an optional allocated error.
+ * See @ref c_tmsh_example for a complete program.
+ */
+const bigip_session *bigip_session_open_ssh(const bigip_ssh_options *options, char **error);
+
+/** Release a session. Existing read results retain their values. NULL is accepted. */
+void bigip_session_free(const bigip_session *session);
+
+/**
+ * Read managed fields of a partition-qualified object. The object name and
+ * the field names use UTF-8. A successful read may carry an unknown state.
+ * Release the result with bigip_archive_read_free(), or an allocated error
+ * with bigip_parse_error_free().
+ */
+const bigip_archive_read *bigip_session_read_object(
+    const bigip_session *session, bigip_object_kind kind, const char *name,
+    const char *const *fields, size_t field_count, char **error);
+
+/** Availability established by a managed read. */
+typedef uint32_t bigip_read_status;
+enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
+       BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
+
+/** Read the explicit state. NULL yields BIGIP_READ_INVALID. */
+bigip_read_status bigip_read_state(const bigip_archive_read *read);
+
 /** Release a read and its values. NULL is accepted. */
 void bigip_archive_read_free(const bigip_archive_read *read);
 
 /** Borrow the read's object value, or NULL when the requested fields are unknown. */
 const bigip_archive_value *bigip_archive_read_value(const bigip_archive_read *read);
 
-/** Borrow the snapshot revision, or NULL when the requested fields are unknown. */
+/** Borrow the revision of a present or versioned absent result. Otherwise return NULL. */
 const char *bigip_archive_read_revision(const bigip_archive_read *read);
 
 /** Return the native value type. NULL yields BIGIP_VALUE_INVALID. */

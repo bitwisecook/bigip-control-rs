@@ -20,7 +20,21 @@ use super::boxed_reply;
 
 pub struct Archive(ArchiveDriver);
 
-pub struct ArchiveRead(Option<(ArchiveValue, CString)>);
+pub enum ArchiveRead {
+    Present(ArchiveValue, CString),
+    Unknown,
+    Absent,
+    VersionedAbsent(CString),
+}
+
+#[repr(u32)]
+pub enum ReadState {
+    Invalid = 0,
+    Unknown,
+    Present,
+    Absent,
+    VersionedAbsent,
+}
 
 pub enum ArchiveValue {
     Null,
@@ -40,7 +54,7 @@ pub enum ValueKind {
     Object,
 }
 
-type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+pub(super) type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 impl TryFrom<Value> for ArchiveValue {
     type Error = Box<dyn std::error::Error>;
@@ -50,7 +64,7 @@ impl TryFrom<Value> for ArchiveValue {
             Value::Null => Self::Null,
             Value::String(value) => Self::Text(CString::new(value)?),
             Value::Number(value) => {
-                Self::Unsigned(value.as_u64().ok_or("expected an unsigned archive value")?)
+                Self::Unsigned(value.as_u64().ok_or("expected an unsigned managed value")?)
             }
             Value::Array(values) => Self::List(
                 values
@@ -66,12 +80,12 @@ impl TryFrom<Value> for ArchiveValue {
                 fields.sort_unstable_by(|(left, _), (right, _)| left.cmp(right));
                 Self::Object(fields)
             }
-            Value::Bool(_) => return Err("unsupported archive value".into()),
+            Value::Bool(_) => return Err("unsupported managed value".into()),
         })
     }
 }
 
-unsafe fn string<'a>(input: *const c_char) -> Result<&'a str> {
+pub(super) unsafe fn string<'a>(input: *const c_char) -> Result<&'a str> {
     if input.is_null() {
         return Err("missing required string".into());
     }
@@ -133,45 +147,72 @@ pub unsafe extern "C" fn bigip_archive_read_object(
 ) -> *mut ArchiveRead {
     let result = catch_unwind(AssertUnwindSafe(|| {
         let archive = unsafe { archive.as_ref() }.ok_or("missing archive")?;
-        let kind = match kind {
-            1 => Kind::Virtual,
-            2 => Kind::Pool,
-            3 => Kind::Monitor,
-            4 => Kind::Rule,
-            5 => Kind::DnsPool,
-            6 => Kind::WideIp,
-            _ => return Err("unknown archive object kind".into()),
-        };
-        let name = unsafe { string(name) }?;
-        let path = ObjectPath::parse(name)?;
-        let id = ObjectId {
-            authority: "snapshot".into(),
-            partition: path.partition().short_name().to_owned(),
-            kind,
-            name: path.to_string(),
-        };
-        if field_count == 0
-            || fields.is_null()
-            || field_count > isize::MAX as usize / size_of::<*const c_char>()
-        {
-            return Err("expected a nonempty field array".into());
-        }
-        let fields = unsafe { slice::from_raw_parts(fields, field_count) };
-        let fields = fields
-            .iter()
-            .map(|&field| Ok((unsafe { string(field) }?.to_owned(), Value::Null)))
-            .collect::<Result<_>>()?;
-        let observation = ReadDriver::observe(&archive.0, "archive", &id, &Value::Object(fields))?;
-        let value = match observation {
-            Observation::Present {
-                value, revision, ..
-            } => Some((value.try_into()?, CString::new(revision)?)),
-            Observation::Unknown => None,
-            _ => return Err("unexpected archive observation state".into()),
-        };
-        Ok(ArchiveRead(value))
+        let path = ObjectPath::parse(unsafe { string(name) }?)?;
+        let id = object_id(&path, kind, "snapshot")?;
+        let projection = unsafe { read_fields(fields, field_count) }?;
+        ReadDriver::observe(&archive.0, "archive", &id, &projection)?.try_into()
     }));
     unsafe { boxed_reply(result, "archive observation failed", error) }
+}
+
+pub(super) fn object_id(path: &ObjectPath, kind: u32, authority: &str) -> Result<ObjectId> {
+    let kind = match kind {
+        1 => Kind::Virtual,
+        2 => Kind::Pool,
+        3 => Kind::Monitor,
+        4 => Kind::Rule,
+        5 => Kind::DnsPool,
+        6 => Kind::WideIp,
+        _ => return Err("unknown managed object kind".into()),
+    };
+    Ok(ObjectId {
+        authority: authority.into(),
+        partition: path.partition().short_name().into(),
+        kind,
+        name: path.to_string(),
+    })
+}
+
+pub(super) unsafe fn read_fields(fields: *const *const c_char, count: usize) -> Result<Value> {
+    if count == 0 || fields.is_null() || count > isize::MAX as usize / size_of::<*const c_char>() {
+        return Err("expected a nonempty field array".into());
+    }
+    let fields = unsafe { slice::from_raw_parts(fields, count) };
+    fields
+        .iter()
+        .map(|&field| Ok((unsafe { string(field) }?.to_owned(), Value::Null)))
+        .collect::<Result<_>>()
+        .map(Value::Object)
+}
+
+impl TryFrom<Observation> for ArchiveRead {
+    type Error = Box<dyn std::error::Error>;
+
+    fn try_from(observation: Observation) -> Result<Self> {
+        Ok(match observation {
+            Observation::Present {
+                value, revision, ..
+            } => Self::Present(value.try_into()?, CString::new(revision)?),
+            Observation::Unknown => Self::Unknown,
+            Observation::Absent => Self::Absent,
+            Observation::VersionedAbsent { revision } => {
+                Self::VersionedAbsent(CString::new(revision)?)
+            }
+        })
+    }
+}
+
+/// # Safety
+/// Read is null or a live observation.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_read_state(read: *const ArchiveRead) -> ReadState {
+    match unsafe { read.as_ref() } {
+        None => ReadState::Invalid,
+        Some(ArchiveRead::Unknown) => ReadState::Unknown,
+        Some(ArchiveRead::Present(..)) => ReadState::Present,
+        Some(ArchiveRead::Absent) => ReadState::Absent,
+        Some(ArchiveRead::VersionedAbsent(_)) => ReadState::VersionedAbsent,
+    }
 }
 
 /// # Safety
@@ -187,18 +228,22 @@ pub unsafe extern "C" fn bigip_archive_read_free(read: *const ArchiveRead) {
 /// Read is null or a live observation. The value is borrowed from it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_archive_read_value(read: *const ArchiveRead) -> *const ArchiveValue {
-    unsafe { read.as_ref() }
-        .and_then(|read| read.0.as_ref())
-        .map_or(ptr::null(), |(value, _)| ptr::from_ref(value))
+    match unsafe { read.as_ref() } {
+        Some(ArchiveRead::Present(value, _)) => ptr::from_ref(value),
+        _ => ptr::null(),
+    }
 }
 
 /// # Safety
 /// Read is null or a live observation. The revision is borrowed from it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_archive_read_revision(read: *const ArchiveRead) -> *const c_char {
-    unsafe { read.as_ref() }
-        .and_then(|read| read.0.as_ref())
-        .map_or(ptr::null(), |(_, revision)| revision.as_ptr())
+    match unsafe { read.as_ref() } {
+        Some(ArchiveRead::Present(_, revision) | ArchiveRead::VersionedAbsent(revision)) => {
+            revision.as_ptr()
+        }
+        _ => ptr::null(),
+    }
 }
 
 /// # Safety
