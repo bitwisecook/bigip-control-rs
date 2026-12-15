@@ -12,7 +12,7 @@ An application is a set of components, the references between them and the place
 
 ## Application document
 
-This example uses five modules across several sites. Field names are proposed.
+This example uses five modules across several sites. Its LTM pack has a registered [customer split mechanism](#how-a-split-becomes-device-changes). Field names are proposed.
 
 ```yaml
 version: 1
@@ -52,7 +52,9 @@ components:
     role: edge
     for_each: [site, cohort]
     spec:
-      members: {select: {app: checkout}, port: 8443}
+      members:
+        select: {app: checkout, site: {dimension: site}, cohort: {dimension: cohort}}
+        port: 8443
   client-tls:
     kind: ltm/profile/client-ssl
     role: edge
@@ -81,15 +83,20 @@ components:
     spec: {enforcement: transparent}
 release:
   controls:
-    traffic: {at: entry.default-pool, over: cohort, type: weighted}
+    traffic:
+      at: entry.default-pool
+      over: cohort
+      type: weighted
+      mechanism: checkout-split@1
+      initial: {blue: 10000, green: 0}
     waf-mode: {at: protection.enforcement, type: mode}
   stages:
-    - {traffic: {green: 500}, where: {site: east}}
-    - {traffic: {green: 10000}}
+    - {traffic: {blue: 9500, green: 500}, where: {site: east}}
+    - {traffic: {blue: 0, green: 10000}}
     - {waf-mode: blocking}
 ```
 
-The same document describes a single listener on one HA pair if `public-name` and `answers` are removed. No module, tier or DNS name is mandatory. In a release stage, `where` limits the change to chosen dimension values. Without it, the stage covers every instance.
+For one listener on a single HA pair, remove `public-name` and `answers`, bind `site` to the pair's site and scope the first stage to that site. No module, tier or DNS name is mandatory. In a release stage, `where` limits the change to chosen dimension values. Without it, the stage covers every instance.
 
 | Component field | Meaning |
 |---|---|
@@ -119,7 +126,7 @@ Some references need an object between the two ends. The pack declares this as a
 
 A dimension is a named set such as site, cohort, peer, region or customer. Its values come from placement, inventory labels or a literal list. Users can define their own. A component creates one instance per combination of its `for_each` values.
 
-References **align on shared dimensions and collect over the rest**. In the example, `entry` at the east site refers to the two `backend` instances at east, one for each cohort. `answers` has no dimensions, so it collects `entry` from every site. If the collected set exceeds the slot's cardinality, a release control must choose between the values. Otherwise validation fails and names the component, slot and dimension. If only the consumer has a dimension, all of its instances share the one target, which must be available to each consumer's authority.
+References **align on shared dimensions and collect over the rest**. In the example, `entry` at the east site refers to the two `backend` instances at east, one for each cohort. `answers` has no dimensions, so it collects `entry` from every site. If the collected set exceeds the slot's cardinality, a release control must select a value or supply a mechanism that implements the split while respecting native cardinality. Otherwise validation fails and names the component, slot and dimension. If only the consumer has a dimension, all of its instances share the one target, which must be available to each consumer's authority.
 
 ### Shapes
 
@@ -184,6 +191,7 @@ An existing policy or document can be converted to structured form. Render the r
 |---|---|
 | Literal | Checked and normalised by the kind's schema |
 | `{parameter: name}` | Resolved through the [scope chain](planning.md#rules-and-planner-extensions), recorded with its source |
+| `{dimension: name}` | The current instance's dimension value. An unbound dimension in a concrete instance is an error. Resolve these values before evaluating inventory selectors. |
 | `{select: labels}` | Resolved from inventory. Pinned in the plan with the selection evidence |
 | `{allocate: pool}` | Reserved from an address or capacity provider. Kept across later plans |
 | `{artifact: digest, format}` | Content-addressed document, such as an iRule, WAF policy or exported access policy. The pack validates it and extracts its references. |
@@ -251,7 +259,7 @@ components:
     when: login
 ```
 
-A component whose `when` condition is false is left out. References to it are dropped if the slot is optional. Otherwise validation fails. A condition that reads only parameters is resolved during expansion. A condition that reads `target` is resolved for each instance after placement, and the result is validated again. Placement accepts a target if at least one alternative is valid there. Expansion is deterministic and has a depth and size limit. The plan shows the expanded components and the composite version that produced them. Logical IDs include the composite's component name, so an upgraded composite keeps the identity of unchanged parts. The core supplies a few examples and gives them no special treatment. A composite can also offer [several implementations](policy-content.md#house-abstractions) of the same intent.
+A component whose `when` condition is false is left out. References to it are dropped if the slot is optional. Otherwise validation fails. A condition that reads only parameters is resolved during expansion. A condition that reads `target` is resolved for each candidate placement, and the result is validated again. A target remains eligible only if an allowed alternative is valid there. Expansion is deterministic and has a depth and size limit. The plan shows the expanded components and the composite version that produced them. Logical IDs include the composite's component name, so an upgraded composite keeps the identity of unchanged parts. The core supplies a few examples and gives them no special treatment. A composite can also offer [several implementations](policy-content.md#house-abstractions) of the same intent.
 
 ### Sharing between teams
 
@@ -274,7 +282,7 @@ A pack is a versioned bundle with a portable description and, where needed, plan
 | Implicit objects | Objects the device creates as a side effect, such as nodes and virtual addresses |
 | Session effect | Whether a change affects existing sessions, only new ones, or needs them to end |
 | Policy apply | The operation that makes a stored change take effect, and how to verify the active version |
-| Controls | Fields a release can ramp, select or move through modes |
+| Controls | Fields a release can ramp, select or move through modes, with versioned mechanisms and their requirements |
 | Sync domain | Which replication group carries the kind |
 | Requirements | Module provisioning, licence, device version and driver capabilities |
 | Inverse and retirement rules | How to restore, what cannot be restored, and when removal is safe |
@@ -326,6 +334,23 @@ Weighted traffic is one way to release a change. A control point has a type, a t
 | Availability | Enable, disable or drain a member, virtual or wide IP | Previous state |
 
 A stage can set several controls. They still need an explicit order when they affect the same path. Moving to a weaker security mode reduces protection, even during rollback. The policy names who may approve it and whether an automatic rollback may do so. Without that permission, rollback restores traffic routing and holds the security mode for a decision.
+
+#### How a split becomes device changes
+
+A control names the logical decision a release wants to change. A **mechanism** is the versioned pack implementation of that decision. An application can request an allowed mechanism or let estate policy choose one deterministically. Record the choice for each placement. A single pool reference supports selection by itself. A weighted control on that slot needs a mechanism that can actually distribute traffic across the collected backends.
+
+For example, `checkout-split@1` is a proposed customer pack mechanism. It keeps blue as the virtual's single default pool during rollout. It attaches a reviewed iRule with explicit bindings to both pools and a data group record giving green's share of new eligible connections in basis points. The implementation must account for persistence, rule priority, earlier policy decisions and any traffic that bypasses it. Both pools remain dependencies while referenced, even at zero weight.
+
+| Phase | Expected preview for the east site on each independent T1 peer |
+|---|---|
+| Prepare | Resolve distinct blue and green member sets in east. Show both pool paths, rule digest, attachment order, table key, owners and baseline per peer. Create or qualify the resources with green at zero. |
+| Attach | Treat attachment as possible exposure. Verify the starting path and the effective rule on both peers. A pre-existing split must match the verified starting checkpoint. |
+| Ramp | Change the record from 0 to 500. The requested and effective allocations are 9,500 blue and 500 green. West stays unchanged. Check each peer and measure the serving path separately. |
+| Recover | On failure, stop promotion, inspect uncertain submissions and restore each changed peer's prior verified record. Check routing and drain green before removing dependencies. Restore the prior attachment if rolling back the preparation too. |
+
+The initial setting describes the required starting allocation. It never authorises resetting an existing distribution. A resumed run starts at its saved checkpoint. A move to 100% green still needs a separate verified cutover to remove any fallback or code reference to blue before retirement.
+
+A pack must declare the selection unit, eligible population, granularity, allowable transitions, dependencies, exposure points, readback, convergence, drain and inverse for its mechanism. The [planner](planning.md#compiling-a-plan) rejects an unavailable mechanism, indistinguishable destinations or an unsafe intermediate state. It never silently substitutes a hard switch for a ramp.
 
 ### Sync domains
 
@@ -384,12 +409,11 @@ Pack data is the reviewed layer of the [shared catalogue](shared-catalogue.md#so
 
 ## Validation
 
-1. Resolve pack and composite versions. Reject unknown kinds, fields, slots and traits.
-2. Expand composites, dimensions and imports. Reject cycles in expansion and unresolved references.
-3. Check each `spec` and document against its schema, including choices, map keys and references between parts. Normalise values.
-4. Check slot traits, cardinality, order and authority scope. Add bridges and implicit objects.
-5. Check that every control has a legal starting setting, an ordered path and a rollback setting.
-6. Pass the graph to [naming](naming.md) and [planning](planning.md#compiling-a-plan).
+Validation runs at three points in [plan compilation](planning.md#compiling-a-plan). Each pass returns its remaining checks with the source paths that introduced them.
+
+1. **Before placement**, pin pack and composite versions, resolve imports and expand parameter-only branches and literal dimensions. Check schemas, choices, parts, declared references, slot traits and control types. Reject unknown names and expansion cycles. Keep placement dimensions, target conditions and unresolved cardinalities as explicit constraints.
+2. **For each candidate**, bind its dimension values, evaluate target conditions, choose composite implementations and resolve selectors. Validate concrete values, reference alignment, authority scope, order and cardinality. Include bridges, implicit objects and control mechanisms in capacity and capability checks.
+3. **On the complete assignment**, check cross-target references and every control's start, intermediate settings and rollback path. After naming, check the exact native actions, permissions and inverses. No deferred check may survive into an executable plan.
 
 Return all diagnostics together with the source path, component, instance and rule. Generate a JSON Schema for the document and for each pack from the shared catalogue, so editors and pipelines can validate without running the planner.
 

@@ -237,6 +237,8 @@ Run the same scenarios against the direct worker, a deliberately disorderly test
 | Out-of-order result, wrong writer, stale approval, replayed result, invalid schema | No unintended progression or repeated submission. Conflicts produce actionable diagnostics. |
 | Worker death before and after consuming a permit, timeout after device commit | Retry safe pre-submit work, inspect uncertain attempts and never issue a blind second write. |
 | One peer fails, one fails over, or a required readiness check goes stale | No downstream activation. Recheck all affected paths and protect dependencies until recovery. |
+| Weighted control on a single pool slot without a split mechanism | Block planning. No hard switch or partial work. Reject identical cohort destinations and unsupported granularity outside policy. |
+| East T1 peer A reaches 500 basis points, peer B refuses | Hold GTM, restore A to its own checkpoint and verify both paths. Preserve west and protect green until drain. |
 | Canary fails in a later scope | Restore the previous verified distribution or selected release baseline. A repeated decision cannot advance another stage. |
 | Shared egress at capacity, missing inventory, borrowed resource mismatch | Block affected work. No mutation of static, borrowed or unowned resources. |
 | Journal upgrade, key failure, restart during rollback | Retain claims, before-images, outcomes and failure cause. Incompatible state issues no new work. |
