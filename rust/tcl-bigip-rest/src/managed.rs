@@ -160,6 +160,9 @@ impl<T: Transport> ReadDriver for Appliance<T> {
         projection: &Value,
     ) -> Result<Observation, ReadError> {
         if id.kind == Kind::Pool {
+            if projection.get("members").is_some() || projection.get("member_endpoints").is_some() {
+                return self.observe_pool_members(writer, id, projection);
+            }
             return self.observe_pool_monitor(writer, id, projection);
         }
         projected(id.kind, projection, |native| match id.kind {

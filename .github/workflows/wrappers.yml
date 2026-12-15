@@ -57,6 +57,10 @@ jobs:
           cargo build --locked -p tcl-bigip-rest --features ssh --example rest_catalogue_fixture --example rest_catalogue_https
           python scripts/dev/test_rest_catalogue.py -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_fixture"
           python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/rust.json" -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_https"
+      - name: Check managed REST pool members in Rust
+        run: |
+          cargo build --locked -p tcl-bigip-rest --features ssh --example pool_members
+          python scripts/dev/test_rest_pool_members.py -- "$CARGO_TARGET_DIR/debug/examples/pool_members"
       - name: Check native Rust rule and connection statistics
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing --example sample_connections
@@ -228,6 +232,7 @@ jobs:
             python scripts/dev/test_rule_timing.py -- "$interpreter" wrapper/examples/python_timing.py
             python scripts/dev/test_timing_sample.py -- "$interpreter" wrapper/examples/python_sample_timing.py
             python scripts/dev/test_connection_sample.py -- "$interpreter" wrapper/examples/python_sample_connections.py
+            python scripts/dev/test_rest_pool_members.py -- "$interpreter" wrapper/examples/python_pool_members.py
           done
       - name: Install Tcl SDKs and Tcllib
         run: bash scripts/dev/install-tcl-ci.sh --test-91
@@ -248,6 +253,7 @@ jobs:
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rule_timing.py -- "$shell" wrapper/examples/tcl_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_timing_sample.py -- "$shell" wrapper/examples/tcl_sample_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python scripts/dev/test_connection_sample.py --check-codes -- "$shell" wrapper/examples/tcl_sample_connections.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python scripts/dev/test_rest_pool_members.py -- "$shell" wrapper/examples/tcl_pool_members.tcl
             python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$shell" scripts/dev/test-tmsh-fixture.tcl
             python scripts/dev/test_archive_fixture.py -- "$shell" wrapper/examples/tcl_archive.tcl
           done
@@ -268,6 +274,8 @@ jobs:
           python ../../../scripts/dev/test_rule_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./timing
           python ../../../scripts/dev/test_timing_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./sample-timing
           python ../../../scripts/dev/test_connection_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./sample-connections
+          python ../../../scripts/dev/test_rest_pool_members.py -- go run ./pool-members
+          python ../../../scripts/dev/test_rest_pool_members.py -- env GOTOOLCHAIN=go1.22.12 go run ./pool-members
           python ../../../scripts/dev/test_archive_fixture.py -- go run ./archive
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:

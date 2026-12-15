@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+
+"""Exercise the managed pool projection over loopback REST."""
+
+import argparse
+from functools import partial
+from http import HTTPStatus
+import os
+import subprocess
+
+from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+
+POOL = "/Tenant/Apps/backend"
+MEMBERS = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend/members"
+CONTINUATION = f"{MEMBERS}?$skip=1"
+KIND = "tm:ltm:pool:members:memberscollectionstate"
+ROWS = (
+    {"fullPath": "/Tenant/Apps/front:0", "address": "2001:db8::1%0"},
+    {"fullPath": "/Tenant/Apps/pending:443"},
+    {"fullPath": "/Common/192.0.2.10%7:443"},
+)
+EXPECTED = (
+    "/Tenant/Apps/front:0 2001:db8::1 0 0\n"
+    "/Tenant/Apps/pending:443 -\n"
+    "/Common/192.0.2.10%7:443 192.0.2.10 7 443\n"
+)
+
+
+class PoolHandler(Handler):
+    def __init__(self, mode, requests, *args):
+        self.mode = mode
+        super().__init__(requests, *args)
+
+    def do_GET(self):
+        if self.headers.get("Authorization") != AUTHORIZATION:
+            self.send(HTTPStatus.UNAUTHORIZED)
+            return
+        if self.path in IDENTITY:
+            self.send(HTTPStatus.OK, IDENTITY[self.path])
+            return
+
+        self.requests.append(self.path)
+        if self.path == MEMBERS and self.mode == "unqualified":
+            self.send(HTTPStatus.OK, {"kind": KIND, "items": list(ROWS[:1])})
+        elif self.path == MEMBERS:
+            self.send(HTTPStatus.OK, {
+                "kind": KIND, "items": list(ROWS[:1]), "startIndex": 1, "itemsPerPage": 1, "totalItems": 3,
+                "nextLink": f"https://localhost{CONTINUATION}",
+            })
+        elif self.path == CONTINUATION:
+            self.send(HTTPStatus.OK, {
+                "kind": KIND, "items": list(ROWS[1:]), "startIndex": 2, "itemsPerPage": 2, "totalItems": 3,
+            })
+        else:
+            self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected pool member request"})
+
+
+def verify(command, mode):
+    requests = []
+    with serve_https(partial(PoolHandler, mode, requests)) as port:
+        env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
+                   BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
+        result = subprocess.run([*command, POOL], env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
+    if mode == "unqualified":
+        success = requests == [MEMBERS] and result.returncode != 0 and not result.stdout
+    else:
+        success = requests == [MEMBERS, CONTINUATION] and result.returncode == 0 and result.stdout == EXPECTED
+    if not success:
+        raise SystemExit(f"{mode}: pool member fixture returned {result.stdout!r} {result.stderr!r} for {requests!r}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    command = parser.parse_args().command
+    if command[:1] == ["--"]:
+        command = command[1:]
+    if not command:
+        parser.error("supply the pool member client command")
+    verify(command, "paged")
+    verify(command, "unqualified")

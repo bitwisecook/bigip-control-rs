@@ -3,8 +3,12 @@
 
 //! Managed response shapes for the native iControl REST driver.
 
-use serde_json::{Map, Value};
-use tcl_bigip::value::{Endpoint, ObjectPath};
+use std::collections::BTreeSet;
+
+use serde::Serialize;
+use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
+use tcl_bigip::value::{Address, Endpoint, ObjectPath, Port};
 
 use crate::{
     api::{Collection, DeviceIdentity, ObjectRequest},
@@ -89,6 +93,86 @@ impl<T: Transport> Appliance<T> {
                 restorable: false,
             },
             _ => Observation::Unknown,
+        })
+    }
+
+    pub(super) fn observe_pool_members(
+        &self,
+        writer: &str,
+        id: &ObjectId,
+        fields: &Value,
+    ) -> Result<Observation, ReadError> {
+        if self.identity().is_none_or(|device| device.member != writer)
+            || !id.qualified_in_partition()
+        {
+            return Err(Error::WrongDevice(id.name.clone()).into());
+        }
+        let Some(fields) = fields.as_object() else {
+            return Ok(Observation::Unknown);
+        };
+        if !fields
+            .keys()
+            .all(|field| matches!(field.as_str(), "members" | "member_endpoints"))
+        {
+            return Ok(Observation::Unknown);
+        }
+        let endpoint = RouteCatalog::v21()
+            .endpoint("/mgmt/tm/ltm/pool/{resource-id}/members")
+            .ok_or_else(|| {
+                ReadError::Driver("pool member endpoint is missing from the catalog".into())
+            })?
+            .bind(&[&id.name])
+            .map_err(|error| ReadError::Driver(error.to_string()))?;
+        let result = self.read_endpoint(
+            &endpoint,
+            ReadShape::Collection {
+                kind: "tm:ltm:pool:members:memberscollectionstate",
+            },
+        )?;
+        let ReadValue::Collection(collection) = result.value else {
+            return Ok(Observation::Unknown);
+        };
+        let Some(members) = collection
+            .items
+            .iter()
+            .map(member_projection)
+            .collect::<Option<Vec<_>>>()
+        else {
+            return Ok(Observation::Unknown);
+        };
+        let names = members
+            .iter()
+            .map(|member| &member.name)
+            .collect::<BTreeSet<_>>();
+        if names.len() != members.len() {
+            return Ok(Observation::Unknown);
+        }
+        let mut projection = Map::new();
+        if fields.contains_key("members") {
+            let Some(paths) = members
+                .iter()
+                .map(|member| Endpoint::parse(&member.name).ok())
+                .collect::<Option<Vec<_>>>()
+            else {
+                return Ok(Observation::Unknown);
+            };
+            projection.insert("members".into(), json!(paths));
+        }
+        let digest = hex::encode(Sha256::digest(
+            serde_json::to_vec(&members).map_err(|error| ReadError::Driver(error.to_string()))?,
+        ));
+        if fields.contains_key("member_endpoints") {
+            projection.insert("member_endpoints".into(), json!(members));
+        }
+        let device = result.device;
+        Ok(Observation::Present {
+            revision: format!(
+                "{}:{}:{}:{digest}",
+                device.member, device.version, device.build
+            ),
+            owner: None,
+            value: Value::Object(projection),
+            restorable: false,
         })
     }
 
@@ -296,4 +380,45 @@ impl<T: Transport> Appliance<T> {
             value,
         })
     }
+}
+
+#[derive(Serialize)]
+struct MemberProjection {
+    name: String,
+    endpoint: Option<Endpoint>,
+}
+
+fn member_projection(row: &Value) -> Option<MemberProjection> {
+    let name = row.get("fullPath")?.as_str()?;
+    if name.trim() != name || !name.starts_with('/') {
+        return None;
+    }
+    let named = Endpoint::parse(name).ok();
+    // A member leaf can also be a node name followed by a service.
+    let (folder, port, route_domain) = if let Some(host) = &named {
+        (host.folder.clone()?, host.port, host.route_domain.clone())
+    } else {
+        let (node, service) = name.rsplit_once(':')?;
+        let path = ObjectPath::parse_qualified(node).ok()?;
+        (path.folder, Some(Port::try_parse(service)?.port), None)
+    };
+    let resolved = row
+        .get("address")
+        .and_then(Value::as_str)
+        .and_then(|address| Endpoint::parse(address).ok())
+        .filter(|host| {
+            host.folder.is_none() && host.port.is_none() && matches!(host.address, Address::Ip(_))
+        });
+    let endpoint = if let Some(mut host) = resolved {
+        host.folder = Some(folder);
+        host.port = port;
+        host.route_domain = host.route_domain.or(route_domain);
+        Some(host)
+    } else {
+        named.filter(|host| matches!(host.address, Address::Ip(_)))
+    };
+    Some(MemberProjection {
+        name: name.into(),
+        endpoint,
+    })
 }

@@ -303,3 +303,14 @@ objects and separates the appliance-relative counters for the two legs.
    f5orchestrator.connections.Connection
    f5orchestrator.connections.ConnectionTable
    f5orchestrator.connections.ConnectionSample
+
+Read a pool's configured members
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``, then pass the
+qualified pool path to this example. The REST adaptor verifies the complete
+collection before returning named members. An unresolved member keeps its
+name and has no endpoint.
+
+.. literalinclude:: examples/python_pool_members.py
+   :language: python

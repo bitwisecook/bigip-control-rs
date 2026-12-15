@@ -1317,3 +1317,35 @@ symbol = "ReadSession.sampleConnections"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#sampleConnections(int)"
 example = "wrapper/examples/BigipSampleConnections.java"
 test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "LtmReader::pool_members"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.LtmReader.html#method.pool_members"
+example = "rust/tcl-bigip-rest/examples/pool_members.rs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "ManagedPool.named_members"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.named_members"
+example = "wrapper/examples/python_pool_members.py"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool.Members"
+manual = "go-api/Pool.html#Members"
+example = "wrapper/examples/go/pool-members/main.go"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool members"
+manual = "tcl-api/Pool.html#members"
+example = "wrapper/examples/tcl_pool_members.tcl"
+test = "scripts/dev/test_rest_pool_members.py"

@@ -127,3 +127,12 @@ your listener port. The sample verifies the device identity and separates
 the client and origin legs.
 
 <!-- example: source rust/tcl-bigip-rest/examples/sample_connections.rs -->
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`cargo run -p tcl-bigip-rest --example pool_members -- /Common/backend`.
+The native REST adaptor checks the collection kind, counts and continuation
+paths. Members retain their qualified names and any resolvable endpoints.
+
+<!-- example: source rust/tcl-bigip-rest/examples/pool_members.rs -->

@@ -368,3 +368,5 @@ fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
 }
 
 mod catalogue_requests;
+
+mod pool_members;

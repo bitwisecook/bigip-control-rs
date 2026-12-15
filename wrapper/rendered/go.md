@@ -145,3 +145,14 @@ values, optional route domains, and separate counters for the two legs.
 <!-- example: source wrapper/examples/go/sample-connections/main.go -->
 
 [Go API reference](../../go-api/Adaptor.html#SampleConnections)
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the Go examples
+module, run `go run ./pool-members /Common/backend` with your qualified pool
+path. `Pool.Members` follows the complete collection and returns a nil
+endpoint when a configured member's address is unavailable.
+
+<!-- example: source wrapper/examples/go/pool-members/main.go -->
+
+[Go API reference](../../go-api/Pool.html#Members)

@@ -111,3 +111,14 @@ then follow each row to its endpoints and leg counters.
 <!-- example: source wrapper/examples/tcl_sample_connections.tcl -->
 
 [TclOO API reference](../../tcl-api/Adaptor.html#sample_connections)
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. With the native
+package on `auto_path`, run `tclsh tcl_pool_members.tcl /Common/backend`.
+The pool returns a list of TclOO member handles after verifying the collection.
+Each handle carries its configured name and any resolvable endpoint.
+
+<!-- example: source wrapper/examples/tcl_pool_members.tcl -->
+
+[TclOO API reference](../../tcl-api/Pool.html#members)

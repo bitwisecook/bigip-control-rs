@@ -132,3 +132,14 @@ counters for the two legs.
 <!-- example: source wrapper/examples/python_sample_connections.py -->
 
 [Python API reference](../../python-api/api/f5orchestrator.adaptor.Adaptor.html#f5orchestrator.adaptor.Adaptor.sample_connections)
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`python python_pool_members.py /Common/backend` with the qualified pool
+path. Named members retain their pool and optional address, route domain
+and port. The adaptor returns an error when the collection cannot be verified.
+
+<!-- example: source wrapper/examples/python_pool_members.py -->
+
+[Python API reference](../../python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.named_members)

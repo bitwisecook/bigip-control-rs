@@ -178,6 +178,13 @@ A managed [cmd ::bigip::Rule] connected through iControl REST has
 [method version] and [method build]. Timing includes an appliance
 [method warning] when reported.
 [list_end]
+[section {Read a pool's configured members}]
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the qualified
+pool path to the script. [method members] on a connected pool returns
+[uri PoolMember.html {member handles}] after the adaptor verifies the
+collection. An unresolved member returns the empty value from
+[method endpoint].
+[comment {example tcl_pool_members.tcl}]
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the listener
 port to the example. [method sample_connections] on a native REST adaptor
