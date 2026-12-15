@@ -132,3 +132,60 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Estate_00024Native_observation(
     return (*env)->CallStaticObjectMethod(env, type, decode, object, (jint)value.state, revision, owner,
                                          (jboolean)value.restorable, configuration);
 }
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Estate_00024Native_preview(
+    JNIEnv *env, jclass type, jbyteArray source
+) {
+    char *bytes = jni_copy_text(env, source);
+    if (bytes == NULL) return 0;
+    bigip_bytes document = {(const uint8_t *)bytes, (size_t)(*env)->GetArrayLength(env, source)};
+    char *error = NULL;
+    const bigip_estate_preview *preview = bigip_fixture_preview(document, &error);
+    free(bytes);
+    if (preview == NULL) jni_fail(env, type, error);
+    return (jlong)(intptr_t)preview;
+}
+
+JNIEXPORT void JNICALL Java_org_tcllsp_bigip_Estate_00024Native_freePreview(
+    JNIEnv *env, jclass type, jlong preview
+) {
+    (void)env;
+    (void)type;
+    bigip_fixture_preview_free((const bigip_estate_preview *)(intptr_t)preview);
+}
+
+JNIEXPORT jint JNICALL Java_org_tcllsp_bigip_Estate_00024Native_previewCount(
+    JNIEnv *env, jclass type, jlong preview
+) {
+    (void)type;
+    size_t count;
+    if (!valid_plan_view(env, bigip_fixture_preview_count((const bigip_estate_preview *)(intptr_t)preview, &count)
+                             && count <= INT_MAX)) return 0;
+    return (jint)count;
+}
+
+JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Estate_00024Native_previewStep(
+    JNIEnv *env, jclass type, jlong preview, jint index
+) {
+    bigip_preview_step step;
+    if (!valid_plan_view(env, bigip_fixture_preview_at((const bigip_estate_preview *)(intptr_t)preview, (size_t)index, &step)
+                             && step.requires_count <= INT_MAX)) return NULL;
+    jmethodID decode = (*env)->GetStaticMethodID(env, type, "decodeStep", "(" IDENTITY "IZI[B)L" ESTATE "$StepInfo;");
+    if (decode == NULL) return NULL;
+    jobject object = plan_identity(env, &step.object);
+    if (object == NULL || (*env)->ExceptionCheck(env)) return NULL;
+    jbyteArray reason = step.reason.length ? plan_text(env, step.reason) : NULL;
+    if ((*env)->ExceptionCheck(env)) return NULL;
+    return (*env)->CallStaticObjectMethod(env, type, decode, object, (jint)step.action,
+                                         (jboolean)step.activation, (jint)step.requires_count, reason);
+}
+
+JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Estate_00024Native_previewDependency(
+    JNIEnv *env, jclass type, jlong preview, jint step, jint index
+) {
+    (void)type;
+    bigip_plan_object object;
+    if (!valid_plan_view(env, bigip_fixture_preview_dependency_at((const bigip_estate_preview *)(intptr_t)preview,
+                                                                 (size_t)step, (size_t)index, &object))) return NULL;
+    return plan_identity(env, &object);
+}

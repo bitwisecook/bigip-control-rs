@@ -21,9 +21,13 @@ def main():
     if not command:
         parser.error("supply the native example command")
 
-    def execute(path):
-        result = subprocess.run([*command, str(path)], check=True, text=True, capture_output=True, timeout=30)
+    def execute(path, *options):
+        result = subprocess.run([*command, *options, str(path)], check=True, text=True, capture_output=True, timeout=30)
         return result.stdout.splitlines()
+
+    preview = execute(FIXTURE, "--preview")
+    assert len(preview) == 6 and all(item.startswith("preview create ") for item in preview), preview
+    assert preview[-1] == "preview create activate dns /Common/checkout.example.net requires dns /Common/checkout-a", preview
 
     applied = execute(FIXTURE)
     assert applied[:2] == ["blockers 0", "mode complete"], applied
@@ -48,6 +52,25 @@ def main():
         path.write_text(json.dumps(fixture), encoding="utf-8")
         blockers = execute(path)
         assert blockers[0] == "blockers 6" and len(blockers) == 7, blockers
+        blocked_preview = execute(path, "--preview")
+        assert len(blocked_preview) == 6
+        assert all(line.startswith("preview blocked ") and "observation is missing" in line for line in blocked_preview), blocked_preview
+
+        fixture = json.loads(FIXTURE.read_text())
+        monitor = next(item for item in fixture["manifest"]["objects"] if item["id"]["kind"] == "monitor")
+        baseline = next(item for item in fixture["observed"] if item["id"] == monitor["id"])
+        baseline["observation"] = {
+            "state": "present", "revision": "verified", "owner": "checkout",
+            "value": monitor["desired"].copy(), "restorable": True,
+        }
+        path.write_text(json.dumps(fixture), encoding="utf-8")
+        satisfied = execute(path, "--preview")
+        assert satisfied[0] == "preview already_satisfied prepare east /Common/checkout-tcp", satisfied
+        baseline["observation"]["value"]["interval"] += 1
+        path.write_text(json.dumps(fixture), encoding="utf-8")
+        updated = execute(path, "--preview")
+        assert updated[0] == "preview update prepare east /Common/checkout-tcp", updated
+
 
         fixture = json.loads(FIXTURE.read_text())
         fixture.update(rollback_after_apply=True, block_drain=True)

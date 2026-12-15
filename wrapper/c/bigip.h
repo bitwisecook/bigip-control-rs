@@ -454,6 +454,43 @@ typedef uint32_t bigip_read_status;
 enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
        BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
 
+/** Owned preview comparing an estate to its fixture observations. */
+typedef struct bigip_estate_preview bigip_estate_preview;
+
+/** Proposed operation in a fixture preview. */
+typedef uint32_t bigip_preview_action;
+enum { BIGIP_PREVIEW_CREATE = 1, BIGIP_PREVIEW_UPDATE, BIGIP_PREVIEW_ALREADY_SATISFIED, BIGIP_PREVIEW_BLOCKED };
+
+/** Dependency-ordered preview step. */
+typedef struct {
+    bigip_plan_object object; /**< Affected object. */
+    bigip_preview_action action; /**< Proposed operation. */
+    bool activation; /**< True when the object activates traffic. */
+    size_t requires_count; /**< Number of prerequisites. */
+    bigip_bytes reason; /**< Explanation when the operation is blocked. */
+} bigip_preview_step;
+
+/**
+ * @anchor fixture_preview_c
+ * Preview an estate using the manifest and observations in a fixture document.
+ * Returns an owned preview or NULL for invalid input. Release an error
+ * with bigip_parse_error_free(). See @ref c_estate_example for an example.
+ */
+const bigip_estate_preview *bigip_fixture_preview(bigip_bytes document, char **error);
+
+/** Release an owned preview and invalidate its borrowed text. NULL is accepted. */
+void bigip_fixture_preview_free(const bigip_estate_preview *preview);
+
+/** Read the number of ordered steps. */
+bool bigip_fixture_preview_count(const bigip_estate_preview *preview, size_t *output);
+
+/** Read a preview step by zero-based index. Its text is borrowed from the preview. */
+bool bigip_fixture_preview_at(const bigip_estate_preview *preview, size_t index, bigip_preview_step *output);
+
+/** Read a prerequisite by zero-based index. Returns false if the step, dependency or output is missing. */
+bool bigip_fixture_preview_dependency_at(const bigip_estate_preview *preview, size_t index,
+                                          size_t dependency, bigip_plan_object *output);
+
 /** Owned result of fixture preflight. */
 typedef struct bigip_fixture_check bigip_fixture_check;
 /** Owned result of an isolated fixture transaction. */

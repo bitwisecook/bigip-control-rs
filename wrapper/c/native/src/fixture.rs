@@ -4,8 +4,8 @@ use std::{ffi::c_char, panic::catch_unwind};
 
 use tcl_bigip_rest::{
     estate::{
-        Error, Mode,
-        fixture::{ObservedObject, Rehearsal, RehearsalResult},
+        Error, Mode, PreviewAction,
+        fixture::{ObservedObject, Rehearsal, RehearsalResult, preview_observed},
     },
     lifecycle::{ObjectId, Observation},
 };
@@ -319,4 +319,132 @@ pub unsafe extern "C" fn bigip_fixture_observation_at(
         return false;
     };
     unsafe { write_view(output, FixtureObservation::new(observed, json)) }
+}
+
+pub struct FixturePreview(Vec<PreviewEntry>);
+
+struct PreviewEntry {
+    id: ObjectId,
+    requires: Vec<ObjectId>,
+    activation: bool,
+    action: StepAction,
+    reason: Option<&'static str>,
+}
+
+#[repr(u32)]
+#[derive(Clone, Copy)]
+enum StepAction {
+    Create = 1,
+    Update,
+    AlreadySatisfied,
+    Blocked,
+}
+
+impl From<PreviewAction> for StepAction {
+    fn from(action: PreviewAction) -> Self {
+        match action {
+            PreviewAction::Create => Self::Create,
+            PreviewAction::Update => Self::Update,
+            PreviewAction::AlreadySatisfied => Self::AlreadySatisfied,
+            PreviewAction::Blocked => Self::Blocked,
+        }
+    }
+}
+
+#[repr(C)]
+pub struct PreviewInfo {
+    object: PlanObject,
+    action: StepAction,
+    activation: bool,
+    requires_count: usize,
+    reason: Bytes,
+}
+
+/// # Safety
+/// A nonempty document must be readable for its length. Error, if supplied, is writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_preview(
+    document: Bytes,
+    error: *mut *mut c_char,
+) -> *mut FixturePreview {
+    let result = catch_unwind(|| {
+        let fixture: Rehearsal = serde_json::from_slice(unsafe { document.readable() }?)?;
+        let steps = preview_observed(fixture.manifest, fixture.observed)?
+            .into_iter()
+            .map(|step| PreviewEntry {
+                id: step.id,
+                requires: step.requires.into_iter().collect(),
+                activation: step.activation,
+                action: step.action.into(),
+                reason: step.reason,
+            })
+            .collect();
+        Ok(FixturePreview(steps))
+    });
+    unsafe { boxed_reply(result, "fixture preview failed", error) }
+}
+
+/// # Safety
+/// Preview is null or an owned live preview allocated by this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_preview_free(preview: *const FixturePreview) {
+    if !preview.is_null() {
+        drop(unsafe { Box::from_raw(preview.cast_mut()) });
+    }
+}
+
+/// # Safety
+/// Preview is null or live. A non-null output is writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_preview_count(
+    preview: *const FixturePreview,
+    output: *mut usize,
+) -> bool {
+    let Some(preview) = (unsafe { preview.as_ref() }) else {
+        return false;
+    };
+    unsafe { write_view(output, preview.0.len()) }
+}
+
+/// # Safety
+/// Preview is null or live. A non-null output is writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_preview_at(
+    preview: *const FixturePreview,
+    index: usize,
+    output: *mut PreviewInfo,
+) -> bool {
+    let Some(step) = (unsafe { preview.as_ref() }).and_then(|preview| preview.0.get(index)) else {
+        return false;
+    };
+    unsafe {
+        write_view(
+            output,
+            PreviewInfo {
+                object: (&step.id).into(),
+                action: step.action,
+                activation: step.activation,
+                requires_count: step.requires.len(),
+                reason: text(step.reason),
+            },
+        )
+    }
+}
+
+/// # Safety
+/// Preview is null or live. A non-null output is writable and disjoint.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_preview_dependency_at(
+    preview: *const FixturePreview,
+    index: usize,
+    dependency: usize,
+    output: *mut PlanObject,
+) -> bool {
+    let Some(object) = (unsafe { preview.as_ref() })
+        .and_then(|preview| preview.0.get(index))
+        .and_then(|step| step.requires.get(dependency))
+    else {
+        return false;
+    };
+    unsafe { write_view(output, object.into()) }
 }

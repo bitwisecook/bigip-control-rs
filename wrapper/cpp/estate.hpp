@@ -7,6 +7,21 @@
 
 namespace bigip {
 
+/** Proposed action from comparing desired and observed configuration. */
+enum class PreviewAction : std::uint32_t {
+    create = BIGIP_PREVIEW_CREATE, update = BIGIP_PREVIEW_UPDATE,
+    already_satisfied = BIGIP_PREVIEW_ALREADY_SATISFIED, blocked = BIGIP_PREVIEW_BLOCKED
+};
+
+/** Proposed estate step and the objects that must be ready first. */
+struct FixturePreviewStep {
+    PlanObject object; /**< Affected object. */
+    PreviewAction action; /**< Proposed operation. */
+    bool activation; /**< True when the object activates traffic. */
+    std::vector<PlanObject> prerequisites; /**< Dependency identities. */
+    std::string reason; /**< Explanation when the operation is blocked. */
+};
+
 /** A proposed change that cannot pass fixture preflight. */
 struct FixtureBlocker {
     std::optional<PlanObject> object; /**< Affected object, when identified. */
@@ -72,6 +87,35 @@ auto run_fixture(std::string_view document, const Result *(*run)(bigip_bytes, ch
     return std::unique_ptr<const Result, decltype(free)>(native, free);
 }
 
+}
+
+/**
+ * @anchor fixture_preview_cpp
+ * Compare the manifest and observations in a fixture document.
+ * See @ref cpp_estate_example for a complete program.
+ */
+inline std::vector<FixturePreviewStep> fixture_preview(std::string_view document) {
+    auto preview = detail::run_fixture(document, bigip_fixture_preview, bigip_fixture_preview_free);
+    std::size_t count{};
+    if (!bigip_fixture_preview_count(preview.get(), &count)) throw std::logic_error("Invalid estate preview");
+    std::vector<FixturePreviewStep> result;
+    result.reserve(count);
+    for (std::size_t index = 0; index < count; ++index) {
+        bigip_preview_step step{};
+        if (!bigip_fixture_preview_at(preview.get(), index, &step)) throw std::logic_error("Invalid estate preview step");
+        FixturePreviewStep value{detail::release_object(step.object), static_cast<PreviewAction>(step.action),
+                                 step.activation, {}, detail::release_text(step.reason)};
+        value.prerequisites.reserve(step.requires_count);
+        for (std::size_t dependency = 0; dependency < step.requires_count; ++dependency) {
+            bigip_plan_object object{};
+            if (!bigip_fixture_preview_dependency_at(preview.get(), index, dependency, &object)) {
+                throw std::logic_error("Invalid preview prerequisite");
+            }
+            value.prerequisites.push_back(detail::release_object(object));
+        }
+        result.push_back(std::move(value));
+    }
+    return result;
 }
 
 /**

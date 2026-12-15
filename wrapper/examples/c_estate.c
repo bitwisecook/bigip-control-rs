@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 static void check(bool success, const char *reason) {
     if (!success) {
@@ -43,11 +44,44 @@ static void fail(char *error) {
     exit(EXIT_FAILURE);
 }
 
+static void preview(bigip_bytes document) {
+    char *error = NULL;
+    const bigip_estate_preview *plan = bigip_fixture_preview(document, &error);
+    if (!plan) fail(error);
+    size_t count;
+    check(bigip_fixture_preview_count(plan, &count), "cannot read fixture preview");
+    const char *actions[] = {"invalid", "create", "update", "already_satisfied", "blocked"};
+    for (size_t index = 0; index < count; ++index) {
+        bigip_preview_step step;
+        check(bigip_fixture_preview_at(plan, index, &step), "cannot read preview step");
+        printf("preview %s %s ", actions[step.action], step.activation ? "activate" : "prepare");
+        object(step.object);
+        for (size_t offset = 0; offset < step.requires_count; ++offset) {
+            bigip_plan_object dependency;
+            check(bigip_fixture_preview_dependency_at(plan, index, offset, &dependency), "cannot read prerequisite");
+            fputs(" requires ", stdout);
+            object(dependency);
+        }
+        if (step.reason.length != 0) {
+            fputs(" reason ", stdout);
+            text(step.reason);
+        }
+        fputc('\n', stdout);
+    }
+    bigip_fixture_preview_free(plan);
+}
+
 int main(int argc, char **argv) {
-    check(argc == 2, "usage: c_estate CHECKOUT_FIXTURE.json");
+    const bool preview_only = argc == 3 && strcmp(argv[1], "--preview") == 0;
+    check(argc == 2 || preview_only, "usage: c_estate [--preview] CHECKOUT_FIXTURE.json");
     size_t size;
-    uint8_t *data = read_document(argv[1], &size);
+    uint8_t *data = read_document(argv[argc - 1], &size);
     bigip_bytes document = {data, size};
+    if (preview_only) {
+        preview(document);
+        free(data);
+        return EXIT_SUCCESS;
+    }
     char *error = NULL;
     const bigip_fixture_check *preflight = bigip_fixture_preflight(document, &error);
     if (!preflight) fail(error);

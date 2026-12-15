@@ -12,16 +12,14 @@
 //! # Ok::<(), serde_json::Error>(())
 //! ```
 
-use std::collections::BTreeMap;
-
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::{
     application::{Release, Stage},
     estate::{
-        Error as EstateError, Manifest, Plan,
-        fixture::{ObservedObject, Rehearsal},
+        Error as EstateError, Manifest,
+        fixture::{ObservedObject, Rehearsal, RehearsalError, preview_observed},
     },
     managed::{Address, Destination, MonitorPolicy},
     profile::{RecordOrder, ReplayScope, disassemble, parse_rule_timing, replay},
@@ -122,14 +120,14 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         }
         "estate_preview" => {
             let input: EstateInput = serde_json::from_value(input).map_err(invalid)?;
-            let plan = Plan::build(input.manifest).map_err(invalid)?;
-            let mut observed = BTreeMap::new();
-            for entry in input.observed {
-                if observed.insert(entry.id, entry.observation).is_some() {
-                    return Err(invalid("duplicate estate observation"));
+            let steps = preview_observed(input.manifest, input.observed).map_err(|error| {
+                if matches!(error, RehearsalError::Duplicate(_)) {
+                    invalid("duplicate estate observation")
+                } else {
+                    invalid(error)
                 }
-            }
-            serde_json::to_value(plan.preview(&observed)).map_err(invalid)
+            })?;
+            serde_json::to_value(steps).map_err(invalid)
         }
         #[cfg(not(target_family = "wasm"))]
         "managed_observe" => native::observe(input),
@@ -300,6 +298,20 @@ mod tests {
         assert!(matches!(dns.address, Address::Fqdn(_)));
         assert!(dns.route_domain.is_none() && dns.port.spelling.is_empty());
         assert!(Destination::parse("[invalid]:443").is_err());
+    }
+
+    #[test]
+    fn estate_preview_keeps_the_duplicate_observation_error() {
+        let fixture = include_str!("../../../docs/design/f5/examples/checkout-rehearsal.json");
+        let fixture: Value = serde_json::from_str(fixture).unwrap();
+        let duplicate = fixture["observed"][0].clone();
+        let input = json!({
+            "manifest": fixture["manifest"],
+            "observed": [duplicate, duplicate],
+        });
+        let error = invoke_value("estate_preview", input).unwrap_err();
+        assert_eq!(error.code, "invalid_request");
+        assert_eq!(error.message, "duplicate estate observation");
     }
 
     #[test]

@@ -125,8 +125,9 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 ![C rehearses LTM changes and compensation if DNS publication fails.](../examples/c-estate.svg)
 
 [Build and run the complete program](../../c-family-api/c_estate_example.html)
-with the checkout estate fixture. It prints preflight blockers, write
-receipts, final observations and any compensation still pending.
+with the checkout estate fixture. Pass `--preview` to print the proposed
+actions and their prerequisites. A rehearsal prints preflight blockers,
+write receipts, final observations and any compensation still pending.
 
 <!-- example: source wrapper/examples/c_estate.c -->
 

@@ -12,13 +12,28 @@ public class BigipEstate {
         return identity.authority() + " " + identity.name();
     }
 
+    private static void preview(byte[] fixture) {
+        for (var step : Estate.preview(fixture)) {
+            System.out.printf("preview %s %s %s", step.action().name().toLowerCase(Locale.ROOT),
+                step.activation() ? "activate" : "prepare", object(step.object()));
+            for (var dependency : step.prerequisites()) System.out.print(" requires " + object(dependency));
+            step.reason().ifPresent(reason -> System.out.print(" reason " + reason));
+            System.out.println();
+        }
+    }
+
     public static void main(String[] args) {
-        if (args.length != 1) {
-            System.err.println("usage: BigipEstate CHECKOUT_FIXTURE.json");
+        boolean previewOnly = args.length == 2 && args[0].equals("--preview");
+        if (args.length != 1 && !previewOnly) {
+            System.err.println("usage: BigipEstate [--preview] CHECKOUT_FIXTURE.json");
             System.exit(2);
         }
         try {
-            var fixture = Files.readAllBytes(Path.of(args[0]));
+            var fixture = Files.readAllBytes(Path.of(args[args.length - 1]));
+            if (previewOnly) {
+                preview(fixture);
+                return;
+            }
             var check = Estate.preflight(fixture);
             System.out.printf("blockers %d%n", check.blockers().size());
             for (var blocker : check.blockers()) {

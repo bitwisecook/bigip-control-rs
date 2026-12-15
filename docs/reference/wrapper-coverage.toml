@@ -826,6 +826,36 @@ site_diagram = ["wrapper/examples/java-estate.svg"]
 
 [[proof]]
 language = "c"
+items = ["operation:estate_preview"]
+symbol = "bigip_fixture_preview"
+manual = "c-family-api/bigip_8h.html#fixture_preview_c"
+example = "wrapper/examples/c_estate.c"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/c-estate.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_preview"]
+symbol = "bigip::fixture_preview"
+manual = "c-family-api/namespacebigip.html#fixture_preview_cpp"
+example = "wrapper/examples/cpp_estate.cpp"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/cpp-estate.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "java-api/org/tcllsp/bigip/Estate.html#preview(java.nio.file.Path)"
+example = "wrapper/examples/BigipEstate.java"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/java-estate.svg"]
+
+[[proof]]
+language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"
 manual = "c-family-api/c_endpoint_example.html"

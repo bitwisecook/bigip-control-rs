@@ -10,12 +10,28 @@ static std::ostream &operator<<(std::ostream &stream, const bigip::PlanObject &o
     return stream << object.authority << ' ' << object.name;
 }
 
+static void preview(std::string_view document) {
+    const char *actions[] = {"invalid", "create", "update", "already_satisfied", "blocked"};
+    for (const auto &step : bigip::fixture_preview(document)) {
+        std::cout << "preview " << actions[static_cast<std::uint32_t>(step.action)]
+                  << (step.activation ? " activate " : " prepare ") << step.object;
+        for (const auto &dependency : step.prerequisites) std::cout << " requires " << dependency;
+        if (!step.reason.empty()) std::cout << " reason " << step.reason;
+        std::cout << '\n';
+    }
+}
+
 int main(int argc, char **argv) {
     try {
-        if (argc != 2) throw std::invalid_argument("usage: cpp_estate CHECKOUT_FIXTURE.json");
-        std::ifstream source(argv[1], std::ios::binary);
+        const bool preview_only = argc == 3 && std::string_view(argv[1]) == "--preview";
+        if (argc != 2 && !preview_only) throw std::invalid_argument("usage: cpp_estate [--preview] CHECKOUT_FIXTURE.json");
+        std::ifstream source(argv[argc - 1], std::ios::binary);
         if (!source) throw std::runtime_error("cannot open fixture");
         const std::string document{std::istreambuf_iterator<char>(source), {}};
+        if (preview_only) {
+            preview(document);
+            return 0;
+        }
         const auto check = bigip::fixture_preflight(document);
         std::cout << "blockers " << check.blockers.size() << '\n';
         for (const auto &blocker : check.blockers) {

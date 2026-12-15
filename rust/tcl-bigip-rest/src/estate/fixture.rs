@@ -11,7 +11,7 @@ use crate::lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult
 
 use super::{
     Authority, Backend, Error, Journal, JournalStore, Manifest, Mode, Plan, PlanError, PlanStep,
-    VirtualTransaction,
+    PreviewStep, VirtualTransaction,
 };
 
 #[derive(Clone, Debug, Serialize)]
@@ -191,6 +191,29 @@ pub enum RehearsalError {
     OutsidePlan(Box<ObjectId>),
     #[error(transparent)]
     Transaction(#[from] Error),
+}
+
+/// Compare a desired estate to supplied observations without applying changes.
+///
+/// # Errors
+/// Rejects invalid plans and duplicate observations.
+pub fn preview_observed(
+    manifest: Manifest,
+    observations: Vec<ObservedObject>,
+) -> Result<Vec<PreviewStep>, RehearsalError> {
+    let plan = Plan::build(manifest)?;
+    let mut observed = BTreeMap::new();
+    for ObservedObject { id, observation } in observations {
+        match observed.entry(id) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(observation);
+            }
+            std::collections::btree_map::Entry::Occupied(slot) => {
+                return Err(RehearsalError::Duplicate(Box::new(slot.key().clone())));
+            }
+        }
+    }
+    Ok(plan.preview(&observed))
 }
 
 impl Rehearsal {

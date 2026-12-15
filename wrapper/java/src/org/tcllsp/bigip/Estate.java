@@ -15,6 +15,36 @@ import org.tcllsp.bigip.Application.ObjectIdentity;
 public final class Estate {
     private Estate() {}
 
+    /** Proposed change after comparing desired and observed configuration. */
+    public enum PreviewAction {
+        /** Create an absent object. */ CREATE,
+        /** Update an existing object. */ UPDATE,
+        /** No change is necessary. */ ALREADY_SATISFIED,
+        /** Preconditions for a safe change were not established. */ BLOCKED;
+
+        private static final PreviewAction[] BY_CODE = values();
+
+        private static PreviewAction fromNative(int code) {
+            if (code < 1 || code > BY_CODE.length) throw new IllegalStateException("Unknown preview action");
+            return BY_CODE[code - 1];
+        }
+    }
+
+    /**
+     * A proposed estate change in dependency order.
+     *
+     * @param object affected object
+     * @param action proposed operation
+     * @param activation whether the object activates traffic
+     * @param prerequisites identities of required objects
+     * @param reason explanation when the operation is blocked
+     */
+    public record PreviewStep(ObjectIdentity object, PreviewAction action, boolean activation,
+                              List<ObjectIdentity> prerequisites, Optional<String> reason) {
+        /** Create a step and copy its prerequisites. */
+        public PreviewStep { prerequisites = List.copyOf(prerequisites); }
+    }
+
     /**
      * A failed qualification, optionally tied to an object.
      *
@@ -112,6 +142,45 @@ public final class Estate {
     }
 
     /**
+     * Compare the saved observations to the desired estate.
+     *
+     * @param path path to the UTF-8 estate fixture
+     * @return the ordered create, update, satisfied or blocked steps
+     * @see #rehearse(Path) complete fixture example
+     * @throws IOException if the fixture cannot be read
+     * @throws IllegalArgumentException if the fixture is invalid
+     */
+    public static List<PreviewStep> preview(Path path) throws IOException {
+        return preview(Files.readAllBytes(path));
+    }
+
+    /**
+     * Compare the observations and desired estate in a UTF-8 fixture.
+     *
+     * @param document the encoded estate fixture
+     * @return the ordered preview steps
+     * @throws IllegalArgumentException if the fixture is invalid
+     */
+    public static List<PreviewStep> preview(byte[] document) {
+        long handle = Native.preview(Objects.requireNonNull(document));
+        try {
+            int count = Native.previewCount(handle);
+            var steps = new ArrayList<PreviewStep>(count);
+            for (int index = 0; index < count; index++) {
+                var step = Native.previewStep(handle, index);
+                var dependencies = new ArrayList<ObjectIdentity>(step.requiresCount());
+                for (int dependency = 0; dependency < step.requiresCount(); dependency++) {
+                    dependencies.add(Native.previewDependency(handle, index, dependency));
+                }
+                steps.add(new PreviewStep(step.object(), step.action(), step.activation(), dependencies, step.reason()));
+            }
+            return List.copyOf(steps);
+        } finally {
+            Native.freePreview(handle);
+        }
+    }
+
+    /**
      * Read a fixture and check forward changes and inverses without applying them.
      *
      * @param path path to the UTF-8 estate fixture
@@ -152,6 +221,7 @@ public final class Estate {
      *
      * <img src="../../../../wrapper/examples/java-estate.svg"
      *      alt="Java applies the LTM changes and compensates them when DNS publication is refused.">
+     * Pass {@code --preview} before the fixture path to list the proposed changes.
      * {@snippet file="BigipEstate.java"}
      *
      * @param path path to the UTF-8 estate fixture
@@ -186,11 +256,18 @@ public final class Estate {
         }
     }
 
+    private record StepInfo(ObjectIdentity object, PreviewAction action, boolean activation,
+                            int requiresCount, Optional<String> reason) {}
     private record Info(Mode mode, Optional<String> failure, int writes, int pending, int observations) {}
 
     private static final class Native {
         static { System.loadLibrary("bigip_control_jni"); }
 
+        private static native long preview(byte[] document);
+        private static native void freePreview(long preview);
+        private static native int previewCount(long preview);
+        private static native StepInfo previewStep(long preview, int index);
+        private static native ObjectIdentity previewDependency(long preview, int step, int index);
         private static native long check(byte[] document);
         private static native void freeCheck(long check);
         private static native int blockerCount(long check);
@@ -208,6 +285,10 @@ public final class Estate {
 
         private static Optional<String> optionalText(byte[] text) {
             return Optional.ofNullable(text).map(NativeText::decode);
+        }
+
+        private static StepInfo decodeStep(ObjectIdentity object, int action, boolean activation, int requires, byte[] reason) {
+            return new StepInfo(object, PreviewAction.fromNative(action), activation, requires, optionalText(reason));
         }
 
         private static Blocker decodeBlocker(ObjectIdentity object, byte[] reason) {
