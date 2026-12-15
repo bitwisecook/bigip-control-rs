@@ -927,3 +927,17 @@ symbol = "ReadSession.observe"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
 example = "wrapper/examples/BigipTmsh.java"
 test = "wrapper/java/test/TmshTest.java"
+
+[[unavailable]]
+language = "wasm"
+family = "iControl REST"
+reason = "The browser package has no direct appliance HTTPS driver."
+manual = "wasm-api/index.html#driver-availability"
+test = "wrapper/wasm/test/archive.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "tmsh"
+reason = "The browser package has no remote tmsh carrier."
+manual = "wasm-api/index.html#driver-availability"
+test = "wrapper/wasm/test/archive.mjs"

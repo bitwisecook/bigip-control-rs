@@ -12,11 +12,22 @@ assert.throws(() => new ArchiveReader(new Uint8Array(), "unknown"), /expected sc
 assert.throws(() => new ArchiveReader(Uint8Array.of(255), "scf"), /UTF-8/);
 const encryptedHeader = new TextEncoder().encode("-----BEGIN PGP MESSAGE-----");
 assert.throws(() => new ArchiveReader(encryptedHeader, "ucs"), /decrypted UCS/);
+const client = createBrowserClient(invoke);
+assert.deepEqual(client.driverCapabilities, {
+  archive: "read-only", rest: "native-host-required", tmsh: "native-host-required",
+});
+assert.equal(Object.isFrozen(client.driverCapabilities), true);
+assert.equal("rest" in client, false);
+assert.equal("ssh" in client, false);
+assert.equal("tmsh" in client, false);
+assert.throws(() => client.estate({}, { drivers: {} }), /offline fixture/);
+
 const bytes = readFileSync(path);
 const reader = new ArchiveReader(bytes, format);
 bytes.fill(0);
 try {
-  const snapshot = createBrowserClient(invoke).archive(reader);
+  const snapshot = client.archive(reader);
+  assert.throws(() => snapshot.route("/mgmt/tm/ltm/virtual"), /direct REST/);
   const virtual = snapshot.virtualServer("/Tenant/App/checkout");
   console.log(String(virtual.destination));
   const pool = virtual.pool;

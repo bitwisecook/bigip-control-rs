@@ -27,6 +27,19 @@ The module uses the [shared operation table](../README.md#requests-and-responses
 It runs on in-memory data. Build API documentation with
 `cargo doc --manifest-path wrapper/wasm/Cargo.toml --target wasm32-unknown-unknown --no-deps`.
 
+## Driver availability
+
+Read `client.driverCapabilities` after initialising the browser module.
+The archive driver accepts saved configuration bytes in read-only mode.
+Direct iControl REST requests and remote tmsh commands require a native
+host. Use a native binding for those connections. Estate operations in
+the browser run on caller-supplied fixtures.
+
+Use the following module as an entry point in your browser bundler.
+It renders the driver availability on the page.
+
+<!-- example: source wrapper/examples/wasm/drivers.mjs -->
+
 ## Read a topology snapshot
 
 This example accepts a browser `File` containing an SCF, UCS or QKView and

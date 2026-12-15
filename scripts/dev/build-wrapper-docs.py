@@ -65,6 +65,7 @@ EXAMPLE_FILES = {
              "wrapper/examples/ruby_archive.rb", "wrapper/examples/ruby_tmsh.rb",
              "wrapper/examples/archive-objects.scf"),
     "wasm": ("wrapper/examples/wasm/endpoint.mjs", "wrapper/examples/wasm/archive.mjs",
+             "wrapper/examples/wasm/drivers.mjs",
              "wrapper/examples/archive-objects.scf"),
     "javascript": ("wrapper/examples/javascript_endpoint.mjs", "wrapper/examples/javascript_monitor_policy.mjs",
                    "wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg",
@@ -491,6 +492,13 @@ def build_inventory(out, rustdoc_json):
              "<table><thead><tr><th>Family</th><th>Driver support</th><th>Items</th></tr></thead><tbody>")
     for (family, driver), count in sorted(availability.items()):
         body += f"<tr><td>{escape(family)}</td><td>{escape(driver)}</td><td>{count}</td></tr>"
+    body += ('</tbody></table><h2 id="unavailable-drivers">Unavailable drivers by language</h2>'
+             '<p>The coverage counts above include only executable operations.</p>')
+    body += "<table><thead><tr><th>Language</th><th>Driver family</th><th>Items</th><th>Availability</th></tr></thead><tbody>"
+    for entry in data["unavailable"]:
+        manual = escape("../" + entry["manual"], quote=True)
+        body += (f"<tr><td>{escape(entry['language'])}</td><td>{escape(entry['family'])}</td>"
+                 f"<td>{entry['items']}</td><td><a href=\"{manual}\">{escape(entry['reason'])}</a></td></tr>")
     body += "</tbody></table><h2>Verified native references</h2>"
     body += "<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th></tr></thead><tbody>"
     for language, records in data["covered"].items():

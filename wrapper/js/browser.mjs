@@ -2,6 +2,12 @@
 
 import { ManagementClient } from "./management.mjs";
 
+const driverCapabilities = Object.freeze({
+  archive: "read-only",
+  rest: "native-host-required",
+  tmsh: "native-host-required",
+});
+
 /** Rejection from the browser's offline binding. */
 export class BrowserBindingError extends Error {
   /** @param {string} code Protocol error code. @param {string} message Diagnostic. */
@@ -28,6 +34,7 @@ export function createBrowserClient(invoke) {
     return response.result;
   });
   return Object.freeze({
+    driverCapabilities,
     endpoint: client.endpoint.bind(client),
     endpoints: client.endpoints.bind(client),
     monitorPolicy: client.monitorPolicy.bind(client),

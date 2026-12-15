@@ -130,6 +130,42 @@ def inventory(rustdoc, settings):
     return dict(sorted(items.items()))
 
 
+def check_source(path, label):
+    source = (ROOT / path).resolve()
+    if not source.is_relative_to(ROOT) or not source.is_file():
+        raise ValueError(f"missing {label}: {path}")
+
+
+def check_manual(manual, site):
+    if not manual:
+        raise ValueError("missing native reference")
+    if site is not None:
+        path, _, anchor = manual.partition("#")
+        document = (site / path).resolve()
+        if (not document.is_relative_to(site.resolve()) or not document.is_file()
+                or (anchor and f'id="{anchor}"' not in document.read_text())):
+            raise ValueError(f"missing rendered reference: {manual}")
+
+
+def audit_unavailable(items, covered, settings, site):
+    families = Counter(item["family"] for item in items.values())
+    unavailable = {}
+    for entry in settings.get("unavailable", ()):
+        language = entry["language"]
+        family = entry["family"]
+        if language not in covered or family not in families or not entry["reason"].strip():
+            raise ValueError(f"invalid driver availability record: {entry}")
+        key = (language, family)
+        if key in unavailable:
+            raise ValueError(f"duplicate driver availability record: {key}")
+        if any(items[item]["family"] == family for item in covered[language]):
+            raise ValueError(f"unavailable driver overlaps covered items: {key}")
+        check_source(entry["test"], f"{language} availability test")
+        check_manual(entry["manual"], site)
+        unavailable[key] = {**entry, "items": families[family]}
+    return list(unavailable.values())
+
+
 def audit(rustdoc, settings, site=None):
     items = inventory(rustdoc, settings)
     languages = settings["languages"]
@@ -139,9 +175,7 @@ def audit(rustdoc, settings, site=None):
         if language not in covered:
             raise ValueError(f"unknown language: {language}")
         for key in ("example", "test"):
-            path = (ROOT / record[key]).resolve()
-            if not path.is_relative_to(ROOT) or not path.is_file():
-                raise ValueError(f"missing {language} {key}: {record[key]}")
+            check_source(record[key], f"{language} {key}")
         if record.get("scenario") in {"multi-device", "stateful"} and not (
             record.get("diagram") or record.get("site_diagram")
         ):
@@ -149,13 +183,10 @@ def audit(rustdoc, settings, site=None):
         for diagram in record.get("diagram", ()):
             if not (ROOT / diagram).is_file():
                 raise ValueError(f"missing diagram: {diagram}")
-        if not record["symbol"] or not record["manual"]:
-            raise ValueError(f"missing native reference: {record}")
+        if not record["symbol"]:
+            raise ValueError(f"missing native member: {record}")
+        check_manual(record["manual"], site)
         if site is not None:
-            path, _, anchor = record["manual"].partition("#")
-            document = site / path
-            if not document.is_file() or (anchor and f'id="{anchor}"' not in document.read_text()):
-                raise ValueError(f"missing rendered reference: {record['manual']}")
             for diagram in record.get("site_diagram", ()):
                 rendered = (site / diagram).resolve()
                 if not rendered.is_relative_to(site.resolve()) or not rendered.is_file():
@@ -178,6 +209,7 @@ def audit(rustdoc, settings, site=None):
         "items": items,
         "languages": languages,
         "covered": covered,
+        "unavailable": audit_unavailable(items, covered, settings, site),
     }
 
 
@@ -204,6 +236,8 @@ def main():
     for language, covered in result["covered"].items():
         print(f"{language}: {len(covered)} of {total} native coverage records")
         incomplete |= len(covered) != total
+    for entry in result["unavailable"]:
+        print(f"{entry['language']} {entry['family']}: {entry['items']} unavailable ({entry['reason']})")
     if args.require_complete and incomplete:
         raise SystemExit(1)
 

@@ -18,9 +18,22 @@ export interface BrowserArchive extends Omit<Adaptor, "driver" | "route"> {
   readonly driver: BrowserArchiveReader;
 }
 
+/** Availability of management drivers in the browser package. */
+export interface BrowserDriverCapabilities {
+  /** Read an SCF, decrypted UCS or QKView from bytes. */
+  readonly archive: "read-only";
+  /** Direct iControl REST connections require a native host. */
+  readonly rest: "native-host-required";
+  /** Remote tmsh commands require a native host. */
+  readonly tmsh: "native-host-required";
+}
+
 /** Capabilities available without an appliance connection. */
 export interface BrowserClient extends Pick<ManagementClient,
   "endpoints" | "monitorPolicy" | "planRelease" | "replay" | "disassemble"> {
+  /** Availability of the archive and remote management drivers. */
+  readonly driverCapabilities: BrowserDriverCapabilities;
+
   /** Parse an endpoint using the embedded BIG-IP parser. */
   endpoint(source: string): Endpoint;
 

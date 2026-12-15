@@ -107,6 +107,10 @@ test("the browser surface unwraps results and rejects a connected estate before 
     }
     return JSON.stringify({ version: 1, result: { mode: "all_of", monitors: ["/Common/tcp"] } });
   });
+  assert.deepEqual(browser.driverCapabilities, {
+    archive: "read-only", rest: "native-host-required", tmsh: "native-host-required",
+  });
+  assert.equal(Object.isFrozen(browser.driverCapabilities), true);
   assert.equal(browser.monitorPolicy("/Common/tcp").monitors[0].name, "tcp");
   assert.throws(() => browser.monitorPolicy("bad"), error => error instanceof BrowserBindingError && error.code === "invalid_request");
   assert.throws(() => browser.estate({}, { drivers: { east: {} } }), TypeError);
