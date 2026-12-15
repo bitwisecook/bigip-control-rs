@@ -45,6 +45,11 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 	if err != nil || policy.Mode != "all_of" || len(policy.Monitors) != 1 {
 		t.Fatalf("monitor policy = %+v, %v", policy, err)
 	}
+	quorum, err := client.ParseMonitorPolicy(ctx, "min 1 of { /Common/Checkout/tcp /Common/https }")
+	if err != nil || quorum.Mode != "at_least" || quorum.Minimum != 1 || len(quorum.Monitors) != 2 ||
+		quorum.Monitors[0] != "/Common/Checkout/tcp" || quorum.Monitors[1] != "/Common/https" {
+		t.Fatalf("quorum monitor policy = %+v, %v", quorum, err)
+	}
 
 	var input EstateInput
 	if err := json.Unmarshal(read("docs/design/f5/examples/checkout-estate.json"), &input); err != nil {

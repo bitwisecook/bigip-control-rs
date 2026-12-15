@@ -83,3 +83,11 @@ The generic Invoke method accepts the input shapes in the parent README. Pass a 
 Use `go doc -all` for type fields and enum constants, or read the
 [planning types](../go/planning.go) and [profiling types](../go/profiling.go).
 Counters are `uint64`; nullable counters and source ranges use pointers.
+
+## Read a pool monitor policy
+
+With `bigip-control-bridge` on PATH, run `go run ./monitor` from
+`wrapper/examples/go`. Supply a quoted tmsh monitor expression as the
+first argument to inspect your own policy.
+
+<!-- example: source wrapper/examples/go/monitor/main.go -->

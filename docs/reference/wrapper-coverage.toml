@@ -48,6 +48,30 @@ example = "wrapper/examples/tcl_rollout.tcl"
 test = "scripts/dev/test-tcl-binding.tcl"
 
 [[proof]]
+language = "go"
+items = ["operation:monitor_policy"]
+symbol = "Client.ParseMonitorPolicy"
+manual = "go-api/Client.html#ParseMonitorPolicy"
+example = "wrapper/examples/go/monitor/main.go"
+test = "wrapper/go/operations_test.go"
+
+[[proof]]
+language = "python"
+items = ["operation:monitor_policy"]
+symbol = "f5orchestrator.adaptor.parse_monitor_policy"
+manual = "python-api/api/f5orchestrator.adaptor.parse_monitor_policy.html#f5orchestrator.adaptor.parse_monitor_policy"
+example = "wrapper/examples/python_monitor_policy.py"
+test = "wrapper/python/tests/test_slice.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:monitor_policy"]
+symbol = "Adaptor.parse_monitor_policy"
+manual = "tcl-api/Adaptor.html#parse_monitor_policy"
+example = "wrapper/examples/tcl_monitor_policy.tcl"
+test = "scripts/dev/test-tcl-binding.tcl"
+
+[[proof]]
 language = "ruby"
 items = ["operation:endpoint_parse"]
 symbol = "BigIP::Client#endpoint"

@@ -11,6 +11,14 @@ The package loads a C extension for the interpreter's Tcl stubs ABI.
 TclOO objects call the Rust library in-process and synchronously.
 [Build and install](../../docs/build-wrappers.md#build-the-native-tcl-package)
 
+## Read a pool monitor policy
+
+Run `tclsh wrapper/examples/tcl_monitor_policy.tcl dist/tcl wrapper/examples/checkout.scf`
+from the checkout. Supply a quoted tmsh monitor expression as a third
+argument to inspect your own policy.
+
+<!-- example: source wrapper/examples/tcl_monitor_policy.tcl -->
+
 ```tcl
 package require bigip::binding 2.0
 

@@ -115,6 +115,16 @@ Managed adaptor and objects
    f5orchestrator.adaptor.MonitorPolicy
    f5orchestrator.adaptor.parse_monitor_policy
 
+Parse a pool monitor policy
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With the Python package installed, run
+``python wrapper/examples/python_monitor_policy.py``. Pass a quoted tmsh
+monitor expression as the first argument to inspect your own policy.
+
+.. literalinclude:: examples/python_monitor_policy.py
+   :language: python
+
 iControl REST client
 ~~~~~~~~~~~~~~~~~~~~
 

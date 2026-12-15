@@ -48,6 +48,16 @@ ltm virtual /Common/unset {
 
 
 class AdaptorTests(unittest.TestCase):
+    def test_parse_monitor_policy(self) -> None:
+        policy = adaptor.parse_monitor_policy("min 1 of { /Common/Checkout/tcp /Common/https }")
+        self.assertEqual(policy.mode, "at_least")
+        self.assertEqual(policy.minimum, 1)
+        self.assertEqual(policy.monitors, ("/Common/Checkout/tcp", "/Common/https"))
+        inherited = adaptor.parse_monitor_policy("default")
+        self.assertEqual(inherited.mode, "inherit")
+        self.assertIsNone(inherited.minimum)
+        self.assertEqual(inherited.monitors, ())
+
     def test_scf_driver_projects_a_native_endpoint_and_preserves_unknown(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "snapshot.scf"

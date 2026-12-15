@@ -30,6 +30,10 @@ These methods return TclOO handles. Methods [method profile],
 [method dns_server_virtual], [method firewall_policy] and [method waf_policy]
 expose identities for planning and diagnostics. Pass an ObjectId to
 [method resolve] to recover its handle on the same authority.
+[def {Parse a monitor expression}]
+The adaptor's [method parse_monitor_policy] [arg expression] returns an
+owned MonitorPolicy. Read [method mode], [method minimum] and [method monitors]
+for the selection mode, quorum and qualified monitor paths.
 [def {Identity and containment}]
 Each managed handle has [method id], [method name], [method path],
 [method partition] and [method folder]. A folder provides [method path],

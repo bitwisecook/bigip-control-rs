@@ -34,7 +34,7 @@ for language in "$@"; do
             "$scratch/client" "${requests[@]}"
             ;;
         go)
-            (cd wrapper/go && go test ./... >&2)
+            (cd wrapper/go && BIGIP_TEST_BRIDGE="$(command -v bigip-control-bridge)" go test ./... >&2)
             (cd "$examples/go" && go run . "${requests[@]}")
             ;;
         java)

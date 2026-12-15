@@ -81,6 +81,11 @@ set policy [$adaptor monitor_policy /Common/tcp]
 if {[dict get $policy mode] ne "all_of" || [dict get $policy monitors] ne "/Common/tcp"} {
     error "unexpected monitor policy: $policy"
 }
+set quorum [$adaptor parse_monitor_policy {min 1 of { /Common/Checkout/tcp /Common/https }}]
+if {[$quorum mode] ne "at_least" || [$quorum minimum] != 1 ||
+    [$quorum monitors] ne {/Common/Checkout/tcp /Common/https}} {
+    error "unexpected typed monitor policy: [$quorum to_dict]"
+}
 
 set estate [::json::json2dict [fixture docs/design/f5/examples/checkout-estate.json]]
 dict set estate manifest [prepare_manifest [dict get $estate manifest]]
