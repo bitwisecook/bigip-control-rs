@@ -292,6 +292,8 @@ def ruby_package(package, scratch, env):
     installed = dict(env, GEM_HOME=str(home), GEM_PATH=str(home))
     assert_response(run("ruby", "-e", code, capture=True, input=REQUEST, env=installed))
     run("ruby", WRAPPER / "ruby/test/types_test.rb", env=installed)
+    run("ruby", WRAPPER / "ruby/test/estate_test.rb",
+        ROOT / "docs/design/f5/examples/checkout-rehearsal.json", env=installed)
 
 
 def tcl_package(package, scratch, env):

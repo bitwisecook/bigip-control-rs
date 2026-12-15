@@ -26,3 +26,15 @@ Render this guide and the API documentation using
 - [BigIP::BindingError](ruby/binding-error.md)
 
 [Operations and error codes](protocol/README.md)
+
+## Rehearse a failed DNS publication
+
+![Ruby estate fixture applying LTM and DNS changes, then compensating in reverse order when publication is refused.](../examples/ruby-estate.svg)
+
+Install the gem, put the bridge on PATH and run from the checkout.
+
+```sh
+ruby wrapper/examples/ruby_estate.rb docs/design/f5/examples/checkout-rehearsal.json rollback
+```
+
+<!-- example: source wrapper/examples/ruby_estate.rb -->

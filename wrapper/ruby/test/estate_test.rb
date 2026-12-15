@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+
+require "bigip"
+require "tempfile"
+
+path = ARGV.fetch(0)
+client = BigIP::Client.new
+estate = client.estate_fixture(path)
+raise "valid fixture blocked" unless estate.check.ready? && estate.check.blockers.empty?
+deployed = estate.deploy
+raise "publication did not complete" unless deployed.mode == :complete && deployed.pending.empty?
+raise "publication order wrong" unless deployed.writes.last.object.kind == :wide_ip
+
+rejected = client.estate_fixture(path, reject_publication: true).rehearse
+raise "expected a complete rollback" unless rejected.mode == :rolled_back && rejected.pending.empty? && rejected.failure
+forward = rejected.writes.select { |write| write.applied? && !write.restoring? }
+restored = rejected.writes.select(&:restoring?)
+raise "compensation order wrong" unless restored.map(&:object) == forward.reverse.map(&:object)
+raise "rollback did not restore absence" unless rejected.observed.all? { |item| item.state == :versioned_absent }
+
+Tempfile.create(["unknown-estate", ".json"]) do |fixture|
+  document = JSON.parse(File.read(path))
+  document["observed"] = []
+  fixture.write(JSON.generate(document))
+  fixture.flush
+  check = client.estate_fixture(fixture.path).check
+  raise "unknown baselines passed preflight" if check.ready? || check.blockers.empty?
+end

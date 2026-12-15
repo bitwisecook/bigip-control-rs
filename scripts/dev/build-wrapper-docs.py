@@ -52,7 +52,8 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
-    "ruby": ("wrapper/examples/ruby_endpoint.rb", "wrapper/examples/ruby_monitor_policy.rb"),
+    "ruby": ("wrapper/examples/ruby_endpoint.rb", "wrapper/examples/ruby_monitor_policy.rb",
+             "wrapper/examples/ruby_estate.rb", "wrapper/examples/ruby-estate.svg"),
     "wasm": ("wrapper/examples/wasm/endpoint.mjs",),
     "javascript": ("wrapper/examples/javascript_endpoint.mjs", "wrapper/examples/javascript_monitor_policy.mjs",
                    "wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg"),

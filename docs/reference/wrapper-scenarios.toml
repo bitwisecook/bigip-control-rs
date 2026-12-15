@@ -30,3 +30,6 @@ image = "wrapper/examples/go-estate.svg"
 [checkout.examples.tcl]
 caption = "Tcl · check_deployment and deploy on an Estate with a FixtureBackend"
 image = "wrapper/examples/tcl-estate.svg"
+[checkout.examples.ruby]
+caption = "Ruby · EstateFixture#check, #deploy and #rehearse"
+image = "wrapper/examples/ruby-estate.svg"

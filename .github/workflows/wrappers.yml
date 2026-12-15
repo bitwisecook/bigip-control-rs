@@ -80,12 +80,18 @@ jobs:
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: '2.7'
-      - name: Check Ruby endpoint types on the supported minimum
-        run: PATH="$CARGO_TARGET_DIR/debug:$PATH" ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
+      - name: Check the Ruby binding on the supported minimum
+        run: |
+          export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: '3.4'
-      - name: Check Ruby endpoint types on Ruby 3
-        run: PATH="$CARGO_TARGET_DIR/debug:$PATH" ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
+      - name: Check the Ruby binding on Ruby 3
+        run: |
+          export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
+          ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
       - name: Check wrapper protocol parity
         run: bash scripts/dev/test-bindings.sh

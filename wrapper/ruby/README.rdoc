@@ -46,5 +46,27 @@ expression as the first argument to inspect your own policy.
 BigIP::Client#monitor_policy returns a BigIP::MonitorPolicy. Its explicit
 monitors are BigIP::ObjectPath values in the original order.
 
+== Rehearse a failed DNS publication
+
+Put the bridge on PATH and run this program from the checkout. The fixture
+refuses publication at the DNS authority after the LTM changes.
+
+  require "bigip"
+
+  client = BigIP::Client.new
+  estate = client.estate_fixture("docs/design/f5/examples/checkout-rehearsal.json",
+                                 reject_publication: true)
+  check = estate.check
+  abort check.blockers.map(&:reason).join("\n") unless check.ready?
+  outcome = estate.rehearse
+  puts outcome.mode
+  outcome.writes.each do |receipt|
+    puts [receipt.object.authority, receipt.object.name, receipt.restoring?].inspect
+  end
+
+The {Ruby estate diagram}[../wrapper/examples/ruby-estate.svg] shows the
+compensation order. Use BigIP::EstateFixture#deploy to apply the fixture
+without injecting a publication refusal.
+
 Render this guide and the API documentation using
 <tt>rdoc README.rdoc lib</tt>. See the parent README for operations.

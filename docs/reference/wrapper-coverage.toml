@@ -136,6 +136,36 @@ example = "wrapper/examples/typescript_endpoint.mts"
 test = "wrapper/js/management.types.mts"
 
 [[proof]]
+language = "ruby"
+items = ["operation:estate_check_fixture"]
+symbol = "BigIP::EstateFixture#check"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-check"
+example = "wrapper/examples/ruby_estate.rb"
+test = "wrapper/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/ruby-estate.svg"]
+
+[[proof]]
+language = "ruby"
+items = ["operation:estate_deploy_fixture"]
+symbol = "BigIP::EstateFixture#deploy"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-deploy"
+example = "wrapper/examples/ruby_estate.rb"
+test = "wrapper/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/ruby-estate.svg"]
+
+[[proof]]
+language = "ruby"
+items = ["operation:estate_rehearse"]
+symbol = "BigIP::EstateFixture#rehearse"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-rehearse"
+example = "wrapper/examples/ruby_estate.rb"
+test = "wrapper/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/ruby-estate.svg"]
+
+[[proof]]
 language = "python"
 items = ["operation:estate_deploy_fixture"]
 symbol = "f5orchestrator.estate.deploy"
