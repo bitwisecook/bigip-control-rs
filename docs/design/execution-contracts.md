@@ -4,6 +4,68 @@
 
 A customer can plug in a queue by implementing one publish operation and connecting a consumer to the worker entry point. The orchestrator records the next authorised operation durably. A queue delivers a reference to it. The worker claims the reference, performs the scoped operation and records the result. The host can poll or receive a wake-up. A broker acknowledgement proves delivery only.
 
+## Separate orchestrator and agent processes
+
+The customer runs an orchestrator service and any number of agents. The service can operate entirely from intent, policy, inventory and returned evidence. Only agents need network paths and credentials for the appliances they manage. An agent embeds the chosen managed adapters, drivers and transports. The agent may be a long-running process, a job handler in an existing worker, or a local service invoked by that handler.
+
+```mermaid
+sequenceDiagram
+    participant O as Orchestrator and relay
+    participant L as Execution ledger
+    participant Q as Customer work queue
+    participant A as Site agent
+    participant B as BIG-IP
+    participant F as Feedback receiver
+    O->>L: Commit authorised intent and outbox record
+    O->>Q: Publish work reference
+    Q->>A: Deliver work reference
+    A->>L: Claim and resolve the scoped request
+    L-->>A: Grant, target binding and operation
+    A-->>F: Progress or readiness evidence
+    opt Qualified mutation
+        A->>L: Record attempt and consume submit permit
+        L-->>A: Authorisation for this attempt
+    end
+    A->>B: Execute through local adapter and driver
+    B-->>A: Observation or receipt
+    A->>F: Submit correlated result
+    F->>L: Persist result and wake-up
+    F-->>A: Confirm durable receipt
+    A-->>Q: Acknowledge where supported
+    O->>L: Read result and decide next action
+```
+
+The diagram shows logical exchanges. The ledger can be a service owned by the orchestrator. A remote agent needs only the public worker protocol. It never needs direct database access or the entire deployment plan. The feedback receiver can run separately and continue accepting results while the planner restarts.
+
+### Agent protocol
+
+| Message or operation | Direction | Required information and effect |
+|---|---|---|
+| `advertise` / `heartbeat` | Agent to registry | Agent and process incarnation IDs, supported schema and operation versions, reachable scopes, driver capabilities, available slots, health and expiry. Static registration also works. |
+| `work_available` | Relay to eligible agent pool | Opaque reference and configured route. One eligible consumer claims a work item. Per-peer operations have distinct work IDs. |
+| `claim` / `renew` / `begin_submit` | Agent to ledger and back | Correlated command and decision bound to the authenticated agent incarnation, work ID, request ID, expiry and epoch. Use the same admission checks for local calls and remote messages. |
+| `progress` | Agent to feedback receiver | Work ID, agent incarnation, claim epoch, monotonic sequence, phase, timestamp and optional evidence reference. Progress may be coalesced. It cannot fulfil a gate or extend a lease. |
+| `work_result` / `result_stored` | Agent to feedback receiver and back | Immutable terminal outcome for this work, then durable acceptance or a duplicate, stale or conflict disposition. Retry the identical result on lost confirmation. |
+| `cancel_requested` | Coordinator to agent | Advisory wake-up to refresh the ledger. Revocation of unstarted work is durable. A consumed permit requires inspection even after cancellation. |
+
+Use the authenticated agent identity and the administrative route allowlist to restrict eligible authorities. An advertisement narrows the allowed target set. It cannot expand it. Bind each target to an allowed agent pool, operation schema, adapter version and compatible driver profile. Choose one eligible agent per work item. Give separate backlogs and quotas to latency-sensitive verification, long-running collection and bulk deployment where needed. On shutdown stop claiming, finish or report active work and let the ledger recover unfinished attempts. A lost heartbeat removes the agent from new scheduling decisions.
+
+### Feedback and coordination options
+
+- **Connected agents** can call a scoped ledger endpoint for grants and results. The work queue carries invitations. A durable result commit wakes the orchestrator, with periodic scans as a fallback.
+- **Messaging-only agents** can carry the same control requests, grants and results over separate request and reply destinations. A coordinator-side service serialises claims against the ledger. Use an authenticated control channel for protected operation data. Keep credentials at the agent. Correlate replies by request ID and issuing process incarnation. Duplicate grants cannot mint another permit. An agent that restarts or loses its submit decision asks for inspection before any further mutation.
+- **Intermittent connectivity** requires a durable local result outbox or a confirmed durable reply channel. Persist the original outcome and resend until accepted. If the agent cannot reach the authority that grants execution rights, defer new mutations. A local timeout or disconnected session cannot establish a remote outcome.
+
+Providers can implement the messaging ports in another language. Map `WorkConsumer.receive` to an envelope and an opaque delivery handle, `settle` to the available completion mechanisms, and `FeedbackSink.report` to durable result submission. Broker handles are local to the consumer. Persist domain IDs independently. A customer can replace either channel without changing the state machine.
+
+| Customer integration | Suggested mapping | Recovery responsibility |
+|---|---|---|
+| Resque | A registered job class takes the JSON-compatible work reference as its argument. Its handler invokes the local agent. Report through the ledger endpoint or a separate result job. | Treat a job retry as a fresh delivery of the same ID. A lost or failed job is recovered from outstanding ledger work. [Resque job format](https://github.com/resque/resque#persistence) |
+| RabbitMQ | Route work to agent pools by destination. Use publisher confirms with routing checks and manual consumer acknowledgements. Provide a separate result route or endpoint. | Confirm and deduplicate each direction independently. A publisher confirm cannot prove agent completion. [RabbitMQ acknowledgement semantics](https://www.rabbitmq.com/docs/confirms) |
+| ZeroMQ | Use a routed request/reply pattern with explicit correlation, readiness, bounded in-flight requests and heartbeat timeouts. | Keep authoritative pending work in the ledger. Reconnect and re-offer unresolved references. Persist results until confirmed. [ZeroMQ reliability patterns](https://zguide.zeromq.org/docs/chapter4/) |
+
+These are mappings for external integrations. Broker clients, agent daemons, deployment manifests and queue-specific settings belong to the host. Require an adapter to declare whether it supports acknowledgements, delayed redelivery, durable handoff and bounded intake. For a destructive receive, rely on the outstanding-work scan to recover a crash after delivery. For a transient channel, local send completion is only a delivery hint.
+
 ## Public ports
 
 These signatures specify responsibilities and outcomes, independent of SDK or broker. Implementations support explicit deadlines, cancellation and bounded pages. Native asynchronous adapters may expose futures. Use owned, versioned values at process boundaries. Borrowed Rust values such as `CheckedChange<'_>` are reconstructed inside the worker.
@@ -147,4 +209,6 @@ Run the same scenarios against the direct worker, a deliberately disorderly test
 | Shared egress at capacity, missing inventory, borrowed resource mismatch | Block affected work. No mutation of static, borrowed or unowned resources. |
 | Journal upgrade, key failure, restart during rollback | Retain claims, before-images, outcomes and failure cause. Incompatible state issues no new work. |
 | Slow downstream queue or unavailable region | Bounded memory and concurrency, visible backpressure, independent projects progress, cross-region barriers hold. |
+| Agent restarts under the same name, result acknowledgement is lost, or feedback arrives before a progress update | Reject stale incarnation grants, deduplicate results and preserve terminal state. Repeat with direct ledger calls and messaging-only control. |
+| Queue drops a received job or discards messages during reconnection | The outstanding-work scan re-offers the original reference. An already consumed permit leads to inspection. |
 | Controller replay, provider timeout, repeated automation run | Same deployment and run for the same submission. Settled matching state yields no additional changes. |

@@ -14,6 +14,7 @@ This proposal describes a target Cargo workspace. The implementation at baseline
 | A resource kind, a placement algorithm, or how traffic shifts | [Resource adapter, estate or release planner extension](planning.md#rules-and-planner-extensions) |
 | A protocol, command carrier, or a particular device's access method | [Driver or transport registration](#registration-and-capability-selection) |
 | Local execution, queue or database | [Execution adapter](execution-contracts.md#adapter-implementation-guide) |
+| Separate orchestrator and site agents, with Resque, RabbitMQ or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
 | Kubernetes, OpenTofu, Terraform, Ansible or a portal | [External host](reconciliation.md#external-controller-integration) |
 
 ## Composition
