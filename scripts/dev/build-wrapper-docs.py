@@ -53,7 +53,8 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
-    "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs", "rust/tcl-bigip-rest/examples/layers.rs"),
+    "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs",
+             "rust/tcl-bigip-rest/examples/destination.rs", "rust/tcl-bigip-rest/examples/layers.rs"),
     "ruby": ("wrapper/examples/ruby_endpoint.rb", "wrapper/examples/ruby_monitor_policy.rb",
              "wrapper/examples/ruby_estate.rb", "wrapper/examples/ruby-estate.svg"),
     "wasm": ("wrapper/examples/wasm/endpoint.mjs",),
@@ -470,7 +471,7 @@ def build_inventory(out, rustdoc_json):
                            if "driver" in item)
     body += ("<h2>Driver availability</h2>"
              "<p>Inspection covers the REST exchange; typed response shapes are audited separately. "
-             "Catalogue-only items have no supported operation through the driver. "
+             "Catalogue-only items have no generic invocation in this catalogue interface. "
              "Archive fields depend on the contents of the snapshot.</p>"
              "<table><thead><tr><th>Family</th><th>Driver support</th><th>Items</th></tr></thead><tbody>")
     for (family, driver), count in sorted(availability.items()):

@@ -334,3 +334,11 @@ symbol = "Endpoint.parse"
 manual = "java-api/org/tcllsp/bigip/Endpoint.html#parse(java.lang.String)"
 example = "wrapper/examples/BigipEndpoint.java"
 test = "wrapper/java/test/EndpointTest.java"
+
+[[proof]]
+language = "rust"
+items = ["operation:endpoint_parse"]
+symbol = "Destination::parse"
+manual = "rustdoc/tcl_bigip_rest/managed/struct.Destination.html#method.parse"
+example = "rust/tcl-bigip-rest/examples/destination.rs"
+test = "rust/tcl-bigip-rest/src/bindings.rs"

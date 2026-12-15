@@ -16,7 +16,6 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use tcl_bigip::value::{Address, Destination};
 
 use crate::{
     application::{Release, Stage},
@@ -24,7 +23,7 @@ use crate::{
         Error as EstateError, Manifest, Plan,
         fixture::{ObservedObject, Rehearsal},
     },
-    managed::MonitorPolicy,
+    managed::{Address, Destination, MonitorPolicy},
     profile::{RecordOrder, ReplayScope, disassemble, replay},
 };
 
@@ -255,6 +254,35 @@ fn invalid(error: impl std::fmt::Display) -> Failure {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn native_destination_matches_the_binding_projection() {
+        let source = "/Common/apps/[2001:db8::1%0]:any";
+        let endpoint = Destination::parse(source).unwrap();
+        let Address::Ip(address) = endpoint.address else {
+            panic!("expected an IPv6 address");
+        };
+        assert_eq!(address.addr.to_string(), "2001:db8::1");
+        assert_eq!(endpoint.route_domain.unwrap().id, 0);
+        assert_eq!(endpoint.port.port, 0);
+        assert_eq!(endpoint.port.spelling, "any");
+        assert_eq!(endpoint.folder.unwrap().to_string(), "/Common/apps");
+        assert_eq!(
+            invoke_value("endpoint_parse", json!(source)).unwrap(),
+            json!({
+                "address": "2001:db8::1",
+                "family": 6,
+                "route_domain": 0,
+                "port": 0,
+                "port_spelling": "any",
+                "folder": "/Common/apps",
+            })
+        );
+        let dns = Destination::parse("origin.example.test").unwrap();
+        assert!(matches!(dns.address, Address::Fqdn(_)));
+        assert!(dns.route_domain.is_none() && dns.port.spelling.is_empty());
+        assert!(Destination::parse("[invalid]:443").is_err());
+    }
 
     #[test]
     fn offline_protocol_previews_an_application_and_preserves_errors() {

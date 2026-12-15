@@ -47,3 +47,18 @@ The example encodes a qualified pool member and reads an OPTIONS response
 from an in-memory transport. The fixture returns its original HTTP status.
 
 <!-- example: source rust/tcl-bigip-rest/examples/route_catalogue.rs -->
+
+## Parse a destination
+
+`tcl_bigip_rest::managed::Destination` is the shared typed BIG-IP value.
+Parse a virtual destination or a named pool-member address locally. The
+parser preserves explicit route domain zero and the spelling of an explicit
+wildcard port. It returns IP literals and DNS names as variants of `Address`.
+
+```sh
+cargo run --locked -p tcl-bigip-rest --example destination -- '/Common/apps/[2001:db8::1%0]:any'
+```
+
+<!-- example: source rust/tcl-bigip-rest/examples/destination.rs -->
+
+[Download the Rust example](../../rust/tcl-bigip-rest/examples/destination.rs)

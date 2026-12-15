@@ -28,6 +28,7 @@ pub use connections::{
 pub use monitors::{MonitorPolicy, MonitorPolicyError};
 #[cfg(not(target_family = "wasm"))]
 pub use rest::{EndpointRead, ReadShape, ReadValue};
+pub use tcl_bigip::value::{Address, Destination};
 #[cfg(not(target_family = "wasm"))]
 pub use tmsh::{TmshDriver, TmshList, TmshTransport};
 
