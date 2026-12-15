@@ -12,6 +12,7 @@ requests to 16 MiB, including the envelope.
 - [Profile replay](profile-replay.md)
 - [Profile disassembly](profile-disassemble.md)
 - [Rule timing](profile-timing.md)
+- [Connection table](connection-sample.md)
 - [Errors](#errors)
 
 ## Response
@@ -30,7 +31,7 @@ operation as an error.
 | `unsupported_version` | An integer protocol version other than 1. |
 | `unknown_operation` | The operation is absent from this version. |
 | `request_too_large` | Input exceeds 16 MiB when passed to the wire dispatcher. |
-| `wrong_device` | The appliance identity changed while sampling rule timing. |
+| `wrong_device` | The appliance identity changed during a statistics read. |
 
 Subprocess launch, cancellation, output decoding and transport errors belong
 to the host binding. The command-line entry point may reject an oversized

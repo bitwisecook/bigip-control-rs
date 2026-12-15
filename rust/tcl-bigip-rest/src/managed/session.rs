@@ -206,6 +206,17 @@ impl ReadSession {
         self.driver.profile_timing(rule)
     }
 
+    /// Sample connections to a listener port with verified appliance identity.
+    ///
+    /// # Errors
+    /// Rejects unsupported drivers, failed reads and a changed appliance identity.
+    pub fn connection_sample(
+        &self,
+        query: super::ConnectionQuery,
+    ) -> Result<super::ConnectionSample, ReadError> {
+        self.driver.connection_sample(query)
+    }
+
     /// Inspect a bound catalogue route through the connected driver's native REST interface.
     pub fn inspect_endpoint(
         &self,

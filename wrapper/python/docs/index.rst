@@ -283,3 +283,23 @@ around the read and returns it in the sample.
    f5orchestrator.profile.parse_timing
    f5orchestrator.profile.replay
    f5orchestrator.profile.disassemble
+
+Connection table
+~~~~~~~~~~~~~~~~
+
+Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``, then pass the
+listener port to this example. The adaptor returns native :mod:`ipaddress`
+objects and separates the appliance-relative counters for the two legs.
+
+.. literalinclude:: examples/python_sample_connections.py
+   :language: python
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   f5orchestrator.connections.ConnectionEndpoint
+   f5orchestrator.connections.LegCounters
+   f5orchestrator.connections.Connection
+   f5orchestrator.connections.ConnectionTable
+   f5orchestrator.connections.ConnectionSample

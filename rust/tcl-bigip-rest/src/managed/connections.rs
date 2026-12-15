@@ -1,30 +1,41 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+use std::net::IpAddr;
+
+use serde::Serialize;
 use tcl_bigip::value::IPAddress;
 
 use crate::{
-    api::{self, Api},
+    api::{self, Api, DeviceIdentity},
+    appliance::Appliance,
     profile::{ConnectionLeg, Counter},
     transport::Transport,
 };
 
 use super::ReadError;
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 pub struct ConnectionQuery {
     /// The port to which the external client connected.
     pub listener_port: u16,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+/// A connection table bound to the appliance verified around the read.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct ConnectionSample {
+    pub device: DeviceIdentity,
+    pub table: ConnectionTable,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct ConnectionTable {
     pub query: ConnectionQuery,
     pub connections: Vec<Connection>,
     pub warning: Option<String>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Connection {
     pub client: Endpoint,
     pub listener: Endpoint,
@@ -38,13 +49,22 @@ pub struct Connection {
     pub tmm: Option<Counter>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Endpoint {
+    #[serde(flatten, with = "ConnectionAddress")]
     pub address: IPAddress,
     pub port: Option<u16>,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Serialize)]
+#[serde(remote = "IPAddress")]
+struct ConnectionAddress {
+    #[serde(rename = "ip")]
+    addr: IpAddr,
+    route_domain: Option<u32>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct LegCounters {
     /// Relative to the appliance on this leg.
     pub bytes_received: Option<Counter>,
@@ -114,6 +134,20 @@ impl<T: Transport> ConnectionDriver for Api<T> {
             connections,
             warning: snapshot.warning,
         })
+    }
+}
+
+impl<T: Transport> Appliance<T> {
+    /// Read connections on the appliance that opened this session.
+    ///
+    /// # Errors
+    /// Returns a driver error or rejects a changed appliance identity.
+    pub fn connection_sample(&self, query: ConnectionQuery) -> Result<ConnectionSample, ReadError> {
+        let subject = format!("connection table for port {}", query.listener_port);
+        let device = self.verify_read_device(&subject)?;
+        let table = self.api().connection_table(query)?;
+        self.verify_read_device(&subject)?;
+        Ok(ConnectionSample { device, table })
     }
 }
 

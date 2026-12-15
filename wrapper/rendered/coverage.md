@@ -23,7 +23,7 @@ level you need before using an endpoint in an estate plan.
 | [lifecycle](../../rust/tcl-bigip-rest/src/lifecycle.rs) | Managed identity, observations, checked mutations and fencing | Planning exchanges identities and observations. Python has a managed observation API. |
 | [managed](../../rust/tcl-bigip-rest/src/managed.rs) | Backend-neutral observations, monitor policies and connection reads | All bindings can parse a monitor policy. Python, Go and Tcl expose observations with selectable drivers. |
 | [objects](../../rust/tcl-bigip-rest/src/objects.rs) | Object kind to native CRUD route mapping | Rust-specific. |
-| [profile](../../rust/tcl-bigip-rest/src/profile.rs) | Timing and connection statistics, log replay and source-mapped bytecode | All native bindings read rule timing from a connected appliance. Rust reads live connection statistics. All bindings decode saved timing responses. The binding protocol also supports capture replay and bytecode disassembly. |
+| [profile](../../rust/tcl-bigip-rest/src/profile.rs) | Timing and connection statistics, log replay and source-mapped bytecode | All native bindings read rule timing from a connected appliance. Rust, Python and Go sample both legs of live connections. All bindings decode saved timing responses. The binding protocol also supports capture replay and bytecode disassembly. |
 | [routes](../../rust/tcl-bigip-rest/src/routes.rs) | Versioned endpoint catalogue, route binding and inspection | Rust, Tcl, Go and Python can inspect catalogued routes using GET, HEAD and OPTIONS. |
 | [ssh](../../rust/tcl-bigip-rest/src/ssh.rs) | SSH and SFTP carrier | Python, Go and Tcl can select the SSH read carrier. |
 | [transport](../../rust/tcl-bigip-rest/src/transport.rs) | HTTPS transport, credentials and delivery status | Python's REST connection options select the HTTPS transport. |
@@ -104,6 +104,7 @@ managed projections have their own coverage records.
 | `profile_disassemble` | `Profiler disassemble` | `Client.DisassembleProfile` | `profile.disassemble` |
 | `profile_timing_decode` | `Profiler parse_timing` | `Client.ParseRuleTiming` | `profile.parse_timing` |
 | `profile_timing_sample` | `Rule sample_timing` | `Rule.SampleTiming` | `ManagedRule.sample_timing` through the native session |
+| `connection_sample` | — | `Adaptor.SampleConnections` | `Adaptor.sample_connections` through the native session |
 | `rest_bind` | `RestCatalogue request_target` | `Client.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `Adaptor route` with `get/head/options` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
 

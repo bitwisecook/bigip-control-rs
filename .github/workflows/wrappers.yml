@@ -56,11 +56,12 @@ jobs:
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rest_catalogue_fixture
           python scripts/dev/test_rest_catalogue.py -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_fixture"
-      - name: Check native Rust rule timing
+      - name: Check native Rust rule and connection statistics
         run: |
-          cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing
+          cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing --example sample_connections
           python scripts/dev/test_rule_timing.py -- "$CARGO_TARGET_DIR/debug/examples/rule_timing"
           python scripts/dev/test_timing_sample.py -- "$CARGO_TARGET_DIR/debug/examples/sample_timing"
+          python scripts/dev/test_connection_sample.py -- "$CARGO_TARGET_DIR/debug/examples/sample_connections"
       - name: Check native Rust tmsh observations
         run: |
           cargo clippy --locked -p tcl-bigip-rest --features ssh --example tmsh_topology -- -D warnings
@@ -193,7 +194,7 @@ jobs:
         with:
           python-version: "3.14"
           update-environment: false
-      - name: Check REST targets and timing on the Python runtime bounds
+      - name: Check REST targets and statistics on the Python runtime bounds
         env:
           PYTHON_MIN: ${{ steps.python-min.outputs.python-path }}
           PYTHON_MAX: ${{ steps.python-max.outputs.python-path }}
@@ -203,6 +204,7 @@ jobs:
             python scripts/dev/test_rest_catalogue.py -- "$interpreter" wrapper/python/tests/rest_catalogue_fixture.py
             python scripts/dev/test_rule_timing.py -- "$interpreter" wrapper/examples/python_timing.py
             python scripts/dev/test_timing_sample.py -- "$interpreter" wrapper/examples/python_sample_timing.py
+            python scripts/dev/test_connection_sample.py -- "$interpreter" wrapper/examples/python_sample_connections.py
           done
       - name: Install Tcl SDKs and Tcllib
         run: bash scripts/dev/install-tcl-ci.sh --test-91
@@ -229,8 +231,10 @@ jobs:
           python ../../../scripts/dev/test_rest_target.py -- go run ./rest-target
           python ../../../scripts/dev/test_rule_timing.py -- go run ./timing
           python ../../../scripts/dev/test_timing_sample.py -- go run ./sample-timing
+          python ../../../scripts/dev/test_connection_sample.py -- go run ./sample-connections
           python ../../../scripts/dev/test_rule_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./timing
           python ../../../scripts/dev/test_timing_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./sample-timing
+          python ../../../scripts/dev/test_connection_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./sample-connections
           python ../../../scripts/dev/test_archive_fixture.py -- go run ./archive
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:

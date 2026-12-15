@@ -134,3 +134,14 @@ Put `bigip-control-bridge` on PATH. From `wrapper/examples/go`, run
 Pass an optional qualified pool name as the first argument.
 
 <!-- example: source wrapper/examples/go/rest-target/main.go -->
+
+## Sample a connection table
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the Go examples
+module, run `go run ./sample-connections 19960` with your listener port.
+The sample contains the verified appliance identity, native `netip.Addr`
+values, optional route domains, and separate counters for the two legs.
+
+<!-- example: source wrapper/examples/go/sample-connections/main.go -->
+
+[Go API reference](../../go-api/Adaptor.html#SampleConnections)

@@ -184,6 +184,8 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         }
         #[cfg(not(target_family = "wasm"))]
         "profile_timing_sample" => native::profile_timing(input),
+        #[cfg(not(target_family = "wasm"))]
+        "connection_sample" => native::connection_sample(input),
         _ => Err(Failure {
             code: "unknown_operation",
             message: format!("unknown operation {operation}"),

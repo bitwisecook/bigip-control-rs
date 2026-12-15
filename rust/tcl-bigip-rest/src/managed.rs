@@ -25,7 +25,8 @@ mod tmsh;
 
 #[cfg(not(target_family = "wasm"))]
 pub use connections::{
-    Connection, ConnectionDriver, ConnectionQuery, ConnectionTable, Endpoint, LegCounters,
+    Connection, ConnectionDriver, ConnectionQuery, ConnectionSample, ConnectionTable, Endpoint,
+    LegCounters,
 };
 pub use monitors::{MonitorPolicy, MonitorPolicyError};
 #[cfg(not(target_family = "wasm"))]
@@ -88,6 +89,17 @@ pub trait ReadDriver {
         ))
     }
 
+    /// Sample both legs of connections to a listener port.
+    ///
+    /// # Errors
+    /// Requires a driver that supports the connection table.
+    #[cfg(not(target_family = "wasm"))]
+    fn connection_sample(&self, _: ConnectionQuery) -> Result<ConnectionSample, ReadError> {
+        Err(ReadError::Driver(
+            "connection sampling requires the native REST driver".into(),
+        ))
+    }
+
     /// Inspect a native REST route through an already bound session.
     ///
     /// # Errors
@@ -117,6 +129,10 @@ pub trait ReadDriver {
 impl<T: Transport> ReadDriver for Appliance<T> {
     fn profile_timing(&self, rule: &str) -> Result<crate::profile::TimingSample, ReadError> {
         Ok(Appliance::profile_timing(self, rule)?)
+    }
+
+    fn connection_sample(&self, query: ConnectionQuery) -> Result<ConnectionSample, ReadError> {
+        Appliance::connection_sample(self, query)
     }
 
     fn inspect_endpoint(

@@ -121,3 +121,14 @@ assert vs.pool.path == pool.path
 See the [fixture walkthrough](../python/README.md) for archive reads and staged promotion with compensation.
 
 [Python management examples](python/stack-examples.md).
+
+## Sample a connection table
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`python python_sample_connections.py 19960` with your listener port after
+installing the SDK. The sample contains native IP values and separate
+counters for the two legs.
+
+<!-- example: source wrapper/examples/python_sample_connections.py -->
+
+[Python API reference](../../python-api/api/f5orchestrator.adaptor.Adaptor.html#f5orchestrator.adaptor.Adaptor.sample_connections)

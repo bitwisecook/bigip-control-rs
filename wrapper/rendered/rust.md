@@ -118,3 +118,12 @@ OPTIONS method through the Rust scripted transport. The test verifies the
 request method, encoded object keys and query values. The response is a
 synthetic HTTP exchange. Run `make coverage-inventory` to check the report
 against the catalogue and export the verified request keys.
+
+## Sample a connection table
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`cargo run -p tcl-bigip-rest --example sample_connections -- 19960` with
+your listener port. The sample verifies the device identity and separates
+the client and origin legs.
+
+<!-- example: source rust/tcl-bigip-rest/examples/sample_connections.rs -->

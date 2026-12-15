@@ -18,6 +18,7 @@ from .model import Folder, ObjectPath, Partition
 from .rest import RestClient
 
 if TYPE_CHECKING:
+    from .connections import ConnectionSample
     from .profile import TimingSample
 
 
@@ -143,6 +144,20 @@ class Adaptor:
         data["state"] = ObservationState(data["state"])
         return Observation(**data)
 
+
+    def sample_connections(self, listener_port: int) -> ConnectionSample:
+        """Read both legs of connections to a listener port using native REST.
+
+        Raises DriverError when the role does not permit the read, the driver
+        lacks the operation or the appliance identity changes during sampling.
+        """
+        from .connections import _connection_sample
+
+        try:
+            response = self._session.connection_sample(listener_port)
+        except NativeDriverError as error:
+            raise DriverError(*error.args) from error
+        return _connection_sample(json.loads(response))
 
     @property
     def rest(self) -> RestClient:

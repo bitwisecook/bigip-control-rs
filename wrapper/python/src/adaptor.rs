@@ -7,7 +7,7 @@ use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyByte
 use serde_json::{Map, Value};
 use tcl_bigip_rest::{
     lifecycle::ObjectId,
-    managed::{ArchiveFormat, ReadConnection, ReadError, ReadSession},
+    managed::{ArchiveFormat, ConnectionQuery, ReadConnection, ReadError, ReadSession},
     routes::{InspectMethod, RouteCatalog},
 };
 
@@ -165,6 +165,13 @@ impl ManagedSession {
             .detach(|| self.0.observe(None, &id, &projection))
             .map_err(|error| read_error(&error))?;
         serde_json::to_string(&observation).map_err(invalid)
+    }
+
+    fn connection_sample(&self, py: Python<'_>, listener_port: u16) -> PyResult<String> {
+        let sample = py
+            .detach(|| self.0.connection_sample(ConnectionQuery { listener_port }))
+            .map_err(|error| read_error(&error))?;
+        serde_json::to_string(&sample).map_err(|error| PyValueError::new_err(error.to_string()))
     }
 
     fn profile_timing(&self, py: Python<'_>, rule: &str) -> PyResult<String> {

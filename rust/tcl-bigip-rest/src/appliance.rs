@@ -292,21 +292,21 @@ impl<T: Transport> Appliance<T> {
     /// Returns an error if identity or the timing response cannot be checked.
     pub fn profile_timing(&self, rule: &str) -> Result<crate::profile::TimingSample, Error> {
         validate_path(rule)?;
+        let device = self.verify_read_device(rule)?;
+        let timing = self.api.rule_timing(rule)?;
+        self.verify_read_device(rule)?;
+        Ok(crate::profile::TimingSample { device, timing })
+    }
+
+    pub(crate) fn verify_read_device(&self, subject: &str) -> Result<DeviceIdentity, Error> {
         let device = self
             .identity
             .as_ref()
-            .ok_or_else(|| Error::WrongDevice(rule.into()))?;
+            .ok_or_else(|| Error::WrongDevice(subject.into()))?;
         if self.api.device_identity()? != *device {
-            return Err(Error::WrongDevice(rule.into()));
+            return Err(Error::WrongDevice(subject.into()));
         }
-        let timing = self.api.rule_timing(rule)?;
-        if self.api.device_identity()? != *device {
-            return Err(Error::WrongDevice(rule.into()));
-        }
-        Ok(crate::profile::TimingSample {
-            device: device.clone(),
-            timing,
-        })
+        Ok(device.clone())
     }
 
     /// Observe verified LTM projections for an estate preview. Ownership and

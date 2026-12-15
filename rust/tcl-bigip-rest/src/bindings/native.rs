@@ -13,7 +13,7 @@ use crate::{
         fixture::FixtureCheckpoint,
     },
     lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
-    managed::{ReadConnection, ReadDriver, ReadError, ReadSession},
+    managed::{ConnectionQuery, ReadConnection, ReadDriver, ReadError, ReadSession},
     routes::InspectMethod,
 };
 
@@ -63,6 +63,29 @@ pub(super) fn profile_timing(input: Value) -> Result<Value, Failure> {
     let session = ReadSession::open(input.driver).map_err(|error| driver_failure(&error))?;
     let sample = session
         .profile_timing(&input.rule)
+        .map_err(|error| driver_failure(&error))?;
+    serde_json::to_value(sample).map_err(invalid)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConnectionSampleInput {
+    driver: ReadConnection,
+    listener_port: u16,
+}
+
+pub(super) fn connection_sample(input: Value) -> Result<Value, Failure> {
+    let input: ConnectionSampleInput = serde_json::from_value(input).map_err(invalid)?;
+    if !matches!(input.driver, ReadConnection::Rest { tmsh: false, .. }) {
+        return Err(invalid(
+            "connection sampling requires the native REST driver",
+        ));
+    }
+    let session = ReadSession::open(input.driver).map_err(|error| driver_failure(&error))?;
+    let sample = session
+        .connection_sample(ConnectionQuery {
+            listener_port: input.listener_port,
+        })
         .map_err(|error| driver_failure(&error))?;
     serde_json::to_value(sample).map_err(invalid)
 }
@@ -330,6 +353,22 @@ mod tests {
             profile_timing(json!({"driver": tmsh, "rule": "/Common/checkout"})).unwrap_err();
         assert_eq!(carrier.code, "invalid_request");
         assert!(carrier.message.contains("native REST driver"));
+    }
+
+    #[test]
+    fn connection_sample_rejects_non_native_rest_and_invalid_ports_before_opening() {
+        let tmsh = json!({
+            "kind": "rest", "host": "test.invalid", "username": "reader", "password": "fixture",
+            "tmsh": true
+        });
+        let error = connection_sample(json!({"driver": tmsh, "listener_port": 443})).unwrap_err();
+        assert_eq!(error.code, "invalid_request");
+        assert!(error.message.contains("native REST driver"));
+        let mut rest = tmsh;
+        rest["tmsh"] = json!(false);
+        let error =
+            connection_sample(json!({"driver": rest, "listener_port": 65_536})).unwrap_err();
+        assert_eq!(error.code, "invalid_request");
     }
 
     fn request(method: &str, route: &str, parameters: &Value, query: &Value) -> Value {

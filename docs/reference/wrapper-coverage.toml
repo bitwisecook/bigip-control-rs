@@ -1237,3 +1237,27 @@ symbol = "ReadSession.sampleRuleTiming"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#sampleRuleTiming(java.lang.String)"
 example = "wrapper/examples/BigipSampleTiming.java"
 test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "ReadSession::connection_sample"
+manual = "rustdoc/tcl_bigip_rest/managed/struct.ReadSession.html#method.connection_sample"
+example = "rust/tcl-bigip-rest/examples/sample_connections.rs"
+test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "Adaptor.sample_connections"
+manual = "python-api/api/f5orchestrator.adaptor.Adaptor.html#f5orchestrator.adaptor.Adaptor.sample_connections"
+example = "wrapper/examples/python_sample_connections.py"
+test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "go"
+items = ["operation:connection_sample"]
+symbol = "Adaptor.SampleConnections"
+manual = "go-api/Adaptor.html#SampleConnections"
+example = "wrapper/examples/go/sample-connections/main.go"
+test = "scripts/dev/test_connection_sample.py"
