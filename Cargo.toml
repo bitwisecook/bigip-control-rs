@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
+members = ["crates/*", "bindings/protocol", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
 exclude = ["bindings/python", "bindings/wasm"]
 
 [workspace.package]

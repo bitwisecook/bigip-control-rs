@@ -3,7 +3,7 @@
 
 use std::{panic::catch_unwind, slice, str};
 
-use bigip_control::bindings::{Failure, MAX_REQUEST_BYTES, invoke_bytes, invoke_value};
+use bigip_control_protocol::{Failure, MAX_REQUEST_BYTES, invoke_bytes, invoke_value};
 use serde_json::{Map, Number, Value};
 
 const NULL: u32 = 0;

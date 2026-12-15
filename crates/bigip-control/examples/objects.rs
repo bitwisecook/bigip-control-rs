@@ -7,10 +7,8 @@ use std::{env, error::Error, process::ExitCode};
 
 use bigip_control::{
     load::{Load, load},
-    managed::{ArchiveFormat, ReadConnection},
-};
-use bigip_model::{
     ltm,
+    managed::{ArchiveFormat, ReadConnection},
     object::{
         Kind, LinkError, Object, ObjectRef, Reason, Refusal, User, Value, Via, View, graph::Target,
     },

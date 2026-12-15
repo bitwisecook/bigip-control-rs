@@ -58,7 +58,7 @@ checkpoint of the same application, using a different revision.
 | `Backend` | Observe, qualify, submit, verify, verify restored state and confirm drain for one authority. |
 | `Router` | Bind backend workers by authority and refuse a changed writer configuration. |
 | `JournalStore` | Persist the exact intent and checkpoint changes with exclusive coordination rights. Storage failure stops further writes. |
-| `DurableJournal` | Unix implementation that atomically stores encrypted checkpoints and authority claims in a caller-owned directory. It takes a caller-supplied 32-byte key. Restart recovery requires the same plan, key and durable store. |
+| `DurableJournal` | Unix implementation in `bigip_control::journal` that atomically stores encrypted checkpoints and authority claims in a caller-owned directory. It takes a caller-supplied 32-byte key. Restart recovery requires the same plan, key and durable store. |
 
 Treat before-images and checkpoints as configuration secrets. Reserve
 configuration save and HA sync as separate authority operations. They can

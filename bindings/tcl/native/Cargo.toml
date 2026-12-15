@@ -12,7 +12,7 @@ crate-type = ["staticlib"]
 
 [dependencies]
 serde_json = "1"
-bigip-control = { path = "../../../crates/bigip-control", features = ["ssh"] }
+bigip-control-protocol = { path = "../../protocol", features = ["ssh"] }
 
 [lints.clippy]
 pedantic = "warn"

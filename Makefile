@@ -5,6 +5,10 @@ SOURCE_REF ?= main
 TCL_PACKAGE ?= $(DIST)/tcl
 DOC_TARGET := $(abspath $(or $(CARGO_TARGET_DIR),target))
 RUST_API := $(DOC_TARGET)/doc/bigip_control.json
+# bigip-control re-exports the others, so the inventory reads all of them.
+# Each one comes after those that it uses.
+RUST_PACKAGES := bigip-model bigip-profiler bigip-device bigip-orchestrator bigip-journal bigip-control
+RUST_API_PACKAGES := bigip-object $(RUST_PACKAGES)
 REST_REQUESTS := $(DOC_TARGET)/rest-request-coverage.json
 REST_HTTPS_REPORTS ?=
 REST_HTTPS_ARGS = $(foreach report,$(REST_HTTPS_REPORTS),--rest-https-requests "$(report)")
@@ -30,10 +34,10 @@ docs:
 	$(PYTHON) tools/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)"
 
 rust-api: setup
-	RUSTC_BOOTSTRAP=1 cargo rustdoc --locked --target-dir "$(DOC_TARGET)" -p bigip-control --lib --all-features -- -Z unstable-options --output-format json
+	RUSTC_BOOTSTRAP=1 RUSTDOCFLAGS="-Z unstable-options --output-format json" cargo doc --locked --target-dir "$(DOC_TARGET)" --no-deps --lib --all-features $(addprefix -p ,$(RUST_API_PACKAGES))
 
 rest-request-report: setup
-	BIGIP_REST_REQUEST_REPORT="$(REST_REQUESTS)" cargo test --locked --target-dir "$(DOC_TARGET)" -p bigip-control --all-features --test appliance catalogue_read_requests_reach_the_scripted_transport
+	BIGIP_REST_REQUEST_REPORT="$(REST_REQUESTS)" cargo test --locked --target-dir "$(DOC_TARGET)" -p bigip-device --all-features --test appliance catalogue_read_requests_reach_the_scripted_transport
 
 coverage-inventory: rust-api rest-request-report
 	$(PYTHON) tools/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS) --out "$(DIST)/coverage/inventory.json"
@@ -42,7 +46,12 @@ coverage-goal: rust-api rest-request-report
 	$(PYTHON) tools/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS) --require-rest-https-matrix --require-complete
 
 docs-native: rust-api rest-request-report
-	cargo doc --locked --workspace --target-dir "$(DOC_TARGET)" --no-deps --all-features
+	# Rustdoc links to another package only while its pages exist, so write
+	# these in order and do not write them again with the rest.
+	for package in $(RUST_PACKAGES); do \
+		cargo doc --locked --target-dir "$(DOC_TARGET)" --no-deps --all-features -p $$package || exit 1; \
+	done
+	cargo doc --locked --workspace $(addprefix --exclude ,$(RUST_PACKAGES)) --target-dir "$(DOC_TARGET)" --no-deps --all-features
 	cargo doc --locked --no-deps --manifest-path bindings/wasm/Cargo.toml --target-dir "$(DOC_TARGET)" --target wasm32-unknown-unknown
 	CARGO_TARGET_DIR="$(DOC_TARGET)" $(PYTHON) tools/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)" --rustdoc --python-docs --tcl-docs --go-docs --extra-native-docs --api-inventory "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS)
 

@@ -5,10 +5,10 @@
 
 use bigip_control::{
     archive::{ArchiveDriver, Format},
-    bindings::MAX_REQUEST_BYTES,
     lifecycle::ObjectId,
     managed::ReadDriver,
 };
+use bigip_control_protocol::MAX_REQUEST_BYTES;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use wasm_bindgen::prelude::*;
@@ -19,7 +19,7 @@ use wasm_bindgen::prelude::*;
 /// Returns a JavaScript error when the response cannot be encoded.
 #[wasm_bindgen]
 pub fn invoke(request: &str) -> Result<String, JsError> {
-    bigip_control::bindings::invoke(request).map_err(|error| JsError::new(&error.to_string()))
+    bigip_control_protocol::invoke(request).map_err(|error| JsError::new(&error.to_string()))
 }
 
 /// An indexed SCF, UCS or `QKView` snapshot loaded from caller-supplied bytes.

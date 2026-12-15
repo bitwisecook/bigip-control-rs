@@ -14,20 +14,26 @@ level you need before using an endpoint in an estate plan.
 
 | Rust module | Role | Available through other bindings |
 | --- | --- | --- |
-| [api](../crates/bigip-control/src/api.rs) | Native iControl REST and response contracts | Python can use it through a connected managed adaptor. |
-| [appliance](../crates/bigip-control/src/appliance.rs) | Device identity, snapshot reads and checked operations | Python, Go and Tcl expose managed object observations. |
-| [application](../crates/bigip-control/src/application.rs) | Blue/green, canary and rollout state | All bindings can plan stages. Python also exposes the fixture rollout. |
-| [archive](../crates/bigip-control/src/archive.rs) | Read-only SCF, UCS and QKView | Python exposes graph views. Python, Go and Tcl support archive-backed observations. |
-| [bindings](../crates/bigip-control/src/bindings.rs) | Versioned protocol | The portable offline operations are available in every binding. Native hosts can also observe through live drivers. |
-| [estate](../crates/bigip-control/src/estate.rs) | Topology, traffic allocation, virtual transactions and journalling | Python, Go and Tcl can check and deploy an isolated fixture through the shared transaction, and preview or preflight connected writers. |
-| [lifecycle](../crates/bigip-control/src/lifecycle.rs) | Managed identity, observations, checked mutations and fencing | Planning exchanges identities and observations. Python has a managed observation API. |
-| [load](../crates/bigip-control/src/load.rs) | Linked objects read from a device, with complete or partial coverage | Python and Go load linked objects and plan drafts. |
-| [managed](../crates/bigip-control/src/managed.rs) | Backend-neutral observations, monitor policies and connection reads | All bindings can parse a monitor policy. Python, Go and Tcl expose observations with selectable drivers. |
-| [objects](../crates/bigip-control/src/objects.rs) | Object kind to native CRUD route mapping | Rust-specific. |
-| [profile](../crates/bigip-control/src/profile.rs) | Timing and connection statistics, log replay and source-mapped bytecode | All native bindings read rule timing from a connected appliance. All native bindings sample both legs of live connections. All bindings decode saved timing responses. The binding protocol also supports capture replay and bytecode disassembly. |
-| [routes](../crates/bigip-control/src/routes.rs) | Versioned endpoint catalogue, route binding and inspection | Rust, Tcl, Go and Python can inspect catalogued routes using GET, HEAD and OPTIONS. |
-| [ssh](../crates/bigip-control/src/ssh.rs) | SSH and SFTP carrier | Python, Go and Tcl can select the SSH read carrier. |
-| [transport](../crates/bigip-control/src/transport.rs) | HTTPS transport, credentials and delivery status | Python's REST connection options select the HTTPS transport. |
+| [api](../crates/bigip-device/src/api.rs) | Native iControl REST and response contracts | Python can use it through a connected managed adaptor. |
+| [appliance](../crates/bigip-device/src/appliance.rs) | Device identity, snapshot reads and checked operations | Python, Go and Tcl expose managed object observations. |
+| [application](../crates/bigip-orchestrator/src/application.rs) | Blue/green, canary and rollout state | All bindings can plan stages. Python also exposes the fixture rollout. |
+| [archive](../crates/bigip-device/src/archive.rs) | Read-only SCF, UCS and QKView | Python exposes graph views. Python, Go and Tcl support archive-backed observations. |
+| [estate](../crates/bigip-orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | Python, Go and Tcl can check and deploy an isolated fixture through the shared transaction, and preview or preflight connected writers. |
+| [journal](../crates/bigip-journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can resume | Rust-specific. |
+| [lifecycle](../crates/bigip-model/src/lifecycle.rs) | Managed identity, observations, checked mutations and fencing | Planning exchanges identities and observations. Python has a managed observation API. |
+| [load](../crates/bigip-device/src/load.rs) | Linked objects read from a device, with complete or partial coverage | Python and Go load linked objects and plan drafts. |
+| [ltm](../crates/bigip-model/src/ltm.rs) | Which LTM fields are links, and to which kinds | Used inside the linked object API of Python and Go. |
+| [managed](../crates/bigip-device/src/managed.rs) | Backend-neutral observations, monitor policies and connection reads | All bindings can parse a monitor policy. Python, Go and Tcl expose observations with selectable drivers. |
+| [object](../docs/design/object-model.md) | Linked objects, views and drafts | Python and Go have their own native classes for these. |
+| [objects](../crates/bigip-device/src/objects.rs) | Object kind to native CRUD route mapping | Rust-specific. |
+| [observe](../crates/bigip-model/src/observe.rs) | The interface through which a planner reads any source | Estate previews read sessions and archives through it. |
+| [order](../crates/bigip-model/src/order.rs) | Turns a draft into steps that are each valid when they run | Python and Go return the ordered steps of a draft. |
+| [profile](../crates/bigip-profiler/src/lib.rs) | Timing and connection statistics, log replay and source-mapped bytecode | All native bindings read rule timing from a connected appliance. All native bindings sample both legs of live connections. All bindings decode saved timing responses. The binding protocol also supports capture replay and bytecode disassembly. |
+| [routes](../crates/bigip-device/src/routes.rs) | Versioned endpoint catalogue, route binding and inspection | Rust, Tcl, Go and Python can inspect catalogued routes using GET, HEAD and OPTIONS. |
+| [ssh](../crates/bigip-device/src/ssh.rs) | SSH and SFTP carrier | Python, Go and Tcl can select the SSH read carrier. |
+| [transport](../crates/bigip-device/src/transport.rs) | HTTPS transport, credentials and delivery status | Python's REST connection options select the HTTPS transport. |
+
+The [binding protocol](protocol/src/lib.rs) is a separate package above these modules. Its portable offline operations are available in every binding. Native hosts can also observe through live drivers.
 
 ## Driver coverage
 

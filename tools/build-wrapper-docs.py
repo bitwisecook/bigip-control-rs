@@ -319,15 +319,18 @@ def convert(path, destination, resources, ref, out):
 
 
 def check_coverage():
-    crate = ROOT / "crates/bigip-control/src"
-    modules = set(re.findall(r"^pub mod (\w+);", (crate / "lib.rs").read_text(), re.M))
+    exports = (ROOT / "crates/bigip-control/src/lib.rs").read_text()
+    modules = set(re.findall(r"^pub use \w+ as (\w+);", exports, re.M))
+    for names in re.findall(r"^pub use \w+::\{?([\w, \n]+)\}?;", exports, re.M):
+        modules.update(re.findall(r"\w+", names))
+    modules.remove("http")  # The http crate's own types.
     coverage = (ROOT / "bindings/coverage.md").read_text()
-    documented = set(re.findall(r"^\| \[(\w+)\]\(../crates/bigip-control/src/\w+\.rs\)", coverage, re.M))
+    documented = set(re.findall(r"^\| \[(\w+)\]\(", coverage, re.M))
     if modules != documented:
         raise SystemExit(f"Update the API coverage table for: {', '.join(sorted(modules ^ documented))}")
 
-    bindings = (crate / "bindings.rs").read_text()
-    dispatch = bindings.split("match operation {", 1)[1].split('        _ =>', 1)[0]
+    protocol = (ROOT / "bindings/protocol/src/lib.rs").read_text()
+    dispatch = protocol.split("match operation {", 1)[1].split('        _ =>', 1)[0]
     operations = {
         operation
         for line in re.findall(r'^        (".*?") =>', dispatch, re.M)
@@ -510,6 +513,11 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
+        # A package shown as a module of another one has no item list of its own.
+        for page in (out / "rustdoc").glob("bigip_*/*/index.html"):
+            if not (page.parent / "all.html").exists():
+                text = page.read_text(encoding="utf-8")
+                page.write_text(text.replace('href="all.html"', 'href="../all.html"'), encoding="utf-8")
 
     native_references = {
         "Rust": ("rustdoc", rustdoc), "Python": (PYTHON_MANUAL, python_docs),

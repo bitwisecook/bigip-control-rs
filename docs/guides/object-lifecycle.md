@@ -68,7 +68,7 @@ also encounters an error.
 [Appliance outcomes](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/appliance/enum.Outcome.html)
 
 The production qualification table currently keeps native writes disabled.
-The [scripted appliance tests](../../crates/bigip-control/tests/appliance.rs)
+The [scripted appliance tests](../../crates/bigip-device/tests/appliance.rs)
 exercise conflict, role denial, compile failure, cancellation and commit
 recovery with isolated fixture capabilities. For a full rollback rehearsal,
 use the [application fixture](application.md#rehearse-a-canary).

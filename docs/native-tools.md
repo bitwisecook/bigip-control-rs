@@ -9,10 +9,10 @@ as input to any binding.
 
 | Language | Native documentation tool | Entry point and member links |
 | --- | --- | --- |
-| Rust | `cargo doc --locked --manifest-path Cargo.toml -p bigip-control --no-deps` | `target/doc/bigip_control/index.html`, with separate items and Rustdoc anchors such as `estate/struct.Plan.html#method.build`. |
+| Rust | `cargo doc --locked --workspace --no-deps` | `target/doc/bigip_control/index.html`, with separate items and Rustdoc anchors such as `estate/struct.Plan.html#method.build`. |
 | Python | Sphinx autosummary and autodoc | [Published Sphinx manual](https://bitwisecook.github.io/bigip-control-rs/python-api/index.html), with a page per public symbol and member anchors such as `api/bigip_control.Graph.html#bigip_control.Graph.pool_links`. |
 | Go | `cd bindings/go && go doc -all .` | [Published Go package reference](https://bitwisecook.github.io/bigip-control-rs/go-api/index.html) uses the same Go documentation comments. `go test ./...` checks the native examples. |
-| C and C++ | `cd wrapper && doxygen c/Doxyfile` | `doxygen-output/html/index.html` and `cpp_binding.html`. The header and namespace pages link functions and enumerators. |
+| C and C++ | `cd bindings && doxygen c/Doxyfile` | `doxygen-output/html/index.html` and `cpp_binding.html`. The header and namespace pages link functions and enumerators. |
 | Tcl | Tcllib doctools | Use `html` for browser links or `nroff` for the package manpage. |
 | Ruby | `cd bindings/ruby && rdoc --main README.rdoc README.rdoc lib/bigip.rb` | `doc/index.html`, with `BigIP/Client.html#method-i-invoke` and `BigIP/BindingError.html`. |
 | Java | `cd bindings/java && javadoc -d api src/io/github/bitwisecook/bigip/*.java` | `api/io/github/bitwisecook/bigip/package-summary.html`, with `Client.html#invoke(java.lang.String)`. |

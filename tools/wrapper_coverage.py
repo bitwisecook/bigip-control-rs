@@ -12,41 +12,74 @@ import tomllib
 from wrapper_catalogue import ROOT, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
 EVIDENCE = ROOT / "bindings/coverage.toml"
-CRATE = ROOT / "crates/bigip-control/src"
+PROTOCOL = ROOT / "bindings/protocol/src/lib.rs"
 SAFE_INSPECTION = {"GET", "HEAD", "OPTIONS"}
 
 
-def public_api(data):
-    """Walk the compiled exports, including local re-exports and associated items."""
-    index = data["index"]
+class Crate:
+    """One package's rustdoc JSON, and how to open the packages that it re-exports."""
+
+    def __init__(self, data, open_crate):
+        if data["includes_private"]:
+            raise ValueError("use the public rustdoc JSON")
+        self.index = data["index"]
+        self.paths = data["paths"]
+        self.root = self.get(data["root"])
+        self.defined = {tuple(entry["path"]): item_id for item_id, entry in self.paths.items()
+                        if entry["crate_id"] == 0}
+        self.open_crate = open_crate
+
+    def get(self, item_id):
+        return self.index.get(str(item_id))
+
+    def imported(self, item_id):
+        """Find an item that another package defines, in that package's own JSON."""
+        entry = self.paths.get(str(item_id))
+        other = entry and self.open_crate(entry["path"][0])
+        target = other and other.get(other.defined.get(tuple(entry["path"])))
+        return (other, target) if target else None
+
+
+def public_api(data, read=lambda _name: None):
+    """Walk the compiled exports, including re-exports and associated items.
+
+    `read` returns the rustdoc JSON of another package by crate name, or nothing
+    when that package is outside this inventory.
+    """
     items = {}
+    opened = {}
 
-    def get(item_id):
-        return index.get(str(item_id))
+    def open_crate(name):
+        if name not in opened:
+            other = read(name)
+            opened[name] = other and Crate(other, open_crate)
+        return opened[name]
 
-    def children(path, ids, *, public_only):
+    def children(crate, path, ids, *, public_only):
         for item_id in ids:
-            item = get(item_id)
+            item = crate.get(item_id)
             if item and (not public_only or item["visibility"] == "public"):
                 item_name = item["name"] or str(ids.index(item_id))
-                walk(item, (*path, item_name))
+                walk(crate, item, (*path, item_name))
 
-    def fields(path, shape, *, public_only):
+    def fields(crate, path, shape, *, public_only):
         if isinstance(shape, dict):
             ids = shape.get("tuple", shape.get("plain", {}).get("fields", []))
-            children(path, ids, public_only=public_only)
+            children(crate, path, ids, public_only=public_only)
 
-    def walk(item, path):
+    def walk(crate, item, path):
         if item["crate_id"] != 0:
             return
         (kind, body), = item["inner"].items()
         if kind == "use":
             if body["is_glob"]:
                 raise ValueError(f"glob re-export needs an explicit inventory rule: {body['source']}")
-            target = get(body["id"])
+            target = crate.get(body["id"])
             alias = (*path[:-1], body["name"])
             if target and target["crate_id"] == 0:
-                walk(target, alias)
+                walk(crate, target, alias)
+            elif imported := crate.imported(body["id"]):
+                walk(*imported, alias)
             else:
                 items["::".join(alias)] = {"kind": "external re-export", "source": body["source"]}
             return
@@ -56,41 +89,41 @@ def public_api(data):
                 "source": (item["span"] or {}).get("filename"),
             }
         if kind in {"module", "trait"}:
-            children(path, body["items"], public_only=kind == "module")
+            children(crate, path, body["items"], public_only=kind == "module")
         if kind == "struct":
-            fields(path, body["kind"], public_only=True)
+            fields(crate, path, body["kind"], public_only=True)
         if kind == "union":
-            children(path, body["fields"], public_only=True)
+            children(crate, path, body["fields"], public_only=True)
         if kind == "variant":
-            fields(path, body["kind"], public_only=False)
+            fields(crate, path, body["kind"], public_only=False)
             if isinstance(body["kind"], dict) and "struct" in body["kind"]:
-                children(path, body["kind"]["struct"]["fields"], public_only=False)
+                children(crate, path, body["kind"]["struct"]["fields"], public_only=False)
         if kind == "enum":
-            children(path, body["variants"], public_only=False)
+            children(crate, path, body["variants"], public_only=False)
         for impl_id in body.get("impls", ()) if isinstance(body, dict) else ():
-            impl = get(impl_id)
+            impl = crate.get(impl_id)
             if not impl or not impl["span"]:
                 continue
             declaration = impl["inner"]["impl"]
             if declaration["trait"] is None:
-                children(path, declaration["items"], public_only=True)
+                children(crate, path, declaration["items"], public_only=True)
             elif declaration["blanket_impl"] is None and not declaration["is_synthetic"]:
                 trait = declaration["trait"]["path"]
                 implementation = (*path, f"impl {trait}")
                 items["::".join(implementation)] = {
                     "kind": "trait implementation", "source": impl["span"]["filename"],
                 }
-                children(implementation, declaration["items"], public_only=False)
+                children(crate, implementation, declaration["items"], public_only=False)
 
-    root = get(data["root"])
-    if root is None or data["includes_private"]:
+    crate = Crate(data, open_crate)
+    if crate.root is None:
         raise ValueError("use the public rustdoc JSON for bigip-control")
-    walk(root, ())
+    walk(crate, crate.root, ())
     return dict(sorted(items.items()))
 
 
 def operations():
-    source = (CRATE / "bindings.rs").read_text(encoding="utf-8")
+    source = PROTOCOL.read_text(encoding="utf-8")
     dispatch = source.split("match operation {", 1)[1].split('        _ =>', 1)[0]
     return {
         method
@@ -110,8 +143,8 @@ def rest_inventory():
     }
 
 
-def inventory(rustdoc, settings):
-    public = public_api(rustdoc)
+def inventory(rustdoc, settings, read=lambda _name: None):
+    public = public_api(rustdoc, read)
     items = {f"rust:{name}": {"family": "Rust API", **entry} for name, entry in public.items()}
     for name in sorted(operations()):
         items[f"operation:{name}"] = {"family": "Binding protocol"}
@@ -211,8 +244,8 @@ def coverage_summary(items, covered, unavailable):
     return summary
 
 
-def audit(rustdoc, settings, site=None):
-    items = inventory(rustdoc, settings)
+def audit(rustdoc, settings, site=None, read=lambda _name: None):
+    items = inventory(rustdoc, settings, read)
     languages = settings["languages"]
     covered = {name: {} for name in languages}
     for record in settings.get("proof", ()):
@@ -309,8 +342,12 @@ def check_rest_https_reports(paths, items, settings):
 
 
 def load_inventory(path, site=None, rest_requests=None, rest_https_requests=()):
+    def read(name):
+        other = path.with_name(f"{name}.json")
+        return json.loads(other.read_text()) if other.is_file() else None
+
     settings = tomllib.loads(EVIDENCE.read_text())
-    data = audit(json.loads(path.read_text()), settings, site)
+    data = audit(json.loads(path.read_text()), settings, site, read)
     if rest_requests is not None:
         check_manual("crates/bigip-control/docs/index.html#audit-catalogue-requests", site)
         data["rest_request_transport"] = check_rest_requests(rest_requests, data["items"])

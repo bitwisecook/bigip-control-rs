@@ -4,7 +4,7 @@
 
 A platform team can embed the planner, run a deployment in one process, or route work to separate workers near each BIG-IP. All three use the same desired objects, stage rules and verification criteria. The host chooses how to wake up the orchestrator, persist progress, deliver work and obtain credentials.
 
-This proposal describes a target Cargo workspace. The [folders](#target-directories-and-dependency-direction) are in place, and the packages are being filled from the original crate. Nothing depends on the earlier layout, so there are no compatibility layers. The implementation at baseline `d19626a` lives in `crates/bigip-control`. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
+This proposal describes a target Cargo workspace. The [folders](#target-directories-and-dependency-direction) and the first packages are in place. The [next section](#where-todays-code-goes) lists what each still has to change. Nothing depends on the earlier layout, so there are no compatibility layers. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
 
 See the [public API design](api/README.md) for shared records, signatures and examples. Start with the [appliance adaptor](api/adapter.md) for direct access.
 
@@ -91,7 +91,7 @@ Each package under `crates/` has the name of its folder. Rust users import `bigi
 
 The object model, configuration parser and archive reader are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives), `bigip-conf-tree` and `bigip-archive`. This repository needs no other sibling checkout.
 
-Create a package only for a heavy dependency, a portability boundary or an interface that others implement. Use modules and features for everything else. Four packages in this table, `bigip-packs`, `bigip-adapter`, `bigip-execution` and `bigip-audit`, do not exist yet. Add each one with its first code.
+Create a package only for a heavy dependency, a portability boundary or an interface that others implement. Use modules and features for everything else.
 
 | Package | Owns | Depends on |
 |---|---|---|
@@ -106,6 +106,12 @@ Create a package only for a heavy dependency, a portability boundary or an inter
 | `bigip-profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | model |
 | `bigip-control` | Public re-exports, feature bundles, examples and cross-package tests | Selected packages above |
 | `bindings/protocol` | Language-neutral requests and replies, used by the bridge and by every wrapper that runs in-process | `bigip-control` |
+
+Four packages in this table, `bigip-packs`, `bigip-adapter`, `bigip-execution` and `bigip-audit`, do not exist yet. Add each one with its first code. Until then:
+
+- `bigip-orchestrator` also holds the transaction, the journal interface and the fixture backend that will move to `bigip-execution`. `bigip-journal` therefore depends on `bigip-orchestrator`.
+- `bigip-device` always includes `bigip-profiler`, and `bigip-control` always includes every package. SSH is the only optional feature. Add the others with the packs.
+- `bigip-orchestrator` uses three value types from `bigip-conf-tree`, which brings in the Tcl compiler. Those types move to `bigip-object`.
 
 `catalogue/` holds the public pack data. The catalogue compiler, which can also read [private packs](shared-catalogue.md#public-and-private-packs), and the generators for JSON Schema, Rust, wrappers and reference pages are build tools. They are not a runtime dependency.
 
@@ -141,20 +147,20 @@ Execution uses a protocol-independent worker outcome. The optional worker backen
 
 ### Where today's code goes
 
-Paths in this table are relative to `crates/bigip-control/src/`. Destinations leave out the `bigip-` prefix. Move tests with the implementation they exercise.
+The original crate is split into the packages above. This table lists what each part still has to become. Paths are relative to `crates/`. Destinations leave out the `bigip-` prefix. Move tests with the implementation they exercise.
 
-| Source | Destination and change |
+| Source today | Change still to make |
 |---|---|
-| `lifecycle.rs`, `lifecycle/fence.rs` | `model`. Replace the closed `Kind` enum and `ObjectId` with open kinds from the [object model](object-model.md) and [native keys](naming.md#identity). Give the fence digest a new version and take its name and folder from the authority's settings. Convert REST queue receipts in `device`. |
-| `estate/plan.rs`, `estate/allocation.rs`, `estate/retirement.rs`, `application.rs`, `application/rollout.rs` | `orchestrator`, rewritten for the [service graph](planning.md#composable-plan-shapes). Remove `Manifest`, `Site`, `Ingress`, `Release` and `AuthorityKind`. Keep the dependency ordering, allocation and retirement checks. |
-| `estate/coordinator.rs`, `estate/router.rs`, `estate/fixture.rs` | Transition logic in `orchestrator`. Interfaces, direct dispatch and fixtures in `execution`. |
-| `estate/journal.rs` | `journal`, with a new checkpoint schema |
-| `managed.rs`, `managed/monitors.rs`, projections in `archive.rs` and `managed/rest.rs`, kind table in `objects.rs` | `ObservationSource` in `model`, appliance API in `adapter`, native driver traits in `device`. Field projections, property names and monitor policy in the LTM and GTM packs. Every kind uses the pack's normalisation. |
-| `archive.rs`, `managed/tmsh.rs`, `managed/tmsh/rest.rs`, `managed/native.rs`, `managed/session.rs`, `managed/ltm.rs`, `managed/connections.rs` | `device`, with archive and tmsh decoding available to browser builds |
-| `api.rs`, `response.rs`, `routes.rs`, `route_path.rs`, `appliance.rs`, `appliance/`, `transport.rs`, `ssh.rs` | `device`. Keep byte exchange, BIG-IP login and typed operations in separate modules. Keep the portable catalogue as its own feature. |
-| `profile.rs`, `profile/` | `profiler`, with optional replay and bytecode features. `DeviceIdentity` moves to `model`. |
-| `bindings.rs`, `bindings/` | `bindings/protocol`, with protocol version 2 |
-| `lib.rs` | `bigip-control`, as re-exports |
+| `bigip-model/src/lifecycle.rs`, `lifecycle/fence.rs` | Replace the closed `Kind` enum and `ObjectId` with open kinds from the [object model](object-model.md) and [native keys](naming.md#identity). Give the fence digest a new version and take its name and folder from the authority's settings. |
+| `bigip-model/src/observe.rs` | Grow `ObservationSource` into the [designed interface](api/README.md#signature-conventions), with scans, deadlines and provenance. |
+| `bigip-orchestrator/src/application.rs`, `application/rollout.rs`, `estate/plan.rs`, `estate/allocation.rs`, `estate/retirement.rs` | Rewrite for the [service graph](planning.md#composable-plan-shapes). Remove `Manifest`, `Site`, `Ingress`, `Release` and `AuthorityKind`. Keep the dependency ordering, allocation and retirement checks. |
+| `bigip-orchestrator/src/estate/coordinator.rs`, `estate/router.rs`, `estate/fixture.rs` | Keep the transition logic. Move interfaces, direct dispatch and fixtures to `execution`. |
+| `bigip-journal/src/lib.rs` | Give it a new checkpoint schema. Depend on `execution`. |
+| `bigip-device/src/managed.rs`, `managed/monitors.rs`, projections in `archive.rs` and `managed/rest.rs`, kind table in `objects.rs` | Move the appliance API to `adapter`. Move field projections, property names and monitor policy to the LTM and GTM packs. Keep the native driver traits. Every kind uses the pack's normalisation. |
+| `bigip-device/src/archive.rs`, `managed/tmsh.rs` | Make tmsh decoding available to browser builds, as archive decoding is. |
+| `bigip-device/src/api.rs`, `response.rs`, `routes.rs`, `appliance.rs`, `transport.rs`, `ssh.rs` | Keep byte exchange, BIG-IP login and typed operations in separate modules. Make the portable catalogue its own feature. |
+| `bigip-profiler/src/` | Make replay and bytecode optional features. |
+| `../bindings/protocol/src/` | Introduce protocol version 2. |
 
 Dependency rules apply to tests and features too. Put tests requiring both a concrete store and an orchestrator in the integration suite. A trait implementation lives with the trait or the concrete type.
 
@@ -204,7 +210,7 @@ Keep [operational providers](api/operations.md) injectable per host. The initial
 There are no forwarding packages, old module paths, legacy manifest frontend or journal import. Change the model first, then update its consumers.
 
 1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `bigip-model` with the shapes, parts and link settings, then the LTM, GTM and generic catalogue packs. Define the [catalogue format](shared-catalogue.md#sources) first and generate the profile and monitor families from it. Generate linked Rust, Python and Tcl classes for virtuals, pools and self IPs, and follow them from an archive, REST and tmsh. Describe one access policy, LTM policy, PEM policy, iRule and data group as test data before fixing the pack interface. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
-2. **Devices and standalone adaptor.** Move the drivers and transports into `bigip-device`, bind them through `bigip-adapter` and add discovery. Run the [equivalence cases](api/adapter.md#equivalence-cases) without an orchestrator. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
+2. **Devices and standalone adaptor.** Bind the drivers in `bigip-device` through `bigip-adapter` and add discovery. Run the [equivalence cases](api/adapter.md#equivalence-cases) without an orchestrator. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
 3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
 4. **Planner and audit.** Run the [independent audit](api/audit.md) on supplied projections and observations with a fake clock. Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
 5. **Consumers.** Generate the remaining wrappers, bindings, manuals and coverage inventory from the catalogue. Remove the handwritten field lists and classes. Update the examples, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.

@@ -14,6 +14,10 @@ Open the [complete crate reference](https://bitwisecook.github.io/bigip-control-
 Each module indexes its structs, enums, traits, functions, and constants.
 Each object page links its fields, variants, associated items, and source.
 
+`bigip-control` is the one package to import. It re-exports the modules of
+smaller packages, which can also be used alone. For example, `bigip-model` and
+`bigip-orchestrator` can plan a change without any network code.
+
 | Layer | Reference | Direct example link |
 | --- | --- | --- |
 | HTTP transport | [transport](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/transport/index.html) | [Client::new](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/transport/struct.Client.html#method.new) |
@@ -23,24 +27,24 @@ Each object page links its fields, variants, associated items, and source.
 | Object lifecycle and estate | [lifecycle](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/lifecycle/index.html) · [estate](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/index.html) | [Plan::build](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/struct.Plan.html#method.build) |
 | Application rollout | [application](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/index.html) | [Rollout::advance](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/struct.Rollout.html#method.advance) |
 | Timing, profiling and bytecode | [profile](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/profile/index.html) | [disassemble](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/profile/fn.disassemble.html) |
-| Offline language protocol | [bindings](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/bindings/index.html) | [invoke](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/bindings/fn.invoke.html) |
+| Linked objects and drafts | [object](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/object/index.html) · [load](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/load/index.html) · [order](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/order/index.html) | [View](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/object/struct.View.html) |
+| Encrypted journal | [journal](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/journal/index.html) | [DurableJournal::open](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/journal/struct.DurableJournal.html#method.open) |
 
 ## Example
 
 ```rust
-use bigip_control::bindings::invoke;
+use bigip_control::managed::{MonitorPolicy, MonitorPolicyError};
 
-fn main() -> serde_json::Result<()> {
-    let request = r#"{"version":1,"operation":"monitor_policy","input":"/Common/tcp"}"#;
-    let response: serde_json::Value = serde_json::from_str(&invoke(request)?)?;
-    assert_eq!(response["result"]["mode"], "all_of");
+fn main() -> Result<(), MonitorPolicyError> {
+    let policy = MonitorPolicy::parse("min 1 of { /Common/tcp /Common/https }")?;
+    assert_eq!(policy.projection()["minimum"], 1);
     Ok(())
 }
 ```
 
 For native driver reads, archive access, estate planning and rollout fixture
 examples, use the [Rust and Python walkthrough](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rust-python-examples.md).
-The [offline protocol](../../../bindings/protocol/docs/README.md) describes the cross-language wire format.
+The other languages share an [offline protocol](../../../bindings/protocol/docs/README.md), which Rust programs do not need.
 
 [Rust management examples](stack-examples.md).
 

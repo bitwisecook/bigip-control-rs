@@ -38,6 +38,48 @@ UNAVAILABLE = {
 }
 
 
+def package(name, items, imported=()):
+    """The parts of a package's rustdoc JSON that the inventory reads."""
+    root = {"name": name, "crate_id": 0, "visibility": "public", "span": None,
+            "inner": {"module": {"items": list(items)}}}
+    return {
+        "root": 0, "includes_private": False,
+        "index": {"0": root, **{str(key): item for key, item in items.items()}},
+        "paths": {
+            "0": {"crate_id": 0, "path": [name]},
+            **{str(key): {"crate_id": 0, "path": [name, item["name"]]}
+               for key, item in items.items() if item["name"]},
+            **{str(key): {"crate_id": 1, "path": path} for key, path in imported},
+        },
+    }
+
+
+def item(name, kind, body):
+    return {"name": name, "crate_id": 0, "visibility": "public", "span": None, "inner": {kind: body}}
+
+
+class ReExportTest(unittest.TestCase):
+    def test_a_re_export_lists_the_items_of_the_package_that_defines_them(self):
+        facade = package("facade", {
+            1: item(None, "use", {"is_glob": False, "id": 90, "name": "read", "source": "driver::read"}),
+            2: item(None, "use", {"is_glob": False, "id": 91, "name": "http", "source": "http"}),
+        }, [(90, ["driver", "read"]), (91, ["http"])])
+        driver = package("driver", {
+            1: item("read", "module", {"items": [2]}),
+            2: item(None, "use", {"is_glob": False, "id": 80, "name": "Identity", "source": "model::Identity"}),
+        }, [(80, ["model", "Identity"])])
+        model = package("model", {
+            1: item("Identity", "struct", {"kind": {"plain": {"fields": [2]}}, "impls": []}),
+            2: item("member", "struct_field", {}),
+        })
+        packages = {"driver": driver, "model": model}
+        self.assertEqual(
+            {name: entry["kind"] for name, entry in coverage.public_api(facade, packages.get).items()},
+            {"read": "module", "read::Identity": "struct", "read::Identity::member": "struct_field",
+             "http": "external re-export"},
+        )
+
+
 class CoverageTest(unittest.TestCase):
     def audit(self, unavailable, *, proof=PROOF, rendered_anchor=True):
         settings = {"languages": {"wasm": "browser"}, "unavailable": unavailable, "proof": [proof]}

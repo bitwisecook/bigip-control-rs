@@ -160,34 +160,21 @@ dependencies = [
 name = "bigip-control"
 version = "0.1.0"
 dependencies = [
- "base64",
  "bigip-archive",
- "bigip-conf-tree",
+ "bigip-device",
+ "bigip-journal",
  "bigip-model",
- "flate2",
- "hex",
- "httpdate",
- "redb",
- "ring",
- "russh",
- "russh-sftp",
- "rustix",
+ "bigip-orchestrator",
+ "bigip-profiler",
  "serde",
  "serde_json",
- "sha2",
- "tar",
- "tcl-compiler",
- "thiserror",
- "tokio",
- "ureq",
- "zeroize",
 ]
 
 [[package]]
 name = "bigip-control-bridge"
 version = "0.1.0"
 dependencies = [
- "bigip-control",
+ "bigip-control-protocol",
 ]
 
 [[package]]
@@ -201,24 +188,101 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-control-protocol"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "bigip-control",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bigip-control-tcl"
 version = "0.1.0"
 dependencies = [
- "bigip-control",
+ "bigip-control-protocol",
  "serde_json",
+]
+
+[[package]]
+name = "bigip-device"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "bigip-archive",
+ "bigip-conf-tree",
+ "bigip-model",
+ "bigip-profiler",
+ "flate2",
+ "hex",
+ "httpdate",
+ "russh",
+ "russh-sftp",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar",
+ "thiserror",
+ "tokio",
+ "ureq",
+]
+
+[[package]]
+name = "bigip-journal"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "bigip-model",
+ "bigip-orchestrator",
+ "redb",
+ "ring",
+ "rustix",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "zeroize",
 ]
 
 [[package]]
 name = "bigip-model"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-object",
+ "serde",
  "serde_json",
+ "sha2",
+ "thiserror",
 ]
 
 [[package]]
 name = "bigip-object"
 version = "0.1.0"
+
+[[package]]
+name = "bigip-orchestrator"
+version = "0.1.0"
+dependencies = [
+ "bigip-conf-tree",
+ "bigip-model",
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "bigip-profiler"
+version = "0.1.0"
+dependencies = [
+ "bigip-model",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tcl-compiler",
+ "thiserror",
+]
 
 [[package]]
 name = "bitflags"

@@ -3,7 +3,7 @@
 
 //! Exercise the native BIG-IP layers with in-memory exchanges and saved captures.
 
-use std::{collections::BTreeMap, env, error::Error, fs, path::Path};
+use std::{collections::BTreeMap, error::Error, path::Path};
 
 use bigip_archive::PassphraseOptions;
 use bigip_control::{
@@ -11,7 +11,6 @@ use bigip_control::{
     appliance::Appliance,
     application::{GateDecision, Release, Rollout},
     archive::{ArchiveDriver, Format},
-    bindings::invoke_bytes,
     estate::{Authority, Backend, Journal, JournalStore, Manifest, Mode, Plan, PlanStep},
     http::{Method, Request, Response},
     lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult},
@@ -311,13 +310,6 @@ fn replay_profile() -> Result<(), Box<dyn Error>> {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let mut paths = env::args_os().skip(1).peekable();
-    if paths.peek().is_some() {
-        for path in paths {
-            println!("{}", invoke_bytes(&fs::read(path)?)?);
-        }
-        return Ok(());
-    }
     read_appliance_layers()?;
     preview_estate()?;
     rehearse_release()?;

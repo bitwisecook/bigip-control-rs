@@ -53,18 +53,21 @@ same virtual through a fixture `TmshTransport` and an `ArchiveDriver`, and
 plans a `CheckedChange`. It reads connection and rule timing statistics
 from the captured REST responses. It then runs `Plan::preview`, rehearses
 `Rollout::advance` with an in-memory backend and journal, and imports iRule
-replay and disassembly data. With request paths it uses
-`bindings::invoke_bytes` instead.
+replay and disassembly data. Rust programs do not need the requests that the
+wrappers send. The [protocol example](protocol/examples/requests.rs) sends them
+anyway, to compare with another language.
 
 ```sh
 requests_dir=$(mktemp -d)
 trap 'rm -rf "$requests_dir"' EXIT
 python3 bindings/tests/prepare.py "$requests_dir"
 cargo run --locked --manifest-path Cargo.toml -p bigip-control --example layers
-cargo run --locked --manifest-path Cargo.toml -p bigip-control --example layers -- "$requests_dir"/*.json
+cargo run --locked --manifest-path Cargo.toml -p bigip-control-protocol --example requests -- "$requests_dir"/*.json
 ```
 
 <!-- example: source crates/bigip-control/examples/layers.rs -->
+
+<!-- example: source bindings/protocol/examples/requests.rs -->
 
 ## Python
 

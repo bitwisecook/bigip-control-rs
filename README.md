@@ -8,7 +8,7 @@ The `ssh` feature adds the native SSH and SFTP carrier.
 
 | Folder | Contents |
 | --- | --- |
-| [`crates`](crates) | Rust packages. Import `bigip-control`. |
+| [`crates`](crates) | Rust packages. Import `bigip-control`, or one of the [smaller packages](docs/design/workspace.md#target-directories-and-dependency-direction) that it re-exports. |
 | [`bindings`](bindings/README.md) | Wrappers for C, C++, Go, Java, JavaScript, TypeScript, Python, Ruby, Tcl and WebAssembly. Each has its own source, tests, examples and manual. |
 | [`catalogue`](catalogue/README.md) | Endpoint and field data that generates code and manuals |
 | [`fixtures`](fixtures/README.md) | Test data used by every language |

@@ -42,6 +42,6 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
 
 #[pyfunction]
 fn invoke_json(request: &str) -> PyResult<String> {
-    bigip_control::bindings::invoke(request)
+    bigip_control_protocol::invoke(request)
         .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
 }

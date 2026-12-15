@@ -45,8 +45,8 @@ jobs:
           cargo fmt --manifest-path bindings/wasm/Cargo.toml --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo build --locked --bin bigip-control-bridge
-          cargo clippy --locked -p bigip-control --features ssh --example tmsh_fixture -- -D warnings
-          cargo build --locked -p bigip-control --features ssh --example tmsh_fixture
+          cargo clippy --locked -p bigip-device --features ssh --example tmsh_fixture -- -D warnings
+          cargo build --locked -p bigip-device --features ssh --example tmsh_fixture
           cargo build --locked -p bigip-control-c
           CC_wasm32_unknown_unknown=clang cargo check --locked \
             --target wasm32-unknown-unknown --manifest-path bindings/wasm/Cargo.toml
@@ -92,7 +92,7 @@ jobs:
       - name: Check native Rust tmsh observations
         run: |
           cargo clippy --locked -p bigip-control --features ssh --example tmsh_topology -- -D warnings
-          cargo test --locked -p bigip-control --features ssh --test appliance typed_ltm_preserves_unavailable_archive_fields
+          cargo test --locked -p bigip-device --features ssh --test appliance typed_ltm_preserves_unavailable_archive_fields
           cargo build --locked -p bigip-control --features ssh --example tmsh_topology
           python bindings/tests/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$CARGO_TARGET_DIR/debug/examples/tmsh_topology" /Tenant/App/checkout
           python bindings/tests/test_tmsh_https.py -- "$CARGO_TARGET_DIR/debug/examples/tmsh_topology" /Tenant/App/checkout

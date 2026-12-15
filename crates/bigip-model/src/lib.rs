@@ -9,12 +9,17 @@
 //! - [`ltm`] says which fields are links, and to which kinds.
 //! - [`rest`] reads REST replies into the records that a view is built from.
 //! - [`order`] turns a draft into steps that are each valid when they run.
+//! - [`lifecycle`] checks one change against what was read before it.
+//! - [`observe`] lets a planner read objects through any driver.
 
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
 
+pub mod lifecycle;
 pub mod ltm;
+pub mod observe;
 pub mod order;
 pub mod rest;
 
+#[doc(inline)]
 pub use bigip_object as object;

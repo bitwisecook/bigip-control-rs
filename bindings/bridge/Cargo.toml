@@ -11,7 +11,7 @@ license = "MIT"
 publish = false
 
 [dependencies]
-bigip-control = { path = "../../crates/bigip-control", features = ["ssh"] }
+bigip-control-protocol = { path = "../protocol", features = ["ssh"] }
 
 [lints.rust]
 unsafe_code = "forbid"

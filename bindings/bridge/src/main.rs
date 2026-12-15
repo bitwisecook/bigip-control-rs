@@ -4,7 +4,7 @@
 use std::error::Error;
 use std::io::{self, Read, Write};
 
-use bigip_control::bindings::{MAX_REQUEST_BYTES, invoke_bytes};
+use bigip_control_protocol::{MAX_REQUEST_BYTES, invoke_bytes};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1);

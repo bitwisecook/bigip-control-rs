@@ -439,10 +439,9 @@ def render_tmsh(root, page, language):
 
 
 def render_objects(root, page, language):
-    text = (root / "crates/bigip-control/src/lifecycle.rs").read_text()
-    variants = re.search(r"pub enum Kind \{([^}]+)\}", text).group(1).split(",")
-    kinds = {re.sub(r"(?<!^)(?=[A-Z])", "_", variant.strip()).lower()
-             for variant in variants if variant.strip()}
+    text = (root / "crates/bigip-model/src/lifecycle.rs").read_text()
+    variants = re.findall(r"^    (\w+),$", re.search(r"pub enum Kind \{([^}]+)\}", text).group(1), re.M)
+    kinds = {re.sub(r"(?<!^)(?=[A-Z])", "_", variant).lower() for variant in variants}
     if kinds != OBJECTS.keys():
         raise ValueError(f"Update managed object reference for {sorted(kinds ^ OBJECTS.keys())}")
     for kind, (name, authority, fields_description) in OBJECTS.items():

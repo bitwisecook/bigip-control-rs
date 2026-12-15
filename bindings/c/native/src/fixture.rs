@@ -9,10 +9,11 @@ use std::{
 
 use bigip_control::{
     estate::{
-        AuthorityReader, Error, Manifest, Mode, Plan, PreviewAction, PreviewStep, ReadDiagnostic,
+        Error, Manifest, Mode, Plan, PreviewAction, PreviewStep, ReadDiagnostic,
         fixture::{ObservedObject, Rehearsal, RehearsalResult, preview_observed},
     },
     lifecycle::{ObjectId, Observation},
+    observe::ObservationSource,
 };
 
 use crate::{
@@ -512,11 +513,11 @@ pub unsafe extern "C" fn bigip_estate_preview_readers(
         let mut sources = BTreeMap::new();
         for entry in entries {
             let authority = std::str::from_utf8(unsafe { entry.authority.readable() }?)?;
-            let source = match (unsafe { entry.session.as_ref() }, unsafe {
+            let source: &dyn ObservationSource = match (unsafe { entry.session.as_ref() }, unsafe {
                 entry.archive.as_ref()
             }) {
-                (Some(session), None) => AuthorityReader::Session(&session.reader),
-                (None, Some(archive)) => AuthorityReader::Archive(archive.driver()),
+                (Some(session), None) => &session.reader,
+                (None, Some(archive)) => archive.driver(),
                 _ => return Err("each authority must have one session or archive".into()),
             };
             if sources.insert(authority, source).is_some() {

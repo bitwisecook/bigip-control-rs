@@ -6,8 +6,8 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use bigip_control::bindings::{Failure, objects};
-use bigip_model::object::View;
+use bigip_control::object::View;
+use bigip_control_protocol::{Failure, objects};
 use pyo3::{exceptions::PyValueError, prelude::*};
 use serde::{Serialize, de::DeserializeOwned};
 
