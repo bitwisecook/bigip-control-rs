@@ -1,5 +1,7 @@
 # BIG-IP C binding
 
+[Browse tmsh commands and topics](c-reference/tmsh/index.html).
+
 [API and driver coverage](coverage.md)
 
 [Manual index](../README.md) · [Source](../c/manual.dox)

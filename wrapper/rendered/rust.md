@@ -4,7 +4,7 @@
 
 [Manual index](../README.md) · [Stack manual](../layers/README.md) · [Crate source](../../rust/tcl-bigip-rest/src/lib.rs)
 
-[iControl REST routes and methods](rust-reference/rest/index.html)
+[iControl REST routes and methods](rust-reference/rest/index.html) · [tmsh command and topic reference](rust-reference/tmsh/index.html)
 
 ## API reference
 

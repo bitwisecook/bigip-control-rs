@@ -291,6 +291,7 @@ export class Pool extends ManagedObject {
 
 /** A source-bearing iRule. */
 export class Rule extends ManagedObject {
+  /** Read the configured iRule source as text. @type {string} */
   get source() { return this._property("source"); }
 
   /**
@@ -335,6 +336,7 @@ export class Monitor extends ManagedObject {
   /** Read the monitor type recorded by the driver. */
   get type() { return this._property("type"); }
 
+  /** Read the configured probe interval in seconds. @type {number} */
   get interval() { return this._property("interval"); }
   get timeout() { return this._property("timeout"); }
 

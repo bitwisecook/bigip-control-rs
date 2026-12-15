@@ -120,11 +120,16 @@ INSPECTION_PROGRAMS = {
     ),
 }
 
-NATIVE_INSPECTION_SETUP = {
-    "C": 'cc -std=c11 -Iwrapper wrapper/examples/c_inspect_rest.c "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a" -lpthread -ldl -lm -o c_inspect_rest',
-    "C++": 'c++ -std=c++17 -Iwrapper wrapper/examples/cpp_inspect_rest.cpp "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a" -lpthread -ldl -lm -o cpp_inspect_rest',
-    "Java": 'python3 scripts/dev/java_wrapper.py target/inspect-java/classes target/inspect-java/jni "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"',
-}
+def native_example_setup(language, source, executable):
+    library = '"${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"'
+    if language in {"C", "C++"}:
+        compiler = "cc -std=c11" if language == "C" else "c++ -std=c++17"
+        build = f"{compiler} -Iwrapper {source} {library} -lpthread -ldl -lm -o {executable}"
+    elif language == "Java":
+        build = f"python3 scripts/dev/java_wrapper.py target/inspect-java/classes target/inspect-java/jni {library}"
+    else:
+        return ""
+    return f"make setup\ncargo build --locked -p bigip-control-c\n{build}\n"
 
 
 def reference_slug(language):
@@ -147,12 +152,10 @@ def inspect_arguments(path, method):
 
 
 def inspection_example(root, path, method, language):
-    _, runner = INSPECTION_PROGRAMS[language]
+    source, runner = INSPECTION_PROGRAMS[language]
     command = runner + inspect_arguments(path, method)
     bridge = " Put bigip-control-bridge on PATH." if language in {"JavaScript", "TypeScript", "Ruby"} else ""
-    setup = NATIVE_INSPECTION_SETUP.get(language)
-    shell = f"make setup\ncargo build --locked -p bigip-control-c\n{setup}\n" if setup else ""
-    shell += join(command)
+    shell = native_example_setup(language, source, runner[0]) + join(command)
     return (
         f"<h2>Call this route</h2><p>{REST_ENV}{bridge} Run from the repository root. "
         "Replace the example resource keys with qualified keys for your appliance. "

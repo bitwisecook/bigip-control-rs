@@ -1,5 +1,7 @@
 # BIG-IP Ruby binding
 
+[Browse tmsh commands and topics](ruby-reference/tmsh/index.html).
+
 [API and driver coverage](coverage.md)
 
 [Manual index](../README.md) · [Source](../ruby/README.rdoc)

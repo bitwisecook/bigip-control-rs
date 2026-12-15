@@ -1,5 +1,7 @@
 # BIG-IP Java binding
 
+[Browse tmsh commands and topics](java-reference/tmsh/index.html).
+
 [API and driver coverage](coverage.md)
 
 [Manual index](../README.md) · [Source](../java/src/org/tcllsp/bigip/package-info.java)

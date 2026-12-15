@@ -1,5 +1,7 @@
 # Node.js JavaScript binding
 
+[Browse tmsh commands and topics](../rendered/javascript-reference/tmsh/index.html).
+
 [API and driver coverage](../rendered/coverage.md)
 
 Use Node.js 18 or later with `bigip-control-bridge` on PATH. Import `index.mjs`.

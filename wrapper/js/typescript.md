@@ -1,5 +1,7 @@
 # BIG-IP TypeScript binding
 
+[Browse tmsh commands and topics](../rendered/typescript-reference/tmsh/index.html).
+
 [API and driver coverage](../rendered/coverage.md)
 
 Use Node.js 18 or later and build `bigip-control-bridge` as described in the

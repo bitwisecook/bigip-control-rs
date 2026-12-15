@@ -10,6 +10,7 @@ from html import escape
 import json
 from pathlib import Path
 import re
+from shlex import join
 from textwrap import indent
 import tomllib
 from urllib.parse import urldefrag, urljoin
@@ -319,32 +320,111 @@ def render_rest(root, page, language):
     page("rest/index.html", "iControl REST endpoint reference", body, "../catalogue.html")
 
 
+TMSH_TOPOLOGY_PROGRAMS = {
+    "Rust": (
+        "rust/tcl-bigip-rest/examples/tmsh_topology.rs",
+        ["cargo", "run", "--locked", "-p", "tcl-bigip-rest", "--features", "ssh", "--example", "tmsh_topology", "--"],
+    ),
+    "C": ("wrapper/examples/c_tmsh.c", ["./c_tmsh"]),
+    "C++": ("wrapper/examples/cpp_tmsh.cpp", ["./cpp_tmsh"]),
+    "Java": (
+        "wrapper/examples/BigipTmsh.java",
+        ["java", "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=target/inspect-java/jni",
+         "-cp", "target/inspect-java/classes", "wrapper/examples/BigipTmsh.java"],
+    ),
+    "JavaScript": ("wrapper/examples/javascript_tmsh.mjs", ["node", "wrapper/examples/javascript_tmsh.mjs"]),
+    "TypeScript": ("wrapper/examples/typescript_tmsh.mts", ["npx", "tsx", "wrapper/examples/typescript_tmsh.mts"]),
+    "Ruby": ("wrapper/examples/ruby_tmsh.rb", ["ruby", "-I", "wrapper/ruby/lib", "wrapper/examples/ruby_tmsh.rb"]),
+}
+
+TMSH_RUST_METHODS = {
+    "virtual": "virtual_destination",
+    "pool": "pool_members",
+    "rule": "rule_source",
+    "monitor": "monitor_interval",
+}
+TMSH_JS_METHODS = {
+    "virtual": ("VirtualServer", "readConfiguration"),
+    "pool": ("Pool", "members"),
+    "rule": ("Rule", "source"),
+    "monitor": ("Monitor", "interval"),
+}
+TMSH_RUBY_METHODS = {
+    "virtual": ("ManagedVirtualServer", "read_configuration"),
+    "pool": ("ManagedPool", "members"),
+    "rule": ("ManagedRule", "source"),
+    "monitor": ("ManagedMonitor", "interval"),
+}
+
+
+def tmsh_topology_example(root, language):
+    source, runner = TMSH_TOPOLOGY_PROGRAMS[language]
+    setup = usage.native_example_setup(language, source, runner[0])
+    if language in {"Ruby", "JavaScript", "TypeScript"}:
+        setup = (
+            'make setup\ncargo build --locked --bin bigip-control-bridge\n'
+            'export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"\n'
+        )
+    command = join([*runner, "/Common/checkout"])
+    return (
+        f"<h2>Read a linked topology</h2><p>{REST_ENV} Run from the repository root. "
+        "Pass the qualified path of a virtual server to read it and follow its default pool, iRules, "
+        "and TCP monitors. For SSH, set BIGIP_KNOWN_HOSTS to your OpenSSH known-hosts file. "
+        "Set BIGIP_SSH_PORT or BIGIP_REST_PORT to override the corresponding port.</p>"
+        "<p>The first invocation uses SSH. The second selects tmsh over HTTPS.</p>"
+        f"<pre><code>{escape(setup + 'BIGIP_TMSH_TRANSPORT=ssh ' + command)}\n{escape('BIGIP_TMSH_TRANSPORT=rest ' + command)}</code></pre>"
+        + example_block(language, (root / source).read_text(encoding="utf-8"), anchor=usage.reference_slug(language))
+    )
+
+
+def tmsh_topology_api(language, kind):
+    if language == "Rust":
+        method = TMSH_RUST_METHODS[kind]
+        return (f"Rust API for LtmReader::{method}", "tcl_bigip_rest/managed/ltm/struct.LtmReader", f"method.{method}")
+    if language == "C":
+        return ("C API for bigip_session_read_object", "bigip_8h", "tmsh_read_c")
+    if language == "C++":
+        return ("C++ API for ReadSession::read", "classbigip_1_1ReadSession", "tmsh_read_cpp")
+    if language == "Java":
+        return ("Java API for ReadSession.observe", "org/tcllsp/bigip/ReadSession",
+                "observe(org.tcllsp.bigip.Archive.Kind,java.lang.String,java.lang.String...)")
+    if language == "Ruby":
+        cls, member = TMSH_RUBY_METHODS[kind]
+        return (f"Ruby API for {cls}#{member}", f"BigIP/{cls}", f"method-i-{member}")
+    cls, member = TMSH_JS_METHODS[kind]
+    if language == "TypeScript":
+        return (f"TypeScript API for {cls}.{member}", f"classes/{cls}", member.lower())
+    return (f"JavaScript API for {cls}.{member}", cls, member)
+
+
 def render_tmsh(root, page, language):
     modules = defaultdict(list)
     for path, title in tmsh_topics(root):
         _, module, filename = path.split("/")
         modules[module].append(link(f"topics/{module}/{filename}", title))
         body = "<p>" + link(urljoin(TMSH, path), "F5 syntax, options and examples") + "</p>"
-        if title in TMSH_READS:
-            kind, fields = TMSH_READS[title]
-            body += (
-                f"<h2>Managed list</h2><p>The SSH adaptor reads <code>tmsh list {escape(title)}</code> "
-                f"for one qualified object.</p>" + read_example(language, kind, fields, ssh=True)
-            )
-            if kind == "virtual":
-                body += "<h2>Read through tmsh over HTTPS</h2>" + virtual_example(root, language, tmsh=True)
-        else:
-            body += "<p>Binding availability: reference only.</p>"
         api = None
         if title in TMSH_READS:
-            member, _ = PYTHON_OBJECTS[kind]
-            if language == "Python":
-                api = (f"Python API for Adaptor.{member}", "f5orchestrator.adaptor.Adaptor", member)
-            elif language == "Tcl":
-                api = (f"TclOO API for Adaptor {member}", "Adaptor", member)
+            kind, fields = TMSH_READS[title]
+            body += (f"<h2>Managed list</h2><p>The adaptor uses <code>tmsh list {escape(title)}</code> "
+                     "for one qualified object.</p>")
+            if language in TMSH_TOPOLOGY_PROGRAMS:
+                body += tmsh_topology_example(root, language)
+                api = tmsh_topology_api(language, kind)
             else:
-                method = "VirtualServer" if kind == "virtual" else kind.title()
-                api = (f"Go API for Adaptor.{method}", "Adaptor", method)
+                body += read_example(language, kind, fields, ssh=True)
+                if kind == "virtual":
+                    body += "<h2>Read through tmsh over HTTPS</h2>" + virtual_example(root, language, tmsh=True)
+                member, _ = PYTHON_OBJECTS[kind]
+                if language == "Python":
+                    api = (f"Python API for Adaptor.{member}", "f5orchestrator.adaptor.Adaptor", member)
+                elif language == "Tcl":
+                    api = (f"TclOO API for Adaptor {member}", "Adaptor", member)
+                else:
+                    method = "VirtualServer" if kind == "virtual" else kind.title()
+                    api = (f"Go API for Adaptor.{method}", "Adaptor", method)
+        else:
+            body += "<p>Binding availability: reference only.</p>"
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
     for module, topics in sorted(modules.items()):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
@@ -494,12 +574,12 @@ def render(root, language, write):
         write(path, title, f'<p>{link(parent, "Reference index")}</p><h1>{escape(title)}</h1>{body}', api)
         count += 1
 
-    sections = [("rest/index.html", "iControl REST routes and their methods")]
+    sections = [
+        ("rest/index.html", "iControl REST routes and their methods"),
+        ("tmsh/index.html", "tmsh commands and topics"),
+    ]
     if language in MANAGED_REFERENCE_LANGUAGES:
-        sections.extend([
-            ("tmsh/index.html", "tmsh commands and topics"),
-            ("objects/index.html", "Managed BIG-IP objects"),
-        ])
+        sections.append(("objects/index.html", "Managed BIG-IP objects"))
     page(
         "catalogue.html", f"BIG-IP {language} management reference",
         listing(link(path, label) for path, label in sections),
@@ -507,7 +587,7 @@ def render(root, language, write):
         .get(language, f"../{usage.reference_slug(language)}.html"),
     )
     render_rest(root, page, language)
+    render_tmsh(root, page, language)
     if language in MANAGED_REFERENCE_LANGUAGES:
-        render_tmsh(root, page, language)
         render_objects(root, page, language)
     return count

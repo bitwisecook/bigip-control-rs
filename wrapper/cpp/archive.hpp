@@ -364,7 +364,7 @@ public:
         return inspect_parameters(method, route, parameters, query);
     }
 
-    /** Read managed fields of a qualified object. Results can outlive the session. */
+    /** @anchor tmsh_read_cpp Read managed fields of a qualified object. Results can outlive the session. */
     ObjectRead read(ObjectKind kind, std::string_view name, std::initializer_list<std::string_view> fields) const {
         return ObjectRead(detail::read_projection(name, fields, [this, kind](const auto *path,
             const auto *keys, auto count, char **error) {

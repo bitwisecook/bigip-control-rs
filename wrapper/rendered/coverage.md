@@ -37,7 +37,9 @@ level you need before using an endpoint in an estate plan.
 | SCF, UCS and QKView | Configuration sources extracted from a snapshot | The same managed projection contract for supported objects. A missing object or field may be unknown when snapshot coverage is incomplete. |
 
 The fixtures for all ten native SDKs read the same virtual server, pool, TCP
-monitor and iRule through the REST tmsh carrier on loopback HTTPS.
+monitor and iRule through the REST tmsh carrier on loopback HTTPS. The native
+manuals index the public tmsh topic catalogue and mark topics outside these
+four managed reads as reference only.
 The fixture checks the four exact read commands and the decoded topology.
 
 Catalogue discovery and OPTIONS describe advertised routes. Qualified response

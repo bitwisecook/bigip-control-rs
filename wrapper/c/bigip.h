@@ -353,6 +353,7 @@ bool bigip_rest_response_header(const bigip_rest_response *response, size_t inde
 void bigip_session_free(const bigip_session *session);
 
 /**
+ * @anchor tmsh_read_c
  * Read managed fields of a partition-qualified object. The object name and
  * the field names use UTF-8. A successful read may carry an unknown state.
  * Release the result with bigip_archive_read_free(), or an allocated error

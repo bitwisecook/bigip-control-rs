@@ -906,7 +906,7 @@ test = "scripts/dev/test-tmsh-fixture.tcl"
 language = "javascript"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
 symbol = "VirtualServer.destination"
-manual = "javascript-api/index.html#tmsh-ssh"
+manual = "wrapper/rendered/javascript-reference/tmsh/topics/ltm/ltm_virtual.html#javascript"
 example = "wrapper/examples/javascript_tmsh.mjs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -914,7 +914,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "javascript"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
 symbol = "Pool.members"
-manual = "javascript-api/index.html#tmsh-ssh"
+manual = "wrapper/rendered/javascript-reference/tmsh/topics/ltm/ltm_pool.html#javascript"
 example = "wrapper/examples/javascript_tmsh.mjs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -922,7 +922,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "javascript"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
 symbol = "Rule.source"
-manual = "javascript-api/index.html#tmsh-ssh"
+manual = "wrapper/rendered/javascript-reference/tmsh/topics/ltm/ltm_rule.html#javascript"
 example = "wrapper/examples/javascript_tmsh.mjs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -930,7 +930,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "javascript"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
 symbol = "Monitor.interval"
-manual = "javascript-api/index.html#tmsh-ssh"
+manual = "wrapper/rendered/javascript-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#javascript"
 example = "wrapper/examples/javascript_tmsh.mjs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -938,7 +938,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "typescript"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
 symbol = "VirtualServer.destination"
-manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/typescript-reference/tmsh/topics/ltm/ltm_virtual.html#typescript"
 example = "wrapper/examples/typescript_tmsh.mts"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -946,7 +946,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "typescript"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
 symbol = "Pool.members"
-manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/typescript-reference/tmsh/topics/ltm/ltm_pool.html#typescript"
 example = "wrapper/examples/typescript_tmsh.mts"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -954,7 +954,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "typescript"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
 symbol = "Rule.source"
-manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/typescript-reference/tmsh/topics/ltm/ltm_rule.html#typescript"
 example = "wrapper/examples/typescript_tmsh.mts"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -962,7 +962,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "typescript"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
 symbol = "Monitor.interval"
-manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/typescript-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#typescript"
 example = "wrapper/examples/typescript_tmsh.mts"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -970,7 +970,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "rust"
 items = ["tmsh:modules/ltm/ltm_virtual.html", "rust:managed::ltm::LtmReader::virtual_destination", "rust:managed::ltm::LtmReader::virtual_pool", "rust:managed::ltm::LtmReader::virtual_rules", "rust:managed::ReadSession::ltm"]
 symbol = "LtmReader::virtual_destination"
-manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/rust-reference/tmsh/topics/ltm/ltm_virtual.html#rust"
 example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -978,7 +978,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "rust"
 items = ["tmsh:modules/ltm/ltm_pool.html", "rust:managed::ltm::LtmReader::pool_members", "rust:managed::ltm::LtmReader::pool_monitor_policy"]
 symbol = "LtmReader::pool_members"
-manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/rust-reference/tmsh/topics/ltm/ltm_pool.html#rust"
 example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -986,7 +986,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "rust"
 items = ["tmsh:modules/ltm/ltm_rule.html", "rust:managed::ltm::LtmReader::rule_source"]
 symbol = "LtmReader::rule_source"
-manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/rust-reference/tmsh/topics/ltm/ltm_rule.html#rust"
 example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -994,7 +994,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "rust"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html", "rust:managed::ltm::LtmReader::monitor_kind", "rust:managed::ltm::LtmReader::monitor_interval", "rust:managed::ltm::LtmReader::monitor_timeout"]
 symbol = "LtmReader::monitor_kind"
-manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+manual = "wrapper/rendered/rust-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#rust"
 example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1002,7 +1002,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
 symbol = "BigIP::ManagedVirtualServer#destination"
-manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+manual = "wrapper/rendered/ruby-reference/tmsh/topics/ltm/ltm_virtual.html#ruby"
 example = "wrapper/examples/ruby_tmsh.rb"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1010,7 +1010,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
 symbol = "BigIP::ManagedPool#members"
-manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+manual = "wrapper/rendered/ruby-reference/tmsh/topics/ltm/ltm_pool.html#ruby"
 example = "wrapper/examples/ruby_tmsh.rb"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1018,7 +1018,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
 symbol = "BigIP::ManagedRule#source"
-manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+manual = "wrapper/rendered/ruby-reference/tmsh/topics/ltm/ltm_rule.html#ruby"
 example = "wrapper/examples/ruby_tmsh.rb"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1026,7 +1026,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "ruby"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
 symbol = "BigIP::ManagedMonitor#interval"
-manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+manual = "wrapper/rendered/ruby-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#ruby"
 example = "wrapper/examples/ruby_tmsh.rb"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1042,7 +1042,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "c"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
 symbol = "bigip_session_read_object"
-manual = "c-family-api/c_tmsh_example.html"
+manual = "wrapper/rendered/c-reference/tmsh/topics/ltm/ltm_virtual.html#c"
 example = "wrapper/examples/c_tmsh.c"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1050,7 +1050,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "c"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
 symbol = "bigip_session_read_object"
-manual = "c-family-api/c_tmsh_example.html"
+manual = "wrapper/rendered/c-reference/tmsh/topics/ltm/ltm_pool.html#c"
 example = "wrapper/examples/c_tmsh.c"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1058,7 +1058,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "c"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
 symbol = "bigip_session_read_object"
-manual = "c-family-api/c_tmsh_example.html"
+manual = "wrapper/rendered/c-reference/tmsh/topics/ltm/ltm_rule.html#c"
 example = "wrapper/examples/c_tmsh.c"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1066,7 +1066,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "c"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
 symbol = "bigip_session_read_object"
-manual = "c-family-api/c_tmsh_example.html"
+manual = "wrapper/rendered/c-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#c"
 example = "wrapper/examples/c_tmsh.c"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1074,7 +1074,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
 symbol = "bigip::ReadSession::read"
-manual = "c-family-api/cpp_tmsh_example.html"
+manual = "wrapper/rendered/cpp-reference/tmsh/topics/ltm/ltm_virtual.html#cpp"
 example = "wrapper/examples/cpp_tmsh.cpp"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1082,7 +1082,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
 symbol = "bigip::ReadSession::read"
-manual = "c-family-api/cpp_tmsh_example.html"
+manual = "wrapper/rendered/cpp-reference/tmsh/topics/ltm/ltm_pool.html#cpp"
 example = "wrapper/examples/cpp_tmsh.cpp"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1090,7 +1090,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
 symbol = "bigip::ReadSession::read"
-manual = "c-family-api/cpp_tmsh_example.html"
+manual = "wrapper/rendered/cpp-reference/tmsh/topics/ltm/ltm_rule.html#cpp"
 example = "wrapper/examples/cpp_tmsh.cpp"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1098,7 +1098,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "cpp"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
 symbol = "bigip::ReadSession::read"
-manual = "c-family-api/cpp_tmsh_example.html"
+manual = "wrapper/rendered/cpp-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#cpp"
 example = "wrapper/examples/cpp_tmsh.cpp"
 test = "scripts/dev/test_tmsh_fixture.py"
 
@@ -1106,7 +1106,7 @@ test = "scripts/dev/test_tmsh_fixture.py"
 language = "java"
 items = ["tmsh:modules/ltm/ltm_virtual.html"]
 symbol = "ReadSession.observe"
-manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+manual = "wrapper/rendered/java-reference/tmsh/topics/ltm/ltm_virtual.html#java"
 example = "wrapper/examples/BigipTmsh.java"
 test = "wrapper/java/test/TmshTest.java"
 
@@ -1114,7 +1114,7 @@ test = "wrapper/java/test/TmshTest.java"
 language = "java"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
 symbol = "ReadSession.observe"
-manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+manual = "wrapper/rendered/java-reference/tmsh/topics/ltm/ltm_pool.html#java"
 example = "wrapper/examples/BigipTmsh.java"
 test = "wrapper/java/test/TmshTest.java"
 
@@ -1122,7 +1122,7 @@ test = "wrapper/java/test/TmshTest.java"
 language = "java"
 items = ["tmsh:modules/ltm/ltm_rule.html"]
 symbol = "ReadSession.observe"
-manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+manual = "wrapper/rendered/java-reference/tmsh/topics/ltm/ltm_rule.html#java"
 example = "wrapper/examples/BigipTmsh.java"
 test = "wrapper/java/test/TmshTest.java"
 
@@ -1130,7 +1130,7 @@ test = "wrapper/java/test/TmshTest.java"
 language = "java"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
 symbol = "ReadSession.observe"
-manual = "java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int)"
+manual = "wrapper/rendered/java-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#java"
 example = "wrapper/examples/BigipTmsh.java"
 test = "wrapper/java/test/TmshTest.java"
 
