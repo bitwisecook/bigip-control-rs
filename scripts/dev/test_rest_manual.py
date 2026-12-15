@@ -8,7 +8,7 @@ import os
 import subprocess
 from pathlib import Path
 
-from render_rest_usage import INSPECTION_PROGRAMS, READ_METHODS, VIRTUAL as ROUTE, inspect_arguments
+from render_rest_usage import INSPECTION_PROGRAMS, READ_METHODS, VIRTUAL as ROUTE, inspect_arguments, reference_slug
 from render_tcl_reference import render_rest
 from test_rest_fixture import COLLECTION, INSTANCE, Handler, VIRTUAL, json_payload, serve_https
 from wrapper_catalogue import ROOT, rest_routes, route_methods
@@ -23,10 +23,10 @@ def verify_pages(language):
         method, _, route = title.partition(" ")
         if method in READ_METHODS:
             runner = " ".join(INSPECTION_PROGRAMS[language][1])
-            if f'id="{language.lower()}"' not in body or runner not in body or not api:
+            if f'id="{reference_slug(language)}"' not in body or runner not in body or not api:
                 raise ValueError(f"{path} lacks the runnable {language} route example")
             rendered.add((method, route))
-        elif f'id="{language.lower()}"' in body:
+        elif f'id="{reference_slug(language)}"' in body:
             raise ValueError(f"{path} unexpectedly exposes an inspection example")
 
     render_rest(ROOT, check, language)

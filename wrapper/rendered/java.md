@@ -138,3 +138,18 @@ iRule paths at one revision. The REST driver requires all three fields.
 Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 <!-- example: source wrapper/examples/BigipVirtualConfiguration.java -->
+
+## Inspect a catalogue route
+
+[Browse iControl REST routes and their methods](java-reference/rest/index.html)
+for build instructions and the exact command for each route. Set
+`BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Djava.library.path=target/inspect-java/jni -cp target/inspect-java/classes wrapper/examples/BigipInspectRest.java GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+```
+
+Append query arguments as `NAME=VALUE` pairs after `--`. The program
+prints native HTTP status, repeated headers and exact response bytes.
+
+<!-- example: source wrapper/examples/BigipInspectRest.java -->

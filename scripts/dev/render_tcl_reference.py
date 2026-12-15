@@ -289,6 +289,13 @@ def render_rest(root, page, language):
                 if language == "Rust":
                     api = ("Rust API for ReadSession::inspect_endpoint",
                            "tcl_bigip_rest/managed/struct.ReadSession", "method.inspect_endpoint")
+                elif language == "C":
+                    api = ("C API for bigip_session_inspect_rest", "bigip_8h", "inspect_rest_c")
+                elif language == "C++":
+                    api = ("C++ API for ReadSession::inspect", "classbigip_1_1ReadSession", "inspect_rest_cpp")
+                elif language == "Java":
+                    api = ("Java API for ReadSession.inspect", "org/tcllsp/bigip/ReadSession",
+                           "inspect(org.tcllsp.bigip.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)")
                 elif language == "JavaScript":
                     api = (f"JavaScript API for Route.{method.lower()}", "Route", method.lower())
                 elif language == "TypeScript":
@@ -497,7 +504,7 @@ def render(root, language, write):
         "catalogue.html", f"BIG-IP {language} management reference",
         listing(link(path, label) for path, label in sections),
         {"JavaScript": "../../js/README.html", "TypeScript": "../../js/typescript.html"}
-        .get(language, f"../{language.lower()}.html"),
+        .get(language, f"../{usage.reference_slug(language)}.html"),
     )
     render_rest(root, page, language)
     if language in MANAGED_REFERENCE_LANGUAGES:

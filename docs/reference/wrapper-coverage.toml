@@ -1150,51 +1150,99 @@ test = "wrapper/wasm/test/archive.mjs"
 
 [[proof]]
 language = "c"
-items = ["rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual"]
 symbol = "bigip_session_inspect_rest (GET)"
-manual = "c-family-api/c_rest_example.html"
-example = "wrapper/examples/c_rest.c"
-test = "scripts/dev/test_rest_fixture.py"
+manual = "wrapper/rendered/c-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#c"
+example = "wrapper/examples/c_inspect_rest.c"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "c"
-items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip_session_inspect_rest (GET)"
+manual = "wrapper/rendered/c-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#c"
+example = "wrapper/examples/c_inspect_rest.c"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "bigip_session_inspect_rest (OPTIONS)"
-manual = "c-family-api/c_rest_example.html"
-example = "wrapper/examples/c_rest.c"
-test = "scripts/dev/test_rest_fixture.py"
+manual = "wrapper/rendered/c-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#c"
+example = "wrapper/examples/c_inspect_rest.c"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip_session_inspect_rest (OPTIONS)"
+manual = "wrapper/rendered/c-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#c"
+example = "wrapper/examples/c_inspect_rest.c"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "cpp"
-items = ["rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual"]
 symbol = "bigip::ReadSession::inspect (GET)"
-manual = "c-family-api/cpp_rest_example.html"
-example = "wrapper/examples/cpp_rest.cpp"
-test = "scripts/dev/test_rest_fixture.py"
+manual = "wrapper/rendered/cpp-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#cpp"
+example = "wrapper/examples/cpp_inspect_rest.cpp"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "cpp"
-items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip::ReadSession::inspect (GET)"
+manual = "wrapper/rendered/cpp-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#cpp"
+example = "wrapper/examples/cpp_inspect_rest.cpp"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "bigip::ReadSession::inspect (OPTIONS)"
-manual = "c-family-api/cpp_rest_example.html"
-example = "wrapper/examples/cpp_rest.cpp"
-test = "scripts/dev/test_rest_fixture.py"
+manual = "wrapper/rendered/cpp-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#cpp"
+example = "wrapper/examples/cpp_inspect_rest.cpp"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip::ReadSession::inspect (OPTIONS)"
+manual = "wrapper/rendered/cpp-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#cpp"
+example = "wrapper/examples/cpp_inspect_rest.cpp"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "java"
-items = ["rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual"]
 symbol = "ReadSession.inspect (GET)"
-manual = "java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int)"
-example = "wrapper/examples/BigipRest.java"
-test = "wrapper/java/test/RestTest.java"
+manual = "wrapper/rendered/java-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#java"
+example = "wrapper/examples/BigipInspectRest.java"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "java"
-items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession.inspect (GET)"
+manual = "wrapper/rendered/java-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#java"
+example = "wrapper/examples/BigipInspectRest.java"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "ReadSession.inspect (OPTIONS)"
-manual = "java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int)"
-example = "wrapper/examples/BigipRest.java"
-test = "wrapper/java/test/RestTest.java"
+manual = "wrapper/rendered/java-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#java"
+example = "wrapper/examples/BigipInspectRest.java"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession.inspect (OPTIONS)"
+manual = "wrapper/rendered/java-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#java"
+example = "wrapper/examples/BigipInspectRest.java"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "python"
@@ -2658,4 +2706,28 @@ items = ["rust:routes::InspectMethod::Head"]
 symbol = "BigIP::RestRoute#head"
 manual = "ruby-api/BigIP/RestRoute.html#method-i-head"
 example = "wrapper/examples/ruby_inspect_rest.rb"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "bigip_session_inspect_rest (HEAD)"
+manual = "c-family-api/bigip_8h.html#inspect_rest_c"
+example = "wrapper/examples/c_inspect_rest.c"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "bigip::ReadSession::inspect (HEAD)"
+manual = "c-family-api/classbigip_1_1ReadSession.html#inspect_rest_cpp"
+example = "wrapper/examples/cpp_inspect_rest.cpp"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "ReadSession.inspect (HEAD)"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#inspect(org.tcllsp.bigip.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)"
+example = "wrapper/examples/BigipInspectRest.java"
 test = "scripts/dev/test_rest_manual.py"

@@ -115,3 +115,18 @@ iRule paths at one revision. The REST driver requires all three fields.
 Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 <!-- example: source wrapper/examples/c_virtual_configuration.c -->
+
+## Inspect a catalogue route
+
+[Browse iControl REST routes and their methods](c-reference/rest/index.html)
+for build instructions and the exact command for each route. Set
+`BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+
+```sh
+./c_inspect_rest GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+```
+
+Append query arguments as `NAME=VALUE` pairs after `--`. The program
+prints native HTTP status, repeated headers and exact response bytes.
+
+<!-- example: source wrapper/examples/c_inspect_rest.c -->

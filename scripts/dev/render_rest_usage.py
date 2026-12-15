@@ -6,6 +6,7 @@
 from functools import lru_cache
 from html import escape
 import json
+import re
 from shlex import join
 
 from manual_examples import REST_ENV, example_block, go_client, python_driver, tcl_read
@@ -110,13 +111,32 @@ INSPECTION_PROGRAMS = {
     "JavaScript": ("wrapper/examples/javascript_inspect_rest.mjs", ["node", "wrapper/examples/javascript_inspect_rest.mjs"]),
     "TypeScript": ("wrapper/examples/typescript_inspect_rest.mts", ["npx", "tsx", "wrapper/examples/typescript_inspect_rest.mts"]),
     "Ruby": ("wrapper/examples/ruby_inspect_rest.rb", ["ruby", "-I", "wrapper/ruby/lib", "wrapper/examples/ruby_inspect_rest.rb"]),
+    "C": ("wrapper/examples/c_inspect_rest.c", ["./c_inspect_rest"]),
+    "C++": ("wrapper/examples/cpp_inspect_rest.cpp", ["./cpp_inspect_rest"]),
+    "Java": (
+        "wrapper/examples/BigipInspectRest.java",
+        ["java", "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=target/inspect-java/jni",
+         "-cp", "target/inspect-java/classes", "wrapper/examples/BigipInspectRest.java"],
+    ),
 }
+
+NATIVE_INSPECTION_SETUP = {
+    "C": 'cc -std=c11 -Iwrapper wrapper/examples/c_inspect_rest.c "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a" -lpthread -ldl -lm -o c_inspect_rest',
+    "C++": 'c++ -std=c++17 -Iwrapper wrapper/examples/cpp_inspect_rest.cpp "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a" -lpthread -ldl -lm -o cpp_inspect_rest',
+    "Java": 'python3 scripts/dev/java_wrapper.py target/inspect-java/classes target/inspect-java/jni "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"',
+}
+
+
+def reference_slug(language):
+    return "cpp" if language == "C++" else language.lower()
 
 
 @lru_cache(maxsize=len(INSPECTION_PROGRAMS))
 def inspection_source(root, language):
     source, _ = INSPECTION_PROGRAMS[language]
-    return example_block(language, (root / source).read_text(encoding="utf-8"))
+    rendered = example_block(language, (root / source).read_text(encoding="utf-8"), anchor=reference_slug(language))
+    # Every method page carries an inline copy. Invisible whitespace has no token colour to preserve.
+    return re.sub(r'<span class="w">([ \t\n]+)</span>', r"\1", rendered)
 
 
 def inspect_arguments(path, method):
@@ -129,13 +149,16 @@ def inspect_arguments(path, method):
 def inspection_example(root, path, method, language):
     _, runner = INSPECTION_PROGRAMS[language]
     command = runner + inspect_arguments(path, method)
-    bridge = " Put bigip-control-bridge on PATH." if language != "Rust" else ""
+    bridge = " Put bigip-control-bridge on PATH." if language in {"JavaScript", "TypeScript", "Ruby"} else ""
+    setup = NATIVE_INSPECTION_SETUP.get(language)
+    shell = f"make setup\ncargo build --locked -p bigip-control-c\n{setup}\n" if setup else ""
+    shell += join(command)
     return (
         f"<h2>Call this route</h2><p>{REST_ENV}{bridge} Run from the repository root. "
         "Replace the example resource keys with qualified keys for your appliance. "
         "The program prints the native HTTP status, headers and body. Check the status "
         "and appliance response before using the result.</p>"
-        f"<pre><code>{escape(join(command))}</code></pre>"
+        f"<pre><code>{escape(shell)}</code></pre>"
         + inspection_source(root, language)
     )
 

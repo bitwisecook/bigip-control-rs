@@ -104,6 +104,9 @@
  * and on one instance. Pass an unescaped, partition-qualified object name.
  * Each response retains the HTTP status, repeated header entries and bytes.
  *
+ * See @ref cpp_inspect_rest_example for a program that accepts any
+ * catalogue route and its resource keys as arguments.
+ *
  * @include cpp_rest.cpp
  */
 
@@ -235,4 +238,18 @@
  * Append --tmsh to read through tmsh over the same HTTPS connection.
  *
  * @include cpp_virtual_configuration.cpp
+ */
+
+/**
+ * @page cpp_inspect_rest_example Inspect a catalogue route from the command line
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * From the extracted Unix SDK, save the example and run it as follows.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude cpp_inspect_rest.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_inspect_rest
+ * ./cpp_inspect_rest GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+ * @endcode
+ *
+ * Append query arguments as NAME=VALUE pairs after --.
+ * @include cpp_inspect_rest.cpp
  */

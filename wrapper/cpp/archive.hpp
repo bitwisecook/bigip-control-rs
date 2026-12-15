@@ -357,7 +357,7 @@ public:
         return inspect_parameters(method, route, parameters, query);
     }
 
-    /** Inspect a v21 route with parameters and query pairs assembled at runtime. */
+    /** @anchor inspect_rest_cpp Inspect a v21 route with parameters and query pairs assembled at runtime. */
     template <typename Parameter, typename Query = std::initializer_list<std::pair<std::string_view, std::string_view>>>
     RestResponse inspect(RestMethod method, std::string_view route, const std::vector<Parameter>& parameters,
         const Query& query = {}) const {

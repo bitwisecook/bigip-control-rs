@@ -164,6 +164,13 @@ jobs:
           python scripts/dev/test_tmsh_https.py --virtual-configuration -- "$RUNNER_TEMP/c-virtual-configuration" /Tenant/App/checkout --tmsh
           python scripts/dev/test_rest_virtual_configuration.py -- "$RUNNER_TEMP/cpp-virtual-configuration"
           python scripts/dev/test_tmsh_https.py --virtual-configuration -- "$RUNNER_TEMP/cpp-virtual-configuration" /Tenant/App/checkout --tmsh
+      - name: Check C and C++ REST manual examples
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_inspect_rest.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-inspect-rest"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_inspect_rest.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-inspect-rest"
+          python scripts/dev/test_rest_manual.py --language C -- "$RUNNER_TEMP/c-inspect-rest"
+          python scripts/dev/test_rest_manual.py --language C++ -- "$RUNNER_TEMP/cpp-inspect-rest"
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

@@ -41,11 +41,11 @@ MANUALS = {
     "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "wrapper/rendered/rust-reference", "rustdoc"),
     "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", "wrapper/rendered/python-reference", PYTHON_MANUAL),
     "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", "wrapper/rendered/go-reference", GO_MANUAL),
-    "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
-    "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
+    "c": ("wrapper/rendered/c.html", "wrapper/rendered/c", "wrapper/rendered/c-reference"),
+    "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp", "wrapper/rendered/cpp-reference"),
     "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference", TCL_MANUAL),
     "ruby": ("wrapper/rendered/ruby.html", "wrapper/rendered/ruby", "wrapper/rendered/ruby-reference"),
-    "java": ("wrapper/rendered/java.html", "wrapper/rendered/java"),
+    "java": ("wrapper/rendered/java.html", "wrapper/rendered/java", "wrapper/rendered/java-reference"),
     "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript", "wrapper/rendered/javascript-reference", "wrapper/js/index.mjs",
                    "wrapper/js/management.mjs"),
     "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript", "wrapper/rendered/typescript-reference", "wrapper/js/index.mjs",
@@ -53,12 +53,12 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
-    "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipRestTarget.java",
+    "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipInspectRest.java", "wrapper/examples/BigipRestTarget.java",
              "wrapper/examples/BigipRuleTiming.java", "wrapper/examples/BigipSampleTiming.java", "wrapper/examples/BigipSampleConnections.java", "wrapper/examples/BigipPoolMembers.java", "wrapper/examples/BigipMonitorTiming.java", "wrapper/examples/BigipVirtualConfiguration.java", "wrapper/examples/rule-timing.json",
              "wrapper/examples/archive-objects.scf"),
-    "c": ("wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/c_rest.c", "wrapper/examples/c_rest_target.c", "wrapper/examples/archive-objects.scf",
+    "c": ("wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/c_rest.c", "wrapper/examples/c_inspect_rest.c", "wrapper/examples/c_rest_target.c", "wrapper/examples/archive-objects.scf",
           "wrapper/examples/c_rule_timing.c", "wrapper/examples/c_sample_timing.c", "wrapper/examples/c_sample_connections.c", "wrapper/examples/c_pool_members.c", "wrapper/examples/c_monitor_timing.c", "wrapper/examples/c_virtual_configuration.c", "wrapper/examples/rule-timing.json"),
-    "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/cpp_tmsh.cpp", "wrapper/examples/cpp_rest.cpp", "wrapper/examples/cpp_rest_target.cpp", "wrapper/examples/archive-objects.scf",
+    "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/cpp_tmsh.cpp", "wrapper/examples/cpp_rest.cpp", "wrapper/examples/cpp_inspect_rest.cpp", "wrapper/examples/cpp_rest_target.cpp", "wrapper/examples/archive-objects.scf",
             "wrapper/examples/cpp_rule_timing.cpp", "wrapper/examples/cpp_sample_timing.cpp", "wrapper/examples/cpp_sample_connections.cpp", "wrapper/examples/cpp_pool_members.cpp", "wrapper/examples/cpp_monitor_timing.cpp", "wrapper/examples/cpp_virtual_configuration.cpp", "wrapper/examples/rule-timing.json"),
     "rust": ("rust/tcl-bigip-rest/examples/inspect_rest.rs", "rust/tcl-bigip-rest/examples/route_catalogue.rs",
              "rust/tcl-bigip-rest/examples/destination.rs", "rust/tcl-bigip-rest/examples/layers.rs",
@@ -480,12 +480,14 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     native_references = {
         "Rust": ("rustdoc", rustdoc), "Python": (PYTHON_MANUAL, python_docs),
         "Tcl": (TCL_MANUAL, tcl_docs), "Go": (GO_MANUAL, go_docs),
-        **{language: (native_wrapper_docs.NATIVE[language.lower()][0], extra_docs)
-           for language in ("Ruby", "JavaScript", "TypeScript")},
+        **{language: (native_wrapper_docs.NATIVE[render_rest_usage.reference_slug(language)][0], extra_docs)
+           for language in ("Ruby", "JavaScript", "TypeScript", "C", "C++", "Java")},
     }
 
+    verify_native_target = cache(check_reference_target)
+
     def render_reference(language):
-        location = out / f"wrapper/rendered/{language.lower()}-reference"
+        location = out / f"wrapper/rendered/{render_rest_usage.reference_slug(language)}-reference"
 
         def reference_page(path, title, body, api=None):
             dest = location / path
@@ -498,7 +500,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                 else:
                     target = out / directory / f"{symbol}.html"
                     anchor = member
-                check_reference_target(target, anchor)
+                verify_native_target(target, anchor)
                 fragment = f"#{anchor}" if anchor else ""
                 body += f'<p><a href="{relative(target, dest.parent)}{fragment}">{escape(label)}</a></p>'
             dest.parent.mkdir(parents=True, exist_ok=True)

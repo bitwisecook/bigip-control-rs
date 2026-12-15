@@ -325,6 +325,7 @@ typedef struct {
 typedef struct bigip_rest_response bigip_rest_response;
 
 /**
+ * @anchor inspect_rest_c
  * Inspect a catalogued REST route. HTTP error statuses return a response.
  * A local, transport or peer-identity failure returns NULL and supplies an
  * optional message released with bigip_parse_error_free().
