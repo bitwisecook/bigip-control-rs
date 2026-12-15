@@ -2,7 +2,10 @@
 
 import { RestDriver, createClient, type PoolMember } from "../js/index.mjs";
 
-const [path] = process.argv.slice(2);
+const [path, option, ...extra] = process.argv.slice(2);
+if (extra.length !== 0 || (option !== undefined && option !== "--with-monitor")) {
+  throw new Error("usage: pool_members QUALIFIED_POOL [--with-monitor]");
+}
 const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password,
   BIGIP_REST_PORT: port, BIGIP_REST_TEST_INSECURE: insecure } = process.env;
 if (!path || !host || !username || password === undefined) {
@@ -13,11 +16,16 @@ const driver = new RestDriver({
   verifyTLS: !(host === "127.0.0.1" && insecure === "1"),
 });
 const pool = createClient().adaptor({ authority: "site", driver }).pool(path);
-const members: readonly PoolMember[] = pool.members;
+const configuration = option === "--with-monitor" ? pool.readConfiguration() : null;
+const members: readonly PoolMember[] = configuration?.members ?? pool.members;
 for (const { name, endpoint } of members) {
   if (endpoint === null) {
     console.log(name, "-");
   } else {
     console.log(name, endpoint.ip, endpoint.routeDomain ?? "-", endpoint.port ?? "-");
   }
+}
+if (configuration !== null) {
+  const { mode, minimum } = configuration.monitorPolicy;
+  console.log("policy", minimum === null ? mode : `${mode}:${minimum}`);
 }

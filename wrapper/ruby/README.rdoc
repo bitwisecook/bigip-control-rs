@@ -272,6 +272,11 @@ BigIP::ManagedPool#members follows the collection pages and returns named
 members with IPAddr endpoints when the address is known. A member can have
 a nil endpoint. Incomplete page metadata raises BigIP::BindingError.
 
+Pass <tt>--with-monitor</tt> to call BigIP::ManagedPool#read_configuration.
+BigIP::PoolReadback provides the revision, members and monitor policy.
+If the pool changes during paging, the method raises
+BigIP::ProjectionUnavailable.
+
   :include: ruby_pool_members.rb
 
 Render this guide and the API documentation from the checkout using

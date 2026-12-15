@@ -149,6 +149,18 @@ module BigIP
   # A named pool member with an optional resolved endpoint.
   ManagedPoolMember = Struct.new(:pool, :name, :endpoint, keyword_init: true)
 
+  # Configured members and monitor policy from one read-only observation.
+  class PoolReadback
+    attr_reader :revision, :members, :monitor_policy
+
+    def initialize(revision:, members:, monitor_policy:)
+      @revision = revision.freeze
+      @members = members.freeze
+      @monitor_policy = monitor_policy
+      freeze
+    end
+  end
+
   # A bound LTM pool with named members and native monitor policy.
   class ManagedPool < ManagedObject
     # Endpoint-shaped member names as written in the configuration.
@@ -159,12 +171,24 @@ module BigIP
     # Member names and any resolvable endpoints. A REST read raises
     # BindingError if the collection pages cannot be verified.
     def members
-      rows = property("member_endpoints")
-      endpoints = adaptor.endpoints(rows.filter_map { |row| row.fetch("endpoint") }).each
-      rows.map do |row|
-        endpoint = row.fetch("endpoint") && endpoints.next
-        ManagedPoolMember.new(pool: self, name: row.fetch("name"), endpoint: endpoint).freeze
+      members_from(property("member_endpoints"))
+    end
+
+    # Read members and monitor policy together. REST rechecks the pool
+    # generation and policy around the paged member read. Raises
+    # ProjectionUnavailable if either field cannot be established.
+    def read_configuration
+      observation = observe("member_endpoints", "monitor_policy")
+      fields = observation.value
+      unless observation.state == :present && observation.revision &&
+             fields&.key?("member_endpoints") && fields.key?("monitor_policy")
+        raise ProjectionUnavailable.new(id, "configuration", observation.state)
       end
+
+      PoolReadback.new(
+        revision: observation.revision, members: members_from(fields.fetch("member_endpoints")),
+        monitor_policy: MonitorPolicy.from_projection(fields.fetch("monitor_policy"))
+      )
     end
 
     def monitor_policy
@@ -173,6 +197,16 @@ module BigIP
 
     def monitors
       monitor_policy.monitors.map { |monitor| link(:monitor, monitor.to_s) }
+    end
+
+    private
+
+    def members_from(rows)
+      endpoints = adaptor.endpoints(rows.filter_map { |row| row.fetch("endpoint") }).each
+      rows.map do |row|
+        endpoint = row.fetch("endpoint") && endpoints.next
+        ManagedPoolMember.new(pool: self, name: row.fetch("name"), endpoint: endpoint).freeze
+      end
     end
   end
 

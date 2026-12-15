@@ -199,10 +199,10 @@ jobs:
           python scripts/dev/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_sample_connections.mjs
           python scripts/dev/test_connection_sample.py --check-codes -- node wrapper/examples/typescript_sample_connections.mts
           python scripts/dev/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_sample_connections.mjs"
-          python scripts/dev/test_rest_pool_members.py -- node wrapper/examples/javascript_pool_members.mjs
-          python scripts/dev/test_rest_pool_members.py -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_pool_members.mjs
-          python scripts/dev/test_rest_pool_members.py -- node wrapper/examples/typescript_pool_members.mts
-          python scripts/dev/test_rest_pool_members.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_pool_members.mjs"
+          python scripts/dev/test_rest_pool_members.py --configuration -- node wrapper/examples/javascript_pool_members.mjs
+          python scripts/dev/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_pool_members.mjs
+          python scripts/dev/test_rest_pool_members.py --configuration -- node wrapper/examples/typescript_pool_members.mts
+          python scripts/dev/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_pool_members.mjs"
           python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/javascript-node26.json" -- node wrapper/js/rest-catalogue-https.fixture.mjs
           python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/javascript-node18.json" -- npm exec --yes --package=node@18.20.8 -- node wrapper/js/rest-catalogue-https.fixture.mjs
           python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/typescript-node26.json" -- node wrapper/js/rest-catalogue-https.fixture.mts
@@ -304,7 +304,7 @@ jobs:
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
-          python scripts/dev/test_rest_pool_members.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_pool_members.rb
+          python scripts/dev/test_rest_pool_members.py --configuration -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_pool_members.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -323,7 +323,7 @@ jobs:
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
-          python scripts/dev/test_rest_pool_members.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_pool_members.rb
+          python scripts/dev/test_rest_pool_members.py --configuration -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_pool_members.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -340,7 +340,7 @@ jobs:
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
-          python scripts/dev/test_rest_pool_members.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_pool_members.rb
+          python scripts/dev/test_rest_pool_members.py --configuration -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_pool_members.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

@@ -173,6 +173,30 @@ export class PoolMember {
   get property() { return "members"; }
 }
 
+/** Configured members and monitor policy from one read-only observation. */
+export class PoolReadback {
+  constructor(revision, members, policy) {
+    /** @type {string} Revision established by the read. */
+    this.revision = revision;
+    /**
+     * Configured members in reported order.
+     * @type {PoolMember[]}
+     * @readonly
+     */
+    this.members = Object.freeze(members);
+    /** @type {{mode: string, minimum: number|null, monitors: ObjectPath[]}} Configured policy. */
+    this.monitorPolicy = policy;
+    Object.freeze(this);
+  }
+}
+
+function poolMembers(pool, rows) {
+  const values = rows.flatMap(row => row.endpoint === null ? [] : [row.endpoint]);
+  const endpoints = pool.adaptor.client.endpoints(values);
+  let index = 0;
+  return rows.map(({ name, endpoint }) => new PoolMember(pool, name, endpoint === null ? null : endpoints[index++]));
+}
+
 /** An LTM pool with named members and its associated monitors. */
 export class Pool extends ManagedObject {
   /**
@@ -180,12 +204,20 @@ export class Pool extends ManagedObject {
    * @type {PoolMember[]}
    * @throws {BindingError} If the driver cannot verify the collection pages.
    */
-  get members() {
-    const rows = this._property("member_endpoints");
-    const values = rows.flatMap(row => row.endpoint === null ? [] : [row.endpoint]);
-    const endpoints = this.adaptor.client.endpoints(values);
-    let index = 0;
-    return rows.map(({ name, endpoint }) => new PoolMember(this, name, endpoint === null ? null : endpoints[index++]));
+  get members() { return poolMembers(this, this._property("member_endpoints")); }
+
+  /**
+   * Read members and monitor policy together. REST rechecks the policy and
+   * pool generation around the paged members read.
+   * @returns {PoolReadback}
+   * @throws {ProjectionError} If either field cannot be established.
+   */
+  readConfiguration() {
+    const { observation: { state, revision, value } } = this.observe("member_endpoints", "monitor_policy");
+    if (state !== "present" || !revision || !Array.isArray(value?.member_endpoints) || value.monitor_policy == null) {
+      throw new ProjectionError(this.id, "configuration", state);
+    }
+    return new PoolReadback(revision, poolMembers(this, value.member_endpoints), monitorPolicy(value.monitor_policy));
   }
 
   /** Read endpoint-shaped member names as written in the configuration. */

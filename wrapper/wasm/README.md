@@ -71,6 +71,10 @@ releases the WebAssembly reader before returning them. In the snapshot, an
 explicit `members { }` block gives an empty list. An omitted or ambiguous
 member block leaves membership unknown, even when the pool itself exists.
 
+The pool's `readConfiguration()` returns the members, monitor policy and
+snapshot revision together. If the archive lacks either field, the call
+throws a `ProjectionError`.
+
 <!-- example: source wrapper/examples/wasm/archive.mjs -->
 
 Save the module as `archive.mjs` and use this page as the bundler's entry point.

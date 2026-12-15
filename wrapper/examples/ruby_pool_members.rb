@@ -2,6 +2,9 @@
 
 require "bigip"
 
+unless ARGV.length == 1 || (ARGV.length == 2 && ARGV[1] == "--with-monitor")
+  abort "usage: ruby_pool_members.rb QUALIFIED_POOL [--with-monitor]"
+end
 path = ARGV.fetch(0)
 host = ENV.fetch("BIGIP_HOST")
 driver = BigIP::RestDriver.new(
@@ -10,8 +13,15 @@ driver = BigIP::RestDriver.new(
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
 pool = BigIP::Client.new.adaptor(authority: "site", driver: driver).pool(path)
-pool.members.each do |member|
+configuration = pool.read_configuration if ARGV[1] == "--with-monitor"
+members = configuration ? configuration.members : pool.members
+members.each do |member|
   endpoint = member.endpoint
   fields = endpoint.nil? ? ["-"] : [endpoint.ip, endpoint.route_domain || "-", endpoint.port || "-"]
   puts [member.name, *fields].join(" ")
+end
+if configuration
+  policy = configuration.monitor_policy
+  label = policy.minimum ? "#{policy.mode}:#{policy.minimum}" : policy.mode
+  puts "policy #{label}"
 end

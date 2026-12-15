@@ -58,6 +58,10 @@ Each member has a name, its parent pool and an optional endpoint with an
 `IPAddr` value. The read raises `BigIP::BindingError` when the pagination
 data is insufficient to verify completeness.
 
+Pass `--with-monitor` to use `ManagedPool#read_configuration`. The
+`PoolReadback` includes the revision, members and monitor policy. A
+pool change during paging raises `BigIP::ProjectionUnavailable`.
+
 <!-- example: source wrapper/examples/ruby_pool_members.rb -->
 
 [Ruby API reference](../../ruby-api/BigIP/ManagedPool.html#method-i-members)

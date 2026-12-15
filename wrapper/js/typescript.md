@@ -167,4 +167,8 @@ for earlier Node versions. The getter returns a typed array of `PoolMember`
 objects. Each `endpoint` is an `Endpoint` or `null` if the address is unresolved.
 If completeness cannot be verified from the page data, the read raises a binding error.
 
+Pass `--with-monitor` to use `Pool.readConfiguration()`. The typed
+`PoolReadback` retains the observation revision, members, and monitor
+policy. If the pool changes during paging, it throws `ProjectionError`.
+
 <!-- example: source wrapper/examples/typescript_pool_members.mts -->

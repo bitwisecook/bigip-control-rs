@@ -1509,3 +1509,107 @@ symbol = "PoolReadback monitor_policy"
 manual = "tcl-api/PoolReadback.html#monitor_policy"
 example = "wrapper/examples/tcl_pool_members.tcl"
 test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "BigIP::ManagedPool#read_configuration"
+manual = "ruby-api/BigIP/ManagedPool.html#method-i-read_configuration"
+example = "wrapper/examples/ruby_pool_members.rb"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "BigIP::PoolReadback"
+manual = "ruby-api/BigIP/PoolReadback.html"
+example = "wrapper/examples/ruby_pool_members.rb"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "Pool.readConfiguration"
+manual = "javascript-api/Pool.html#readConfiguration"
+example = "wrapper/examples/javascript_pool_members.mjs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "javascript-api/PoolReadback.html"
+example = "wrapper/examples/javascript_pool_members.mjs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "Pool.readConfiguration"
+manual = "typescript-api/classes/Pool.html#readconfiguration"
+example = "wrapper/examples/typescript_pool_members.mts"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "typescript-api/classes/PoolReadback.html"
+example = "wrapper/examples/typescript_pool_members.mts"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolConfiguration"]
+symbol = "Pool.readConfiguration"
+manual = "wasm-api/index.html#read-a-topology-snapshot"
+example = "wrapper/examples/wasm/archive.mjs"
+test = "wrapper/wasm/test/archive.mjs"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "BigIP::PoolReadback#members"
+manual = "ruby-api/BigIP/PoolReadback.html#attribute-i-members"
+example = "wrapper/examples/ruby_pool_members.rb"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "BigIP::PoolReadback#monitor_policy"
+manual = "ruby-api/BigIP/PoolReadback.html#attribute-i-monitor_policy"
+example = "wrapper/examples/ruby_pool_members.rb"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.members"
+manual = "javascript-api/PoolReadback.html#members"
+example = "wrapper/examples/javascript_pool_members.mjs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.monitorPolicy"
+manual = "javascript-api/PoolReadback.html#monitorPolicy"
+example = "wrapper/examples/javascript_pool_members.mjs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.members"
+manual = "typescript-api/classes/PoolReadback.html#members"
+example = "wrapper/examples/typescript_pool_members.mts"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.monitorPolicy"
+manual = "typescript-api/classes/PoolReadback.html#monitorpolicy"
+example = "wrapper/examples/typescript_pool_members.mts"
+test = "scripts/dev/test_rest_pool_members.py"

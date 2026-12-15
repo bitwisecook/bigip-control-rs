@@ -158,4 +158,8 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put
 typed endpoints. Unresolved addresses use `null`. If the response lacks the
 pagination data needed to verify completeness, the read raises a binding error.
 
+Pass `--with-monitor` to use `Pool.readConfiguration()`. It returns
+a `PoolReadback` with the observation revision, members, and monitor
+policy. If the pool changes during paging, it throws `ProjectionError`.
+
 <!-- example: source wrapper/examples/javascript_pool_members.mjs -->

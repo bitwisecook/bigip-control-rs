@@ -129,10 +129,20 @@ export interface NativeMonitorPolicy {
   monitors: ObjectPath[];
 }
 
+/** Configured members and monitor policy from one read-only observation. */
+export class PoolReadback {
+  private constructor();
+  readonly revision: string;
+  readonly members: readonly PoolMember[];
+  readonly monitorPolicy: NativeMonitorPolicy;
+}
+
 /** Bound LTM pool. */
 export class Pool extends ManagedObject {
   /** Configured members. A REST read throws if the collection pages cannot be verified. */
   readonly members: PoolMember[];
+  /** Read members and monitor policy together. An unavailable observation throws. */
+  readConfiguration(): PoolReadback;
   /** Endpoint-shaped member names as written in the configuration. */
   readonly configuredEndpoints: Endpoint[];
   readonly destinations: Endpoint[];

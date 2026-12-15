@@ -41,10 +41,14 @@ try {
   console.log(String(rule.path));
   console.log(rule.source);
   console.log(String(pool.configuredEndpoints[0]));
-  const [member] = pool.members;
+  const configuration = pool.readConfiguration();
+  assert.ok(configuration.revision.startsWith("archive:"));
+  assert.equal(configuration.members[0].parent, pool);
+  assert.throws(() => unavailablePool.readConfiguration(), /cannot establish configuration/);
+  const [member] = configuration.members;
   console.log(member.name);
   console.log(String(member.endpoint));
-  console.log(pool.monitorPolicy.mode);
+  console.log(configuration.monitorPolicy.mode);
   const [monitor] = pool.monitors;
   console.log(monitor.type);
   console.log(monitor.interval);

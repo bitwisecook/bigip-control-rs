@@ -11,13 +11,16 @@ export async function readVirtualServer(file, format, path = "/Tenant/App/checko
     const snapshot = createBrowserClient(invoke).archive(reader);
     const virtual = snapshot.virtualServer(path);
     const pool = virtual.pool;
+    const configuration = pool?.readConfiguration();
     return {
       destination: virtual.destination.toString(),
       pool: pool?.path.toString() ?? null,
-      members: pool?.members.map(member => ({
+      members: configuration?.members.map(member => ({
         name: member.name,
         endpoint: member.endpoint?.toString() ?? null,
       })) ?? [],
+      revision: configuration?.revision ?? null,
+      monitorPolicy: configuration?.monitorPolicy ?? null,
       rules: virtual.rules.map(rule => rule.path.toString()),
     };
   } finally {
