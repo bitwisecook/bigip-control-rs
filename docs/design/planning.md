@@ -187,7 +187,7 @@ Some tools change many objects together. AS3 submits a declaration for a tenant,
 2. Ask the tool for a dry run where it supports one. Otherwise compare the artefacts and mark the prediction as incomplete.
 3. Save the previous artefact and verify its digest before submission. If there isn't one, the step is irreversible.
 4. Submit once. Keep the tool's task ID as the receipt and use it to inspect an uncertain result.
-5. Read back every object in the footprint. A change outside it fails verification and raises a conflict.
+5. Read back every object in the footprint. Require [independent evidence or isolation](api/runtime.md#worker-backend-operations) for the boundary. An attributable change outside it fails verification and raises a conflict.
 
 A control point inside the footprint changes through the same deployer. A release can therefore ramp weights in an AS3 application without writing to its pools directly. Bundles usually cannot use the [device fence](execution-contracts.md#delivery-and-recovery). They need the exclusive footprint policy described there.
 

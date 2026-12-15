@@ -33,7 +33,8 @@ See the [public API design](api/README.md) for shared records, signatures and ex
 flowchart TD
   H["Host · CLI, service or external controller"] --> R["Orchestrator · reconcile"]
   R -->|"load and conditionally commit"| S["Execution store"]
-  S -->|"committed work"| P["Outbox relay"]
+  S -->|"push"| P["Outbox relay"]
+  W -->|"optional poll and claim"| S
   P --> D["Dispatcher · direct or customer queue"]
   D --> W["Worker · one authority"]
   W -->|"claim, receipt and result"| S
@@ -52,7 +53,7 @@ flowchart TD
   I --> Y["HTTPS transport"]
 ```
 
-Arrows show calls and data flow. The host can use the supplied runner to handle the store and relay. The diagram shows one worker, which can run in the caller's process. An external controller owns its resource watches, reconciliation queue and status updates. Its scheduling queue and the optional device work queue have independent lifetimes.
+Arrows show calls and data flow. The host can use the supplied runner to handle the store and relay. [Direct and polling workers](api/runtime.md#deliver-work-in-either-direction) can bypass the relay. The diagram shows one worker, which can run in the caller's process. An external controller owns its resource watches, reconciliation queue and status updates. Its scheduling queue and the optional device work queue have independent lifetimes.
 
 | Deployment | State | Work delivery | Process boundary |
 |---|---|---|---|

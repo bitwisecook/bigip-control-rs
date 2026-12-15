@@ -14,7 +14,7 @@
 | Choose placement or manage a fleet directly | [Estate planner](../planning.md#interchange-between-planners) | Graph, inventory snapshot and policy |
 | Drive a release | [Host operations](../reconciliation.md#public-operations) | Plan, deployment identity and evidence |
 | Audit existing devices or supplied observations | [Audit and repair](audit.md) | Expected projection, evidence and comparison rules |
-| Run a worker | [Execution ports](../execution-contracts.md#public-ports) | Granted work, local providers and result path |
+| Host an external runtime or agent | [Direct, push and pull execution](runtime.md) | Execution ports, local providers and result path |
 
 An operation takes values. A host decides whether to supply them directly, look them up, invoke an extension or decode a message. The same domain records can be passed by value, by immutable reference or by borrowed view for the duration of a call. A reference always resolves to exactly the approved value. An opaque provider cursor, SDK object, database connection, broker receipt or mutable branch name cannot stand in for that value.
 
