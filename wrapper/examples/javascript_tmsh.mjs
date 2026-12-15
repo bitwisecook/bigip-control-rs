@@ -1,26 +1,39 @@
 // SPDX-License-Identifier: MIT
 
-import { createClient, TmshDriver } from "../js/index.mjs";
+import { createClient, RestDriver, TmshDriver } from "../js/index.mjs";
 
-const { BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD, BIGIP_KNOWN_HOSTS, BIGIP_SSH_PORT } = process.env;
-if (!BIGIP_HOST || !BIGIP_USERNAME || !BIGIP_PASSWORD || !BIGIP_KNOWN_HOSTS) {
-  throw new Error("Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS");
+const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password,
+  BIGIP_KNOWN_HOSTS: knownHosts, BIGIP_SSH_PORT: sshPort, BIGIP_REST_PORT: restPort,
+  BIGIP_TMSH_TRANSPORT: transport = "ssh", BIGIP_REST_TEST_INSECURE: insecure } = process.env;
+if (!host || !username || password === undefined) {
+  throw new Error("Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD");
 }
 
-const port = BIGIP_SSH_PORT === undefined ? 22 : Number(BIGIP_SSH_PORT);
-if (!Number.isInteger(port) || port < 1 || port > 65535) throw new RangeError("Invalid BIGIP_SSH_PORT");
-const driver = TmshDriver.overSSH({
-  host: BIGIP_HOST, username: BIGIP_USERNAME, password: BIGIP_PASSWORD,
-  knownHosts: BIGIP_KNOWN_HOSTS, port,
-});
-const appliance = createClient().adaptor({ authority: BIGIP_HOST, driver });
-const virtual = appliance.virtualServer(process.argv[2] ?? "/Common/checkout");
-const destination = virtual.destination;
-const pool = virtual.pool;
+let driver;
+switch (transport) {
+  case "ssh": {
+    if (!knownHosts) throw new Error("Set BIGIP_KNOWN_HOSTS");
+    const port = Number(sshPort ?? 22);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new RangeError("Invalid BIGIP_SSH_PORT");
+    driver = TmshDriver.overSSH({ host, username, password, knownHosts, port });
+    break;
+  }
+  case "rest":
+    driver = TmshDriver.overREST(new RestDriver({
+      host, username, password, port: Number(restPort ?? 443),
+      verifyTLS: !(host === "127.0.0.1" && insecure === "1"),
+    }));
+    break;
+  default:
+    throw new Error("BIGIP_TMSH_TRANSPORT must be ssh or rest");
+}
+const appliance = createClient().adaptor({ authority: host, driver });
+const configuration = appliance.virtualServer(process.argv[2] ?? "/Common/checkout").readConfiguration();
+const { destination, pool, rules } = configuration;
 
 console.log(JSON.stringify({
   destination: { address: destination.address, routeDomain: destination.routeDomain, port: destination.port },
-  rules: virtual.rules.map(rule => ({ path: String(rule.path), source: rule.source })),
+  rules: rules.map(rule => ({ path: String(rule.path), source: rule.source })),
   pool: pool && {
     path: String(pool.path),
     members: pool.members.map(({ name, endpoint }) => ({

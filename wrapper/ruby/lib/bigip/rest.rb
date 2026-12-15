@@ -15,6 +15,11 @@ module BigIP
       }.freeze
     end
 
+    # Select managed tmsh reads with the same HTTPS connection settings.
+    def tmsh
+      TmshRestDriver.new(@configuration)
+    end
+
     # Bind managed reads over this REST connection.
     def adaptor(client, authority:)
       ReadAdaptor.new(client, @configuration, authority: authority)
@@ -23,6 +28,23 @@ module BigIP
     # Bind a catalogue route over the shared Rust driver.
     def route(client, template, parameters)
       RestRoute.new(client, @configuration, template, parameters)
+    end
+
+    # Keep credentials out of the default object representation.
+    def inspect
+      "#<#{self.class} host=#{@configuration.fetch(:host).inspect} port=#{@configuration.fetch(:port)}>"
+    end
+  end
+
+  # Read-only tmsh carrier configured by RestDriver#tmsh.
+  class TmshRestDriver
+    def initialize(connection)
+      @configuration = connection.merge(tmsh: true).freeze
+    end
+
+    # Bind managed object reads over tmsh.
+    def adaptor(client, authority:)
+      ReadAdaptor.new(client, @configuration, authority: authority)
     end
 
     # Keep credentials out of the default object representation.

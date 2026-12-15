@@ -203,35 +203,15 @@ reads a virtual server, then follows its iRules, default pool, members and
 TCP monitors. The endpoint exposes an IPAddr or a hostname, an optional
 route domain and an optional port. Member names survive unresolved addresses.
 
-  require "bigip"
+Set BIGIP_TMSH_TRANSPORT=rest to select BigIP::RestDriver#tmsh.
+That carrier uses the same management credentials over HTTPS. Set
+BIGIP_REST_PORT for a port other than 443.
 
-  host = ENV.fetch("BIGIP_HOST")
-  driver = BigIP::SshDriver.new(
-    host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
-    known_hosts: ENV.fetch("BIGIP_KNOWN_HOSTS"), port: Integer(ENV.fetch("BIGIP_SSH_PORT", "22"), 10)
-  )
-  appliance = BigIP::Client.new.adaptor(driver: driver, authority: host)
-  virtual = appliance.virtual_server(ARGV.fetch(0, "/Common/checkout"))
-  destination = virtual.destination
-  pool = virtual.pool
+  BIGIP_TMSH_TRANSPORT=rest ruby wrapper/examples/ruby_tmsh.rb /Common/checkout
 
-  puts JSON.generate(
-    destination: { address: destination.address.to_s,
-                   routeDomain: destination.route_domain, port: destination.port },
-    rules: virtual.rules.map { |rule| { path: rule.path.to_s, source: rule.source } },
-    pool: pool && {
-      path: pool.path.to_s,
-      members: pool.members.map do |member|
-        { name: member.name, address: member.endpoint&.address&.to_s, port: member.endpoint&.port }
-      end,
-      monitorMode: pool.monitor_policy.mode,
-      monitors: pool.monitors.map do |monitor|
-        { path: monitor.path.to_s, type: monitor.type, interval: monitor.interval, timeout: monitor.timeout }
-      end
-    }
-  )
+  :include: ruby_tmsh.rb
 
-BigIP::Client#adaptor binds a BigIP::SshDriver to a BigIP::ReadAdaptor.
+BigIP::Client#adaptor binds the selected driver to a BigIP::ReadAdaptor.
 Use BigIP::ManagedObject#observe when you need the observation state and
 revision. Managed accessors raise BigIP::ProjectionUnavailable when the
 driver cannot establish a requested property.
@@ -297,6 +277,7 @@ Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. With the gem installed
 and the bridge on PATH, run <tt>ruby ruby_virtual_configuration.rb /Common/frontend</tt>.
 BigIP::ManagedVirtualServer#read_configuration returns an immutable
 BigIP::VirtualReadback with a typed listener, optional pool, ordered iRule
-handles and one observation revision.
+handles and one observation revision. Append --tmsh to use the HTTPS
+tmsh carrier.
 
   :include: ruby_virtual_configuration.rb

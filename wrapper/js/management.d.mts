@@ -77,6 +77,7 @@ export class RestDriver {
 export class TmshDriver {
   private constructor();
   static overSSH(options: Pick<RestOptions, "host" | "username" | "password" | "port"> & { knownHosts: string }): TmshDriver;
+  /** Use a REST connection for managed read-only tmsh commands. */
   static overREST(driver: RestDriver): TmshDriver;
 }
 

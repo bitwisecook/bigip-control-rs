@@ -2475,3 +2475,59 @@ symbol = "ReadSession.VirtualReadback.rules"
 manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html#rules()"
 example = "wrapper/examples/BigipVirtualConfiguration.java"
 test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "ReadConnection::Rest::tmsh"
+manual = "rustdoc/tcl_bigip_rest/managed/enum.ReadConnection.html#variant.Rest.field.tmsh"
+example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TMSHOverREST"
+manual = "go-api/ReadDriver.html#TMSHOverREST"
+example = "wrapper/examples/go/virtual-configuration/main.go"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TMSH"
+manual = "python-api/api/f5orchestrator.drivers.TMSH.html#f5orchestrator.drivers.TMSH"
+example = "wrapper/examples/python_virtual_configuration.py"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TMSH rest"
+manual = "tcl-api/TMSH.html"
+example = "wrapper/examples/tcl_virtual_configuration.tcl"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TmshDriver.overREST"
+manual = "javascript-api/TmshDriver.html#.overREST"
+example = "wrapper/examples/javascript_tmsh.mjs"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TmshDriver.overREST"
+manual = "typescript-api/classes/TmshDriver.html#overrest"
+example = "wrapper/examples/typescript_tmsh.mts"
+test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "BigIP::RestDriver#tmsh"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-tmsh"
+example = "wrapper/examples/ruby_tmsh.rb"
+test = "scripts/dev/test_tmsh_https.py"

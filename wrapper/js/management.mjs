@@ -101,6 +101,11 @@ export class TmshDriver {
     return new TmshDriver({ kind: "ssh", host, username, password, port, known_hosts: knownHosts });
   }
 
+  /**
+   * Use a REST connection for managed read-only tmsh commands.
+   * @param {RestDriver} driver HTTPS connection settings.
+   * @returns {TmshDriver}
+   */
   static overREST(driver) {
     if (!(driver instanceof RestDriver)) throw new TypeError("expected a direct REST driver");
     return new TmshDriver({ ...driver.configuration, tmsh: true });

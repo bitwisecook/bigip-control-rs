@@ -103,6 +103,14 @@ and TCP monitors. The result includes the numeric route domain when it is
 explicit, pool-member names with available endpoints, and probe intervals
 and timeouts in seconds.
 
+Set `BIGIP_TMSH_TRANSPORT=rest` to select `TmshDriver.overREST()`.
+That carrier uses the same management credentials with HTTPS on port 443,
+or the port in `BIGIP_REST_PORT`.
+
+```sh
+BIGIP_TMSH_TRANSPORT=rest node wrapper/examples/javascript_tmsh.mjs /Common/checkout
+```
+
 <!-- example: source wrapper/examples/javascript_tmsh.mjs -->
 
 <a id="rest-request-target"></a>
@@ -181,7 +189,8 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD` with
 `bigip-control-bridge` on PATH. Run
 `node wrapper/examples/javascript_virtual_configuration.mjs /Common/frontend`.
 `readConfiguration()` returns the typed listener, optional pool handle and
-ordered iRule handles with a single revision. It raises a projection error
+ordered iRule handles with a single revision. Append `--tmsh` to use the HTTPS
+tmsh carrier. The read raises a projection error
 if the driver cannot establish all fields.
 
 <!-- example: source wrapper/examples/javascript_virtual_configuration.mjs -->
