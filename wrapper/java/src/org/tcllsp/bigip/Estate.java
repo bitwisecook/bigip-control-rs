@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.tcllsp.bigip.Application.ObjectIdentity;
@@ -14,6 +15,32 @@ import org.tcllsp.bigip.Application.ObjectIdentity;
 /** Preflight and compensation of isolated BIG-IP estate fixtures. */
 public final class Estate {
     private Estate() {}
+
+    /** An open read-only authority source for an estate preview. */
+    public sealed interface Reader permits Archive, ReadSession {}
+
+    /**
+     * A failed attempt to observe one estate object.
+     * @param object affected object
+     * @param message read failure description
+     * @param classification appliance response class, when available
+     * @param delivery request delivery state, when available
+     */
+    public record ReadDiagnostic(ObjectIdentity object, String message,
+                                 Optional<String> classification, Optional<String> delivery) {}
+
+    /**
+     * An estate preview whose results remain usable after the readers close.
+     * @param steps proposed steps in dependency order
+     * @param diagnostics failed observations
+     */
+    public record ReaderPreview(List<PreviewStep> steps, List<ReadDiagnostic> diagnostics) {
+        /** Store copies of the supplied lists. */
+        public ReaderPreview {
+            steps = List.copyOf(steps);
+            diagnostics = List.copyOf(diagnostics);
+        }
+    }
 
     /** Proposed change after comparing desired and observed configuration. */
     public enum PreviewAction {
@@ -164,20 +191,98 @@ public final class Estate {
     public static List<PreviewStep> preview(byte[] document) {
         long handle = Native.preview(Objects.requireNonNull(document));
         try {
-            int count = Native.previewCount(handle);
-            var steps = new ArrayList<PreviewStep>(count);
-            for (int index = 0; index < count; index++) {
-                var step = Native.previewStep(handle, index);
-                var dependencies = new ArrayList<ObjectIdentity>(step.requiresCount());
-                for (int dependency = 0; dependency < step.requiresCount(); dependency++) {
-                    dependencies.add(Native.previewDependency(handle, index, dependency));
-                }
-                steps.add(new PreviewStep(step.object(), step.action(), step.activation(), dependencies, step.reason()));
-            }
-            return List.copyOf(steps);
+            return readSteps(handle);
         } finally {
             Native.freePreview(handle);
         }
+    }
+
+    /**
+     * Compare an estate manifest against open readers keyed by configuration authority.
+     * Missing or failed observations leave dependent steps blocked.
+     *
+     * Extract the Java SDK. Download
+     * <a href="../../../../docs/design/f5/examples/checkout-rehearsal.json">checkout-rehearsal.json</a>
+     * and <a href="../../../../docs/design/f5/examples/checkout.scf">checkout.scf</a>.
+     * Save the complete example as {@code BigipEstateReaders.java} and run
+     * <pre>{@code
+     * jq '.manifest' checkout-rehearsal.json > checkout-manifest.json
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipEstateReaders.java checkout-manifest.json checkout.scf
+     * }</pre>
+     * The archive supplies east. The preview blocks DNS publication because no DNS reader was supplied.
+     * <img src="../../../../wrapper/examples/java-estate-readers.svg"
+     *      alt="Java reads east from SCF and reports unavailable DNS observations before publication.">
+     * {@snippet file="BigipEstateReaders.java"}
+     *
+     * @param manifest path to the UTF-8 estate manifest
+     * @param readers open archives or REST and tmsh sessions by authority
+     * @return the ordered steps and read diagnostics
+     * @throws IOException if the manifest cannot be read
+     * @throws IllegalArgumentException if the manifest or authority binding is invalid
+     * @throws IllegalStateException if a reader is closed
+     */
+    public static ReaderPreview preview(Path manifest, Map<String, ? extends Reader> readers) throws IOException {
+        return preview(Files.readAllBytes(manifest), readers);
+    }
+
+    /**
+     * Compare the UTF-8 estate manifest against open readers.
+     *
+     * @param manifest encoded estate manifest
+     * @param readers open archives or REST and tmsh sessions by authority
+     * @return the ordered steps and read diagnostics
+     * @throws IllegalArgumentException if the manifest or authority binding is invalid
+     * @throws IllegalStateException if a reader is closed
+     */
+    public static ReaderPreview preview(byte[] manifest, Map<String, ? extends Reader> readers) {
+        Objects.requireNonNull(manifest);
+        var sources = Map.copyOf(readers);
+        var borrowed = new Archive.Handle[sources.size()];
+        var names = new byte[sources.size()][];
+        var archives = new long[sources.size()];
+        var sessions = new long[sources.size()];
+        int count = 0;
+        long preview;
+        try {
+            for (var source : sources.entrySet()) {
+                names[count] = NativeText.encode(source.getKey(), "authority");
+                var reader = source.getValue();
+                boolean archive = reader instanceof Archive;
+                var handle = reader instanceof Archive snapshot ? snapshot.estateHandle()
+                    : ((ReadSession) reader).estateHandle();
+                (archive ? archives : sessions)[count] = handle.borrow();
+                borrowed[count++] = handle;
+            }
+            preview = Native.previewReaders(manifest, names, sessions, archives);
+        } finally {
+            while (count > 0) borrowed[--count].returnBorrow();
+        }
+        try {
+            var steps = readSteps(preview);
+            int size = Native.diagnosticCount(preview);
+            var diagnostics = new ArrayList<ReadDiagnostic>(size);
+            for (int index = 0; index < size; index++) {
+                diagnostics.add(Native.diagnostic(preview, index));
+            }
+            return new ReaderPreview(steps, diagnostics);
+        } finally {
+            Native.freePreview(preview);
+        }
+    }
+
+    private static List<PreviewStep> readSteps(long handle) {
+        int count = Native.previewCount(handle);
+        var steps = new ArrayList<PreviewStep>(count);
+        for (int index = 0; index < count; index++) {
+            var step = Native.previewStep(handle, index);
+            var dependencies = new ArrayList<ObjectIdentity>(step.requiresCount());
+            for (int dependency = 0; dependency < step.requiresCount(); dependency++) {
+                dependencies.add(Native.previewDependency(handle, index, dependency));
+            }
+            steps.add(new PreviewStep(step.object(), step.action(), step.activation(), dependencies, step.reason()));
+        }
+        return List.copyOf(steps);
     }
 
     /**
@@ -264,6 +369,9 @@ public final class Estate {
         static { System.loadLibrary("bigip_control_jni"); }
 
         private static native long preview(byte[] document);
+        private static native long previewReaders(byte[] document, byte[][] names, long[] sessions, long[] archives);
+        private static native int diagnosticCount(long preview);
+        private static native ReadDiagnostic diagnostic(long preview, int index);
         private static native void freePreview(long preview);
         private static native int previewCount(long preview);
         private static native StepInfo previewStep(long preview, int index);
@@ -285,6 +393,12 @@ public final class Estate {
 
         private static Optional<String> optionalText(byte[] text) {
             return Optional.ofNullable(text).map(NativeText::decode);
+        }
+
+        private static ReadDiagnostic decodeDiagnostic(ObjectIdentity object, byte[] message,
+                                                       byte[] classification, byte[] delivery) {
+            return new ReadDiagnostic(object, NativeText.decode(message), optionalText(classification),
+                                      optionalText(delivery));
         }
 
         private static StepInfo decodeStep(ObjectIdentity object, int action, boolean activation, int requires, byte[] reason) {

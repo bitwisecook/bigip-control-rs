@@ -189,3 +189,79 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Estate_00024Native_previewDepend
                                                                  (size_t)step, (size_t)index, &object))) return NULL;
     return plan_identity(env, &object);
 }
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Estate_00024Native_previewReaders(
+    JNIEnv *env, jclass type, jbyteArray source, jobjectArray names, jlongArray sessions, jlongArray archives
+) {
+    char *bytes = jni_copy_text(env, source);
+    if (bytes == NULL) return 0;
+    const jsize count = (*env)->GetArrayLength(env, names);
+    bigip_estate_reader *readers = calloc(count == 0 ? 1 : (size_t)count, sizeof(*readers));
+    if (readers == NULL) {
+        free(bytes);
+        jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP estate readers");
+        return 0;
+    }
+    const bigip_estate_preview *preview = NULL;
+    jsize read = 0;
+    while (read < count) {
+        jlong session, archive;
+        (*env)->GetLongArrayRegion(env, sessions, read, 1, &session);
+        if ((*env)->ExceptionCheck(env)) break;
+        (*env)->GetLongArrayRegion(env, archives, read, 1, &archive);
+        if ((*env)->ExceptionCheck(env)) break;
+        jbyteArray name = (*env)->GetObjectArrayElement(env, names, read);
+        if (name == NULL) break;
+        size_t length = (size_t)(*env)->GetArrayLength(env, name);
+        char *authority = jni_copy_text(env, name);
+        (*env)->DeleteLocalRef(env, name);
+        if (authority == NULL) break;
+        readers[read++] = (bigip_estate_reader){
+            {(const uint8_t *)authority, length},
+            (const bigip_session *)(intptr_t)session,
+            (const bigip_archive *)(intptr_t)archive
+        };
+    }
+    if (read == count) {
+        const bigip_bytes document = {(const uint8_t *)bytes, (size_t)(*env)->GetArrayLength(env, source)};
+        char *error = NULL;
+        preview = bigip_estate_preview_readers(document, readers, (size_t)count, &error);
+        if (preview == NULL) jni_fail(env, type, error);
+    } else if (!(*env)->ExceptionCheck(env)) {
+        jni_throw(env, "java/lang/IllegalArgumentException", "Invalid estate reader authority");
+    }
+    while (read > 0) free((void *)readers[--read].authority.data);
+    free(readers);
+    free(bytes);
+    return (jlong)(intptr_t)preview;
+}
+
+JNIEXPORT jint JNICALL Java_org_tcllsp_bigip_Estate_00024Native_diagnosticCount(
+    JNIEnv *env, jclass type, jlong preview
+) {
+    (void)type;
+    size_t count;
+    if (!valid_plan_view(env, bigip_estate_preview_diagnostic_count(
+            (const bigip_estate_preview *)(intptr_t)preview, &count) && count <= INT_MAX)) return 0;
+    return (jint)count;
+}
+
+JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Estate_00024Native_diagnostic(
+    JNIEnv *env, jclass type, jlong preview, jint index
+) {
+    bigip_preview_diagnostic value;
+    if (!valid_plan_view(env, bigip_estate_preview_diagnostic_at(
+            (const bigip_estate_preview *)(intptr_t)preview, (size_t)index, &value))) return NULL;
+    jmethodID decode = (*env)->GetStaticMethodID(env, type, "decodeDiagnostic",
+                                               "(" IDENTITY "[B[B[B)L" ESTATE "$ReadDiagnostic;");
+    if (decode == NULL) return NULL;
+    jobject object = plan_identity(env, &value.object);
+    if (object == NULL || (*env)->ExceptionCheck(env)) return NULL;
+    jbyteArray message = plan_text(env, value.message);
+    if (message == NULL) return NULL;
+    jbyteArray classification = value.classification.length ? plan_text(env, value.classification) : NULL;
+    if ((*env)->ExceptionCheck(env)) return NULL;
+    jbyteArray delivery = value.delivery.length ? plan_text(env, value.delivery) : NULL;
+    if ((*env)->ExceptionCheck(env)) return NULL;
+    return (*env)->CallStaticObjectMethod(env, type, decode, object, message, classification, delivery);
+}

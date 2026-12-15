@@ -3111,3 +3111,13 @@ example = "wrapper/examples/cpp_estate_readers.cpp"
 test = "scripts/dev/test_estate_readers.py"
 scenario = "multi-device"
 site_diagram = ["wrapper/examples/cpp-estate-readers.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:estate_preview_drivers"]
+symbol = "Estate.preview"
+manual = "java-api/org/tcllsp/bigip/Estate.html#preview(java.nio.file.Path,java.util.Map)"
+example = "wrapper/examples/BigipEstateReaders.java"
+test = "scripts/dev/test_estate_readers.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/java-estate-readers.svg"]

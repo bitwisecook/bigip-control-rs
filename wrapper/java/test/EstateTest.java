@@ -2,6 +2,8 @@
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Map;
+import org.tcllsp.bigip.Archive;
 import org.tcllsp.bigip.Application.ObjectKind;
 import org.tcllsp.bigip.Estate;
 
@@ -24,6 +26,14 @@ public class EstateTest {
             throw new AssertionError("write receipts were mutable");
         } catch (UnsupportedOperationException expected) {
             assert result.writes().size() == 6;
+        }
+        var closed = Archive.open(path.resolveSibling("checkout.scf"), Archive.Format.SCF);
+        closed.close();
+        try {
+            Estate.preview(new byte[0], Map.of("east", closed));
+            throw new AssertionError("closed estate reader was accepted");
+        } catch (IllegalStateException expected) {
+            assert expected.getMessage().equals("Estate reader is closed");
         }
         for (byte[] invalid : new byte[][] {new byte[0], "{}".getBytes(StandardCharsets.UTF_8)}) {
             try {

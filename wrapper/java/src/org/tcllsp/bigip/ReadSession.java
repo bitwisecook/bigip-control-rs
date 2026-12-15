@@ -17,9 +17,11 @@ import java.util.OptionalInt;
 import java.util.TreeMap;
 
 /** A read-only native management session. Use try-with-resources to release it. */
-public final class ReadSession implements AutoCloseable {
+public final class ReadSession implements AutoCloseable, Estate.Reader {
     private final Archive.Handle handle;
     private final Cleaner.Cleanable cleanable;
+
+    Archive.Handle estateHandle() { return handle; }
 
     /** Availability established by a managed driver. */
     public enum State {

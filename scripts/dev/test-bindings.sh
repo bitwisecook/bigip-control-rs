@@ -55,7 +55,7 @@ for language in "$@"; do
             python3 scripts/dev/java_wrapper.py "$scratch/java" "$scratch/jni" "$library"
             javac --release 17 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
                 wrapper/java/test/EstateTest.java wrapper/java/test/RolloutTest.java wrapper/java/test/EndpointTest.java wrapper/java/test/ArchiveTest.java wrapper/java/test/TmshTest.java wrapper/java/test/RestTest.java wrapper/java/test/RestCatalogueFixture.java wrapper/java/test/RestCatalogueHttps.java \
-                "$examples/BigipLayers.java" "$examples/BigipEndpoint.java" "$examples/BigipArchive.java" "$examples/BigipTmsh.java" "$examples/BigipRest.java" "$examples/BigipRestTarget.java" "$examples/BigipRuleTiming.java" "$examples/BigipSampleTiming.java" "$examples/BigipSampleConnections.java" "$examples/BigipPoolMembers.java" "$examples/BigipMonitorTiming.java" "$examples/BigipVirtualConfiguration.java" "$examples/BigipInspectRest.java" "$examples/BigipRollout.java" "$examples/BigipEstate.java"
+                "$examples/BigipLayers.java" "$examples/BigipEndpoint.java" "$examples/BigipArchive.java" "$examples/BigipTmsh.java" "$examples/BigipRest.java" "$examples/BigipRestTarget.java" "$examples/BigipRuleTiming.java" "$examples/BigipSampleTiming.java" "$examples/BigipSampleConnections.java" "$examples/BigipPoolMembers.java" "$examples/BigipMonitorTiming.java" "$examples/BigipVirtualConfiguration.java" "$examples/BigipInspectRest.java" "$examples/BigipRollout.java" "$examples/BigipEstate.java" "$examples/BigipEstateReaders.java"
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
@@ -69,6 +69,8 @@ for language in "$@"; do
                 EstateTest docs/design/f5/examples/checkout-rehearsal.json
             python3 scripts/dev/test_native_estate.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEstate >&2
+            python3 scripts/dev/test_estate_readers.py -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEstateReaders >&2
             python3 scripts/dev/test_rest_fixture.py --native -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" RestTest /Tenant/Apps/checkout >&2
             python3 scripts/dev/test_rest_manual.py --language Java -- java --enable-native-access=ALL-UNNAMED \

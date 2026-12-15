@@ -245,6 +245,7 @@ def java_package(package, scratch, env):
         WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
         WRAPPER / "examples/BigipRollout.java", WRAPPER / "java/test/RolloutTest.java",
         WRAPPER / "examples/BigipEstate.java", WRAPPER / "java/test/EstateTest.java",
+        WRAPPER / "examples/BigipEstateReaders.java",
         WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java",
         WRAPPER / "examples/BigipRestTarget.java", WRAPPER / "examples/BigipRuleTiming.java",
         WRAPPER / "examples/BigipSampleTiming.java", WRAPPER / "examples/BigipSampleConnections.java")
@@ -263,6 +264,9 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "scripts/dev/test_native_estate.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipEstate", env=env)
+    run(sys.executable, ROOT / "scripts/dev/test_estate_readers.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipEstateReaders", env=env)
     run(sys.executable, ROOT / "scripts/dev/test_rest_target.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipRestTarget", env=env)

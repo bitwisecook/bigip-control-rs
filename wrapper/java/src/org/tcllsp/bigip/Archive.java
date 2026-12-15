@@ -19,10 +19,12 @@ import java.util.Optional;
 import java.util.function.LongConsumer;
 
 /** A read-only BIG-IP snapshot indexed in-process. Use try-with-resources to release it. */
-public final class Archive implements AutoCloseable {
+public final class Archive implements AutoCloseable, Estate.Reader {
     static final Cleaner CLEANER = Cleaner.create();
     private final Handle handle;
     private final Cleaner.Cleanable cleanable;
+
+    Handle estateHandle() { return handle; }
 
     /** Supported saved configuration formats. */
     public enum Format {
@@ -256,17 +258,33 @@ public final class Archive implements AutoCloseable {
     static final class Handle implements Runnable {
         private final LongConsumer release;
         long pointer;
+        private long deferred;
+        private int borrowers;
 
         Handle(long pointer, LongConsumer release) {
             this.pointer = pointer;
             this.release = release;
         }
 
-        @Override public synchronized void run() {
-            if (pointer != 0) {
-                release.accept(pointer);
-                pointer = 0;
+        synchronized long borrow() {
+            if (pointer == 0) throw new IllegalStateException("Estate reader is closed");
+            borrowers++;
+            return pointer;
+        }
+
+        synchronized void returnBorrow() {
+            borrowers--;
+            if (borrowers == 0 && deferred != 0) {
+                release.accept(deferred);
+                deferred = 0;
             }
+        }
+
+        @Override public synchronized void run() {
+            if (pointer == 0) return;
+            if (borrowers == 0) release.accept(pointer);
+            else deferred = pointer;
+            pointer = 0;
         }
     }
 
