@@ -27,6 +27,7 @@ use crate::{
 
 #[cfg(not(target_family = "wasm"))]
 mod native;
+pub mod objects;
 mod rest;
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
@@ -184,6 +185,12 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         "profile_timing_sample" => native::profile_timing(input),
         #[cfg(not(target_family = "wasm"))]
         "connection_sample" => native::connection_sample(input),
+        #[cfg(not(target_family = "wasm"))]
+        "object_view" => {
+            let view = native::object_view(input)?;
+            serde_json::to_value(objects::ViewMessage::new(&view)).map_err(invalid)
+        }
+        "object_draft" => objects::draft(input),
         _ => Err(Failure {
             code: "unknown_operation",
             message: format!("unknown operation {operation}"),

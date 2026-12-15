@@ -29,8 +29,8 @@ providers = Providers(
     events=structured_log_callback,
     telemetry=host_telemetry,
 )
-with Appliance.open(profile, authority="east-a", providers=providers) as box:
-    observed = box.ltm.pools.require("/Payments/checkout")
+with Appliance.open(profile, authority="east-a", providers=providers) as device:
+    view = device.load("ltm/pool", name="/Payments/checkout")
 ```
 
 An application may name a logical certificate or key reference. The host maps that reference to an allowed provider in the target scope. A pushed job contains no literal credential. A remote worker must have an independently authorised mapping for every reference it uses.

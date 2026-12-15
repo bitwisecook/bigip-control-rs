@@ -75,7 +75,7 @@ Create a package only for a heavy dependency, a portability boundary or an inter
 
 | Directory | Owns | Depends on |
 |---|---|---|
-| `model` | Re-exports the [object model](object-model.md) from `bigip-object`. Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | `bigip-object` |
+| `model` | Re-exports the [object model](object-model.md) from `bigip-object`. Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, the [order of steps](object-model.md#the-order-of-steps) within one authority, fences, plan and work records | `bigip-object` |
 | `catalogue` | Public pack data, catalogue compiler that can also read [private packs](shared-catalogue.md#public-and-private-packs), and generators for JSON Schema, Rust, wrappers and reference pages. A build tool, not a runtime dependency. | — |
 | `adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
 | `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
@@ -205,5 +205,5 @@ Exercise [reference consumers and scale experiments](api/conformance.md) with pu
 - A downstream project can implement a store, dispatcher or worker using public interfaces. The same release passes the [execution conformance scenarios](execution-contracts.md#conformance-suite) under direct and queued delivery. An external host can drive a listener-only reconciliation using the [controller integration contract](reconciliation.md#external-controller-integration).
 - Every wrapper and its documentation covers the new model before the first published version.
 - From a virtual server, every wrapper can reach a pool member's address, a firewall rule, an access policy agent and a WAF policy by following typed links. The address is accepted by that language's own network library. A link that cannot be followed names itself and the reason.
-- Every wrapper can create and edit an object with typed specs. The same edit gives the same application document in each language, and the wrong kind of object is rejected.
+- Every wrapper can create an object with a typed spec, and edit, rename and delete objects in a draft. The same draft gives the same application document in each language. An object of the wrong kind or from another view is rejected.
 - Adding a field to a pack updates the JSON Schema, Rust types, wrappers and manuals with no other handwritten change.

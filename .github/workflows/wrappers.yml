@@ -79,6 +79,10 @@ jobs:
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example virtual_configuration
           python scripts/dev/test_rest_virtual_configuration.py -- "$CARGO_TARGET_DIR/debug/examples/virtual_configuration"
+      - name: Check linked objects in Rust
+        run: |
+          cargo build --locked -p tcl-bigip-rest --features ssh --example objects
+          python scripts/dev/test_objects.py -- "$CARGO_TARGET_DIR/debug/examples/objects"
       - name: Check native Rust rule and connection statistics
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing --example sample_connections
@@ -333,6 +337,8 @@ jobs:
           for interpreter in "$PYTHON_MIN" "$PYTHON_MAX"; do
             "$interpreter" -m unittest discover -s wrapper/python/tests -p test_estate.py
             "$interpreter" -m unittest discover -s wrapper/python/tests -p test_slice.py
+            "$interpreter" -m unittest discover -s wrapper/python/tests -p test_objects.py
+            python scripts/dev/test_objects.py -- "$interpreter" wrapper/examples/python_objects.py
             python scripts/dev/test_rest_catalogue.py -- "$interpreter" wrapper/python/tests/rest_catalogue_fixture.py
             runtime=$("$interpreter" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
             python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/python-$runtime.json" -- "$interpreter" wrapper/python/tests/rest_catalogue_https.py
@@ -384,6 +390,9 @@ jobs:
             estate_tests='^Test(ObjectIdentityPathRespectsAuthorityName|TypedOperationsWithBridge|EstateRehearsalAndReadOnlyDrivers)$'
             go test -run "$estate_tests"
             GOTOOLCHAIN=go1.22.12 go test -run "$estate_tests"
+            object_tests='^Test(AddressesKeepEveryPart|ObjectRefsAreExactKeys|ZeroObjectsAreHarmless|LinksLeadToObjects|ObjectsSayWhatUsesThem|Drafts.*|AnObjectInUseIsNotDeleted)$'
+            go test -run "$object_tests"
+            GOTOOLCHAIN=go1.22.12 go test -run "$object_tests"
           )
           (cd wrapper/go && python ../../scripts/dev/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v)
           (cd wrapper/go && python ../../scripts/dev/test_rest_catalogue.py -- go run ./internal/test/restcatalogue)
@@ -411,6 +420,8 @@ jobs:
           python ../../../scripts/dev/test_rest_virtual_configuration.py -- env GOTOOLCHAIN=go1.22.12 go run ./virtual-configuration
           python ../../../scripts/dev/test_tmsh_https.py --virtual-configuration -- go run ./virtual-configuration -tmsh /Tenant/App/checkout
           python ../../../scripts/dev/test_tmsh_https.py --virtual-configuration -- env GOTOOLCHAIN=go1.22.12 go run ./virtual-configuration -tmsh /Tenant/App/checkout
+          python ../../../scripts/dev/test_objects.py -- go run ./objects
+          python ../../../scripts/dev/test_objects.py -- env GOTOOLCHAIN=go1.22.12 go run ./objects
           python ../../../scripts/dev/test_archive_fixture.py -- go run ./archive
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:

@@ -168,3 +168,17 @@ present. An explicit empty iRule list and an unset pool are valid results.
 Run `python python_virtual_configuration.py /Common/frontend --tmsh` to read through tmsh over HTTPS.
 
 <!-- example: source wrapper/examples/python_virtual_configuration.py -->
+
+## Follow linked objects and plan changes
+
+Every object links to the others it uses, and `used_by` gives what uses it. `Adaptor.load` reads
+them into a view that never changes. A draft holds changes to it, and `plan` puts them in a safe order.
+Nothing here writes to a device.
+
+Run `python python_objects.py` with the path of `checkout.conf` from `rust/tcl-bigip-rest/tests/fixtures/objects`.
+Without a path, it reads the device in `BIGIP_HOST` over iControl REST.
+Change the names in the example to your own.
+
+A rename reaches every user of the object. An object that is in use cannot be deleted, and the error lists its users. A live device never proves that an object is unused, so plan deletions from a UCS archive or the whole configuration as text.
+
+<!-- example: source wrapper/examples/python_objects.py -->

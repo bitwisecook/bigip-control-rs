@@ -365,3 +365,41 @@ The destination and object links use the same readback type.
 
 .. literalinclude:: examples/python_virtual_configuration.py
    :language: python
+
+Follow linked objects and plan changes
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+:meth:`~f5orchestrator.adaptor.Adaptor.load` reads linked objects into a view
+that never changes. Every object links to the others it uses, and ``used_by``
+gives what uses it. A draft holds changes to a view, and
+:meth:`~f5orchestrator.objects.Draft.plan` puts them in a safe order. Nothing
+here writes to a device.
+
+A rename reaches every user of the object. An object that is in use cannot be
+deleted, and the refusal lists its users. A live device never proves that an
+object is unused, so plan deletions from a UCS archive or the whole
+configuration as text.
+
+.. literalinclude:: examples/python_objects.py
+   :language: python
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   f5orchestrator.objects.View
+   f5orchestrator.objects.Draft
+   f5orchestrator.objects.BigipObject
+   f5orchestrator.objects.ObjectRef
+   f5orchestrator.objects.LinkError
+   f5orchestrator.objects.LinkState
+   f5orchestrator.objects.Uses
+   f5orchestrator.objects.Refusal
+   f5orchestrator.objects.Plan
+   f5orchestrator.ltm.Virtual
+   f5orchestrator.ltm.Pool
+   f5orchestrator.ltm.PoolMember
+   f5orchestrator.ltm.Node
+   f5orchestrator.ltm.Rule
+   f5orchestrator.addresses.IPv4Destination
+   f5orchestrator.addresses.IPv6Destination

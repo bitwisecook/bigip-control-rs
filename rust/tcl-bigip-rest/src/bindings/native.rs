@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use base64::Engine as _;
+use bigip_model::object::{Kind, View};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -13,6 +14,7 @@ use crate::{
         fixture::FixtureCheckpoint,
     },
     lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
+    load::{Load, load},
     managed::{ConnectionQuery, ReadConnection, ReadDriver, ReadError, ReadSession},
     routes::InspectMethod,
 };
@@ -52,6 +54,29 @@ struct InspectInput {
 struct TimingSampleInput {
     driver: ReadConnection,
     rule: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ViewInput {
+    driver: ReadConnection,
+    authority: String,
+    kind: String,
+    #[serde(default)]
+    follow: Vec<String>,
+    #[serde(default)]
+    whole: bool,
+}
+
+pub(super) fn object_view(input: Value) -> Result<View, Failure> {
+    let input: ViewInput = serde_json::from_value(input).map_err(invalid)?;
+    let request = Load {
+        authority: input.authority,
+        kind: Kind::new(&input.kind),
+        follow: input.follow,
+        whole: input.whole,
+    };
+    load(input.driver, &request).map_err(|error| driver_failure(&error))
 }
 
 pub(super) fn profile_timing(input: Value) -> Result<Value, Failure> {

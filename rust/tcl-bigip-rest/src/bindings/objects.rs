@@ -1,0 +1,611 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Views and drafts for the language wrappers.
+//!
+//! A wrapper in the same process keeps a [`View`] and an [`ObjectDraft`]. One in
+//! another process gets the whole view as a [`ViewMessage`] and sends it back with
+//! its edits. Both use the same code, so every language gets the same answers.
+//!
+//! Positions in these messages mean nothing without the view they came with. A
+//! wrapper never shows them to its user.
+
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    net::IpAddr,
+};
+
+use bigip_model::{
+    ltm,
+    object::{
+        Address, BuildError, Coverage, Draft, Endpoint, Form, Handle, Kind, ObjectRef, Reason,
+        Refusal, Schema, User, Value, Via, View,
+        graph::{Graph, Link, Name, Node, NodeId, Target},
+    },
+    order::{Blocked, Plan, Rules, Settings, Step, plan},
+};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+
+use super::{Failure, invalid};
+
+/// A value as JSON: text, a number, true or false, or an address.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(untagged)]
+enum Plain {
+    Flag(bool),
+    Integer(i64),
+    Text(Box<str>),
+    Address {
+        ip: IpAddr,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        route_domain: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        port: Option<u16>,
+    },
+}
+
+impl From<&Value> for Plain {
+    fn from(value: &Value) -> Self {
+        let address = |address: &Address, port| Self::Address {
+            ip: address.ip,
+            route_domain: address.route_domain,
+            port,
+        };
+        match value {
+            Value::Text(text) => Self::Text(text.clone()),
+            Value::Integer(number) => Self::Integer(*number),
+            Value::Flag(flag) => Self::Flag(*flag),
+            Value::Address(a) => address(a, None),
+            Value::Endpoint(end) => address(&end.address, Some(end.port)),
+        }
+    }
+}
+
+impl From<Plain> for Value {
+    fn from(plain: Plain) -> Self {
+        match plain {
+            Plain::Flag(flag) => Self::Flag(flag),
+            Plain::Integer(number) => Self::Integer(number),
+            Plain::Text(text) => Self::Text(text),
+            Plain::Address {
+                ip,
+                route_domain,
+                port,
+            } => {
+                let address = Address { ip, route_domain };
+                match port {
+                    Some(port) => Self::Endpoint(Endpoint { address, port }),
+                    None => Self::Address(address),
+                }
+            }
+        }
+    }
+}
+
+/// A link, to a position or to a name that was not found.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct LinkRecord {
+    field: Box<str>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    to: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    name: Option<Box<str>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    kinds: Vec<Box<str>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    reason: Option<Box<str>>,
+    /// The name was found in code, or in a field that is not described.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    in_text: bool,
+}
+
+/// One object of a view or a draft.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+struct Record {
+    kind: Box<str>,
+    name: Option<Box<str>>,
+    /// The object that the name is built from, and the port.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    named_after: Option<(usize, Box<str>)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    parent: Option<usize>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    values: BTreeMap<Box<str>, Plain>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    links: Vec<LinkRecord>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    repeated: bool,
+    /// Where a pool member receives traffic. It is worked out, not stored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    destination: Option<Plain>,
+    /// Whether everything that could use it was read.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    users_known: bool,
+}
+
+impl Record {
+    fn new(view: &View, graph: &impl Graph, id: NodeId, node: &Node) -> Self {
+        let link = |link: &Link| {
+            let (to, name, kinds) = match &link.target {
+                Target::Object(to) => (Some(to.index()), None, &[][..]),
+                Target::Missing { name, kinds } => (None, Some(name.clone()), &kinds[..]),
+            };
+            LinkRecord {
+                field: (*link.field).into(),
+                to,
+                name,
+                kinds: kinds.iter().map(|kind| kind.as_str().into()).collect(),
+                reason: to.is_none().then(|| reason(view.reason(kinds)).into()),
+                in_text: link.via == Via::Text,
+            }
+        };
+        let values = node.values.iter();
+        Self {
+            kind: node.kind.as_str().into(),
+            name: graph.name_of(id).map(Into::into),
+            named_after: match &node.name {
+                Name::WithPort { object, port } => Some((object.index(), port.clone())),
+                _ => None,
+            },
+            parent: node.parent.map(NodeId::index),
+            values: values.map(|(k, v)| ((**k).into(), v.into())).collect(),
+            links: node.links.iter().map(link).collect(),
+            repeated: node.repeated,
+            destination: ltm::destination_in(graph, id).map(|end| (&Value::Endpoint(end)).into()),
+            users_known: false,
+        }
+    }
+}
+
+impl From<Record> for Node {
+    fn from(record: Record) -> Self {
+        let link = |link: LinkRecord| Link {
+            field: link.field.into(),
+            target: match link.to {
+                Some(to) => Target::Object(NodeId::at(to)),
+                None => Target::Missing {
+                    name: link.name.unwrap_or_default(),
+                    kinds: link.kinds.iter().map(|kind| Kind::new(kind)).collect(),
+                },
+            },
+            via: if link.in_text { Via::Text } else { Via::Field },
+        };
+        Self {
+            kind: Kind::new(&record.kind),
+            name: match (record.named_after, record.name) {
+                (Some((object, port)), _) => Name::WithPort {
+                    object: NodeId::at(object),
+                    port,
+                },
+                (None, Some(name)) => Name::Given(name),
+                (None, None) => Name::Nameless,
+            },
+            parent: record.parent.map(NodeId::at),
+            values: record
+                .values
+                .into_iter()
+                .map(|(field, value)| (field.into(), value.into()))
+                .collect(),
+            links: record.links.into_iter().map(link).collect(),
+            repeated: record.repeated,
+        }
+    }
+}
+
+/// A whole view. It can be sent to another process and back.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ViewMessage {
+    authority: String,
+    /// The kinds read in full, or nothing if the whole configuration was.
+    coverage: Option<Vec<Box<str>>>,
+    /// The described kinds of which an object that is not here does not exist.
+    #[serde(default)]
+    proved: Vec<Box<str>>,
+    objects: Vec<Record>,
+}
+
+impl ViewMessage {
+    /// Describe a view.
+    #[must_use]
+    pub fn new(view: &View) -> Self {
+        let schema = view.schema();
+        let proved = schema.kinds().map(|known| &known.kind);
+        let proved = proved.filter(|kind| view.reason(&[(*kind).clone()]) == Reason::NotFound);
+        let record = |object: bigip_model::object::Object<'_>| {
+            let node = view.node(object.id()).expect("the object is in this view");
+            Record {
+                users_known: object.users_known(),
+                ..Record::new(view, view, object.id(), node)
+            }
+        };
+        Self {
+            authority: view.authority().to_owned(),
+            coverage: match view.coverage() {
+                Coverage::Everything => None,
+                Coverage::Kinds(kinds) => Some(kinds.iter().map(|k| k.as_str().into()).collect()),
+            },
+            proved: proved.map(|kind| kind.as_str().into()).collect(),
+            objects: view.objects().map(record).collect(),
+        }
+    }
+
+    /// Make the view again.
+    ///
+    /// # Errors
+    /// Refuses a message whose positions do not fit together.
+    pub fn view(self, schema: &Schema) -> Result<View, BuildError> {
+        let coverage = match self.coverage {
+            None => Coverage::Everything,
+            Some(kinds) => Coverage::Kinds(kinds.iter().map(|kind| Kind::new(kind)).collect()),
+        };
+        let nodes = self.objects.into_iter().map(Into::into).collect();
+        View::from_nodes(&self.authority, schema, coverage, nodes)
+    }
+}
+
+/// One change to a draft. Objects are positions. One that the draft adds takes
+/// the next position.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(tag = "edit", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Edit {
+    /// Change an object's name.
+    Rename { object: usize, name: String },
+    /// Rename everything in a folder.
+    MoveFolder { from: String, to: String },
+    /// Delete an object and its parts.
+    Delete { object: usize },
+    /// Add an object.
+    Add { kind: String, name: String },
+    /// Add a part that is named after another object, such as a pool member.
+    AddPart {
+        owner: usize,
+        kind: String,
+        named_after: usize,
+        port: u16,
+    },
+    /// Set a field. Text is read as the field's own type.
+    Set {
+        object: usize,
+        field: String,
+        value: JsonValue,
+    },
+    /// Set what a field links to.
+    Link {
+        object: usize,
+        field: String,
+        targets: Vec<usize>,
+    },
+    /// Clear a field.
+    Clear { object: usize, field: String },
+    /// Record that a person has checked the names in an object's code.
+    Reviewed { object: usize },
+}
+
+/// Any value that a field can have.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(transparent)]
+pub struct JsonValue(Plain);
+
+/// What the administrator allows when a draft is turned into steps.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Allowed {
+    /// Kinds that can be renamed in place.
+    #[serde(default, rename = "move")]
+    pub move_kinds: Vec<String>,
+    /// What to add to a name to make a temporary one. Without it, names that
+    /// form a loop are refused.
+    #[serde(default)]
+    pub temporary: Option<String>,
+}
+
+/// A draft, and the objects added to it.
+pub struct ObjectDraft {
+    draft: Draft,
+    before: Vec<Record>,
+    added: Vec<Handle>,
+}
+
+impl ObjectDraft {
+    /// Start changing a view.
+    #[must_use]
+    pub fn new(view: &View) -> Self {
+        let record = |id| Record::new(view, view, id, view.node(id).expect("it is in this view"));
+        Self {
+            draft: view.draft(),
+            before: view.ids().into_iter().map(record).collect(),
+            added: vec![],
+        }
+    }
+
+    fn handle(&self, position: usize) -> Result<Handle, Failure> {
+        if let Some(object) = self.draft.view().objects().nth(position) {
+            return Ok(object.into());
+        }
+        let added = position - self.before.len();
+        let handle = self.added.get(added).cloned();
+        handle.ok_or_else(|| invalid(format!("there is no object {position}")))
+    }
+
+    /// Make one change.
+    ///
+    /// # Errors
+    /// Says why the change was not accepted. The draft is then as it was.
+    pub fn apply(&mut self, edit: Edit) -> Result<(), Failure> {
+        let result = match edit {
+            Edit::Rename { object, name } => self.draft.rename(self.handle(object)?, &name),
+            Edit::MoveFolder { from, to } => self.draft.move_folder(&from, &to).map(|_| ()),
+            Edit::Delete { object } => self.draft.delete(self.handle(object)?),
+            Edit::Add { kind, name } => {
+                let added = self.draft.add(kind.as_str(), &name);
+                added.map(|handle| self.added.push(handle))
+            }
+            Edit::AddPart {
+                owner,
+                kind,
+                named_after,
+                port,
+            } => {
+                let (owner, source) = (self.handle(owner)?, self.handle(named_after)?);
+                let added = self.draft.add_part(owner, kind.as_str(), source, port);
+                added.map(|handle| self.added.push(handle))
+            }
+            Edit::Set {
+                object,
+                field,
+                value,
+            } => {
+                let object = self.handle(object)?;
+                let value = match value.0 {
+                    Plain::Text(text) => {
+                        let entry = self.draft.entry(object.clone()).map_err(refused)?;
+                        let known = self.draft.view().schema().get(entry.kind());
+                        match known.and_then(|known| known.get(&field)) {
+                            Some(field) if field.form != Form::Text => field.form.read(&text),
+                            _ => Value::Text(text),
+                        }
+                    }
+                    value => value.into(),
+                };
+                self.draft.set(object, &field, value)
+            }
+            Edit::Link {
+                object,
+                field,
+                targets,
+            } => {
+                let object = self.handle(object)?;
+                let targets: Result<Vec<_>, _> =
+                    targets.into_iter().map(|at| self.handle(at)).collect();
+                self.draft.link(object, &field, targets?)
+            }
+            Edit::Clear { object, field } => self.draft.clear(self.handle(object)?, &field),
+            Edit::Reviewed { object } => self.draft.reviewed(self.handle(object)?),
+        };
+        result.map_err(refused)
+    }
+
+    /// What the draft would leave, and every reason why that is not valid.
+    #[must_use]
+    pub fn state(&self) -> serde_json::Value {
+        let view = self.draft.view();
+        let mut changed = BTreeMap::new();
+        let ids = self.draft.ids();
+        for &id in &ids {
+            let node = self.draft.node(id).expect("a listed object exists");
+            let record = Record::new(view, &self.draft, id, node);
+            if self.before.get(id.index()) != Some(&record) {
+                changed.insert(id.index(), record);
+            }
+        }
+        let kept: BTreeSet<_> = ids.iter().map(|id| id.index()).collect();
+        let all = 0..self.before.len() + self.added.len();
+        let removed: Vec<_> = all.filter(|id| !kept.contains(id)).collect();
+        let refusals = self.draft.check().err().unwrap_or_default();
+        json!({
+            "changed": changed,
+            "removed": removed,
+            "refusals": refusals.iter().map(refusal).collect::<Vec<_>>(),
+        })
+    }
+
+    /// The steps that make the changes in a safe order, or why there are none.
+    #[must_use]
+    pub fn plan(&self, allowed: &Allowed) -> serde_json::Value {
+        let kinds: Vec<_> = allowed.move_kinds.iter().map(|k| Kind::new(k)).collect();
+        let can_move = |kind: &Kind| kinds.iter().any(|family| kind.is(family));
+        let name = |object: &ObjectRef| object.name.clone();
+        let mut taken: BTreeSet<_> = self
+            .before
+            .iter()
+            .filter_map(|record| record.name.clone())
+            .collect();
+        let ids = self.draft.ids();
+        taken.extend(
+            ids.iter()
+                .filter_map(|id| name(&self.draft.reference_of(*id)?)),
+        );
+        let suffix = allowed.temporary.as_deref().unwrap_or_default();
+        let temporary = |name: &str| {
+            let mut name = format!("{name}{suffix}");
+            while taken.contains(name.as_str()) {
+                name.push('_');
+            }
+            name
+        };
+        let rules = Rules {
+            can_move: &can_move,
+            temporary: if suffix.is_empty() {
+                None
+            } else {
+                Some(&temporary)
+            },
+        };
+        match plan(&self.draft, &rules) {
+            Ok(plan) => steps(&plan),
+            Err(why) => json!({"blocked": blocked(&why)}),
+        }
+    }
+}
+
+fn refused(error: impl std::fmt::Display) -> Failure {
+    Failure {
+        code: "edit_refused",
+        message: error.to_string(),
+    }
+}
+
+/// What another process sends: the view it was given, and its changes.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DraftInput {
+    view: ViewMessage,
+    edits: Vec<Edit>,
+    /// Also work out the steps.
+    plan: Option<Allowed>,
+}
+
+/// Load a view for a wrapper that keeps it in this process.
+///
+/// # Errors
+/// Refuses the same requests as the `object_view` operation.
+#[cfg(not(target_family = "wasm"))]
+pub fn load(input: serde_json::Value) -> Result<View, Failure> {
+    super::native::object_view(input)
+}
+
+pub(super) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failure> {
+    let input: DraftInput = serde_json::from_value(input).map_err(invalid)?;
+    let view = input.view.view(&ltm::schema()).map_err(invalid)?;
+    let mut draft = ObjectDraft::new(&view);
+    for edit in input.edits {
+        draft.apply(edit)?;
+    }
+    let mut state = draft.state();
+    if let Some(allowed) = input.plan {
+        state["plan"] = draft.plan(&allowed);
+    }
+    Ok(state)
+}
+
+const fn reason(reason: Reason) -> &'static str {
+    match reason {
+        Reason::NotConfigured => "not_configured",
+        Reason::NotFound => "not_found",
+        Reason::NotLoaded => "not_loaded",
+    }
+}
+
+fn reference(object: &ObjectRef) -> serde_json::Value {
+    json!({
+        "kind": object.kind.as_str(),
+        "name": object.name,
+        "parent": object.parent.as_deref().map(reference),
+    })
+}
+
+fn references(objects: &[ObjectRef]) -> serde_json::Value {
+    objects.iter().map(reference).collect()
+}
+
+fn refusal(refusal: &Refusal) -> serde_json::Value {
+    let users = |users: &[User]| -> Vec<_> {
+        let user = |user: &User| json!({"object": reference(&user.object), "field": &*user.field});
+        users.iter().map(user).collect()
+    };
+    let mut value = match refusal {
+        Refusal::InUse { object, users: by } => json!({
+            "reason": "in_use", "object": reference(object), "users": users(by),
+        }),
+        Refusal::MayBeInUse { object, users: by } => json!({
+            "reason": "may_be_in_use", "object": reference(object), "users": users(by),
+        }),
+        Refusal::NotProved { object, .. } => json!({
+            "reason": "not_proved", "object": reference(object),
+        }),
+        Refusal::NameTaken(object) => json!({
+            "reason": "name_taken", "object": reference(object),
+        }),
+        Refusal::ValueTaken { object, other, .. } => json!({
+            "reason": "value_taken", "object": reference(object), "other": reference(other),
+        }),
+        Refusal::NotVisible { user, target, .. } => json!({
+            "reason": "not_visible", "object": reference(user), "other": reference(target),
+        }),
+    };
+    value["message"] = refusal.to_string().into();
+    value
+}
+
+fn settings(settings: &Settings) -> serde_json::Value {
+    let mut fields = serde_json::Map::new();
+    for (field, setting) in settings {
+        let link = |target: &Target<ObjectRef>| match target {
+            Target::Object(object) => reference(object),
+            Target::Missing { name, .. } => json!({"kind": null, "name": name, "parent": null}),
+        };
+        let mut value = serde_json::Map::new();
+        if let Some(set) = &setting.value {
+            value.insert("value".into(), json!(Plain::from(set)));
+        }
+        if !setting.links.is_empty() {
+            value.insert("links".into(), setting.links.iter().map(link).collect());
+        }
+        fields.insert(field.to_string(), value.into());
+    }
+    fields.into()
+}
+
+fn steps(plan: &Plan) -> serde_json::Value {
+    let step = |step: &Step| match step {
+        Step::Create {
+            object,
+            copy_of,
+            settings: fields,
+        } => json!({
+            "action": "create", "object": reference(object),
+            "copy_of": copy_of.as_ref().map(reference), "settings": settings(fields),
+        }),
+        Step::Move { object, to } => json!({
+            "action": "move", "object": reference(object), "to": reference(to),
+        }),
+        Step::Change {
+            object,
+            settings: fields,
+        } => json!({
+            "action": "change", "object": reference(object), "settings": settings(fields),
+        }),
+        Step::Delete { object } => json!({"action": "delete", "object": reference(object)}),
+    };
+    let review = plan.review.iter().map(|review| {
+        json!({
+            "user": reference(&review.user),
+            "old": reference(&review.old),
+            "new": reference(&review.new),
+        })
+    });
+    json!({
+        "review": review.collect::<Vec<_>>(),
+        "steps": plan.steps.iter().map(step).collect::<Vec<_>>(),
+    })
+}
+
+fn blocked(why: &Blocked) -> serde_json::Value {
+    let (reason, objects) = match why {
+        Blocked::Refused(_) => ("refused", json!([])),
+        Blocked::StillNamed(reviews) => {
+            let users: Vec<_> = reviews.iter().map(|review| review.user.clone()).collect();
+            ("still_named", references(&users))
+        }
+        Blocked::NotProved(object) => ("not_proved", json!([reference(object)])),
+        Blocked::CannotCoexist(object) => ("cannot_coexist", json!([reference(object)])),
+        Blocked::NeedsTemporaryName(all) => ("needs_temporary_name", references(all)),
+        Blocked::ValuesInLoop(all) => ("values_in_loop", references(all)),
+        Blocked::OnlyAtCreation { object, .. } => ("only_at_creation", json!([reference(object)])),
+    };
+    json!({"reason": reason, "objects": objects, "message": why.to_string()})
+}
+
+#[cfg(test)]
+mod tests;

@@ -11,7 +11,7 @@ Build these as separate downstream consumers using public imports only. Give eac
 | Consumer | Public calls in order | Dependency check |
 |---|---|---|
 | Offline inventory report | `from_reader → scan → load → compare` | Archive reader and pack semantics. No network client or journal. |
-| Script on one authority | `open → observe → edit → compare → prepare`, then optional `check → submit → status` | No estate or release planner. Only the mutation path needs an executor. |
+| Script on one authority | `open → load → draft → edit → prepare`, then optional `check → submit → status` | No estate or release planner. Only the mutation path needs an executor. |
 | External application renderer | `assemble → render → expand` or supply `ServiceGraph` directly | Ordinary values in and out. No watcher or store required. |
 | Estate-only automation | `requirements → place → compile → validate → explain` | Explicit single stage with no application compiler, DNS or queue. |
 | Distributed service | `put → approve → submit → decide → commit`, then direct, push or polling delivery | Coordinator has no appliance sessions. Worker has no application compiler. |
@@ -20,7 +20,7 @@ Build these as separate downstream consumers using public imports only. Give eac
 
 ### One subject through three sources
 
-Use a checkout application with a managed pool ratio, a virtual, a borrowed profile and an operationally disabled member. Prepare the same logical input as an inline document, a revision fetched from a repository and a controller-rendered graph. Preserve the same owner, environment and pack semantics. Also submit an object edit through the appliance API.
+Use a checkout application with a managed pool ratio, a virtual, a borrowed profile and an operationally disabled member. Prepare the same logical input as an inline document, a revision fetched from a repository and a controller-rendered graph. Preserve the same owner, environment and pack semantics. Also submit a draft through the appliance API.
 
 - Compare the canonical changed path, dependency requirements, operational exclusions and expected effect across all four routes.
 - Compare exact plan digests only for identical canonical approval inputs. Different provenance, policy or placement can legitimately change a digest. Delivery mode and local trace IDs alone cannot.

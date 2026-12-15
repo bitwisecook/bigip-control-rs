@@ -5,6 +5,7 @@ use pyo3::prelude::*;
 
 mod adaptor;
 mod graph;
+mod objects;
 mod rollout;
 
 #[pymodule(name = "_native")]
@@ -15,6 +16,8 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
         "NativeDriverError",
         module.py().get_type::<adaptor::NativeDriverError>(),
     )?;
+    module.add_class::<objects::ObjectView>()?;
+    module.add_class::<objects::ObjectDraft>()?;
     module.add_class::<graph::Graph>()?;
     module.add_class::<graph::GraphObject>()?;
     module.add_class::<graph::VirtualServer>()?;

@@ -167,6 +167,7 @@ dependencies = [
 name = "bigip-conf-tree"
 version = "0.1.0"
 dependencies = [
+ "bigip-object",
  "serde",
  "serde_json",
  "tcl-core-types",
@@ -201,6 +202,18 @@ dependencies = [
  "serde_json",
  "tcl-bigip-rest",
 ]
+
+[[package]]
+name = "bigip-model"
+version = "0.1.0"
+dependencies = [
+ "bigip-object",
+ "serde_json",
+]
+
+[[package]]
+name = "bigip-object"
+version = "0.1.0"
 
 [[package]]
 name = "bitflags"
@@ -2293,6 +2306,8 @@ name = "tcl-bigip-rest"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bigip-conf-tree",
+ "bigip-model",
  "flate2",
  "hex",
  "httpdate",

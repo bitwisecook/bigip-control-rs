@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["rust/tcl-bigip-rest", "wrapper/bridge", "wrapper/tcl/native", "wrapper/c/native"]
+members = ["rust/model", "rust/tcl-bigip-rest", "wrapper/bridge", "wrapper/tcl/native", "wrapper/c/native"]
 exclude = ["wrapper/python", "wrapper/wasm"]
 
 [workspace.package]

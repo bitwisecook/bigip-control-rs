@@ -182,3 +182,17 @@ present. An explicit empty iRule list and an unset pool are valid results.
 Run `go run ./virtual-configuration -tmsh /Common/frontend` to read through tmsh over HTTPS.
 
 <!-- example: source wrapper/examples/go/virtual-configuration/main.go -->
+
+## Follow linked objects and plan changes
+
+Every object links to the others it uses, and `UsedBy` gives what uses it. `Adaptor.Load` reads
+them into a view that never changes. A `Draft` holds changes to it, and `Plan` puts them in a safe order.
+Nothing here writes to a device.
+
+Run `go run ./objects` with the path of `checkout.conf` from `rust/tcl-bigip-rest/tests/fixtures/objects`.
+Without a path, it reads the device in `BIGIP_HOST` over iControl REST.
+Change the names in the example to your own.
+
+A rename reaches every user of the object. An object that is in use cannot be deleted, and the error lists its users. A live device never proves that an object is unused, so plan deletions from a UCS archive or the whole configuration as text.
+
+<!-- example: source wrapper/examples/go/objects/main.go -->

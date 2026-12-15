@@ -64,7 +64,8 @@ executable to `::bigip::Bridge new`.
 
 Download the tarball for your system from a successful
 [wrapper build](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
-or an applicable [GitHub release](https://github.com/bitwisecook/bigip-control-rs/releases).
+that was started by hand, because ordinary pushes build only the manuals,
+or from an applicable [GitHub release](https://github.com/bitwisecook/bigip-control-rs/releases).
 Extract the tarball and put its `bin` directory on `PATH` for the process
 wrappers. Use the packages under `packages/`.
 

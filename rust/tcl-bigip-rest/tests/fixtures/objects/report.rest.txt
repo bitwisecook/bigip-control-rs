@@ -1,0 +1,51 @@
+virtual /Shop/checkout 10.2.0.10%5:443 on
+  pool /Shop/blue
+  rule /Shop/route
+virtual /Shop/checkout_v6 2001:db8::20%5.443 off
+  pool /Shop/gone (not_found)
+virtual /Shop/idle 10.2.0.11%5:80 off
+  pool none (not_configured)
+pool /Shop/blue least-connections-member
+  description Checkout "blue" (live?)
+  member /Common/web1:8443 10.3.29.10:8443 2 10
+    node /Common/web1
+  member /Common/web2:8443 10.3.29.11:8443 1 0
+    node /Common/web2
+  member /Shop/2001:db8::99%5.8443 2001:db8::99%5.8443 1 0
+    node /Shop/2001:db8::99%5 (not_found)
+  monitor /Common/checkout_http
+  monitor /Common/tcp
+  used by ltm virtual /Shop/checkout default-pool
+  used by things that were not read, perhaps
+pool /Shop/green round-robin
+  member /Shop/v6:8443 2001:db8::11%5.8443 1 0
+    node /Shop/v6
+  monitor /Common/checkout_http
+  monitor /Common/tcp
+  used by ltm rule /Shop/route in text
+  used by things that were not read, perhaps
+pool /Shop/images round-robin
+  used by things that were not read, perhaps
+refused in_use ltm pool /Shop/blue, ltm virtual /Shop/checkout
+refused not_proved ltm pool /Shop/blue
+refused not_proved ltm pool /Shop/images
+refused an object from another view
+blocked still_named ltm rule /Shop/route
+review ltm rule /Shop/route: ltm pool /Shop/green becomes ltm pool /Shop/green-live
+move ltm node /Common/web1 to ltm node /Common/web1-a
+move ltm pool /Shop/blue to ltm pool /Shop/blue-old
+move ltm pool /Shop/green to ltm pool /Shop/green-live
+create ltm pool /Shop/canary
+create ltm pool /Shop/canary members /Shop/v6:8443
+  set node ltm node /Shop/v6
+  set ratio 1
+change ltm pool /Shop/blue-old
+  clear description
+change ltm pool /Shop/blue-old members /Common/web2:8443
+  set ratio 5
+change ltm virtual /Shop/checkout
+  set default-pool ltm pool /Shop/green-live
+  set description Moved to green
+change ltm virtual /Shop/checkout_v6
+  set default-pool ltm pool /Shop/blue-old
+  set enabled true

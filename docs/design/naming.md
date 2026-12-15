@@ -55,6 +55,7 @@ naming:
       path: "/{owner}/{application}/{component}-{cohort}"
     - id: tenant
       path: "/{owner}/{application}/{component}"
+  temporary: "{path}_moving"
   recognise:
     - id: east-legacy
       kind: ltm/virtual
@@ -68,19 +69,20 @@ Placeholders use the planner's [expression language](planning.md#writing-an-exte
 - Rendering happens after placement, because site and device labels can affect the name. Check the results against each other, every other deployment on the authority and the observed inventory.
 - Patterns use a linear-time regular expression engine. Recognition returns candidates and labels with the matching rule. Several matches stay ambiguous until a person or a more specific rule decides.
 - If a rendering and a recognition rule share an ID, validation renders sample names and checks that they are recognised with the same labels.
+- `temporary` names an object for part of a plan, such as while [two objects swap names](object-model.md#the-order-of-steps). It must not match an existing name. Without this rule, a plan that needs a temporary name is blocked.
 - A policy can require names to match its rules, warn when they differ, or ignore the difference. It can never rename an existing object as a side effect.
 
 ### Changing names
 
 A new policy version applies to new name bindings. Existing resources keep their names, and `explain` lists those that differ from the current rule.
 
-A rename is a separate request, made as one edit to a [draft](object-model.md#renaming). It creates the object under its new name, moves references, verifies, then retires the old one. Some kinds cannot coexist under two names, such as two virtuals with the same listener address, port and traffic scope. The plan then needs a maintenance step or is blocked.
+A rename is a separate request, made as one change to a [draft](object-model.md#renaming). It creates the object under its new name, moves references, verifies, then retires the old one. If two objects swap names, one of them [passes through a temporary name](object-model.md#the-order-of-steps). Some kinds cannot coexist under two names, such as two virtuals with the same listener address, port and traffic scope. The plan then needs a maintenance step or is blocked.
 
 BIG-IP can also move some kinds natively, mostly in LTM. In one step this renames the object and updates the virtuals and LTM policies that use it. It is off by default, through the `mcpd.mvenabled` setting, and is refused while an iRule names the object. Use it only where the administrator has turned it on. Never change that setting as part of a plan.
 
 Some words cannot be used as names. tmsh rejected an LTM policy rule called `all` because it is a keyword. The pack lists reserved words for each kind, and naming checks them before planning.
 
-iRules, LTM policies and data groups can hold names as text. Extract literal references and include them in the change. A managed iRule can [bind its names](policy-content.md#irules) to components, so a rename updates the rendered source. A name computed at run time, such as `pool "pool_$host"`, stays an unknown reference. It blocks the rename or retirement of every object it could match until someone declares the set of possible names with `may-use`.
+iRules, LTM policies and data groups can hold names as text. Extract literal references and list them for review with the change. A managed iRule can [bind its names](policy-content.md#irules) to components, so a rename updates the rendered source. A name computed at run time, such as `pool "pool_$host"`, stays an unknown reference. It blocks the rename or retirement of every object it could match until someone declares the set of possible names with `may-use`.
 
 ### Parts
 

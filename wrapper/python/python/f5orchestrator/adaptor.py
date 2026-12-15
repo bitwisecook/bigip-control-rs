@@ -19,6 +19,7 @@ from .rest import RestClient
 
 if TYPE_CHECKING:
     from .connections import ConnectionSample
+    from .objects import View
     from .profile import TimingSample
 
 
@@ -127,6 +128,7 @@ class Adaptor:
 
     def __init__(self, *, driver: drivers.Driver, authority: str = "default") -> None:
         self._authority = authority
+        self._driver = driver
         self._is_native_rest = isinstance(driver, drivers.IControlRest)
         try:
             self._session = _connect(driver)
@@ -159,6 +161,14 @@ class Adaptor:
         except NativeDriverError as error:
             raise DriverError(*error.args) from error
         return _connection_sample(json.loads(response))
+
+    def load(self, kind: str, *, follow: Iterable[str] = (), whole: bool = False) -> View:
+        """Read linked objects into one view. See :meth:`.objects.View.load`."""
+        from .objects import View
+
+        return View.load(
+            self._driver, kind, authority=self._authority, follow=follow, whole=whole
+        )
 
     @property
     def rest(self) -> RestClient:

@@ -11,7 +11,10 @@ permissions:
   contents: read
 
 jobs:
+  # Paused on pushes and pull requests until the object model and wrapper
+  # redesign is complete. A release tag or a manual run still builds packages.
   packages:
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:

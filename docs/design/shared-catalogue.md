@@ -129,8 +129,8 @@ A link either gives the object or fails with an error that names the link, such 
 | Reason | Meaning |
 |---|---|
 | Not configured | The field is not set |
-| Not found | It names an object that does not exist |
-| Not loaded | It was not read, or this account cannot see it |
+| Not found | It names an object that does not exist, and [everything it could have been](object-model.md#links) was read |
+| Not loaded | It was not read, or this account cannot see it. The error names the `follow` path that would load it. |
 | No address | `ip` was asked of a hostname |
 
 Ordinary fields have [their own reasons](native-types.md#values-that-do-not-fit), such as a value that does not fit the field's type.
@@ -177,16 +177,22 @@ view.ltm.virtuals["/Common/checkout"].default_pool.members[0].destination.ip
 ```
 
 - A **view** is an immutable set of objects with their revisions. Following links inside it does no input or output. Go needs no `context`, and JavaScript needs no `await`.
+- Use `load` whenever you want to follow links or make changes. Give it a `name` for a single object.
+- To go further, `device.extend(view, follow=["rules"])` reads what is missing and returns a new view. The old one does not change. No view reads more by itself, because then a simple link could wait, fail or return a newer revision than its neighbours.
 - `load` fetches related objects in groups and reports any that changed during the read. Every configuration object carries a `generation` number from one counter for the whole device. Read the numbers again after loading. A new number, or an added or missing object, means that part must be read again. WAF policies have no such number, so compare their version and last update time.
 - An archive is an immutable view with explicit coverage. Only treat a scope as complete when the archive and reader cover all required kinds and references in that scope.
-- Python, Ruby and Tcl also offer a live view, which reads each missing object when it is first used.
-- Objects in a view are read-only. [Make changes](#making-changes) with a spec.
+- Objects in a view are read-only. [Make changes](#making-changes) in a draft.
 
 C has no methods, so it uses generated accessor functions. Their results are borrowed from the view and released with it.
 
 ## Making changes
 
-Every kind that can be managed also has a **spec** class, generated from the same fields. A spec describes what you want. It accepts the same native values that reading returns, and objects or other specs wherever there is a link.
+There are two starting points, and both use the same fields and values:
+
+- **Describe an application** with specs, when the objects are yours to define.
+- **Change what is there** with a [draft](object-model.md#changing-objects) of a view.
+
+Every kind that can be managed has a **spec** class, generated from the same fields. A spec describes what you want. It accepts the same native values that reading returns, and objects or other specs wherever there is a link.
 
 ```python
 backend = ltm.PoolSpec(members={
@@ -204,27 +210,32 @@ app.add("entry", entry, role="edge")
 plan = estate.plan(app)
 ```
 
-To change an existing object, start from what you read:
+To change existing objects, start a draft from the view that you read:
 
 ```python
-edit = vs.edit()
+draft = view.draft()
+
+edit = draft.edit(vs)
 edit.default_pool = view.ltm.pools["/Common/green"]
 edit.description = None                    # clear it
 
-pool = view.ltm.pools["/Common/blue"].edit()
-pool.members["web1"].ratio = 5             # change one member
-del pool.members["web2"]                   # remove one, leave the rest alone
+pool = draft.edit(view.ltm.pools["/Common/blue"])
+pool.members["/Common/web1:8443"].ratio = 5    # change one member
+del pool.members["/Common/web2:8443"]          # remove one, leave the rest alone
 
-plan = estate.plan([edit, pool])
+plan = estate.plan(draft)
 ```
 
-A spec never writes to a device. It becomes an [application document](application-schema.md#application-document), so code and YAML share one validator and one planner. The same content gives the same digest. Nothing changes until the plan is [approved and run](planning.md#compiling-a-plan).
+The same draft can also [rename, delete and add objects](object-model.md#changing-objects), so one plan covers them all. A draft covers one device. Give `estate.plan` a list for several. A script with no estate passes it to [`device.prepare`](api/adapter.md#one-pool-without-an-estate) instead.
+
+Neither a spec nor a draft ever writes to a device. Both become an [application document](application-schema.md#application-document), so code and YAML share one validator and one planner. Each edit becomes a component that [covers only what it lists](application-schema.md#fields-left-out). The same content gives the same digest. Nothing changes until the plan is [approved and run](planning.md#compiling-a-plan).
 
 - **Only what you set.** An edit holds just the fields and entries you touched. Everything else on the object is [left alone](application-schema.md#fields-left-out). The object you read does not change.
-- **Set, cleared or untouched.** These are three different things in every language. Go, Rust, Java and C++ have a clear method for each field, so zero and empty text remain ordinary values.
-- **Stale edits.** An edit remembers the values it started from. If one of those fields has changed by the time of planning, the plan reports a conflict and shows both values.
-- **Ownership.** An edit does not grant [ownership](naming.md#ownership). If an application already manages the object, the plan names it, so that its document can be changed instead.
-- **Links.** A spec that is linked to must be in the same application or name an existing object. A link to an object you read is borrowed, so the plan does not change it.
+- **Set, cleared or untouched.** These are three different things in every language. C, Go, Rust, Java and C++ have a clear method for each field, so zero and empty text remain ordinary values.
+- **Stale edits.** A draft remembers the values it started from. If one of those fields has changed by the time of planning, the plan reports a conflict and shows both values.
+- **Ownership.** A draft does not grant [ownership](naming.md#ownership). If an application already manages the object, the plan names it, so that its document can be changed instead.
+- **Links in a draft** accept objects from its own view and objects added to it. Anything from [another view](object-model.md#identifiers) is an error.
+- **Links in a spec** accept another spec in the same application, or an object you read. The spec keeps that object's [native key](naming.md#identity), so it does not matter which view it came from. The object is borrowed, so the plan does not change it.
 - **Values worked out later.** `allocate`, `select`, `parameter` and `secret` are functions that return the [matching value](application-schema.md#values). A secret field accepts only a secret reference, never text.
 
 | Language | Change a pool and clear a description |
@@ -233,10 +244,13 @@ A spec never writes to a device. It becomes an [application document](applicatio
 | Ruby | `edit.default_pool = green; edit.description = nil` |
 | TypeScript | `edit.defaultPool = green; edit.description = null` |
 | Tcl | `$edit configure -default_pool $green; $edit clear -description` |
-| Go | `vs.Edit().SetDefaultPool(green).ClearDescription()` |
-| Java | `vs.edit().defaultPool(green).clearDescription()` |
-| Rust | `vs.edit().default_pool(green).clear_description()` |
-| C++ | `vs.edit().default_pool(green).clear_description()` |
+| Go | `vs.Edit(draft).SetDefaultPool(green).ClearDescription()` |
+| Java | `draft.edit(vs).defaultPool(green).clearDescription()` |
+| Rust | `draft.edit(vs)?.default_pool(green)?.clear_description()` |
+| C++ | `draft.edit(vs).default_pool(green).clear_description()` |
+| C | `bigip_ltm_virtual_set_default_pool(draft, vs, green)`, then `bigip_ltm_virtual_clear_description(draft, vs)` |
+
+The first four rows start with `edit = draft.edit(vs)`, or `set edit [$draft edit $vs]` in Tcl. Go passes the draft to the object, because its methods cannot be generic. It keeps the first error, and `draft.Check()` returns it.
 
 Passing the wrong kind, such as a virtual where a pool belongs, is an error from the compiler or type checker. Ruby, Tcl and plain JavaScript report it when the field is set. A misspelt field is also an error in every language.
 
@@ -287,7 +301,7 @@ Links inferred from field names proved unreliable. Most could not be confirmed, 
 
 The approach was also checked on a BIG-IP 21.1 lab device with LTM, GTM, APM and Advanced WAF. The whole configuration loaded in seconds, and links between modules led to typed objects, including `vs.default_pool.members["..."].destination.ip`. AFM and PEM, accounts that can see only some partitions, and access policies with macros have not been tested on a device.
 
-The rules for failed links and for changes were tested separately. Go, Rust and Java compiled classes for all 1,050 kinds, with their links and specs. A first Go build took 15 seconds, and kinds that a program does not use add nothing to it. Python type stubs for every kind passed a strict check. Each of these rejected a link to the wrong kind. Tcl, Ruby, JavaScript and C++ ran the same cases on a small hand-written sample. TypeScript and C have since followed working and broken links for the [object model](object-model.md#evidence-from-a-prototype), but only C has tested changes. The Go test used an earlier form with two types for each kind.
+The rules for failed links and for changes were tested separately. Go, Rust and Java compiled classes for all 1,050 kinds, with their links and specs. A first Go build took 15 seconds, and kinds that a program does not use add nothing to it. Python type stubs for every kind passed a strict check. Each of these rejected a link to the wrong kind. Tcl, Ruby, JavaScript and C++ ran the same cases on a small hand-written sample. TypeScript and C have since followed working and broken links for the [object model](object-model.md#evidence-from-a-prototype), but only C has tested changes. The Go test used an earlier form with two types for each kind. All of these used an earlier way to start an edit. The present form, through a draft, was tried in all nine languages on a few objects.
 
 ## Order of work
 

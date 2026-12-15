@@ -269,3 +269,69 @@ ltm pool /Tenant/App/duplicate {
         }
     }
 }
+
+#[test]
+fn a_whole_archive_proves_what_is_missing() {
+    use bigip_model::object::{Kind, ObjectRef, Reason};
+    use tcl_bigip_rest::{
+        load::{Load, load},
+        managed::{ArchiveFormat, ReadConnection},
+    };
+
+    let base = "net vlan /Common/external { }\n";
+    let common = "ltm pool /Common/spare { }\nltm pool /Common/used { }\n";
+    let tenant =
+        "ltm virtual /Tenant/web {\n    pool /Tenant/gone\n    vlans { /Common/external }\n}\n";
+    let script = "cli script /Common/drain {\nproc script::run {} { tmsh::modify ltm pool /Common/used }\n}\n";
+    let bytes = tar_gzip(&[
+        ("config/bigip_base.conf", base),
+        ("config/bigip.conf", common),
+        ("config/partitions/Tenant/bigip.conf", tenant),
+        ("config/bigip_script.conf", script),
+    ]);
+    let file = std::env::temp_dir().join(format!("whole-archive-{}", std::process::id()));
+    fs::write(&file, bytes).unwrap();
+    let request = Load {
+        authority: "east".into(),
+        kind: Kind::new("ltm virtual"),
+        follow: vec![],
+        whole: false,
+    };
+    let open = |format| {
+        let path = file.clone();
+        let source = ReadConnection::Archive {
+            path,
+            format,
+            passphrase: None,
+        };
+        load(source, &request).unwrap()
+    };
+    let view = open(ArchiveFormat::Ucs);
+    let get = |kind: &str, name: &str| view.get(&ObjectRef::new(kind, name)).unwrap();
+    let server = get("ltm virtual", "/Tenant/web");
+    assert_eq!(
+        server.links("vlans").unwrap(),
+        [get("net vlan", "/Common/external")]
+    );
+    assert_eq!(
+        server.link("default-pool").unwrap_err().reason,
+        Reason::NotFound
+    );
+    // Only the script file, which is easy to leave out, names this pool.
+    assert_eq!(get("ltm pool", "/Common/used").used_by().count(), 1);
+    let mut draft = view.draft();
+    draft.delete(get("ltm pool", "/Common/spare")).unwrap();
+    assert_eq!(draft.check(), Ok(()));
+    draft.delete(get("ltm pool", "/Common/used")).unwrap();
+    assert!(draft.check().is_err());
+    // A support file can be cut short, so it proves nothing by itself.
+    let view = open(ArchiveFormat::Qkview);
+    fs::remove_file(&file).unwrap();
+    let server = view
+        .get(&ObjectRef::new("ltm virtual", "/Tenant/web"))
+        .unwrap();
+    assert_eq!(
+        server.link("default-pool").unwrap_err().reason,
+        Reason::NotLoaded
+    );
+}

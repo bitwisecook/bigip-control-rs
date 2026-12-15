@@ -177,7 +177,7 @@ Go's plain accessors return only a value. They give zero, and `Err` on the objec
 
 ## Writing
 
-A [spec](shared-catalogue.md#making-changes) accepts the same types that reading returns, and the plain native types they are built on.
+A [spec or an edit](shared-catalogue.md#making-changes) accepts the same types that reading returns, and the plain native types they are built on.
 
 - **Units.** A duration field accepts a duration, not a bare number.
 - **No rounding.** 1,500 milliseconds is an error on a field that stores whole seconds. C++ rejects it when compiling. This also catches `SetIdleTimeout(300)` in Go, which compiles as 300 nanoseconds.
@@ -203,7 +203,7 @@ The field types in this test were partly guessed from names, so it proves that t
 
 - **Own library.** In each wrapper, every type passes through its own standard library. For example, add a duration to a date, sort versions and use a path as a key.
 - **Nothing lost.** Copy, serialise, hash and print each type. Change one part at a time and confirm that the values differ.
-- **Must be rejected.** Try a size where a duration belongs, a percentage where a port belongs and a bare number for a duration. Each is rejected by the compiler, or by the spec where the language keeps the types apart.
+- **Must be rejected.** Try a size where a duration belongs, a percentage where a port belongs and a bare number for a duration. Each is rejected by the compiler, or by the spec or edit where the language keeps the types apart.
 - **Odd values.** A new keyword, an unknown choice, a wrong Boolean and a date with no zone give the same result in every wrapper.
 - **No plain types by accident.** The build lists every text or integer field that has no review, and fails if the number grows.
 

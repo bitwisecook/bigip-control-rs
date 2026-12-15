@@ -1,0 +1,168 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use serde_json::{Value as Json, json};
+
+use super::*;
+use crate::load::from_text;
+
+const TEXT: &str = include_str!("../../../tests/fixtures/objects/checkout.conf");
+/// What every wrapper must get for the changes in [`changes`].
+const EXPECTED: &str = include_str!("../../../tests/fixtures/objects/changes.json");
+
+fn view() -> View {
+    from_text("east", TEXT, true).unwrap()
+}
+
+/// The position of an object.
+fn at(view: &View, kind: &str, name: &str) -> usize {
+    let mut objects = view.objects();
+    let is_it =
+        |o: &bigip_model::object::Object<'_>| o.kind().as_str() == kind && o.name() == Some(name);
+    objects.find(is_it).unwrap().id().index()
+}
+
+/// The same changes that the tests of each wrapper make.
+fn changes(view: &View) -> Vec<Json> {
+    let pool = |name| at(view, "ltm pool", name);
+    let [blue, green] = ["/Shop/blue", "/Shop/green"].map(pool);
+    let server = at(view, "ltm virtual", "/Shop/checkout");
+    let spare = at(view, "ltm virtual", "/Shop/checkout_v6");
+    let canary = view.objects().count();
+    vec![
+        json!({"edit": "rename", "object": blue, "name": "/Shop/blue-old"}),
+        json!({"edit": "rename", "object": green, "name": "/Shop/green-live"}),
+        json!({"edit": "rename", "object": at(view, "ltm node", "/Common/web1"), "name": "/Common/web1-a"}),
+        json!({"edit": "link", "object": server, "field": "default-pool", "targets": [green]}),
+        json!({"edit": "set", "object": server, "field": "description", "value": "Moved to green"}),
+        json!({"edit": "link", "object": spare, "field": "default-pool", "targets": [blue]}),
+        json!({"edit": "set", "object": spare, "field": "enabled", "value": true}),
+        json!({"edit": "set", "object": at(view, "ltm pool members", "/Common/web2:8443"), "field": "ratio", "value": 5}),
+        json!({"edit": "clear", "object": blue, "field": "description"}),
+        json!({"edit": "add", "kind": "ltm/pool", "name": "/Shop/canary"}),
+        json!({"edit": "add_part", "owner": canary, "kind": "ltm pool members", "named_after": at(view, "ltm node", "/Shop/v6"), "port": 8443}),
+        json!({"edit": "set", "object": canary + 1, "field": "ratio", "value": 1}),
+        json!({"edit": "delete", "object": pool("/Shop/images")}),
+        json!({"edit": "reviewed", "object": at(view, "ltm policy", "/Shop/paths")}),
+        json!({"edit": "reviewed", "object": at(view, "ltm rule", "/Shop/route")}),
+    ]
+}
+
+fn run(view: &View, edits: &[Json]) -> Result<Json, Failure> {
+    let plan = json!({"move": ["ltm node"], "temporary": ".tmp"});
+    draft(json!({"view": ViewMessage::new(view), "edits": edits, "plan": plan}))
+}
+
+#[test]
+fn a_view_survives_the_journey() {
+    let view = view();
+    let message = ViewMessage::new(&view);
+    let text = serde_json::to_string(&message).unwrap();
+    let back: ViewMessage = serde_json::from_str(&text).unwrap();
+    assert_eq!(back, message);
+    let again = back.view(&ltm::schema()).unwrap();
+    assert_eq!(ViewMessage::new(&again), message);
+    // Code and undescribed fields stay behind. Only the names found in them go.
+    assert!(!text.contains("HTTP_REQUEST") && !text.contains("first-match"));
+}
+
+#[test]
+fn the_shared_changes_give_the_expected_steps() {
+    let view = view();
+    let state = run(&view, &changes(&view)).unwrap();
+    assert_eq!(state["refusals"], json!([]));
+    assert_eq!(
+        state["plan"],
+        serde_json::from_str::<Json>(EXPECTED).unwrap()
+    );
+    // A member's name follows the node that it is built from.
+    let member = at(&view, "ltm pool members", "/Common/web1:8443").to_string();
+    assert_eq!(state["changed"][member]["name"], "/Common/web1-a:8443");
+    assert_eq!(
+        state["removed"],
+        json!([at(&view, "ltm pool", "/Shop/images")])
+    );
+}
+
+#[test]
+fn an_old_name_in_code_stops_the_plan() {
+    let view = view();
+    let mut edits = changes(&view);
+    edits.pop();
+    let blocked = &run(&view, &edits).unwrap()["plan"]["blocked"];
+    assert_eq!(blocked["reason"], "still_named");
+    assert_eq!(blocked["objects"][0]["name"], "/Shop/route");
+}
+
+#[test]
+fn a_native_draft_gives_the_same_answer() {
+    let view = view();
+    let mut draft = ObjectDraft::new(&view);
+    for edit in changes(&view) {
+        draft.apply(serde_json::from_value(edit).unwrap()).unwrap();
+    }
+    let allowed = Allowed {
+        move_kinds: vec!["ltm node".into()],
+        temporary: None,
+    };
+    assert_eq!(
+        draft.plan(&allowed),
+        serde_json::from_str::<Json>(EXPECTED).unwrap()
+    );
+}
+
+#[test]
+fn a_refused_result_says_what_is_in_the_way() {
+    let view = view();
+    let (images, web2) = (
+        at(&view, "ltm pool", "/Shop/images"),
+        at(&view, "ltm node", "/Common/web2"),
+    );
+    let edits = [images, web2].map(|object| json!({"edit": "delete", "object": object}));
+    let state = run(&view, &edits).unwrap();
+    let refusals = state["refusals"].as_array().unwrap();
+    let reasons: Vec<_> = refusals.iter().map(|refusal| &refusal["reason"]).collect();
+    assert_eq!(reasons, ["in_use", "may_be_in_use"]);
+    assert_eq!(
+        refusals[0]["users"][0]["object"]["parent"]["name"],
+        "/Shop/blue"
+    );
+    assert_eq!(refusals[1]["users"][0]["object"]["name"], "/Shop/paths");
+    assert_eq!(state["plan"]["blocked"]["reason"], "refused");
+}
+
+#[test]
+fn an_edit_that_is_not_accepted_changes_nothing() {
+    let view = view();
+    let server = at(&view, "ltm virtual", "/Shop/checkout");
+    let mut draft = ObjectDraft::new(&view);
+    let before = draft.state();
+    for edit in [
+        json!({"edit": "link", "object": server, "field": "default-pool", "targets": [server]}),
+        json!({"edit": "set", "object": server, "field": "destination", "value": "nowhere"}),
+        json!({"edit": "set", "object": server, "field": "pool", "value": "/Shop/green"}),
+        json!({"edit": "rename", "object": server, "name": "checkout"}),
+        json!({"edit": "delete", "object": 10_000}),
+    ] {
+        let error = draft.apply(serde_json::from_value(edit.clone()).unwrap());
+        assert!(error.is_err(), "{edit}");
+    }
+    assert_eq!(draft.state(), before);
+    let destination = json!({"ip": "10.2.0.11", "route_domain": 5, "port": 443});
+    for value in [json!("10.2.0.11%5:443"), destination.clone()] {
+        let edit = json!({"edit": "set", "object": server, "field": "destination", "value": value});
+        draft.apply(serde_json::from_value(edit).unwrap()).unwrap();
+        let state = draft.state();
+        let changed = &state["changed"][server.to_string()];
+        assert_eq!(changed["values"]["destination"], destination);
+    }
+}
+
+#[test]
+fn a_broken_message_is_refused() {
+    let view = view();
+    let mut message = serde_json::to_value(ViewMessage::new(&view)).unwrap();
+    message["objects"][0]["links"] = json!([{"field": "node", "to": 10_000}]);
+    let error = draft(json!({"view": message, "edits": []})).unwrap_err();
+    assert_eq!(error.code, "invalid_request");
+}

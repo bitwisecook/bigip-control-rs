@@ -19,7 +19,9 @@ name = "_native"
 crate-type = ["cdylib"]
 
 [dependencies]
+bigip-model = { path = "../../rust/model" }
 pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
+serde = "1"
 serde_json = "1"
 tcl-bigip = { path = "../../../bigip-conf-rs/rust/tcl-bigip" }
 tcl-bigip-io = { path = "../../../bigip-conf-rs/rust/tcl-bigip-io" }

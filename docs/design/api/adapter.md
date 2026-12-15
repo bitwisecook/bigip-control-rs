@@ -9,29 +9,29 @@ The `adapter` package exposes one bound `Appliance`. It is useful in a script, a
 Proposed Python surface, with a connection profile supplied by the host.
 
 ```python
-with Appliance.open(profile, authority="east-a") as box:
-    pool = box.ltm.pools.require("/Payments/checkout")
+with Appliance.open(profile, authority="east-a") as device:
+    view = device.load("ltm/pool", name="/Payments/checkout")
+    pool = view.ltm.pools["/Payments/checkout"]
     for member in pool.members.values():
-        print(member.path, member.ratio)
+        print(member.name, member.ratio)
 
-    edit = pool.edit()
-    edit.members["web1:8443"].ratio = 5
-    diff = box.compare(pool, edit)
-    preview = box.prepare(diff)
+    draft = view.draft()
+    draft.edit(pool).members["web1:8443"].ratio = 5
+    preview = device.prepare(draft)
     print(preview.changes, preview.blockers)
 ```
 
-`require` performs one logical read. It reports absent, incomplete and unsupported separately. A value is an immutable observation. Accessing a loaded member does no I/O. Ask for additional fields or links with `load`. An edit remembers its baseline, touched paths and requested clears. `prepare` works from supplied observations and capability evidence. Missing inputs appear as requirements in the preview. It never writes or implicitly adopts. The same edit can become a [listed application component](../application-schema.md#fields-left-out) if the user later needs ownership and rollout management.
+`load` performs one logical read and returns an immutable [view](../object-model.md). Looking up an object in it reports absent, incomplete and unsupported separately. Accessing a loaded member does no I/O. Ask for links with `follow`. A [draft](../object-model.md#changing-objects) remembers its baseline, touched paths and requested clears. `prepare` works from supplied observations and capability evidence. Missing inputs appear as requirements in the preview. It never writes or implicitly adopts. The same draft can become a [listed application component](../application-schema.md#fields-left-out) if the user later needs ownership and rollout management.
 
 A generic client can use the same path for a kind unknown when it was compiled.
 
 ```rust
-let pool = box_a.key("ltm/pool", "/Payments/checkout")?;
-let read = Read::new(pool).select(["members", "monitor"])?;
-let observed = box_a.observe(&call, read).await?;
-let patch = observed.edit()?.set_entry("members", "web1:8443", "ratio", 5)?;
-let diff = box_a.compare(&observed, &patch)?;
-let preview = box_a.prepare(&diff)?;
+let key = device.key("ltm/pool", "/Payments/checkout")?;
+let read = Read::new(key.clone()).select(["members", "monitor"])?;
+let view = device.load(&call, [read]).await?;
+let mut draft = view.draft();
+draft.edit(view.get(&key)?)?.set_entry("members", "web1:8443", "ratio", 5)?;
+let preview = device.prepare(&draft)?;
 ```
 
 Both examples require a complete projection of the requested member. Member keys above are shorthand resolved within the pool's partition by the pack. Reject ambiguity. An archive and a live session expose the same read API. A difference in provenance or coverage stays visible even when values compare equal.
@@ -43,12 +43,12 @@ Both examples require a complete projection of the requested member. Member keys
 | `open` / `from_reader` | Profile and authority, or bound reader and semantics registry → appliance | Verify live identity on open. A caller-owned reader stays open on detach. |
 | `describe` | Kind, optional paths and operation → schema, semantics version, coverage and capabilities | Local lookup. Report unsupported and unknown separately. |
 | `key` | Kind, full path, optional parent → key | Validate namespace, canonicalise aliases and preserve stable identity. |
-| `observe` | Key, projection, facet and consistency requirement → observation | I/O. Default facet is running configuration. |
+| `observe` | Key, projection, facet and consistency requirement → observation | I/O. Default facet is running configuration. Returns evidence about one key, for a collector or auditor. Programs that follow links or make changes use `load`. |
 | `observe_many` | Bounded list of uniquely tagged reads → tagged outcomes | I/O. Every tag gets a result or problem. Group compatible reads without promising an atomic snapshot. |
 | `scan` | Scope, projection, filters, order, limit, cursor → page of observations | I/O. Expose which filters were evaluated locally. A keys-only projection supports discovery. |
-| `load` | Reads, requested links, depth and size budgets → immutable view | I/O. Batch, deduplicate by key and facet, detect cycles and retain every missing link reason. |
-| `compare` | Observed value, desired spec or patch, comparison policy → difference set | Pure. Classify drift, preserved values and unknowns by field. |
-| `prepare` | Difference set, optional additional evidence → change preview | Pure. Return prerequisites, effects, protection, affected paths, inverse requirements and blockers. |
+| `load` / `extend` | Reads, requested links, depth and size budgets → immutable view. `extend` also takes an earlier view. | I/O. Batch, deduplicate by key and facet, detect cycles and retain every missing link reason. `extend` returns a new view and leaves the old one alone. |
+| `compare` | Draft, or an observed value and a desired spec, plus a comparison policy → difference set | Pure. Classify drift, preserved values and unknowns by field. |
+| `prepare` | Draft or difference set, optional additional evidence → change preview | Pure. Runs `compare` on a draft first. Return prerequisites, effects in a [safe order](../object-model.md#the-order-of-steps), protection, affected paths, inverse requirements and blockers. |
 | `qualify` | Preview, current binding and operation scope → qualification | I/O. Recheck writer, permissions, support, baseline, inverse and expiry. Qualification has no write authority. |
 | `close` | Drain deadline → closed or outstanding attempt IDs and diagnostics | Stop new calls, release owned sessions and leave caller-owned resources intact. |
 

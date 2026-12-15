@@ -4,6 +4,7 @@
 //! Read-only configuration views of BIG-IP snapshots.
 
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, BTreeSet},
     fs::File,
     io::Read,
@@ -20,7 +21,7 @@ use tcl_bigip::{
 };
 use tcl_bigip_io::{
     PassphraseOptions, UcsError, decrypt_if_encrypted, is_pgp_bytes, resolve_passphrase,
-    ucs::{ConfigMember, config_members},
+    ucs::{ConfigMember, config_members, ucs_to_scf},
 };
 
 use crate::lifecycle::{Kind, ObjectId, Observation};
@@ -79,28 +80,28 @@ impl ArchiveSnapshot {
         format: Format,
         passphrase: &PassphraseOptions,
     ) -> Result<Self, Error> {
-        let mut bytes = Vec::new();
-        let read_error = |source| Error::Read {
-            path: path.to_owned(),
-            source,
-        };
-        let metadata = std::fs::metadata(path).map_err(read_error)?;
-        if !metadata.is_file() {
-            return Err(read_error(std::io::Error::new(
-                std::io::ErrorKind::InvalidInput,
-                "expected a regular configuration snapshot file",
-            )));
+        Self::decode(path, &read_file(path, format)?, format, Some(passphrase))
+    }
+
+    /// All the configuration text in a snapshot. [`Self::sources`] has only the
+    /// files with traffic objects. This adds the base, user and script files, and
+    /// the definitions that BIG-IP supplies if the archive has them.
+    ///
+    /// # Errors
+    /// Rejects the same inputs as [`Self::open`].
+    pub fn all_text(
+        path: &Path,
+        format: Format,
+        passphrase: &PassphraseOptions,
+    ) -> Result<String, Error> {
+        let bytes = read_file(path, format)?;
+        // This checks the size and the structure of the archive.
+        let mut snapshot = Self::decode(path, &bytes, format, Some(passphrase))?;
+        if matches!(format, Format::Scf) {
+            return Ok(snapshot.sources.remove(0).source);
         }
-        let limit = input_limit(format);
-        if metadata.len() > limit {
-            return Err(Error::Size);
-        }
-        File::open(path)
-            .map_err(read_error)?
-            .take(limit + 1)
-            .read_to_end(&mut bytes)
-            .map_err(read_error)?;
-        Self::decode(path, &bytes, format, Some(passphrase))
+        let archive = decrypted(&bytes, format, Some(passphrase))?;
+        Ok(ucs_to_scf(&archive, false)?)
     }
 
     /// Parse a caller-supplied snapshot without opening a file or invoking a decryptor.
@@ -124,19 +125,8 @@ impl ArchiveSnapshot {
                 source: std::str::from_utf8(bytes)?.to_owned(),
             }]
         } else {
-            let decrypted;
-            let decoded = if matches!(format, Format::Ucs) && is_pgp_bytes(bytes) {
-                let passphrase = passphrase.ok_or(Error::EncryptedUcs)?;
-                decrypted = decrypt_if_encrypted(
-                    bytes,
-                    &|| resolve_passphrase(passphrase),
-                    "UCS snapshot",
-                )?;
-                &decrypted
-            } else {
-                bytes
-            };
-            config_members(decoded, CONFIG_LIMIT, EXPANDED_LIMIT)?
+            let archive = decrypted(bytes, format, passphrase)?;
+            config_members(&archive, CONFIG_LIMIT, EXPANDED_LIMIT)?
         };
         let members = if matches!(format, Format::Scf) {
             Vec::new()
@@ -153,6 +143,45 @@ impl ArchiveSnapshot {
             sources,
         })
     }
+}
+
+fn read_file(path: &Path, format: Format) -> Result<Vec<u8>, Error> {
+    let mut bytes = Vec::new();
+    let read_error = |source| Error::Read {
+        path: path.to_owned(),
+        source,
+    };
+    let metadata = std::fs::metadata(path).map_err(read_error)?;
+    if !metadata.is_file() {
+        return Err(read_error(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "expected a regular configuration snapshot file",
+        )));
+    }
+    let limit = input_limit(format);
+    if metadata.len() > limit {
+        return Err(Error::Size);
+    }
+    File::open(path)
+        .map_err(read_error)?
+        .take(limit + 1)
+        .read_to_end(&mut bytes)
+        .map_err(read_error)?;
+    Ok(bytes)
+}
+
+fn decrypted<'a>(
+    bytes: &'a [u8],
+    format: Format,
+    passphrase: Option<&PassphraseOptions>,
+) -> Result<Cow<'a, [u8]>, Error> {
+    if !matches!(format, Format::Ucs) || !is_pgp_bytes(bytes) {
+        return Ok(Cow::Borrowed(bytes));
+    }
+    let passphrase = passphrase.ok_or(Error::EncryptedUcs)?;
+    let provider = || resolve_passphrase(passphrase);
+    let archive = decrypt_if_encrypted(bytes, &provider, "UCS snapshot")?;
+    Ok(Cow::Owned(archive))
 }
 
 const fn input_limit(format: Format) -> u64 {

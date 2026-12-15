@@ -14,6 +14,8 @@ pub mod archive;
 pub mod bindings;
 pub mod estate;
 pub mod lifecycle;
+#[cfg(not(target_family = "wasm"))]
+pub mod load;
 pub mod managed;
 #[cfg(not(target_family = "wasm"))]
 pub mod objects;
