@@ -1277,3 +1277,19 @@ symbol = "BigIP::ReadAdaptor#sample_connections"
 manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections"
 example = "wrapper/examples/ruby_sample_connections.rb"
 test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:connection_sample"]
+symbol = "Adaptor.sampleConnections"
+manual = "javascript-api/Adaptor.html#sampleConnections"
+example = "wrapper/examples/javascript_sample_connections.mjs"
+test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "typescript"
+items = ["operation:connection_sample"]
+symbol = "Adaptor.sampleConnections"
+manual = "typescript-api/classes/Adaptor.html#sampleconnections"
+example = "wrapper/examples/typescript_sample_connections.mts"
+test = "scripts/dev/test_connection_sample.py"

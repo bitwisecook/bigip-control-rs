@@ -265,6 +265,22 @@ export class Adaptor {
     return this.client._request("managed_observe", { id, fields, driver: this.driver.configuration });
   }
 
+  /**
+   * Read both legs of connections to a listener port using native REST.
+   * @param {number} listenerPort Listener port from 0 to 65535.
+   * @returns {ConnectionSample} Counters and verified appliance identity.
+   */
+  sampleConnections(listenerPort) {
+    if (!(this.driver instanceof RestDriver)) throw new TypeError("connection sampling requires direct REST");
+    if (!Number.isInteger(listenerPort) || listenerPort < 0 || listenerPort > 65535) {
+      throw new RangeError("listenerPort must be an integer from 0 to 65535");
+    }
+    const result = this.client._request("connection_sample", {
+      driver: this.driver.configuration, listener_port: listenerPort,
+    });
+    return Object.freeze({ device: Object.freeze(result.device), table: connectionTable(result.table) });
+  }
+
   route(template, ...parameters) {
     if (!(this.driver instanceof RestDriver)) throw new TypeError("route inspection requires direct REST");
     return new Route(this, template, parameters);
@@ -373,23 +389,98 @@ function hex(bytes) {
  * @property {RuleTiming} timing Event counters.
  */
 
+function optionalCounter(value) {
+  return value === null ? null : BigInt(value);
+}
+
 function ruleTiming(timing) {
-  const counter = value => value === null ? null : BigInt(value);
   return {
     path: timing.path,
-    generation: counter(timing.generation),
+    generation: optionalCounter(timing.generation),
     events: timing.events.map(row => ({
       event: row.event,
-      priority: counter(row.priority),
-      executions: counter(row.executions),
-      failures: counter(row.failures),
-      aborts: counter(row.aborts),
-      minCycles: counter(row.min_cycles),
-      avgCycles: counter(row.avg_cycles),
-      maxCycles: counter(row.max_cycles),
+      priority: optionalCounter(row.priority),
+      executions: optionalCounter(row.executions),
+      failures: optionalCounter(row.failures),
+      aborts: optionalCounter(row.aborts),
+      minCycles: optionalCounter(row.min_cycles),
+      avgCycles: optionalCounter(row.avg_cycles),
+      maxCycles: optionalCounter(row.max_cycles),
     })),
     warning: timing.warning,
   };
+}
+
+/**
+ * IP endpoint and optional scope and service.
+ * @typedef {object} ConnectionEndpoint
+ * @property {string} ip Canonical IPv4 or IPv6 address.
+ * @property {number|null} routeDomain BIG-IP route domain.
+ * @property {number|null} port TCP or UDP port.
+ */
+
+/**
+ * Counters relative to the appliance on one leg.
+ * @typedef {object} LegCounters
+ * @property {bigint|null} bytesReceived Incoming bytes.
+ * @property {bigint|null} bytesSent Outgoing bytes.
+ * @property {bigint|null} packetsReceived Incoming packets.
+ * @property {bigint|null} packetsSent Outgoing packets.
+ */
+
+/**
+ * Managed client and origin legs.
+ * @typedef {object} Connection
+ * @property {ConnectionEndpoint} client External client.
+ * @property {ConnectionEndpoint} listener Listening endpoint.
+ * @property {ConnectionEndpoint|null} appliance Appliance source on the origin leg.
+ * @property {ConnectionEndpoint|null} origin Backend endpoint.
+ * @property {LegCounters} clientLeg Client-facing counters.
+ * @property {LegCounters} originLeg Origin-facing counters.
+ * @property {number|null} ipProtocol IP protocol number.
+ * @property {bigint|null} idleSeconds Idle time in seconds.
+ * @property {string|null} slot Appliance slot.
+ * @property {bigint|null} tmm Traffic management microkernel index.
+ */
+
+/**
+ * Connections to a listener port.
+ * @typedef {object} ConnectionTable
+ * @property {number} listenerPort Requested listener port.
+ * @property {ReadonlyArray<Connection>} connections Managed connection rows.
+ * @property {string|null} warning Appliance warning when reported.
+ */
+
+/**
+ * Connection table and appliance identity from one read.
+ * @typedef {object} ConnectionSample
+ * @property {DeviceIdentity} device Verified appliance identity.
+ * @property {ConnectionTable} table Connection table.
+ */
+
+function connectionEndpoint(value) {
+  return value === null ? null : Object.freeze({ ip: value.ip, routeDomain: value.route_domain, port: value.port });
+}
+
+function legCounters(value) {
+  return Object.freeze({
+    bytesReceived: optionalCounter(value.bytes_received), bytesSent: optionalCounter(value.bytes_sent),
+    packetsReceived: optionalCounter(value.packets_received), packetsSent: optionalCounter(value.packets_sent),
+  });
+}
+
+function connectionTable(table) {
+  return Object.freeze({
+    listenerPort: table.query.listener_port,
+    connections: Object.freeze(table.connections.map(row => Object.freeze({
+      client: connectionEndpoint(row.client), listener: connectionEndpoint(row.listener),
+      appliance: connectionEndpoint(row.appliance), origin: connectionEndpoint(row.origin),
+      clientLeg: legCounters(row.client_leg), originLeg: legCounters(row.origin_leg),
+      ipProtocol: row.ip_protocol, idleSeconds: optionalCounter(row.idle_seconds),
+      slot: row.slot, tmm: optionalCounter(row.tmm),
+    }))),
+    warning: table.warning,
+  });
 }
 
 /** Layered client over the shared Rust request interface. */

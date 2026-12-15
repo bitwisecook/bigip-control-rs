@@ -17,4 +17,6 @@ from zero.
 [Python](../python.md#sample-a-connection-table) ·
 [Go](../go.md#sample-a-connection-table) ·
 [Tcl](../tcl.md#sample-a-connection-table) ·
-[Ruby](../ruby.md#sample-a-connection-table)
+[Ruby](../ruby.md#sample-a-connection-table) ·
+[JavaScript](../../js/README.md#sample-a-connection-table) ·
+[TypeScript](../../js/typescript.md#sample-a-connection-table)

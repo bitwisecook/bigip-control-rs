@@ -320,15 +320,15 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
 }}
 """
         run("node", "--input-type=module", "-", input=smoke, env=env, capture=True)
-        timing_example = installed / "timing.mjs"
-        text = (WRAPPER / "examples/javascript_timing.mjs").read_text()
-        timing_example.write_text(text.replace("../js/index.mjs", "./package/index.mjs"))
-        run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "node", timing_example, env=env)
-        timing_sample = installed / "sample-timing.mjs"
-        text = (WRAPPER / "examples/javascript_sample_timing.mjs").read_text()
-        timing_sample.write_text(text.replace("../js/index.mjs", "./package/index.mjs"))
-        run(sys.executable, ROOT / "scripts/dev/test_timing_sample.py", "--check-codes", "--", "node",
-            timing_sample, env=env)
+        for name, fixture, *options in (
+            ("timing", "test_rule_timing.py"),
+            ("sample_timing", "test_timing_sample.py", "--check-codes"),
+            ("sample_connections", "test_connection_sample.py", "--check-codes"),
+        ):
+            sample = installed / f"{name}.mjs"
+            text = (WRAPPER / f"examples/javascript_{name}.mjs").read_text()
+            sample.write_text(text.replace("../js/index.mjs", "./package/index.mjs"))
+            run(sys.executable, ROOT / "scripts/dev" / fixture, *options, "--", "node", sample, env=env)
 
 
 def python_package(package, scratch, env):

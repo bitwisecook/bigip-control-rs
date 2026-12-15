@@ -146,3 +146,13 @@ the event counters as `bigint | null`. A changed device raises a
 `BindingError` with code `wrong_device`.
 
 <!-- example: source wrapper/examples/typescript_sample_timing.mts -->
+
+## Sample a connection table
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put
+`bigip-control-bridge` on PATH, then run `node wrapper/examples/typescript_sample_connections.mts 19960`
+with your listener port. The sample holds the verified appliance identity,
+both connection legs and exact `bigint` counters. Optional counters use
+`null` when the appliance leaves them out.
+
+<!-- example: source wrapper/examples/typescript_sample_connections.mts -->

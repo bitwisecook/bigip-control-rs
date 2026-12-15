@@ -179,6 +179,8 @@ export class Adaptor {
   wideIp(path: string | ObjectPath): WideIp;
   resolve(id: ObjectId): ManagedObject;
   observe(id: ObjectId, fields: string[]): Projection;
+  /** Sample both legs of connections to a listener port using native REST. */
+  sampleConnections(listenerPort: number): ConnectionSample;
   route(template: string, ...parameters: string[]): Route;
 }
 
@@ -320,6 +322,48 @@ export interface DeviceIdentity {
 export interface TimingSample {
   device: DeviceIdentity;
   timing: RuleTiming;
+}
+
+/** An IP address, with optional route domain and port. */
+export interface ConnectionEndpoint {
+  readonly ip: string;
+  readonly routeDomain: number | null;
+  readonly port: number | null;
+}
+
+/** Counters relative to the appliance on one leg. */
+export interface LegCounters {
+  readonly bytesReceived: bigint | null;
+  readonly bytesSent: bigint | null;
+  readonly packetsReceived: bigint | null;
+  readonly packetsSent: bigint | null;
+}
+
+/** Managed endpoints and counters for one connection. */
+export interface Connection {
+  readonly client: ConnectionEndpoint;
+  readonly listener: ConnectionEndpoint;
+  readonly appliance: ConnectionEndpoint | null;
+  readonly origin: ConnectionEndpoint | null;
+  readonly clientLeg: LegCounters;
+  readonly originLeg: LegCounters;
+  readonly ipProtocol: number | null;
+  readonly idleSeconds: bigint | null;
+  readonly slot: string | null;
+  readonly tmm: bigint | null;
+}
+
+/** Connections to a listener port. */
+export interface ConnectionTable {
+  readonly listenerPort: number;
+  readonly connections: readonly Connection[];
+  readonly warning: string | null;
+}
+
+/** Connection table and appliance identity from one read. */
+export interface ConnectionSample {
+  readonly device: Readonly<DeviceIdentity>;
+  readonly table: ConnectionTable;
 }
 
 /** Input for a captured event replay. */

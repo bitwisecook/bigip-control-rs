@@ -153,14 +153,14 @@ jobs:
           node wrapper/examples/typescript_monitor_policy.mts > "$RUNNER_TEMP/ts-monitor.log"
           cmp "$RUNNER_TEMP/js-monitor.log" "$RUNNER_TEMP/ts-monitor.log"
           grep -Fxq 'at_least 1' "$RUNNER_TEMP/ts-monitor.log"
-      - name: Check rule timing on Node 18 and 26
+      - name: Check rule and connection statistics on Node 18 and 26
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           transpiled="$RUNNER_TEMP/ts-rule-timing"
           npm install --prefix "$transpiled" --no-save --ignore-scripts typescript@5.9.3 @types/node@18.19.130
           "$transpiled/node_modules/.bin/tsc" --types node --typeRoots "$transpiled/node_modules/@types" \
             --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" \
-            wrapper/examples/typescript_timing.mts wrapper/examples/typescript_sample_timing.mts
+            wrapper/examples/typescript_timing.mts wrapper/examples/typescript_sample_timing.mts wrapper/examples/typescript_sample_connections.mts
           mkdir -p "$transpiled/js"
           cp wrapper/js/{index,management}.mjs "$transpiled/js/"
           python scripts/dev/test_rule_timing.py -- node wrapper/examples/javascript_timing.mjs
@@ -171,6 +171,10 @@ jobs:
           python scripts/dev/test_timing_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_sample_timing.mjs
           python scripts/dev/test_timing_sample.py --check-codes -- node wrapper/examples/typescript_sample_timing.mts
           python scripts/dev/test_timing_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_sample_timing.mjs"
+          python scripts/dev/test_connection_sample.py --check-codes -- node wrapper/examples/javascript_sample_connections.mjs
+          python scripts/dev/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_sample_connections.mjs
+          python scripts/dev/test_connection_sample.py --check-codes -- node wrapper/examples/typescript_sample_connections.mts
+          python scripts/dev/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_sample_connections.mjs"
       - name: Check native Python
         run: |
           export PYTHONPATH="$PWD/wrapper/python/python"
