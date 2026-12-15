@@ -14,7 +14,7 @@ make bundle
 ```
 
 `make tools` lists the available builders and missing prerequisites. `make
-bundle` fetches the pinned configuration repositories as siblings and builds
+bundle` fetches the pinned configuration repository as a sibling and builds
 the packages supported by your installed tools. It reports skipped packages
 in the bundle's `manifest.json`. Use `make bundle-all` to require every
 package. For a build directory outside the checkout, set `DIST=/path/to/dist`
@@ -77,7 +77,7 @@ wrappers. Use the packages under `packages/`.
 | Tcl | With Tcl 8.6, 9.0 or 9.1 and Tcllib installed, extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
 | Java | Add the JAR to your classpath. For the typed `org.tcllsp.bigip.Endpoint` and `Archive` APIs, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
 | C and C++ | Extract the headers and static library, add the `include` directory to your compiler search path, and link `lib/libbigip-control.a` with `-lpthread -ldl -lm`. The typed destination parser runs in-process. |
-| Go | Extract the proxy archive. Set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/wrapper/go` for your local module, then run `go get github.com/bitwisecook/bigip-control-rs/wrapper/go@v0.1.0`. |
+| Go | Extract the proxy archive. Set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/bindings/go` for your local module, then run `go get github.com/bitwisecook/bigip-control-rs/bindings/go@v0.1.0`. |
 | JavaScript and TypeScript | Run `npm install /path/to/packages/tcl-lsp-bigip-0.1.0.tgz`, substituting the bundle version. Import `@tcl-lsp/bigip`. It includes TypeScript declarations. |
 | WebAssembly | Install the `tcl-lsp-bigip-wasm-*.tgz` package and import `@tcl-lsp/bigip-wasm`. Serve its Wasm file beside the ES module. |
 
@@ -102,7 +102,7 @@ python3 -m venv .venv
 python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
 rustup target add wasm32-unknown-unknown
 make setup
-maturin develop --locked --manifest-path wrapper/python/Cargo.toml
+maturin develop --locked --manifest-path bindings/python/Cargo.toml
 make docs-native
 ```
 
@@ -124,11 +124,11 @@ Both targets write a ZIP manual pack for each language under `dist/`.
 CI uploads those packs and an archive of the complete site. The main
 branch publishes the site when **Settings → Pages → Source** is set to
 **GitHub Actions**. [GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/).
-See the [manual index](../wrapper/README.md) for all language entries.
+See the [manual index](../bindings/README.md) for all language entries.
 
 The stack diagram is checked in as SVG for browsers and offline manual packs.
 To regenerate it with Mermaid CLI 12.2.0 after editing the diagram source, run
 
 ```sh
-mmdc -i wrapper/layers/management-stack.mmd -o wrapper/layers/management-stack.svg -b white
+mmdc -i docs/guides/management-stack.mmd -o docs/guides/management-stack.svg -b white
 ```

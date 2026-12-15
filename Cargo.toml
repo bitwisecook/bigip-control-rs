@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["rust/model", "rust/tcl-bigip-rest", "wrapper/bridge", "wrapper/tcl/native", "wrapper/c/native"]
-exclude = ["wrapper/python", "wrapper/wasm"]
+members = ["crates/*", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
+exclude = ["bindings/python", "bindings/wasm"]
 
 [workspace.package]
 publish = false

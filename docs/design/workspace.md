@@ -4,7 +4,7 @@
 
 A platform team can embed the planner, run a deployment in one process, or route work to separate workers near each BIG-IP. All three use the same desired objects, stage rules and verification criteria. The host chooses how to wake up the orchestrator, persist progress, deliver work and obtain credentials.
 
-This proposal describes a target Cargo workspace. Nothing depends on the current layout, so the code can be reorganised without compatibility layers. The implementation at baseline `d19626a` lives in `rust/tcl-bigip-rest`. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
+This proposal describes a target Cargo workspace. The [folders](#target-directories-and-dependency-direction) are in place, and the packages are being filled from the original crate. Nothing depends on the earlier layout, so there are no compatibility layers. The implementation at baseline `d19626a` lives in `crates/bigip-control`. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
 
 See the [public API design](api/README.md) for shared records, signatures and examples. Start with the [appliance adaptor](api/adapter.md) for direct access.
 
@@ -69,23 +69,47 @@ A host can change one column at a time subject to the store's coordination guara
 
 ## Target directories and dependency direction
 
-Each row names a Cargo package under `rust/`. Package names use the prefix `bigip-` and the directory name, except `bigip-control` itself. Consumers normally import `bigip_control`. The object model, parser and archive IO stay in their existing repositories. The [object model](object-model.md#where-it-lives) is a package in `bigip-conf-tree-rs`.
+```text
+crates/
+  bigip-model/          field meanings and the safe order of steps
+  bigip-device/         REST, SSH, tmsh and archive drivers
+  bigip-profiler/       timing and connection samples
+  bigip-orchestrator/   estate and application planning
+  bigip-journal/        encrypted local store
+  bigip-control/        the one package that Rust users import
+bindings/
+  protocol/             requests and replies shared by the wrappers
+  bridge/               the helper program
+  c/ cpp/ go/ java/ js/ python/ ruby/ tcl/ wasm/
+catalogue/              field data that generates code and manuals
+fixtures/               test data used by every language
+docs/                   guides and design
+tools/                  packaging and manual builders
+```
 
-Create a package only for a heavy dependency, a portability boundary or an interface that others implement. Use modules and features for everything else.
+Each package under `crates/` has the name of its folder. Rust users import `bigip_control`, which re-exports the others. Each language folder holds that wrapper's source, tests, examples and manual. Files that more than one language uses go in `fixtures/` or `bindings/tests/`.
 
-| Directory | Owns | Depends on |
+The object model, configuration parser and archive reader are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives), `bigip-conf-tree` and `bigip-archive`. This repository needs no other sibling checkout.
+
+Create a package only for a heavy dependency, a portability boundary or an interface that others implement. Use modules and features for everything else. Four packages in this table, `bigip-packs`, `bigip-adapter`, `bigip-execution` and `bigip-audit`, do not exist yet. Add each one with its first code.
+
+| Package | Owns | Depends on |
 |---|---|---|
-| `model` | Re-exports the [object model](object-model.md) from `bigip-object`. Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, the [order of steps](object-model.md#the-order-of-steps) within one authority, fences, plan and work records | `bigip-object` |
-| `catalogue` | Public pack data, catalogue compiler that can also read [private packs](shared-catalogue.md#public-and-private-packs), and generators for JSON Schema, Rust, wrappers and reference pages. A build tool, not a runtime dependency. | — |
-| `adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
-| `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
-| `audit` | Read-only scheduling, partitioning, comparison, aggregation, drift policy and compliance interfaces. Uses shared observation and projection records. | model |
-| `orchestrator` | Schema expansion, naming, ownership, estate and release planning, remediation planning, bounded decision function and runner | model, execution |
-| `execution` | Checked single-authority executor, store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
-| `device` | Archive, tmsh and iControl REST drivers, HTTPS and SSH transports, sessions and route catalogue, each behind a feature | model, optional profiler |
-| `journal` | Unix encrypted store and atomic claims | execution |
-| `profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | model |
-| `bigip-control` | Public re-exports, feature bundles, language-neutral binding protocol, examples and cross-package tests | Selected packages above |
+| `bigip-model` | Re-exports the [object model](object-model.md) from `bigip-object`. Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, the [order of steps](object-model.md#the-order-of-steps) within one authority, fences, plan and work records | `bigip-object` |
+| `bigip-adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
+| `bigip-packs` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
+| `bigip-audit` | Read-only scheduling, partitioning, comparison, aggregation, drift policy and compliance interfaces. Uses shared observation and projection records. | model |
+| `bigip-orchestrator` | Schema expansion, naming, ownership, estate and release planning, remediation planning, bounded decision function and runner | model, execution |
+| `bigip-execution` | Checked single-authority executor, store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
+| `bigip-device` | tmsh and iControl REST drivers, the archive driver over `bigip-archive`, HTTPS and SSH transports, sessions and route catalogue, each behind a feature | model, optional profiler |
+| `bigip-journal` | Unix encrypted store and atomic claims | execution |
+| `bigip-profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | model |
+| `bigip-control` | Public re-exports, feature bundles, examples and cross-package tests | Selected packages above |
+| `bindings/protocol` | Language-neutral requests and replies, used by the bridge and by every wrapper that runs in-process | `bigip-control` |
+
+`catalogue/` holds the public pack data. The catalogue compiler, which can also read [private packs](shared-catalogue.md#public-and-private-packs), and the generators for JSON Schema, Rust, wrappers and reference pages are build tools. They are not a runtime dependency.
+
+The diagram leaves out the `bigip-` prefix.
 
 ```mermaid
 flowchart BT
@@ -98,25 +122,26 @@ flowchart BT
   adapter --> model
   adapter -.-> execution
   device -.-> profiler
-  modules --> model
-  modules -. worker .-> device
-  modules -. worker .-> adapter
+  packs --> model
+  packs -. worker .-> device
+  packs -. worker .-> adapter
   journal --> execution
-  control["bigip-control"] -.-> orchestrator
+  control -.-> orchestrator
   control -.-> adapter
   control -.-> audit
-  control --> modules
+  control --> packs
   control -.-> device
   control -.-> journal
+  protocol["bindings/protocol"] --> control
 ```
 
-Dotted arrows are optional features. `catalogue` is not shown because it runs at build time. Its compiled output ships inside `modules`, where `describe` reads it. The orchestrator takes packs from a registry and has no dependency on `modules`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote device worker depends on `execution`, `adapter`, its drivers and the packs it serves. An appliance-only build omits `orchestrator`, `execution` and `journal`.
+Dotted arrows are optional features. The catalogue's compiled output ships inside `bigip-packs`, where `describe` reads it. The orchestrator takes packs from a registry and has no dependency on `bigip-packs`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote device worker depends on `bigip-execution`, `bigip-adapter`, its drivers and the packs it serves. An appliance-only build omits `bigip-orchestrator`, `bigip-execution` and `bigip-journal`.
 
-Execution uses a protocol-independent worker outcome. The optional worker backend in `adapter` maps normalised operations and classified diagnostics into that outcome.
+Execution uses a protocol-independent worker outcome. The optional worker backend in `bigip-adapter` maps normalised operations and classified diagnostics into that outcome.
 
 ### Where today's code goes
 
-Paths in this table are relative to the current crate's `src/`. Move tests with the implementation they exercise.
+Paths in this table are relative to `crates/bigip-control/src/`. Destinations leave out the `bigip-` prefix. Move tests with the implementation they exercise.
 
 | Source | Destination and change |
 |---|---|
@@ -128,7 +153,8 @@ Paths in this table are relative to the current crate's `src/`. Move tests with 
 | `archive.rs`, `managed/tmsh.rs`, `managed/tmsh/rest.rs`, `managed/native.rs`, `managed/session.rs`, `managed/ltm.rs`, `managed/connections.rs` | `device`, with archive and tmsh decoding available to browser builds |
 | `api.rs`, `response.rs`, `routes.rs`, `route_path.rs`, `appliance.rs`, `appliance/`, `transport.rs`, `ssh.rs` | `device`. Keep byte exchange, BIG-IP login and typed operations in separate modules. Keep the portable catalogue as its own feature. |
 | `profile.rs`, `profile/` | `profiler`, with optional replay and bytecode features. `DeviceIdentity` moves to `model`. |
-| `bindings.rs`, `bindings/`, `lib.rs` | `bigip-control`, with protocol version 2. Language-specific packaging stays under `wrapper/`. |
+| `bindings.rs`, `bindings/` | `bindings/protocol`, with protocol version 2 |
+| `lib.rs` | `bigip-control`, as re-exports |
 
 Dependency rules apply to tests and features too. Put tests requiring both a concrete store and an orchestrator in the integration suite. A trait implementation lives with the trait or the concrete type.
 
@@ -169,7 +195,7 @@ For example, one group can use REST for timing, tmsh over SSH for selected confi
 
 Resolve each operation against the intersection of registered capabilities, target build and provisioning, authorised scope, verified session identity and local policy. A capability record includes operation, kind, schema, field coverage, direction, evidence source and expiry. Return the chosen provider chain and diagnostics for rejected candidates. A plan records the required capabilities. The worker confirms them again on the selected target. A read-capable fallback cannot inherit write, ownership or restoration claims from another provider.
 
-Place the neutral resource schema, module pack interface and comparison contract in `model`. Packs provide the comparison rules. The [adaptor](api/adapter.md#binding-a-driver) composes them with a bound reader. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
+Place the neutral resource schema, module pack interface and comparison contract in `bigip-model`. Packs provide the comparison rules. The [adaptor](api/adapter.md#binding-a-driver) composes them with a bound reader. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
 
 Keep [operational providers](api/operations.md) injectable per host. The initial local facade accepts supplied credentials and an optional structured event callback. Metrics and tracing can default to no-op. No broker, vault client, logging framework or telemetry SDK is required in the core packages.
 
@@ -177,8 +203,8 @@ Keep [operational providers](api/operations.md) injectable per host. The initial
 
 There are no forwarding packages, old module paths, legacy manifest frontend or journal import. Change the model first, then update its consumers.
 
-1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `model` with the shapes, parts and link settings, then the LTM, GTM and generic catalogue packs. Define the [catalogue format](shared-catalogue.md#sources) first and generate the profile and monitor families from it. Generate linked Rust, Python and Tcl classes for virtuals, pools and self IPs, and follow them from an archive, REST and tmsh. Describe one access policy, LTM policy, PEM policy, iRule and data group as test data before fixing the pack interface. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
-2. **Devices and standalone adaptor.** Move the drivers and transports into `device`, bind them through `adapter` and add discovery. Run the [equivalence cases](api/adapter.md#equivalence-cases) without an orchestrator. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
+1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `bigip-model` with the shapes, parts and link settings, then the LTM, GTM and generic catalogue packs. Define the [catalogue format](shared-catalogue.md#sources) first and generate the profile and monitor families from it. Generate linked Rust, Python and Tcl classes for virtuals, pools and self IPs, and follow them from an archive, REST and tmsh. Describe one access policy, LTM policy, PEM policy, iRule and data group as test data before fixing the pack interface. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
+2. **Devices and standalone adaptor.** Move the drivers and transports into `bigip-device`, bind them through `bigip-adapter` and add discovery. Run the [equivalence cases](api/adapter.md#equivalence-cases) without an orchestrator. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
 3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
 4. **Planner and audit.** Run the [independent audit](api/audit.md) on supplied projections and observations with a fake clock. Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
 5. **Consumers.** Generate the remaining wrappers, bindings, manuals and coverage inventory from the catalogue. Remove the handwritten field lists and classes. Update the examples, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
@@ -194,14 +220,14 @@ The execution wire version, checkpoint schema, binding protocol, module packs an
 Exercise [reference consumers and scale experiments](api/conformance.md) with public interfaces and fixture authorities.
 
 - Cargo metadata shows an acyclic crate graph. A minimal orchestrator build pulls in no network client, broker, Kubernetes SDK, Tcl compiler or database engine. A REST-only program builds without SSH. Browser code uses only portable dependencies.
-- One application document describes a service using LTM, GTM, APM, AFM and Advanced WAF. Removing any module's components leaves a valid document. Adding a module needs a pack and no change to `model` or `orchestrator`.
+- One application document describes a service using LTM, GTM, APM, AFM and Advanced WAF. Removing any module's components leaves a valid document. Adding a module needs a pack and no change to `bigip-model` or `bigip-orchestrator`.
 - An access policy, LTM policy, PEM policy, iRule and data group each survive a read, conversion and render with no difference or loss. Unknown content is reported and kept.
 - Reading an object from a newer BIG-IP version preserves fields, profile types and policy actions that the pack doesn't know. Report [observable, understood and manageable coverage](shared-catalogue.md#coverage-by-operation) separately. A pack update can expose a field for management only where the adapter already has the required qualification.
 - The [naming and adoption scenarios](naming.md#acceptance-scenarios) pass. An estate can be adopted and then changed without renaming an object.
 - A naming rule, composite kind, process extension and module pack can each be supplied from outside this repository.
 - SSH and HTTPS loopbacks yield identical topology projections for every tmsh component a pack declares. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.
 - Attempting a live change with a disposable store fails before submission. A direct worker recovers the original run after process death from the local journal, inspecting any uncertain effect before another write.
-- An auditor can compare records offline with only `model` and `audit`. A disconnected audit or an unverified persistence observation cannot issue work. Repair proposals require fresh validation.
+- An auditor can compare records offline with only `bigip-model` and `bigip-audit`. A disconnected audit or an unverified persistence observation cannot issue work. Repair proposals require fresh validation.
 - A downstream project can implement a store, dispatcher or worker using public interfaces. The same release passes the [execution conformance scenarios](execution-contracts.md#conformance-suite) under direct and queued delivery. An external host can drive a listener-only reconciliation using the [controller integration contract](reconciliation.md#external-controller-integration).
 - Every wrapper and its documentation covers the new model before the first published version.
 - From a virtual server, every wrapper can reach a pool member's address, a firewall rule, an access policy agent and a WAF policy by following typed links. The address is accepted by that language's own network library. A link that cannot be followed names itself and the reason.

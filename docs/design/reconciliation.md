@@ -36,7 +36,7 @@ An implementation may wrap these operations in an async runner. Expose a pull AP
 
 ## Orchestrator layout
 
-| Under `rust/orchestrator/src/` | Responsibility |
+| Under `crates/bigip-orchestrator/src/` | Responsibility |
 |---|---|
 | `schema/` | Application document validation, composite and dimension expansion, slots and bridges |
 | `naming/` | Rendering, recognition, label resolution, name bindings, ownership decisions and adoption |
@@ -76,13 +76,13 @@ A wake condition is one of `Ready`, `At(time)`, `OnEvent(keys, rescan_at)` or `S
 
 The default failure policy restores the last verified stage. A release-baseline policy traverses prior stages through separately qualified reverse transitions using their saved checkpoints. Recheck current baselines at each step. An explicit rollback target may be a retained, verified stage of the same release. If a target is no longer available, report a blocker with the current observed routing.
 
-In the [two-site checkout example](f5/examples/checkout-two-site-release.json), stage one assigns east 500 basis points to green and leaves west on blue. Stage two requests full promotion at both sites. If west refuses after east changes, compensate east to 500. A full rollback then restores east to zero. A repeated approval for stage one cannot trigger stage two.
+In the [two-site checkout example](../../fixtures/estate/checkout-two-site-release.json), stage one assigns east 500 basis points to green and leaves west on blue. Stage two requests full promotion at both sites. If west refuses after east changes, compensate east to 500. A full rollback then restores east to zero. A repeated approval for stage one cannot trigger stage two.
 
 ### Drift, replacement and cancellation
 
 A wake-up asks the host to re-read desired state. Multiple events may coalesce. A new accepted revision supersedes unstarted work. For a partially applied run, record the latest requested successor and stop issuing obsolete forward work. Settle active attempts and reach the configured safe boundary by verification or compensation. Rebuild the successor against actual state and re-evaluate approval. Never splice new desired values into a committed step. Deletion or cancellation follows the same discipline. Cancellation of a host call stops local waiting. A durable signal changes deployment intent.
 
-A settled run is immutable. An [independent audit](api/audit.md) can detect drift without a running orchestrator. A separate consumer may request a new repair plan subject to ownership and approval. The shared `model` records let a host replace either side independently. Compare managed fields only. Report changes to [operational fields](application-schema.md#field-classes), such as a pool member disabled by an operator, without reverting them. For conflicting ownership or an unexpected after-image, surface the conflict for resolution. Avoid a continuous fight between hosts over a shared resource.
+A settled run is immutable. An [independent audit](api/audit.md) can detect drift without a running orchestrator. A separate consumer may request a new repair plan subject to ownership and approval. The shared `bigip-model` records let a host replace either side independently. Compare managed fields only. Report changes to [operational fields](application-schema.md#field-classes), such as a pool member disabled by an operator, without reverting them. For conflicting ownership or an unexpected after-image, surface the conflict for resolution. Avoid a continuous fight between hosts over a shared resource.
 
 ## External controller integration
 

@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.docs.json",
-  "files": ["management.types.mts", "browser.d.mts", "rest.fixture.mts", "../examples/typescript_archive.mts", "../examples/typescript_rest.mts", "../examples/typescript_tmsh.mts", "../examples/typescript_rest_target.mts"]
-}

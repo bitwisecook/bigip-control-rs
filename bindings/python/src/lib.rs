@@ -1,0 +1,47 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use pyo3::prelude::*;
+
+mod adaptor;
+mod graph;
+mod objects;
+mod rollout;
+
+#[pymodule(name = "_native")]
+fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
+    module.add_class::<adaptor::ManagedSession>()?;
+    module.add(
+        "NativeDriverError",
+        module.py().get_type::<adaptor::NativeDriverError>(),
+    )?;
+    module.add_class::<objects::ObjectView>()?;
+    module.add_class::<objects::ObjectDraft>()?;
+    module.add_class::<graph::Graph>()?;
+    module.add_class::<graph::GraphObject>()?;
+    module.add_class::<graph::VirtualServer>()?;
+    module.add_class::<graph::Pool>()?;
+    module.add_class::<graph::PoolMember>()?;
+    module.add_class::<graph::PoolMonitorMode>()?;
+    module.add_class::<graph::PoolMonitorPolicy>()?;
+    module.add_class::<graph::Endpoint>()?;
+    module.add_class::<graph::PoolLink>()?;
+    module.add(
+        "UnresolvedReferenceError",
+        module.py().get_type::<graph::UnresolvedReferenceError>(),
+    )?;
+    module.add_class::<rollout::FixtureRollout>()?;
+    module.add_class::<rollout::RolloutMode>()?;
+    module.add_class::<rollout::TrafficWeights>()?;
+    module.add_class::<rollout::RolloutOutcome>()?;
+    module.add_class::<rollout::WriteReceipt>()?;
+    module.add_class::<rollout::ManagedObjectId>()?;
+    Ok(())
+}
+
+#[pyfunction]
+fn invoke_json(request: &str) -> PyResult<String> {
+    bigip_control::bindings::invoke(request)
+        .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+}

@@ -1,0 +1,3123 @@
+# SPDX-License-Identifier: MIT
+
+[languages]
+rust = "Rust 1.100.1+"
+python = "Python 3.10+"
+go = "Go 1.22+"
+tcl = "Tcl 8.6, 9.0, 9.1"
+c = "C11 on POSIX"
+cpp = "C++17 on POSIX"
+ruby = "Ruby 2.7+"
+java = "Java 17+"
+javascript = "Node.js 18+"
+typescript = "TypeScript ES2022 on Node.js 18+"
+wasm = "wasm-bindgen browser module"
+
+# Report names produced by the Management wrappers workflow. The browser
+# verifies REST request targets offline and has no HTTPS carrier.
+[rest_https_runtimes]
+rust = ["rust"]
+python = ["python-3.10", "python-3.14"]
+go = ["go-1.22", "go-1.27"]
+tcl = ["tclsh8.6", "tclsh9.0", "tclsh9.1"]
+c = ["c"]
+cpp = ["cpp"]
+ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
+java = ["java-17", "java-27"]
+javascript = ["javascript-node18", "javascript-node26"]
+typescript = ["typescript-node18", "typescript-node26"]
+
+# Fields the archive adaptor can qualify when the selected snapshot contains
+# this object and field. Each format has a separate inventory entry.
+[archive_projections]
+virtual = ["destination", "pool", "rule_paths"]
+pool = ["members", "member_endpoints", "monitor_policy"]
+monitor = ["type", "interval", "timeout"]
+rule = ["source"]
+dns_pool = ["members", "record_type"]
+wide_ip = ["pools", "record_type"]
+
+[proof_groups]
+archive_topology = [
+    "archive:scf",
+    "archive:scf:virtual.destination", "archive:scf:virtual.pool", "archive:scf:virtual.rule_paths",
+    "archive:scf:pool.members", "archive:scf:pool.member_endpoints", "archive:scf:pool.monitor_policy",
+    "archive:scf:monitor.type", "archive:scf:monitor.interval", "archive:scf:monitor.timeout",
+    "archive:scf:rule.source",
+    "archive:scf:dns_pool.members", "archive:scf:dns_pool.record_type",
+    "archive:scf:wide_ip.pools", "archive:scf:wide_ip.record_type",
+    "archive:ucs",
+    "archive:ucs:virtual.destination", "archive:ucs:virtual.pool", "archive:ucs:virtual.rule_paths",
+    "archive:ucs:pool.members", "archive:ucs:pool.member_endpoints", "archive:ucs:pool.monitor_policy",
+    "archive:ucs:monitor.type", "archive:ucs:monitor.interval", "archive:ucs:monitor.timeout",
+    "archive:ucs:rule.source",
+    "archive:ucs:dns_pool.members", "archive:ucs:dns_pool.record_type",
+    "archive:ucs:wide_ip.pools", "archive:ucs:wide_ip.record_type",
+    "archive:qkview",
+    "archive:qkview:virtual.destination", "archive:qkview:virtual.pool", "archive:qkview:virtual.rule_paths",
+    "archive:qkview:pool.members", "archive:qkview:pool.member_endpoints", "archive:qkview:pool.monitor_policy",
+    "archive:qkview:monitor.type", "archive:qkview:monitor.interval", "archive:qkview:monitor.timeout",
+    "archive:qkview:rule.source",
+    "archive:qkview:dns_pool.members", "archive:qkview:dns_pool.record_type",
+    "archive:qkview:wide_ip.pools", "archive:qkview:wide_ip.record_type",
+]
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::RouteCatalog::v21"]
+symbol = "RouteCatalog::v21"
+manual = "rustdoc/bigip_control/routes/struct.RouteCatalog.html#method.v21"
+example = "crates/bigip-control/examples/route_catalogue.rs"
+test = "crates/bigip-control/tests/route_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::RouteCatalog::endpoints"]
+symbol = "RouteCatalog::endpoints"
+manual = "rustdoc/bigip_control/routes/struct.RouteCatalog.html#method.endpoints"
+example = "crates/bigip-control/examples/route_catalogue.rs"
+test = "crates/bigip-control/tests/route_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::RouteCatalog::endpoint"]
+symbol = "RouteCatalog::endpoint"
+manual = "rustdoc/bigip_control/routes/struct.RouteCatalog.html#method.endpoint"
+example = "crates/bigip-control/examples/route_catalogue.rs"
+test = "crates/bigip-control/tests/route_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::Endpoint::bind"]
+symbol = "Endpoint::bind"
+manual = "rustdoc/bigip_control/routes/struct.Endpoint.html#method.bind"
+example = "crates/bigip-control/examples/route_catalogue.rs"
+test = "crates/bigip-control/tests/route_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::EndpointPath::with_query"]
+symbol = "EndpointPath::with_query"
+manual = "rustdoc/bigip_control/routes/struct.EndpointPath.html#method.with_query"
+example = "crates/bigip-control/examples/route_catalogue.rs"
+test = "crates/bigip-control/tests/route_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::EndpointPath::as_str"]
+symbol = "EndpointPath::as_str"
+manual = "rustdoc/bigip_control/routes/struct.EndpointPath.html#method.as_str"
+example = "crates/bigip-control/examples/route_catalogue.rs"
+test = "crates/bigip-control/tests/route_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:api::Api::inspect_endpoint","rest:OPTIONS /mgmt/tm/gtm/wideip"]
+symbol = "Api::inspect_endpoint"
+manual = "rustdoc/bigip_control/api/struct.Api.html#method.inspect_endpoint"
+example = "crates/bigip-control/examples/route_catalogue.rs"
+test = "crates/bigip-control/tests/route_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::MonitorPolicy::parse"]
+symbol = "MonitorPolicy::parse"
+manual = "rustdoc/bigip_control/managed/enum.MonitorPolicy.html#method.parse"
+example = "crates/bigip-control/examples/layers.rs"
+test = "crates/bigip-control/tests/archive_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::MonitorPolicy::projection"]
+symbol = "MonitorPolicy::projection"
+manual = "rustdoc/bigip_control/managed/enum.MonitorPolicy.html#method.projection"
+example = "crates/bigip-control/examples/layers.rs"
+test = "crates/bigip-control/tests/archive_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:archive::ArchiveDriver::open"]
+symbol = "ArchiveDriver::open"
+manual = "rustdoc/bigip_control/archive/struct.ArchiveDriver.html#method.open"
+example = "crates/bigip-control/examples/layers.rs"
+test = "crates/bigip-control/tests/archive_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:profile::replay"]
+symbol = "profile::replay"
+manual = "rustdoc/bigip_control/profile/fn.replay.html"
+example = "crates/bigip-control/examples/layers.rs"
+test = "crates/bigip-control/tests/profile_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:profile::disassemble"]
+symbol = "profile::disassemble"
+manual = "rustdoc/bigip_control/profile/fn.disassemble.html"
+example = "crates/bigip-control/examples/layers.rs"
+test = "crates/bigip-control/tests/profile_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "profile::parse_rule_timing"
+manual = "rustdoc/bigip_control/profile/fn.parse_rule_timing.html"
+example = "crates/bigip-control/examples/rule_timing.rs"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ReadSession::profile_timing"
+manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.profile_timing"
+example = "crates/bigip-control/examples/sample_timing.rs"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ManagedRule.sample_timing"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedRule.html#f5orchestrator.adaptor.ManagedRule.sample_timing"
+example = "bindings/python/examples/sample_timing.py"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "go"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule.SampleTiming"
+manual = "go-api/Rule.html#SampleTiming"
+example = "bindings/go/examples/sample-timing/main.go"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule sample_timing"
+manual = "tcl-api/Rule.html#sample_timing"
+example = "bindings/tcl/examples/sample_timing.tcl"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule.sampleTiming"
+manual = "javascript-api/Rule.html#sampleTiming"
+example = "bindings/js/examples/sample_timing.mjs"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "typescript"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule.sampleTiming"
+manual = "typescript-api/classes/Rule.html#sampletiming"
+example = "bindings/js/examples/sample_timing.mts"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:profile_timing_sample"]
+symbol = "BigIP::ManagedRule#sample_timing"
+manual = "ruby-api/BigIP/ManagedRule.html#method-i-sample_timing"
+example = "bindings/ruby/examples/sample_timing.rb"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "c"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "bigip_parse_rule_timing"
+manual = "c-family-api/c_rule_timing_example.html"
+example = "bindings/c/examples/rule_timing.c"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "bigip::parse_rule_timing"
+manual = "c-family-api/cpp_rule_timing_example.html"
+example = "bindings/cpp/examples/rule_timing.cpp"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "RuleTiming.parse"
+manual = "java-api/org/tcllsp/bigip/RuleTiming.html#parse(java.lang.String,byte[])"
+example = "bindings/java/examples/BigipRuleTiming.java"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "python"
+items = ["operation:profile_timing_decode"]
+symbol = "f5orchestrator.profile.parse_timing"
+manual = "python-api/api/f5orchestrator.profile.parse_timing.html#f5orchestrator.profile.parse_timing"
+example = "bindings/python/examples/timing.py"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "go"
+items = ["operation:profile_timing_decode"]
+symbol = "Client.ParseRuleTiming"
+manual = "go-api/Client.html#ParseRuleTiming"
+example = "bindings/go/examples/timing/main.go"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:profile_timing_decode"]
+symbol = "Profiler parse_timing"
+manual = "tcl-api/Profiler.html#parse_timing"
+example = "bindings/tcl/examples/timing.tcl"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:profile_timing_decode"]
+symbol = "ManagementClient.parseRuleTiming"
+manual = "javascript-api/ManagementClient.html#parseRuleTiming"
+example = "bindings/js/examples/timing.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:profile_timing_decode"]
+symbol = "ManagementClient.parseRuleTiming"
+manual = "typescript-api/classes/ManagementClient.html#parseruletiming"
+example = "bindings/js/examples/timing.mts"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:profile_timing_decode"]
+symbol = "BigIP::Client#parse_rule_timing"
+manual = "ruby-api/BigIP/Client.html#method-i-parse_rule_timing"
+example = "bindings/ruby/examples/timing.rb"
+test = "bindings/tests/test_rule_timing.py"
+
+[[proof]]
+language = "wasm"
+items = ["operation:profile_timing_decode"]
+symbol = "BrowserClient.parseRuleTiming"
+manual = "wasm-api/index.html#decode-a-saved-timing-response"
+example = "bindings/wasm/examples/timing.mjs"
+test = "bindings/wasm/test/timing.mjs"
+
+[[proof]]
+language = "go"
+items = ["operation:endpoint_parse"]
+symbol = "Client.ParseEndpoint"
+manual = "go-api/Client.html#ParseEndpoint"
+example = "bindings/go/examples/managed/main.go"
+test = "bindings/go/native_test.go"
+
+[[proof]]
+language = "python"
+items = ["operation:endpoint_parse"]
+symbol = "Endpoint.parse"
+manual = "python-api/api/f5orchestrator.Endpoint.html#f5orchestrator.Endpoint.parse"
+example = "bindings/python/examples/typed_deploy.py"
+test = "bindings/python/tests/test_slice.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:endpoint_parse"]
+symbol = "Endpoint"
+manual = "tcl-api/Endpoint.html"
+example = "bindings/tcl/examples/rollout.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "go"
+items = ["operation:monitor_policy"]
+symbol = "Client.ParseMonitorPolicy"
+manual = "go-api/Client.html#ParseMonitorPolicy"
+example = "bindings/go/examples/monitor/main.go"
+test = "bindings/go/operations_test.go"
+
+[[proof]]
+language = "python"
+items = ["operation:monitor_policy"]
+symbol = "f5orchestrator.adaptor.parse_monitor_policy"
+manual = "python-api/api/f5orchestrator.adaptor.parse_monitor_policy.html#f5orchestrator.adaptor.parse_monitor_policy"
+example = "bindings/python/examples/monitor_policy.py"
+test = "bindings/python/tests/test_slice.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:monitor_policy"]
+symbol = "Adaptor.parse_monitor_policy"
+manual = "tcl-api/Adaptor.html#parse_monitor_policy"
+example = "bindings/tcl/examples/monitor_policy.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "ruby"
+items = ["operation:endpoint_parse"]
+symbol = "BigIP::Client#endpoint"
+manual = "ruby-api/BigIP/Client.html#method-i-endpoint"
+example = "bindings/ruby/examples/endpoint.rb"
+test = "bindings/ruby/test/types_test.rb"
+
+[[proof]]
+language = "ruby"
+items = ["operation:monitor_policy"]
+symbol = "BigIP::Client#monitor_policy"
+manual = "ruby-api/BigIP/Client.html#method-i-monitor_policy"
+example = "bindings/ruby/examples/monitor_policy.rb"
+test = "bindings/ruby/test/types_test.rb"
+
+[[proof]]
+language = "wasm"
+items = ["operation:endpoint_parse"]
+symbol = "BrowserClient.endpoint"
+manual = "wasm-api/interfaces/BrowserClient.html#endpoint"
+example = "bindings/wasm/examples/endpoint.mjs"
+test = "tools/package-wrappers.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:monitor_policy"]
+symbol = "ManagementClient.monitorPolicy"
+manual = "javascript-api/ManagementClient.html#monitorPolicy"
+example = "bindings/js/examples/monitor_policy.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:monitor_policy"]
+symbol = "ManagementClient.monitorPolicy"
+manual = "typescript-api/classes/ManagementClient.html#monitorpolicy"
+example = "bindings/js/examples/monitor_policy.mts"
+test = "bindings/js/test/management.types.mts"
+
+[[proof]]
+language = "wasm"
+items = ["operation:monitor_policy"]
+symbol = "BrowserClient.monitorPolicy"
+manual = "wasm-api/interfaces/BrowserClient.html#monitorpolicy"
+example = "bindings/wasm/examples/endpoint.mjs"
+test = "tools/package-wrappers.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:endpoint_parse"]
+symbol = "ManagementClient.endpoint"
+manual = "javascript-api/ManagementClient.html#endpoint"
+example = "bindings/js/examples/endpoint.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:endpoint_parse"]
+symbol = "ManagementClient.endpoint"
+manual = "typescript-api/classes/ManagementClient.html#endpoint"
+example = "bindings/js/examples/endpoint.mts"
+test = "bindings/js/test/management.types.mts"
+
+[[proof]]
+language = "ruby"
+items = ["operation:estate_check_fixture"]
+symbol = "BigIP::EstateFixture#check"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-check"
+example = "bindings/ruby/examples/estate.rb"
+test = "bindings/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["bindings/ruby/examples/estate.svg"]
+
+[[proof]]
+language = "ruby"
+items = ["operation:estate_deploy_fixture"]
+symbol = "BigIP::EstateFixture#deploy"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-deploy"
+example = "bindings/ruby/examples/estate.rb"
+test = "bindings/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["bindings/ruby/examples/estate.svg"]
+
+[[proof]]
+language = "ruby"
+items = ["operation:estate_rehearse"]
+symbol = "BigIP::EstateFixture#rehearse"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-rehearse"
+example = "bindings/ruby/examples/estate.rb"
+test = "bindings/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["bindings/ruby/examples/estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:estate_deploy_fixture"]
+symbol = "f5orchestrator.estate.deploy"
+manual = "python-api/api/f5orchestrator.estate.deploy.html#f5orchestrator.estate.deploy"
+example = "bindings/python/examples/estate.py"
+test = "bindings/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/python/examples/estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.Deploy"
+manual = "go-api/Estate.html#Deploy"
+example = "bindings/go/examples/estate/main.go"
+test = "bindings/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["bindings/go/examples/estate.svg"]
+
+[[proof]]
+language = "tcl"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.deploy"
+manual = "tcl-api/Estate.html#deploy"
+example = "bindings/tcl/examples/estate.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["bindings/tcl/examples/estate.svg"]
+
+[[proof]]
+language = "javascript"
+items = ["operation:estate_rehearse"]
+symbol = "Estate.rehearse"
+manual = "javascript-api/Estate.html#rehearse"
+example = "bindings/js/examples/estate.mjs"
+test = "bindings/js/test/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_rehearse"]
+symbol = "Estate.rehearse"
+manual = "typescript-api/classes/Estate.html#rehearse"
+example = "bindings/js/examples/estate.mts"
+test = "bindings/js/test/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/typescript-estate.svg"]
+
+[[proof]]
+language = "javascript"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "javascript-api/Estate.html#preview"
+example = "bindings/js/examples/estate.mjs"
+test = "bindings/js/test/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "javascript"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.check"
+manual = "javascript-api/Estate.html#check"
+example = "bindings/js/examples/estate.mjs"
+test = "bindings/js/test/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "javascript"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.deploy"
+manual = "javascript-api/Estate.html#deploy"
+example = "bindings/js/examples/estate.mjs"
+test = "bindings/js/test/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "typescript-api/classes/Estate.html#preview"
+example = "bindings/js/examples/estate.mts"
+test = "bindings/js/test/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/typescript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.check"
+manual = "typescript-api/classes/Estate.html#check"
+example = "bindings/js/examples/estate.mts"
+test = "bindings/js/test/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/typescript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.deploy"
+manual = "typescript-api/classes/Estate.html#deploy"
+example = "bindings/js/examples/estate.mts"
+test = "bindings/js/test/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["bindings/js/examples/typescript-estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "python-api/api/f5orchestrator.estate.Estate.html#f5orchestrator.estate.Estate.preview"
+example = "bindings/python/examples/estate.py"
+test = "bindings/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/python/examples/estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:estate_preview_drivers"]
+symbol = "Estate.preview"
+manual = "python-api/api/f5orchestrator.estate.Estate.html#f5orchestrator.estate.Estate.preview"
+example = "bindings/python/examples/estate.py"
+test = "bindings/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/python/examples/estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.check"
+manual = "python-api/api/f5orchestrator.estate.Estate.html#f5orchestrator.estate.Estate.check"
+example = "bindings/python/examples/estate.py"
+test = "bindings/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/python/examples/estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:application_plan"]
+symbol = "application.plan"
+manual = "python-api/api/f5orchestrator.application.plan.html#f5orchestrator.application.plan"
+example = "bindings/python/examples/estate.py"
+test = "bindings/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/python/examples/canary.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_preview"]
+symbol = "Client.PreviewEstate"
+manual = "go-api/Client.html#PreviewEstate"
+example = "bindings/go/examples/estate/main.go"
+test = "bindings/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["bindings/go/examples/estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_preview_drivers"]
+symbol = "Client.PreviewEstateWithDrivers"
+manual = "go-api/Client.html#PreviewEstateWithDrivers"
+example = "bindings/go/examples/estate/main.go"
+test = "bindings/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["bindings/go/examples/estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.Check"
+manual = "go-api/Estate.html#Check"
+example = "bindings/go/examples/estate/main.go"
+test = "bindings/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["bindings/go/examples/estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:application_plan"]
+symbol = "Client.PlanApplication"
+manual = "go-api/Client.html#PlanApplication"
+example = "bindings/go/examples/estate/main.go"
+test = "bindings/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["bindings/go/examples/canary.svg"]
+
+[[proof]]
+language = "tcl"
+items = ["operation:estate_preview_drivers"]
+symbol = "Estate preview_with_drivers"
+manual = "tcl-api/Estate.html#preview_with_drivers"
+example = "bindings/tcl/examples/estate.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["bindings/tcl/examples/estate.svg"]
+
+[[proof]]
+language = "tcl"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate check_deployment"
+manual = "tcl-api/Estate.html#check_deployment"
+example = "bindings/tcl/examples/estate.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["bindings/tcl/examples/estate.svg"]
+
+[[proof]]
+language = "tcl"
+items = ["operation:application_plan"]
+symbol = "Application plan"
+manual = "tcl-api/Application.html#plan"
+example = "bindings/tcl/examples/rollout.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["bindings/tcl/examples/canary.svg"]
+
+[[proof]]
+language = "ruby"
+items = ["operation:estate_preview"]
+symbol = "BigIP::EstateFixture#preview"
+manual = "ruby-api/BigIP/EstateFixture.html#method-i-preview"
+example = "bindings/ruby/examples/estate.rb"
+test = "bindings/ruby/test/estate_test.rb"
+scenario = "multi-device"
+site_diagram = ["bindings/ruby/examples/estate.svg"]
+
+[[proof]]
+language = "ruby"
+items = ["operation:application_plan"]
+symbol = "BigIP::Client#plan_release"
+manual = "ruby-api/BigIP/Client.html#method-i-plan_release"
+example = "bindings/ruby/examples/rollout.rb"
+test = "bindings/ruby/test/application_test.rb"
+scenario = "multi-device"
+site_diagram = ["bindings/ruby/examples/canary.svg"]
+
+[[proof]]
+language = "c"
+items = ["operation:application_plan"]
+symbol = "bigip_plan_release"
+manual = "c-family-api/bigip_8h.html#plan_release_c"
+example = "bindings/c/examples/rollout.c"
+test = "bindings/tests/test_native_rollout.py"
+scenario = "multi-device"
+site_diagram = ["bindings/c/examples/canary.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:application_plan"]
+symbol = "bigip::plan_release"
+manual = "c-family-api/namespacebigip.html#plan_release_cpp"
+example = "bindings/cpp/examples/rollout.cpp"
+test = "bindings/tests/test_native_rollout.py"
+scenario = "multi-device"
+site_diagram = ["bindings/cpp/examples/canary.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:application_plan"]
+symbol = "Application.plan"
+manual = "java-api/org/tcllsp/bigip/Application.html#plan(java.nio.file.Path)"
+example = "bindings/java/examples/BigipRollout.java"
+test = "bindings/tests/test_native_rollout.py"
+scenario = "multi-device"
+site_diagram = ["bindings/java/examples/canary.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:estate_preview"]
+symbol = "BrowserEstate.preview"
+manual = "wasm-api/interfaces/BrowserEstate.html#preview"
+example = "bindings/wasm/examples/estate.mjs"
+test = "bindings/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/wasm/examples/estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:estate_check_fixture"]
+symbol = "BrowserEstate.check"
+manual = "wasm-api/interfaces/BrowserEstate.html#check"
+example = "bindings/wasm/examples/estate.mjs"
+test = "bindings/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/wasm/examples/estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:estate_deploy_fixture"]
+symbol = "BrowserEstate.deploy"
+manual = "wasm-api/interfaces/BrowserEstate.html#deploy"
+example = "bindings/wasm/examples/estate.mjs"
+test = "bindings/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/wasm/examples/estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:estate_rehearse"]
+symbol = "BrowserEstate.rehearse"
+manual = "wasm-api/interfaces/BrowserEstate.html#rehearse"
+example = "bindings/wasm/examples/estate.mjs"
+test = "bindings/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/wasm/examples/estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:application_plan"]
+symbol = "BrowserClient.planRelease"
+manual = "wasm-api/interfaces/BrowserClient.html#planrelease"
+example = "bindings/wasm/examples/estate.mjs"
+test = "bindings/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["bindings/wasm/examples/canary.svg"]
+
+[[proof]]
+language = "c"
+items = ["operation:estate_check_fixture"]
+symbol = "bigip_fixture_preflight"
+manual = "c-family-api/bigip_8h.html#fixture_preflight_c"
+example = "bindings/c/examples/estate.c"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/c/examples/estate.svg"]
+
+[[proof]]
+language = "c"
+items = ["operation:estate_rehearse"]
+symbol = "bigip_fixture_rehearse"
+manual = "c-family-api/bigip_8h.html#fixture_rehearse_c"
+example = "bindings/c/examples/estate.c"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/c/examples/estate.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_check_fixture"]
+symbol = "bigip::fixture_preflight"
+manual = "c-family-api/namespacebigip.html#fixture_preflight_cpp"
+example = "bindings/cpp/examples/estate.cpp"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/cpp/examples/estate.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_rehearse"]
+symbol = "bigip::fixture_rehearse"
+manual = "c-family-api/namespacebigip.html#fixture_rehearse_cpp"
+example = "bindings/cpp/examples/estate.cpp"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/cpp/examples/estate.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.preflight"
+manual = "java-api/org/tcllsp/bigip/Estate.html#preflight(java.nio.file.Path)"
+example = "bindings/java/examples/BigipEstate.java"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/java/examples/estate.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:estate_rehearse"]
+symbol = "Estate.rehearse"
+manual = "java-api/org/tcllsp/bigip/Estate.html#rehearse(java.nio.file.Path)"
+example = "bindings/java/examples/BigipEstate.java"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/java/examples/estate.svg"]
+
+[[proof]]
+language = "c"
+items = ["operation:estate_preview"]
+symbol = "bigip_fixture_preview"
+manual = "c-family-api/bigip_8h.html#fixture_preview_c"
+example = "bindings/c/examples/estate.c"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/c/examples/estate.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_preview"]
+symbol = "bigip::fixture_preview"
+manual = "c-family-api/namespacebigip.html#fixture_preview_cpp"
+example = "bindings/cpp/examples/estate.cpp"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/cpp/examples/estate.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "java-api/org/tcllsp/bigip/Estate.html#preview(java.nio.file.Path)"
+example = "bindings/java/examples/BigipEstate.java"
+test = "bindings/tests/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["bindings/java/examples/estate.svg"]
+
+[[proof]]
+language = "c"
+items = ["operation:endpoint_parse"]
+symbol = "bigip_endpoint_parse"
+manual = "c-family-api/c_endpoint_example.html"
+example = "bindings/c/examples/endpoint.c"
+test = "bindings/c/tests/endpoint_test.c"
+
+[[proof]]
+language = "cpp"
+items = ["operation:endpoint_parse"]
+symbol = "bigip::parse_endpoint"
+manual = "c-family-api/cpp_endpoint_example.html"
+example = "bindings/cpp/examples/endpoint.cpp"
+test = "bindings/cpp/tests/endpoint_test.cpp"
+
+[[proof]]
+language = "java"
+items = ["operation:endpoint_parse"]
+symbol = "Endpoint.parse"
+manual = "java-api/org/tcllsp/bigip/Endpoint.html#parse(java.lang.String)"
+example = "bindings/java/examples/BigipEndpoint.java"
+test = "bindings/java/test/EndpointTest.java"
+
+[[proof]]
+language = "rust"
+items = ["operation:endpoint_parse"]
+symbol = "Destination::parse"
+manual = "rustdoc/bigip_control/managed/struct.Destination.html#method.parse"
+example = "crates/bigip-control/examples/destination.rs"
+test = "crates/bigip-control/src/bindings.rs"
+
+[[proof]]
+language = "python"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "Route.get"
+manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#python"
+example = "tools/render_rest_usage.py"
+test = "bindings/python/tests/test_rest.py"
+
+[[proof]]
+language = "python"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "Route.options"
+manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#python"
+example = "tools/render_rest_usage.py"
+test = "bindings/python/tests/test_rest.py"
+
+[[proof]]
+language = "python"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.get"
+manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#python"
+example = "tools/render_rest_usage.py"
+test = "bindings/python/tests/test_rest.py"
+
+[[proof]]
+language = "python"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "reference/python/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#python"
+example = "tools/render_rest_usage.py"
+test = "bindings/python/tests/test_rest.py"
+
+[[proof]]
+language = "go"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "Route.Get"
+manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#go"
+example = "tools/render_rest_usage.py"
+test = "bindings/go/rest_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "Route.Options"
+manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#go"
+example = "tools/render_rest_usage.py"
+test = "bindings/go/rest_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.Get"
+manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#go"
+example = "tools/render_rest_usage.py"
+test = "bindings/go/rest_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.Options"
+manual = "reference/go/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#go"
+example = "tools/render_rest_usage.py"
+test = "bindings/go/rest_fixture_test.go"
+
+[[proof]]
+language = "tcl"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "RestRoute get"
+manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#tcl"
+example = "tools/render_rest_usage.py"
+test = "bindings/tcl/tests/test-rest-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "RestRoute options"
+manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#tcl"
+example = "tools/render_rest_usage.py"
+test = "bindings/tcl/tests/test-rest-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "RestRoute get"
+manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#tcl"
+example = "tools/render_rest_usage.py"
+test = "bindings/tcl/tests/test-rest-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "RestRoute options"
+manual = "reference/tcl/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#tcl"
+example = "tools/render_rest_usage.py"
+test = "bindings/tcl/tests/test-rest-fixture.tcl"
+
+[[proof]]
+language = "javascript"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "Route.get"
+manual = "reference/javascript/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#javascript"
+example = "bindings/js/examples/inspect_rest.mjs"
+test = "bindings/tests/test_rest_manual.py"
+
+
+[[proof]]
+language = "javascript"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.get"
+manual = "reference/javascript/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#javascript"
+example = "bindings/js/examples/inspect_rest.mjs"
+test = "bindings/tests/test_rest_manual.py"
+[[proof]]
+language = "javascript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "Route.options"
+manual = "reference/javascript/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#javascript"
+example = "bindings/js/examples/inspect_rest.mjs"
+test = "bindings/tests/test_rest_manual.py"
+
+
+[[proof]]
+language = "javascript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "reference/javascript/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#javascript"
+example = "bindings/js/examples/inspect_rest.mjs"
+test = "bindings/tests/test_rest_manual.py"
+[[proof]]
+language = "typescript"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "Route.get"
+manual = "reference/typescript/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#typescript"
+example = "bindings/js/examples/inspect_rest.mts"
+test = "bindings/tests/test_rest_manual.py"
+
+
+[[proof]]
+language = "typescript"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.get"
+manual = "reference/typescript/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#typescript"
+example = "bindings/js/examples/inspect_rest.mts"
+test = "bindings/tests/test_rest_manual.py"
+[[proof]]
+language = "typescript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "Route.options"
+manual = "reference/typescript/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#typescript"
+example = "bindings/js/examples/inspect_rest.mts"
+test = "bindings/tests/test_rest_manual.py"
+
+
+[[proof]]
+language = "typescript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "reference/typescript/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#typescript"
+example = "bindings/js/examples/inspect_rest.mts"
+test = "bindings/tests/test_rest_manual.py"
+[[proof]]
+language = "ruby"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "BigIP::RestRoute#get"
+manual = "reference/ruby/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#ruby"
+example = "bindings/ruby/examples/inspect_rest.rb"
+test = "bindings/tests/test_rest_manual.py"
+
+
+[[proof]]
+language = "ruby"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "BigIP::RestRoute#get"
+manual = "reference/ruby/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#ruby"
+example = "bindings/ruby/examples/inspect_rest.rb"
+test = "bindings/tests/test_rest_manual.py"
+[[proof]]
+language = "ruby"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "BigIP::RestRoute#options"
+manual = "reference/ruby/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#ruby"
+example = "bindings/ruby/examples/inspect_rest.rb"
+test = "bindings/tests/test_rest_manual.py"
+
+
+[[proof]]
+language = "ruby"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "BigIP::RestRoute#options"
+manual = "reference/ruby/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#ruby"
+example = "bindings/ruby/examples/inspect_rest.rb"
+test = "bindings/tests/test_rest_manual.py"
+[[proof]]
+language = "python"
+group = "archive_topology"
+symbol = "Adaptor archive topology"
+manual = "python-api/index.html#read-a-topology-snapshot"
+example = "bindings/python/examples/archive.py"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "go"
+group = "archive_topology"
+symbol = "Archive and Adaptor"
+manual = "bindings/go/docs/index.html#read-a-topology-snapshot"
+example = "bindings/go/examples/archive/main.go"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "tcl"
+group = "archive_topology"
+symbol = "Archive and Adaptor"
+manual = "bindings/tcl/docs/index.html#read-a-topology-snapshot"
+example = "bindings/tcl/examples/archive.tcl"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "rust"
+group = "archive_topology"
+symbol = "ReadSession archive topology"
+manual = "crates/bigip-control/docs/index.html#read-a-topology-snapshot"
+example = "crates/bigip-control/examples/archive_topology.rs"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "javascript"
+group = "archive_topology"
+symbol = "ArchiveDriver and Adaptor"
+manual = "bindings/js/README.html#read-a-topology-snapshot"
+example = "bindings/js/examples/archive.mjs"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "typescript"
+group = "archive_topology"
+symbol = "ArchiveDriver and Adaptor"
+manual = "typescript-api/index.html#read-a-topology-snapshot"
+example = "bindings/js/examples/archive.mts"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "wasm"
+group = "archive_topology"
+symbol = "ArchiveReader and BrowserClient.archive"
+manual = "wasm-api/index.html#read-a-topology-snapshot"
+example = "bindings/wasm/examples/archive.mjs"
+test = "bindings/wasm/test/archive.mjs"
+
+[[proof]]
+language = "ruby"
+group = "archive_topology"
+symbol = "BigIP::ArchiveAdaptor and managed objects"
+manual = "ruby-api/index.html#label-Read+a+topology+snapshot"
+example = "bindings/ruby/examples/archive.rb"
+test = "bindings/ruby/test/archive_fixture_test.rb"
+
+[[proof]]
+language = "c"
+group = "archive_topology"
+symbol = "bigip_archive_read_object"
+manual = "c-family-api/c_archive_example.html"
+example = "bindings/c/examples/archive.c"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "cpp"
+group = "archive_topology"
+symbol = "bigip::Archive::read"
+manual = "c-family-api/cpp_archive_example.html"
+example = "bindings/cpp/examples/archive.cpp"
+test = "bindings/tests/test_archive_fixture.py"
+
+[[proof]]
+language = "java"
+group = "archive_topology"
+symbol = "Archive.open and Archive.observe"
+manual = "java-api/org/tcllsp/bigip/Archive.html#open(java.nio.file.Path,org.tcllsp.bigip.Archive.Format)"
+example = "bindings/java/examples/BigipArchive.java"
+test = "bindings/java/test/ArchiveTest.java"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "Adaptor.virtual_server"
+manual = "reference/python/tmsh/topics/ltm/ltm_virtual.html#python"
+example = "tools/render_tcl_reference.py"
+test = "bindings/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Adaptor.pool"
+manual = "reference/python/tmsh/topics/ltm/ltm_pool.html#python"
+example = "tools/render_tcl_reference.py"
+test = "bindings/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Adaptor.rule"
+manual = "reference/python/tmsh/topics/ltm/ltm_rule.html#python"
+example = "tools/render_tcl_reference.py"
+test = "bindings/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Adaptor.monitor"
+manual = "reference/python/tmsh/topics/ltm/ltm_monitor_tcp.html#python"
+example = "tools/render_tcl_reference.py"
+test = "bindings/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "Adaptor.VirtualServer"
+manual = "reference/go/tmsh/topics/ltm/ltm_virtual.html#go"
+example = "tools/render_tcl_reference.py"
+test = "bindings/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Adaptor.Pool"
+manual = "reference/go/tmsh/topics/ltm/ltm_pool.html#go"
+example = "tools/render_tcl_reference.py"
+test = "bindings/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Adaptor.Rule"
+manual = "reference/go/tmsh/topics/ltm/ltm_rule.html#go"
+example = "tools/render_tcl_reference.py"
+test = "bindings/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Adaptor.Monitor"
+manual = "reference/go/tmsh/topics/ltm/ltm_monitor_tcp.html#go"
+example = "tools/render_tcl_reference.py"
+test = "bindings/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "Adaptor virtual_server"
+manual = "reference/tcl/tmsh/topics/ltm/ltm_virtual.html#tcl"
+example = "tools/render_tcl_reference.py"
+test = "bindings/tcl/tests/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Adaptor pool"
+manual = "reference/tcl/tmsh/topics/ltm/ltm_pool.html#tcl"
+example = "tools/render_tcl_reference.py"
+test = "bindings/tcl/tests/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Adaptor rule"
+manual = "reference/tcl/tmsh/topics/ltm/ltm_rule.html#tcl"
+example = "tools/render_tcl_reference.py"
+test = "bindings/tcl/tests/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Adaptor monitor"
+manual = "reference/tcl/tmsh/topics/ltm/ltm_monitor_tcp.html#tcl"
+example = "tools/render_tcl_reference.py"
+test = "bindings/tcl/tests/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "VirtualServer.destination"
+manual = "reference/javascript/tmsh/topics/ltm/ltm_virtual.html#javascript"
+example = "bindings/js/examples/tmsh.mjs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Pool.members"
+manual = "reference/javascript/tmsh/topics/ltm/ltm_pool.html#javascript"
+example = "bindings/js/examples/tmsh.mjs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Rule.source"
+manual = "reference/javascript/tmsh/topics/ltm/ltm_rule.html#javascript"
+example = "bindings/js/examples/tmsh.mjs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Monitor.interval"
+manual = "reference/javascript/tmsh/topics/ltm/ltm_monitor_tcp.html#javascript"
+example = "bindings/js/examples/tmsh.mjs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "VirtualServer.destination"
+manual = "reference/typescript/tmsh/topics/ltm/ltm_virtual.html#typescript"
+example = "bindings/js/examples/tmsh.mts"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Pool.members"
+manual = "reference/typescript/tmsh/topics/ltm/ltm_pool.html#typescript"
+example = "bindings/js/examples/tmsh.mts"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Rule.source"
+manual = "reference/typescript/tmsh/topics/ltm/ltm_rule.html#typescript"
+example = "bindings/js/examples/tmsh.mts"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Monitor.interval"
+manual = "reference/typescript/tmsh/topics/ltm/ltm_monitor_tcp.html#typescript"
+example = "bindings/js/examples/tmsh.mts"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_virtual.html", "rust:managed::ltm::LtmReader::virtual_destination", "rust:managed::ltm::LtmReader::virtual_pool", "rust:managed::ltm::LtmReader::virtual_rules", "rust:managed::ReadSession::ltm"]
+symbol = "LtmReader::virtual_destination"
+manual = "reference/rust/tmsh/topics/ltm/ltm_virtual.html#rust"
+example = "crates/bigip-control/examples/tmsh_topology.rs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_pool.html", "rust:managed::ltm::LtmReader::pool_members", "rust:managed::ltm::LtmReader::pool_monitor_policy"]
+symbol = "LtmReader::pool_members"
+manual = "reference/rust/tmsh/topics/ltm/ltm_pool.html#rust"
+example = "crates/bigip-control/examples/tmsh_topology.rs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_rule.html", "rust:managed::ltm::LtmReader::rule_source"]
+symbol = "LtmReader::rule_source"
+manual = "reference/rust/tmsh/topics/ltm/ltm_rule.html#rust"
+example = "crates/bigip-control/examples/tmsh_topology.rs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html", "rust:managed::ltm::LtmReader::monitor_kind", "rust:managed::ltm::LtmReader::monitor_interval", "rust:managed::ltm::LtmReader::monitor_timeout"]
+symbol = "LtmReader::monitor_kind"
+manual = "reference/rust/tmsh/topics/ltm/ltm_monitor_tcp.html#rust"
+example = "crates/bigip-control/examples/tmsh_topology.rs"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "BigIP::ManagedVirtualServer#destination"
+manual = "reference/ruby/tmsh/topics/ltm/ltm_virtual.html#ruby"
+example = "bindings/ruby/examples/tmsh.rb"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "BigIP::ManagedPool#members"
+manual = "reference/ruby/tmsh/topics/ltm/ltm_pool.html#ruby"
+example = "bindings/ruby/examples/tmsh.rb"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "BigIP::ManagedRule#source"
+manual = "reference/ruby/tmsh/topics/ltm/ltm_rule.html#ruby"
+example = "bindings/ruby/examples/tmsh.rb"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "BigIP::ManagedMonitor#interval"
+manual = "reference/ruby/tmsh/topics/ltm/ltm_monitor_tcp.html#ruby"
+example = "bindings/ruby/examples/tmsh.rb"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:managed_observe"]
+symbol = "BigIP::ReadAdaptor#observe"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-observe"
+example = "bindings/ruby/examples/tmsh.rb"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "bigip_session_read_object"
+manual = "reference/c/tmsh/topics/ltm/ltm_virtual.html#c"
+example = "bindings/c/examples/tmsh.c"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "bigip_session_read_object"
+manual = "reference/c/tmsh/topics/ltm/ltm_pool.html#c"
+example = "bindings/c/examples/tmsh.c"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "bigip_session_read_object"
+manual = "reference/c/tmsh/topics/ltm/ltm_rule.html#c"
+example = "bindings/c/examples/tmsh.c"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "bigip_session_read_object"
+manual = "reference/c/tmsh/topics/ltm/ltm_monitor_tcp.html#c"
+example = "bindings/c/examples/tmsh.c"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "bigip::ReadSession::read"
+manual = "reference/cpp/tmsh/topics/ltm/ltm_virtual.html#cpp"
+example = "bindings/cpp/examples/tmsh.cpp"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "bigip::ReadSession::read"
+manual = "reference/cpp/tmsh/topics/ltm/ltm_pool.html#cpp"
+example = "bindings/cpp/examples/tmsh.cpp"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "bigip::ReadSession::read"
+manual = "reference/cpp/tmsh/topics/ltm/ltm_rule.html#cpp"
+example = "bindings/cpp/examples/tmsh.cpp"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "bigip::ReadSession::read"
+manual = "reference/cpp/tmsh/topics/ltm/ltm_monitor_tcp.html#cpp"
+example = "bindings/cpp/examples/tmsh.cpp"
+test = "bindings/tests/test_tmsh_fixture.py"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "ReadSession.observe"
+manual = "reference/java/tmsh/topics/ltm/ltm_virtual.html#java"
+example = "bindings/java/examples/BigipTmsh.java"
+test = "bindings/java/test/TmshTest.java"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "ReadSession.observe"
+manual = "reference/java/tmsh/topics/ltm/ltm_pool.html#java"
+example = "bindings/java/examples/BigipTmsh.java"
+test = "bindings/java/test/TmshTest.java"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "ReadSession.observe"
+manual = "reference/java/tmsh/topics/ltm/ltm_rule.html#java"
+example = "bindings/java/examples/BigipTmsh.java"
+test = "bindings/java/test/TmshTest.java"
+
+[[proof]]
+language = "java"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "ReadSession.observe"
+manual = "reference/java/tmsh/topics/ltm/ltm_monitor_tcp.html#java"
+example = "bindings/java/examples/BigipTmsh.java"
+test = "bindings/java/test/TmshTest.java"
+
+[[unavailable]]
+language = "wasm"
+family = "iControl REST"
+reason = "The browser package has no direct appliance HTTPS driver."
+manual = "wasm-api/index.html#driver-availability"
+test = "bindings/wasm/test/archive.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "tmsh"
+reason = "The browser package has no remote tmsh carrier."
+manual = "wasm-api/index.html#driver-availability"
+test = "bindings/wasm/test/archive.mjs"
+
+[[proof]]
+language = "c"
+items = ["rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "bigip_session_inspect_rest (GET)"
+manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#c"
+example = "bindings/c/examples/inspect_rest.c"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip_session_inspect_rest (GET)"
+manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#c"
+example = "bindings/c/examples/inspect_rest.c"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "bigip_session_inspect_rest (OPTIONS)"
+manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#c"
+example = "bindings/c/examples/inspect_rest.c"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip_session_inspect_rest (OPTIONS)"
+manual = "reference/c/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#c"
+example = "bindings/c/examples/inspect_rest.c"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "bigip::ReadSession::inspect (GET)"
+manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#cpp"
+example = "bindings/cpp/examples/inspect_rest.cpp"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip::ReadSession::inspect (GET)"
+manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#cpp"
+example = "bindings/cpp/examples/inspect_rest.cpp"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "bigip::ReadSession::inspect (OPTIONS)"
+manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#cpp"
+example = "bindings/cpp/examples/inspect_rest.cpp"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip::ReadSession::inspect (OPTIONS)"
+manual = "reference/cpp/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#cpp"
+example = "bindings/cpp/examples/inspect_rest.cpp"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "ReadSession.inspect (GET)"
+manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#java"
+example = "bindings/java/examples/BigipInspectRest.java"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession.inspect (GET)"
+manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#java"
+example = "bindings/java/examples/BigipInspectRest.java"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "ReadSession.inspect (OPTIONS)"
+manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#java"
+example = "bindings/java/examples/BigipInspectRest.java"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession.inspect (OPTIONS)"
+manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#java"
+example = "bindings/java/examples/BigipInspectRest.java"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "python"
+items = ["operation:rest_bind"]
+symbol = "f5orchestrator.rest.request_target"
+manual = "python-api/index.html#preview-a-rest-request-target"
+example = "bindings/python/examples/rest_target.py"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "go"
+items = ["operation:rest_bind"]
+symbol = "Client.RESTRequestTarget"
+manual = "go-api/Client.html#RESTRequestTarget"
+example = "bindings/go/examples/rest-target/main.go"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:rest_bind"]
+symbol = "::bigip::RestCatalogue request_target"
+manual = "tcl-api/RestCatalogue.html#request_target"
+example = "bindings/tcl/examples/rest_target.tcl"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:rest_bind"]
+symbol = "ManagementClient.restRequestTarget"
+manual = "javascript-api/index.html#rest-request-target"
+example = "bindings/js/examples/rest_target.mjs"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "typescript"
+items = ["operation:rest_bind"]
+symbol = "ManagementClient.restRequestTarget"
+manual = "typescript-api/index.html#preview-a-rest-request-target"
+example = "bindings/js/examples/rest_target.mts"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:rest_bind"]
+symbol = "BigIP::Client#rest_request_target"
+manual = "ruby-api/index.html#label-Preview+a+REST+request+target"
+example = "bindings/ruby/examples/rest_target.rb"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "c"
+items = ["operation:rest_bind"]
+symbol = "bigip_rest_request_target"
+manual = "c-family-api/c_rest_target_example.html"
+example = "bindings/c/examples/rest_target.c"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "cpp"
+items = ["operation:rest_bind"]
+symbol = "bigip::rest_request_target"
+manual = "c-family-api/cpp_rest_target_example.html"
+example = "bindings/cpp/examples/rest_target.cpp"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "java"
+items = ["operation:rest_bind"]
+symbol = "ReadSession.restRequestTarget"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map)"
+example = "bindings/java/examples/BigipRestTarget.java"
+test = "bindings/tests/test_rest_target.py"
+
+[[proof]]
+language = "wasm"
+items = ["operation:rest_bind"]
+symbol = "BrowserClient.restRequestTarget"
+manual = "wasm-api/index.html#preview-a-rest-request-target"
+example = "bindings/wasm/examples/rest-target.mjs"
+test = "bindings/wasm/test/rest-target.mjs"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "bigip_session_sample_rule_timing"
+manual = "c-family-api/c_sample_timing_example.html"
+example = "bindings/c/examples/sample_timing.c"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ReadSession::sample_rule_timing"
+manual = "c-family-api/cpp_sample_timing_example.html"
+example = "bindings/cpp/examples/sample_timing.cpp"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ReadSession.sampleRuleTiming"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#sampleRuleTiming(java.lang.String)"
+example = "bindings/java/examples/BigipSampleTiming.java"
+test = "bindings/tests/test_timing_sample.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "ReadSession::connection_sample"
+manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.connection_sample"
+example = "crates/bigip-control/examples/sample_connections.rs"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "Adaptor.sample_connections"
+manual = "python-api/api/f5orchestrator.adaptor.Adaptor.html#f5orchestrator.adaptor.Adaptor.sample_connections"
+example = "bindings/python/examples/sample_connections.py"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "go"
+items = ["operation:connection_sample"]
+symbol = "Adaptor.SampleConnections"
+manual = "go-api/Adaptor.html#SampleConnections"
+example = "bindings/go/examples/sample-connections/main.go"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:connection_sample"]
+symbol = "Adaptor sample_connections"
+manual = "tcl-api/Adaptor.html#sample_connections"
+example = "bindings/tcl/examples/sample_connections.tcl"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:connection_sample"]
+symbol = "BigIP::ReadAdaptor#sample_connections"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections"
+example = "bindings/ruby/examples/sample_connections.rb"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:connection_sample"]
+symbol = "Adaptor.sampleConnections"
+manual = "javascript-api/Adaptor.html#sampleConnections"
+example = "bindings/js/examples/sample_connections.mjs"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "typescript"
+items = ["operation:connection_sample"]
+symbol = "Adaptor.sampleConnections"
+manual = "typescript-api/classes/Adaptor.html#sampleconnections"
+example = "bindings/js/examples/sample_connections.mts"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "bigip_session_sample_connections"
+manual = "c-family-api/c_sample_connections_example.html"
+example = "bindings/c/examples/sample_connections.c"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "ReadSession::sample_connections"
+manual = "c-family-api/cpp_sample_connections_example.html"
+example = "bindings/cpp/examples/sample_connections.cpp"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ReadSession::connection_sample"]
+symbol = "ReadSession.sampleConnections"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#sampleConnections(int)"
+example = "bindings/java/examples/BigipSampleConnections.java"
+test = "bindings/tests/test_connection_sample.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "LtmReader::pool_members"
+manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.pool_members"
+example = "crates/bigip-control/examples/pool_members.rs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "ManagedPool.named_members"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.named_members"
+example = "bindings/python/examples/pool_members.py"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool.Members"
+manual = "go-api/Pool.html#Members"
+example = "bindings/go/examples/pool-members/main.go"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool members"
+manual = "tcl-api/Pool.html#members"
+example = "bindings/tcl/examples/pool_members.tcl"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "BigIP::ManagedPool#members"
+manual = "ruby-api/BigIP/ManagedPool.html#method-i-members"
+example = "bindings/ruby/examples/pool_members.rb"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool.members"
+manual = "javascript-api/Pool.html#members"
+example = "bindings/js/examples/pool_members.mjs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "Pool.members"
+manual = "typescript-api/classes/Pool.html#members"
+example = "bindings/js/examples/pool_members.mts"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "ReadSession.poolMembers"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#poolMembers(java.lang.String)"
+example = "bindings/java/examples/BigipPoolMembers.java"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "bigip_session_pool_members"
+manual = "c-family-api/c_pool_members_example.html"
+example = "bindings/c/examples/pool_members.c"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "ReadSession::pool_members"
+manual = "c-family-api/cpp_pool_members_example.html"
+example = "bindings/cpp/examples/pool_members.cpp"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "LtmReader::pool_configuration"
+manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.pool_configuration"
+example = "crates/bigip-control/examples/pool_members.rs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolConfiguration"
+manual = "rustdoc/bigip_control/managed/ltm/struct.PoolConfiguration.html"
+example = "crates/bigip-control/examples/pool_members.rs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolConfiguration.members"
+manual = "rustdoc/bigip_control/managed/ltm/struct.PoolConfiguration.html#structfield.members"
+example = "crates/bigip-control/examples/pool_members.rs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolConfiguration.monitor_policy"
+manual = "rustdoc/bigip_control/managed/ltm/struct.PoolConfiguration.html#structfield.monitor_policy"
+example = "crates/bigip-control/examples/pool_members.rs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "ManagedPool.read_configuration"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.read_configuration"
+example = "bindings/python/examples/pool_members.py"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolConfiguration"
+manual = "python-api/api/f5orchestrator.adaptor.PoolConfiguration.html#f5orchestrator.adaptor.PoolConfiguration"
+example = "bindings/python/examples/pool_members.py"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolConfiguration.members"
+manual = "python-api/api/f5orchestrator.adaptor.PoolConfiguration.html#f5orchestrator.adaptor.PoolConfiguration.members"
+example = "bindings/python/examples/pool_members.py"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolConfiguration.monitor_policy"
+manual = "python-api/api/f5orchestrator.adaptor.PoolConfiguration.html#f5orchestrator.adaptor.PoolConfiguration.monitor_policy"
+example = "bindings/python/examples/pool_members.py"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "Pool.ReadConfiguration"
+manual = "go-api/Pool.html#ReadConfiguration"
+example = "bindings/go/examples/pool-members/main.go"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "go-api/PoolReadback.html"
+example = "bindings/go/examples/pool-members/main.go"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "Pool read_configuration"
+manual = "tcl-api/Pool.html#read_configuration"
+example = "bindings/tcl/examples/pool_members.tcl"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "tcl-api/PoolReadback.html"
+example = "bindings/tcl/examples/pool_members.tcl"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback members"
+manual = "tcl-api/PoolReadback.html#members"
+example = "bindings/tcl/examples/pool_members.tcl"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback monitor_policy"
+manual = "tcl-api/PoolReadback.html#monitor_policy"
+example = "bindings/tcl/examples/pool_members.tcl"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "BigIP::ManagedPool#read_configuration"
+manual = "ruby-api/BigIP/ManagedPool.html#method-i-read_configuration"
+example = "bindings/ruby/examples/pool_members.rb"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "BigIP::PoolReadback"
+manual = "ruby-api/BigIP/PoolReadback.html"
+example = "bindings/ruby/examples/pool_members.rb"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "Pool.readConfiguration"
+manual = "javascript-api/Pool.html#readConfiguration"
+example = "bindings/js/examples/pool_members.mjs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "javascript-api/PoolReadback.html"
+example = "bindings/js/examples/pool_members.mjs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "Pool.readConfiguration"
+manual = "typescript-api/classes/Pool.html#readconfiguration"
+example = "bindings/js/examples/pool_members.mts"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "typescript-api/classes/PoolReadback.html"
+example = "bindings/js/examples/pool_members.mts"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolConfiguration"]
+symbol = "Pool.readConfiguration"
+manual = "wasm-api/index.html#read-a-topology-snapshot"
+example = "bindings/wasm/examples/archive.mjs"
+test = "bindings/wasm/test/archive.mjs"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "BigIP::PoolReadback#members"
+manual = "ruby-api/BigIP/PoolReadback.html#attribute-i-members"
+example = "bindings/ruby/examples/pool_members.rb"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "BigIP::PoolReadback#monitor_policy"
+manual = "ruby-api/BigIP/PoolReadback.html#attribute-i-monitor_policy"
+example = "bindings/ruby/examples/pool_members.rb"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.members"
+manual = "javascript-api/PoolReadback.html#members"
+example = "bindings/js/examples/pool_members.mjs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.monitorPolicy"
+manual = "javascript-api/PoolReadback.html#monitorPolicy"
+example = "bindings/js/examples/pool_members.mjs"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.members"
+manual = "typescript-api/classes/PoolReadback.html#members"
+example = "bindings/js/examples/pool_members.mts"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.monitorPolicy"
+manual = "typescript-api/classes/PoolReadback.html#monitorpolicy"
+example = "bindings/js/examples/pool_members.mts"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolConfiguration"]
+symbol = "bigip_session_pool_configuration"
+manual = "c-family-api/c_pool_members_example.html"
+example = "bindings/c/examples/pool_members.c"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolConfiguration"]
+symbol = "ReadSession::pool_configuration"
+manual = "c-family-api/cpp_pool_members_example.html"
+example = "bindings/cpp/examples/pool_members.cpp"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
+symbol = "ReadSession.poolConfiguration"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#poolConfiguration(java.lang.String)"
+example = "bindings/java/examples/BigipPoolMembers.java"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "ReadSession.PoolReadback"
+manual = "java-api/org/tcllsp/bigip/ReadSession.PoolReadback.html"
+example = "bindings/java/examples/BigipPoolMembers.java"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "ReadSession.PoolReadback.members"
+manual = "java-api/org/tcllsp/bigip/ReadSession.PoolReadback.html#members()"
+example = "bindings/java/examples/BigipPoolMembers.java"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "ReadSession.PoolReadback.monitorPolicy"
+manual = "java-api/org/tcllsp/bigip/ReadSession.PoolReadback.html#monitorPolicy()"
+example = "bindings/java/examples/BigipPoolMembers.java"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.Members"
+manual = "go-api/PoolReadback.html#Members"
+example = "bindings/go/examples/pool-members/main.go"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.MonitorPolicy"
+manual = "go-api/PoolReadback.html#MonitorPolicy"
+example = "bindings/go/examples/pool-members/main.go"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "bigip_pool_members_at"
+manual = "c-family-api/c_pool_members_example.html#c_pool_result_members"
+example = "bindings/c/examples/pool_members.c"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "bigip_pool_monitor_policy and bigip_pool_monitor_at"
+manual = "c-family-api/c_pool_members_example.html#c_pool_result_policy"
+example = "bindings/c/examples/pool_members.c"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolMembers::entries"
+manual = "c-family-api/cpp_pool_members_example.html#cpp_pool_result_members"
+example = "bindings/cpp/examples/pool_members.cpp"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolMembers::monitor_policy"
+manual = "c-family-api/cpp_pool_members_example.html#cpp_pool_result_policy"
+example = "bindings/cpp/examples/pool_members.cpp"
+test = "bindings/tests/test_rest_pool_members.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.members"
+manual = "wasm-api/index.html#members-and-revision"
+example = "bindings/wasm/examples/archive.mjs"
+test = "bindings/wasm/test/archive.mjs"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.monitorPolicy"
+manual = "wasm-api/index.html#monitor-policy"
+example = "bindings/wasm/examples/archive.mjs"
+test = "bindings/wasm/test/archive.mjs"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "LtmReader::monitor_timing"
+manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.monitor_timing"
+example = "crates/bigip-control/examples/monitor_timing.rs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "rustdoc/bigip_control/managed/ltm/struct.MonitorTiming.html"
+example = "crates/bigip-control/examples/monitor_timing.rs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "rustdoc/bigip_control/managed/ltm/struct.MonitorTiming.html#structfield.interval"
+example = "crates/bigip-control/examples/monitor_timing.rs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "rustdoc/bigip_control/managed/ltm/struct.MonitorTiming.html#structfield.timeout"
+example = "crates/bigip-control/examples/monitor_timing.rs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "ManagedMonitor.read_timing"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedMonitor.html#f5orchestrator.adaptor.ManagedMonitor.read_timing"
+example = "bindings/python/examples/monitor_timing.py"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "python-api/api/f5orchestrator.adaptor.MonitorTiming.html"
+example = "bindings/python/examples/monitor_timing.py"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "python-api/api/f5orchestrator.adaptor.MonitorTiming.html#f5orchestrator.adaptor.MonitorTiming.interval"
+example = "bindings/python/examples/monitor_timing.py"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "python-api/api/f5orchestrator.adaptor.MonitorTiming.html#f5orchestrator.adaptor.MonitorTiming.timeout"
+example = "bindings/python/examples/monitor_timing.py"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "Monitor.ReadTiming"
+manual = "go-api/Monitor.html#ReadTiming"
+example = "bindings/go/examples/monitor-timing/main.go"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "go-api/MonitorTiming.html"
+example = "bindings/go/examples/monitor-timing/main.go"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.Interval"
+manual = "go-api/MonitorTiming.html#Interval"
+example = "bindings/go/examples/monitor-timing/main.go"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.Timeout"
+manual = "go-api/MonitorTiming.html#Timeout"
+example = "bindings/go/examples/monitor-timing/main.go"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "Monitor read_timing"
+manual = "tcl-api/Monitor.html#read_timing"
+example = "bindings/tcl/examples/monitor_timing.tcl"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "tcl-api/MonitorTiming.html"
+example = "bindings/tcl/examples/monitor_timing.tcl"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "tcl-api/MonitorTiming.html#interval"
+example = "bindings/tcl/examples/monitor_timing.tcl"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "tcl-api/MonitorTiming.html#timeout"
+example = "bindings/tcl/examples/monitor_timing.tcl"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "BigIP::ManagedMonitor#read_timing"
+manual = "ruby-api/BigIP/ManagedMonitor.html#method-i-read_timing"
+example = "bindings/ruby/examples/monitor_timing.rb"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "Monitor.readTiming"
+manual = "javascript-api/Monitor.html#readTiming"
+example = "bindings/js/examples/monitor_timing.mjs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "Monitor.readTiming"
+manual = "typescript-api/classes/Monitor.html#readtiming"
+example = "bindings/js/examples/monitor_timing.mts"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rust:managed::ltm::MonitorTiming", "rust:managed::ltm::MonitorTiming::interval", "rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "Monitor.readTiming"
+manual = "wasm-api/index.html#monitor-timing"
+example = "bindings/wasm/examples/archive.mjs"
+test = "bindings/wasm/test/archive.mjs"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "BigIP::MonitorTiming"
+manual = "ruby-api/BigIP/MonitorTiming.html"
+example = "bindings/ruby/examples/monitor_timing.rb"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "BigIP::MonitorTiming#interval"
+manual = "ruby-api/BigIP/MonitorTiming.html#attribute-i-interval"
+example = "bindings/ruby/examples/monitor_timing.rb"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "BigIP::MonitorTiming#timeout"
+manual = "ruby-api/BigIP/MonitorTiming.html#attribute-i-timeout"
+example = "bindings/ruby/examples/monitor_timing.rb"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "javascript-api/MonitorTiming.html"
+example = "bindings/js/examples/monitor_timing.mjs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "javascript-api/MonitorTiming.html#interval"
+example = "bindings/js/examples/monitor_timing.mjs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "javascript-api/MonitorTiming.html#timeout"
+example = "bindings/js/examples/monitor_timing.mjs"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "typescript-api/classes/MonitorTiming.html"
+example = "bindings/js/examples/monitor_timing.mts"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "typescript-api/classes/MonitorTiming.html#interval"
+example = "bindings/js/examples/monitor_timing.mts"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "typescript-api/classes/MonitorTiming.html#timeout"
+example = "bindings/js/examples/monitor_timing.mts"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "bigip_session_monitor_timing"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "bindings/c/examples/monitor_timing.c"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "bigip_monitor_timing"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "bindings/c/examples/monitor_timing.c"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "bigip_monitor_timing.interval"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "bindings/c/examples/monitor_timing.c"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "bigip_monitor_timing.timeout"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "bindings/c/examples/monitor_timing.c"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "ReadSession::monitor_timing"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "bindings/cpp/examples/monitor_timing.cpp"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "bindings/cpp/examples/monitor_timing.cpp"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "bindings/cpp/examples/monitor_timing.cpp"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "bindings/cpp/examples/monitor_timing.cpp"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "ReadSession.monitorTiming"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#monitorTiming(java.lang.String)"
+example = "bindings/java/examples/BigipMonitorTiming.java"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "ReadSession.MonitorTiming"
+manual = "java-api/org/tcllsp/bigip/ReadSession.MonitorTiming.html"
+example = "bindings/java/examples/BigipMonitorTiming.java"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "ReadSession.MonitorTiming.interval"
+manual = "java-api/org/tcllsp/bigip/ReadSession.MonitorTiming.html#interval()"
+example = "bindings/java/examples/BigipMonitorTiming.java"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "ReadSession.MonitorTiming.timeout"
+manual = "java-api/org/tcllsp/bigip/ReadSession.MonitorTiming.html#timeout()"
+example = "bindings/java/examples/BigipMonitorTiming.java"
+test = "bindings/tests/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "LtmReader::virtual_configuration"
+manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.virtual_configuration"
+example = "crates/bigip-control/examples/virtual_configuration.rs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualConfiguration"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html"
+example = "crates/bigip-control/examples/virtual_configuration.rs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualConfiguration.destination"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html#structfield.destination"
+example = "crates/bigip-control/examples/virtual_configuration.rs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualConfiguration.pool"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html#structfield.pool"
+example = "crates/bigip-control/examples/virtual_configuration.rs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualConfiguration.rules"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html#structfield.rules"
+example = "crates/bigip-control/examples/virtual_configuration.rs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "ManagedVirtualServer.read_configuration"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedVirtualServer.html#f5orchestrator.adaptor.ManagedVirtualServer.read_configuration"
+example = "bindings/python/examples/virtual_configuration.py"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualConfiguration"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html"
+example = "bindings/python/examples/virtual_configuration.py"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualConfiguration.destination"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html#f5orchestrator.adaptor.VirtualConfiguration.destination"
+example = "bindings/python/examples/virtual_configuration.py"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualConfiguration.pool"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html#f5orchestrator.adaptor.VirtualConfiguration.pool"
+example = "bindings/python/examples/virtual_configuration.py"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualConfiguration.rules"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html#f5orchestrator.adaptor.VirtualConfiguration.rules"
+example = "bindings/python/examples/virtual_configuration.py"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer.ReadConfiguration"
+manual = "go-api/VirtualServer.html#ReadConfiguration"
+example = "bindings/go/examples/virtual-configuration/main.go"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "go-api/VirtualReadback.html"
+example = "bindings/go/examples/virtual-configuration/main.go"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.Destination"
+manual = "go-api/VirtualReadback.html#Destination"
+example = "bindings/go/examples/virtual-configuration/main.go"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.Pool"
+manual = "go-api/VirtualReadback.html#Pool"
+example = "bindings/go/examples/virtual-configuration/main.go"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.Rules"
+manual = "go-api/VirtualReadback.html#Rules"
+example = "bindings/go/examples/virtual-configuration/main.go"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer read_configuration"
+manual = "tcl-api/VirtualServer.html#read_configuration"
+example = "bindings/tcl/examples/virtual_configuration.tcl"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "tcl-api/VirtualReadback.html"
+example = "bindings/tcl/examples/virtual_configuration.tcl"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.destination"
+manual = "tcl-api/VirtualReadback.html#destination"
+example = "bindings/tcl/examples/virtual_configuration.tcl"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.pool"
+manual = "tcl-api/VirtualReadback.html#pool"
+example = "bindings/tcl/examples/virtual_configuration.tcl"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.rules"
+manual = "tcl-api/VirtualReadback.html#rules"
+example = "bindings/tcl/examples/virtual_configuration.tcl"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer.readConfiguration"
+manual = "javascript-api/VirtualServer.html#readConfiguration"
+example = "bindings/js/examples/virtual_configuration.mjs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "javascript-api/VirtualReadback.html"
+example = "bindings/js/examples/virtual_configuration.mjs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.destination"
+manual = "javascript-api/VirtualReadback.html#destination"
+example = "bindings/js/examples/virtual_configuration.mjs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.pool"
+manual = "javascript-api/VirtualReadback.html#pool"
+example = "bindings/js/examples/virtual_configuration.mjs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.rules"
+manual = "javascript-api/VirtualReadback.html#rules"
+example = "bindings/js/examples/virtual_configuration.mjs"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer.readConfiguration"
+manual = "typescript-api/classes/VirtualServer.html#readconfiguration"
+example = "bindings/js/examples/virtual_configuration.mts"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "typescript-api/classes/VirtualReadback.html"
+example = "bindings/js/examples/virtual_configuration.mts"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.destination"
+manual = "typescript-api/classes/VirtualReadback.html#destination"
+example = "bindings/js/examples/virtual_configuration.mts"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.pool"
+manual = "typescript-api/classes/VirtualReadback.html#pool"
+example = "bindings/js/examples/virtual_configuration.mts"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.rules"
+manual = "typescript-api/classes/VirtualReadback.html#rules"
+example = "bindings/js/examples/virtual_configuration.mts"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "BigIP::ManagedVirtualServer#read_configuration"
+manual = "ruby-api/BigIP/ManagedVirtualServer.html#method-i-read_configuration"
+example = "bindings/ruby/examples/virtual_configuration.rb"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "BigIP::VirtualReadback"
+manual = "ruby-api/BigIP/VirtualReadback.html"
+example = "bindings/ruby/examples/virtual_configuration.rb"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "BigIP::VirtualReadback#destination"
+manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-destination"
+example = "bindings/ruby/examples/virtual_configuration.rb"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "BigIP::VirtualReadback#pool"
+manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-pool"
+example = "bindings/ruby/examples/virtual_configuration.rb"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "BigIP::VirtualReadback#rules"
+manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-rules"
+example = "bindings/ruby/examples/virtual_configuration.rb"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration", "rust:managed::ltm::VirtualConfiguration", "rust:managed::ltm::VirtualConfiguration::destination", "rust:managed::ltm::VirtualConfiguration::pool", "rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualServer.readConfiguration"
+manual = "wasm-api/index.html#virtual-server-configuration"
+example = "bindings/wasm/examples/archive.mjs"
+test = "bindings/wasm/test/archive.mjs"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "bigip_session_virtual_configuration"
+manual = "c-family-api/bigip_8h.html#virtual_configuration_c"
+example = "bindings/c/examples/virtual_configuration.c"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "bigip_virtual_configuration"
+manual = "c-family-api/structbigip__virtual__configuration.html"
+example = "bindings/c/examples/virtual_configuration.c"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "bigip_virtual_configuration.destination"
+manual = "c-family-api/structbigip__virtual__configuration.html#virtual_destination_c"
+example = "bindings/c/examples/virtual_configuration.c"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "bigip_virtual_configuration.pool"
+manual = "c-family-api/structbigip__virtual__configuration.html#virtual_pool_c"
+example = "bindings/c/examples/virtual_configuration.c"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "bigip_virtual_read_rule_at"
+manual = "c-family-api/bigip_8h.html#virtual_rules_c"
+example = "bindings/c/examples/virtual_configuration.c"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "bigip::ReadSession::virtual_configuration"
+manual = "c-family-api/classbigip_1_1ReadSession.html#virtual_configuration_cpp"
+example = "bindings/cpp/examples/virtual_configuration.cpp"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "bigip::VirtualConfiguration"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html"
+example = "bindings/cpp/examples/virtual_configuration.cpp"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "bigip::VirtualConfiguration::destination"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_destination_cpp"
+example = "bindings/cpp/examples/virtual_configuration.cpp"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "bigip::VirtualConfiguration::pool"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_pool_cpp"
+example = "bindings/cpp/examples/virtual_configuration.cpp"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "bigip::VirtualConfiguration::rules"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_rules_cpp"
+example = "bindings/cpp/examples/virtual_configuration.cpp"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "ReadSession.virtualConfiguration"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#virtualConfiguration(java.lang.String)"
+example = "bindings/java/examples/BigipVirtualConfiguration.java"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "ReadSession.VirtualReadback"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html"
+example = "bindings/java/examples/BigipVirtualConfiguration.java"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "ReadSession.VirtualReadback.destination"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html#destination()"
+example = "bindings/java/examples/BigipVirtualConfiguration.java"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "ReadSession.VirtualReadback.pool"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html#pool()"
+example = "bindings/java/examples/BigipVirtualConfiguration.java"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "ReadSession.VirtualReadback.rules"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html#rules()"
+example = "bindings/java/examples/BigipVirtualConfiguration.java"
+test = "bindings/tests/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "ReadConnection::Rest::tmsh"
+manual = "rustdoc/bigip_control/managed/enum.ReadConnection.html#variant.Rest.field.tmsh"
+example = "crates/bigip-control/examples/tmsh_topology.rs"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TMSHOverREST"
+manual = "go-api/ReadDriver.html#TMSHOverREST"
+example = "bindings/go/examples/virtual-configuration/main.go"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TMSH"
+manual = "python-api/api/f5orchestrator.drivers.TMSH.html#f5orchestrator.drivers.TMSH"
+example = "bindings/python/examples/virtual_configuration.py"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TMSH rest"
+manual = "tcl-api/TMSH.html"
+example = "bindings/tcl/examples/virtual_configuration.tcl"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TmshDriver.overREST"
+manual = "javascript-api/TmshDriver.html#.overREST"
+example = "bindings/js/examples/tmsh.mjs"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "TmshDriver.overREST"
+manual = "typescript-api/classes/TmshDriver.html#overrest"
+example = "bindings/js/examples/tmsh.mts"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "BigIP::RestDriver#tmsh"
+manual = "ruby-api/BigIP/RestDriver.html#method-i-tmsh"
+example = "bindings/ruby/examples/tmsh.rb"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "bigip_session_open_tmsh_rest"
+manual = "c-family-api/bigip_8h.html#tmsh_over_https_c"
+example = "bindings/c/examples/tmsh.c"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "bigip::ReadSession::tmsh_over_rest"
+manual = "c-family-api/classbigip_1_1ReadSession.html#tmsh_over_https_cpp"
+example = "bindings/cpp/examples/tmsh.cpp"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ReadConnection::Rest::tmsh"]
+symbol = "ReadSession.openTmshOverRest"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openTmshOverRest(java.lang.String,java.lang.String,java.lang.String,int,boolean)"
+example = "bindings/java/examples/BigipTmsh.java"
+test = "bindings/tests/test_tmsh_https.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:GET /mgmt/tm/ltm/virtual", "rust:managed::ReadSession::inspect_endpoint"]
+symbol = "ReadSession::inspect_endpoint (GET)"
+manual = "reference/rust/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#rust"
+example = "crates/bigip-control/examples/inspect_rest.rs"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "InspectMethod::Head"
+manual = "rustdoc/bigip_control/routes/enum.InspectMethod.html#variant.Head"
+example = "crates/bigip-control/examples/inspect_rest.rs"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "ReadSession::inspect_endpoint (OPTIONS)"
+manual = "reference/rust/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#rust"
+example = "crates/bigip-control/examples/inspect_rest.rs"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession::inspect_endpoint (OPTIONS)"
+manual = "reference/rust/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#rust"
+example = "crates/bigip-control/examples/inspect_rest.rs"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "Route.head"
+manual = "javascript-api/Route.html#head"
+example = "bindings/js/examples/inspect_rest.mjs"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "Route.head"
+manual = "typescript-api/classes/Route.html#head"
+example = "bindings/js/examples/inspect_rest.mts"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "BigIP::RestRoute#head"
+manual = "ruby-api/BigIP/RestRoute.html#method-i-head"
+example = "bindings/ruby/examples/inspect_rest.rb"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "bigip_session_inspect_rest (HEAD)"
+manual = "c-family-api/bigip_8h.html#inspect_rest_c"
+example = "bindings/c/examples/inspect_rest.c"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "bigip::ReadSession::inspect (HEAD)"
+manual = "c-family-api/classbigip_1_1ReadSession.html#inspect_rest_cpp"
+example = "bindings/cpp/examples/inspect_rest.cpp"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "java"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "ReadSession.inspect (HEAD)"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#inspect(org.tcllsp.bigip.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)"
+example = "bindings/java/examples/BigipInspectRest.java"
+test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["operation:estate_preview_drivers"]
+symbol = "bigip_estate_preview_readers"
+manual = "c-family-api/bigip_8h.html#estate_preview_readers_c"
+example = "bindings/c/examples/estate_readers.c"
+test = "bindings/tests/test_estate_readers.py"
+scenario = "multi-device"
+site_diagram = ["bindings/c/examples/estate-readers.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_preview_drivers"]
+symbol = "bigip::preview_readers"
+manual = "c-family-api/namespacebigip.html#estate_preview_readers_cpp"
+example = "bindings/cpp/examples/estate_readers.cpp"
+test = "bindings/tests/test_estate_readers.py"
+scenario = "multi-device"
+site_diagram = ["bindings/cpp/examples/estate-readers.svg"]
+
+[[proof]]
+language = "java"
+items = ["operation:estate_preview_drivers"]
+symbol = "Estate.preview"
+manual = "java-api/org/tcllsp/bigip/Estate.html#preview(java.nio.file.Path,java.util.Map)"
+example = "bindings/java/examples/BigipEstateReaders.java"
+test = "bindings/tests/test_estate_readers.py"
+scenario = "multi-device"
+site_diagram = ["bindings/java/examples/estate-readers.svg"]

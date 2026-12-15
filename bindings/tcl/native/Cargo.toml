@@ -1,0 +1,18 @@
+[package]
+name = "bigip-control-tcl"
+description = "C ABI for the native BIG-IP Tcl extension"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+serde_json = "1"
+bigip-control = { path = "../../../crates/bigip-control", features = ["ssh"] }
+
+[lints.clippy]
+pedantic = "warn"

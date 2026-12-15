@@ -1,12 +1,23 @@
-# BIG-IP Rust management libraries
+# BIG-IP control libraries
 
-- `tcl-bigip-rest` provides the native iControl REST transport and v21 route
-  catalog, managed reads, tmsh adapters, connection statistics, profiling,
-  object lifecycle, estate transactions and application rollout planning.
-  The `ssh` feature adds the native SSH and SFTP carrier.
-The configuration model and UCS, SCF and QKView input libraries come from
-[bigip-conf-rs](https://github.com/bitwisecook/bigip-conf-rs).
-Run `bash scripts/dev/sync-bigip-conf-rs.sh` to prepare its pinned sibling
+`bigip-control` is a Rust library for reading BIG-IP devices and planning
+changes to them. It provides the native iControl REST transport and v21 route
+catalogue, managed reads, tmsh adapters, connection statistics, profiling,
+linked objects and drafts, estate transactions and application rollout planning.
+The `ssh` feature adds the native SSH and SFTP carrier.
+
+| Folder | Contents |
+| --- | --- |
+| [`crates`](crates) | Rust packages. Import `bigip-control`. |
+| [`bindings`](bindings/README.md) | Wrappers for C, C++, Go, Java, JavaScript, TypeScript, Python, Ruby, Tcl and WebAssembly. Each has its own source, tests, examples and manual. |
+| [`catalogue`](catalogue/README.md) | Endpoint and field data that generates code and manuals |
+| [`fixtures`](fixtures/README.md) | Test data used by every language |
+| [`docs`](docs/guides/README.md) | Guides and [design](docs/design/workspace.md) |
+| [`tools`](tools) | Packaging and manual builders |
+
+The object model, the configuration parser and the UCS, SCF and QKView reader
+come from [bigip-conf-tree-rs](https://github.com/bitwisecook/bigip-conf-tree-rs).
+Run `bash tools/sync-bigip-conf-tree-rs.sh` to prepare its pinned sibling
 checkout. [tcl-lsp](https://github.com/bitwisecook/tcl-lsp) provides the
 compiler used by the profiler and the Tcl primitives used by the parser.
 
@@ -35,8 +46,8 @@ to your known-hosts file. For iControl REST, use an account authorised for
 `/mgmt/tm/util/bash`.
 
 ```sh
-BIGIP_TMSH_TRANSPORT=ssh cargo run -p tcl-bigip-rest --features ssh --example tmsh_topology -- /Common/checkout
-BIGIP_TMSH_TRANSPORT=rest cargo run -p tcl-bigip-rest --example tmsh_topology -- /Common/checkout
+BIGIP_TMSH_TRANSPORT=ssh cargo run -p bigip-control --features ssh --example tmsh_topology -- /Common/checkout
+BIGIP_TMSH_TRANSPORT=rest cargo run -p bigip-control --example tmsh_topology -- /Common/checkout
 ```
 
 The libraries in this repository use the [MIT licence](LICENSE). The
@@ -51,5 +62,5 @@ supported packages on your laptop, or `make bundle-all` to require every
 package. Run `make docs` to render the manuals locally.
 
 [Build and install packages](docs/build-wrappers.md) ·
-[Language wrappers and manuals](wrapper/README.md) ·
+[Language wrappers and manuals](bindings/README.md) ·
 [GitHub Actions downloads](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)

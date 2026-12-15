@@ -2,7 +2,7 @@
 
 [API conventions](README.md) · [Observations](adapter.md) · [Intent and planning](intent.md) · [Recovery](../reconciliation.md#step-and-rollout-semantics)
 
-An agent can audit a device for months without a deployment. The `audit` package depends only on `model`. A read-only process can compare supplied projections and observations with no broker, controller, device credentials, desired-state store or execution journal. Collection can run beside the appliance. Comparison can run there or on a separate fleet of workers. A report-only installation needs no mutation components.
+An agent can audit a device for months without a deployment. The `bigip-audit` package depends only on `bigip-model`. A read-only process can compare supplied projections and observations with no broker, controller, device credentials, desired-state store or execution journal. Collection can run beside the appliance. Comparison can run there or on a separate fleet of workers. A report-only installation needs no mutation components.
 
 ```mermaid
 flowchart LR

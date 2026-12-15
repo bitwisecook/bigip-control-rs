@@ -216,7 +216,7 @@ A valid result does not make every order safe. Suppose that two pools swap names
 | An object whose name is built from another, such as a pool member | Copy it when the other is copied |
 | Two copies cannot exist, because of such a value | Use a native move, or block until there is a maintenance step. This applies to every virtual and node. |
 
-One function in [`model`](workspace.md#target-directories-and-dependency-direction) works out this order for a single authority. A script and the estate planner both call it, so they cannot give different orders. The same draft always gives the same steps.
+One function in [`bigip-model`](workspace.md#target-directories-and-dependency-direction) works out this order for a single authority. A script and the estate planner both call it, so they cannot give different orders. The same draft always gives the same steps.
 
 ## Memory and lifetimes
 
@@ -419,12 +419,12 @@ The first slice reads virtual servers, pools, members, nodes and iRules, follows
 |---|---|
 | Views, drafts, references and links | `bigip-object` in `bigip-conf-tree-rs` |
 | Reading configuration text into a view | `bigip_conf_tree::objects` |
-| LTM link rules, REST replies and the order of steps | `rust/model` |
-| Loading from a device or an archive | `tcl_bigip_rest::load` |
+| LTM link rules, REST replies and the order of steps | `crates/bigip-model` |
+| Loading from a device or an archive | `bigip_control::load` |
 | Python | `f5orchestrator.objects`, `f5orchestrator.ltm` and `Adaptor.load` |
 | Go | `Adaptor.Load`, `View`, `Draft` and the `Ltm` types |
 
-The same example runs in each language: [Python](../../wrapper/examples/python_objects.py), [Go](../../wrapper/examples/go/objects/main.go) and [Rust](../../rust/tcl-bigip-rest/examples/objects.rs). `scripts/dev/test_objects.py` runs one of them on text and over HTTPS, and compares what it prints with one expected result. The order of steps is tested with random drafts on a simulated device.
+The same example runs in each language: [Python](../../bindings/python/examples/objects.py), [Go](../../bindings/go/examples/objects/main.go) and [Rust](../../crates/bigip-control/examples/objects.rs). `bindings/tests/test_objects.py` runs one of them on text and over HTTPS, and compares what it prints with one expected result. The order of steps is tested with random drafts on a simulated device.
 
 ### How a wrapper calls the model
 

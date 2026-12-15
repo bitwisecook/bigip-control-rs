@@ -1,0 +1,38 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+import { readFileSync } from "node:fs";
+import { BindingError, invoke, type ReplayInput } from "../index.mjs";
+
+type Request =
+  | { operation: "monitor_policy"; input: string }
+  | { operation: "estate_preview"; input: object }
+  | { operation: "application_plan"; input: object }
+  | { operation: "profile_replay"; input: ReplayInput }
+  | { operation: "profile_disassemble"; input: string };
+
+function dispatch(request: Request) {
+  switch (request.operation) {
+    case "monitor_policy":
+      return invoke(request.operation, request.input);
+    case "estate_preview":
+      return invoke(request.operation, request.input);
+    case "application_plan":
+      return invoke(request.operation, request.input);
+    case "profile_replay":
+      return invoke(request.operation, request.input);
+    case "profile_disassemble":
+      return invoke(request.operation, request.input);
+  }
+}
+
+for (const path of process.argv.slice(2)) {
+  // This cast is for files made by prepare.py. Validate external JSON before using it as Request.
+  const request = JSON.parse(readFileSync(path, "utf8")) as Request;
+  try {
+    console.log(JSON.stringify({ version: 1, result: dispatch(request) }));
+  } catch (error) {
+    if (!(error instanceof BindingError)) throw error;
+    console.log(JSON.stringify({ version: 1, error: { code: error.code, message: error.message } }));
+  }
+}

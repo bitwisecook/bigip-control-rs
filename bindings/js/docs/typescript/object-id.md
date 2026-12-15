@@ -1,0 +1,42 @@
+# ObjectId
+
+[TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
+
+Managed identity independent of the native REST or tmsh spelling.
+
+```ts
+export interface ObjectId {
+  authority: string;
+  partition: string;
+  kind: ObjectKind;
+  name: string;
+}
+```
+
+## authority
+
+```ts
+authority: string;
+```
+
+## partition
+
+```ts
+partition: string;
+```
+
+## kind
+
+```ts
+kind: ObjectKind;
+```
+
+## name
+
+```ts
+name: string;
+```
+
+## Usage
+
+Read these fields as a tuple. For example, a pool can have authority `east`, partition `Common`, kind `pool` and name `/Common/checkout-backend`.

@@ -1,0 +1,93 @@
+# SPDX-License-Identifier: MIT
+
+[checkout]
+topology = "checkout-rehearsal.json"
+nodes = [
+  ["preflight", "Check fixture before changes"],
+  ["east", "East LTM · monitor, pool, listener"],
+  ["dns", "DNS authority · member, pool, Wide IP"],
+  ["verify", "Verify readback"],
+  ["rollback", "Compensate DNS, then LTM"],
+]
+edges = [
+  ["preflight", "east", "ready"],
+  ["east", "dns", "LTM ready"],
+  ["dns", "verify", "publication accepted"],
+  ["dns", "rollback", "publication rejected"],
+]
+[checkout.examples.javascript]
+caption = "JavaScript · estate.check(), estate.deploy(), estate.rehearse()"
+image = "bindings/js/examples/javascript-estate.svg"
+[checkout.examples.typescript]
+caption = "TypeScript · Estate, DeploymentOutcome and compensation receipts"
+image = "bindings/js/examples/typescript-estate.svg"
+[checkout.examples.python]
+caption = "Python · check_deployment(), deploy() and reverse-order compensation"
+image = "bindings/python/examples/estate.svg"
+[checkout.examples.go]
+caption = "Go · Estate.Check(), Estate.Deploy() and compensation receipts"
+image = "bindings/go/examples/estate.svg"
+[checkout.examples.tcl]
+caption = "Tcl · check_deployment and deploy on an Estate with a FixtureBackend"
+image = "bindings/tcl/examples/estate.svg"
+[checkout.examples.ruby]
+caption = "Ruby · EstateFixture#check, #deploy and #rehearse"
+image = "bindings/ruby/examples/estate.svg"
+
+
+[checkout.examples.wasm]
+caption = "Browser · BrowserEstate.check, deploy and rehearse"
+image = "bindings/wasm/examples/estate.svg"
+
+[checkout.examples.c]
+caption = "C · bigip_fixture_preflight, bigip_fixture_rehearse and write receipts"
+image = "bindings/c/examples/estate.svg"
+[checkout.examples.cpp]
+caption = "C++ · bigip::fixture_preflight, bigip::fixture_rehearse and FixtureOutcome"
+image = "bindings/cpp/examples/estate.svg"
+
+[checkout.examples.java]
+caption = "Java · Estate.preflight, Estate.rehearse and Outcome receipts"
+image = "bindings/java/examples/estate.svg"
+
+[checkout_canary]
+topology = "checkout-two-site-release.json"
+manifest_key = "topology"
+nodes = [
+  ["blue", "Blue serves both sites"],
+  ["east", "East LTM · 500 bp green"],
+  ["west", "West LTM · 0 bp green"],
+  ["dns", "DNS authority · publication stays in service"],
+  ["promote", "Promotion · 10,000 bp green at both sites"],
+]
+edges = [
+  ["blue", "east", "canary stage"],
+  ["blue", "west", "canary stage"],
+  ["east", "dns", "east allocation"],
+  ["west", "dns", "west allocation"],
+  ["dns", "promote", "next planned stage"],
+]
+[checkout_canary.examples.go]
+caption = "Go · Client.PlanApplication, ApplicationPlan.Stages and Allocation.After"
+image = "bindings/go/examples/canary.svg"
+[checkout_canary.examples.python]
+caption = "Python · application.plan(), ReleasePlan.stages and TrafficAllocation.after"
+image = "bindings/python/examples/canary.svg"
+[checkout_canary.examples.tcl]
+caption = "Tcl · Application plan, ReleaseStage allocations and WeightedTarget basis_points"
+image = "bindings/tcl/examples/canary.svg"
+[checkout_canary.examples.ruby]
+caption = "Ruby · Client#plan_release, ReleasePlan#stages and TrafficAllocation#after"
+image = "bindings/ruby/examples/canary.svg"
+[checkout_canary.examples.c]
+caption = "C · bigip_plan_release and release allocation accessors"
+image = "bindings/c/examples/canary.svg"
+[checkout_canary.examples.cpp]
+caption = "C++ · bigip::plan_release, ReleasePlan and TrafficAllocation"
+image = "bindings/cpp/examples/canary.svg"
+[checkout_canary.examples.java]
+caption = "Java · Application.plan, ReleasePlan.stages and TrafficAllocation.after"
+image = "bindings/java/examples/canary.svg"
+[checkout_canary.examples.wasm]
+caption = "Browser · BrowserClient.planRelease and site allocations"
+image = "bindings/wasm/examples/canary.svg"

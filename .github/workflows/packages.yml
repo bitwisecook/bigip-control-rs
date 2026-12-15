@@ -77,8 +77,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y clang
           fi
-          bash scripts/dev/install-tcl-ci.sh
-          version=$(python -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("wrapper/wasm/Cargo.lock","rb"))["package"] if p["name"] == "wasm-bindgen"))')
+          bash tools/install-tcl-ci.sh
+          version=$(python -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("bindings/wasm/Cargo.lock","rb"))["package"] if p["name"] == "wasm-bindgen"))')
           tools="$RUNNER_TEMP/wasm-bindgen"
           mkdir -p "$tools"
           name="wasm-bindgen-$version-$WASM_BINDGEN_HOST"
@@ -93,7 +93,7 @@ jobs:
       - name: Build and verify the installable packages
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
-            test "$GITHUB_REF_NAME" = "v$(python scripts/dev/package-wrappers.py --version)"
+            test "$GITHUB_REF_NAME" = "v$(python tools/package-wrappers.py --version)"
           fi
           make tools bundle-all
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -141,9 +141,9 @@ jobs:
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
           python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
           make setup
-          maturin develop --locked --manifest-path wrapper/python/Cargo.toml
+          maturin develop --locked --manifest-path bindings/python/Cargo.toml
           make docs-native SOURCE_REF="$GITHUB_SHA"
-          tar -czf "dist/bigip-control-manuals-$(python3 scripts/dev/package-wrappers.py --version).tar.gz" -C dist/pages .
+          tar -czf "dist/bigip-control-manuals-$(python3 tools/package-wrappers.py --version).tar.gz" -C dist/pages .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: bigip-control-manuals

@@ -1,0 +1,312 @@
+/**
+ * @page cpp_binding BIG-IP C++ binding
+ *
+ * Build bigip.o with a C11 compiler as described in the C manual.
+ * Include cpp/bigip.hpp and link bigip.o into your POSIX C++17 application.
+ * Put bigip-control-bridge on PATH or supply its path as the second argument.
+ *
+ * @code{.cpp}
+ * #include "cpp/bigip.hpp"
+ * #include <iostream>
+ *
+ * int main() {
+ *     const auto response = bigip::invoke(
+ *         R"({"version":1,"operation":"monitor_policy","input":"/Common/tcp"})");
+ *     std::cout << response << '\n';
+ * }
+ * @endcode
+ *
+ * bigip::invoke returns an owned std::string containing the JSON envelope.
+ * Use your JSON library to inspect the result or operation error. A transport
+ * failure throws std::runtime_error. An embedded NUL throws std::invalid_argument.
+ *
+ * Run doxygen c/Doxyfile from the binding directory to generate this manual.
+ * See @ref cpp_endpoint_example, @ref cpp_archive_example and @ref cpp_tmsh_example for the native typed API.
+ * See @ref cpp_rest_example for HTTP inspection and @ref cpp_rest_target_example to preview a route.
+ */
+
+/**
+ * @page cpp_endpoint_example Parse a BIG-IP destination in C++
+ *
+ * Extract the C/C++ SDK and save the program below as endpoint.cpp.
+ * From the SDK directory, compile and run it with
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude endpoint.cpp lib/libbigip-control.a -lpthread -ldl -lm -o endpoint
+ * ./endpoint '/Common/apps/[2001:db8::1%0]:any'
+ * @endcode
+ *
+ * bigip::parse_endpoint returns a bigip::Endpoint with owned values.
+ * The address is a variant of IPv4 bytes, IPv6 bytes and an FQDN string.
+ * The optional folder, route domain and port are independent.
+ *
+ * @include endpoint.cpp
+ */
+
+/**
+ * @page cpp_archive_example Read a topology snapshot in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as archive.cpp.
+ * Compile and pass the sample SCF.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude archive.cpp lib/libbigip-control.a -lpthread -ldl -lm -o archive
+ * ./archive scf /path/to/archive-objects.scf
+ * @endcode
+ *
+ * bigip::Archive owns the snapshot reader. Its projection values retain
+ * their storage independently of the archive and read result. Unknown
+ * fields are represented by std::nullopt. The same program accepts
+ * ucs and qkview snapshots.
+ *
+ * @include archive.cpp
+ */
+
+/**
+ * @page cpp_tmsh_example Read managed objects over SSH in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as tmsh.cpp.
+ * Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS
+ * to your connection settings and OpenSSH known-hosts file.
+ * Set BIGIP_SSH_PORT to use a custom port.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude tmsh.cpp lib/libbigip-control.a -lpthread -ldl -lm -o tmsh
+ * ./tmsh /Common/checkout
+ * @endcode
+ *
+ * The program uses bigip::ReadSession::read() to follow a virtual server to
+ * its iRules, default pool, named members and TCP monitors. The native
+ * endpoint parser exposes the listener address, route domain and port.
+ * The session, read and projection objects manage their storage through RAII.
+ * Use bigip::ObjectRead::state() to inspect availability.
+ *
+ * Set BIGIP_TMSH_TRANSPORT=rest to use bigip::ReadSession::tmsh_over_rest() with the
+ * same management credentials. Set BIGIP_REST_PORT for a port other than 443.
+ * @code{.sh}
+ * BIGIP_TMSH_TRANSPORT=rest ./cpp_tmsh /Common/checkout
+ * @endcode
+ *
+ * @include tmsh.cpp
+ */
+
+/**
+ * @page cpp_rest_example Inspect iControl REST routes in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as rest.cpp.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD to your connection
+ * settings. Use BIGIP_REST_PORT for a custom HTTPS port.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rest.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rest
+ * ./rest /Common/checkout
+ * @endcode
+ *
+ * The example uses GET, HEAD and OPTIONS on the virtual-server collection
+ * and on one instance. Pass an unescaped, partition-qualified object name.
+ * Each response retains the HTTP status, repeated header entries and bytes.
+ *
+ * See @ref cpp_inspect_rest_example for a program that accepts any
+ * catalogue route and its resource keys as arguments.
+ *
+ * @include rest.cpp
+ */
+
+/**
+ * @page cpp_rest_target_example Preview a REST request target in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as rest_target.cpp.
+ * The program binds the pool and member keys and query values without
+ * an appliance connection. Pass an optional qualified pool path.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rest_target.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rest-target
+ * ./rest-target /Common/app/pool
+ * @endcode
+ *
+ * @include rest_target.cpp
+ */
+
+/**
+ * @page cpp_rule_timing_example Decode a saved timing response in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as rule_timing.cpp.
+ * Supply the rule path and original stats JSON. The returned RuleTiming
+ * owns its event rows, with std::optional for each unsigned counter.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rule_timing.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rule-timing
+ * ./rule-timing /Common/checkout rule-timing.json
+ * @endcode
+ *
+ * @include rule_timing.cpp
+ */
+
+/**
+ * @page cpp_sample_timing_example Sample timing from a connected rule in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as sample_timing.cpp.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * BIGIP_REST_PORT defaults to 443. Supply the qualified path of a rule with
+ * timing enabled. The program prints the verified member, the API warning
+ * if present and the event counters. A denied read or device change fails
+ * before printing measurements.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude sample_timing.cpp lib/libbigip-control.a -lpthread -ldl -lm -o sample-timing
+ * ./sample-timing /Common/checkout
+ * @endcode
+ *
+ * @include sample_timing.cpp
+ */
+
+/**
+ * @page cpp_sample_connections_example Sample a connection table in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as sample_connections.cpp.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * BIGIP_REST_PORT defaults to 443. Pass the client-facing listener port.
+ * The sample owns the verified appliance identity and counters after the
+ * session closes. The two sets of counters are relative to the appliance.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude sample_connections.cpp lib/libbigip-control.a -lpthread -ldl -lm -o sample-connections
+ * ./sample-connections 19960
+ * @endcode
+ *
+ * @include sample_connections.cpp
+ */
+
+/**
+ * @page cpp_pool_members_example Read a pool's configured members in C++
+ *
+ * Extract the SDK for your platform and save the complete program as
+ * `pool_members.cpp`. Compile it on Linux from the SDK root.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -I. pool_members.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_pool_members
+ * ./cpp_pool_members /Tenant/Apps/backend
+ * @endcode
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
+ * bigip::ReadSession::pool_members() returns a state and an owned vector.
+ * Each member has an optional endpoint with binary IP address bytes,
+ * route domain and port. The result can outlive the session.
+ *
+ * @section cpp_pool_result_members Members and revision
+ * The result owns the entries and any observation revision. Unresolved
+ * members retain their names and have no endpoint.
+ *
+ * @section cpp_pool_result_policy Monitor policy
+ * Pass `--with-monitor` to call bigip::ReadSession::pool_configuration().
+ * The result carries an owned monitor policy with an optional quorum
+ * and qualified monitor paths when the configuration is established.
+ * A pool change during paging leaves the result unknown.
+ *
+ * @include pool_members.cpp
+ */
+
+/**
+ * @page cpp_monitor_timing_example Read TCP monitor timing in C++
+ *
+ * Extract the SDK for your platform and save the complete program as
+ * `monitor_timing.cpp`. Compile it on Linux from the SDK root.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -I. monitor_timing.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_monitor_timing
+ * ./cpp_monitor_timing /Common/tcp-check
+ * @endcode
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
+ * bigip::ReadSession::monitor_timing() returns an owned MonitorRead.
+ * Check the read state and revision before accessing its optional timing.
+ * The interval and timeout are unsigned 64-bit seconds.
+ *
+ * @include monitor_timing.cpp
+ */
+
+/**
+ * @page cpp_virtual_configuration_example Read a virtual server's configuration
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * From the extracted Unix SDK, build and run the complete example.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude virtual_configuration.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_virtual_configuration
+ * ./cpp_virtual_configuration /Common/frontend
+ * @endcode
+ *
+ * The result retains a typed listener, optional pool and ordered rule paths
+ * from one observation. A missing required field makes the read unavailable.
+ * Append --tmsh to read through tmsh over the same HTTPS connection.
+ *
+ * @include virtual_configuration.cpp
+ */
+
+/**
+ * @page cpp_inspect_rest_example Inspect a catalogue route from the command line
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * From the extracted Unix SDK, save the example and run it as follows.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude inspect_rest.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_inspect_rest
+ * ./cpp_inspect_rest GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+ * @endcode
+ *
+ * Append query arguments as NAME=VALUE pairs after --.
+ * @include inspect_rest.cpp
+ */
+
+/**
+ * @page cpp_rollout_example Plan a two-site canary in C++
+ *
+ * Extract the C/C++ SDK. Save the program below as rollout.cpp
+ * and supply the checkout-two-site-release.json fixture.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rollout.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rollout
+ * ./rollout /path/to/checkout-two-site-release.json
+ * @endcode
+ * @htmlonly
+ * <img src="../bindings/cpp/examples/canary.svg" alt="C++ plans an east canary followed by promotion at both sites.">
+ * @endhtmlonly
+ * @include rollout.cpp
+ */
+
+/**
+ * @page cpp_estate_example Rehearse an estate transaction in C++
+ *
+ * Extract the C/C++ SDK. Save the program below as estate.cpp
+ * and supply the checkout-rehearsal.json fixture.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude estate.cpp lib/libbigip-control.a -lpthread -ldl -lm -o estate
+ * ./estate --preview /path/to/checkout-rehearsal.json
+ * ./estate /path/to/checkout-rehearsal.json
+ * @endcode
+ *
+ * To rehearse rollback, copy the fixture and set its reject field to its
+ * manifest.publication identity. The fixture refuses DNS publication and
+ * the coordinator restores the earlier changes in reverse order.
+ * @htmlonly
+ * <img src="../bindings/cpp/examples/estate.svg" alt="C++ rehearses LTM changes and compensates them when DNS publication is refused.">
+ * @endhtmlonly
+ * @include estate.cpp
+ */
+
+/**
+ * @page cpp_estate_readers_example Preview an estate from open C++ readers
+ *
+ * Extract the C/C++ SDK. Save the program below as estate_readers.cpp and download
+ * <a href="../fixtures/estate/checkout-rehearsal.json">checkout-rehearsal.json</a>
+ * and <a href="../fixtures/estate/checkout.scf">checkout.scf</a>.
+ * @code{.sh}
+ * jq '.manifest' checkout-rehearsal.json > checkout-manifest.json
+ * c++ -std=c++17 -Iinclude estate_readers.cpp lib/libbigip-control.a -lpthread -ldl -lm -o estate-readers
+ * ./estate-readers checkout-manifest.json checkout.scf
+ * @endcode
+ *
+ * The SCF supplies the east authority. The DNS authority has no reader in
+ * this example, so the preview blocks publication and lists the missing
+ * observations. The same call accepts an open REST or tmsh session for
+ * either authority.
+ * @htmlonly
+ * <img src="../bindings/cpp/examples/estate-readers.svg" alt="C++ previews the east configuration from SCF, then blocks DNS publication because no DNS reader was supplied.">
+ * @endhtmlonly
+ * @include estate_readers.cpp
+ */

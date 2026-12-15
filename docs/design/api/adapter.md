@@ -2,7 +2,7 @@
 
 [Public API conventions](README.md) · [Device contracts](../workspace.md#driver-and-transport-contracts) · [Packs](../application-schema.md#module-packs)
 
-The `adapter` package exposes one bound `Appliance`. It is useful in a script, an inventory collector, a controller or a worker. It needs no deployment key, role, topology, release, queue or journal to read, compare and prepare a change. The caller supplies an authority identity and a reader. A convenience constructor in the facade assembles a reader from a connection profile and installed packs. An archive can use a caller-assigned offline authority with explicit provenance.
+The `bigip-adapter` package exposes one bound `Appliance`. It is useful in a script, an inventory collector, a controller or a worker. It needs no deployment key, role, topology, release, queue or journal to read, compare and prepare a change. The caller supplies an authority identity and a reader. A convenience constructor in the facade assembles a reader from a connection profile and installed packs. An archive can use a caller-assigned offline authority with explicit provenance.
 
 ## One pool without an estate
 
@@ -72,7 +72,7 @@ if checked.ready:
 | `status(handle)` / `resume(handle, budget)` | Inspect the recorded outcome or progress bounded work using the [worker contract](runtime.md#worker-backend-operations). A timeout leaves the handle usable. |
 | `restore(handle, approval)` | Recheck ownership and the verified effect before requesting a compensating operation with its own attempt identity. |
 
-The local `execution` package wraps a single bounded change using `model` validation, a supplied ownership policy and the same durable admission and worker checks. It accepts only self-contained operations whose complete impact can be established within that scope. A host can supply these checks through an external executor. No application document, release strategy or fleet inventory is mandatory. Require enough evidence to establish the actual impact. If this edit also needs peer programming, traffic gates or broader consumer checks that the caller cannot supply, return those obligations as blockers. A single-device request cannot waive them.
+The local `bigip-execution` package wraps a single bounded change using `bigip-model` validation, a supplied ownership policy and the same durable admission and worker checks. It accepts only self-contained operations whose complete impact can be established within that scope. A host can supply these checks through an external executor. No application document, release strategy or fleet inventory is mandatory. Require enough evidence to establish the actual impact. If this edit also needs peer programming, traffic gates or broader consumer checks that the caller cannot supply, return those obligations as blockers. A single-device request cannot waive them.
 
 ### Canonical change example
 
@@ -124,7 +124,7 @@ The default composition uses pack implementations. A customer can replace one op
 
 ## Binding a driver
 
-`device` owns native driver and carrier APIs. The binding in a module's worker feature pairs a typed codec with a compatible driver. `adapter` owns the public reader and binding interfaces. No public consumer above this boundary matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
+`bigip-device` owns native driver and carrier APIs. The binding in a module's worker feature pairs a typed codec with a compatible driver. `bigip-adapter` owns the public reader and binding interfaces. No public consumer above this boundary matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
 
 ```text
 Appliance → registry → ResourceBinding → typed driver → transport
