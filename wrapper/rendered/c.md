@@ -51,3 +51,9 @@ references between LTM and BIG-IP DNS objects. The native manual includes a
 complete C program with build commands.
 
 [Read a topology snapshot](../../c-family-api/c_archive_example.html)
+
+## Decode a saved timing response
+
+The static SDK returns unsigned rule timing counters with explicit presence
+flags. The native manual includes a complete program and build commands.
+[C timing reference](../../c-family-api/c_rule_timing_example.html)

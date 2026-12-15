@@ -57,3 +57,12 @@ includes a runnable example for a virtual-server collection and instance.
 Use `ReadSession.restRequestTarget` with unescaped path components and a
 query map. The [Java route preview reference](../../java-api/org/tcllsp/bigip/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map))
 includes a runnable example that requires no appliance connection.
+
+## Decode a saved timing response
+
+Put the jar on the class path and its JNI library on `java.library.path`.
+Pass the qualified rule path and saved stats file to the example. Java
+uses `Optional<BigInteger>` for event counters, with an empty value for
+each missing counter.
+
+<!-- example: source wrapper/examples/BigipRuleTiming.java -->

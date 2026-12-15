@@ -126,6 +126,7 @@ def c_package(package, scratch, env):
     shutil.copy(WRAPPER / "c/bigip.h", native / "include/c")
     shutil.copy(WRAPPER / "cpp/bigip.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/archive.hpp", native / "include/cpp")
+    shutil.copy(WRAPPER / "cpp/profile.hpp", native / "include/cpp")
     shutil.copy(ROOT / "LICENSE", native)
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
@@ -158,11 +159,16 @@ def c_package(package, scratch, env):
         shutil.copy(WRAPPER / "examples" / source, examples)
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
-    for compiler, source in (("cc", "c_rest_target.c"), ("c++", "cpp_rest_target.cpp")):
+    for compiler, source, check in (
+        ("cc", "c_rest_target.c", "test_rest_target.py"),
+        ("c++", "cpp_rest_target.cpp", "test_rest_target.py"),
+        ("cc", "c_rule_timing.c", "test_rule_timing.py"),
+        ("c++", "cpp_rule_timing.cpp", "test_rule_timing.py"),
+    ):
         shutil.copy(WRAPPER / "examples" / source, examples)
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
-        run(sys.executable, ROOT / "scripts/dev/test_rest_target.py", "--", binary, env=env)
+        run(sys.executable, ROOT / "scripts/dev" / check, "--", binary, env=env)
     binary.unlink()
     shutil.rmtree(examples)
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
@@ -226,13 +232,16 @@ def java_package(package, scratch, env):
     run("javac", "--release", "17", "-cp", jar, "-d", example,
         WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
         WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java",
-        WRAPPER / "examples/BigipRestTarget.java")
+        WRAPPER / "examples/BigipRestTarget.java", WRAPPER / "examples/BigipRuleTiming.java")
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
     run(sys.executable, ROOT / "scripts/dev/test_rest_target.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipRestTarget", env=env)
+    run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipRuleTiming", env=env)
 
 
 

@@ -21,3 +21,5 @@ malformed responses produce `invalid_request`.
 · [Go example](../go.md#decode-a-saved-timing-response) · [Tcl example](../tcl-reference/profiler.md#decode-a-saved-timing-response)
 · [JavaScript example](../../js/README.md#decode-a-saved-timing-response) · [TypeScript example](../../js/typescript.md#decode-a-saved-timing-response)
 · [Ruby example](../../examples/ruby_timing.rb) · [Browser example](../../wasm/README.md#decode-a-saved-timing-response)
+· [C example](../c.md#decode-a-saved-timing-response) · [C++ example](../cpp.md#decode-a-saved-timing-response)
+· [Java example](../java.md#decode-a-saved-timing-response)

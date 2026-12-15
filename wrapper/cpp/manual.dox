@@ -115,3 +115,18 @@
  *
  * @include cpp_rest_target.cpp
  */
+
+/**
+ * @page cpp_rule_timing_example Decode a saved timing response in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as rule_timing.cpp.
+ * Supply the rule path and original stats JSON. The returned RuleTiming
+ * owns its event rows, with std::optional for each unsigned counter.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rule_timing.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rule-timing
+ * ./rule-timing /Common/checkout rule-timing.json
+ * @endcode
+ *
+ * @include cpp_rule_timing.cpp
+ */

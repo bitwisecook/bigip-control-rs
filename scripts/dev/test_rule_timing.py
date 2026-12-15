@@ -3,8 +3,18 @@
 """Check lossless counters and rule identity in an offline timing example."""
 
 import argparse
+import json
 from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
+
+
+def check_counters(command, fixture, executions):
+    result = subprocess.run(
+        [*command, "/Common/checkout", fixture], capture_output=True, text=True, timeout=60, check=False,
+    )
+    if result.returncode or result.stdout != f"HTTP_REQUEST {executions} 0 -\n":
+        raise SystemExit(f"unexpected timing result: {result.stdout!r} {result.stderr!r}")
 
 
 def main():
@@ -15,11 +25,14 @@ def main():
     if not command:
         parser.error("supply the timing example command")
     fixture = Path(__file__).resolve().parents[2] / "wrapper/examples/rule-timing.json"
-    result = subprocess.run(
-        [*command, "/Common/checkout", fixture], capture_output=True, text=True, timeout=60, check=False,
-    )
-    if result.returncode or result.stdout != "HTTP_REQUEST 9007199254740993 0 -\n":
-        raise SystemExit(f"unexpected timing result: {result.stdout!r} {result.stderr!r}")
+    check_counters(command, fixture, 9007199254740993)
+    with TemporaryDirectory(prefix="bigip-timing-") as directory:
+        widest = Path(directory) / "unsigned.json"
+        document = json.loads(fixture.read_text(encoding="utf-8"))
+        count = (1 << 64) - 1
+        document["entries"]["sample"]["nestedStats"]["entries"]["totalExecutions"]["value"] = count
+        widest.write_text(json.dumps(document), encoding="utf-8")
+        check_counters(command, widest, count)
     wrong_rule = subprocess.run(
         [*command, "/Common/another-rule", fixture], capture_output=True, text=True, timeout=60, check=False,
     )

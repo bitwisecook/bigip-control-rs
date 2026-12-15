@@ -116,3 +116,19 @@
  *
  * @include c_rest_target.c
  */
+
+/**
+ * @page c_rule_timing_example Decode a saved timing response in C
+ *
+ * Extract the C/C++ SDK and save the complete program below as rule_timing.c.
+ * Supply the qualified rule path and the original JSON body of its stats
+ * response. The example prints the event, executions, minimum cycles and
+ * aborts. A missing counter prints as a dash.
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude rule_timing.c lib/libbigip-control.a -lpthread -ldl -lm -o rule-timing
+ * ./rule-timing /Common/checkout rule-timing.json
+ * @endcode
+ *
+ * @include c_rule_timing.c
+ */

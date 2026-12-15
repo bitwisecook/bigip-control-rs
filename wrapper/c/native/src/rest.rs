@@ -14,6 +14,7 @@ use tcl_bigip_rest::{
 };
 
 use crate::{
+    Bytes,
     archive::{Result, string},
     boxed_reply,
     session::Session,
@@ -42,25 +43,6 @@ pub struct RestRequest {
     query: *const Query,
     query_count: usize,
     method: u32,
-}
-
-#[repr(C)]
-pub struct Bytes {
-    data: *const u8,
-    length: usize,
-}
-
-impl From<&[u8]> for Bytes {
-    fn from(bytes: &[u8]) -> Self {
-        Self {
-            data: if bytes.is_empty() {
-                std::ptr::null()
-            } else {
-                bytes.as_ptr()
-            },
-            length: bytes.len(),
-        }
-    }
 }
 
 #[repr(C)]

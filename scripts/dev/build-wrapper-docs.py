@@ -54,9 +54,12 @@ MANUALS = {
 }
 EXAMPLE_FILES = {
     "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipRestTarget.java",
+             "wrapper/examples/BigipRuleTiming.java", "wrapper/examples/rule-timing.json",
              "wrapper/examples/archive-objects.scf"),
-    "c": ("wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/c_rest.c", "wrapper/examples/c_rest_target.c", "wrapper/examples/archive-objects.scf"),
-    "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/cpp_tmsh.cpp", "wrapper/examples/cpp_rest.cpp", "wrapper/examples/cpp_rest_target.cpp", "wrapper/examples/archive-objects.scf"),
+    "c": ("wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/c_rest.c", "wrapper/examples/c_rest_target.c", "wrapper/examples/archive-objects.scf",
+          "wrapper/examples/c_rule_timing.c", "wrapper/examples/rule-timing.json"),
+    "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/cpp_tmsh.cpp", "wrapper/examples/cpp_rest.cpp", "wrapper/examples/cpp_rest_target.cpp", "wrapper/examples/archive-objects.scf",
+            "wrapper/examples/cpp_rule_timing.cpp", "wrapper/examples/rule-timing.json"),
     "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs",
              "rust/tcl-bigip-rest/examples/destination.rs", "rust/tcl-bigip-rest/examples/layers.rs",
              "rust/tcl-bigip-rest/examples/archive_topology.rs", "rust/tcl-bigip-rest/examples/tmsh_topology.rs",

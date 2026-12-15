@@ -6,6 +6,7 @@
 
 #include "../c/bigip.h"
 #include "archive.hpp"
+#include "profile.hpp"
 
 #include <algorithm>
 #include <array>

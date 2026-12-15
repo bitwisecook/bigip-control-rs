@@ -16,10 +16,9 @@ interpreting a chart.
 
 ## Read and replay
 
-Decode a saved rule stats body in Rust, Python, Go, Tcl, JavaScript,
-TypeScript, Ruby or browser WebAssembly. Supply its original JSON text and
-the qualified rule path to preserve large counters and check that the event
-rows belong to that rule.
+All language bindings decode a saved rule stats body. Supply its original
+JSON and the qualified rule path to preserve large counters and check that
+the event rows belong to that rule.
 [Saved timing examples](../rendered/protocol/profile-timing.md)
 
 Use only an authorised host for live reads. A timing series checks device

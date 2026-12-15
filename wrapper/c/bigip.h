@@ -160,11 +160,50 @@ typedef struct {
  */
 char *bigip_rest_request_target(const bigip_rest_request *request, char **error);
 
-/** Borrowed response bytes. Empty buffers have length zero. */
+/** Borrowed bytes. Empty buffers have length zero. */
 typedef struct {
     const uint8_t *data; /**< Data pointer, NULL for an empty buffer. */
     size_t length; /**< Number of bytes. */
 } bigip_bytes;
+
+/** Owned counters from a saved rule stats response. */
+typedef struct bigip_rule_timing bigip_rule_timing;
+
+/** An optional full-width unsigned counter. */
+typedef struct {
+    uint64_t value; /**< Counter value when present is true. */
+    bool present; /**< Distinguishes a missing counter from zero. */
+} bigip_optional_counter;
+
+/** Counters for one event and priority. The event name borrows the timing result. */
+typedef struct {
+    bigip_bytes event; /**< UTF-8 event name. */
+    bigip_optional_counter priority; /**< Handler priority. */
+    bigip_optional_counter executions; /**< Total invocations. */
+    bigip_optional_counter failures; /**< Failure count. */
+    bigip_optional_counter aborts; /**< Abort count. */
+    bigip_optional_counter min_cycles; /**< Reported minimum CPU cycles. */
+    bigip_optional_counter avg_cycles; /**< Reported average CPU cycles. */
+    bigip_optional_counter max_cycles; /**< Reported maximum CPU cycles. */
+} bigip_timing_event;
+
+/**
+ * Decode the original UTF-8 stats JSON for a qualified rule without a connection.
+ * Returns an owned result or NULL with an optional error. The input is used
+ * only during the call. Release the result with bigip_rule_timing_free()
+ * and errors with bigip_parse_error_free(). See @ref c_rule_timing_example.
+ */
+const bigip_rule_timing *bigip_parse_rule_timing(const char *rule, bigip_bytes document, char **error);
+/** Release a timing result and its borrowed text. NULL is accepted. */
+void bigip_rule_timing_free(const bigip_rule_timing *timing);
+/** Return the qualified path borrowed from a timing result. */
+bigip_bytes bigip_rule_timing_path(const bigip_rule_timing *timing);
+/** Return the optional configuration generation. */
+bigip_optional_counter bigip_rule_timing_generation(const bigip_rule_timing *timing);
+/** Return the number of event rows. */
+size_t bigip_rule_timing_event_count(const bigip_rule_timing *timing);
+/** Copy the selected event row into output. Returns false if the row or output is absent. */
+bool bigip_rule_timing_event(const bigip_rule_timing *timing, size_t index, bigip_timing_event *output);
 
 /** A borrowed native HTTP header entry. */
 typedef struct {

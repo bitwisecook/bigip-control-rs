@@ -153,6 +153,30 @@ example = "rust/tcl-bigip-rest/examples/rule_timing.rs"
 test = "scripts/dev/test_rule_timing.py"
 
 [[proof]]
+language = "c"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "bigip_parse_rule_timing"
+manual = "c-family-api/c_rule_timing_example.html"
+example = "wrapper/examples/c_rule_timing.c"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "bigip::parse_rule_timing"
+manual = "c-family-api/cpp_rule_timing_example.html"
+example = "wrapper/examples/cpp_rule_timing.cpp"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:profile::parse_rule_timing"]
+symbol = "RuleTiming.parse"
+manual = "java-api/org/tcllsp/bigip/RuleTiming.html#parse(java.lang.String,byte[])"
+example = "wrapper/examples/BigipRuleTiming.java"
+test = "scripts/dev/test_rule_timing.py"
+
+[[proof]]
 language = "python"
 items = ["operation:profile_timing_decode"]
 symbol = "f5orchestrator.profile.parse_timing"

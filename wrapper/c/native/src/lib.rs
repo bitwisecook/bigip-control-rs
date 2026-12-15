@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 mod archive;
+mod profile;
 mod rest;
 mod session;
 
@@ -9,6 +10,25 @@ use std::ffi::{CStr, CString, c_char};
 use std::net::IpAddr;
 use std::ptr;
 use tcl_bigip::value::{Address, Destination};
+
+#[repr(C)]
+pub struct Bytes {
+    data: *const u8,
+    length: usize,
+}
+
+impl From<&[u8]> for Bytes {
+    fn from(bytes: &[u8]) -> Self {
+        Self {
+            data: if bytes.is_empty() {
+                ptr::null()
+            } else {
+                bytes.as_ptr()
+            },
+            length: bytes.len(),
+        }
+    }
+}
 
 #[repr(C)]
 pub struct Endpoint {

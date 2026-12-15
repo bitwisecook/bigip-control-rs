@@ -36,3 +36,9 @@ references between LTM and BIG-IP DNS objects. The native manual includes a
 complete C++ program with build commands.
 
 [Read a topology snapshot](../../c-family-api/cpp_archive_example.html)
+
+## Decode a saved timing response
+
+The C++ SDK returns owning event rows with `std::optional<std::uint64_t>`
+counters. The native manual includes a complete program and build commands.
+[C++ timing reference](../../c-family-api/cpp_rule_timing_example.html)
