@@ -17,7 +17,7 @@ See the [public API design](api/README.md) for shared records, signatures and ex
 | Device roles, peer programming, placement, environments or phase ordering | [Inventory and policy bundle](planning.md#configuration-axes) |
 | The contents of a policy, iRule or data group | [Structured content, code and tables](policy-content.md) |
 | A new module, resource kind, profile type or policy language | [Module pack](application-schema.md#module-packs) |
-| What a wrapper can read or link to | [Shared catalogue](shared-catalogue.md) |
+| What a wrapper can read or link to | [Shared catalogue](shared-catalogue.md) and [native types](native-types.md) |
 | Support for a new BIG-IP version | [Pack update](application-schema.md#following-big-ip-as-it-changes) |
 | A placement algorithm, or how traffic shifts | [Expression, process or Rust extension](planning.md#writing-an-extension) |
 | Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |

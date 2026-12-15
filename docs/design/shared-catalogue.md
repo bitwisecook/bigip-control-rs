@@ -1,6 +1,6 @@
 # Shared catalogue and native wrappers
 
-**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+**Proposed design** · [Workspace](workspace.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 Each fact about BIG-IP is written once. The application schema, library, wrappers and manuals are generated from it. Every wrapper then offers the same objects, using the types of its own language, with links that can be followed from any object to the next. Changes are written with the same types.
 
@@ -9,6 +9,7 @@ vs = estate.device("east-ltm").ltm.virtuals["/Common/checkout"]
 
 vs.default_pool.members["/Common/web1:8443"].destination.ip    # ipaddress.IPv4Address
 vs.destination in ipaddress.ip_network("10.2.0.0/16")          # True
+cert.expiration_date - datetime.now(UTC)                       # timedelta
 ```
 
 ## Why share it
@@ -66,7 +67,7 @@ Report three measures separately in `describe`, the generated reference and CI. 
 | Measure | Evidence | Example |
 |---|---|---|
 | Observable | The reader identifies the object and preserves the value, including unfamiliar content. | An archive reader preserves a new pool setting as raw text. |
-| Understood | Reviewed types, references, defaults and comparison rules pass semantic tests. | The pack recognises a member ratio and normalises its numeric representation. |
+| Understood | Reviewed [types](native-types.md#where-the-types-come-from), references, defaults and comparison rules pass semantic tests. | The pack recognises a member ratio and normalises its numeric representation. |
 | Manageable | A specific adapter and target support the change, concurrency protection, verification and qualified inverse. | Updating one member ratio is qualified. Removing a member remains unqualified. |
 
 A route, generated class or successful read alone proves no write support. Mark untested combinations unknown. An understood field may still be unavailable through a given driver. Report an irreversible operation separately with its required approval. The worker always [rechecks capabilities](workspace.md#registration-and-capability-selection) for the actual target before execution.
@@ -88,40 +89,15 @@ A field with no known link returns its value as an object path. Its reference pa
 
 ## Native values
 
-A value uses the type that its language's own libraries accept. Where that type can be extended, the BIG-IP type extends it. Otherwise it contains one and converts to it.
+Every field uses a type its language already has, or one that extends or wraps it. A timeout is a duration, a port is a port and an expiry is a date. [Native types](native-types.md) lists the type for each kind of value, and the rules for values that do not fit.
 
-| Language | IP address | Self IP address | Destination |
+| Field | Python | Go | Java |
 |---|---|---|---|
-| Python | `ipaddress.IPv4Address` or `IPv6Address` | Extends `IPv4Interface` or `IPv6Interface` | Extends the address type, adding `port` |
-| Tcl | A string that `::ip::` commands accept | Object with `ip`, `prefix` and `network` | Object with `ip` and `port` |
-| Rust | `std::net::IpAddr` | Address and prefix length | Converts to `SocketAddr` |
-| Go | `netip.Addr` | Embeds `netip.Prefix` | Embeds `netip.AddrPort` |
-| Java | `InetAddress` | Contains an `InetAddress` and prefix length | Converts to `InetSocketAddress` |
-| Ruby | `IPAddr` | Contains the host address and an `IPAddr` network | Extends `IPAddr`, adding `port` |
-| JavaScript, TypeScript | Supplied immutable class | Supplied class | Converts to `net.SocketAddress` in Node.js |
-| C, C++ | `sockaddr_storage`, with a value class in C++ | Address and prefix length | `sockaddr_storage` |
-
-`ip` always returns the plain native address. The other parts are separate properties. This follows Python's own `IPv4Interface`, which is an `IPv4Address` with a network and an `ip` property.
-
-- **Route domains.** `10.0.0.1%5` and `10.0.0.1` are different addresses on a BIG-IP, so they are never equal and have different hashes. Testing whether an address is in a network ignores the route domain. Native parsers handle `%5` inconsistently. For example, Tcl's `::ip::normalize` drops it from an IPv4 address and rejects it on IPv6. Remove it before calling them and keep it as `route_domain`.
-- **Text.** Converting a value to text gives its full BIG-IP form, including route domain, port or prefix.
-- **Hostnames.** A destination is an IPv4, IPv6 or hostname type. Asking a hostname destination for its `ip` is an [error](#when-a-link-cannot-be-followed). Read `hostname` instead. REST reports the address of a hostname pool member as `any6`, so check for a hostname first.
-- **Ports.** The separator before a port depends on the text in front of it. A name or IPv4 address uses `:`, as in `node6:443`. An IPv6 address uses `.`, as in `2001:db8::11.443`. Port `0` means any port.
-- **Host bits.** Ruby's `IPAddr` turns `10.0.0.1/24` into `10.0.0.0`, so a self IP must hold its host address separately.
-
-| Other values | Native form |
-|---|---|
-| Durations | `timedelta`, `time.Duration`, `Duration` or the local equivalent. The unit is in the catalogue. |
-| Enabled and disabled | Boolean |
-| Fixed choices | Enumeration that also accepts unknown values |
-| Number or keyword | A type holding either. `ip-tos-to-client` can be a number or `mimic`. |
-| Paths | Object path with partition, folder and name |
-| Dates, MAC addresses, certificates | The language's own type, where it has one |
-| Counters | Unsigned 64-bit integer, or `bigint` in JavaScript |
-
-Take types from the catalogue, not from the JSON. REST returns some numbers and Booleans as text, such as `"8"` and `"false"`. It uses `any6` for some unset addresses. It also renames a field that clashes with its own, so the same setting can have different names in REST and tmsh.
-
-An unexpected value never raises an error when an object is read. It is returned as an unknown value with its original text.
+| Destination | Extends `IPv4Address`, adding `port` | Embeds `netip.AddrPort` | Converts to `InetSocketAddress` |
+| Idle timeout | `timedelta`, or a keyword | `time.Duration`, or a keyword | `Duration`, or a keyword |
+| Certificate expiry | `datetime` | `time.Time` | `Instant` |
+| Load balancing method | `StrEnum` | String type with constants | Sealed interface |
+| Object path | Extends `str` | String type | Record |
 
 ## Links
 
@@ -156,6 +132,8 @@ A link either gives the object or fails with an error that names the link, such 
 | Not found | It names an object that does not exist |
 | Not loaded | It was not read, or this account cannot see it |
 | No address | `ip` was asked of a hostname |
+
+Ordinary fields have [their own reasons](native-types.md#values-that-do-not-fit), such as a value that does not fit the field's type.
 
 This keeps a chain short, because no step has to be checked. When an unset field is normal, ask for the link with `optional`. It gives the language's empty value only when nothing is configured, and still fails for the other reasons.
 
@@ -280,7 +258,7 @@ The key carries both types, so this is checked like any other field. It also wor
 | Classes, fields, links, enumerations and docstrings for every kind in the catalogue | Generated |
 | Spec classes and typed slots, for kinds that can be managed | Generated |
 | Operation names, inputs, results and errors | Generated |
-| Address and other value types, collections, views and error handling | Written once for each language |
+| [Value types](native-types.md), collections, views and error handling | Written once for each language |
 | Convenience methods, such as sampling iRule timing | Written, and attached to the generated class |
 | Normalisation, locking, comparison and rollback | Rust only. The catalogue names the routine to use. |
 | Examples | Written, and checked against shared expected results |
@@ -324,7 +302,7 @@ Items 1 and 2 belong to the first step of the [workspace plan](workspace.md#orde
 
 - **Coverage.** A new unreviewed field can appear in observations without gaining typed links or write support. Qualifying one update on one build changes only that operation's coverage. Verify that a different driver, delete operation or untested build remains unqualified.
 - **Same result everywhere.** One file lists paths and expected values for a sample estate. Every wrapper must return the same value for each path, using its own types.
-- **Native types.** Each wrapper passes an address to its own standard library. Examples are an `ipaddress` network in Python, `::ip::prefix` in Tcl and `netip.Prefix.Contains` in Go.
+- **Native types.** Each wrapper passes every kind of value to its own standard library, and [no type loses a part](native-types.md#checks) when it is copied, compared or saved.
 - **Type checking.** Every example in these pages compiles or passes a strict type checker as written. A second set of examples must be rejected, including a link to the wrong kind, a misspelt field and an ignored error in Go.
 - **Failed links.** Each reason gives the same error details in every wrapper. No wrapper reports a broken link as empty.
 - **Same document everywhere.** One file lists edits and the document each must produce. It covers setting, clearing and leaving a field, and adding, changing and removing a map entry.

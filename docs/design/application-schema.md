@@ -134,7 +134,7 @@ A pack describes the contents of a kind with nine shapes. The core validates, co
 
 | Shape | Describes | Examples |
 |---|---|---|
-| Scalar | One typed value with its units | Address, port, duration, rate |
+| Scalar | One [typed value](native-types.md#where-the-types-come-from) with its units and any keywords | Address, port, duration, rate |
 | Record | Named fields | Profile settings |
 | List | Ordered values | iRules on a virtual |
 | Map | Entries with a stable key. Order is absent, positional or taken from a field. | Pool members, policy rules, access policy items |
