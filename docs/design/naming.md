@@ -144,7 +144,7 @@ Adoption brings an existing resource under management without changing its confi
 - A shared object is adopted once, by its designated owner. List every consumer first, including consumers outside the chosen scope.
 - Retiring an application keeps its adopted objects by default. Deleting them needs a separate approval.
 - `relinquish` ends management, removes any marker and leaves the object and its configuration in place. It is refused while a run is active or a retained rollback needs the object.
-- Transferring ownership between applications is one store transaction that both owners approve.
+- Both owners approve a transfer. Ledger-only ownership can move in one store transaction. An external marker needs a [recoverable handover](api/intent.md#inventory-and-relationship-consistency).
 
 ## Working with other tools
 

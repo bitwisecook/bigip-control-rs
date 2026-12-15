@@ -9,7 +9,8 @@
 | Inspect one object or compare two configurations | [Appliance](adapter.md) | Open reader or connection profile, authority, pack |
 | Implement another device dialect | [Driver binding](adapter.md#binding-a-driver) | Typed driver, mapping and equivalence cases |
 | Add resource semantics | [Resource semantics](adapter.md#one-meaning-for-each-field) | Pack and pure rules |
-| Render my own intent | [Application schema](../application-schema.md) | Components or a service graph |
+| Render my own intent | [Intent sources and renderers](intent.md) | Customer records, components or a service graph |
+| Manage reservations or approve a plan outside the runtime | [Allocation and admission](intent.md#allocations-outside-the-journal) | Allocator, plan references and review evidence |
 | Choose placement or manage a fleet directly | [Estate planner](../planning.md#interchange-between-planners) | Graph, inventory snapshot and policy |
 | Drive a release | [Host operations](../reconciliation.md#public-operations) | Plan, deployment identity and evidence |
 | Run a worker | [Execution ports](../execution-contracts.md#public-ports) | Granted work, local providers and result path |

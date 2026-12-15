@@ -193,7 +193,7 @@ An existing policy or document can be converted to structured form. Render the r
 | `{parameter: name}` | Resolved through the [scope chain](planning.md#rules-and-planner-extensions), recorded with its source |
 | `{dimension: name}` | The current instance's dimension value. An unbound dimension in a concrete instance is an error. Resolve these values before evaluating inventory selectors. |
 | `{select: labels}` | Resolved from inventory. Pinned in the plan with the selection evidence |
-| `{allocate: pool}` | Reserved from an address or capacity provider. Kept across later plans |
+| `{allocate: pool}` | Proposed during planning and [reserved during execution](api/intent.md#allocations-outside-the-journal). Kept across later plans |
 | `{artifact: digest, format}` | Content-addressed document, such as an iRule, WAF policy or exported access policy. The pack validates it and extracts its references. |
 | `{code: text, language}` | Short inline source, such as a branch expression. Longer source is an artefact with a `language`. |
 | `{ref: component}` | A link from inside `spec`. It follows the same rules as a reference in `uses`. |
