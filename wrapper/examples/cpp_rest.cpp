@@ -44,7 +44,8 @@ int main(int argc, char **argv) {
         const std::string_view item = "/mgmt/tm/ltm/virtual/{resource-id}";
         print("GET", session.inspect(RestMethod::get, list,
             {}, {{"$select", "name,partition,destination,pool"}, {"$top", "10"}}));
-        print("GET", session.inspect(RestMethod::get, item, {key}));
+        const std::vector<std::string> parameters{key};
+        print("GET", session.inspect(RestMethod::get, item, parameters));
         print("HEAD", session.inspect(RestMethod::head, list));
         print("HEAD", session.inspect(RestMethod::head, item, {key}));
         print("OPTIONS", session.inspect(RestMethod::options, list));

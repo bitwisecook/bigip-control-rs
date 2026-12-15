@@ -482,8 +482,8 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
-def build_inventory(out, rustdoc_json, rest_requests=None):
-    data = wrapper_coverage.load_inventory(rustdoc_json, out, rest_requests)
+def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=()):
+    data = wrapper_coverage.load_inventory(rustdoc_json, out, rest_requests, rest_https_requests)
     directory = out / "coverage"
     directory.mkdir(exist_ok=True)
     (directory / "inventory.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -533,6 +533,14 @@ def build_inventory(out, rustdoc_json, rest_requests=None):
                  'HTTP methods, encoded paths and query strings, and preserves status, repeated headers '
                  'and body bytes in its synthetic response.</p>'
                  '<p><a href="../wrapper/rendered/rust.html#audit-catalogue-requests">Run the request audit</a></p>')
+    if reports := data.get("rest_https_transport"):
+        body += ('<h2 id="rest-https-transport">REST requests through loopback HTTPS</h2>'
+                 '<p>These reports cover request encoding and HTTP data through a native SDK. '
+                 'The fixture supplies synthetic responses. Managed object coverage is recorded above.</p><ul>')
+        for runtime, keys in sorted(reports.items()):
+            body += f"<li>{escape(runtime)} · {len(keys)} requests</li>"
+        body += ('</ul><p><a href="../wrapper/rendered/coverage.html#catalogue-requests-over-https">'
+                 'Run the HTTPS request audit</a></p>')
     body += "<h2>Verified native references</h2>"
     body += "<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th></tr></thead><tbody>"
     for language, records in data["covered"].items():
@@ -622,12 +630,16 @@ if __name__ == "__main__":
     parser.add_argument("--go-docs", action="store_true")
     parser.add_argument("--extra-native-docs", action="store_true")
     parser.add_argument("--api-inventory", type=Path)
+    parser.add_argument("--rest-https-requests", type=Path, action="append", default=[],
+                        help="include a verified loopback HTTPS report for a language runtime")
     parser.add_argument("--rest-requests", type=Path)
     args = parser.parse_args()
+    if args.rest_https_requests and not args.api_inventory:
+        parser.error("--rest-https-requests requires --api-inventory")
     site = args.out.resolve()
     build(site, args.ref, args.rustdoc, args.python_docs, args.tcl_docs, args.go_docs,
           args.extra_native_docs, args.api_inventory)
     if args.api_inventory:
-        build_inventory(site, args.api_inventory, args.rest_requests)
+        build_inventory(site, args.api_inventory, args.rest_requests, args.rest_https_requests)
     if args.packs:
         pack_manuals(site, args.packs.resolve(), args.python_docs, args.tcl_docs, args.go_docs, args.extra_native_docs)

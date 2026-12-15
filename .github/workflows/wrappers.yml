@@ -52,10 +52,11 @@ jobs:
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example archive_topology
           python scripts/dev/test_archive_fixture.py -- "$CARGO_TARGET_DIR/debug/examples/archive_topology"
-      - name: Check native Rust offline REST targets
+      - name: Check native Rust catalogue requests
         run: |
-          cargo build --locked -p tcl-bigip-rest --features ssh --example rest_catalogue_fixture
+          cargo build --locked -p tcl-bigip-rest --features ssh --example rest_catalogue_fixture --example rest_catalogue_https
           python scripts/dev/test_rest_catalogue.py -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_fixture"
+          python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/rust.json" -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_https"
       - name: Check native Rust rule and connection statistics
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing --example sample_connections
@@ -97,6 +98,14 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/cpp/rest_catalogue_fixture.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-rest-catalogue"
           python scripts/dev/test_rest_catalogue.py -- "$RUNNER_TEMP/c-rest-catalogue"
           python scripts/dev/test_rest_catalogue.py -- "$RUNNER_TEMP/cpp-rest-catalogue"
+      - name: Check C and C++ catalogue requests over HTTPS
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/c/rest_catalogue_https.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-rest-https"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/cpp/rest_catalogue_https.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-rest-https"
+          for sdk in c cpp; do
+            python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/$sdk.json" -- "$RUNNER_TEMP/$sdk-rest-https"
+          done
       - name: Check native C and C++ rule and connection statistics
         run: |
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
@@ -210,6 +219,8 @@ jobs:
           export PYTHONPATH="$PWD/wrapper/python/python"
           for interpreter in "$PYTHON_MIN" "$PYTHON_MAX"; do
             python scripts/dev/test_rest_catalogue.py -- "$interpreter" wrapper/python/tests/rest_catalogue_fixture.py
+            runtime=$("$interpreter" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+            python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/python-$runtime.json" -- "$interpreter" wrapper/python/tests/rest_catalogue_https.py
             python scripts/dev/test_rule_timing.py -- "$interpreter" wrapper/examples/python_timing.py
             python scripts/dev/test_timing_sample.py -- "$interpreter" wrapper/examples/python_sample_timing.py
             python scripts/dev/test_connection_sample.py -- "$interpreter" wrapper/examples/python_sample_connections.py
@@ -225,6 +236,7 @@ jobs:
             python scripts/dev/test_rest_fixture.py -- "$shell" scripts/dev/test-rest-fixture.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rest_target.py -- "$shell" wrapper/examples/tcl_rest_target.tcl
             python scripts/dev/test_rest_catalogue.py -- "$shell" scripts/dev/test-rest-catalogue.tcl
+            python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/$shell.json" -- "$shell" scripts/dev/test-rest-catalogue-https.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rule_timing.py -- "$shell" wrapper/examples/tcl_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_timing_sample.py -- "$shell" wrapper/examples/tcl_sample_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python scripts/dev/test_connection_sample.py --check-codes -- "$shell" wrapper/examples/tcl_sample_connections.tcl
@@ -296,10 +308,19 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Check the Java binding on the supported minimum
+        env:
+          BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-17.json
         run: bash scripts/dev/test-bindings.sh java
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
           java-version: '27'
       - name: Check wrapper protocol parity
+        env:
+          BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-27.json
         run: bash scripts/dev/test-bindings.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: rest-https-coverage
+          path: ${{ runner.temp }}/rest-https/*.json
+          if-no-files-found: error

@@ -256,10 +256,9 @@ private:
 };
 
 namespace detail {
-template <typename Parameters, typename Use>
+template <typename Parameters, typename Query, typename Use>
 auto with_rest_request(std::string_view route,
-    const Parameters& parameters,
-    std::initializer_list<std::pair<std::string_view, std::string_view>> query,
+    const Parameters& parameters, const Query& query,
     std::uint32_t method, Use use) {
     const auto path = detail::managed_string(route);
     std::vector<std::string> arguments;
@@ -346,14 +345,14 @@ public:
     RestResponse inspect(RestMethod method, std::string_view route,
         std::initializer_list<std::string_view> parameters = {},
         std::initializer_list<std::pair<std::string_view, std::string_view>> query = {}) const {
-        return detail::with_rest_request(route, parameters, query, static_cast<std::uint32_t>(method),
-            [this](const bigip_rest_request &request) {
-                char *message = nullptr;
-                const auto *response = bigip_session_inspect_rest(session_.get(), &request, &message);
-                const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-                if (!response) throw std::runtime_error(error ? error.get() : "Cannot inspect BIG-IP REST route");
-                return RestResponse(response);
-            });
+        return inspect_parameters(method, route, parameters, query);
+    }
+
+    /** Inspect a v21 route with parameters and query pairs assembled at runtime. */
+    template <typename Parameter, typename Query = std::initializer_list<std::pair<std::string_view, std::string_view>>>
+    RestResponse inspect(RestMethod method, std::string_view route, const std::vector<Parameter>& parameters,
+        const Query& query = {}) const {
+        return inspect_parameters(method, route, parameters, query);
     }
 
     /** Read managed fields of a qualified object. Results can outlive the session. */
@@ -366,6 +365,19 @@ public:
     }
 
 private:
+    template <typename Parameters, typename Query>
+    RestResponse inspect_parameters(RestMethod method, std::string_view route, const Parameters& parameters,
+        const Query& query) const {
+        return detail::with_rest_request(route, parameters, query, static_cast<std::uint32_t>(method),
+            [this](const bigip_rest_request &request) {
+                char *message = nullptr;
+                const auto *response = bigip_session_inspect_rest(session_.get(), &request, &message);
+                const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+                if (!response) throw std::runtime_error(error ? error.get() : "Cannot inspect BIG-IP REST route");
+                return RestResponse(response);
+            });
+    }
+
     std::unique_ptr<const bigip_session, decltype(&bigip_session_free)> session_{nullptr, bigip_session_free};
 };
 

@@ -228,11 +228,19 @@ def check_rest_requests(path, items):
     return sorted(actual)
 
 
-def load_inventory(path, site=None, rest_requests=None):
+def load_inventory(path, site=None, rest_requests=None, rest_https_requests=()):
     data = audit(json.loads(path.read_text()), tomllib.loads(EVIDENCE.read_text()), site)
     if rest_requests is not None:
         check_manual("wrapper/rendered/rust.html#audit-catalogue-requests", site)
         data["rest_request_transport"] = check_rest_requests(rest_requests, data["items"])
+    if rest_https_requests:
+        check_manual("wrapper/rendered/coverage.html#catalogue-requests-over-https", site)
+        https_transport = {}
+        for report in rest_https_requests:
+            if report.stem in https_transport:
+                raise ValueError(f"duplicate HTTPS request report: {report.stem}")
+            https_transport[report.stem] = check_rest_requests(report, data["items"])
+        data["rest_https_transport"] = https_transport
     return data
 
 
@@ -242,9 +250,11 @@ def main():
     parser.add_argument("--out", type=Path)
     parser.add_argument("--site", type=Path, help="verify the native documentation targets")
     parser.add_argument("--rest-requests", type=Path, help="verify the scripted Rust REST request report")
+    parser.add_argument("--rest-https-requests", type=Path, action="append", default=[],
+                        help="verify a named runtime report from the loopback HTTPS fixture (repeatable)")
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
-    result = load_inventory(args.rustdoc, args.site, args.rest_requests)
+    result = load_inventory(args.rustdoc, args.site, args.rest_requests, args.rest_https_requests)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
@@ -253,6 +263,8 @@ def main():
         print(f"{family}: {count}")
     if "rest_request_transport" in result:
         print(f"Rust REST requests through the scripted transport: {len(result['rest_request_transport'])}")
+    for runtime, keys in result.get("rest_https_transport", {}).items():
+        print(f"{runtime}: {len(keys)} REST requests through loopback HTTPS")
     total = sum(totals.values())
     incomplete = False
     for language, covered in result["covered"].items():

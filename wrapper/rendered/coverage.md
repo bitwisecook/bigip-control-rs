@@ -42,7 +42,28 @@ release, provisioned modules and credentials. The
 [tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/)
 contains the broader command reference. [Driver architecture](../layers/managed-appliance.md)
 
-### Offline REST request targets
+### Catalogue requests over HTTPS
+
+The Management wrappers workflow runs every catalogued GET, HEAD and OPTIONS
+against a loopback HTTPS fixture using the Rust, C, C++, Java, Python and Tcl SDKs.
+The fixture checks the verb, encoded path and query, authentication, returned
+status, repeated headers and exact body bytes. Each SDK and runtime emits a
+list of verified inventory keys in the workflow's `rest-https-coverage` artefact.
+
+To rerun the Python audit from the checkout with the SDK installed:
+
+```sh
+python3 scripts/dev/test_rest_catalogue_https.py --out python-https.json -- \
+  python3 wrapper/python/tests/rest_catalogue_https.py
+```
+
+Pass each report to `scripts/dev/wrapper_coverage.py` or
+`scripts/dev/build-wrapper-docs.py` with `--rest-https-requests`. The inventory
+gate rejects missing, extra or duplicate request keys. HTTPS reports verify
+request and response handling with synthetic responses. The per-object
+adaptor and workflow tests cover managed semantics separately.
+
+## Offline REST request targets
 
 The offline request-target fixtures check every v21 route template across the
 language bindings, including browser WebAssembly. They compare each SDK's
