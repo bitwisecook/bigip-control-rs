@@ -1853,3 +1853,107 @@ symbol = "MonitorTiming.timeout"
 manual = "tcl-api/MonitorTiming.html#timeout"
 example = "wrapper/examples/tcl_monitor_timing.tcl"
 test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "BigIP::ManagedMonitor#read_timing"
+manual = "ruby-api/BigIP/ManagedMonitor.html#method-i-read_timing"
+example = "wrapper/examples/ruby_monitor_timing.rb"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "Monitor.readTiming"
+manual = "javascript-api/Monitor.html#readTiming"
+example = "wrapper/examples/javascript_monitor_timing.mjs"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "Monitor.readTiming"
+manual = "typescript-api/classes/Monitor.html#readtiming"
+example = "wrapper/examples/typescript_monitor_timing.mts"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rust:managed::ltm::MonitorTiming", "rust:managed::ltm::MonitorTiming::interval", "rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "Monitor.readTiming"
+manual = "wasm-api/index.html#monitor-timing"
+example = "wrapper/examples/wasm/archive.mjs"
+test = "wrapper/wasm/test/archive.mjs"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "BigIP::MonitorTiming"
+manual = "ruby-api/BigIP/MonitorTiming.html"
+example = "wrapper/examples/ruby_monitor_timing.rb"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "BigIP::MonitorTiming#interval"
+manual = "ruby-api/BigIP/MonitorTiming.html#attribute-i-interval"
+example = "wrapper/examples/ruby_monitor_timing.rb"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "BigIP::MonitorTiming#timeout"
+manual = "ruby-api/BigIP/MonitorTiming.html#attribute-i-timeout"
+example = "wrapper/examples/ruby_monitor_timing.rb"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "javascript-api/MonitorTiming.html"
+example = "wrapper/examples/javascript_monitor_timing.mjs"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "javascript-api/MonitorTiming.html#interval"
+example = "wrapper/examples/javascript_monitor_timing.mjs"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "javascript-api/MonitorTiming.html#timeout"
+example = "wrapper/examples/javascript_monitor_timing.mjs"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "typescript-api/classes/MonitorTiming.html"
+example = "wrapper/examples/typescript_monitor_timing.mts"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "typescript-api/classes/MonitorTiming.html#interval"
+example = "wrapper/examples/typescript_monitor_timing.mts"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "typescript-api/classes/MonitorTiming.html#timeout"
+example = "wrapper/examples/typescript_monitor_timing.mts"
+test = "scripts/dev/test_rest_monitor_timing.py"

@@ -163,3 +163,14 @@ a `PoolReadback` with the observation revision, members, and monitor
 policy. If the pool changes during paging, it throws `ProjectionError`.
 
 <!-- example: source wrapper/examples/javascript_pool_members.mjs -->
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put
+`bigip-control-bridge` on PATH and run
+`node wrapper/examples/javascript_monitor_timing.mjs /Common/tcp-check`.
+`Monitor.readTiming()` returns the interval and timeout in seconds and their
+observation revision. If a duration exceeds JavaScript's exact integer range,
+the method raises `ProjectionError`.
+
+<!-- example: source wrapper/examples/javascript_monitor_timing.mjs -->

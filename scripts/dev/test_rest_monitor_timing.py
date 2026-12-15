@@ -49,8 +49,10 @@ def verify(command, response, expected):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--safe-integers", action="store_true", help="require rejection of values outside the exact integer range")
     parser.add_argument("command", nargs=argparse.REMAINDER)
-    command = parser.parse_args().command
+    args = parser.parse_args()
+    command = args.command
     if command[:1] == ["--"]:
         command = command[1:]
     if not command:
@@ -60,3 +62,6 @@ if __name__ == "__main__":
     verify(command, {key: value for key, value in COMPLETE.items() if key != "timeout"}, None)
     verify(command, dict(COMPLETE, timeout="16"), None)
     verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None)
+    wide = 9_007_199_254_740_993
+    expected_wide = None if args.safe_integers else f"{wide} 16 machineId:sdk-fixture:21.1.0:0.0.26:9\n"
+    verify(command, dict(COMPLETE, interval=wide), expected_wide)

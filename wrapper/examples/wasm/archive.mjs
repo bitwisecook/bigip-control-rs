@@ -21,6 +21,10 @@ export async function readVirtualServer(file, format, path = "/Tenant/App/checko
       })) ?? [],
       revision: configuration?.revision ?? null,
       monitorPolicy: configuration?.monitorPolicy ?? null,
+      monitors: configuration?.monitorPolicy.monitors.map(path => ({
+        path: String(path),
+        timing: snapshot.monitor(path).readTiming(),
+      })) ?? [],
       rules: virtual.rules.map(rule => rule.path.toString()),
     };
   } finally {

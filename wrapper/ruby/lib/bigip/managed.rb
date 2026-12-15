@@ -123,6 +123,17 @@ module BigIP
       observation.value.fetch(field)
     end
 
+    def observe_fields(property_name, *fields)
+      observation = observe(*fields)
+      values = observation.value
+      unless observation.state == :present && observation.revision &&
+             values && fields.all? { |field| values.key?(field) }
+        raise ProjectionUnavailable.new(id, property_name, observation.state)
+      end
+
+      [observation.revision, values]
+    end
+
     def link(factory, reference)
       return unless reference
 
@@ -178,15 +189,9 @@ module BigIP
     # generation and policy around the paged member read. Raises
     # ProjectionUnavailable if either field cannot be established.
     def read_configuration
-      observation = observe("member_endpoints", "monitor_policy")
-      fields = observation.value
-      unless observation.state == :present && observation.revision &&
-             fields&.key?("member_endpoints") && fields.key?("monitor_policy")
-        raise ProjectionUnavailable.new(id, "configuration", observation.state)
-      end
-
+      revision, fields = observe_fields("configuration", "member_endpoints", "monitor_policy")
       PoolReadback.new(
-        revision: observation.revision, members: members_from(fields.fetch("member_endpoints")),
+        revision: revision, members: members_from(fields.fetch("member_endpoints")),
         monitor_policy: MonitorPolicy.from_projection(fields.fetch("monitor_policy"))
       )
     end
@@ -222,6 +227,18 @@ module BigIP
     end
   end
 
+  # Configured probe interval and failure timeout in seconds.
+  class MonitorTiming
+    attr_reader :revision, :interval, :timeout
+
+    def initialize(revision:, interval:, timeout:)
+      @revision = revision.freeze
+      @interval = interval
+      @timeout = timeout
+      freeze
+    end
+  end
+
   # A bound LTM monitor with timing values in seconds.
   class ManagedMonitor < ManagedObject
     def type
@@ -234,6 +251,12 @@ module BigIP
 
     def timeout
       property("timeout")
+    end
+
+    # Read the interval, timeout and observation revision together.
+    def read_timing
+      revision, fields = observe_fields("timing", "interval", "timeout")
+      MonitorTiming.new(revision: revision, interval: fields.fetch("interval"), timeout: fields.fetch("timeout"))
     end
   end
 

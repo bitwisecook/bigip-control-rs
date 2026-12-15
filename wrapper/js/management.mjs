@@ -252,6 +252,31 @@ export class Rule extends ManagedObject {
   }
 }
 
+/** Configured probe timing from one monitor observation. */
+export class MonitorTiming {
+  constructor(revision, interval, timeout) {
+    /**
+     * Revision established by the read.
+     * @type {string}
+     * @readonly
+     */
+    this.revision = revision;
+    /**
+     * Probe interval in seconds.
+     * @type {number}
+     * @readonly
+     */
+    this.interval = interval;
+    /**
+     * Failure timeout in seconds.
+     * @type {number}
+     * @readonly
+     */
+    this.timeout = timeout;
+    Object.freeze(this);
+  }
+}
+
 /** A TCP monitor with probe timing in seconds. */
 export class Monitor extends ManagedObject {
   /** Read the monitor type recorded by the driver. */
@@ -259,6 +284,20 @@ export class Monitor extends ManagedObject {
 
   get interval() { return this._property("interval"); }
   get timeout() { return this._property("timeout"); }
+
+  /**
+   * Read the interval, timeout and revision together. Durations must be
+   * representable as exact JavaScript integers.
+   * @returns {MonitorTiming}
+   * @throws {ProjectionError} If either field cannot be established exactly.
+   */
+  readTiming() {
+    const { observation: { state, revision, value } } = this.observe("interval", "timeout");
+    if (state !== "present" || !revision || !Number.isSafeInteger(value?.interval) || !Number.isSafeInteger(value?.timeout)) {
+      throw new ProjectionError(this.id, "timing", state);
+    }
+    return new MonitorTiming(revision, value.interval, value.timeout);
+  }
 }
 
 /** A BIG-IP DNS pool with server-qualified member names. */

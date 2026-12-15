@@ -83,6 +83,13 @@ The endpoint is `null` if the archive leaves its address unresolved.
 paths. If the archive cannot establish membership or policy,
 `readConfiguration()` throws a `ProjectionError`.
 
+### Monitor timing
+
+For each monitor referenced by the pool, `readTiming()` returns the
+configured interval and timeout in seconds and the snapshot revision.
+The read raises `ProjectionError` when a field is unavailable or outside
+JavaScript's exact integer range.
+
 <!-- example: source wrapper/examples/wasm/archive.mjs -->
 
 Save the module as `archive.mjs` and use this page as the bundler's entry point.

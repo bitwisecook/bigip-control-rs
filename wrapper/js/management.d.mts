@@ -157,12 +157,22 @@ export class Rule extends ManagedObject {
   sampleTiming(): TimingSample;
 }
 
+/** Configured probe timing in seconds and the observation revision. */
+export class MonitorTiming {
+  private constructor();
+  readonly revision: string;
+  readonly interval: number;
+  readonly timeout: number;
+}
+
 /** Bound TCP monitor. */
 export class Monitor extends ManagedObject {
   /** Monitor type recorded by the driver. */
   readonly type: string;
   readonly interval: number;
   readonly timeout: number;
+  /** Read both configured durations with a revision. Throws if either cannot be established exactly. */
+  readTiming(): MonitorTiming;
 }
 
 /** Bound BIG-IP DNS pool. */

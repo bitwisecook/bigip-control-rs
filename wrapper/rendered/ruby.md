@@ -65,3 +65,12 @@ pool change during paging raises `BigIP::ProjectionUnavailable`.
 <!-- example: source wrapper/examples/ruby_pool_members.rb -->
 
 [Ruby API reference](../../ruby-api/BigIP/ManagedPool.html#method-i-members)
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the bridge on PATH
+and run `ruby ruby_monitor_timing.rb /Common/tcp-check`.
+`ManagedMonitor#read_timing` returns the integer durations in seconds and
+their observation revision. Missing fields raise `BigIP::ProjectionUnavailable`.
+
+<!-- example: source wrapper/examples/ruby_monitor_timing.rb -->

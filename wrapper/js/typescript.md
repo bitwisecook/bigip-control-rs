@@ -172,3 +172,15 @@ Pass `--with-monitor` to use `Pool.readConfiguration()`. The typed
 policy. If the pool changes during paging, it throws `ProjectionError`.
 
 <!-- example: source wrapper/examples/typescript_pool_members.mts -->
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put
+`bigip-control-bridge` on PATH and run
+`node wrapper/examples/typescript_monitor_timing.mts /Common/tcp-check`
+on a Node version with TypeScript stripping. Compile the script for earlier
+versions. `Monitor.readTiming()` returns a typed result with exact integer
+durations in seconds and the observation revision. Values outside
+JavaScript's exact integer range raise `ProjectionError`.
+
+<!-- example: source wrapper/examples/typescript_monitor_timing.mts -->

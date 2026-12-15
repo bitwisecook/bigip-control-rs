@@ -279,5 +279,14 @@ BigIP::ProjectionUnavailable.
 
   :include: ruby_pool_members.rb
 
+== Read TCP monitor timing
+
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. With the gem installed
+and the bridge on PATH, run <tt>ruby ruby_monitor_timing.rb /Common/tcp-check</tt>.
+BigIP::ManagedMonitor#read_timing returns a BigIP::MonitorTiming with an
+observation revision and two integer durations in seconds.
+
+  :include: ruby_monitor_timing.rb
+
 Render this guide and the API documentation from the checkout using
 <tt>rdoc -i ../examples README.rdoc lib</tt>. See the parent README for operations.

@@ -52,8 +52,10 @@ try {
   console.log(configuration.monitorPolicy.mode);
   const [monitor] = pool.monitors;
   console.log(monitor.type);
-  console.log(monitor.interval);
-  console.log(monitor.timeout);
+  const timing = monitor.readTiming();
+  assert.ok(timing.revision.startsWith("archive:"));
+  console.log(timing.interval);
+  console.log(timing.timeout);
   const wideIp = snapshot.wideIp("/Tenant/App/checkout.example.test");
   const [dnsPool] = wideIp.pools;
   console.log(String(dnsPool.path));
