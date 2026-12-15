@@ -17,7 +17,7 @@ See the [public API design](api/README.md) for shared records, signatures and ex
 | Device roles, peer programming, placement, environments or phase ordering | [Inventory and policy bundle](planning.md#configuration-axes) |
 | The contents of a policy, iRule or data group | [Structured content, code and tables](policy-content.md) |
 | A new module, resource kind, profile type or policy language | [Module pack](application-schema.md#module-packs) |
-| What a wrapper can read or link to | [Shared catalogue](shared-catalogue.md) and [native types](native-types.md) |
+| What a wrapper can read or link to | [Object model](object-model.md), [shared catalogue](shared-catalogue.md) and [native types](native-types.md) |
 | Support for a new BIG-IP version | [Pack update](application-schema.md#following-big-ip-as-it-changes) |
 | A placement algorithm, or how traffic shifts | [Expression, process or Rust extension](planning.md#writing-an-extension) |
 | Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |
@@ -69,13 +69,13 @@ A host can change one column at a time subject to the store's coordination guara
 
 ## Target directories and dependency direction
 
-Each row names a Cargo package under `rust/`. Package names use the prefix `bigip-` and the directory name, except `bigip-control` itself. Consumers normally import `bigip_control`. External model, parser and archive IO dependencies stay in their existing repositories.
+Each row names a Cargo package under `rust/`. Package names use the prefix `bigip-` and the directory name, except `bigip-control` itself. Consumers normally import `bigip_control`. The object model, parser and archive IO stay in their existing repositories. The [object model](object-model.md#where-it-lives) is a package in `bigip-conf-tree-rs`.
 
 Create a package only for a heavy dependency, a portability boundary or an interface that others implement. Use modules and features for everything else.
 
 | Directory | Owns | Depends on |
 |---|---|---|
-| `model` | Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | — |
+| `model` | Re-exports the [object model](object-model.md) from `bigip-object`. Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | `bigip-object` |
 | `catalogue` | Public pack data, catalogue compiler that can also read [private packs](shared-catalogue.md#public-and-private-packs), and generators for JSON Schema, Rust, wrappers and reference pages. A build tool, not a runtime dependency. | — |
 | `adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
 | `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
@@ -120,7 +120,7 @@ Paths in this table are relative to the current crate's `src/`. Move tests with 
 
 | Source | Destination and change |
 |---|---|
-| `lifecycle.rs`, `lifecycle/fence.rs` | `model`. Replace the closed `Kind` enum and `ObjectId` with open kinds and [native keys](naming.md#identity). Give the fence digest a new version and take its name and folder from the authority's settings. Convert REST queue receipts in `device`. |
+| `lifecycle.rs`, `lifecycle/fence.rs` | `model`. Replace the closed `Kind` enum and `ObjectId` with open kinds from the [object model](object-model.md) and [native keys](naming.md#identity). Give the fence digest a new version and take its name and folder from the authority's settings. Convert REST queue receipts in `device`. |
 | `estate/plan.rs`, `estate/allocation.rs`, `estate/retirement.rs`, `application.rs`, `application/rollout.rs` | `orchestrator`, rewritten for the [service graph](planning.md#composable-plan-shapes). Remove `Manifest`, `Site`, `Ingress`, `Release` and `AuthorityKind`. Keep the dependency ordering, allocation and retirement checks. |
 | `estate/coordinator.rs`, `estate/router.rs`, `estate/fixture.rs` | Transition logic in `orchestrator`. Interfaces, direct dispatch and fixtures in `execution`. |
 | `estate/journal.rs` | `journal`, with a new checkpoint schema |

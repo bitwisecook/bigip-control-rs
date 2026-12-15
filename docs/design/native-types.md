@@ -1,6 +1,6 @@
 # Native types
 
-**Proposed design** · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Public API](api/README.md) · [Workspace](workspace.md)
+**Proposed design** · [Object model](object-model.md) · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Public API](api/README.md) · [Workspace](workspace.md)
 
 Every value that a wrapper returns or accepts uses a type its language already has, or one built on it. This covers every field, not only addresses. It also covers collections, objects and errors.
 

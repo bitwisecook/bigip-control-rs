@@ -80,7 +80,7 @@ Suppose a complete read of `/Payments/checkout` finds member `/Payments/web1:844
 
 ```json
 {
-  "key": {"authority": "east-a", "kind": "ltm/pool", "path": "/Payments/checkout"},
+  "key": {"authority": "east-a", "kind": "ltm/pool", "name": "/Payments/checkout"},
   "facet": "running",
   "path": ["members", "/Payments/web1:8443", "ratio"],
   "before": {"state": "known", "origin": "explicit", "value": 2},

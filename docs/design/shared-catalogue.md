@@ -1,6 +1,6 @@
 # Shared catalogue and native wrappers
 
-**Proposed design** · [Workspace](workspace.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+**Proposed design** · [Workspace](workspace.md) · [Object model](object-model.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 Each fact about BIG-IP is written once. The application schema, library, wrappers and manuals are generated from it. Every wrapper then offers the same objects, using the types of its own language, with links that can be followed from any object to the next. Changes are written with the same types.
 
@@ -101,7 +101,7 @@ Every field uses a type its language already has, or one that extends or wraps i
 
 ## Links
 
-A reference field returns the object it points to, not its name. Links work across all modules.
+A reference field returns the object it points to, not its name. Links work across all modules. The [object model](object-model.md) covers what every object has in common, renaming, deletion and lifetimes.
 
 | From | Example |
 |---|---|
@@ -151,11 +151,11 @@ pool = vs.links.default_pool.optional()    # ltm.Pool or None
 | Java | `vs.defaultPool().members().get(name).destination().address()` | Throws a `NoSuchElementException` |
 | TypeScript | `vs.defaultPool.members.at(name).destination.ip` | Throws a `LinkError` with a `reason` |
 | C++ | `vs.default_pool().members().at(name).destination().ip()` | Throws a `std::out_of_range` |
-| Go | `ip, err := vs.DefaultPool().Members().Get(name).Destination().Addr()` | The last step returns the first error |
+| Go | `pool, err := vs.DefaultPool()`, then `member, err := pool.Member(name)` | Each step returns an error |
 | Rust | `vs.default_pool()?.members().at(name)?.destination().ip()?` | Each step returns a `Result` |
 | C | `bigip_ltm_virtual_default_pool(vs, &pool)` | Returns a status |
 
-- **Go** has two types for each kind. A link gives an `LtmPoolRef`. Its fields return a value and an error, so the compiler stops you ignoring the error. `Get` turns it into an `LtmPool`, whose fields return plain values. Test the reason with `errors.Is(err, bigip.ErrNotConfigured)`.
+- **Go** checks each step, as other Go code does. A link returns the object and an error. Fields of an object return plain values. Test the reason with `errors.Is(err, bigip.ErrNotConfigured)`.
 - **Lookups** by name follow the same rule. Each language also keeps its usual form for an entry that may be absent, such as `members.get(name)` in Python and Rust or `find` in Java.
 - **Loops** over several links fail before the first item if any link cannot be followed. `vs.links.profiles` lists every link with its path and state, and never fails.
 - **Ordinary fields** that are not set return the language's empty value. In Go that can look like a real zero, so `IsSet` tells them apart.
@@ -266,7 +266,7 @@ The key carries both types, so this is checked like any other field. It also wor
 Generate classes for every kind, including those that can only be observed. A link is useful only if it leads to something typed. Each class states whether its kind can be read, managed or only referenced.
 
 - **Packaging.** Use one namespace per module, loaded on first use. Dynamic languages build classes from the compiled catalogue and ship generated type stubs. Compiled languages ship generated source. Go uses one package for every module, with names such as `LtmPool`, because modules link to each other in cycles and Go packages cannot.
-- **Names.** Reserve the names of the runtime's own types. BIG-IP has kinds called `link` and `device`, which would otherwise collide with them. A BIG-IP field that matches a wrapper's own member, such as `path`, gains the suffix `_value`. Reserved words follow each language's convention, such as `class_` in Python. Compare names without case or underscores, and include the runtime's internal names. Any collision left over fails the build.
+- **Names.** Reserve the names of the runtime's own types. BIG-IP has kinds called `link` and `device`, which would otherwise collide with them. A BIG-IP field that matches a wrapper's own member, such as `name` or `parent`, gains the suffix `_value`. Reserved words follow each language's convention, such as `class_` in Python. Compare names without case or underscores, and include the runtime's internal names. Any collision left over fails the build.
 - **Compatibility.** A public name changes only in a major release. The old name stays as a deprecated alias for one major version.
 - **Customer packs.** Dynamic wrappers load them at run time. For compiled languages, the generator is a command that takes a pack and writes source. Every wrapper also has a generic object and a `describe` operation for kinds it was not built with.
 - **Generated files.** Commit wrapper source built from the public packs, because Go modules are installed from the repository. Build manuals in CI. CI regenerates everything and fails if a committed file differs.
@@ -287,7 +287,7 @@ Links inferred from field names proved unreliable. Most could not be confirmed, 
 
 The approach was also checked on a BIG-IP 21.1 lab device with LTM, GTM, APM and Advanced WAF. The whole configuration loaded in seconds, and links between modules led to typed objects, including `vs.default_pool.members["..."].destination.ip`. AFM and PEM, accounts that can see only some partitions, and access policies with macros have not been tested on a device.
 
-The rules for failed links and for changes were tested separately. Go, Rust and Java compiled classes for all 1,050 kinds, with their links and specs. A first Go build took 15 seconds, and kinds that a program does not use add nothing to it. Python type stubs for every kind passed a strict check. Each of these rejected a link to the wrong kind. Tcl, Ruby, JavaScript and C++ ran the same cases on a small hand-written sample. TypeScript types and C have not been tested.
+The rules for failed links and for changes were tested separately. Go, Rust and Java compiled classes for all 1,050 kinds, with their links and specs. A first Go build took 15 seconds, and kinds that a program does not use add nothing to it. Python type stubs for every kind passed a strict check. Each of these rejected a link to the wrong kind. Tcl, Ruby, JavaScript and C++ ran the same cases on a small hand-written sample. TypeScript and C have since followed working and broken links for the [object model](object-model.md#evidence-from-a-prototype), but only C has tested changes. The Go test used an earlier form with two types for each kind.
 
 ## Order of work
 

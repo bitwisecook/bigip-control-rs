@@ -1,6 +1,6 @@
 # Naming, ownership and adoption
 
-**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Object model](object-model.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 Users keep their names. The planner tracks each resource by a logical ID and treats its BIG-IP name as data. An estate with inconsistent names, several deployment tools and years of history can be brought under management without renaming anything.
 
@@ -10,7 +10,7 @@ Users keep their names. The planner tracks each resource by a logical ID and tre
 |---|---|---|
 | Logical ID | `payments/checkout/backend{cohort=green,site=east}` | Built from owner, application, component and dimension values. Stable for the life of the resource. Never parsed from a native name. |
 | Placement | `payments/checkout/entry{site=east}` on `east-t1-a` | Identifies a logical instance on one configuration authority. The deployment key scopes the logical ID. |
-| Native key | `{authority, kind, path, parent}` | Identifies one writable object. Used for conflict checks, claims and fences. |
+| Native key | `{authority, kind, name, parent}` | Identifies one writable object. Used for conflict checks, claims and fences. It is an [object reference](object-model.md#identifiers) and the authority it is on. |
 | Labels | `{tier: gold, site: east}` | Free-form keys for selection and naming. Never an identity and never, on their own, a permission. |
 
 A logical resource can have several placements. A **name binding** associates one placement with one native key at a given revision. Keep its name source, rule, ownership evidence and prior revisions needed for rollback. Two independently configured T1 peers have separate authorities, bindings and baselines even at an identical path. A synchronised group has one binding with a designated writer and convergence evidence per required member. Changing the active peer alone never renames anything.
@@ -19,17 +19,18 @@ Keep one native resource record per canonical key across deployments. Any number
 
 ```json
 [
-  {"authority": "east-ltm", "kind": "ltm/pool", "path": "/Payments/checkout/backend-green"},
-  {"authority": "gtm-global", "kind": "gtm/wideip/aaaa", "path": "/Common/checkout.example.net"},
-  {"authority": "gtm-global", "kind": "gtm/server/virtual-servers", "path": "/Common/checkout",
-   "parent": {"kind": "gtm/server", "path": "/Common/dc-east"}}
+  {"authority": "east-ltm", "kind": "ltm/pool", "name": "/Payments/checkout/backend-green"},
+  {"authority": "east-ltm", "kind": "sys/global-settings"},
+  {"authority": "gtm-global", "kind": "gtm/wideip/aaaa", "name": "/Common/checkout.example.net"},
+  {"authority": "gtm-global", "kind": "gtm/server/virtual-servers", "name": "/Common/checkout",
+   "parent": {"kind": "gtm/server", "name": "/Common/dc-east"}}
 ]
 ```
 
 - The kind is an open string from a [module pack](application-schema.md#module-packs). A and AAAA wide IPs for one name are separate kinds, so they have separate keys.
 - A child object includes its parent. Two GTM servers can each list a virtual called `/Common/checkout`.
-- The path holds the partition and any folders. The partition is never stored as a second field.
-- Names are scoped by folder within an authority. Route domains scope addresses. They don't separate names, so two virtuals in one folder need different names even in different route domains.
+- The name is always full. Most names are paths that hold the partition and any folders. Some are [bare, and settings have none](object-model.md#what-an-object-is). The partition is never stored as a second field.
+- Names are scoped by folder within an authority. Route domains scope addresses. They don't separate names, so two virtuals in one folder need different names even in different route domains. See [names, folders and partitions](object-model.md#names-folders-and-partitions).
 - An environment isn't part of the native key. Lab and UAT on one device need different folders or names. Two independent declarations of the same native key conflict. Report both logical IDs. Allow explicit references and approved contributions to the same shared object. A matching name alone never establishes sharing.
 - The pack declares which kinds share a namespace, plus the length and character rules for that device version. Names are case-sensitive. Normalise the spelling of paths and addresses, and nothing else.
 
@@ -73,7 +74,7 @@ Placeholders use the planner's [expression language](planning.md#writing-an-exte
 
 A new policy version applies to new name bindings. Existing resources keep their names, and `explain` lists those that differ from the current rule.
 
-A rename is a separate request. It creates the object under its new name, moves references, verifies, then retires the old one. Some kinds cannot coexist under two names, such as two virtuals with the same listener address, port and traffic scope. The plan then needs a maintenance step or is blocked.
+A rename is a separate request, made as one edit to a [draft](object-model.md#renaming). It creates the object under its new name, moves references, verifies, then retires the old one. Some kinds cannot coexist under two names, such as two virtuals with the same listener address, port and traffic scope. The plan then needs a maintenance step or is blocked.
 
 BIG-IP can also move some kinds natively, mostly in LTM. In one step this renames the object and updates the virtuals and LTM policies that use it. It is off by default, through the `mcpd.mvenabled` setting, and is refused while an iRule names the object. Use it only where the administrator has turned it on. Never change that setting as part of a plan.
 
