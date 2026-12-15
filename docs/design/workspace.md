@@ -1,17 +1,21 @@
 # BIG-IP control workspace design
 
-**Proposed design · December 2026** · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
+**Proposed design · December 2026** · [Application schema](application-schema.md) · [Naming and ownership](naming.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
 
 A platform team can embed the planner, run a deployment in one process, or route work to separate workers near each BIG-IP. All three use the same desired objects, stage rules and verification criteria. The host chooses how to wake up the orchestrator, persist progress, deliver work and obtain credentials.
 
-This proposal describes a target Cargo workspace. The implementation at baseline `d19626a` lives in `rust/tcl-bigip-rest`. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
+This proposal describes a target Cargo workspace. Nothing depends on the current layout, so the code can be reorganised without compatibility layers. The implementation at baseline `d19626a` lives in `rust/tcl-bigip-rest`. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
 
 ## Choosing an integration point
 
 | What the operator wants to change | Smallest extension |
 |---|---|
+| Which BIG-IP modules an application uses, or a house-style building block | [Application document or composite kind](application-schema.md) |
+| Object names, folders, labels, ownership or existing objects | [Naming and ownership policy](naming.md) |
 | Device roles, peer programming, placement, environments or phase ordering | [Inventory and policy bundle](planning.md#configuration-axes) |
-| A resource kind, a placement algorithm, or how traffic shifts | [Resource adapter, estate or release planner extension](planning.md#rules-and-planner-extensions) |
+| A new module or resource kind | [Module pack](application-schema.md#module-packs) |
+| A placement algorithm, or how traffic shifts | [Expression, process or Rust extension](planning.md#writing-an-extension) |
+| Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |
 | A protocol, command carrier, or a particular device's access method | [Driver or transport registration](#registration-and-capability-selection) |
 | Local execution, queue or database | [Execution adapter](execution-contracts.md#adapter-implementation-guide) |
 | Separate orchestrator and site agents, with Resque, RabbitMQ or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
@@ -50,48 +54,60 @@ A host can change one column at a time subject to the store's coordination guara
 
 ## Target directories and dependency direction
 
-Each row names a Cargo package under `rust/`. Package names use the prefix `bigip-` and the directory name, except `bigip-control` itself. Consumers normally import `bigip_control`. The table lists direct internal dependencies by directory. Optional edges apply only to the enabled capabilities. External model, parser and archive IO dependencies stay in their existing repositories.
+Each row names a Cargo package under `rust/`. Package names use the prefix `bigip-` and the directory name, except `bigip-control` itself. Consumers normally import `bigip_control`. External model, parser and archive IO dependencies stay in their existing repositories.
+
+Create a package only for a heavy dependency, a portability boundary or an interface that others implement. Use modules and features for everything else.
 
 | Directory | Owns | Depends on |
 |---|---|---|
-| `object-lifecycle` | Object identity, observations, checked forward and inverse changes, fence identity, receipt ordering | — |
-| `driver-contracts` | Device identity, managed read projections, capabilities, delivery and read diagnostics, validated tmsh read requests and their carrier trait | object-lifecycle |
-| `execution-contracts` | Authority identity, work and results, store, dispatch and worker interfaces, compatibility rules | object-lifecycle |
-| `orchestrator` | Estate plans, application releases, gates, recovery, retirement, bounded decision function and runner | object-lifecycle, execution-contracts |
-| `execution-local` | Direct dispatcher, authority router, in-memory store, fixture backend and rehearsal harness | execution-contracts, object-lifecycle, orchestrator |
-| `estate-journal` | Unix encrypted store, checkpoint codec migration and atomic claims for estate and application runs | execution-contracts |
-| `profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | driver-contracts |
-| `driver-archive` | Snapshot extraction, inventory, provenance, coverage and read projections | driver-contracts, object-lifecycle |
-| `driver-tmsh` | Request selection, exact stanza decoding, revision digest and projection | driver-contracts, object-lifecycle |
-| `driver-icontrolrest` | REST protocol, route catalogue and encoding, sessions, appliance operations, REST projections, typed tmsh adapter and HTTP exchange trait | driver-contracts, object-lifecycle, optional profiler |
-| `transport-https` | Origin-bound HTTP exchanges over TLS and connection limits | driver-icontrolrest (exchange interface only) |
-| `transport-ssh` | Host trust, authentication, SSH exec and SFTP channels | — |
-| `managed-appliance` | Driver selection, SSH tmsh adapter, session assembly, typed LTM readers, worker integration | driver-contracts, object-lifecycle, optional driver-archive, driver-tmsh, driver-icontrolrest, transport-https, transport-ssh, profiler and execution-contracts |
-| `binding-protocol` | Versioned language-neutral operations, request decoding and response mapping | orchestrator, execution-local, driver-contracts, object-lifecycle, profiler, driver-icontrolrest catalogue, optional managed-appliance |
-| `bigip-control` | Public re-exports, feature bundles, compatibility adapters, examples and cross-package tests | Selected packages above |
+| `model` | Logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | — |
+| `modules` | LTM, GTM, APM, AFM and Advanced WAF packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. | model, optional device |
+| `orchestrator` | Schema expansion, naming, ownership, estate and release planning, bounded decision function and runner | model, execution |
+| `execution` | Store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
+| `device` | Archive, tmsh and iControl REST drivers, HTTPS and SSH transports, sessions, route catalogue and worker backend, each behind a feature | model, optional execution and profiler |
+| `journal` | Unix encrypted store and atomic claims | execution |
+| `profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | model |
+| `bigip-control` | Public re-exports, feature bundles, language-neutral binding protocol, examples and cross-package tests | Selected packages above |
 
-Keep the core contracts small. Share `ObjectId`, `Observation` and the lifecycle operations across driver and execution contracts. Execution uses a protocol-independent worker outcome. The managed worker adapter maps driver diagnostics into that outcome. A remote worker can depend on the execution contracts and its chosen driver alone. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings.
+```mermaid
+flowchart BT
+  execution --> model
+  orchestrator --> model
+  orchestrator --> execution
+  profiler --> model
+  device --> model
+  device -.-> execution
+  device -.-> profiler
+  modules --> model
+  modules -. worker .-> device
+  journal --> execution
+  control["bigip-control"] --> orchestrator
+  control --> modules
+  control -.-> device
+  control -.-> journal
+```
+
+Dotted arrows are optional features. The orchestrator takes packs from a registry and has no dependency on `modules`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote worker depends on `execution`, `device` and the packs it serves. It doesn't need the orchestrator.
+
+Execution uses a protocol-independent worker outcome. The worker backend in `device` maps driver diagnostics into that outcome.
 
 ### Where today's code goes
 
-Paths in this table are relative to the current crate's `src/`. Move tests with the implementation they exercise. Keep the scripted end-to-end appliance cases and language fixtures at the public entry point.
+Paths in this table are relative to the current crate's `src/`. Move tests with the implementation they exercise.
 
-| Source | Destination and split |
+| Source | Destination and change |
 |---|---|
-| `lifecycle.rs`, `lifecycle/fence.rs` | `object-lifecycle`. Compare neutral transaction and order evidence here. Convert REST queue receipts in the REST adapter. Preserve the existing fence digest inputs byte for byte. |
-| `managed.rs`, `managed/monitors.rs`, shared parts of `archive.rs` | `driver-contracts` owns the read trait, projection names, monitor policy, and common configuration projection helpers. Keep parser-dependent helpers in an optional module shared by archive and tmsh. |
-| `archive.rs` | `driver-archive` owns the snapshot reader. Move estate preview conversion to the composition layer. |
-| `managed/tmsh.rs`, `managed/tmsh/rest.rs` | `driver-tmsh` consumes the carrier trait. `driver-icontrolrest` implements it for its own API and appliance types. The validated list type belongs to `driver-contracts`. |
-| `api.rs`, `response.rs`, `routes.rs`, `route_path.rs`, `objects.rs`, `appliance.rs`, `appliance/`, `managed/rest.rs` | `driver-icontrolrest`. Move the v21 catalogue, its build script and compact offline path index together. Expose a portable catalogue feature for the bindings. |
-| `transport.rs`, `managed/native.rs` | Move TLS client and byte exchange to `transport-https`, BIG-IP login and error interpretation to `driver-icontrolrest`, and the default client factory to `managed-appliance`. |
-| `ssh.rs`, SSH carrier in `managed/session.rs` | Keep generic channels and host verification in `transport-ssh`. Assemble typed list and snapshot save/download operations in `managed-appliance`. |
-| `managed/session.rs`, `managed/ltm.rs`, `managed/connections.rs` | `managed-appliance` exposes typed reads and session construction. Keep raw REST statistics decoding with profiler statistics. |
-| `profile.rs`, `profile/` | `profiler` with lightweight statistics and optional replay/bytecode features. Move `DeviceIdentity` down to driver contracts. |
-| `estate/{plan,allocation,retirement}.rs`, `application.rs`, `application/rollout.rs` | `orchestrator/src/estate/` and `orchestrator/src/application/`. Move live observation helpers out of the planner. |
-| `estate/coordinator.rs`, `estate/router.rs`, `estate/fixture.rs`, `estate/journal.rs` | Decision logic and versioned checkpoint contents in `orchestrator`, ports in `execution-contracts`, direct workers and fixtures in `execution-local`, storage in `estate-journal`. |
-| `bindings.rs`, `bindings/`, `lib.rs` | Protocol dispatch in `binding-protocol`, native operations behind features. Public assembly in `bigip-control`. Language-specific packaging stays under `wrapper/`. |
+| `lifecycle.rs`, `lifecycle/fence.rs` | `model`. Replace the closed `Kind` enum and `ObjectId` with open kinds and [native keys](naming.md#identity). Give the fence digest a new version and take its name and folder from the authority's settings. Convert REST queue receipts in `device`. |
+| `estate/plan.rs`, `estate/allocation.rs`, `estate/retirement.rs`, `application.rs`, `application/rollout.rs` | `orchestrator`, rewritten for the [service graph](planning.md#composable-plan-shapes). Remove `Manifest`, `Site`, `Ingress`, `Release` and `AuthorityKind`. Keep the dependency ordering, allocation and retirement checks. |
+| `estate/coordinator.rs`, `estate/router.rs`, `estate/fixture.rs` | Transition logic in `orchestrator`. Interfaces, direct dispatch and fixtures in `execution`. |
+| `estate/journal.rs` | `journal`, with a new checkpoint schema |
+| `managed.rs`, `managed/monitors.rs`, projections in `archive.rs` and `managed/rest.rs`, kind table in `objects.rs` | Read traits in `device`. Field projections, property names and monitor policy in the LTM and GTM packs. Every kind uses the pack's normalisation. |
+| `archive.rs`, `managed/tmsh.rs`, `managed/tmsh/rest.rs`, `managed/native.rs`, `managed/session.rs`, `managed/ltm.rs`, `managed/connections.rs` | `device`, with archive and tmsh decoding available to browser builds |
+| `api.rs`, `response.rs`, `routes.rs`, `route_path.rs`, `appliance.rs`, `appliance/`, `transport.rs`, `ssh.rs` | `device`. Keep byte exchange, BIG-IP login and typed operations in separate modules. Keep the portable catalogue as its own feature. |
+| `profile.rs`, `profile/` | `profiler`, with optional replay and bytecode features. `DeviceIdentity` moves to `model`. |
+| `bindings.rs`, `bindings/`, `lib.rs` | `bigip-control`, with protocol version 2. Language-specific packaging stays under `wrapper/`. |
 
-Dependency rules apply to tests and features too. Put tests requiring both a concrete store and an orchestrator in the integration suite. A trait implementation lives with the trait or the concrete type. Use a local adapter struct when composing two external types. Preserve inherent methods on the owning type or provide a compatibility wrapper where a re-export cannot preserve method lookup.
+Dependency rules apply to tests and features too. Put tests requiring both a concrete store and an orchestrator in the integration suite. A trait implementation lives with the trait or the concrete type.
 
 ## Driver and transport contracts
 
@@ -101,14 +117,15 @@ The signatures below describe behaviour and data ownership. Names are proposed. 
 |---|---|---|
 | `HttpExchange.send` | One prepared origin-relative request, headers, byte body and limits | Status, repeated headers and bounded body or a delivery error. Send once, pin origin, verify TLS by default, disable redirects and reject conflicting authority or authentication headers. |
 | `SshSession.exec` / `download` | Bound endpoint, verified trust policy, command or remote artefact path, limits | Distinct stdout, stderr, exit status, completion, or bounded byte stream with delivery error. The caller interprets command success. Preserve trust-store failures and host-key changes. |
-| `TmshTransport.list` | Opaque validated `TmshList` for one fully qualified object | Complete bounded UTF-8 output or a classified error. Preserve the existing 8 MiB read limit, command failure and missing-status checks. |
-| `ReadDriver.observe` | Bound writer, object ID, non-empty typed projection | Observation plus provenance or a structured error. Validate partition, writer, kind, requested identity, completeness and projection aliases. Retain the difference between an omitted field and an explicit empty collection. |
+| `TmshTransport.list` | Opaque validated `TmshList` for one fully qualified object, or one kind within a folder | Complete bounded UTF-8 output or a classified error. Preserve the existing 8 MiB read limit, command failure and missing-status checks. |
+| `ReadDriver.discover` | Bound writer, folder or whole authority, kinds and cursor | Paged native keys with references and coverage. An unread folder or kind is reported as a gap, never as absence. |
+| `ReadDriver.observe` | Bound writer, native key, non-empty typed projection | Observation plus provenance or a structured error. Validate partition, writer, kind, requested identity, completeness and projection aliases. Retain the difference between an omitted field and an explicit empty collection. |
 | Optional read capabilities | Endpoint inspection, rule timing, connection sample, snapshot retrieval | Each capability has a typed request and result. Unsupported operations fail explicitly. Archive provenance includes source and coverage. Live samples carry verified device identity. |
 | `SessionFactory.open` | Driver choice, compatible connection settings, credential reference, trust and timeout policy | Session with writer identity and advertised read capabilities. Close releases owned resources. Managed REST sessions revoke their own tokens. Caller-owned tokens retain caller ownership. |
 
 **REST over HTTPS.** The REST driver defines an opaque prepared request with private constructors for ordinary reads, managed authentication and validated utility reads. It owns login, refresh, revocation, response envelopes, API classification, same-origin page validation and bounded retry decisions. The HTTPS implementation consumes this interface with only the exchange feature enabled. It enforces method and request-purpose policy at the native boundary. A raw POST remains refused, even if its body matches a supported utility read. A custom HTTP carrier receives the same prepared request interface. Fixture permissions stay isolated from native sessions.
 
-**tmsh over REST or SSH.** A list constructor accepts only the supported virtual, pool, iRule and TCP monitor kinds and canonical matching paths. The two adapters consume the same validated request. SSH runs it through an exec channel and checks complete output, stderr and exit status. REST uses the existing iControl REST driver, its authenticated HTTPS session, the typed utility POST and the exit-status trailer. The tmsh driver requires exactly one matching, fully parsed stanza. It uses the shared projection code, including pool membership and monitor semantics. Transport choice stays explicit. A fallback policy may switch on a confirmed connection failure before sending. Denials and uncertain delivery retain the original failure.
+**tmsh over REST or SSH.** A list constructor accepts only kinds for which a module pack declares a tmsh component, and canonical matching paths. The first set is virtuals, pools, iRules and TCP monitors. The two adapters consume the same validated request. SSH runs it through an exec channel and checks complete output, stderr and exit status. REST uses the existing iControl REST driver, its authenticated HTTPS session, the typed utility POST and the exit-status trailer. The tmsh driver requires exactly one matching, fully parsed stanza. It uses the shared projection code, including pool membership and monitor semantics. Transport choice stays explicit. A fallback policy may switch on a confirmed connection failure before sending. Denials and uncertain delivery retain the original failure.
 
 **Read evidence.** `Unknown`, confirmed absence, versioned absence and present observations keep distinct meanings. Preserve the object revision, owner, restoration evidence, source, writer, device build and warning fields where available. A digest of tmsh output identifies a read. A cooperative write needs a qualified device revision or absence epoch. A snapshot can inform preview. Historical evidence cannot qualify a live submit.
 
@@ -129,22 +146,29 @@ For example, one group can use REST for timing, tmsh over SSH for selected confi
 
 Resolve each operation against the intersection of registered capabilities, target build and provisioning, authorised scope, verified session identity and local policy. A capability record includes operation, kind, schema, field coverage, direction, evidence source and expiry. Return the chosen provider chain and diagnostics for rejected candidates. A plan records the required capabilities. The worker confirms them again on the selected target. A read-capable fallback cannot inherit write, ownership or restoration claims from another provider.
 
-Place the neutral resource schema and canonical comparison interface in `object-lifecycle`. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
+Place the neutral resource schema, module pack interface and normalised comparison in `model`. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
 
-## Compatibility and migration
+## Order of work
 
-1. **Capture behaviour.** Freeze representative Rust consumers, JSON requests and error shapes, object projections, route data, saved journal bytes and both tmsh fixtures. Record the existing public API and wrapper coverage inventory. Take compatibility fixtures from the pre-move build.
-2. **Introduce the public entry point.** Create `rust/bigip-control` and keep `tcl-bigip-rest` as a temporary forwarding package with the existing crate name, features, module paths, examples and test targets used by CI. Move consumers incrementally. The forwarding package depends only on the new facade. Keep a single definition of every shared type.
-3. **Extract leaf contracts and drivers.** Move model-facing code first, then the driver and transport pairs. Split session construction from decoding. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds. Keep the existing binding input shapes, including `Rest { tmsh: true }` and `Ssh`.
-4. **Extract planning and execution.** Keep the existing DNS manifest validator and fixture outcomes. Introduce the listener-only intent separately. Implement the bounded reducer, local runner, store contracts and recovery tests before allowing remote dispatch. Route legacy blocking entry points through the same transitions. Preserve the side-effect-free check path.
-5. **Migrate durable state.** Obtain exclusive access to the old store, validate the key, claims, manifest and exact plan against the old codec, and import into a new versioned namespace atomically. Preserve before-images, step modes, unresolved intent, allocation baselines and authority claims. Classify old submitting or compensating states as needing readback. Missing release metadata requires an exact supplied release and unique matching stage, otherwise resume the estate alone. Keep a recoverable original until verification. Prevent simultaneous old and new writers. Downgrade after new submissions requires reconciliation and an explicit compatible export.
-6. **Move clients and tooling.** Update workspace paths, independent Python and Wasm manifests and lockfiles, native wrappers, bridge, build scripts, data paths, example includes, Makefile, CI selectors, coverage evidence, source links and documentation generators. Inventory re-exported items from their defining crates so moving code cannot silently shrink coverage. Preserve protocol v1 and existing language package names. Retire the forwarding package only after downstream consumers migrate and the compatibility window is announced.
+There are no forwarding packages, old module paths, legacy manifest frontend or journal import. Change the model first, then update its consumers.
 
-The execution wire version, checkpoint schema, existing wrapper protocol, and Cargo package versions evolve independently. Maintain the pinned configuration dependencies and their licence boundaries. A change to a queue adapter must be testable with the public contracts alone.
+1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `model` with the LTM, GTM and generic catalogue packs. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
+2. **Devices.** Move the drivers and transports into `device` and add discovery. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
+3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
+4. **Planner.** Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
+5. **Consumers.** Update the wrappers, bindings, manuals, examples, coverage inventory, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
+6. **First live write.** Change one field on an adopted pool, on one qualified device version. Prove the fence, inverse, lost-response recovery and restoration before adding another operation.
+7. **More modules and steps.** Add policy apply, group operations and bundles. Qualify APM, AFM and Advanced WAF separately, starting with attachment of an existing policy before editing its contents.
+8. **Distributed execution.** Add the durable journal, shared stores, remote agents and broker adapters once local execution passes the same conformance suite.
+
+The execution wire version, checkpoint schema, binding protocol, module packs and Cargo packages are versioned independently. From the first published version, each needs an upgrade path. Maintain the pinned configuration dependencies and their licence boundaries. A change to a queue adapter must be testable with the public contracts alone.
 
 ## Acceptance criteria
 
-- Cargo metadata shows an acyclic crate graph. A minimal orchestrator build pulls in no network client, broker, Kubernetes SDK, compiler or database engine. A REST-only program builds without SSH. Browser code uses only portable dependencies.
-- Existing consumers compile through the compatibility package. Native and offline wrappers produce the same results and error shapes for the baseline corpus. Catalogue coverage and generated source links resolve after each move.
-- SSH and HTTPS loopbacks yield identical topology projections for all four tmsh commands. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.
+- Cargo metadata shows an acyclic crate graph. A minimal orchestrator build pulls in no network client, broker, Kubernetes SDK, Tcl compiler or database engine. A REST-only program builds without SSH. Browser code uses only portable dependencies.
+- One application document describes a service using LTM, GTM, APM, AFM and Advanced WAF. Removing any module's components leaves a valid document. Adding a module needs a pack and no change to `model` or `orchestrator`.
+- The [naming and adoption scenarios](naming.md#acceptance-scenarios) pass. An estate can be adopted and then changed without renaming an object.
+- A naming rule, composite kind, process extension and module pack can each be supplied from outside this repository.
+- SSH and HTTPS loopbacks yield identical topology projections for every tmsh component a pack declares. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.
 - A downstream project can implement a store, dispatcher or worker using public interfaces. The same release passes the [execution conformance scenarios](execution-contracts.md#conformance-suite) under direct and queued delivery. An external host can drive a listener-only reconciliation using the [controller integration contract](reconciliation.md#external-controller-integration).
+- Every wrapper and its documentation covers the new model before the first published version.

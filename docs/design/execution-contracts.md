@@ -1,6 +1,6 @@
 # Execution contracts for stores, queues and workers
 
-**Proposed design** · [Workspace](workspace.md) · [Planning rules](planning.md) · [Host API](reconciliation.md)
+**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Host API](reconciliation.md)
 
 A customer can plug in a queue by implementing one publish operation and connecting a consumer to the worker entry point. The orchestrator records the next authorised operation durably. A queue delivers a reference to it. The worker claims the reference, performs the scoped operation and records the result. The host can poll or receive a wake-up. A broker acknowledgement proves delivery only.
 
@@ -83,7 +83,10 @@ These signatures specify responsibilities and outcomes, independent of SDK or br
 | `WorkLedger` | `renew(token)`, `begin_submit(token, attempt_id, evidence)`, `record_receipt(token, receipt)` | Maintain ownership, record the single-use submission boundary and retain any device transaction identity as soon as known. |
 | `WorkLedger` | `finish(token, result_id, result) → Stored / Duplicate / Stale / Conflict` | Durably record the result and a wake-up in one commit. Conditional on the exact work and attempt. A stale report may be retained as evidence for recovery. |
 | `Worker` | `handle(envelope, ledger, providers, deadline) → DeliveryDisposition` | Claim, resolve protected inputs, perform the admitted work, record its result and return acknowledge, retry later or quarantine. |
-| `AuthorityBackend` | `observe / qualify / submit / inspect_attempt / verify / verify_restored / drained` | Execute one operation on the verified binding. Return typed evidence and delivery certainty. |
+| `AuthorityBackend` | `discover / observe / qualify / submit / apply_policy / operate / inspect_attempt / verify / verify_restored / drained` | Execute one operation on the verified binding. `operate` covers sync, save and failover. Return typed evidence and delivery certainty. |
+| `Deployer` | `predict / submit / inspect / verify / restore` | Change one [bundle's](planning.md#bundles) declared footprint through an external tool. Return the tool's task ID as the receipt. |
+| `ActionProvider` | `run / inspect / undo` | Perform an external action once per attempt ID. Declare whether `undo` is supported. |
+| `OwnershipProvider` | `read / claim / relinquish` | Return [ownership evidence](naming.md#ownership), or a claim to commit with the related transition. |
 | `EvidenceProvider` | `sample(query, window, scope) → Evidence` | Report subject, scope, source, value and units, sample window, freshness, completeness and provenance. Missing mandatory data holds the gate. |
 | `CredentialProvider` | `resolve(binding, purpose, deadline) → ScopedSession` | Resolve worker-local credentials for the admitted target and operation. Limit lifetime to the authorised exchange or session. |
 
@@ -96,7 +99,8 @@ A provider may expose a single transactional implementation of the store ports. 
 | Deployment | Owner and scope, current desired version and digest, active run, queued successor, status version, next wake |
 | Run | Immutable input and plan references, exact schema and plugin versions, execution mode, approval records, claim set, original failure, retained revisions |
 | Release | Stage sequence, current and last verified stage, actual allocations per scope, gate generations and consumed decisions, rollback target and protected cohorts |
-| Step | Stable step ID, prerequisites, target binding, authority and writer, operation, before-image and observed after-image references, inverse, state, evidence and issue times |
+| Name binding | Logical ID, native key, name source, rule version, owner, managed fields, adoption actor and approval, observed revision |
+| Step | Stable step ID, step kind, reversibility, prerequisites, target binding, authority and writer, operation, before-image and observed after-image references, inverse, state, evidence and issue times |
 | Work | Immutable request, outbox metadata, claim, attempt state, device receipt, terminal result and consumed marker |
 | Resource claims | Canonical conflict keys, logical owner, run, epoch, capacity reservations, protected resource references and release conditions |
 
@@ -131,6 +135,10 @@ The claimed request contains the identity tuple, operation schema, target and me
 | Observe | Present, absent, versioned absent or unknown, plus coverage and source identity |
 | Qualify | Forward and inverse support, writer and build evidence, baseline and commit protection, or explicit refusal |
 | Submit / compensate / retire | Refused before effect, provably unsent, submitted with receipt, or uncertain. Follow any possible effect with authoritative inspection. |
+| Apply policy | Active version matches, still applying, refused, or uncertain. Stored and active versions are reported separately. |
+| Sync / save / fail over | Completed with the resulting group state and role epoch, refused, still converging, or uncertain |
+| Deploy bundle | Completed, refused, still running or uncertain, with the tool's receipt and differences from the predicted footprint |
+| External action | Completed, refused, still running or uncertain, with the provider's receipt |
 | Inspect attempt | Proven committed, proven rejected or aborted, still pending, or unresolved. Include supporting references and current readback. |
 | Verify / verify restored | Matches and ready, converging with retry time, diverged, or unknown. Include member, path and revision evidence. |
 | Drain / measure | Complete, still active, unknown or failed, with sample scope and observation window |
@@ -166,13 +174,17 @@ Pin the supported major wire version and operation schemas at admission. Ignore 
 1. **Commit intent.** The coordinator takes a short lease on a deployment, calculates a transition, and conditionally persists its inputs, claims, step state and pending work in one store transaction. A lost store response is resolved by transition ID before continuing. Storage failure stops new authorisations.
 2. **Relay.** Scan the outbox and publish outside the transaction. Re-offer due unclaimed work using the same ID even if a broker accepted an earlier offer. Bound retries, use backoff with jitter and expose queue age. Permanent rejection blocks the route and alerts the host. A delayed or dead-lettered message retains its ledger state.
 3. **Claim.** Authorise the worker and check that work is still runnable. A completed or revoked delivery is harmless. Defer a busy claim. An expired pre-submit lease can be reclaimed with a higher epoch. Limit in-flight work to the configured per-route and per-device budgets.
-4. **Fence submission.** Recheck writer identity, role, baseline, capability and deadline. `begin_submit` consumes the permit and persists the attempt before sending. Only its successful claimant can submit once. If acknowledgement of this transition is lost, enter inspection. Record device transaction IDs before any subsequent commit where supported. Require device-side concurrency protection for every qualified write.
+4. **Fence submission.** Recheck writer identity, role, baseline, capability and deadline. `begin_submit` consumes the permit and persists the attempt before sending. Only its successful claimant can submit once. If acknowledgement of this transition is lost, enter inspection. Record device transaction IDs before any subsequent commit where supported. Require device-side concurrency protection for every qualified write, except under the exclusive footprint policy below.
 5. **Record and acknowledge.** Save the result and wake-up before acknowledging. If persistence fails, retry recording the same result or recover by inspection. A lost acknowledgement leads to a duplicate claim, which returns the saved disposition. Only the reducer consumes results and advances the deployment.
 6. **Verify.** Resolve delivery ambiguity and verify authoritative object state, ownership, member convergence and readiness. Progress requires the expected evidence. Compensation follows the same protocol with its own operation ID, expected after-image and inverse.
 
-A process lease controls who can update the store. A durable resource claim controls which deployment may work on a resource. A device fence protects the object at commit. A lease timeout cannot prove an earlier worker stopped or that a native transaction failed. Retain resource claims through every uncertain effect. A replacement coordinator takes over the same run with a higher epoch and inspects outstanding attempts. Reissue a write only after proof of non-commit **and** exclusion of a late commit from the former attempt, followed by fresh qualification. Otherwise hold for reconciliation. A backend unable to enforce the required exclusion is eligible for reads and rehearsal only.
+A process lease controls who can update the store. A durable resource claim controls which deployment may work on a resource. A device fence protects the object at commit. A lease timeout cannot prove an earlier worker stopped or that a native transaction failed. Retain resource claims through every uncertain effect. A replacement coordinator takes over the same run with a higher epoch and inspects outstanding attempts. Reissue a write only after proof of non-commit **and** exclusion of a late commit from the former attempt, followed by fresh qualification. Otherwise hold for reconciliation. A backend unable to enforce the required exclusion is eligible for reads and rehearsal only, unless the exclusive footprint policy covers it.
 
 For cooperative fencing retain the current object, state and authoritative revision or absence epoch as the conflict identity. Competing owners using the same baseline must derive the same fence. The backend proves the fence and protected change commit atomically in the required order. An equivalent native conditional operation needs its own qualification. Stable work IDs support deduplication. No queue is assumed to deliver exactly once.
+
+**Fence objects.** A cooperative fence is a small object created on the appliance. Its prefix, folder and kind are settings of the configuration authority, so it can follow local naming rules and the access granted to the worker's account. Every writer to an authority must use the same settings. Otherwise two writers would create different fences and neither would be stopped. Change the settings only when no run is active or unresolved on that authority. Show fences in preview and exclude them from drift and adoption. Remove one only when its baseline revision can no longer be reused and no attempt is unresolved.
+
+**Exclusive footprint policy.** Some deployers and module interfaces offer neither a fence nor a conditional write. An administrator can permit them for a named footprint by declaring that nothing else writes there. The worker claims the whole footprint, re-reads it immediately before submission and compares it again afterwards. Another writer's change in that interval could still be overwritten, so preview and approval must show the weaker guarantee. An uncertain submission is inspected through the tool's receipt and never repeated blindly. An application policy cannot enable this.
 
 ### Failure trace across two independently programmed peers
 
@@ -211,4 +223,11 @@ Run the same scenarios against the direct worker, a deliberately disorderly test
 | Slow downstream queue or unavailable region | Bounded memory and concurrency, visible backpressure, independent projects progress, cross-region barriers hold. |
 | Agent restarts under the same name, result acknowledgement is lost, or feedback arrives before a progress update | Reject stale incarnation grants, deduplicate results and preserve terminal state. Repeat with direct ledger calls and messaging-only control. |
 | Queue drops a received job or discards messages during reconnection | The outstanding-work scan re-offers the original reference. An already consumed permit leads to inspection. |
+| Adoption of an existing estate, then one field change | No write during adoption. One write afterwards, with unmanaged and unmodelled fields preserved. |
+| Two logical IDs render one native name, or an owner marker disagrees with the ledger | Both are reported. No write is authorised. |
+| Naming policy changes between runs | Bound names are unchanged. No replacement is planned. |
+| Stored policy differs from the active one, or policy apply is lost | Exposure stays closed. Inspect the active version before another apply. |
+| Planned failover, unplanned failover, or sync with changes on another member | Continue only for the expected role epoch. Block a sync that would overwrite changes. |
+| Bundle changes an object outside its footprint | Verification fails and reports the conflict. |
+| Failure after an irreversible step | Rollback stops there and reports the remaining options. |
 | Controller replay, provider timeout, repeated automation run | Same deployment and run for the same submission. Settled matching state yields no additional changes. |

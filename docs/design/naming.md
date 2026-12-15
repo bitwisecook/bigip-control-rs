@@ -1,0 +1,147 @@
+# Naming, ownership and adoption
+
+**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+
+Users keep their names. The planner tracks each resource by a logical ID and treats its BIG-IP name as data. An estate with inconsistent names, several deployment tools and years of history can be brought under management without renaming anything.
+
+## Identity
+
+| Identity | Example | Rules |
+|---|---|---|
+| Logical ID | `payments/checkout/backend{cohort=green,site=east}` | Built from owner, application, component and dimension values. Stable for the life of the resource. Never parsed from a native name. |
+| Native key | `{authority, kind, path, parent}` | Identifies one writable object. Used for conflict checks, claims and fences. |
+| Labels | `{tier: gold, site: east}` | Free-form keys for selection and naming. Never an identity and never, on their own, a permission. |
+
+A **name binding** joins one logical ID to one native key. It records where the name came from, the ownership evidence and the revision at which it was bound.
+
+```json
+[
+  {"authority": "east-ltm", "kind": "ltm/pool", "path": "/Payments/checkout/backend-green"},
+  {"authority": "gtm-global", "kind": "gtm/wideip/aaaa", "path": "/Common/checkout.example.net"},
+  {"authority": "gtm-global", "kind": "gtm/server/virtual-servers", "path": "/Common/checkout",
+   "parent": {"kind": "gtm/server", "path": "/Common/dc-east"}}
+]
+```
+
+- The kind is an open string from a [module pack](application-schema.md#module-packs). A and AAAA wide IPs for one name are separate kinds, so they have separate keys.
+- A child object includes its parent. Two GTM servers can each list a virtual called `/Common/checkout`.
+- The path holds the partition and any folders. The partition is never stored as a second field.
+- Names are scoped by folder within an authority. Route domains scope addresses. They don't separate names, so two virtuals in one folder need different names even in different route domains.
+- An environment isn't part of the native key. Lab and UAT on one device need different folders or names. Two logical IDs that resolve to one native key are a conflict, and both are reported.
+- The pack declares which kinds share a namespace, plus the length and character rules for that device version. Names are case-sensitive. Normalise the spelling of paths and addresses, and nothing else.
+
+## Naming policy
+
+A naming policy renders names for new resources and recognises names that already exist. It is versioned input to the plan. Names are chosen in this order:
+
+1. The component's explicit `name`.
+2. The name in the existing name binding.
+3. The first naming rule that matches.
+4. Otherwise validation fails. There is no built-in default convention.
+
+```yaml
+naming:
+  version: 3
+  rules:
+    - id: east-legacy
+      match: {site: east, kind: ltm/virtual}
+      path: "/Common/VS_{application.upperAscii()}_{port}"
+    - id: tenant-cohort
+      match: {has: [cohort]}
+      path: "/{owner}/{application}/{component}-{cohort}"
+    - id: tenant
+      path: "/{owner}/{application}/{component}"
+  recognise:
+    - id: east-legacy
+      kind: ltm/virtual
+      pattern: "^/Common/VS_(?<app>[A-Z0-9]+)_(?<port>[0-9]+)$"
+      labels: {application: "app.lowerAscii()", port: "port"}
+```
+
+Placeholders use the planner's [expression language](planning.md#writing-an-extension). They can read the logical ID, dimensions, labels and normalised fields. An organisation whose convention lives in an IPAM, CMDB or naming service can register a `NamingPolicy` extension instead.
+
+- A missing value is an error. So is a name that is too long or contains an invalid character. Shorten names only through an explicit rule, such as a fixed-length prefix plus a digest.
+- Rendering happens after placement, because site and device labels can affect the name. Check the results against each other, every other deployment on the authority and the observed inventory.
+- Patterns use a linear-time regular expression engine. Recognition returns candidates and labels with the matching rule. Several matches stay ambiguous until a person or a more specific rule decides.
+- If a rendering and a recognition rule share an ID, validation renders sample names and checks that they are recognised with the same labels.
+- A policy can require names to match its rules, warn when they differ, or ignore the difference. It can never rename an existing object as a side effect.
+
+### Changing names
+
+A new policy version applies to new name bindings. Existing resources keep their names, and `explain` lists those that differ from the current rule.
+
+A rename is a separate request. It creates the object under its new name, moves references, verifies, then retires the old one. Some kinds cannot coexist under two names, such as two virtuals with the same listener address, port and traffic scope. The plan then needs a maintenance step or is blocked.
+
+iRules, LTM policies and data groups can hold names as text. Extract literal references and include them in the change. A name computed at run time, such as `pool "pool_$host"`, stays an unknown reference. It blocks the rename or retirement of every object it could match until someone declares the set of possible names.
+
+## Labels
+
+Labels can come from inventory, a CMDB, recognised names, device metadata or the application document. The policy lists its sources in order for each label key. Two sources of equal rank that disagree leave the label unresolved.
+
+Record the source with every value. Anyone who can create an object can choose its name and description, so labels from those sources can select and group resources but cannot grant access. Permission and ownership rules accept labels only from sources marked as trusted.
+
+### Matching devices across sources
+
+A CMDB might list hostnames while discovery returns serial numbers. Each inventory source declares match keys, such as serial number, management address or a normalised hostname. The policy ranks sources for each field. Unmatched records, several matches and disagreements on a required field are reported and block only the affected targets. Once matched, a device keeps its stable ID through a hostname change.
+
+## Ownership
+
+Ownership decides which deployment can change a resource. A matching value, name or label is not ownership. Drivers report what they observe. An `OwnershipProvider` then interprets that evidence with the execution store's records.
+
+| Provider | Suits | Limits |
+|---|---|---|
+| Ledger in the execution store, used by default | Every kind, including objects with no spare field. Leaves nothing on the device. | Other tools cannot see it. Back it up with the store. |
+| `metadata` entry | Virtuals, pools, iRules, wide IPs, GTM pools and GTM servers | Many kinds have no `metadata`, including GTM server virtuals, TCP monitors, HTTP profiles, access profiles and firewall policies. |
+| Token in `description` | Kinds without `metadata` whose descriptions are free to use | Often used for tickets or notes. Preserve all other text. |
+| Partition or folder | Tenants that own everything in a folder | Coarse. Needs an exclusion list for shared objects. |
+| `appService` and other tool markers | Detecting objects owned by another tool | Shows another owner. Never grants ownership. |
+| CMDB or other external record | Organisations with an authoritative register | Must support a conditional claim, or be paired with the ledger. |
+
+A policy chooses one authority for write decisions and any number of corroborating providers. Return `owned`, `unowned`, `owned by another` or `unknown`, with evidence. Disagreement is a conflict and blocks writes. An object-level marker is written in the same checked change as the object. Exclude markers from value comparison and drift.
+
+Ownership can cover a whole object or named fields. Several applications can then contribute rules or members to one shared object where the adapter can update them separately. Otherwise the object has one owner and the others request changes through it.
+
+## Adoption
+
+Adoption brings an existing resource under management without changing its configuration.
+
+| Step | Result |
+|---|---|
+| Discover | Read the chosen scope from live devices or an archive. Include the reference graph and coverage gaps. |
+| Recognise | Apply naming rules, references, labels and inventory to suggest an application, component and dimension values. |
+| Review | Report proposed bindings, ambiguous matches, shared objects, other owners, unmodelled fields and differences from the desired state. Accept corrections as an explicit mapping file. |
+| Claim | Record ownership with the observed revision, actor and approval. This is a store transaction. An on-device marker is a separate, previewed change. |
+| Manage | Start in observe-only mode if preferred. Choose the managed fields, then allow changes. |
+
+- Discovery and review work offline and need no write access. An archive can support a review. A claim needs a live observation of the same object.
+- An adopted object keeps its name, its unmanaged fields and its place in shared structures.
+- Adoption proves ownership only. The first change still needs a complete before-image and a qualified inverse.
+- A shared object is adopted once, by its designated owner. List every consumer first, including consumers outside the chosen scope.
+- Retiring an application keeps its adopted objects by default. Deleting them needs a separate approval.
+- `relinquish` ends management, removes any marker and leaves the object and its configuration in place. It is refused while a run is active or a retained rollback needs the object.
+- Transferring ownership between applications is one store transaction that both owners approve.
+
+## Working with other tools
+
+Many estates already use AS3, iApps, Terraform, Ansible or scripts. The planner can coexist with them in three ways.
+
+| Arrangement | Management mode | Effect |
+|---|---|---|
+| The tool keeps its objects | Borrowed or observe-only | The planner can depend on them and check readiness. It never writes to them. |
+| The planner decides and the tool deploys | Delegated | Changes are sent as a [bundle](planning.md#bundles) through a registered deployer. |
+| The planner takes over | Managed after adoption | The tool must first stop managing the objects. Its adapter or an administrator confirms the handover. |
+
+Direct writes to an object that another tool manages are blocked. The tool might overwrite them on its next run, which would look like drift and cause both tools to fight. A tool with no on-device marker cannot be detected, so the policy can declare its folders, name patterns or labels as externally owned.
+
+## Acceptance scenarios
+
+| Estate | Expected result |
+|---|---|
+| Hand-built `/Common` with several naming styles | Every object is bound, ambiguous or unmatched. Adoption makes no configuration change. |
+| One partition per tenant with nested folders | Names render and are recognised without a special case. |
+| AS3 tenant beside hand-built objects | The tenant is changed only by its deployer. The other objects can be adopted. |
+| Lab and UAT on one device | Colliding names are rejected before any write, naming both applications. |
+| New naming policy on a running estate | No replacements. Differences are listed. |
+| Two GTM servers with identical virtual names, and A plus AAAA wide IPs | Each object has its own key. |
+| One pool member added to an adopted pool | One update. The name, description, monitors and unmodelled fields are unchanged. |
+| iRule that computes a pool name | Retirement of matching pools is blocked until the possible names are declared. |
