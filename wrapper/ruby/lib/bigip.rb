@@ -3,6 +3,7 @@
 
 require "json"
 require "open3"
+require_relative "bigip/types"
 
 # Offline BIG-IP management operations.
 module BigIP
@@ -22,6 +23,18 @@ module BigIP
     # Use an explicit executable path or bigip-control-bridge from PATH.
     def initialize(executable: "bigip-control-bridge")
       @executable = executable
+    end
+
+    # Parse a BIG-IP host and service into an Endpoint.
+    def endpoint(source)
+      Endpoint.new(source, invoke("endpoint_parse", source))
+    end
+
+    # Parse a list of endpoints in one request, preserving the input order.
+    def endpoints(sources)
+      sources.zip(invoke("endpoint_parse", sources)).map do |source, fields|
+        Endpoint.new(source, fields)
+      end
     end
 
     # Returns the operation result with string keys. Raises BindingError for a

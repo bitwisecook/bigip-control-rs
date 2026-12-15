@@ -278,7 +278,7 @@ def ruby_package(package, scratch, env):
     source = scratch / "gem-source"
     shutil.copytree(WRAPPER / "ruby", source)
     shutil.copy(ROOT / "LICENSE", source)
-    for path in (source / "LICENSE", source / "README.rdoc", source / "lib/bigip.rb"):
+    for path in (source / "LICENSE", source / "README.rdoc", *(source / "lib").rglob("*.rb")):
         path.chmod(0o644)
     gem = package / f"bigip-control-{VERSION}.gem"
     run("gem", "build", "--strict", "bigip-control.gemspec", "--output", gem, cwd=source,
@@ -287,8 +287,9 @@ def ruby_package(package, scratch, env):
     run("gem", "install", "--local", "--ignore-dependencies", "--no-document", "--install-dir", home, gem, env=env)
     code = ('require "bigip"; request = JSON.parse(STDIN.read); '
             'puts JSON.generate({version: 1, result: BigIP::Client.new.invoke(request["operation"], request["input"])})')
-    assert_response(run("ruby", "-e", code, capture=True, input=REQUEST,
-                        env=dict(env, GEM_HOME=str(home), GEM_PATH=str(home))))
+    installed = dict(env, GEM_HOME=str(home), GEM_PATH=str(home))
+    assert_response(run("ruby", "-e", code, capture=True, input=REQUEST, env=installed))
+    run("ruby", WRAPPER / "ruby/test/types_test.rb", env=installed)
 
 
 def tcl_package(package, scratch, env):

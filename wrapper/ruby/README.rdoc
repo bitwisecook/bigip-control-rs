@@ -11,5 +11,22 @@ Load lib/bigip.rb with Ruby's load path. The binding uses JSON and Open3.
 Results are Ruby hashes and arrays with string keys. A protocol rejection
 raises BigIP::BindingError. A subprocess failure raises IOError.
 
+== Parse BIG-IP endpoints
+
+Load the gem and choose endpoint strings from the configuration. IP
+addresses are IPAddr instances. The route domain and port are independent
+integers or nil. A wildcard port retains its original spelling.
+
+  require "bigip"
+
+  client = BigIP::Client.new
+  values = ARGV.empty? ? ["/Common/App/[2001:db8::1%0]:any", "192.0.2.3:443", "edge.example.net:8443"] : ARGV
+  client.endpoints(values).each do |endpoint|
+    puts [endpoint.to_s, endpoint.address, endpoint.route_domain, endpoint.port].inspect
+  end
+
+Use BigIP::Client#endpoint for one value. A BigIP::Endpoint also exposes
+its BigIP::Folder and the folder's partition.
+
 Render this guide and the API documentation using
-<tt>rdoc README.rdoc lib/bigip.rb</tt>. See the parent README for operations.
+<tt>rdoc README.rdoc lib</tt>. See the parent README for operations.

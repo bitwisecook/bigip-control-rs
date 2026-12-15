@@ -11,6 +11,6 @@ Gem::Specification.new do |spec|
   spec.homepage = "https://github.com/bitwisecook/bigip-control-rs"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 2.7"
-  spec.files = ["lib/bigip.rb", "README.rdoc", "LICENSE"]
+  spec.files = Dir["lib/**/*.rb"] + ["README.rdoc", "LICENSE"]
   spec.metadata = { "source_code_uri" => spec.homepage }
 end

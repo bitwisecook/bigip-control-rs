@@ -48,6 +48,14 @@ example = "wrapper/examples/tcl_rollout.tcl"
 test = "scripts/dev/test-tcl-binding.tcl"
 
 [[proof]]
+language = "ruby"
+items = ["operation:endpoint_parse"]
+symbol = "BigIP::Client#endpoint"
+manual = "ruby-api/BigIP/Client.html#method-i-endpoint"
+example = "wrapper/examples/ruby_endpoint.rb"
+test = "wrapper/ruby/test/types_test.rb"
+
+[[proof]]
 language = "javascript"
 items = ["operation:estate_rehearse"]
 symbol = "Estate.rehearse"

@@ -52,6 +52,7 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
+    "ruby": ("wrapper/examples/ruby_endpoint.rb",),
     "javascript": ("wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg"),
     "typescript": ("wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg"),
     "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
@@ -432,7 +433,16 @@ def build_inventory(out, rustdoc_json):
         f"<li>{escape(name)} ({escape(runtime)}) · {len(data['covered'][name])} of {total}</li>"
         for name, runtime in data["languages"].items()
     )
-    body += "</ul>"
+    body += "</ul><h2>Verified native references</h2>"
+    body += "<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th></tr></thead><tbody>"
+    for language, records in data["covered"].items():
+        for item, record in records.items():
+            path = escape("../" + record["manual"], quote=True)
+            body += (
+                f"<tr><td>{escape(language)}</td><td><code>{escape(item)}</code></td>"
+                f'<td><a href="{path}">{escape(record["symbol"])}</a></td></tr>'
+            )
+    body += "</tbody></table>"
     (directory / "index.html").write_text(
         PAGE.format(title="Native wrapper coverage", body=body, css="../style.css", home="../index.html"),
         encoding="utf-8",
