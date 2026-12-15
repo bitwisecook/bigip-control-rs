@@ -50,9 +50,5 @@ name = "tmsh_fixture"
 path = "tests/fixtures/tmsh_fixture.rs"
 required-features = ["ssh"]
 
-[[example]]
-name = "tmsh_topology"
-required-features = ["ssh"]
-
 [build-dependencies]
 serde_json = "1"

@@ -18,17 +18,34 @@ fn confirmed<T>(result: LtmRead<T>, property: &str) -> Result<T, String> {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let host = env::var("BIGIP_HOST")?;
-    let session = ReadSession::open(ReadConnection::Ssh {
-        host: host.clone(),
-        username: env::var("BIGIP_USERNAME")?,
-        password: env::var("BIGIP_PASSWORD")?,
-        known_hosts: env::var_os("BIGIP_KNOWN_HOSTS")
-            .ok_or("set BIGIP_KNOWN_HOSTS")?
-            .into(),
-        port: env::var("BIGIP_SSH_PORT")
-            .unwrap_or_else(|_| "22".into())
-            .parse()?,
-    })?;
+    let username = env::var("BIGIP_USERNAME")?;
+    let password = env::var("BIGIP_PASSWORD")?;
+    let connection = match env::var("BIGIP_TMSH_TRANSPORT").as_deref().unwrap_or("ssh") {
+        #[cfg(feature = "ssh")]
+        "ssh" => ReadConnection::Ssh {
+            host: host.clone(),
+            username,
+            password,
+            known_hosts: env::var_os("BIGIP_KNOWN_HOSTS")
+                .ok_or("set BIGIP_KNOWN_HOSTS")?
+                .into(),
+            port: env::var("BIGIP_SSH_PORT").map_or(Ok(22), |value| value.parse())?,
+        },
+        #[cfg(not(feature = "ssh"))]
+        "ssh" => return Err("enable the ssh feature or set BIGIP_TMSH_TRANSPORT=rest".into()),
+        "rest" => ReadConnection::Rest {
+            host: host.clone(),
+            username,
+            password,
+            port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
+            verify_tls: host != "127.0.0.1"
+                || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
+            timeout_seconds: 30.0,
+            tmsh: true,
+        },
+        _ => return Err("BIGIP_TMSH_TRANSPORT must be ssh or rest".into()),
+    };
+    let session = ReadSession::open(connection)?;
     let ltm = session.ltm(&host);
     let path = env::args()
         .nth(1)

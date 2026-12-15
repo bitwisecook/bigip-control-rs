@@ -13,6 +13,23 @@ compiler used by the profiler and the Tcl primitives used by the parser.
 Run `cargo test --workspace --all-features --locked` for offline tests.
 The native REST transport blocks live configuration writes.
 
+## Read configuration with tmsh
+
+`managed::TmshDriver` reads virtual servers, pools, iRules, and TCP monitors.
+Open a `managed::ReadSession` with `ReadConnection::Ssh` and the `ssh` feature, or
+use `ReadConnection::Rest { tmsh: true, .. }` to run the same reads through
+the iControl REST driver over HTTPS.
+
+The `tmsh_topology` example takes `BIGIP_HOST`, `BIGIP_USERNAME`, and
+`BIGIP_PASSWORD` for either transport. For SSH, also set `BIGIP_KNOWN_HOSTS`
+to your known-hosts file. For iControl REST, use an account authorised for
+`/mgmt/tm/util/bash`.
+
+```sh
+BIGIP_TMSH_TRANSPORT=ssh cargo run -p tcl-bigip-rest --features ssh --example tmsh_topology -- /Common/checkout
+BIGIP_TMSH_TRANSPORT=rest cargo run -p tcl-bigip-rest --example tmsh_topology -- /Common/checkout
+```
+
 The libraries in this repository use the [MIT licence](LICENSE). The
 pinned Tcl dependencies are distributed under their own licences.
 See the [tcl-lsp licence](https://github.com/bitwisecook/tcl-lsp/blob/6bf8b9079231beea1c0cc0eca2de1bcfe1e994dd/LICENSE)
