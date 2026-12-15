@@ -13,6 +13,10 @@ compiler used by the profiler and the Tcl primitives used by the parser.
 Run `cargo test --workspace --all-features --locked` for offline tests.
 The native REST transport blocks live configuration writes.
 
+The [proposed workspace design](docs/design/workspace.md) covers configurable
+estate and application planning, driver and transport boundaries, and the
+contracts for external hosts, queues, stores and workers.
+
 ## Read configuration with tmsh
 
 `managed::TmshDriver` reads virtual servers, pools, iRules, and TCP monitors.
