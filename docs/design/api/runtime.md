@@ -23,7 +23,7 @@ Compose explicit providers once. The convenience runner uses direct function cal
 ```python
 plan = planner.compile(inputs)
 preview = planner.preview(plan, observations)
-ref = plans.register(plan)
+ref = plans.put(plan, refs, retention)
 run = host.submit(deployment, desired_revision, ref, approval, request_id)
 status = host.reconcile(run.deployment, budget)
 ```

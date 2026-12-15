@@ -75,13 +75,13 @@ Create a package only for a heavy dependency, a portability boundary or an inter
 
 | Directory | Owns | Depends on |
 |---|---|---|
-| `model` | Logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | — |
+| `model` | Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | — |
 | `catalogue` | Public pack data, catalogue compiler that can also read [private packs](shared-catalogue.md#public-and-private-packs), and generators for JSON Schema, Rust, wrappers and reference pages. A build tool, not a runtime dependency. | — |
 | `adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
 | `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
 | `audit` | Read-only scheduling, partitioning, comparison, aggregation, drift policy and compliance interfaces. Uses shared observation and projection records. | model |
 | `orchestrator` | Schema expansion, naming, ownership, estate and release planning, remediation planning, bounded decision function and runner | model, execution |
-| `execution` | Store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
+| `execution` | Checked single-authority executor, store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
 | `device` | Archive, tmsh and iControl REST drivers, HTTPS and SSH transports, sessions and route catalogue, each behind a feature | model, optional profiler |
 | `journal` | Unix encrypted store and atomic claims | execution |
 | `profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | model |
@@ -190,6 +190,8 @@ There are no forwarding packages, old module paths, legacy manifest frontend or 
 The execution wire version, checkpoint schema, binding protocol, module packs and Cargo packages are versioned independently. From the first published version, each needs an upgrade path. Maintain the pinned configuration dependencies and their licence boundaries. A change to a queue adapter must be testable with the public contracts alone.
 
 ## Acceptance criteria
+
+Exercise [reference consumers and scale experiments](api/conformance.md) with public interfaces and fixture authorities.
 
 - Cargo metadata shows an acyclic crate graph. A minimal orchestrator build pulls in no network client, broker, Kubernetes SDK, Tcl compiler or database engine. A REST-only program builds without SSH. Browser code uses only portable dependencies.
 - One application document describes a service using LTM, GTM, APM, AFM and Advanced WAF. Removing any module's components leaves a valid document. Adding a module needs a pack and no change to `model` or `orchestrator`.

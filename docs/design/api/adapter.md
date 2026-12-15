@@ -52,7 +52,45 @@ Both examples require a complete projection of the requested member. Member keys
 | `qualify` | Preview, current binding and operation scope → qualification | I/O. Recheck writer, permissions, support, baseline, inverse and expiry. Qualification has no write authority. |
 | `close` | Drain deadline → closed or outstanding attempt IDs and diagnostics | Stop new calls, release owned sessions and leave caller-owned resources intact. |
 
-A consumer can implement only `ObservationSource`, using `scan` with a single-key fallback or an explicit unsupported outcome. Batch reads have a bounded fallback over `observe`. Direct calls never require an executor for writes. For a live edit, pass the preview through a host's checked single-authority execution path. It can use the local journal or supply its own durable execution ports. There is no implicit `save()` on an object. Apply, save to persistent configuration and activate traffic are separate decisions.
+A consumer can implement only `ObservationSource`, using `scan` with a single-key fallback or an explicit unsupported outcome. Batch reads have a bounded fallback over `observe`. Direct reads and previews require no executor. To submit a live edit, pass the preview to a host's checked single-authority execution path. It can use the local journal or supply its own durable execution ports. There is no implicit `save()` on an object. Apply, save to persistent configuration and activate traffic are separate decisions.
+
+### A checked change without an estate
+
+Bind an optional `ChangeExecutor` to the appliance client. The host supplies an ownership scope, policy, approvals and a durable store. A caller with only a reader can still hand off a preview to another process. The executor receives the same canonical change in either case.
+
+```python
+checked = executor.check(preview, scope)
+if checked.ready:
+    handle = executor.submit(checked.ref, approval, request_id)
+    status = executor.status(handle)
+```
+
+| Operation | Contract |
+|---|---|
+| `check(preview, scope)` | Refresh dependencies and qualify the change and inverse. Return an immutable candidate reference, exact impact, digest and blockers. No effect. |
+| `submit(ref, approval, requestId)` | Resolve the approved content, admit conditionally and return a durable handle. Reusing the request ID for different content conflicts. |
+| `status(handle)` / `resume(handle, budget)` | Inspect the recorded outcome or progress bounded work using the [worker contract](runtime.md#worker-backend-operations). A timeout leaves the handle usable. |
+| `restore(handle, approval)` | Recheck ownership and the verified effect before requesting a compensating operation with its own attempt identity. |
+
+The local `execution` package wraps a single bounded change using `model` validation, a supplied ownership policy and the same durable admission and worker checks. It accepts only self-contained operations whose complete impact can be established within that scope. A host can supply these checks through an external executor. No application document, release strategy or fleet inventory is mandatory. Require enough evidence to establish the actual impact. If this edit also needs peer programming, traffic gates or broader consumer checks that the caller cannot supply, return those obligations as blockers. A single-device request cannot waive them.
+
+### Canonical change example
+
+Suppose a complete read of `/Payments/checkout` finds member `/Payments/web1:8443` with ratio 2, and the caller requests 5. This illustrative fragment is the portable difference handed to the caller. It contains no endpoint, command, credential or delivery setting.
+
+```json
+{
+  "key": {"authority": "east-a", "kind": "ltm/pool", "path": "/Payments/checkout"},
+  "facet": "running",
+  "path": ["members", "/Payments/web1:8443", "ratio"],
+  "before": {"state": "known", "origin": "explicit", "value": 2},
+  "edit": {"op": "set", "value": 5},
+  "classification": "managed_change",
+  "baseline_ref": "observation-123"
+}
+```
+
+This is one difference within a preview. The containing record pins the semantics version and evidence. A native binding might require a whole-pool write. In that case the requested path remains one ratio, the conflict footprint broadens to the pool and the [merge rules](../naming.md#shared-writes) apply. A source that proves the value but lacks an adequate revision can produce this difference while failing write qualification. A second read that finds an operator override must re-evaluate the field class and baseline before granting an effect.
 
 ## One meaning for each field
 

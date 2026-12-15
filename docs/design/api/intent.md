@@ -34,7 +34,7 @@ A receipt records input digest, renderer ID, implementation and configuration di
 
 ## Independent planning interfaces
 
-All transformations below are pure. A caller satisfies a returned `NeedsInputs` list outside the planner, then calls again with pinned observations. Each pass returns diagnostics and a trace mapping decisions to source paths, rule IDs and rejected alternatives. The [bounded search](../planning.md#candidate-search-and-termination) controls repeated candidate passes.
+All transformations below are pure. A caller satisfies a returned `NeedsInputs` list outside the planner, then calls again with pinned observations. Each pass returns diagnostics and a trace mapping decisions to source paths, rule IDs and rejected alternatives. The [bounded search](../planning.md#candidate-search-and-termination) controls repeated candidate passes. Before naming, a `PlacedServiceGraph` contains logical placements. A change to an already bound object can also carry a proven native binding.
 
 | Operation | Input | Output |
 |---|---|---|

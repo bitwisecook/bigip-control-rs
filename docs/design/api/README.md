@@ -19,6 +19,8 @@
 
 An operation takes values. A host decides whether to supply them directly, look them up, invoke an extension or decode a message. The same domain records can be passed by value, by immutable reference or by borrowed view for the duration of a call. A reference always resolves to exactly the approved value. An opaque provider cursor, SDK object, database connection, broker receipt or mutable branch name cannot stand in for that value.
 
+See [reference consumers and conformance](conformance.md) for worked integrations, failure cases and proposed scaling experiments.
+
 ## Signature conventions
 
 Each table row defines one operation unless it lists variants explicitly. `A → B` is a pure function returning `Result<B, Problem>`. Calls to providers that perform I/O also accept `&Call` and return `Io<'a, B>`. Multiple arguments form one named request record at a process boundary. In Rust the asynchronous form for a native registration is equivalent to the following.

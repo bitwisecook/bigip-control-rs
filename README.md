@@ -17,6 +17,10 @@ The [proposed workspace design](docs/design/workspace.md) covers the
 multi-module application schema, naming and adoption of existing objects,
 estate and release planning, driver and transport boundaries, and the contracts
 for external hosts, queues, stores and workers.
+Start with the [public API proposal](docs/design/api/README.md) for standalone
+[appliance access](docs/design/api/adapter.md), [intent and planning](docs/design/api/intent.md),
+[independent configuration audits](docs/design/api/audit.md), [execution hosts](docs/design/api/runtime.md)
+and [secrets and telemetry](docs/design/api/operations.md).
 
 ## Read configuration with tmsh
 
