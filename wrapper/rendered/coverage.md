@@ -45,10 +45,14 @@ contains the broader command reference. [Driver architecture](../layers/managed-
 ### Catalogue requests over HTTPS
 
 The Management wrappers workflow runs every catalogued GET, HEAD and OPTIONS
-against a loopback HTTPS fixture using the Rust, C, C++, Java, Python and Tcl SDKs.
+against a loopback HTTPS fixture using the Rust, C, C++, Java, Python, Tcl,
+Go, Ruby, JavaScript and TypeScript SDKs. The browser package exercises
+request-target encoding offline.
 The fixture checks the verb, encoded path and query, authentication, returned
 status, repeated headers and exact body bytes. Each SDK and runtime emits a
 list of verified inventory keys in the workflow's `rest-https-coverage` artefact.
+The bridge-backed SDKs run the audit in parallel on separate loopback ports,
+with every catalogue case assigned to exactly one fixture client.
 
 To rerun the Python audit from the checkout with the SDK installed:
 

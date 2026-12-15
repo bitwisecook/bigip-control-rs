@@ -166,14 +166,14 @@ jobs:
           node wrapper/examples/typescript_monitor_policy.mts > "$RUNNER_TEMP/ts-monitor.log"
           cmp "$RUNNER_TEMP/js-monitor.log" "$RUNNER_TEMP/ts-monitor.log"
           grep -Fxq 'at_least 1' "$RUNNER_TEMP/ts-monitor.log"
-      - name: Check rule and connection statistics on Node 18 and 26
+      - name: Check statistics and HTTPS requests on Node 18 and 26
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           transpiled="$RUNNER_TEMP/ts-rule-timing"
           npm install --prefix "$transpiled" --no-save --ignore-scripts typescript@5.9.3 @types/node@18.19.130
           "$transpiled/node_modules/.bin/tsc" --types node --typeRoots "$transpiled/node_modules/@types" \
             --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" \
-            wrapper/examples/typescript_timing.mts wrapper/examples/typescript_sample_timing.mts wrapper/examples/typescript_sample_connections.mts
+            wrapper/examples/typescript_timing.mts wrapper/examples/typescript_sample_timing.mts wrapper/examples/typescript_sample_connections.mts wrapper/js/rest-catalogue-https.fixture.mts
           mkdir -p "$transpiled/js"
           cp wrapper/js/{index,management}.mjs "$transpiled/js/"
           python scripts/dev/test_rule_timing.py -- node wrapper/examples/javascript_timing.mjs
@@ -188,6 +188,10 @@ jobs:
           python scripts/dev/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_sample_connections.mjs
           python scripts/dev/test_connection_sample.py --check-codes -- node wrapper/examples/typescript_sample_connections.mts
           python scripts/dev/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_sample_connections.mjs"
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/javascript-node26.json" -- node wrapper/js/rest-catalogue-https.fixture.mjs
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/javascript-node18.json" -- npm exec --yes --package=node@18.20.8 -- node wrapper/js/rest-catalogue-https.fixture.mjs
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/typescript-node26.json" -- node wrapper/js/rest-catalogue-https.fixture.mts
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/typescript-node18.json" -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/js/rest-catalogue-https.fixture.mjs"
       - name: Check native Python
         run: |
           export PYTHONPATH="$PWD/wrapper/python/python"
@@ -229,6 +233,10 @@ jobs:
         run: bash scripts/dev/install-tcl-ci.sh --test-91
       - name: Build and verify the native Tcl package
         run: make tcl
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27'
+          cache: false
       - name: Check catalogue requests with the Tcl and Go drivers
         run: |
           export BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"
@@ -247,6 +255,10 @@ jobs:
           (cd wrapper/go && python ../../scripts/dev/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v)
           (cd wrapper/go && python ../../scripts/dev/test_rest_catalogue.py -- go run ./internal/test/restcatalogue)
           (cd wrapper/go && python ../../scripts/dev/test_rest_catalogue.py -- env GOTOOLCHAIN=go1.22.12 go run ./internal/test/restcatalogue)
+          (cd wrapper/go && go build -o "$RUNNER_TEMP/go-rest-https-current" ./internal/test/restcataloguehttps)
+          (cd wrapper/go && GOTOOLCHAIN=go1.22.12 go build -o "$RUNNER_TEMP/go-rest-https-min" ./internal/test/restcataloguehttps)
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/go-1.27.json" -- "$RUNNER_TEMP/go-rest-https-current"
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/go-1.22.json" -- "$RUNNER_TEMP/go-rest-https-min"
           (cd wrapper/go && python ../../scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- go test -run '^TestManagedTmshFixture$' -v)
           cd wrapper/examples/go
           python ../../../scripts/dev/test_rest_target.py -- go run ./rest-target
@@ -268,6 +280,8 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
+          runtime=$(ruby -e 'print RUBY_VERSION')
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_https.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
@@ -284,6 +298,8 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
+          runtime=$(ruby -e 'print RUBY_VERSION')
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_https.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
@@ -298,6 +314,8 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
+          runtime=$(ruby -e 'print RUBY_VERSION')
+          python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_https.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
           python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
