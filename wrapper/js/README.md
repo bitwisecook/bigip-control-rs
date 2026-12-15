@@ -83,3 +83,23 @@ objects use `/Tenant/App`. The output ends with the availability state of
 omitted iRule attachments.
 
 <!-- example: source wrapper/examples/javascript_archive.mjs -->
+
+<a id="tmsh-ssh"></a>
+
+## Read managed objects over SSH
+
+Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
+`BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS` to the connection settings and
+your OpenSSH known-hosts file. Set `BIGIP_SSH_PORT` when the service uses
+a custom port.
+
+```sh
+node wrapper/examples/javascript_tmsh.mjs /Common/checkout
+```
+
+The example reads an LTM virtual server and follows its configured pool, iRules
+and TCP monitors. The result includes the numeric route domain when it is
+explicit, pool-member names with available endpoints, and probe intervals
+and timeouts in seconds.
+
+<!-- example: source wrapper/examples/javascript_tmsh.mjs -->

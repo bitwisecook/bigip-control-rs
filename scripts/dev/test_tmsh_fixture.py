@@ -3,6 +3,7 @@
 """Run a native SDK through the loopback SSH read fixture."""
 
 import argparse
+import json
 import os
 from pathlib import Path
 import select
@@ -17,8 +18,27 @@ EXPECTED = {
 }
 
 
+def check_topology(output):
+    topology = json.loads(output)
+    rules = topology.pop("rules")
+    if len(rules) != 1 or rules[0]["path"] != "/Tenant/App/policy" or "HTTP_REQUEST" not in rules[0]["source"]:
+        raise SystemExit(f"unexpected iRules: {rules}")
+    expected = {
+        "destination": {"address": "2001:db8::10", "routeDomain": 0, "port": 443},
+        "pool": {
+            "path": "/Tenant/App/backend",
+            "members": [{"name": "/Tenant/App/192.0.2.21:8443", "address": "192.0.2.21", "port": 8443}],
+            "monitorMode": "all_of",
+            "monitors": [{"path": "/Tenant/App/check", "type": "tcp", "interval": 5, "timeout": 16}],
+        },
+    }
+    if topology != expected:
+        raise SystemExit(f"unexpected managed topology: {topology}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-topology-output", action="store_true")
     parser.add_argument("server", type=Path)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -38,7 +58,17 @@ def main():
                 key_type, key_bytes, *_ = key.with_suffix(".pub").read_text().split()
                 trust.write_text(f"[127.0.0.1]:{port} {key_type} {key_bytes}\n", encoding="utf-8")
                 env = dict(os.environ, BIGIP_SSH_FIXTURE_PORT=str(port), BIGIP_SSH_FIXTURE_KNOWN_HOSTS=str(trust))
-                subprocess.run(command, env=env, check=True, timeout=180)
+                if args.check_topology_output:
+                    env.update(
+                        BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
+                        BIGIP_SSH_PORT=str(port), BIGIP_KNOWN_HOSTS=str(trust),
+                    )
+                result = subprocess.run(
+                    command, env=env, check=True, timeout=180,
+                    stdout=subprocess.PIPE if args.check_topology_output else None, text=True,
+                )
+                if args.check_topology_output:
+                    check_topology(result.stdout)
             finally:
                 server.terminate()
                 records, _ = server.communicate(timeout=10)

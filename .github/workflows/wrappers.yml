@@ -63,13 +63,18 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node --test --test-name-pattern 'native REST carrier' wrapper/js/management.test.mjs
           python scripts/dev/test_rest_fixture.py -- node wrapper/js/rest.fixture.mts
           transpiled="$RUNNER_TEMP/ts-rest-fixture"
-          npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" wrapper/js/rest.fixture.mts wrapper/examples/typescript_archive.mts
+          npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" wrapper/js/rest.fixture.mts wrapper/examples/typescript_archive.mts wrapper/examples/typescript_tmsh.mts
           cp wrapper/js/{index,management}.mjs "$transpiled/js/"
           python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/js/rest.fixture.mjs"
           python scripts/dev/test_archive_fixture.py -- node wrapper/examples/javascript_archive.mjs
           python scripts/dev/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_archive.mjs
           python scripts/dev/test_archive_fixture.py -- node wrapper/examples/typescript_archive.mts
           python scripts/dev/test_archive_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_archive.mjs"
+          ssh_fixture="$CARGO_TARGET_DIR/debug/examples/tmsh_fixture"
+          python scripts/dev/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- node wrapper/examples/javascript_tmsh.mjs /Tenant/App/checkout
+          python scripts/dev/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_tmsh.mjs /Tenant/App/checkout
+          python scripts/dev/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- node wrapper/examples/typescript_tmsh.mts /Tenant/App/checkout
+          python scripts/dev/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_tmsh.mjs" /Tenant/App/checkout
           fixture=docs/design/f5/examples/checkout-rehearsal.json
           node wrapper/examples/javascript_estate.mjs "$fixture" rollback | tee "$RUNNER_TEMP/js-estate.log"
           node wrapper/examples/typescript_estate.mts "$fixture" rollback | tee "$RUNNER_TEMP/ts-estate.log"

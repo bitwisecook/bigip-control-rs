@@ -695,3 +695,67 @@ symbol = "Adaptor monitor"
 manual = "wrapper/rendered/tcl-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#tcl"
 example = "scripts/dev/render_tcl_reference.py"
 test = "scripts/dev/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "VirtualServer.destination"
+manual = "javascript-api/index.html#tmsh-ssh"
+example = "wrapper/examples/javascript_tmsh.mjs"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Pool.members"
+manual = "javascript-api/index.html#tmsh-ssh"
+example = "wrapper/examples/javascript_tmsh.mjs"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Rule.source"
+manual = "javascript-api/index.html#tmsh-ssh"
+example = "wrapper/examples/javascript_tmsh.mjs"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "javascript"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Monitor.interval"
+manual = "javascript-api/index.html#tmsh-ssh"
+example = "wrapper/examples/javascript_tmsh.mjs"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "VirtualServer.destination"
+manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+example = "wrapper/examples/typescript_tmsh.mts"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Pool.members"
+manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+example = "wrapper/examples/typescript_tmsh.mts"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Rule.source"
+manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+example = "wrapper/examples/typescript_tmsh.mts"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "typescript"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Monitor.interval"
+manual = "typescript-api/index.html#read-managed-objects-over-ssh"
+example = "wrapper/examples/typescript_tmsh.mts"
+test = "scripts/dev/test_tmsh_fixture.py"
