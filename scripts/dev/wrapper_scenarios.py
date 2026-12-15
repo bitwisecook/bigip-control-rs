@@ -15,7 +15,7 @@ def render(out):
     outputs = {}
     for scenario in tomllib.loads(SCENARIOS.read_text(encoding="utf-8")).values():
         topology = ROOT / "docs/design/f5" / scenario["topology"]
-        manifest = json.loads(topology.read_text())["manifest"]
+        manifest = json.loads(topology.read_text())[scenario.get("manifest_key", "manifest")]
         nodes = dict(scenario["nodes"])
         if not set(manifest["authorities"]) <= nodes.keys():
             raise ValueError(f"{scenario['topology']} has authorities missing from its diagram")

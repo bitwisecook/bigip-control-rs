@@ -125,7 +125,7 @@ EXAMPLE_FILES = {
         "wrapper/examples/go/monitor-timing/main.go",
         "wrapper/examples/go/virtual-configuration/main.go",
         "wrapper/examples/go/estate/main.go", "wrapper/examples/go/managed/main.go",
-        "wrapper/examples/go/monitor/main.go", "wrapper/examples/go/go.mod", "wrapper/examples/go-estate.svg",
+        "wrapper/examples/go/monitor/main.go", "wrapper/examples/go/go.mod", "wrapper/examples/go-estate.svg", "wrapper/examples/go-canary.svg",
         "wrapper/go/go.mod",
         *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "wrapper/go").glob("*.go"))
           if not path.name.endswith("_test.go")),
@@ -141,7 +141,7 @@ EXAMPLE_FILES = {
         "wrapper/examples/python_observe.py", "wrapper/examples/python_rollout.py",
         "wrapper/examples/python_typed_deploy.py",
         "wrapper/examples/python_monitor_policy.py",
-        "wrapper/examples/python-estate.svg",
+        "wrapper/examples/python-estate.svg", "wrapper/examples/python-canary.svg",
         "wrapper/examples/checkout.scf",
     ),
 }

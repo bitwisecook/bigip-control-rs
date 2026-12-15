@@ -7,6 +7,7 @@ import unittest
 
 from f5orchestrator import application, drivers, estate
 from f5orchestrator.adaptor import DriverError, ObjectId, ObjectKind, Observation, ObservationState
+from f5orchestrator.model import ObjectPath
 
 EXAMPLES = Path(__file__).resolve().parents[3] / "docs" / "design" / "f5" / "examples"
 
@@ -77,7 +78,10 @@ class EstateTests(unittest.TestCase):
     def test_estate_and_release_have_typed_results(self):
         target = estate.FixtureBackend(observed=self.observed)
         deployment = estate.Estate(self.manifest, target)
-        self.assertIs(deployment.preview().steps[-1].id.kind, ObjectKind.WIDE_IP)
+        publication = deployment.preview().steps[-1].id
+        self.assertIs(publication.kind, ObjectKind.WIDE_IP)
+        self.assertIsInstance(publication.path, ObjectPath)
+        self.assertEqual(publication.path.folder, "/Common")
         self.assertTrue(deployment.check().ready)
         self.assertEqual(deployment.deploy().mode, "complete")
 
@@ -87,6 +91,7 @@ class EstateTests(unittest.TestCase):
         self.assertTrue(plan.stages[-1].promotion)
         allocation = plan.stages[0].allocations["east"]
         self.assertIs(allocation.ingress.kind, ObjectKind.VIRTUAL)
+        self.assertEqual(allocation.after[-1].target.path.name, "checkout-green")
         self.assertEqual(sum(target.basis_points for target in allocation.after), 10_000)
 
         def identity(value):
@@ -104,6 +109,16 @@ class EstateTests(unittest.TestCase):
         self.assertEqual(rehearsal.weights("east").green, 500)
         rehearsal.rollback()
         self.assertEqual(rehearsal.weights("east").green, 0)
+
+    def test_unqualified_authority_name_stays_a_name(self):
+        plan = self.manifest
+        name = "checkout.example.net"
+        plan["publication"]["name"] = name
+        plan["objects"][-1]["id"]["name"] = name
+        result = estate.Estate(plan, estate.FixtureBackend()).preview()
+        self.assertEqual(result.steps[-1].id.name, name)
+        self.assertIsNone(result.steps[-1].id.path)
+        self.assertIsNone(ObjectId("east", "Common", ObjectKind.POOL, "/Tenant/backend").path)
 
     def test_native_rest_inspection_rejects_writes_before_connecting(self):
         driver = drivers.IControlRest("test.invalid", "reader", "fixture")

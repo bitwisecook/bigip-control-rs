@@ -39,7 +39,7 @@ class ObjectKind(str, Enum):
 
 @dataclass(frozen=True)
 class ObjectId:
-    """An object path within a partition and configuration authority."""
+    """An object's name within a partition and configuration authority."""
 
     authority: str
     partition: str
@@ -47,8 +47,9 @@ class ObjectId:
     name: str
 
     @property
-    def path(self) -> ObjectPath:
-        return ObjectPath(self.name)
+    def path(self) -> ObjectPath | None:
+        """A qualified path when the authority supplied one."""
+        return ObjectPath.from_identity(self.partition, self.name)
 
     @classmethod
     def from_path(cls, authority: str, kind: ObjectKind, path: str) -> ObjectId:
@@ -226,7 +227,7 @@ class ManagedObject:
 
     @property
     def path(self) -> ObjectPath:
-        return self.id.path
+        return ObjectPath(self.id.name)
 
     @property
     def partition(self) -> Partition:

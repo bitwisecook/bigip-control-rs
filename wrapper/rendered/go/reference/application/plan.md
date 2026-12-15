@@ -2,7 +2,7 @@
 
 [Go applications](index.md) · [Application plan protocol](../../../protocol/application-plan.md)
 
-![Promote both sites directly or start with an east canary. Failed promotion restores the preceding allocation.](../../../../layers/blue-green.svg)
+![Go plans the east canary before promotion at both sites.](../../../../examples/go-canary.svg)
 
 ```go
 func (client Client) PlanApplication(ctx context.Context, release Release) (ApplicationPlan, error)

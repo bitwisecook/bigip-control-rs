@@ -310,6 +310,8 @@ jobs:
         run: |
           export PYTHONPATH="$PWD/wrapper/python/python"
           for interpreter in "$PYTHON_MIN" "$PYTHON_MAX"; do
+            "$interpreter" -m unittest discover -s wrapper/python/tests -p test_estate.py
+            "$interpreter" -m unittest discover -s wrapper/python/tests -p test_slice.py
             python scripts/dev/test_rest_catalogue.py -- "$interpreter" wrapper/python/tests/rest_catalogue_fixture.py
             runtime=$("$interpreter" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
             python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/python-$runtime.json" -- "$interpreter" wrapper/python/tests/rest_catalogue_https.py
@@ -350,6 +352,13 @@ jobs:
             python scripts/dev/test_archive_fixture.py -- "$shell" wrapper/examples/tcl_archive.tcl
           done
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          (
+            cd wrapper/go
+            export BIGIP_TEST_BRIDGE="$CARGO_TARGET_DIR/debug/bigip-control-bridge"
+            estate_tests='^Test(ObjectIdentityPathRespectsAuthorityName|TypedOperationsWithBridge|EstateRehearsalAndReadOnlyDrivers)$'
+            go test -run "$estate_tests"
+            GOTOOLCHAIN=go1.22.12 go test -run "$estate_tests"
+          )
           (cd wrapper/go && python ../../scripts/dev/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v)
           (cd wrapper/go && python ../../scripts/dev/test_rest_catalogue.py -- go run ./internal/test/restcatalogue)
           (cd wrapper/go && python ../../scripts/dev/test_rest_catalogue.py -- env GOTOOLCHAIN=go1.22.12 go run ./internal/test/restcatalogue)

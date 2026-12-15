@@ -216,6 +216,9 @@ With the Python package installed, run
 ``python wrapper/examples/python_estate.py rollback docs/design/f5/examples/checkout-rehearsal.json``
 from the repository root. The fixture refuses publication at the DNS
 authority after the LTM changes and checks that compensation completes.
+A receipt's :class:`f5orchestrator.ManagedObjectId` provides its name, kind
+and partition. When the authority supplied a qualified name, its path is a
+:class:`f5orchestrator.model.ObjectPath` with folder and partition access.
 
 .. image:: examples/python-estate.svg
    :alt: Python fixture deployment with reverse-order compensation across DNS and LTM.
@@ -241,6 +244,19 @@ Application rollouts
    f5orchestrator.application.ReleaseStage
    f5orchestrator.application.plan
    f5orchestrator.application.rehearse
+
+Plan a two-site canary
+^^^^^^^^^^^^^^^^^^^^^^
+
+From the repository root, run
+``python wrapper/examples/python_estate.py release docs/design/f5/examples/checkout-two-site-release.json``.
+The example prints each stage and the typed plan's before and after allocations.
+
+.. image:: examples/python-canary.svg
+   :alt: Python plans an east canary at 500 basis points followed by promotion at both sites.
+
+.. literalinclude:: examples/python_estate.py
+   :language: python
 
 iRule profiling
 ~~~~~~~~~~~~~~~

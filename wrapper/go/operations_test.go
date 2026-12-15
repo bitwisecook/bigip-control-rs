@@ -25,6 +25,21 @@ func TestProfilingCountsKeepAll64Bits(t *testing.T) {
 	}
 }
 
+func TestObjectIdentityPathRespectsAuthorityName(t *testing.T) {
+	id := ObjectID{Authority: "dns", Partition: "Tenant", Kind: WideIPKind, Name: "checkout.example.test"}
+	if id.Path() != "" {
+		t.Fatal("an unqualified DNS name is not an object path")
+	}
+	id.Name = "/Common/checkout.example.test"
+	if id.Path() != "" {
+		t.Fatal("a name in a different partition is not an object path")
+	}
+	id.Name = "/Tenant/App/checkout.example.test"
+	if path := id.Path(); path.Folder() != "/Tenant/App" || path.Name() != "checkout.example.test" {
+		t.Fatalf("unexpected object path %q", path)
+	}
+}
+
 func TestTypedOperationsWithBridge(t *testing.T) {
 	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
 	if bridge == "" {
@@ -56,7 +71,8 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 		t.Fatal(err)
 	}
 	steps, err := client.PreviewEstate(ctx, input)
-	if err != nil || len(steps) == 0 || steps[len(steps)-1].ID.Kind != WideIPKind {
+	if err != nil || len(steps) == 0 || steps[len(steps)-1].ID.Kind != WideIPKind ||
+		steps[len(steps)-1].ID.Path().Partition() != "Common" {
 		t.Fatalf("estate preview = %+v, %v", steps, err)
 	}
 
@@ -67,6 +83,11 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 	plan, err := client.PlanApplication(ctx, release)
 	if err != nil || plan.Application != "checkout" || len(plan.Stages) != 2 || !plan.Stages[1].Promotion {
 		t.Fatalf("release plan = %+v, %v", plan, err)
+	}
+
+	weights := plan.Stages[0].Allocations["east"].After
+	if len(weights) != 2 || weights[1].BasisPoints != 500 || weights[1].Target.Path().Name() != "checkout-green" {
+		t.Fatalf("unexpected east canary allocation: %+v", weights)
 	}
 
 	replay, err := client.ReplayProfile(ctx, ReplayInput{VirtualPath: "/Common/vs", Rule: "/Common/r", Event: "HTTP_REQUEST"})

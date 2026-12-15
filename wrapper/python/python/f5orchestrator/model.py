@@ -69,6 +69,15 @@ class ObjectPath(str):
         """Return the leaf name."""
         return self.rsplit("/", 1)[1]
 
+    @classmethod
+    def from_identity(cls, partition: str, name: str) -> ObjectPath | None:
+        """Return the path when the object name is qualified in its stated partition."""
+        try:
+            path = cls(name)
+        except ValueError:
+            return None
+        return path if path.partition == partition else None
+
     def resolve(self, reference: str) -> ObjectPath:
         """Resolve a local reference within the containing folder."""
         return ObjectPath(reference if reference.startswith("/") else f"{self.folder}/{reference}")

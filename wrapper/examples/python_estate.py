@@ -3,11 +3,12 @@
 """Preview an estate from an SCF snapshot, rehearse rollback, or plan a release."""
 
 import argparse
+from dataclasses import asdict
 import json
 from pathlib import Path
 
-from f5orchestrator import drivers, estate, invoke
-from f5orchestrator.adaptor import ObjectId, Observation, ObservationState
+from f5orchestrator import application, drivers, estate
+from f5orchestrator.adaptor import ObjectId, ObjectKind, Observation, ObservationState
 
 
 def main():
@@ -17,38 +18,46 @@ def main():
     parser.add_argument("--scf", type=Path)
     args = parser.parse_args()
     fixture = json.loads(args.fixture.read_text(encoding="utf-8"))
-    if args.operation in ("release", "plan"):
-        operation = "application_plan" if args.operation == "release" else "estate_preview"
-        result = invoke(operation, fixture)
-        if "error" in result:
-            raise SystemExit(result["error"]["message"])
-        print(json.dumps(result["result"], indent=2))
-    elif args.operation == "preview":
+    if args.operation == "release":
+        result = application.plan(fixture)
+        print(json.dumps(asdict(result), indent=2))
+        return
+    manifest = fixture["manifest"]
+    if args.operation == "preview":
         if args.scf is None:
             parser.error("preview requires --scf")
-        result = estate.preview_with_drivers(
-            fixture["manifest"], connections={"east": drivers.SCF(args.scf)}
+        deployment = estate.Estate(manifest, {"east": drivers.SCF(args.scf)})
+        print(json.dumps(asdict(deployment.preview()), indent=2))
+        return
+
+    baselines = [
+        estate.ObservedObject(
+            identity(item["id"]),
+            Observation(**(item["observation"] | {"state": ObservationState(item["observation"]["state"])})),
         )
-        print(json.dumps(result, indent=2))
-    else:
-        manifest = fixture["manifest"]
-        baselines = [
-            estate.ObservedObject(
-                ObjectId(**item["id"]),
-                Observation(ObservationState.VERSIONED_ABSENT, item["observation"]["revision"]),
-            )
-            for item in fixture["observed"]
-        ]
-        reject = ObjectId(**manifest["publication"]) if args.operation == "rollback" else None
-        target = estate.FixtureBackend(observed=baselines, reject=reject)
-        check = estate.check_deployment(manifest, target)
-        if not check.ready:
-            raise SystemExit(check.blockers)
-        outcome = estate.deploy(manifest, target)
-        print(outcome.mode, outcome.pending)
-        expected = "rolled_back" if reject else "complete"
-        if outcome.mode != expected or outcome.pending:
-            raise SystemExit(f"fixture did not reach {expected}")
+        for item in fixture.get("observed", ())
+    ]
+    reject = identity(manifest["publication"]) if args.operation == "rollback" else None
+    deployment = estate.Estate(manifest, estate.FixtureBackend(observed=baselines, reject=reject))
+    if args.operation == "plan":
+        print(json.dumps(asdict(deployment.preview()), indent=2))
+        return
+
+    check = deployment.check()
+    if not check.ready:
+        raise SystemExit(check.blockers)
+    outcome = deployment.deploy()
+    print(outcome.mode, outcome.pending)
+    for write in outcome.writes:
+        name = write.object.path or write.object.name
+        print("restore" if write.restoring else "apply", write.object.authority, name, write.applied)
+    expected = "rolled_back" if reject else "complete"
+    if outcome.mode != expected or outcome.pending:
+        raise SystemExit(f"fixture did not reach {expected}")
+
+
+def identity(item: dict[str, str]) -> ObjectId:
+    return ObjectId(item["authority"], item["partition"], ObjectKind(item["kind"]), item["name"])
 
 
 if __name__ == "__main__":

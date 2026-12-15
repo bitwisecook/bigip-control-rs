@@ -555,6 +555,86 @@ scenario = "multi-device"
 site_diagram = ["wrapper/examples/typescript-estate.svg"]
 
 [[proof]]
+language = "python"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "python-api/api/f5orchestrator.estate.Estate.html#f5orchestrator.estate.Estate.preview"
+example = "wrapper/examples/python_estate.py"
+test = "wrapper/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/python-estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:estate_preview_drivers"]
+symbol = "Estate.preview"
+manual = "python-api/api/f5orchestrator.estate.Estate.html#f5orchestrator.estate.Estate.preview"
+example = "wrapper/examples/python_estate.py"
+test = "wrapper/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/python-estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.check"
+manual = "python-api/api/f5orchestrator.estate.Estate.html#f5orchestrator.estate.Estate.check"
+example = "wrapper/examples/python_estate.py"
+test = "wrapper/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/python-estate.svg"]
+
+[[proof]]
+language = "python"
+items = ["operation:application_plan"]
+symbol = "application.plan"
+manual = "python-api/api/f5orchestrator.application.plan.html#f5orchestrator.application.plan"
+example = "wrapper/examples/python_estate.py"
+test = "wrapper/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/python-canary.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_preview"]
+symbol = "Client.PreviewEstate"
+manual = "go-api/Client.html#PreviewEstate"
+example = "wrapper/examples/go/estate/main.go"
+test = "wrapper/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/go-estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_preview_drivers"]
+symbol = "Client.PreviewEstateWithDrivers"
+manual = "go-api/Client.html#PreviewEstateWithDrivers"
+example = "wrapper/examples/go/estate/main.go"
+test = "wrapper/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/go-estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.Check"
+manual = "go-api/Estate.html#Check"
+example = "wrapper/examples/go/estate/main.go"
+test = "wrapper/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/go-estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:application_plan"]
+symbol = "Client.PlanApplication"
+manual = "go-api/Client.html#PlanApplication"
+example = "wrapper/examples/go/estate/main.go"
+test = "wrapper/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/go-canary.svg"]
+
+[[proof]]
 language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"

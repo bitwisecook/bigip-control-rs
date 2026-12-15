@@ -5,7 +5,8 @@ from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
 from typing import ClassVar, Literal
 
-from .model import Folder, Partition
+from .adaptor import ObjectKind
+from .model import Folder, ObjectPath, Partition
 
 class UnresolvedReferenceError(LookupError): ...
 
@@ -110,7 +111,13 @@ class ManagedObjectId:
     @property
     def authority(self) -> str: ...
     @property
-    def path(self) -> str: ...
+    def partition(self) -> str: ...
+    @property
+    def name(self) -> str: ...
+    @property
+    def kind(self) -> ObjectKind: ...
+    @property
+    def path(self) -> ObjectPath | None: ...
 
 class WriteReceipt:
     @property

@@ -8,3 +8,8 @@
 - [Client.PreviewEstateWithDrivers](preview-with-drivers.md)
 - [Client.RehearseEstate](rehearse.md)
 - [Check and deploy](../../estate-deployment.md#deploy-a-fixture)
+
+Use `step.ID.Path()` on plan steps or `receipt.Object.Path()` on
+deployment receipts to access the folder and partition. The path is empty
+when the authority supplies an unqualified name. Read `ObjectID.Name`
+for the original name.

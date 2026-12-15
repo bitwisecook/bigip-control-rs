@@ -188,9 +188,37 @@ impl ManagedObjectId {
         &self.0.authority
     }
 
+    /// Partition recorded by the object's authority.
     #[getter]
-    fn path(&self) -> &str {
+    fn partition(&self) -> &str {
+        &self.0.partition
+    }
+
+    /// Name recorded by the object's authority.
+    #[getter]
+    fn name(&self) -> &str {
         &self.0.name
+    }
+
+    /// Native object kind.
+    #[getter]
+    fn kind<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let kind = serde_json::to_value(self.0.kind)
+            .map_err(|error| PyRuntimeError::new_err(error.to_string()))?;
+        let name = kind
+            .as_str()
+            .ok_or_else(|| PyRuntimeError::new_err("object kind must be a string"))?;
+        py.import("f5orchestrator.adaptor")?
+            .getattr("ObjectKind")?
+            .call1((name,))
+    }
+
+    /// Qualified Python `ObjectPath` when the authority supplied one.
+    #[getter]
+    fn path<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        py.import("f5orchestrator.model")?
+            .getattr("ObjectPath")?
+            .call_method1("from_identity", (&self.0.partition, &self.0.name))
     }
 }
 

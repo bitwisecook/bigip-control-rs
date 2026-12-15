@@ -21,6 +21,8 @@ from f5orchestrator import (
 )
 
 from f5orchestrator import adaptor, drivers
+from f5orchestrator.adaptor import ObjectKind
+from f5orchestrator.model import ObjectPath
 
 SCF = """\
 ltm pool /Common/App/shared {
@@ -273,6 +275,12 @@ class RolloutTests(unittest.TestCase):
         self.assertIsNone(promoted.failure)
         self.assertEqual(rollout.weights("east").green, 10_000)
         self.assertEqual(rollout.weights("west").green, 10_000)
+        listener = rollout.writes[0].object
+        self.assertIsInstance(listener.path, ObjectPath)
+        self.assertEqual(listener.path.folder, "/Common")
+        self.assertEqual(listener.partition, "Common")
+        self.assertEqual(listener.name, "/Common/checkout")
+        self.assertIs(listener.kind, ObjectKind.VIRTUAL)
 
         restored = rollout.rollback()
         self.assertEqual(restored.mode, RolloutMode.RolledBack)

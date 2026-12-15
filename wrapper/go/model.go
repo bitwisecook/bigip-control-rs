@@ -76,8 +76,15 @@ func (path ObjectPath) Name() string {
 // Partition returns the leading path component.
 func (path ObjectPath) Partition() Partition { return path.Folder().Partition() }
 
-// Path returns the qualified name stored in this identity.
-func (id ObjectID) Path() ObjectPath { return ObjectPath(id.Name) }
+// Path returns the qualified name, or the zero ObjectPath when the authority
+// supplied an unqualified name or a path outside the stated partition.
+func (id ObjectID) Path() ObjectPath {
+	path, err := ParseObjectPath(id.Name)
+	if err != nil || path.Partition() != Partition(id.Partition) {
+		return ""
+	}
+	return path
+}
 
 // RouteDomain is an explicit BIG-IP routing scope. A nil endpoint scope is omitted.
 type RouteDomain uint32

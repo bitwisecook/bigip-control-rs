@@ -33,3 +33,28 @@ image = "wrapper/examples/tcl-estate.svg"
 [checkout.examples.ruby]
 caption = "Ruby · EstateFixture#check, #deploy and #rehearse"
 image = "wrapper/examples/ruby-estate.svg"
+
+
+[checkout_canary]
+topology = "examples/checkout-two-site-release.json"
+manifest_key = "topology"
+nodes = [
+  ["blue", "Blue serves both sites"],
+  ["east", "East LTM · 500 bp green"],
+  ["west", "West LTM · 0 bp green"],
+  ["dns", "DNS authority · publication stays in service"],
+  ["promote", "Promotion · 10,000 bp green at both sites"],
+]
+edges = [
+  ["blue", "east", "canary stage"],
+  ["blue", "west", "canary stage"],
+  ["east", "dns", "east allocation"],
+  ["west", "dns", "west allocation"],
+  ["dns", "promote", "next planned stage"],
+]
+[checkout_canary.examples.go]
+caption = "Go · Client.PlanApplication, ApplicationPlan.Stages and Allocation.After"
+image = "wrapper/examples/go-canary.svg"
+[checkout_canary.examples.python]
+caption = "Python · application.plan(), ReleasePlan.stages and TrafficAllocation.after"
+image = "wrapper/examples/python-canary.svg"

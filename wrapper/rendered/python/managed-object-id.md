@@ -15,7 +15,10 @@ from f5orchestrator import FixtureRollout
 rollout = FixtureRollout.from_json(Path(sys.argv[1]).read_text(encoding="utf-8"))
 rollout.apply()
 for receipt in rollout.writes:
-    print(receipt.object.authority, receipt.object.path)
+    identity = receipt.object
+    print(identity.authority, identity.kind.value, identity.path or identity.name)
+    if identity.path is not None:
+        print(identity.path.folder, identity.path.partition)
 ```
 
 ## authority
@@ -29,7 +32,20 @@ Configuration authority that owns the object.
 ## path
 
 ```python
-path: str
+path: ObjectPath | None
 ```
 
-Qualified object path.
+Qualified object path when supplied by the authority. Use `path.folder`
+and `path.partition` to navigate its administrative hierarchy.
+
+## name
+
+The object's name as stored by its configuration authority.
+
+## partition
+
+The recorded partition of the identity.
+
+## kind
+
+The native `ObjectKind` describing the object.
