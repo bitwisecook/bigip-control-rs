@@ -26,9 +26,16 @@ export function preview(manifest: DesiredManifest): string {
   return client.estate(manifest).preview().steps[0].action;
 }
 
+export function deploy(manifest: DesiredManifest): string | undefined {
+  const estate = client.estate(manifest);
+  const check = estate.check();
+  if (!check.ready) return check.blockers[0]?.id?.path?.name;
+  return estate.deploy().observed[0]?.id.path?.partition;
+}
+
 export function rehearse(manifest: DesiredManifest): boolean {
   const result = client.estate(manifest, { reject: manifest.publication }).rehearse();
-  return result.writes.some(write => write.restoring);
+  return result.writes.some(write => write.restoring && write.object.path?.partition === "Common");
 }
 
 export function rewire(manifest: DesiredManifest, blue: Pool, green: Pool): ReleasePlan {

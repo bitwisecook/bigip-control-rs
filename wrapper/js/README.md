@@ -31,17 +31,27 @@ See the [operations](../README.md#requests-and-responses) and
 
 ## Native management objects
 
-Install the Node binding and put `bigip-control-bridge` on PATH. The manual's
-estate example reads the checkout rehearsal fixture and uses its LTM and
-DNS authorities to deploy or compensate in isolation.
+From the repository root, build the bridge and run the checkout rehearsal.
+The fixture uses isolated LTM and DNS authorities to exercise deployment
+and compensation.
 
 ```sh
+make setup
+cargo build --locked --bin bigip-control-bridge
+export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"
 node wrapper/examples/javascript_estate.mjs docs/design/f5/examples/checkout-rehearsal.json rollback
 ```
+
+Pass `deploy` to apply the fixture without injecting a publication failure.
 
 <!-- example: source wrapper/examples/javascript_estate.mjs -->
 
 ![The JavaScript estate checks, applies and compensates the LTM and DNS authorities.](../examples/javascript-estate.svg)
+
+Estate previews, blockers, deployment outcomes and release allocations
+return identities with a typed `path`. Use `identity.path?.folder` for the
+containing folder. An authority that returns
+an unqualified name retains that name and has a null `path`.
 
 Use `createClient().adaptor({ authority, driver })` with an `ArchiveDriver`,
 `RestDriver`, or `TmshDriver`. Managed objects expose bound references,

@@ -18,10 +18,13 @@ const estate = client.estate(manifest, {
   reject: mode === "rollback" ? manifest.publication : undefined,
 });
 
+for (const step of estate.preview().steps) {
+  if (step.action === "blocked") throw new Error(`${step.id.name}: ${step.reason}`);
+}
 const check = estate.check();
 if (!check.ready) throw new Error(check.blockers.map(item => item.reason).join("\n"));
 const result = mode === "rollback" ? estate.rehearse() : estate.deploy();
 console.log(result.mode);
 for (const write of result.writes) {
-  console.log(write.restoring ? "restore" : "apply", write.object.authority, write.object.name, write.applied);
+  console.log(write.restoring ? "restore" : "apply", write.object.authority, write.object.path?.toString() ?? write.object.name, write.applied);
 }

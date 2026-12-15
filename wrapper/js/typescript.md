@@ -45,17 +45,27 @@ runtime interface.
 
 ## Typed estate deployment
 
-Install the Node binding, TypeScript and the Node type declarations, and
-put `bigip-control-bridge` on PATH. The script below uses an isolated
-fixture with an LTM writer and a DNS writer.
+From the repository root, build the bridge and run the checkout rehearsal
+with Node and `tsx`. The fixture uses an isolated LTM writer and DNS
+writer.
 
 ```sh
+make setup
+cargo build --locked --bin bigip-control-bridge
+export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"
 npx tsx wrapper/examples/typescript_estate.mts docs/design/f5/examples/checkout-rehearsal.json rollback
 ```
+
+Pass `deploy` to apply the fixture without injecting a publication failure.
 
 <!-- example: source wrapper/examples/typescript_estate.mts -->
 
 ![The TypeScript estate applies LTM resources before DNS publication and compensates in reverse order.](../examples/typescript-estate.svg)
+
+Estate previews, blockers, deployment outcomes and release allocations
+return identities with a typed `path`. Use `identity.path?.folder` for the
+containing folder. An authority that returns
+an unqualified name retains that name and has a null `path`.
 
 The package exposes native declarations for the linked object model,
 read-only drivers, HTTP inspection, estate outcomes, rollout stages,

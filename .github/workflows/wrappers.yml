@@ -211,11 +211,6 @@ jobs:
           python scripts/dev/test_rest_catalogue.py -- npm exec --yes --package=node@18.20.8 -- node wrapper/js/rest-catalogue.fixture.mjs
           python scripts/dev/test_rest_catalogue.py -- node wrapper/js/rest-catalogue.fixture.mts
           python scripts/dev/test_rest_catalogue.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/js/rest-catalogue.fixture.mjs"
-          fixture=docs/design/f5/examples/checkout-rehearsal.json
-          node wrapper/examples/javascript_estate.mjs "$fixture" rollback | tee "$RUNNER_TEMP/js-estate.log"
-          node wrapper/examples/typescript_estate.mts "$fixture" rollback | tee "$RUNNER_TEMP/ts-estate.log"
-          cmp "$RUNNER_TEMP/js-estate.log" "$RUNNER_TEMP/ts-estate.log"
-          grep -qx rolled_back "$RUNNER_TEMP/ts-estate.log"
           node wrapper/examples/javascript_endpoint.mjs > "$RUNNER_TEMP/js-endpoint.log"
           node wrapper/examples/typescript_endpoint.mts > "$RUNNER_TEMP/ts-endpoint.log"
           cmp "$RUNNER_TEMP/js-endpoint.log" "$RUNNER_TEMP/ts-endpoint.log"
@@ -224,16 +219,31 @@ jobs:
           node wrapper/examples/typescript_monitor_policy.mts > "$RUNNER_TEMP/ts-monitor.log"
           cmp "$RUNNER_TEMP/js-monitor.log" "$RUNNER_TEMP/ts-monitor.log"
           grep -Fxq 'at_least 1' "$RUNNER_TEMP/ts-monitor.log"
-      - name: Check statistics and HTTPS requests on Node 18 and 26
+      - name: Check estate, statistics and HTTPS requests on Node 18 and 26
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           transpiled="$RUNNER_TEMP/ts-rule-timing"
           npm install --prefix "$transpiled" --no-save --ignore-scripts typescript@5.9.3 @types/node@18.19.130
           "$transpiled/node_modules/.bin/tsc" --types node --typeRoots "$transpiled/node_modules/@types" \
             --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" \
-            wrapper/examples/typescript_timing.mts wrapper/examples/typescript_sample_timing.mts wrapper/examples/typescript_sample_connections.mts wrapper/js/rest-catalogue-https.fixture.mts wrapper/examples/typescript_pool_members.mts wrapper/examples/typescript_monitor_timing.mts wrapper/examples/typescript_virtual_configuration.mts wrapper/examples/typescript_inspect_rest.mts
+            wrapper/examples/typescript_estate.mts wrapper/examples/typescript_timing.mts wrapper/examples/typescript_sample_timing.mts wrapper/examples/typescript_sample_connections.mts wrapper/js/rest-catalogue-https.fixture.mts wrapper/examples/typescript_pool_members.mts wrapper/examples/typescript_monitor_timing.mts wrapper/examples/typescript_virtual_configuration.mts wrapper/examples/typescript_inspect_rest.mts
           mkdir -p "$transpiled/js"
           cp wrapper/js/{index,management}.mjs "$transpiled/js/"
+          fixture=docs/design/f5/examples/checkout-rehearsal.json
+          for mode in deploy rollback; do
+            node wrapper/examples/javascript_estate.mjs "$fixture" "$mode" > "$RUNNER_TEMP/js-estate.log"
+            node wrapper/examples/typescript_estate.mts "$fixture" "$mode" > "$RUNNER_TEMP/ts-estate.log"
+            npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_estate.mjs "$fixture" "$mode" > "$RUNNER_TEMP/js18-estate.log"
+            npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_estate.mjs" "$fixture" "$mode" > "$RUNNER_TEMP/ts18-estate.log"
+            cmp "$RUNNER_TEMP/js-estate.log" "$RUNNER_TEMP/ts-estate.log"
+            cmp "$RUNNER_TEMP/js-estate.log" "$RUNNER_TEMP/js18-estate.log"
+            cmp "$RUNNER_TEMP/js-estate.log" "$RUNNER_TEMP/ts18-estate.log"
+            if [ "$mode" = deploy ]; then
+              grep -qx complete "$RUNNER_TEMP/js-estate.log"
+            else
+              grep -qx rolled_back "$RUNNER_TEMP/js-estate.log"
+            fi
+          done
           python scripts/dev/test_rule_timing.py -- node wrapper/examples/javascript_timing.mjs
           python scripts/dev/test_rule_timing.py -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_timing.mjs
           python scripts/dev/test_rule_timing.py -- node wrapper/examples/typescript_timing.mts

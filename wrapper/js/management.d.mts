@@ -267,9 +267,31 @@ export type EstateTarget = { drivers: Record<string, Driver> } | {
   blockDrain?: boolean;
 };
 
+/** Identity of a planned object with a qualified path within its authority. */
+export class EstateObjectId implements ObjectId {
+  constructor(id: ObjectId);
+  readonly authority: string;
+  readonly partition: string;
+  readonly kind: ObjectKind;
+  readonly name: string;
+  readonly path: ObjectPath | null;
+}
+
+/** Planned object, its prerequisites, and whether it activates traffic. */
+export interface EstatePlanStep extends PlanStep {
+  id: EstateObjectId;
+  requires: EstateObjectId[];
+}
+
+/** One operation in a preview, with the reason for a blocked action. */
+export interface EstatePreviewStep extends EstatePlanStep {
+  action: PreviewStep["action"];
+  reason: PreviewStep["reason"];
+}
+
 /** Per-change read diagnostic from a connected preview. */
 export interface ReadDiagnostic {
-  id: ObjectId;
+  id: EstateObjectId;
   message: string;
   classification: string | null;
   delivery: string | null;
@@ -279,15 +301,15 @@ export interface ReadDiagnostic {
 export interface DeploymentOutcome {
   mode: "apply" | "rollback" | "complete" | "rolled_back";
   failure: string | null;
-  pending: ObjectId[];
-  writes: Array<{ object: ObjectId; restoring: boolean; applied: boolean }>;
-  observed: Array<{ id: ObjectId; observation: Observation }>;
+  pending: EstateObjectId[];
+  writes: Array<{ object: EstateObjectId; restoring: boolean; applied: boolean }>;
+  observed: Array<{ id: EstateObjectId; observation: Observation }>;
 }
 
 /** Estate bound to its desired topology and deployment target. */
 export class Estate {
-  preview(): { steps: PreviewStep[]; diagnostics: ReadDiagnostic[] };
-  check(): { ready: boolean; blockers: Array<{ id: ObjectId | null; reason: string }> };
+  preview(): { steps: EstatePreviewStep[]; diagnostics: ReadDiagnostic[] };
+  check(): { ready: boolean; blockers: Array<{ id: EstateObjectId | null; reason: string }> };
   deploy(): DeploymentOutcome;
   rehearse(): DeploymentOutcome;
 }
@@ -303,7 +325,7 @@ export interface NativeRelease {
 
 /** A candidate and its allocation in basis points. */
 export interface TrafficWeight {
-  target: ObjectId;
+  target: EstateObjectId;
   basisPoints: number;
 }
 
@@ -312,8 +334,8 @@ export interface ReleaseStage {
   number: number;
   promotion: boolean;
   estateRevision: string;
-  steps: PlanStep[];
-  allocations: Map<string, { ingress: ObjectId; before: TrafficWeight[]; after: TrafficWeight[] }>;
+  steps: EstatePlanStep[];
+  allocations: Map<string, { ingress: EstateObjectId; before: TrafficWeight[]; after: TrafficWeight[] }>;
 }
 
 /** Typed plan for all stages of a rollout. */

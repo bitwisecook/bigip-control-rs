@@ -701,6 +701,43 @@ export class ManagementClient {
   }
 }
 
+/** Identity of a planned object within one configuration authority. */
+export class EstateObjectId {
+  #path;
+
+  constructor({ authority, partition, kind, name }) {
+    this.authority = authority;
+    this.partition = partition;
+    this.kind = kind;
+    this.name = name;
+    this.#path = null;
+    if (name.startsWith(`/${partition}/`)) {
+      try {
+        this.#path = new ObjectPath(name);
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+      }
+    }
+    Object.freeze(this);
+  }
+
+  /** Qualified path if supplied by the authority. @type {ObjectPath|null} */
+  get path() { return this.#path; }
+}
+
+function estateStep({ id, requires, ...step }) {
+  return { ...step, id: new EstateObjectId(id), requires: requires.map(value => new EstateObjectId(value)) };
+}
+
+function deploymentOutcome(result) {
+  return {
+    ...result,
+    pending: result.pending.map(id => new EstateObjectId(id)),
+    writes: result.writes.map(({ object, ...write }) => ({ ...write, object: new EstateObjectId(object) })),
+    observed: result.observed.map(({ id, observation }) => ({ id: new EstateObjectId(id), observation })),
+  };
+}
+
 /** A bound estate with a connected read target or an isolated fixture. */
 export class Estate {
   constructor(client, manifest, target = {}) {
@@ -725,28 +762,39 @@ export class Estate {
   preview() {
     if (this.target.drivers !== undefined) {
       const result = this.client._request("estate_preview_drivers", this._input());
-      return { steps: result.steps, diagnostics: result.diagnostics.map(({ id, message, class: classification, delivery }) => ({
-        id, message, classification, delivery,
-      })) };
+      return {
+        steps: result.steps.map(estateStep),
+        diagnostics: result.diagnostics.map(({ id, message, class: classification, delivery }) => ({
+          id: new EstateObjectId(id), message, classification, delivery,
+        })),
+      };
     }
     const { manifest, observed } = this._input();
-    return { steps: this.client._request("estate_preview", { manifest, observed }), diagnostics: [] };
+    const steps = this.client._request("estate_preview", { manifest, observed });
+    return { steps: steps.map(estateStep), diagnostics: [] };
   }
 
   /** Check capabilities and deployment inputs. */
   check() {
-    return this.client._request(this.target.drivers === undefined ? "estate_check_fixture" : "estate_check_deployment", this._input());
+    const { ready, blockers } = this.client._request(
+      this.target.drivers === undefined ? "estate_check_fixture" : "estate_check_deployment", this._input(),
+    );
+    return {
+      ready, blockers: blockers.map(({ id, reason }) => ({ id: id === null ? null : new EstateObjectId(id), reason })),
+    };
   }
 
   /** Run an isolated fixture deployment or return the connected deployment guard. */
   deploy() {
-    return this.client._request(this.target.drivers === undefined ? "estate_deploy_fixture" : "estate_deploy", this._input());
+    return deploymentOutcome(this.client._request(
+      this.target.drivers === undefined ? "estate_deploy_fixture" : "estate_deploy", this._input(),
+    ));
   }
 
   /** Exercise apply and compensation against an isolated fixture. */
   rehearse() {
     if (this.target.drivers !== undefined) throw new TypeError("rehearsal requires a fixture");
-    return this.client._request("estate_rehearse", this._input());
+    return deploymentOutcome(this.client._request("estate_rehearse", this._input()));
   }
 }
 
@@ -758,13 +806,14 @@ function manifestInput(manifest) {
 }
 
 function releasePlan(result) {
-  const weights = entries => entries.map(({ target, basis_points }) => ({ target, basisPoints: basis_points }));
+  const weights = entries => entries.map(({ target, basis_points }) => ({ target: new EstateObjectId(target), basisPoints: basis_points }));
   return {
     application: result.application, blueRevision: result.blue_revision, greenRevision: result.green_revision,
     stages: result.stages.map(stage => ({
-      number: stage.stage, promotion: stage.promotion, estateRevision: stage.estate_revision, steps: stage.steps,
+      number: stage.stage, promotion: stage.promotion, estateRevision: stage.estate_revision,
+      steps: stage.steps.map(estateStep),
       allocations: new Map(Object.entries(stage.allocations).map(([site, allocation]) => [
-        site, { ingress: allocation.ingress, before: weights(allocation.before), after: weights(allocation.after) },
+        site, { ingress: new EstateObjectId(allocation.ingress), before: weights(allocation.before), after: weights(allocation.after) },
       ])),
     })),
   };

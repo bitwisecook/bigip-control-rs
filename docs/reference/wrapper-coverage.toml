@@ -495,6 +495,66 @@ scenario = "multi-device"
 site_diagram = ["wrapper/examples/typescript-estate.svg"]
 
 [[proof]]
+language = "javascript"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "javascript-api/Estate.html#preview"
+example = "wrapper/examples/javascript_estate.mjs"
+test = "wrapper/js/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "javascript"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.check"
+manual = "javascript-api/Estate.html#check"
+example = "wrapper/examples/javascript_estate.mjs"
+test = "wrapper/js/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "javascript"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.deploy"
+manual = "javascript-api/Estate.html#deploy"
+example = "wrapper/examples/javascript_estate.mjs"
+test = "wrapper/js/management.test.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/javascript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_preview"]
+symbol = "Estate.preview"
+manual = "typescript-api/classes/Estate.html#preview"
+example = "wrapper/examples/typescript_estate.mts"
+test = "wrapper/js/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/typescript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_check_fixture"]
+symbol = "Estate.check"
+manual = "typescript-api/classes/Estate.html#check"
+example = "wrapper/examples/typescript_estate.mts"
+test = "wrapper/js/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/typescript-estate.svg"]
+
+[[proof]]
+language = "typescript"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.deploy"
+manual = "typescript-api/classes/Estate.html#deploy"
+example = "wrapper/examples/typescript_estate.mts"
+test = "wrapper/js/management.types.mts"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/typescript-estate.svg"]
+
+[[proof]]
 language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"
