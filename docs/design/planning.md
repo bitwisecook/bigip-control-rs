@@ -102,7 +102,7 @@ These example labels, weights and gate sets are choices for one site. `match`, `
 | `ContentConverter` | Document or observed objects ↔ structured content, with a list of anything not understood | Used only if the rendered result matches the original. |
 | `CompositeKind.expand` | Parameters and dimensions → components and references | Produces ordinary components, which are validated like any others. |
 | `NamingPolicy.render` / `recognise` | Logical ID, dimensions and labels → native path, or observed object → labels and candidates | Proposes names and matches. Cannot grant ownership. |
-| `OwnershipProvider.read` / `claim` / `relinquish` | Native key, observation and store records → owner, evidence or a claim to commit | Decides ownership within the authority chosen by policy. |
+| `OwnershipProvider.read` / `claim` / `relinquish` | Native key, requested scope, observation and store records → lifecycle owner, scoped grants, evidence or a claim to commit | Decides ownership within the authority chosen by policy. |
 | `RoleResolver.resolve` | Snapshot, intent and roles → candidate bindings, exclusions and reasons | Adds constraints and labels. Actual driver evidence controls eligibility. |
 | `PlacementPolicy.place` | Eligible bindings, previous placements, capacity and reservations → assignments and proposed reservations | Selects targets. The store admits reservations conditionally at execution. |
 | `EstatePlanner.plan` | Bound intent and rules → resource graph, changes, dependencies, gates and recovery obligations | Replaces or extends graph generation, including custom resource types. |
@@ -147,12 +147,14 @@ These are the minimum logical records for a customer planner. The host can repla
 | Record | Fields and meaning |
 |---|---|
 | `Binding` | Stable ID, role assignments, labels, inventory revision, authority, sync domain, required member IDs, delivery mode by folder, worker route, access profile, fault domains and management mode |
-| `Resource` | Logical ID, owning component and part, native key, kind and schema version, labels, binding ID, effective owner, desired value reference, field classes, sharing policy, read projection, capability requirements and retention |
-| `NameBinding` | Logical ID, native key, name source and rule version, ownership evidence, adoption record and bound revision |
+| `Placement` | Deployment key, logical ID, authority and binding ID. Resolve each placement to one native key for this revision. |
+| `Resource` | Canonical native key, placements, owning component and part, kind and schema version, labels, effective owner, desired value reference, field classes, sharing policy, read projection, capability requirements and retention |
+| `NameBinding` | Placement, native key, name source and rule version, ownership evidence, adoption record and bound revision |
+| `OwnershipClaim` | Native key, deployment, logical ID, lifecycle or [content scope](naming.md#shared-writes), approval, evidence and revision |
 | `Relationship` | Source, destination, typed relation, link settings, scope, direction, verification rule and provenance. References can cross authority boundaries. |
 | `ControlPoint` | Resource ID, control type, eligible targets or modes, mechanism, supported granularity, scope, exposure conditions, convergence and drain checks |
 | `StageIntent` | Release and stage IDs, predecessor stages, selected cohorts, control settings before and after each change, gate IDs, failure policy, retained targets and rollback destination |
-| `PlanStep` | Stable ID, [step kind](#step-kinds), resource or bundle, exact member or group writer, action, reversibility, prerequisites, conflict keys, evidence requirements, affected traffic, inverse requirements, wave and source rules |
+| `PlanStep` | Stable ID, [step kind](#step-kinds), resource or bundle, exact member or group writer, action, reversibility, prerequisites, claim revisions, write footprint, conflict keys, evidence requirements, affected traffic, inverse requirements, wave and source rules |
 | `Bundle` | Deployer and version, artefact digest, footprint, previous artefact, predicted effects and completion evidence |
 | `Barrier` | Required step IDs and evidence, scope, freshness window, completion predicate, timeout response and dependent actions that remain closed |
 
@@ -164,7 +166,7 @@ For an independently programmed pair, one logical virtual produces two physical 
 
 | Kind | Examples | Inverse |
 |---|---|---|
-| Object change | Create, update or delete one resource | The saved before-image |
+| Object change | Create, update or delete one resource | Restore the saved fields and entries within the [approved scope](naming.md#shared-writes), including prior absence |
 | Policy apply | Apply an access or WAF policy, publish an LTM policy draft | Restore the stored value, then apply it |
 | Group operation | Sync, save, fail over | Defined for each operation, as described below |
 | Bundle | An AS3 declaration, iApp or Terraform module | Redeploy the previous artefact |

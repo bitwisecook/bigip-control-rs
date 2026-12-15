@@ -113,10 +113,11 @@ A provider may expose a single transactional implementation of the store ports. 
 | Deployment | Owner and scope, current desired version and digest, active run, queued successor, status version, next wake |
 | Run | Immutable input and plan references, exact schema and plugin versions, execution mode, approval records, claim set, original failure, retained revisions |
 | Release | Stage sequence, current and last verified stage, actual allocations per scope, gate generations and consumed decisions, rollback target and protected cohorts |
-| Name binding | Logical ID, native key, name source, rule version, owner, managed fields, adoption actor and approval, observed revision |
+| Name binding | Deployment, logical ID, authority, native key, name source, rule version, adoption actor and approval, observed revision |
+| Ownership claim | Native key, owner deployment and logical ID, lifecycle or content scope, approval, evidence and revision. Persists independently of execution claims. |
 | Step | Stable step ID, step kind, reversibility, prerequisites, target binding, authority and writer, operation, before-image and observed after-image references, inverse, state, evidence and issue times |
 | Work | Immutable request, outbox metadata, claim, attempt state, device receipt, terminal result and consumed marker |
-| Resource claims | Canonical conflict keys, logical owner, run, epoch, capacity reservations, protected resource references and release conditions |
+| Run resource claims | Write footprint, ownership claim revisions, canonical conflict keys, logical owner, run, epoch, capacity reservations, protected resource references and release conditions |
 
 Store a plan once. Reference immutable content by digest, verify it on load, and write durable blobs before committing a reference. Checkpoint only changed rows plus a versioned run summary. Large plans can pre-stage immutable chunks, then atomically publish the manifest and ready-set pointer. An incomplete staged plan cannot issue work. Retain the ability to reconstruct a consistent snapshot at the committed version.
 
@@ -194,6 +195,8 @@ Pin the supported major wire version and operation schemas at admission. Ignore 
 
 A process lease controls who can update the store. A durable resource claim controls which deployment may work on a resource. A device fence protects the object at commit. A lease timeout cannot prove an earlier worker stopped or that a native transaction failed. Retain resource claims through every uncertain effect. A replacement coordinator takes over the same run with a higher epoch and inspects outstanding attempts. Reissue a write only after proof of non-commit **and** exclusion of a late commit from the former attempt, followed by fresh qualification. Otherwise hold for reconciliation. A backend unable to enforce the required exclusion is eligible for reads and rehearsal only, unless the exclusive footprint policy covers it.
 
+Derive conflict keys from the [physical write footprint](naming.md#shared-writes). A whole-object operation conflicts with all entry operations on that key across adapters and queues. Use common object-level exclusion unless every participating writer supports compatible finer-grained fencing. Check ownership revisions at admission and submission. Releasing a run claim leaves ownership intact.
+
 For cooperative fencing retain the current object, state and authoritative revision or absence epoch as the conflict identity. Competing owners using the same baseline must derive the same fence. The backend proves the fence and protected change commit atomically in the required order. An equivalent native conditional operation needs its own qualification. Stable work IDs support deduplication. No queue is assumed to deliver exactly once.
 
 **Fence objects.** A cooperative fence is a small object created on the appliance. Its prefix, folder and kind are settings of the configuration authority, so it can follow local naming rules and the access granted to the worker's account. Every writer to an authority must use the same settings. Otherwise two writers would create different fences and neither would be stopped. Change the settings only when no run is active or unresolved on that authority. Show fences in preview and exclude them from drift and adoption. Remove one only when its baseline revision can no longer be reused and no attempt is unresolved.
@@ -229,6 +232,7 @@ Run the same scenarios against the direct worker, a deliberately disorderly test
 |---|---|
 | Crash before commit, after commit, after publish or before acknowledgement | No uncommitted effect. Committed work remains discoverable. Duplicates preserve work and attempt identity. |
 | Parallel coordinators, revoked lease or lost commit response | One accepted transition per expected version. Stale writers cannot authorise work. |
+| A changes a record, B changes a sibling after A verifies, then A rolls back | Restore A's prior value or absence and preserve B. Repeat with a fenced whole-table replacement. A conflicting change to A's entry blocks restoration. |
 | Concurrent runs sharing an authority or scarce capacity | Conflicting claims and over-reservation fail atomically. Disjoint scopes can progress. |
 | Out-of-order result, wrong writer, stale approval, replayed result, invalid schema | No unintended progression or repeated submission. Conflicts produce actionable diagnostics. |
 | Worker death before and after consuming a permit, timeout after device commit | Retry safe pre-submit work, inspect uncertain attempts and never issue a blind second write. |
@@ -241,7 +245,7 @@ Run the same scenarios against the direct worker, a deliberately disorderly test
 | Broker lock expires, partitions move to another agent, or the delivery limit is reached during a long operation | One submission. The second delivery finds the existing claim. Work that the broker has stopped delivering is offered again. |
 | Queue drops a received job or discards messages during reconnection | The outstanding-work scan re-offers the original reference. An already consumed permit leads to inspection. |
 | Adoption of an existing estate, then one field change | No write during adoption. One write afterwards, with unmanaged and unmodelled fields preserved. |
-| Two logical IDs render one native name, or an owner marker disagrees with the ledger | Both are reported. No write is authorised. |
+| Two independent declarations collide on one native key, or an owner marker disagrees with the ledger | Both are reported. No write is authorised. |
 | Naming policy changes between runs | Bound names are unchanged. No replacement is planned. |
 | Stored policy differs from the active one, or policy apply is lost | Exposure stays closed. Inspect the active version before another apply. |
 | Planned failover, unplanned failover, or sync with changes on another member | Continue only for the expected role epoch. Block a sync that would overwrite changes. |

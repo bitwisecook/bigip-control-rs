@@ -150,7 +150,7 @@ A data group is a table. Address lists, port lists and URL lists use the same sh
 - **Sources.** Records can be inline, a file, a selection from inventory, or a named feed from another system. A feed is pinned by version when the plan is made.
 - **Shared tables.** Ownership can apply to individual records. `unlisted` says whether records from elsewhere are preserved, reported or removed. The default is to preserve them, so an operator's emergency block entry survives a release.
 - **Differences.** Compare by key and show added, changed and removed records. Compare very large tables by digest first.
-- **Updates.** The adapter says whether it can change one record or must replace the whole table. For a replacement, it reads the current records, merges them and writes back under the same fence.
+- **Updates.** The adapter says whether it can change one record or must replace the whole table. For a replacement, follow the [shared write contract](naming.md#shared-writes) in both directions. Fence the full table and merge only approved entries.
 - **Internal or external.** An external data group needs a file upload and then a change to the object that uses it. These are two steps with one inverse. Switching between internal and external is a replacement, because they are different kinds.
 - **As a control.** If an iRule reads a split, mode or allow list from a data group, the record can be a release control. The plan then needs a declared meaning and range for that record, and evidence that the iRule obeys it.
 

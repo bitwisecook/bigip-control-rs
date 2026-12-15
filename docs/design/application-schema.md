@@ -214,7 +214,7 @@ A `native` map can set fields that the adapter qualifies but the schema has yet 
 | Map entry left out | Removed, because a map is the complete set. With `covers: listed`, it is left alone. |
 | Map entry set to `null` | Removed |
 
-Use `covers: listed` to change part of an object that the application does not own as a whole. [Ownership](naming.md#ownership) then covers only those fields and entries.
+Use `covers: listed` to change part of an object that the application does not own as a whole. The application needs [approved claims](naming.md#shared-writes) for those fields and entries. `covers` limits the requested change and never grants permission.
 
 ```yaml
 components:

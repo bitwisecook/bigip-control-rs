@@ -9,10 +9,13 @@ Users keep their names. The planner tracks each resource by a logical ID and tre
 | Identity | Example | Rules |
 |---|---|---|
 | Logical ID | `payments/checkout/backend{cohort=green,site=east}` | Built from owner, application, component and dimension values. Stable for the life of the resource. Never parsed from a native name. |
+| Placement | `payments/checkout/entry{site=east}` on `east-t1-a` | Identifies a logical instance on one configuration authority. The deployment key scopes the logical ID. |
 | Native key | `{authority, kind, path, parent}` | Identifies one writable object. Used for conflict checks, claims and fences. |
 | Labels | `{tier: gold, site: east}` | Free-form keys for selection and naming. Never an identity and never, on their own, a permission. |
 
-A **name binding** joins one logical ID to one native key. It records where the name came from, the ownership evidence and the revision at which it was bound.
+A logical resource can have several placements. A **name binding** associates one placement with one native key at a given revision. Keep its name source, rule, ownership evidence and prior revisions needed for rollback. Two independently configured T1 peers have separate authorities, bindings and baselines even at an identical path. A synchronised group has one binding with a designated writer and convergence evidence per required member. Changing the active peer alone never renames anything.
+
+Keep one native resource record per canonical key across deployments. Any number of placements may reference it. A managed object has one designated lifecycle owner. [Ownership claims](#shared-writes) describe who may change its contents.
 
 ```json
 [
@@ -27,7 +30,7 @@ A **name binding** joins one logical ID to one native key. It records where the 
 - A child object includes its parent. Two GTM servers can each list a virtual called `/Common/checkout`.
 - The path holds the partition and any folders. The partition is never stored as a second field.
 - Names are scoped by folder within an authority. Route domains scope addresses. They don't separate names, so two virtuals in one folder need different names even in different route domains.
-- An environment isn't part of the native key. Lab and UAT on one device need different folders or names. Two logical IDs that resolve to one native key are a conflict, and both are reported.
+- An environment isn't part of the native key. Lab and UAT on one device need different folders or names. Two independent declarations of the same native key conflict. Report both logical IDs. Allow explicit references and approved contributions to the same shared object. A matching name alone never establishes sharing.
 - The pack declares which kinds share a namespace, plus the length and character rules for that device version. Names are case-sensitive. Normalise the spelling of paths and addresses, and nothing else.
 
 ## Naming policy
@@ -111,7 +114,17 @@ Ownership decides which deployment can change a resource. A matching value, name
 
 A policy chooses one authority for write decisions and any number of corroborating providers. Return `owned`, `unowned`, `owned by another` or `unknown`, with evidence. Disagreement is a conflict and blocks writes. An object-level marker is written in the same checked change as the object. Exclude markers from value comparison and drift.
 
-Ownership can cover a whole object or named fields. Several applications can then contribute rules, members or data group records to one shared object where the adapter can update them separately. Otherwise the object has one owner and the others request changes through it.
+### Shared writes
+
+An ownership claim records the native key, owner deployment, logical ID, scope, approval, evidence and revision. It survives the run. The designated owner controls adoption, sharing, replacement, rename and deletion. It can hold an exclusive content claim or approve separate claims on parts of the object. Before any lifecycle change, check all contributors, readers and retained revisions. A contributor cannot delete the containing object.
+
+- Express content scopes as paths of canonical field IDs and stable map or table keys, never list positions. For example, `records["api.example.net"]` is one entry. Resolve aliases first. Equal paths and ancestor/descendant paths overlap. A whole-object claim overlaps every path. Reject overlapping grants to different owners atomically across deployments.
+- A [listed edit](application-schema.md#fields-left-out) requests only the paths it touches. Check explicit removals too. Replacing a complete collection requires its entire scope. Reordering entries requires ownership of the ordering field or sequence. An import or a borrowed reference confers read access only.
+- Keep the grant separate from the run's temporary **write footprint**. An adapter declares the smallest unit it can conditionally update and verify, including any coupled fields. Use an entry only if independently protected. Otherwise serialise writers on the whole native key and use a fenced, lossless merge. If neither is possible, route changes through the designated owner or block them.
+
+For a shared table, save each claimed entry's presence, value and verified after-image. Under the required footprint, re-read the object and check the claim revision, affected values and all decision prerequisites. Merge into that fresh version, fence that version at commit and verify preservation of unrelated entries. A failed fence requires fresh inspection. Never replay a stale replacement.
+
+During rollback apply the inverse only to the run's entries that still match its verified effects. Preserve changes outside the scope. A changed claim, conflicting entry, incomplete read or inability to prove the merge is safe blocks the affected inverse and protects its dependencies. Use this rule in [recovery](reconciliation.md#step-and-rollout-semantics) even if the device requires a whole-object write.
 
 ## Adoption
 
@@ -156,4 +169,6 @@ Direct writes to an object that another tool manages are blocked. The tool might
 | New naming policy on a running estate | No replacements. Differences are listed. |
 | Two GTM servers with identical virtual names, and A plus AAAA wide IPs | Each object has its own key. |
 | One pool member added to an adopted pool | One update. The name, description, monitors and unmodelled fields are unchanged. |
+| Two deployments claim a table and a key within it | Reject the overlapping grants in either order. Two approved sibling keys can coexist. |
+| One virtual on two unsynchronised peers | Two placements, two baselines and one traffic barrier. Failover alone causes no rename. |
 | iRule that computes a pool name | Retirement of matching pools is blocked until the possible names are declared. |
