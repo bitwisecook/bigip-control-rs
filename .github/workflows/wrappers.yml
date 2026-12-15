@@ -61,6 +61,10 @@ jobs:
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example pool_members
           python scripts/dev/test_rest_pool_members.py --configuration -- "$CARGO_TARGET_DIR/debug/examples/pool_members"
+      - name: Check managed TCP monitor timing in Rust
+        run: |
+          cargo build --locked -p tcl-bigip-rest --features ssh --example monitor_timing
+          python scripts/dev/test_rest_monitor_timing.py -- "$CARGO_TARGET_DIR/debug/examples/monitor_timing"
       - name: Check native Rust rule and connection statistics
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing --example sample_connections
@@ -244,6 +248,7 @@ jobs:
             python scripts/dev/test_timing_sample.py -- "$interpreter" wrapper/examples/python_sample_timing.py
             python scripts/dev/test_connection_sample.py -- "$interpreter" wrapper/examples/python_sample_connections.py
             python scripts/dev/test_rest_pool_members.py --configuration -- "$interpreter" wrapper/examples/python_pool_members.py
+            python scripts/dev/test_rest_monitor_timing.py -- "$interpreter" wrapper/examples/python_monitor_timing.py
           done
       - name: Install Tcl SDKs and Tcllib
         run: bash scripts/dev/install-tcl-ci.sh --test-91
@@ -265,6 +270,7 @@ jobs:
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_timing_sample.py -- "$shell" wrapper/examples/tcl_sample_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python scripts/dev/test_connection_sample.py --check-codes -- "$shell" wrapper/examples/tcl_sample_connections.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python scripts/dev/test_rest_pool_members.py --configuration -- "$shell" wrapper/examples/tcl_pool_members.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python scripts/dev/test_rest_monitor_timing.py -- "$shell" wrapper/examples/tcl_monitor_timing.tcl
             python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$shell" scripts/dev/test-tmsh-fixture.tcl
             python scripts/dev/test_archive_fixture.py -- "$shell" wrapper/examples/tcl_archive.tcl
           done
@@ -287,6 +293,8 @@ jobs:
           python ../../../scripts/dev/test_connection_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./sample-connections
           python ../../../scripts/dev/test_rest_pool_members.py --configuration -- go run ./pool-members
           python ../../../scripts/dev/test_rest_pool_members.py --configuration -- env GOTOOLCHAIN=go1.22.12 go run ./pool-members
+          python ../../../scripts/dev/test_rest_monitor_timing.py -- go run ./monitor-timing
+          python ../../../scripts/dev/test_rest_monitor_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./monitor-timing
           python ../../../scripts/dev/test_archive_fixture.py -- go run ./archive
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:

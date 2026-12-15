@@ -146,3 +146,11 @@ and structured monitor policy in a single typed observation.
 <!-- example: source wrapper/examples/python_pool_members.py -->
 
 [Python API reference](../../python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.named_members)
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`python python_monitor_timing.py /Common/tcp-check`. The timing object
+retains the configured interval, timeout and revision together.
+
+<!-- example: source wrapper/examples/python_monitor_timing.py -->

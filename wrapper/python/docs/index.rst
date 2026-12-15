@@ -137,6 +137,7 @@ Managed adaptor and objects
    f5orchestrator.model.Partition
    f5orchestrator.adaptor.ManagedRule
    f5orchestrator.adaptor.ManagedMonitor
+   f5orchestrator.adaptor.MonitorTiming
    f5orchestrator.adaptor.ManagedDnsPool
    f5orchestrator.adaptor.ManagedWideIp
    f5orchestrator.adaptor.ProjectionUnavailableError
@@ -319,4 +320,14 @@ typed members, monitor policy and observation revision. A change to the pool
 generation or policy during the REST read makes the configuration unavailable.
 
 .. literalinclude:: examples/python_pool_members.py
+   :language: python
+
+Read TCP monitor timing
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``, then pass the
+qualified monitor path to the script. It prints the interval and timeout in
+seconds, followed by the revision.
+
+.. literalinclude:: examples/python_monitor_timing.py
    :language: python

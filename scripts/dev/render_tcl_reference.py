@@ -19,6 +19,12 @@ from manual_examples import REST_ENV, example_block, go_client, go_program, pyth
 
 from wrapper_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
+TCP_MONITOR_ROUTE = "/mgmt/tm/ltm/monitor/tcp/{resource-id}"
+MONITOR_EXAMPLES = {
+    "Go": ("go/monitor-timing/main.go", "go run ./monitor-timing"),
+    "Python": ("python_monitor_timing.py", "python python_monitor_timing.py"),
+    "Tcl": ("tcl_monitor_timing.tcl", "tclsh tcl_monitor_timing.tcl"),
+}
 POOL_ROUTE = "/mgmt/tm/ltm/pool/{resource-id}"
 POOL_MEMBERS_ROUTE = f"{POOL_ROUTE}/members"
 POOL_EXAMPLES = {
@@ -28,7 +34,6 @@ POOL_EXAMPLES = {
 }
 
 REST_READS = {
-    "/mgmt/tm/ltm/monitor/tcp/{resource-id}": ("monitor", "interval timeout"),
     "/mgmt/tm/ltm/rule/{resource-id}": ("rule", "source"),
     "/mgmt/tm/ltm/virtual/{resource-id}": ("virtual", "destination pool rule_paths"),
 }
@@ -182,6 +187,17 @@ def pool_example(root, language, *, configuration):
     )
 
 
+def monitor_example(root, language):
+    source, command = MONITOR_EXAMPLES[language]
+    setup = "Run from the Go examples module." if language == "Go" else f"Save the script as {source}."
+    return (
+        f"<p>{REST_ENV} {setup} The interval and timeout are read together in seconds with a revision.</p>"
+        f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
+        + example_block(language, (root / "wrapper/examples" / source).read_text(encoding="utf-8"),
+                        anchor=f"managed-{language.lower()}")
+    )
+
+
 def native_links(row):
     return sorted({ref["source"] for ref in row.get("vendor", [])})
 
@@ -220,7 +236,9 @@ def render_rest(root, page, language):
             body += usage.examples(path, method, language)
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
                 body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
-            if method == "GET" and path in {POOL_ROUTE, POOL_MEMBERS_ROUTE}:
+            if method == "GET" and path == TCP_MONITOR_ROUTE:
+                body += "<h2>Managed monitor timing</h2>" + monitor_example(root, language)
+            elif method == "GET" and path in {POOL_ROUTE, POOL_MEMBERS_ROUTE}:
                 configuration = path == POOL_ROUTE
                 other = POOL_MEMBERS_ROUTE if configuration else POOL_ROUTE
                 body += "<h2>Managed pool example</h2>"

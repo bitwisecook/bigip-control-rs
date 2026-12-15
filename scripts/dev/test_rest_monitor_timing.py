@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: MIT
+
+"""Check qualified TCP monitor timing through a loopback REST fixture."""
+
+import argparse
+from functools import partial
+from http import HTTPStatus
+import os
+import subprocess
+
+from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
+
+MONITOR = "/Tenant/Apps/probe"
+TARGET = "/mgmt/tm/ltm/monitor/tcp/~Tenant~Apps~probe?%24select=fullPath%2Cgeneration%2Cinterval%2Ctimeout"
+COMPLETE = {"fullPath": MONITOR, "generation": 9, "interval": 5, "timeout": 16}
+
+
+class MonitorHandler(Handler):
+    def __init__(self, response, requests, *args):
+        self.response = response
+        super().__init__(requests, *args)
+
+    def do_GET(self):
+        if self.headers.get("Authorization") != AUTHORIZATION:
+            self.send(HTTPStatus.UNAUTHORIZED)
+            return
+        if self.path in IDENTITY:
+            self.send(HTTPStatus.OK, IDENTITY[self.path])
+            return
+        self.requests.append(self.path)
+        if self.path == TARGET:
+            self.send(HTTPStatus.OK, self.response)
+        else:
+            self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected monitor request"})
+
+
+def verify(command, response, expected):
+    requests = []
+    with serve_https(partial(MonitorHandler, response, requests)) as port:
+        env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
+                   BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
+        result = subprocess.run([*command, MONITOR], env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
+    success = (result.returncode != 0 and not result.stdout) if expected is None else (
+        result.returncode == 0 and result.stdout == expected
+    )
+    if requests != [TARGET] or not success:
+        raise SystemExit(f"monitor fixture returned {result.stdout!r} {result.stderr!r} for {requests!r}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    command = parser.parse_args().command
+    if command[:1] == ["--"]:
+        command = command[1:]
+    if not command:
+        parser.error("supply the monitor client command")
+    verify(command, COMPLETE, "5 16 machineId:sdk-fixture:21.1.0:0.0.26:9\n")
+    verify(command, dict(COMPLETE, interval=0), "0 16 machineId:sdk-fixture:21.1.0:0.0.26:9\n")
+    verify(command, {key: value for key, value in COMPLETE.items() if key != "timeout"}, None)
+    verify(command, dict(COMPLETE, timeout="16"), None)
+    verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None)

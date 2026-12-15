@@ -160,3 +160,11 @@ A pool change during paging returns a `ProjectionError`.
 <!-- example: source wrapper/examples/go/pool-members/main.go -->
 
 [Go API reference](../../go-api/Pool.html#Members)
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`go run ./monitor-timing /Common/tcp-check` from the Go examples module.
+The result holds the interval and timeout in seconds and the read revision.
+
+<!-- example: source wrapper/examples/go/monitor-timing/main.go -->

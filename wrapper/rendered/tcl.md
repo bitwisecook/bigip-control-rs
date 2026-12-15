@@ -126,3 +126,11 @@ paging raises `BIGIP projection_unavailable`.
 <!-- example: source wrapper/examples/tcl_pool_members.tcl -->
 
 [TclOO API reference](../../tcl-api/Pool.html#members)
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`tclsh tcl_monitor_timing.tcl /Common/tcp-check`. The monitor returns
+a TclOO timing object with the interval, timeout and revision.
+
+<!-- example: source wrapper/examples/tcl_monitor_timing.tcl -->

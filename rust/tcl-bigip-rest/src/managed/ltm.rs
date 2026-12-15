@@ -38,6 +38,15 @@ pub struct PoolConfiguration {
     pub monitor_policy: MonitorPolicy,
 }
 
+/// Configured monitor probe timing from one observation.
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
+pub struct MonitorTiming {
+    /// Probe interval in seconds.
+    pub interval: u64,
+    /// Failure timeout in seconds.
+    pub timeout: u64,
+}
+
 /// Typed LTM reads for a configuration authority through one session.
 pub struct LtmReader<'a> {
     session: &'a ReadSession,
@@ -136,6 +145,22 @@ impl<'a> LtmReader<'a> {
     /// Read the confirmed native monitor type, where the driver can establish it.
     pub fn monitor_kind(&self, path: &ObjectPath) -> Result<LtmRead<String>, ReadError> {
         self.property(Kind::Monitor, path, "type", Ok)
+    }
+
+    /// Read the monitor's configured interval and timeout in one observation.
+    ///
+    /// The REST and tmsh drivers support TCP monitors. The archive driver
+    /// uses the fields recorded in the supplied configuration.
+    ///
+    /// # Errors
+    /// Reports driver failures and invalid projections.
+    pub fn monitor_timing(&self, path: &ObjectPath) -> Result<LtmRead<MonitorTiming>, ReadError> {
+        self.read(
+            Kind::Monitor,
+            path,
+            &json!({"interval":null, "timeout":null}),
+            decode,
+        )
     }
 
     /// Read the monitor's configured interval in seconds.

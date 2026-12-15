@@ -139,3 +139,11 @@ Pass `--with-monitor` to call `LtmReader::pool_configuration` and read the membe
 and structured monitor policy in a single typed observation.
 
 <!-- example: source rust/tcl-bigip-rest/examples/pool_members.rs -->
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`cargo run -p tcl-bigip-rest --example monitor_timing -- /Common/tcp-check`.
+The interval and timeout are in seconds. The read retains the revision.
+
+<!-- example: source rust/tcl-bigip-rest/examples/monitor_timing.rs -->

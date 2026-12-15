@@ -335,6 +335,38 @@ func (monitor Monitor) Type(ctx context.Context) (string, error) {
 	return property[string](ctx, monitor.ManagedObject, "type")
 }
 
+// MonitorTiming holds configured probe timing and the observation revision.
+type MonitorTiming struct {
+	// Revision identifies the observation established by the driver.
+	Revision string
+	// Interval is the probe interval in seconds.
+	Interval uint64
+	// Timeout is the failure timeout in seconds.
+	Timeout uint64
+}
+
+// ReadTiming reads the interval and timeout in one observation.
+func (monitor Monitor) ReadTiming(ctx context.Context) (MonitorTiming, error) {
+	result, err := monitor.Observe(ctx, "interval", "timeout")
+	if err != nil {
+		return MonitorTiming{}, err
+	}
+	observation := result.Observation
+	var fields struct {
+		Interval *uint64 `json:"interval"`
+		Timeout  *uint64 `json:"timeout"`
+	}
+	if observation.State == Present {
+		if err := json.Unmarshal(observation.Value, &fields); err != nil {
+			return MonitorTiming{}, fmt.Errorf("decode monitor timing on %s: %w", monitor.Path(), err)
+		}
+	}
+	if observation.Revision == "" || fields.Interval == nil || fields.Timeout == nil {
+		return MonitorTiming{}, &ProjectionError{monitor.ID(), "timing", observation.State}
+	}
+	return MonitorTiming{Revision: observation.Revision, Interval: *fields.Interval, Timeout: *fields.Timeout}, nil
+}
+
 // Interval reads the probe interval in seconds.
 func (monitor Monitor) Interval(ctx context.Context) (uint64, error) {
 	return property[uint64](ctx, monitor.ManagedObject, "interval")

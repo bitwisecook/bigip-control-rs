@@ -250,6 +250,17 @@ class ManagedObject:
             raise ProjectionUnavailableError(self.id, name, result.state)
         return result.value[name]
 
+    def _observe_fields(self, property_name: str, *fields: str) -> tuple[str, dict[str, object]]:
+        result = self.observe(*fields)
+        if (
+            result.state is not ObservationState.PRESENT
+            or result.value is None
+            or result.revision is None
+            or not set(fields) <= result.value.keys()
+        ):
+            raise ProjectionUnavailableError(self.id, property_name, result.state)
+        return result.revision, result.value
+
     def _linked_path(self, path: str) -> str:
         return self.path.resolve(path)
 
@@ -336,18 +347,11 @@ class ManagedPool(ManagedObject):
         member read. Raises ProjectionUnavailableError if either field
         cannot be established.
         """
-        result = self.observe("member_endpoints", "monitor_policy")
-        if (
-            result.state is not ObservationState.PRESENT
-            or result.value is None
-            or result.revision is None
-            or not {"member_endpoints", "monitor_policy"} <= result.value.keys()
-        ):
-            raise ProjectionUnavailableError(self.id, "pool configuration", result.state)
+        revision, fields = self._observe_fields("configuration", "member_endpoints", "monitor_policy")
         return PoolConfiguration(
-            revision=result.revision,
-            members=self._members(result.value["member_endpoints"]),
-            monitor_policy=MonitorPolicy._from_projection(cast(dict, result.value["monitor_policy"])),
+            revision=revision,
+            members=self._members(fields["member_endpoints"]),
+            monitor_policy=MonitorPolicy._from_projection(cast(dict, fields["monitor_policy"])),
         )
 
     def _members(self, value: object) -> tuple[ManagedPoolMember, ...]:
@@ -393,8 +397,22 @@ class ManagedRule(ManagedObject):
 
 
 @dataclass(frozen=True)
+class MonitorTiming:
+    """Configured probe interval and failure timeout in seconds."""
+
+    revision: str
+    interval: int
+    timeout: int
+
+
+@dataclass(frozen=True)
 class ManagedMonitor(ManagedObject):
     """A TCP monitor with an interval and timeout in seconds."""
+
+    def read_timing(self) -> MonitorTiming:
+        """Read the interval and timeout together, with the observation revision."""
+        revision, fields = self._observe_fields("timing", "interval", "timeout")
+        return MonitorTiming(revision, cast(int, fields["interval"]), cast(int, fields["timeout"]))
 
     @property
     def monitor_type(self) -> str:

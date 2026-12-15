@@ -193,6 +193,12 @@ collection. An unresolved member returns the empty value from
 Pass --with-monitor to read members and policy together. The REST adaptor
 rechecks the pool generation and policy after reading the member pages.
 [comment {example tcl_pool_members.tcl}]
+[section {Read TCP monitor timing}]
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the qualified
+monitor path to the script. [method read_timing] returns a TclOO
+[uri MonitorTiming.html MonitorTiming] with [method interval] and
+[method timeout] in seconds, and [method revision].
+[comment {example tcl_monitor_timing.tcl}]
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the listener
 port to the example. [method sample_connections] on a native REST adaptor

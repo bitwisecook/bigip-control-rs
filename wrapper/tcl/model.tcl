@@ -179,6 +179,7 @@ foreach {name fields} {
     ObservedObject {id ObjectId observation Observation}
     Projection {writer ? observation Observation}
     MonitorPolicy {mode - minimum - monitors -}
+    MonitorTiming {revision - interval - timeout -}
     EstatePreview {steps {list PlannedChange} diagnostics {list ReadFailure}}
     PlannedChange {id ObjectId requires {list ObjectId} activation - action - reason -}
     ReadFailure {id ObjectId message - class - delivery -}
@@ -317,7 +318,29 @@ oo::class create ::bigip::ManagedObject {
         }
         return [$adaptor object $kind $target]
     }
-    unexport property link
+    method read_fields {name fields} {
+        set projection [my observe $fields]
+        try {
+            set observation [$projection observation]
+            set state [$observation state]
+            set revision [$observation revision]
+            set value [$observation value]
+            if {$state eq "present" && $revision ne {}} {
+                foreach field $fields {
+                    if {![dict exists $value $field]} {
+                        return -code error -errorcode [list BIGIP projection_unavailable $state] \
+                            "[my path]: cannot establish $name ($state)"
+                    }
+                }
+                return [list $revision $value]
+            }
+            return -code error -errorcode [list BIGIP projection_unavailable $state] \
+                "[my path]: cannot establish $name ($state)"
+        } finally {
+            $projection destroy
+        }
+    }
+    unexport property link read_fields
 }
 
 oo::class create ::bigip::ObjectLink {
@@ -386,22 +409,9 @@ oo::class create ::bigip::Pool {
     variable members
     constructor {args} {set members {}; next {*}$args}
     method read_configuration {} {
-        set projection [my observe {member_endpoints monitor_policy}]
-        try {
-            set observation [$projection observation]
-            set state [$observation state]
-            set revision [$observation revision]
-            set value [$observation value]
-            if {$state ne "present" || $revision eq {} || ![dict exists $value member_endpoints]
-                || ![dict exists $value monitor_policy]} {
-                return -code error -errorcode [list BIGIP projection_unavailable $state] \
-                    "[my path]: cannot establish pool configuration ($state)"
-            }
-            return [my own ::bigip::PoolReadback $revision \
-                [my member_objects [dict get $value member_endpoints]] [dict get $value monitor_policy]]
-        } finally {
-            $projection destroy
-        }
+        lassign [my read_fields {pool configuration} {member_endpoints monitor_policy}] revision value
+        return [my own ::bigip::PoolReadback $revision \
+            [my member_objects [dict get $value member_endpoints]] [dict get $value monitor_policy]]
     }
     method members {} {return [my member_objects [my property member_endpoints]]}
     method member_objects {rows} {
@@ -448,6 +458,10 @@ oo::class create ::bigip::Monitor {
     method type {} {return [my property type]}
     method interval {} {return [my property interval]}
     method timeout {} {return [my property timeout]}
+    method read_timing {} {
+        lassign [my read_fields {monitor timing} {interval timeout}] revision value
+        return [my own ::bigip::MonitorTiming [dict set value revision $revision]]
+    }
 }
 
 oo::class create ::bigip::DnsPool {
