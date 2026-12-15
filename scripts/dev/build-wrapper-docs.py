@@ -53,8 +53,11 @@ MANUALS = {
 }
 EXAMPLE_FILES = {
     "ruby": ("wrapper/examples/ruby_endpoint.rb",),
-    "javascript": ("wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg"),
-    "typescript": ("wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg"),
+    "wasm": ("wrapper/examples/wasm/endpoint.mjs",),
+    "javascript": ("wrapper/examples/javascript_endpoint.mjs",
+                   "wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg"),
+    "typescript": ("wrapper/examples/typescript_endpoint.mts",
+                   "wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg"),
     "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
             "wrapper/examples/tcl_rollout.tcl"),
     "go": (
@@ -149,10 +152,14 @@ def build_extra_native_manuals(out, resources, ref):
         return destination
 
     with TemporaryDirectory(prefix="bigip-node-manuals-") as directory:
-        guides = {"javascript": "README.md", "typescript": "typescript.md"}
+        guides = {
+            "javascript": ROOT / "wrapper/js/README.md",
+            "typescript": ROOT / "wrapper/js/typescript.md",
+            "wasm": ROOT / "wrapper/wasm/README.md",
+        }
         readmes = {
-            language: stage_readme(ROOT / "wrapper/js" / filename, Path(directory) / filename)
-            for language, filename in guides.items()
+            language: stage_readme(guide, Path(directory) / f"{language}.md")
+            for language, guide in guides.items()
         }
         native_wrapper_docs.build(out, readmes)
 
@@ -164,7 +171,10 @@ def build_extra_native_manuals(out, resources, ref):
                 if not raw.startswith(SITE):
                     return match[0]
                 url = urlsplit(unescape(raw.removeprefix(SITE)))
-                target = relative(out / unquote(url.path), document.parent)
+                location = out / unquote(url.path)
+                if url.path.startswith("typescript-api/") and not location.is_file():
+                    raise ValueError(f"{document}: missing shared TypeScript reference {url.path}")
+                target = relative(location, document.parent)
                 if url.query:
                     target += "?" + url.query
                 if url.fragment:
@@ -364,11 +374,14 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                 if dest == out / MANUALS[language][0]:
                     href = relative(out / directory / entry, dest.parent)
                     html = html.replace("</h1>", f'</h1><p><a href="{href}">Native API reference</a></p>', 1)
+                    if language == "wasm":
+                        rust = relative(out / directory / "tcl_bigip_bindings_wasm/index.html", dest.parent)
+                        html += f'<p><a href="{rust}">Rust WebAssembly exports</a></p>'
             if dest == out / "index.html":
                 labels = {
                     "c": "C (Doxygen)", "cpp": "C++ (Doxygen)", "ruby": "Ruby (RDoc)",
                     "java": "Java (Javadoc)", "javascript": "JavaScript (JSDoc)",
-                    "typescript": "TypeScript (TypeDoc)", "wasm": "WebAssembly (Rustdoc)",
+                    "typescript": "TypeScript (TypeDoc)", "wasm": "WebAssembly browser binding (TypeDoc)",
                 }
                 html += "<h2>Native API references</h2><ul>"
                 for language, (directory, entry) in native_wrapper_docs.NATIVE.items():

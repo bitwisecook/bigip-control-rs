@@ -56,3 +56,12 @@ npx tsx wrapper/examples/typescript_estate.mts docs/design/f5/examples/checkout-
 The package exposes native declarations for the linked object model,
 read-only drivers, HTTP inspection, estate outcomes, rollout stages,
 and bytecode with source ranges and jump targets.
+
+## Parse a destination
+
+With the bridge on PATH, run `npx tsx wrapper/examples/typescript_endpoint.mts`.
+Pass an endpoint as the first argument to inspect your own destination.
+The address, route domain, wildcard spelling and folder retain their
+individual types.
+
+<!-- example: source wrapper/examples/typescript_endpoint.mts -->

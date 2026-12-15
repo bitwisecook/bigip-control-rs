@@ -57,6 +57,10 @@ jobs:
           node wrapper/examples/typescript_estate.mts "$fixture" rollback | tee "$RUNNER_TEMP/ts-estate.log"
           cmp "$RUNNER_TEMP/js-estate.log" "$RUNNER_TEMP/ts-estate.log"
           grep -qx rolled_back "$RUNNER_TEMP/ts-estate.log"
+          node wrapper/examples/javascript_endpoint.mjs > "$RUNNER_TEMP/js-endpoint.log"
+          node wrapper/examples/typescript_endpoint.mts > "$RUNNER_TEMP/ts-endpoint.log"
+          cmp "$RUNNER_TEMP/js-endpoint.log" "$RUNNER_TEMP/ts-endpoint.log"
+          grep -Fxq '2001:db8::1 0 0' "$RUNNER_TEMP/ts-endpoint.log"
       - name: Check native Python
         run: |
           export PYTHONPATH="$PWD/wrapper/python/python"

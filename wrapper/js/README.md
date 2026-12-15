@@ -43,3 +43,11 @@ Use `createClient().adaptor({ authority, driver })` with an `ArchiveDriver`,
 `RestDriver`, or `TmshDriver`. Managed objects expose bound references,
 including `virtual.pool.members`. A named member without a qualified
 address has a null endpoint. Profile replay exposes counters as `bigint`.
+
+## Parse a destination
+
+Run `node wrapper/examples/javascript_endpoint.mjs` after putting
+`bigip-control-bridge` on PATH. Pass a BIG-IP endpoint as the first argument
+to use an address from your configuration.
+
+<!-- example: source wrapper/examples/javascript_endpoint.mjs -->

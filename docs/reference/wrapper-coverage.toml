@@ -56,6 +56,30 @@ example = "wrapper/examples/ruby_endpoint.rb"
 test = "wrapper/ruby/test/types_test.rb"
 
 [[proof]]
+language = "wasm"
+items = ["operation:endpoint_parse"]
+symbol = "BrowserClient.endpoint"
+manual = "wasm-api/interfaces/BrowserClient.html#endpoint"
+example = "wrapper/examples/wasm/endpoint.mjs"
+test = "scripts/dev/package-wrappers.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:endpoint_parse"]
+symbol = "ManagementClient.endpoint"
+manual = "javascript-api/ManagementClient.html#endpoint"
+example = "wrapper/examples/javascript_endpoint.mjs"
+test = "wrapper/js/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:endpoint_parse"]
+symbol = "ManagementClient.endpoint"
+manual = "typescript-api/classes/ManagementClient.html#endpoint"
+example = "wrapper/examples/typescript_endpoint.mts"
+test = "wrapper/js/management.types.mts"
+
+[[proof]]
 language = "javascript"
 items = ["operation:estate_rehearse"]
 symbol = "Estate.rehearse"

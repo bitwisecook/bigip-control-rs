@@ -6,6 +6,9 @@ import {
 } from "./index.mjs";
 
 const client = createClient();
+const parsedEndpoint: Endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
+const routeDomain: number | null = parsedEndpoint.routeDomain;
+void routeDomain;
 const adaptor = client.adaptor({ authority: "east", driver: new ArchiveDriver("checkout.scf") });
 const virtual = adaptor.virtualServer("/Common/checkout");
 const link: ObjectLink<Pool> | null = virtual.poolLink;

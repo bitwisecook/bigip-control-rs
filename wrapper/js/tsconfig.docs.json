@@ -5,5 +5,5 @@
     "strict": true,
     "noEmit": true
   },
-  "files": ["index.d.mts"]
+  "files": ["index.d.mts", "browser.d.mts"]
 }

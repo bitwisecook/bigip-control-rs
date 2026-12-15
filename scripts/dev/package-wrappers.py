@@ -236,8 +236,9 @@ const client = createBrowserClient(invoke);
 if (client.monitorPolicy("/Common/tcp").monitors[0].name !== "tcp") {{
   throw new Error("The packaged browser shim did not return a native path");
 }}
-if (client.endpoint("[2001:db8::1%0]:any").routeDomain !== 0) {{
-  throw new Error("The packaged browser shim lost the route domain");
+const endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
+if (endpoint.routeDomain !== 0 || endpoint.port !== 0 || endpoint.folder.path !== "/Common/App") {{
+  throw new Error("The packaged browser shim lost endpoint fields");
 }}
 console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))

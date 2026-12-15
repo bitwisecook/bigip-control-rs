@@ -17,7 +17,7 @@ NATIVE = {
     "java": ("java-api", "index.html"),
     "javascript": ("javascript-api", "index.html"),
     "typescript": ("typescript-api", "index.html"),
-    "wasm": ("wasm-api", "tcl_bigip_bindings_wasm/index.html"),
+    "wasm": ("wasm-api", "index.html"),
 }
 
 
@@ -31,7 +31,8 @@ def node_docs(out, kind, readme):
         args = ["jsdoc", "-c", "jsdoc.json", "-R", str(readme), "-d", str(out), "index.mjs", "management.mjs"]
         packages = ["jsdoc@4.0.4"]
     else:
-        args = ["typedoc", "--options", "typedoc.json", "--readme", str(readme), "--out", str(out)]
+        config = "wasm-typedoc.json" if kind == "wasm" else "typedoc.json"
+        args = ["typedoc", "--options", config, "--readme", str(readme), "--out", str(out)]
         packages = ["typedoc@0.28.15", "typescript@5.9.3"]
     tools = os.environ.get("BIGIP_NODE_DOC_BIN")
     command = [str(Path(tools) / args[0]), *args[1:]] if tools else [
@@ -56,7 +57,7 @@ def build(out, node_readmes):
     java = WRAPPER / "java"
     sources = sorted(str(path) for path in (java / "src").rglob("*.java"))
     run(["javadoc", "-quiet", "-d", str(target("java")), *sources], java)
-    for kind in ("javascript", "typescript"):
+    for kind in ("javascript", "typescript", "wasm"):
         node_docs(target(kind), kind, node_readmes[kind])
 
     cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
