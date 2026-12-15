@@ -59,10 +59,11 @@ EXAMPLE_FILES = {
     "typescript": ("wrapper/examples/typescript_endpoint.mts", "wrapper/examples/typescript_monitor_policy.mts",
                    "wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg"),
     "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
-            "wrapper/examples/tcl_rollout.tcl", "wrapper/examples/tcl_monitor_policy.tcl"),
+            "wrapper/examples/tcl_rollout.tcl", "wrapper/examples/tcl_monitor_policy.tcl",
+            "wrapper/examples/tcl-estate.svg"),
     "go": (
         "wrapper/examples/go/estate/main.go", "wrapper/examples/go/managed/main.go",
-        "wrapper/examples/go/monitor/main.go", "wrapper/examples/go/go.mod",
+        "wrapper/examples/go/monitor/main.go", "wrapper/examples/go/go.mod", "wrapper/examples/go-estate.svg",
         "wrapper/go/go.mod",
         *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "wrapper/go").glob("*.go"))
           if not path.name.endswith("_test.go")),
@@ -72,6 +73,7 @@ EXAMPLE_FILES = {
         "wrapper/examples/python_observe.py", "wrapper/examples/python_rollout.py",
         "wrapper/examples/python_typed_deploy.py",
         "wrapper/examples/python_monitor_policy.py",
+        "wrapper/examples/python-estate.svg",
         "wrapper/examples/checkout.scf",
     ),
 }
@@ -269,6 +271,8 @@ def build_python_manual(out):
             source = ROOT / entry
             if source.suffix == ".py":
                 shutil.copyfile(source, examples / source.name)
+            elif source.suffix == ".svg":
+                shutil.copyfile(out / entry, examples / source.name)
         subprocess.run(
             [sys.executable, "-m", "sphinx", "-W", "-b", "html", "-d", str(staging / "doctrees"),
              "-D", "bigip_manual_root=../", str(sources), str(out / PYTHON_MANUAL)],

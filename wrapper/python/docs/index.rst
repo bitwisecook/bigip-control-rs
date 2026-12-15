@@ -173,6 +173,20 @@ Estate preview and deployment
    f5orchestrator.estate.rehearse
    f5orchestrator.estate.inspect_rest
 
+Rehearse a failed DNS publication
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With the Python package installed, run
+``python wrapper/examples/python_estate.py rollback docs/design/f5/examples/checkout-rehearsal.json``
+from the repository root. The fixture refuses publication at the DNS
+authority after the LTM changes and checks that compensation completes.
+
+.. image:: examples/python-estate.svg
+   :alt: Python fixture deployment with reverse-order compensation across DNS and LTM.
+
+.. literalinclude:: examples/python_estate.py
+   :language: python
+
 Application rollouts
 ~~~~~~~~~~~~~~~~~~~~
 

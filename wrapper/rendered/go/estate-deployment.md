@@ -36,6 +36,8 @@ successful fixture or `rollback` to refuse publication.
 
 ## Rehearse apply and rollback
 
+![Go deployment compensates the DNS objects and then the LTM objects when publication is refused.](../../examples/go-estate.svg)
+
 The program injects a refusal at the Wide IP and checks that compensation
 completed with no pending objects.
 

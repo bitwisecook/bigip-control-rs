@@ -136,6 +136,36 @@ example = "wrapper/examples/typescript_endpoint.mts"
 test = "wrapper/js/management.types.mts"
 
 [[proof]]
+language = "python"
+items = ["operation:estate_deploy_fixture"]
+symbol = "f5orchestrator.estate.deploy"
+manual = "python-api/api/f5orchestrator.estate.deploy.html#f5orchestrator.estate.deploy"
+example = "wrapper/examples/python_estate.py"
+test = "wrapper/python/tests/test_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/python-estate.svg"]
+
+[[proof]]
+language = "go"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.Deploy"
+manual = "go-api/Estate.html#Deploy"
+example = "wrapper/examples/go/estate/main.go"
+test = "wrapper/go/operations_test.go"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/go-estate.svg"]
+
+[[proof]]
+language = "tcl"
+items = ["operation:estate_deploy_fixture"]
+symbol = "Estate.deploy"
+manual = "tcl-api/Estate.html#deploy"
+example = "wrapper/examples/tcl_estate.tcl"
+test = "scripts/dev/test-tcl-binding.tcl"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/tcl-estate.svg"]
+
+[[proof]]
 language = "javascript"
 items = ["operation:estate_rehearse"]
 symbol = "Estate.rehearse"

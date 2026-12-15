@@ -21,3 +21,12 @@ image = "wrapper/examples/javascript-estate.svg"
 [checkout.examples.typescript]
 caption = "TypeScript · Estate, DeploymentOutcome and compensation receipts"
 image = "wrapper/examples/typescript-estate.svg"
+[checkout.examples.python]
+caption = "Python · check_deployment(), deploy() and reverse-order compensation"
+image = "wrapper/examples/python-estate.svg"
+[checkout.examples.go]
+caption = "Go · Estate.Check(), Estate.Deploy() and compensation receipts"
+image = "wrapper/examples/go-estate.svg"
+[checkout.examples.tcl]
+caption = "Tcl · check_deployment and deploy on an Estate with a FixtureBackend"
+image = "wrapper/examples/tcl-estate.svg"

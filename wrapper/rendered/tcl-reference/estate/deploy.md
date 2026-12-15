@@ -19,6 +19,8 @@ This complete script builds a checkout topology, checks its baselines,
 and deploys to an isolated fixture. Run it with `fixture` for success or
 `fixture-rollback` to refuse the Wide IP and reverse the earlier writes.
 
+![Tcl fixture deployment compensates earlier DNS and LTM writes after the Wide IP is refused.](../../../examples/tcl-estate.svg)
+
 <!-- example: source wrapper/examples/tcl_estate.tcl -->
 
 ```sh
