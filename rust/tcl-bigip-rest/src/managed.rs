@@ -6,6 +6,8 @@
 #[cfg(not(target_family = "wasm"))]
 mod connections;
 #[cfg(not(target_family = "wasm"))]
+pub mod ltm;
+#[cfg(not(target_family = "wasm"))]
 mod native;
 #[cfg(not(target_family = "wasm"))]
 mod session;
@@ -28,7 +30,7 @@ pub use connections::{
 pub use monitors::{MonitorPolicy, MonitorPolicyError};
 #[cfg(not(target_family = "wasm"))]
 pub use rest::{EndpointRead, ReadShape, ReadValue};
-pub use tcl_bigip::value::{Address, Destination};
+pub use tcl_bigip::value::{Address, Destination, ObjectPath};
 #[cfg(not(target_family = "wasm"))]
 pub use tmsh::{TmshDriver, TmshList, TmshTransport};
 

@@ -12,7 +12,7 @@ planned and observed state.
 | Driver | Usage | Coverage |
 | --- | --- | --- |
 | iControl REST | `Appliance::connect(Api::new(transport))` | Device-stamped iRule source and ordered attachments, log and profiling reads, connection stats, and qualified estate projections for rule source and virtual attachments. |
-| tmsh | `TmshDriver::new(writer, carrier)` | Read a qualified rule, virtual or pool over the CLI's SSH carrier. The REST carrier is available to scripted tests. The decoder needs exactly one stanza matching the requested kind and path. |
+| tmsh | `ReadSession::open(ReadConnection::Ssh { … })` | Read a qualified rule, virtual, pool or TCP monitor over SSH. The REST carrier is available to scripted tests. The decoder needs exactly one stanza matching the requested kind and path. |
 | Archive | `ArchiveDriver::open(path, format, passphrase)` | Read captured projections, inventory and provenance. Archive observations are historical. |
 | Fixture | A scripted transport or typed read driver | Replay exact responses and exercise error, recovery and change planning paths offline. |
 
@@ -23,6 +23,13 @@ Missing fields, unsupported kinds and unqualified absence can yield an
 unknown observation. These are blockers when the plan needs a complete live observation.
 
 ## Names and structured reads
+
+Rust callers can bind `ReadSession::ltm` to an authority and pass an
+`ObjectPath` to each typed read. `LtmRead` preserves confirmed values,
+verified absence and unknown properties. The same interface takes an SSH,
+REST or archive session. Each driver determines which properties it can
+establish.
+[Rust SSH walkthrough](../rendered/rust.md#read-managed-objects-over-ssh)
 
 The managed names `source` and `rule_paths` map to REST's `apiAnonymous`
 and `rules`. Attachment order is preserved. An omitted declared rule list

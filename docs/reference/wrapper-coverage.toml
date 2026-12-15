@@ -759,3 +759,35 @@ symbol = "Monitor.interval"
 manual = "typescript-api/index.html#read-managed-objects-over-ssh"
 example = "wrapper/examples/typescript_tmsh.mts"
 test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_virtual.html", "rust:managed::ltm::LtmReader::virtual_destination", "rust:managed::ltm::LtmReader::virtual_pool", "rust:managed::ltm::LtmReader::virtual_rules", "rust:managed::ReadSession::ltm"]
+symbol = "LtmReader::virtual_destination"
+manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_pool.html", "rust:managed::ltm::LtmReader::pool_members", "rust:managed::ltm::LtmReader::pool_monitor_policy"]
+symbol = "LtmReader::pool_members"
+manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_rule.html", "rust:managed::ltm::LtmReader::rule_source"]
+symbol = "LtmReader::rule_source"
+manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "rust"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html", "rust:managed::ltm::LtmReader::monitor_kind", "rust:managed::ltm::LtmReader::monitor_interval", "rust:managed::ltm::LtmReader::monitor_timeout"]
+symbol = "LtmReader::monitor_kind"
+manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
+example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
+test = "scripts/dev/test_tmsh_fixture.py"

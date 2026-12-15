@@ -74,3 +74,20 @@ cargo run --locked -p tcl-bigip-rest --example archive_topology -- scf wrapper/e
 ```
 
 <!-- example: source rust/tcl-bigip-rest/examples/archive_topology.rs -->
+## Read managed objects over SSH
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and
+`BIGIP_KNOWN_HOSTS` to the connection settings and your OpenSSH known-hosts
+file. Set `BIGIP_SSH_PORT` when the service uses a custom port.
+
+```sh
+cargo run --locked -p tcl-bigip-rest --features ssh --example tmsh_topology -- /Common/checkout
+```
+
+`ReadSession::ltm` exposes typed LTM reads through a read-only session.
+A confirmed value carries a revision. The example follows qualified paths
+from the virtual server to its default pool, iRules and monitors, and reads
+the address, route domain and port from typed destination values. An unknown
+property can be handled independently of other confirmed properties.
+
+<!-- example: source rust/tcl-bigip-rest/examples/tmsh_topology.rs -->

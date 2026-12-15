@@ -51,6 +51,12 @@ jobs:
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example archive_topology
           python scripts/dev/test_archive_fixture.py -- "$CARGO_TARGET_DIR/debug/examples/archive_topology"
+      - name: Check native Rust tmsh observations
+        run: |
+          cargo clippy --locked -p tcl-bigip-rest --features ssh --example tmsh_topology -- -D warnings
+          cargo test --locked -p tcl-bigip-rest --features ssh --test appliance typed_ltm_preserves_unavailable_archive_fields
+          cargo build --locked -p tcl-bigip-rest --features ssh --example tmsh_topology
+          python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$CARGO_TARGET_DIR/debug/examples/tmsh_topology" /Tenant/App/checkout
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

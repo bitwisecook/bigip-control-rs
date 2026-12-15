@@ -186,6 +186,12 @@ impl ReadSession {
         }
     }
 
+    /// Bind the native typed LTM reader to a configuration authority.
+    #[must_use]
+    pub fn ltm<'a>(&'a self, authority: &'a str) -> super::ltm::LtmReader<'a> {
+        super::ltm::LtmReader::new(self, authority)
+    }
+
     /// The identified REST device or the SSH host bound to this adaptor.
     #[must_use]
     pub fn writer(&self) -> Option<&str> {

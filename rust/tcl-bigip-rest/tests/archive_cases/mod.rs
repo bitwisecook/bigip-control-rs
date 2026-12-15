@@ -180,3 +180,41 @@ fn managed_archive_normalises_monitor_policy_and_irule_names() {
         assert!(MonitorPolicy::parse(syntax).is_err());
     }
 }
+
+#[test]
+fn typed_ltm_preserves_unavailable_archive_fields() {
+    use tcl_bigip_rest::managed::{
+        ArchiveFormat, ObjectPath, ReadConnection, ReadSession, ltm::LtmRead,
+    };
+
+    let source = include_str!("../../../../wrapper/examples/archive-objects.scf");
+    let file = std::env::temp_dir().join(format!("typed-ltm-{}.qkview", std::process::id()));
+    fs::write(&file, tar_gzip(&[("config/bigip.conf", source)])).unwrap();
+    let session = ReadSession::open(ReadConnection::Archive {
+        path: file.clone(),
+        format: ArchiveFormat::Qkview,
+        passphrase: None,
+    });
+    fs::remove_file(file).unwrap();
+    let session = session.unwrap();
+    let ltm = session.ltm("snapshot");
+    let virtual_server = ObjectPath::parse_qualified("/Tenant/App/without-rules").unwrap();
+    assert!(matches!(
+        ltm.virtual_destination(&virtual_server).unwrap(),
+        LtmRead::Present { value, revision } if value.port.port == 443 && !revision.is_empty()
+    ));
+    assert!(matches!(
+        ltm.virtual_pool(&virtual_server).unwrap(),
+        LtmRead::Present { value: None, .. }
+    ));
+    assert_eq!(
+        ltm.virtual_rules(&virtual_server).unwrap(),
+        LtmRead::Unknown
+    );
+    let pool = ObjectPath::parse_qualified("/Tenant/App/unresolved").unwrap();
+    assert!(matches!(
+        ltm.pool_members(&pool).unwrap(),
+        LtmRead::Present { value, .. }
+            if value.len() == 2 && value[0].endpoint.is_some() && value[1].endpoint.is_none()
+    ));
+}
