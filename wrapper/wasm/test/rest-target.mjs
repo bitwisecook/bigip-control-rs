@@ -23,8 +23,8 @@ for (const { path } of routes) {
   const expected = path.split("/").map(segment => {
     if (!segment.startsWith("{") && !segment.startsWith("<")) return segment;
     const index = parameters.length;
-    parameters.push(`/Tenant/app/object-${index}`);
-    return `~Tenant~app~object-${index}`;
+    parameters.push(`/Tenant/Apps/object-${index}-é%7:443`);
+    return `~Tenant~Apps~object-${index}-%C3%A9%257%3A443`;
   }).join("/");
   assert.equal(client.restRequestTarget(path, parameters), expected, path);
 }

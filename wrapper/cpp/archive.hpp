@@ -256,14 +256,14 @@ private:
 };
 
 namespace detail {
-template <typename Use>
+template <typename Parameters, typename Use>
 auto with_rest_request(std::string_view route,
-    std::initializer_list<std::string_view> parameters,
+    const Parameters& parameters,
     std::initializer_list<std::pair<std::string_view, std::string_view>> query,
     std::uint32_t method, Use use) {
     const auto path = detail::managed_string(route);
     std::vector<std::string> arguments;
-    for (const auto param : parameters) arguments.push_back(detail::managed_string(param));
+    for (const auto& param : parameters) arguments.push_back(detail::managed_string(param));
     std::vector<const char *> pointers;
     for (const auto &argument : arguments) pointers.push_back(argument.c_str());
     std::vector<std::pair<std::string, std::string>> pairs;
@@ -274,13 +274,11 @@ auto with_rest_request(std::string_view route,
         request_query.data(), request_query.size(), method};
     return use(request);
 }
-}
 
-/** Bind an encoded v21 REST request target without a session. See @ref cpp_rest_target_example. */
-inline std::string rest_request_target(std::string_view route,
-    std::initializer_list<std::string_view> parameters = {},
-    std::initializer_list<std::pair<std::string_view, std::string_view>> query = {}) {
-    return detail::with_rest_request(route, parameters, query, 0,
+template <typename Parameters>
+std::string bind_rest_target(std::string_view route, const Parameters& parameters,
+    std::initializer_list<std::pair<std::string_view, std::string_view>> query) {
+    return with_rest_request(route, parameters, query, 0,
         [](const bigip_rest_request &request) {
             char *message = nullptr;
             const std::unique_ptr<char, decltype(&bigip_parse_error_free)> target(
@@ -289,6 +287,22 @@ inline std::string rest_request_target(std::string_view route,
             if (!target) throw std::invalid_argument(error ? error.get() : "Cannot bind BIG-IP REST route");
             return std::string(target.get());
         });
+}
+}
+
+/** Bind an encoded v21 REST request target without a session. See @ref cpp_rest_target_example. */
+inline std::string rest_request_target(std::string_view route,
+    std::initializer_list<std::string_view> parameters = {},
+    std::initializer_list<std::pair<std::string_view, std::string_view>> query = {}) {
+    return detail::bind_rest_target(route, parameters, query);
+}
+
+/** Bind a v21 template using parameters assembled at runtime. See @ref cpp_rest_target_example. */
+template <typename Parameter>
+std::string rest_request_target(std::string_view route,
+    const std::vector<Parameter>& parameters,
+    std::initializer_list<std::pair<std::string_view, std::string_view>> query = {}) {
+    return detail::bind_rest_target(route, parameters, query);
 }
 
 /** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */

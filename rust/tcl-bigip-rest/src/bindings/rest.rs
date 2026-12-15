@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::collections::BTreeMap;
+use std::sync::LazyLock;
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -20,23 +21,13 @@ struct RestBinding {
     query: BTreeMap<String, String>,
 }
 
-#[cfg(target_family = "wasm")]
 fn catalogued(template: &str) -> bool {
-    use std::sync::LazyLock;
-
     static TEMPLATES: LazyLock<Vec<&'static str>> = LazyLock::new(|| {
         include_str!(concat!(env!("OUT_DIR"), "/v21-paths.txt"))
             .lines()
             .collect()
     });
     TEMPLATES.binary_search(&template).is_ok()
-}
-
-#[cfg(not(target_family = "wasm"))]
-fn catalogued(template: &str) -> bool {
-    crate::routes::RouteCatalog::v21()
-        .endpoint(template)
-        .is_some()
 }
 
 pub(super) fn bind_route(

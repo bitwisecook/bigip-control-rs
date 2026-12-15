@@ -6,11 +6,6 @@ use std::{env, fs, path::PathBuf};
 fn main() {
     const CATALOGUE: &str = "data/v21-routes.json";
     println!("cargo:rerun-if-changed={CATALOGUE}");
-    if !env::var("CARGO_CFG_TARGET_FAMILY")
-        .is_ok_and(|families| families.split(',').any(|family| family == "wasm"))
-    {
-        return;
-    }
     let catalogue: serde_json::Value =
         serde_json::from_slice(&fs::read(CATALOGUE).expect("read the v21 REST catalogue"))
             .expect("decode the v21 REST catalogue");

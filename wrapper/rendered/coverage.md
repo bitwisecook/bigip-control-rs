@@ -42,6 +42,16 @@ release, provisioned modules and credentials. The
 [tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/)
 contains the broader command reference. [Driver architecture](../layers/managed-appliance.md)
 
+### Offline REST request targets
+
+The offline request-target fixtures check every v21 route template across the
+language bindings, including browser WebAssembly. They compare each SDK's
+output against an independently encoded path, including non-ASCII names and
+route domains.
+This result measures address encoding. HTTP methods, response contracts and
+managed projections have their own coverage records.
+[Fixture runner](../../scripts/dev/test_rest_catalogue.py)
+
 ## Native values
 
 - **Rust** uses the typed BIG-IP model, addresses, object paths, and
