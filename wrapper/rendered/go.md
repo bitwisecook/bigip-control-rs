@@ -168,3 +168,13 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
 The result holds the interval and timeout in seconds and the read revision.
 
 <!-- example: source wrapper/examples/go/monitor-timing/main.go -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run from the Go examples module. Run
+`go run ./virtual-configuration /Common/frontend`.
+The managed read returns the listener, optional pool and ordered iRule links
+with a single revision. The REST driver requires all three fields to be
+present. An explicit empty iRule list and an unset pool are valid results.
+
+<!-- example: source wrapper/examples/go/virtual-configuration/main.go -->

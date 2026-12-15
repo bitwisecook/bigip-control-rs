@@ -134,3 +134,13 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
 a TclOO timing object with the interval, timeout and revision.
 
 <!-- example: source wrapper/examples/tcl_monitor_timing.tcl -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run
+`tclsh tcl_virtual_configuration.tcl /Common/frontend`.
+The managed read returns the listener, optional pool and ordered iRule links
+with a single revision. The REST driver requires all three fields to be
+present. An explicit empty iRule list and an unset pool are valid results.
+
+<!-- example: source wrapper/examples/tcl_virtual_configuration.tcl -->

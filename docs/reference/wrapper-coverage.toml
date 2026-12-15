@@ -2053,3 +2053,163 @@ symbol = "ReadSession.MonitorTiming.timeout"
 manual = "java-api/org/tcllsp/bigip/ReadSession.MonitorTiming.html#timeout()"
 example = "wrapper/examples/BigipMonitorTiming.java"
 test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "LtmReader::virtual_configuration"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.LtmReader.html#method.virtual_configuration"
+example = "rust/tcl-bigip-rest/examples/virtual_configuration.rs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualConfiguration"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.VirtualConfiguration.html"
+example = "rust/tcl-bigip-rest/examples/virtual_configuration.rs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualConfiguration.destination"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.VirtualConfiguration.html#structfield.destination"
+example = "rust/tcl-bigip-rest/examples/virtual_configuration.rs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualConfiguration.pool"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.VirtualConfiguration.html#structfield.pool"
+example = "rust/tcl-bigip-rest/examples/virtual_configuration.rs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualConfiguration.rules"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.VirtualConfiguration.html#structfield.rules"
+example = "rust/tcl-bigip-rest/examples/virtual_configuration.rs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "ManagedVirtualServer.read_configuration"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedVirtualServer.html#f5orchestrator.adaptor.ManagedVirtualServer.read_configuration"
+example = "wrapper/examples/python_virtual_configuration.py"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualConfiguration"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html"
+example = "wrapper/examples/python_virtual_configuration.py"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualConfiguration.destination"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html#f5orchestrator.adaptor.VirtualConfiguration.destination"
+example = "wrapper/examples/python_virtual_configuration.py"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualConfiguration.pool"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html#f5orchestrator.adaptor.VirtualConfiguration.pool"
+example = "wrapper/examples/python_virtual_configuration.py"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualConfiguration.rules"
+manual = "python-api/api/f5orchestrator.adaptor.VirtualConfiguration.html#f5orchestrator.adaptor.VirtualConfiguration.rules"
+example = "wrapper/examples/python_virtual_configuration.py"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer.ReadConfiguration"
+manual = "go-api/VirtualServer.html#ReadConfiguration"
+example = "wrapper/examples/go/virtual-configuration/main.go"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "go-api/VirtualReadback.html"
+example = "wrapper/examples/go/virtual-configuration/main.go"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.Destination"
+manual = "go-api/VirtualReadback.html#Destination"
+example = "wrapper/examples/go/virtual-configuration/main.go"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.Pool"
+manual = "go-api/VirtualReadback.html#Pool"
+example = "wrapper/examples/go/virtual-configuration/main.go"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.Rules"
+manual = "go-api/VirtualReadback.html#Rules"
+example = "wrapper/examples/go/virtual-configuration/main.go"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer read_configuration"
+manual = "tcl-api/VirtualServer.html#read_configuration"
+example = "wrapper/examples/tcl_virtual_configuration.tcl"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "tcl-api/VirtualReadback.html"
+example = "wrapper/examples/tcl_virtual_configuration.tcl"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.destination"
+manual = "tcl-api/VirtualReadback.html#destination"
+example = "wrapper/examples/tcl_virtual_configuration.tcl"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.pool"
+manual = "tcl-api/VirtualReadback.html#pool"
+example = "wrapper/examples/tcl_virtual_configuration.tcl"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.rules"
+manual = "tcl-api/VirtualReadback.html#rules"
+example = "wrapper/examples/tcl_virtual_configuration.tcl"
+test = "scripts/dev/test_rest_virtual_configuration.py"

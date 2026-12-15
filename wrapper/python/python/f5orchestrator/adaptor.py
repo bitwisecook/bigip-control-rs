@@ -266,8 +266,32 @@ class ManagedObject:
 
 
 @dataclass(frozen=True)
+class VirtualConfiguration:
+    """Listener and linked objects from one managed read of a virtual server."""
+
+    #: Revision confirmed by the driver for the entire read.
+    revision: str
+    #: Listener endpoint with its optional route domain and port.
+    destination: Endpoint
+    #: Default pool handle, or None when no pool is configured.
+    pool: ManagedPool | None
+    #: Attached iRule handles in configuration order.
+    rules: tuple[ManagedRule, ...]
+
+
+@dataclass(frozen=True)
 class ManagedVirtualServer(ManagedObject):
     """A virtual server whose properties are qualified by the selected driver."""
+
+    def read_configuration(self) -> VirtualConfiguration:
+        """Read the listener, default pool and ordered iRules with one revision."""
+        revision, fields = self._observe_fields("configuration", "destination", "pool", "rule_paths")
+        return VirtualConfiguration(
+            revision=revision,
+            destination=Endpoint.parse(cast(str, fields["destination"])),
+            pool=self._pool_reference(cast(str | None, fields["pool"])),
+            rules=self._rule_references(cast(list[str], fields["rule_paths"])),
+        )
 
     @property
     def destination(self) -> Endpoint:
@@ -275,7 +299,9 @@ class ManagedVirtualServer(ManagedObject):
 
     @property
     def pool(self) -> ManagedPool | None:
-        path = cast(str | None, self._property("pool"))
+        return self._pool_reference(cast(str | None, self._property("pool")))
+
+    def _pool_reference(self, path: str | None) -> ManagedPool | None:
         return self._adaptor.pool(self._linked_path(path)) if path is not None else None
 
     @property
@@ -290,7 +316,10 @@ class ManagedVirtualServer(ManagedObject):
 
     @property
     def rules(self) -> tuple[ManagedRule, ...]:
-        return tuple(self._adaptor.rule(self._linked_path(path)) for path in self.rule_paths)
+        return self._rule_references(self.rule_paths)
+
+    def _rule_references(self, paths: Iterable[str]) -> tuple[ManagedRule, ...]:
+        return tuple(self._adaptor.rule(self._linked_path(path)) for path in paths)
 
 
 _Target = TypeVar("_Target", bound=ManagedObject, covariant=True)

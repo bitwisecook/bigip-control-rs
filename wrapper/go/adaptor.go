@@ -133,6 +133,57 @@ func (adaptor Adaptor) VirtualServer(path string) (VirtualServer, error) {
 	return VirtualServer{object}, err
 }
 
+// VirtualReadback holds a virtual server's listener and linked configuration.
+type VirtualReadback struct {
+	// Revision identifies the observation established by the driver.
+	Revision string
+	// Destination is the configured listener endpoint.
+	Destination Endpoint
+	// Pool is the default backend, or nil when no pool is configured.
+	Pool *Pool
+	// Rules are the attached iRules in configured order.
+	Rules []Rule
+}
+
+// ReadConfiguration reads the listener, default pool and iRules with one revision.
+func (virtual VirtualServer) ReadConfiguration(ctx context.Context) (VirtualReadback, error) {
+	result, err := virtual.Observe(ctx, "destination", "pool", "rule_paths")
+	if err != nil {
+		return VirtualReadback{}, err
+	}
+	observation := result.Observation
+	var fields struct {
+		Destination *string         `json:"destination"`
+		Pool        json.RawMessage `json:"pool"`
+		Rules       *[]string       `json:"rule_paths"`
+	}
+	if observation.State == Present {
+		if err := json.Unmarshal(observation.Value, &fields); err != nil {
+			return VirtualReadback{}, fmt.Errorf("decode virtual configuration on %s: %w", virtual.Path(), err)
+		}
+	}
+	if observation.Revision == "" || fields.Destination == nil || fields.Pool == nil || fields.Rules == nil {
+		return VirtualReadback{}, &ProjectionError{virtual.ID(), "configuration", observation.State}
+	}
+	var poolPath *string
+	if err := json.Unmarshal(fields.Pool, &poolPath); err != nil {
+		return VirtualReadback{}, fmt.Errorf("decode default pool on %s: %w", virtual.Path(), err)
+	}
+	destination, err := virtual.adaptor.client.ParseEndpoint(ctx, *fields.Destination)
+	if err != nil {
+		return VirtualReadback{}, err
+	}
+	pool, err := virtual.poolReference(poolPath)
+	if err != nil {
+		return VirtualReadback{}, err
+	}
+	rules, err := links(virtual.ManagedObject, *fields.Rules, virtual.adaptor.Rule)
+	if err != nil {
+		return VirtualReadback{}, err
+	}
+	return VirtualReadback{Revision: observation.Revision, Destination: destination, Pool: pool, Rules: rules}, nil
+}
+
 // Destination reads the virtual server's listener endpoint.
 func (virtual VirtualServer) Destination(ctx context.Context) (Endpoint, error) {
 	source, err := property[string](ctx, virtual.ManagedObject, "destination")
@@ -145,8 +196,15 @@ func (virtual VirtualServer) Destination(ctx context.Context) (Endpoint, error) 
 // Pool returns the default pool, or nil when the driver confirms no pool.
 func (virtual VirtualServer) Pool(ctx context.Context) (*Pool, error) {
 	path, err := property[*string](ctx, virtual.ManagedObject, "pool")
-	if err != nil || path == nil {
+	if err != nil {
 		return nil, err
+	}
+	return virtual.poolReference(path)
+}
+
+func (virtual VirtualServer) poolReference(path *string) (*Pool, error) {
+	if path == nil {
+		return nil, nil
 	}
 	pool, err := virtual.adaptor.Pool(virtual.linkedPath(*path))
 	if err != nil {

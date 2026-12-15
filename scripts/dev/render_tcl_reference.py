@@ -33,9 +33,15 @@ POOL_EXAMPLES = {
     "Tcl": ("tcl_pool_members.tcl", "tclsh tcl_pool_members.tcl"),
 }
 
+VIRTUAL_ROUTE = "/mgmt/tm/ltm/virtual/{resource-id}"
+VIRTUAL_EXAMPLES = {
+    "Go": ("go/virtual-configuration/main.go", "go run ./virtual-configuration"),
+    "Python": ("python_virtual_configuration.py", "python python_virtual_configuration.py"),
+    "Tcl": ("tcl_virtual_configuration.tcl", "tclsh tcl_virtual_configuration.tcl"),
+}
+
 REST_READS = {
     "/mgmt/tm/ltm/rule/{resource-id}": ("rule", "source"),
-    "/mgmt/tm/ltm/virtual/{resource-id}": ("virtual", "destination pool rule_paths"),
 }
 METHODS = {
     "GET": "Read the resource or collection.",
@@ -198,6 +204,18 @@ def monitor_example(root, language):
     )
 
 
+def virtual_example(root, language):
+    source, command = VIRTUAL_EXAMPLES[language]
+    setup = "Run from the Go examples module." if language == "Go" else f"Save the script as {source}."
+    return (
+        f"<p>{REST_ENV} {setup} Read the listener, default pool and ordered iRules with one revision. "
+        "An omitted requested field makes the REST read unavailable.</p>"
+        f"<p><code>{escape(command)} /Common/frontend</code></p>"
+        + example_block(language, (root / "wrapper/examples" / source).read_text(encoding="utf-8"),
+                        anchor=f"managed-{language.lower()}")
+    )
+
+
 def native_links(row):
     return sorted({ref["source"] for ref in row.get("vendor", [])})
 
@@ -244,6 +262,8 @@ def render_rest(root, page, language):
                 body += "<h2>Managed pool example</h2>"
                 body += pool_example(root, language, configuration=configuration)
                 body += f"<p>{link(f'../{identifier(other)}/get.html', f'GET {other}')}</p>"
+            elif method == "GET" and path == VIRTUAL_ROUTE:
+                body += "<h2>Managed virtual-server configuration</h2>" + virtual_example(root, language)
             elif method == "GET" and path in REST_READS:
                 kind, fields = REST_READS[path]
                 projection = read_example(language, kind, fields, ssh=False, anchor=f"managed-{language.lower()}")
@@ -410,6 +430,10 @@ def render_objects(root, page, language):
                 "<h2>Go object</h2><p>Pass an SCF and the fully qualified object path.</p>"
                 + example_block(language, program)
             )
+
+        if kind == "virtual":
+            body += "<h2>Read the configuration over iControl REST</h2>" + virtual_example(root, language)
+            body += "<p>" + link(f"../rest/routes/{identifier(VIRTUAL_ROUTE)}/get.html", "REST virtual-server resource") + "</p>"
 
         api = None
         if language == "Python":

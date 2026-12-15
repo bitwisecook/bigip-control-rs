@@ -22,6 +22,17 @@ pub enum LtmRead<T> {
     Unknown,
 }
 
+/// Virtual-server configuration established by one managed observation.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VirtualConfiguration {
+    /// Listener endpoint, including its route domain and port when configured.
+    pub destination: Destination,
+    /// Qualified default pool path, if configured.
+    pub pool: Option<ObjectPath>,
+    /// Qualified iRule paths in configured attachment order.
+    pub rules: Vec<ObjectPath>,
+}
+
 /// A named member of an LTM pool. Its address can be unresolved.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PoolMember {
@@ -82,11 +93,37 @@ impl<'a> LtmReader<'a> {
     /// Read qualified iRule attachments in their configured order.
     pub fn virtual_rules(&self, path: &ObjectPath) -> Result<LtmRead<Vec<ObjectPath>>, ReadError> {
         self.property(Kind::Virtual, path, "rule_paths", |paths: Vec<String>| {
-            paths
-                .iter()
-                .map(|reference| linked_path(path, reference))
-                .collect()
+            linked_paths(path, &paths)
         })
+    }
+
+    /// Read the listener, default pool and ordered iRule links together.
+    ///
+    /// The result is unknown if the driver cannot establish every field.
+    ///
+    /// # Errors
+    /// Reports driver failures and invalid projections.
+    pub fn virtual_configuration(
+        &self,
+        path: &ObjectPath,
+    ) -> Result<LtmRead<VirtualConfiguration>, ReadError> {
+        self.read(
+            Kind::Virtual,
+            path,
+            &json!({"destination":null, "pool":null, "rule_paths":null}),
+            |value| {
+                let wire: VirtualProjection = decode(value)?;
+                Ok(VirtualConfiguration {
+                    destination: destination(&wire.destination)?,
+                    pool: wire
+                        .pool
+                        .as_deref()
+                        .map(|name| linked_path(path, name))
+                        .transpose()?,
+                    rules: linked_paths(path, &wire.rule_paths)?,
+                })
+            },
+        )
     }
 
     /// Read the names and resolvable endpoints of configured pool members.
@@ -238,6 +275,10 @@ fn linked_path(owner: &ObjectPath, reference: &str) -> Result<ObjectPath, ReadEr
     path.map_err(|error| ReadError::Driver(error.to_string()))
 }
 
+fn linked_paths(owner: &ObjectPath, paths: &[String]) -> Result<Vec<ObjectPath>, ReadError> {
+    paths.iter().map(|path| linked_path(owner, path)).collect()
+}
+
 fn pool_members(rows: Vec<MemberProjection>) -> Result<Vec<PoolMember>, ReadError> {
     rows.into_iter()
         .map(|row| {
@@ -247,6 +288,13 @@ fn pool_members(rows: Vec<MemberProjection>) -> Result<Vec<PoolMember>, ReadErro
             })
         })
         .collect()
+}
+
+#[derive(Deserialize)]
+struct VirtualProjection {
+    destination: String,
+    pool: Option<String>,
+    rule_paths: Vec<String>,
 }
 
 #[derive(Deserialize)]

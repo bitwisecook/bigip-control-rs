@@ -128,6 +128,7 @@ Managed adaptor and objects
    f5orchestrator.adaptor.Adaptor
    f5orchestrator.adaptor.ManagedObject
    f5orchestrator.adaptor.ManagedVirtualServer
+   f5orchestrator.adaptor.VirtualConfiguration
    f5orchestrator.adaptor.ManagedPool
    f5orchestrator.adaptor.ManagedPoolMember
    f5orchestrator.adaptor.PoolConfiguration
@@ -330,4 +331,18 @@ qualified monitor path to the script. It prints the interval and timeout in
 seconds, followed by the revision.
 
 .. literalinclude:: examples/python_monitor_timing.py
+   :language: python
+
+Read a virtual server's configuration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``, then pass the
+qualified virtual server path to the script.
+:meth:`~f5orchestrator.adaptor.ManagedVirtualServer.read_configuration`
+returns a typed listener endpoint, an optional pool and an ordered tuple of
+iRule handles. The readback reports the revision they share. A driver that
+cannot supply all the fields raises
+:class:`~f5orchestrator.adaptor.ProjectionUnavailableError`.
+
+.. literalinclude:: examples/python_virtual_configuration.py
    :language: python

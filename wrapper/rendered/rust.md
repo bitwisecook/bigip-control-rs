@@ -147,3 +147,13 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
 The interval and timeout are in seconds. The read retains the revision.
 
 <!-- example: source rust/tcl-bigip-rest/examples/monitor_timing.rs -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run
+`cargo run -p tcl-bigip-rest --example virtual_configuration -- /Common/frontend`.
+The managed read returns the listener, optional pool and ordered iRule links
+with a single revision. The REST driver requires all three fields to be
+present. An explicit empty iRule list and an unset pool are valid results.
+
+<!-- example: source rust/tcl-bigip-rest/examples/virtual_configuration.rs -->

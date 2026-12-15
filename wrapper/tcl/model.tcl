@@ -169,6 +169,7 @@ oo::class create ::bigip::Record {
 
 # These schemas describe the Tcl interface to the shared binding's records.
 foreach {name fields} {
+    VirtualReadback {revision - destination - pool - rules -}
     ObjectId {authority - partition - kind - name -}
     Authority {kind - writer - members -}
     Site {name - listener ObjectId dns_member ObjectId}
@@ -366,6 +367,13 @@ oo::class create ::bigip::VirtualServer {
         return [my own ::bigip::ObjectLink [self] pool $pool]
     }
     method rules {} {return [lmap path [my property rule_paths] {my link rule $path}]}
+    method read_configuration {} {
+        lassign [my read_fields {virtual configuration} {destination pool rule_paths}] revision value
+        return [my own ::bigip::VirtualReadback [dict create revision $revision \
+            destination [[my adaptor] endpoint [dict get $value destination]] \
+            pool [my link pool [dict get $value pool]] \
+            rules [lmap path [dict get $value rule_paths] {my link rule $path}]]]
+    }
 }
 
 oo::class create ::bigip::PoolMember {
