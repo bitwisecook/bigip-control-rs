@@ -196,7 +196,9 @@ foreach {name fields} {
     ReleaseStage {stage - promotion - estate_revision - allocations {map TrafficAllocation} steps {list PlannedChange}}
     TrafficAllocation {ingress ObjectId before {list WeightedTarget} after {list WeightedTarget}}
     WeightedTarget {target ObjectId basis_points -}
-    RuleTiming {path - generation counter events {list EventTiming}}
+    DeviceIdentity {member - version - build -}
+    TimingSample {device DeviceIdentity timing RuleTiming}
+    RuleTiming {path - generation counter events {list EventTiming} warning ?}
     EventTiming {event - priority counter executions counter failures counter aborts counter
                  min_cycles counter avg_cycles counter max_cycles counter}
     Capture {virtual_path - rule - event - records - newest_first -}
@@ -384,6 +386,7 @@ oo::class create ::bigip::Pool {
 oo::class create ::bigip::Rule {
     superclass ::bigip::ManagedObject
     method source {} {return [my property source]}
+    method sample_timing {} {return [[my adaptor] sample_timing [my path]]}
 }
 
 oo::class create ::bigip::Monitor {

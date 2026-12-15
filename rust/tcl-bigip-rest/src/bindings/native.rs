@@ -47,6 +47,26 @@ struct InspectInput {
     query: BTreeMap<String, String>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct TimingSampleInput {
+    driver: ReadConnection,
+    rule: String,
+}
+
+pub(super) fn profile_timing(input: Value) -> Result<Value, Failure> {
+    let input: TimingSampleInput = serde_json::from_value(input).map_err(invalid)?;
+    if !matches!(input.driver, ReadConnection::Rest { tmsh: false, .. }) {
+        return Err(invalid("rule timing requires the native REST driver"));
+    }
+    crate::appliance::validate_path(&input.rule).map_err(invalid)?;
+    let session = ReadSession::open(input.driver).map_err(|error| driver_failure(&error))?;
+    let sample = session
+        .profile_timing(&input.rule)
+        .map_err(|error| driver_failure(&error))?;
+    serde_json::to_value(sample).map_err(invalid)
+}
+
 pub(super) fn inspect(input: Value) -> Result<Value, Failure> {
     let input: InspectInput = serde_json::from_value(input).map_err(invalid)?;
     let endpoint = bind_route(&input.route, &input.parameters, &input.query)?;
@@ -277,10 +297,13 @@ pub(super) fn deploy(input: Value) -> Result<Value, Failure> {
 }
 
 fn driver_failure(error: &ReadError) -> Failure {
-    let code = match error.class() {
-        Some(crate::api::Class::Denied) => "denied",
-        Some(crate::api::Class::Unauthenticated) => "unauthenticated",
-        _ => "driver_error",
+    let code = match error {
+        ReadError::Rest(crate::appliance::Error::WrongDevice(_)) => "wrong_device",
+        _ => match error.class() {
+            Some(crate::api::Class::Denied) => "denied",
+            Some(crate::api::Class::Unauthenticated) => "unauthenticated",
+            _ => "driver_error",
+        },
     };
     Failure {
         code,
@@ -292,6 +315,22 @@ fn driver_failure(error: &ReadError) -> Failure {
 mod tests {
     use super::*;
     use crate::http::Response;
+
+    #[test]
+    fn timing_requires_direct_rest_and_a_qualified_rule() {
+        let driver = json!({
+            "kind": "rest", "host": "test.invalid", "username": "reader", "password": "fixture",
+        });
+        let path = profile_timing(json!({"driver": driver, "rule": "checkout"})).unwrap_err();
+        assert_eq!(path.code, "invalid_request");
+        assert!(path.message.contains("fully qualified object path"));
+        let mut tmsh = driver;
+        tmsh["tmsh"] = json!(true);
+        let carrier =
+            profile_timing(json!({"driver": tmsh, "rule": "/Common/checkout"})).unwrap_err();
+        assert_eq!(carrier.code, "invalid_request");
+        assert!(carrier.message.contains("native REST driver"));
+    }
 
     fn request(method: &str, route: &str, parameters: &Value, query: &Value) -> Value {
         json!({

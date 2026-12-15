@@ -23,7 +23,10 @@ pub(crate) struct ManagedSession(ReadSession);
 type NativeInspection = (u16, Vec<(String, String)>, Py<PyBytes>);
 
 fn read_error(error: &ReadError) -> PyErr {
-    let class = error.class().map(|class| format!("{class:?}"));
+    let class = match error {
+        ReadError::Rest(tcl_bigip_rest::appliance::Error::WrongDevice(_)) => Some("WrongDevice".into()),
+        _ => error.class().map(|class| format!("{class:?}")),
+    };
     let delivery = error.delivery().map(|delivery| format!("{delivery:?}"));
     NativeDriverError::new_err((error.to_string(), class, delivery))
 }
@@ -160,6 +163,11 @@ impl ManagedSession {
             .detach(|| self.0.observe(None, &id, &projection))
             .map_err(|error| read_error(&error))?;
         serde_json::to_string(&observation).map_err(invalid)
+    }
+
+    fn profile_timing(&self, py: Python<'_>, rule: &str) -> PyResult<String> {
+        let sample = py.detach(|| self.0.profile_timing(rule)).map_err(|error| read_error(&error))?;
+        serde_json::to_string(&sample).map_err(|error| PyValueError::new_err(error.to_string()))
     }
 }
 

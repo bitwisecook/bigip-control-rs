@@ -182,6 +182,8 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
             let timing = parse_rule_timing(&input.rule, &input.document).map_err(invalid)?;
             serde_json::to_value(timing).map_err(invalid)
         }
+        #[cfg(not(target_family = "wasm"))]
+        "profile_timing_sample" => native::profile_timing(input),
         _ => Err(Failure {
             code: "unknown_operation",
             message: format!("unknown operation {operation}"),

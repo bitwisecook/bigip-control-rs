@@ -77,6 +77,17 @@ impl ReadError {
 
 /// Read the projection used to compare a desired object with an observed one.
 pub trait ReadDriver {
+    /// Sample iRule timing with the connected appliance's identity.
+    ///
+    /// # Errors
+    /// The driver must support native REST timing and verify the appliance.
+    #[cfg(not(target_family = "wasm"))]
+    fn profile_timing(&self, _: &str) -> Result<crate::profile::TimingSample, ReadError> {
+        Err(ReadError::Driver(
+            "rule timing requires the native REST driver".into(),
+        ))
+    }
+
     /// Inspect a native REST route through an already bound session.
     ///
     /// # Errors
@@ -104,6 +115,10 @@ pub trait ReadDriver {
 
 #[cfg(not(target_family = "wasm"))]
 impl<T: Transport> ReadDriver for Appliance<T> {
+    fn profile_timing(&self, rule: &str) -> Result<crate::profile::TimingSample, ReadError> {
+        Ok(Appliance::profile_timing(self, rule)?)
+    }
+
     fn inspect_endpoint(
         &self,
         endpoint: &crate::routes::EndpointPath,

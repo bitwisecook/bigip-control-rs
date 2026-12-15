@@ -113,18 +113,31 @@ class RuleTiming:
     path: str
     generation: int | None
     events: tuple[EventTiming, ...]
+    warning: str | None = None
 
 
-def parse_timing(rule: str, document: str) -> RuleTiming:
-    """Decode saved rule stats JSON without a connection.
+@dataclass(frozen=True)
+class DeviceIdentity:
+    """Local appliance member and software version verified during a read."""
 
-    Pass the original JSON text. Counters are native integers and missing
-    values are None. Cycle counters describe the entire event handler.
-    """
-    result = request("profile_timing_decode", {"rule": rule, "document": document})
+    member: str
+    version: str
+    build: str
+
+
+@dataclass(frozen=True)
+class TimingSample:
+    """Native timing counters and the appliance that returned them."""
+
+    device: DeviceIdentity
+    timing: RuleTiming
+
+
+def _rule_timing(result: dict) -> RuleTiming:
     return RuleTiming(
         path=result["path"],
         generation=_counter(result["generation"]),
+        warning=result["warning"],
         events=tuple(
             EventTiming(
                 row["event"], _counter(row["priority"]), _counter(row["executions"]),
@@ -134,6 +147,19 @@ def parse_timing(rule: str, document: str) -> RuleTiming:
             for row in result["events"]
         ),
     )
+
+
+def _timing_sample(result: dict) -> TimingSample:
+    return TimingSample(DeviceIdentity(**result["device"]), _rule_timing(result["timing"]))
+
+
+def parse_timing(rule: str, document: str) -> RuleTiming:
+    """Decode saved rule stats JSON without a connection.
+
+    Pass the original JSON text. Counters are native integers and missing
+    values are None. Cycle counters describe the entire event handler.
+    """
+    return _rule_timing(request("profile_timing_decode", {"rule": rule, "document": document}))
 
 
 def replay(capture: Capture) -> Replay:

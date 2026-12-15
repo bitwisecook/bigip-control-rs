@@ -10,6 +10,15 @@ minimum cycles and abort count. A dash means the counter was absent.
 
 <!-- example: source wrapper/examples/python_timing.py -->
 
+## Sample timing from a connected rule
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run
+`python wrapper/examples/python_sample_timing.py /Common/checkout` to print
+the verified device, appliance warning and event counters. The read uses the
+adaptor's bound iControl REST connection.
+
+<!-- example: source wrapper/examples/python_sample_timing.py -->
+
 Replay takes a `Capture` with the virtual, iRule, event and log records.
 Frames, opcode occurrences and stack counts are Python objects. Counters
 are Python integers. The timestamps provide ordering information.

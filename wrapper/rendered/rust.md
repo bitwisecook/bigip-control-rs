@@ -101,6 +101,16 @@ A dash means the counter was absent.
 
 <!-- example: source rust/tcl-bigip-rest/examples/rule_timing.rs -->
 
+## Sample timing from a connected rule
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the checkout
+root, run
+`cargo run -p tcl-bigip-rest --example sample_timing -- /Common/checkout`.
+`ReadSession::profile_timing` verifies the appliance identity around the read
+and returns it with the counters and any warning.
+
+<!-- example: source rust/tcl-bigip-rest/examples/sample_timing.rs -->
+
 ## Audit catalogue requests
 
 Run `make rest-request-report` to exercise each recorded GET, HEAD and

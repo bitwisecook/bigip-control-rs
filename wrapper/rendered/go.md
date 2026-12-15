@@ -92,6 +92,15 @@ the event, execution count, minimum cycles and abort count. A dash means
 the counter was absent.
 
 <!-- example: source wrapper/examples/go/timing/main.go -->
+
+## Sample timing from a connected rule
+
+Put `bigip-control-bridge` on PATH and set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. From `wrapper/examples/go`, run
+`go run ./sample-timing /Common/checkout`. `Rule.SampleTiming` returns the
+verified device, appliance warning and event counters.
+
+<!-- example: source wrapper/examples/go/sample-timing/main.go -->
 Counters are `uint64`; nullable counters and source ranges use pointers.
 
 ## Read a pool monitor policy

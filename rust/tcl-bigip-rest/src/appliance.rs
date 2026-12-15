@@ -748,7 +748,7 @@ fn typed_attachment_path(path: &str) -> Result<ObjectPath, api::Error> {
     ObjectPath::parse_qualified(path).map_err(|error| api::Error::Response(error.to_string()))
 }
 
-fn validate_path(path: &str) -> Result<(), api::Error> {
+pub(crate) fn validate_path(path: &str) -> Result<(), api::Error> {
     let qualified = path.strip_prefix('/').is_some_and(|path| {
         path.contains('/')
             && path

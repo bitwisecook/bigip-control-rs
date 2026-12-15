@@ -153,6 +153,38 @@ example = "rust/tcl-bigip-rest/examples/rule_timing.rs"
 test = "scripts/dev/test_rule_timing.py"
 
 [[proof]]
+language = "rust"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ReadSession::profile_timing"
+manual = "rustdoc/tcl_bigip_rest/managed/struct.ReadSession.html#method.profile_timing"
+example = "rust/tcl-bigip-rest/examples/sample_timing.rs"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ManagedRule.sample_timing"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedRule.html#f5orchestrator.adaptor.ManagedRule.sample_timing"
+example = "wrapper/examples/python_sample_timing.py"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "go"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule.SampleTiming"
+manual = "go-api/Rule.html#SampleTiming"
+example = "wrapper/examples/go/sample-timing/main.go"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:profile_timing_sample"]
+symbol = "Rule sample_timing"
+manual = "tcl-api/Rule.html#sample_timing"
+example = "wrapper/examples/tcl_sample_timing.tcl"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
 language = "c"
 items = ["rust:profile::parse_rule_timing"]
 symbol = "bigip_parse_rule_timing"

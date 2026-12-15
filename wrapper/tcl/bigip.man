@@ -171,6 +171,12 @@ path and the original JSON body of a saved rule stats response. The
 [cmd ::bigip::RuleTiming] result contains [method events], each an
 [cmd ::bigip::EventTiming] with integer event counters. A missing value
 is the empty Tcl value and a reported zero stays zero.
+[def {Connected rule timing}]
+A managed [cmd ::bigip::Rule] connected through iControl REST has
+[method sample_timing]. The returned [cmd ::bigip::TimingSample] exposes
+[method device] and [method timing]. The device has [method member],
+[method version] and [method build]. Timing includes an appliance
+[method warning] when reported.
 [list_end]
 [section {Ownership and compatibility}]
 A client owns the handles it returns. A record owns any children it creates

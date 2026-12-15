@@ -4,6 +4,7 @@
 
 import argparse
 from base64 import b64encode
+from contextlib import contextmanager
 from functools import partial
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -106,14 +107,8 @@ def check_native_output(output):
         raise SystemExit(f"unexpected native REST output: {output!r}")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--native", action="store_true", help="check the native example output including HEAD")
-    parser.add_argument("command", nargs=argparse.REMAINDER)
-    args = parser.parse_args()
-    command = args.command[1:] if args.command[:1] == ["--"] else args.command
-    if not command:
-        parser.error("supply the fixture client command")
+@contextmanager
+def serve_https(handler):
     with TemporaryDirectory() as work:
         cert = Path(work) / "cert.pem"
         key = Path(work) / "key.pem"
@@ -123,23 +118,35 @@ def main():
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         context.load_cert_chain(cert, key)
-        requests = []
-        with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, requests)) as server:
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             server.socket = context.wrap_socket(server.socket, server_side=True)
             thread = Thread(target=server.serve_forever)
             thread.start()
             try:
-                env = dict(os.environ, BIGIP_REST_FIXTURE_PORT=str(server.server_port))
-                if args.native:
-                    env.update(BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
-                               BIGIP_REST_PORT=str(server.server_port), BIGIP_REST_TEST_INSECURE="1")
-                output = subprocess.run(command, env=env, check=True, timeout=180,
-                                        stdout=subprocess.PIPE if args.native else None)
-                if args.native:
-                    check_native_output(output.stdout)
+                yield server.server_port
             finally:
                 server.shutdown()
                 thread.join()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native", action="store_true", help="check the native example output including HEAD")
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    command = args.command[1:] if args.command[:1] == ["--"] else args.command
+    if not command:
+        parser.error("supply the fixture client command")
+    requests = []
+    with serve_https(partial(Handler, requests)) as port:
+        env = dict(os.environ, BIGIP_REST_FIXTURE_PORT=str(port))
+        if args.native:
+            env.update(BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
+                       BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
+        output = subprocess.run(command, env=env, check=True, timeout=180,
+                                stdout=subprocess.PIPE if args.native else None)
+        if args.native:
+            check_native_output(output.stdout)
     verbs = ("GET", "OPTIONS", "HEAD") if args.native else ("GET", "OPTIONS")
     expected = {(verb, path) for verb in verbs for path in (COLLECTION, INSTANCE)}
     if set(requests) != expected or len(requests) != len(expected):

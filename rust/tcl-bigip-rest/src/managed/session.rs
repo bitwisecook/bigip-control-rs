@@ -198,6 +198,14 @@ impl ReadSession {
         self.writer.as_deref()
     }
 
+    /// Read iRule timing and stamp the result with a verified device identity.
+    ///
+    /// # Errors
+    /// Rejects unsupported drivers, failed reads and a changed appliance identity.
+    pub fn profile_timing(&self, rule: &str) -> Result<crate::profile::TimingSample, ReadError> {
+        self.driver.profile_timing(rule)
+    }
+
     /// Inspect a bound catalogue route through the connected driver's native REST interface.
     pub fn inspect_endpoint(
         &self,

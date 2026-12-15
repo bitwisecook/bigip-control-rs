@@ -18,6 +18,15 @@ count, minimum cycles and abort count. A dash means the counter was absent.
 
 <!-- example: source wrapper/examples/tcl_timing.tcl -->
 
+## Sample timing from a connected rule
+
+With the native package on `TCLLIBPATH`, set `BIGIP_HOST`, `BIGIP_USERNAME`
+and `BIGIP_PASSWORD`. Run `tclsh wrapper/examples/tcl_sample_timing.tcl /Common/checkout`.
+The managed rule's `sample_timing` method returns a TclOO sample with the
+verified device, appliance warning and event counters.
+
+<!-- example: source wrapper/examples/tcl_sample_timing.tcl -->
+
 ## Replay a profile log
 
 Pass the virtual path, iRule path, event and a profiler log file as four arguments.

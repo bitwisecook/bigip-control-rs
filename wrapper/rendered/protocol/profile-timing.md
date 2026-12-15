@@ -23,3 +23,18 @@ malformed responses produce `invalid_request`.
 · [Ruby example](../../examples/ruby_timing.rb) · [Browser example](../../wasm/README.md#decode-a-saved-timing-response)
 · [C example](../c.md#decode-a-saved-timing-response) · [C++ example](../cpp.md#decode-a-saved-timing-response)
 · [Java example](../java.md#decode-a-saved-timing-response)
+
+## Sample connected timing
+
+`profile_timing_sample` takes a native iControl REST `driver` and a qualified
+`rule` path. The result contains `device` (member, version and build) and
+`timing` (the same event rows and an optional appliance warning).
+
+The driver verifies the appliance before and after the stats GET.
+A changed identity returns `wrong_device` and discards the sample.
+Role failures retain their classification. This operation is read-only
+and requires a native host.
+
+[Python](../python/profiling.md#sample-timing-from-a-connected-rule) ·
+[Go](../go.md#sample-timing-from-a-connected-rule) ·
+[Tcl](../tcl-reference/profiler.md#sample-timing-from-a-connected-rule)

@@ -10,12 +10,15 @@ import json
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from enum import Enum
-from typing import Generic, TypeVar, cast
+from typing import TYPE_CHECKING, Generic, TypeVar, cast
 
 from . import Endpoint, drivers
 from ._native import ManagedSession, NativeDriverError
 from .model import Folder, ObjectPath, Partition
 from .rest import RestClient
+
+if TYPE_CHECKING:
+    from .profile import TimingSample
 
 
 class ObjectKind(str, Enum):
@@ -327,6 +330,18 @@ class ManagedRule(ManagedObject):
     @property
     def source(self) -> str:
         return cast(str, self._property("source"))
+
+    def sample_timing(self) -> TimingSample:
+        """Read timing counters through the bound iControl REST adaptor."""
+        from .profile import _timing_sample
+
+        if not self._adaptor._is_native_rest:
+            raise TypeError("rule timing requires an iControl REST driver")
+        try:
+            response = self._adaptor._session.profile_timing(self.id.name)
+        except NativeDriverError as error:
+            raise DriverError(*error.args) from error
+        return _timing_sample(json.loads(response))
 
 
 @dataclass(frozen=True)

@@ -29,6 +29,31 @@ type RuleTiming struct {
 	Path       string        `json:"path"`
 	Generation *uint64       `json:"generation,string"`
 	Events     []EventTiming `json:"events"`
+	Warning    *string       `json:"warning"`
+}
+
+// DeviceIdentity names the local member and its running software.
+type DeviceIdentity struct {
+	Member  string `json:"member"`
+	Version string `json:"version"`
+	Build   string `json:"build"`
+}
+
+// TimingSample binds the counters to the appliance verified around the read.
+type TimingSample struct {
+	Device DeviceIdentity `json:"device"`
+	Timing RuleTiming     `json:"timing"`
+}
+
+// SampleTiming reads counters through the rule's iControl REST adaptor.
+func (rule Rule) SampleTiming(ctx context.Context) (TimingSample, error) {
+	input := struct {
+		Driver ReadDriver `json:"driver"`
+		Rule   string     `json:"rule"`
+	}{rule.adaptor.driver, rule.id.Name}
+	var result TimingSample
+	err := rule.adaptor.client.Invoke(ctx, "profile_timing_sample", input, &result)
+	return result, err
 }
 
 // ParseRuleTiming reads saved JSON without opening a connection.

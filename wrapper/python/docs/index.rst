@@ -251,6 +251,13 @@ as a dash.
 .. literalinclude:: examples/python_timing.py
    :language: python
 
+Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``, then pass the
+qualified rule path to the following program. The adaptor verifies the device
+around the read and returns it in the sample.
+
+.. literalinclude:: examples/python_sample_timing.py
+   :language: python
+
 .. autosummary::
    :toctree: api
    :nosignatures:
@@ -271,6 +278,8 @@ as a dash.
    f5orchestrator.profile.Replay
    f5orchestrator.profile.EventTiming
    f5orchestrator.profile.RuleTiming
+   f5orchestrator.profile.DeviceIdentity
+   f5orchestrator.profile.TimingSample
    f5orchestrator.profile.parse_timing
    f5orchestrator.profile.replay
    f5orchestrator.profile.disassemble
