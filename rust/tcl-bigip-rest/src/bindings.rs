@@ -128,6 +128,8 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         #[cfg(not(target_family = "wasm"))]
         "rest_inspect" => native::inspect(input),
         #[cfg(not(target_family = "wasm"))]
+        "rest_bind" => native::rest_bind(input),
+        #[cfg(not(target_family = "wasm"))]
         "estate_preview_drivers" => native::preview(input),
         #[cfg(not(target_family = "wasm"))]
         "estate_deploy" => native::deploy(input),

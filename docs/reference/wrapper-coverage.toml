@@ -989,3 +989,27 @@ symbol = "ReadSession.inspect (OPTIONS)"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int)"
 example = "wrapper/examples/BigipRest.java"
 test = "wrapper/java/test/RestTest.java"
+
+[[proof]]
+language = "python"
+items = ["operation:rest_bind"]
+symbol = "f5orchestrator.rest.request_target"
+manual = "python-api/index.html#preview-a-rest-request-target"
+example = "wrapper/examples/python_rest_target.py"
+test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "go"
+items = ["operation:rest_bind"]
+symbol = "Client.RESTRequestTarget"
+manual = "go-api/Client.html#RESTRequestTarget"
+example = "wrapper/examples/go/rest-target/main.go"
+test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:rest_bind"]
+symbol = "::bigip::RestCatalogue request_target"
+manual = "tcl-api/RestCatalogue.html#request_target"
+example = "wrapper/examples/tcl_rest_target.tcl"
+test = "scripts/dev/test_rest_target.py"

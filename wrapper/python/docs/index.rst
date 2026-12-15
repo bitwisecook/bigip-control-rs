@@ -104,6 +104,20 @@ An optional third argument sets the partition and folder. The sample uses
 .. literalinclude:: examples/python_archive.py
    :language: python
 
+Preview a REST request target
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use :func:`f5orchestrator.rest.request_target` with a v21 template,
+unescaped path parameters and a query mapping. No appliance connection
+is needed. The example prints the encoded target for a pool member.
+
+.. code-block:: sh
+
+   python wrapper/examples/python_rest_target.py
+
+.. literalinclude:: examples/python_rest_target.py
+   :language: python
+
 Managed adaptor and objects
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -150,6 +164,7 @@ iControl REST client
    :toctree: api
    :nosignatures:
 
+   f5orchestrator.rest.request_target
    f5orchestrator.rest.RestClient
    f5orchestrator.rest.Route
    f5orchestrator.rest.Response

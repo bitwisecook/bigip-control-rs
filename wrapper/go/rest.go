@@ -65,13 +65,42 @@ func (route Route) Options(ctx context.Context, query url.Values) (Response, err
 	return route.inspect(ctx, http.MethodOptions, query)
 }
 
-func (route Route) inspect(ctx context.Context, method string, query url.Values) (Response, error) {
+// RequestTarget previews the encoded target for this bound route.
+func (route Route) RequestTarget(ctx context.Context, query url.Values) (string, error) {
+	return route.adaptor.client.RESTRequestTarget(ctx, route.template, route.parameters, query)
+}
+
+// RESTRequestTarget binds a v21 template to an encoded target without a connection.
+func (client Client) RESTRequestTarget(ctx context.Context, template string, parameters []string, query url.Values) (string, error) {
+	values, err := restQueryValues(query)
+	if err != nil {
+		return "", err
+	}
+	input := struct {
+		Route      string            `json:"route"`
+		Parameters []string          `json:"parameters,omitempty"`
+		Query      map[string]string `json:"query,omitempty"`
+	}{template, parameters, values}
+	var result string
+	err = client.Invoke(ctx, "rest_bind", input, &result)
+	return result, err
+}
+
+func restQueryValues(query url.Values) (map[string]string, error) {
 	values := make(map[string]string, len(query))
 	for name, entries := range query {
 		if len(entries) != 1 {
-			return Response{}, fmt.Errorf("expected one value for query parameter %q", name)
+			return nil, fmt.Errorf("expected one value for query parameter %q", name)
 		}
 		values[name] = entries[0]
+	}
+	return values, nil
+}
+
+func (route Route) inspect(ctx context.Context, method string, query url.Values) (Response, error) {
+	values, err := restQueryValues(query)
+	if err != nil {
+		return Response{}, err
 	}
 	native, err := route.adaptor.client.InspectREST(ctx, RESTInspection{
 		Driver: route.adaptor.driver, Method: method, Route: route.template, Parameters: route.parameters, Query: values,

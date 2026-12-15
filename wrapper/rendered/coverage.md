@@ -92,6 +92,7 @@ contains the broader command reference. [Driver architecture](../layers/managed-
 | `monitor_policy` | `Adaptor parse_monitor_policy` | `Client.ParseMonitorPolicy` | `adaptor.parse_monitor_policy` |
 | `profile_replay` | `Profiler replay` | `Client.ReplayProfile` | `profile.replay` |
 | `profile_disassemble` | `Profiler disassemble` | `Client.DisassembleProfile` | `profile.disassemble` |
+| `rest_bind` | `RestCatalogue request_target` | `Client.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `Adaptor route` with `get/head/options` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |
 
 The table covers the shared binding protocol. The Rust API also exposes

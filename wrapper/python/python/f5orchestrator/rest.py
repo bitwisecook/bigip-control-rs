@@ -11,6 +11,22 @@ from ._native import ManagedSession, NativeDriverError
 QueryValue = str | int | bool
 
 
+def _query_values(query: Mapping[str, QueryValue]) -> dict[str, str]:
+    return {name: str(value).lower() if isinstance(value, bool) else str(value)
+            for name, value in sorted(query.items())}
+
+
+def request_target(
+    template: str, *parameters: str, query: Mapping[str, QueryValue] | None = None,
+) -> str:
+    """Bind a v21 template and query to an encoded request target without a connection."""
+    from ._protocol import request
+
+    return request("rest_bind", {
+        "route": template, "parameters": parameters, "query": _query_values(query or {}),
+    })
+
+
 @dataclass(frozen=True)
 class Response:
     """Native HTTP status, repeated headers and bytes."""
@@ -39,13 +55,16 @@ class Route:
     def _inspect(self, method: str, parameters: tuple[str, ...], query: Mapping[str, QueryValue]) -> Response:
         from .adaptor import DriverError
 
-        pairs = [(key, str(value).lower() if isinstance(value, bool) else str(value))
-                 for key, value in query.items()]
+        pairs = list(_query_values(query).items())
         try:
             status, headers, content = self._session.inspect(method, self.template, list(parameters), pairs)
         except NativeDriverError as error:
             raise DriverError(*error.args) from error
         return Response(status, tuple(headers), content)
+
+    def request_target(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> str:
+        """Return the encoded request target for the bound template and supplied arguments."""
+        return request_target(self.template, *parameters, query=query)
 
     def get(
         self,

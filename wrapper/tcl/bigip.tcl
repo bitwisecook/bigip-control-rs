@@ -16,6 +16,7 @@ namespace eval ::bigip {
         rehearsal {manifest manifest observed {list observed} reject object_id fail_verification object_id rollback_after_apply bool block_drain bool}
         driver {kind text path text format text passphrase text host text port uint username text password text verify_tls bool timeout_seconds number tmsh bool known_hosts text}
         connected_estate {manifest manifest drivers {map driver}}
+        rest_binding {route text parameters {list text} query {map text}}
         inspection {driver driver method text route text parameters {list text} query {map text}}
         projection {driver driver id object_id fields {list text} writer text}
         ingress {listener object_id blue object_id green object_id}
@@ -276,6 +277,14 @@ oo::class create ::bigip::Layer {
     unexport call connection result
 }
 
+oo::class create ::bigip::RestCatalogue {
+    superclass ::bigip::Layer
+
+    method request_target {route {parameters {}} {query {}}} {
+        my call rest_bind rest_binding [dict create route $route parameters $parameters query $query]
+    }
+}
+
 oo::class create ::bigip::Adaptor {
     superclass ::bigip::Layer
     variable driver authority handles endpoints
@@ -353,6 +362,10 @@ oo::class create ::bigip::Adaptor {
             dict set input writer $writer
         }
         return [my result $id Projection [my call managed_observe projection $input]]
+    }
+
+    method rest_target {route parameters query} {
+        my call rest_bind rest_binding [dict create route $route parameters $parameters query $query]
     }
 
     method rest_inspect {method route {parameters {}} {query {}}} {

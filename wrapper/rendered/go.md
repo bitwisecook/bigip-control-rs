@@ -107,3 +107,11 @@ Pass a format, a snapshot path, and optionally an object folder. The
 example expects the objects named in the program under `/Tenant/App`.
 
 <!-- example: source wrapper/examples/go/archive/main.go -->
+
+## Preview a REST request target
+
+Put `bigip-control-bridge` on PATH. From `wrapper/examples/go`, run
+`go run ./rest-target` to print the encoded target for a pool member.
+Pass an optional qualified pool name as the first argument.
+
+<!-- example: source wrapper/examples/go/rest-target/main.go -->

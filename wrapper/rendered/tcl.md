@@ -92,3 +92,11 @@ tclsh wrapper/examples/tcl_archive.tcl scf wrapper/examples/archive-objects.scf
 Pass the format, snapshot path, and optionally a partition and folder.
 
 <!-- example: source wrapper/examples/tcl_archive.tcl -->
+
+## Preview a REST request target
+
+Install the native package and add its directory to `auto_path`. Run
+`tclsh wrapper/examples/tcl_rest_target.tcl` to print the encoded target
+for a pool member. Pass an optional qualified pool name as the first argument.
+
+<!-- example: source wrapper/examples/tcl_rest_target.tcl -->

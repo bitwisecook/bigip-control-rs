@@ -91,6 +91,24 @@ Methods [method cidr], [method family] and [method contains] [arg ip]
 expose the prefix, its address family and membership.
 [list_end]
 [section {REST inspection}]
+Create a [cmd ::bigip::RestCatalogue] with [method new] and pass a
+catalogue template, optional parameter list and query dictionary to
+[method request_target]. This encodes the request target without opening
+a connection. A bound RestRoute also exposes [method request_target].
+[example {
+package require bigip::binding 2.0
+
+set catalogue [::bigip::RestCatalogue new]
+try {
+    set pool [expr {[llength $argv] ? [lindex $argv 0] : "/Common/app/pool"}]
+    set template {/mgmt/tm/ltm/pool/{resource-id}/members/{member-id}}
+    set parameters [list $pool /Common/2001:db8::1%7.443]
+    set query [dict create name {a & b} {$select} fullPath,generation]
+    puts [$catalogue request_target $template $parameters $query]
+} finally {
+    $catalogue destroy
+}
+}]
 Use the adaptor's [method route] [arg template] method to bind a catalogue
 entry. The route has [method get], [method head] and [method options].
 Each takes an optional list of path parameters and a dictionary of query

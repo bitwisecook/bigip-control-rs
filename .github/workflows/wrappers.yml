@@ -119,6 +119,7 @@ jobs:
           ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/f5orchestrator/_native.so"
           python -m unittest discover -s wrapper/python/tests
           python scripts/dev/test_rest_fixture.py -- python -m unittest discover -s wrapper/python/tests -p test_rest.py
+          python scripts/dev/test_rest_target.py -- python wrapper/examples/python_rest_target.py
           python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s wrapper/python/tests -p test_tmsh.py
           python scripts/dev/test_archive_fixture.py -- python wrapper/examples/python_archive.py
           python wrapper/examples/python_layers.py --typed
@@ -132,6 +133,7 @@ jobs:
           export BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"
           for shell in tclsh8.6 tclsh9.0 tclsh9.1; do
             python scripts/dev/test_rest_fixture.py -- "$shell" scripts/dev/test-rest-fixture.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rest_target.py -- "$shell" wrapper/examples/tcl_rest_target.tcl
             python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$shell" scripts/dev/test-tmsh-fixture.tcl
             python scripts/dev/test_archive_fixture.py -- "$shell" wrapper/examples/tcl_archive.tcl
           done
@@ -139,6 +141,7 @@ jobs:
           (cd wrapper/go && python ../../scripts/dev/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v)
           (cd wrapper/go && python ../../scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- go test -run '^TestManagedTmshFixture$' -v)
           cd wrapper/examples/go
+          python ../../../scripts/dev/test_rest_target.py -- go run ./rest-target
           python ../../../scripts/dev/test_archive_fixture.py -- go run ./archive
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
