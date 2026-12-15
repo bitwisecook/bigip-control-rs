@@ -67,7 +67,9 @@ the explicit format string `scf`, `ucs` or `qkview`. UCS bytes must
 already be decrypted. The reader indexes the snapshot once, then exposes
 the same linked virtual servers, pools, monitors, iRules, DNS pools and
 Wide IPs as the other bindings. The example copies the result values and
-releases the WebAssembly reader before returning them.
+releases the WebAssembly reader before returning them. In the snapshot, an
+explicit `members { }` block gives an empty list. An omitted or ambiguous
+member block leaves membership unknown, even when the pool itself exists.
 
 <!-- example: source wrapper/examples/wasm/archive.mjs -->
 

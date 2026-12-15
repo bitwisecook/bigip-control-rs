@@ -39,6 +39,11 @@ level you need before using an endpoint in an estate plan.
 Catalogue discovery and OPTIONS describe advertised routes. Qualified response
 shapes, typed projections, roles and managed mutations depend on the target
 release, provisioned modules and credentials. The
+For tmsh and configuration archives, the managed adaptor returns an empty
+pool member list when the configuration explicitly includes `members { }`.
+Omitted or ambiguous member blocks remain unknown. A named member can have
+an unresolved address.
+
 [tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/)
 contains the broader command reference. [Driver architecture](../layers/managed-appliance.md)
 

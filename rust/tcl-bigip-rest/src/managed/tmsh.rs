@@ -8,7 +8,7 @@ use tcl_bigip::{parser::driver::parse_single_bigip_conf, value::ObjectPath};
 use crate::{
     api::{self, Api},
     appliance,
-    archive::{model_kind, project},
+    archive::{MembersBlock, members_block, model_kind, project},
     lifecycle::{Kind, ObjectId, Observation},
     transport::Transport,
 };
@@ -140,18 +140,27 @@ fn decode(
     let [row] = config.objects.as_slice() else {
         return Err(unexpected());
     };
-    if config.generic_objects.len() != 1
-        || row.full_path != request.path
+    let [(_, generic)] = config.generic_objects.as_slice() else {
+        return Err(unexpected());
+    };
+    if row.full_path != request.path
         || model_kind(&row.object, row.table_name) != Some(request.kind)
         || matches!(&row.object, tcl_bigip::model::ModelObject::Monitor(monitor) if monitor.monitor_type != "tcp")
     {
         return Err(unexpected());
     }
+    let members_block = if request.kind == Kind::Pool {
+        members_block(&generic.body)
+    } else {
+        MembersBlock::Unknown
+    };
     let fields: Option<Map<_, _>> = projection
         .as_object()
         .into_iter()
         .flatten()
-        .map(|(key, _)| project(&row.object, key, false).map(|value| (key.clone(), value)))
+        .map(|(key, _)| {
+            project(&row.object, key, false, members_block).map(|value| (key.clone(), value))
+        })
         .collect();
     Ok(
         fields.map_or(Observation::Unknown, |fields| Observation::Present {

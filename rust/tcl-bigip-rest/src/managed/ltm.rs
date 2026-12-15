@@ -72,6 +72,10 @@ impl<'a> LtmReader<'a> {
     }
 
     /// Read the names and resolvable endpoints of configured pool members.
+    ///
+    /// The archive and tmsh drivers report an empty list for an explicit
+    /// empty members block. An omitted or ambiguous block returns
+    /// [`LtmRead::Unknown`]. The REST driver verifies collection pagination.
     pub fn pool_members(&self, path: &ObjectPath) -> Result<LtmRead<Vec<PoolMember>>, ReadError> {
         self.property(
             Kind::Pool,

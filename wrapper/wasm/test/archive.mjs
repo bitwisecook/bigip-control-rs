@@ -28,6 +28,11 @@ bytes.fill(0);
 try {
   const snapshot = client.archive(reader);
   assert.throws(() => snapshot.route("/mgmt/tm/ltm/virtual"), /direct REST/);
+  const emptyPool = snapshot.pool("/Tenant/App/empty");
+  assert.deepEqual(emptyPool.members, []);
+  assert.deepEqual(emptyPool.configuredEndpoints, []);
+  const unavailablePool = snapshot.pool("/Tenant/App/unavailable");
+  assert.equal(unavailablePool.observe("member_endpoints").observation.state, "unknown");
   const virtual = snapshot.virtualServer("/Tenant/App/checkout");
   console.log(String(virtual.destination));
   const pool = virtual.pool;

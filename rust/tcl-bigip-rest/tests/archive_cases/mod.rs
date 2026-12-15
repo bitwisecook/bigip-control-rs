@@ -218,3 +218,54 @@ fn typed_ltm_preserves_unavailable_archive_fields() {
             if value.len() == 2 && value[0].endpoint.is_some() && value[1].endpoint.is_none()
     ));
 }
+
+#[test]
+fn archive_pool_members_require_an_explicit_unambiguous_block() {
+    let source = "
+ltm pool /Tenant/App/empty {
+    members { }
+}
+ltm pool /Tenant/App/omitted {
+    monitor /Tenant/tcp
+}
+ltm pool /Tenant/App/unqualified {
+    members none
+}
+ltm pool /Tenant/App/repeated {
+    members { /Tenant/App/192.0.2.1:443 { } }
+    members { }
+}
+ltm pool /Tenant/App/duplicate {
+    members {
+        /Tenant/App/192.0.2.1:443 { }
+        /Tenant/App/192.0.2.1:443 { }
+    }
+}
+";
+    let archived = tar_gzip(&[("config/partitions/Tenant/bigip.conf", source)]);
+    let fields = json!({"members":null,"member_endpoints":null});
+    for (format, input) in [
+        (Format::Scf, source.as_bytes()),
+        (Format::Ucs, archived.as_slice()),
+        (Format::Qkview, archived.as_slice()),
+    ] {
+        let driver = ArchiveDriver::from_bytes(input, format).unwrap();
+        assert!(matches!(
+            driver.observe(&id(Kind::Pool, "Tenant", "App/empty"), &fields),
+            Observation::Present { value, owner: None, restorable: false, .. }
+                if value == json!({"members":[],"member_endpoints":[]})
+        ));
+        for name in [
+            "App/omitted",
+            "App/unqualified",
+            "App/repeated",
+            "App/duplicate",
+        ] {
+            assert_eq!(
+                driver.observe(&id(Kind::Pool, "Tenant", name), &fields),
+                Observation::Unknown,
+                "{format:?} {name}"
+            );
+        }
+    }
+}

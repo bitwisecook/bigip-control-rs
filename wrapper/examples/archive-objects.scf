@@ -31,3 +31,9 @@ ltm pool /Tenant/App/unresolved {
         /Tenant/App/unknown:8443 { }
     }
 }
+ltm pool /Tenant/App/empty {
+    members { }
+}
+ltm pool /Tenant/App/unavailable {
+    monitor /Tenant/App/check
+}

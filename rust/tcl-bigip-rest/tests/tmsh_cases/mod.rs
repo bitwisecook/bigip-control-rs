@@ -162,3 +162,37 @@ fn tmsh_pool_uses_the_shared_structured_monitor_policy() {
         "mode":"at_least", "minimum":1,"monitors":["/Common/tcp","/Common/App/https"]
     })));
 }
+
+#[test]
+fn tmsh_pool_members_distinguish_explicit_empty_and_omitted_lists() {
+    let object = ObjectId {
+        kind: Kind::Pool,
+        name: "/Common/App/web".into(),
+        ..id()
+    };
+    let fields = json!({"member_endpoints":null});
+    let observe = |members: &str| {
+        let driver = TmshDriver::new(
+            "writer".into(),
+            FixtureSsh(
+                "tmsh list ltm pool /Common/App/web",
+                format!(
+                    "ltm pool /Common/App/web {{\n    monitor /Common/tcp\n    {members}\n}}\n"
+                ),
+            ),
+        );
+        driver.observe("writer", &object, &fields).unwrap()
+    };
+    assert!(matches!(
+        observe("members { }"),
+        Observation::Present { value, owner: None, restorable: false, .. }
+            if value == json!({"member_endpoints":[]})
+    ));
+    assert_eq!(observe(""), Observation::Unknown);
+    assert_eq!(observe("members none"), Observation::Unknown);
+    assert!(matches!(
+        observe("members { /Common/App/unknown:80 { } }"),
+        Observation::Present { value, .. }
+            if value == json!({"member_endpoints":[{"name":"/Common/App/unknown:80","endpoint":null}]})
+    ));
+}

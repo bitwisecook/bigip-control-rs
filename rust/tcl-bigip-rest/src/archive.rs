@@ -4,7 +4,7 @@
 //! Read-only configuration views of BIG-IP snapshots.
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs::File,
     io::Read,
     path::{Path, PathBuf},
@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tcl_bigip::{
     model::{BigipPoolMember, ModelObject},
-    parser::parse_bigip_conf,
+    parser::{helpers::parse_property_occurrences, parse_bigip_conf},
     value::{Address, Destination, Endpoint, Folder, ListItemValue, Port, RouteDomain},
 };
 use tcl_bigip_io::{
@@ -164,7 +164,44 @@ const fn input_limit(format: Format) -> u64 {
 
 pub struct ArchiveDriver {
     provenance: Provenance,
-    objects: BTreeMap<(Kind, String), Option<ModelObject>>,
+    objects: BTreeMap<(Kind, String), Option<SnapshotObject>>,
+}
+
+struct SnapshotObject {
+    object: ModelObject,
+    members_block: MembersBlock,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MembersBlock {
+    Unknown,
+    Empty,
+    Entries,
+}
+
+pub(crate) fn members_block(body: &str) -> MembersBlock {
+    let properties = parse_property_occurrences(body);
+    let mut members = properties
+        .iter()
+        .filter(|property| property.key == "members");
+    let Some(value) = members.next() else {
+        return MembersBlock::Unknown;
+    };
+    if members.next().is_some() {
+        return MembersBlock::Unknown;
+    }
+    let Some(contents) = value
+        .value
+        .strip_prefix('{')
+        .and_then(|block| block.strip_suffix('}'))
+    else {
+        return MembersBlock::Unknown;
+    };
+    if contents.trim().is_empty() {
+        MembersBlock::Empty
+    } else {
+        MembersBlock::Entries
+    }
 }
 
 impl ArchiveDriver {
@@ -206,14 +243,28 @@ impl ArchiveDriver {
     }
 
     fn add(&mut self, source: &str, partition: &str) {
-        for row in parse_bigip_conf(source, partition).objects {
+        let config = parse_bigip_conf(source, partition);
+        let member_blocks = config
+            .generic_objects
+            .iter()
+            .filter(|(_, row)| row.module == "ltm" && row.object_type == "pool")
+            .map(|(_, row)| (row.identifier.as_str(), members_block(&row.body)))
+            .collect::<BTreeMap<_, _>>();
+        for row in config.objects {
             let Some(kind) = model_kind(&row.object, row.table_name) else {
                 continue;
             };
+            let members_block = member_blocks
+                .get(row.full_path.as_str())
+                .copied()
+                .unwrap_or(MembersBlock::Unknown);
             self.objects
                 .entry((kind, row.full_path))
                 .and_modify(|existing| *existing = None)
-                .or_insert(Some(row.object));
+                .or_insert(Some(SnapshotObject {
+                    object: row.object,
+                    members_block,
+                }));
         }
     }
 
@@ -245,7 +296,15 @@ impl ArchiveDriver {
         let implicit_empty_rules = !matches!(self.provenance.format, Format::Qkview);
         let projected: Option<serde_json::Map<_, _>> = fields
             .keys()
-            .map(|key| project(object, key, implicit_empty_rules).map(|value| (key.clone(), value)))
+            .map(|key| {
+                project(
+                    &object.object,
+                    key,
+                    implicit_empty_rules,
+                    object.members_block,
+                )
+                .map(|value| (key.clone(), value))
+            })
             .collect();
         projected.map_or(Observation::Unknown, |fields| Observation::Present {
             value: Value::Object(fields),
@@ -278,6 +337,7 @@ pub(crate) fn project(
     object: &ModelObject,
     key: &str,
     implicit_empty_rules: bool,
+    members_block: MembersBlock,
 ) -> Option<Value> {
     match (object, key) {
         (ModelObject::Rule(rule), "apiAnonymous") if !rule.source.is_empty() => {
@@ -306,32 +366,8 @@ pub(crate) fn project(
                 .ok()
                 .map(|policy| policy.projection())
         }
-        (ModelObject::Pool(pool), "member_endpoints") if !pool.members.is_empty() => {
-            let members = pool
-                .members
-                .iter()
-                .map(|item| {
-                    let ListItemValue::PoolMember(member) = item else {
-                        return None;
-                    };
-                    let endpoint = pool_member_endpoint(member);
-                    Some(json!({"name": member.name, "endpoint": endpoint}))
-                })
-                .collect::<Option<Vec<_>>>()?;
-            Some(json!(members))
-        }
-        (ModelObject::Pool(pool), "members") if !pool.members.is_empty() => {
-            let members = pool
-                .members
-                .paths()
-                .iter()
-                .map(|path| {
-                    Endpoint::parse(path)
-                        .ok()
-                        .map(|endpoint| endpoint.to_string())
-                })
-                .collect::<Option<Vec<_>>>()?;
-            Some(json!(members))
+        (ModelObject::Pool(pool), key @ ("members" | "member_endpoints")) => {
+            project_pool_members(&pool.members, members_block, key)
         }
         (ModelObject::Monitor(monitor), "type") if !monitor.monitor_type.is_empty() => {
             Some(json!(monitor.monitor_type))
@@ -363,6 +399,35 @@ pub(crate) fn project(
         }
         _ => None,
     }
+}
+
+fn project_pool_members(
+    members: &tcl_bigip::value::BigipList,
+    block: MembersBlock,
+    key: &str,
+) -> Option<Value> {
+    if block == MembersBlock::Empty {
+        return members.is_empty().then(|| json!([]));
+    }
+    if block != MembersBlock::Entries || members.is_empty() {
+        return None;
+    }
+    let mut names = BTreeSet::new();
+    let projection = members.iter().map(|item| {
+        let ListItemValue::PoolMember(member) = item else {
+            return None;
+        };
+        if !names.insert(member.name.as_str()) {
+            return None;
+        }
+        if key == "members" {
+            return Endpoint::parse(&member.name)
+                .ok()
+                .map(|endpoint| json!(endpoint));
+        }
+        Some(json!({"name": member.name, "endpoint": pool_member_endpoint(member)}))
+    });
+    projection.collect::<Option<Vec<_>>>().map(Value::Array)
 }
 
 fn pool_member_endpoint(member: &BigipPoolMember) -> Option<Endpoint> {
