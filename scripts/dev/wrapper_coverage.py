@@ -213,8 +213,27 @@ def audit(rustdoc, settings, site=None):
     }
 
 
-def load_inventory(path, site=None):
-    return audit(json.loads(path.read_text()), tomllib.loads(EVIDENCE.read_text()), site)
+def check_rest_requests(path, items):
+    requests = json.loads(path.read_text())
+    if not isinstance(requests, list) or not all(isinstance(item, str) for item in requests):
+        raise ValueError("the REST request report must contain a list of inventory keys")
+    expected = {key for key, item in items.items()
+                if item["family"] == "iControl REST" and item.get("driver") == "inspection"}
+    actual = set(requests)
+    if actual != expected or len(requests) != len(actual):
+        missing = sorted(expected - actual)
+        extra = sorted(actual - expected)
+        raise ValueError(f"REST request report drift: missing {missing[:5]}, extra {extra[:5]}, "
+                         f"duplicates {len(requests) - len(actual)}")
+    return sorted(actual)
+
+
+def load_inventory(path, site=None, rest_requests=None):
+    data = audit(json.loads(path.read_text()), tomllib.loads(EVIDENCE.read_text()), site)
+    if rest_requests is not None:
+        check_manual("wrapper/rendered/rust.html#audit-catalogue-requests", site)
+        data["rest_request_transport"] = check_rest_requests(rest_requests, data["items"])
+    return data
 
 
 def main():
@@ -222,15 +241,18 @@ def main():
     parser.add_argument("rustdoc", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--site", type=Path, help="verify the native documentation targets")
+    parser.add_argument("--rest-requests", type=Path, help="verify the scripted Rust REST request report")
     parser.add_argument("--require-complete", action="store_true")
     args = parser.parse_args()
-    result = load_inventory(args.rustdoc, args.site)
+    result = load_inventory(args.rustdoc, args.site, args.rest_requests)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     totals = Counter(item["family"] for item in result["items"].values())
     for family, count in sorted(totals.items()):
         print(f"{family}: {count}")
+    if "rest_request_transport" in result:
+        print(f"Rust REST requests through the scripted transport: {len(result['rest_request_transport'])}")
     total = sum(totals.values())
     incomplete = False
     for language, covered in result["covered"].items():

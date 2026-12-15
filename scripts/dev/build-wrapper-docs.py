@@ -457,8 +457,8 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 
-def build_inventory(out, rustdoc_json):
-    data = wrapper_coverage.load_inventory(rustdoc_json, out)
+def build_inventory(out, rustdoc_json, rest_requests=None):
+    data = wrapper_coverage.load_inventory(rustdoc_json, out, rest_requests)
     directory = out / "coverage"
     directory.mkdir(exist_ok=True)
     (directory / "inventory.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -500,7 +500,15 @@ def build_inventory(out, rustdoc_json):
         manual = escape("../" + entry["manual"], quote=True)
         body += (f"<tr><td>{escape(entry['language'])}</td><td>{escape(entry['family'])}</td>"
                  f"<td>{entry['items']}</td><td><a href=\"{manual}\">{escape(entry['reason'])}</a></td></tr>")
-    body += "</tbody></table><h2>Verified native references</h2>"
+    body += "</tbody></table>"
+    if "rest_request_transport" in data:
+        count = len(data["rest_request_transport"])
+        body += (f'<h2 id="rest-request-transport">Scripted Rust REST requests</h2>'
+                 f'<p>The offline transport checked {count} catalogue requests. The fixture verifies '
+                 'HTTP methods, encoded paths and query strings, and preserves status, repeated headers '
+                 'and body bytes in its synthetic response.</p>'
+                 '<p><a href="../wrapper/rendered/rust.html#audit-catalogue-requests">Run the request audit</a></p>')
+    body += "<h2>Verified native references</h2>"
     body += "<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th></tr></thead><tbody>"
     for language, records in data["covered"].items():
         for item, record in records.items():
@@ -589,11 +597,12 @@ if __name__ == "__main__":
     parser.add_argument("--go-docs", action="store_true")
     parser.add_argument("--extra-native-docs", action="store_true")
     parser.add_argument("--api-inventory", type=Path)
+    parser.add_argument("--rest-requests", type=Path)
     args = parser.parse_args()
     site = args.out.resolve()
     build(site, args.ref, args.rustdoc, args.python_docs, args.tcl_docs, args.go_docs,
           args.extra_native_docs, args.api_inventory)
     if args.api_inventory:
-        build_inventory(site, args.api_inventory)
+        build_inventory(site, args.api_inventory, args.rest_requests)
     if args.packs:
         pack_manuals(site, args.packs.resolve(), args.python_docs, args.tcl_docs, args.go_docs, args.extra_native_docs)

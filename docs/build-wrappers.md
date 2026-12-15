@@ -113,7 +113,9 @@ route and object catalogues link to those API entries. Code examples use
 Sphinx, Pandoc or Pygments highlighting where available.
 
 `make coverage-inventory` writes the machine-readable Rust and driver
-inventory and the reviewed native binding records. `make coverage-goal`
+inventory, the reviewed native binding records and the scripted Rust REST
+request checks. `make rest-request-report` runs the catalogue request fixture
+on its own. `make coverage-goal`
 exits with a failure while any language lacks a record for an item.
 The native documentation build also verifies each recorded reference link.
 

@@ -5,8 +5,9 @@ SOURCE_REF ?= main
 TCL_PACKAGE ?= $(DIST)/tcl
 DOC_TARGET := $(abspath $(or $(CARGO_TARGET_DIR),target))
 RUST_API := $(DOC_TARGET)/doc/tcl_bigip_rest.json
+REST_REQUESTS := $(DOC_TARGET)/rest-request-coverage.json
 
-.PHONY: tools setup bundle bundle-all tcl docs docs-native rust-api coverage-inventory coverage-goal clean
+.PHONY: tools setup bundle bundle-all tcl docs docs-native rust-api rest-request-report coverage-inventory coverage-goal clean
 
 tools:
 	$(PYTHON) scripts/dev/package-wrappers.py --tools
@@ -29,16 +30,19 @@ docs:
 rust-api: setup
 	RUSTC_BOOTSTRAP=1 cargo rustdoc --locked --target-dir "$(DOC_TARGET)" -p tcl-bigip-rest --lib --all-features -- -Z unstable-options --output-format json
 
-coverage-inventory: rust-api
-	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --out "$(DIST)/coverage/inventory.json"
+rest-request-report: setup
+	BIGIP_REST_REQUEST_REPORT="$(REST_REQUESTS)" cargo test --locked --target-dir "$(DOC_TARGET)" -p tcl-bigip-rest --all-features --test appliance catalogue_read_requests_reach_the_scripted_transport
 
-coverage-goal: rust-api
-	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --require-complete
+coverage-inventory: rust-api rest-request-report
+	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" --out "$(DIST)/coverage/inventory.json"
 
-docs-native: rust-api
+coverage-goal: rust-api rest-request-report
+	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" --require-complete
+
+docs-native: rust-api rest-request-report
 	cargo doc --locked --workspace --target-dir "$(DOC_TARGET)" --no-deps --all-features
 	cargo doc --locked --no-deps --manifest-path wrapper/wasm/Cargo.toml --target-dir "$(DOC_TARGET)" --target wasm32-unknown-unknown
-	CARGO_TARGET_DIR="$(DOC_TARGET)" $(PYTHON) scripts/dev/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)" --rustdoc --python-docs --tcl-docs --go-docs --extra-native-docs --api-inventory "$(RUST_API)"
+	CARGO_TARGET_DIR="$(DOC_TARGET)" $(PYTHON) scripts/dev/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)" --rustdoc --python-docs --tcl-docs --go-docs --extra-native-docs --api-inventory "$(RUST_API)" --rest-requests "$(REST_REQUESTS)"
 
 clean:
 	cargo clean

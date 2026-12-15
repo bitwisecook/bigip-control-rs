@@ -91,3 +91,11 @@ the address, route domain and port from typed destination values. An unknown
 property can be handled independently of other confirmed properties.
 
 <!-- example: source rust/tcl-bigip-rest/examples/tmsh_topology.rs -->
+
+## Audit catalogue requests
+
+Run `make rest-request-report` to exercise each recorded GET, HEAD and
+OPTIONS method through the Rust scripted transport. The test verifies the
+request method, encoded object keys and query values. The response is a
+synthetic HTTP exchange. Run `make coverage-inventory` to check the report
+against the catalogue and export the verified request keys.

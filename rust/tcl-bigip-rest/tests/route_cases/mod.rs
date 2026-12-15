@@ -366,3 +366,5 @@ fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
     );
     assert!(script.0.borrow().is_empty());
 }
+
+mod catalogue_requests;
