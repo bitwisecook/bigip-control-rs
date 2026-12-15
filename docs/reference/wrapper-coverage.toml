@@ -599,3 +599,99 @@ symbol = "Archive.open and Archive.observe"
 manual = "java-api/org/tcllsp/bigip/Archive.html#open(java.nio.file.Path,org.tcllsp.bigip.Archive.Format)"
 example = "wrapper/examples/BigipArchive.java"
 test = "wrapper/java/test/ArchiveTest.java"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "Adaptor.virtual_server"
+manual = "wrapper/rendered/python-reference/tmsh/topics/ltm/ltm_virtual.html#python"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Adaptor.pool"
+manual = "wrapper/rendered/python-reference/tmsh/topics/ltm/ltm_pool.html#python"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Adaptor.rule"
+manual = "wrapper/rendered/python-reference/tmsh/topics/ltm/ltm_rule.html#python"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "python"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Adaptor.monitor"
+manual = "wrapper/rendered/python-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#python"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/python/tests/test_tmsh.py"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "Adaptor.VirtualServer"
+manual = "wrapper/rendered/go-reference/tmsh/topics/ltm/ltm_virtual.html#go"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Adaptor.Pool"
+manual = "wrapper/rendered/go-reference/tmsh/topics/ltm/ltm_pool.html#go"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Adaptor.Rule"
+manual = "wrapper/rendered/go-reference/tmsh/topics/ltm/ltm_rule.html#go"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Adaptor.Monitor"
+manual = "wrapper/rendered/go-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#go"
+example = "scripts/dev/render_tcl_reference.py"
+test = "wrapper/go/tmsh_fixture_test.go"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "Adaptor virtual_server"
+manual = "wrapper/rendered/tcl-reference/tmsh/topics/ltm/ltm_virtual.html#tcl"
+example = "scripts/dev/render_tcl_reference.py"
+test = "scripts/dev/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "Adaptor pool"
+manual = "wrapper/rendered/tcl-reference/tmsh/topics/ltm/ltm_pool.html#tcl"
+example = "scripts/dev/render_tcl_reference.py"
+test = "scripts/dev/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "Adaptor rule"
+manual = "wrapper/rendered/tcl-reference/tmsh/topics/ltm/ltm_rule.html#tcl"
+example = "scripts/dev/render_tcl_reference.py"
+test = "scripts/dev/test-tmsh-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "Adaptor monitor"
+manual = "wrapper/rendered/tcl-reference/tmsh/topics/ltm/ltm_monitor_tcp.html#tcl"
+example = "scripts/dev/render_tcl_reference.py"
+test = "scripts/dev/test-tmsh-fixture.tcl"

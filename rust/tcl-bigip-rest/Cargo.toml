@@ -44,3 +44,8 @@ tar = "0.4"
 
 [lints]
 workspace = true
+
+[[example]]
+name = "tmsh_fixture"
+path = "tests/fixtures/tmsh_fixture.rs"
+required-features = ["ssh"]

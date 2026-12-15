@@ -12,9 +12,8 @@
 //! private current-thread Tokio runtime, wrapping the whole exchange in a
 //! single [`tokio::time::timeout`].
 //!
-//! The transport talks to a *live* device, so — like the REST transport — it is
-//! not exercised by the offline tests; only the pure command/path builders are
-//! unit-tested.
+//! Managed tmsh reads exercise the SSH connection against a loopback fixture.
+//! Snapshot collection uses the SFTP subsystem on an appliance.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

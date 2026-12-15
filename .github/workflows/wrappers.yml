@@ -42,6 +42,8 @@ jobs:
           cargo fmt --manifest-path wrapper/wasm/Cargo.toml --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo build --locked --bin bigip-control-bridge
+          cargo clippy --locked -p tcl-bigip-rest --features ssh --example tmsh_fixture -- -D warnings
+          cargo build --locked -p tcl-bigip-rest --features ssh --example tmsh_fixture
           cargo build --locked -p bigip-control-c
           CC_wasm32_unknown_unknown=clang cargo check --locked \
             --target wasm32-unknown-unknown --manifest-path wrapper/wasm/Cargo.toml
@@ -88,6 +90,7 @@ jobs:
           ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/f5orchestrator/_native.so"
           python -m unittest discover -s wrapper/python/tests
           python scripts/dev/test_rest_fixture.py -- python -m unittest discover -s wrapper/python/tests -p test_rest.py
+          python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s wrapper/python/tests -p test_tmsh.py
           python scripts/dev/test_archive_fixture.py -- python wrapper/examples/python_archive.py
           python wrapper/examples/python_layers.py --typed
           bash scripts/dev/test-bindings.sh python
@@ -100,10 +103,12 @@ jobs:
           export BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"
           for shell in tclsh8.6 tclsh9.0 tclsh9.1; do
             python scripts/dev/test_rest_fixture.py -- "$shell" scripts/dev/test-rest-fixture.tcl
+            python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$shell" scripts/dev/test-tmsh-fixture.tcl
             python scripts/dev/test_archive_fixture.py -- "$shell" wrapper/examples/tcl_archive.tcl
           done
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           (cd wrapper/go && python ../../scripts/dev/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v)
+          (cd wrapper/go && python ../../scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- go test -run '^TestManagedTmshFixture$' -v)
           cd wrapper/examples/go
           python ../../../scripts/dev/test_archive_fixture.py -- go run ./archive
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
