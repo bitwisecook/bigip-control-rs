@@ -67,7 +67,8 @@ contains the broader command reference. [Driver architecture](../layers/managed-
   and optionals. [C API](c.md) · [C++ API](cpp.md)
 - **Java** exposes typed destinations as records with `InetAddress` for IP
   literals, an FQDN variant for names, and optional folder, route domain, and
-  port values. [Java API](java.md)
+  port values. Its archive projections own their strings, unsigned numbers,
+  lists and fields after the reader closes. [Java API](java.md)
 - **Ruby** has typed endpoints, monitor policies, and estate fixture results
   and preflight checks. [Ruby API](ruby.md)
 - **JavaScript and WebAssembly** have typed-value entry points for destinations

@@ -54,10 +54,13 @@ for language in "$@"; do
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
             python3 scripts/dev/java_wrapper.py "$scratch/java" "$scratch/jni" "$library"
             javac --release 17 -cp "$scratch/java" -d "$scratch/java" \
-                wrapper/java/test/EndpointTest.java "$examples/BigipLayers.java" "$examples/BigipEndpoint.java"
+                wrapper/java/test/EndpointTest.java wrapper/java/test/ArchiveTest.java \
+                "$examples/BigipLayers.java" "$examples/BigipEndpoint.java" "$examples/BigipArchive.java"
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
+            python3 scripts/dev/test_archive_fixture.py -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" ArchiveTest >&2
             java -cp "$scratch/java" BigipLayers "${requests[@]}"
             ;;
         js) node "$examples/node_layers.mjs" "${requests[@]}" ;;

@@ -53,6 +53,7 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
+    "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/archive-objects.scf"),
     "c": ("wrapper/examples/c_archive.c", "wrapper/examples/archive-objects.scf"),
     "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/archive-objects.scf"),
     "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs",

@@ -213,6 +213,11 @@ def java_package(package, scratch, env):
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
                  WRAPPER / "examples/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
+    run("javac", "--release", "17", "-cp", jar, "-d", example,
+        WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java")
+    run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
 
 
 def npm_package(package, scratch, env, wasm=False):

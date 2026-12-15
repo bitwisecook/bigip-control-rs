@@ -26,3 +26,13 @@ public class Monitor {
 - [Client.invoke](java/client.md#invoke)
 
 [Operations and error codes](protocol/README.md)
+
+## Read a topology snapshot
+
+Open an SCF, UCS or QKView with `Archive.open` in a try-with-resources
+statement. The native library indexes the snapshot and returns Java
+strings, unsigned numbers, lists and named fields. Observations retain
+their values when the archive closes.
+
+The [Java archive reference](../../java-api/org/tcllsp/bigip/Archive.html)
+includes the complete example and its SDK command.

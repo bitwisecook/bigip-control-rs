@@ -591,3 +591,11 @@ symbol = "bigip::Archive::read"
 manual = "c-family-api/cpp_archive_example.html"
 example = "wrapper/examples/cpp_archive.cpp"
 test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "java"
+group = "archive_topology"
+symbol = "Archive.open and Archive.observe"
+manual = "java-api/org/tcllsp/bigip/Archive.html#open(java.nio.file.Path,org.tcllsp.bigip.Archive.Format)"
+example = "wrapper/examples/BigipArchive.java"
+test = "wrapper/java/test/ArchiveTest.java"

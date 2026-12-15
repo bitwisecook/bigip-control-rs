@@ -3,8 +3,9 @@
 
 /**
  * Offline BIG-IP planning and profiler requests through {@link org.tcllsp.bigip.Client}.
- * Use {@link org.tcllsp.bigip.Endpoint#parse(String)} for typed destinations and
- * put bigip-control-bridge on PATH for versioned requests.
+ * Use {@link org.tcllsp.bigip.Endpoint#parse(String)} for typed destinations,
+ * {@link org.tcllsp.bigip.Archive} for saved configuration, and
+ * bigip-control-bridge on PATH for versioned requests.
  *
  * <pre>{@code
  * var client = new org.tcllsp.bigip.Client("bigip-control-bridge");

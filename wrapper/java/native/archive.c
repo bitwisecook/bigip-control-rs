@@ -1,0 +1,172 @@
+// SPDX-License-Identifier: MIT
+
+#include "org_tcllsp_bigip_Archive_Native.h"
+#include "../../c/bigip.h"
+#include "text.h"
+
+#include <stdint.h>
+
+#define ARCHIVE(value) ((const bigip_archive *)(intptr_t)(value))
+#define READ(value) ((const bigip_archive_read *)(intptr_t)(value))
+#define VALUE(value) ((const bigip_archive_value *)(intptr_t)(value))
+
+static void fail(JNIEnv *env, jclass type, char *error) {
+    jmethodID method = (*env)->GetStaticMethodID(env, type, "fail", "([B)V");
+    if (method != NULL) {
+        jbyteArray message = jni_text(env, error);
+        if (!(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, method, message);
+    }
+    bigip_parse_error_free(error);
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_open(
+    JNIEnv *env, jclass type, jbyteArray path, jint format, jbyteArray passphrase
+) {
+    char *name = jni_copy_text(env, path);
+    if (name == NULL) return 0;
+    char *password = passphrase == NULL ? NULL : jni_copy_text(env, passphrase);
+    if (passphrase != NULL && password == NULL) {
+        free(name);
+        return 0;
+    }
+
+    char *error = NULL;
+    const bigip_archive *archive = bigip_archive_open(name, (bigip_archive_format)format, password, &error);
+    if (password != NULL) {
+        volatile char *secret = password;
+        for (size_t size = strlen(password); size != 0; --size) *secret++ = '\0';
+    }
+    free(password);
+    free(name);
+    if (archive == NULL) fail(env, type, error);
+    return (jlong)(intptr_t)archive;
+}
+
+JNIEXPORT void JNICALL Java_org_tcllsp_bigip_Archive_00024Native_free(
+    JNIEnv *env, jclass type, jlong archive
+) {
+    (void)env;
+    (void)type;
+    bigip_archive_free(ARCHIVE(archive));
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_read(
+    JNIEnv *env, jclass type, jlong archive, jint kind, jbyteArray name, jobjectArray selected
+) {
+    if (selected == NULL) {
+        jni_throw(env, "java/lang/NullPointerException", "missing BIG-IP field names");
+        return 0;
+    }
+    char *path = jni_copy_text(env, name);
+    if (path == NULL) return 0;
+
+    const jsize count = (*env)->GetArrayLength(env, selected);
+    const char **fields = calloc(count == 0 ? 1 : (size_t)count, sizeof(*fields));
+    if (fields == NULL) {
+        free(path);
+        jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP field names");
+        return 0;
+    }
+    jsize copied = 0;
+    while (copied < count) {
+        jbyteArray field = (*env)->GetObjectArrayElement(env, selected, copied);
+        if ((*env)->ExceptionCheck(env)) break;
+        fields[copied] = jni_copy_text(env, field);
+        if (field != NULL) (*env)->DeleteLocalRef(env, field);
+        if (fields[copied] == NULL) break;
+        ++copied;
+    }
+    const bigip_archive_read *read = NULL;
+    if (copied == count) {
+        char *error = NULL;
+        read = bigip_archive_read_object(ARCHIVE(archive), (bigip_object_kind)kind,
+                                        path, fields, (size_t)count, &error);
+        if (read == NULL) fail(env, type, error);
+    }
+    for (jsize index = 0; index < copied; ++index) free((void *)fields[index]);
+    free(fields);
+    free(path);
+    return (jlong)(intptr_t)read;
+}
+
+JNIEXPORT void JNICALL Java_org_tcllsp_bigip_Archive_00024Native_freeRead(
+    JNIEnv *env, jclass type, jlong read
+) {
+    (void)env;
+    (void)type;
+    bigip_archive_read_free(READ(read));
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_value(
+    JNIEnv *env, jclass type, jlong read
+) {
+    (void)env;
+    (void)type;
+    return (jlong)(intptr_t)bigip_archive_read_value(READ(read));
+}
+
+JNIEXPORT jbyteArray JNICALL Java_org_tcllsp_bigip_Archive_00024Native_revision(
+    JNIEnv *env, jclass type, jlong read
+) {
+    (void)type;
+    return jni_text(env, bigip_archive_read_revision(READ(read)));
+}
+
+JNIEXPORT jint JNICALL Java_org_tcllsp_bigip_Archive_00024Native_kind(
+    JNIEnv *env, jclass type, jlong value
+) {
+    (void)env;
+    (void)type;
+    return (jint)bigip_archive_value_kind(VALUE(value));
+}
+
+JNIEXPORT jbyteArray JNICALL Java_org_tcllsp_bigip_Archive_00024Native_text(
+    JNIEnv *env, jclass type, jlong value
+) {
+    (void)type;
+    return jni_text(env, bigip_archive_value_text(VALUE(value)));
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_unsigned(
+    JNIEnv *env, jclass type, jlong value
+) {
+    (void)env;
+    (void)type;
+    uint64_t number = 0;
+    bigip_archive_value_unsigned(VALUE(value), &number);
+    jlong bits;
+    memcpy(&bits, &number, sizeof(bits));
+    return bits;
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_size(
+    JNIEnv *env, jclass type, jlong value
+) {
+    (void)env;
+    (void)type;
+    return (jlong)bigip_archive_value_size(VALUE(value));
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_at(
+    JNIEnv *env, jclass type, jlong value, jint index
+) {
+    (void)env;
+    (void)type;
+    return (jlong)(intptr_t)bigip_archive_value_at(VALUE(value), (size_t)index);
+}
+
+JNIEXPORT jbyteArray JNICALL Java_org_tcllsp_bigip_Archive_00024Native_fieldName(
+    JNIEnv *env, jclass type, jlong value, jint index
+) {
+    (void)type;
+    return jni_text(env, bigip_archive_value_field_name(VALUE(value), (size_t)index));
+}
+
+JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_fieldAt(
+    JNIEnv *env, jclass type, jlong value, jint index
+) {
+    (void)env;
+    (void)type;
+    const char *name = bigip_archive_value_field_name(VALUE(value), (size_t)index);
+    return (jlong)(intptr_t)bigip_archive_value_field(VALUE(value), name);
+}

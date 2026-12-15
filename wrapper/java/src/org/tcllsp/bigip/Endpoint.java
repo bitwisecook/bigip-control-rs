@@ -6,8 +6,6 @@ package org.tcllsp.bigip;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -61,15 +59,7 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
      * @throws IllegalArgumentException if the destination is invalid
      */
     public static Endpoint parse(String source) {
-        Objects.requireNonNull(source);
-        if (!StandardCharsets.UTF_8.newEncoder().canEncode(source) || source.indexOf(0) >= 0) {
-            throw new IllegalArgumentException("Invalid UTF-8 destination");
-        }
-        return Native.parse(source.getBytes(StandardCharsets.UTF_8));
-    }
-
-    private static String text(byte[] bytes) {
-        return new String(bytes, StandardCharsets.UTF_8);
+        return Native.parse(NativeText.encode(source, "destination"));
     }
 
     private static final class Native {
@@ -81,18 +71,18 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
                                        long domain, int port, byte[] spelling) throws UnknownHostException {
             Host host;
             if (bytes == null) {
-                host = new Fqdn(text(name));
+                host = new Fqdn(NativeText.decode(name));
             } else {
                 host = new Ip(bytes.length == 16
                     ? Inet6Address.getByAddress(null, bytes, -1) : InetAddress.getByAddress(bytes));
             }
-            return new Endpoint(host, Optional.ofNullable(folder).map(Endpoint::text),
+            return new Endpoint(host, Optional.ofNullable(folder).map(NativeText::decode),
                 domain < 0 ? OptionalLong.empty() : OptionalLong.of(domain),
-                spelling == null ? Optional.empty() : Optional.of(new Port(port, text(spelling))));
+                spelling == null ? Optional.empty() : Optional.of(new Port(port, NativeText.decode(spelling))));
         }
 
         private static void invalid(byte[] message) {
-            throw new IllegalArgumentException(message == null ? "Invalid destination" : text(message));
+            throw new IllegalArgumentException(message == null ? "Invalid destination" : NativeText.decode(message));
         }
     }
 }
