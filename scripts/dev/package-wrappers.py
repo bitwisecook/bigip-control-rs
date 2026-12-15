@@ -128,6 +128,8 @@ def c_package(package, scratch, env):
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
     run("cc", "-std=c11", "-O2", "-fPIC", "-c", WRAPPER / "c/bigip.c", "-o", obj)
+    run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
+    shutil.copyfile(TARGET / "release/libbigip_control_c.a", library)
     run("ar", "rcs", library, obj)
     examples = native / "include/examples"
     examples.mkdir()
@@ -137,6 +139,15 @@ def c_package(package, scratch, env):
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             examples / source, library, "-o", binary)
         assert_response(run(binary, request_file(scratch), capture=True, env=env))
+    for compiler, source, expected in (
+        ("cc", "c_endpoint.c", "2001:db8::1 domain=0 port=0 folder=/Common/apps"),
+        ("c++", "cpp_endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
+    ):
+        shutil.copy(WRAPPER / "examples" / source, examples)
+        binary = scratch / f"{source}.bin"
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+        assert run(binary, capture=True, env=env).strip() == expected
     shutil.rmtree(examples)
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
 

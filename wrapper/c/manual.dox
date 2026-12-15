@@ -22,4 +22,22 @@
  *
  * Use the application's JSON library to inspect the result or error.
  * For C++17, see the @ref cpp_binding.
+ * See the @ref c_endpoint_example for the native typed API.
+ */
+
+/**
+ * @page c_endpoint_example Parse a BIG-IP destination in C
+ *
+ * Extract the C/C++ SDK and save the program below as endpoint.c.
+ * From the SDK directory, compile and run it with
+ * @code{.sh}
+ * cc -std=c11 -Iinclude endpoint.c lib/libbigip-control.a -lpthread -ldl -lm -o endpoint
+ * ./endpoint '/Common/apps/[2001:db8::1%0]:any'
+ * @endcode
+ *
+ * The example uses no management connection. A domain or port of zero is
+ * distinct from an omitted domain or port. A malformed endpoint reports the
+ * parser's error. See bigip_endpoint_parse() for ownership rules.
+ *
+ * @include c_endpoint.c
  */

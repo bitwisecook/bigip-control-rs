@@ -23,6 +23,8 @@ Run doxygen c/Doxyfile from the binding directory to generate this manual.
 
 ## API reference
 
+Parse typed destinations from the static SDK. See the [complete C++ example](../../c-family-api/cpp_endpoint_example.html).
+
 - [bigip::invoke](cpp/invoke.md)
 
 [Operations and error codes](protocol/README.md)

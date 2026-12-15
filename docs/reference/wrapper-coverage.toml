@@ -310,3 +310,19 @@ example = "wrapper/examples/typescript_estate.mts"
 test = "wrapper/js/management.types.mts"
 scenario = "multi-device"
 site_diagram = ["wrapper/examples/typescript-estate.svg"]
+
+[[proof]]
+language = "c"
+items = ["operation:endpoint_parse"]
+symbol = "bigip_endpoint_parse"
+manual = "c-family-api/c_endpoint_example.html"
+example = "wrapper/examples/c_endpoint.c"
+test = "wrapper/c/endpoint_test.c"
+
+[[proof]]
+language = "cpp"
+items = ["operation:endpoint_parse"]
+symbol = "bigip::parse_endpoint"
+manual = "c-family-api/cpp_endpoint_example.html"
+example = "wrapper/examples/cpp_endpoint.cpp"
+test = "wrapper/cpp/endpoint_test.cpp"

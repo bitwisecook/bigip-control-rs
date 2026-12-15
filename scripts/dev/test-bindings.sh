@@ -27,10 +27,21 @@ for language in "$@"; do
         c|cpp)
             cc -std=c11 -Wall -Wextra -Werror -c wrapper/c/bigip.c -o "$scratch/bigip.o"
             if [[ "$language" == c ]]; then
-                cc -std=c11 -Wall -Wextra -Werror "$examples/c_layers.c" "$scratch/bigip.o" -o "$scratch/client"
+                compiler=(cc -std=c11)
+                extension=c
+                expected='2001:db8::1 domain=0 port=0 folder=/Common/apps'
             else
-                c++ -std=c++17 -Wall -Wextra -Werror "$examples/cpp_layers.cpp" "$scratch/bigip.o" -o "$scratch/client"
+                compiler=(c++ -std=c++17)
+                extension=cpp
+                expected='IPv6, 16 bytes domain=0 port=0 folder=/Common/apps'
             fi
+            compiler+=(-Wall -Wextra -Werror)
+            "${compiler[@]}" "$examples/${language}_layers.$extension" "$scratch/bigip.o" -o "$scratch/client"
+            library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
+            "${compiler[@]}" "wrapper/$language/endpoint_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-test"
+            "$scratch/endpoint-test"
+            "${compiler[@]}" -Iwrapper "$examples/${language}_endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
+            [[ $("$scratch/endpoint-example") == "$expected" ]]
             "$scratch/client" "${requests[@]}"
             ;;
         go)

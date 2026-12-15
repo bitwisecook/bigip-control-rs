@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-control-c"
+description = "Native C ABI for BIG-IP control"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+tcl-bigip = { path = "../../../../bigip-conf-rs/rust/tcl-bigip" }
+
+[lints.clippy]
+pedantic = "warn"

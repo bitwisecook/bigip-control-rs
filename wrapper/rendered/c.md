@@ -11,7 +11,7 @@ cc -std=c11 -c c/bigip.c -o bigip.o
 doxygen c/Doxyfile
 ```
 
-Link bigip.o into your C application. Put bigip-control-bridge on PATH or pass its path explicitly. Release a successful response with bigip_free.
+Link `bigip.o` into your C application. Put bigip-control-bridge on PATH or pass its path explicitly. Release a successful response with bigip_free.
 
 ```c
 #include "c/bigip.h"
@@ -35,6 +35,8 @@ int main(void) {
 Use the application's JSON library to inspect the result or error. For C++17, see the [BIG-IP C++ binding](cpp.md).
 
 ## API reference
+
+Parse typed destinations from the static SDK. See the [complete C example](../../c-family-api/c_endpoint_example.html).
 
 - [bigip_status](c/bigip_status.md)
 - [bigip_invoke](c/bigip_invoke.md)

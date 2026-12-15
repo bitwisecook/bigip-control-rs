@@ -185,6 +185,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-control-c"
+version = "0.1.0"
+dependencies = [
+ "tcl-bigip",
+]
+
+[[package]]
 name = "bigip-control-tcl"
 version = "0.1.0"
 dependencies = [

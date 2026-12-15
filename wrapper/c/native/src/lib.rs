@@ -1,0 +1,109 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use std::ffi::{CStr, CString, c_char};
+use std::net::IpAddr;
+use std::ptr;
+use tcl_bigip::value::{Address, Destination};
+
+#[repr(C)]
+pub struct Endpoint {
+    address: *mut c_char,
+    folder: *mut c_char,
+    port_spelling: *mut c_char,
+    route_domain: u32,
+    port: u16,
+    has_route_domain: bool,
+    family: u8,
+    ip_bytes: [u8; 16],
+}
+
+impl Endpoint {
+    fn parse(source: &str) -> Result<Self, Box<dyn std::error::Error>> {
+        let value = Destination::parse(source)?;
+        let mut ip_bytes = [0; 16];
+        let (address, family, scoped_domain) = match value.address {
+            Address::Ip(ip) => {
+                let family = match ip.addr {
+                    IpAddr::V4(addr) => {
+                        ip_bytes[..4].copy_from_slice(&addr.octets());
+                        4
+                    }
+                    IpAddr::V6(addr) => {
+                        ip_bytes = addr.octets();
+                        6
+                    }
+                };
+                (ip.addr.to_string(), family, ip.route_domain)
+            }
+            Address::Fqdn(name) => (name.to_string(), 0, None),
+        };
+        let route_domain = value.route_domain.map(|domain| domain.id).or(scoped_domain);
+        let address = CString::new(address)?;
+        let folder = value
+            .folder
+            .map(|folder| CString::new(folder.to_string()))
+            .transpose()?;
+        let port_spelling = (!value.port.spelling.is_empty())
+            .then(|| CString::new(value.port.spelling))
+            .transpose()?;
+        Ok(Self {
+            address: address.into_raw(),
+            folder: folder.map_or(ptr::null_mut(), CString::into_raw),
+            port_spelling: port_spelling.map_or(ptr::null_mut(), CString::into_raw),
+            route_domain: route_domain.unwrap_or_default(),
+            port: value.port.port,
+            has_route_domain: route_domain.is_some(),
+            family,
+            ip_bytes,
+        })
+    }
+}
+
+/// # Safety
+/// Non-null input must be a readable C string. Non-null error must be writable and may
+/// not alias input. Release a returned endpoint or error using the paired destructor.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_endpoint_parse(
+    source: *const c_char,
+    error: *mut *mut c_char,
+) -> *mut Endpoint {
+    let result = std::panic::catch_unwind(|| {
+        if source.is_null() {
+            return Err("missing endpoint".into());
+        }
+        let source = unsafe { CStr::from_ptr(source) }.to_str()?;
+        Endpoint::parse(source)
+    });
+    let (endpoint, message) = match result {
+        Ok(Ok(endpoint)) => (Box::into_raw(Box::new(endpoint)), None),
+        Ok(Err(error)) => (ptr::null_mut(), Some(error.to_string())),
+        Err(_) => (ptr::null_mut(), Some("endpoint parser failed".to_owned())),
+    };
+    if !error.is_null() {
+        let message = message.and_then(|message| CString::new(message).ok());
+        unsafe { *error = message.map_or(ptr::null_mut(), CString::into_raw) };
+    }
+    endpoint
+}
+
+/// # Safety
+/// Endpoint must be null or a live pointer returned by this library's parser.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_endpoint_free(endpoint: *const Endpoint) {
+    if !endpoint.is_null() {
+        let endpoint = unsafe { Box::from_raw(endpoint.cast_mut()) };
+        for field in [endpoint.address, endpoint.folder, endpoint.port_spelling] {
+            unsafe { bigip_parse_error_free(field) };
+        }
+    }
+}
+
+/// # Safety
+/// Error must be null or a live error pointer returned by this library.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_parse_error_free(error: *mut c_char) {
+    if !error.is_null() {
+        drop(unsafe { CString::from_raw(error) });
+    }
+}
