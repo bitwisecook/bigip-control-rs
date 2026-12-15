@@ -173,7 +173,7 @@ The execution wire version, checkpoint schema, binding protocol, module packs an
 - Cargo metadata shows an acyclic crate graph. A minimal orchestrator build pulls in no network client, broker, Kubernetes SDK, Tcl compiler or database engine. A REST-only program builds without SSH. Browser code uses only portable dependencies.
 - One application document describes a service using LTM, GTM, APM, AFM and Advanced WAF. Removing any module's components leaves a valid document. Adding a module needs a pack and no change to `model` or `orchestrator`.
 - An access policy, LTM policy, PEM policy, iRule and data group each survive a read, conversion and render with no difference or loss. Unknown content is reported and kept.
-- Reading an object from a newer BIG-IP version preserves fields, profile types and policy actions that the pack doesn't know. A pack update alone makes them manageable.
+- Reading an object from a newer BIG-IP version preserves fields, profile types and policy actions that the pack doesn't know. Report [observable, understood and manageable coverage](shared-catalogue.md#coverage-by-operation) separately. A pack update can expose a field for management only where the adapter already has the required qualification.
 - The [naming and adoption scenarios](naming.md#acceptance-scenarios) pass. An estate can be adopted and then changed without renaming an object.
 - A naming rule, composite kind, process extension and module pack can each be supplied from outside this repository.
 - SSH and HTTPS loopbacks yield identical topology projections for every tmsh component a pack declares. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.

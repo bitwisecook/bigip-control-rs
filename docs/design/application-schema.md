@@ -362,7 +362,7 @@ The core has no list of modules, kinds, profiles, protocols or policy actions. A
 
 | What changes | How it is handled |
 |---|---|
-| New field on a known kind | Read, preserved and listed as unmodelled straight away. Managed after a minor pack release. |
+| New field on a known kind | Read, preserved and listed as unmodelled straight away. A minor pack release can describe it. Management requires [operation-specific evidence](shared-catalogue.md#coverage-by-operation). |
 | New profile or monitor type | Recognised through its [family](#kind-families). Can be borrowed and attached at once, and managed after that kind is qualified. |
 | New protocol | Protocols are open names. A listener is valid if the target advertises the protocol and the profiles it needs. |
 | New policy condition, action or agent | A new alternative in a choice. When read, an unknown alternative is kept exactly as found. It cannot be written until the pack supports it. |

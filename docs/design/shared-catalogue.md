@@ -59,6 +59,18 @@ One object can appear under several tmsh paths. `net vlan` and `net fdb vlan` sh
 
 Every item has one ID, such as `ltm/virtual#default-pool`. Errors, manuals, tests and coverage all use it. The same field name is used in application documents and wrappers. Each language changes only its case, as in `default_pool`, `defaultPool` or `DefaultPool`.
 
+### Coverage by operation
+
+Report three measures separately in `describe`, the generated reference and CI. Key evidence by catalogue ID, pack version, BIG-IP build and, where applicable, driver and operation. Include the evidence source, limitations and any missing checks. Count only the scope proved by the evidence.
+
+| Measure | Evidence | Example |
+|---|---|---|
+| Observable | The reader identifies the object and preserves the value, including unfamiliar content. | An archive reader preserves a new pool setting as raw text. |
+| Understood | Reviewed types, references, defaults and comparison rules pass semantic tests. | The pack recognises a member ratio and normalises its numeric representation. |
+| Manageable | A specific adapter and target support the change, concurrency protection, verification and qualified inverse. | Updating one member ratio is qualified. Removing a member remains unqualified. |
+
+A route, generated class or successful read alone proves no write support. Mark untested combinations unknown. An understood field may still be unavailable through a given driver. Report an irreversible operation separately with its required approval. The worker always [rechecks capabilities](workspace.md#registration-and-capability-selection) for the actual target before execution.
+
 ### Public and private packs
 
 Some reference data belongs to F5. It is never published in this repository, and neither is anything generated from it.
@@ -188,7 +200,7 @@ view.ltm.virtuals["/Common/checkout"].default_pool.members[0].destination.ip
 
 - A **view** is an immutable set of objects with their revisions. Following links inside it does no input or output. Go needs no `context`, and JavaScript needs no `await`.
 - `load` fetches related objects in groups and reports any that changed during the read. Every configuration object carries a `generation` number from one counter for the whole device. Read the numbers again after loading. A new number, or an added or missing object, means that part must be read again. WAF policies have no such number, so compare their version and last update time.
-- An archive is a complete view.
+- An archive is an immutable view with explicit coverage. Only treat a scope as complete when the archive and reader cover all required kinds and references in that scope.
 - Python, Ruby and Tcl also offer a live view, which reads each missing object when it is first used.
 - Objects in a view are read-only. [Make changes](#making-changes) with a spec.
 
@@ -310,6 +322,7 @@ Items 1 and 2 belong to the first step of the [workspace plan](workspace.md#orde
 
 ## Checks
 
+- **Coverage.** A new unreviewed field can appear in observations without gaining typed links or write support. Qualifying one update on one build changes only that operation's coverage. Verify that a different driver, delete operation or untested build remains unqualified.
 - **Same result everywhere.** One file lists paths and expected values for a sample estate. Every wrapper must return the same value for each path, using its own types.
 - **Native types.** Each wrapper passes an address to its own standard library. Examples are an `ipaddress` network in Python, `::ip::prefix` in Tcl and `netip.Prefix.Contains` in Go.
 - **Type checking.** Every example in these pages compiles or passes a strict type checker as written. A second set of examples must be rejected, including a link to the wrong kind, a misspelt field and an ignored error in Go.
@@ -321,4 +334,4 @@ Items 1 and 2 belong to the first step of the [workspace plan](workspace.md#orde
 
 ## Open decision
 
-The object registry in `tcl-lsp` has the fullest descriptions and limits, and is licensed under the AGPL. This repository uses the MIT licence. Before copying that data into a pack, either relicense it or keep the affected packs separate under the AGPL.
+The `tcl-lsp` registry uses the AGPL and this repository uses the MIT licence. Keep registry imports outside the public build while the choice between separate distribution and relicensing remains open. Record provenance and approved distribution scope for each source before generation. Public generation must fail if an input lacks that review or includes restricted material. The public build and its tests must work independently.
