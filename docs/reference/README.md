@@ -26,3 +26,9 @@ vendor website. The full vendor definitions remain linked from the pages.
 The strict `make coverage-goal` check reports gaps against the compiled
 Rust API, indexed REST methods and tmsh topics, and the archive
 projections. Catalogue entries alone do not count as callable coverage.
+
+Run `python3 scripts/dev/audit-catalogue-inputs.py /path/to/local/inventories`
+to check the published routes against local advertised, documented and
+template TSV inventories. Concrete advertised paths can match a
+parameterised catalogue route. The command reports unspecified methods
+separately, fails if known entries are missing, and prints aggregate counts.
