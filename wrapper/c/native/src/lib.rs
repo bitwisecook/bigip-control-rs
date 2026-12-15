@@ -4,6 +4,7 @@
 mod application;
 mod archive;
 mod connections;
+mod fixture;
 mod profile;
 mod rest;
 mod session;
@@ -13,10 +14,31 @@ use std::net::IpAddr;
 use std::ptr;
 use tcl_bigip::value::{Address, Destination};
 
+#[derive(Default)]
 #[repr(C)]
 pub struct Bytes {
     data: *const u8,
     length: usize,
+}
+
+impl Bytes {
+    unsafe fn readable(&self) -> archive::Result<&[u8]> {
+        if self.length == 0 {
+            return Ok(&[]);
+        }
+        if self.data.is_null() || self.length > isize::MAX as usize {
+            return Err("invalid byte buffer".into());
+        }
+        Ok(unsafe { std::slice::from_raw_parts(self.data, self.length) })
+    }
+}
+
+unsafe fn write_view<T>(output: *mut T, value: T) -> bool {
+    if output.is_null() {
+        return false;
+    }
+    unsafe { output.write(value) };
+    true
 }
 
 impl From<&[u8]> for Bytes {

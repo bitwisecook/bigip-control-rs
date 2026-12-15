@@ -766,6 +766,46 @@ site_diagram = ["wrapper/examples/wasm-canary.svg"]
 
 [[proof]]
 language = "c"
+items = ["operation:estate_check_fixture"]
+symbol = "bigip_fixture_preflight"
+manual = "c-family-api/bigip_8h.html#fixture_preflight_c"
+example = "wrapper/examples/c_estate.c"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/c-estate.svg"]
+
+[[proof]]
+language = "c"
+items = ["operation:estate_rehearse"]
+symbol = "bigip_fixture_rehearse"
+manual = "c-family-api/bigip_8h.html#fixture_rehearse_c"
+example = "wrapper/examples/c_estate.c"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/c-estate.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_check_fixture"]
+symbol = "bigip::fixture_preflight"
+manual = "c-family-api/namespacebigip.html#fixture_preflight_cpp"
+example = "wrapper/examples/cpp_estate.cpp"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/cpp-estate.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_rehearse"]
+symbol = "bigip::fixture_rehearse"
+manual = "c-family-api/namespacebigip.html#fixture_rehearse_cpp"
+example = "wrapper/examples/cpp_estate.cpp"
+test = "scripts/dev/test_native_estate.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/cpp-estate.svg"]
+
+[[proof]]
+language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"
 manual = "c-family-api/c_endpoint_example.html"

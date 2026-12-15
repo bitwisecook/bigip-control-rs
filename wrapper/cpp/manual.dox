@@ -268,3 +268,22 @@
  * @endhtmlonly
  * @include cpp_rollout.cpp
  */
+
+/**
+ * @page cpp_estate_example Rehearse an estate transaction in C++
+ *
+ * Extract the C/C++ SDK. Save the program below as estate.cpp
+ * and supply the checkout-rehearsal.json fixture.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude estate.cpp lib/libbigip-control.a -lpthread -ldl -lm -o estate
+ * ./estate /path/to/checkout-rehearsal.json
+ * @endcode
+ *
+ * To rehearse rollback, copy the fixture and set its reject field to its
+ * manifest.publication identity. The fixture refuses DNS publication and
+ * the coordinator restores the earlier changes in reverse order.
+ * @htmlonly
+ * <img src="../wrapper/examples/cpp-estate.svg" alt="C++ rehearses LTM changes and compensates them when DNS publication is refused.">
+ * @endhtmlonly
+ * @include cpp_estate.cpp
+ */

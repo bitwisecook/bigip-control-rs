@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: MIT
+
+#include "c/bigip.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+static void check(bool success, const char *reason) {
+    if (!success) {
+        fprintf(stderr, "%s\n", reason);
+        exit(EXIT_FAILURE);
+    }
+}
+
+static uint8_t *read_document(const char *path, size_t *size) {
+    FILE *source = fopen(path, "rb");
+    check(source != NULL, "cannot open fixture");
+    check(fseek(source, 0, SEEK_END) == 0, "cannot size fixture");
+    const long length = ftell(source);
+    check(length > 0 && (uintmax_t)length <= SIZE_MAX, "invalid fixture size");
+    rewind(source);
+    *size = (size_t)length;
+    uint8_t *document = malloc(*size);
+    check(document != NULL, "cannot allocate fixture");
+    check(fread(document, 1, *size, source) == *size, "cannot read fixture");
+    fclose(source);
+    return document;
+}
+
+static void text(bigip_bytes value) {
+    if (value.length != 0) fwrite(value.data, 1, value.length, stdout);
+}
+
+static void object(bigip_plan_object id) {
+    text(id.authority);
+    fputc(' ', stdout);
+    text(id.name);
+}
+
+static void fail(char *error) {
+    fprintf(stderr, "%s\n", error ? error : "cannot run fixture");
+    bigip_parse_error_free(error);
+    exit(EXIT_FAILURE);
+}
+
+int main(int argc, char **argv) {
+    check(argc == 2, "usage: c_estate CHECKOUT_FIXTURE.json");
+    size_t size;
+    uint8_t *data = read_document(argv[1], &size);
+    bigip_bytes document = {data, size};
+    char *error = NULL;
+    const bigip_fixture_check *preflight = bigip_fixture_preflight(document, &error);
+    if (!preflight) fail(error);
+    size_t count;
+    check(bigip_fixture_blocker_count(preflight, &count), "cannot read fixture preflight");
+    printf("blockers %zu\n", count);
+    for (size_t index = 0; index < count; ++index) {
+        bigip_fixture_blocker blocker;
+        check(bigip_fixture_blocker_at(preflight, index, &blocker), "cannot read fixture blocker");
+        fputs("blocker ", stdout);
+        if (blocker.has_object) {
+            object(blocker.object);
+            fputc(' ', stdout);
+        }
+        text(blocker.reason);
+        fputc('\n', stdout);
+    }
+    bigip_fixture_check_free(preflight);
+    if (count != 0) {
+        free(data);
+        return EXIT_SUCCESS;
+    }
+
+    const bigip_fixture_outcome *outcome = bigip_fixture_rehearse(document, &error);
+    free(data);
+    if (!outcome) fail(error);
+    bigip_fixture_info info;
+    check(bigip_fixture_outcome_info(outcome, &info), "cannot read fixture outcome");
+    const char *modes[] = {"invalid", "apply", "rollback", "complete", "rolled_back"};
+    printf("mode %s\n", modes[info.mode]);
+    if (info.failure.length != 0) {
+        fputs("failure ", stdout);
+        text(info.failure);
+        fputc('\n', stdout);
+    }
+    for (size_t index = 0; index < info.write_count; ++index) {
+        bigip_fixture_receipt write;
+        check(bigip_fixture_write_at(outcome, index, &write), "cannot read write receipt");
+        printf("%s ", write.restoring ? "restore" : "apply");
+        object(write.object);
+        printf(" %s\n", write.applied ? "accepted" : "rejected");
+    }
+    for (size_t index = 0; index < info.pending_count; ++index) {
+        bigip_plan_object pending;
+        check(bigip_fixture_pending_at(outcome, index, &pending), "cannot read pending object");
+        fputs("pending ", stdout);
+        object(pending);
+        fputc('\n', stdout);
+    }
+    for (size_t index = 0; index < info.observation_count; ++index) {
+        bigip_fixture_observation observation;
+        check(bigip_fixture_observation_at(outcome, index, &observation), "cannot read final observation");
+        printf("observed %u ", (unsigned)observation.state);
+        object(observation.object);
+        if (observation.configuration_json.length) {
+            fputs(" configuration ", stdout);
+            text(observation.configuration_json);
+        }
+        fputc('\n', stdout);
+    }
+    bigip_fixture_outcome_free(outcome);
+    return EXIT_SUCCESS;
+}

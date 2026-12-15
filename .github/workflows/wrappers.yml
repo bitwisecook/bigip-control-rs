@@ -182,6 +182,13 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_rollout.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-rollout"
           python scripts/dev/test_native_rollout.py -- "$RUNNER_TEMP/c-rollout"
           python scripts/dev/test_native_rollout.py -- "$RUNNER_TEMP/cpp-rollout"
+      - name: Check native C and C++ estate rehearsals
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_estate.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-estate"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_estate.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-estate"
+          python scripts/dev/test_native_estate.py -- "$RUNNER_TEMP/c-estate"
+          python scripts/dev/test_native_estate.py -- "$RUNNER_TEMP/cpp-estate"
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

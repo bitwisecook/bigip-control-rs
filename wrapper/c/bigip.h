@@ -454,6 +454,91 @@ typedef uint32_t bigip_read_status;
 enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
        BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
 
+/** Owned result of fixture preflight. */
+typedef struct bigip_fixture_check bigip_fixture_check;
+/** Owned result of an isolated fixture transaction. */
+typedef struct bigip_fixture_outcome bigip_fixture_outcome;
+
+/** A failed qualification and its optional object identity. */
+typedef struct {
+    bigip_plan_object object; /**< Affected object when has_object is true. */
+    bool has_object; /**< True when the diagnostic identifies an object. */
+    bigip_bytes reason; /**< UTF-8 diagnostic. */
+} bigip_fixture_blocker;
+
+/** Transaction state after rehearsal. */
+typedef uint32_t bigip_fixture_mode;
+enum { BIGIP_FIXTURE_APPLY = 1, BIGIP_FIXTURE_ROLLBACK, BIGIP_FIXTURE_COMPLETE, BIGIP_FIXTURE_ROLLED_BACK };
+
+/** Transaction mode, diagnostic and counts of retained records. */
+typedef struct {
+    bigip_fixture_mode mode; /**< Current transaction phase. */
+    bigip_bytes failure; /**< Failure diagnostic, empty after a successful operation. */
+    size_t write_count; /**< Number of attempted writes. */
+    size_t pending_count; /**< Number of unresolved compensation operations. */
+    size_t observation_count; /**< Number of final observations retained. */
+} bigip_fixture_info;
+
+/** A write attempt in forward or compensation order. */
+typedef struct {
+    bigip_plan_object object; /**< Object targeted by the write. */
+    bool restoring; /**< True for a compensation attempt. */
+    bool applied; /**< True when the fixture accepted the change. */
+} bigip_fixture_receipt;
+
+/** Final state of one object in the fixture. */
+typedef struct {
+    bigip_plan_object object; /**< Identity associated with the observation. */
+    bigip_read_status state; /**< Availability of the observed configuration. */
+    bigip_bytes revision; /**< Revision when available, otherwise empty. */
+    bigip_bytes owner; /**< Recorded owner when has_owner is true. */
+    bool has_owner; /**< True when the observation carries an owner. */
+    bool restorable; /**< True for a configuration that can be restored. */
+    bigip_bytes configuration_json; /**< Kind-specific configuration for a present object. */
+} bigip_fixture_observation;
+
+/**
+ * @anchor fixture_preflight_c
+ * Check the proposed fixture changes and inverses without applying them.
+ * Returns an owned check, including any blockers, or NULL for an invalid document.
+ * Release the check with bigip_fixture_check_free() and an error with bigip_parse_error_free().
+ * See @ref c_estate_example for a complete program.
+ */
+const bigip_fixture_check *bigip_fixture_preflight(bigip_bytes document, char **error);
+
+/** Release an owned preflight result and invalidate its borrowed text. NULL is accepted. */
+void bigip_fixture_check_free(const bigip_fixture_check *check);
+
+/** Read the blocker count. A count of zero means preflight is ready. */
+bool bigip_fixture_blocker_count(const bigip_fixture_check *check, size_t *output);
+
+/** Read one blocker by zero-based index. Its text is borrowed from the check. */
+bool bigip_fixture_blocker_at(const bigip_fixture_check *check, size_t index, bigip_fixture_blocker *output);
+
+/**
+ * @anchor fixture_rehearse_c
+ * Rehearse a deployment over isolated observations, including compensation on failure.
+ * Returns an owned outcome or NULL on invalid input or preflight failure.
+ * Release the outcome with bigip_fixture_outcome_free() and an error with bigip_parse_error_free().
+ * See @ref c_estate_example for a complete program.
+ */
+const bigip_fixture_outcome *bigip_fixture_rehearse(bigip_bytes document, char **error);
+
+/** Release an owned fixture outcome and invalidate its borrowed text. NULL is accepted. */
+void bigip_fixture_outcome_free(const bigip_fixture_outcome *outcome);
+
+/** Read the outcome and the counts used to iterate its receipts, pending objects and observations. */
+bool bigip_fixture_outcome_info(const bigip_fixture_outcome *outcome, bigip_fixture_info *output);
+
+/** Read a write receipt by zero-based index. Text is borrowed from the outcome. */
+bool bigip_fixture_write_at(const bigip_fixture_outcome *outcome, size_t index, bigip_fixture_receipt *output);
+
+/** Read an unresolved compensation target by zero-based index. Text is borrowed from the outcome. */
+bool bigip_fixture_pending_at(const bigip_fixture_outcome *outcome, size_t index, bigip_plan_object *output);
+
+/** Read a final observation by zero-based index. Text is borrowed from the outcome. */
+bool bigip_fixture_observation_at(const bigip_fixture_outcome *outcome, size_t index, bigip_fixture_observation *output);
+
 /** Owned virtual-server configuration observation. */
 typedef struct bigip_virtual_read bigip_virtual_read;
 

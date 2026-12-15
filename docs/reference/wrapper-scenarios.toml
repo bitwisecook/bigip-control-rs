@@ -39,6 +39,13 @@ image = "wrapper/examples/ruby-estate.svg"
 caption = "Browser · BrowserEstate.check, deploy and rehearse"
 image = "wrapper/examples/wasm-estate.svg"
 
+[checkout.examples.c]
+caption = "C · bigip_fixture_preflight, bigip_fixture_rehearse and write receipts"
+image = "wrapper/examples/c-estate.svg"
+[checkout.examples.cpp]
+caption = "C++ · bigip::fixture_preflight, bigip::fixture_rehearse and FixtureOutcome"
+image = "wrapper/examples/cpp-estate.svg"
+
 [checkout_canary]
 topology = "examples/checkout-two-site-release.json"
 manifest_key = "topology"

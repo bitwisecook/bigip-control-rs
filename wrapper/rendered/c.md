@@ -120,6 +120,16 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 <!-- example: source wrapper/examples/c_virtual_configuration.c -->
 
+## Rehearse an estate transaction
+
+![C rehearses LTM changes and compensation if DNS publication fails.](../examples/c-estate.svg)
+
+[Build and run the complete program](../../c-family-api/c_estate_example.html)
+with the checkout estate fixture. It prints preflight blockers, write
+receipts, final observations and any compensation still pending.
+
+<!-- example: source wrapper/examples/c_estate.c -->
+
 ## Plan a two-site canary
 
 ![C plans an east canary before promotion at both sites.](../examples/c-canary.svg)

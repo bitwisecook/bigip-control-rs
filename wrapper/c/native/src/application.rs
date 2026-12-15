@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use std::{ffi::c_char, panic::catch_unwind, slice};
+use std::{ffi::c_char, panic::catch_unwind};
 
 use tcl_bigip_rest::{
     application::Release,
@@ -8,7 +8,7 @@ use tcl_bigip_rest::{
     lifecycle::{Kind, ObjectId},
 };
 
-use crate::{Bytes, boxed_reply};
+use crate::{Bytes, boxed_reply, write_view};
 
 pub struct ReleasePlan {
     application: String,
@@ -74,11 +74,10 @@ pub unsafe extern "C" fn bigip_plan_release(
     error: *mut *mut c_char,
 ) -> *mut ReleasePlan {
     let result = catch_unwind(|| {
-        if document.data.is_null() || document.length == 0 || document.length > isize::MAX as usize
-        {
+        let source = unsafe { document.readable() }?;
+        if source.is_empty() {
             return Err("expected a nonempty release document".into());
         }
-        let source = unsafe { slice::from_raw_parts(document.data, document.length) };
         ReleasePlan::parse(source)
     });
     unsafe { boxed_reply(result, "release planner failed", error) }
@@ -110,6 +109,7 @@ pub struct StageInfo {
     step_count: usize,
 }
 
+#[derive(Default)]
 #[repr(C)]
 pub struct PlanObject {
     authority: Bytes,
@@ -169,14 +169,6 @@ pub struct StepInfo {
     object: PlanObject,
     activation: bool,
     requires_count: usize,
-}
-
-unsafe fn write_view<T>(output: *mut T, value: T) -> bool {
-    if output.is_null() {
-        return false;
-    }
-    unsafe { output.write(value) };
-    true
 }
 
 /// # Safety
