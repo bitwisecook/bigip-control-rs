@@ -3,30 +3,33 @@
 import init, { ArchiveReader, invoke } from "@tcl-lsp/bigip-wasm";
 import { createBrowserClient } from "@tcl-lsp/bigip-wasm/browser";
 
-export async function readVirtualServer(file, format, path = "/Tenant/App/checkout") {
+export async function readTopology(file, format, folder = "/Tenant/App") {
   await init();
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const reader = new ArchiveReader(bytes, format);
+  const reader = new ArchiveReader(new Uint8Array(await file.arrayBuffer()), format);
   try {
     const snapshot = createBrowserClient(invoke).archive(reader);
-    const virtual = snapshot.virtualServer(path).readConfiguration();
+    const virtual = snapshot.virtualServer(`${folder}/checkout`).readConfiguration();
     const pool = virtual.pool;
     const configuration = pool?.readConfiguration();
+    const wideIp = snapshot.wideIp(`${folder}/checkout.example.test`);
     return {
-      destination: virtual.destination.toString(),
-      pool: pool?.path.toString() ?? null,
+      destination: String(virtual.destination),
+      pool: pool ? String(pool.path) : null,
+      memberNames: pool ? pool.observe("members").observation.value?.members ?? null : [],
       members: configuration?.members.map(member => ({
-        name: member.name,
-        endpoint: member.endpoint?.toString() ?? null,
+        name: member.name, endpoint: member.endpoint?.toString() ?? null,
       })) ?? [],
-      revision: virtual.revision,
-      poolRevision: configuration?.revision ?? null,
       monitorPolicy: configuration?.monitorPolicy ?? null,
-      monitors: configuration?.monitorPolicy.monitors.map(path => ({
-        path: String(path),
-        timing: snapshot.monitor(path).readTiming(),
+      monitors: pool?.monitors.map(monitor => ({
+        path: String(monitor.path), type: monitor.type, ...monitor.readTiming(),
       })) ?? [],
-      rules: virtual.rules.map(rule => rule.path.toString()),
+      rules: virtual.rules.map(rule => ({ path: String(rule.path), source: rule.source })),
+      dns: {
+        recordType: wideIp.recordType,
+        pools: wideIp.pools.map(pool => ({
+          path: String(pool.path), recordType: pool.recordType, members: pool.memberNames,
+        })),
+      },
     };
   } finally {
     reader.free();

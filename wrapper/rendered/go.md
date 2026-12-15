@@ -1,5 +1,7 @@
 # BIG-IP Go binding
 
+[Read-only archive drivers](go-reference/archive/index.html)
+
 [Go package reference](../go/doc.go)
 
 Bind an authority to a driver with `client.Adaptor`. The virtual server's

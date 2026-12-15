@@ -1,5 +1,7 @@
 # BIG-IP Rust bindings
 
+[Read-only archive drivers](rust-reference/archive/index.html)
+
 [API and driver coverage](coverage.md)
 
 [Manual index](../README.md) · [Stack manual](../layers/README.md) · [Crate source](../../rust/tcl-bigip-rest/src/lib.rs)

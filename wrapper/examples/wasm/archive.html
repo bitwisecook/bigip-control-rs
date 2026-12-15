@@ -1,0 +1,25 @@
+<!doctype html>
+<label>Archive <input id="snapshot" type="file"></label>
+<label>Format
+  <select id="format">
+    <option value="scf">SCF</option>
+    <option value="ucs">UCS</option>
+    <option value="qkview">QKView</option>
+  </select>
+</label>
+<pre id="result"></pre>
+<script type="module">
+  import { readTopology } from "./archive.mjs";
+  const input = document.querySelector("#snapshot");
+  const format = document.querySelector("#format");
+  const result = document.querySelector("#result");
+  input.addEventListener("change", async () => {
+    if (!input.files.length) return;
+    try {
+      const fields = await readTopology(input.files[0], format.value);
+      result.textContent = JSON.stringify(fields, null, 2);
+    } catch (error) {
+      result.textContent = error.message;
+    }
+  });
+</script>

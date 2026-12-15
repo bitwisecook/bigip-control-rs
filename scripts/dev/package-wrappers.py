@@ -303,8 +303,10 @@ if (endpoint.routeDomain !== 0 || endpoint.port !== 0 || endpoint.folder.path !=
 }}
 console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
+        archive_example = installed / "package/archive-example.mjs"
+        shutil.copy(WRAPPER / "examples/wasm/archive.mjs", archive_example)
         run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "node",
-            WRAPPER / "wasm/test/archive.mjs", entry, browser, env=env)
+            WRAPPER / "wasm/test/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         run("node", WRAPPER / "wasm/test/rest-target.mjs", entry, browser,
             ROOT / "rust/tcl-bigip-rest/data/v21-routes.json", env=env)
         run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "node",

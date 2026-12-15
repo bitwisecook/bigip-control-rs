@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const [moduleUrl, browserUrl, format, path] = process.argv.slice(2);
+const [moduleUrl, browserUrl, exampleUrl, format, path] = process.argv.slice(2);
 const { initSync, invoke, ArchiveReader } = await import(moduleUrl);
 const { createBrowserClient } = await import(browserUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
@@ -23,6 +23,18 @@ assert.equal("tmsh" in client, false);
 assert.throws(() => client.estate({}, { drivers: {} }), /offline fixture/);
 
 const bytes = readFileSync(path);
+const { readTopology } = await import(exampleUrl);
+const topology = await readTopology(new Blob([bytes]), format);
+assert.equal(topology.destination, "/Tenant/App/[2001:db8::10%0]:443");
+assert.equal(topology.pool, "/Tenant/App/backend");
+assert.deepEqual(topology.memberNames, ["/Tenant/App/192.0.2.21:8443"]);
+assert.equal(topology.members[0].endpoint, "/Tenant/App/192.0.2.21:8443");
+assert.equal(topology.monitorPolicy.mode, "all_of");
+assert.equal(topology.monitors[0].interval, 5);
+assert.match(topology.rules[0].source, /archive fixture/);
+assert.deepEqual(topology.dns, {
+  recordType: "A", pools: [{ path: "/Tenant/App/dns", recordType: "A", members: ["/Tenant/App/edge:checkout"] }],
+});
 const reader = new ArchiveReader(bytes, format);
 bytes.fill(0);
 try {

@@ -1,5 +1,7 @@
 # BIG-IP browser WebAssembly
 
+[Read-only archive drivers](../rendered/wasm-reference/archive/index.html)
+
 [API and driver coverage](../rendered/coverage.md)
 
 Build the offline API with the Rust Wasm target and matching wasm-bindgen CLI.
@@ -102,33 +104,7 @@ JavaScript's exact integer range.
 Save the module as `archive.mjs` and use this page as the bundler's entry point.
 The shipped `archive-objects.scf` example uses `/Tenant/App/checkout`.
 
-```html
-<!doctype html>
-<label>Archive <input id="snapshot" type="file"></label>
-<label>Format
-  <select id="format">
-    <option value="scf">SCF</option>
-    <option value="ucs">UCS</option>
-    <option value="qkview">QKView</option>
-  </select>
-</label>
-<pre id="result"></pre>
-<script type="module">
-  import { readVirtualServer } from "./archive.mjs";
-  const input = document.querySelector("#snapshot");
-  const format = document.querySelector("#format");
-  const result = document.querySelector("#result");
-  input.addEventListener("change", async () => {
-    if (!input.files.length) return;
-    try {
-      const fields = await readVirtualServer(input.files[0], format.value);
-      result.textContent = JSON.stringify(fields, null, 2);
-    } catch (error) {
-      result.textContent = error.message;
-    }
-  });
-</script>
-```
+<!-- example: source wrapper/examples/wasm/archive.html -->
 
 ## API reference
 

@@ -45,6 +45,23 @@ class CoverageTest(unittest.TestCase):
                 "rest_https_transport": {}, "rest_https_matrix": {},
             }
 
+    def test_archive_proof_requires_its_field_page(self):
+        item = "archive:ucs:pool.members"
+        manual = "wrapper/rendered/wasm-reference/archive/ucs/pool/members.html"
+        settings = {"languages": {"wasm": "browser"}, "proof": [dict(PROOF, items=[item])]}
+        with tempfile.TemporaryDirectory() as work, patch.object(
+            coverage, "inventory", return_value={item: {"family": "Archive"}}
+        ):
+            site = Path(work)
+            (site / "api.html").write_text('<h2 id="availability">Availability</h2>')
+            with self.assertRaisesRegex(ValueError, "archive/ucs/pool/members.html"):
+                coverage.audit({"format_version": 1}, settings, site)
+            page = site / manual
+            page.parent.mkdir(parents=True)
+            page.write_text('<h3 id="wasm">JavaScript</h3>')
+            report = coverage.audit({"format_version": 1}, settings, site)
+            self.assertEqual(report["covered"]["wasm"][item]["manual"], f"{manual}#wasm")
+
     def test_driver_family_is_documented_but_gaps_still_fail(self):
         report = self.audit([UNAVAILABLE])
         self.assertEqual(report["summary"]["wasm"]["iControl REST"],

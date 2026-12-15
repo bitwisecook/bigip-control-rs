@@ -112,6 +112,13 @@ The gate fails while any item lacks either record. Catalogue-only entries
 remain gaps unless backed by an explicit record. The inventory table reports
 covered, unavailable and unrecorded items for each language and API family.
 
+## Read-only archive references
+
+Each language manual indexes SCF, UCS and QKView and links to every
+covered field. The examples open a saved snapshot, follow links between
+objects and show the values the driver can establish. The coverage audit
+checks that the individual archive references render.
+
 ## Offline REST request targets
 
 The offline request-target fixtures check every v21 route template across the

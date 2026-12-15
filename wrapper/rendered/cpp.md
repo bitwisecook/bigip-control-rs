@@ -1,5 +1,7 @@
 # BIG-IP C++ binding
 
+[Read-only archive drivers](cpp-reference/archive/index.html)
+
 [Browse tmsh commands and topics](cpp-reference/tmsh/index.html).
 
 [API and driver coverage](coverage.md)

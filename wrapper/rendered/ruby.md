@@ -1,5 +1,7 @@
 # BIG-IP Ruby binding
 
+[Read-only archive drivers](ruby-reference/archive/index.html)
+
 [Browse tmsh commands and topics](ruby-reference/tmsh/index.html).
 
 [API and driver coverage](coverage.md)

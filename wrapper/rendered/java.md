@@ -1,5 +1,7 @@
 # BIG-IP Java binding
 
+[Read-only archive drivers](java-reference/archive/index.html)
+
 [Browse tmsh commands and topics](java-reference/tmsh/index.html).
 
 [API and driver coverage](coverage.md)

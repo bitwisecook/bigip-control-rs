@@ -178,7 +178,7 @@ public:
         if (!archive_) throw std::runtime_error(error ? error.get() : "Cannot open BIG-IP archive");
     }
 
-    /** Read managed fields of a qualified object. Results can outlive the archive. */
+    /** @anchor archive_read_cpp Read managed fields of a qualified object. Results can outlive the archive. */
     ArchiveRead read(ObjectKind kind, std::string_view name, std::initializer_list<std::string_view> fields) const {
         return ArchiveRead(detail::read_projection(name, fields, [this, kind](const auto *path,
             const auto *keys, auto count, char **error) {

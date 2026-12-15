@@ -25,6 +25,7 @@ import native_wrapper_docs
 import render_rest_usage
 import wrapper_coverage
 import wrapper_scenarios
+import render_archive_reference
 import render_tcl_reference
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -50,7 +51,7 @@ MANUALS = {
                    "wrapper/js/management.mjs"),
     "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript", "wrapper/rendered/typescript-reference", "wrapper/js/index.mjs",
                    "wrapper/js/management.mjs", "wrapper/js/index.d.mts", "wrapper/js/management.d.mts"),
-    "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
+    "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm", "wrapper/rendered/wasm-reference"),
 }
 EXAMPLE_FILES = {
     "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/BigipRest.java", "wrapper/examples/BigipInspectRest.java", "wrapper/examples/BigipRestTarget.java",
@@ -80,7 +81,7 @@ EXAMPLE_FILES = {
              "wrapper/examples/ruby_monitor_timing.rb",
              "wrapper/examples/ruby_virtual_configuration.rb",
              "wrapper/examples/archive-objects.scf"),
-    "wasm": ("wrapper/examples/wasm/endpoint.mjs", "wrapper/examples/wasm/archive.mjs",
+    "wasm": ("wrapper/examples/wasm/endpoint.mjs", "wrapper/examples/wasm/archive.mjs", "wrapper/examples/wasm/archive.html",
              "wrapper/examples/wasm/drivers.mjs", "wrapper/examples/wasm/rest-target.mjs",
              "wrapper/examples/wasm/timing.mjs", "wrapper/examples/rule-timing.json",
              "wrapper/examples/archive-objects.scf"),
@@ -163,7 +164,7 @@ td, th {{ border: 1px solid GrayText; padding: .35rem .65rem; text-align: left; 
 EXAMPLE = re.compile(r"^<!-- example: (source|rest|observe|tmsh) (\S+) -->$", re.MULTILINE)
 SOURCE_LANGUAGES = {
     ".c": "c", ".cpp": "cpp", ".go": "go", ".java": "java", ".mjs": "javascript",
-    ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust", ".tcl": "tcl",
+    ".html": "html", ".mts": "typescript", ".py": "python", ".rb": "ruby", ".rs": "rust", ".tcl": "tcl",
 }
 LINK = re.compile(r'\b(href|src)="([^"]+)"')
 
@@ -484,10 +485,11 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
            for language in ("Ruby", "JavaScript", "TypeScript", "C", "C++", "Java")},
     }
 
+    native_references[render_archive_reference.BROWSER] = (native_wrapper_docs.NATIVE["wasm"][0], extra_docs)
     verify_native_target = cache(check_reference_target)
 
     def render_reference(language):
-        location = out / f"wrapper/rendered/{render_rest_usage.reference_slug(language)}-reference"
+        location = out / f"wrapper/rendered/{render_archive_reference.language_slug(language)}-reference"
 
         def reference_page(path, title, body, api=None):
             dest = location / path
@@ -508,9 +510,18 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                                         css=relative(out / "style.css", dest.parent),
                                         home=relative(out / "index.html", dest.parent)))
 
-        return render_tcl_reference.render(ROOT, language, reference_page)
+        if language != render_archive_reference.BROWSER:
+            return render_tcl_reference.render(ROOT, language, reference_page)
+
+        def browser_page(path, title, body, parent, api=None):
+            reference_page(path, title,
+                           f'<p><a href="{parent}">Reference index</a></p><h1>{escape(title)}</h1>{body}', api)
+
+        render_archive_reference.render(ROOT, language, browser_page)
+        return sum(1 for _ in location.rglob("*.html"))
 
     reference_count = sum(render_reference(language) for language in render_tcl_reference.REST_REFERENCE_LANGUAGES)
+    reference_count += render_reference(render_archive_reference.BROWSER)
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 

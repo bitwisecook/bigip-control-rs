@@ -63,8 +63,10 @@ jobs:
         run: |
           cargo build --locked -p tcl-bigip-rest --example inspect_rest
           python scripts/dev/test_rest_manual.py "$CARGO_TARGET_DIR/debug/examples/inspect_rest"
-      - name: Check tmsh topic manuals
-        run: python scripts/dev/test_tmsh_manual.py
+      - name: Check generated archive and tmsh manuals
+        run: |
+          python scripts/dev/test_tmsh_manual.py
+          python scripts/dev/test_archive_manual.py
       - name: Check managed REST pool members in Rust
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example pool_members

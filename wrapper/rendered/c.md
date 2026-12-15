@@ -1,5 +1,7 @@
 # BIG-IP C binding
 
+[Read-only archive drivers](c-reference/archive/index.html)
+
 [Browse tmsh commands and topics](c-reference/tmsh/index.html).
 
 [API and driver coverage](coverage.md)

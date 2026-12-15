@@ -1,5 +1,7 @@
 # BIG-IP TypeScript binding
 
+[Read-only archive drivers](../rendered/typescript-reference/archive/index.html)
+
 [Browse tmsh commands and topics](../rendered/typescript-reference/tmsh/index.html).
 
 [API and driver coverage](../rendered/coverage.md)

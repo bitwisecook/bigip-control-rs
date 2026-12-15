@@ -91,6 +91,7 @@ const bigip_archive *bigip_archive_open(const char *path, bigip_archive_format f
 void bigip_archive_free(const bigip_archive *archive);
 
 /**
+ * @anchor archive_read_c
  * Read managed fields of a partition-qualified object.
  * The object name and field names are UTF-8. A successful read with unknown
  * fields has no value or revision. Release a successful read with

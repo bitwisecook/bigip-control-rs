@@ -153,6 +153,12 @@ def check_manual(manual, site):
             raise ValueError(f"missing rendered reference: {manual}")
 
 
+def archive_manual(language, item):
+    _family, format_name, *fields = item.split(":")
+    field = fields[0].replace(".", "/") if fields else "index"
+    return f"wrapper/rendered/{language}-reference/archive/{format_name}/{field}.html#{language}"
+
+
 def audit_unavailable(items, covered, settings, site):
     families = {}
     for key, item in items.items():
@@ -240,9 +246,11 @@ def audit(rustdoc, settings, site=None):
                 raise ValueError(f"unknown inventory item: {item}")
             if item in covered[language]:
                 raise ValueError(f"duplicate {language} coverage: {item}")
-            covered[language][item] = {
-                key: value for key, value in record.items() if key not in {"language", "items", "group"}
-            }
+            proof = {key: value for key, value in record.items() if key not in {"language", "items", "group"}}
+            if items[item]["family"] == "Archive":
+                proof["manual"] = archive_manual(language, item)
+                check_manual(proof["manual"], site)
+            covered[language][item] = proof
     unavailable = audit_unavailable(items, covered, settings, site)
     return {
         "rustdoc_format": rustdoc["format_version"],

@@ -1,5 +1,7 @@
 # Node.js JavaScript binding
 
+[Read-only archive drivers](../rendered/javascript-reference/archive/index.html)
+
 [Browse tmsh commands and topics](../rendered/javascript-reference/tmsh/index.html).
 
 [API and driver coverage](../rendered/coverage.md)

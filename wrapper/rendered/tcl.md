@@ -1,5 +1,7 @@
 # BIG-IP Tcl binding
 
+[Read-only archive drivers](tcl-reference/archive/index.html)
+
 [Manual index](../README.md) · [API and driver coverage](coverage.md) · [TclOO reference](../tcl/bigip.man)
 
 Install the native Tcl package and Tcllib, then add the package directory

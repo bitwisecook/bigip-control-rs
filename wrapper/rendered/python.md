@@ -1,5 +1,7 @@
 # BIG-IP Python management guide
 
+[Read-only archive drivers](python-reference/archive/index.html)
+
 [Managed adaptor](python/adaptor.md) · [API and driver coverage](coverage.md) · [Preview and rehearse an estate](python/estate-deployment.md)
 
 [Manual index](../README.md) · [Source](../python/docs/index.rst)

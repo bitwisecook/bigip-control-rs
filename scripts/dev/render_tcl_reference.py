@@ -15,6 +15,7 @@ from textwrap import indent
 import tomllib
 from urllib.parse import urldefrag, urljoin
 
+import render_archive_reference as archive
 import render_rest_usage as usage
 from manual_examples import REST_ENV, example_block, go_client, go_program, python_driver, tcl_read
 
@@ -577,6 +578,7 @@ def render(root, language, write):
     sections = [
         ("rest/index.html", "iControl REST routes and their methods"),
         ("tmsh/index.html", "tmsh commands and topics"),
+        ("archive/index.html", "Read-only archive drivers"),
     ]
     if language in MANAGED_REFERENCE_LANGUAGES:
         sections.append(("objects/index.html", "Managed BIG-IP objects"))
@@ -588,6 +590,7 @@ def render(root, language, write):
     )
     render_rest(root, page, language)
     render_tmsh(root, page, language)
+    archive.render(root, language, page)
     if language in MANAGED_REFERENCE_LANGUAGES:
         render_objects(root, page, language)
     return count
