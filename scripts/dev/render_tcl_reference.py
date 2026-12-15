@@ -147,12 +147,12 @@ def read_programs(kind, fields, *, ssh):
     }
 
 
-def read_example(language, kind, fields, *, ssh):
+def read_example(language, kind, fields, *, ssh, anchor=None):
     programs = read_programs(kind, fields, ssh=ssh)
     inputs = REST_ENV
     if ssh:
         inputs += " Set BIGIP_KNOWN_HOSTS to your OpenSSH known-hosts file."
-    return f"<p>{inputs}</p>" + example_block(language, programs[language])
+    return f"<p>{inputs}</p>" + example_block(language, programs[language], anchor=anchor)
 
 
 def native_links(row):
@@ -195,7 +195,9 @@ def render_rest(root, page, language):
                 body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
             if method == "GET" and path in REST_READS:
                 kind, fields = REST_READS[path]
-                body += "<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields without handling the native response envelope.</p>" + read_example(language, kind, fields, ssh=False)
+                projection = read_example(language, kind, fields, ssh=False, anchor=f"managed-{language.lower()}")
+                body += ("<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields "
+                         "without handling the native response envelope.</p>" + projection)
             body += property_link
             if is_virtual and method == "GET":
                 body += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)

@@ -32,8 +32,9 @@ def highlighted_code(language, program):
 
 
 @lru_cache(maxsize=256)
-def example_block(language, program):
-    return f'<h3 id="{language.lower()}">{language}</h3>' + highlighted_code(language, program)
+def example_block(language, program, *, anchor=None):
+    anchor = anchor or language.lower()
+    return f'<h3 id="{escape(anchor, quote=True)}">{language}</h3>' + highlighted_code(language, program)
 
 
 def go_program(body, *, connection=False, packages=()):

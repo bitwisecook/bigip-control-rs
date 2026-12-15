@@ -342,3 +342,99 @@ symbol = "Destination::parse"
 manual = "rustdoc/tcl_bigip_rest/managed/struct.Destination.html#method.parse"
 example = "rust/tcl-bigip-rest/examples/destination.rs"
 test = "rust/tcl-bigip-rest/src/bindings.rs"
+
+[[proof]]
+language = "python"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "Route.get"
+manual = "wrapper/rendered/python-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#python"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/python/tests/test_rest.py"
+
+[[proof]]
+language = "python"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "Route.options"
+manual = "wrapper/rendered/python-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#python"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/python/tests/test_rest.py"
+
+[[proof]]
+language = "python"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.get"
+manual = "wrapper/rendered/python-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#python"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/python/tests/test_rest.py"
+
+[[proof]]
+language = "python"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "wrapper/rendered/python-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#python"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/python/tests/test_rest.py"
+
+[[proof]]
+language = "go"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "Route.Get"
+manual = "wrapper/rendered/go-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#go"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/go/rest_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "Route.Options"
+manual = "wrapper/rendered/go-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#go"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/go/rest_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.Get"
+manual = "wrapper/rendered/go-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#go"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/go/rest_fixture_test.go"
+
+[[proof]]
+language = "go"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.Options"
+manual = "wrapper/rendered/go-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#go"
+example = "scripts/dev/render_rest_usage.py"
+test = "wrapper/go/rest_fixture_test.go"
+
+[[proof]]
+language = "tcl"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "RestRoute get"
+manual = "wrapper/rendered/tcl-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#tcl"
+example = "scripts/dev/render_rest_usage.py"
+test = "scripts/dev/test-rest-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "RestRoute options"
+manual = "wrapper/rendered/tcl-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#tcl"
+example = "scripts/dev/render_rest_usage.py"
+test = "scripts/dev/test-rest-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "RestRoute get"
+manual = "wrapper/rendered/tcl-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#tcl"
+example = "scripts/dev/render_rest_usage.py"
+test = "scripts/dev/test-rest-fixture.tcl"
+
+[[proof]]
+language = "tcl"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "RestRoute options"
+manual = "wrapper/rendered/tcl-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#tcl"
+example = "scripts/dev/render_rest_usage.py"
+test = "scripts/dev/test-rest-fixture.tcl"

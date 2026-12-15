@@ -72,12 +72,22 @@ jobs:
           cargo build --locked --manifest-path wrapper/python/Cargo.toml
           ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/f5orchestrator/_native.so"
           python -m unittest discover -s wrapper/python/tests
+          python scripts/dev/test_rest_fixture.py -- python -m unittest discover -s wrapper/python/tests -p test_rest.py
           python wrapper/examples/python_layers.py --typed
           bash scripts/dev/test-bindings.sh python
       - name: Install Tcl SDKs and Tcllib
         run: bash scripts/dev/install-tcl-ci.sh --test-91
       - name: Build and verify the native Tcl package
         run: make tcl
+      - name: Check catalogue requests with the Tcl and Go drivers
+        run: |
+          export BIGIP_TCL_PACKAGE_DIR="$PWD/dist/tcl"
+          for shell in tclsh8.6 tclsh9.0 tclsh9.1; do
+            python scripts/dev/test_rest_fixture.py -- "$shell" scripts/dev/test-rest-fixture.tcl
+          done
+          export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          cd wrapper/go
+          python ../../scripts/dev/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
           ruby-version: '2.7'

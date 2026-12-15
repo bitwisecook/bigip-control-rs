@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 
+import os
 import unittest
 
 from f5orchestrator.rest import RestClient
@@ -38,3 +39,28 @@ class RestTests(unittest.TestCase):
             with self.assertRaises((TypeError, ValueError)):
                 route.get(**options)
         self.assertEqual(session.requests, [])
+
+
+class LoopbackFixtureTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("BIGIP_REST_FIXTURE_PORT"), "run with the loopback HTTPS fixture")
+    def test_virtual_routes(self):
+        from f5orchestrator import adaptor, drivers
+
+        appliance = adaptor.Adaptor(driver=drivers.IControlRest(
+            "127.0.0.1", "reader", "fixture", port=int(os.environ["BIGIP_REST_FIXTURE_PORT"]), verify_tls=False,
+        ))
+        collection = appliance.rest["/mgmt/tm/ltm/virtual"]
+        response = collection.get(select=("name", "partition", "destination", "pool"), top=10)
+        self.assertEqual(response.status, 200)
+        self.assertEqual([value for key, value in response.headers if key.lower() == "set-cookie"], ["a=1", "b=2"])
+        self.assertEqual(response.json()["items"][0]["name"], "checkout")
+
+        key = "/Tenant/Apps/checkout"
+        instance = appliance.rest["/mgmt/tm/ltm/virtual/{resource-id}"]
+        response = instance.get(key)
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.json()["fullPath"], key)
+        for response in (collection.options(), instance.options(key)):
+            self.assertEqual(response.status, 204)
+            self.assertIn(("allow", "GET, OPTIONS"), response.headers)
+            self.assertEqual(response.content, b"")
