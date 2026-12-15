@@ -33,6 +33,29 @@ pub struct ReadDiagnostic {
     pub delivery: Option<String>,
 }
 
+impl ReadDiagnostic {
+    #[cfg(not(target_family = "wasm"))]
+    fn new(id: ObjectId, error: &ReadError) -> Self {
+        Self {
+            id,
+            message: error.to_string(),
+            class: error.class().map(|class| format!("{class:?}")),
+            delivery: error.delivery().map(|delivery| format!("{delivery:?}")),
+        }
+    }
+
+    /// WebAssembly reads archives only, so no REST class or delivery applies.
+    #[cfg(target_family = "wasm")]
+    fn new(id: ObjectId, error: &ReadError) -> Self {
+        Self {
+            id,
+            message: error.to_string(),
+            class: None,
+            delivery: None,
+        }
+    }
+}
+
 /// Proposed changes and the read failures encountered while preparing them.
 #[derive(Debug, Serialize)]
 pub struct ReaderPreview {
@@ -76,12 +99,7 @@ impl Plan {
             let observation = match result {
                 Ok(observation) => observation,
                 Err(error) => {
-                    diagnostics.push(ReadDiagnostic {
-                        id: id.clone(),
-                        message: error.to_string(),
-                        class: error.class().map(|kind| format!("{kind:?}")),
-                        delivery: error.delivery().map(|delivery| format!("{delivery:?}")),
-                    });
+                    diagnostics.push(ReadDiagnostic::new(id.clone(), &error));
                     Observation::Unknown
                 }
             };
