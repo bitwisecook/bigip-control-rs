@@ -307,6 +307,7 @@ std::string rest_request_target(std::string_view route,
 struct TimingSample;
 struct ConnectionSample;
 struct PoolMembers;
+struct MonitorRead;
 
 /** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
@@ -347,6 +348,9 @@ public:
 
     /** Read pool members and monitor policy together. See @ref cpp_pool_members_example. */
     PoolMembers pool_configuration(std::string_view pool) const;
+
+    /** Read interval and timeout together. See @ref cpp_monitor_timing_example. */
+    MonitorRead monitor_timing(std::string_view monitor) const;
 
     /** Inspect a v21 route with unescaped template parameters and query pairs. */
     RestResponse inspect(RestMethod method, std::string_view route,

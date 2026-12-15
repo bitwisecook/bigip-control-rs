@@ -1957,3 +1957,99 @@ symbol = "MonitorTiming.timeout"
 manual = "typescript-api/classes/MonitorTiming.html#timeout"
 example = "wrapper/examples/typescript_monitor_timing.mts"
 test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "bigip_session_monitor_timing"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "wrapper/examples/c_monitor_timing.c"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "bigip_monitor_timing"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "wrapper/examples/c_monitor_timing.c"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "bigip_monitor_timing.interval"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "wrapper/examples/c_monitor_timing.c"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "bigip_monitor_timing.timeout"
+manual = "c-family-api/c_monitor_timing_example.html"
+example = "wrapper/examples/c_monitor_timing.c"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "ReadSession::monitor_timing"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "wrapper/examples/cpp_monitor_timing.cpp"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "MonitorTiming"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "wrapper/examples/cpp_monitor_timing.cpp"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "MonitorTiming.interval"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "wrapper/examples/cpp_monitor_timing.cpp"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "MonitorTiming.timeout"
+manual = "c-family-api/cpp_monitor_timing_example.html"
+example = "wrapper/examples/cpp_monitor_timing.cpp"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
+symbol = "ReadSession.monitorTiming"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#monitorTiming(java.lang.String)"
+example = "wrapper/examples/BigipMonitorTiming.java"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::MonitorTiming"]
+symbol = "ReadSession.MonitorTiming"
+manual = "java-api/org/tcllsp/bigip/ReadSession.MonitorTiming.html"
+example = "wrapper/examples/BigipMonitorTiming.java"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::MonitorTiming::interval"]
+symbol = "ReadSession.MonitorTiming.interval"
+manual = "java-api/org/tcllsp/bigip/ReadSession.MonitorTiming.html#interval()"
+example = "wrapper/examples/BigipMonitorTiming.java"
+test = "scripts/dev/test_rest_monitor_timing.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::MonitorTiming::timeout"]
+symbol = "ReadSession.MonitorTiming.timeout"
+manual = "java-api/org/tcllsp/bigip/ReadSession.MonitorTiming.html#timeout()"
+example = "wrapper/examples/BigipMonitorTiming.java"
+test = "scripts/dev/test_rest_monitor_timing.py"

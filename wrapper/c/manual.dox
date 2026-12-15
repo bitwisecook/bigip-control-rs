@@ -196,3 +196,24 @@
  *
  * @include c_pool_members.c
  */
+
+/**
+ * @page c_monitor_timing_example Read TCP monitor timing in C
+ *
+ * Extract the SDK for your platform and save the complete program as
+ * `c_monitor_timing.c`. Compile it on Linux from the SDK root.
+ *
+ * @code{.sh}
+ * cc -std=c11 -I. c_monitor_timing.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_monitor_timing
+ * ./c_monitor_timing /Common/tcp-check
+ * @endcode
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
+ * bigip_session_monitor_timing() returns an owned observation.
+ * Check availability with bigip_monitor_read_state(), and read the revision
+ * with bigip_monitor_read_revision(). bigip_monitor_read_timing() copies
+ * the configured interval and timeout as uint64_t seconds.
+ * bigip_monitor_read_free() releases the result.
+ *
+ * @include c_monitor_timing.c
+ */

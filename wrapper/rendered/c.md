@@ -86,3 +86,15 @@ the configuration is unavailable.
 <!-- example: source wrapper/examples/c_pool_members.c -->
 
 [C pool membership reference](../../c-family-api/c_pool_members_example.html)
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run the example
+to read the configured interval, timeout and revision together. Both
+durations are exact unsigned values in seconds.
+
+```sh
+./c_monitor_timing /Common/tcp-check
+```
+
+<!-- example: source wrapper/examples/c_monitor_timing.c -->

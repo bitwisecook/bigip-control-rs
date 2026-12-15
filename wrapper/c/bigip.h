@@ -358,6 +358,36 @@ typedef uint32_t bigip_read_status;
 enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
        BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
 
+/** Owned TCP monitor timing observation. */
+typedef struct bigip_monitor_read bigip_monitor_read;
+
+/** Configured monitor probe timing. */
+typedef struct {
+    uint64_t interval; /**< Probe interval in seconds. */
+    uint64_t timeout; /**< Failure timeout in seconds. */
+} bigip_monitor_timing;
+
+/**
+ * Read the interval and timeout of a qualified monitor together.
+ * The REST and tmsh drivers support TCP monitors. Release the result with
+ * bigip_monitor_read_free() and an allocated error with bigip_parse_error_free().
+ * See @ref c_monitor_timing_example for a complete program.
+ */
+const bigip_monitor_read *bigip_session_monitor_timing(
+    const bigip_session *session, const char *name, char **error);
+
+/** Release an owned monitor observation. NULL is accepted. */
+void bigip_monitor_read_free(const bigip_monitor_read *read);
+
+/** Return the established read state. NULL yields BIGIP_READ_INVALID. */
+bigip_read_status bigip_monitor_read_state(const bigip_monitor_read *read);
+
+/** Borrow the revision of a present or versioned absent monitor observation. */
+const char *bigip_monitor_read_revision(const bigip_monitor_read *read);
+
+/** Copy the timing values when present. Returns false if timing is unavailable. */
+bool bigip_monitor_read_timing(const bigip_monitor_read *read, bigip_monitor_timing *timing);
+
 /** Owned managed pool member result. */
 typedef struct bigip_pool_members bigip_pool_members;
 

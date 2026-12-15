@@ -64,7 +64,7 @@ jobs:
       - name: Check managed TCP monitor timing in Rust
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example monitor_timing
-          python scripts/dev/test_rest_monitor_timing.py -- "$CARGO_TARGET_DIR/debug/examples/monitor_timing"
+          python scripts/dev/test_rest_monitor_timing.py --full-width -- "$CARGO_TARGET_DIR/debug/examples/monitor_timing"
       - name: Check native Rust rule and connection statistics
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing --example sample_connections
@@ -136,6 +136,13 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_pool_members.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-pool-members"
           python scripts/dev/test_rest_pool_members.py --configuration -- "$RUNNER_TEMP/c-pool-members"
           python scripts/dev/test_rest_pool_members.py --configuration -- "$RUNNER_TEMP/cpp-pool-members"
+      - name: Check managed TCP monitor timing in C and C++
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_monitor_timing.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-monitor-timing"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_monitor_timing.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-monitor-timing"
+          python scripts/dev/test_rest_monitor_timing.py --full-width -- "$RUNNER_TEMP/c-monitor-timing"
+          python scripts/dev/test_rest_monitor_timing.py --full-width -- "$RUNNER_TEMP/cpp-monitor-timing"
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

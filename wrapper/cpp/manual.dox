@@ -194,3 +194,22 @@
  *
  * @include cpp_pool_members.cpp
  */
+
+/**
+ * @page cpp_monitor_timing_example Read TCP monitor timing in C++
+ *
+ * Extract the SDK for your platform and save the complete program as
+ * `cpp_monitor_timing.cpp`. Compile it on Linux from the SDK root.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -I. cpp_monitor_timing.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_monitor_timing
+ * ./cpp_monitor_timing /Common/tcp-check
+ * @endcode
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
+ * bigip::ReadSession::monitor_timing() returns an owned MonitorRead.
+ * Check the read state and revision before accessing its optional timing.
+ * The interval and timeout are unsigned 64-bit seconds.
+ *
+ * @include cpp_monitor_timing.cpp
+ */

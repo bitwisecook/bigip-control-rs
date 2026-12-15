@@ -110,3 +110,15 @@ the configuration is unavailable.
 <!-- example: source wrapper/examples/BigipPoolMembers.java -->
 
 [Java API reference](../../java-api/org/tcllsp/bigip/ReadSession.html#poolMembers(java.lang.String))
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run the example
+to read the configured interval, timeout and revision together. Both
+durations are exact unsigned values in seconds.
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages -cp packages/bigip-control-0.1.0.jar BigipMonitorTiming.java /Common/tcp-check
+```
+
+<!-- example: source wrapper/examples/BigipMonitorTiming.java -->

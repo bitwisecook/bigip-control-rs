@@ -5,6 +5,7 @@ package org.tcllsp.bigip;
 
 import java.io.IOException;
 import java.lang.ref.Cleaner;
+import java.math.BigInteger;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -372,6 +373,42 @@ public final class ReadSession implements AutoCloseable {
             return new PoolMember(member.field("name").text(),
                 endpoint == Archive.NullValue.INSTANCE ? Optional.empty() : Optional.of(Endpoint.parse(endpoint.text())));
         }).toList();
+    }
+
+    /**
+     * Configured probe timing in seconds from one monitor observation.
+     * @param revision driver-confirmed observation revision
+     * @param interval configured probe interval
+     * @param timeout configured failure timeout
+     */
+    public record MonitorTiming(String revision, BigInteger interval, BigInteger timeout) {}
+
+    /**
+     * Read a monitor's interval and timeout together. REST and tmsh support
+     * qualified TCP monitors. The result retains both unsigned durations
+     * at full width.
+     * Save this program as {@code BigipMonitorTiming.java}, set
+     * {@code BIGIP_HOST}, {@code BIGIP_USERNAME} and {@code BIGIP_PASSWORD} and run
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipMonitorTiming.java /Common/tcp-check
+     * }</pre>
+     *
+     * {@snippet file="BigipMonitorTiming.java"}
+     *
+     * @param name qualified monitor path
+     * @return the configured probe timing with its revision
+     * @throws IOException if the driver cannot establish both durations
+     * @throws IllegalStateException if the session has been closed
+     */
+    public MonitorTiming monitorTiming(String name) throws IOException {
+        var observation = observe(Archive.Kind.MONITOR, name, "interval", "timeout");
+        if (observation.value().isEmpty() || observation.revision().isEmpty()) {
+            throw new IOException("Monitor timing is unavailable for " + name + " (" + observation.state() + ")");
+        }
+        var values = observation.value().orElseThrow();
+        return new MonitorTiming(observation.revision().orElseThrow(),
+            values.field("interval").number(), values.field("timeout").number());
     }
 
     /** Release the session. Repeated calls are safe. */

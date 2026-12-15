@@ -70,3 +70,15 @@ the configuration is unavailable.
 <!-- example: source wrapper/examples/cpp_pool_members.cpp -->
 
 [C++ pool membership reference](../../c-family-api/cpp_pool_members_example.html)
+
+## Read TCP monitor timing
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run the example
+to read the configured interval, timeout and revision together. Both
+durations are exact unsigned values in seconds.
+
+```sh
+./cpp_monitor_timing /Common/tcp-check
+```
+
+<!-- example: source wrapper/examples/cpp_monitor_timing.cpp -->

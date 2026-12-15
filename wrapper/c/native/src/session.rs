@@ -9,7 +9,7 @@ use std::{
 
 use tcl_bigip_rest::managed::{
     MonitorPolicy, ObjectPath, ReadConnection, ReadSession,
-    ltm::{LtmRead, PoolConfiguration, PoolMember as LtmPoolMember},
+    ltm::{LtmRead, MonitorTiming, PoolConfiguration, PoolMember as LtmPoolMember},
 };
 
 use crate::{
@@ -124,21 +124,8 @@ impl PoolMembers {
         result: LtmRead<T>,
         parts: impl FnOnce(T) -> (Vec<LtmPoolMember>, Option<MonitorPolicy>),
     ) -> PoolResult {
-        let (state, revision, members, policy) = match result {
-            LtmRead::Present { revision, value } => {
-                let (members, policy) = parts(value);
-                (ReadState::Present, Some(revision), members, policy)
-            }
-            LtmRead::Absent { revision } => {
-                let state = if revision.is_some() {
-                    ReadState::VersionedAbsent
-                } else {
-                    ReadState::Absent
-                };
-                (state, revision, Vec::new(), None)
-            }
-            LtmRead::Unknown => (ReadState::Unknown, None, Vec::new(), None),
-        };
+        let (state, revision, value) = read_parts(result);
+        let (members, policy) = value.map_or_else(|| (Vec::new(), None), parts);
         let entries = members
             .into_iter()
             .map(|member| {
@@ -200,7 +187,7 @@ pub unsafe extern "C" fn bigip_session_pool_members(
     error: *mut *mut c_char,
 ) -> *mut PoolMembers {
     unsafe {
-        read_pool(session, name, error, |session, path| {
+        read_ltm(session, name, error, |session, path| {
             let result = session.reader.ltm(&session.authority).pool_members(path)?;
             PoolMembers::from_read(result, |members| (members, None))
         })
@@ -217,7 +204,7 @@ pub unsafe extern "C" fn bigip_session_pool_configuration(
     error: *mut *mut c_char,
 ) -> *mut PoolMembers {
     unsafe {
-        read_pool(session, name, error, |session, path| {
+        read_ltm(session, name, error, |session, path| {
             let result = session
                 .reader
                 .ltm(&session.authority)
@@ -233,18 +220,33 @@ pub unsafe extern "C" fn bigip_session_pool_configuration(
     }
 }
 
-unsafe fn read_pool(
+fn read_parts<T>(result: LtmRead<T>) -> (ReadState, Option<String>, Option<T>) {
+    match result {
+        LtmRead::Present { revision, value } => (ReadState::Present, Some(revision), Some(value)),
+        LtmRead::Absent { revision } => {
+            let state = if revision.is_some() {
+                ReadState::VersionedAbsent
+            } else {
+                ReadState::Absent
+            };
+            (state, revision, None)
+        }
+        LtmRead::Unknown => (ReadState::Unknown, None, None),
+    }
+}
+
+unsafe fn read_ltm<T>(
     session: *const Session,
     name: *const c_char,
     error: *mut *mut c_char,
-    read: impl FnOnce(&Session, &ObjectPath) -> PoolResult,
-) -> *mut PoolMembers {
+    read: impl FnOnce(&Session, &ObjectPath) -> Result<T, Box<dyn std::error::Error>>,
+) -> *mut T {
     let result = catch_unwind(AssertUnwindSafe(|| {
         let session = unsafe { session.as_ref() }.ok_or("missing managed session")?;
         let path = ObjectPath::parse_qualified(unsafe { string(name) }?)?;
         read(session, &path)
     }));
-    unsafe { boxed_reply(result, "managed pool read failed", error) }
+    unsafe { boxed_reply(result, "managed LTM read failed", error) }
 }
 
 /// # Safety
@@ -338,4 +340,88 @@ pub unsafe extern "C" fn bigip_pool_monitor_at(
         .and_then(|read| read.policy.as_ref())
         .and_then(|policy| policy.monitors.get(index))
         .map_or(ptr::null(), |name| name.as_ptr())
+}
+
+pub struct MonitorRead {
+    state: ReadState,
+    revision: Option<CString>,
+    timing: Option<MonitorTiming>,
+}
+
+#[repr(C)]
+pub struct MonitorTimingValues {
+    interval: u64,
+    timeout: u64,
+}
+
+/// # Safety
+/// Session is null or live. A non-null name is readable and NUL-terminated.
+/// Non-null error is writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_session_monitor_timing(
+    session: *const Session,
+    name: *const c_char,
+    error: *mut *mut c_char,
+) -> *mut MonitorRead {
+    unsafe {
+        read_ltm(session, name, error, |session, path| {
+            let result = session
+                .reader
+                .ltm(&session.authority)
+                .monitor_timing(path)?;
+            let (state, revision, timing) = read_parts(result);
+            Ok(MonitorRead {
+                state,
+                revision: revision.map(CString::new).transpose()?,
+                timing,
+            })
+        })
+    }
+}
+
+/// # Safety
+/// Read is null or an owned monitor timing result.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_monitor_read_free(read: *const MonitorRead) {
+    if !read.is_null() {
+        drop(unsafe { Box::from_raw(read.cast_mut()) });
+    }
+}
+
+/// # Safety
+/// Read is null or a live monitor timing result.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_monitor_read_state(read: *const MonitorRead) -> ReadState {
+    unsafe { read.as_ref() }.map_or(ReadState::Invalid, |read| read.state)
+}
+
+/// # Safety
+/// Read is null or a live monitor timing result. The revision is borrowed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_monitor_read_revision(read: *const MonitorRead) -> *const c_char {
+    unsafe { read.as_ref() }
+        .and_then(|read| read.revision.as_ref())
+        .map_or(ptr::null(), |revision| revision.as_ptr())
+}
+
+/// # Safety
+/// Read is null or a live monitor timing result. A non-null output is writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_monitor_read_timing(
+    read: *const MonitorRead,
+    output: *mut MonitorTimingValues,
+) -> bool {
+    let Some(timing) = unsafe { read.as_ref() }.and_then(|read| read.timing) else {
+        return false;
+    };
+    if output.is_null() {
+        return false;
+    }
+    unsafe {
+        output.write(MonitorTimingValues {
+            interval: timing.interval,
+            timeout: timing.timeout,
+        });
+    }
+    true
 }

@@ -153,6 +153,34 @@ inline PoolMembers ReadSession::pool_configuration(std::string_view pool) const 
     return detail::read_pool(session_.get(), pool, bigip_session_pool_configuration);
 }
 
+/** Configured probe timing in seconds. */
+struct MonitorTiming {
+    std::uint64_t interval; /**< Probe interval. */
+    std::uint64_t timeout; /**< Failure timeout. */
+};
+
+/** Owned timing observation with explicit availability and revision. */
+struct MonitorRead {
+    ReadState state; /**< Availability established by the read. */
+    std::optional<std::string> revision; /**< Revision when available. */
+    std::optional<MonitorTiming> timing; /**< Present only if both durations are established. */
+};
+
+inline MonitorRead ReadSession::monitor_timing(std::string_view monitor) const {
+    const auto path = detail::managed_string(monitor);
+    char *message = nullptr;
+    const auto *raw = bigip_session_monitor_timing(session_.get(), path.c_str(), &message);
+    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+    const std::unique_ptr<const bigip_monitor_read, decltype(&bigip_monitor_read_free)> owned(
+        raw, bigip_monitor_read_free);
+    if (!owned) throw std::runtime_error(error ? error.get() : "Cannot read BIG-IP monitor timing");
+    MonitorRead result{static_cast<ReadState>(bigip_monitor_read_state(raw)), std::nullopt, std::nullopt};
+    if (const auto *revision = bigip_monitor_read_revision(raw)) result.revision = revision;
+    bigip_monitor_timing timing{};
+    if (bigip_monitor_read_timing(raw, &timing)) result.timing = MonitorTiming{timing.interval, timing.timeout};
+    return result;
+}
+
 /** A network endpoint with optional BIG-IP scope and service. */
 struct ConnectionEndpoint {
     std::variant<IPv4Address, IPv6Address> ip; /**< Network-order address bytes. */
