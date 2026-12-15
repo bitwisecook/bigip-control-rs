@@ -165,3 +165,22 @@
  *
  * @include cpp_sample_connections.cpp
  */
+
+/**
+ * @page cpp_pool_members_example Read a pool's configured members in C++
+ *
+ * Extract the SDK for your platform and save the complete program as
+ * `cpp_pool_members.cpp`. Compile it on Linux from the SDK root.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -I. cpp_pool_members.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_pool_members
+ * ./cpp_pool_members /Tenant/Apps/backend
+ * @endcode
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
+ * bigip::ReadSession::pool_members() returns a state and an owned vector.
+ * Each member has an optional endpoint with binary IP address bytes,
+ * route domain and port. The result can outlive the session.
+ *
+ * @include cpp_pool_members.cpp
+ */

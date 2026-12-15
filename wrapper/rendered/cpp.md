@@ -56,3 +56,13 @@ appliance identity and the client and origin legs. The sample preserves
 binary addresses, optional route domains, ports and unsigned counters.
 
 [C++ sampling reference](../../c-family-api/cpp_sample_connections_example.html)
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile and run the
+example with a qualified pool path. The result owns its members and can
+outlive the session. A member can have an unresolved address.
+
+<!-- example: source wrapper/examples/cpp_pool_members.cpp -->
+
+[C++ pool membership reference](../../c-family-api/cpp_pool_members_example.html)

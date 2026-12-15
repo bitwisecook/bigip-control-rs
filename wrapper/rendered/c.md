@@ -71,3 +71,14 @@ appliance identity and the client and origin legs. The sample preserves
 binary addresses, optional route domains, ports and unsigned counters.
 
 [C sampling reference](../../c-family-api/c_sample_connections_example.html)
+
+## Read a pool's configured members
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile and run the
+example with a qualified pool path. The borrowed member fields remain valid
+until you free the result. Check the read state to distinguish a verified
+empty pool from an unavailable member list.
+
+<!-- example: source wrapper/examples/c_pool_members.c -->
+
+[C pool membership reference](../../c-family-api/c_pool_members_example.html)

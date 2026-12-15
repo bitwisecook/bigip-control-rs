@@ -56,6 +56,10 @@ class PoolHandler(Handler):
         self.requests.append(self.path)
         if self.path == MEMBERS and self.mode == "unqualified":
             self.send(HTTPStatus.OK, {"kind": KIND, "items": list(ROWS[:1])})
+        elif self.path == MEMBERS and self.mode == "empty":
+            self.send(HTTPStatus.OK, {
+                "kind": KIND, "items": [], "startIndex": 1, "itemsPerPage": 0, "totalItems": 0,
+            })
         elif self.path == MEMBERS:
             self.send(HTTPStatus.OK, {
                 "kind": KIND, "items": list(ROWS[:1]), "startIndex": 1, "itemsPerPage": 1, "totalItems": 3,
@@ -77,6 +81,8 @@ def verify(command, mode):
         result = subprocess.run([*command, POOL], env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
     if mode == "unqualified":
         success = requests == [MEMBERS] and result.returncode != 0 and not result.stdout
+    elif mode == "empty":
+        success = requests == [MEMBERS] and result.returncode == 0 and not result.stdout
     else:
         success = requests == [MEMBERS, CONTINUATION] and result.returncode == 0 and canonical_members(result.stdout) == EXPECTED
     if not success:
@@ -92,4 +98,5 @@ if __name__ == "__main__":
     if not command:
         parser.error("supply the pool member client command")
     verify(command, "paged")
+    verify(command, "empty")
     verify(command, "unqualified")

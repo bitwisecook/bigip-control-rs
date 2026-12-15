@@ -306,6 +306,7 @@ std::string rest_request_target(std::string_view route,
 
 struct TimingSample;
 struct ConnectionSample;
+struct PoolMembers;
 
 /** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
@@ -340,6 +341,9 @@ public:
 
     /** Sample both legs of connections through native REST. See @ref cpp_sample_connections_example. */
     ConnectionSample sample_connections(std::uint16_t listener_port) const;
+
+    /** Read the configured pool members. See @ref cpp_pool_members_example. */
+    PoolMembers pool_members(std::string_view pool) const;
 
     /** Inspect a v21 route with unescaped template parameters and query pairs. */
     RestResponse inspect(RestMethod method, std::string_view route,

@@ -1381,3 +1381,19 @@ symbol = "ReadSession.poolMembers"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#poolMembers(java.lang.String)"
 example = "wrapper/examples/BigipPoolMembers.java"
 test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "bigip_session_pool_members"
+manual = "c-family-api/c_pool_members_example.html"
+example = "wrapper/examples/c_pool_members.c"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
+symbol = "ReadSession::pool_members"
+manual = "c-family-api/cpp_pool_members_example.html"
+example = "wrapper/examples/cpp_pool_members.cpp"
+test = "scripts/dev/test_rest_pool_members.py"

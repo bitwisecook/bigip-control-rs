@@ -56,7 +56,10 @@ fn ip_octets(address: IpAddr) -> (u8, [u8; 16]) {
 
 impl Endpoint {
     fn parse(source: &str) -> Result<Self, Box<dyn std::error::Error>> {
-        let value = Destination::parse(source)?;
+        Self::from_destination(Destination::parse(source)?)
+    }
+
+    fn from_destination(value: Destination) -> Result<Self, Box<dyn std::error::Error>> {
         let (address, family, scoped_domain, ip_bytes) = match value.address {
             Address::Ip(ip) => {
                 let (family, bytes) = ip_octets(ip.addr);
@@ -83,6 +86,14 @@ impl Endpoint {
             family,
             ip_bytes,
         })
+    }
+}
+
+impl Drop for Endpoint {
+    fn drop(&mut self) {
+        for field in [self.address, self.folder, self.port_spelling] {
+            unsafe { bigip_parse_error_free(field) };
+        }
     }
 }
 
@@ -126,10 +137,7 @@ unsafe fn boxed_reply<T>(
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_endpoint_free(endpoint: *const Endpoint) {
     if !endpoint.is_null() {
-        let endpoint = unsafe { Box::from_raw(endpoint.cast_mut()) };
-        for field in [endpoint.address, endpoint.folder, endpoint.port_spelling] {
-            unsafe { bigip_parse_error_free(field) };
-        }
+        drop(unsafe { Box::from_raw(endpoint.cast_mut()) });
     }
 }
 

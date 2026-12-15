@@ -27,6 +27,7 @@ pub enum ArchiveRead {
     VersionedAbsent(CString),
 }
 
+#[derive(Clone, Copy)]
 #[repr(u32)]
 pub enum ReadState {
     Invalid = 0,

@@ -167,3 +167,22 @@
  *
  * @include c_sample_connections.c
  */
+
+/**
+ * @page c_pool_members_example Read a pool's configured members in C
+ *
+ * Extract the SDK for your platform and save the complete program as
+ * `c_pool_members.c`. Compile it on Linux from the SDK root.
+ *
+ * @code{.sh}
+ * cc -std=c11 -I. c_pool_members.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_pool_members
+ * ./c_pool_members /Tenant/Apps/backend
+ * @endcode
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
+ * bigip_session_pool_members() reads the complete collection and returns an
+ * owned result. An endpoint can be NULL when the address is unresolved.
+ * Borrowed member fields remain valid until bigip_pool_members_free().
+ *
+ * @include c_pool_members.c
+ */

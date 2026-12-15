@@ -38,6 +38,27 @@ struct Endpoint {
     std::optional<Port> port; /**< Port when supplied. */
 };
 
+namespace detail {
+inline Endpoint endpoint_value(const bigip_endpoint &value) {
+    Endpoint endpoint;
+    if (value.family == 4) {
+        IPv4Address address{};
+        std::copy_n(value.ip_bytes, address.size(), address.begin());
+        endpoint.address = address;
+    } else if (value.family == 6) {
+        IPv6Address address{};
+        std::copy_n(value.ip_bytes, address.size(), address.begin());
+        endpoint.address = address;
+    } else {
+        endpoint.address = std::string(value.address);
+    }
+    if (value.folder) endpoint.folder = value.folder;
+    if (value.has_route_domain) endpoint.route_domain = value.route_domain;
+    if (value.port_spelling) endpoint.port = Port{value.port, value.port_spelling};
+    return endpoint;
+}
+}
+
 /**
  * Parse an endpoint using the native BIG-IP value parser.
  * @throws std::invalid_argument If the source is invalid or contains a NUL byte.
@@ -55,22 +76,43 @@ inline Endpoint parse_endpoint(std::string_view source) {
     if (!owned) {
         throw std::invalid_argument(error ? error.get() : "Invalid BIG-IP destination");
     }
-    Endpoint endpoint;
-    if (value->family == 4) {
-        IPv4Address address{};
-        std::copy_n(value->ip_bytes, address.size(), address.begin());
-        endpoint.address = address;
-    } else if (value->family == 6) {
-        IPv6Address address{};
-        std::copy_n(value->ip_bytes, address.size(), address.begin());
-        endpoint.address = address;
-    } else {
-        endpoint.address = std::string(value->address);
+    return detail::endpoint_value(*value);
+}
+
+/** A configured pool member, including unresolved endpoint addresses. */
+struct PoolMember {
+    std::string name; /**< Qualified member path. */
+    std::optional<Endpoint> endpoint; /**< Resolved endpoint, when available. */
+};
+
+/** Owned members and the state established by the read. */
+struct PoolMembers {
+    ReadState state; /**< Availability, including a verified empty list. */
+    std::optional<std::string> revision; /**< Revision of a present or versioned absent result. */
+    std::vector<PoolMember> entries; /**< Configured member order as returned by the driver. */
+};
+
+inline PoolMembers ReadSession::pool_members(std::string_view pool) const {
+    const auto path = detail::managed_string(pool);
+    char *message = nullptr;
+    const auto *raw = bigip_session_pool_members(session_.get(), path.c_str(), &message);
+    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+    const std::unique_ptr<const bigip_pool_members, decltype(&bigip_pool_members_free)> owned(
+        raw, bigip_pool_members_free);
+    if (!owned) throw std::runtime_error(error ? error.get() : "Cannot read BIG-IP pool members");
+    PoolMembers result{static_cast<ReadState>(bigip_pool_members_state(raw)), std::nullopt, {}};
+    if (const auto *revision = bigip_pool_members_revision(raw)) result.revision = revision;
+    const auto count = bigip_pool_members_count(raw);
+    result.entries.reserve(count);
+    for (std::size_t index = 0; index < count; ++index) {
+        bigip_pool_member member{};
+        if (!bigip_pool_members_at(raw, index, &member)) {
+            throw std::runtime_error("Cannot decode BIG-IP pool member");
+        }
+        result.entries.push_back({member.name,
+            member.endpoint ? std::optional{detail::endpoint_value(*member.endpoint)} : std::nullopt});
     }
-    if (value->folder) endpoint.folder = value->folder;
-    if (value->has_route_domain) endpoint.route_domain = value->route_domain;
-    if (value->port_spelling) endpoint.port = Port{value->port, value->port_spelling};
-    return endpoint;
+    return result;
 }
 
 /** A network endpoint with optional BIG-IP scope and service. */

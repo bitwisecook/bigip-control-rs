@@ -358,6 +358,39 @@ typedef uint32_t bigip_read_status;
 enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
        BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
 
+/** Owned managed pool member result. */
+typedef struct bigip_pool_members bigip_pool_members;
+
+/** A configured member. Both fields are borrowed from the result. */
+typedef struct {
+    const char *name; /**< Fully qualified member name. */
+    const bigip_endpoint *endpoint; /**< Resolved endpoint, or NULL. Do not free it separately. */
+} bigip_pool_member;
+
+/**
+ * Read the configured members of a qualified LTM pool. Release a successful
+ * result with bigip_pool_members_free(), or an allocated error with
+ * bigip_parse_error_free(). Inspect the result state before reading entries.
+ * See @ref c_pool_members_example for a complete program.
+ */
+const bigip_pool_members *bigip_session_pool_members(
+    const bigip_session *session, const char *name, char **error);
+
+/** Release an owned member result. NULL is accepted. */
+void bigip_pool_members_free(const bigip_pool_members *read);
+
+/** Return the established read state. NULL yields BIGIP_READ_INVALID. */
+bigip_read_status bigip_pool_members_state(const bigip_pool_members *read);
+
+/** Borrow the revision of a present or versioned absent result. */
+const char *bigip_pool_members_revision(const bigip_pool_members *read);
+
+/** Return the number of entries. A present result with zero entries is empty. */
+size_t bigip_pool_members_count(const bigip_pool_members *read);
+
+/** Borrow the indexed member. Return false for an invalid index or output. */
+bool bigip_pool_members_at(const bigip_pool_members *read, size_t index, bigip_pool_member *member);
+
 /** Read the explicit state. NULL yields BIGIP_READ_INVALID. */
 bigip_read_status bigip_read_state(const bigip_archive_read *read);
 
