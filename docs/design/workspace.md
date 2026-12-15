@@ -1,6 +1,6 @@
 # BIG-IP control workspace design
 
-**Proposed design · December 2026** · [Application schema](application-schema.md) · [Naming and ownership](naming.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
+**Proposed design · December 2026** · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
 
 A platform team can embed the planner, run a deployment in one process, or route work to separate workers near each BIG-IP. All three use the same desired objects, stage rules and verification criteria. The host chooses how to wake up the orchestrator, persist progress, deliver work and obtain credentials.
 
@@ -13,12 +13,15 @@ This proposal describes a target Cargo workspace. Nothing depends on the current
 | Which BIG-IP modules an application uses, or a house-style building block | [Application document or composite kind](application-schema.md) |
 | Object names, folders, labels, ownership or existing objects | [Naming and ownership policy](naming.md) |
 | Device roles, peer programming, placement, environments or phase ordering | [Inventory and policy bundle](planning.md#configuration-axes) |
-| A new module or resource kind | [Module pack](application-schema.md#module-packs) |
+| The contents of a policy, iRule or data group | [Structured content, code and tables](policy-content.md) |
+| A new module, resource kind, profile type or policy language | [Module pack](application-schema.md#module-packs) |
+| What a wrapper can read or link to | [Shared catalogue](shared-catalogue.md) |
+| Support for a new BIG-IP version | [Pack update](application-schema.md#following-big-ip-as-it-changes) |
 | A placement algorithm, or how traffic shifts | [Expression, process or Rust extension](planning.md#writing-an-extension) |
 | Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |
 | A protocol, command carrier, or a particular device's access method | [Driver or transport registration](#registration-and-capability-selection) |
 | Local execution, queue or database | [Execution adapter](execution-contracts.md#adapter-implementation-guide) |
-| Separate orchestrator and site agents, with Resque, RabbitMQ or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
+| Separate orchestrator and site agents, with Kafka, RabbitMQ, Resque or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
 | Kubernetes, OpenTofu, Terraform, Ansible or a portal | [External host](reconciliation.md#external-controller-integration) |
 
 ## Composition
@@ -61,7 +64,8 @@ Create a package only for a heavy dependency, a portability boundary or an inter
 | Directory | Owns | Depends on |
 |---|---|---|
 | `model` | Logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, fences, plan and work records | — |
-| `modules` | LTM, GTM, APM, AFM and Advanced WAF packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. | model, optional device |
+| `catalogue` | Public pack data, catalogue compiler that can also read [private packs](shared-catalogue.md#public-and-private-packs), and generators for JSON Schema, Rust, wrappers and reference pages. A build tool, not a runtime dependency. | — |
+| `modules` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional device |
 | `orchestrator` | Schema expansion, naming, ownership, estate and release planning, bounded decision function and runner | model, execution |
 | `execution` | Store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
 | `device` | Archive, tmsh and iControl REST drivers, HTTPS and SSH transports, sessions, route catalogue and worker backend, each behind a feature | model, optional execution and profiler |
@@ -87,7 +91,7 @@ flowchart BT
   control -.-> journal
 ```
 
-Dotted arrows are optional features. The orchestrator takes packs from a registry and has no dependency on `modules`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote worker depends on `execution`, `device` and the packs it serves. It doesn't need the orchestrator.
+Dotted arrows are optional features. `catalogue` is not shown because it runs at build time. Its compiled output ships inside `modules`, where `describe` reads it. The orchestrator takes packs from a registry and has no dependency on `modules`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote worker depends on `execution`, `device` and the packs it serves. It doesn't need the orchestrator.
 
 Execution uses a protocol-independent worker outcome. The worker backend in `device` maps driver diagnostics into that outcome.
 
@@ -152,13 +156,13 @@ Place the neutral resource schema, module pack interface and normalised comparis
 
 There are no forwarding packages, old module paths, legacy manifest frontend or journal import. Change the model first, then update its consumers.
 
-1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `model` with the LTM, GTM and generic catalogue packs. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
+1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `model` with the shapes, parts and link settings, then the LTM, GTM and generic catalogue packs. Define the [catalogue format](shared-catalogue.md#sources) first and generate the profile and monitor families from it. Generate linked Rust, Python and Tcl classes for virtuals, pools and self IPs, and follow them from an archive, REST and tmsh. Describe one access policy, LTM policy, PEM policy, iRule and data group as test data before fixing the pack interface. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
 2. **Devices.** Move the drivers and transports into `device` and add discovery. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
 3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
 4. **Planner.** Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
-5. **Consumers.** Update the wrappers, bindings, manuals, examples, coverage inventory, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
+5. **Consumers.** Generate the remaining wrappers, bindings, manuals and coverage inventory from the catalogue. Remove the handwritten field lists and classes. Update the examples, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
 6. **First live write.** Change one field on an adopted pool, on one qualified device version. Prove the fence, inverse, lost-response recovery and restoration before adding another operation.
-7. **More modules and steps.** Add policy apply, group operations and bundles. Qualify APM, AFM and Advanced WAF separately, starting with attachment of an existing policy before editing its contents.
+7. **More modules and steps.** Add policy apply, group operations and bundles. Qualify APM, AFM, Advanced WAF and PEM separately. For each, start by attaching an existing policy, then deploy documents, then edit structured content.
 8. **Distributed execution.** Add the durable journal, shared stores, remote agents and broker adapters once local execution passes the same conformance suite.
 
 The execution wire version, checkpoint schema, binding protocol, module packs and Cargo packages are versioned independently. From the first published version, each needs an upgrade path. Maintain the pinned configuration dependencies and their licence boundaries. A change to a queue adapter must be testable with the public contracts alone.
@@ -167,8 +171,13 @@ The execution wire version, checkpoint schema, binding protocol, module packs an
 
 - Cargo metadata shows an acyclic crate graph. A minimal orchestrator build pulls in no network client, broker, Kubernetes SDK, Tcl compiler or database engine. A REST-only program builds without SSH. Browser code uses only portable dependencies.
 - One application document describes a service using LTM, GTM, APM, AFM and Advanced WAF. Removing any module's components leaves a valid document. Adding a module needs a pack and no change to `model` or `orchestrator`.
+- An access policy, LTM policy, PEM policy, iRule and data group each survive a read, conversion and render with no difference or loss. Unknown content is reported and kept.
+- Reading an object from a newer BIG-IP version preserves fields, profile types and policy actions that the pack doesn't know. A pack update alone makes them manageable.
 - The [naming and adoption scenarios](naming.md#acceptance-scenarios) pass. An estate can be adopted and then changed without renaming an object.
 - A naming rule, composite kind, process extension and module pack can each be supplied from outside this repository.
 - SSH and HTTPS loopbacks yield identical topology projections for every tmsh component a pack declares. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.
 - A downstream project can implement a store, dispatcher or worker using public interfaces. The same release passes the [execution conformance scenarios](execution-contracts.md#conformance-suite) under direct and queued delivery. An external host can drive a listener-only reconciliation using the [controller integration contract](reconciliation.md#external-controller-integration).
 - Every wrapper and its documentation covers the new model before the first published version.
+- From a virtual server, every wrapper can reach a pool member's address, a firewall rule, an access policy agent and a WAF policy by following typed links. The address is accepted by that language's own network library. A link that cannot be followed names itself and the reason.
+- Every wrapper can create and edit an object with typed specs. The same edit gives the same application document in each language, and the wrong kind of object is rejected.
+- Adding a field to a pack updates the JSON Schema, Rust types, wrappers and manuals with no other handwritten change.

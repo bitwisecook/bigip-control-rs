@@ -1,6 +1,6 @@
 # Reconciliation and host API
 
-**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Execution contracts](execution-contracts.md)
+**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Execution contracts](execution-contracts.md)
 
 Hosts own desired state, event handling and presentation. The orchestrator owns the meaning of each transition. Workers own bounded operations on one configuration authority. The store records the decisions that must survive process failure.
 

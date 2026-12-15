@@ -1,6 +1,6 @@
 # Execution contracts for stores, queues and workers
 
-**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Host API](reconciliation.md)
+**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Host API](reconciliation.md)
 
 A customer can plug in a queue by implementing one publish operation and connecting a consumer to the worker entry point. The orchestrator records the next authorised operation durably. A queue delivers a reference to it. The worker claims the reference, performs the scoped operation and records the result. The host can poll or receive a wake-up. A broker acknowledgement proves delivery only.
 
@@ -62,9 +62,23 @@ Providers can implement the messaging ports in another language. Map `WorkConsum
 |---|---|---|
 | Resque | A registered job class takes the JSON-compatible work reference as its argument. Its handler invokes the local agent. Report through the ledger endpoint or a separate result job. | Treat a job retry as a fresh delivery of the same ID. A lost or failed job is recovered from outstanding ledger work. [Resque job format](https://github.com/resque/resque#persistence) |
 | RabbitMQ | Route work to agent pools by destination. Use publisher confirms with routing checks and manual consumer acknowledgements. Provide a separate result route or endpoint. | Confirm and deduplicate each direction independently. A publisher confirm cannot prove agent completion. [RabbitMQ acknowledgement semantics](https://www.rabbitmq.com/docs/confirms) |
+| Kafka | Publish the work reference to a topic per route, with the work ID as the key and `acks=all`. Consume with a share group, which acknowledges each record separately and can have more agents than partitions. Use a second topic or the ledger endpoint for results. | See [Kafka](#kafka). [Share group semantics](https://kafka.apache.org/42/design/design/) |
 | ZeroMQ | Use a routed request/reply pattern with explicit correlation, readiness, bounded in-flight requests and heartbeat timeouts. | Keep authoritative pending work in the ledger. Reconnect and re-offer unresolved references. Persist results until confirmed. [ZeroMQ reliability patterns](https://zguide.zeromq.org/docs/chapter4/) |
 
 These are mappings for external integrations. Broker clients, agent daemons, deployment manifests and queue-specific settings belong to the host. Require an adapter to declare whether it supports acknowledgements, delayed redelivery, durable handoff and bounded intake. For a destructive receive, rely on the outstanding-work scan to recover a crash after delivery. For a transient channel, local send completion is only a delivery hint.
+
+#### Kafka
+
+Kafka works as the work queue, the result channel or both. The ledger remains the record of what is authorised and done. A topic is never replayed to rebuild that state.
+
+- **Share groups** suit this work best. They are production-ready from Kafka 4.2. A record is locked for 30 seconds by default, and the broker caps the lock at one minute unless configured otherwise. Renew the lock during long work. Alternatively, acknowledge once the ledger claim is durable and let the outstanding-work scan recover a crash.
+- **Delivery limits.** A share group stops delivering a record after five attempts by default. The scan publishes the same work ID again as a new record. Reject a malformed record and release one that the agent cannot take yet.
+- **Consumer groups** work with older clusters. Committing an offset also covers every earlier record in that partition, so one slow job holds up those behind it. An agent that exceeds `max.poll.interval.ms` loses its partitions and the work is delivered again. Commit the claim to the ledger, commit the offset, then run the operation outside the polling loop.
+- **Ordering.** Don't use partition order to protect a device. Ledger claims and fences do that, whatever order records arrive in.
+- **Transactions.** A Kafka transaction covers Kafka topics. It cannot include the ledger or a BIG-IP, so the outbox and duplicate checks are still needed.
+- **Retention.** Keep records at least as long as the longest expected agent outage. Older work is offered again from the ledger.
+
+Kafka can also carry evidence, inventory changes and wake-ups into the host. Treat these as inputs with a source and revision. They cannot authorise work.
 
 ## Public ports
 
@@ -184,6 +198,8 @@ For cooperative fencing retain the current object, state and authoritative revis
 
 **Fence objects.** A cooperative fence is a small object created on the appliance. Its prefix, folder and kind are settings of the configuration authority, so it can follow local naming rules and the access granted to the worker's account. Every writer to an authority must use the same settings. Otherwise two writers would create different fences and neither would be stopped. Change the settings only when no run is active or unresolved on that authority. Show fences in preview and exclude them from drift and adoption. Remove one only when its baseline revision can no longer be reused and no attempt is unresolved.
 
+On a 21.1 device, one REST transaction changed a pool, a virtual and a wide IP together with a new fence. A second transaction that tried to create the same fence was refused and changed nothing. A fence cannot protect an Advanced WAF change, because that [does not join the transaction](application-schema.md#policy-apply). Use the exclusive footprint policy for those.
+
 **Exclusive footprint policy.** Some deployers and module interfaces offer neither a fence nor a conditional write. An administrator can permit them for a named footprint by declaring that nothing else writes there. The worker claims the whole footprint, re-reads it immediately before submission and compares it again afterwards. Another writer's change in that interval could still be overwritten, so preview and approval must show the weaker guarantee. An uncertain submission is inspected through the tool's receipt and never repeated blindly. An application policy cannot enable this.
 
 ### Failure trace across two independently programmed peers
@@ -222,6 +238,7 @@ Run the same scenarios against the direct worker, a deliberately disorderly test
 | Journal upgrade, key failure, restart during rollback | Retain claims, before-images, outcomes and failure cause. Incompatible state issues no new work. |
 | Slow downstream queue or unavailable region | Bounded memory and concurrency, visible backpressure, independent projects progress, cross-region barriers hold. |
 | Agent restarts under the same name, result acknowledgement is lost, or feedback arrives before a progress update | Reject stale incarnation grants, deduplicate results and preserve terminal state. Repeat with direct ledger calls and messaging-only control. |
+| Broker lock expires, partitions move to another agent, or the delivery limit is reached during a long operation | One submission. The second delivery finds the existing claim. Work that the broker has stopped delivering is offered again. |
 | Queue drops a received job or discards messages during reconnection | The outstanding-work scan re-offers the original reference. An already consumed permit leads to inspection. |
 | Adoption of an existing estate, then one field change | No write during adoption. One write afterwards, with unmanaged and unmodelled fields preserved. |
 | Two logical IDs render one native name, or an owner marker disagrees with the ledger | Both are reported. No write is authorised. |

@@ -1,6 +1,6 @@
 # Configurable estates and application releases
 
-**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Naming and ownership](naming.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 An estate is a collection of resources, capabilities and relationships. A deployment selects a subgraph. **Tier, environment, project, device size, HA membership and the source of configuration are independent choices.** An operator can assign multiple roles to a device, use different rules within the same network and manage only the resources they own. [Applications](application-schema.md) can combine any BIG-IP modules, and [existing names](naming.md) stay as they are.
 
@@ -98,6 +98,8 @@ These example labels, weights and gate sets are choices for one site. `match`, `
 |---|---|---|
 | `InventorySource.snapshot` | Scope and revision cursor → consistent snapshot or deltas with completeness markers | Supplies candidates. Gaps trigger resnapshot or block affected work. |
 | `ModulePack` | Kind, version and field values → validated resource, slots, bridges, implicit objects, policy apply and controls | Defines what a kind means. The worker adapter proves what a device supports. |
+| `CodeAnalyser.analyse` | Source, language and version → references, requirements, computed names and diagnostics | Reports what code depends on. An incomplete result protects every object that a computed name might match. |
+| `ContentConverter` | Document or observed objects ↔ structured content, with a list of anything not understood | Used only if the rendered result matches the original. |
 | `CompositeKind.expand` | Parameters and dimensions → components and references | Produces ordinary components, which are validated like any others. |
 | `NamingPolicy.render` / `recognise` | Logical ID, dimensions and labels → native path, or observed object → labels and candidates | Proposes names and matches. Cannot grant ownership. |
 | `OwnershipProvider.read` / `claim` / `relinquish` | Native key, observation and store records → owner, evidence or a claim to commit | Decides ownership within the authority chosen by policy. |
@@ -145,9 +147,9 @@ These are the minimum logical records for a customer planner. The host can repla
 | Record | Fields and meaning |
 |---|---|
 | `Binding` | Stable ID, role assignments, labels, inventory revision, authority, sync domain, required member IDs, delivery mode by folder, worker route, access profile, fault domains and management mode |
-| `Resource` | Logical ID, native key, kind and schema version, labels, binding ID, effective owner, desired value reference, field classes, sharing policy, read projection, capability requirements and retention |
+| `Resource` | Logical ID, owning component and part, native key, kind and schema version, labels, binding ID, effective owner, desired value reference, field classes, sharing policy, read projection, capability requirements and retention |
 | `NameBinding` | Logical ID, native key, name source and rule version, ownership evidence, adoption record and bound revision |
-| `Relationship` | Source, destination, typed relation, scope, direction, verification rule and provenance. References can cross authority boundaries. |
+| `Relationship` | Source, destination, typed relation, link settings, scope, direction, verification rule and provenance. References can cross authority boundaries. |
 | `ControlPoint` | Resource ID, control type, eligible targets or modes, mechanism, supported granularity, scope, exposure conditions, convergence and drain checks |
 | `StageIntent` | Release and stage IDs, predecessor stages, selected cohorts, control settings before and after each change, gate IDs, failure policy, retained targets and rollback destination |
 | `PlanStep` | Stable ID, [step kind](#step-kinds), resource or bundle, exact member or group writer, action, reversibility, prerequisites, conflict keys, evidence requirements, affected traffic, inverse requirements, wave and source rules |
@@ -169,7 +171,7 @@ For an independently programmed pair, one logical virtual produces two physical 
 | External action | Change ticket, external DNS record, CMDB update, acceptance test | Declared by its provider, or none |
 
 - **Sync** names its source, destination group and sync domain. Block it if another member has changes that the sync would overwrite. Restoring configuration on a synchronised group needs another sync.
-- **Save** writes running configuration to disk. It can include changes made by others, so list unsaved changes outside the plan before approval. Any later restoration needs another save.
+- **Save** writes running configuration to disk. It can include changes made by others, so list unsaved changes outside the plan before approval. Any later restoration needs another save. BIG-IP also saves by itself. On a 21.1 device, creating or deleting a WAF policy saved the whole configuration within seconds, and a GTM change saved the GTM part. Never rely on a restart to discard unsaved changes.
 - **Fail over** names a traffic group, its current device and its destination. The inverse fails back. It is available only while the former active device is healthy and still holds the configuration recorded for rollback.
 
 **Irreversible steps.** A step without an inverse must be declared irreversible, explain why, and have approval from the role named in policy. Place it after every check that can run without it. The plan marks it as a point of no return, lists the rollback targets it removes and says what recovery remains. An undeclared missing inverse is still an error.
