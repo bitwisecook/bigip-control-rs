@@ -161,9 +161,10 @@ There are no forwarding packages, old module paths, legacy manifest frontend or 
 3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
 4. **Planner.** Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
 5. **Consumers.** Generate the remaining wrappers, bindings, manuals and coverage inventory from the catalogue. Remove the handwritten field lists and classes. Update the examples, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
-6. **First live write.** Change one field on an adopted pool, on one qualified device version. Prove the fence, inverse, lost-response recovery and restoration before adding another operation.
-7. **More modules and steps.** Add policy apply, group operations and bundles. Qualify APM, AFM, Advanced WAF and PEM separately. For each, start by attaching an existing policy, then deploy documents, then edit structured content.
-8. **Distributed execution.** Add the durable journal, shared stores, remote agents and broker adapters once local execution passes the same conformance suite.
+6. **Durable local execution.** Build the encrypted single-writer journal, direct dispatcher and recovery path. Rehearse a virtual, pool, members and monitor from discovery through adoption, a staged rollout and rollback with fixture authorities. Pass the [restart checks](execution-contracts.md#local-restart-and-recovery) with the actual journal and fresh processes before enabling any live mutation.
+7. **First live write.** Change one field on an adopted pool, on one qualified device version, using the durable store. Prove the fence, lost-response inspection, restart and verified restoration before adding another operation.
+8. **More modules and steps.** Add policy apply, group operations and bundles. Qualify APM, AFM, Advanced WAF and PEM separately. For each, start by attaching an existing policy, then deploy documents, then edit structured content.
+9. **Distributed execution.** Add shared stores and remote worker support. Exercise external broker adapters with the same conformance suite used for direct delivery.
 
 The execution wire version, checkpoint schema, binding protocol, module packs and Cargo packages are versioned independently. From the first published version, each needs an upgrade path. Maintain the pinned configuration dependencies and their licence boundaries. A change to a queue adapter must be testable with the public contracts alone.
 
@@ -176,6 +177,7 @@ The execution wire version, checkpoint schema, binding protocol, module packs an
 - The [naming and adoption scenarios](naming.md#acceptance-scenarios) pass. An estate can be adopted and then changed without renaming an object.
 - A naming rule, composite kind, process extension and module pack can each be supplied from outside this repository.
 - SSH and HTTPS loopbacks yield identical topology projections for every tmsh component a pack declares. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.
+- Attempting a live change with a disposable store fails before submission. A direct worker recovers the original run after process death from the local journal, inspecting any uncertain effect before another write.
 - A downstream project can implement a store, dispatcher or worker using public interfaces. The same release passes the [execution conformance scenarios](execution-contracts.md#conformance-suite) under direct and queued delivery. An external host can drive a listener-only reconciliation using the [controller integration contract](reconciliation.md#external-controller-integration).
 - Every wrapper and its documentation covers the new model before the first published version.
 - From a virtual server, every wrapper can reach a pool member's address, a firewall rule, an access policy agent and a WAF policy by following typed links. The address is accepted by that language's own network library. A link that cannot be followed names itself and the reason.

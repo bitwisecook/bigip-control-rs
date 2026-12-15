@@ -121,7 +121,26 @@ A provider may expose a single transactional implementation of the store ports. 
 
 Store a plan once. Reference immutable content by digest, verify it on load, and write durable blobs before committing a reference. Checkpoint only changed rows plus a versioned run summary. Large plans can pre-stage immutable chunks, then atomically publish the manifest and ready-set pointer. An incomplete staged plan cannot issue work. Retain the ability to reconstruct a consistent snapshot at the committed version.
 
-Use authenticated, access-controlled storage for desired values, before-images and worker evidence. The supplied local store should preserve encrypted checkpoints and authority claims. A customer store must implement the same observable guarantees, including failure on an unavailable key or incompatible schema. Define limits for object, result and checkpoint sizes and reject oversized inputs before committing dependent work.
+Use authenticated, access-controlled storage for desired values, before-images and worker evidence. The supplied local store must preserve encrypted checkpoints and authority claims. A customer store must implement the same observable guarantees, including failure on an unavailable key or incompatible schema. Define limits for object, result and checkpoint sizes and reject oversized inputs before committing dependent work.
+
+### Local restart and recovery
+
+Live mutations require a durable store, including direct delivery to a single worker. Use the local journal or a customer store meeting the same guarantees. An in-memory store supports fixture rehearsal only. Check this at admission and again before granting a live submit permit. Discovery and offline preview need no journal.
+
+The local journal admits one writer process per store. A successful commit survives process and machine restart on the declared filesystem. Persist the plan, claims, baseline, inverse and pending work before permitting execution. Acknowledge `begin_submit` only after the attempt and consumed permit are durable. A lost acknowledgement requires inspection. On reopen, verify the store identity, schema, integrity, referenced blobs and keys before granting work. Recover the last complete commit and reject ambiguous or missing state. Never initialise an empty store over an unreadable journal.
+
+Run these checks with a real journal, a fixture authority that survives worker restarts and a new process for each recovery. Stop the process at each boundary in both forward and inverse operations.
+
+| Stop point | Required result after restart |
+|---|---|
+| Before committing work | No worker sees the uncommitted intent. |
+| After committing work, before consuming the permit | Recover the original work ID and revalidate the claim, writer and baseline. |
+| After consuming the permit, even before a receipt exists | Inspect the recorded attempt. Hold if a late commit remains possible. |
+| After device commit, before saving the result | Verify the effect against the stored intent and evidence without submitting it again. |
+| After saving the result, before advancing the stage | Consume the result once. Preserve the gate generation and last verified split. |
+| During compensation | Resume the same rollback target and protected dependencies. Keep the original failure visible. |
+
+Also try a second writer, failed durable commit, unavailable key and damaged checkpoint. None can authorise new work. After restoring access, compare claims, submission counts, device values and verified allocation with an uninterrupted run where the outcome can be proven. Otherwise require an explicit unresolved status.
 
 ## Work identity and wire protocol
 
