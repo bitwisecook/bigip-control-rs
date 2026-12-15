@@ -37,6 +37,13 @@ module BigIP
       end
     end
 
+    # Parse a tmsh monitor expression into a MonitorPolicy.
+    def monitor_policy(expression)
+      fields = invoke("monitor_policy", expression)
+      monitors = fields.fetch("monitors", []).map { |path| ObjectPath.new(path) }
+      MonitorPolicy.new(mode: fields.fetch("mode").to_sym, minimum: fields["minimum"], monitors: monitors)
+    end
+
     # Returns the operation result with string keys. Raises BindingError for a
     # rejected operation and IOError for a subprocess failure.
     #

@@ -51,3 +51,10 @@ Run `node wrapper/examples/javascript_endpoint.mjs` after putting
 to use an address from your configuration.
 
 <!-- example: source wrapper/examples/javascript_endpoint.mjs -->
+
+## Read a pool monitor policy
+
+Run `node wrapper/examples/javascript_monitor_policy.mjs` with the bridge
+on PATH. Pass a quoted tmsh monitor expression to use your own policy.
+
+<!-- example: source wrapper/examples/javascript_monitor_policy.mjs -->

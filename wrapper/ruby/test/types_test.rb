@@ -12,3 +12,17 @@ raise "expected an IPv4 service" unless ipv4.ip.ipv4? && ipv4.port == 443
 raise "expected a DNS name" unless hostname.ip.nil? && hostname.address == "edge.example.net"
 raise "endpoint text changed" unless [ipv6, ipv4, hostname].map(&:to_s) == values
 raise "single endpoint parsing failed" unless client.endpoint(values.first).address == ipv6.address
+
+policy = client.monitor_policy("min 1 of { /Common/Checkout/tcp /Common/https }")
+raise "expected a quorum policy" unless policy.mode == :at_least && policy.minimum == 1
+raise "wrong monitor names" unless policy.monitors.map(&:name) == %w[tcp https]
+raise "wrong monitor folder" unless policy.monitors.first.folder.to_s == "/Common/Checkout"
+raise "expected to inherit" unless client.monitor_policy("default").mode == :inherit
+raise "expected no explicit monitors" unless client.monitor_policy("none").monitors.empty?
+raise "expected all monitors" unless client.monitor_policy("/Common/tcp and /Common/https").mode == :all_of
+begin
+  client.monitor_policy("min 2 of { /Common/tcp }")
+  raise "accepted an impossible quorum"
+rescue BigIP::BindingError => e
+  raise unless e.code == "invalid_request"
+end

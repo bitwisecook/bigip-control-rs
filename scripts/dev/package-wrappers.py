@@ -233,8 +233,9 @@ import {{ initSync, invoke }} from {json.dumps(entry)};
 import {{ createBrowserClient }} from {json.dumps(browser)};
 initSync({{ module: readFileSync({module}) }});
 const client = createBrowserClient(invoke);
-if (client.monitorPolicy("/Common/tcp").monitors[0].name !== "tcp") {{
-  throw new Error("The packaged browser shim did not return a native path");
+const policy = client.monitorPolicy("min 1 of {{ /Common/Checkout/tcp /Common/https }}");
+if (policy.mode !== "at_least" || policy.minimum !== 1 || policy.monitors[0].folder.path !== "/Common/Checkout") {{
+  throw new Error("The packaged browser shim lost monitor policy fields");
 }}
 const endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
 if (endpoint.routeDomain !== 0 || endpoint.port !== 0 || endpoint.folder.path !== "/Common/App") {{

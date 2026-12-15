@@ -2,13 +2,16 @@
 
 import {
   ArchiveDriver, createClient,
-  type DesiredManifest, type Endpoint, type ObjectLink, type Pool, type ReleasePlan,
+  type DesiredManifest, type Endpoint, type NativeMonitorPolicy, type ObjectLink, type Pool, type ReleasePlan,
 } from "./index.mjs";
 
 const client = createClient();
 const parsedEndpoint: Endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
 const routeDomain: number | null = parsedEndpoint.routeDomain;
 void routeDomain;
+const policy: NativeMonitorPolicy = client.monitorPolicy("min 1 of { /Common/tcp /Common/https }");
+const monitorPath: string = policy.monitors[0].folder.path;
+void monitorPath;
 const adaptor = client.adaptor({ authority: "east", driver: new ArchiveDriver("checkout.scf") });
 const virtual = adaptor.virtualServer("/Common/checkout");
 const link: ObjectLink<Pool> | null = virtual.poolLink;

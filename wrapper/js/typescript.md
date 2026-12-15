@@ -65,3 +65,11 @@ The address, route domain, wildcard spelling and folder retain their
 individual types.
 
 <!-- example: source wrapper/examples/typescript_endpoint.mts -->
+
+## Read a pool monitor policy
+
+Run `npx tsx wrapper/examples/typescript_monitor_policy.mts` with the bridge
+on PATH. Pass a quoted tmsh monitor expression as the first argument.
+The policy exposes each explicit monitor as a qualified object path.
+
+<!-- example: source wrapper/examples/typescript_monitor_policy.mts -->

@@ -61,6 +61,10 @@ jobs:
           node wrapper/examples/typescript_endpoint.mts > "$RUNNER_TEMP/ts-endpoint.log"
           cmp "$RUNNER_TEMP/js-endpoint.log" "$RUNNER_TEMP/ts-endpoint.log"
           grep -Fxq '2001:db8::1 0 0' "$RUNNER_TEMP/ts-endpoint.log"
+          node wrapper/examples/javascript_monitor_policy.mjs > "$RUNNER_TEMP/js-monitor.log"
+          node wrapper/examples/typescript_monitor_policy.mts > "$RUNNER_TEMP/ts-monitor.log"
+          cmp "$RUNNER_TEMP/js-monitor.log" "$RUNNER_TEMP/ts-monitor.log"
+          grep -Fxq 'at_least 1' "$RUNNER_TEMP/ts-monitor.log"
       - name: Check native Python
         run: |
           export PYTHONPATH="$PWD/wrapper/python/python"

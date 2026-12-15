@@ -31,6 +31,47 @@ module BigIP
     end
   end
 
+  # A qualified BIG-IP object name and its containing folder.
+  class ObjectPath
+    attr_reader :folder, :name
+
+    def initialize(path)
+      folder, _, name = path.rpartition("/")
+      if ["", ".", ".."].include?(name)
+        raise ArgumentError, "expected a qualified BIG-IP object name"
+      end
+
+      @folder = Folder.new(folder)
+      @name = name.freeze
+      freeze
+    end
+
+    def partition
+      folder.partition
+    end
+
+    def to_s
+      "#{folder}/#{name}"
+    end
+  end
+
+  # A pool's inherited, disabled, all-of or quorum monitor selection.
+  class MonitorPolicy
+    # One of :inherit, :disabled, :all_of or :at_least.
+    attr_reader :mode
+    # An integer for quorum policies, or nil.
+    attr_reader :minimum
+    # The monitored ObjectPath values in expression order.
+    attr_reader :monitors
+
+    def initialize(mode:, minimum:, monitors:)
+      @mode = mode
+      @minimum = minimum
+      @monitors = monitors.dup.freeze
+      freeze
+    end
+  end
+
   # A host or IP address, with its independent BIG-IP scope and service.
   class Endpoint
     attr_reader :port, :port_spelling, :route_domain, :folder, :ip, :hostname

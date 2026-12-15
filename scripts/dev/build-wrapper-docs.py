@@ -52,11 +52,11 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
-    "ruby": ("wrapper/examples/ruby_endpoint.rb",),
+    "ruby": ("wrapper/examples/ruby_endpoint.rb", "wrapper/examples/ruby_monitor_policy.rb"),
     "wasm": ("wrapper/examples/wasm/endpoint.mjs",),
-    "javascript": ("wrapper/examples/javascript_endpoint.mjs",
+    "javascript": ("wrapper/examples/javascript_endpoint.mjs", "wrapper/examples/javascript_monitor_policy.mjs",
                    "wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg"),
-    "typescript": ("wrapper/examples/typescript_endpoint.mts",
+    "typescript": ("wrapper/examples/typescript_endpoint.mts", "wrapper/examples/typescript_monitor_policy.mts",
                    "wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg"),
     "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
             "wrapper/examples/tcl_rollout.tcl"),

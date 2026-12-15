@@ -59,6 +59,16 @@ test("fixture deployment, compensation, and application traffic stay typed", { s
   assert.equal(plan.stages.at(-1).promotion, true);
 });
 
+test("monitor policies retain quorum thresholds and qualified object paths", { skip: !bridge }, () => {
+  const policy = client.monitorPolicy("min 1 of { /Common/Checkout/tcp /Common/https }");
+  assert.equal(policy.mode, "at_least");
+  assert.equal(policy.minimum, 1);
+  assert.deepEqual(policy.monitors.map(path => path.name), ["tcp", "https"]);
+  assert.equal(policy.monitors[0].folder.path, "/Common/Checkout");
+  assert.deepEqual(client.monitorPolicy("none").monitors, []);
+  assert.throws(() => client.monitorPolicy("min 2 of { /Common/tcp }"), { code: "invalid_request" });
+});
+
 test("native profiler counters and bytecode navigation", { skip: !bridge }, () => {
   const raw = readFileSync(new URL("wrapper/examples/opcode-probe.jsonl", root), "utf8");
   const bytecode = JSON.parse(raw.split("\n")[0]);

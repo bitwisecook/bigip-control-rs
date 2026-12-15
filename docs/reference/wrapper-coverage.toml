@@ -56,10 +56,42 @@ example = "wrapper/examples/ruby_endpoint.rb"
 test = "wrapper/ruby/test/types_test.rb"
 
 [[proof]]
+language = "ruby"
+items = ["operation:monitor_policy"]
+symbol = "BigIP::Client#monitor_policy"
+manual = "ruby-api/BigIP/Client.html#method-i-monitor_policy"
+example = "wrapper/examples/ruby_monitor_policy.rb"
+test = "wrapper/ruby/test/types_test.rb"
+
+[[proof]]
 language = "wasm"
 items = ["operation:endpoint_parse"]
 symbol = "BrowserClient.endpoint"
 manual = "wasm-api/interfaces/BrowserClient.html#endpoint"
+example = "wrapper/examples/wasm/endpoint.mjs"
+test = "scripts/dev/package-wrappers.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:monitor_policy"]
+symbol = "ManagementClient.monitorPolicy"
+manual = "javascript-api/ManagementClient.html#monitorPolicy"
+example = "wrapper/examples/javascript_monitor_policy.mjs"
+test = "wrapper/js/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:monitor_policy"]
+symbol = "ManagementClient.monitorPolicy"
+manual = "typescript-api/classes/ManagementClient.html#monitorpolicy"
+example = "wrapper/examples/typescript_monitor_policy.mts"
+test = "wrapper/js/management.types.mts"
+
+[[proof]]
+language = "wasm"
+items = ["operation:monitor_policy"]
+symbol = "BrowserClient.monitorPolicy"
+manual = "wasm-api/interfaces/BrowserClient.html#monitorpolicy"
 example = "wrapper/examples/wasm/endpoint.mjs"
 test = "scripts/dev/package-wrappers.py"
 
