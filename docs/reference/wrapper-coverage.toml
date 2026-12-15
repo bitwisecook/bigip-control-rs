@@ -686,6 +686,26 @@ site_diagram = ["wrapper/examples/ruby-canary.svg"]
 
 [[proof]]
 language = "c"
+items = ["operation:application_plan"]
+symbol = "bigip_plan_release"
+manual = "c-family-api/bigip_8h.html#plan_release_c"
+example = "wrapper/examples/c_rollout.c"
+test = "scripts/dev/test_native_rollout.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/c-canary.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:application_plan"]
+symbol = "bigip::plan_release"
+manual = "c-family-api/namespacebigip.html#plan_release_cpp"
+example = "wrapper/examples/cpp_rollout.cpp"
+test = "scripts/dev/test_native_rollout.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/cpp-canary.svg"]
+
+[[proof]]
+language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"
 manual = "c-family-api/c_endpoint_example.html"

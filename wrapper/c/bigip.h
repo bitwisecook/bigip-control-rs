@@ -68,7 +68,9 @@ enum { BIGIP_ARCHIVE_SCF = 1, BIGIP_ARCHIVE_UCS, BIGIP_ARCHIVE_QKVIEW };
 /** Use one of the BIGIP_OBJECT_* constants to select the object kind. */
 typedef uint32_t bigip_object_kind;
 enum { BIGIP_OBJECT_VIRTUAL = 1, BIGIP_OBJECT_POOL, BIGIP_OBJECT_MONITOR,
-       BIGIP_OBJECT_RULE, BIGIP_OBJECT_DNS_POOL, BIGIP_OBJECT_WIDE_IP };
+       BIGIP_OBJECT_RULE, BIGIP_OBJECT_DNS_POOL, BIGIP_OBJECT_WIDE_IP,
+       BIGIP_OBJECT_DNS_SERVER_VIRTUAL, BIGIP_OBJECT_PROFILE,
+       BIGIP_OBJECT_FIREWALL_POLICY, BIGIP_OBJECT_WAF_POLICY };
 
 /** Native representation of a projected managed value. */
 typedef uint32_t bigip_archive_value_type;
@@ -174,6 +176,89 @@ typedef struct {
     const uint8_t *data; /**< Data pointer, NULL for an empty buffer. */
     size_t length; /**< Number of bytes. */
 } bigip_bytes;
+
+/** Owned, offline release plan. */
+typedef struct bigip_release_plan bigip_release_plan;
+
+/** Release identities and count of planned stages. All text is UTF-8. */
+typedef struct {
+    bigip_bytes application; /**< Application name. */
+    bigip_bytes blue_revision; /**< Original revision. */
+    bigip_bytes green_revision; /**< Candidate revision. */
+    size_t stage_count; /**< Number of stages. */
+} bigip_release_info;
+
+/** A dependency-ordered object identity within one configuration authority. */
+typedef struct {
+    bigip_bytes authority; /**< Configuration authority. */
+    bigip_bytes partition; /**< Partition reported by the authority. */
+    bigip_object_kind kind; /**< Configuration object kind. */
+    bigip_bytes name; /**< Original object name, qualified when available. */
+} bigip_plan_object;
+
+/** One planned release stage. */
+typedef struct {
+    size_t number; /**< One-based stage number. */
+    bool promotion; /**< True when this stage completes promotion. */
+    bigip_bytes estate_revision; /**< Estate revision for this stage. */
+    size_t allocation_count; /**< Number of sites changing allocation. */
+    size_t step_count; /**< Number of ordered estate steps. */
+} bigip_release_stage;
+
+/** Planned before and after traffic allocation at one ingress. */
+typedef struct {
+    bigip_bytes site; /**< Site identifier. */
+    bigip_plan_object ingress; /**< Listener whose allocation changes. */
+    size_t before_count; /**< Target count before this stage. */
+    size_t after_count; /**< Target count after this stage. */
+} bigip_release_allocation;
+
+/** A candidate and its traffic weight. */
+typedef struct {
+    bigip_plan_object object; /**< Reference to the candidate object. */
+    uint16_t basis_points; /**< Share of traffic. 10,000 is 100 percent. */
+} bigip_release_target;
+
+/** An estate step and its prerequisite count. */
+typedef struct {
+    bigip_plan_object object; /**< Object to prepare or activate. */
+    bool activation; /**< True when the step activates traffic. */
+    size_t requires_count; /**< Number of prerequisite objects. */
+} bigip_release_step;
+
+/**
+ * @anchor plan_release_c
+ * Plan an offline canary or blue/green release from a UTF-8 release document.
+ * Returns an owned plan or NULL. Release any error with bigip_parse_error_free().
+ * Text from the accessors is borrowed until bigip_release_plan_free().
+ * See @ref c_rollout_example for a complete program.
+ */
+const bigip_release_plan *bigip_plan_release(bigip_bytes document, char **error);
+
+/** Release an owned plan and invalidate its borrowed text. NULL is accepted. */
+void bigip_release_plan_free(const bigip_release_plan *plan);
+
+/** Read plan metadata. Returns false if the plan or output is NULL. */
+bool bigip_release_plan_info(const bigip_release_plan *plan, bigip_release_info *output);
+
+/** Read a stage by zero-based index. Returns false for a missing stage or output. */
+bool bigip_release_stage_at(const bigip_release_plan *plan, size_t stage_index, bigip_release_stage *output);
+
+/** Read a site's allocation. Sites are ordered by name. */
+bool bigip_release_allocation_at(const bigip_release_plan *plan, size_t stage_index, size_t allocation_index,
+                                 bigip_release_allocation *output);
+
+/** Read a target in the before allocation, or the after allocation when after is true. */
+bool bigip_release_target_at(const bigip_release_plan *plan, size_t stage_index, size_t allocation_index,
+                             bool after, size_t target_index, bigip_release_target *output);
+
+/** Read a dependency-ordered estate step. */
+bool bigip_release_step_at(const bigip_release_plan *plan, size_t stage_index, size_t step_index,
+                           bigip_release_step *output);
+
+/** Read one prerequisite of an estate step. Returns false for an invalid index or output. */
+bool bigip_release_dependency_at(const bigip_release_plan *plan, size_t stage_index, size_t step_index,
+                                 size_t dependency_index, bigip_plan_object *output);
 
 /** Counters from rule statistics. */
 typedef struct bigip_rule_timing bigip_rule_timing;

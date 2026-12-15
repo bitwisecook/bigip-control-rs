@@ -104,6 +104,16 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 <!-- example: source wrapper/examples/cpp_virtual_configuration.cpp -->
 
+## Plan a two-site canary
+
+![C++ plans an east canary before promotion at both sites.](../examples/cpp-canary.svg)
+
+[Build and run the complete program](../../c-family-api/cpp_rollout_example.html)
+with the checkout release fixture. The planner runs in-process and returns
+native stages, dependency-ordered object changes and traffic weights.
+
+<!-- example: source wrapper/examples/cpp_rollout.cpp -->
+
 ## Inspect a catalogue route
 
 [Browse iControl REST routes and their methods](cpp-reference/rest/index.html)

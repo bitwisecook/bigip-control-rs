@@ -26,7 +26,9 @@ enum class ArchiveFormat : std::uint32_t {
 /** Managed configuration object kinds. */
 enum class ObjectKind : std::uint32_t {
     virtual_server = BIGIP_OBJECT_VIRTUAL, pool = BIGIP_OBJECT_POOL, monitor = BIGIP_OBJECT_MONITOR,
-    rule = BIGIP_OBJECT_RULE, dns_pool = BIGIP_OBJECT_DNS_POOL, wide_ip = BIGIP_OBJECT_WIDE_IP
+    rule = BIGIP_OBJECT_RULE, dns_pool = BIGIP_OBJECT_DNS_POOL, wide_ip = BIGIP_OBJECT_WIDE_IP,
+    dns_server_virtual = BIGIP_OBJECT_DNS_SERVER_VIRTUAL, profile = BIGIP_OBJECT_PROFILE,
+    firewall_policy = BIGIP_OBJECT_FIREWALL_POLICY, waf_policy = BIGIP_OBJECT_WAF_POLICY
 };
 
 namespace detail {

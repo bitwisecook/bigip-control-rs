@@ -120,6 +120,16 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 <!-- example: source wrapper/examples/c_virtual_configuration.c -->
 
+## Plan a two-site canary
+
+![C plans an east canary before promotion at both sites.](../examples/c-canary.svg)
+
+[Build and run the complete program](../../c-family-api/c_rollout_example.html)
+with the checkout release fixture. The planner runs in-process and returns
+native stages, dependency-ordered object changes and traffic weights.
+
+<!-- example: source wrapper/examples/c_rollout.c -->
+
 ## Inspect a catalogue route
 
 [Browse iControl REST routes and their methods](c-reference/rest/index.html)

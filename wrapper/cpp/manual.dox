@@ -253,3 +253,18 @@
  * Append query arguments as NAME=VALUE pairs after --.
  * @include cpp_inspect_rest.cpp
  */
+
+/**
+ * @page cpp_rollout_example Plan a two-site canary in C++
+ *
+ * Extract the C/C++ SDK. Save the program below as rollout.cpp
+ * and supply the checkout-two-site-release.json fixture.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rollout.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rollout
+ * ./rollout /path/to/checkout-two-site-release.json
+ * @endcode
+ * @htmlonly
+ * <img src="../wrapper/examples/cpp-canary.svg" alt="C++ plans an east canary followed by promotion at both sites.">
+ * @endhtmlonly
+ * @include cpp_rollout.cpp
+ */

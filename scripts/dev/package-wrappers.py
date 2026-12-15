@@ -126,6 +126,7 @@ def c_package(package, scratch, env):
     shutil.copy(WRAPPER / "c/bigip.h", native / "include/c")
     shutil.copy(WRAPPER / "cpp/bigip.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/archive.hpp", native / "include/cpp")
+    shutil.copy(WRAPPER / "cpp/application.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/profile.hpp", native / "include/cpp")
     shutil.copy(ROOT / "LICENSE", native)
     obj = scratch / "bigip.o"
@@ -160,6 +161,8 @@ def c_package(package, scratch, env):
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
     for compiler, source, check, *options in (
+        ("cc", "c_rollout.c", "test_native_rollout.py"),
+        ("c++", "cpp_rollout.cpp", "test_native_rollout.py"),
         ("cc", "c_rest_target.c", "test_rest_target.py"),
         ("c++", "cpp_rest_target.cpp", "test_rest_target.py"),
         ("cc", "c_rule_timing.c", "test_rule_timing.py"),

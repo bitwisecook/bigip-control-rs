@@ -64,3 +64,9 @@ image = "wrapper/examples/tcl-canary.svg"
 [checkout_canary.examples.ruby]
 caption = "Ruby · Client#plan_release, ReleasePlan#stages and TrafficAllocation#after"
 image = "wrapper/examples/ruby-canary.svg"
+[checkout_canary.examples.c]
+caption = "C · bigip_plan_release and release allocation accessors"
+image = "wrapper/examples/c-canary.svg"
+[checkout_canary.examples.cpp]
+caption = "C++ · bigip::plan_release, ReleasePlan and TrafficAllocation"
+image = "wrapper/examples/cpp-canary.svg"
