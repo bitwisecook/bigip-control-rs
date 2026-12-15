@@ -29,6 +29,15 @@ pub struct PoolMember {
     pub endpoint: Option<Destination>,
 }
 
+/// Pool membership and monitor policy from a single managed observation.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PoolConfiguration {
+    /// Configured members in the order reported by the driver.
+    pub members: Vec<PoolMember>,
+    /// Configured monitor policy with qualified references.
+    pub monitor_policy: MonitorPolicy,
+}
+
 /// Typed LTM reads for a configuration authority through one session.
 pub struct LtmReader<'a> {
     session: &'a ReadSession,
@@ -77,19 +86,31 @@ impl<'a> LtmReader<'a> {
     /// empty members block. An omitted or ambiguous block returns
     /// [`LtmRead::Unknown`]. The REST driver verifies collection pagination.
     pub fn pool_members(&self, path: &ObjectPath) -> Result<LtmRead<Vec<PoolMember>>, ReadError> {
-        self.property(
+        self.property(Kind::Pool, path, "member_endpoints", pool_members)
+    }
+
+    /// Read the pool's members and monitor policy together.
+    ///
+    /// The REST driver verifies the policy and pool generation around the
+    /// paged members read. Returns [`LtmRead::Unknown`] if the driver cannot
+    /// establish both fields. The result is a read-only observation.
+    ///
+    /// # Errors
+    /// Reports driver failures and invalid projections.
+    pub fn pool_configuration(
+        &self,
+        path: &ObjectPath,
+    ) -> Result<LtmRead<PoolConfiguration>, ReadError> {
+        self.read(
             Kind::Pool,
             path,
-            "member_endpoints",
-            |rows: Vec<MemberProjection>| {
-                rows.into_iter()
-                    .map(|row| {
-                        Ok(PoolMember {
-                            name: row.name,
-                            endpoint: row.endpoint.as_deref().map(destination).transpose()?,
-                        })
-                    })
-                    .collect()
+            &json!({"member_endpoints":null, "monitor_policy":null}),
+            |value| {
+                let wire: PoolProjection = decode(value)?;
+                Ok(PoolConfiguration {
+                    members: pool_members(wire.member_endpoints)?,
+                    monitor_policy: wire.monitor_policy.into_policy(path)?,
+                })
             },
         )
     }
@@ -190,6 +211,23 @@ fn linked_path(owner: &ObjectPath, reference: &str) -> Result<ObjectPath, ReadEr
         ObjectPath::parse_qualified(&format!("{}/{reference}", owner.folder))
     };
     path.map_err(|error| ReadError::Driver(error.to_string()))
+}
+
+fn pool_members(rows: Vec<MemberProjection>) -> Result<Vec<PoolMember>, ReadError> {
+    rows.into_iter()
+        .map(|row| {
+            Ok(PoolMember {
+                name: row.name,
+                endpoint: row.endpoint.as_deref().map(destination).transpose()?,
+            })
+        })
+        .collect()
+}
+
+#[derive(Deserialize)]
+struct PoolProjection {
+    member_endpoints: Vec<MemberProjection>,
+    monitor_policy: PolicyProjection,
 }
 
 #[derive(Deserialize)]

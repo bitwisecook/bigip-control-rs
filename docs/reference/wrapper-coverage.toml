@@ -1397,3 +1397,67 @@ symbol = "ReadSession::pool_members"
 manual = "c-family-api/cpp_pool_members_example.html"
 example = "wrapper/examples/cpp_pool_members.cpp"
 test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "LtmReader::pool_configuration"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.LtmReader.html#method.pool_configuration"
+example = "rust/tcl-bigip-rest/examples/pool_members.rs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolConfiguration"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.PoolConfiguration.html"
+example = "rust/tcl-bigip-rest/examples/pool_members.rs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolConfiguration.members"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.PoolConfiguration.html#structfield.members"
+example = "rust/tcl-bigip-rest/examples/pool_members.rs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolConfiguration.monitor_policy"
+manual = "rustdoc/tcl_bigip_rest/managed/ltm/struct.PoolConfiguration.html#structfield.monitor_policy"
+example = "rust/tcl-bigip-rest/examples/pool_members.rs"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "ManagedPool.read_configuration"
+manual = "python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.read_configuration"
+example = "wrapper/examples/python_pool_members.py"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolConfiguration"
+manual = "python-api/api/f5orchestrator.adaptor.PoolConfiguration.html#f5orchestrator.adaptor.PoolConfiguration"
+example = "wrapper/examples/python_pool_members.py"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolConfiguration.members"
+manual = "python-api/api/f5orchestrator.adaptor.PoolConfiguration.html#f5orchestrator.adaptor.PoolConfiguration.members"
+example = "wrapper/examples/python_pool_members.py"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "python"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolConfiguration.monitor_policy"
+manual = "python-api/api/f5orchestrator.adaptor.PoolConfiguration.html#f5orchestrator.adaptor.PoolConfiguration.monitor_policy"
+example = "wrapper/examples/python_pool_members.py"
+test = "scripts/dev/test_rest_pool_members.py"

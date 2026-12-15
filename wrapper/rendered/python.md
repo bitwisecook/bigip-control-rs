@@ -140,6 +140,9 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
 path. Named members retain their pool and optional address, route domain
 and port. The adaptor returns an error when the collection cannot be verified.
 
+Pass `--with-monitor` to call `ManagedPool.read_configuration` and read the members
+and structured monitor policy in a single typed observation.
+
 <!-- example: source wrapper/examples/python_pool_members.py -->
 
 [Python API reference](../../python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.named_members)

@@ -130,6 +130,7 @@ Managed adaptor and objects
    f5orchestrator.adaptor.ManagedVirtualServer
    f5orchestrator.adaptor.ManagedPool
    f5orchestrator.adaptor.ManagedPoolMember
+   f5orchestrator.adaptor.PoolConfiguration
    f5orchestrator.adaptor.ObjectLink
    f5orchestrator.model.ObjectPath
    f5orchestrator.model.Folder
@@ -311,6 +312,11 @@ Set ``BIGIP_HOST``, ``BIGIP_USERNAME`` and ``BIGIP_PASSWORD``, then pass the
 qualified pool path to this example. The REST adaptor verifies the complete
 collection before returning named members. An unresolved member keeps its
 name and has no endpoint.
+
+Pass ``--with-monitor`` to read both fields together.
+:meth:`~f5orchestrator.adaptor.ManagedPool.read_configuration` returns the
+typed members, monitor policy and observation revision. A change to the pool
+generation or policy during the REST read makes the configuration unavailable.
 
 .. literalinclude:: examples/python_pool_members.py
    :language: python

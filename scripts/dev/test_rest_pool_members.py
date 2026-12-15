@@ -12,7 +12,8 @@ import subprocess
 from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
 
 POOL = "/Tenant/Apps/backend"
-MEMBERS = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend/members"
+POOL_ROUTE = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend"
+MEMBERS = f"{POOL_ROUTE}/members"
 CONTINUATION = f"{MEMBERS}?$skip=1"
 KIND = "tm:ltm:pool:members:memberscollectionstate"
 ROWS = (
@@ -54,7 +55,13 @@ class PoolHandler(Handler):
             return
 
         self.requests.append(self.path)
-        if self.path == MEMBERS and self.mode == "unqualified":
+        if self.path == POOL_ROUTE and self.mode in {"configuration", "changed"}:
+            generation = 16 if self.mode == "changed" and CONTINUATION in self.requests else 15
+            self.send(HTTPStatus.OK, {
+                "kind": "tm:ltm:pool:poolstate", "fullPath": POOL, "generation": generation,
+                "monitor": "min 1 of { /Common/tcp /Common/http }",
+            })
+        elif self.path == MEMBERS and self.mode == "unqualified":
             self.send(HTTPStatus.OK, {"kind": KIND, "items": list(ROWS[:1])})
         elif self.path == MEMBERS and self.mode == "empty":
             self.send(HTTPStatus.OK, {
@@ -78,8 +85,17 @@ def verify(command, mode):
     with serve_https(partial(PoolHandler, mode, requests)) as port:
         env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
                    BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
-        result = subprocess.run([*command, POOL], env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
-    if mode == "unqualified":
+        arguments = [*command, POOL]
+        if mode in {"configuration", "changed"}:
+            arguments.append("--with-monitor")
+        result = subprocess.run(arguments, env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
+    if mode in {"configuration", "changed"}:
+        success = requests == [POOL_ROUTE, MEMBERS, CONTINUATION, POOL_ROUTE]
+        if mode == "changed":
+            success = success and result.returncode != 0 and not result.stdout
+        else:
+            success = success and result.returncode == 0 and canonical_members(result.stdout) == EXPECTED + "policy at_least:1\n"
+    elif mode == "unqualified":
         success = requests == [MEMBERS] and result.returncode != 0 and not result.stdout
     elif mode == "empty":
         success = requests == [MEMBERS] and result.returncode == 0 and not result.stdout
@@ -91,8 +107,10 @@ def verify(command, mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--configuration", action="store_true")
     parser.add_argument("command", nargs=argparse.REMAINDER)
-    command = parser.parse_args().command
+    args = parser.parse_args()
+    command = args.command
     if command[:1] == ["--"]:
         command = command[1:]
     if not command:
@@ -100,3 +118,6 @@ if __name__ == "__main__":
     verify(command, "paged")
     verify(command, "empty")
     verify(command, "unqualified")
+    if args.configuration:
+        verify(command, "configuration")
+        verify(command, "changed")

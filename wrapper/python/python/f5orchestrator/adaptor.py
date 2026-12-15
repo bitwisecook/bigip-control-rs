@@ -308,8 +308,17 @@ class ManagedPoolMember:
 
 
 @dataclass(frozen=True)
+class PoolConfiguration:
+    """Configured members and monitor policy from one read-only observation."""
+
+    revision: str
+    members: tuple[ManagedPoolMember, ...]
+    monitor_policy: MonitorPolicy
+
+
+@dataclass(frozen=True)
 class ManagedPool(ManagedObject):
-    """A pool whose members and monitor policy are read independently."""
+    """An LTM pool with readable members and monitor policy."""
 
     @property
     def members(self) -> tuple[Endpoint, ...]:
@@ -318,7 +327,31 @@ class ManagedPool(ManagedObject):
     @property
     def named_members(self) -> tuple[ManagedPoolMember, ...]:
         """Read member names and any resolvable endpoints."""
-        rows = cast(list[dict[str, str | None]], self._property("member_endpoints"))
+        return self._members(self._property("member_endpoints"))
+
+    def read_configuration(self) -> PoolConfiguration:
+        """Read members and monitor policy together.
+
+        REST rechecks the policy and pool generation around the paged
+        member read. Raises ProjectionUnavailableError if either field
+        cannot be established.
+        """
+        result = self.observe("member_endpoints", "monitor_policy")
+        if (
+            result.state is not ObservationState.PRESENT
+            or result.value is None
+            or result.revision is None
+            or not {"member_endpoints", "monitor_policy"} <= result.value.keys()
+        ):
+            raise ProjectionUnavailableError(self.id, "pool configuration", result.state)
+        return PoolConfiguration(
+            revision=result.revision,
+            members=self._members(result.value["member_endpoints"]),
+            monitor_policy=MonitorPolicy._from_projection(cast(dict, result.value["monitor_policy"])),
+        )
+
+    def _members(self, value: object) -> tuple[ManagedPoolMember, ...]:
+        rows = cast(list[dict[str, str | None]], value)
         return tuple(
             ManagedPoolMember(self, cast(str, row["name"]), Endpoint.parse(raw) if (raw := row["endpoint"]) is not None else None)
             for row in rows

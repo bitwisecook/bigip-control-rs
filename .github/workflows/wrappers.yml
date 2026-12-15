@@ -60,7 +60,7 @@ jobs:
       - name: Check managed REST pool members in Rust
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example pool_members
-          python scripts/dev/test_rest_pool_members.py -- "$CARGO_TARGET_DIR/debug/examples/pool_members"
+          python scripts/dev/test_rest_pool_members.py --configuration -- "$CARGO_TARGET_DIR/debug/examples/pool_members"
       - name: Check native Rust rule and connection statistics
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example rule_timing --example sample_timing --example sample_connections
@@ -243,7 +243,7 @@ jobs:
             python scripts/dev/test_rule_timing.py -- "$interpreter" wrapper/examples/python_timing.py
             python scripts/dev/test_timing_sample.py -- "$interpreter" wrapper/examples/python_sample_timing.py
             python scripts/dev/test_connection_sample.py -- "$interpreter" wrapper/examples/python_sample_connections.py
-            python scripts/dev/test_rest_pool_members.py -- "$interpreter" wrapper/examples/python_pool_members.py
+            python scripts/dev/test_rest_pool_members.py --configuration -- "$interpreter" wrapper/examples/python_pool_members.py
           done
       - name: Install Tcl SDKs and Tcllib
         run: bash scripts/dev/install-tcl-ci.sh --test-91

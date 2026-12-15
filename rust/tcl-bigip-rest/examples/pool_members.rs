@@ -2,10 +2,18 @@
 
 use std::{env, error::Error, process::ExitCode};
 
-use tcl_bigip_rest::managed::{ObjectPath, ReadConnection, ReadSession, ltm::LtmRead};
+use tcl_bigip_rest::managed::{
+    MonitorPolicy, ObjectPath, ReadConnection, ReadSession, ltm::LtmRead,
+};
 
 fn run() -> Result<(), Box<dyn Error>> {
-    let path = env::args().nth(1).ok_or("supply the qualified pool path")?;
+    let mut args = env::args().skip(1);
+    let path = args.next().ok_or("supply the qualified pool path")?;
+    let with_monitor = match args.next().as_deref() {
+        None => false,
+        Some("--with-monitor") if args.next().is_none() => true,
+        _ => return Err("usage: pool_members QUALIFIED_POOL [--with-monitor]".into()),
+    };
     let path = ObjectPath::parse_qualified(&path)?;
     let host = env::var("BIGIP_HOST")?;
     let verify_tls =
@@ -20,8 +28,17 @@ fn run() -> Result<(), Box<dyn Error>> {
         timeout_seconds: 30.0,
         tmsh: false,
     })?;
-    let LtmRead::Present { value: members, .. } = session.ltm("site").pool_members(&path)? else {
-        return Err("pool membership could not be established".into());
+    let ltm = session.ltm("site");
+    let (members, policy) = if with_monitor {
+        let LtmRead::Present { value, .. } = ltm.pool_configuration(&path)? else {
+            return Err("pool configuration could not be established".into());
+        };
+        (value.members, Some(value.monitor_policy))
+    } else {
+        let LtmRead::Present { value, .. } = ltm.pool_members(&path)? else {
+            return Err("pool membership could not be established".into());
+        };
+        (value, None)
     };
     for member in members {
         if let Some(endpoint) = member.endpoint {
@@ -37,6 +54,15 @@ fn run() -> Result<(), Box<dyn Error>> {
         } else {
             println!("{} -", member.name);
         }
+    }
+    if let Some(policy) = policy {
+        let label = match policy {
+            MonitorPolicy::Inherit => "inherit".into(),
+            MonitorPolicy::Disabled => "disabled".into(),
+            MonitorPolicy::AllOf(_) => "all_of".into(),
+            MonitorPolicy::AtLeast { minimum, .. } => format!("at_least:{minimum}"),
+        };
+        println!("policy {label}");
     }
     Ok(())
 }

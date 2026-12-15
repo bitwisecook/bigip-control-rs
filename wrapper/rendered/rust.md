@@ -135,4 +135,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
 The native REST adaptor checks the collection kind, counts and continuation
 paths. Members retain their qualified names and any resolvable endpoints.
 
+Pass `--with-monitor` to call `LtmReader::pool_configuration` and read the members
+and structured monitor policy in a single typed observation.
+
 <!-- example: source rust/tcl-bigip-rest/examples/pool_members.rs -->
