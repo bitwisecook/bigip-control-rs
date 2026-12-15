@@ -144,13 +144,39 @@ export class ManagedObject {
   }
 }
 
+/** Listener and linked objects from one managed read of a virtual server. */
+export class VirtualReadback {
+  constructor(revision, destination, pool, rules) {
+    /**
+     * @type {string}
+     * @readonly
+     */
+    this.revision = revision;
+    /**
+     * @type {Endpoint}
+     * @readonly
+     */
+    this.destination = destination;
+    /**
+     * @type {Pool|null}
+     * @readonly
+     */
+    this.pool = pool;
+    /**
+     * @type {Rule[]}
+     * @readonly
+     */
+    this.rules = Object.freeze(rules);
+    Object.freeze(this);
+  }
+}
+
 /** A virtual server and its outgoing pool and iRule references. */
 export class VirtualServer extends ManagedObject {
   get destination() { return this.adaptor.client.endpoint(this._property("destination")); }
 
   get pool() {
-    const reference = this._property("pool");
-    return reference === null ? null : this.adaptor.pool(this.path.resolve(reference));
+    return this._poolReference(this._property("pool"));
   }
 
   get poolLink() {
@@ -158,7 +184,29 @@ export class VirtualServer extends ManagedObject {
     return pool === null ? null : new ObjectLink(this, "pool", pool);
   }
 
-  get rules() { return this._property("rule_paths").map(path => this.adaptor.rule(this.path.resolve(path))); }
+  get rules() { return this._ruleReferences(this._property("rule_paths")); }
+
+  /**
+   * Read the listener, optional pool and ordered iRules with one revision.
+   * @returns {VirtualReadback}
+   * @throws {ProjectionError} If the driver cannot establish all fields.
+   */
+  readConfiguration() {
+    const { observation: { state, revision, value } } = this.observe("destination", "pool", "rule_paths");
+    if (state !== "present" || !revision || typeof value?.destination !== "string"
+        || !(value.pool === null || typeof value.pool === "string")
+        || !Array.isArray(value.rule_paths) || !value.rule_paths.every(path => typeof path === "string")) {
+      throw new ProjectionError(this.id, "configuration", state);
+    }
+    return new VirtualReadback(revision, this.adaptor.client.endpoint(value.destination),
+      this._poolReference(value.pool), this._ruleReferences(value.rule_paths));
+  }
+
+  _poolReference(reference) {
+    return reference === null ? null : this.adaptor.pool(this.path.resolve(reference));
+  }
+
+  _ruleReferences(paths) { return paths.map(path => this.adaptor.rule(this.path.resolve(path))); }
 }
 
 /** A configured pool member, including unresolved names. */

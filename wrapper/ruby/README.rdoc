@@ -290,3 +290,13 @@ observation revision and two integer durations in seconds.
 
 Render this guide and the API documentation from the checkout using
 <tt>rdoc -i ../examples README.rdoc lib</tt>. See the parent README for operations.
+
+== Read a virtual server's configuration
+
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. With the gem installed
+and the bridge on PATH, run <tt>ruby ruby_virtual_configuration.rb /Common/frontend</tt>.
+BigIP::ManagedVirtualServer#read_configuration returns an immutable
+BigIP::VirtualReadback with a typed listener, optional pool, ordered iRule
+handles and one observation revision.
+
+  :include: ruby_virtual_configuration.rb

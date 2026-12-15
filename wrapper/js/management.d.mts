@@ -112,6 +112,17 @@ export class VirtualServer extends ManagedObject {
   readonly pool: Pool | null;
   readonly poolLink: ObjectLink<Pool> | null;
   readonly rules: Rule[];
+  /** Read the listener, optional pool and ordered iRules with one revision. */
+  readConfiguration(): VirtualReadback;
+}
+
+/** Listener and linked objects from one managed observation. */
+export class VirtualReadback {
+  private constructor();
+  readonly revision: string;
+  readonly destination: Endpoint;
+  readonly pool: Pool | null;
+  readonly rules: readonly Rule[];
 }
 
 /** A named pool member whose endpoint may be unavailable. */

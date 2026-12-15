@@ -71,6 +71,13 @@ releases the WebAssembly reader before returning them. In the snapshot, an
 explicit `members { }` block gives an empty list. An omitted or ambiguous
 member block leaves membership unknown, even when the pool itself exists.
 
+### Virtual server configuration
+
+The archive example calls `VirtualServer.readConfiguration()` to read the
+listener, optional default pool and ordered iRule links at one revision.
+It reads the pool configuration separately and reports its own revision.
+An incomplete virtual projection raises a projection error.
+
 ### Members and revision
 
 The pool's `readConfiguration()` returns `members`, `monitorPolicy` and the

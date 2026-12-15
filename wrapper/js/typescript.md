@@ -184,3 +184,14 @@ durations in seconds and the observation revision. Values outside
 JavaScript's exact integer range raise `ProjectionError`.
 
 <!-- example: source wrapper/examples/typescript_monitor_timing.mts -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD` with
+`bigip-control-bridge` on PATH. Run
+`node wrapper/examples/typescript_virtual_configuration.mts /Common/frontend`.
+`readConfiguration()` returns the typed listener, optional pool handle and
+ordered iRule handles with a single revision. It raises a projection error
+if the driver cannot establish all fields.
+
+<!-- example: source wrapper/examples/typescript_virtual_configuration.mts -->

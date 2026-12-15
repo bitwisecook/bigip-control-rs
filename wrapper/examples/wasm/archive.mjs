@@ -9,7 +9,7 @@ export async function readVirtualServer(file, format, path = "/Tenant/App/checko
   const reader = new ArchiveReader(bytes, format);
   try {
     const snapshot = createBrowserClient(invoke).archive(reader);
-    const virtual = snapshot.virtualServer(path);
+    const virtual = snapshot.virtualServer(path).readConfiguration();
     const pool = virtual.pool;
     const configuration = pool?.readConfiguration();
     return {
@@ -19,7 +19,8 @@ export async function readVirtualServer(file, format, path = "/Tenant/App/checko
         name: member.name,
         endpoint: member.endpoint?.toString() ?? null,
       })) ?? [],
-      revision: configuration?.revision ?? null,
+      revision: virtual.revision,
+      poolRevision: configuration?.revision ?? null,
       monitorPolicy: configuration?.monitorPolicy ?? null,
       monitors: configuration?.monitorPolicy.monitors.map(path => ({
         path: String(path),

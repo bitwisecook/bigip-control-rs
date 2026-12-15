@@ -174,3 +174,14 @@ observation revision. If a duration exceeds JavaScript's exact integer range,
 the method raises `ProjectionError`.
 
 <!-- example: source wrapper/examples/javascript_monitor_timing.mjs -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD` with
+`bigip-control-bridge` on PATH. Run
+`node wrapper/examples/javascript_virtual_configuration.mjs /Common/frontend`.
+`readConfiguration()` returns the typed listener, optional pool handle and
+ordered iRule handles with a single revision. It raises a projection error
+if the driver cannot establish all fields.
+
+<!-- example: source wrapper/examples/javascript_virtual_configuration.mjs -->

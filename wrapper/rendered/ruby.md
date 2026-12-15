@@ -74,3 +74,11 @@ and run `ruby ruby_monitor_timing.rb /Common/tcp-check`.
 their observation revision. Missing fields raise `BigIP::ProjectionUnavailable`.
 
 <!-- example: source wrapper/examples/ruby_monitor_timing.rb -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+`ruby ruby_virtual_configuration.rb /Common/frontend`. The readback includes the typed listener,
+optional default pool, ordered iRule links and one observation revision.
+
+<!-- example: source wrapper/examples/ruby_virtual_configuration.rb -->

@@ -142,8 +142,32 @@ module BigIP
     end
   end
 
+  # Listener and linked objects from one managed read of a virtual server.
+  class VirtualReadback
+    attr_reader :revision, :destination, :pool, :rules
+
+    def initialize(revision:, destination:, pool:, rules:)
+      @revision = revision.freeze
+      @destination = destination
+      @pool = pool
+      @rules = rules.freeze
+      freeze
+    end
+  end
+
   # A bound virtual server and its outgoing LTM references.
   class ManagedVirtualServer < ManagedObject
+    # Read the listener, default pool and ordered iRules with one revision.
+    def read_configuration
+      revision, fields = observe_fields("configuration", "destination", "pool", "rule_paths")
+      VirtualReadback.new(
+        revision: revision,
+        destination: adaptor.endpoints([fields.fetch("destination")]).first,
+        pool: link(:pool, fields.fetch("pool")),
+        rules: fields.fetch("rule_paths").map { |rule| link(:rule, rule) }
+      )
+    end
+
     def destination
       adaptor.endpoints([property("destination")]).first
     end

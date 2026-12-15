@@ -34,10 +34,12 @@ try {
   const unavailablePool = snapshot.pool("/Tenant/App/unavailable");
   assert.equal(unavailablePool.observe("member_endpoints").observation.state, "unknown");
   const virtual = snapshot.virtualServer("/Tenant/App/checkout");
-  console.log(String(virtual.destination));
-  const pool = virtual.pool;
+  const virtualReadback = virtual.readConfiguration();
+  assert.ok(virtualReadback.revision.startsWith("archive:"));
+  assert.equal(Object.isFrozen(virtualReadback.rules), true);
+  console.log(String(virtualReadback.destination));
+  const { pool, rules: [rule] } = virtualReadback;
   console.log(String(pool.path));
-  const [rule] = virtual.rules;
   console.log(String(rule.path));
   console.log(rule.source);
   console.log(String(pool.configuredEndpoints[0]));

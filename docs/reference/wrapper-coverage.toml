@@ -2213,3 +2213,131 @@ symbol = "VirtualReadback.rules"
 manual = "tcl-api/VirtualReadback.html#rules"
 example = "wrapper/examples/tcl_virtual_configuration.tcl"
 test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer.readConfiguration"
+manual = "javascript-api/VirtualServer.html#readConfiguration"
+example = "wrapper/examples/javascript_virtual_configuration.mjs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "javascript-api/VirtualReadback.html"
+example = "wrapper/examples/javascript_virtual_configuration.mjs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.destination"
+manual = "javascript-api/VirtualReadback.html#destination"
+example = "wrapper/examples/javascript_virtual_configuration.mjs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.pool"
+manual = "javascript-api/VirtualReadback.html#pool"
+example = "wrapper/examples/javascript_virtual_configuration.mjs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.rules"
+manual = "javascript-api/VirtualReadback.html#rules"
+example = "wrapper/examples/javascript_virtual_configuration.mjs"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "VirtualServer.readConfiguration"
+manual = "typescript-api/classes/VirtualServer.html#readconfiguration"
+example = "wrapper/examples/typescript_virtual_configuration.mts"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "VirtualReadback"
+manual = "typescript-api/classes/VirtualReadback.html"
+example = "wrapper/examples/typescript_virtual_configuration.mts"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "VirtualReadback.destination"
+manual = "typescript-api/classes/VirtualReadback.html#destination"
+example = "wrapper/examples/typescript_virtual_configuration.mts"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "VirtualReadback.pool"
+manual = "typescript-api/classes/VirtualReadback.html#pool"
+example = "wrapper/examples/typescript_virtual_configuration.mts"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualReadback.rules"
+manual = "typescript-api/classes/VirtualReadback.html#rules"
+example = "wrapper/examples/typescript_virtual_configuration.mts"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "BigIP::ManagedVirtualServer#read_configuration"
+manual = "ruby-api/BigIP/ManagedVirtualServer.html#method-i-read_configuration"
+example = "wrapper/examples/ruby_virtual_configuration.rb"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "BigIP::VirtualReadback"
+manual = "ruby-api/BigIP/VirtualReadback.html"
+example = "wrapper/examples/ruby_virtual_configuration.rb"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "BigIP::VirtualReadback#destination"
+manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-destination"
+example = "wrapper/examples/ruby_virtual_configuration.rb"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "BigIP::VirtualReadback#pool"
+manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-pool"
+example = "wrapper/examples/ruby_virtual_configuration.rb"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "BigIP::VirtualReadback#rules"
+manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-rules"
+example = "wrapper/examples/ruby_virtual_configuration.rb"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration", "rust:managed::ltm::VirtualConfiguration", "rust:managed::ltm::VirtualConfiguration::destination", "rust:managed::ltm::VirtualConfiguration::pool", "rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "VirtualServer.readConfiguration"
+manual = "wasm-api/index.html#virtual-server-configuration"
+example = "wrapper/examples/wasm/archive.mjs"
+test = "wrapper/wasm/test/archive.mjs"
