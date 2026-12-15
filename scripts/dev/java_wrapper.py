@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: MIT
+
+"""Build the Java 17 classes and the platform's JNI library."""
+
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[2]
+WRAPPER = ROOT / "wrapper/java"
+
+
+def build(classes, native, library):
+    classes.mkdir(parents=True, exist_ok=True)
+    native.mkdir(parents=True, exist_ok=True)
+    javac = Path(shutil.which("javac")).resolve()
+    platform = "darwin" if sys.platform == "darwin" else "linux"
+    if platform == "darwin" and not (javac.parents[1] / "include/jni.h").exists():
+        jdk = Path(subprocess.check_output(["/usr/libexec/java_home"], text=True).strip())
+    else:
+        jdk = javac.parents[1]
+    sources = sorted((WRAPPER / "src").rglob("*.java"))
+    subprocess.run([javac, "--release", "17", "-h", native, "-d", classes, *sources], check=True)
+    if platform == "darwin":
+        flags = ["-dynamiclib", "-Wl,-dead_strip",
+                 "-Wl,-exported_symbol,_Java_org_tcllsp_bigip_Endpoint_00024Native_parse"]
+    else:
+        flags = ["-shared", "-Wl,--exclude-libs,ALL", "-Wl,--gc-sections"]
+    extension = "dylib" if platform == "darwin" else "so"
+    output = native / f"libbigip_control_jni.{extension}"
+    subprocess.run([
+        os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror", "-fPIC",
+        *flags, "-I", jdk / "include", "-I", jdk / "include" / platform, "-I", native,
+        WRAPPER / "native/endpoint.c", library, "-lpthread", "-ldl", "-lm",
+        "-o", output,
+    ], check=True)
+    return output
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("classes", type=Path)
+    parser.add_argument("native", type=Path)
+    parser.add_argument("library", type=Path)
+    args = parser.parse_args()
+    build(args.classes, args.native, args.library)

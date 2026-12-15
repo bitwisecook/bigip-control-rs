@@ -49,8 +49,14 @@ for language in "$@"; do
             (cd "$examples/go" && go run . "${requests[@]}")
             ;;
         java)
-            javac -d "$scratch" wrapper/java/src/org/tcllsp/bigip/*.java "$examples/BigipLayers.java"
-            java -cp "$scratch" BigipLayers "${requests[@]}"
+            library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
+            python3 scripts/dev/java_wrapper.py "$scratch/java" "$scratch/jni" "$library"
+            javac --release 17 -cp "$scratch/java" -d "$scratch/java" \
+                wrapper/java/test/EndpointTest.java "$examples/BigipLayers.java" "$examples/BigipEndpoint.java"
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
+            grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
+            java -cp "$scratch/java" BigipLayers "${requests[@]}"
             ;;
         js) node "$examples/node_layers.mjs" "${requests[@]}" ;;
         ts) node "$examples/typescript_layers.mts" "${requests[@]}" ;;

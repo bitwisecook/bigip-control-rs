@@ -326,3 +326,11 @@ symbol = "bigip::parse_endpoint"
 manual = "c-family-api/cpp_endpoint_example.html"
 example = "wrapper/examples/cpp_endpoint.cpp"
 test = "wrapper/cpp/endpoint_test.cpp"
+
+[[proof]]
+language = "java"
+items = ["operation:endpoint_parse"]
+symbol = "Endpoint.parse"
+manual = "java-api/org/tcllsp/bigip/Endpoint.html#parse(java.lang.String)"
+example = "wrapper/examples/BigipEndpoint.java"
+test = "wrapper/java/test/EndpointTest.java"

@@ -18,6 +18,7 @@ import tempfile
 import tomllib
 import zipfile
 
+import java_wrapper
 import tcl_wrapper
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,7 +32,7 @@ REQUIREMENTS = {
     "cargo": ("git", "cargo"),
     "c-cpp": ("cargo", "cc", "ar", "c++"),
     "go": ("cargo", "go"),
-    "java": ("cargo", "javac", "jar", "java"),
+    "java": ("cargo", "cc", "javac", "jar", "java"),
     "javascript": ("cargo", "node", "npm"),
     "python": ("cargo", "maturin"),
     "ruby": ("cargo", "gem", "ruby"),
@@ -128,7 +129,6 @@ def c_package(package, scratch, env):
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
     run("cc", "-std=c11", "-O2", "-fPIC", "-c", WRAPPER / "c/bigip.c", "-o", obj)
-    run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
     shutil.copyfile(TARGET / "release/libbigip_control_c.a", library)
     run("ar", "rcs", library, obj)
     examples = native / "include/examples"
@@ -194,10 +194,9 @@ def go_package(package, scratch, env):
 
 def java_package(package, scratch, env):
     classes = scratch / "classes"
-    classes.mkdir()
     jar = package / f"{NAME}.jar"
-    src = WRAPPER / "java/src"
-    run("javac", "--release", "17", "-d", classes, *sorted(src.rglob("*.java")))
+    library = java_wrapper.build(classes, scratch / "jni", TARGET / "release/libbigip_control_c.a")
+    shutil.copy(library, package)
     shutil.copy(ROOT / "LICENSE", classes)
     run("jar", "--create", "--file", jar, "-C", classes, ".")
     example = scratch / "java-example"
@@ -205,6 +204,9 @@ def java_package(package, scratch, env):
     run("javac", "-cp", jar, "-d", example, WRAPPER / "examples/BigipLayers.java")
     assert_response(run("java", "-cp", f"{jar}{os.pathsep}{example}",
                         "BigipLayers", request_file(scratch), env=env, capture=True))
+    output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
+                 WRAPPER / "examples/BigipEndpoint.java", env=env, capture=True)
+    assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
 
 
 def npm_package(package, scratch, env, wasm=False):
@@ -354,6 +356,8 @@ def bundle(out, strict):
             binary.mkdir()
             shutil.copy2(TARGET / "release/bigip-control-bridge", binary)
             env["PATH"] = str(binary) + os.pathsep + env["PATH"]
+        if any(name in available for name in ("c-cpp", "java")):
+            run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
         builders = {
             "cargo": lambda: cargo_sources(package, scratch),
             "c-cpp": lambda: c_package(package, scratch, env),

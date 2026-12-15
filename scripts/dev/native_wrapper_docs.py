@@ -56,7 +56,8 @@ def build(out, node_readmes):
         WRAPPER / "ruby")
     java = WRAPPER / "java"
     sources = sorted(str(path) for path in (java / "src").rglob("*.java"))
-    run(["javadoc", "-quiet", "-d", str(target("java")), *sources], java)
+    run(["javadoc", "-quiet", "--snippet-path", str(WRAPPER / "examples"),
+         "-d", str(target("java")), *sources], java)
     for kind in ("javascript", "typescript", "wasm"):
         node_docs(target(kind), kind, node_readmes[kind])
 

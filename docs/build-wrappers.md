@@ -74,15 +74,16 @@ wrappers. Use the packages under `packages/`.
 | Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.10+ and uses the native extension. The Linux wheel targets the build host's glibc ABI. |
 | Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. |
 | Tcl | With Tcl 8.6, 9.0 or 9.1 and Tcllib installed, extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
-| Java | Add the JAR to your classpath and import `org.tcllsp.bigip.Client`. |
+| Java | Add the JAR to your classpath. For the typed `org.tcllsp.bigip.Endpoint` API, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
 | C and C++ | Extract the headers and static library, add the `include` directory to your compiler search path, and link `lib/libbigip-control.a` with `-lpthread -ldl -lm`. The typed destination parser runs in-process. |
 | Go | Extract the proxy archive. Set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/wrapper/go` for your local module, then run `go get github.com/bitwisecook/bigip-control-rs/wrapper/go@v0.1.0`. |
 | JavaScript and TypeScript | Run `npm install /path/to/packages/tcl-lsp-bigip-0.1.0.tgz`, substituting the bundle version. Import `@tcl-lsp/bigip`. It includes TypeScript declarations. |
 | WebAssembly | Install the `tcl-lsp-bigip-wasm-*.tgz` package and import `@tcl-lsp/bigip-wasm`. Serve its Wasm file beside the ES module. |
 
 The bundle contains one shared native bridge. C, C++, Go, Java, JavaScript,
-TypeScript and Ruby invoke it as a subprocess. Python, Tcl and WebAssembly
-use the Rust library in-process.
+TypeScript and Ruby use it for the versioned request API. The typed C, C++
+and Java endpoint APIs use the Rust value parser in-process. Python, Tcl
+and WebAssembly use the Rust library in-process.
 
 ## Build the manuals
 

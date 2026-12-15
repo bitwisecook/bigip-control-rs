@@ -94,5 +94,15 @@ jobs:
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
           ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check the Java binding on the supported minimum
+        run: bash scripts/dev/test-bindings.sh java
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '27'
       - name: Check wrapper protocol parity
         run: bash scripts/dev/test-bindings.sh
