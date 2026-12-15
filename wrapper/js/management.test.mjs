@@ -133,6 +133,7 @@ test("the browser surface unwraps results and rejects a connected estate before 
   assert.throws(() => browser.monitorPolicy("bad"), error => error instanceof BrowserBindingError && error.code === "invalid_request");
   assert.throws(() => browser.estate({}, { drivers: { east: {} } }), TypeError);
   assert.throws(() => browser.archive({}).rule("/Common/checkout").sampleTiming(), /requires direct REST/);
+  assert.throws(() => browser.archive({}).sampleConnections(443), /requires direct REST/);
   assert.equal(calls.length, 2);
   assert.equal(browser.adaptor, undefined);
 });

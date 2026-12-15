@@ -14,7 +14,7 @@ export interface BrowserArchiveReader {
 }
 
 /** Managed objects backed by a caller-owned snapshot. */
-export interface BrowserArchive extends Omit<Adaptor, "driver" | "route"> {
+export interface BrowserArchive extends Omit<Adaptor, "driver" | "route" | "sampleConnections"> {
   readonly driver: BrowserArchiveReader;
 }
 
