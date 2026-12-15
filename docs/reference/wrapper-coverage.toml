@@ -791,3 +791,43 @@ symbol = "LtmReader::monitor_kind"
 manual = "wrapper/rendered/rust.html#read-managed-objects-over-ssh"
 example = "rust/tcl-bigip-rest/examples/tmsh_topology.rs"
 test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_virtual.html"]
+symbol = "BigIP::ManagedVirtualServer#destination"
+manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+example = "wrapper/examples/ruby_tmsh.rb"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_pool.html"]
+symbol = "BigIP::ManagedPool#members"
+manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+example = "wrapper/examples/ruby_tmsh.rb"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_rule.html"]
+symbol = "BigIP::ManagedRule#source"
+manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+example = "wrapper/examples/ruby_tmsh.rb"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["tmsh:modules/ltm/ltm_monitor_tcp.html"]
+symbol = "BigIP::ManagedMonitor#interval"
+manual = "ruby-api/index.html#label-Read+managed+objects+over+SSH"
+example = "wrapper/examples/ruby_tmsh.rb"
+test = "scripts/dev/test_tmsh_fixture.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:managed_observe"]
+symbol = "BigIP::ReadAdaptor#observe"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-observe"
+example = "wrapper/examples/ruby_tmsh.rb"
+test = "scripts/dev/test_tmsh_fixture.py"

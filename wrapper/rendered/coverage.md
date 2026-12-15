@@ -33,7 +33,7 @@ level you need before using an endpoint in an estate plan.
 | Driver | Native surface | Managed coverage |
 | --- | --- | --- |
 | iControl REST | V21 catalogue with GET, HEAD and OPTIONS inspection | General reads with an explicit decoder for object, collection, document or statistics results. Managed observation covers rule source, virtual destination, pool links and rule attachments, pool monitor policy, and TCP monitor interval and timeout. The new REST projections have scripted response tests. |
-| tmsh | `list ltm rule`, `list ltm pool`, `list ltm virtual` and `list ltm monitor tcp` through SSH | Rule source, virtual destination, pool links and rule attachments, pool members and monitor policy, and TCP monitor fields where the returned configuration can establish them. Rust, Python, Go, Tcl, JavaScript and TypeScript exercise all four commands over loopback SSH. |
+| tmsh | `list ltm rule`, `list ltm pool`, `list ltm virtual` and `list ltm monitor tcp` through SSH | Rule source, virtual destination, pool links and rule attachments, pool members and monitor policy, and TCP monitor fields where the returned configuration can establish them. Rust, Python, Go, Tcl, Ruby, JavaScript and TypeScript exercise all four commands over loopback SSH. |
 | SCF, UCS and QKView | Configuration sources extracted from a snapshot | The same managed projection contract for supported objects. A missing object or field may be unknown when snapshot coverage is incomplete. |
 
 Catalogue discovery and OPTIONS describe advertised routes. Qualified response
@@ -69,8 +69,9 @@ contains the broader command reference. [Driver architecture](../layers/managed-
   literals, an FQDN variant for names, and optional folder, route domain, and
   port values. Its archive projections own their strings, unsigned numbers,
   lists and fields after the reader closes. [Java API](java.md)
-- **Ruby** has typed endpoints, monitor policies, and estate fixture results
-  and preflight checks. [Ruby API](ruby.md)
+- **Ruby** uses `IPAddr` endpoints and linked managed objects with the SSH
+  and archive drivers. It also exposes monitor policies, estate fixture
+  results and preflight checks. [Ruby API](ruby.md)
 - **JavaScript and WebAssembly** have typed-value entry points for destinations
   and monitor policies. [JavaScript API](../js/README.md) · [WebAssembly API](../wasm/README.md)
 

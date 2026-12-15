@@ -7,6 +7,7 @@ require_relative "bigip/types"
 require_relative "bigip/estate"
 require_relative "bigip/archive"
 require_relative "bigip/rest"
+require_relative "bigip/ssh"
 
 # BIG-IP management operations.
 module BigIP
@@ -53,6 +54,11 @@ module BigIP
     # Bind read-only objects to a saved SCF, UCS or QKView.
     def archive(path, format:, authority: "snapshot", passphrase: nil)
       ArchiveAdaptor.new(self, path, format: format, authority: authority, passphrase: passphrase)
+    end
+
+    # Bind a driver to read-only managed objects in a configuration authority.
+    def adaptor(driver:, authority:)
+      driver.adaptor(self, authority: authority)
     end
 
     # Bind a read-only iControl REST driver.

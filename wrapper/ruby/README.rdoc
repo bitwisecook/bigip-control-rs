@@ -143,5 +143,49 @@ BigIP::Client#archive returns a BigIP::ArchiveAdaptor. Managed objects
 expose BigIP::ObjectPath and BigIP::Endpoint values. A pool member retains
 its configured name when its resolved endpoint is unavailable.
 
+== Read managed objects over SSH
+
+Install the gem and leave bigip-control-bridge on PATH. Set BIGIP_HOST,
+BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS to your connection
+settings and OpenSSH known-hosts file. Set BIGIP_SSH_PORT for a custom port.
+
+Run <tt>ruby wrapper/examples/ruby_tmsh.rb /Common/checkout</tt>. The script
+reads a virtual server, then follows its iRules, default pool, members and
+TCP monitors. The endpoint exposes an IPAddr or a hostname, an optional
+route domain and an optional port. Member names survive unresolved addresses.
+
+  require "bigip"
+
+  host = ENV.fetch("BIGIP_HOST")
+  driver = BigIP::SshDriver.new(
+    host: host, username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
+    known_hosts: ENV.fetch("BIGIP_KNOWN_HOSTS"), port: Integer(ENV.fetch("BIGIP_SSH_PORT", "22"), 10)
+  )
+  appliance = BigIP::Client.new.adaptor(driver: driver, authority: host)
+  virtual = appliance.virtual_server(ARGV.fetch(0, "/Common/checkout"))
+  destination = virtual.destination
+  pool = virtual.pool
+
+  puts JSON.generate(
+    destination: { address: destination.address.to_s,
+                   routeDomain: destination.route_domain, port: destination.port },
+    rules: virtual.rules.map { |rule| { path: rule.path.to_s, source: rule.source } },
+    pool: pool && {
+      path: pool.path.to_s,
+      members: pool.members.map do |member|
+        { name: member.name, address: member.endpoint&.address&.to_s, port: member.endpoint&.port }
+      end,
+      monitorMode: pool.monitor_policy.mode,
+      monitors: pool.monitors.map do |monitor|
+        { path: monitor.path.to_s, type: monitor.type, interval: monitor.interval, timeout: monitor.timeout }
+      end
+    }
+  )
+
+BigIP::Client#adaptor binds a BigIP::SshDriver to a BigIP::ReadAdaptor.
+Use BigIP::ManagedObject#observe when you need the observation state and
+revision. Managed accessors raise BigIP::ProjectionUnavailable when the
+driver cannot establish a requested property.
+
 Render this guide and the API documentation using
 <tt>rdoc README.rdoc lib</tt>. See the parent README for operations.

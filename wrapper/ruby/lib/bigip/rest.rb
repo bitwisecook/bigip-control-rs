@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 require "json"
+require_relative "managed"
 
 module BigIP
   # Read-only iControl REST connection settings.
@@ -12,6 +13,11 @@ module BigIP
         kind: "rest", host: host.dup.freeze, username: username.dup.freeze, password: password.dup.freeze,
         port: port, verify_tls: verify_tls, timeout_seconds: timeout
       }.freeze
+    end
+
+    # Bind managed reads over this REST connection.
+    def adaptor(client, authority:)
+      ReadAdaptor.new(client, @configuration, authority: authority)
     end
 
     # Bind a catalogue route over the shared Rust driver.

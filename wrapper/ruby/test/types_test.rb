@@ -31,3 +31,9 @@ binary_response = BigIP::RestResponse.new(
   "status" => 200, "headers" => [], "encoding" => "base64", "body" => "AP8="
 )
 raise "incorrect binary response" unless binary_response.body.bytes == [0, 255]
+
+driver = BigIP::SshDriver.new(host: "host.test", username: "reader", password: "example-secret",
+                             known_hosts: "/fixture/known_hosts")
+adaptor = client.adaptor(driver: driver, authority: "east")
+raise "inspect exposed SSH credentials" if [driver, adaptor].any? { |object| object.inspect.include?("example-secret") }
+raise "wrong adaptor authority" unless adaptor.virtual_server("/Common/checkout").id.authority == "east"

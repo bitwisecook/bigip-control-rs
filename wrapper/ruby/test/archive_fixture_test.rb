@@ -13,6 +13,7 @@ unless unknown.name == "/Tenant/App/unknown:8443" && unknown.endpoint.nil?
   raise "the archive assigned an address to an unresolved member"
 end
 raise "wrong authority" unless pool.id.authority == "fixture"
+raise "wrong archive binding" unless pool.adaptor.equal?(archive) && pool.archive.equal?(archive)
 
 begin
   archive.virtual_server("/Tenant/App/missing").destination
