@@ -81,6 +81,17 @@ gate rejects missing, extra or duplicate request keys. HTTPS reports verify
 request and response handling with synthetic responses. The per-object
 adaptor and workflow tests cover managed semantics separately.
 
+## Completeness gate
+
+Run `make coverage-goal` to check the native coverage register against the
+compiled Rust API and the driver catalogues. A covered item has a native
+reference, an example and a fixture test. An unavailable driver operation
+has a documented reason and a fixture test for that behaviour. An availability
+record may name a whole driver family or specific inventory keys for one language.
+The gate fails while any item lacks either record. Catalogue-only entries
+remain gaps unless backed by an explicit record. The inventory table reports
+covered, unavailable and unrecorded items for each language and API family.
+
 ## Offline REST request targets
 
 The offline request-target fixtures check every v21 route template across the

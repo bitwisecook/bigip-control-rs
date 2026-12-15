@@ -148,22 +148,55 @@ def check_manual(manual, site):
 
 
 def audit_unavailable(items, covered, settings, site):
-    families = Counter(item["family"] for item in items.values())
-    unavailable = {}
+    families = {}
+    for key, item in items.items():
+        families.setdefault(item["family"], set()).add(key)
+    unavailable = []
+    assigned = {language: set() for language in covered}
     for entry in settings.get("unavailable", ()):
         language = entry["language"]
         family = entry["family"]
-        if language not in covered or family not in families or not entry["reason"].strip():
+        if (language not in covered or family not in {"iControl REST", "tmsh", "Archive"}
+                or family not in families or not entry["reason"].strip()):
             raise ValueError(f"invalid driver availability record: {entry}")
-        key = (language, family)
-        if key in unavailable:
-            raise ValueError(f"duplicate driver availability record: {key}")
-        if any(items[item]["family"] == family for item in covered[language]):
-            raise ValueError(f"unavailable driver overlaps covered items: {key}")
+        selected = entry.get("items")
+        if selected is not None and (not isinstance(selected, list) or not selected
+                                     or not all(isinstance(item, str) for item in selected)):
+            raise ValueError(f"invalid unavailable items for {language} {family}")
+        keys = set(selected) if selected is not None else families[family]
+        if selected is not None and (len(keys) != len(selected) or keys - families[family]):
+            raise ValueError(f"invalid unavailable items for {language} {family}: {selected}")
+        if overlap := keys.intersection(assigned[language]):
+            raise ValueError(f"duplicate {language} unavailability: {min(overlap)}")
+        if overlap := keys.intersection(covered[language]):
+            raise ValueError(f"unavailable driver overlaps {language} coverage: {min(overlap)}")
         check_source(entry["test"], f"{language} availability test")
         check_manual(entry["manual"], site)
-        unavailable[key] = {**entry, "items": families[family]}
-    return list(unavailable.values())
+        assigned[language].update(keys)
+        row = {**entry, "items": len(keys)}
+        if selected is not None:
+            row["item_keys"] = sorted(keys)
+        unavailable.append(row)
+    return unavailable
+
+
+def coverage_summary(items, covered, unavailable):
+    totals = Counter(item["family"] for item in items.values())
+    excluded = {language: Counter() for language in covered}
+    for entry in unavailable:
+        excluded[entry["language"]][entry["family"]] += entry["items"]
+    summary = {}
+    for language, records in covered.items():
+        recorded = Counter(items[item]["family"] for item in records)
+        summary[language] = {
+            family: {
+                "covered": recorded[family],
+                "unavailable": excluded[language][family],
+                "unrecorded": total - recorded[family] - excluded[language][family],
+            }
+            for family, total in sorted(totals.items())
+        }
+    return summary
 
 
 def audit(rustdoc, settings, site=None):
@@ -204,12 +237,14 @@ def audit(rustdoc, settings, site=None):
             covered[language][item] = {
                 key: value for key, value in record.items() if key not in {"language", "items", "group"}
             }
+    unavailable = audit_unavailable(items, covered, settings, site)
     return {
         "rustdoc_format": rustdoc["format_version"],
         "items": items,
         "languages": languages,
         "covered": covered,
-        "unavailable": audit_unavailable(items, covered, settings, site),
+        "unavailable": unavailable,
+        "summary": coverage_summary(items, covered, unavailable),
     }
 
 
@@ -252,7 +287,8 @@ def main():
     parser.add_argument("--rest-requests", type=Path, help="verify the scripted Rust REST request report")
     parser.add_argument("--rest-https-requests", type=Path, action="append", default=[],
                         help="verify a named runtime report from the loopback HTTPS fixture (repeatable)")
-    parser.add_argument("--require-complete", action="store_true")
+    parser.add_argument("--require-complete", action="store_true",
+                        help="fail if any item lacks native coverage or documented driver unavailability")
     args = parser.parse_args()
     result = load_inventory(args.rustdoc, args.site, args.rest_requests, args.rest_https_requests)
     if args.out:
@@ -265,11 +301,13 @@ def main():
         print(f"Rust REST requests through the scripted transport: {len(result['rest_request_transport'])}")
     for runtime, keys in result.get("rest_https_transport", {}).items():
         print(f"{runtime}: {len(keys)} REST requests through loopback HTTPS")
-    total = sum(totals.values())
     incomplete = False
-    for language, covered in result["covered"].items():
-        print(f"{language}: {len(covered)} of {total} native coverage records")
-        incomplete |= len(covered) != total
+    for language, families in result["summary"].items():
+        covered = sum(counters["covered"] for counters in families.values())
+        unavailable = sum(counters["unavailable"] for counters in families.values())
+        unrecorded = sum(counters["unrecorded"] for counters in families.values())
+        print(f"{language}: {covered} covered, {unavailable} documented unavailable, {unrecorded} unrecorded")
+        incomplete |= unrecorded != 0
     for entry in result["unavailable"]:
         print(f"{entry['language']} {entry['family']}: {entry['items']} unavailable ({entry['reason']})")
     if args.require_complete and incomplete:

@@ -525,9 +525,12 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
     body += "".join(f"<th>{escape(family)}</th>" for family in families)
     body += "</tr></thead><tbody>"
     for language, runtime in data["languages"].items():
-        covered = Counter(data["items"][item]["family"] for item in data["covered"][language])
+        summary = data["summary"][language]
         body += f'<tr><th scope="row">{escape(language)} ({escape(runtime)})</th>'
-        body += "".join(f"<td>{covered[family]} / {totals[family]}</td>" for family in families)
+        for family in families:
+            counts = summary[family]
+            body += (f'<td>{counts["covered"]} covered<br>{counts["unavailable"]} unavailable'
+                     f'<br>{counts["unrecorded"]} unrecorded</td>')
         body += "</tr>"
     body += "</tbody></table>"
     availability = Counter((item["family"], item["driver"]) for item in data["items"].values()
@@ -540,12 +543,19 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
     for (family, driver), count in sorted(availability.items()):
         body += f"<tr><td>{escape(family)}</td><td>{escape(driver)}</td><td>{count}</td></tr>"
     body += ('</tbody></table><h2 id="unavailable-drivers">Unavailable drivers by language</h2>'
-             '<p>The coverage counts above include only executable operations.</p>')
+             '<p>Each language reports native coverage, documented unavailability and unrecorded items. '
+             'Only unrecorded items block the completeness gate.</p>')
     body += "<table><thead><tr><th>Language</th><th>Driver family</th><th>Items</th><th>Availability</th></tr></thead><tbody>"
     for entry in data["unavailable"]:
         manual = escape("../" + entry["manual"], quote=True)
+        keys = entry.get("item_keys")
+        detail = ""
+        if keys is not None:
+            detail = "<details><summary>Inventory items</summary><ul>" + "".join(
+                f"<li><code>{escape(item)}</code></li>" for item in keys
+            ) + "</ul></details>"
         body += (f"<tr><td>{escape(entry['language'])}</td><td>{escape(entry['family'])}</td>"
-                 f"<td>{entry['items']}</td><td><a href=\"{manual}\">{escape(entry['reason'])}</a></td></tr>")
+                 f"<td>{entry['items']}</td><td><a href=\"{manual}\">{escape(entry['reason'])}</a>{detail}</td></tr>")
     body += "</tbody></table>"
     if "rest_request_transport" in data:
         count = len(data["rest_request_transport"])
