@@ -99,17 +99,23 @@ def operations():
     }
 
 
+def rest_inventory():
+    return {
+        f"rest:{method} {row['path']}": {
+            "family": "iControl REST",
+            "driver": "inspection" if method in SAFE_INSPECTION else "catalogue only",
+        }
+        for row in rest_routes()
+        for method in sorted(route_methods(row))
+    }
+
+
 def inventory(rustdoc, settings):
     public = public_api(rustdoc)
     items = {f"rust:{name}": {"family": "Rust API", **entry} for name, entry in public.items()}
     for name in sorted(operations()):
         items[f"operation:{name}"] = {"family": "Binding protocol"}
-    for row in rest_routes():
-        for method in sorted(route_methods(row)):
-            items[f"rest:{method} {row['path']}"] = {
-                "family": "iControl REST",
-                "driver": "inspection" if method in SAFE_INSPECTION else "catalogue only",
-            }
+    items.update(rest_inventory())
     for path, title in tmsh_topics():
         items[f"tmsh:{path}"] = {
             "family": "tmsh",
@@ -263,25 +269,64 @@ def check_rest_requests(path, items):
     return sorted(actual)
 
 
+def check_rest_https_reports(paths, items, settings):
+    no_carrier = {
+        record["language"] for record in settings.get("unavailable", ())
+        if record["family"] == "iControl REST" and "items" not in record
+    }
+    runtimes = settings["rest_https_runtimes"]
+    if missing := set(settings["languages"]) - no_carrier - runtimes.keys():
+        raise ValueError(f"REST HTTPS runtime matrix is missing native languages: {', '.join(sorted(missing))}")
+    expected = {}
+    for language, names in runtimes.items():
+        if language not in settings["languages"] or language in no_carrier or not names:
+            raise ValueError(f"invalid REST HTTPS runtime matrix language: {language}")
+        for name in names:
+            if not name or name in expected:
+                raise ValueError(f"duplicate or empty expected REST HTTPS runtime: {name!r}")
+            expected[name] = language
+    if not expected:
+        raise ValueError("the REST HTTPS runtime matrix is empty")
+    reports = {}
+    for path in paths:
+        name = path.stem
+        if name in reports:
+            raise ValueError(f"duplicate HTTPS request report: {name}")
+        reports[name] = check_rest_requests(path, items)
+    matrix = {
+        name: {"language": language, "verified": name in reports}
+        for name, language in sorted(expected.items())
+    }
+    return reports, matrix
+
+
 def load_inventory(path, site=None, rest_requests=None, rest_https_requests=()):
-    data = audit(json.loads(path.read_text()), tomllib.loads(EVIDENCE.read_text()), site)
+    settings = tomllib.loads(EVIDENCE.read_text())
+    data = audit(json.loads(path.read_text()), settings, site)
     if rest_requests is not None:
         check_manual("wrapper/rendered/rust.html#audit-catalogue-requests", site)
         data["rest_request_transport"] = check_rest_requests(rest_requests, data["items"])
     if rest_https_requests:
         check_manual("wrapper/rendered/coverage.html#catalogue-requests-over-https", site)
-        https_transport = {}
-        for report in rest_https_requests:
-            if report.stem in https_transport:
-                raise ValueError(f"duplicate HTTPS request report: {report.stem}")
-            https_transport[report.stem] = check_rest_requests(report, data["items"])
-        data["rest_https_transport"] = https_transport
+    data["rest_https_transport"], data["rest_https_matrix"] = check_rest_https_reports(
+        rest_https_requests, data["items"], settings
+    )
     return data
+
+
+def report_rest_https(reports, matrix):
+    for runtime, keys in sorted(reports.items()):
+        label = runtime if runtime in matrix else f"{runtime} (supplemental)"
+        print(f"{label}: {len(keys)} REST requests through loopback HTTPS")
+    missing = [runtime for runtime, result in matrix.items() if not result["verified"]]
+    if missing:
+        print(f"REST HTTPS reports pending: {', '.join(missing)}")
+    return missing
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("rustdoc", type=Path)
+    parser.add_argument("rustdoc", type=Path, nargs="?")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--site", type=Path, help="verify the native documentation targets")
     parser.add_argument("--rest-requests", type=Path, help="verify the scripted Rust REST request report")
@@ -289,7 +334,17 @@ def main():
                         help="verify a named runtime report from the loopback HTTPS fixture (repeatable)")
     parser.add_argument("--require-complete", action="store_true",
                         help="fail if any item lacks native coverage or documented driver unavailability")
+    parser.add_argument("--require-rest-https-matrix", action="store_true",
+                        help="fail if any configured REST HTTPS runtime report is missing")
     args = parser.parse_args()
+    if args.rustdoc is None:
+        if not args.require_rest_https_matrix or any((args.out, args.site, args.rest_requests, args.require_complete)):
+            parser.error("supply rustdoc JSON for the API inventory, or check only --require-rest-https-matrix")
+        settings = tomllib.loads(EVIDENCE.read_text())
+        reports, matrix = check_rest_https_reports(args.rest_https_requests, rest_inventory(), settings)
+        if report_rest_https(reports, matrix):
+            raise SystemExit(1)
+        return
     result = load_inventory(args.rustdoc, args.site, args.rest_requests, args.rest_https_requests)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -299,8 +354,7 @@ def main():
         print(f"{family}: {count}")
     if "rest_request_transport" in result:
         print(f"Rust REST requests through the scripted transport: {len(result['rest_request_transport'])}")
-    for runtime, keys in result.get("rest_https_transport", {}).items():
-        print(f"{runtime}: {len(keys)} REST requests through loopback HTTPS")
+    missing_https = report_rest_https(result["rest_https_transport"], result["rest_https_matrix"])
     incomplete = False
     for language, families in result["summary"].items():
         covered = sum(counters["covered"] for counters in families.values())
@@ -310,7 +364,7 @@ def main():
         incomplete |= unrecorded != 0
     for entry in result["unavailable"]:
         print(f"{entry['language']} {entry['family']}: {entry['items']} unavailable ({entry['reason']})")
-    if args.require_complete and incomplete:
+    if (args.require_complete and incomplete) or (args.require_rest_https_matrix and missing_https):
         raise SystemExit(1)
 
 

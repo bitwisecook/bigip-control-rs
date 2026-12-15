@@ -339,7 +339,7 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
-          runtime=$(ruby -e 'print RUBY_VERSION')
+          runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_https.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
@@ -360,7 +360,7 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
-          runtime=$(ruby -e 'print RUBY_VERSION')
+          runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_https.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
@@ -379,7 +379,7 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
           python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
-          runtime=$(ruby -e 'print RUBY_VERSION')
+          runtime=$(ruby -e 'print RUBY_VERSION.split(".").first(2).join(".")')
           python scripts/dev/test_rest_catalogue_https.py --jobs 4 --out "$RUNNER_TEMP/rest-https/ruby-$runtime.json" -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_https.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
@@ -405,6 +405,13 @@ jobs:
         env:
           BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-27.json
         run: bash scripts/dev/test-bindings.sh
+      - name: Verify the REST HTTPS runtime report matrix
+        run: |
+          reports=()
+          for report in "$RUNNER_TEMP"/rest-https/*.json; do
+            reports+=(--rest-https-requests "$report")
+          done
+          python scripts/dev/wrapper_coverage.py --require-rest-https-matrix "${reports[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rest-https-coverage

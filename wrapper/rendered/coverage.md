@@ -77,14 +77,28 @@ python3 scripts/dev/test_rest_catalogue_https.py --out python-https.json -- \
 
 Pass each report to `scripts/dev/wrapper_coverage.py` or
 `scripts/dev/build-wrapper-docs.py` with `--rest-https-requests`. The inventory
-gate rejects missing, extra or duplicate request keys. HTTPS reports verify
+gate rejects missing, extra or duplicate request keys within each report.
+The workflow also checks the runtime matrix before uploading the report set.
+To audit an extracted `rest-https-coverage` artefact:
+
+```bash
+reports=()
+for report in rest-https-coverage/*.json; do
+  reports+=(--rest-https-requests "$report")
+done
+python3 scripts/dev/wrapper_coverage.py --require-rest-https-matrix "${reports[@]}"
+```
+
+The matrix identifies each required runtime. Other reports appear as
+supplemental results. HTTPS reports verify
 request and response handling with synthetic responses. The per-object
 adaptor and workflow tests cover managed semantics separately.
 
 ## Completeness gate
 
-Run `make coverage-goal` to check the native coverage register against the
-compiled Rust API and the driver catalogues. A covered item has a native
+Run `make coverage-goal REST_HTTPS_REPORTS="$(echo rest-https-coverage/*.json)"`
+to check the native coverage register against the compiled Rust API and driver
+catalogues, along with the required HTTPS reports. A covered item has a native
 reference, an example and a fixture test. An unavailable driver operation
 has a documented reason and a fixture test for that behaviour. An availability
 record may name a whole driver family or specific inventory keys for one language.

@@ -564,14 +564,26 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
                  'HTTP methods, encoded paths and query strings, and preserves status, repeated headers '
                  'and body bytes in its synthetic response.</p>'
                  '<p><a href="../wrapper/rendered/rust.html#audit-catalogue-requests">Run the request audit</a></p>')
-    if reports := data.get("rest_https_transport"):
+    if matrix := data.get("rest_https_matrix"):
+        reports = data["rest_https_transport"]
         body += ('<h2 id="rest-https-transport">REST requests through loopback HTTPS</h2>'
-                 '<p>These reports cover request encoding and HTTP data through a native SDK. '
-                 'The fixture supplies synthetic responses. Managed object coverage is recorded above.</p><ul>')
-        for runtime, keys in sorted(reports.items()):
-            body += f"<li>{escape(runtime)} · {len(keys)} requests</li>"
-        body += ('</ul><p><a href="../wrapper/rendered/coverage.html#catalogue-requests-over-https">'
+                 '<p>The fixture exercises request encoding and HTTP data through a native SDK. '
+                 'Managed object coverage has its own records above.</p>'
+                 '<table><thead><tr><th>SDK</th><th>Runtime report</th><th>Status</th></tr></thead><tbody>')
+        for runtime, result in matrix.items():
+            status = f"{len(reports[runtime])} verified requests" if result["verified"] else "Report pending"
+            body += (f'<tr><td>{escape(result["language"])}</td><td>{escape(runtime)}</td>'
+                     f'<td>{status}</td></tr>')
+        body += '</tbody></table>'
+        supplemental = sorted(reports.keys() - matrix.keys())
+        if supplemental:
+            body += "<h3>Supplemental runs</h3><ul>"
+            for runtime in supplemental:
+                body += f"<li>{escape(runtime)} · {len(reports[runtime])} requests</li>"
+            body += "</ul>"
+        body += ('<p><a href="../wrapper/rendered/coverage.html#catalogue-requests-over-https">'
                  'Run the HTTPS request audit</a></p>')
+
     def source_href(path):
         location = out / path
         if location.is_file():

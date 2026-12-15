@@ -5,6 +5,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+import json
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -39,7 +40,10 @@ class CoverageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as work, patch.object(coverage, "inventory", return_value=INVENTORY):
             site = Path(work)
             (site / "api.html").write_text('<h2 id="availability">Availability</h2>' if rendered_anchor else "")
-            return coverage.audit({"format_version": 1}, settings, site)
+            return {
+                **coverage.audit({"format_version": 1}, settings, site),
+                "rest_https_transport": {}, "rest_https_matrix": {},
+            }
 
     def test_driver_family_is_documented_but_gaps_still_fail(self):
         report = self.audit([UNAVAILABLE])
@@ -80,6 +84,67 @@ class CoverageTest(unittest.TestCase):
             self.audit([UNAVAILABLE], rendered_anchor=False)
         with self.assertRaisesRegex(ValueError, "missing wasm availability test"):
             self.audit([dict(UNAVAILABLE, test="missing-fixture.py")])
+
+
+class HttpsMatrixTest(unittest.TestCase):
+    settings = {
+        "languages": {"python": "Python 3.10+"},
+        "rest_https_runtimes": {"python": ["python-3.10", "python-3.14"]},
+    }
+    items = {
+        REST: {"family": "iControl REST", "driver": "inspection"},
+        "rest:PATCH /mgmt/tm/ltm/virtual": {"family": "iControl REST", "driver": "catalogue only"},
+    }
+
+    def check_cli(self, names, expected_exit):
+        with tempfile.TemporaryDirectory() as work:
+            args = ["wrapper_coverage.py", "--require-rest-https-matrix"]
+            for name in names:
+                path = Path(work) / f"{name}.json"
+                path.write_text(json.dumps([REST]))
+                args.extend(["--rest-https-requests", str(path)])
+            with patch.object(coverage, "rest_inventory", return_value=self.items), patch.object(
+                coverage.tomllib, "loads", return_value=self.settings
+            ), patch("sys.argv", args), redirect_stdout(StringIO()) as output:
+                if expected_exit is None:
+                    coverage.main()
+                else:
+                    with self.assertRaises(SystemExit) as failure:
+                        coverage.main()
+                    self.assertEqual(failure.exception.code, expected_exit)
+                return output.getvalue()
+
+    def test_supplemental_report_does_not_replace_missing_runtime(self):
+        output = self.check_cli(["python-3.10", "python-3.12"], 1)
+        self.assertIn("python-3.12 (supplemental)", output)
+        self.assertIn("reports pending: python-3.14", output)
+
+    def test_both_runtime_reports_complete_the_matrix(self):
+        output = self.check_cli(["python-3.10", "python-3.14"], None)
+        self.assertNotIn("reports pending", output)
+
+    def test_missing_all_reports_is_incomplete(self):
+        output = self.check_cli([], 1)
+        self.assertIn("reports pending: python-3.10, python-3.14", output)
+
+    def test_required_matrix_cannot_silently_drop_a_native_language(self):
+        settings = dict(self.settings, languages={"python": "Python 3.10+", "go": "Go 1.22+"})
+        with self.assertRaisesRegex(ValueError, "missing native languages: go"):
+            coverage.check_rest_https_reports([], self.items, settings)
+
+    def test_invalid_request_report_cannot_verify_a_runtime(self):
+        with tempfile.TemporaryDirectory() as work:
+            report = Path(work) / "python-3.10.json"
+            report.write_text(json.dumps([REST, REST]))
+            with self.assertRaisesRegex(ValueError, "duplicates 1"):
+                coverage.check_rest_https_reports([report], self.items, self.settings)
+
+    def test_repeat_report_for_the_same_runtime_is_rejected(self):
+        with tempfile.TemporaryDirectory() as work:
+            report = Path(work) / "python-3.10.json"
+            report.write_text(json.dumps([REST]))
+            with self.assertRaisesRegex(ValueError, "duplicate HTTPS request report"):
+                coverage.check_rest_https_reports([report, report], self.items, self.settings)
 
 
 if __name__ == "__main__":

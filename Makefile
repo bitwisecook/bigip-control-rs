@@ -6,6 +6,8 @@ TCL_PACKAGE ?= $(DIST)/tcl
 DOC_TARGET := $(abspath $(or $(CARGO_TARGET_DIR),target))
 RUST_API := $(DOC_TARGET)/doc/tcl_bigip_rest.json
 REST_REQUESTS := $(DOC_TARGET)/rest-request-coverage.json
+REST_HTTPS_REPORTS ?=
+REST_HTTPS_ARGS = $(foreach report,$(REST_HTTPS_REPORTS),--rest-https-requests "$(report)")
 
 .PHONY: tools setup bundle bundle-all tcl docs docs-native rust-api rest-request-report coverage-inventory coverage-goal clean
 
@@ -34,15 +36,15 @@ rest-request-report: setup
 	BIGIP_REST_REQUEST_REPORT="$(REST_REQUESTS)" cargo test --locked --target-dir "$(DOC_TARGET)" -p tcl-bigip-rest --all-features --test appliance catalogue_read_requests_reach_the_scripted_transport
 
 coverage-inventory: rust-api rest-request-report
-	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" --out "$(DIST)/coverage/inventory.json"
+	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS) --out "$(DIST)/coverage/inventory.json"
 
 coverage-goal: rust-api rest-request-report
-	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" --require-complete
+	$(PYTHON) scripts/dev/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS) --require-rest-https-matrix --require-complete
 
 docs-native: rust-api rest-request-report
 	cargo doc --locked --workspace --target-dir "$(DOC_TARGET)" --no-deps --all-features
 	cargo doc --locked --no-deps --manifest-path wrapper/wasm/Cargo.toml --target-dir "$(DOC_TARGET)" --target wasm32-unknown-unknown
-	CARGO_TARGET_DIR="$(DOC_TARGET)" $(PYTHON) scripts/dev/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)" --rustdoc --python-docs --tcl-docs --go-docs --extra-native-docs --api-inventory "$(RUST_API)" --rest-requests "$(REST_REQUESTS)"
+	CARGO_TARGET_DIR="$(DOC_TARGET)" $(PYTHON) scripts/dev/build-wrapper-docs.py "$(PAGES)" --ref "$(SOURCE_REF)" --packs "$(DIST)" --rustdoc --python-docs --tcl-docs --go-docs --extra-native-docs --api-inventory "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS)
 
 clean:
 	cargo clean

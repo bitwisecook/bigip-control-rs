@@ -13,6 +13,20 @@ javascript = "Node.js 18+"
 typescript = "TypeScript ES2022 on Node.js 18+"
 wasm = "wasm-bindgen browser module"
 
+# Report names produced by the Management wrappers workflow. The browser
+# verifies REST request targets offline and has no HTTPS carrier.
+[rest_https_runtimes]
+rust = ["rust"]
+python = ["python-3.10", "python-3.14"]
+go = ["go-1.22", "go-1.27"]
+tcl = ["tclsh8.6", "tclsh9.0", "tclsh9.1"]
+c = ["c"]
+cpp = ["cpp"]
+ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
+java = ["java-17", "java-27"]
+javascript = ["javascript-node18", "javascript-node26"]
+typescript = ["typescript-node18", "typescript-node26"]
+
 # Fields the archive adaptor can qualify when the selected snapshot contains
 # this object and field. Each format has a separate inventory entry.
 [archive_projections]
