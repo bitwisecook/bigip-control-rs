@@ -653,8 +653,8 @@ export class ManagementClient {
   /** Plan traffic allocation for a progressive application release. */
   planRelease(release) {
     return releasePlan(this._request("application_plan", {
-      topology: manifestInput(release.topology), blue_revision: release.blueRevision,
-      green_revision: release.greenRevision, ingress: release.ingress, rollout: release.rollout,
+      topology: manifestInput(release.topology), blue_revision: release.blueRevision ?? release.blue_revision,
+      green_revision: release.greenRevision ?? release.green_revision, ingress: release.ingress, rollout: release.rollout,
     }));
   }
 
@@ -801,7 +801,9 @@ export class Estate {
 function manifestInput(manifest) {
   return {
     ...manifest,
-    sites: manifest.sites.map(({ name, listener, dnsMember }) => ({ name, listener, dns_member: dnsMember })),
+    sites: manifest.sites.map(({ name, listener, dnsMember, dns_member }) => ({
+      name, listener, dns_member: dnsMember ?? dns_member,
+    })),
   };
 }
 

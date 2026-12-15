@@ -35,6 +35,10 @@ caption = "Ruby · EstateFixture#check, #deploy and #rehearse"
 image = "wrapper/examples/ruby-estate.svg"
 
 
+[checkout.examples.wasm]
+caption = "Browser · BrowserEstate.check, deploy and rehearse"
+image = "wrapper/examples/wasm-estate.svg"
+
 [checkout_canary]
 topology = "examples/checkout-two-site-release.json"
 manifest_key = "topology"
@@ -73,3 +77,6 @@ image = "wrapper/examples/cpp-canary.svg"
 [checkout_canary.examples.java]
 caption = "Java · Application.plan, ReleasePlan.stages and TrafficAllocation.after"
 image = "wrapper/examples/java-canary.svg"
+[checkout_canary.examples.wasm]
+caption = "Browser · BrowserClient.planRelease and site allocations"
+image = "wrapper/examples/wasm-canary.svg"

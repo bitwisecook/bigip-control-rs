@@ -45,6 +45,11 @@ jobs:
           python-version: '3.12'
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
+          node-version: '18.20.8'
+      - name: Record the minimum Wasm test runtime
+        run: printf 'BIGIP_WASM_MIN_NODE=%s\n' "$(command -v node)" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
           node-version: '26'
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:

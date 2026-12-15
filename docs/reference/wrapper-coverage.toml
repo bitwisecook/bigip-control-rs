@@ -715,6 +715,56 @@ scenario = "multi-device"
 site_diagram = ["wrapper/examples/java-canary.svg"]
 
 [[proof]]
+language = "wasm"
+items = ["operation:estate_preview"]
+symbol = "BrowserEstate.preview"
+manual = "wasm-api/interfaces/BrowserEstate.html#preview"
+example = "wrapper/examples/wasm/estate.mjs"
+test = "wrapper/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/wasm-estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:estate_check_fixture"]
+symbol = "BrowserEstate.check"
+manual = "wasm-api/interfaces/BrowserEstate.html#check"
+example = "wrapper/examples/wasm/estate.mjs"
+test = "wrapper/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/wasm-estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:estate_deploy_fixture"]
+symbol = "BrowserEstate.deploy"
+manual = "wasm-api/interfaces/BrowserEstate.html#deploy"
+example = "wrapper/examples/wasm/estate.mjs"
+test = "wrapper/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/wasm-estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:estate_rehearse"]
+symbol = "BrowserEstate.rehearse"
+manual = "wasm-api/interfaces/BrowserEstate.html#rehearse"
+example = "wrapper/examples/wasm/estate.mjs"
+test = "wrapper/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/wasm-estate.svg"]
+
+[[proof]]
+language = "wasm"
+items = ["operation:application_plan"]
+symbol = "BrowserClient.planRelease"
+manual = "wasm-api/interfaces/BrowserClient.html#planrelease"
+example = "wrapper/examples/wasm/estate.mjs"
+test = "wrapper/wasm/test/estate.mjs"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/wasm-canary.svg"]
+
+[[proof]]
 language = "c"
 items = ["operation:endpoint_parse"]
 symbol = "bigip_endpoint_parse"

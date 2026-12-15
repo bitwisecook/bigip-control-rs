@@ -106,6 +106,30 @@ The shipped `archive-objects.scf` example uses `/Tenant/App/checkout`.
 
 <!-- example: source wrapper/examples/wasm/archive.html -->
 
+## Preview and rehearse an estate or plan a canary
+
+Install the WebAssembly package from the bundle with
+`npm install /path/to/wasm-package.tgz`. Save these files as
+`estate.mjs` and `index.html`. Run `npx vite` from that directory
+and open the local address it prints.
+
+Select the [checkout estate fixture](../../docs/design/f5/examples/checkout-rehearsal.json)
+to preview, deploy or rehearse a publication failure. The browser returns
+typed object paths and receipts. A refused DNS publication restores the
+earlier LTM changes in reverse order.
+
+![The browser fixture rolls back the LTM changes when DNS publication is refused.](../examples/wasm-estate.svg)
+
+Select the [two-site release document](../../docs/design/f5/examples/checkout-two-site-release.json)
+and choose **Plan a canary release**. The first stage sends 500 basis
+points of east traffic to green. The next stage promotes both sites.
+
+![The browser plans an east canary followed by promotion at both sites.](../examples/wasm-canary.svg)
+
+<!-- example: source wrapper/examples/wasm/estate.mjs -->
+
+<!-- example: source wrapper/examples/wasm/estate.html -->
+
 ## API reference
 
 - [Module initialisation](#big-ip-browser-webassembly)

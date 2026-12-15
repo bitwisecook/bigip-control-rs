@@ -317,6 +317,14 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         shutil.copy(WRAPPER / "examples/wasm/archive.mjs", archive_example)
         run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "node",
             WRAPPER / "wasm/test/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
+        estate_example = installed / "package/estate-example.mjs"
+        shutil.copy(WRAPPER / "examples/wasm/estate.mjs", estate_example)
+        estate_test = (WRAPPER / "wasm/test/estate.mjs", entry, browser, estate_example.as_uri(),
+                       ROOT / "docs/design/f5/examples/checkout-rehearsal.json",
+                       ROOT / "docs/design/f5/examples/checkout-two-site-release.json")
+        run("node", *estate_test, env=env)
+        if minimum := env.get("BIGIP_WASM_MIN_NODE"):
+            run(minimum, *estate_test, env=env)
         run("node", WRAPPER / "wasm/test/rest-target.mjs", entry, browser,
             ROOT / "rust/tcl-bigip-rest/data/v21-routes.json", env=env)
         run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "node",

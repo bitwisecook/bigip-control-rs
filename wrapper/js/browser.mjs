@@ -55,7 +55,7 @@ export function createBrowserClient(invoke) {
     },
     estate(manifest, target = {}) {
       if (target.drivers !== undefined) throw new TypeError("The browser estate requires an offline fixture");
-      return client.estate(manifest, target);
+      return Object.freeze(client.estate(manifest, Object.freeze({ ...target })));
     },
   });
 }

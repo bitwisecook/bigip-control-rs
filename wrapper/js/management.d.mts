@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import type {
-  Authority, Ingress, Instruction, JsonValue, ObjectId, ObjectKind, Observation, PlanStep, PreviewStep, Rollout,
+  Authority, Ingress, Instruction, JsonValue, Manifest, ObjectId, ObjectKind, Observation, PlanStep, PreviewStep, Release, Rollout,
 } from "./index.mjs";
 
 /** A projection the selected driver could not qualify. */
@@ -493,8 +493,8 @@ export class ManagementClient {
   endpoint(source: string): Endpoint;
   endpoints(sources: string[]): Endpoint[];
   monitorPolicy(expression: string): NativeMonitorPolicy;
-  estate(manifest: DesiredManifest, target?: EstateTarget): Estate;
-  planRelease(release: NativeRelease): ReleasePlan;
+  estate(manifest: DesiredManifest | Manifest, target?: EstateTarget): Estate;
+  planRelease(release: NativeRelease | Release): ReleasePlan;
   /** Decode the original JSON body of a saved rule stats response. */
   parseRuleTiming(rule: string, document: string): RuleTiming;
   replay(capture: Capture): ReplayReport;
