@@ -366,13 +366,47 @@ oo::class create ::bigip::PoolMember {
     }
 }
 
+oo::class create ::bigip::PoolReadback {
+    superclass ::bigip::Owned
+    variable stamp memberObjects policy
+
+    constructor {revision members monitorPolicy} {
+        set stamp $revision
+        set memberObjects $members
+        set policy [my own ::bigip::MonitorPolicy $monitorPolicy]
+    }
+
+    method revision {} {return $stamp}
+    method members {} {return $memberObjects}
+    method monitor_policy {} {return $policy}
+}
+
 oo::class create ::bigip::Pool {
     superclass ::bigip::ManagedObject
     variable members
     constructor {args} {set members {}; next {*}$args}
-    method members {} {
+    method read_configuration {} {
+        set projection [my observe {member_endpoints monitor_policy}]
+        try {
+            set observation [$projection observation]
+            set state [$observation state]
+            set revision [$observation revision]
+            set value [$observation value]
+            if {$state ne "present" || $revision eq {} || ![dict exists $value member_endpoints]
+                || ![dict exists $value monitor_policy]} {
+                return -code error -errorcode [list BIGIP projection_unavailable $state] \
+                    "[my path]: cannot establish pool configuration ($state)"
+            }
+            return [my own ::bigip::PoolReadback $revision \
+                [my member_objects [dict get $value member_endpoints]] [dict get $value monitor_policy]]
+        } finally {
+            $projection destroy
+        }
+    }
+    method members {} {return [my member_objects [my property member_endpoints]]}
+    method member_objects {rows} {
         set result {}
-        foreach row [my property member_endpoints] {
+        foreach row $rows {
             set name [dict get $row name]
             if {![dict exists $members $row] || ![info object isa object [dict get $members $row]]} {
                 dict set members $row [my own ::bigip::PoolMember [self] [my adaptor] $name [dict get $row endpoint]]
@@ -381,6 +415,7 @@ oo::class create ::bigip::Pool {
         }
         return $result
     }
+    unexport member_objects
     method configured_endpoints {} {
         return [lmap source [my property members] {[my adaptor] endpoint $source}]
     }

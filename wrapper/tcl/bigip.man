@@ -55,6 +55,12 @@ still has its name. [method destinations] collects the available endpoints.
 [method minimum] and [method monitors]. The pool's own [method monitors]
 method follows those references to Monitor handles. Monitor properties
 include [method interval], [method timeout] and [method type] where available.
+[def {PoolReadback}]
+The pool's [method read_configuration] returns a [uri PoolReadback.html PoolReadback].
+It has a [method revision], [method members] and [method monitor_policy].
+The pool owns the member handles. The readback owns its policy and can
+be destroyed after use. An unavailable observation raises
+BIGIP projection_unavailable.
 [def {DNS objects}]
 A WideIp returns DnsPool handles from [method pools]. DnsPool exposes
 [method member_names]. Both expose [method record_type].
@@ -184,6 +190,8 @@ pool path to the script. [method members] on a connected pool returns
 [uri PoolMember.html {member handles}] after the adaptor verifies the
 collection. An unresolved member returns the empty value from
 [method endpoint].
+Pass --with-monitor to read members and policy together. The REST adaptor
+rechecks the pool generation and policy after reading the member pages.
 [comment {example tcl_pool_members.tcl}]
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the listener

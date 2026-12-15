@@ -196,15 +196,56 @@ type PoolMember struct {
 	Pool     Pool
 }
 
+type poolMemberProjection struct {
+	Name     string  `json:"name"`
+	Endpoint *string `json:"endpoint"`
+}
+
+// PoolReadback holds a pool's configured members, monitor policy and observation revision.
+type PoolReadback struct {
+	Revision      string
+	Members       []PoolMember
+	MonitorPolicy MonitorPolicy
+}
+
+// ReadConfiguration reads members and monitor policy together. The REST driver
+// rechecks the policy and pool generation around the paged members read.
+// A ProjectionError reports that the driver could not establish both fields.
+func (pool Pool) ReadConfiguration(ctx context.Context) (PoolReadback, error) {
+	result, err := pool.Observe(ctx, "member_endpoints", "monitor_policy")
+	if err != nil {
+		return PoolReadback{}, err
+	}
+	observation := result.Observation
+	var fields struct {
+		Members       *[]poolMemberProjection `json:"member_endpoints"`
+		MonitorPolicy *MonitorPolicy          `json:"monitor_policy"`
+	}
+	if observation.State == Present {
+		if err := json.Unmarshal(observation.Value, &fields); err != nil {
+			return PoolReadback{}, fmt.Errorf("decode pool configuration on %s: %w", pool.Path(), err)
+		}
+	}
+	if observation.Revision == "" || fields.Members == nil || fields.MonitorPolicy == nil {
+		return PoolReadback{}, &ProjectionError{pool.ID(), "configuration", observation.State}
+	}
+	members, err := pool.decodeMembers(ctx, *fields.Members)
+	if err != nil {
+		return PoolReadback{}, err
+	}
+	return PoolReadback{Revision: observation.Revision, Members: members, MonitorPolicy: *fields.MonitorPolicy}, nil
+}
+
 // Members reads named members even if the snapshot cannot resolve their endpoints.
 func (pool Pool) Members(ctx context.Context) ([]PoolMember, error) {
-	rows, err := property[[]struct {
-		Name     string  `json:"name"`
-		Endpoint *string `json:"endpoint"`
-	}](ctx, pool.ManagedObject, "member_endpoints")
+	rows, err := property[[]poolMemberProjection](ctx, pool.ManagedObject, "member_endpoints")
 	if err != nil {
 		return nil, err
 	}
+	return pool.decodeMembers(ctx, rows)
+}
+
+func (pool Pool) decodeMembers(ctx context.Context, rows []poolMemberProjection) ([]PoolMember, error) {
 	members := make([]PoolMember, len(rows))
 	var sources []string
 	var indexes []int

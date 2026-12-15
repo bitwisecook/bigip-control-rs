@@ -1461,3 +1461,51 @@ symbol = "PoolConfiguration.monitor_policy"
 manual = "python-api/api/f5orchestrator.adaptor.PoolConfiguration.html#f5orchestrator.adaptor.PoolConfiguration.monitor_policy"
 example = "wrapper/examples/python_pool_members.py"
 test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "Pool.ReadConfiguration"
+manual = "go-api/Pool.html#ReadConfiguration"
+example = "wrapper/examples/go/pool-members/main.go"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "go-api/PoolReadback.html"
+example = "wrapper/examples/go/pool-members/main.go"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "Pool read_configuration"
+manual = "tcl-api/Pool.html#read_configuration"
+example = "wrapper/examples/tcl_pool_members.tcl"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "PoolReadback"
+manual = "tcl-api/PoolReadback.html"
+example = "wrapper/examples/tcl_pool_members.tcl"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback members"
+manual = "tcl-api/PoolReadback.html#members"
+example = "wrapper/examples/tcl_pool_members.tcl"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback monitor_policy"
+manual = "tcl-api/PoolReadback.html#monitor_policy"
+example = "wrapper/examples/tcl_pool_members.tcl"
+test = "scripts/dev/test_rest_pool_members.py"

@@ -153,6 +153,10 @@ module, run `go run ./pool-members /Common/backend` with your qualified pool
 path. `Pool.Members` follows the complete collection and returns a nil
 endpoint when a configured member's address is unavailable.
 
+Pass `--with-monitor` to call `Pool.ReadConfiguration`. Its `PoolReadback`
+contains named members, the monitor policy and the observation revision.
+A pool change during paging returns a `ProjectionError`.
+
 <!-- example: source wrapper/examples/go/pool-members/main.go -->
 
 [Go API reference](../../go-api/Pool.html#Members)

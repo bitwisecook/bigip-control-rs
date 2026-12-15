@@ -119,6 +119,10 @@ package on `auto_path`, run `tclsh tcl_pool_members.tcl /Common/backend`.
 The pool returns a list of TclOO member handles after verifying the collection.
 Each handle carries its configured name and any resolvable endpoint.
 
+Pass `--with-monitor` to call `$pool read_configuration`. The TclOO result
+provides `revision`, `members` and `monitor_policy`. A pool change during
+paging raises `BIGIP projection_unavailable`.
+
 <!-- example: source wrapper/examples/tcl_pool_members.tcl -->
 
 [TclOO API reference](../../tcl-api/Pool.html#members)

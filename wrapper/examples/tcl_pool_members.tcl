@@ -1,7 +1,10 @@
 # SPDX-License-Identifier: MIT
 
 package require bigip::binding 2.0
-if {$argc != 1} {error "usage: tcl_pool_members.tcl QUALIFIED_POOL"}
+set withMonitor [expr {$argc == 2 && [lindex $argv 1] eq "--with-monitor"}]
+if {$argc != 1 && !$withMonitor} {
+    error "usage: tcl_pool_members.tcl QUALIFIED_POOL ?--with-monitor?"
+}
 set host $::env(BIGIP_HOST)
 set port [expr {[info exists ::env(BIGIP_REST_PORT)] ? $::env(BIGIP_REST_PORT) : 443}]
 set verify [expr {$host ne "127.0.0.1" || ![info exists ::env(BIGIP_REST_TEST_INSECURE)] ||
@@ -11,7 +14,13 @@ set driver [::bigip::IControlRest new [dict create host $host port $port verify_
 set appliance [::bigip::Adaptor new $driver]
 try {
     set pool [$appliance pool [lindex $argv 0]]
-    foreach member [$pool members] {
+    if {$withMonitor} {
+        set configuration [$pool read_configuration]
+        set members [$configuration members]
+    } else {
+        set members [$pool members]
+    }
+    foreach member $members {
         set endpoint [$member endpoint]
         if {$endpoint eq {}} {
             puts "[$member name] -"
@@ -21,6 +30,12 @@ try {
         set port [$endpoint port]
         puts [join [list [$member name] [$endpoint ip] \
             [expr {$scope eq {} ? "-" : $scope}] [expr {$port eq {} ? "-" : $port}]] " "]
+    }
+    if {$withMonitor} {
+        set policy [$configuration monitor_policy]
+        set mode [$policy mode]
+        set minimum [$policy minimum]
+        puts [expr {$minimum eq {} ? "policy $mode" : "policy ${mode}:$minimum"}]
     }
 } finally {
     $appliance destroy

@@ -13,8 +13,9 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 2 {
-		log.Fatal("usage: pool-members QUALIFIED_POOL")
+	withMonitor := len(os.Args) == 3 && os.Args[2] == "--with-monitor"
+	if len(os.Args) != 2 && !withMonitor {
+		log.Fatal("usage: pool-members QUALIFIED_POOL [--with-monitor]")
 	}
 	host := os.Getenv("BIGIP_HOST")
 	driver := bigip.REST(host, os.Getenv("BIGIP_USERNAME"), os.Getenv("BIGIP_PASSWORD"))
@@ -31,9 +32,24 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	members, err := pool.Members(context.Background())
-	if err != nil {
-		log.Fatal(err)
+	ctx := context.Background()
+	var members []bigip.PoolMember
+	var policy string
+	if withMonitor {
+		config, err := pool.ReadConfiguration(ctx)
+		if err != nil {
+			log.Fatal(err)
+		}
+		members = config.Members
+		policy = config.MonitorPolicy.Mode
+		if config.MonitorPolicy.Minimum != 0 {
+			policy = fmt.Sprintf("%s:%d", policy, config.MonitorPolicy.Minimum)
+		}
+	} else {
+		members, err = pool.Members(ctx)
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 	for _, member := range members {
 		if member.Endpoint == nil {
@@ -48,5 +64,8 @@ func main() {
 			port = fmt.Sprint(value)
 		}
 		fmt.Println(member.Name, member.Endpoint.IP(), scope, port)
+	}
+	if withMonitor {
+		fmt.Println("policy", policy)
 	}
 }
