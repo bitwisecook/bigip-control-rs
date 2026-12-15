@@ -358,6 +358,40 @@ typedef uint32_t bigip_read_status;
 enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
        BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
 
+/** Owned virtual-server configuration observation. */
+typedef struct bigip_virtual_read bigip_virtual_read;
+
+/** Borrowed configuration from an established observation. */
+typedef struct {
+    const bigip_endpoint *destination; /**< @anchor virtual_destination_c Listener. Do not free it separately. */
+    const char *pool; /**< @anchor virtual_pool_c Qualified default pool path, or NULL when unset. */
+    size_t rule_count; /**< Number of ordered iRule links. */
+} bigip_virtual_configuration;
+
+/**
+ * @anchor virtual_configuration_c
+ * Read the listener, default pool and iRules with one revision.
+ * Release the result with bigip_virtual_read_free() and an allocated error
+ * with bigip_parse_error_free(). See @ref c_virtual_configuration_example.
+ */
+const bigip_virtual_read *bigip_session_virtual_configuration(
+    const bigip_session *session, const char *name, char **error);
+
+/** Release an owned virtual configuration observation. NULL is accepted. */
+void bigip_virtual_read_free(const bigip_virtual_read *read);
+
+/** Return the established read state. NULL yields BIGIP_READ_INVALID. */
+bigip_read_status bigip_virtual_read_state(const bigip_virtual_read *read);
+
+/** Borrow the revision of a present or versioned absent observation. */
+const char *bigip_virtual_read_revision(const bigip_virtual_read *read);
+
+/** Borrow the configuration fields. Returns false if they are unavailable. */
+bool bigip_virtual_read_configuration(const bigip_virtual_read *read, bigip_virtual_configuration *configuration);
+
+/** @anchor virtual_rules_c Borrow a qualified iRule path by attachment index, or NULL for an invalid index. */
+const char *bigip_virtual_read_rule_at(const bigip_virtual_read *read, size_t index);
+
 /** Owned TCP monitor timing observation. */
 typedef struct bigip_monitor_read bigip_monitor_read;
 

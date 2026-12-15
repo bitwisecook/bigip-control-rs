@@ -376,6 +376,47 @@ public final class ReadSession implements AutoCloseable {
     }
 
     /**
+     * Listener and qualified links from one virtual-server observation.
+     * @param revision driver-confirmed observation revision
+     * @param destination typed listener endpoint
+     * @param pool qualified default pool path when configured
+     * @param rules qualified iRule paths in attachment order
+     */
+    public record VirtualReadback(String revision, Endpoint destination, Optional<String> pool, List<String> rules) {
+        /** Make an immutable list of iRule paths. */
+        public VirtualReadback { rules = List.copyOf(rules); }
+    }
+
+    /**
+     * Read the listener, default pool and ordered iRules with one revision.
+     * Save this program as {@code BigipVirtualConfiguration.java}, set
+     * {@code BIGIP_HOST}, {@code BIGIP_USERNAME} and {@code BIGIP_PASSWORD} and run
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipVirtualConfiguration.java /Common/frontend
+     * }</pre>
+     *
+     * {@snippet file="BigipVirtualConfiguration.java"}
+     *
+     * @param name qualified virtual server path
+     * @return the configured listener and links with their revision
+     * @throws IOException if the driver cannot establish the configuration
+     * @throws IllegalStateException if the session has been closed
+     */
+    public VirtualReadback virtualConfiguration(String name) throws IOException {
+        var observation = observe(Archive.Kind.VIRTUAL_SERVER, name, "destination", "pool", "rule_paths");
+        if (observation.value().isEmpty() || observation.revision().isEmpty()) {
+            throw new IOException("Virtual configuration is unavailable for " + name + " (" + observation.state() + ")");
+        }
+        var values = observation.value().orElseThrow();
+        var pool = values.field("pool");
+        return new VirtualReadback(observation.revision().orElseThrow(),
+            Endpoint.parse(values.field("destination").text()),
+            pool == Archive.NullValue.INSTANCE ? Optional.empty() : Optional.of(pool.text()),
+            values.field("rule_paths").elements().stream().map(Archive.Value::text).toList());
+    }
+
+    /**
      * Configured probe timing in seconds from one monitor observation.
      * @param revision driver-confirmed observation revision
      * @param interval configured probe interval

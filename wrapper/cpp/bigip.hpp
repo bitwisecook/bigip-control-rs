@@ -153,6 +153,43 @@ inline PoolMembers ReadSession::pool_configuration(std::string_view pool) const 
     return detail::read_pool(session_.get(), pool, bigip_session_pool_configuration);
 }
 
+/** Virtual configuration established by one managed read. */
+struct VirtualConfiguration {
+    Endpoint destination; /**< @anchor virtual_destination_cpp Configured listener. */
+    std::optional<std::string> pool; /**< @anchor virtual_pool_cpp Qualified default pool path when configured. */
+    std::vector<std::string> rules; /**< @anchor virtual_rules_cpp Qualified iRule paths in attachment order. */
+};
+
+/** Owned virtual configuration observation. */
+struct VirtualRead {
+    ReadState state; /**< Availability established by the driver. */
+    std::optional<std::string> revision; /**< Revision when available. */
+    std::optional<VirtualConfiguration> configuration; /**< Present when all fields are established. */
+};
+
+inline VirtualRead ReadSession::virtual_configuration(std::string_view name) const {
+    const auto path = detail::managed_string(name);
+    char *message = nullptr;
+    const auto *raw = bigip_session_virtual_configuration(session_.get(), path.c_str(), &message);
+    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+    const std::unique_ptr<const bigip_virtual_read, decltype(&bigip_virtual_read_free)> owned(
+        raw, bigip_virtual_read_free);
+    if (!owned) throw std::runtime_error(error ? error.get() : "Cannot read BIG-IP virtual configuration");
+    VirtualRead result{static_cast<ReadState>(bigip_virtual_read_state(raw)), std::nullopt, std::nullopt};
+    if (const auto *revision = bigip_virtual_read_revision(raw)) result.revision = revision;
+    bigip_virtual_configuration fields{};
+    if (bigip_virtual_read_configuration(raw, &fields)) {
+        VirtualConfiguration value{detail::endpoint_value(*fields.destination), std::nullopt, {}};
+        if (fields.pool) value.pool = fields.pool;
+        value.rules.reserve(fields.rule_count);
+        for (std::size_t index = 0; index < fields.rule_count; ++index) {
+            value.rules.emplace_back(bigip_virtual_read_rule_at(raw, index));
+        }
+        result.configuration = std::move(value);
+    }
+    return result;
+}
+
 /** Configured probe timing in seconds. */
 struct MonitorTiming {
     std::uint64_t interval; /**< Probe interval. */

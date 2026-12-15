@@ -342,6 +342,131 @@ pub unsafe extern "C" fn bigip_pool_monitor_at(
         .map_or(ptr::null(), |name| name.as_ptr())
 }
 
+pub struct VirtualRead {
+    state: ReadState,
+    revision: Option<CString>,
+    configuration: Option<VirtualConfiguration>,
+}
+
+struct VirtualConfiguration {
+    destination: Endpoint,
+    pool: Option<CString>,
+    rules: Vec<CString>,
+}
+
+#[repr(C)]
+pub struct VirtualConfigurationView {
+    destination: *const Endpoint,
+    pool: *const c_char,
+    rule_count: usize,
+}
+
+/// # Safety
+/// Session is null or live. A non-null name is readable and NUL-terminated.
+/// Non-null error is writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_session_virtual_configuration(
+    session: *const Session,
+    name: *const c_char,
+    error: *mut *mut c_char,
+) -> *mut VirtualRead {
+    unsafe {
+        read_ltm(session, name, error, |session, path| {
+            let result = session
+                .reader
+                .ltm(&session.authority)
+                .virtual_configuration(path)?;
+            let (state, revision, value) = read_parts(result);
+            let configuration = value
+                .map(|value| -> Result<_, Box<dyn std::error::Error>> {
+                    Ok(VirtualConfiguration {
+                        destination: Endpoint::from_destination(value.destination)?,
+                        pool: value
+                            .pool
+                            .map(|pool| CString::new(pool.to_string()))
+                            .transpose()?,
+                        rules: value
+                            .rules
+                            .into_iter()
+                            .map(|rule| CString::new(rule.to_string()))
+                            .collect::<Result<_, _>>()?,
+                    })
+                })
+                .transpose()?;
+            Ok(VirtualRead {
+                state,
+                revision: revision.map(CString::new).transpose()?,
+                configuration,
+            })
+        })
+    }
+}
+
+/// # Safety
+/// Read is null or an owned virtual configuration observation.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_virtual_read_free(read: *const VirtualRead) {
+    if !read.is_null() {
+        drop(unsafe { Box::from_raw(read.cast_mut()) });
+    }
+}
+
+/// # Safety
+/// Read is null or a live virtual configuration observation.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_virtual_read_state(read: *const VirtualRead) -> ReadState {
+    unsafe { read.as_ref() }.map_or(ReadState::Invalid, |read| read.state)
+}
+
+/// # Safety
+/// Read is null or a live virtual configuration observation. The revision is borrowed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_virtual_read_revision(read: *const VirtualRead) -> *const c_char {
+    unsafe { read.as_ref() }
+        .and_then(|read| read.revision.as_ref())
+        .map_or(ptr::null(), |revision| revision.as_ptr())
+}
+
+/// # Safety
+/// Read is null or a live observation. Non-null output is writable.
+/// The output fields are borrowed from the observation.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_virtual_read_configuration(
+    read: *const VirtualRead,
+    output: *mut VirtualConfigurationView,
+) -> bool {
+    let Some(value) = unsafe { read.as_ref() }.and_then(|read| read.configuration.as_ref()) else {
+        return false;
+    };
+    if output.is_null() {
+        return false;
+    }
+    unsafe {
+        output.write(VirtualConfigurationView {
+            destination: &raw const value.destination,
+            pool: value
+                .pool
+                .as_ref()
+                .map_or(ptr::null(), |pool| pool.as_ptr()),
+            rule_count: value.rules.len(),
+        });
+    }
+    true
+}
+
+/// # Safety
+/// Read is null or a live observation. The rule path is borrowed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_virtual_read_rule_at(
+    read: *const VirtualRead,
+    index: usize,
+) -> *const c_char {
+    unsafe { read.as_ref() }
+        .and_then(|read| read.configuration.as_ref())
+        .and_then(|value| value.rules.get(index))
+        .map_or(ptr::null(), |rule| rule.as_ptr())
+}
+
 pub struct MonitorRead {
     state: ReadState,
     revision: Option<CString>,

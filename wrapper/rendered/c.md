@@ -98,3 +98,18 @@ durations are exact unsigned values in seconds.
 ```
 
 <!-- example: source wrapper/examples/c_monitor_timing.c -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the extracted
+SDK, save and run the complete example below.
+
+```sh
+cc -std=c11 -Iinclude c_virtual_configuration.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_virtual_configuration
+./c_virtual_configuration /Common/frontend
+```
+
+The observation contains a typed listener, optional pool path and ordered
+iRule paths at one revision. The REST driver requires all three fields.
+
+<!-- example: source wrapper/examples/c_virtual_configuration.c -->

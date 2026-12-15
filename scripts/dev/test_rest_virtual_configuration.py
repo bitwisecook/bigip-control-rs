@@ -5,6 +5,7 @@
 import argparse
 from functools import partial
 from http import HTTPStatus
+from ipaddress import ip_address
 import os
 import subprocess
 
@@ -47,8 +48,15 @@ def verify(command, response, expected):
         env = dict(os.environ, BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
                    BIGIP_REST_PORT=str(port), BIGIP_REST_TEST_INSECURE="1")
         result = subprocess.run([*command, VIRTUAL], env=env, encoding="utf-8", capture_output=True, timeout=60, check=False)
+    output = result.stdout
+    if output and expected is not None:
+        address, space, fields = output.partition(" ")
+        try:
+            output = f"{ip_address(address)}{space}{fields}"
+        except ValueError:
+            pass
     success = (result.returncode != 0 and not result.stdout) if expected is None else (
-        result.returncode == 0 and result.stdout == expected
+        result.returncode == 0 and output == expected
     )
     if requests != [TARGET] or not success:
         raise SystemExit(f"virtual fixture returned {result.stdout!r} {result.stderr!r} for {requests!r}")

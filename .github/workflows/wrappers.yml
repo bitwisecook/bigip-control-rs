@@ -147,6 +147,13 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_monitor_timing.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-monitor-timing"
           python scripts/dev/test_rest_monitor_timing.py --full-width -- "$RUNNER_TEMP/c-monitor-timing"
           python scripts/dev/test_rest_monitor_timing.py --full-width -- "$RUNNER_TEMP/cpp-monitor-timing"
+      - name: Check managed virtual-server configuration in C and C++
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_virtual_configuration.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-virtual-configuration"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_virtual_configuration.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-virtual-configuration"
+          python scripts/dev/test_rest_virtual_configuration.py -- "$RUNNER_TEMP/c-virtual-configuration"
+          python scripts/dev/test_rest_virtual_configuration.py -- "$RUNNER_TEMP/cpp-virtual-configuration"
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

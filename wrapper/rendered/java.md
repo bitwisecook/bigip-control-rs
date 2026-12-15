@@ -122,3 +122,17 @@ java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages -cp package
 ```
 
 <!-- example: source wrapper/examples/BigipMonitorTiming.java -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the extracted
+SDK, save and run the complete example below.
+
+```sh
+java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages -cp packages/bigip-control-0.1.0.jar BigipVirtualConfiguration.java /Common/frontend
+```
+
+The observation contains a typed listener, optional pool path and ordered
+iRule paths at one revision. The REST driver requires all three fields.
+
+<!-- example: source wrapper/examples/BigipVirtualConfiguration.java -->

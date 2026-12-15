@@ -2341,3 +2341,123 @@ symbol = "VirtualServer.readConfiguration"
 manual = "wasm-api/index.html#virtual-server-configuration"
 example = "wrapper/examples/wasm/archive.mjs"
 test = "wrapper/wasm/test/archive.mjs"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "bigip_session_virtual_configuration"
+manual = "c-family-api/bigip_8h.html#virtual_configuration_c"
+example = "wrapper/examples/c_virtual_configuration.c"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "bigip_virtual_configuration"
+manual = "c-family-api/structbigip__virtual__configuration.html"
+example = "wrapper/examples/c_virtual_configuration.c"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "bigip_virtual_configuration.destination"
+manual = "c-family-api/structbigip__virtual__configuration.html#virtual_destination_c"
+example = "wrapper/examples/c_virtual_configuration.c"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "bigip_virtual_configuration.pool"
+manual = "c-family-api/structbigip__virtual__configuration.html#virtual_pool_c"
+example = "wrapper/examples/c_virtual_configuration.c"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "bigip_virtual_read_rule_at"
+manual = "c-family-api/bigip_8h.html#virtual_rules_c"
+example = "wrapper/examples/c_virtual_configuration.c"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "bigip::ReadSession::virtual_configuration"
+manual = "c-family-api/classbigip_1_1ReadSession.html#virtual_configuration_cpp"
+example = "wrapper/examples/cpp_virtual_configuration.cpp"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "bigip::VirtualConfiguration"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html"
+example = "wrapper/examples/cpp_virtual_configuration.cpp"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "bigip::VirtualConfiguration::destination"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_destination_cpp"
+example = "wrapper/examples/cpp_virtual_configuration.cpp"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "bigip::VirtualConfiguration::pool"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_pool_cpp"
+example = "wrapper/examples/cpp_virtual_configuration.cpp"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "bigip::VirtualConfiguration::rules"
+manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_rules_cpp"
+example = "wrapper/examples/cpp_virtual_configuration.cpp"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::LtmReader::virtual_configuration"]
+symbol = "ReadSession.virtualConfiguration"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#virtualConfiguration(java.lang.String)"
+example = "wrapper/examples/BigipVirtualConfiguration.java"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration"]
+symbol = "ReadSession.VirtualReadback"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html"
+example = "wrapper/examples/BigipVirtualConfiguration.java"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+symbol = "ReadSession.VirtualReadback.destination"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html#destination()"
+example = "wrapper/examples/BigipVirtualConfiguration.java"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+symbol = "ReadSession.VirtualReadback.pool"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html#pool()"
+example = "wrapper/examples/BigipVirtualConfiguration.java"
+test = "scripts/dev/test_rest_virtual_configuration.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+symbol = "ReadSession.VirtualReadback.rules"
+manual = "java-api/org/tcllsp/bigip/ReadSession.VirtualReadback.html#rules()"
+example = "wrapper/examples/BigipVirtualConfiguration.java"
+test = "scripts/dev/test_rest_virtual_configuration.py"

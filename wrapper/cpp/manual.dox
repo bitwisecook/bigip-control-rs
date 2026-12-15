@@ -213,3 +213,18 @@
  *
  * @include cpp_monitor_timing.cpp
  */
+
+/**
+ * @page cpp_virtual_configuration_example Read a virtual server's configuration
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * From the extracted Unix SDK, build and run the complete example.
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude cpp_virtual_configuration.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_virtual_configuration
+ * ./cpp_virtual_configuration /Common/frontend
+ * @endcode
+ *
+ * The result retains a typed listener, optional pool and ordered rule paths
+ * from one observation. A missing required field makes the read unavailable.
+ * @include cpp_virtual_configuration.cpp
+ */

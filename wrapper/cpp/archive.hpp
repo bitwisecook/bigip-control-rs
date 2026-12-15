@@ -308,6 +308,7 @@ struct TimingSample;
 struct ConnectionSample;
 struct PoolMembers;
 struct MonitorRead;
+struct VirtualRead;
 
 /** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
@@ -348,6 +349,9 @@ public:
 
     /** Read pool members and monitor policy together. See @ref cpp_pool_members_example. */
     PoolMembers pool_configuration(std::string_view pool) const;
+
+    /** @anchor virtual_configuration_cpp Read the listener and linked configuration. See @ref cpp_virtual_configuration_example. */
+    VirtualRead virtual_configuration(std::string_view name) const;
 
     /** Read interval and timeout together. See @ref cpp_monitor_timing_example. */
     MonitorRead monitor_timing(std::string_view monitor) const;

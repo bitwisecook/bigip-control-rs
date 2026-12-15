@@ -217,3 +217,18 @@
  *
  * @include c_monitor_timing.c
  */
+
+/**
+ * @page c_virtual_configuration_example Read a virtual server's configuration
+ *
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * From the extracted Unix SDK, build and run the complete example.
+ * @code{.sh}
+ * cc -std=c11 -Iinclude c_virtual_configuration.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_virtual_configuration
+ * ./c_virtual_configuration /Common/frontend
+ * @endcode
+ *
+ * The result retains a typed listener, optional pool and ordered rule paths
+ * from one observation. A missing required field makes the read unavailable.
+ * @include c_virtual_configuration.c
+ */

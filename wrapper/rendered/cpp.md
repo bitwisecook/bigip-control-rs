@@ -82,3 +82,18 @@ durations are exact unsigned values in seconds.
 ```
 
 <!-- example: source wrapper/examples/cpp_monitor_timing.cpp -->
+
+## Read a virtual server's configuration
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the extracted
+SDK, save and run the complete example below.
+
+```sh
+c++ -std=c++17 -Iinclude cpp_virtual_configuration.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_virtual_configuration
+./cpp_virtual_configuration /Common/frontend
+```
+
+The observation contains a typed listener, optional pool path and ordered
+iRule paths at one revision. The REST driver requires all three fields.
+
+<!-- example: source wrapper/examples/cpp_virtual_configuration.cpp -->

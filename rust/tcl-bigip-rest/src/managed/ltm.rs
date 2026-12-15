@@ -267,12 +267,9 @@ fn destination(text: &str) -> Result<Destination, ReadError> {
 }
 
 fn linked_path(owner: &ObjectPath, reference: &str) -> Result<ObjectPath, ReadError> {
-    let path = if reference.starts_with('/') {
-        ObjectPath::parse_qualified(reference)
-    } else {
-        ObjectPath::parse_qualified(&format!("{}/{reference}", owner.folder))
-    };
-    path.map_err(|error| ReadError::Driver(error.to_string()))
+    owner
+        .qualify_reference(reference)
+        .map_err(|error| ReadError::Driver(error.to_string()))
 }
 
 fn linked_paths(owner: &ObjectPath, paths: &[String]) -> Result<Vec<ObjectPath>, ReadError> {

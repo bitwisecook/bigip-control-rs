@@ -343,24 +343,21 @@ pub(crate) fn project(
         (ModelObject::Rule(rule), "apiAnonymous") if !rule.source.is_empty() => {
             Some(json!(rule.source))
         }
-        (ModelObject::VirtualServer(virtual_server), "destination") => {
-            let destination = virtual_server.destination.as_ref()?;
-            Some(json!(Endpoint {
-                address: destination.address.clone(),
-                folder: destination.folder.clone(),
-                route_domain: destination.route_domain.clone(),
-                port: (!destination.port.spelling.is_empty()).then_some(destination.port.port),
-            }))
-        }
+        (ModelObject::VirtualServer(virtual_server), "destination") => virtual_server
+            .listener_endpoint()
+            .map(|endpoint| json!(endpoint)),
         (ModelObject::VirtualServer(virtual_server), "rules")
             if implicit_empty_rules || !virtual_server.rules.is_empty() =>
         {
-            Some(json!(virtual_server.rules.paths()))
+            virtual_server
+                .rule_paths()
+                .ok()
+                .map(|paths| json!(paths.iter().map(ToString::to_string).collect::<Vec<_>>()))
         }
-        (ModelObject::VirtualServer(virtual_server), "pool") => Some(json!(
-            (!virtual_server.pool.is_empty() && virtual_server.pool != "none")
-                .then_some(&virtual_server.pool)
-        )),
+        (ModelObject::VirtualServer(virtual_server), "pool") => virtual_server
+            .default_pool_path()
+            .ok()
+            .map(|path| json!(path.map(|path| path.to_string()))),
         (ModelObject::Pool(pool), "monitor_policy") => {
             crate::managed::MonitorPolicy::parse(&pool.monitor)
                 .ok()
