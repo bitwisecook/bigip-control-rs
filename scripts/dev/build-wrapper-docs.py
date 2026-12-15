@@ -38,7 +38,7 @@ GO_SOURCE = ROOT / "wrapper/go/doc.go"
 GO_MANUAL = "go-api"
 REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
 MANUALS = {
-    "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "rustdoc"),
+    "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "wrapper/rendered/rust-reference", "rustdoc"),
     "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", "wrapper/rendered/python-reference", PYTHON_MANUAL),
     "go": ("wrapper/rendered/go.html", "wrapper/rendered/go", "wrapper/rendered/go-reference", GO_MANUAL),
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
@@ -60,7 +60,7 @@ EXAMPLE_FILES = {
           "wrapper/examples/c_rule_timing.c", "wrapper/examples/c_sample_timing.c", "wrapper/examples/c_sample_connections.c", "wrapper/examples/c_pool_members.c", "wrapper/examples/c_monitor_timing.c", "wrapper/examples/c_virtual_configuration.c", "wrapper/examples/rule-timing.json"),
     "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/cpp_tmsh.cpp", "wrapper/examples/cpp_rest.cpp", "wrapper/examples/cpp_rest_target.cpp", "wrapper/examples/archive-objects.scf",
             "wrapper/examples/cpp_rule_timing.cpp", "wrapper/examples/cpp_sample_timing.cpp", "wrapper/examples/cpp_sample_connections.cpp", "wrapper/examples/cpp_pool_members.cpp", "wrapper/examples/cpp_monitor_timing.cpp", "wrapper/examples/cpp_virtual_configuration.cpp", "wrapper/examples/rule-timing.json"),
-    "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs",
+    "rust": ("rust/tcl-bigip-rest/examples/inspect_rest.rs", "rust/tcl-bigip-rest/examples/route_catalogue.rs",
              "rust/tcl-bigip-rest/examples/destination.rs", "rust/tcl-bigip-rest/examples/layers.rs",
              "rust/tcl-bigip-rest/examples/archive_topology.rs", "rust/tcl-bigip-rest/examples/tmsh_topology.rs",
              "rust/tcl-bigip-rest/examples/rule_timing.rs", "wrapper/examples/rule-timing.json",
@@ -473,18 +473,23 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         dest.write_text(PAGE.format(title=title, body=html,
                                     css=relative(out / "style.css", dest.parent),
                                     home=relative(out / "index.html", dest.parent)))
+    if rustdoc:
+        cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
+        shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
+
     def render_reference(language):
         location = out / f"wrapper/rendered/{language.lower()}-reference"
 
         def reference_page(path, title, body, api=None):
             dest = location / path
-            if api and {"Python": python_docs, "Tcl": tcl_docs, "Go": go_docs}[language]:
+            if api and {"Rust": rustdoc, "Python": python_docs, "Tcl": tcl_docs, "Go": go_docs}[language]:
                 label, symbol, member = api
                 if language == "Python":
                     target = out / PYTHON_MANUAL / "api" / f"{symbol}.html"
                     anchor = f"{symbol}.{member}" if member else ""
                 else:
-                    target = out / (TCL_MANUAL if language == "Tcl" else GO_MANUAL) / f"{symbol}.html"
+                    directory = {"Rust": "rustdoc", "Tcl": TCL_MANUAL, "Go": GO_MANUAL}[language]
+                    target = out / directory / f"{symbol}.html"
                     anchor = member
                 check_reference_target(target, anchor)
                 fragment = f"#{anchor}" if anchor else ""
@@ -496,10 +501,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
 
         return render_tcl_reference.render(ROOT, language, reference_page)
 
-    reference_count = sum(render_reference(language) for language in REFERENCE_LANGUAGES)
-    if rustdoc:
-        cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
-        shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
+    reference_count = sum(render_reference(language) for language in ("Rust", *REFERENCE_LANGUAGES))
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 

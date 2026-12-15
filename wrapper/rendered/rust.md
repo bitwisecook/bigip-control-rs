@@ -4,6 +4,8 @@
 
 [Manual index](../README.md) · [Stack manual](../layers/README.md) · [Crate source](../../rust/tcl-bigip-rest/src/lib.rs)
 
+[iControl REST routes and methods](rust-reference/rest/index.html)
+
 ## API reference
 
 Open the [complete crate reference](rust-api/tcl_bigip_rest/index.md).
@@ -47,6 +49,21 @@ The example encodes a qualified pool member and reads an OPTIONS response
 from an in-memory transport. The fixture returns its original HTTP status.
 
 <!-- example: source rust/tcl-bigip-rest/examples/route_catalogue.rs -->
+
+## Inspect a REST endpoint
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the checkout,
+pass a method, a catalogue route template and any resource keys. Add query
+parameters as `NAME=VALUE` arguments after a second `--`. The catalogue pages
+list advertised methods. The example also accepts `HEAD` for direct
+inspection when you need the response headers.
+
+```sh
+cargo run --locked -p tcl-bigip-rest --example inspect_rest -- \
+  GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+```
+
+<!-- example: source rust/tcl-bigip-rest/examples/inspect_rest.rs -->
 
 ## Parse a destination
 

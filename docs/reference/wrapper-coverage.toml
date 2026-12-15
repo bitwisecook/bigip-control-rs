@@ -2555,3 +2555,35 @@ symbol = "ReadSession.openTmshOverRest"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#openTmshOverRest(java.lang.String,java.lang.String,java.lang.String,int,boolean)"
 example = "wrapper/examples/BigipTmsh.java"
 test = "scripts/dev/test_tmsh_https.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:GET /mgmt/tm/ltm/virtual", "rust:managed::ReadSession::inspect_endpoint"]
+symbol = "ReadSession::inspect_endpoint (GET)"
+manual = "wrapper/rendered/rust-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#rust"
+example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
+test = "scripts/dev/test_rust_rest_manual.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "InspectMethod::Head"
+manual = "rustdoc/tcl_bigip_rest/routes/enum.InspectMethod.html#variant.Head"
+example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
+test = "scripts/dev/test_rust_rest_manual.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "ReadSession::inspect_endpoint (OPTIONS)"
+manual = "wrapper/rendered/rust-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#rust"
+example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
+test = "scripts/dev/test_rust_rest_manual.py"
+
+[[proof]]
+language = "rust"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession::inspect_endpoint (OPTIONS)"
+manual = "wrapper/rendered/rust-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#rust"
+example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
+test = "scripts/dev/test_rust_rest_manual.py"

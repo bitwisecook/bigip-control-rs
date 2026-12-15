@@ -59,6 +59,10 @@ jobs:
           cargo build --locked -p tcl-bigip-rest --features ssh --example rest_catalogue_fixture --example rest_catalogue_https
           python scripts/dev/test_rest_catalogue.py -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_fixture"
           python scripts/dev/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/rust.json" -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_https"
+      - name: Check the Rust REST manual examples
+        run: |
+          cargo build --locked -p tcl-bigip-rest --example inspect_rest
+          python scripts/dev/test_rust_rest_manual.py "$CARGO_TARGET_DIR/debug/examples/inspect_rest"
       - name: Check managed REST pool members in Rust
         run: |
           cargo build --locked -p tcl-bigip-rest --features ssh --example pool_members

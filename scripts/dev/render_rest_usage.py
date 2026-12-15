@@ -3,8 +3,10 @@
 
 """Language call examples and vendor property metadata for REST manuals."""
 
+from functools import lru_cache
 from html import escape
 import json
+from shlex import join
 
 from manual_examples import REST_ENV, example_block, go_client, python_driver, tcl_read
 
@@ -55,11 +57,15 @@ def properties(rows, descriptions):
     )
 
 
-def example_programs(path, method):
-    parameters = [
+def example_parameters(path):
+    return [
         "/Common/checkout" if n == 0 else "/Common/member"
-        for n, segment in enumerate(part for part in path.split("/") if part.startswith(("{", "<")))
+        for n, _ in enumerate(part for part in path.split("/") if part.startswith(("{", "<")))
     ]
+
+
+def example_programs(path, method):
+    parameters = example_parameters(path)
     virtual_list = method == "GET" and path == VIRTUAL
     query = " {}"
     if virtual_list:
@@ -96,9 +102,39 @@ def example_programs(path, method):
     return parameters, virtual_list, {"Tcl": tcl, "Go": go, "Python": python}
 
 
-def examples(path, method, language):
+RUST_INSPECT_SOURCE = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
+
+
+@lru_cache(maxsize=1)
+def rust_inspection_source(root):
+    return example_block("Rust", (root / RUST_INSPECT_SOURCE).read_text(encoding="utf-8"))
+
+
+def rust_inspect_arguments(path, method):
+    args = [method, path, *example_parameters(path)]
+    if method == "GET" and path == VIRTUAL:
+        args += ["--", "$select=name,partition,destination,pool", "$top=10"]
+    return args
+
+
+def rust_example(root, path, method):
+    command = ["cargo", "run", "--locked", "-p", "tcl-bigip-rest", "--example", "inspect_rest", "--"]
+    command += rust_inspect_arguments(path, method)
+    return (
+        f"<h2>Call this route</h2><p>{REST_ENV} Run from the repository root. "
+        "Replace the example resource keys with qualified keys for your appliance. "
+        "The program prints the native HTTP status, headers and body. Check the status "
+        "and appliance response before using the result.</p>"
+        f"<pre><code>{escape(join(command))}</code></pre>"
+        + rust_inspection_source(root)
+    )
+
+
+def examples(path, method, language, *, root):
     if method not in READ_METHODS:
         return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an appliance-side operation listed for reference.</p>'
+    if language == "Rust":
+        return rust_example(root, path, method)
     parameters, virtual_list, programs = example_programs(path, method)
     body = (
         f"<h2>Call this route</h2><p>{REST_ENV} "

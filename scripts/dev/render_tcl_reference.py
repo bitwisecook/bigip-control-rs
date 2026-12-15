@@ -256,20 +256,21 @@ def render_rest(root, page, language):
         page(f"rest/{route}/index.html", path, content + property_link + sources, "../../index.html")
         for method in sorted(methods):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
-            body += usage.examples(path, method, language)
+            body += usage.examples(path, method, language, root=root)
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
                 body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
-            if method == "GET" and path == TCP_MONITOR_ROUTE:
+            managed_get = language != "Rust" and method == "GET"
+            if managed_get and path == TCP_MONITOR_ROUTE:
                 body += "<h2>Managed monitor timing</h2>" + monitor_example(root, language)
-            elif method == "GET" and path in {POOL_ROUTE, POOL_MEMBERS_ROUTE}:
+            elif managed_get and path in {POOL_ROUTE, POOL_MEMBERS_ROUTE}:
                 configuration = path == POOL_ROUTE
                 other = POOL_MEMBERS_ROUTE if configuration else POOL_ROUTE
                 body += "<h2>Managed pool example</h2>"
                 body += pool_example(root, language, configuration=configuration)
                 body += f"<p>{link(f'../{identifier(other)}/get.html', f'GET {other}')}</p>"
-            elif method == "GET" and path == VIRTUAL_ROUTE:
+            elif managed_get and path == VIRTUAL_ROUTE:
                 body += "<h2>Managed virtual-server configuration</h2>" + virtual_example(root, language)
-            elif method == "GET" and path in REST_READS:
+            elif managed_get and path in REST_READS:
                 kind, fields = REST_READS[path]
                 projection = read_example(language, kind, fields, ssh=False, anchor=f"managed-{language.lower()}")
                 body += ("<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields "
@@ -281,8 +282,11 @@ def render_rest(root, page, language):
             elif not rows:
                 body += "<p>The collected vendor references do not provide a property table for this route.</p>"
             api = None
-            if method in {"GET", "HEAD", "OPTIONS"}:
-                if language == "Python":
+            if method in usage.READ_METHODS:
+                if language == "Rust":
+                    api = ("Rust API for ReadSession::inspect_endpoint",
+                           "tcl_bigip_rest/managed/struct.ReadSession", "method.inspect_endpoint")
+                elif language == "Python":
                     api = (f"Python API for Route.{method.lower()}", "f5orchestrator.rest.Route", method.lower())
                 elif language == "Tcl":
                     api = (f"TclOO API for RestRoute {method.lower()}", "RestRoute", method.lower())
@@ -474,16 +478,19 @@ def render(root, language, write):
         write(path, title, f'<p>{link(parent, "Reference index")}</p><h1>{escape(title)}</h1>{body}', api)
         count += 1
 
-    page(
-        "catalogue.html", f"BIG-IP {language} management reference",
-        listing(link(path, label) for path, label in (
-            ("rest/index.html", "iControl REST routes and their methods"),
+    sections = [("rest/index.html", "iControl REST routes and their methods")]
+    if language != "Rust":
+        sections.extend([
             ("tmsh/index.html", "tmsh commands and topics"),
             ("objects/index.html", "Managed BIG-IP objects"),
-        )),
+        ])
+    page(
+        "catalogue.html", f"BIG-IP {language} management reference",
+        listing(link(path, label) for path, label in sections),
         f"../{language.lower()}.html",
     )
     render_rest(root, page, language)
-    render_tmsh(root, page, language)
-    render_objects(root, page, language)
+    if language != "Rust":
+        render_tmsh(root, page, language)
+        render_objects(root, page, language)
     return count
