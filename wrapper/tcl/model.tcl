@@ -197,6 +197,14 @@ foreach {name fields} {
     TrafficAllocation {ingress ObjectId before {list WeightedTarget} after {list WeightedTarget}}
     WeightedTarget {target ObjectId basis_points -}
     DeviceIdentity {member - version - build -}
+    ConnectionSample {device DeviceIdentity table ConnectionTable}
+    ConnectionTable {query ConnectionQuery connections {list Connection} warning ?}
+    ConnectionQuery {listener_port -}
+    Connection {client ConnectionEndpoint listener ConnectionEndpoint appliance ConnectionEndpoint
+                origin ConnectionEndpoint client_leg LegCounters origin_leg LegCounters
+                ip_protocol counter idle_seconds counter slot ? tmm counter}
+    ConnectionEndpoint {ip - route_domain counter port counter}
+    LegCounters {bytes_received counter bytes_sent counter packets_received counter packets_sent counter}
     TimingSample {device DeviceIdentity timing RuleTiming}
     RuleTiming {path - generation counter events {list EventTiming} warning ?}
     EventTiming {event - priority counter executions counter failures counter aborts counter
@@ -225,6 +233,17 @@ foreach {name fields} {
     }
 }
 unset name fields field shape
+
+oo::define ::bigip::ConnectionEndpoint {
+    variable address
+
+    method address_object {} {
+        if {![info exists address] || ![info object isa object $address]} {
+            set address [my own ::bigip::IPAddress [my ip] [my route_domain]]
+        }
+        return $address
+    }
+}
 
 oo::define ::bigip::RestResponse method bytes {} {
     set raw [my read body_base64 -]

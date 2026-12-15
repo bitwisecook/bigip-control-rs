@@ -18,7 +18,7 @@ Results are Ruby hashes and arrays with string keys. A protocol rejection
 raises BigIP::BindingError. A subprocess failure raises IOError.
 
 Render this guide and the API documentation using
-`rdoc README.rdoc lib/bigip.rb`. See the parent README for operations.
+`rdoc -i ../examples README.rdoc lib` from the Ruby wrapper directory.
 
 ## API reference
 
@@ -38,3 +38,14 @@ ruby wrapper/examples/ruby_estate.rb docs/design/f5/examples/checkout-rehearsal.
 ```
 
 <!-- example: source wrapper/examples/ruby_estate.rb -->
+
+## Sample a connection table
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Install the gem,
+put the bridge on PATH, and run `ruby ruby_sample_connections.rb 19960` with
+your listener port. The sample has native `IPAddr` endpoints and separate
+counters for the client and origin legs.
+
+<!-- example: source wrapper/examples/ruby_sample_connections.rb -->
+
+[Ruby API reference](../../ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections)

@@ -100,3 +100,14 @@ Install the native package and add its directory to `auto_path`. Run
 for a pool member. Pass an optional qualified pool name as the first argument.
 
 <!-- example: source wrapper/examples/tcl_rest_target.tcl -->
+
+## Sample a connection table
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. With the native
+package on `auto_path`, run `tclsh tcl_sample_connections.tcl 19960` with
+your listener port. Follow the sample to the verified device and its table,
+then follow each row to its endpoints and leg counters.
+
+<!-- example: source wrapper/examples/tcl_sample_connections.tcl -->
+
+[TclOO API reference](../../tcl-api/Adaptor.html#sample_connections)

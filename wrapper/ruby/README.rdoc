@@ -253,5 +253,16 @@ Pass an optional qualified pool path.
     query: { name: "a & b", "$select" => "fullPath,generation" }
   )
 
-Render this guide and the API documentation using
-<tt>rdoc README.rdoc lib</tt>. See the parent README for operations.
+== Sample a connection table
+
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Install the gem and put
+the bridge on PATH, then run <tt>ruby ruby_sample_connections.rb 19960</tt>
+with your listener port. BigIP::ReadAdaptor#sample_connections returns a
+BigIP::ConnectionSample. The endpoints have IPAddr values and optional route
+domains and ports. The leg counters use Ruby integers and preserve missing
+values as nil. A denied read or a device change raises BigIP::BindingError.
+
+  :include: ruby_sample_connections.rb
+
+Render this guide and the API documentation from the checkout using
+<tt>rdoc -i ../examples README.rdoc lib</tt>. See the parent README for operations.

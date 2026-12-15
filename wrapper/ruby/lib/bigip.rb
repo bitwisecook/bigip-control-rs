@@ -8,6 +8,7 @@ require_relative "bigip/estate"
 require_relative "bigip/archive"
 require_relative "bigip/rest"
 require_relative "bigip/profile"
+require_relative "bigip/connections"
 require_relative "bigip/ssh"
 
 # BIG-IP management operations.

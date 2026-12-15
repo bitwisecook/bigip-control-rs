@@ -15,4 +15,6 @@ from zero.
 
 [Rust](../rust.md#sample-a-connection-table) ·
 [Python](../python.md#sample-a-connection-table) ·
-[Go](../go.md#sample-a-connection-table)
+[Go](../go.md#sample-a-connection-table) ·
+[Tcl](../tcl.md#sample-a-connection-table) ·
+[Ruby](../ruby.md#sample-a-connection-table)

@@ -1261,3 +1261,19 @@ symbol = "Adaptor.SampleConnections"
 manual = "go-api/Adaptor.html#SampleConnections"
 example = "wrapper/examples/go/sample-connections/main.go"
 test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:connection_sample"]
+symbol = "Adaptor sample_connections"
+manual = "tcl-api/Adaptor.html#sample_connections"
+example = "wrapper/examples/tcl_sample_connections.tcl"
+test = "scripts/dev/test_connection_sample.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:connection_sample"]
+symbol = "BigIP::ReadAdaptor#sample_connections"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections"
+example = "wrapper/examples/ruby_sample_connections.rb"
+test = "scripts/dev/test_connection_sample.py"

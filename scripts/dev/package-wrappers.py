@@ -350,7 +350,8 @@ def ruby_package(package, scratch, env):
     source = scratch / "gem-source"
     shutil.copytree(WRAPPER / "ruby", source)
     shutil.copy(ROOT / "LICENSE", source)
-    for path in (source / "LICENSE", source / "README.rdoc", *(source / "lib").rglob("*.rb")):
+    shutil.copy(WRAPPER / "examples/ruby_sample_connections.rb", source)
+    for path in (source / "LICENSE", source / "README.rdoc", *source.rglob("*.rb")):
         path.chmod(0o644)
     gem = package / f"bigip-control-{VERSION}.gem"
     run("gem", "build", "--strict", "bigip-control.gemspec", "--output", gem, cwd=source,
@@ -366,6 +367,8 @@ def ruby_package(package, scratch, env):
         WRAPPER / "examples/ruby_timing.rb", env=installed)
     run(sys.executable, ROOT / "scripts/dev/test_timing_sample.py", "--check-codes", "--", "ruby",
         WRAPPER / "examples/ruby_sample_timing.rb", env=installed)
+    run(sys.executable, ROOT / "scripts/dev/test_connection_sample.py", "--check-codes", "--", "ruby",
+        source / "ruby_sample_connections.rb", env=installed)
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "ruby",
         WRAPPER / "ruby/test/archive_fixture_test.rb", env=installed)
     run("ruby", WRAPPER / "ruby/test/estate_test.rb",

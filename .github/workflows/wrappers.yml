@@ -219,6 +219,7 @@ jobs:
             python scripts/dev/test_rest_catalogue.py -- "$shell" scripts/dev/test-rest-catalogue.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_rule_timing.py -- "$shell" wrapper/examples/tcl_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python scripts/dev/test_timing_sample.py -- "$shell" wrapper/examples/tcl_sample_timing.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python scripts/dev/test_connection_sample.py --check-codes -- "$shell" wrapper/examples/tcl_sample_connections.tcl
             python scripts/dev/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- "$shell" scripts/dev/test-tmsh-fixture.tcl
             python scripts/dev/test_archive_fixture.py -- "$shell" wrapper/examples/tcl_archive.tcl
           done
@@ -249,6 +250,7 @@ jobs:
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
+          python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -264,6 +266,7 @@ jobs:
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
+          python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -277,6 +280,7 @@ jobs:
           python scripts/dev/test_rest_catalogue.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_catalogue_fixture.rb
           python scripts/dev/test_rule_timing.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_timing.rb
           python scripts/dev/test_timing_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_timing.rb
+          python scripts/dev/test_connection_sample.py --check-codes -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_sample_connections.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

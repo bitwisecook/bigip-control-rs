@@ -63,6 +63,16 @@ module BigIP
       )
     end
 
+    # Sample both legs of connections to a listener port over native REST.
+    # A rejected read or change of device raises BindingError.
+    def sample_connections(listener_port)
+      unless listener_port.is_a?(Integer) && (0..65_535).cover?(listener_port)
+        raise ArgumentError, "listener_port must be an integer from 0 to 65535"
+      end
+
+      ConnectionSample.new(@client.invoke("connection_sample", driver: @configuration, listener_port: listener_port))
+    end
+
     # Read a rule's timing while verifying the bound REST appliance.
     def sample_rule_timing(path)
       unless @configuration.fetch(:kind) == "rest" && !@configuration[:tmsh]

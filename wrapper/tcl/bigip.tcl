@@ -24,6 +24,7 @@ namespace eval ::bigip {
         release {topology manifest blue_revision text green_revision text ingress {map ingress} rollout rollout}
         timing {rule text document text}
         timing_sample {driver driver rule text}
+        connection_sample {driver driver listener_port uint}
         replay {virtual_path text rule text event text records text newest_first bool}
         record {code_hex text source_hex text command_count uint literal_hex {list text} command_map_hex text command_map_offsets {list uint}}
     }
@@ -373,6 +374,11 @@ oo::class create ::bigip::Adaptor {
     method rest_inspect {method route {parameters {}} {query {}}} {
         my call rest_inspect inspection [dict create driver [$driver configuration] \
             method $method route $route parameters $parameters query $query]
+    }
+
+    method sample_connections {listenerPort} {
+        my own ::bigip::ConnectionSample [my call connection_sample connection_sample \
+            [dict create driver [$driver configuration] listener_port $listenerPort]]
     }
 
     method sample_timing {rule} {

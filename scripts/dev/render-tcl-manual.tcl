@@ -38,6 +38,17 @@ try {
 } finally {
     close $input
 }
+set examples [file join [file dirname $source] .. examples]
+set substitutions {}
+foreach {marker script} [regexp -all -inline {\[comment \{example ([a-z0-9_]+\.tcl)\}\]} $content] {
+    set input [open [file join $examples $script] r]
+    try {
+        lappend substitutions $marker [format {[example {%s}]} [read $input]]
+    } finally {
+        close $input
+    }
+}
+set content [string map $substitutions $content]
 source [file join [file dirname $source] bigip.tcl]
 
 set reference {[section {Class reference}]

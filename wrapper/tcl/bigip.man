@@ -178,6 +178,21 @@ A managed [cmd ::bigip::Rule] connected through iControl REST has
 [method version] and [method build]. Timing includes an appliance
 [method warning] when reported.
 [list_end]
+[section {Sample a connection table}]
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the listener
+port to the example. [method sample_connections] on a native REST adaptor
+returns an owned [uri ConnectionSample.html ConnectionSample]. Its [method device]
+is verified before and after the read. The [method table] has a [method query],
+a list of [uri Connection.html connections], and an optional [method warning].
+[para]
+Each row has client and listener endpoints and optional origin-side endpoints.
+[method address_object] on a [uri ConnectionEndpoint.html ConnectionEndpoint]
+returns an IPAddress backed by Tcllib. Route domains and ports retain zero
+separately from an empty value. The [uri LegCounters.html LegCounters] for
+each leg use Tcl integers, including counts beyond signed 64-bit range.
+[para]
+A denied or unauthenticated read or a device change raises a BIGIP error.
+[comment {example tcl_sample_connections.tcl}]
 [section {Ownership and compatibility}]
 A client owns the handles it returns. A record owns any children it creates
 from its input. Supply a record as a constructor argument to share that

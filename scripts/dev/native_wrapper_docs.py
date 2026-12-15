@@ -52,7 +52,7 @@ def build(out, node_readmes):
         )
         run(["doxygen", str(config)], WRAPPER)
 
-    run(["rdoc", "--quiet", "--main", "README.rdoc", "--op", str(target("ruby")), "README.rdoc", "lib"],
+    run(["rdoc", "--quiet", "-i", "../examples", "--main", "README.rdoc", "--op", str(target("ruby")), "README.rdoc", "lib"],
         WRAPPER / "ruby")
     java = WRAPPER / "java"
     sources = sorted(str(path) for path in (java / "src").rglob("*.java"))
