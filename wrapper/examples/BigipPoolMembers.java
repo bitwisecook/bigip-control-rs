@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import java.io.IOException;
+import java.util.Locale;
 import org.tcllsp.bigip.Endpoint;
 import org.tcllsp.bigip.ReadSession;
 
@@ -12,13 +13,18 @@ public class BigipPoolMembers {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 1) throw new IllegalArgumentException("usage: BigipPoolMembers QUALIFIED_POOL");
+        boolean withMonitor = args.length == 2 && args[1].equals("--with-monitor");
+        if (args.length != 1 && !withMonitor) {
+            throw new IllegalArgumentException("usage: BigipPoolMembers QUALIFIED_POOL [--with-monitor]");
+        }
         var host = required("BIGIP_HOST");
         var port = Integer.parseInt(System.getenv().getOrDefault("BIGIP_REST_PORT", "443"));
         boolean verify = !(host.equals("127.0.0.1") && "1".equals(System.getenv("BIGIP_REST_TEST_INSECURE")));
         try (var session = ReadSession.openRest(host, required("BIGIP_USERNAME"), required("BIGIP_PASSWORD"),
             port, verify)) {
-            for (var member : session.poolMembers(args[0])) {
+            var configuration = withMonitor ? session.poolConfiguration(args[0]) : null;
+            var members = configuration == null ? session.poolMembers(args[0]) : configuration.members();
+            for (var member : members) {
                 if (member.endpoint().isEmpty()) {
                     System.out.printf("%s -%n", member.name());
                     continue;
@@ -28,6 +34,12 @@ public class BigipPoolMembers {
                 var domain = endpoint.routeDomain().isPresent() ? Long.toString(endpoint.routeDomain().getAsLong()) : "-";
                 var service = endpoint.port().map(value -> Integer.toString(value.number())).orElse("-");
                 System.out.printf("%s %s %s %s%n", member.name(), address, domain, service);
+            }
+            if (configuration != null) {
+                var policy = configuration.monitorPolicy();
+                var mode = policy.mode().name().toLowerCase(Locale.ROOT);
+                var label = policy.minimum().isPresent() ? mode + ":" + policy.minimum().getAsInt() : mode;
+                System.out.println("policy " + label);
             }
         }
     }

@@ -25,7 +25,10 @@ static std::string address_text(const bigip::Endpoint &endpoint) {
 }
 
 int main(int argc, char **argv) try {
-    if (argc != 2) throw std::invalid_argument("usage: cpp_pool_members QUALIFIED_POOL");
+    const bool with_monitor = argc == 3 && std::string_view(argv[2]) == "--with-monitor";
+    if (argc != 2 && !with_monitor) {
+        throw std::invalid_argument("usage: cpp_pool_members QUALIFIED_POOL [--with-monitor]");
+    }
     const auto host = required("BIGIP_HOST");
     std::uint16_t port = 443;
     if (const char *setting = std::getenv("BIGIP_REST_PORT")) {
@@ -38,7 +41,8 @@ int main(int argc, char **argv) try {
     const auto *insecure = std::getenv("BIGIP_REST_TEST_INSECURE");
     const bigip::RestOptions settings{host, required("BIGIP_USERNAME"), required("BIGIP_PASSWORD"), port,
         host == "127.0.0.1" && insecure && std::string_view(insecure) == "1"};
-    const auto members = bigip::ReadSession(settings).pool_members(argv[1]);
+    const bigip::ReadSession session(settings);
+    const auto members = with_monitor ? session.pool_configuration(argv[1]) : session.pool_members(argv[1]);
     if (members.state != bigip::ReadState::present) throw std::runtime_error("Cannot establish pool membership");
     for (const auto &member : members.entries) {
         if (!member.endpoint) {
@@ -49,6 +53,15 @@ int main(int argc, char **argv) try {
         std::cout << member.name << ' ' << address_text(endpoint) << ' '
                   << (endpoint.route_domain ? std::to_string(*endpoint.route_domain) : "-") << ' '
                   << (endpoint.port ? std::to_string(endpoint.port->number) : "-") << '\n';
+    }
+    if (with_monitor) {
+        const auto &policy = members.monitor_policy.value();
+        switch (policy.mode) {
+        case bigip::MonitorMode::inherit: std::cout << "policy inherit\n"; break;
+        case bigip::MonitorMode::disabled: std::cout << "policy disabled\n"; break;
+        case bigip::MonitorMode::all_of: std::cout << "policy all_of\n"; break;
+        case bigip::MonitorMode::at_least: std::cout << "policy at_least:" << policy.minimum.value() << '\n'; break;
+        }
     }
 } catch (const std::exception &error) {
     std::cerr << error.what() << '\n';

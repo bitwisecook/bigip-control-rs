@@ -63,6 +63,10 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile and run the
 example with a qualified pool path. The result owns its members and can
 outlive the session. A member can have an unresolved address.
 
+Pass `--with-monitor` to use `ReadSession::pool_configuration` and read the members,
+monitor policy and revision together. If the pool changes during paging,
+the configuration is unavailable.
+
 <!-- example: source wrapper/examples/cpp_pool_members.cpp -->
 
 [C++ pool membership reference](../../c-family-api/cpp_pool_members_example.html)

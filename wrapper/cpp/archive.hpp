@@ -345,6 +345,9 @@ public:
     /** Read the configured pool members. See @ref cpp_pool_members_example. */
     PoolMembers pool_members(std::string_view pool) const;
 
+    /** Read pool members and monitor policy together. See @ref cpp_pool_members_example. */
+    PoolMembers pool_configuration(std::string_view pool) const;
+
     /** Inspect a v21 route with unescaped template parameters and query pairs. */
     RestResponse inspect(RestMethod method, std::string_view route,
         std::initializer_list<std::string_view> parameters = {},

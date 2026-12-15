@@ -79,6 +79,10 @@ example with a qualified pool path. The borrowed member fields remain valid
 until you free the result. Check the read state to distinguish a verified
 empty pool from an unavailable member list.
 
+Pass `--with-monitor` to use `bigip_session_pool_configuration` and read the members,
+monitor policy and revision together. If the pool changes during paging,
+the configuration is unavailable.
+
 <!-- example: source wrapper/examples/c_pool_members.c -->
 
 [C pool membership reference](../../c-family-api/c_pool_members_example.html)

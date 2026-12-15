@@ -1613,3 +1613,51 @@ symbol = "PoolReadback.monitorPolicy"
 manual = "typescript-api/classes/PoolReadback.html#monitorpolicy"
 example = "wrapper/examples/typescript_pool_members.mts"
 test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolConfiguration"]
+symbol = "bigip_session_pool_configuration"
+manual = "c-family-api/c_pool_members_example.html"
+example = "wrapper/examples/c_pool_members.c"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolConfiguration"]
+symbol = "ReadSession::pool_configuration"
+manual = "c-family-api/cpp_pool_members_example.html"
+example = "wrapper/examples/cpp_pool_members.cpp"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::LtmReader::pool_configuration"]
+symbol = "ReadSession.poolConfiguration"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#poolConfiguration(java.lang.String)"
+example = "wrapper/examples/BigipPoolMembers.java"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::PoolConfiguration"]
+symbol = "ReadSession.PoolReadback"
+manual = "java-api/org/tcllsp/bigip/ReadSession.PoolReadback.html"
+example = "wrapper/examples/BigipPoolMembers.java"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "ReadSession.PoolReadback.members"
+manual = "java-api/org/tcllsp/bigip/ReadSession.PoolReadback.html#members()"
+example = "wrapper/examples/BigipPoolMembers.java"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "ReadSession.PoolReadback.monitorPolicy"
+manual = "java-api/org/tcllsp/bigip/ReadSession.PoolReadback.html#monitorPolicy()"
+example = "wrapper/examples/BigipPoolMembers.java"
+test = "scripts/dev/test_rest_pool_members.py"

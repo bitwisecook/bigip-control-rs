@@ -8,9 +8,11 @@ import java.lang.ref.Cleaner;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.TreeMap;
 
 /** A read-only native management session. Use try-with-resources to release it. */
@@ -305,7 +307,66 @@ public final class ReadSession implements AutoCloseable {
         var observation = observe(Archive.Kind.POOL, name, "member_endpoints");
         var fields = observation.value().orElseThrow(() ->
             new IOException("Pool members are unavailable for " + name + " (" + observation.state() + ")"));
-        return fields.field("member_endpoints").elements().stream().map(value -> {
+        return decodePoolMembers(fields.field("member_endpoints"));
+    }
+
+    /** Selection mode of the configured monitor policy. */
+    public enum MonitorMode {
+        /** Inherit the configured default. */ INHERIT,
+        /** No monitors are configured. */ DISABLED,
+        /** Every configured monitor is required. */ ALL_OF,
+        /** A configured quorum of monitors is required. */ AT_LEAST
+    }
+
+    /**
+     * Portable monitor policy.
+     * @param mode how the policy selects monitors
+     * @param minimum quorum when the mode is AT_LEAST
+     * @param monitors ordered list of qualified monitor paths
+     */
+    public record PoolMonitorPolicy(MonitorMode mode, OptionalInt minimum, List<String> monitors) {
+        /** Make an immutable list of monitor paths. */
+        public PoolMonitorPolicy { monitors = List.copyOf(monitors); }
+    }
+
+    /**
+     * Members, monitor policy and revision from one pool observation.
+     * @param revision driver-confirmed observation revision
+     * @param members configured pool members in reported order
+     * @param monitorPolicy portable monitor policy
+     */
+    public record PoolReadback(String revision, List<PoolMember> members, PoolMonitorPolicy monitorPolicy) {
+        /** Make an immutable list of pool members. */
+        public PoolReadback { members = List.copyOf(members); }
+    }
+
+    /**
+     * Read members and monitor policy together. The REST driver rechecks the
+     * pool generation and policy around the paged members read. Run the
+     * {@link #poolMembers(String) pool example} with {@code --with-monitor}.
+     *
+     * @param name qualified pool path
+     * @return the configured members, monitor policy and revision
+     * @throws IOException if the driver cannot establish the configuration
+     * @throws IllegalStateException if the session has been closed
+     */
+    public PoolReadback poolConfiguration(String name) throws IOException {
+        var observation = observe(Archive.Kind.POOL, name, "member_endpoints", "monitor_policy");
+        if (observation.value().isEmpty() || observation.revision().isEmpty()) {
+            throw new IOException("Pool configuration is unavailable for " + name + " (" + observation.state() + ")");
+        }
+        var fields = observation.value().orElseThrow();
+        var policy = fields.field("monitor_policy").object();
+        var mode = MonitorMode.valueOf(policy.field("mode").text().toUpperCase(Locale.ROOT));
+        var minimum = policy.values().get("minimum");
+        var monitors = policy.values().get("monitors");
+        return new PoolReadback(observation.revision().orElseThrow(), decodePoolMembers(fields.field("member_endpoints")),
+            new PoolMonitorPolicy(mode, minimum == null ? OptionalInt.empty() : OptionalInt.of(minimum.number().intValueExact()),
+                monitors == null ? List.of() : monitors.elements().stream().map(Archive.Value::text).toList()));
+    }
+
+    private static List<PoolMember> decodePoolMembers(Archive.Value rows) {
+        return rows.elements().stream().map(value -> {
             var member = value.object();
             var endpoint = member.field("endpoint");
             return new PoolMember(member.field("name").text(),

@@ -376,6 +376,32 @@ typedef struct {
 const bigip_pool_members *bigip_session_pool_members(
     const bigip_session *session, const char *name, char **error);
 
+/**
+ * Read configured pool members and monitor policy together. The REST driver
+ * rechecks the pool generation and policy around the paged members read.
+ * Inspect the state and release the result with bigip_pool_members_free().
+ */
+const bigip_pool_members *bigip_session_pool_configuration(
+    const bigip_session *session, const char *name, char **error);
+
+/** Configured mode of a pool monitor policy. */
+typedef uint32_t bigip_monitor_mode;
+enum { BIGIP_MONITOR_INHERIT = 1, BIGIP_MONITOR_DISABLED,
+       BIGIP_MONITOR_ALL_OF, BIGIP_MONITOR_AT_LEAST };
+
+/** Monitor policy of an established combined pool read. */
+typedef struct {
+    bigip_monitor_mode mode; /**< How the policy selects monitors. */
+    size_t minimum; /**< Quorum for BIGIP_MONITOR_AT_LEAST, zero otherwise. */
+    size_t monitor_count; /**< Number of qualified monitor paths. */
+} bigip_pool_policy;
+
+/** Copy the policy summary. Returns false if the result has no confirmed policy. */
+bool bigip_pool_monitor_policy(const bigip_pool_members *read, bigip_pool_policy *policy);
+
+/** Borrow a qualified monitor path, or NULL if the index is unavailable. */
+const char *bigip_pool_monitor_at(const bigip_pool_members *read, size_t index);
+
 /** Release an owned member result. NULL is accepted. */
 void bigip_pool_members_free(const bigip_pool_members *read);
 

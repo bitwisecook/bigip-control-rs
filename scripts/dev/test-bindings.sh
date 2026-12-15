@@ -79,7 +79,7 @@ for language in "$@"; do
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipSampleTiming >&2
             python3 scripts/dev/test_connection_sample.py --check-codes -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipSampleConnections >&2
-            python3 scripts/dev/test_rest_pool_members.py -- java --enable-native-access=ALL-UNNAMED \
+            python3 scripts/dev/test_rest_pool_members.py --configuration -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipPoolMembers >&2
             if [[ -n ${BIGIP_TMSH_FIXTURE:-} ]]; then
                 python3 scripts/dev/test_tmsh_fixture.py --check-topology-lines "$BIGIP_TMSH_FIXTURE" -- \

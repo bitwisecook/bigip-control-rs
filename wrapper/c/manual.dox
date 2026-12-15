@@ -184,5 +184,10 @@
  * owned result. An endpoint can be NULL when the address is unresolved.
  * Borrowed member fields remain valid until bigip_pool_members_free().
  *
+ * Pass `--with-monitor` to call bigip_session_pool_configuration().
+ * Read the monitor mode and quorum with bigip_pool_monitor_policy() and
+ * the qualified monitor paths with bigip_pool_monitor_at(). These paths
+ * are borrowed. A pool change during paging leaves the result unknown.
+ *
  * @include c_pool_members.c
  */

@@ -182,5 +182,10 @@
  * Each member has an optional endpoint with binary IP address bytes,
  * route domain and port. The result can outlive the session.
  *
+ * Pass `--with-monitor` to call bigip::ReadSession::pool_configuration().
+ * The result carries an owned monitor policy with an optional quorum
+ * and qualified monitor paths when the configuration is established.
+ * A pool change during paging leaves the result unknown.
+ *
  * @include cpp_pool_members.cpp
  */

@@ -7,7 +7,10 @@ use std::{
     ptr,
 };
 
-use tcl_bigip_rest::managed::{ObjectPath, ReadConnection, ReadSession, ltm::LtmRead};
+use tcl_bigip_rest::managed::{
+    MonitorPolicy, ObjectPath, ReadConnection, ReadSession,
+    ltm::{LtmRead, PoolConfiguration, PoolMember as LtmPoolMember},
+};
 
 use crate::{
     Endpoint,
@@ -89,6 +92,96 @@ pub struct PoolMembers {
     state: ReadState,
     revision: Option<CString>,
     entries: Vec<(CString, Option<Endpoint>)>,
+    policy: Option<PoolPolicy>,
+}
+
+struct PoolPolicy {
+    mode: MonitorMode,
+    minimum: usize,
+    monitors: Vec<CString>,
+}
+
+#[derive(Clone, Copy)]
+#[repr(u32)]
+enum MonitorMode {
+    Inherit = 1,
+    Disabled,
+    AllOf,
+    AtLeast,
+}
+
+#[repr(C)]
+pub struct PoolMonitorPolicy {
+    mode: MonitorMode,
+    minimum: usize,
+    monitor_count: usize,
+}
+
+type PoolResult = Result<PoolMembers, Box<dyn std::error::Error>>;
+
+impl PoolMembers {
+    fn from_read<T>(
+        result: LtmRead<T>,
+        parts: impl FnOnce(T) -> (Vec<LtmPoolMember>, Option<MonitorPolicy>),
+    ) -> PoolResult {
+        let (state, revision, members, policy) = match result {
+            LtmRead::Present { revision, value } => {
+                let (members, policy) = parts(value);
+                (ReadState::Present, Some(revision), members, policy)
+            }
+            LtmRead::Absent { revision } => {
+                let state = if revision.is_some() {
+                    ReadState::VersionedAbsent
+                } else {
+                    ReadState::Absent
+                };
+                (state, revision, Vec::new(), None)
+            }
+            LtmRead::Unknown => (ReadState::Unknown, None, Vec::new(), None),
+        };
+        let entries = members
+            .into_iter()
+            .map(|member| {
+                Ok((
+                    CString::new(member.name)?,
+                    member
+                        .endpoint
+                        .map(Endpoint::from_destination)
+                        .transpose()?,
+                ))
+            })
+            .collect::<Result<_, Box<dyn std::error::Error>>>()?;
+        Ok(Self {
+            state,
+            revision: revision.map(CString::new).transpose()?,
+            entries,
+            policy: policy.map(PoolPolicy::try_from).transpose()?,
+        })
+    }
+}
+
+impl TryFrom<MonitorPolicy> for PoolPolicy {
+    type Error = std::ffi::NulError;
+
+    fn try_from(value: MonitorPolicy) -> Result<Self, Self::Error> {
+        let (mode, minimum, monitors) = match value {
+            MonitorPolicy::Inherit => (MonitorMode::Inherit, 0, Vec::new()),
+            MonitorPolicy::Disabled => (MonitorMode::Disabled, 0, Vec::new()),
+            MonitorPolicy::AllOf(monitors) => (MonitorMode::AllOf, 0, monitors),
+            MonitorPolicy::AtLeast { minimum, monitors } => {
+                (MonitorMode::AtLeast, minimum, monitors)
+            }
+        };
+        let monitors = monitors
+            .into_iter()
+            .map(|path| CString::new(path.to_string()))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Self {
+            mode,
+            minimum,
+            monitors,
+        })
+    }
 }
 
 #[repr(C)]
@@ -106,41 +199,52 @@ pub unsafe extern "C" fn bigip_session_pool_members(
     name: *const c_char,
     error: *mut *mut c_char,
 ) -> *mut PoolMembers {
+    unsafe {
+        read_pool(session, name, error, |session, path| {
+            let result = session.reader.ltm(&session.authority).pool_members(path)?;
+            PoolMembers::from_read(result, |members| (members, None))
+        })
+    }
+}
+
+/// # Safety
+/// Session is null or live. A non-null name is readable and NUL-terminated.
+/// Non-null error is writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_session_pool_configuration(
+    session: *const Session,
+    name: *const c_char,
+    error: *mut *mut c_char,
+) -> *mut PoolMembers {
+    unsafe {
+        read_pool(session, name, error, |session, path| {
+            let result = session
+                .reader
+                .ltm(&session.authority)
+                .pool_configuration(path)?;
+            PoolMembers::from_read(
+                result,
+                |PoolConfiguration {
+                     members,
+                     monitor_policy,
+                 }| { (members, Some(monitor_policy)) },
+            )
+        })
+    }
+}
+
+unsafe fn read_pool(
+    session: *const Session,
+    name: *const c_char,
+    error: *mut *mut c_char,
+    read: impl FnOnce(&Session, &ObjectPath) -> PoolResult,
+) -> *mut PoolMembers {
     let result = catch_unwind(AssertUnwindSafe(|| {
         let session = unsafe { session.as_ref() }.ok_or("missing managed session")?;
         let path = ObjectPath::parse_qualified(unsafe { string(name) }?)?;
-        let resolved = session.reader.ltm(&session.authority).pool_members(&path)?;
-        let (state, revision, entries) = match resolved {
-            LtmRead::Present { revision, value } => (ReadState::Present, Some(revision), value),
-            LtmRead::Absent { revision } => {
-                let state = if revision.is_some() {
-                    ReadState::VersionedAbsent
-                } else {
-                    ReadState::Absent
-                };
-                (state, revision, Vec::new())
-            }
-            LtmRead::Unknown => (ReadState::Unknown, None, Vec::new()),
-        };
-        let entries = entries
-            .into_iter()
-            .map(|member| {
-                Ok((
-                    CString::new(member.name)?,
-                    member
-                        .endpoint
-                        .map(Endpoint::from_destination)
-                        .transpose()?,
-                ))
-            })
-            .collect::<Result<_, Box<dyn std::error::Error>>>()?;
-        Ok(PoolMembers {
-            state,
-            revision: revision.map(CString::new).transpose()?,
-            entries,
-        })
+        read(session, &path)
     }));
-    unsafe { boxed_reply(result, "managed pool member read failed", error) }
+    unsafe { boxed_reply(result, "managed pool read failed", error) }
 }
 
 /// # Safety
@@ -198,4 +302,40 @@ pub unsafe extern "C" fn bigip_pool_members_at(
         });
     }
     true
+}
+
+/// # Safety
+/// Read is null or a live pool member result. A non-null output is writable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_pool_monitor_policy(
+    read: *const PoolMembers,
+    output: *mut PoolMonitorPolicy,
+) -> bool {
+    let Some(policy) = unsafe { read.as_ref() }.and_then(|read| read.policy.as_ref()) else {
+        return false;
+    };
+    if output.is_null() {
+        return false;
+    }
+    unsafe {
+        output.write(PoolMonitorPolicy {
+            mode: policy.mode,
+            minimum: policy.minimum,
+            monitor_count: policy.monitors.len(),
+        });
+    }
+    true
+}
+
+/// # Safety
+/// Read is null or a live pool member result. The monitor path is borrowed.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_pool_monitor_at(
+    read: *const PoolMembers,
+    index: usize,
+) -> *const c_char {
+    unsafe { read.as_ref() }
+        .and_then(|read| read.policy.as_ref())
+        .and_then(|policy| policy.monitors.get(index))
+        .map_or(ptr::null(), |name| name.as_ptr())
 }

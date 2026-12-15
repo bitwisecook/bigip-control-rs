@@ -11,7 +11,8 @@ int main(int argc, char **argv) {
     const char *host = getenv("BIGIP_HOST");
     const char *username = getenv("BIGIP_USERNAME");
     const char *password = getenv("BIGIP_PASSWORD");
-    if (argc != 2 || !host || !username || !password) {
+    const bool with_monitor = argc == 3 && strcmp(argv[2], "--with-monitor") == 0;
+    if ((argc != 2 && !with_monitor) || !host || !username || !password) {
         fputs("supply BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and the qualified pool path\n", stderr);
         return EXIT_FAILURE;
     }
@@ -32,12 +33,19 @@ int main(int argc, char **argv) {
     const bigip_session *session = bigip_session_open_rest(&options, &error);
     const bigip_pool_members *members = NULL;
     if (session) {
-        members = bigip_session_pool_members(session, argv[1], &error);
+        members = with_monitor
+            ? bigip_session_pool_configuration(session, argv[1], &error)
+            : bigip_session_pool_members(session, argv[1], &error);
         bigip_session_free(session);
     }
     if (bigip_pool_members_state(members) != BIGIP_READ_PRESENT) {
         fprintf(stderr, "%s\n", error ? error : "Cannot establish pool membership");
         bigip_parse_error_free(error);
+        bigip_pool_members_free(members);
+        return EXIT_FAILURE;
+    }
+    bigip_pool_policy policy;
+    if (with_monitor && !bigip_pool_monitor_policy(members, &policy)) {
         bigip_pool_members_free(members);
         return EXIT_FAILURE;
     }
@@ -56,6 +64,14 @@ int main(int argc, char **argv) {
         else putchar('-');
         if (member.endpoint->port_spelling) printf(" %u\n", (unsigned)member.endpoint->port);
         else puts(" -");
+    }
+    if (with_monitor) {
+        switch (policy.mode) {
+        case BIGIP_MONITOR_INHERIT: puts("policy inherit"); break;
+        case BIGIP_MONITOR_DISABLED: puts("policy disabled"); break;
+        case BIGIP_MONITOR_ALL_OF: puts("policy all_of"); break;
+        case BIGIP_MONITOR_AT_LEAST: printf("policy at_least:%zu\n", policy.minimum); break;
+        }
     }
     bigip_pool_members_free(members);
     return EXIT_SUCCESS;

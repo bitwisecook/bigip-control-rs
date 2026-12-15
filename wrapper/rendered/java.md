@@ -103,6 +103,10 @@ java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
 optional endpoint backed by an `InetAddress` for IP literals. An empty list
 means the driver verified the pool has no members.
 
+Pass `--with-monitor` to use `ReadSession.poolConfiguration` and read the members,
+monitor policy and revision together. If the pool changes during paging,
+the configuration is unavailable.
+
 <!-- example: source wrapper/examples/BigipPoolMembers.java -->
 
 [Java API reference](../../java-api/org/tcllsp/bigip/ReadSession.html#poolMembers(java.lang.String))

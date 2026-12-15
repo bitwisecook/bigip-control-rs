@@ -85,22 +85,38 @@ struct PoolMember {
     std::optional<Endpoint> endpoint; /**< Resolved endpoint, when available. */
 };
 
+/** Selection mode of a configured pool monitor policy. */
+enum class MonitorMode : std::uint32_t {
+    inherit = BIGIP_MONITOR_INHERIT, disabled = BIGIP_MONITOR_DISABLED,
+    all_of = BIGIP_MONITOR_ALL_OF, at_least = BIGIP_MONITOR_AT_LEAST
+};
+
+/** Configured monitor expression with its qualified paths. */
+struct PoolMonitorPolicy {
+    MonitorMode mode; /**< How the policy selects monitors. */
+    std::optional<std::size_t> minimum; /**< Quorum when the mode is at_least. */
+    std::vector<std::string> monitors; /**< Qualified monitor paths in configured order. */
+};
+
 /** Owned members and the state established by the read. */
 struct PoolMembers {
     ReadState state; /**< Availability, including a verified empty list. */
     std::optional<std::string> revision; /**< Revision of a present or versioned absent result. */
     std::vector<PoolMember> entries; /**< Configured member order as returned by the driver. */
+    std::optional<PoolMonitorPolicy> monitor_policy; /**< Filled by an established combined read. */
 };
 
-inline PoolMembers ReadSession::pool_members(std::string_view pool) const {
+namespace detail {
+template <typename Read>
+PoolMembers read_pool(const bigip_session *session, std::string_view pool, Read read) {
     const auto path = detail::managed_string(pool);
     char *message = nullptr;
-    const auto *raw = bigip_session_pool_members(session_.get(), path.c_str(), &message);
+    const auto *raw = read(session, path.c_str(), &message);
     const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
     const std::unique_ptr<const bigip_pool_members, decltype(&bigip_pool_members_free)> owned(
         raw, bigip_pool_members_free);
     if (!owned) throw std::runtime_error(error ? error.get() : "Cannot read BIG-IP pool members");
-    PoolMembers result{static_cast<ReadState>(bigip_pool_members_state(raw)), std::nullopt, {}};
+    PoolMembers result{static_cast<ReadState>(bigip_pool_members_state(raw)), std::nullopt, {}, std::nullopt};
     if (const auto *revision = bigip_pool_members_revision(raw)) result.revision = revision;
     const auto count = bigip_pool_members_count(raw);
     result.entries.reserve(count);
@@ -112,7 +128,29 @@ inline PoolMembers ReadSession::pool_members(std::string_view pool) const {
         result.entries.push_back({member.name,
             member.endpoint ? std::optional{detail::endpoint_value(*member.endpoint)} : std::nullopt});
     }
+    bigip_pool_policy policy{};
+    if (bigip_pool_monitor_policy(raw, &policy)) {
+        const auto mode = static_cast<MonitorMode>(policy.mode);
+        PoolMonitorPolicy decoded{mode, std::nullopt, {}};
+        if (mode == MonitorMode::at_least) decoded.minimum = policy.minimum;
+        decoded.monitors.reserve(policy.monitor_count);
+        for (std::size_t index = 0; index < policy.monitor_count; ++index) {
+            const auto *monitor = bigip_pool_monitor_at(raw, index);
+            if (!monitor) throw std::runtime_error("Cannot decode BIG-IP pool monitor");
+            decoded.monitors.emplace_back(monitor);
+        }
+        result.monitor_policy = std::move(decoded);
+    }
     return result;
+}
+}
+
+inline PoolMembers ReadSession::pool_members(std::string_view pool) const {
+    return detail::read_pool(session_.get(), pool, bigip_session_pool_members);
+}
+
+inline PoolMembers ReadSession::pool_configuration(std::string_view pool) const {
+    return detail::read_pool(session_.get(), pool, bigip_session_pool_configuration);
 }
 
 /** A network endpoint with optional BIG-IP scope and service. */
