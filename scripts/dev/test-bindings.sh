@@ -54,13 +54,15 @@ for language in "$@"; do
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
             python3 scripts/dev/java_wrapper.py "$scratch/java" "$scratch/jni" "$library"
             javac --release 17 -cp "$scratch/java" -d "$scratch/java" \
-                wrapper/java/test/EndpointTest.java wrapper/java/test/ArchiveTest.java wrapper/java/test/TmshTest.java \
-                "$examples/BigipLayers.java" "$examples/BigipEndpoint.java" "$examples/BigipArchive.java" "$examples/BigipTmsh.java"
+                wrapper/java/test/EndpointTest.java wrapper/java/test/ArchiveTest.java wrapper/java/test/TmshTest.java wrapper/java/test/RestTest.java \
+                "$examples/BigipLayers.java" "$examples/BigipEndpoint.java" "$examples/BigipArchive.java" "$examples/BigipTmsh.java" "$examples/BigipRest.java"
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
             python3 scripts/dev/test_archive_fixture.py -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" ArchiveTest >&2
+            python3 scripts/dev/test_rest_fixture.py --native -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" RestTest /Tenant/Apps/checkout >&2
             if [[ -n ${BIGIP_TMSH_FIXTURE:-} ]]; then
                 python3 scripts/dev/test_tmsh_fixture.py --check-topology-lines "$BIGIP_TMSH_FIXTURE" -- \
                     java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \

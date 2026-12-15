@@ -973,3 +973,19 @@ symbol = "bigip::ReadSession::inspect (OPTIONS)"
 manual = "c-family-api/cpp_rest_example.html"
 example = "wrapper/examples/cpp_rest.cpp"
 test = "scripts/dev/test_rest_fixture.py"
+
+[[proof]]
+language = "java"
+items = ["rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession.inspect (GET)"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int)"
+example = "wrapper/examples/BigipRest.java"
+test = "wrapper/java/test/RestTest.java"
+
+[[proof]]
+language = "java"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "ReadSession.inspect (OPTIONS)"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int)"
+example = "wrapper/examples/BigipRest.java"
+test = "wrapper/java/test/RestTest.java"

@@ -220,7 +220,7 @@ def java_package(package, scratch, env):
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
     run("javac", "--release", "17", "-cp", jar, "-d", example,
         WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
-        WRAPPER / "examples/BigipTmsh.java")
+        WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java")
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)

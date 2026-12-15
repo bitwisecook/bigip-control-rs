@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../../c/bigip.h"
+
 static inline void jni_throw(JNIEnv *env, const char *type, const char *message) {
     jclass exception = (*env)->FindClass(env, type);
     if (exception != NULL) (*env)->ThrowNew(env, exception, message);
@@ -46,6 +48,15 @@ static inline char *jni_copy_text(JNIEnv *env, jbyteArray source) {
     }
     input[length] = '\0';
     return input;
+}
+
+static inline void jni_fail(JNIEnv *env, jclass type, char *error) {
+    jmethodID method = (*env)->GetStaticMethodID(env, type, "fail", "([B)V");
+    if (method != NULL) {
+        jbyteArray message = jni_text(env, error);
+        if (!(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, method, message);
+    }
+    bigip_parse_error_free(error);
 }
 
 #endif

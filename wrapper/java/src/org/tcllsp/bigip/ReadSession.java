@@ -7,10 +7,12 @@ import java.io.IOException;
 import java.lang.ref.Cleaner;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** A read-only native tmsh session. Use try-with-resources to release it. */
+/** A read-only native management session. Use try-with-resources to release it. */
 public final class ReadSession implements AutoCloseable {
     private final Archive.Handle handle;
     private final Cleaner.Cleanable cleanable;
@@ -75,14 +77,108 @@ public final class ReadSession implements AutoCloseable {
             long pointer = Archive.Native.openSsh(NativeText.encode(host, "host"),
                 NativeText.encode(username, "username"), secret,
                 NativeText.encode(knownHosts.toString(), "known-hosts path"), port);
-            try {
-                return new ReadSession(pointer);
-            } catch (RuntimeException | Error failure) {
-                Archive.Native.freeSession(pointer);
-                throw failure;
-            }
+            return own(pointer);
         } finally {
             Arrays.fill(secret, (byte) 0);
+        }
+    }
+
+    private static ReadSession own(long pointer) {
+        try {
+            return new ReadSession(pointer);
+        } catch (RuntimeException | Error failure) {
+            Archive.Native.freeSession(pointer);
+            throw failure;
+        }
+    }
+
+    /**
+     * Open a read-only iControl REST session with certificate verification.
+     * Save the complete example below as {@code BigipRest.java} and set
+     * {@code BIGIP_HOST}, {@code BIGIP_USERNAME} and {@code BIGIP_PASSWORD}.
+     * Set {@code BIGIP_REST_PORT} for a custom HTTPS port.
+     * <pre>{@code
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipRest.java /Common/checkout
+     * }</pre>
+     *
+     * {@snippet file="BigipRest.java"}
+     *
+     * @param host management address or hostname
+     * @param username HTTPS account
+     * @param password HTTPS password
+     * @param port HTTPS port, from 1 to 65535
+     * @return the identified read-only session
+     * @throws IOException if the session cannot establish a device identity
+     */
+    public static ReadSession openRest(String host, String username, String password, int port)
+        throws IOException {
+        return openRest(host, username, password, port, true);
+    }
+
+    /**
+     * Open a read-only iControl REST session with an explicit TLS policy.
+     * @param host management address or hostname
+     * @param username HTTPS account
+     * @param password HTTPS password
+     * @param port HTTPS port, from 1 to 65535
+     * @param verifyTls whether to verify the server certificate
+     * @return the identified read-only session
+     * @throws IOException if the session cannot establish a device identity
+     */
+    public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls)
+        throws IOException {
+        if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid HTTPS port");
+        byte[] secret = NativeText.encode(password, "password");
+        try {
+            return own(Archive.Native.openRest(NativeText.encode(host, "host"),
+                NativeText.encode(username, "username"), secret, port, verifyTls));
+        } finally {
+            Arrays.fill(secret, (byte) 0);
+        }
+    }
+
+    /** Read-only HTTP inspection methods. */
+    public enum RestMethod {
+        /** Fetch a response. */ GET(1),
+        /** Fetch response headers. */ HEAD(2),
+        /** Inspect advertised methods. */ OPTIONS(3);
+
+        private final int code;
+        RestMethod(int code) { this.code = code; }
+    }
+
+    /**
+     * Inspect a v21 catalogue route. The result owns its headers and body.
+     * @param method read-only HTTP method
+     * @param route v21 catalogue route template
+     * @param parameters unescaped template parameters in path order
+     * @param query unescaped query keys and values
+     * @return the native HTTP response, including HTTP error responses
+     * @throws IOException if route binding, transport or peer verification fails
+     * @throws IllegalStateException if the session has been closed
+     */
+    public RestResponse inspect(RestMethod method, String route, List<String> parameters,
+                                Map<String, String> query) throws IOException {
+        Objects.requireNonNull(method, "method");
+        byte[] template = NativeText.encode(route, "route template");
+        var keys = parameters.stream().map(value -> NativeText.encode(value, "route parameter"))
+            .toArray(byte[][]::new);
+        var entries = new byte[Math.multiplyExact(query.size(), 2)][];
+        int i = 0;
+        for (var entry : query.entrySet()) {
+            entries[i++] = NativeText.encode(entry.getKey(), "query name");
+            entries[i++] = NativeText.encode(entry.getValue(), "query value");
+        }
+        synchronized (handle) {
+            if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
+            long response = Archive.Native.inspectRest(handle.pointer, method.code, template, keys, entries);
+            try {
+                return new RestResponse(Archive.Native.restStatus(response),
+                    Archive.Native.restHeaders(response), Archive.Native.restBody(response));
+            } finally {
+                Archive.Native.freeRest(response);
+            }
         }
     }
 

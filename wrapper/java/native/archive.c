@@ -11,15 +11,6 @@
 #define READ(value) ((const bigip_archive_read *)(intptr_t)(value))
 #define VALUE(value) ((const bigip_archive_value *)(intptr_t)(value))
 
-static void fail(JNIEnv *env, jclass type, char *error) {
-    jmethodID method = (*env)->GetStaticMethodID(env, type, "fail", "([B)V");
-    if (method != NULL) {
-        jbyteArray message = jni_text(env, error);
-        if (!(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, method, message);
-    }
-    bigip_parse_error_free(error);
-}
-
 JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_open(
     JNIEnv *env, jclass type, jbyteArray path, jint format, jbyteArray passphrase
 ) {
@@ -39,7 +30,7 @@ JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_open(
     }
     free(password);
     free(name);
-    if (archive == NULL) fail(env, type, error);
+    if (archive == NULL) jni_fail(env, type, error);
     return (jlong)(intptr_t)archive;
 }
 
@@ -68,7 +59,7 @@ JNIEXPORT jlong JNICALL Java_org_tcllsp_bigip_Archive_00024Native_openSsh(
     };
     char *error = NULL;
     session = bigip_session_open_ssh(&options, &error);
-    if (session == NULL) fail(env, type, error);
+    if (session == NULL) jni_fail(env, type, error);
 
 cleanup:
     if (inputs[2] != NULL) {
@@ -121,7 +112,7 @@ static jlong read_object(
                                         path, fields, (size_t)count, &error)
             : bigip_archive_read_object(ARCHIVE(handle), (bigip_object_kind)kind,
                                         path, fields, (size_t)count, &error);
-        if (read == NULL) fail(env, type, error);
+        if (read == NULL) jni_fail(env, type, error);
     }
     for (jsize index = 0; index < copied; ++index) free((void *)fields[index]);
     free(fields);

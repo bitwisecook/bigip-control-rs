@@ -44,3 +44,10 @@ The native `ReadSession.openSsh` binds a read-only tmsh session. Use
 revision. The [Java SSH reference](../../java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int))
 includes a complete program that reads a virtual server and follows its
 iRules, pool members and TCP monitors.
+
+## Inspect iControl REST routes
+
+Use `ReadSession.openRest` and `inspect` with GET, HEAD or OPTIONS.
+The Java response owns its HTTP status, repeated header entries and bytes.
+The [Java REST reference](../../java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int))
+includes a runnable example for a virtual-server collection and instance.

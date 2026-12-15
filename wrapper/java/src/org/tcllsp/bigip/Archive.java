@@ -278,6 +278,14 @@ public final class Archive implements AutoCloseable {
         private static native long read(long archive, int kind, byte[] name, byte[][] fields) throws IOException;
         static native long openSsh(byte[] host, byte[] username, byte[] password, byte[] knownHosts, int port)
             throws IOException;
+        static native long openRest(byte[] host, byte[] username, byte[] password, int port, boolean verifyTls)
+            throws IOException;
+        static native long inspectRest(long session, int method, byte[] route, byte[][] parameters, byte[][] query)
+            throws IOException;
+        static native byte[][] restHeaders(long response);
+        static native byte[] restBody(long response);
+        static native int restStatus(long response);
+        static native void freeRest(long response);
         static native void freeSession(long session);
         static native long readSession(long session, int kind, byte[] name, byte[][] fields) throws IOException;
         static native int state(long read);
