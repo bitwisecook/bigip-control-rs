@@ -2,8 +2,8 @@
 
 import java.io.IOException;
 import java.util.Locale;
-import org.tcllsp.bigip.Endpoint;
-import org.tcllsp.bigip.ReadSession;
+import io.github.bitwisecook.bigip.Endpoint;
+import io.github.bitwisecook.bigip.ReadSession;
 
 public class BigipPoolMembers {
     private static String required(String name) {

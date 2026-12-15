@@ -95,7 +95,7 @@ def example_programs(path, method):
         packages=("net/url",) if virtual_list else (),
     )
     python = (
-        "import os\nfrom f5orchestrator import adaptor, drivers\n\n"
+        "import os\nfrom bigip_control import adaptor, drivers\n\n"
         f"appliance = adaptor.Adaptor(driver={python_driver()})\n"
         f"reply = appliance.rest[{json.dumps(path)}].{method.lower()}({python_options.removeprefix(', ')})\n"
         "print(reply.status, reply.content)"

@@ -1,12 +1,12 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#include "org_tcllsp_bigip_Endpoint_Native.h"
+#include "io_github_bitwisecook_bigip_Endpoint_Native.h"
 #include "../../c/bigip.h"
 
 #include "text.h"
 
-JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Endpoint_00024Native_parse(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Endpoint_00024Native_parse(
     JNIEnv *env, jclass type, jbyteArray source
 ) {
     char *input = jni_copy_text(env, source);
@@ -24,7 +24,7 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_Endpoint_00024Native_parse(
         return NULL;
     }
     jmethodID decode = (*env)->GetStaticMethodID(
-        env, type, "decode", "([B[B[BJI[B)Lorg/tcllsp/bigip/Endpoint;");
+        env, type, "decode", "([B[B[BJI[B)Lio/github/bitwisecook/bigip/Endpoint;");
     jobject result = NULL;
     if (decode != NULL) {
         const size_t width = endpoint->family == 4 ? 4 : 16;

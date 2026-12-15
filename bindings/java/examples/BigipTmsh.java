@@ -3,10 +3,10 @@
 import java.io.IOException;
 import java.net.Inet6Address;
 import java.nio.file.Path;
-import org.tcllsp.bigip.Archive;
-import org.tcllsp.bigip.Endpoint;
-import org.tcllsp.bigip.ReadSession;
-import static org.tcllsp.bigip.Archive.Kind.*;
+import io.github.bitwisecook.bigip.Archive;
+import io.github.bitwisecook.bigip.Endpoint;
+import io.github.bitwisecook.bigip.ReadSession;
+import static io.github.bitwisecook.bigip.Archive.Kind.*;
 
 public class BigipTmsh {
     private static String required(String key) {

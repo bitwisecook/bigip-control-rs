@@ -1,6 +1,6 @@
 # Python FixtureRollout
 
-[Python applications](index.md) · [Python type reference](../../../python/f5orchestrator/__init__.pyi)
+[Python applications](index.md) · [Python type reference](../../../python/bigip_control/__init__.pyi)
 
 ![Promote both sites directly or start with an east canary. Failed promotion restores the preceding allocation.](../../../../../docs/guides/blue-green.svg)
 

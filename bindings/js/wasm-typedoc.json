@@ -5,7 +5,7 @@
     "browser.d.mts"
   ],
   "externalSymbolLinkMappings": {
-    "@tcl-lsp/bigip": {
+    "bigip-control": {
       "Bytecode": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/Bytecode.html",
       "Capture": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/Capture.html",
       "DecodedBytecode": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/DecodedBytecode.html",

@@ -7,7 +7,7 @@ A typed virtual destination or pool member endpoint. IP addresses use the standa
 ## Example
 
 ```python
-from f5orchestrator import Graph
+from bigip_control import Graph
 
 graph = Graph.from_scf("""
 ltm pool /Common/backend {

@@ -3,8 +3,8 @@
 import argparse
 from os import environ
 
-from f5orchestrator.adaptor import Adaptor
-from f5orchestrator.drivers import IControlRest
+from bigip_control.adaptor import Adaptor
+from bigip_control.drivers import IControlRest
 
 parser = argparse.ArgumentParser(description="Read configured BIG-IP pool members")
 parser.add_argument("pool", help="Qualified pool path")

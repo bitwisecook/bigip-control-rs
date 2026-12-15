@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-import org.tcllsp.bigip.Endpoint;
+import io.github.bitwisecook.bigip.Endpoint;
 
 public class BigipEndpoint {
     public static void main(String[] args) {

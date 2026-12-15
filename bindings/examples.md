@@ -69,7 +69,7 @@ cargo run --locked --manifest-path Cargo.toml -p bigip-control --example layers 
 ## Python
 
 In an active virtual environment with maturin installed, run the
-[Python example](python/examples/layers.py). It calls `f5orchestrator.invoke` for
+[Python example](python/examples/layers.py). It calls `bigip_control.invoke` for
 the shared requests. In typed mode it uses `Graph.from_archive`,
 `graph.pool_links` and `FixtureRollout.apply`. The fixture confirms
 500 basis points go to green in east after the canary, and west remains
@@ -174,7 +174,7 @@ requests_dir=$(mktemp -d)
 build_examples=$(mktemp -d)
 trap 'rm -rf "$requests_dir" "$build_examples"' EXIT
 python3 bindings/tests/prepare.py "$requests_dir"
-javac -d "$build_examples" bindings/java/src/org/tcllsp/bigip/*.java bindings/java/examples/BigipLayers.java
+javac -d "$build_examples" bindings/java/src/io/github/bitwisecook/bigip/*.java bindings/java/examples/BigipLayers.java
 java -cp "$build_examples" BigipLayers "$requests_dir"/*.json
 ```
 

@@ -2,8 +2,8 @@
 
 [Python manual](index.md) · [Driver coverage](../../coverage.md)
 
-The public modules are `f5orchestrator.adaptor` for operations and managed
-values, and `f5orchestrator.drivers` for driver options.
+The public modules are `bigip_control.adaptor` for operations and managed
+values, and `bigip_control.drivers` for driver options.
 
 <!-- example: source bindings/python/examples/observe.py -->
 

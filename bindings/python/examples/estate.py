@@ -7,8 +7,8 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
-from f5orchestrator import application, drivers, estate
-from f5orchestrator.adaptor import ObjectId, ObjectKind, Observation, ObservationState
+from bigip_control import application, drivers, estate
+from bigip_control.adaptor import ObjectId, ObjectKind, Observation, ObservationState
 
 
 def main():

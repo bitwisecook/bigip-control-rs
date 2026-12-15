@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -161,7 +161,7 @@ public final class Application {
      * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages      *   -cp packages/bigip-control-0.1.0.jar BigipRollout.java /path/to/checkout-two-site-release.json
      * }</pre>
      *
-     * <img src="../../../../bindings/java/examples/canary.svg"
+     * <img src="../../../../../bindings/java/examples/canary.svg"
      *      alt="Java plans an east canary followed by promotion at both sites.">
      * {@snippet file="BigipRollout.java"}
      *

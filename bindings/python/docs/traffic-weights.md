@@ -9,7 +9,7 @@ The blue and green allocation of one site, expressed in basis points. 10,000 bas
 ```python
 import sys
 from pathlib import Path
-from f5orchestrator import FixtureRollout
+from bigip_control import FixtureRollout
 
 # Pass checkout-two-site-release.json as the first argument.
 rollout = FixtureRollout.from_json(Path(sys.argv[1]).read_text(encoding="utf-8"))

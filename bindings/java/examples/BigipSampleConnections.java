@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.util.Locale;
 import java.util.Optional;
-import org.tcllsp.bigip.ReadSession;
-import org.tcllsp.bigip.ConnectionSample;
+import io.github.bitwisecook.bigip.ReadSession;
+import io.github.bitwisecook.bigip.ConnectionSample;
 
 public class BigipSampleConnections {
     private static String display(Optional<BigInteger> counter) {

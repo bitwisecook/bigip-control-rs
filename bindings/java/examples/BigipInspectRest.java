@@ -3,8 +3,8 @@
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import org.tcllsp.bigip.ReadSession;
-import org.tcllsp.bigip.ReadSession.RestMethod;
+import io.github.bitwisecook.bigip.ReadSession;
+import io.github.bitwisecook.bigip.ReadSession.RestMethod;
 
 public class BigipInspectRest {
     private static String required(String key) {

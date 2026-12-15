@@ -308,7 +308,7 @@ jobs:
         run: |
           export PYTHONPATH="$PWD/bindings/python/python"
           cargo build --locked --manifest-path bindings/python/Cargo.toml
-          ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/f5orchestrator/_native.so"
+          ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/bigip_control/_native.so"
           python -m unittest discover -s bindings/python/tests
           python bindings/tests/test_rest_fixture.py -- python -m unittest discover -s bindings/python/tests -p test_rest.py
           python bindings/tests/test_rest_target.py -- python bindings/python/examples/rest_target.py

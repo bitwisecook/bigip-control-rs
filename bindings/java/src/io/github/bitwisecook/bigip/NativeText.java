@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;
 
 import java.net.Inet6Address;
 import java.net.InetAddress;

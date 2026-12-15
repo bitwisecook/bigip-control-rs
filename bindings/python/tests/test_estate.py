@@ -5,9 +5,9 @@ import json
 from pathlib import Path
 import unittest
 
-from f5orchestrator import application, drivers, estate
-from f5orchestrator.adaptor import DriverError, ObjectId, ObjectKind, Observation, ObservationState
-from f5orchestrator.model import ObjectPath
+from bigip_control import application, drivers, estate
+from bigip_control.adaptor import DriverError, ObjectId, ObjectKind, Observation, ObservationState
+from bigip_control.model import ObjectPath
 
 ESTATE = Path(__file__).resolve().parents[3] / "fixtures/estate"
 

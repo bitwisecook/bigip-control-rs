@@ -8,7 +8,7 @@ import ipaddress
 import json
 from pathlib import Path
 
-from f5orchestrator import FixtureRollout, Graph, invoke
+from bigip_control import FixtureRollout, Graph, invoke
 
 ROOT = Path(__file__).resolve().parents[3]
 

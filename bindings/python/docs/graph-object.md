@@ -7,7 +7,7 @@ Read-only identity of a configuration graph object.
 ## Example
 
 ```python
-from f5orchestrator import Graph
+from bigip_control import Graph
 
 graph = Graph.from_scf("""
 ltm pool /Common/backend {

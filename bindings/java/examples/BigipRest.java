@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.tcllsp.bigip.ReadSession;
-import org.tcllsp.bigip.ReadSession.RestMethod;
-import org.tcllsp.bigip.RestResponse;
+import io.github.bitwisecook.bigip.ReadSession;
+import io.github.bitwisecook.bigip.ReadSession.RestMethod;
+import io.github.bitwisecook.bigip.RestResponse;
 
 public class BigipRest {
     record Exchange(RestMethod method, RestResponse response) {}

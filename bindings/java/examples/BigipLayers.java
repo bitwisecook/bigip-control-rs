@@ -4,7 +4,7 @@
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.tcllsp.bigip.Client;
+import io.github.bitwisecook.bigip.Client;
 
 public final class BigipLayers {
     public static void main(String[] paths) throws Exception {

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 import java.io.IOException;
-import org.tcllsp.bigip.Endpoint;
-import org.tcllsp.bigip.ReadSession;
+import io.github.bitwisecook.bigip.Endpoint;
+import io.github.bitwisecook.bigip.ReadSession;
 
 public class BigipVirtualConfiguration {
     private static String required(String name) {

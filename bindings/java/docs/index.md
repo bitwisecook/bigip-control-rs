@@ -6,12 +6,12 @@
 
 [API and driver coverage](../../coverage.md)
 
-[Manual index](../../README.md) · [Source](../src/org/tcllsp/bigip/package-info.java)
+[Manual index](../../README.md) · [Source](../src/io/github/bitwisecook/bigip/package-info.java)
 
-Offline BIG-IP planning and profiler requests from Java. Compile with the JDK and put bigip-control-bridge on PATH. From the wrapper directory, generate the manual with JDK 21 or newer using `javadoc --snippet-path examples -d api java/src/org/tcllsp/bigip/*.java`.
+Offline BIG-IP planning and profiler requests from Java. Compile with the JDK and put bigip-control-bridge on PATH. From the wrapper directory, generate the manual with JDK 21 or newer using `javadoc --snippet-path examples -d api java/src/io/github/bitwisecook/bigip/*.java`.
 
 ```java
-import org.tcllsp.bigip.Client;
+import io.github.bitwisecook.bigip.Client;
 
 public class Monitor {
     public static void main(String[] args) throws Exception {
@@ -24,7 +24,7 @@ public class Monitor {
 
 ## API reference
 
-- [Typed endpoints and runnable example](../../../java-api/org/tcllsp/bigip/Endpoint.html#parse(java.lang.String))
+- [Typed endpoints and runnable example](../../../java-api/io/github/bitwisecook/bigip/Endpoint.html#parse(java.lang.String))
 - [Client](client.md)
 - [Client constructor](client.md#client)
 - [Client.invoke](client.md#invoke)
@@ -38,14 +38,14 @@ statement. The native library indexes the snapshot and returns Java
 strings, unsigned numbers, lists and named fields. Observations retain
 their values when the archive closes.
 
-The [Java archive reference](../../../java-api/org/tcllsp/bigip/Archive.html)
+The [Java archive reference](../../../java-api/io/github/bitwisecook/bigip/Archive.html)
 includes the complete example and its SDK command.
 
 ## Read managed objects over SSH
 
 The native `ReadSession.openSsh` binds a read-only tmsh session. Use
 `observe` to read confirmed fields, check availability and retain the
-revision. The [Java SSH reference](../../../java-api/org/tcllsp/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int))
+revision. The [Java SSH reference](../../../java-api/io/github/bitwisecook/bigip/ReadSession.html#openSsh(java.lang.String,java.lang.String,java.lang.String,java.nio.file.Path,int))
 includes a complete program that reads a virtual server and follows its
 iRules, pool members and TCP monitors.
 
@@ -53,13 +53,13 @@ iRules, pool members and TCP monitors.
 
 Use `ReadSession.openRest` and `inspect` with GET, HEAD or OPTIONS.
 The Java response owns its HTTP status, repeated header entries and bytes.
-The [Java REST reference](../../../java-api/org/tcllsp/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int))
+The [Java REST reference](../../../java-api/io/github/bitwisecook/bigip/ReadSession.html#openRest(java.lang.String,java.lang.String,java.lang.String,int))
 includes a runnable example for a virtual-server collection and instance.
 
 ## Preview a REST request target
 
 Use `ReadSession.restRequestTarget` with unescaped path components and a
-query map. The [Java route preview reference](../../../java-api/org/tcllsp/bigip/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map))
+query map. The [Java route preview reference](../../../java-api/io/github/bitwisecook/bigip/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map))
 includes a runnable example that requires no appliance connection.
 
 ## Decode a saved timing response
@@ -80,7 +80,7 @@ counters after the session closes.
 
 <!-- example: source bindings/java/examples/BigipSampleTiming.java -->
 
-[Java sampling reference](../../../java-api/org/tcllsp/bigip/ReadSession.html#sampleRuleTiming(java.lang.String))
+[Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/ReadSession.html#sampleRuleTiming(java.lang.String))
 
 ## Sample a connection table
 
@@ -91,7 +91,7 @@ port to the example. The result uses `InetAddress` for addresses and
 
 <!-- example: source bindings/java/examples/BigipSampleConnections.java -->
 
-[Java sampling reference](../../../java-api/org/tcllsp/bigip/ReadSession.html#sampleConnections(int))
+[Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/ReadSession.html#sampleConnections(int))
 
 ## Read a pool's configured members
 
@@ -113,7 +113,7 @@ the configuration is unavailable.
 
 <!-- example: source bindings/java/examples/BigipPoolMembers.java -->
 
-[Java API reference](../../../java-api/org/tcllsp/bigip/ReadSession.html#poolMembers(java.lang.String))
+[Java API reference](../../../java-api/io/github/bitwisecook/bigip/ReadSession.html#poolMembers(java.lang.String))
 
 ## Read TCP monitor timing
 
@@ -147,7 +147,7 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 ![Java applies LTM changes and compensates them when DNS publication is refused.](../examples/estate.svg)
 
-Extract the Java SDK. The [native estate reference](../../../java-api/org/tcllsp/bigip/Estate.html#rehearse(java.nio.file.Path))
+Extract the Java SDK. The [native estate reference](../../../java-api/io/github/bitwisecook/bigip/Estate.html#rehearse(java.nio.file.Path))
 shows how to run this program against the checkout estate fixture. Use
 `--preview` to list the proposed actions and their prerequisites. A rehearsal
 prints preflight blockers, write receipts and any compensation still pending.
@@ -158,7 +158,7 @@ prints preflight blockers, write receipts and any compensation still pending.
 
 ![Java plans an east canary before promotion at both sites.](../examples/canary.svg)
 
-Extract the Java SDK. The [native application reference](../../../java-api/org/tcllsp/bigip/Application.html#plan(java.nio.file.Path))
+Extract the Java SDK. The [native application reference](../../../java-api/io/github/bitwisecook/bigip/Application.html#plan(java.nio.file.Path))
 shows how to run this program against the checkout release fixture. The
 plan contains immutable Java records for stages, object identities,
 prerequisites and traffic weights.

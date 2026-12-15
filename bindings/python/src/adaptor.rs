@@ -12,12 +12,12 @@ use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyByte
 use serde_json::{Map, Value};
 
 create_exception!(
-    f5orchestrator,
+    bigip_control,
     NativeDriverError,
     pyo3::exceptions::PyRuntimeError
 );
 
-#[pyclass(frozen, module = "f5orchestrator._native")]
+#[pyclass(frozen, module = "bigip_control._native")]
 pub(crate) struct ManagedSession(ReadSession);
 
 type NativeInspection = (u16, Vec<(String, String)>, Py<PyBytes>);

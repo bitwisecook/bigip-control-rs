@@ -3,9 +3,9 @@
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.Map;
-import org.tcllsp.bigip.Archive;
-import org.tcllsp.bigip.Application.ObjectKind;
-import org.tcllsp.bigip.Estate;
+import io.github.bitwisecook.bigip.Archive;
+import io.github.bitwisecook.bigip.Application.ObjectKind;
+import io.github.bitwisecook.bigip.Estate;
 
 public class EstateTest {
     public static void main(String[] args) throws Exception {

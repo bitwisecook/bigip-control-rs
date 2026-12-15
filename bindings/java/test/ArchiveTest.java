@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
-import org.tcllsp.bigip.Archive;
-import static org.tcllsp.bigip.Archive.Kind.VIRTUAL_SERVER;
+import io.github.bitwisecook.bigip.Archive;
+import static io.github.bitwisecook.bigip.Archive.Kind.VIRTUAL_SERVER;
 
 public class ArchiveTest {
     public static void main(String[] args) throws IOException {

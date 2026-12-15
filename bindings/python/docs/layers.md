@@ -81,7 +81,7 @@ Save this script and pass the two-site release JSON as the first argument.
 import json
 import sys
 from pathlib import Path
-from f5orchestrator import application
+from bigip_control import application
 
 release = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 plan = application.plan(release)

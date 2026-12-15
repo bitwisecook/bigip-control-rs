@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 import java.io.IOException;
-import org.tcllsp.bigip.Archive;
-import org.tcllsp.bigip.ReadSession;
+import io.github.bitwisecook.bigip.Archive;
+import io.github.bitwisecook.bigip.ReadSession;
 
 final class TmshTest {
     public static void main(String[] args) throws IOException {

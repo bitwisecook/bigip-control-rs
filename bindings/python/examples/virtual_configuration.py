@@ -3,8 +3,8 @@
 import argparse
 from os import environ
 
-from f5orchestrator.adaptor import Adaptor
-from f5orchestrator.drivers import IControlRest, TMSH
+from bigip_control.adaptor import Adaptor
+from bigip_control.drivers import IControlRest, TMSH
 
 parser = argparse.ArgumentParser(description="Read a BIG-IP virtual server's listener and links")
 parser.add_argument("virtual", help="Qualified virtual server path")

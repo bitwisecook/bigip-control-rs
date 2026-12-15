@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-#include "org_tcllsp_bigip_ConnectionSample_Native.h"
+#include "io_github_bitwisecook_bigip_ConnectionSample_Native.h"
 #include "statistics.h"
 
-#define SAMPLE "org/tcllsp/bigip/ConnectionSample"
+#define SAMPLE "io/github/bitwisecook/bigip/ConnectionSample"
 #define SOCKET_TYPE "L" SAMPLE "$NativeSocket;"
 
 static jobject connection_socket(
@@ -93,7 +93,7 @@ static jobject sample_result(JNIEnv *env, const bigip_connection_sample *sample)
     return (*env)->NewObject(env, result, constructor, member, version, build, (jint)info.listener_port, warning, rows);
 }
 
-JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_ConnectionSample_00024Native_sample(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_ConnectionSample_00024Native_sample(
     JNIEnv *env, jclass type, jlong session, jint port
 ) {
     bigip_read_status status;

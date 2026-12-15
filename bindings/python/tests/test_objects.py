@@ -9,11 +9,11 @@ import weakref
 from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
 from pathlib import Path
 
-from f5orchestrator import ltm
-from f5orchestrator.adaptor import Adaptor, DriverError
-from f5orchestrator.addresses import IPv4Destination, Port, destination, scoped_address
-from f5orchestrator.drivers import SCF
-from f5orchestrator.objects import (
+from bigip_control import ltm
+from bigip_control.adaptor import Adaptor, DriverError
+from bigip_control.addresses import IPv4Destination, Port, destination, scoped_address
+from bigip_control.drivers import SCF
+from bigip_control.objects import (
     BigipObject,
     EditError,
     LinkError,

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import unittest
 
-from f5orchestrator import profile
+from bigip_control import profile
 
 FIXTURES = Path(__file__).resolve().parents[3] / "fixtures/profiler"
 

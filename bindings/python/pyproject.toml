@@ -6,7 +6,7 @@ requires = ["maturin>=1.16,<2"]
 build-backend = "maturin"
 
 [project]
-name = "f5orchestrator"
+name = "bigip-control"
 version = "0.1.0"
 description = "Typed BIG-IP snapshots and fixture-backed rollouts"
 requires-python = ">=3.10"
@@ -15,4 +15,4 @@ readme = "README.md"
 
 [tool.maturin]
 python-source = "python"
-module-name = "f5orchestrator._native"
+module-name = "bigip_control._native"

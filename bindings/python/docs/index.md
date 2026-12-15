@@ -10,7 +10,7 @@
 
 ```python
 import sys
-from f5orchestrator import Graph, invoke
+from bigip_control import Graph, invoke
 
 # Pass the checkout.scf fixture as the first argument.
 response = invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }")
@@ -83,7 +83,7 @@ Compensate the current stage and report any unresolved objects.
 Run this script to inspect an inline SCF configuration.
 
 ```python
-from f5orchestrator import Graph
+from bigip_control import Graph
 
 graph = Graph.from_scf("""
 ltm pool /Common/backend {
@@ -133,7 +133,7 @@ counters for the two legs.
 
 <!-- example: source bindings/python/examples/sample_connections.py -->
 
-[Python API reference](../../../python-api/api/f5orchestrator.adaptor.Adaptor.html#f5orchestrator.adaptor.Adaptor.sample_connections)
+[Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.sample_connections)
 
 ## Read a pool's configured members
 
@@ -147,7 +147,7 @@ and structured monitor policy in a single typed observation.
 
 <!-- example: source bindings/python/examples/pool_members.py -->
 
-[Python API reference](../../../python-api/api/f5orchestrator.adaptor.ManagedPool.html#f5orchestrator.adaptor.ManagedPool.named_members)
+[Python API reference](../../../python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.named_members)
 
 ## Read TCP monitor timing
 

@@ -3,7 +3,7 @@
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import org.tcllsp.bigip.ReadSession;
+import io.github.bitwisecook.bigip.ReadSession;
 
 public class BigipRestTarget {
     public static void main(String[] args) throws IOException {

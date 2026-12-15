@@ -3,7 +3,7 @@
 import os
 import unittest
 
-from f5orchestrator.rest import RestClient
+from bigip_control.rest import RestClient
 
 
 class Session:
@@ -44,7 +44,7 @@ class RestTests(unittest.TestCase):
 class LoopbackFixtureTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("BIGIP_REST_FIXTURE_PORT"), "run with the loopback HTTPS fixture")
     def test_virtual_routes(self):
-        from f5orchestrator import adaptor, drivers
+        from bigip_control import adaptor, drivers
 
         appliance = adaptor.Adaptor(driver=drivers.IControlRest(
             "127.0.0.1", "reader", "fixture", port=int(os.environ["BIGIP_REST_FIXTURE_PORT"]), verify_tls=False,

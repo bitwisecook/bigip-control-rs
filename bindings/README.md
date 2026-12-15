@@ -23,7 +23,7 @@ member anchors where the binding exposes them. See the
 | C++ | [C++ binding](cpp/docs/index.md) | [Doxygen](cpp/manual.dox) | [Example](examples.md#c-c17) |
 | Tcl | [Tcl binding](tcl/bigip.man) | [doctools](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/tcl/bigip.man) | [Example](examples.md#tcl) |
 | Ruby | [Ruby binding](ruby/docs/index.md) | [RDoc](ruby/README.rdoc) | [Example](examples.md#ruby) |
-| Java | [Java binding](java/docs/index.md) | [Javadoc](java/src/org/tcllsp/bigip/package-info.java) | [Example](examples.md#java) |
+| Java | [Java binding](java/docs/index.md) | [Javadoc](java/src/io/github/bitwisecook/bigip/package-info.java) | [Example](examples.md#java) |
 | JavaScript | [Node.js guide](js/README.md) | | [Example](examples.md#javascript) |
 | TypeScript | [TypeScript guide](js/typescript.md) | [TSDoc declarations](js/index.d.mts) | [Example](examples.md#typescript) |
 | WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) |

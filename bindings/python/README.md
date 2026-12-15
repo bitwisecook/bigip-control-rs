@@ -20,7 +20,7 @@ python -m unittest discover -s bindings/python/tests
 ```python
 from pathlib import Path
 
-from f5orchestrator import Graph
+from bigip_control import Graph
 
 graph = Graph.from_scf(Path("bigip.scf").read_text(), authority="east")
 virtual = graph.virtual_server("/Common/checkout")
@@ -44,7 +44,7 @@ links is limited to references the Rust snapshot graph can resolve.
 import json
 from pathlib import Path
 
-from f5orchestrator import FixtureRollout
+from bigip_control import FixtureRollout
 
 release = json.loads(Path("fixtures/estate/checkout-two-site-release.json").read_text())
 release["rollout"] = {"strategy": "blue_green"}

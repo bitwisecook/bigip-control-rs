@@ -7,7 +7,7 @@ Execute one version 1 offline operation. The dictionary has `version` and exactl
 ## Example
 
 ```python
-from f5orchestrator import invoke
+from bigip_control import invoke
 
 response = invoke("monitor_policy", "/Common/tcp")
 assert response["result"]["mode"] == "all_of"

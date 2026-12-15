@@ -29,7 +29,7 @@ use bigip_control::{
     managed::MonitorPolicy,
 };
 
-create_exception!(f5orchestrator, UnresolvedReferenceError, PyLookupError);
+create_exception!(bigip_control, UnresolvedReferenceError, PyLookupError);
 
 struct Node {
     path: String,
@@ -151,7 +151,7 @@ fn model_range(placed: &Placed) -> Option<Range> {
     }
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct Graph(Arc<Snapshot>);
 
 #[pymethods]
@@ -282,7 +282,7 @@ impl Graph {
     }
 }
 
-#[pyclass(frozen, from_py_object, module = "f5orchestrator")]
+#[pyclass(frozen, from_py_object, module = "bigip_control")]
 #[derive(Clone)]
 pub(crate) struct GraphObject {
     snapshot: Arc<Snapshot>,
@@ -313,7 +313,7 @@ impl GraphObject {
     }
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct VirtualServer(GraphObject);
 
 #[pymethods]
@@ -371,7 +371,7 @@ impl VirtualServer {
     }
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct Pool(GraphObject);
 
 #[pymethods]
@@ -426,7 +426,7 @@ impl Pool {
     }
 }
 
-#[pyclass(frozen, eq, from_py_object, module = "f5orchestrator")]
+#[pyclass(frozen, eq, from_py_object, module = "bigip_control")]
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum PoolMonitorMode {
     Inherit,
@@ -435,7 +435,7 @@ pub(crate) enum PoolMonitorMode {
     AtLeast,
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct PoolMonitorPolicy {
     #[pyo3(get)]
     mode: PoolMonitorMode,
@@ -463,7 +463,7 @@ impl From<MonitorPolicy> for PoolMonitorPolicy {
     }
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct PoolMember {
     #[pyo3(get)]
     name: String,
@@ -478,7 +478,7 @@ impl PoolMember {
     }
 }
 
-#[pyclass(frozen, from_py_object, module = "f5orchestrator")]
+#[pyclass(frozen, from_py_object, module = "bigip_control")]
 #[derive(Clone)]
 pub(crate) struct Endpoint(Destination);
 
@@ -567,7 +567,7 @@ impl Endpoint {
             .folder
             .as_ref()
             .map(|folder| {
-                py.import("f5orchestrator.model")?
+                py.import("bigip_control.model")?
                     .getattr("Folder")?
                     .call1((folder.to_string(),))
             })
@@ -582,7 +582,7 @@ impl Endpoint {
     }
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct PoolLink {
     #[pyo3(get)]
     parent: GraphObject,

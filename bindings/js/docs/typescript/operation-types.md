@@ -33,7 +33,7 @@
 
 ```typescript
 import { readFileSync } from "node:fs";
-import { invoke, type BytecodeRecord } from "@tcl-lsp/bigip";
+import { invoke, type BytecodeRecord } from "bigip-control";
 
 function firstBranch(record: BytecodeRecord) {
   const decoded = invoke("profile_disassemble", JSON.stringify(record));

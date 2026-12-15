@@ -7,7 +7,7 @@ An immutable view of one configuration snapshot. Create it from SCF text or a ca
 ## Example
 
 ```python
-from f5orchestrator import Graph
+from bigip_control import Graph
 
 graph = Graph.from_scf("ltm pool /Common/backend { }", authority="east")
 assert graph.pool("/Common/backend").path == "/Common/backend"

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static org.tcllsp.bigip.NativeStats.counter;
+import static io.github.bitwisecook.bigip.NativeStats.counter;
 
 /**
  * Counters from a rule stats response.

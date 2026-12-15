@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
-import org.tcllsp.bigip.Archive;
-import org.tcllsp.bigip.Estate;
+import io.github.bitwisecook.bigip.Archive;
+import io.github.bitwisecook.bigip.Estate;
 
 public class BigipEstateReaders {
     public static void main(String[] args) throws IOException {

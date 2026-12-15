@@ -30,7 +30,7 @@ log filename as arguments.
 import sys
 from pathlib import Path
 
-from f5orchestrator import profile
+from bigip_control import profile
 
 virtual, rule, event, filename = sys.argv[1:]
 capture = profile.Capture(virtual, rule, event, Path(filename).read_text(encoding="utf-8"))
@@ -50,7 +50,7 @@ import json
 import sys
 from pathlib import Path
 
-from f5orchestrator import profile
+from bigip_control import profile
 
 line = Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()[0]
 row = json.loads(line)

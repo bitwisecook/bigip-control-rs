@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import java.io.IOException;
-import org.tcllsp.bigip.ReadSession;
+import io.github.bitwisecook.bigip.ReadSession;
 
 public class BigipMonitorTiming {
     private static String required(String name) {

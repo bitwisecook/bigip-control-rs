@@ -6,9 +6,9 @@
 import argparse
 from os import environ
 
-from f5orchestrator import ltm, objects
-from f5orchestrator.adaptor import Adaptor
-from f5orchestrator.drivers import SCF, IControlRest
+from bigip_control import ltm, objects
+from bigip_control.adaptor import Adaptor
+from bigip_control.drivers import SCF, IControlRest
 
 FOLLOW = ("default_pool.members.node", "default_pool.monitor", "rules")
 

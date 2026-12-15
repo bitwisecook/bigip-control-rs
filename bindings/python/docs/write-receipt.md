@@ -9,7 +9,7 @@ A forward write or compensation attempt recorded by the fixture.
 ```python
 import sys
 from pathlib import Path
-from f5orchestrator import FixtureRollout
+from bigip_control import FixtureRollout
 
 # Pass checkout-two-site-release.json as the first argument.
 rollout = FixtureRollout.from_json(Path(sys.argv[1]).read_text(encoding="utf-8"))

@@ -4,8 +4,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
-import org.tcllsp.bigip.Application.ObjectIdentity;
-import org.tcllsp.bigip.Estate;
+import io.github.bitwisecook.bigip.Application.ObjectIdentity;
+import io.github.bitwisecook.bigip.Estate;
 
 public class BigipEstate {
     private static String object(ObjectIdentity identity) {

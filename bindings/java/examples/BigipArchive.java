@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.net.Inet6Address;
 import java.nio.file.Path;
 import java.util.Locale;
-import org.tcllsp.bigip.Archive;
-import org.tcllsp.bigip.Endpoint;
-import static org.tcllsp.bigip.Archive.Kind.*;
+import io.github.bitwisecook.bigip.Archive;
+import io.github.bitwisecook.bigip.Endpoint;
+import static io.github.bitwisecook.bigip.Archive.Kind.*;
 
 public class BigipArchive {
     private static Archive.Fields read(Archive archive, Archive.Kind kind, String path, String... fields)

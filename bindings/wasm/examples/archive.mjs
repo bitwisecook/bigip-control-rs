@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import init, { ArchiveReader, invoke } from "@tcl-lsp/bigip-wasm";
-import { createBrowserClient } from "@tcl-lsp/bigip-wasm/browser";
+import init, { ArchiveReader, invoke } from "bigip-control-wasm";
+import { createBrowserClient } from "bigip-control-wasm/browser";
 
 export async function readTopology(file, format, folder = "/Tenant/App") {
   await init();

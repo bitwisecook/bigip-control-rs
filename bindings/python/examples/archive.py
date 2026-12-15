@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 import sys
-from f5orchestrator import adaptor, drivers
+from bigip_control import adaptor, drivers
 
 format_name, path = sys.argv[1:3]
 driver = {"scf": drivers.SCF, "ucs": drivers.UCS, "qkview": drivers.QKView}[format_name](path)

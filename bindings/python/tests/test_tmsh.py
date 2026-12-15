@@ -4,8 +4,8 @@ import ipaddress
 import os
 import unittest
 
-from f5orchestrator.adaptor import Adaptor
-from f5orchestrator.drivers import IControlRest, SSH, TMSH
+from bigip_control.adaptor import Adaptor
+from bigip_control.drivers import IControlRest, SSH, TMSH
 
 
 @unittest.skipUnless(

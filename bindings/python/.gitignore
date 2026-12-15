@@ -1,3 +1,3 @@
 /target/
-/python/f5orchestrator/*.so
-/python/f5orchestrator/*.pyd
+/python/bigip_control/*.so
+/python/bigip_control/*.pyd

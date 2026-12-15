@@ -8,7 +8,7 @@ Runs an offline application release against an in-memory estate. Each call exerc
 
 ```python
 from pathlib import Path
-from f5orchestrator import FixtureRollout
+from bigip_control import FixtureRollout
 
 rollout = FixtureRollout.from_json(
     Path("fixtures/estate/checkout-two-site-release.json").read_text()

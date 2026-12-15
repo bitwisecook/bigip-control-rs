@@ -421,7 +421,7 @@ The first slice reads virtual servers, pools, members, nodes and iRules, follows
 | Reading configuration text into a view | `bigip_conf_tree::objects` |
 | LTM link rules, REST replies and the order of steps | `crates/bigip-model` |
 | Loading from a device or an archive | `bigip_control::load` |
-| Python | `f5orchestrator.objects`, `f5orchestrator.ltm` and `Adaptor.load` |
+| Python | `bigip_control.objects`, `bigip_control.ltm` and `Adaptor.load` |
 | Go | `Adaptor.Load`, `View`, `Draft` and the `Ltm` types |
 
 The same example runs in each language: [Python](../../bindings/python/examples/objects.py), [Go](../../bindings/go/examples/objects/main.go) and [Rust](../../crates/bigip-control/examples/objects.rs). `bindings/tests/test_objects.py` runs one of them on text and over HTTPS, and compares what it prints with one expected result. The order of steps is tested with random drafts on a simulated device.

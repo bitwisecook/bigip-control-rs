@@ -10,7 +10,7 @@ import unittest
 from ipaddress import IPv4Address, IPv6Address
 from pathlib import Path
 
-from f5orchestrator import (
+from bigip_control import (
     Endpoint,
     FixtureRollout,
     Graph,
@@ -20,9 +20,9 @@ from f5orchestrator import (
     UnresolvedReferenceError,
 )
 
-from f5orchestrator import adaptor, drivers
-from f5orchestrator.adaptor import ObjectKind
-from f5orchestrator.model import ObjectPath
+from bigip_control import adaptor, drivers
+from bigip_control.adaptor import ObjectKind
+from bigip_control.model import ObjectPath
 
 SCF = """\
 ltm pool /Common/App/shared {

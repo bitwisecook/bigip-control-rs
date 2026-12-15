@@ -284,7 +284,7 @@ def npm_package(package, scratch, env, wasm=False):
             "--manifest-path", WRAPPER / "wasm/Cargo.toml", env=wasm_env)
         module = TARGET / "wasm32-unknown-unknown/release/bigip_control_wasm.wasm"
         run("wasm-bindgen", module, "--target", "web", "--out-name", "index", "--out-dir", stage)
-        manifest = {"name": "@tcl-lsp/bigip-wasm", "version": VERSION, "type": "module",
+        manifest = {"name": "bigip-control-wasm", "version": VERSION, "type": "module",
                     "exports": {
                         ".": {"types": "./index.d.ts", "default": "./index.js"},
                         "./browser": {"types": "./browser.d.mts", "default": "./browser.mjs"},

@@ -5,7 +5,7 @@ import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
-import org.tcllsp.bigip.RuleTiming;
+import io.github.bitwisecook.bigip.RuleTiming;
 
 public class BigipRuleTiming {
     private static String display(Optional<BigInteger> counter) {

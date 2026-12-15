@@ -5,8 +5,8 @@
 from os import environ
 import sys
 
-from f5orchestrator.adaptor import Adaptor
-from f5orchestrator.drivers import IControlRest
+from bigip_control.adaptor import Adaptor
+from bigip_control.drivers import IControlRest
 
 
 def main():

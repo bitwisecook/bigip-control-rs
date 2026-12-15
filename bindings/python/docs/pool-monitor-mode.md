@@ -7,7 +7,7 @@ The four monitor selection modes.
 ## Example
 
 ```python
-from f5orchestrator import Graph, PoolMonitorMode
+from bigip_control import Graph, PoolMonitorMode
 
 graph = Graph.from_scf("ltm pool /Common/backend { monitor min 1 of { /Common/tcp /Common/https } }")
 pool = graph.pool("/Common/backend")

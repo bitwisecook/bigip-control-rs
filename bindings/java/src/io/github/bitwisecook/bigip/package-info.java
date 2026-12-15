@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Offline BIG-IP planning and profiler requests through {@link org.tcllsp.bigip.Client}.
- * Use {@link org.tcllsp.bigip.Endpoint#parse(String)} for typed destinations,
- * {@link org.tcllsp.bigip.Archive} for saved configuration, and
+ * Offline BIG-IP planning and profiler requests through {@link io.github.bitwisecook.bigip.Client}.
+ * Use {@link io.github.bitwisecook.bigip.Endpoint#parse(String)} for typed destinations,
+ * {@link io.github.bitwisecook.bigip.Archive} for saved configuration, and
  * bigip-control-bridge on PATH for versioned requests.
  *
  * <pre>{@code
- * var client = new org.tcllsp.bigip.Client("bigip-control-bridge");
+ * var client = new io.github.bitwisecook.bigip.Client("bigip-control-bridge");
  * var response = client.invoke(
  *     "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}");
  * }</pre>
@@ -17,4 +17,4 @@
  * the versioned result or error envelope. Transport failures are checked
  * exceptions.
  */
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;

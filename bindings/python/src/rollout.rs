@@ -16,7 +16,7 @@ use pyo3::{
     prelude::*,
 };
 
-#[pyclass(module = "f5orchestrator")]
+#[pyclass(module = "bigip_control")]
 pub(crate) struct FixtureRollout {
     rollout: Rollout,
     ingress: BTreeMap<String, Ingress>,
@@ -157,7 +157,7 @@ impl FixtureRollout {
     }
 }
 
-#[pyclass(frozen, eq, from_py_object, module = "f5orchestrator")]
+#[pyclass(frozen, eq, from_py_object, module = "bigip_control")]
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum RolloutMode {
     Apply,
@@ -177,7 +177,7 @@ impl From<Mode> for RolloutMode {
     }
 }
 
-#[pyclass(frozen, from_py_object, module = "f5orchestrator")]
+#[pyclass(frozen, from_py_object, module = "bigip_control")]
 #[derive(Clone)]
 pub(crate) struct ManagedObjectId(ObjectId);
 
@@ -208,7 +208,7 @@ impl ManagedObjectId {
         let name = kind
             .as_str()
             .ok_or_else(|| PyRuntimeError::new_err("object kind must be a string"))?;
-        py.import("f5orchestrator.adaptor")?
+        py.import("bigip_control.adaptor")?
             .getattr("ObjectKind")?
             .call1((name,))
     }
@@ -216,13 +216,13 @@ impl ManagedObjectId {
     /// Qualified Python `ObjectPath` when the authority supplied one.
     #[getter]
     fn path<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        py.import("f5orchestrator.model")?
+        py.import("bigip_control.model")?
             .getattr("ObjectPath")?
             .call_method1("from_identity", (&self.0.partition, &self.0.name))
     }
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct RolloutOutcome {
     #[pyo3(get)]
     mode: RolloutMode,
@@ -232,7 +232,7 @@ pub(crate) struct RolloutOutcome {
     pending: Vec<ManagedObjectId>,
 }
 
-#[pyclass(frozen, module = "f5orchestrator")]
+#[pyclass(frozen, module = "bigip_control")]
 pub(crate) struct TrafficWeights {
     #[pyo3(get)]
     blue: u16,
@@ -240,7 +240,7 @@ pub(crate) struct TrafficWeights {
     green: u16,
 }
 
-#[pyclass(frozen, from_py_object, module = "f5orchestrator")]
+#[pyclass(frozen, from_py_object, module = "bigip_control")]
 #[derive(Clone)]
 pub(crate) struct WriteReceipt {
     #[pyo3(get)]

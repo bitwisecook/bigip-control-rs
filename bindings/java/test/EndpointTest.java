@@ -3,7 +3,7 @@
 
 import java.net.Inet6Address;
 import java.util.Arrays;
-import org.tcllsp.bigip.Endpoint;
+import io.github.bitwisecook.bigip.Endpoint;
 
 public class EndpointTest {
     public static void main(String[] args) {

@@ -63,7 +63,7 @@ API = {
     "Rust": ("Rust API for ArchiveDriver::open", "bigip_control/archive/struct.ArchiveDriver", "method.open"),
     "C": ("C API for bigip_archive_read_object", "bigip_8h", "archive_read_c"),
     "C++": ("C++ API for Archive::read", "classbigip_1_1Archive", "archive_read_cpp"),
-    "Java": ("Java API for Archive.open", "org/tcllsp/bigip/Archive", "open(java.nio.file.Path,org.tcllsp.bigip.Archive.Format)"),
+    "Java": ("Java API for Archive.open", "io/github/bitwisecook/bigip/Archive", "open(java.nio.file.Path,io.github.bitwisecook.bigip.Archive.Format)"),
     "JavaScript": ("JavaScript API for ArchiveDriver", "ArchiveDriver", ""),
     "TypeScript": ("TypeScript API for ArchiveDriver", "classes/ArchiveDriver", ""),
     "Ruby": ("Ruby API for ArchiveAdaptor", "BigIP/ArchiveAdaptor", ""),
@@ -79,7 +79,7 @@ def language_slug(language):
 def archive_api(language, format_name):
     if language == "Python":
         name = FORMATS[format_name][0]
-        return (f"Python API for {name}", f"f5orchestrator.drivers.{name}", "")
+        return (f"Python API for {name}", f"bigip_control.drivers.{name}", "")
     if language == "Tcl":
         name = FORMATS[format_name][0]
         return (f"TclOO API for {name}", name, "")

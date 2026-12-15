@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;
 
 import java.math.BigInteger;
 import java.util.Optional;

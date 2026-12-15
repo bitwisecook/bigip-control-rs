@@ -3,7 +3,7 @@
 import argparse
 import os
 
-from f5orchestrator import adaptor, drivers
+from bigip_control import adaptor, drivers
 
 parser = argparse.ArgumentParser(description="Read a virtual server and follow its default pool.")
 parser.add_argument("virtual", help="Qualified virtual server path")

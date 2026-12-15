@@ -102,7 +102,7 @@ def python_read_program(kind, fields, *, ssh):
         "rule_paths": "print([rule.path for rule in obj.rules])\n",
     }
     return (
-        "import os\nfrom f5orchestrator import adaptor, drivers\n\n"
+        "import os\nfrom bigip_control import adaptor, drivers\n\n"
         f"appliance = adaptor.Adaptor(driver={python_driver(ssh=ssh)})\n"
         f'obj = appliance.{method}("/Common/example")\n'
         + "".join(properties.get(field, f"print(obj.{field})\n") for field in fields.split())
@@ -296,8 +296,8 @@ def render_rest(root, page, language):
                 elif language == "C++":
                     api = ("C++ API for ReadSession::inspect", "classbigip_1_1ReadSession", "inspect_rest_cpp")
                 elif language == "Java":
-                    api = ("Java API for ReadSession.inspect", "org/tcllsp/bigip/ReadSession",
-                           "inspect(org.tcllsp.bigip.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)")
+                    api = ("Java API for ReadSession.inspect", "io/github/bitwisecook/bigip/ReadSession",
+                           "inspect(io.github.bitwisecook.bigip.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)")
                 elif language == "JavaScript":
                     api = (f"JavaScript API for Route.{method.lower()}", "Route", method.lower())
                 elif language == "TypeScript":
@@ -305,7 +305,7 @@ def render_rest(root, page, language):
                 elif language == "Ruby":
                     api = (f"Ruby API for RestRoute#{method.lower()}", "BigIP/RestRoute", f"method-i-{method.lower()}")
                 elif language == "Python":
-                    api = (f"Python API for Route.{method.lower()}", "f5orchestrator.rest.Route", method.lower())
+                    api = (f"Python API for Route.{method.lower()}", "bigip_control.rest.Route", method.lower())
                 elif language == "Tcl":
                     api = (f"TclOO API for RestRoute {method.lower()}", "RestRoute", method.lower())
                 else:
@@ -387,8 +387,8 @@ def tmsh_topology_api(language, kind):
     if language == "C++":
         return ("C++ API for ReadSession::read", "classbigip_1_1ReadSession", "tmsh_read_cpp")
     if language == "Java":
-        return ("Java API for ReadSession.observe", "org/tcllsp/bigip/ReadSession",
-                "observe(org.tcllsp.bigip.Archive.Kind,java.lang.String,java.lang.String...)")
+        return ("Java API for ReadSession.observe", "io/github/bitwisecook/bigip/ReadSession",
+                "observe(io.github.bitwisecook.bigip.Archive.Kind,java.lang.String,java.lang.String...)")
     if language == "Ruby":
         cls, member = TMSH_RUBY_METHODS[kind]
         return (f"Ruby API for {cls}#{member}", f"BigIP/{cls}", f"method-i-{member}")
@@ -418,7 +418,7 @@ def render_tmsh(root, page, language):
                     body += "<h2>Read through tmsh over HTTPS</h2>" + virtual_example(root, language, tmsh=True)
                 member, _ = PYTHON_OBJECTS[kind]
                 if language == "Python":
-                    api = (f"Python API for Adaptor.{member}", "f5orchestrator.adaptor.Adaptor", member)
+                    api = (f"Python API for Adaptor.{member}", "bigip_control.adaptor.Adaptor", member)
                 elif language == "Tcl":
                     api = (f"TclOO API for Adaptor {member}", "Adaptor", member)
                 else:
@@ -479,7 +479,7 @@ def render_objects(root, page, language):
                     f"obj = appliance.reference(adaptor.ObjectKind.{kind.upper()}, sys.argv[2])\n"
                     "print(obj.path, obj.id.kind.value)")
                 program = (
-                    "import sys\nfrom f5orchestrator import adaptor, drivers\n\n"
+                    "import sys\nfrom bigip_control import adaptor, drivers\n\n"
                     "appliance = adaptor.Adaptor(driver=drivers.SCF(sys.argv[1]))\n"
                     + lookup
                 )
@@ -549,7 +549,7 @@ def render_objects(root, page, language):
                 "monitor": "ManagedMonitor", "pool": "ManagedPool", "rule": "ManagedRule",
                 "virtual": "ManagedVirtualServer", "dns_pool": "ManagedDnsPool", "wide_ip": "ManagedWideIp",
             }.get(kind, "ManagedObject")
-            api = (f"Python API for {managed_class}", f"f5orchestrator.adaptor.{managed_class}", None)
+            api = (f"Python API for {managed_class}", f"bigip_control.adaptor.{managed_class}", None)
         elif language == "Tcl":
             cls = {"virtual": "VirtualServer", "wide_ip": "WideIp", "dns_pool": "DnsPool",
                    "dns_server_virtual": "DnsServerVirtual", "waf_policy": "WafPolicy",

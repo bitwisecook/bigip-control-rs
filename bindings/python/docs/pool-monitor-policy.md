@@ -7,7 +7,7 @@ The normalised monitor expression associated with a pool.
 ## Example
 
 ```python
-from f5orchestrator import Graph
+from bigip_control import Graph
 
 graph = Graph.from_scf("""
 ltm pool /Common/backend {

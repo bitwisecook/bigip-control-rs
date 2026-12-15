@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-import init, { invoke } from "@tcl-lsp/bigip-wasm";
-import { createBrowserClient } from "@tcl-lsp/bigip-wasm/browser";
+import init, { invoke } from "bigip-control-wasm";
+import { createBrowserClient } from "bigip-control-wasm/browser";
 
 async function connect() {
   await init();

@@ -5,7 +5,7 @@
 
 #include "text.h"
 
-#define IDENTITY_CLASS "org/tcllsp/bigip/Application$ObjectIdentity"
+#define IDENTITY_CLASS "io/github/bitwisecook/bigip/Application$ObjectIdentity"
 #define IDENTITY "L" IDENTITY_CLASS ";"
 
 static inline jbyteArray plan_text(JNIEnv *env, bigip_bytes text) {

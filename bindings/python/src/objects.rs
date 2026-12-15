@@ -14,11 +14,11 @@ use serde::{Serialize, de::DeserializeOwned};
 use crate::adaptor::NativeDriverError;
 
 /// A view, as Rust holds it.
-#[pyclass(frozen, module = "f5orchestrator._native")]
+#[pyclass(frozen, module = "bigip_control._native")]
 pub(crate) struct ObjectView(View);
 
 /// A draft of one view.
-#[pyclass(frozen, module = "f5orchestrator._native")]
+#[pyclass(frozen, module = "bigip_control._native")]
 pub(crate) struct ObjectDraft(Mutex<objects::ObjectDraft>);
 
 fn failure(error: &Failure) -> PyErr {

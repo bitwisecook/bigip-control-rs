@@ -3,8 +3,8 @@
 import argparse
 from os import environ
 
-from f5orchestrator.adaptor import Adaptor
-from f5orchestrator.drivers import IControlRest
+from bigip_control.adaptor import Adaptor
+from bigip_control.drivers import IControlRest
 
 parser = argparse.ArgumentParser(description="Read a BIG-IP TCP monitor's probe timing")
 parser.add_argument("monitor", help="Qualified TCP monitor path")

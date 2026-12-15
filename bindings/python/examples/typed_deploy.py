@@ -4,8 +4,8 @@
 
 import argparse
 
-from f5orchestrator import Endpoint, drivers, estate
-from f5orchestrator.adaptor import Adaptor, ObjectId, ObjectKind, Observation, ObservationState
+from bigip_control import Endpoint, drivers, estate
+from bigip_control.adaptor import Adaptor, ObjectId, ObjectKind, Observation, ObservationState
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--scf", help="Use an SCF snapshot to supply the desired LTM destination and pool")

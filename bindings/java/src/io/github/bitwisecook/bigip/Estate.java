@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import org.tcllsp.bigip.Application.ObjectIdentity;
+import io.github.bitwisecook.bigip.Application.ObjectIdentity;
 
 /** Preflight and compensation of isolated BIG-IP estate fixtures. */
 public final class Estate {
@@ -202,8 +202,8 @@ public final class Estate {
      * Missing or failed observations leave dependent steps blocked.
      *
      * Extract the Java SDK. Download
-     * <a href="../../../../fixtures/estate/checkout-rehearsal.json">checkout-rehearsal.json</a>
-     * and <a href="../../../../fixtures/estate/checkout.scf">checkout.scf</a>.
+     * <a href="../../../../../fixtures/estate/checkout-rehearsal.json">checkout-rehearsal.json</a>
+     * and <a href="../../../../../fixtures/estate/checkout.scf">checkout.scf</a>.
      * Save the complete example as {@code BigipEstateReaders.java} and run
      * <pre>{@code
      * jq '.manifest' checkout-rehearsal.json > checkout-manifest.json
@@ -211,7 +211,7 @@ public final class Estate {
      *   -cp packages/bigip-control-0.1.0.jar BigipEstateReaders.java checkout-manifest.json checkout.scf
      * }</pre>
      * The archive supplies east. The preview blocks DNS publication because no DNS reader was supplied.
-     * <img src="../../../../bindings/java/examples/estate-readers.svg"
+     * <img src="../../../../../bindings/java/examples/estate-readers.svg"
      *      alt="Java reads east from SCF and reports unavailable DNS observations before publication.">
      * {@snippet file="BigipEstateReaders.java"}
      *
@@ -324,7 +324,7 @@ public final class Estate {
      * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages      *   -cp packages/bigip-control-0.1.0.jar BigipEstate.java /path/to/checkout-rehearsal.json
      * }</pre>
      *
-     * <img src="../../../../bindings/java/examples/estate.svg"
+     * <img src="../../../../../bindings/java/examples/estate.svg"
      *      alt="Java applies the LTM changes and compensates them when DNS publication is refused.">
      * Pass {@code --preview} before the fixture path to list the proposed changes.
      * {@snippet file="BigipEstate.java"}

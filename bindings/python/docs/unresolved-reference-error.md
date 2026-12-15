@@ -7,7 +7,7 @@ A `LookupError` raised when a configured reference cannot be resolved.
 ## Example
 
 ```python
-from f5orchestrator import Graph, UnresolvedReferenceError
+from bigip_control import Graph, UnresolvedReferenceError
 
 graph = Graph.from_scf("ltm virtual /Common/checkout { pool /Common/missing }")
 vs = graph.virtual_server("/Common/checkout")

@@ -27,7 +27,7 @@ def build(classes, native, library):
     subprocess.run([javac, "--release", "17", "-h", native, "-d", classes, *sources], check=True)
     if platform == "darwin":
         flags = ["-dynamiclib", "-Wl,-dead_strip"]
-        for header in sorted(native.glob("org_tcllsp_bigip_*_Native.h")):
+        for header in sorted(native.glob("io_github_bitwisecook_bigip_*_Native.h")):
             flags.extend(f"-Wl,-exported_symbol,_{name}" for name in
                          re.findall(r"\b(Java_\w+)\s*\(", header.read_text()))
     else:

@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 
-from f5orchestrator.profile import parse_timing
+from bigip_control.profile import parse_timing
 
 rule, path = sys.argv[1:]
 timing = parse_timing(rule, Path(path).read_text(encoding="utf-8"))

@@ -2,7 +2,7 @@
 
 import sys
 
-from f5orchestrator.rest import request_target
+from bigip_control.rest import request_target
 
 
 def main():

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-package org.tcllsp.bigip;
+package io.github.bitwisecook.bigip;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -13,7 +13,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 
-import static org.tcllsp.bigip.NativeStats.counter;
+import static io.github.bitwisecook.bigip.NativeStats.counter;
 
 /**
  * An owned connection table and the appliance verified around the read.
