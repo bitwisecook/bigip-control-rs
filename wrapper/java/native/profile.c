@@ -24,7 +24,7 @@ static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
     }
     jclass result = (*env)->FindClass(env, "org/tcllsp/bigip/RuleTiming$NativeTiming");
     if (result == NULL) return NULL;
-    jmethodID constructor = (*env)->GetMethodID(env, result, "<init>", "([J[[B[[J)V");
+    jmethodID constructor = (*env)->GetMethodID(env, result, "<init>", "([J[[B[[J[B)V");
     if (constructor == NULL) return NULL;
     jclass byte_array = (*env)->FindClass(env, "[B");
     if (byte_array == NULL) return NULL;
@@ -37,6 +37,13 @@ static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
     bigip_optional_counter generation = bigip_rule_timing_generation(timing);
     jlongArray revision = counter_array(env, &generation, 1);
     if (revision == NULL) return NULL;
+    bigip_bytes warning;
+    jbyteArray message = NULL;
+    if (bigip_rule_timing_warning(timing, &warning)) {
+        message = warning.length == 0 ? (*env)->NewByteArray(env, 0)
+                                      : jni_bytes(env, warning.data, warning.length);
+        if (message == NULL) return NULL;
+    }
     for (size_t i = 0; i < count; ++i) {
         bigip_timing_event row;
         if (!bigip_rule_timing_event(timing, i, &row)) {
@@ -55,7 +62,7 @@ static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
         (*env)->DeleteLocalRef(env, values);
         if ((*env)->ExceptionCheck(env)) return NULL;
     }
-    return (*env)->NewObject(env, result, constructor, revision, names, counters);
+    return (*env)->NewObject(env, result, constructor, revision, names, counters, message);
 }
 
 JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_RuleTiming_00024Native_parse(
@@ -80,5 +87,55 @@ JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_RuleTiming_00024Native_parse(
     }
     jobject result = timing_result(env, timing);
     bigip_rule_timing_free(timing);
+    return result;
+}
+
+static void fail_sample(JNIEnv *env, jclass type, bigip_timing_status status, char *error) {
+    jmethodID method = (*env)->GetStaticMethodID(env, type, "failSample", "(I[B)V");
+    if (method != NULL) {
+        jbyteArray message = jni_text(env, error);
+        if (!(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, method, (jint)status, message);
+    }
+    bigip_parse_error_free(error);
+}
+
+static jobject sample_result(JNIEnv *env, const bigip_timing_sample *sample) {
+    bigip_timing_device identity;
+    if (!bigip_timing_sample_device(sample, &identity)) {
+        jni_throw(env, "java/lang/IllegalStateException", "Missing timing device identity");
+        return NULL;
+    }
+    jclass result = (*env)->FindClass(env, "org/tcllsp/bigip/RuleTiming$NativeSample");
+    if (result == NULL) return NULL;
+    jmethodID constructor = (*env)->GetMethodID(env, result, "<init>",
+        "([B[B[BLorg/tcllsp/bigip/RuleTiming$NativeTiming;)V");
+    if (constructor == NULL) return NULL;
+    jbyteArray member = jni_bytes(env, identity.member.data, identity.member.length);
+    if (member == NULL) return NULL;
+    jbyteArray version = jni_bytes(env, identity.version.data, identity.version.length);
+    if (version == NULL) return NULL;
+    jbyteArray build = jni_bytes(env, identity.build.data, identity.build.length);
+    if (build == NULL) return NULL;
+    jobject timing = timing_result(env, bigip_timing_sample_rule(sample));
+    if (timing == NULL) return NULL;
+    return (*env)->NewObject(env, result, constructor, member, version, build, timing);
+}
+
+JNIEXPORT jobject JNICALL Java_org_tcllsp_bigip_RuleTiming_00024Native_sample(
+    JNIEnv *env, jclass type, jlong session, jbyteArray rule
+) {
+    char *path = jni_copy_text(env, rule);
+    if (path == NULL) return NULL;
+    bigip_timing_status status;
+    char *error = NULL;
+    const bigip_timing_sample *sample = bigip_session_sample_rule_timing(
+        (const bigip_session *)(intptr_t)session, path, &status, &error);
+    free(path);
+    if (sample == NULL) {
+        fail_sample(env, type, status, error);
+        return NULL;
+    }
+    jobject result = sample_result(env, sample);
+    bigip_timing_sample_free(sample);
     return result;
 }

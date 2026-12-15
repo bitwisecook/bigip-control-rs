@@ -40,4 +40,7 @@ and requires a native host.
 [Tcl](../tcl-reference/profiler.md#sample-timing-from-a-connected-rule) ·
 [JavaScript](../../js/README.md#sample-timing-from-a-connected-rule) ·
 [TypeScript](../../js/typescript.md#sample-timing-from-a-connected-rule) ·
-[Ruby](../../examples/ruby_sample_timing.rb)
+[Ruby](../../examples/ruby_sample_timing.rb) ·
+[C](../c.md#sample-timing-from-a-connected-rule) ·
+[C++](../cpp.md#sample-timing-from-a-connected-rule) ·
+[Java](../java.md#sample-timing-from-a-connected-rule)

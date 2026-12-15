@@ -57,3 +57,9 @@ complete C program with build commands.
 The static SDK returns unsigned rule timing counters with explicit presence
 flags. The native manual includes a complete program and build commands.
 [C timing reference](../../c-family-api/c_rule_timing_example.html)
+
+## Sample timing from a connected rule
+
+Use the read-only REST session to collect event counters and verify the
+appliance identity before and after the read.
+[C sampling reference](../../c-family-api/c_sample_timing_example.html)

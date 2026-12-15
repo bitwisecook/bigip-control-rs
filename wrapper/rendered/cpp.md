@@ -42,3 +42,9 @@ complete C++ program with build commands.
 The C++ SDK returns owning event rows with `std::optional<std::uint64_t>`
 counters. The native manual includes a complete program and build commands.
 [C++ timing reference](../../c-family-api/cpp_rule_timing_example.html)
+
+## Sample timing from a connected rule
+
+Use the read-only REST session to collect event counters and verify the
+appliance identity before and after the read.
+[C++ sampling reference](../../c-family-api/cpp_sample_timing_example.html)

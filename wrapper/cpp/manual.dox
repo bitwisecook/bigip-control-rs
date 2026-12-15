@@ -130,3 +130,21 @@
  *
  * @include cpp_rule_timing.cpp
  */
+
+/**
+ * @page cpp_sample_timing_example Sample timing from a connected rule in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as sample_timing.cpp.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
+ * BIGIP_REST_PORT defaults to 443. Supply the qualified path of a rule with
+ * timing enabled. The program prints the verified member, the API warning
+ * if present and the event counters. A denied read or device change fails
+ * before printing measurements.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude sample_timing.cpp lib/libbigip-control.a -lpthread -ldl -lm -o sample-timing
+ * ./sample-timing /Common/checkout
+ * @endcode
+ *
+ * @include cpp_sample_timing.cpp
+ */

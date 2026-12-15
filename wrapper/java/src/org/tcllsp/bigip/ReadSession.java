@@ -177,6 +177,23 @@ public final class ReadSession implements AutoCloseable {
     }
 
     /**
+     * Sample timing on the appliance bound to this iControl REST session.
+     *
+     * {@snippet file="BigipSampleTiming.java"}
+     *
+     * @param rule qualified rule path
+     * @return the verified device and owned counters
+     * @throws TimingSample.ReadException if the read or appliance verification fails
+     * @throws IllegalStateException if the session has been closed
+     */
+    public TimingSample sampleRuleTiming(String rule) throws TimingSample.ReadException {
+        synchronized (handle) {
+            if (handle.pointer == 0) throw new IllegalStateException("Read session is closed");
+            return RuleTiming.sample(handle.pointer, rule);
+        }
+    }
+
+    /**
      * Bind a v21 template and query to an encoded target without a connection.
      * Save the complete example as {@code BigipRestTarget.java} and run
      * it with the native library on {@code java.library.path}.

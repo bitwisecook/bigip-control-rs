@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: MIT
 
-use std::{ffi::c_char, panic::catch_unwind, slice, str};
+use std::{
+    ffi::c_char,
+    panic::{AssertUnwindSafe, catch_unwind},
+    slice, str,
+};
 
-use tcl_bigip_rest::profile::{Counter, RuleTiming, parse_rule_timing};
+use tcl_bigip_rest::{
+    api::Class,
+    appliance::Error,
+    managed::ReadError,
+    profile::{Counter, RuleTiming, TimingSample, parse_rule_timing},
+};
 
-use crate::{Bytes, archive::string, boxed_reply};
+use crate::{Bytes, archive::string, boxed_reply, session::Session};
 
 #[repr(C)]
 pub struct OptionalCounter {
@@ -31,6 +40,121 @@ pub struct TimingEvent {
     min_cycles: OptionalCounter,
     avg_cycles: OptionalCounter,
     max_cycles: OptionalCounter,
+}
+
+#[repr(u32)]
+pub enum TimingStatus {
+    Ok = 0,
+    DriverError,
+    Denied,
+    Unauthenticated,
+    WrongDevice,
+}
+
+#[repr(C)]
+pub struct TimingDevice {
+    member: Bytes,
+    version: Bytes,
+    build: Bytes,
+}
+
+/// # Safety
+/// Session is null or live, rule is a readable C string, and non-null
+/// status and error outputs are writable and cannot alias the inputs or each other.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_session_sample_rule_timing(
+    session: *const Session,
+    rule: *const c_char,
+    status: *mut TimingStatus,
+    error: *mut *mut c_char,
+) -> *mut TimingSample {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let session = unsafe { session.as_ref() }
+            .ok_or_else(|| ReadError::Driver("missing read session".into()))?;
+        let rule = unsafe { string(rule) }.map_err(|error| ReadError::Driver(error.to_string()))?;
+        session.reader.profile_timing(rule)
+    }));
+    if !status.is_null() {
+        let code = match &result {
+            Ok(Ok(_)) => TimingStatus::Ok,
+            Ok(Err(ReadError::Rest(Error::WrongDevice(_)))) => TimingStatus::WrongDevice,
+            Ok(Err(error)) => match error.class() {
+                Some(Class::Denied) => TimingStatus::Denied,
+                Some(Class::Unauthenticated) => TimingStatus::Unauthenticated,
+                _ => TimingStatus::DriverError,
+            },
+            Err(_) => TimingStatus::DriverError,
+        };
+        unsafe { status.write(code) };
+    }
+    unsafe {
+        boxed_reply(
+            result.map(|sample| sample.map_err(Into::into)),
+            "rule timing read failed",
+            error,
+        )
+    }
+}
+
+/// # Safety
+/// A non-null sample pointer must be a live result from a timing read.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_timing_sample_free(sample: *const TimingSample) {
+    if !sample.is_null() {
+        drop(unsafe { Box::from_raw(sample.cast_mut()) });
+    }
+}
+
+/// # Safety
+/// A non-null sample pointer must be a live result from a timing read.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_timing_sample_rule(
+    sample: *const TimingSample,
+) -> *const RuleTiming {
+    unsafe { sample.as_ref() }.map_or(std::ptr::null(), |value| &raw const value.timing)
+}
+
+/// # Safety
+/// A non-null sample pointer must be live. A non-null output pointer is
+/// writable and must not alias the sample.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_timing_sample_device(
+    sample: *const TimingSample,
+    output: *mut TimingDevice,
+) -> bool {
+    let Some(value) = (unsafe { sample.as_ref() }) else {
+        return false;
+    };
+    if output.is_null() {
+        return false;
+    }
+    unsafe {
+        output.write(TimingDevice {
+            member: value.device.member.as_bytes().into(),
+            version: value.device.version.as_bytes().into(),
+            build: value.device.build.as_bytes().into(),
+        });
+    }
+    true
+}
+
+/// # Safety
+/// A non-null timing pointer must refer to an owned or borrowed live result.
+/// A non-null output pointer is writable and does not alias timing data.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_rule_timing_warning(
+    timing: *const RuleTiming,
+    output: *mut Bytes,
+) -> bool {
+    let Some(warning) = unsafe { timing.as_ref() }.and_then(|sample| sample.warning.as_ref())
+    else {
+        return false;
+    };
+    if output.is_null() {
+        return false;
+    }
+    unsafe { output.write(warning.as_bytes().into()) };
+    true
 }
 
 /// # Safety
@@ -67,7 +191,7 @@ pub unsafe extern "C" fn bigip_rule_timing_free(timing: *const RuleTiming) {
 }
 
 /// # Safety
-/// A non-null timing pointer must be a live result from the timing parser.
+/// A non-null timing pointer must refer to an owned or borrowed live result.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_rule_timing_path(timing: *const RuleTiming) -> Bytes {
     unsafe { timing.as_ref() }.map_or_else(
@@ -77,7 +201,7 @@ pub unsafe extern "C" fn bigip_rule_timing_path(timing: *const RuleTiming) -> By
 }
 
 /// # Safety
-/// A non-null timing pointer must be a live result from the timing parser.
+/// A non-null timing pointer must refer to an owned or borrowed live result.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_rule_timing_generation(
     timing: *const RuleTiming,
@@ -88,14 +212,14 @@ pub unsafe extern "C" fn bigip_rule_timing_generation(
 }
 
 /// # Safety
-/// A non-null timing pointer must be a live result from the timing parser.
+/// A non-null timing pointer must refer to an owned or borrowed live result.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_rule_timing_event_count(timing: *const RuleTiming) -> usize {
     unsafe { timing.as_ref() }.map_or(0, |sample| sample.events.len())
 }
 
 /// # Safety
-/// A non-null timing pointer must be a live result from the timing parser.
+/// A non-null timing pointer must refer to an owned or borrowed live result.
 /// A non-null output pointer is writable and does not alias the result.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_rule_timing_event(

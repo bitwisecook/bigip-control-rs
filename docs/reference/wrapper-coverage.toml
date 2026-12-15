@@ -1213,3 +1213,27 @@ symbol = "BrowserClient.restRequestTarget"
 manual = "wasm-api/index.html#preview-a-rest-request-target"
 example = "wrapper/examples/wasm/rest-target.mjs"
 test = "wrapper/wasm/test/rest-target.mjs"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "bigip_session_sample_rule_timing"
+manual = "c-family-api/c_sample_timing_example.html"
+example = "wrapper/examples/c_sample_timing.c"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ReadSession::sample_rule_timing"
+manual = "c-family-api/cpp_sample_timing_example.html"
+example = "wrapper/examples/cpp_sample_timing.cpp"
+test = "scripts/dev/test_timing_sample.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ReadSession::profile_timing"]
+symbol = "ReadSession.sampleRuleTiming"
+manual = "java-api/org/tcllsp/bigip/ReadSession.html#sampleRuleTiming(java.lang.String)"
+example = "wrapper/examples/BigipSampleTiming.java"
+test = "scripts/dev/test_timing_sample.py"

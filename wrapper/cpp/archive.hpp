@@ -305,6 +305,8 @@ std::string rest_request_target(std::string_view route,
     return detail::bind_rest_target(route, parameters, query);
 }
 
+struct TimingSample;
+
 /** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
 public:
@@ -332,6 +334,9 @@ public:
         const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
         if (!session_) throw std::runtime_error(error ? error.get() : "Cannot open BIG-IP REST session");
     }
+
+    /** Sample timing and verify the appliance identity. See @ref cpp_sample_timing_example. */
+    TimingSample sample_rule_timing(std::string_view rule) const;
 
     /** Inspect a v21 route with unescaped template parameters and query pairs. */
     RestResponse inspect(RestMethod method, std::string_view route,

@@ -159,16 +159,18 @@ def c_package(package, scratch, env):
         shutil.copy(WRAPPER / "examples" / source, examples)
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
-    for compiler, source, check in (
+    for compiler, source, check, *options in (
         ("cc", "c_rest_target.c", "test_rest_target.py"),
         ("c++", "cpp_rest_target.cpp", "test_rest_target.py"),
         ("cc", "c_rule_timing.c", "test_rule_timing.py"),
+        ("cc", "c_sample_timing.c", "test_timing_sample.py", "--check-codes"),
         ("c++", "cpp_rule_timing.cpp", "test_rule_timing.py"),
+        ("c++", "cpp_sample_timing.cpp", "test_timing_sample.py", "--check-codes"),
     ):
         shutil.copy(WRAPPER / "examples" / source, examples)
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
-        run(sys.executable, ROOT / "scripts/dev" / check, "--", binary, env=env)
+        run(sys.executable, ROOT / "scripts/dev" / check, *options, "--", binary, env=env)
     binary.unlink()
     shutil.rmtree(examples)
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
@@ -232,7 +234,8 @@ def java_package(package, scratch, env):
     run("javac", "--release", "17", "-cp", jar, "-d", example,
         WRAPPER / "examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
         WRAPPER / "examples/BigipTmsh.java", WRAPPER / "examples/BigipRest.java",
-        WRAPPER / "examples/BigipRestTarget.java", WRAPPER / "examples/BigipRuleTiming.java")
+        WRAPPER / "examples/BigipRestTarget.java", WRAPPER / "examples/BigipRuleTiming.java",
+        WRAPPER / "examples/BigipSampleTiming.java")
     run(sys.executable, ROOT / "scripts/dev/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
@@ -242,6 +245,9 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "scripts/dev/test_rule_timing.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipRuleTiming", env=env)
+    run(sys.executable, ROOT / "scripts/dev/test_timing_sample.py", "--check-codes", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipSampleTiming", env=env)
 
 
 

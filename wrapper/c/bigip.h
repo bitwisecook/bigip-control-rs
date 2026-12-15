@@ -166,8 +166,22 @@ typedef struct {
     size_t length; /**< Number of bytes. */
 } bigip_bytes;
 
-/** Owned counters from a saved rule stats response. */
+/** Counters from rule statistics. */
 typedef struct bigip_rule_timing bigip_rule_timing;
+/** Owned timing sample from one verified session read. */
+typedef struct bigip_timing_sample bigip_timing_sample;
+
+/** Result of sampling rule timing through a session. */
+typedef uint32_t bigip_timing_status;
+enum { BIGIP_TIMING_OK = 0, BIGIP_TIMING_DRIVER_ERROR, BIGIP_TIMING_DENIED,
+       BIGIP_TIMING_UNAUTHENTICATED, BIGIP_TIMING_WRONG_DEVICE };
+
+/** Device identity borrowed from a connected timing sample. */
+typedef struct {
+    bigip_bytes member; /**< Verified local appliance member. */
+    bigip_bytes version; /**< Running software version. */
+    bigip_bytes build; /**< Running software build. */
+} bigip_timing_device;
 
 /** An optional full-width unsigned counter. */
 typedef struct {
@@ -194,16 +208,34 @@ typedef struct {
  * and errors with bigip_parse_error_free(). See @ref c_rule_timing_example.
  */
 const bigip_rule_timing *bigip_parse_rule_timing(const char *rule, bigip_bytes document, char **error);
-/** Release a timing result and its borrowed text. NULL is accepted. */
+/** Release an owned timing result from bigip_parse_rule_timing(). NULL is accepted. */
 void bigip_rule_timing_free(const bigip_rule_timing *timing);
 /** Return the qualified path borrowed from a timing result. */
 bigip_bytes bigip_rule_timing_path(const bigip_rule_timing *timing);
 /** Return the optional configuration generation. */
 bigip_optional_counter bigip_rule_timing_generation(const bigip_rule_timing *timing);
+/** Copy a borrowed warning into output. Returns false if the warning or output is absent. */
+bool bigip_rule_timing_warning(const bigip_rule_timing *timing, bigip_bytes *output);
 /** Return the number of event rows. */
 size_t bigip_rule_timing_event_count(const bigip_rule_timing *timing);
 /** Copy the selected event row into output. Returns false if the row or output is absent. */
 bool bigip_rule_timing_event(const bigip_rule_timing *timing, size_t index, bigip_timing_event *output);
+
+/**
+ * Read timing through an open iControl REST session and verify its device identity.
+ * The sample owns its data and survives session closure. Returns NULL on failure.
+ * Status and allocated error outputs are optional. Release the sample with
+ * bigip_timing_sample_free() and the error with bigip_parse_error_free().
+ * See @ref c_sample_timing_example.
+ */
+const bigip_timing_sample *bigip_session_sample_rule_timing(
+    const bigip_session *session, const char *rule, bigip_timing_status *status, char **error);
+/** Release a sample and all borrowed data. NULL is accepted. */
+void bigip_timing_sample_free(const bigip_timing_sample *sample);
+/** Borrow rule counters until the sample is released. */
+const bigip_rule_timing *bigip_timing_sample_rule(const bigip_timing_sample *sample);
+/** Borrow device identity fields until the sample is released. */
+bool bigip_timing_sample_device(const bigip_timing_sample *sample, bigip_timing_device *output);
 
 /** A borrowed native HTTP header entry. */
 typedef struct {

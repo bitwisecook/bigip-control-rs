@@ -66,3 +66,14 @@ uses `Optional<BigInteger>` for event counters, with an empty value for
 each missing counter.
 
 <!-- example: source wrapper/examples/BigipRuleTiming.java -->
+
+## Sample timing from a connected rule
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the SDK jar on
+the class path and its JNI library on `java.library.path`. Pass the qualified
+path of a rule with timing enabled. The result holds the verified device and
+counters after the session closes.
+
+<!-- example: source wrapper/examples/BigipSampleTiming.java -->
+
+[Java sampling reference](../../java-api/org/tcllsp/bigip/ReadSession.html#sampleRuleTiming(java.lang.String))
