@@ -292,3 +292,25 @@
  * @endhtmlonly
  * @include c_estate.c
  */
+
+/**
+ * @page c_estate_readers_example Preview an estate from open C readers
+ *
+ * Extract the C/C++ SDK. Save the program below as c_estate_readers.c and download
+ * <a href="../docs/design/f5/examples/checkout-rehearsal.json">checkout-rehearsal.json</a>
+ * and <a href="../docs/design/f5/examples/checkout.scf">checkout.scf</a>.
+ * @code{.sh}
+ * jq '.manifest' checkout-rehearsal.json > checkout-manifest.json
+ * cc -std=c11 -Iinclude c_estate_readers.c lib/libbigip-control.a -lpthread -ldl -lm -o estate-readers
+ * ./estate-readers checkout-manifest.json checkout.scf
+ * @endcode
+ *
+ * The SCF supplies the east authority. The DNS authority has no reader in
+ * this example, so the preview blocks publication and lists the missing
+ * observations. The same call accepts an open REST or tmsh session for
+ * either authority.
+ * @htmlonly
+ * <img src="../wrapper/examples/c-estate-readers.svg" alt="C previews the east configuration from SCF, then blocks DNS publication because no DNS reader was supplied.">
+ * @endhtmlonly
+ * @include c_estate_readers.c
+ */

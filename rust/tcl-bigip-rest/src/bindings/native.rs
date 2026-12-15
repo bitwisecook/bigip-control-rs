@@ -4,12 +4,12 @@
 use std::collections::BTreeMap;
 
 use base64::Engine as _;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::{
     estate::{
-        Authority, Backend, Error, Manifest, Plan, PlanStep, VirtualTransaction,
+        Authority, AuthorityReader, Backend, Error, Manifest, Plan, PlanStep, VirtualTransaction,
         fixture::FixtureCheckpoint,
     },
     lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
@@ -132,14 +132,6 @@ fn inspection_result(response: &crate::http::Response<Vec<u8>>) -> Value {
     result
 }
 
-#[derive(Serialize)]
-struct Diagnostic {
-    id: ObjectId,
-    message: String,
-    class: Option<String>,
-    delivery: Option<String>,
-}
-
 pub(super) fn observe(input: Value) -> Result<Value, Failure> {
     let input: ObserveInput = serde_json::from_value(input).map_err(invalid)?;
     let session = ReadSession::open(input.driver).map_err(|error| driver_failure(&error))?;
@@ -158,41 +150,16 @@ pub(super) fn observe(input: Value) -> Result<Value, Failure> {
 
 pub(super) fn preview(input: Value) -> Result<Value, Failure> {
     let ConnectedPreview { manifest, drivers } = serde_json::from_value(input).map_err(invalid)?;
-    let ConnectedEstate {
-        plan,
-        writers,
-        sessions,
-    } = connect_estate(manifest, drivers)?;
-    let mut observed = BTreeMap::new();
-    let mut diagnostics = Vec::new();
-    for step in plan.steps() {
-        let id = &step.object.id;
-        let result = sessions
-            .get(&id.authority)
-            .ok_or_else(|| ReadError::Driver("no driver for this authority".into()))
-            .and_then(|session| {
-                session.observe(Some(&writers[&id.authority]), id, &step.object.desired)
-            });
-        let observation = match result {
-            Ok(observation) => observation,
-            Err(error) => {
-                diagnostics.push(Diagnostic {
-                    id: id.clone(),
-                    message: error.to_string(),
-                    class: error.class().map(|kind| format!("{kind:?}")),
-                    delivery: error.delivery().map(|delivery| format!("{delivery:?}")),
-                });
-                Observation::Unknown
-            }
-        };
-        observed.insert(id.clone(), observation);
-    }
-    Ok(json!({"steps": plan.preview(&observed), "diagnostics": diagnostics}))
+    let ConnectedEstate { plan, sessions } = connect_estate(manifest, drivers)?;
+    let readers = sessions
+        .iter()
+        .map(|(id, session)| (id.as_str(), AuthorityReader::Session(session)))
+        .collect();
+    serde_json::to_value(plan.preview_readers(&readers).map_err(invalid)?).map_err(invalid)
 }
 
 struct ConnectedEstate {
     plan: Plan,
-    writers: BTreeMap<String, String>,
     sessions: BTreeMap<String, ReadSession>,
 }
 
@@ -223,11 +190,7 @@ fn connect_estate(
         }
         sessions.insert(id, session);
     }
-    Ok(ConnectedEstate {
-        plan,
-        writers,
-        sessions,
-    })
+    Ok(ConnectedEstate { plan, sessions })
 }
 
 const LIVE_WRITE_BLOCKER: &str =

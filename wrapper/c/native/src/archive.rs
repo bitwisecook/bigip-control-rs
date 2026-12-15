@@ -20,6 +20,12 @@ use super::boxed_reply;
 
 pub struct Archive(ArchiveDriver);
 
+impl Archive {
+    pub(super) fn driver(&self) -> &ArchiveDriver {
+        &self.0
+    }
+}
+
 pub enum ArchiveRead {
     Present(ArchiveValue, CString),
     Unknown,

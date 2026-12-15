@@ -189,6 +189,13 @@ jobs:
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_estate.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-estate"
           python scripts/dev/test_native_estate.py -- "$RUNNER_TEMP/c-estate"
           python scripts/dev/test_native_estate.py -- "$RUNNER_TEMP/cpp-estate"
+      - name: Check native C and C++ estate previews with open readers
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_estate_readers.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-estate-readers"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_estate_readers.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-estate-readers"
+          python scripts/dev/test_estate_readers.py -- "$RUNNER_TEMP/c-estate-readers"
+          python scripts/dev/test_estate_readers.py -- "$RUNNER_TEMP/cpp-estate-readers"
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

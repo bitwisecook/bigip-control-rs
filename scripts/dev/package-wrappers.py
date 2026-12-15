@@ -163,7 +163,9 @@ def c_package(package, scratch, env):
             "-I", native / "include", examples / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
     for compiler, source, check, *options in (
         ("cc", "c_estate.c", "test_native_estate.py"),
+        ("cc", "c_estate_readers.c", "test_estate_readers.py"),
         ("c++", "cpp_estate.cpp", "test_native_estate.py"),
+        ("c++", "cpp_estate_readers.cpp", "test_estate_readers.py"),
         ("cc", "c_rollout.c", "test_native_rollout.py"),
         ("c++", "cpp_rollout.cpp", "test_native_rollout.py"),
         ("cc", "c_rest_target.c", "test_rest_target.py"),

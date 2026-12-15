@@ -3091,3 +3091,23 @@ symbol = "ReadSession.inspect (HEAD)"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#inspect(org.tcllsp.bigip.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)"
 example = "wrapper/examples/BigipInspectRest.java"
 test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "c"
+items = ["operation:estate_preview_drivers"]
+symbol = "bigip_estate_preview_readers"
+manual = "c-family-api/bigip_8h.html#estate_preview_readers_c"
+example = "wrapper/examples/c_estate_readers.c"
+test = "scripts/dev/test_estate_readers.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/c-estate-readers.svg"]
+
+[[proof]]
+language = "cpp"
+items = ["operation:estate_preview_drivers"]
+symbol = "bigip::preview_readers"
+manual = "c-family-api/namespacebigip.html#estate_preview_readers_cpp"
+example = "wrapper/examples/cpp_estate_readers.cpp"
+test = "scripts/dev/test_estate_readers.py"
+scenario = "multi-device"
+site_diagram = ["wrapper/examples/cpp-estate-readers.svg"]

@@ -87,6 +87,29 @@ auto run_fixture(std::string_view document, const Result *(*run)(bigip_bytes, ch
     return std::unique_ptr<const Result, decltype(free)>(native, free);
 }
 
+inline std::vector<FixturePreviewStep> read_preview(const bigip_estate_preview *preview) {
+    std::size_t count{};
+    if (!bigip_fixture_preview_count(preview, &count)) throw std::logic_error("Invalid estate preview");
+    std::vector<FixturePreviewStep> result;
+    result.reserve(count);
+    for (std::size_t index = 0; index < count; ++index) {
+        bigip_preview_step step{};
+        if (!bigip_fixture_preview_at(preview, index, &step)) throw std::logic_error("Invalid estate preview step");
+        FixturePreviewStep value{detail::release_object(step.object), static_cast<PreviewAction>(step.action),
+                                 step.activation, {}, detail::release_text(step.reason)};
+        value.prerequisites.reserve(step.requires_count);
+        for (std::size_t dependency = 0; dependency < step.requires_count; ++dependency) {
+            bigip_plan_object object{};
+            if (!bigip_fixture_preview_dependency_at(preview, index, dependency, &object)) {
+                throw std::logic_error("Invalid preview prerequisite");
+            }
+            value.prerequisites.push_back(detail::release_object(object));
+        }
+        result.push_back(std::move(value));
+    }
+    return result;
+}
+
 }
 
 /**
@@ -96,26 +119,83 @@ auto run_fixture(std::string_view document, const Result *(*run)(bigip_bytes, ch
  */
 inline std::vector<FixturePreviewStep> fixture_preview(std::string_view document) {
     auto preview = detail::run_fixture(document, bigip_fixture_preview, bigip_fixture_preview_free);
-    std::size_t count{};
-    if (!bigip_fixture_preview_count(preview.get(), &count)) throw std::logic_error("Invalid estate preview");
-    std::vector<FixturePreviewStep> result;
-    result.reserve(count);
-    for (std::size_t index = 0; index < count; ++index) {
-        bigip_preview_step step{};
-        if (!bigip_fixture_preview_at(preview.get(), index, &step)) throw std::logic_error("Invalid estate preview step");
-        FixturePreviewStep value{detail::release_object(step.object), static_cast<PreviewAction>(step.action),
-                                 step.activation, {}, detail::release_text(step.reason)};
-        value.prerequisites.reserve(step.requires_count);
-        for (std::size_t dependency = 0; dependency < step.requires_count; ++dependency) {
-            bigip_plan_object object{};
-            if (!bigip_fixture_preview_dependency_at(preview.get(), index, dependency, &object)) {
-                throw std::logic_error("Invalid preview prerequisite");
-            }
-            value.prerequisites.push_back(detail::release_object(object));
-        }
-        result.push_back(std::move(value));
+    return detail::read_preview(preview.get());
+}
+
+/** A read failure encountered while previewing the estate. */
+struct ReadDiagnostic {
+    PlanObject object; /**< Affected object. */
+    std::string message; /**< Read failure description. */
+    std::optional<std::string> classification; /**< Appliance response class, when available. */
+    std::optional<std::string> delivery; /**< Delivery state, when available. */
+};
+
+/** Owned preview of proposed changes and any read failures. */
+struct ReaderPreview {
+    std::vector<FixturePreviewStep> steps; /**< Dependency-ordered steps. */
+    std::vector<ReadDiagnostic> diagnostics; /**< Failed observations. */
+};
+
+/** Borrow a read-only driver for one authority. Keep it open until preview returns. */
+class EstateReader {
+public:
+    /** Bind an open archive. */
+    EstateReader(std::string authority, const Archive &archive)
+        : authority_(std::move(authority)), archive_(&archive) {}
+    EstateReader(std::string, const Archive &&) = delete;
+
+    /** Bind an open REST or tmsh session. */
+    EstateReader(std::string authority, const ReadSession &session)
+        : authority_(std::move(authority)), session_(&session) {}
+    EstateReader(std::string, const ReadSession &&) = delete;
+
+private:
+    friend ReaderPreview preview_readers(std::string_view, const std::vector<EstateReader> &);
+    std::string authority_;
+    const Archive *archive_{};
+    const ReadSession *session_{};
+
+    bigip_estate_reader native() const {
+        const auto *name = reinterpret_cast<const std::uint8_t *>(authority_.data());
+        return {{name, authority_.size()}, session_ ? session_->session_.get() : nullptr,
+                archive_ ? archive_->archive_.get() : nullptr};
     }
-    return result;
+};
+
+/**
+ * @anchor estate_preview_readers_cpp
+ * Preview an estate manifest against open readers. See @ref cpp_estate_readers_example.
+ */
+inline ReaderPreview preview_readers(std::string_view manifest, const std::vector<EstateReader> &readers) {
+    std::vector<bigip_estate_reader> native;
+    native.reserve(readers.size());
+    for (const auto &reader : readers) native.push_back(reader.native());
+    const auto *bytes = reinterpret_cast<const std::uint8_t *>(manifest.data());
+    char *message = nullptr;
+    const auto *result = bigip_estate_preview_readers({bytes, manifest.size()}, native.data(), native.size(), &message);
+    const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+    if (!result) throw std::runtime_error(error ? error.get() : "Cannot preview BIG-IP estate");
+    const std::unique_ptr<const bigip_estate_preview, decltype(&bigip_fixture_preview_free)>
+        preview(result, bigip_fixture_preview_free);
+    ReaderPreview output{detail::read_preview(preview.get()), {}};
+    std::size_t count{};
+    if (!bigip_estate_preview_diagnostic_count(preview.get(), &count)) {
+        throw std::logic_error("Invalid estate diagnostics");
+    }
+    output.diagnostics.reserve(count);
+    const auto optional_text = [](bigip_bytes value) {
+        return value.length ? std::optional(detail::release_text(value)) : std::nullopt;
+    };
+    for (std::size_t index = 0; index < count; ++index) {
+        bigip_preview_diagnostic diagnostic{};
+        if (!bigip_estate_preview_diagnostic_at(preview.get(), index, &diagnostic)) {
+            throw std::logic_error("Invalid estate diagnostic");
+        }
+        output.diagnostics.push_back({detail::release_object(diagnostic.object),
+            detail::release_text(diagnostic.message), optional_text(diagnostic.classification),
+            optional_text(diagnostic.delivery)});
+    }
+    return output;
 }
 
 /**

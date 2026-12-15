@@ -190,6 +190,7 @@ public:
     }
 
 private:
+    friend class EstateReader;
     std::unique_ptr<const bigip_archive, decltype(&bigip_archive_free)> archive_{nullptr, bigip_archive_free};
 };
 
@@ -376,6 +377,7 @@ public:
     }
 
 private:
+    friend class EstateReader;
     ReadSession(const RestOptions &options, bool tmsh) {
         const auto host = detail::managed_string(options.host);
         const auto username = detail::managed_string(options.username);

@@ -454,7 +454,7 @@ typedef uint32_t bigip_read_status;
 enum { BIGIP_READ_INVALID = 0, BIGIP_READ_UNKNOWN, BIGIP_READ_PRESENT,
        BIGIP_READ_ABSENT, BIGIP_READ_VERSIONED_ABSENT };
 
-/** Owned preview comparing an estate to its fixture observations. */
+/** Owned preview comparing an estate to its observations. */
 typedef struct bigip_estate_preview bigip_estate_preview;
 
 /** Proposed operation in a fixture preview. */
@@ -477,6 +477,38 @@ typedef struct {
  * with bigip_parse_error_free(). See @ref c_estate_example for an example.
  */
 const bigip_estate_preview *bigip_fixture_preview(bigip_bytes document, char **error);
+
+/** Bind one existing reader to a configuration authority. */
+typedef struct {
+    bigip_bytes authority; /**< UTF-8 authority name. */
+    const bigip_session *session; /**< Open session, or NULL when using an archive. */
+    const bigip_archive *archive; /**< Open archive, or NULL when using a session. */
+} bigip_estate_reader;
+
+/** Failed observation, with response details when available. */
+typedef struct {
+    bigip_plan_object object; /**< Affected object. */
+    bigip_bytes message; /**< Diagnostic text. */
+    bigip_bytes classification; /**< Response class, empty when unavailable. */
+    bigip_bytes delivery; /**< Delivery state, empty when unavailable. */
+} bigip_preview_diagnostic;
+
+/**
+ * @anchor estate_preview_readers_c
+ * Preview a UTF-8 estate manifest against readers keyed by authority.
+ * Supply exactly one handle per binding. Keep readers open during this call.
+ * The result owns its data. Release it with bigip_fixture_preview_free().
+ * See @ref c_estate_readers_example.
+ */
+const bigip_estate_preview *bigip_estate_preview_readers(bigip_bytes manifest,
+    const bigip_estate_reader *readers, size_t count, char **error);
+
+/** Read the number of failed observations. */
+bool bigip_estate_preview_diagnostic_count(const bigip_estate_preview *preview, size_t *output);
+
+/** Read a diagnostic by zero-based index. Its text is borrowed from the preview. */
+bool bigip_estate_preview_diagnostic_at(const bigip_estate_preview *preview, size_t index,
+                                      bigip_preview_diagnostic *output);
 
 /** Release an owned preview and invalidate its borrowed text. NULL is accepted. */
 void bigip_fixture_preview_free(const bigip_estate_preview *preview);

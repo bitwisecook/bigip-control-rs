@@ -9,6 +9,7 @@ pub mod fixture;
 #[cfg(unix)]
 mod journal;
 mod plan;
+mod preview;
 mod retirement;
 mod router;
 
@@ -20,6 +21,7 @@ pub use plan::{
     Authority, AuthorityKind, Manifest, Object, Plan, PlanError, PlanStep, PreviewAction,
     PreviewStep, ReadSource, Site,
 };
+pub use preview::{AuthorityReader, ReadDiagnostic, ReaderPreview};
 pub use retirement::{
     Retirement, RetirementCandidate, RetirementInventory, RetirementObject, SweepResult,
 };
