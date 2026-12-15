@@ -5,6 +5,7 @@
 """Render the existing language manuals into a portable GitHub Pages site."""
 
 import argparse
+from collections import Counter
 from functools import cache
 from html import escape, unescape
 import json
@@ -447,7 +448,7 @@ def build_inventory(out, rustdoc_json):
     for value in data["items"].values():
         family = value["family"]
         totals[family] = totals.get(family, 0) + 1
-    total = sum(totals.values())
+    families = sorted(totals)
     body = ('<h1>Native wrapper coverage</h1>'
             '<p>Each language is measured against the same compiled API and catalogues. '
             'Recorded coverage requires a native reference, runnable example and a fixture test. '
@@ -455,12 +456,26 @@ def build_inventory(out, rustdoc_json):
             '<p><a href="inventory.json">Download the complete inventory and coverage records</a></p>'
             '<h2>Inventory</h2><ul>')
     body += "".join(f"<li>{escape(name)} · {count}</li>" for name, count in sorted(totals.items()))
-    body += "</ul><h2>Recorded language coverage</h2><ul>"
-    body += "".join(
-        f"<li>{escape(name)} ({escape(runtime)}) · {len(data['covered'][name])} of {total}</li>"
-        for name, runtime in data["languages"].items()
-    )
-    body += "</ul><h2>Verified native references</h2>"
+    body += "</ul><h2>Recorded language coverage</h2>"
+    body += "<table><thead><tr><th>Language and runtime</th>"
+    body += "".join(f"<th>{escape(family)}</th>" for family in families)
+    body += "</tr></thead><tbody>"
+    for language, runtime in data["languages"].items():
+        covered = Counter(data["items"][item]["family"] for item in data["covered"][language])
+        body += f'<tr><th scope="row">{escape(language)} ({escape(runtime)})</th>'
+        body += "".join(f"<td>{covered[family]} / {totals[family]}</td>" for family in families)
+        body += "</tr>"
+    body += "</tbody></table>"
+    availability = Counter((item["family"], item["driver"]) for item in data["items"].values()
+                           if "driver" in item)
+    body += ("<h2>Driver availability</h2>"
+             "<p>Inspection covers the REST exchange; typed response shapes are audited separately. "
+             "Catalogue-only items have no supported operation through the driver. "
+             "Archive fields depend on the contents of the snapshot.</p>"
+             "<table><thead><tr><th>Family</th><th>Driver support</th><th>Items</th></tr></thead><tbody>")
+    for (family, driver), count in sorted(availability.items()):
+        body += f"<tr><td>{escape(family)}</td><td>{escape(driver)}</td><td>{count}</td></tr>"
+    body += "</tbody></table><h2>Verified native references</h2>"
     body += "<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th></tr></thead><tbody>"
     for language, records in data["covered"].items():
         for item, record in records.items():

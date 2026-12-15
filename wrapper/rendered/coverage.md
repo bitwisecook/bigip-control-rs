@@ -62,15 +62,22 @@ contains the broader command reference. [Driver architecture](../layers/managed-
   shared Rust library. The adaptor returns linked TclOO objects, and estate,
   release and profiling results compose TclOO records. Collections use Tcl
   lists of handles and dictionaries keyed by names. [Tcl API](tcl.md)
-- **C, C++, Java, JavaScript, Ruby and WebAssembly** have a versioned
-  request interface. Their manuals document the protocol and its value shapes.
-  They currently use strings or JSON representations for managed objects.
+- **C and C++** expose the native Rust destination parser. C returns binary
+  address bytes and a tagged address family. C++ wraps these in owned variants
+  and optionals. [C API](c.md) · [C++ API](cpp.md)
+- **Java** exposes typed destinations as records with `InetAddress` for IP
+  literals, an FQDN variant for names, and optional folder, route domain, and
+  port values. [Java API](java.md)
+- **Ruby** has typed endpoints, monitor policies, and estate fixture results
+  and preflight checks. [Ruby API](ruby.md)
+- **JavaScript and WebAssembly** have typed-value entry points for destinations
+  and monitor policies. [JavaScript API](../js/README.md) · [WebAssembly API](../wasm/README.md)
 
 ## Native binding entry points
 
 | Versioned operation | Tcl | Go | Python |
 | --- | --- | --- | --- |
-| `endpoint_parse` | `Endpoint` | Protocol invocation | Protocol invocation |
+| `endpoint_parse` | `Endpoint` | `ParseEndpoint` | `Endpoint.parse` |
 | `application_plan` | `Application plan` | `Client.PlanApplication` | `application.plan` |
 | `estate_preview` | `Estate preview` | `Client.PreviewEstate` | `estate.preview` |
 | `estate_preview_drivers` | `Estate preview_with_drivers` | `Client.PreviewEstateWithDrivers` | `estate.preview_with_drivers` |
