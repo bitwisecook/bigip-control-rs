@@ -39,3 +39,11 @@ examples, use the [Rust and Python walkthrough](https://github.com/bitwisecook/t
 The [offline protocol](protocol/README.md) describes the cross-language wire format.
 
 [Rust management examples](rust-api/stack-examples.md).
+
+## Bind and inspect catalogue routes
+
+Run `cargo run -p tcl-bigip-rest --example route_catalogue` from the checkout.
+The example encodes a qualified pool member and reads an OPTIONS response
+from an in-memory transport. The fixture returns its original HTTP status.
+
+<!-- example: source rust/tcl-bigip-rest/examples/route_catalogue.rs -->

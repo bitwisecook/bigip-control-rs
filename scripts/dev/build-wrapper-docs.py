@@ -52,6 +52,7 @@ MANUALS = {
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
 EXAMPLE_FILES = {
+    "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs", "rust/tcl-bigip-rest/examples/layers.rs"),
     "ruby": ("wrapper/examples/ruby_endpoint.rb", "wrapper/examples/ruby_monitor_policy.rb",
              "wrapper/examples/ruby_estate.rb", "wrapper/examples/ruby-estate.svg"),
     "wasm": ("wrapper/examples/wasm/endpoint.mjs",),
