@@ -110,6 +110,26 @@ func load(source, path string) (map[string]page, error) {
 		declaration.Doc = nil
 		typePage := page{Entry: makeEntry(data.Name, data.Doc, &declaration)}
 		typePage.Members = append(memberEntries(data.Consts), memberEntries(data.Vars)...)
+		for _, spec := range declaration.Specs {
+			structType, ok := spec.(*ast.TypeSpec).Type.(*ast.StructType)
+			if !ok {
+				continue
+			}
+			for _, field := range structType.Fields.List {
+				for _, name := range field.Names {
+					if !name.IsExported() {
+						continue
+					}
+					documentation := field.Doc
+					if documentation == nil {
+						documentation = field.Comment
+					}
+					fieldEntry := makeEntry(name.Name, documentation.Text(), field.Type)
+					fieldEntry.Declaration = name.Name + " " + fieldEntry.Declaration
+					typePage.Members = append(typePage.Members, fieldEntry)
+				}
+			}
+		}
 		for _, function := range data.Funcs {
 			typePage.Members = append(typePage.Members, functionEntry(function))
 		}

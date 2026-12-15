@@ -1661,3 +1661,67 @@ symbol = "ReadSession.PoolReadback.monitorPolicy"
 manual = "java-api/org/tcllsp/bigip/ReadSession.PoolReadback.html#monitorPolicy()"
 example = "wrapper/examples/BigipPoolMembers.java"
 test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.Members"
+manual = "go-api/PoolReadback.html#Members"
+example = "wrapper/examples/go/pool-members/main.go"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.MonitorPolicy"
+manual = "go-api/PoolReadback.html#MonitorPolicy"
+example = "wrapper/examples/go/pool-members/main.go"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "bigip_pool_members_at"
+manual = "c-family-api/c_pool_members_example.html#c_pool_result_members"
+example = "wrapper/examples/c_pool_members.c"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "bigip_pool_monitor_policy and bigip_pool_monitor_at"
+manual = "c-family-api/c_pool_members_example.html#c_pool_result_policy"
+example = "wrapper/examples/c_pool_members.c"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolMembers::entries"
+manual = "c-family-api/cpp_pool_members_example.html#cpp_pool_result_members"
+example = "wrapper/examples/cpp_pool_members.cpp"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolMembers::monitor_policy"
+manual = "c-family-api/cpp_pool_members_example.html#cpp_pool_result_policy"
+example = "wrapper/examples/cpp_pool_members.cpp"
+test = "scripts/dev/test_rest_pool_members.py"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::PoolConfiguration::members"]
+symbol = "PoolReadback.members"
+manual = "wasm-api/index.html#members-and-revision"
+example = "wrapper/examples/wasm/archive.mjs"
+test = "wrapper/wasm/test/archive.mjs"
+
+[[proof]]
+language = "wasm"
+items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+symbol = "PoolReadback.monitorPolicy"
+manual = "wasm-api/index.html#monitor-policy"
+example = "wrapper/examples/wasm/archive.mjs"
+test = "wrapper/wasm/test/archive.mjs"

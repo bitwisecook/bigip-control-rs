@@ -44,6 +44,7 @@ try {
   const configuration = pool.readConfiguration();
   assert.ok(configuration.revision.startsWith("archive:"));
   assert.equal(configuration.members[0].parent, pool);
+  assert.deepEqual(configuration.monitorPolicy.monitors.map(String), ["/Tenant/App/check"]);
   assert.throws(() => unavailablePool.readConfiguration(), /cannot establish configuration/);
   const [member] = configuration.members;
   console.log(member.name);

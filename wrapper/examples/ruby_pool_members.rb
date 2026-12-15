@@ -24,4 +24,6 @@ if configuration
   policy = configuration.monitor_policy
   label = policy.minimum ? "#{policy.mode}:#{policy.minimum}" : policy.mode
   puts "policy #{label}"
+  puts "revision #{configuration.revision}"
+  policy.monitors.each { |monitor| puts "monitor #{monitor}" }
 end

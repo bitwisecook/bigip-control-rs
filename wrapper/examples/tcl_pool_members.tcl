@@ -36,6 +36,8 @@ try {
         set mode [$policy mode]
         set minimum [$policy minimum]
         puts [expr {$minimum eq {} ? "policy $mode" : "policy ${mode}:$minimum"}]
+        puts "revision [$configuration revision]"
+        foreach monitor [$policy monitors] {puts "monitor $monitor"}
     }
 } finally {
     $appliance destroy

@@ -43,7 +43,10 @@ release, provisioned modules and credentials.
 iControl REST can return pool membership and monitor policy in one managed
 observation. The adaptor rechecks the pool generation and policy after
 reading the member pages. If either changed, the result is unknown. A
-combined observation is read-only and carries no restore guarantee.
+combined observation is read-only and carries no restore guarantee. All ten
+native bindings exercise the members, policy mode, quorum, qualified monitor
+paths and combined revision through a loopback HTTPS fixture. The browser
+binding exercises the same result with SCF, UCS and QKView snapshots.
 
 For tmsh and configuration archives, the managed adaptor returns an empty
 pool member list when the configuration explicitly includes `members { }`.

@@ -29,11 +29,11 @@ fn run() -> Result<(), Box<dyn Error>> {
         tmsh: false,
     })?;
     let ltm = session.ltm("site");
-    let (members, policy) = if with_monitor {
-        let LtmRead::Present { value, .. } = ltm.pool_configuration(&path)? else {
+    let (members, configuration) = if with_monitor {
+        let LtmRead::Present { value, revision } = ltm.pool_configuration(&path)? else {
             return Err("pool configuration could not be established".into());
         };
-        (value.members, Some(value.monitor_policy))
+        (value.members, Some((revision, value.monitor_policy)))
     } else {
         let LtmRead::Present { value, .. } = ltm.pool_members(&path)? else {
             return Err("pool membership could not be established".into());
@@ -55,14 +55,20 @@ fn run() -> Result<(), Box<dyn Error>> {
             println!("{} -", member.name);
         }
     }
-    if let Some(policy) = policy {
-        let label = match policy {
-            MonitorPolicy::Inherit => "inherit".into(),
-            MonitorPolicy::Disabled => "disabled".into(),
-            MonitorPolicy::AllOf(_) => "all_of".into(),
-            MonitorPolicy::AtLeast { minimum, .. } => format!("at_least:{minimum}"),
+    if let Some((revision, policy)) = configuration {
+        let (label, paths) = match policy {
+            MonitorPolicy::Inherit => ("inherit".into(), Vec::new()),
+            MonitorPolicy::Disabled => ("disabled".into(), Vec::new()),
+            MonitorPolicy::AllOf(paths) => ("all_of".into(), paths),
+            MonitorPolicy::AtLeast { minimum, monitors } => {
+                (format!("at_least:{minimum}"), monitors)
+            }
         };
         println!("policy {label}");
+        println!("revision {revision}");
+        for path in paths {
+            println!("monitor {path}");
+        }
     }
     Ok(())
 }

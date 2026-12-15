@@ -72,6 +72,20 @@ int main(int argc, char **argv) {
         case BIGIP_MONITOR_ALL_OF: puts("policy all_of"); break;
         case BIGIP_MONITOR_AT_LEAST: printf("policy at_least:%zu\n", policy.minimum); break;
         }
+        const char *revision = bigip_pool_members_revision(members);
+        if (!revision) {
+            bigip_pool_members_free(members);
+            return EXIT_FAILURE;
+        }
+        printf("revision %s\n", revision);
+        for (size_t index = 0; index < policy.monitor_count; ++index) {
+            const char *monitor = bigip_pool_monitor_at(members, index);
+            if (!monitor) {
+                bigip_pool_members_free(members);
+                return EXIT_FAILURE;
+            }
+            printf("monitor %s\n", monitor);
+        }
     }
     bigip_pool_members_free(members);
     return EXIT_SUCCESS;

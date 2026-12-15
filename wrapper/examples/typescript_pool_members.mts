@@ -26,6 +26,8 @@ for (const { name, endpoint } of members) {
   }
 }
 if (configuration !== null) {
-  const { mode, minimum } = configuration.monitorPolicy;
+  const { mode, minimum, monitors } = configuration.monitorPolicy;
   console.log("policy", minimum === null ? mode : `${mode}:${minimum}`);
+  console.log("revision", configuration.revision);
+  for (const monitor of monitors) console.log("monitor", String(monitor));
 }

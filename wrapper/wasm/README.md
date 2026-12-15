@@ -71,9 +71,17 @@ releases the WebAssembly reader before returning them. In the snapshot, an
 explicit `members { }` block gives an empty list. An omitted or ambiguous
 member block leaves membership unknown, even when the pool itself exists.
 
-The pool's `readConfiguration()` returns the members, monitor policy and
-snapshot revision together. If the archive lacks either field, the call
-throws a `ProjectionError`.
+### Members and revision
+
+The pool's `readConfiguration()` returns `members`, `monitorPolicy` and the
+snapshot `revision` together. A member always retains its configured name.
+The endpoint is `null` if the archive leaves its address unresolved.
+
+### Monitor policy
+
+`monitorPolicy` exposes the configured mode, quorum and qualified monitor
+paths. If the archive cannot establish membership or policy,
+`readConfiguration()` throws a `ProjectionError`.
 
 <!-- example: source wrapper/examples/wasm/archive.mjs -->
 

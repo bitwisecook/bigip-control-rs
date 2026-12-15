@@ -7,6 +7,7 @@ from functools import partial
 from http import HTTPStatus
 from ipaddress import ip_address
 import os
+import re
 import subprocess
 
 from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
@@ -94,7 +95,14 @@ def verify(command, mode):
         if mode == "changed":
             success = success and result.returncode != 0 and not result.stdout
         else:
-            success = success and result.returncode == 0 and canonical_members(result.stdout) == EXPECTED + "policy at_least:1\n"
+            expected = (
+                re.escape(EXPECTED + "policy at_least:1\n")
+                + r"revision machineId:sdk-fixture:21\.1\.0:0\.0\.26:15/"
+                + r"machineId:sdk-fixture:21\.1\.0:0\.0\.26:[0-9a-f]{64}\n"
+                + re.escape("monitor /Common/tcp\nmonitor /Common/http\n")
+            )
+            output = canonical_members(result.stdout)
+            success = success and result.returncode == 0 and output is not None and re.fullmatch(expected, output) is not None
     elif mode == "unqualified":
         success = requests == [MEMBERS] and result.returncode != 0 and not result.stdout
     elif mode == "empty":

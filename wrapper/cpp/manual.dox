@@ -182,6 +182,11 @@
  * Each member has an optional endpoint with binary IP address bytes,
  * route domain and port. The result can outlive the session.
  *
+ * @section cpp_pool_result_members Members and revision
+ * The result owns the entries and any observation revision. Unresolved
+ * members retain their names and have no endpoint.
+ *
+ * @section cpp_pool_result_policy Monitor policy
  * Pass `--with-monitor` to call bigip::ReadSession::pool_configuration().
  * The result carries an owned monitor policy with an optional quorum
  * and qualified monitor paths when the configuration is established.

@@ -34,13 +34,16 @@ func main() {
 	}
 	ctx := context.Background()
 	var members []bigip.PoolMember
-	var policy string
+	var policy, revision string
+	var monitors []string
 	if withMonitor {
 		config, err := pool.ReadConfiguration(ctx)
 		if err != nil {
 			log.Fatal(err)
 		}
 		members = config.Members
+		revision = config.Revision
+		monitors = config.MonitorPolicy.Monitors
 		policy = config.MonitorPolicy.Mode
 		if config.MonitorPolicy.Minimum != 0 {
 			policy = fmt.Sprintf("%s:%d", policy, config.MonitorPolicy.Minimum)
@@ -67,5 +70,9 @@ func main() {
 	}
 	if withMonitor {
 		fmt.Println("policy", policy)
+		fmt.Println("revision", revision)
+		for _, monitor := range monitors {
+			fmt.Println("monitor", monitor)
+		}
 	}
 }

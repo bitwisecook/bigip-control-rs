@@ -40,6 +40,8 @@ public class BigipPoolMembers {
                 var mode = policy.mode().name().toLowerCase(Locale.ROOT);
                 var label = policy.minimum().isPresent() ? mode + ":" + policy.minimum().getAsInt() : mode;
                 System.out.println("policy " + label);
+                System.out.println("revision " + configuration.revision());
+                for (String monitor : policy.monitors()) System.out.println("monitor " + monitor);
             }
         }
     }

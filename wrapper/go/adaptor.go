@@ -203,8 +203,11 @@ type poolMemberProjection struct {
 
 // PoolReadback holds a pool's configured members, monitor policy and observation revision.
 type PoolReadback struct {
-	Revision      string
-	Members       []PoolMember
+	// Revision identifies the observation established by the driver.
+	Revision string
+	// Members retains configured names and optional resolved endpoints.
+	Members []PoolMember
+	// MonitorPolicy retains the configured mode, quorum and qualified monitor paths.
 	MonitorPolicy MonitorPolicy
 }
 

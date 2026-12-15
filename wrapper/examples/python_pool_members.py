@@ -31,3 +31,6 @@ if configuration is not None:
     policy = configuration.monitor_policy
     label = f"{policy.mode}:{policy.minimum}" if policy.minimum is not None else policy.mode
     print("policy", label)
+    print("revision", configuration.revision)
+    for monitor in policy.monitors:
+        print("monitor", monitor)

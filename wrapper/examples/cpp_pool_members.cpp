@@ -62,6 +62,8 @@ int main(int argc, char **argv) try {
         case bigip::MonitorMode::all_of: std::cout << "policy all_of\n"; break;
         case bigip::MonitorMode::at_least: std::cout << "policy at_least:" << policy.minimum.value() << '\n'; break;
         }
+        std::cout << "revision " << members.revision.value() << '\n';
+        for (const auto &monitor : policy.monitors) std::cout << "monitor " << monitor << '\n';
     }
 } catch (const std::exception &error) {
     std::cerr << error.what() << '\n';

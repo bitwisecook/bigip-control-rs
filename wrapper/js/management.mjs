@@ -176,7 +176,11 @@ export class PoolMember {
 /** Configured members and monitor policy from one read-only observation. */
 export class PoolReadback {
   constructor(revision, members, policy) {
-    /** @type {string} Revision established by the read. */
+    /**
+     * Revision established by the read.
+     * @type {string}
+     * @readonly
+     */
     this.revision = revision;
     /**
      * Configured members in reported order.
@@ -184,7 +188,11 @@ export class PoolReadback {
      * @readonly
      */
     this.members = Object.freeze(members);
-    /** @type {{mode: string, minimum: number|null, monitors: ObjectPath[]}} Configured policy. */
+    /**
+     * Configured policy.
+     * @type {{mode: string, minimum: number|null, monitors: ObjectPath[]}}
+     * @readonly
+     */
     this.monitorPolicy = policy;
     Object.freeze(this);
   }
