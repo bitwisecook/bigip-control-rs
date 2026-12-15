@@ -334,6 +334,11 @@ class ManagedMonitor(ManagedObject):
     """A TCP monitor with an interval and timeout in seconds."""
 
     @property
+    def monitor_type(self) -> str:
+        """Read the monitor type recorded by the driver."""
+        return cast(str, self._property("type"))
+
+    @property
     def interval(self) -> int:
         return cast(int, self._property("interval"))
 

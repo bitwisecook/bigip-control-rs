@@ -342,6 +342,9 @@ oo::class create ::bigip::Pool {
         }
         return $result
     }
+    method configured_endpoints {} {
+        return [lmap source [my property members] {[my adaptor] endpoint $source}]
+    }
     method monitor_policy {} {return [my own ::bigip::MonitorPolicy [my property monitor_policy]]}
     method destinations {} {
         return [lmap member [my members] {

@@ -1,0 +1,27 @@
+ltm monitor tcp /Tenant/App/check {
+    interval 5
+    timeout 16
+}
+ltm pool /Tenant/App/backend {
+    monitor /Tenant/App/check
+    members {
+        /Tenant/App/192.0.2.21:8443 { }
+    }
+}
+ltm rule /Tenant/App/policy {
+    when HTTP_REQUEST { log local0. "archive fixture" }
+}
+ltm virtual /Tenant/App/checkout {
+    destination /Tenant/App/[2001:db8::10%0]:443
+    pool /Tenant/App/backend
+    rules { /Tenant/App/policy }
+}
+ltm virtual /Tenant/App/without-rules {
+    destination /Tenant/App/192.0.2.42:443
+}
+gtm pool a /Tenant/App/dns {
+    members { /Tenant/App/edge:checkout { } }
+}
+gtm wideip a /Tenant/App/checkout.example.test {
+    pools { /Tenant/App/dns { } }
+}

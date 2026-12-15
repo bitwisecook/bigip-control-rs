@@ -78,3 +78,17 @@ JSON bridge.
 `$bridge invoke request` accepts one JSON protocol request and returns its
 JSON response. Use it with an existing JSON protocol document. Typed
 clients dispatch directly and handle structured errors for you.
+
+## Read a topology snapshot
+
+Install the native package and Tcllib. This complete TclOO example reads
+LTM and BIG-IP DNS objects from an SCF, UCS or QKView using the format you
+select. The sample objects live under `/Tenant/App`.
+
+```sh
+tclsh wrapper/examples/tcl_archive.tcl scf wrapper/examples/archive-objects.scf
+```
+
+Pass the format, snapshot path, and optionally a partition and folder.
+
+<!-- example: source wrapper/examples/tcl_archive.tcl -->

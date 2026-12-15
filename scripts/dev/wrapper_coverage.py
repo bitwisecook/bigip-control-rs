@@ -160,13 +160,18 @@ def audit(rustdoc, settings, site=None):
                 rendered = (site / diagram).resolve()
                 if not rendered.is_relative_to(site.resolve()) or not rendered.is_file():
                     raise ValueError(f"missing rendered scenario diagram: {diagram}")
-        for item in record["items"]:
+        claimed_items = record.get("items", [])
+        if group := record.get("group"):
+            claimed_items = [*claimed_items, *settings["proof_groups"][group]]
+        if not claimed_items:
+            raise ValueError(f"no inventory items for {record['symbol']}")
+        for item in claimed_items:
             if item not in items:
                 raise ValueError(f"unknown inventory item: {item}")
             if item in covered[language]:
                 raise ValueError(f"duplicate {language} coverage: {item}")
             covered[language][item] = {
-                key: value for key, value in record.items() if key not in {"language", "items"}
+                key: value for key, value in record.items() if key not in {"language", "items", "group"}
             }
     return {
         "rustdoc_format": rustdoc["format_version"],

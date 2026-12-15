@@ -23,6 +23,31 @@ rule = ["source"]
 dns_pool = ["members", "record_type"]
 wide_ip = ["pools", "record_type"]
 
+[proof_groups]
+archive_topology = [
+    "archive:scf",
+    "archive:scf:virtual.destination", "archive:scf:virtual.pool", "archive:scf:virtual.rule_paths",
+    "archive:scf:pool.members", "archive:scf:pool.member_endpoints", "archive:scf:pool.monitor_policy",
+    "archive:scf:monitor.type", "archive:scf:monitor.interval", "archive:scf:monitor.timeout",
+    "archive:scf:rule.source",
+    "archive:scf:dns_pool.members", "archive:scf:dns_pool.record_type",
+    "archive:scf:wide_ip.pools", "archive:scf:wide_ip.record_type",
+    "archive:ucs",
+    "archive:ucs:virtual.destination", "archive:ucs:virtual.pool", "archive:ucs:virtual.rule_paths",
+    "archive:ucs:pool.members", "archive:ucs:pool.member_endpoints", "archive:ucs:pool.monitor_policy",
+    "archive:ucs:monitor.type", "archive:ucs:monitor.interval", "archive:ucs:monitor.timeout",
+    "archive:ucs:rule.source",
+    "archive:ucs:dns_pool.members", "archive:ucs:dns_pool.record_type",
+    "archive:ucs:wide_ip.pools", "archive:ucs:wide_ip.record_type",
+    "archive:qkview",
+    "archive:qkview:virtual.destination", "archive:qkview:virtual.pool", "archive:qkview:virtual.rule_paths",
+    "archive:qkview:pool.members", "archive:qkview:pool.member_endpoints", "archive:qkview:pool.monitor_policy",
+    "archive:qkview:monitor.type", "archive:qkview:monitor.interval", "archive:qkview:monitor.timeout",
+    "archive:qkview:rule.source",
+    "archive:qkview:dns_pool.members", "archive:qkview:dns_pool.record_type",
+    "archive:qkview:wide_ip.pools", "archive:qkview:wide_ip.record_type",
+]
+
 [[proof]]
 language = "rust"
 items = ["rust:routes::RouteCatalog::v21"]
@@ -486,3 +511,27 @@ symbol = "BigIP::RestRoute#options"
 manual = "ruby-api/BigIP/RestRoute.html#method-i-options"
 example = "wrapper/examples/ruby_rest.rb"
 test = "wrapper/ruby/test/rest_fixture_test.rb"
+
+[[proof]]
+language = "python"
+group = "archive_topology"
+symbol = "Adaptor archive topology"
+manual = "python-api/index.html#read-a-topology-snapshot"
+example = "wrapper/examples/python_archive.py"
+test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "go"
+group = "archive_topology"
+symbol = "Archive and Adaptor"
+manual = "wrapper/rendered/go.html#read-a-topology-snapshot"
+example = "wrapper/examples/go/archive/main.go"
+test = "scripts/dev/test_archive_fixture.py"
+
+[[proof]]
+language = "tcl"
+group = "archive_topology"
+symbol = "Archive and Adaptor"
+manual = "wrapper/rendered/tcl.html#read-a-topology-snapshot"
+example = "wrapper/examples/tcl_archive.tcl"
+test = "scripts/dev/test_archive_fixture.py"

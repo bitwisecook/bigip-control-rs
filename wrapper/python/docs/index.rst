@@ -86,6 +86,24 @@ Drivers
    f5orchestrator.drivers.UCS
    f5orchestrator.drivers.QKView
 
+Read a topology snapshot
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use the complete example with an SCF, UCS or QKView containing a virtual
+server, its pool and monitor, an iRule and a BIG-IP DNS Wide IP. The program
+reads the fields available in the snapshot. It uses no appliance connection.
+
+.. code-block:: sh
+
+   python wrapper/examples/python_archive.py scf wrapper/examples/archive-objects.scf
+
+Pass ``ucs`` or ``qkview`` and your snapshot path to select another format.
+An optional third argument sets the partition and folder. The sample uses
+``/Tenant/App``.
+
+.. literalinclude:: examples/python_archive.py
+   :language: python
+
 Managed adaptor and objects
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

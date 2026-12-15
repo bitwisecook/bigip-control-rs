@@ -64,17 +64,18 @@ EXAMPLE_FILES = {
     "typescript": ("wrapper/examples/typescript_endpoint.mts", "wrapper/examples/typescript_monitor_policy.mts",
                    "wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg",
                    "wrapper/examples/typescript_rest.mts"),
-    "tcl": ("wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
+    "tcl": ("wrapper/examples/tcl_archive.tcl", "wrapper/examples/archive-objects.scf",
+            "wrapper/examples/tcl_estate.tcl", "wrapper/examples/tcl_plan.tcl",
             "wrapper/examples/tcl_rollout.tcl", "wrapper/examples/tcl_monitor_policy.tcl",
             "wrapper/examples/tcl-estate.svg"),
-    "go": (
+    "go": ("wrapper/examples/go/archive/main.go", "wrapper/examples/archive-objects.scf",
         "wrapper/examples/go/estate/main.go", "wrapper/examples/go/managed/main.go",
         "wrapper/examples/go/monitor/main.go", "wrapper/examples/go/go.mod", "wrapper/examples/go-estate.svg",
         "wrapper/go/go.mod",
         *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "wrapper/go").glob("*.go"))
           if not path.name.endswith("_test.go")),
     ),
-    "python": (
+    "python": ("wrapper/examples/python_archive.py", "wrapper/examples/archive-objects.scf",
         "wrapper/examples/python_estate.py", "wrapper/examples/python_layers.py",
         "wrapper/examples/python_observe.py", "wrapper/examples/python_rollout.py",
         "wrapper/examples/python_typed_deploy.py",

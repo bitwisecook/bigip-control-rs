@@ -91,3 +91,19 @@ With `bigip-control-bridge` on PATH, run `go run ./monitor` from
 first argument to inspect your own policy.
 
 <!-- example: source wrapper/examples/go/monitor/main.go -->
+
+## Read a topology snapshot
+
+Install `bigip-control-bridge` on PATH. The complete program reads LTM and
+BIG-IP DNS objects from SCF, UCS or QKView using the typed Go adaptor. To run
+against the sample, start at the checkout root and use
+
+```sh
+cd wrapper/examples/go
+go run ./archive scf ../archive-objects.scf
+```
+
+Pass a format, a snapshot path, and optionally an object folder. The
+example expects the objects named in the program under `/Tenant/App`.
+
+<!-- example: source wrapper/examples/go/archive/main.go -->

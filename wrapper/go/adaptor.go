@@ -225,6 +225,15 @@ func (pool Pool) Members(ctx context.Context) ([]PoolMember, error) {
 	return members, nil
 }
 
+// ConfiguredEndpoints reads endpoint-shaped member names as written in the configuration.
+func (pool Pool) ConfiguredEndpoints(ctx context.Context) ([]Endpoint, error) {
+	sources, err := property[[]string](ctx, pool.ManagedObject, "members")
+	if err != nil {
+		return nil, err
+	}
+	return pool.adaptor.client.parseEndpoints(ctx, sources)
+}
+
 // Destinations returns the resolvable endpoints of the pool's members.
 func (pool Pool) Destinations(ctx context.Context) ([]Endpoint, error) {
 	members, err := pool.Members(ctx)
@@ -275,6 +284,11 @@ type Monitor struct{ ManagedObject }
 func (adaptor Adaptor) Monitor(path string) (Monitor, error) {
 	object, err := adaptor.Reference(MonitorKind, path)
 	return Monitor{object}, err
+}
+
+// Type reads the monitor type recorded by the driver.
+func (monitor Monitor) Type(ctx context.Context) (string, error) {
+	return property[string](ctx, monitor.ManagedObject, "type")
 }
 
 // Interval reads the probe interval in seconds.

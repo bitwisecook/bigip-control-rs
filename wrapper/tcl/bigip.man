@@ -58,6 +58,9 @@ include [method interval], [method timeout] and [method type] where available.
 [def {DNS objects}]
 A WideIp returns DnsPool handles from [method pools]. DnsPool exposes
 [method member_names]. Both expose [method record_type].
+A monitor exposes [method type], [method interval] and [method timeout].
+A pool's [method configured_endpoints] returns endpoint values from
+its configured member names.
 [def {Observations and availability}]
 Use [method observe] [arg fields] on a handle or pass the handle to the
 adaptor's [method observe]. The result has [method writer] and
