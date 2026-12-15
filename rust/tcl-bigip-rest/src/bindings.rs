@@ -29,6 +29,7 @@ use crate::{
 
 #[cfg(not(target_family = "wasm"))]
 mod native;
+mod rest;
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const VERSION: u32 = 1;
@@ -127,8 +128,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         "managed_observe" => native::observe(input),
         #[cfg(not(target_family = "wasm"))]
         "rest_inspect" => native::inspect(input),
-        #[cfg(not(target_family = "wasm"))]
-        "rest_bind" => native::rest_bind(input),
+        "rest_bind" => rest::bind(input),
         #[cfg(not(target_family = "wasm"))]
         "estate_preview_drivers" => native::preview(input),
         #[cfg(not(target_family = "wasm"))]

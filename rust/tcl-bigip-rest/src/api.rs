@@ -4,7 +4,6 @@
 //! Typed iControl REST protocol operations over any transport.
 
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 use std::io::Write;
 use std::time::{Duration, SystemTime};
 
@@ -778,22 +777,5 @@ pub fn object_path(collection: &str, name: &str) -> String {
 /// Encode a BIG-IP object name as one URI segment.
 #[must_use]
 pub fn object_id(name: &str) -> String {
-    encode_component(name, name.starts_with('/'))
-}
-
-pub(crate) fn encode_component(value: &str, qualified_name: bool) -> String {
-    let mut encoded = String::with_capacity(value.len());
-    for byte in value.bytes() {
-        if byte == b'/' && qualified_name {
-            encoded.push('~');
-        } else if byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-' | b'~') {
-            encoded.push(char::from(byte));
-        } else {
-            let _ = write!(encoded, "%{byte:02X}");
-        }
-    }
-    if matches!(encoded.as_str(), "." | "..") {
-        return encoded.replace('.', "%2E");
-    }
-    encoded
+    crate::route_path::encode_component(name, name.starts_with('/'))
 }

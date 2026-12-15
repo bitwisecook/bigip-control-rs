@@ -66,7 +66,7 @@ EXAMPLE_FILES = {
              "wrapper/examples/ruby_archive.rb", "wrapper/examples/ruby_tmsh.rb",
              "wrapper/examples/archive-objects.scf"),
     "wasm": ("wrapper/examples/wasm/endpoint.mjs", "wrapper/examples/wasm/archive.mjs",
-             "wrapper/examples/wasm/drivers.mjs",
+             "wrapper/examples/wasm/drivers.mjs", "wrapper/examples/wasm/rest-target.mjs",
              "wrapper/examples/archive-objects.scf"),
     "javascript": ("wrapper/examples/javascript_endpoint.mjs", "wrapper/examples/javascript_monitor_policy.mjs",
                    "wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg",

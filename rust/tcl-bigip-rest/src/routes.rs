@@ -8,10 +8,13 @@ use std::{collections::BTreeMap, sync::LazyLock};
 use serde::Deserialize;
 
 use crate::{
-    api::{self, Api, DeviceIdentity, encode_component, object_id},
+    api::{self, Api, DeviceIdentity},
     http::{HeaderMap, Method, Response},
+    route_path::bind_path,
     transport::Transport,
 };
+
+pub use crate::route_path::{EndpointPath, PathError};
 
 static V21: LazyLock<RouteCatalog> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../data/v21-routes.json"))
@@ -143,92 +146,7 @@ impl Endpoint {
     /// # Errors
     /// Returns an error for an incorrect number of values or an invalid segment.
     pub fn bind(&self, parameters: &[&str]) -> Result<EndpointPath, PathError> {
-        let template = self
-            .path
-            .strip_prefix("/mgmt/")
-            .ok_or(PathError::InvalidPath)?;
-        let mut values = parameters.iter();
-        let segments: Result<Vec<_>, _> = template
-            .split('/')
-            .map(|part| {
-                if part.starts_with(['{', '<']) {
-                    let value = values.next().ok_or(PathError::ParameterCount)?;
-                    encode_parameter(value)
-                } else if matches!(part, "" | "." | "..")
-                    || !part.bytes().all(|byte| {
-                        byte.is_ascii_alphanumeric()
-                            || matches!(byte, b'-' | b'_' | b'.' | b'~' | b':')
-                    })
-                {
-                    Err(PathError::InvalidPath)
-                } else {
-                    Ok(part.to_owned())
-                }
-            })
-            .collect();
-        let path = format!("/mgmt/{}", segments?.join("/"));
-        if values.next().is_some() {
-            return Err(PathError::ParameterCount);
-        }
-        Ok(EndpointPath(path))
-    }
-}
-
-fn encode_parameter(value: &str) -> Result<String, PathError> {
-    let relative = value.strip_prefix('/').unwrap_or(value);
-    if value.contains('\\')
-        || value.chars().any(char::is_control)
-        || (!value.starts_with('/') && value.contains('/'))
-        || relative
-            .split('/')
-            .any(|part| matches!(part, "" | "." | ".."))
-    {
-        return Err(PathError::InvalidParameter);
-    }
-    Ok(object_id(value))
-}
-
-#[derive(Debug, thiserror::Error, Eq, PartialEq)]
-pub enum PathError {
-    #[error("route arguments do not match the endpoint template")]
-    ParameterCount,
-    #[error("invalid BIG-IP route argument")]
-    InvalidParameter,
-    #[error("catalog entry does not resolve to an origin-relative management path")]
-    InvalidPath,
-}
-
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct EndpointPath(String);
-
-impl EndpointPath {
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-
-    /// Replace the query with encoded native option names and values.
-    #[must_use]
-    pub fn with_query(&self, pairs: &[(&str, &str)]) -> Self {
-        let path = self
-            .0
-            .split_once('?')
-            .map_or(self.as_str(), |(path, _)| path);
-        if pairs.is_empty() {
-            return Self(path.to_owned());
-        }
-        let query = pairs
-            .iter()
-            .map(|(key, value)| {
-                format!(
-                    "{}={}",
-                    encode_component(key, false),
-                    encode_component(value, false)
-                )
-            })
-            .collect::<Vec<_>>()
-            .join("&");
-        Self(format!("{path}?{query}"))
+        bind_path(&self.path, parameters)
     }
 }
 

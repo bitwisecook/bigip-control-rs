@@ -35,6 +35,7 @@ export function createBrowserClient(invoke) {
   });
   return Object.freeze({
     driverCapabilities,
+    restRequestTarget: client.restRequestTarget.bind(client),
     endpoint: client.endpoint.bind(client),
     endpoints: client.endpoints.bind(client),
     monitorPolicy: client.monitorPolicy.bind(client),

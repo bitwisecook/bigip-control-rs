@@ -40,6 +40,15 @@ It renders the driver availability on the page.
 
 <!-- example: source wrapper/examples/wasm/drivers.mjs -->
 
+## Preview a REST request target
+
+Use `client.restRequestTarget` with a v21 template, unescaped path keys
+and optional query values. The package embeds a compact list of templates.
+Use this module as your browser bundler's entry point to display the
+encoded request target without opening a connection.
+
+<!-- example: source wrapper/examples/wasm/rest-target.mjs -->
+
 ## Read a topology snapshot
 
 This example accepts a browser `File` containing an SCF, UCS or QKView and

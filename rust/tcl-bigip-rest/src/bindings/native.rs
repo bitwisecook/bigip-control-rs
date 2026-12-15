@@ -14,10 +14,10 @@ use crate::{
     },
     lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
     managed::{ReadConnection, ReadDriver, ReadError, ReadSession},
-    routes::{EndpointPath, InspectMethod, RouteCatalog},
+    routes::InspectMethod,
 };
 
-use super::{Failure, deployment_check, invalid};
+use super::{Failure, deployment_check, invalid, rest::bind_route};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -45,38 +45,6 @@ struct InspectInput {
     parameters: Vec<String>,
     #[serde(default)]
     query: BTreeMap<String, String>,
-}
-
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RestBinding {
-    route: String,
-    #[serde(default)]
-    parameters: Vec<String>,
-    #[serde(default)]
-    query: BTreeMap<String, String>,
-}
-
-fn bind_route(
-    template: &str,
-    parameters: &[String],
-    query: &BTreeMap<String, String>,
-) -> Result<EndpointPath, Failure> {
-    let route = RouteCatalog::v21()
-        .endpoint(template)
-        .ok_or_else(|| invalid("route is not in the v21 catalogue"))?;
-    let parameters: Vec<_> = parameters.iter().map(String::as_str).collect();
-    let query: Vec<_> = query
-        .iter()
-        .map(|(key, value)| (key.as_str(), value.as_str()))
-        .collect();
-    Ok(route.bind(&parameters).map_err(invalid)?.with_query(&query))
-}
-
-pub(super) fn rest_bind(input: Value) -> Result<Value, Failure> {
-    let binding: RestBinding = serde_json::from_value(input).map_err(invalid)?;
-    let endpoint = bind_route(&binding.route, &binding.parameters, &binding.query)?;
-    Ok(Value::String(endpoint.as_str().into()))
 }
 
 pub(super) fn inspect(input: Value) -> Result<Value, Failure> {

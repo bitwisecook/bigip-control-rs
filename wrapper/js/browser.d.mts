@@ -30,7 +30,7 @@ export interface BrowserDriverCapabilities {
 
 /** Capabilities available without an appliance connection. */
 export interface BrowserClient extends Pick<ManagementClient,
-  "endpoints" | "monitorPolicy" | "planRelease" | "replay" | "disassemble"> {
+  "endpoints" | "restRequestTarget" | "monitorPolicy" | "planRelease" | "replay" | "disassemble"> {
   /** Availability of the archive and remote management drivers. */
   readonly driverCapabilities: BrowserDriverCapabilities;
 

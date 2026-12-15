@@ -23,6 +23,7 @@
       "Observation": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/Observation.html",
       "Pool": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Pool.html",
       "Projection": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/Projection.html",
+      "Query": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/Query.html",
       "ReleasePlan": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReleasePlan.html",
       "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html",
       "Rule": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Rule.html",

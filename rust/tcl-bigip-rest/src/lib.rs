@@ -18,6 +18,7 @@ pub mod managed;
 #[cfg(not(target_family = "wasm"))]
 pub mod objects;
 pub mod profile;
+mod route_path;
 #[cfg(not(target_family = "wasm"))]
 pub mod routes;
 #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]

@@ -1061,3 +1061,11 @@ symbol = "ReadSession.restRequestTarget"
 manual = "java-api/org/tcllsp/bigip/ReadSession.html#restRequestTarget(java.lang.String,java.util.List,java.util.Map)"
 example = "wrapper/examples/BigipRestTarget.java"
 test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "wasm"
+items = ["operation:rest_bind"]
+symbol = "BrowserClient.restRequestTarget"
+manual = "wasm-api/index.html#preview-a-rest-request-target"
+example = "wrapper/examples/wasm/rest-target.mjs"
+test = "wrapper/wasm/test/rest-target.mjs"
