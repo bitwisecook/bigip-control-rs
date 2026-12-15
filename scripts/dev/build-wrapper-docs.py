@@ -36,7 +36,7 @@ TCL_SOURCE = ROOT / "wrapper/tcl/bigip.man"
 TCL_MANUAL = "tcl-api"
 GO_SOURCE = ROOT / "wrapper/go/doc.go"
 GO_MANUAL = "go-api"
-REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
+REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
 MANUALS = {
     "rust": ("wrapper/rendered/rust.html", "wrapper/rendered/rust-api", "wrapper/rendered/rust-reference", "rustdoc"),
     "python": ("wrapper/rendered/python.html", "wrapper/rendered/python", "wrapper/rendered/python-reference", PYTHON_MANUAL),
@@ -44,11 +44,11 @@ MANUALS = {
     "c": ("wrapper/rendered/c.html", "wrapper/rendered/c"),
     "cpp": ("wrapper/rendered/cpp.html", "wrapper/rendered/cpp"),
     "tcl": ("wrapper/rendered/tcl.html", "wrapper/rendered/tcl-reference", TCL_MANUAL),
-    "ruby": ("wrapper/rendered/ruby.html", "wrapper/rendered/ruby"),
+    "ruby": ("wrapper/rendered/ruby.html", "wrapper/rendered/ruby", "wrapper/rendered/ruby-reference"),
     "java": ("wrapper/rendered/java.html", "wrapper/rendered/java"),
-    "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript", "wrapper/js/index.mjs",
+    "javascript": ("wrapper/js/README.html", "wrapper/rendered/javascript", "wrapper/rendered/javascript-reference", "wrapper/js/index.mjs",
                    "wrapper/js/management.mjs"),
-    "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript", "wrapper/js/index.mjs",
+    "typescript": ("wrapper/js/typescript.html", "wrapper/rendered/typescript", "wrapper/rendered/typescript-reference", "wrapper/js/index.mjs",
                    "wrapper/js/management.mjs", "wrapper/js/index.d.mts", "wrapper/js/management.d.mts"),
     "wasm": ("wrapper/wasm/README.html", "wrapper/rendered/wasm"),
 }
@@ -71,7 +71,7 @@ EXAMPLE_FILES = {
              "rust/tcl-bigip-rest/examples/virtual_configuration.rs",
              "wrapper/examples/archive-objects.scf"),
     "ruby": ("wrapper/examples/ruby_endpoint.rb", "wrapper/examples/ruby_monitor_policy.rb",
-             "wrapper/examples/ruby_estate.rb", "wrapper/examples/ruby-estate.svg", "wrapper/examples/ruby_rest.rb", "wrapper/examples/ruby_rest_target.rb",
+             "wrapper/examples/ruby_estate.rb", "wrapper/examples/ruby-estate.svg", "wrapper/examples/ruby_rest.rb", "wrapper/examples/ruby_inspect_rest.rb", "wrapper/examples/ruby_rest_target.rb",
              "wrapper/examples/ruby_archive.rb", "wrapper/examples/ruby_tmsh.rb",
              "wrapper/examples/ruby_timing.rb", "wrapper/examples/rule-timing.json",
              "wrapper/examples/ruby_sample_timing.rb",
@@ -86,7 +86,7 @@ EXAMPLE_FILES = {
              "wrapper/examples/archive-objects.scf"),
     "javascript": ("wrapper/examples/javascript_endpoint.mjs", "wrapper/examples/javascript_monitor_policy.mjs",
                    "wrapper/examples/javascript_estate.mjs", "wrapper/examples/javascript-estate.svg",
-                   "wrapper/examples/javascript_rest.mjs", "wrapper/examples/javascript_rest_target.mjs", "wrapper/examples/javascript_archive.mjs",
+                   "wrapper/examples/javascript_rest.mjs", "wrapper/examples/javascript_inspect_rest.mjs", "wrapper/examples/javascript_rest_target.mjs", "wrapper/examples/javascript_archive.mjs",
                    "wrapper/examples/javascript_tmsh.mjs",
                    "wrapper/examples/javascript_timing.mjs", "wrapper/examples/rule-timing.json",
                    "wrapper/examples/javascript_sample_timing.mjs",
@@ -97,7 +97,7 @@ EXAMPLE_FILES = {
                    "wrapper/examples/archive-objects.scf"),
     "typescript": ("wrapper/examples/typescript_endpoint.mts", "wrapper/examples/typescript_monitor_policy.mts",
                    "wrapper/examples/typescript_estate.mts", "wrapper/examples/typescript-estate.svg",
-                   "wrapper/examples/typescript_rest.mts", "wrapper/examples/typescript_rest_target.mts", "wrapper/examples/typescript_archive.mts",
+                   "wrapper/examples/typescript_rest.mts", "wrapper/examples/typescript_inspect_rest.mts", "wrapper/examples/typescript_rest_target.mts", "wrapper/examples/typescript_archive.mts",
                    "wrapper/examples/typescript_tmsh.mts",
                    "wrapper/examples/typescript_timing.mts", "wrapper/examples/rule-timing.json",
                    "wrapper/examples/typescript_sample_timing.mts",
@@ -477,18 +477,25 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
 
+    native_references = {
+        "Rust": ("rustdoc", rustdoc), "Python": (PYTHON_MANUAL, python_docs),
+        "Tcl": (TCL_MANUAL, tcl_docs), "Go": (GO_MANUAL, go_docs),
+        **{language: (native_wrapper_docs.NATIVE[language.lower()][0], extra_docs)
+           for language in ("Ruby", "JavaScript", "TypeScript")},
+    }
+
     def render_reference(language):
         location = out / f"wrapper/rendered/{language.lower()}-reference"
 
         def reference_page(path, title, body, api=None):
             dest = location / path
-            if api and {"Rust": rustdoc, "Python": python_docs, "Tcl": tcl_docs, "Go": go_docs}[language]:
+            directory, enabled = native_references[language]
+            if api and enabled:
                 label, symbol, member = api
                 if language == "Python":
                     target = out / PYTHON_MANUAL / "api" / f"{symbol}.html"
                     anchor = f"{symbol}.{member}" if member else ""
                 else:
-                    directory = {"Rust": "rustdoc", "Tcl": TCL_MANUAL, "Go": GO_MANUAL}[language]
                     target = out / directory / f"{symbol}.html"
                     anchor = member
                 check_reference_target(target, anchor)
@@ -501,7 +508,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
 
         return render_tcl_reference.render(ROOT, language, reference_page)
 
-    reference_count = sum(render_reference(language) for language in ("Rust", *REFERENCE_LANGUAGES))
+    reference_count = sum(render_reference(language) for language in render_tcl_reference.REST_REFERENCE_LANGUAGES)
     print(f"Rendered {len(pages)} manual pages and {reference_count} language-specific management reference pages into {out}")
 
 

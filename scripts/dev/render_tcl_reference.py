@@ -19,6 +19,9 @@ from manual_examples import REST_ENV, example_block, go_client, go_program, pyth
 
 from wrapper_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
+MANAGED_REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
+REST_REFERENCE_LANGUAGES = (*MANAGED_REFERENCE_LANGUAGES, *usage.INSPECTION_PROGRAMS)
+
 TCP_MONITOR_ROUTE = "/mgmt/tm/ltm/monitor/tcp/{resource-id}"
 MONITOR_EXAMPLES = {
     "Go": ("go/monitor-timing/main.go", "go run ./monitor-timing"),
@@ -259,7 +262,7 @@ def render_rest(root, page, language):
             body += usage.examples(path, method, language, root=root)
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
                 body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
-            managed_get = language != "Rust" and method == "GET"
+            managed_get = language in MANAGED_REFERENCE_LANGUAGES and method == "GET"
             if managed_get and path == TCP_MONITOR_ROUTE:
                 body += "<h2>Managed monitor timing</h2>" + monitor_example(root, language)
             elif managed_get and path in {POOL_ROUTE, POOL_MEMBERS_ROUTE}:
@@ -286,6 +289,12 @@ def render_rest(root, page, language):
                 if language == "Rust":
                     api = ("Rust API for ReadSession::inspect_endpoint",
                            "tcl_bigip_rest/managed/struct.ReadSession", "method.inspect_endpoint")
+                elif language == "JavaScript":
+                    api = (f"JavaScript API for Route.{method.lower()}", "Route", method.lower())
+                elif language == "TypeScript":
+                    api = (f"TypeScript API for Route.{method.lower()}", "classes/Route", method.lower())
+                elif language == "Ruby":
+                    api = (f"Ruby API for RestRoute#{method.lower()}", "BigIP/RestRoute", f"method-i-{method.lower()}")
                 elif language == "Python":
                     api = (f"Python API for Route.{method.lower()}", "f5orchestrator.rest.Route", method.lower())
                 elif language == "Tcl":
@@ -479,7 +488,7 @@ def render(root, language, write):
         count += 1
 
     sections = [("rest/index.html", "iControl REST routes and their methods")]
-    if language != "Rust":
+    if language in MANAGED_REFERENCE_LANGUAGES:
         sections.extend([
             ("tmsh/index.html", "tmsh commands and topics"),
             ("objects/index.html", "Managed BIG-IP objects"),
@@ -487,10 +496,11 @@ def render(root, language, write):
     page(
         "catalogue.html", f"BIG-IP {language} management reference",
         listing(link(path, label) for path, label in sections),
-        f"../{language.lower()}.html",
+        {"JavaScript": "../../js/README.html", "TypeScript": "../../js/typescript.html"}
+        .get(language, f"../{language.lower()}.html"),
     )
     render_rest(root, page, language)
-    if language != "Rust":
+    if language in MANAGED_REFERENCE_LANGUAGES:
         render_tmsh(root, page, language)
         render_objects(root, page, language)
     return count

@@ -102,39 +102,49 @@ def example_programs(path, method):
     return parameters, virtual_list, {"Tcl": tcl, "Go": go, "Python": python}
 
 
-RUST_INSPECT_SOURCE = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
+INSPECTION_PROGRAMS = {
+    "Rust": (
+        "rust/tcl-bigip-rest/examples/inspect_rest.rs",
+        ["cargo", "run", "--locked", "-p", "tcl-bigip-rest", "--example", "inspect_rest", "--"],
+    ),
+    "JavaScript": ("wrapper/examples/javascript_inspect_rest.mjs", ["node", "wrapper/examples/javascript_inspect_rest.mjs"]),
+    "TypeScript": ("wrapper/examples/typescript_inspect_rest.mts", ["npx", "tsx", "wrapper/examples/typescript_inspect_rest.mts"]),
+    "Ruby": ("wrapper/examples/ruby_inspect_rest.rb", ["ruby", "-I", "wrapper/ruby/lib", "wrapper/examples/ruby_inspect_rest.rb"]),
+}
 
 
-@lru_cache(maxsize=1)
-def rust_inspection_source(root):
-    return example_block("Rust", (root / RUST_INSPECT_SOURCE).read_text(encoding="utf-8"))
+@lru_cache(maxsize=len(INSPECTION_PROGRAMS))
+def inspection_source(root, language):
+    source, _ = INSPECTION_PROGRAMS[language]
+    return example_block(language, (root / source).read_text(encoding="utf-8"))
 
 
-def rust_inspect_arguments(path, method):
+def inspect_arguments(path, method):
     args = [method, path, *example_parameters(path)]
     if method == "GET" and path == VIRTUAL:
         args += ["--", "$select=name,partition,destination,pool", "$top=10"]
     return args
 
 
-def rust_example(root, path, method):
-    command = ["cargo", "run", "--locked", "-p", "tcl-bigip-rest", "--example", "inspect_rest", "--"]
-    command += rust_inspect_arguments(path, method)
+def inspection_example(root, path, method, language):
+    _, runner = INSPECTION_PROGRAMS[language]
+    command = runner + inspect_arguments(path, method)
+    bridge = " Put bigip-control-bridge on PATH." if language != "Rust" else ""
     return (
-        f"<h2>Call this route</h2><p>{REST_ENV} Run from the repository root. "
+        f"<h2>Call this route</h2><p>{REST_ENV}{bridge} Run from the repository root. "
         "Replace the example resource keys with qualified keys for your appliance. "
         "The program prints the native HTTP status, headers and body. Check the status "
         "and appliance response before using the result.</p>"
         f"<pre><code>{escape(join(command))}</code></pre>"
-        + rust_inspection_source(root)
+        + inspection_source(root, language)
     )
 
 
 def examples(path, method, language, *, root):
     if method not in READ_METHODS:
         return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an appliance-side operation listed for reference.</p>'
-    if language == "Rust":
-        return rust_example(root, path, method)
+    if language in INSPECTION_PROGRAMS:
+        return inspection_example(root, path, method, language)
     parameters, virtual_list, programs = example_programs(path, method)
     body = (
         f"<h2>Call this route</h2><p>{REST_ENV} "

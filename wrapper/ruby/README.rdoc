@@ -281,3 +281,16 @@ handles and one observation revision. Append --tmsh to use the HTTPS
 tmsh carrier.
 
   :include: ruby_virtual_configuration.rb
+
+== Inspect a catalogue route
+
+Open the {Ruby iControl REST route reference}[../wrapper/rendered/ruby-reference/rest/index.html]
+for per-method examples. Install the gem and leave bigip-control-bridge on
+PATH. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD.
+
+  ruby ruby_inspect_rest.rb GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+
+The script accepts resource keys and, after --, query arguments as
+NAME=VALUE. It prints native status, repeated headers and response bytes.
+
+  :include: ruby_inspect_rest.rb

@@ -194,3 +194,20 @@ tmsh carrier. The read raises a projection error
 if the driver cannot establish all fields.
 
 <!-- example: source wrapper/examples/javascript_virtual_configuration.mjs -->
+
+## Inspect a catalogue route
+
+[Browse iControl REST routes and their methods](../rendered/javascript-reference/rest/index.html).
+
+With `bigip-control-bridge` on PATH, set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Run from the repository root and supply a method, a route
+template and any unescaped resource keys.
+
+```sh
+node wrapper/examples/javascript_inspect_rest.mjs GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+```
+
+Append query arguments as `NAME=VALUE` pairs after `--`. The program
+prints the native HTTP status, repeated headers and exact response bytes.
+
+<!-- example: source wrapper/examples/javascript_inspect_rest.mjs -->

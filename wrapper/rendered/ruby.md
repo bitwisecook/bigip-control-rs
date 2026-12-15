@@ -82,3 +82,20 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
 optional default pool, ordered iRule links and one observation revision.
 
 <!-- example: source wrapper/examples/ruby_virtual_configuration.rb -->
+
+## Inspect a catalogue route
+
+[Browse iControl REST routes and their methods](ruby-reference/rest/index.html).
+
+With `bigip-control-bridge` on PATH, set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Run from the repository root and supply a method, a route
+template and any unescaped resource keys.
+
+```sh
+ruby -I wrapper/ruby/lib wrapper/examples/ruby_inspect_rest.rb GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+```
+
+Append query arguments as `NAME=VALUE` pairs after `--`. The program
+prints the native HTTP status, repeated headers and exact response bytes.
+
+<!-- example: source wrapper/examples/ruby_inspect_rest.rb -->

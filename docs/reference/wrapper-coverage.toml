@@ -624,52 +624,100 @@ test = "scripts/dev/test-rest-fixture.tcl"
 
 [[proof]]
 language = "javascript"
-items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
 symbol = "Route.get"
-manual = "javascript-api/Route.html#get"
-example = "wrapper/examples/javascript_rest.mjs"
-test = "wrapper/js/management.test.mjs"
+manual = "wrapper/rendered/javascript-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#javascript"
+example = "wrapper/examples/javascript_inspect_rest.mjs"
+test = "scripts/dev/test_rest_manual.py"
+
 
 [[proof]]
 language = "javascript"
-items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
-symbol = "Route.options"
-manual = "javascript-api/Route.html#options"
-example = "wrapper/examples/javascript_rest.mjs"
-test = "wrapper/js/management.test.mjs"
-
-[[proof]]
-language = "typescript"
-items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "Route.get"
-manual = "typescript-api/classes/Route.html#get"
-example = "wrapper/examples/typescript_rest.mts"
-test = "wrapper/js/rest.fixture.mts"
+manual = "wrapper/rendered/javascript-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#javascript"
+example = "wrapper/examples/javascript_inspect_rest.mjs"
+test = "scripts/dev/test_rest_manual.py"
+[[proof]]
+language = "javascript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
+symbol = "Route.options"
+manual = "wrapper/rendered/javascript-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#javascript"
+example = "wrapper/examples/javascript_inspect_rest.mjs"
+test = "scripts/dev/test_rest_manual.py"
+
+
+[[proof]]
+language = "javascript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "wrapper/rendered/javascript-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#javascript"
+example = "wrapper/examples/javascript_inspect_rest.mjs"
+test = "scripts/dev/test_rest_manual.py"
+[[proof]]
+language = "typescript"
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
+symbol = "Route.get"
+manual = "wrapper/rendered/typescript-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#typescript"
+example = "wrapper/examples/typescript_inspect_rest.mts"
+test = "scripts/dev/test_rest_manual.py"
+
 
 [[proof]]
 language = "typescript"
-items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.get"
+manual = "wrapper/rendered/typescript-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#typescript"
+example = "wrapper/examples/typescript_inspect_rest.mts"
+test = "scripts/dev/test_rest_manual.py"
+[[proof]]
+language = "typescript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "Route.options"
-manual = "typescript-api/classes/Route.html#options"
-example = "wrapper/examples/typescript_rest.mts"
-test = "wrapper/js/rest.fixture.mts"
+manual = "wrapper/rendered/typescript-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#typescript"
+example = "wrapper/examples/typescript_inspect_rest.mts"
+test = "scripts/dev/test_rest_manual.py"
+
 
 [[proof]]
+language = "typescript"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "Route.options"
+manual = "wrapper/rendered/typescript-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#typescript"
+example = "wrapper/examples/typescript_inspect_rest.mts"
+test = "scripts/dev/test_rest_manual.py"
+[[proof]]
 language = "ruby"
-items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["operation:rest_inspect", "rest:GET /mgmt/tm/ltm/virtual"]
 symbol = "BigIP::RestRoute#get"
-manual = "ruby-api/BigIP/RestRoute.html#method-i-get"
-example = "wrapper/examples/ruby_rest.rb"
-test = "wrapper/ruby/test/rest_fixture_test.rb"
+manual = "wrapper/rendered/ruby-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#ruby"
+example = "wrapper/examples/ruby_inspect_rest.rb"
+test = "scripts/dev/test_rest_manual.py"
+
 
 [[proof]]
 language = "ruby"
-items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+items = ["rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "BigIP::RestRoute#get"
+manual = "wrapper/rendered/ruby-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/get.html#ruby"
+example = "wrapper/examples/ruby_inspect_rest.rb"
+test = "scripts/dev/test_rest_manual.py"
+[[proof]]
+language = "ruby"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "BigIP::RestRoute#options"
-manual = "ruby-api/BigIP/RestRoute.html#method-i-options"
-example = "wrapper/examples/ruby_rest.rb"
-test = "wrapper/ruby/test/rest_fixture_test.rb"
+manual = "wrapper/rendered/ruby-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#ruby"
+example = "wrapper/examples/ruby_inspect_rest.rb"
+test = "scripts/dev/test_rest_manual.py"
 
+
+[[proof]]
+language = "ruby"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "BigIP::RestRoute#options"
+manual = "wrapper/rendered/ruby-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#ruby"
+example = "wrapper/examples/ruby_inspect_rest.rb"
+test = "scripts/dev/test_rest_manual.py"
 [[proof]]
 language = "python"
 group = "archive_topology"
@@ -2562,7 +2610,7 @@ items = ["rest:GET /mgmt/tm/ltm/virtual", "rust:managed::ReadSession::inspect_en
 symbol = "ReadSession::inspect_endpoint (GET)"
 manual = "wrapper/rendered/rust-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#rust"
 example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
-test = "scripts/dev/test_rust_rest_manual.py"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "rust"
@@ -2570,7 +2618,7 @@ items = ["rust:routes::InspectMethod::Head"]
 symbol = "InspectMethod::Head"
 manual = "rustdoc/tcl_bigip_rest/routes/enum.InspectMethod.html#variant.Head"
 example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
-test = "scripts/dev/test_rust_rest_manual.py"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "rust"
@@ -2578,7 +2626,7 @@ items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "ReadSession::inspect_endpoint (OPTIONS)"
 manual = "wrapper/rendered/rust-reference/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#rust"
 example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
-test = "scripts/dev/test_rust_rest_manual.py"
+test = "scripts/dev/test_rest_manual.py"
 
 [[proof]]
 language = "rust"
@@ -2586,4 +2634,28 @@ items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "ReadSession::inspect_endpoint (OPTIONS)"
 manual = "wrapper/rendered/rust-reference/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#rust"
 example = "rust/tcl-bigip-rest/examples/inspect_rest.rs"
-test = "scripts/dev/test_rust_rest_manual.py"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "Route.head"
+manual = "javascript-api/Route.html#head"
+example = "wrapper/examples/javascript_inspect_rest.mjs"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "Route.head"
+manual = "typescript-api/classes/Route.html#head"
+example = "wrapper/examples/typescript_inspect_rest.mts"
+test = "scripts/dev/test_rest_manual.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:routes::InspectMethod::Head"]
+symbol = "BigIP::RestRoute#head"
+manual = "ruby-api/BigIP/RestRoute.html#method-i-head"
+example = "wrapper/examples/ruby_inspect_rest.rb"
+test = "scripts/dev/test_rest_manual.py"
