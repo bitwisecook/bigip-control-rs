@@ -182,3 +182,94 @@ fn managed_pool_members_reject_missing_and_duplicate_identities() {
     }
     assert!(script.0.borrow().is_empty());
 }
+
+const POOL_ROUTE: &str = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend";
+
+fn pool_monitor(generation: u64, expression: &str) -> Step {
+    Step::json(
+        "GET",
+        POOL_ROUTE,
+        &json!({
+            "kind":"tm:ltm:pool:poolstate", "fullPath": POOL,
+            "generation":generation, "monitor":expression,
+        }),
+    )
+}
+
+fn combined_pool_script(generation_after: u64, monitor_after: &str) -> Script {
+    Script::new(
+        local_device("east")
+            .into_iter()
+            .chain(local_device("east"))
+            .chain([pool_monitor(15, "min 1 of { /Common/tcp /Common/http }")])
+            .chain(local_device("east"))
+            .chain(local_device("east"))
+            .chain([member_page(
+                MEMBERS,
+                1,
+                1,
+                &json!([{"fullPath":"/Tenant/Apps/front:0","address":"2001:db8::1%0"}]),
+                None,
+            )])
+            .chain(local_device("east"))
+            .chain(local_device("east"))
+            .chain([pool_monitor(generation_after, monitor_after)])
+            .chain(local_device("east")),
+    )
+}
+
+#[test]
+fn managed_pool_projects_members_with_rechecked_monitor_policy() {
+    let script = combined_pool_script(15, "min 1 of { /Common/tcp /Common/http }");
+    let appliance = Appliance::connect(Api::new(&script)).unwrap();
+    let observed = appliance
+        .observe(
+            "machineId:east",
+            &id(),
+            &json!({"member_endpoints":null, "monitor_policy":null}),
+        )
+        .unwrap();
+    assert!(matches!(
+        observed,
+        Observation::Present { value, owner: None, restorable: false, .. }
+            if value == json!({
+                "member_endpoints":[{"name":"/Tenant/Apps/front:0","endpoint":"/Tenant/Apps/[2001:db8::1%0]:0"}],
+                "monitor_policy":{"mode":"at_least","minimum":1,"monitors":["/Common/tcp","/Common/http"]},
+            })
+    ));
+    assert!(script.0.borrow().is_empty());
+}
+
+#[test]
+fn managed_pool_discards_combined_read_if_the_monitor_revision_or_policy_changes() {
+    for (generation, policy) in [
+        (16, "min 1 of { /Common/tcp /Common/http }"),
+        (15, "/Common/tcp"),
+    ] {
+        let script = combined_pool_script(generation, policy);
+        let appliance = Appliance::connect(Api::new(&script)).unwrap();
+        assert_eq!(
+            appliance
+                .observe(
+                    "machineId:east",
+                    &id(),
+                    &json!({"member_endpoints":null, "monitor_policy":null}),
+                )
+                .unwrap(),
+            Observation::Unknown,
+        );
+        assert!(script.0.borrow().is_empty());
+    }
+}
+
+#[test]
+fn managed_pool_rejects_an_unsupported_projection_before_reading() {
+    let script = Script::new(local_device("east"));
+    let appliance = Appliance::connect(Api::new(&script)).unwrap();
+    let fields = json!({"member_endpoints":null, "other":null});
+    assert_eq!(
+        appliance.observe("machineId:east", &id(), &fields).unwrap(),
+        Observation::Unknown
+    );
+    assert!(script.0.borrow().is_empty());
+}

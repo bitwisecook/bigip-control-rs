@@ -65,38 +65,7 @@ impl<T: Transport> Appliance<T> {
         Ok(policy)
     }
 
-    pub(super) fn observe_pool_monitor(
-        &self,
-        writer: &str,
-        id: &ObjectId,
-        fields: &Value,
-    ) -> Result<Observation, ReadError> {
-        if self
-            .identity()
-            .is_none_or(|identity| identity.member != writer)
-            || !id.qualified_in_partition()
-        {
-            return Err(Error::WrongDevice(id.name.clone()).into());
-        }
-        if fields
-            .as_object()
-            .is_none_or(|fields| fields.len() != 1 || !fields.contains_key("monitor_policy"))
-        {
-            return Ok(Observation::Unknown);
-        }
-        let (revision, policy) = self.read_pool_monitor(&id.name)?;
-        Ok(match (revision, policy) {
-            (Some(revision), Some(policy)) => Observation::Present {
-                revision,
-                owner: None,
-                value: serde_json::json!({"monitor_policy": policy.projection()}),
-                restorable: false,
-            },
-            _ => Observation::Unknown,
-        })
-    }
-
-    pub(super) fn observe_pool_members(
+    pub(super) fn observe_pool(
         &self,
         writer: &str,
         id: &ObjectId,
@@ -107,21 +76,69 @@ impl<T: Transport> Appliance<T> {
         {
             return Err(Error::WrongDevice(id.name.clone()).into());
         }
-        let Some(fields) = fields.as_object() else {
+        let Some(fields) = fields.as_object().filter(|fields| {
+            !fields.is_empty()
+                && fields.keys().all(|field| {
+                    matches!(
+                        field.as_str(),
+                        "members" | "member_endpoints" | "monitor_policy"
+                    )
+                })
+        }) else {
             return Ok(Observation::Unknown);
         };
-        if !fields
-            .keys()
-            .all(|field| matches!(field.as_str(), "members" | "member_endpoints"))
-        {
-            return Ok(Observation::Unknown);
-        }
+        let monitor = if fields.contains_key("monitor_policy") {
+            let (Some(revision), Some(policy)) = self.read_pool_monitor(&id.name)? else {
+                return Ok(Observation::Unknown);
+            };
+            Some((revision, policy))
+        } else {
+            None
+        };
+        let (revision, value) =
+            if fields.contains_key("members") || fields.contains_key("member_endpoints") {
+                let Some(PoolMemberRead {
+                    mut revision,
+                    mut value,
+                }) = self.read_pool_members(&id.name, fields)?
+                else {
+                    return Ok(Observation::Unknown);
+                };
+                if let Some((initial_revision, initial_policy)) = monitor {
+                    let (revision_after, policy_after) = self.read_pool_monitor(&id.name)?;
+                    if revision_after.as_ref() != Some(&initial_revision)
+                        || policy_after.as_ref() != Some(&initial_policy)
+                    {
+                        return Ok(Observation::Unknown);
+                    }
+                    revision = format!("{initial_revision}/{revision}");
+                    value.insert("monitor_policy".into(), initial_policy.projection());
+                }
+                (revision, Value::Object(value))
+            } else if let Some((revision, policy)) = monitor {
+                (revision, json!({"monitor_policy":policy.projection()}))
+            } else {
+                return Ok(Observation::Unknown);
+            };
+        Ok(Observation::Present {
+            revision,
+            owner: None,
+            value,
+            restorable: false,
+        })
+    }
+
+    fn read_pool_members(
+        &self,
+        name: &str,
+        fields: &Map<String, Value>,
+    ) -> Result<Option<PoolMemberRead>, ReadError> {
         let endpoint = RouteCatalog::v21()
             .endpoint("/mgmt/tm/ltm/pool/{resource-id}/members")
             .ok_or_else(|| {
                 ReadError::Driver("pool member endpoint is missing from the catalog".into())
             })?
-            .bind(&[&id.name])
+            .bind(&[name])
             .map_err(|error| ReadError::Driver(error.to_string()))?;
         let result = self.read_endpoint(
             &endpoint,
@@ -130,7 +147,7 @@ impl<T: Transport> Appliance<T> {
             },
         )?;
         let ReadValue::Collection(collection) = result.value else {
-            return Ok(Observation::Unknown);
+            return Ok(None);
         };
         let Some(members) = collection
             .items
@@ -138,14 +155,14 @@ impl<T: Transport> Appliance<T> {
             .map(member_projection)
             .collect::<Option<Vec<_>>>()
         else {
-            return Ok(Observation::Unknown);
+            return Ok(None);
         };
         let names = members
             .iter()
             .map(|member| &member.name)
             .collect::<BTreeSet<_>>();
         if names.len() != members.len() {
-            return Ok(Observation::Unknown);
+            return Ok(None);
         }
         let mut projection = Map::new();
         if fields.contains_key("members") {
@@ -154,7 +171,7 @@ impl<T: Transport> Appliance<T> {
                 .map(|member| Endpoint::parse(&member.name).ok())
                 .collect::<Option<Vec<_>>>()
             else {
-                return Ok(Observation::Unknown);
+                return Ok(None);
             };
             projection.insert("members".into(), json!(paths));
         }
@@ -165,15 +182,14 @@ impl<T: Transport> Appliance<T> {
             projection.insert("member_endpoints".into(), json!(members));
         }
         let device = result.device;
-        Ok(Observation::Present {
-            revision: format!(
-                "{}:{}:{}:{digest}",
-                device.member, device.version, device.build
-            ),
-            owner: None,
-            value: Value::Object(projection),
-            restorable: false,
-        })
+        let revision = format!(
+            "{}:{}:{}:{digest}",
+            device.member, device.version, device.build
+        );
+        Ok(Some(PoolMemberRead {
+            revision,
+            value: projection,
+        }))
     }
 
     fn read_pool_monitor(
@@ -380,6 +396,11 @@ impl<T: Transport> Appliance<T> {
             value,
         })
     }
+}
+
+struct PoolMemberRead {
+    revision: String,
+    value: Map<String, Value>,
 }
 
 #[derive(Serialize)]
