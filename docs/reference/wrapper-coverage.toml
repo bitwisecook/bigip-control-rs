@@ -1013,3 +1013,27 @@ symbol = "::bigip::RestCatalogue request_target"
 manual = "tcl-api/RestCatalogue.html#request_target"
 example = "wrapper/examples/tcl_rest_target.tcl"
 test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:rest_bind"]
+symbol = "ManagementClient.restRequestTarget"
+manual = "javascript-api/index.html#rest-request-target"
+example = "wrapper/examples/javascript_rest_target.mjs"
+test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "typescript"
+items = ["operation:rest_bind"]
+symbol = "ManagementClient.restRequestTarget"
+manual = "typescript-api/index.html#preview-a-rest-request-target"
+example = "wrapper/examples/typescript_rest_target.mts"
+test = "scripts/dev/test_rest_target.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:rest_bind"]
+symbol = "BigIP::Client#rest_request_target"
+manual = "ruby-api/index.html#label-Preview+a+REST+request+target"
+example = "wrapper/examples/ruby_rest_target.rb"
+test = "scripts/dev/test_rest_target.py"

@@ -57,6 +57,16 @@ module BigIP
     end
   end
 
+  module RestInput
+    def self.bind(template, parameters, query)
+      values = query.transform_keys(&:to_s)
+      raise ArgumentError, "route queries accept one value per name" unless values.size == query.size
+
+      { route: template, parameters: parameters.map(&:to_s), query: values.transform_values(&:to_s) }
+    end
+  end
+  private_constant :RestInput
+
   # A bound catalogue route. Positional parameters are qualified names.
   class RestRoute
     attr_reader :template, :parameters
@@ -88,14 +98,16 @@ module BigIP
       request("OPTIONS", query)
     end
 
+    # Preview the encoded request target without connecting to the appliance.
+    def request_target(query = {})
+      @client.rest_request_target(template, *parameters, query: query)
+    end
+
     private
 
     def request(method, query)
-      values = query.transform_keys(&:to_s)
-      raise ArgumentError, "route queries accept one value per name" unless values.size == query.size
-
-      fields = @client.invoke("rest_inspect", driver: @configuration, method: method, route: template,
-                              parameters: parameters, query: values.transform_values(&:to_s))
+      input = RestInput.bind(template, parameters, query)
+      fields = @client.invoke("rest_inspect", input.merge(driver: @configuration, method: method))
       RestResponse.new(fields)
     end
   end

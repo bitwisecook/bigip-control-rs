@@ -95,6 +95,11 @@ test("REST route refuses repeated query values before opening a connection", () 
   });
   const route = appliance.route("/mgmt/tm/ltm/virtual");
   assert.throws(() => route.get(new URLSearchParams("$top=1&$top=2")), TypeError);
+  assert.throws(() => route.requestTarget(new URLSearchParams("$top=1&$top=2")), TypeError);
+  if (bridge) {
+    assert.equal(route.requestTarget(new URLSearchParams({ name: "a & b" })),
+      "/mgmt/tm/ltm/virtual?name=a%20%26%20b");
+  }
 });
 
 test("the browser surface unwraps results and rejects a connected estate before invoking WASM", async () => {

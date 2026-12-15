@@ -260,6 +260,17 @@ export class Adaptor {
   }
 }
 
+function restBinding(template, parameters, query) {
+  const entries = query instanceof URLSearchParams ? [...query.entries()] : Object.entries(query);
+  if (new Set(entries.map(([name]) => name)).size !== entries.length) {
+    throw new TypeError("route queries accept one value per name");
+  }
+  return {
+    route: template, parameters,
+    query: Object.fromEntries(entries.map(([name, value]) => [name, String(value)])),
+  };
+}
+
 /** A catalogue route bound to its native REST path parameters. */
 export class Route {
   constructor(adaptor, template, parameters) {
@@ -275,14 +286,15 @@ export class Route {
   /** Inspect the methods this route advertises. */
   options(query) { return this._inspect("OPTIONS", query); }
 
+  /** Preview the exact encoded target without inspecting the route. */
+  requestTarget(query) {
+    return this.adaptor.client.restRequestTarget(this.template, this.parameters, query);
+  }
+
   _inspect(method, query = {}) {
-    const entries = query instanceof URLSearchParams ? [...query.entries()] : Object.entries(query);
-    if (new Set(entries.map(([name]) => name)).size !== entries.length) {
-      throw new TypeError("route queries accept one value per name");
-    }
     return new RestResponse(this.adaptor.client._request("rest_inspect", {
-      driver: this.adaptor.driver.configuration, method, route: this.template,
-      parameters: this.parameters, query: Object.fromEntries(entries.map(([key, value]) => [key, String(value)])),
+      driver: this.adaptor.driver.configuration, method,
+      ...restBinding(this.template, this.parameters, query),
     }));
   }
 }
@@ -317,6 +329,11 @@ function hex(bytes) {
 export class ManagementClient {
   /** Supply a synchronous function that returns an unwrapped binding result. */
   constructor(request) { this._request = request; }
+
+  /** Bind a v21 template and query to an encoded request target without a connection. */
+  restRequestTarget(template, parameters = [], query = {}) {
+    return this._request("rest_bind", restBinding(template, parameters, query));
+  }
 
   /** Bind a driver to one configuration authority. */
   adaptor(options) { return new Adaptor(this, options); }

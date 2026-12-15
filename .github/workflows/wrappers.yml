@@ -87,7 +87,7 @@ jobs:
           python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node --test --test-name-pattern 'native REST carrier' wrapper/js/management.test.mjs
           python scripts/dev/test_rest_fixture.py -- node wrapper/js/rest.fixture.mts
           transpiled="$RUNNER_TEMP/ts-rest-fixture"
-          npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" wrapper/js/rest.fixture.mts wrapper/examples/typescript_archive.mts wrapper/examples/typescript_tmsh.mts
+          npm exec --yes --package=typescript@5.9.3 -- tsc --target ES2022 --module NodeNext --strict --rootDir wrapper --outDir "$transpiled" wrapper/js/rest.fixture.mts wrapper/examples/typescript_archive.mts wrapper/examples/typescript_tmsh.mts wrapper/examples/typescript_rest_target.mts
           cp wrapper/js/{index,management}.mjs "$transpiled/js/"
           python scripts/dev/test_rest_fixture.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/js/rest.fixture.mjs"
           python scripts/dev/test_archive_fixture.py -- node wrapper/examples/javascript_archive.mjs
@@ -99,6 +99,10 @@ jobs:
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_tmsh.mjs /Tenant/App/checkout
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- node wrapper/examples/typescript_tmsh.mts /Tenant/App/checkout
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$ssh_fixture" -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_tmsh.mjs" /Tenant/App/checkout
+          python scripts/dev/test_rest_target.py -- node wrapper/examples/javascript_rest_target.mjs
+          python scripts/dev/test_rest_target.py -- npm exec --yes --package=node@18.20.8 -- node wrapper/examples/javascript_rest_target.mjs
+          python scripts/dev/test_rest_target.py -- node wrapper/examples/typescript_rest_target.mts
+          python scripts/dev/test_rest_target.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/typescript_rest_target.mjs"
           fixture=docs/design/f5/examples/checkout-rehearsal.json
           node wrapper/examples/javascript_estate.mjs "$fixture" rollback | tee "$RUNNER_TEMP/js-estate.log"
           node wrapper/examples/typescript_estate.mts "$fixture" rollback | tee "$RUNNER_TEMP/ts-estate.log"
@@ -152,6 +156,7 @@ jobs:
           ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
           ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
+          python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -163,6 +168,7 @@ jobs:
           ruby -I wrapper/ruby/lib wrapper/ruby/test/types_test.rb
           ruby -I wrapper/ruby/lib wrapper/ruby/test/estate_test.rb docs/design/f5/examples/checkout-rehearsal.json
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
+          python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
@@ -172,6 +178,7 @@ jobs:
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           python scripts/dev/test_rest_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/rest_fixture_test.rb
+          python scripts/dev/test_rest_target.py -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_rest_target.rb
           python scripts/dev/test_archive_fixture.py -- ruby -I wrapper/ruby/lib wrapper/ruby/test/archive_fixture_test.rb
           python scripts/dev/test_tmsh_fixture.py --check-topology-output "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- ruby -I wrapper/ruby/lib wrapper/examples/ruby_tmsh.rb /Tenant/App/checkout
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

@@ -193,6 +193,8 @@ export class Route {
   head(query?: Query): RestResponse;
   /** Inspect the methods this route advertises. */
   options(query?: Query): RestResponse;
+  /** Preview the exact encoded request target without opening a connection. */
+  requestTarget(query?: Query): string;
 }
 
 /** Native HTTP inspection result. */
@@ -349,6 +351,8 @@ export class DecodedBytecode {
 
 /** Layered client over an installed native or in-process request function. */
 export class ManagementClient {
+  /** Bind a v21 template and query to an encoded request target without a connection. */
+  restRequestTarget(template: string, parameters?: readonly string[], query?: Query): string;
   constructor(request: (operation: string, input: unknown) => unknown);
   adaptor(options: { authority: string; driver: Driver }): Adaptor;
   endpoint(source: string): Endpoint;

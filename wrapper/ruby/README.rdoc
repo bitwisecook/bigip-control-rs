@@ -187,5 +187,22 @@ Use BigIP::ManagedObject#observe when you need the observation state and
 revision. Managed accessors raise BigIP::ProjectionUnavailable when the
 driver cannot establish a requested property.
 
+== Preview a REST request target
+
+Install the gem and leave bigip-control-bridge on PATH. Run
+<tt>ruby wrapper/examples/ruby_rest_target.rb</tt> to print the encoded
+target of a nested pool-member route without opening a connection.
+Pass an optional qualified pool path.
+
+  require "bigip"
+
+  client = BigIP::Client.new
+  pool = ARGV.fetch(0, "/Common/app/pool")
+  template = "/mgmt/tm/ltm/pool/{resource-id}/members/{member-id}"
+  puts client.rest_request_target(
+    template, pool, "/Common/2001:db8::1%7.443",
+    query: { name: "a & b", "$select" => "fullPath,generation" }
+  )
+
 Render this guide and the API documentation using
 <tt>rdoc README.rdoc lib</tt>. See the parent README for operations.

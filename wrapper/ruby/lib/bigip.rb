@@ -61,6 +61,11 @@ module BigIP
       driver.adaptor(self, authority: authority)
     end
 
+    # Bind a v21 template to an encoded target without opening a connection.
+    def rest_request_target(template, *parameters, query: {})
+      invoke("rest_bind", RestInput.bind(template, parameters, query))
+    end
+
     # Bind a read-only iControl REST driver.
     def rest(driver)
       raise ArgumentError, "expected a direct REST driver" unless driver.is_a?(RestDriver)

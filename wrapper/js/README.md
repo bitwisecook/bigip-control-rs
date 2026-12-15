@@ -103,3 +103,17 @@ explicit, pool-member names with available endpoints, and probe intervals
 and timeouts in seconds.
 
 <!-- example: source wrapper/examples/javascript_tmsh.mjs -->
+
+<a id="rest-request-target"></a>
+
+## Preview a REST request target
+
+Put `bigip-control-bridge` on PATH. The complete script prints the encoded
+target of a nested pool-member route without opening a connection.
+Give it an optional qualified pool path.
+
+```sh
+node wrapper/examples/javascript_rest_target.mjs
+```
+
+<!-- example: source wrapper/examples/javascript_rest_target.mjs -->
