@@ -1,7 +1,6 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-require "base64"
 require "json"
 
 module BigIP
@@ -34,7 +33,7 @@ module BigIP
       @status = fields.fetch("status")
       @headers = fields.fetch("headers").map { |key, value| [key.freeze, value.freeze].freeze }.freeze
       @body = case fields.fetch("encoding")
-              when "base64" then Base64.strict_decode64(fields.fetch("body"))
+              when "base64" then fields.fetch("body").unpack1("m0")
               when "text" then fields.fetch("body").b
               when "json" then JSON.generate(fields.fetch("body")).b
               else raise IOError, "unknown BIG-IP response encoding"

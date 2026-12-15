@@ -26,3 +26,8 @@ begin
 rescue BigIP::BindingError => e
   raise unless e.code == "invalid_request"
 end
+
+binary_response = BigIP::RestResponse.new(
+  "status" => 200, "headers" => [], "encoding" => "base64", "body" => "AP8="
+)
+raise "incorrect binary response" unless binary_response.body.bytes == [0, 255]
