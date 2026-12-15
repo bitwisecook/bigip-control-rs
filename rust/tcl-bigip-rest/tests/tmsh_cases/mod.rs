@@ -4,8 +4,10 @@
 use serde_json::json;
 use tcl_bigip_rest::{
     api::{Api, Class},
+    http::Request,
     lifecycle::{Kind, ObjectId, Observation},
     managed::{ReadDriver, ReadError, TmshDriver, TmshList, TmshTransport},
+    transport::{Authentication, Client, Error, Options, Transport},
 };
 
 use super::{Script, Step, answered};
@@ -108,6 +110,27 @@ fn rest_transport_requires_command_success_and_preserves_api_denials() {
         assert!(error.to_string().contains(diagnostic));
     }
     assert_eq!(script.0.borrow().len(), 0);
+}
+
+#[test]
+fn native_https_accepts_the_typed_read_but_still_blocks_a_raw_post() {
+    let mut client = Client::new(
+        "example.invalid:443",
+        Authentication::Anonymous,
+        &Options::default(),
+    )
+    .unwrap();
+    client.close().unwrap();
+    let raw = Request::post(BASH)
+        .body(request().to_string().into_bytes())
+        .unwrap();
+    assert!(matches!(client.send(raw), Err(Error::MutationDisabled)));
+
+    let driver = TmshDriver::new("writer".into(), Api::new(client));
+    let error = driver
+        .observe("writer", &id(), &json!({"destination":null}))
+        .unwrap_err();
+    assert!(error.to_string().contains("REST client is closed"));
 }
 
 #[test]

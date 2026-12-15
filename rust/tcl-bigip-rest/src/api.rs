@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 use ureq::http::header::{ACCEPT, CONTENT_RANGE, CONTENT_TYPE, HeaderMap, HeaderValue};
 use ureq::http::{Method, Request, Response};
 
+use crate::managed::TmshList;
 #[doc(hidden)]
 pub use crate::response::Evidence;
 pub use crate::response::{ApplianceError, AuthenticationIssue, Class, McpdCode};
@@ -57,6 +58,16 @@ impl Error {
 
 pub struct Api<T> {
     transport: T,
+}
+
+/// An HTTP POST constructed by the iControl REST driver for a read-only operation.
+pub struct ReadOnlyPost(Request<Vec<u8>>);
+
+impl ReadOnlyPost {
+    #[must_use]
+    pub fn into_request(self) -> Request<Vec<u8>> {
+        self.0
+    }
 }
 
 impl<T: Transport> Api<T> {
@@ -265,6 +276,15 @@ impl<T: Transport> Api<T> {
         accepts: impl FnOnce(&Value) -> bool,
     ) -> Result<Response<Value>, Error> {
         let response = self.request(method.clone(), path, payload, "application/json", headers)?;
+        Self::checked_json(method, path, response, accepts)
+    }
+
+    fn checked_json(
+        method: Method,
+        path: &str,
+        response: Response<Vec<u8>>,
+        accepts: impl FnOnce(&Value) -> bool,
+    ) -> Result<Response<Value>, Error> {
         let value = serde_json::from_slice::<Value>(response.body()).ok();
         if response.status().is_success()
             && let Some(value) = value.as_ref()
@@ -282,22 +302,47 @@ impl<T: Transport> Api<T> {
         .into())
     }
 
-    pub(crate) fn bash_command_result(&self, arguments: &str) -> Result<String, Error> {
-        let response = self.json(
-            Method::POST,
-            "/mgmt/tm/util/bash",
-            Some(&json!({"command": "run", "utilCmdArgs": arguments})),
-            HeaderMap::new(),
-            |value| {
-                value.get("kind").and_then(Value::as_str) == Some("tm:util:bash:runstate")
-                    && value.get("command").and_then(Value::as_str) == Some("run")
-                    && value.get("commandResult").is_some_and(Value::is_string)
-            },
-        )?;
-        response.body()["commandResult"]
+    /// Run one validated tmsh list command through iControl REST.
+    pub(crate) fn tmsh_list(&self, list: &TmshList<'_>) -> Result<String, Error> {
+        const PATH: &str = "/mgmt/tm/util/bash";
+        const TRAILER: &str = "__tcl_lsp_tmsh_status=";
+        let command = list.shell_command();
+        let arguments = format!(
+            "-c \"if {command} 2>&1; then printf '\\n{TRAILER}ok\\n'; else printf '\\n{TRAILER}failed\\n'; fi\""
+        );
+        let request = Request::post(PATH)
+            .header(ACCEPT, "application/json")
+            .header(CONTENT_TYPE, "application/json")
+            .body(
+                json!({"command": "run", "utilCmdArgs": arguments})
+                    .to_string()
+                    .into_bytes(),
+            )
+            .map_err(|error| transport::Error::Request(error.to_string()))?;
+        let response = self.exchange(&request, &mut false, |transport, request| {
+            transport.send_read_only_post(ReadOnlyPost(request))
+        })?;
+        let response = Self::checked_json(Method::POST, PATH, response, |value| {
+            value.get("kind").and_then(Value::as_str) == Some("tm:util:bash:runstate")
+                && value.get("command").and_then(Value::as_str) == Some("run")
+                && value.get("commandResult").is_some_and(Value::is_string)
+        })?;
+        let result = response.body()["commandResult"]
             .as_str()
-            .map(str::to_owned)
-            .ok_or_else(|| Error::Response("Bash command result is missing".into()))
+            .ok_or_else(|| Error::Response("Bash command result is missing".into()))?;
+        let (output, status) = result
+            .rsplit_once(&format!("\n{TRAILER}"))
+            .ok_or_else(|| Error::Response("tmsh command exit status is missing".into()))?;
+        match status.trim_end() {
+            "ok" => Ok(output.into()),
+            "failed" => {
+                let diagnostic = output.trim().chars().take(512).collect::<String>();
+                Err(Error::Response(format!("tmsh list failed: {diagnostic}")))
+            }
+            _ => Err(Error::Response(
+                "tmsh command status trailer is malformed".into(),
+            )),
+        }
     }
 
     /// Initiate a UCS save by name.
@@ -529,7 +574,7 @@ impl<T: Transport> Api<T> {
         let read = request.method() == Method::GET;
         let mut refreshed = false;
         for _ in 0..2 {
-            match self.exchange(&request, &mut refreshed) {
+            match self.exchange(&request, &mut refreshed, T::send) {
                 Err(transport::Error::Connect(_)) if read => {}
                 Ok(response) if read && !response.status().is_success() => {
                     let detail = serde_json::from_slice::<Value>(response.body()).ok();
@@ -550,15 +595,16 @@ impl<T: Transport> Api<T> {
                 result => return Ok(result?),
             }
         }
-        Ok(self.exchange(&request, &mut refreshed)?)
+        Ok(self.exchange(&request, &mut refreshed, T::send)?)
     }
 
     fn exchange(
         &self,
         request: &Request<Vec<u8>>,
         refreshed: &mut bool,
+        send: impl Fn(&T, Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error>,
     ) -> Result<Response<Vec<u8>>, transport::Error> {
-        let response = self.transport.send(request.clone())?;
+        let response = send(&self.transport, request.clone())?;
         if *refreshed || response.status().as_u16() != 401 {
             return Ok(response);
         }
@@ -573,7 +619,7 @@ impl<T: Transport> Api<T> {
             && self.transport.refresh_rejected_token()?
         {
             *refreshed = true;
-            return self.transport.send(request.clone());
+            return send(&self.transport, request.clone());
         }
         Ok(response)
     }

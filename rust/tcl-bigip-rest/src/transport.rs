@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Origin-bound HTTP transport for iControl REST.
+//! Origin-bound HTTPS transport for iControl REST.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -16,7 +16,7 @@ use ureq::http::{Method, Request, Response, Uri};
 use ureq::unversioned::resolver::DefaultResolver;
 use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector};
 
-use crate::response::ApplianceError;
+use crate::{api::ReadOnlyPost, response::ApplianceError};
 
 /// Raw origin-relative HTTP requests, with status, headers and body preserved.
 pub trait Transport {
@@ -25,6 +25,11 @@ pub trait Transport {
     /// # Errors
     /// Returns request-construction or transport failures.
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error>;
+
+    /// Send a POST that the protocol driver constructed for a read-only operation.
+    fn send_read_only_post(&self, request: ReadOnlyPost) -> Result<Response<Vec<u8>>, Error> {
+        self.send(request.into_request())
+    }
 
     /// Re-authenticate after an explicitly rejected session token.
     ///
@@ -326,6 +331,21 @@ impl Client {
             .map_err(|error| Error::Body(error.to_string()))?;
         Ok(Response::from_parts(parts, bytes))
     }
+
+    fn send_authenticated(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
+        let mut session = self.session.lock().map_err(|_| poisoned_session())?;
+        match &mut *session {
+            Session::Fixed(authentication) => self.exchange(
+                request,
+                authentication.as_ref().map(|(name, value)| (name, value)),
+            ),
+            Session::Managed(session) => {
+                let token = self.authenticate(session)?;
+                self.exchange(request, Some((&TOKEN_HEADER, &token)))
+            }
+            Session::Closed => Err(Error::Request("REST client is closed".into())),
+        }
+    }
 }
 
 const LOGIN: &str = "/mgmt/shared/authn/login";
@@ -391,18 +411,11 @@ impl Transport for Client {
         ) {
             return Err(Error::MutationDisabled);
         }
-        let mut session = self.session.lock().map_err(|_| poisoned_session())?;
-        match &mut *session {
-            Session::Fixed(authentication) => self.exchange(
-                request,
-                authentication.as_ref().map(|(name, value)| (name, value)),
-            ),
-            Session::Managed(session) => {
-                let token = self.authenticate(session)?;
-                self.exchange(request, Some((&TOKEN_HEADER, &token)))
-            }
-            Session::Closed => Err(Error::Request("REST client is closed".into())),
-        }
+        self.send_authenticated(request)
+    }
+
+    fn send_read_only_post(&self, request: ReadOnlyPost) -> Result<Response<Vec<u8>>, Error> {
+        self.send_authenticated(request.into_request())
     }
 }
 

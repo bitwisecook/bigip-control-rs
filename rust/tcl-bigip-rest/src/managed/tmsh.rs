@@ -1,16 +1,15 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod rest;
+
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use tcl_bigip::{parser::driver::parse_single_bigip_conf, value::ObjectPath};
 
 use crate::{
-    api::{self, Api},
-    appliance,
     archive::{MembersBlock, members_block, model_kind, project},
     lifecycle::{Kind, ObjectId, Observation},
-    transport::Transport,
 };
 
 use super::{ReadDriver, ReadError, projected};
@@ -57,40 +56,7 @@ pub trait TmshTransport {
     fn list(&self, request: &TmshList<'_>) -> Result<String, ReadError>;
 }
 
-impl<T: Transport> TmshTransport for Api<T> {
-    fn list(&self, request: &TmshList<'_>) -> Result<String, ReadError> {
-        const TRAILER: &str = "__tcl_lsp_tmsh_status=";
-        let command = request.shell_command();
-        let arguments = format!(
-            "-c \"if {command} 2>&1; then printf '\\n{TRAILER}ok\\n'; else printf '\\n{TRAILER}failed\\n'; fi\""
-        );
-        let result = self
-            .bash_command_result(&arguments)
-            .map_err(appliance::Error::from)?;
-        let unrecognised =
-            |message| ReadError::from(appliance::Error::from(api::Error::Response(message)));
-        let (output, status) = result
-            .rsplit_once(&format!("\n{TRAILER}"))
-            .ok_or_else(|| unrecognised("tmsh command exit status is missing".into()))?;
-        match status.trim_end() {
-            "ok" => Ok(output.into()),
-            "failed" => {
-                let diagnostic = output.trim().chars().take(512).collect::<String>();
-                Err(unrecognised(format!("tmsh list failed: {diagnostic}")))
-            }
-            _ => Err(unrecognised(
-                "tmsh command status trailer is malformed".into(),
-            )),
-        }
-    }
-}
-
-impl<T: Transport> TmshTransport for appliance::Appliance<T> {
-    fn list(&self, request: &TmshList<'_>) -> Result<String, ReadError> {
-        self.api().list(request)
-    }
-}
-
+/// Parse and project BIG-IP configuration returned by a tmsh transport.
 pub struct TmshDriver<T> {
     transport: T,
     writer: String,
