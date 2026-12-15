@@ -23,6 +23,7 @@
  * Use the application's JSON library to inspect the result or error.
  * For C++17, see the @ref cpp_binding.
  * See @ref c_endpoint_example, @ref c_archive_example and @ref c_tmsh_example for the native typed API.
+ * See @ref c_rest_example for HTTP inspection.
  */
 
 /**
@@ -80,4 +81,23 @@
  * bigip_read_state() to distinguish unknown fields from a confirmed value.
  *
  * @include c_tmsh.c
+ */
+
+/**
+ * @page c_rest_example Inspect iControl REST routes in C
+ *
+ * Extract the C/C++ SDK and save the complete program below as rest.c.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD to your connection
+ * settings. Use BIGIP_REST_PORT for a custom HTTPS port.
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude rest.c lib/libbigip-control.a -lpthread -ldl -lm -o rest
+ * ./rest /Common/checkout
+ * @endcode
+ *
+ * The example uses GET, HEAD and OPTIONS on the virtual-server collection
+ * and on one instance. Pass an unescaped, partition-qualified object name.
+ * Each response retains the HTTP status, repeated header entries and bytes.
+ *
+ * @include c_rest.c
  */

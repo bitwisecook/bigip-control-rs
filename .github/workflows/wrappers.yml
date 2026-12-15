@@ -67,6 +67,14 @@ jobs:
           for program in "$RUNNER_TEMP/c-tmsh" "$RUNNER_TEMP/cpp-tmsh"; do
             python scripts/dev/test_tmsh_fixture.py --check-topology-lines "$fixture" -- "$program" /Tenant/App/checkout
           done
+      - name: Check native C and C++ REST inspection
+        run: |
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/c_rest.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-rest"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I wrapper wrapper/examples/cpp_rest.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-rest"
+          for program in "$RUNNER_TEMP/c-rest" "$RUNNER_TEMP/cpp-rest"; do
+            python scripts/dev/test_rest_fixture.py --native -- "$program" /Tenant/Apps/checkout
+          done
       - name: Check JavaScript and TypeScript management
         env:
           BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge

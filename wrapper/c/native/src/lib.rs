@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 mod archive;
+mod rest;
 mod session;
 
 use std::ffi::{CStr, CString, c_char};

@@ -68,6 +68,15 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected fixture GET"})
 
+    def do_HEAD(self):
+        if self.headers.get("Authorization") != AUTHORIZATION:
+            self.send(HTTPStatus.UNAUTHORIZED)
+        elif self.path in {COLLECTION, INSTANCE}:
+            self.requests.append(("HEAD", self.path))
+            self.send(HTTPStatus.OK if self.path == COLLECTION else HTTPStatus.FORBIDDEN)
+        else:
+            self.send(HTTPStatus.BAD_REQUEST)
+
     def do_OPTIONS(self):
         if self.headers.get("Authorization") != AUTHORIZATION:
             self.send(HTTPStatus.UNAUTHORIZED)
@@ -81,8 +90,21 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def check_native_output(output):
+    lines = output.splitlines()
+    exchanges = [line for line in lines if line.startswith((b"GET ", b"HEAD ", b"OPTIONS "))]
+    bodies = tuple(json.dumps(value).encode() for value in ({"items": [VIRTUAL]}, VIRTUAL))
+    expected = [f"GET 200 {len(body)}".encode() for body in bodies]
+    expected += [b"HEAD 200 0", b"HEAD 403 0", b"OPTIONS 204 0", b"OPTIONS 204 0"]
+    cookies = [line for line in lines if line.lower().startswith(b"set-cookie:")]
+    if (exchanges != expected or cookies != [b"set-cookie: a=1", b"set-cookie: b=2"]
+            or not all(body in lines for body in bodies)):
+        raise SystemExit(f"unexpected native REST output: {output!r}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native", action="store_true", help="check the native example output including HEAD")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -104,11 +126,18 @@ def main():
             thread.start()
             try:
                 env = dict(os.environ, BIGIP_REST_FIXTURE_PORT=str(server.server_port))
-                subprocess.run(command, env=env, check=True, timeout=180)
+                if args.native:
+                    env.update(BIGIP_HOST="127.0.0.1", BIGIP_USERNAME="reader", BIGIP_PASSWORD="fixture",
+                               BIGIP_REST_PORT=str(server.server_port), BIGIP_REST_TEST_INSECURE="1")
+                output = subprocess.run(command, env=env, check=True, timeout=180,
+                                        stdout=subprocess.PIPE if args.native else None)
+                if args.native:
+                    check_native_output(output.stdout)
             finally:
                 server.shutdown()
                 thread.join()
-    expected = {(verb, path) for verb in ("GET", "OPTIONS") for path in (COLLECTION, INSTANCE)}
+    verbs = ("GET", "OPTIONS", "HEAD") if args.native else ("GET", "OPTIONS")
+    expected = {(verb, path) for verb in verbs for path in (COLLECTION, INSTANCE)}
     if set(requests) != expected or len(requests) != len(expected):
         raise SystemExit(f"unexpected fixture exchange: {requests}")
 

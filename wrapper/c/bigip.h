@@ -120,6 +120,77 @@ typedef struct {
  */
 const bigip_session *bigip_session_open_ssh(const bigip_ssh_options *options, char **error);
 
+/** HTTPS connection options. Host, username and password are UTF-8. */
+typedef struct {
+    const char *host; /**< Management address or hostname. */
+    const char *username; /**< HTTPS account. */
+    const char *password; /**< HTTPS password. */
+    uint16_t port; /**< Zero selects 443. */
+    bool insecure; /**< Explicitly disable certificate verification. */
+} bigip_rest_options;
+
+/** Open a read-only iControl REST session and establish the device identity. */
+const bigip_session *bigip_session_open_rest(const bigip_rest_options *options, char **error);
+
+/** Read-only inspection methods. */
+typedef uint32_t bigip_rest_method;
+enum { BIGIP_REST_GET = 1, BIGIP_REST_HEAD, BIGIP_REST_OPTIONS };
+
+/** A UTF-8 query parameter. */
+typedef struct {
+    const char *name; /**< Query key. */
+    const char *value; /**< Unescaped query value. */
+} bigip_rest_query;
+
+/** A v21 catalogue request. A zero count permits a NULL array. */
+typedef struct {
+    const char *route; /**< Catalogue template. */
+    const char *const *parameters; /**< Unescaped template parameters in path order. */
+    size_t parameter_count; /**< Number of template parameters. */
+    const bigip_rest_query *query; /**< Query pairs in request order. */
+    size_t query_count; /**< Number of query pairs. */
+    bigip_rest_method method; /**< One of the BIGIP_REST_* inspection methods. */
+} bigip_rest_request;
+
+/** Borrowed response bytes. Empty buffers have length zero. */
+typedef struct {
+    const uint8_t *data; /**< Data pointer, NULL for an empty buffer. */
+    size_t length; /**< Number of bytes. */
+} bigip_bytes;
+
+/** A borrowed native HTTP header entry. */
+typedef struct {
+    bigip_bytes name; /**< Header name. */
+    bigip_bytes value; /**< Header value. */
+} bigip_rest_header;
+
+/** Owned response from a catalogue request. */
+typedef struct bigip_rest_response bigip_rest_response;
+
+/**
+ * Inspect a catalogued REST route. HTTP error statuses return a response.
+ * A local, transport or peer-identity failure returns NULL and supplies an
+ * optional message released with bigip_parse_error_free().
+ * See @ref c_rest_example for a complete program.
+ */
+const bigip_rest_response *bigip_session_inspect_rest(
+    const bigip_session *session, const bigip_rest_request *request, char **error);
+
+/** Release an owned HTTP response. NULL is accepted. */
+void bigip_rest_response_free(const bigip_rest_response *response);
+
+/** Return the native HTTP status, or zero for NULL. */
+uint16_t bigip_rest_response_status(const bigip_rest_response *response);
+
+/** Borrow the original response bytes until the response is released. */
+bigip_bytes bigip_rest_response_body(const bigip_rest_response *response);
+
+/** Return the number of HTTP header entries, including repeats. */
+size_t bigip_rest_response_header_count(const bigip_rest_response *response);
+
+/** Borrow one header entry. Returns false if the index or output is invalid. */
+bool bigip_rest_response_header(const bigip_rest_response *response, size_t index, bigip_rest_header *header);
+
 /** Release a session. Existing read results retain their values. NULL is accepted. */
 void bigip_session_free(const bigip_session *session);
 

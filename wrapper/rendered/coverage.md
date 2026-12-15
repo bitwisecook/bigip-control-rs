@@ -32,7 +32,7 @@ level you need before using an endpoint in an estate plan.
 
 | Driver | Native surface | Managed coverage |
 | --- | --- | --- |
-| iControl REST | V21 catalogue with GET, HEAD and OPTIONS inspection | General reads with an explicit decoder for object, collection, document or statistics results. Managed observation covers rule source, virtual destination, pool links and rule attachments, pool monitor policy, and TCP monitor interval and timeout. The new REST projections have scripted response tests. |
+| iControl REST | V21 catalogue with GET, HEAD and OPTIONS inspection | General reads with an explicit decoder for object, collection, document or statistics results. Managed observation covers rule source, virtual destination, pool links and rule attachments, pool monitor policy, and TCP monitor interval and timeout. The REST projections have scripted response tests. C and C++ preserve status, repeated headers and bytes in loopback HTTPS tests. |
 | tmsh | `list ltm rule`, `list ltm pool`, `list ltm virtual` and `list ltm monitor tcp` through SSH | Rule source, virtual destination, pool links and rule attachments, pool members and monitor policy, and TCP monitor fields where the returned configuration can establish them. Rust, Python, Go, Tcl, C, C++, Java, Ruby, JavaScript and TypeScript exercise all four commands over loopback SSH. |
 | SCF, UCS and QKView | Configuration sources extracted from a snapshot | The same managed projection contract for supported objects. A missing object or field may be unknown when snapshot coverage is incomplete. |
 

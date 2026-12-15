@@ -23,8 +23,8 @@ pub struct SshOptions {
 }
 
 pub struct Session {
-    reader: ReadSession,
-    authority: String,
+    pub(super) reader: ReadSession,
+    pub(super) authority: String,
 }
 
 /// # Safety

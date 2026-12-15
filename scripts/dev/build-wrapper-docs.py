@@ -54,8 +54,8 @@ MANUALS = {
 }
 EXAMPLE_FILES = {
     "java": ("wrapper/examples/BigipArchive.java", "wrapper/examples/BigipTmsh.java", "wrapper/examples/archive-objects.scf"),
-    "c": ("wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/archive-objects.scf"),
-    "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/cpp_tmsh.cpp", "wrapper/examples/archive-objects.scf"),
+    "c": ("wrapper/examples/c_archive.c", "wrapper/examples/c_tmsh.c", "wrapper/examples/c_rest.c", "wrapper/examples/archive-objects.scf"),
+    "cpp": ("wrapper/examples/cpp_archive.cpp", "wrapper/examples/cpp_tmsh.cpp", "wrapper/examples/cpp_rest.cpp", "wrapper/examples/archive-objects.scf"),
     "rust": ("rust/tcl-bigip-rest/examples/route_catalogue.rs",
              "rust/tcl-bigip-rest/examples/destination.rs", "rust/tcl-bigip-rest/examples/layers.rs",
              "rust/tcl-bigip-rest/examples/archive_topology.rs", "rust/tcl-bigip-rest/examples/tmsh_topology.rs",

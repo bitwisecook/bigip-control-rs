@@ -22,6 +22,7 @@
  *
  * Run doxygen c/Doxyfile from the binding directory to generate this manual.
  * See @ref cpp_endpoint_example, @ref cpp_archive_example and @ref cpp_tmsh_example for the native typed API.
+ * See @ref cpp_rest_example for HTTP inspection.
  */
 
 /**
@@ -79,4 +80,23 @@
  * Use bigip::ObjectRead::state() to inspect availability.
  *
  * @include cpp_tmsh.cpp
+ */
+
+/**
+ * @page cpp_rest_example Inspect iControl REST routes in C++
+ *
+ * Extract the C/C++ SDK and save the complete program below as rest.cpp.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD to your connection
+ * settings. Use BIGIP_REST_PORT for a custom HTTPS port.
+ *
+ * @code{.sh}
+ * c++ -std=c++17 -Iinclude rest.cpp lib/libbigip-control.a -lpthread -ldl -lm -o rest
+ * ./rest /Common/checkout
+ * @endcode
+ *
+ * The example uses GET, HEAD and OPTIONS on the virtual-server collection
+ * and on one instance. Pass an unescaped, partition-qualified object name.
+ * Each response retains the HTTP status, repeated header entries and bytes.
+ *
+ * @include cpp_rest.cpp
  */

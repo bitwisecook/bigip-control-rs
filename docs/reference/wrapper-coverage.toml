@@ -941,3 +941,35 @@ family = "tmsh"
 reason = "The browser package has no remote tmsh carrier."
 manual = "wasm-api/index.html#driver-availability"
 test = "wrapper/wasm/test/archive.mjs"
+
+[[proof]]
+language = "c"
+items = ["rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip_session_inspect_rest (GET)"
+manual = "c-family-api/c_rest_example.html"
+example = "wrapper/examples/c_rest.c"
+test = "scripts/dev/test_rest_fixture.py"
+
+[[proof]]
+language = "c"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip_session_inspect_rest (OPTIONS)"
+manual = "c-family-api/c_rest_example.html"
+example = "wrapper/examples/c_rest.c"
+test = "scripts/dev/test_rest_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:GET /mgmt/tm/ltm/virtual", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip::ReadSession::inspect (GET)"
+manual = "c-family-api/cpp_rest_example.html"
+example = "wrapper/examples/cpp_rest.cpp"
+test = "scripts/dev/test_rest_fixture.py"
+
+[[proof]]
+language = "cpp"
+items = ["rest:OPTIONS /mgmt/tm/ltm/virtual", "rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
+symbol = "bigip::ReadSession::inspect (OPTIONS)"
+manual = "c-family-api/cpp_rest_example.html"
+example = "wrapper/examples/cpp_rest.cpp"
+test = "scripts/dev/test_rest_fixture.py"

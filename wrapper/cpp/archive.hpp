@@ -203,7 +203,59 @@ struct SshOptions {
 /** Owned managed read shared by archive and session drivers. */
 using ObjectRead = ArchiveRead;
 
-/** An owning read-only tmsh session. See @ref cpp_tmsh_example. */
+/** HTTPS connection settings. */
+struct RestOptions {
+    std::string_view host; /**< Management address or hostname. */
+    std::string_view username; /**< HTTPS account. */
+    std::string_view password; /**< HTTPS password. */
+    std::uint16_t port = 443; /**< HTTPS port. Zero also selects 443. */
+    bool insecure = false; /**< Explicitly disable certificate verification. */
+};
+
+/** HTTP methods available for inspecting catalogue routes. */
+enum class RestMethod : std::uint32_t {
+    get = BIGIP_REST_GET, head = BIGIP_REST_HEAD, options = BIGIP_REST_OPTIONS
+};
+
+/** Native status, header entries and bytes retained after the session closes. */
+class RestResponse {
+public:
+    /** Return the HTTP status code. */
+    std::uint16_t status() const { return bigip_rest_response_status(response_.get()); }
+
+    /** Return the body in a byte vector. */
+    std::vector<std::uint8_t> body() const {
+        const auto bytes = bigip_rest_response_body(response_.get());
+        if (!bytes.length) return {};
+        return {bytes.data, bytes.data + bytes.length};
+    }
+
+    /** Return every header entry, including repeats. */
+    std::vector<std::pair<std::string, std::string>> headers() const {
+        std::vector<std::pair<std::string, std::string>> entries;
+        const auto count = bigip_rest_response_header_count(response_.get());
+        entries.reserve(count);
+        for (std::size_t i = 0; i < count; ++i) {
+            bigip_rest_header header{};
+            if (bigip_rest_response_header(response_.get(), i, &header)) {
+                entries.emplace_back(text(header.name), text(header.value));
+            }
+        }
+        return entries;
+    }
+
+private:
+    friend class ReadSession;
+    std::unique_ptr<const bigip_rest_response, decltype(&bigip_rest_response_free)> response_;
+
+    explicit RestResponse(const bigip_rest_response *response) : response_(response, bigip_rest_response_free) {}
+
+    static std::string text(bigip_bytes bytes) {
+        return bytes.length ? std::string(reinterpret_cast<const char *>(bytes.data), bytes.length) : std::string{};
+    }
+};
+
+/** An owning read-only session. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
 public:
     /** Bind SSH settings. The connection opens when an object is read. */
@@ -217,6 +269,40 @@ public:
         session_.reset(bigip_session_open_ssh(&native, &message));
         const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
         if (!session_) throw std::runtime_error(error ? error.get() : "Cannot bind BIG-IP SSH session");
+    }
+
+    /** Open an HTTPS session and establish the device identity. */
+    explicit ReadSession(const RestOptions &options) {
+        const auto host = detail::managed_string(options.host);
+        const auto username = detail::managed_string(options.username);
+        const auto password = detail::managed_string(options.password);
+        const bigip_rest_options native{host.c_str(), username.c_str(), password.c_str(), options.port, options.insecure};
+        char *message = nullptr;
+        session_.reset(bigip_session_open_rest(&native, &message));
+        const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+        if (!session_) throw std::runtime_error(error ? error.get() : "Cannot open BIG-IP REST session");
+    }
+
+    /** Inspect a v21 route with unescaped template parameters and query pairs. */
+    RestResponse inspect(RestMethod method, std::string_view route,
+        std::initializer_list<std::string_view> parameters = {},
+        std::initializer_list<std::pair<std::string_view, std::string_view>> query = {}) const {
+        const auto path = detail::managed_string(route);
+        std::vector<std::string> arguments;
+        for (const auto param : parameters) arguments.push_back(detail::managed_string(param));
+        std::vector<const char *> pointers;
+        for (const auto &argument : arguments) pointers.push_back(argument.c_str());
+        std::vector<std::pair<std::string, std::string>> pairs;
+        for (const auto &[name, value] : query) pairs.emplace_back(detail::managed_string(name), detail::managed_string(value));
+        std::vector<bigip_rest_query> request_query;
+        for (const auto &[name, value] : pairs) request_query.push_back({name.c_str(), value.c_str()});
+        const bigip_rest_request request{path.c_str(), pointers.data(), pointers.size(),
+            request_query.data(), request_query.size(), static_cast<std::uint32_t>(method)};
+        char *message = nullptr;
+        const auto *response = bigip_session_inspect_rest(session_.get(), &request, &message);
+        const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
+        if (!response) throw std::runtime_error(error ? error.get() : "Cannot inspect BIG-IP REST route");
+        return RestResponse(response);
     }
 
     /** Read managed fields of a qualified object. Results can outlive the session. */
