@@ -11,8 +11,8 @@ export class BindingError extends Error {
   /**
    * @param {string} code Machine-readable rejection code.
    * @param {string} message Reason for the rejection.
-   * @param {DeclaredFailure|{secret: {reason: string, delivery: string}}|null} [detail] Fields of the error. Only
-   * `secret_write` and the operations on declared applications give them.
+   * @param {DeclaredFailure|{secret: {reason: string, delivery: string}}|{tmsh: {delivery: string}}|null} [detail] Fields of the
+   * error. Only `secret_write`, `tmsh_change` and the operations on declared applications give them.
    * @param {object} [options] Options of `Error`, such as `cause`.
    */
   constructor(code, message, detail = null, options) {
@@ -23,8 +23,9 @@ export class BindingError extends Error {
      */
     this.code = code;
     /**
-     * Fields of the error, or null. Only `secret_write` and the operations on declared applications give them.
-     * @type {DeclaredFailure|{secret: {reason: string, delivery: string}}|null}
+     * Fields of the error, or null. Only `secret_write`, `tmsh_change` and the operations on declared
+     * applications give them.
+     * @type {DeclaredFailure|{secret: {reason: string, delivery: string}}|{tmsh: {delivery: string}}|null}
      */
     this.detail = detail;
   }

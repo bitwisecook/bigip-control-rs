@@ -333,6 +333,23 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
         }
     }
 
+    /**
+     * Reads any tmsh component: its configuration, its state or its manual page. The session can use SSH,
+     * iControl REST or your own driver.
+     *
+     * {@snippet file="BigipTmshChange.java"}
+     *
+     * @param query what to read
+     * @return the output
+     * @throws IOException if the query is not valid or tmsh refuses it
+     * @throws IllegalStateException if the session is closed
+     */
+    public Tmsh.Output tmsh(Tmsh.Query query) throws IOException {
+        synchronized (handle) {
+            return query.run(pointer(), false);
+        }
+    }
+
     /** HTTP method for a route. Only methods that read are available. */
     public enum RestMethod {
         /** Reads the headers and the body. */ GET(1),

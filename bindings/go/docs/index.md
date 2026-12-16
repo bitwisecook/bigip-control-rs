@@ -245,6 +245,27 @@ for a failure, use `errors.As` with a `*SecretError`.
 
 [Go API reference](../../../go-api/SecretResolver.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
+## Use any tmsh component
+
+The example reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
+From `bindings/go/examples`, run `go run ./tmsh-change /Common/web "Web service"`.
+
+<!-- example: source bindings/go/examples/tmsh-change/main.go -->
+
+- **Only the role of the account limits a change**, and nothing is saved until you run
+  `save` with the component `sys config`.
+- `TmshArguments` is a list or a group of settings, and a `TmshWord` is one name, option or
+  value. `TmshWords` makes arguments that are all words.
+- `Transaction` sends commands together or not at all, `Merge` sends configuration text such
+  as an iRule, and `Edit` gives the text of one object to your function.
+- To find how far a change came, use `errors.As` with a `*TmshError`, and read its
+  `Delivery`. The cause can be a `*SecretError`.
+- A `SecretToken` can be an argument. Only SSH accepts it.
+
+[Go API reference](../../../go-api/Adaptor.html#TmshWriter) · [Rules and limits](../../protocol/docs/tmsh.md)
+
 ## Write a driver in Go
 
 To send iControl REST requests with your own HTTP client, give an `http.RoundTripper` to

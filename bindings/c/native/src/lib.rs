@@ -17,4 +17,5 @@ mod resolver;
 mod rest;
 mod secrets;
 mod session;
+mod tmsh;
 mod writer;

@@ -13,6 +13,9 @@
  * a session has a {@link io.github.bitwisecook.bigip.SecretResolver}, and
  * {@link io.github.bitwisecook.bigip.ReadSession#writeSecret} sends the value to a device.
  *
+ * <p>{@link io.github.bitwisecook.bigip.ReadSession#tmsh} reads any component of tmsh, and
+ * {@link io.github.bitwisecook.bigip.TmshWriter} changes a device through it.
+ *
  * <p>{@link io.github.bitwisecook.bigip.Client} sends requests of the binding protocol
  * to the bigip-control-bridge program.
  *

@@ -64,6 +64,8 @@ and the errors of each operation.
 | [declared_rehearse](protocol/docs/declared.md#rehearse-a-change) | Run a declared change on a device in memory. |
 | [estate_secrets](protocol/docs/secrets.md) | List the secrets that each agent must supply, and find the source of each one. |
 | [secret_write](protocol/docs/secrets.md) | Write a secret to one field, and make sure that the device encrypted it. |
+| [tmsh_read](protocol/docs/tmsh.md#read-a-component) | Read any component of tmsh. |
+| [tmsh_change](protocol/docs/tmsh.md#change-a-device) | Change a device with any verb of tmsh. |
 | [profile_timing_sample](protocol/docs/profile-timing.md#sample-connected-timing) | Read event timing, and make sure that the device is the correct one. |
 
 Examples of input are the [estate fixture](../fixtures/estate/checkout-estate.json)

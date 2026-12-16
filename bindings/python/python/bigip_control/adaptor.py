@@ -20,7 +20,7 @@ from .rest import RestClient
 from .secrets import SecretState, SecretToken, _encode, resolve
 
 if TYPE_CHECKING:
-    from . import declared
+    from . import declared, tmsh
     from .connections import ConnectionSample
     from .declared import Applications, ApplicationRead, Applied, Check
     from .objects import View
@@ -177,6 +177,19 @@ class Adaptor:
         data = json.loads(response)
         data["state"] = ObservationState(data["state"])
         return Observation(**data)
+
+    def tmsh(self, query: tmsh.Query) -> tmsh.Output:
+        """Read any component of tmsh: its configuration, its state or its manual page.
+
+        The driver can use SSH, iControl REST or your own :class:`.drivers.RestDriver`. This
+        opens a new connection. To change the device, use a :class:`.tmsh.Writer`.
+
+        Raises TypeError if the driver reads an archive, and :class:`DriverError` if the query
+        is not valid or tmsh refuses it.
+        """
+        from .tmsh import read
+
+        return read(self._driver, query)
 
     def write_secret(self, kind: str, path: str, field: str, token: SecretToken) -> SecretState:
         """Write a secret to one field of an object that exists.

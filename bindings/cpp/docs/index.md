@@ -149,6 +149,26 @@ nested in it.
 
 [C++ write reference](../../../c-family-api/cpp_write_secret_example.html) · [C++ agent reference](../../../c-family-api/cpp_secrets_example.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
+## Use any tmsh component
+
+The example reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
+Compile the example and run `./tmsh_change /Common/web "Web service"`.
+
+<!-- example: source bindings/cpp/examples/tmsh_change.cpp -->
+
+- **Only the role of the account limits a change**, and nothing is saved until you run
+  `save` with the component `sys config`.
+- A `bigip::ReadSession` can only read. A `bigip::TmshWriter` can also read, with `read`.
+- `transaction` sends commands together or not at all, `merge` sends configuration text such
+  as an iRule, and `edit` gives the text of one object to your function.
+- A list in the arguments is a list or a group of settings. A `bigip::SecretToken` is the
+  place for a secret, and only SSH accepts it.
+- A `bigip::TmshError` has the `delivery`, which tells how far the change came.
+
+[C++ reference](../../../c-family-api/cpp_tmsh_change_example.html) · [Rules and limits](../../protocol/docs/tmsh.md)
+
 ## Write a driver in C++
 
 To send iControl REST requests with your own HTTP client, make a subclass of

@@ -1492,6 +1492,221 @@ bigip_secret_state bigip_write_secret(const bigip_writer *writer, const bigip_se
                                       const bigip_secret_token *token, bigip_secret_reason *reason, char **error);
 
 /**
+ * Kind of an argument. An argument in a block is between a BIGIP_TMSH_BEGIN and a
+ * BIGIP_TMSH_END, which tmsh writes as braces.
+ */
+typedef uint32_t bigip_tmsh_argument_kind;
+enum { BIGIP_TMSH_WORD = 1, BIGIP_TMSH_BEGIN, BIGIP_TMSH_END, BIGIP_TMSH_SECRET };
+
+/**
+ * One part of a tmsh request after the component and the name. The library puts the necessary
+ * quotes around a word, so a word is always one value, also if it contains a space or a brace.
+ */
+typedef struct {
+    bigip_tmsh_argument_kind kind; /**< Kind of the argument. */
+    const char *word; /**< Name, option or value, for BIGIP_TMSH_WORD. */
+    const bigip_secret_token *token; /**< Secret after an option such as `password`, for BIGIP_TMSH_SECRET. */
+} bigip_tmsh_argument;
+
+/** What a query reads: the configuration, the state or the manual page of a component. */
+typedef uint32_t bigip_tmsh_action;
+enum { BIGIP_TMSH_LIST = 1, BIGIP_TMSH_SHOW, BIGIP_TMSH_HELP };
+
+/**
+ * Read of one tmsh component. Without a name and a pattern, it reads the objects in all folders.
+ * If `name` has `*`, `?`, `[` or `]`, the library refuses it. Use `pattern` for that.
+ */
+typedef struct {
+    bigip_tmsh_action action; /**< What to read. */
+    const char *component; /**< Component such as `ltm pool`, a module such as `ltm`, or `/` for all modules. */
+    const char *folder; /**< Full path of the folder to read, with the folders below it. NULL means all folders. */
+    const char *name; /**< Name or full path of one object, or NULL. */
+    const char *pattern; /**< Pattern for names, such as `/Common/web*`, or NULL. */
+    const bigip_tmsh_argument *arguments; /**< Arguments, such as a property, or NULL if the count is zero. */
+    size_t argument_count; /**< Number of arguments. */
+    bool without_defaults; /**< Leave out each setting that has its default value. */
+} bigip_tmsh_query;
+
+/** Verb that changes a device. The device decides if a component accepts it. */
+typedef uint32_t bigip_tmsh_verb;
+enum { BIGIP_TMSH_CP = 1, BIGIP_TMSH_CREATE, BIGIP_TMSH_DELETE, BIGIP_TMSH_GENERATE, BIGIP_TMSH_INSTALL,
+       BIGIP_TMSH_LOAD, BIGIP_TMSH_MODIFY, BIGIP_TMSH_MV, BIGIP_TMSH_PUBLISH, BIGIP_TMSH_RESET_STATS,
+       BIGIP_TMSH_RESTART, BIGIP_TMSH_REVOKE, BIGIP_TMSH_RUN, BIGIP_TMSH_SAVE, BIGIP_TMSH_SEND_MAIL,
+       BIGIP_TMSH_START, BIGIP_TMSH_STOP, BIGIP_TMSH_UNINSTALL,
+       BIGIP_TMSH_REBOOT, /**< Restarts the device. It has no component. */
+       BIGIP_TMSH_SHUTDOWN, /**< Stops the device. It has no component. */
+       BIGIP_TMSH_SAVE_TO_FILE /**< Writes the output of `query` to `file` on the device. It has no component. */ };
+
+/** One tmsh command that can change a device. Set the members that a verb does not use to NULL. */
+typedef struct {
+    bigip_tmsh_verb verb; /**< Verb. */
+    const char *component; /**< Component, such as `ltm pool`. */
+    const char *name; /**< Name or full path of one object, or NULL. */
+    const char *pattern; /**< Pattern for the names of **all** the objects to change, or NULL. */
+    const bigip_tmsh_argument *arguments; /**< Arguments, or NULL if the count is zero. */
+    size_t argument_count; /**< Number of arguments. */
+    const bigip_tmsh_query *query; /**< Read for BIGIP_TMSH_SAVE_TO_FILE. */
+    const char *file; /**< Name of a new file in `/shared`, for BIGIP_TMSH_SAVE_TO_FILE. */
+} bigip_tmsh_command;
+
+/** Output of tmsh. */
+typedef struct bigip_tmsh_output bigip_tmsh_output;
+
+/** Parts of an output. */
+typedef struct {
+    bigip_bytes text; /**< Text as tmsh wrote it. After a query, it has no warnings. */
+    size_t warning_count; /**< Number of warnings, for example that a component is deprecated. */
+    size_t option_count; /**< Number of options that the library added and the component accepted. */
+    size_t entry_count; /**< Number of objects. */
+    bool has_entries; /**< False if the text is a table or other text, and not a list of objects. */
+} bigip_tmsh_output_view;
+
+/** One object in an output. */
+typedef struct {
+    bigip_bytes header; /**< Text before the brace, such as `ltm pool web`. */
+    bigip_bytes name; /**< Name with its folder. It is empty if the object has no name. */
+    bigip_bytes body; /**< Text in the braces. For an iRule, this is its source. */
+    size_t setting_count; /**< Number of settings in the body. The source of an iRule has no settings. */
+} bigip_tmsh_entry;
+
+/** One setting of an object, as tmsh writes it. */
+typedef struct {
+    bigip_bytes name; /**< Name of the setting. */
+    bigip_bytes value; /**< Value. A list or a group has its braces. */
+} bigip_tmsh_setting;
+
+/**
+ * Reads any tmsh component: its configuration, its state or its manual page. The session can use
+ * SSH, iControl REST or your own driver. An archive has no tmsh.
+ * See the @ref c_tmsh_change_example "C tmsh example".
+ * @param session Open session.
+ * @param query What to read. It cannot have a secret.
+ * @param error Optional output for a message.
+ * @return Output to free with bigip_tmsh_output_free(), or NULL.
+ */
+const bigip_tmsh_output *bigip_session_tmsh(const bigip_session *session, const bigip_tmsh_query *query,
+                                            char **error);
+/**
+ * Reads through a connection that can also change the device. See bigip_session_tmsh().
+ * @param writer Connection.
+ * @param query What to read.
+ * @param error Optional output for a message.
+ * @return Output to free with bigip_tmsh_output_free(), or NULL.
+ */
+const bigip_tmsh_output *bigip_writer_tmsh(const bigip_writer *writer, const bigip_tmsh_query *query,
+                                           char **error);
+/** Frees an output. NULL is safe. */
+void bigip_tmsh_output_free(const bigip_tmsh_output *output);
+/** Copies the text and the counts of an output. */
+bool bigip_tmsh_output_info(const bigip_tmsh_output *output, bigip_tmsh_output_view *view);
+/** Copies one warning. */
+bool bigip_tmsh_output_warning(const bigip_tmsh_output *output, size_t index, bigip_bytes *warning);
+/** Copies one option that the library added. Without `raw`, tmsh can round a number. */
+bool bigip_tmsh_output_option(const bigip_tmsh_output *output, size_t index, bigip_bytes *option);
+/** Copies one object. */
+bool bigip_tmsh_output_entry(const bigip_tmsh_output *output, size_t index, bigip_tmsh_entry *entry);
+/** Copies one setting of the object at index `entry`. */
+bool bigip_tmsh_output_setting(const bigip_tmsh_output *output, size_t entry, size_t index,
+                               bigip_tmsh_setting *setting);
+
+/**
+ * How far a change came: zero after a success, BIGIP_DELIVERY_NOT_SENT, BIGIP_DELIVERY_ANSWERED if
+ * the device refused it, or BIGIP_DELIVERY_MAYBE_DELIVERED if the result is not known. Then read
+ * the objects before you send another change.
+ */
+typedef uint32_t bigip_tmsh_delivery;
+
+/** What the device does with a transaction or a configuration: find the errors, or make all the changes. */
+typedef uint32_t bigip_tmsh_mode;
+enum { BIGIP_TMSH_VALIDATE = 1, BIGIP_TMSH_APPLY };
+
+/**
+ * Runs one tmsh command one time. It does not read the objects before or after, and it does not
+ * save the configuration. To save it, run BIGIP_TMSH_SAVE with the component `sys config`.
+ *
+ * Only SSH permits a command with a secret, because iControl REST would show the value in the
+ * process list of the device. The resolver of the writer gives the value of a token.
+ * @param writer Connection.
+ * @param command Command to run.
+ * @param limit_seconds Longest time for the command, or zero for 30 seconds. Over iControl REST, a
+ *     request also has the limit of its connection.
+ * @param delivery Optional output that tells how far the change came.
+ * @param error Optional output for a message.
+ * @return Output to free with bigip_tmsh_output_free(), which has only text, or NULL.
+ */
+const bigip_tmsh_output *bigip_tmsh_run(const bigip_writer *writer, const bigip_tmsh_command *command,
+                                        double limit_seconds, bigip_tmsh_delivery *delivery, char **error);
+/**
+ * Runs commands in one transaction. Each one must create, modify or delete one object. If the
+ * device refuses the transaction, nothing changed.
+ * @param writer Connection.
+ * @param commands Array with one command or more.
+ * @param count Number of commands.
+ * @param mode Only find the errors, or make the changes.
+ * @param limit_seconds Longest time, or zero for 30 seconds.
+ * @param delivery Optional output that tells how far the change came.
+ * @param error Optional output for a message.
+ * @return True if the device accepted the transaction.
+ */
+bool bigip_tmsh_transaction(const bigip_writer *writer, const bigip_tmsh_command *commands, size_t count,
+                            bigip_tmsh_mode mode, double limit_seconds, bigip_tmsh_delivery *delivery,
+                            char **error);
+/**
+ * Merges configuration text, such as the stanzas of an SCF, into the running configuration. This is
+ * the way to send an iRule. To change the text of one object, use bigip_tmsh_edit().
+ *
+ * Over iControl REST, and for an account whose login shell is tmsh, the text is also in the process
+ * list of the device for a short time. Do not send a secret there.
+ * @param writer Connection.
+ * @param configuration UTF-8 text.
+ * @param mode Only find the errors, or make the changes.
+ * @param limit_seconds Longest time, or zero for 30 seconds.
+ * @param delivery Optional output that tells how far the change came.
+ * @param error Optional output for a message.
+ * @return True if the device accepted the text.
+ */
+bool bigip_tmsh_merge(const bigip_writer *writer, bigip_bytes configuration, bigip_tmsh_mode mode,
+                      double limit_seconds, bigip_tmsh_delivery *delivery, char **error);
+
+/** Place for the new text of an object. It is valid only during the call of the edit function. */
+typedef struct bigip_tmsh_new_text bigip_tmsh_new_text;
+
+/** Copies the new text, which is UTF-8. Returns false if an argument is not correct. */
+bool bigip_tmsh_new_text_set(bigip_tmsh_new_text *result, const void *data, size_t length);
+
+/**
+ * Changes the text of one object. There are three answers:
+ *
+ * - Change the object: give the full new text to bigip_tmsh_new_text_set(), and return true.
+ * - Change nothing: return true, and set no text.
+ * - Stop with an error: return false.
+ *
+ * The text is valid only during the call. A C++ exception or longjmp() must not leave the function.
+ */
+typedef bool (*bigip_tmsh_edit_function)(void *context, bigip_bytes text, bigip_tmsh_new_text *result);
+
+/**
+ * Changes the text of one object, as the `edit` command of tmsh does. It reads the object without
+ * the default values, calls your function one time, and merges the new text. If the text is the
+ * same, it sends nothing. A merge does not remove a member of a list. Another user can change the
+ * object between the read and the merge. The rule of bigip_tmsh_merge() for a secret applies.
+ * @param writer Connection.
+ * @param component Component, such as `ltm pool`.
+ * @param name Name of one object.
+ * @param mode Only find the errors, or make the changes.
+ * @param function Function that gives the new text.
+ * @param context Pointer for the function.
+ * @param limit_seconds Longest time for the merge, or zero for 30 seconds.
+ * @param changed Optional output: true if the library sent a new text and the device accepted it.
+ * @param delivery Optional output that tells how far the change came.
+ * @param error Optional output for a message.
+ * @return True after a success, also if there was nothing to change.
+ */
+bool bigip_tmsh_edit(const bigip_writer *writer, const char *component, const char *name, bigip_tmsh_mode mode,
+                     bigip_tmsh_edit_function function, void *context, double limit_seconds, bool *changed,
+                     bigip_tmsh_delivery *delivery, char **error);
+
+/**
  * Says where an agent gets each secret, and which application can use it. You maintain the map
  * on the agent. It has no secret value.
  */

@@ -74,7 +74,8 @@ requests. The device credentials must have permission to use the REST utility.
 
 ## Use any tmsh component
 
-This interface is available in Rust only. A `Query` runs `list`, `show` or `help`
+All native bindings have this interface, and the examples here are in Rust. The
+[tmsh page](../../bindings/protocol/docs/tmsh.md) gives the names in each language. A `Query` runs `list`, `show` or `help`
 for any component, and has no list of permitted names. A component that the
 software, licence or platform of the device does not have gives
 `ReadError::TmshRefused` with the message of tmsh.
@@ -141,7 +142,7 @@ writer.transaction(&[change], Mode::Validate)?;
 - The driver refuses `from-editor` and `prompt-for-password`, because tmsh then waits
   for a person.
 - `Command::to_file` writes the output of a `show` to a file in `/shared` on the
-  device.
+  device. tmsh accepts it only for some components, such as `sys connection`.
 
 ## Commands, artefacts and qualification
 

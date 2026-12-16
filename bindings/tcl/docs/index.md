@@ -211,6 +211,29 @@ TclOO API reference: [resolvers](../../../tcl-api/index.html),
 [write_secret](../../../tcl-api/Adaptor.html#write_secret) and
 [SecretAgent](../../../tcl-api/SecretAgent.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
+## Use any tmsh component
+
+The example reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
+Add the native package to `auto_path`. Then run
+`tclsh tmsh_change.tcl /Common/web "Web service"`.
+
+<!-- example: source bindings/tcl/examples/tmsh_change.tcl -->
+
+- **Only the role of the account limits a change**, and nothing is saved until you run
+  `save` with the component `sys config`.
+- The arguments are pairs of a kind and a value. The kind `word` is one name, option or
+  value, and `words` is a list of them. The kind `block` is a list or a group of settings,
+  and its value has pairs also. The kind `secret` is a `SecretToken`, and only SSH accepts
+  it.
+- `tmsh_transaction` sends commands together or not at all, `tmsh_merge` sends configuration
+  text such as an iRule, and `tmsh_edit` gives the text of one object to a command prefix.
+- A failed change has the error code `BIGIP TMSH` and then the delivery, which tells how far
+  the change came.
+
+[TclOO API reference](../../../tcl-api/Adaptor.html#tmsh_run) · [Rules and limits](../../protocol/docs/tmsh.md)
+
 ## Write a driver in Tcl
 
 To send iControl REST requests with your own HTTP client, give a command prefix to

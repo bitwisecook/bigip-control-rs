@@ -13,6 +13,7 @@ mod rollout;
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
     module.add_function(wrap_pyfunction!(driver::write_secret, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::invoke_over, module)?)?;
     module.add_class::<adaptor::ManagedSession>()?;
     module.add(
         "NativeDriverError",

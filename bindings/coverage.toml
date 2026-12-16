@@ -38,6 +38,101 @@ dns_pool = ["members", "record_type"]
 wide_ip = ["pools", "record_type"]
 
 [proof_groups]
+tmsh_read_call = [
+    "rust:managed::ReadSession::tmsh",
+    "rust:managed::ReadDriver::tmsh",
+]
+tmsh_query_parts = [
+    "rust:managed::tmsh::Component",
+    "rust:managed::tmsh::Component::as_str",
+    "rust:managed::tmsh::Component::root",
+    "rust:managed::tmsh::ComponentError",
+    "rust:managed::tmsh::Query",
+    "rust:managed::tmsh::Query::argument",
+    "rust:managed::tmsh::Query::help",
+    "rust:managed::tmsh::Query::in_folder",
+    "rust:managed::tmsh::Query::list",
+    "rust:managed::tmsh::Query::matching",
+    "rust:managed::tmsh::Query::named",
+    "rust:managed::tmsh::Query::show",
+    "rust:managed::tmsh::Query::without_defaults",
+]
+tmsh_output_parts = [
+    "rust:managed::tmsh::Entry",
+    "rust:managed::tmsh::Entry::body",
+    "rust:managed::tmsh::Entry::header",
+    "rust:managed::tmsh::Entry::name",
+    "rust:managed::tmsh::Entry::settings",
+    "rust:managed::tmsh::Output",
+    "rust:managed::tmsh::Output::entries",
+    "rust:managed::tmsh::Output::options",
+    "rust:managed::tmsh::Output::text",
+    "rust:managed::tmsh::Output::warnings",
+]
+tmsh_command_parts = [
+    "rust:managed::tmsh::Argument",
+    "rust:managed::tmsh::Argument::Block",
+    "rust:managed::tmsh::Argument::Block::0",
+    "rust:managed::tmsh::Argument::Secret",
+    "rust:managed::tmsh::Argument::Secret::0",
+    "rust:managed::tmsh::Argument::Word",
+    "rust:managed::tmsh::Argument::Word::0",
+    "rust:managed::tmsh::Argument::block",
+    "rust:managed::tmsh::Command",
+    "rust:managed::tmsh::Command::argument",
+    "rust:managed::tmsh::Command::matching",
+    "rust:managed::tmsh::Command::named",
+    "rust:managed::tmsh::Command::new",
+    "rust:managed::tmsh::Command::reboot",
+    "rust:managed::tmsh::Command::shutdown",
+    "rust:managed::tmsh::Command::to_file",
+    "rust:managed::tmsh::Verb",
+    "rust:managed::tmsh::Verb::Copy",
+    "rust:managed::tmsh::Verb::Create",
+    "rust:managed::tmsh::Verb::Delete",
+    "rust:managed::tmsh::Verb::Generate",
+    "rust:managed::tmsh::Verb::Install",
+    "rust:managed::tmsh::Verb::Load",
+    "rust:managed::tmsh::Verb::Modify",
+    "rust:managed::tmsh::Verb::Move",
+    "rust:managed::tmsh::Verb::Publish",
+    "rust:managed::tmsh::Verb::ResetStats",
+    "rust:managed::tmsh::Verb::Restart",
+    "rust:managed::tmsh::Verb::Revoke",
+    "rust:managed::tmsh::Verb::Run",
+    "rust:managed::tmsh::Verb::Save",
+    "rust:managed::tmsh::Verb::SendMail",
+    "rust:managed::tmsh::Verb::Start",
+    "rust:managed::tmsh::Verb::Stop",
+    "rust:managed::tmsh::Verb::Uninstall",
+    "rust:managed::tmsh::Verb::as_str",
+]
+tmsh_writer_parts = [
+    "rust:managed::tmsh::Writer",
+    "rust:managed::tmsh::Writer::new",
+    "rust:managed::tmsh::Writer::with_secrets",
+    "rust:managed::tmsh::Writer::within",
+    "rust:managed::tmsh::Writer::read",
+]
+tmsh_run_call = [
+    "rust:managed::tmsh::Writer::run",
+]
+tmsh_transaction_call = [
+    "rust:managed::tmsh::Writer::transaction",
+    "rust:managed::tmsh::Mode",
+    "rust:managed::tmsh::Mode::Apply",
+    "rust:managed::tmsh::Mode::Validate",
+]
+tmsh_merge_call = [
+    "rust:managed::tmsh::Writer::merge",
+]
+tmsh_edit_call = [
+    "rust:managed::tmsh::Writer::edit",
+]
+tmsh_delivery = [
+    "rust:managed::tmsh::ChangeError",
+    "rust:managed::tmsh::ChangeError::delivery",
+]
 declared_declaration = [
     "rust:declared",
     "rust:declared::ApplicationPath",
@@ -5887,3 +5982,839 @@ example = "bindings/java/examples/BigipEstateReaders.java"
 test = "bindings/tests/test_estate_readers.py"
 scenario = "multi-device"
 site_diagram = ["bindings/java/examples/estate-readers.svg"]
+
+[[proof]]
+language = "rust"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "ReadSession::tmsh"
+manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.tmsh"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_query_parts"
+symbol = "Query"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Query.html"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_output_parts"
+symbol = "Output"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Output.html"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_command_parts"
+symbol = "Command"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Command.html"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_writer_parts"
+symbol = "Writer"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "Writer::run"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.run"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_transaction_call"
+symbol = "Writer::transaction"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.transaction"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_merge_call"
+symbol = "Writer::merge"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.merge"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_edit_call"
+symbol = "Writer::edit"
+manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.edit"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "rust"
+group = "tmsh_delivery"
+symbol = "ChangeError::delivery"
+manual = "rustdoc/bigip_control/managed/tmsh/enum.ChangeError.html#method.delivery"
+example = "crates/bigip-control/examples/tmsh_change.rs"
+test = "crates/bigip-device/src/managed/tmsh/change.rs"
+
+[[proof]]
+language = "python"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "Adaptor.tmsh"
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.tmsh"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_query_parts"
+symbol = "tmsh.Query"
+manual = "python-api/api/bigip_control.tmsh.Query.html#bigip_control.tmsh.Query"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_output_parts"
+symbol = "tmsh.Output"
+manual = "python-api/api/bigip_control.tmsh.Output.html#bigip_control.tmsh.Output"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_command_parts"
+symbol = "tmsh.Command"
+manual = "python-api/api/bigip_control.tmsh.Command.html#bigip_control.tmsh.Command"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_writer_parts"
+symbol = "tmsh.Writer"
+manual = "python-api/api/bigip_control.tmsh.Writer.html#bigip_control.tmsh.Writer"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "tmsh.Writer.run"
+manual = "python-api/api/bigip_control.tmsh.Writer.html#bigip_control.tmsh.Writer.run"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_transaction_call"
+symbol = "tmsh.Writer.transaction"
+manual = "python-api/api/bigip_control.tmsh.Writer.html#bigip_control.tmsh.Writer.transaction"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_merge_call"
+symbol = "tmsh.Writer.merge"
+manual = "python-api/api/bigip_control.tmsh.Writer.html#bigip_control.tmsh.Writer.merge"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_edit_call"
+symbol = "tmsh.Writer.edit"
+manual = "python-api/api/bigip_control.tmsh.Writer.html#bigip_control.tmsh.Writer.edit"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "python"
+group = "tmsh_delivery"
+symbol = "tmsh.ChangeError"
+manual = "python-api/api/bigip_control.tmsh.ChangeError.html#bigip_control.tmsh.ChangeError"
+example = "bindings/python/examples/tmsh_change.py"
+test = "bindings/python/tests/tmsh_change.py"
+
+[[proof]]
+language = "go"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "Adaptor.Tmsh"
+manual = "go-api/Adaptor.html#Tmsh"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_query_parts"
+symbol = "TmshQuery"
+manual = "go-api/TmshQuery.html"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_output_parts"
+symbol = "TmshOutput"
+manual = "go-api/TmshOutput.html"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_command_parts"
+symbol = "TmshCommand"
+manual = "go-api/TmshCommand.html"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_writer_parts"
+symbol = "TmshWriter"
+manual = "go-api/TmshWriter.html"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "TmshWriter.Run"
+manual = "go-api/TmshWriter.html#Run"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_transaction_call"
+symbol = "TmshWriter.Transaction"
+manual = "go-api/TmshWriter.html#Transaction"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_merge_call"
+symbol = "TmshWriter.Merge"
+manual = "go-api/TmshWriter.html#Merge"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_edit_call"
+symbol = "TmshWriter.Edit"
+manual = "go-api/TmshWriter.html#Edit"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "go"
+group = "tmsh_delivery"
+symbol = "TmshError"
+manual = "go-api/TmshError.html"
+example = "bindings/go/examples/tmsh-change/main.go"
+test = "bindings/go/tmsh_test.go"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "Adaptor tmsh"
+manual = "tcl-api/Adaptor.html#tmsh"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_query_parts"
+symbol = "Adaptor tmsh"
+manual = "tcl-api/Adaptor.html#tmsh"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_output_parts"
+symbol = "Adaptor tmsh"
+manual = "tcl-api/Adaptor.html#tmsh"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_command_parts"
+symbol = "Adaptor tmsh_run"
+manual = "tcl-api/Adaptor.html#tmsh_run"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_writer_parts"
+symbol = "Adaptor tmsh_run"
+manual = "tcl-api/Adaptor.html#tmsh_run"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "Adaptor tmsh_run"
+manual = "tcl-api/Adaptor.html#tmsh_run"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_transaction_call"
+symbol = "Adaptor tmsh_transaction"
+manual = "tcl-api/Adaptor.html#tmsh_transaction"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_merge_call"
+symbol = "Adaptor tmsh_merge"
+manual = "tcl-api/Adaptor.html#tmsh_merge"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_edit_call"
+symbol = "Adaptor tmsh_edit"
+manual = "tcl-api/Adaptor.html#tmsh_edit"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "tcl"
+group = "tmsh_delivery"
+symbol = "Adaptor tmsh_run"
+manual = "tcl-api/Adaptor.html#tmsh_run"
+example = "bindings/tcl/examples/tmsh_change.tcl"
+test = "bindings/tcl/tests/test-tmsh.tcl"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "BigIP::ReadAdaptor#tmsh"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-tmsh"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_query_parts"
+symbol = "BigIP::TmshQuery"
+manual = "ruby-api/BigIP/TmshQuery.html"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_output_parts"
+symbol = "BigIP::TmshOutput"
+manual = "ruby-api/BigIP/TmshOutput.html"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_command_parts"
+symbol = "BigIP::TmshCommand"
+manual = "ruby-api/BigIP/TmshCommand.html"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_writer_parts"
+symbol = "BigIP::ReadAdaptor#tmsh_writer"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-tmsh_writer"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "BigIP::TmshWriter#run"
+manual = "ruby-api/BigIP/TmshWriter.html#method-i-run"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_transaction_call"
+symbol = "BigIP::TmshWriter#transaction"
+manual = "ruby-api/BigIP/TmshWriter.html#method-i-transaction"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_merge_call"
+symbol = "BigIP::TmshWriter#merge"
+manual = "ruby-api/BigIP/TmshWriter.html#method-i-merge"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_edit_call"
+symbol = "BigIP::TmshWriter#edit"
+manual = "ruby-api/BigIP/TmshWriter.html#method-i-edit"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "tmsh_delivery"
+symbol = "BigIP::TmshError"
+manual = "ruby-api/BigIP/TmshError.html"
+example = "bindings/ruby/examples/tmsh_change.rb"
+test = "bindings/ruby/test/tmsh_change_test.rb"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "Adaptor.tmsh"
+manual = "javascript-api/Adaptor.html#tmsh"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_query_parts"
+symbol = "TmshQuery"
+manual = "javascript-api/global.html#TmshQuery"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_output_parts"
+symbol = "TmshOutput"
+manual = "javascript-api/global.html#TmshOutput"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_command_parts"
+symbol = "TmshCommand"
+manual = "javascript-api/global.html#TmshCommand"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_writer_parts"
+symbol = "Adaptor.tmshWriter"
+manual = "javascript-api/Adaptor.html#tmshWriter"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "TmshWriter.run"
+manual = "javascript-api/TmshWriter.html#run"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_transaction_call"
+symbol = "TmshWriter.transaction"
+manual = "javascript-api/TmshWriter.html#transaction"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_merge_call"
+symbol = "TmshWriter.merge"
+manual = "javascript-api/TmshWriter.html#merge"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_edit_call"
+symbol = "TmshWriter.edit"
+manual = "javascript-api/TmshWriter.html#edit"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "javascript"
+group = "tmsh_delivery"
+symbol = "TmshError"
+manual = "javascript-api/TmshError.html"
+example = "bindings/js/examples/tmsh_change.mjs"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "Adaptor.tmsh"
+manual = "typescript-api/classes/Adaptor.html#tmsh"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_query_parts"
+symbol = "TmshQuery"
+manual = "typescript-api/interfaces/TmshQuery.html"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_output_parts"
+symbol = "TmshOutput"
+manual = "typescript-api/interfaces/TmshOutput.html"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_command_parts"
+symbol = "TmshCommand"
+manual = "typescript-api/types/TmshCommand.html"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_writer_parts"
+symbol = "Adaptor.tmshWriter"
+manual = "typescript-api/classes/Adaptor.html#tmshwriter"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "TmshWriter.run"
+manual = "typescript-api/classes/TmshWriter.html#run"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_transaction_call"
+symbol = "TmshWriter.transaction"
+manual = "typescript-api/classes/TmshWriter.html#transaction"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_merge_call"
+symbol = "TmshWriter.merge"
+manual = "typescript-api/classes/TmshWriter.html#merge"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_edit_call"
+symbol = "TmshWriter.edit"
+manual = "typescript-api/classes/TmshWriter.html#edit"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "typescript"
+group = "tmsh_delivery"
+symbol = "TmshError"
+manual = "typescript-api/classes/TmshError.html"
+example = "bindings/js/examples/tmsh_change.mts"
+test = "bindings/js/test/tmsh-change.fixture.mjs"
+
+[[proof]]
+language = "java"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "ReadSession.tmsh"
+manual = "java-api/io/github/bitwisecook/bigip/ReadSession.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_query_parts"
+symbol = "Tmsh.Query"
+manual = "java-api/io/github/bitwisecook/bigip/Tmsh.Query.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_output_parts"
+symbol = "Tmsh.Output"
+manual = "java-api/io/github/bitwisecook/bigip/Tmsh.Output.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_command_parts"
+symbol = "Tmsh.Command"
+manual = "java-api/io/github/bitwisecook/bigip/Tmsh.Command.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_writer_parts"
+symbol = "TmshWriter"
+manual = "java-api/io/github/bitwisecook/bigip/TmshWriter.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "TmshWriter.run"
+manual = "java-api/io/github/bitwisecook/bigip/TmshWriter.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_transaction_call"
+symbol = "TmshWriter.transaction"
+manual = "java-api/io/github/bitwisecook/bigip/TmshWriter.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_merge_call"
+symbol = "TmshWriter.merge"
+manual = "java-api/io/github/bitwisecook/bigip/TmshWriter.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_edit_call"
+symbol = "TmshWriter.edit"
+manual = "java-api/io/github/bitwisecook/bigip/TmshWriter.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "java"
+group = "tmsh_delivery"
+symbol = "Tmsh.ChangeException"
+manual = "java-api/io/github/bitwisecook/bigip/Tmsh.ChangeException.html"
+example = "bindings/java/examples/BigipTmshChange.java"
+test = "bindings/java/test/TmshChangeTest.java"
+
+[[proof]]
+language = "c"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "bigip_session_tmsh"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_query_parts"
+symbol = "bigip_tmsh_query"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_output_parts"
+symbol = "bigip_tmsh_output_info"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_command_parts"
+symbol = "bigip_tmsh_command"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_writer_parts"
+symbol = "bigip_writer_tmsh"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "bigip_tmsh_run"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_transaction_call"
+symbol = "bigip_tmsh_transaction"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_merge_call"
+symbol = "bigip_tmsh_merge"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "c"
+group = "tmsh_delivery"
+symbol = "bigip_tmsh_delivery"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_read_call"
+items = ["operation:tmsh_read"]
+symbol = "ReadSession::tmsh"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_query_parts"
+symbol = "TmshQuery"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_output_parts"
+symbol = "TmshOutput"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_command_parts"
+symbol = "TmshCommand"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_writer_parts"
+symbol = "TmshWriter"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_run_call"
+items = ["operation:tmsh_change"]
+symbol = "TmshWriter::run"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_transaction_call"
+symbol = "TmshWriter::transaction"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_merge_call"
+symbol = "TmshWriter::merge"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_edit_call"
+symbol = "TmshWriter::edit"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "tmsh_delivery"
+symbol = "TmshError::delivery"
+manual = "c-family-api/cpp_tmsh_change_example.html"
+example = "bindings/cpp/examples/tmsh_change.cpp"
+test = "bindings/cpp/tests/tmsh_test.cpp"
+
+[[proof]]
+language = "c"
+group = "tmsh_edit_call"
+symbol = "bigip_tmsh_edit"
+manual = "c-family-api/c_tmsh_change_example.html"
+example = "bindings/c/examples/tmsh_change.c"
+test = "bindings/c/tests/tmsh_test.c"
+
+[[unavailable]]
+language = "wasm"
+family = "Binding protocol"
+items = ["operation:tmsh_read", "operation:tmsh_change"]
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/index.html#driver-availability"
+test = "bindings/wasm/test/secrets.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+items = ["rust:managed::ReadSession::tmsh", "rust:managed::ReadDriver::tmsh", "rust:managed::tmsh::Component", "rust:managed::tmsh::Component::as_str", "rust:managed::tmsh::Component::root", "rust:managed::tmsh::ComponentError", "rust:managed::tmsh::Query", "rust:managed::tmsh::Query::argument", "rust:managed::tmsh::Query::help", "rust:managed::tmsh::Query::in_folder", "rust:managed::tmsh::Query::list", "rust:managed::tmsh::Query::matching", "rust:managed::tmsh::Query::named", "rust:managed::tmsh::Query::show", "rust:managed::tmsh::Query::without_defaults", "rust:managed::tmsh::Entry", "rust:managed::tmsh::Entry::body", "rust:managed::tmsh::Entry::header", "rust:managed::tmsh::Entry::name", "rust:managed::tmsh::Entry::settings", "rust:managed::tmsh::Output", "rust:managed::tmsh::Output::entries", "rust:managed::tmsh::Output::options", "rust:managed::tmsh::Output::text", "rust:managed::tmsh::Output::warnings", "rust:managed::tmsh::Argument", "rust:managed::tmsh::Argument::Block", "rust:managed::tmsh::Argument::Block::0", "rust:managed::tmsh::Argument::Secret", "rust:managed::tmsh::Argument::Secret::0", "rust:managed::tmsh::Argument::Word", "rust:managed::tmsh::Argument::Word::0", "rust:managed::tmsh::Argument::block", "rust:managed::tmsh::Command", "rust:managed::tmsh::Command::argument", "rust:managed::tmsh::Command::matching", "rust:managed::tmsh::Command::named", "rust:managed::tmsh::Command::new", "rust:managed::tmsh::Command::reboot", "rust:managed::tmsh::Command::shutdown", "rust:managed::tmsh::Command::to_file", "rust:managed::tmsh::Verb", "rust:managed::tmsh::Verb::Copy", "rust:managed::tmsh::Verb::Create", "rust:managed::tmsh::Verb::Delete", "rust:managed::tmsh::Verb::Generate", "rust:managed::tmsh::Verb::Install", "rust:managed::tmsh::Verb::Load", "rust:managed::tmsh::Verb::Modify", "rust:managed::tmsh::Verb::Move", "rust:managed::tmsh::Verb::Publish", "rust:managed::tmsh::Verb::ResetStats", "rust:managed::tmsh::Verb::Restart", "rust:managed::tmsh::Verb::Revoke", "rust:managed::tmsh::Verb::Run", "rust:managed::tmsh::Verb::Save", "rust:managed::tmsh::Verb::SendMail", "rust:managed::tmsh::Verb::Start", "rust:managed::tmsh::Verb::Stop", "rust:managed::tmsh::Verb::Uninstall", "rust:managed::tmsh::Verb::as_str", "rust:managed::tmsh::Writer", "rust:managed::tmsh::Writer::new", "rust:managed::tmsh::Writer::with_secrets", "rust:managed::tmsh::Writer::within", "rust:managed::tmsh::Writer::read", "rust:managed::tmsh::Writer::run", "rust:managed::tmsh::Writer::transaction", "rust:managed::tmsh::Mode", "rust:managed::tmsh::Mode::Apply", "rust:managed::tmsh::Mode::Validate", "rust:managed::tmsh::Writer::merge", "rust:managed::tmsh::Writer::edit", "rust:managed::tmsh::ChangeError", "rust:managed::tmsh::ChangeError::delivery"]
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/index.html#driver-availability"
+test = "bindings/wasm/test/secrets.mjs"

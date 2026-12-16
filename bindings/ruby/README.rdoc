@@ -311,6 +311,17 @@ plan, run <tt>ruby secrets.rb agent.toml manifest.json</tt>.
 
   :include: secrets.rb
 
+== Use any tmsh component
+
+BigIP::ReadAdaptor#tmsh reads any component, and BigIP::ReadAdaptor#tmsh_writer gives a
+BigIP::TmshWriter, which changes the device. Only the role of the account limits a change.
+
+Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS. To use iControl
+REST, set BIGIP_TMSH_TRANSPORT=rest instead of the known hosts. Then run
+<tt>ruby tmsh_change.rb /Common/web "Web service"</tt>.
+
+  :include: tmsh_change.rb
+
 == Write a driver in Ruby
 
 To send iControl REST requests with your own HTTP client, give a block to

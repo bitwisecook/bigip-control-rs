@@ -201,6 +201,11 @@ A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns
 
 [Python API reference](../../../python-api/api/bigip_control.secrets.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
+## Use any tmsh component
+
+`Adaptor.tmsh` reads any component of tmsh, and a `bigip_control.tmsh.Writer` changes the
+device. [Example and rules](adaptor.md#use-any-tmsh-component)
+
 ## Write a driver in Python
 
 To send iControl REST requests with your own HTTP client, make a subclass of

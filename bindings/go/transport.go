@@ -75,11 +75,11 @@ func (client Client) invokeOn(ctx context.Context, driver ReadDriver, operation 
 		return client.Invoke(ctx, operation, input, result)
 	}
 	if driver.Kind != RESTDriver || driver.Tmsh {
-		return errors.New("a Transport requires the native REST driver")
+		return &APIError{"invalid_request", "a Transport requires the native REST driver"}
 	}
 	if library.Invoke == nil {
-		return errors.New("a driver with a Transport requires cgo, and an import of " +
-			"github.com/bitwisecook/bigip-control-rs/bindings/go/native")
+		return &APIError{"invalid_request", "a driver with a Transport requires cgo, and an import of " +
+			"github.com/bitwisecook/bigip-control-rs/bindings/go/native"}
 	}
 	request, err := requestWithoutDriver(operation, input)
 	if err != nil {

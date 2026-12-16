@@ -27,6 +27,9 @@ module BigIP
       if detail&.key?("secret")
         return SecretError.new(detail.fetch("secret").fetch("reason").to_sym, fields.fetch("message"))
       end
+      if detail&.key?("tmsh")
+        return TmshError.new(fields.fetch("code"), fields.fetch("message"), detail.fetch("tmsh").fetch("delivery"))
+      end
       return DeclaredFailure.error(fields) if detail
 
       BindingError.new(fields.fetch("code"), fields.fetch("message"))

@@ -41,6 +41,8 @@ mod rest;
 pub mod secrets;
 #[cfg(not(target_family = "wasm"))]
 mod source;
+#[cfg(not(target_family = "wasm"))]
+pub mod tmsh;
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const VERSION: u32 = 1;
@@ -143,8 +145,8 @@ impl Code {
 pub struct Failure {
     pub code: Code,
     pub message: String,
-    /// The fields of the error, for a program. Only `secret_write` and the
-    /// operations on declared applications give them.
+    /// The fields of the error, for a program. Only `secret_write`,
+    /// `tmsh_change` and the operations on declared applications give them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<Value>,
 }
@@ -304,15 +306,17 @@ pub fn invoke_value(
         | "declared_applications"
         | "declared_application"
         | "declared_check"
-        | "object_view" => {
+        | "object_view"
+        | "tmsh_read" => {
             let driver = source::take_driver(&mut input)?;
             source::invoke(operation, input, driver)
         }
         #[cfg(not(target_family = "wasm"))]
-        "secret_write" => {
+        "secret_write" | "tmsh_change" => {
             // An error from serde can repeat a field, so this error has no cause.
-            let driver = source::take_driver(&mut input)
-                .map_err(|_| Failure::invalid("the driver of secret_write is not correct"))?;
+            let driver = source::take_driver(&mut input).map_err(|_| {
+                Failure::invalid(format!("the driver of {operation} is not correct"))
+            })?;
             source::invoke(operation, input, driver)
         }
         "rest_bind" => rest::bind(input),

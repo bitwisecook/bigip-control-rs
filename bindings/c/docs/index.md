@@ -160,6 +160,27 @@ need it.
 
 [C write reference](../../../c-family-api/c_write_secret_example.html) · [C agent reference](../../../c-family-api/c_secrets_example.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
+## Use any tmsh component
+
+The example reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
+Compile the example and run `./tmsh_change /Common/web "Web service"`.
+
+<!-- example: source bindings/c/examples/tmsh_change.c -->
+
+- **Only the role of the account limits a change**, and nothing is saved until you run
+  `save` with the component `sys config`.
+- A `bigip_session` can only read. A `bigip_writer` can also read, with `bigip_writer_tmsh`.
+- `bigip_tmsh_transaction` sends commands together or not at all, and `bigip_tmsh_merge` sends
+  configuration text such as an iRule. `bigip_tmsh_edit` gives the text of one object to your
+  function.
+- The arguments are a flat array. Put `BIGIP_TMSH_BEGIN` and `BIGIP_TMSH_END` around a list or
+  a group of settings. `BIGIP_TMSH_SECRET` is the place for a secret, and only SSH accepts it.
+- The `bigip_tmsh_delivery` of a failed change tells how far it came.
+
+[C reference](../../../c-family-api/c_tmsh_change_example.html) · [Rules and limits](../../protocol/docs/tmsh.md)
+
 ## Write a driver in C
 
 To send iControl REST requests with your own HTTP client, write a function and give it

@@ -143,6 +143,26 @@ Ruby API reference: [write_secret](../../../ruby-api/BigIP/ReadAdaptor.html#meth
 [SecretError](../../../ruby-api/BigIP/SecretError.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
 ## Write a driver in Ruby
+## Use any tmsh component
+
+The example reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
+Install the gem and put the bridge on PATH. Then run
+`ruby tmsh_change.rb /Common/web "Web service"`.
+
+<!-- example: source bindings/ruby/examples/tmsh_change.rb -->
+
+- **Only the role of the account limits a change**, and nothing is saved until you run
+  `save` with the component `sys config`.
+- An `Array` in the arguments is a list or a group of settings. A `SecretToken` is the place
+  for a secret, and only SSH accepts it.
+- `transaction` sends commands together or not at all, `merge` sends configuration text such
+  as an iRule, and `edit` gives the text of one object to a block.
+- A `TmshError` has the `delivery`, which tells how far the change came.
+
+[Ruby API reference](../../../ruby-api/BigIP/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
+
 
 To send iControl REST requests with your own HTTP client, give a block to
 `BigIP::CustomRestDriver`, or an object with the method `call`. It gets a

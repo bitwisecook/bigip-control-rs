@@ -438,6 +438,8 @@ struct DeclaredApplications;
 struct DeclaredApplicationRead;
 struct DeclaredCheck;
 class DeclaredPlan;
+class TmshQuery;
+struct TmshOutput;
 
 /** Read-only connection to a device. See @ref cpp_tmsh_example and @ref cpp_rest_example. */
 class ReadSession {
@@ -477,6 +479,12 @@ public:
      * Opens a session that runs tmsh through iControl REST. See @ref cpp_tmsh_example.
      */
     static ReadSession tmsh_over_rest(const RestOptions &options) { return ReadSession(options, true); }
+
+    /**
+     * Reads any tmsh component: its configuration, its state or its manual page. A failure throws
+     * std::runtime_error. See @ref cpp_tmsh_change_example.
+     */
+    TmshOutput tmsh(const TmshQuery &query) const;
 
     /**
      * Reads the timing counters of an iRule through iControl REST. If the device changes during the

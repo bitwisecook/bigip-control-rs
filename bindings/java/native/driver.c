@@ -101,6 +101,12 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_NativeDriver_00024Nativ
     return (jlong)(intptr_t)session;
 }
 
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_NativeDriver_00024Native_share(
+    JNIEnv *env, jclass type, jobject object
+) {
+    return (jlong)(intptr_t)make_driver(env, type, object);
+}
+
 /* Returns NULL if the text has a null byte, because C would lose the remaining bytes. */
 static char *copy_header(JNIEnv *env, jobjectArray headers, jsize index) {
     jbyteArray source = (*env)->GetObjectArrayElement(env, headers, index);

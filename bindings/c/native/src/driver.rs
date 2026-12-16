@@ -232,10 +232,7 @@ pub extern "C" fn bigip_writer_open_driver(
 ) -> Option<Box<Writer>> {
     reply(error, "REST writer failed", || {
         let device = Appliance::connect(Api::new(shared(driver)?)).map_err(ReadError::from)?;
-        Ok(Writer::Driver(Box::new(match secrets {
-            Some(secrets) => device.with_secrets(secrets.clone()),
-            None => device,
-        })))
+        Ok(Writer::over_driver(device, secrets))
     })
 }
 

@@ -343,6 +343,33 @@ driver. [method check] makes sure that the agent can supply a secret. [method wi
 A failure has the error code BIGIP SECRET and then the reason. To examine the secrets of a
 plan, pass the path of a map and the path of a manifest to this script.
 [comment {example secrets.tcl}]
+[section {Use any tmsh component}]
+The adaptor method [method tmsh] [arg query] reads any component. The query is a dictionary
+with component, and optionally action, name, pattern, folder, arguments and without_defaults.
+The action is list, show or help. The result is a dictionary with text, warnings, options and
+entries. If the text is not objects, it does not have entries.
+[para]
+These methods change the device. Only the role of the account limits them, and they do not
+save the configuration. The limit is the longest time in seconds, and the default is 30.
+[list_begin definitions]
+[def "[method tmsh_run] [arg command] [opt [arg limit]]"] Runs one command, and returns its
+output. The command is a dictionary with verb and component, and optionally name, pattern and
+arguments. The verbs reboot and shutdown have no component. The verb save-to-file has query and
+file.
+[def "[method tmsh_transaction] [arg commands] [arg mode] [opt [arg limit]]"] Runs commands
+together or not at all.
+[def "[method tmsh_merge] [arg configuration] [arg mode] [opt [arg limit]]"] Merges
+configuration text, such as an iRule.
+[def "[method tmsh_edit] [arg component] [arg name] [arg mode] [arg command] [opt [arg limit]]"]
+Gives the text of one object to a command prefix, and merges its result.
+[list_end]
+The mode is validate, which changes nothing, or apply. The arguments are pairs of a kind and a
+value. The kinds are word, words, block and secret. A failed change has the error code BIGIP
+TMSH and then NotSent, MaybeDelivered or Answered.
+[para]
+Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS, or
+BIGIP_TMSH_TRANSPORT=rest. Then pass the path of a pool and a description to this script.
+[comment {example tmsh_change.tcl}]
 [section {Write a driver}]
 To use your own HTTP client, give a command prefix to [uri RestDriver.html RestDriver].
 The library makes each request, and decodes and checks each answer. The command adds the

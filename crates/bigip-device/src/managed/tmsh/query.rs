@@ -262,7 +262,7 @@ impl Query {
     /// Some components refuse an unknown option. Others look for an object with
     /// the name of the option, and a few of these report success. If the message
     /// does not tell which option is wrong, the last try has none.
-    pub(super) fn run(
+    pub(crate) fn run(
         &self,
         transport: &(impl TmshTransport + ?Sized),
     ) -> Result<Output, ReadError> {

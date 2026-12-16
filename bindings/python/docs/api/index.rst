@@ -365,6 +365,34 @@ of the application to this example. No driver has a qualified write yet. Thus
    bigip_control.declared.Doubt
    bigip_control.declared.Applied
 
+Use any tmsh component
+~~~~~~~~~~~~~~~~~~~~~~
+
+:meth:`Adaptor.tmsh <bigip_control.adaptor.Adaptor.tmsh>` reads any component, and a
+:class:`~bigip_control.tmsh.Writer` changes the device. Set ``BIGIP_HOST``,
+``BIGIP_USERNAME``, ``BIGIP_PASSWORD`` and ``BIGIP_KNOWN_HOSTS``. Then pass the path of a
+pool and a description to this example. To use iControl REST, set
+``BIGIP_TMSH_TRANSPORT=rest``.
+
+.. literalinclude:: examples/tmsh_change.py
+   :language: python
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tmsh.Query
+   bigip_control.tmsh.Action
+   bigip_control.tmsh.Output
+   bigip_control.tmsh.Entry
+   bigip_control.tmsh.read
+   bigip_control.tmsh.Writer
+   bigip_control.tmsh.Command
+   bigip_control.tmsh.Verb
+   bigip_control.tmsh.Mode
+   bigip_control.tmsh.Delivery
+   bigip_control.tmsh.ChangeError
+
 Supply the secrets of a plan
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

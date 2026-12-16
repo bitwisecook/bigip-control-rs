@@ -15,6 +15,7 @@ require_relative "bigip/connections"
 require_relative "bigip/declared"
 require_relative "bigip/secrets"
 require_relative "bigip/ssh"
+require_relative "bigip/tmsh"
 
 # Reads BIG-IP configurations and plans changes through bigip-control-bridge.
 module BigIP

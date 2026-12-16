@@ -176,6 +176,18 @@ compares it with a declaration. A
 [declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/index.html) · [Rules and limits](../../../bindings/protocol/docs/declared.md)
 
 ## Use secrets
+## Use any tmsh component
+
+`ReadSession::tmsh` reads any component, and a `tmsh::Writer` changes the device. The example
+reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts. Run
+`cargo run -p bigip-control --features ssh --example tmsh_change -- /Common/web "Web service"`.
+
+<!-- example: source crates/bigip-control/examples/tmsh_change.rs -->
+
+[tmsh](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/managed/tmsh/index.html) · [Use any tmsh component](../../../docs/guides/managed-appliance.md#use-any-tmsh-component) · [Rules and limits](../../../bindings/protocol/docs/tmsh.md)
+
 
 Give the driver a resolver. The adaptor and everything above it have only a
 `SecretToken`, and the driver gets the value immediately before it sends the change.

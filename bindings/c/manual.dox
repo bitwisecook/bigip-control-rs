@@ -226,6 +226,25 @@
  */
 
 /**
+ * @page c_tmsh_change_example Read and change any tmsh component in C
+ *
+ * Extract the C/C++ SDK and save the program below as tmsh_change.c. Set BIGIP_HOST,
+ * BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS. To use iControl REST, set
+ * BIGIP_TMSH_TRANSPORT=rest instead of the known hosts.
+ *
+ * bigip_writer_tmsh() reads the pool. bigip_tmsh_transaction() with BIGIP_TMSH_VALIDATE makes the
+ * device find the errors, and changes nothing. bigip_tmsh_run() sends the change, and does not save the
+ * configuration.
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude tmsh_change.c lib/libbigip-control.a -lpthread -ldl -lm -o tmsh_change
+ * ./tmsh_change /Common/web "Web service"
+ * @endcode
+ *
+ * @include tmsh_change.c
+ */
+
+/**
  * @page c_driver_example Write an iControl REST driver in C
  *
  * Extract the C/C++ SDK and save the program below as driver.c. Set BIGIP_HOST, BIGIP_USERNAME and

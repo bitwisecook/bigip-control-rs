@@ -127,6 +127,7 @@ def c_package(package, scratch, env):
     shutil.copy(WRAPPER / "cpp/estate.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/declared.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/secrets.hpp", native / "include/cpp")
+    shutil.copy(WRAPPER / "cpp/tmsh.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/profile.hpp", native / "include/cpp")
     shutil.copy(ROOT / "LICENSE", native)
     obj = scratch / "bigip.o"
@@ -177,8 +178,10 @@ def c_package(package, scratch, env):
         ("c++", "declared.cpp", "test_declared.py", "--check-codes"),
         ("cc", "secrets.c", "test_secrets.py"),
         ("cc", "write_secret.c", "test_write_secret.py"),
+        ("cc", "tmsh_change.c", "test_tmsh_change.py", "--example"),
         ("c++", "secrets.cpp", "test_secrets.py"),
         ("c++", "write_secret.cpp", "test_write_secret.py"),
+        ("c++", "tmsh_change.cpp", "test_tmsh_change.py", "--example"),
     ):
         example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
@@ -269,7 +272,8 @@ def java_package(package, scratch, env):
         WRAPPER / "java/examples/BigipDeclared.java", WRAPPER / "java/test/DeclaredTest.java",
         WRAPPER / "java/examples/BigipSecrets.java", WRAPPER / "java/examples/BigipWriteSecret.java",
         WRAPPER / "java/test/SecretsTest.java", WRAPPER / "java/examples/BigipDriver.java",
-        WRAPPER / "java/test/DriverTest.java")
+        WRAPPER / "java/test/DriverTest.java", WRAPPER / "java/examples/BigipTmshChange.java",
+        WRAPPER / "java/test/TmshChangeTest.java")
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
@@ -314,6 +318,12 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_write_secret.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipWriteSecret", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "TmshChangeTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--example", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipTmshChange", env=env)
     run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "DriverTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", "java",
@@ -414,6 +424,7 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
             ("declared", "test_declared.py", "--check-codes"),
             ("secrets", "test_secrets.py"),
             ("write_secret", "test_write_secret.py"),
+            ("tmsh_change", "test_tmsh_change.py", "--example"),
             ("driver", "test_driver.py"),
         ):
             sample = installed / f"{name}.mjs"
@@ -468,8 +479,12 @@ def ruby_package(package, scratch, env):
         source / "examples/secrets.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_write_secret.py", "--", "ruby",
         source / "examples/write_secret.rb", env=installed)
+    run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--example", "--", "ruby",
+        source / "examples/tmsh_change.rb", env=installed)
     for ruby in ruby_wrapper.rubies():
         run(ruby, "-w", WRAPPER / "ruby/test/driver_test.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
+            WRAPPER / "ruby/test/tmsh_change_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", ruby,
             source / "examples/driver.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "ruby",

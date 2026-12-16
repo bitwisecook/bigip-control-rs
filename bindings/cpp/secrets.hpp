@@ -467,6 +467,8 @@ public:
     }
 
 private:
+    friend class TmshWriter;
+
     static const bigip_secret_resolver *resolver(const std::optional<SecretSource> &secrets) {
         return secrets ? secrets->resolver_.get() : nullptr;
     }

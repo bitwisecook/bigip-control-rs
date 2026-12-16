@@ -7,8 +7,9 @@ drivers.SSH(host, username, password, known_hosts, port=22)
 drivers.TMSH(connection)
 ```
 
-Each driver runs only qualified tmsh list commands. `drivers.SSH` runs them in an SSH
-session. `drivers.TMSH` takes the options of an SSH or an iControl REST connection.
+The managed objects need only qualified tmsh list commands. To read or change any other
+component, [use `bigip_control.tmsh`](../../adaptor.md#use-any-tmsh-component). `drivers.SSH`
+runs the commands in an SSH session. `drivers.TMSH` takes the options of an SSH or an iControl REST connection.
 With `drivers.IControlRest` options, it runs the commands through the iControl REST
 utility endpoint. The account must have permission to run them.
 

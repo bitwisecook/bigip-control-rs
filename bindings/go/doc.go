@@ -16,6 +16,9 @@
 // package has [EnvSecretResolver], [DotEnvSecretResolver],
 // [KeyValueSecretResolver], [ArgumentSecretResolver] and [ChainSecretResolver].
 //
+// Use [Adaptor.Tmsh] to read any component of tmsh, and [Adaptor.TmshWriter] to
+// change a device through it.
+//
 // To send the requests to a device with your own [net/http.RoundTripper], use
 // [RESTOver] and import the package native, which needs cgo.
 //

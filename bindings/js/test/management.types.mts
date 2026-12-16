@@ -5,7 +5,7 @@ import {
   SecretError, SecretToken, createClient,
   type Adaptor, type DesiredManifest, type Endpoint, type NativeMonitorPolicy, type ObjectLink, type Pool,
   type PoolMember, type ReleasePlan, type SecretLookup, type SecretResolver, type SecretResolverFunction,
-  type SecretState,
+  type SecretState, type TmshCommand, type TmshOutput, type TmshWriter,
 } from "../index.mjs";
 import type { BrowserArchive } from "../browser.mjs";
 
@@ -53,6 +53,23 @@ void new ChainSecretResolver(() => 5);
 // @ts-expect-error: a browser cannot write a secret.
 export type BrowserWrite = BrowserArchive["writeSecret"];
 export const tokens: SecretToken[] | undefined = client.estate({} as DesiredManifest, { agents: { east: map } }).secrets().get("east");
+
+// tmsh: a query gives an output, and each change gives a Promise.
+const members: TmshCommand = {
+  verb: "modify", component: "ltm pool", name: "/Common/web",
+  arguments: ["members", "add", ["192.0.2.1:80", ["description", "web 1"]], "password", new SecretToken("probe")],
+};
+const toFile: TmshCommand = { verb: "save-to-file", query: { action: "show", component: "sys connection" }, file: "connections" };
+export async function changeThroughTmsh(): Promise<string | undefined> {
+  const output: TmshOutput = appliance.tmsh({ component: "ltm pool", pattern: "/Common/w*", withoutDefaults: true });
+  const writer: TmshWriter = appliance.tmshWriter({ limitSeconds: 90 });
+  await writer.transaction([members], "validate");
+  await writer.run({ verb: "reboot" });
+  const changed: boolean = await writer.edit("ltm pool", "/Common/web", "apply", (text) => text);
+  return changed ? await writer.run(toFile) : output.entries?.[0]?.settings[0]?.[1];
+}
+// @ts-expect-error: reboot has no component.
+export const reboot: TmshCommand = { verb: "reboot", component: "sys" };
 
 // Each read with a driver of the user gives a Promise, and the types of the other drivers do not change.
 const custom = new CustomRestDriver(({ method, target, headers, body }) =>

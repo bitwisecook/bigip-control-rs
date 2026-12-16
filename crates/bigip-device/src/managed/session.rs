@@ -201,10 +201,11 @@ impl ReadSession {
     }
 
     /// Reads any tmsh component: its configuration, its state or its manual
-    /// page. Only a tmsh driver supports this.
+    /// page. The native REST driver also supports this, through the REST
+    /// utility that runs a shell. An archive does not.
     ///
     /// # Errors
-    /// Returns an error if the driver does not use tmsh, the query is not valid,
+    /// Returns an error if the session reads an archive, the query is not valid,
     /// or tmsh refuses it.
     pub fn tmsh(&self, query: &super::tmsh::Query) -> Result<super::tmsh::Output, ReadError> {
         self.driver.tmsh(query)

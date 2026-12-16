@@ -3,6 +3,8 @@
 
 //! A driver that the user writes in Python.
 
+use std::sync::{Arc, Mutex, PoisonError};
+
 use bigip_control::{
     api::Api,
     appliance::Appliance,
@@ -10,7 +12,7 @@ use bigip_control::{
     managed::ReadError,
     transport::{Error, Transport},
 };
-use bigip_control_protocol::{Failure, secrets::write_over};
+use bigip_control_protocol::{Failure, invoke_bytes_over, secrets::write_over};
 use pyo3::{
     prelude::*,
     types::{PyBytes, PyDict},
@@ -91,6 +93,43 @@ impl PyTransport {
             .body(answer.getattr("content")?.extract::<Vec<u8>>()?)
             .map_err(value_error)
     }
+}
+
+/// Keeps the last exception of a driver, because a JSON answer has only its type.
+struct Recorded {
+    driver: PyTransport,
+    raised: Arc<Mutex<Option<PyErr>>>,
+}
+
+impl Transport for Recorded {
+    fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
+        let answer = self.driver.send(request);
+        *self.raised.lock().unwrap_or_else(PoisonError::into_inner) =
+            answer.as_ref().err().and_then(|error| {
+                Python::attach(|py| raised(error).map(|raised| raised.clone_ref(py)))
+            });
+        answer
+    }
+}
+
+/// Runs an operation of the protocol through a driver in Python. Returns the JSON
+/// answer, and the exception if the last request raised one.
+#[pyfunction]
+pub(crate) fn invoke_over(
+    py: Python<'_>,
+    driver: Py<PyAny>,
+    request: &str,
+) -> PyResult<(String, Option<PyErr>)> {
+    let raised = Arc::default();
+    let driver = Recorded {
+        driver: PyTransport(driver),
+        raised: Arc::clone(&raised),
+    };
+    let answer = py
+        .detach(|| invoke_bytes_over(request.as_bytes(), driver))
+        .map_err(value_error)?;
+    let raised = raised.lock().unwrap_or_else(PoisonError::into_inner).take();
+    Ok((answer, raised))
 }
 
 pub(crate) fn connect(driver: Py<PyAny>) -> Result<Appliance<PyTransport>, ReadError> {

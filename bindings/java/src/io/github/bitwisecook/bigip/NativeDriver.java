@@ -26,6 +26,12 @@ final class NativeDriver implements ReadSession.Writer {
         return Native.open(driver);
     }
 
+    /** Returns a native driver, which its user must free. */
+    static long share(RestDriver driver) throws IOException {
+        forget();
+        return Native.share(driver);
+    }
+
     /** Starts a native call. The exception of an earlier call is not the cause of a new one. */
     static void forget() { THROWN.remove(); }
 
@@ -64,6 +70,7 @@ final class NativeDriver implements ReadSession.Writer {
         static { System.loadLibrary("bigip_control_jni"); }
 
         private static native long open(RestDriver driver) throws IOException;
+        private static native long share(RestDriver driver) throws IOException;
 
         /** Returns true if the device shows encrypted text. */
         private static native boolean writeSecret(RestDriver driver, byte[][] request, byte[] value) throws IOException;

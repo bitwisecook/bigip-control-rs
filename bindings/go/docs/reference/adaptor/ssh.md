@@ -12,6 +12,8 @@ keys are different, the driver refuses the connection.
 To [write a secret](../../index.md#use-secrets), set `Secrets` to a `SecretResolver`.
 The driver sends the value on the standard input of tmsh, and never in a command.
 
+To read or change any component, [use a `TmshQuery` or a `TmshWriter`](../../index.md#use-any-tmsh-component).
+
 To run tmsh over HTTPS, use `bigip.TMSHOverREST` with a [REST driver](rest.md). That
 driver cannot write a secret.
 

@@ -544,6 +544,12 @@ pub trait ChangeTransport {
     fn apply(&self, change: &Change) -> Result<String, ChangeError>;
 }
 
+impl<T: ChangeTransport + ?Sized> ChangeTransport for &T {
+    fn apply(&self, change: &Change) -> Result<String, ChangeError> {
+        (**self).apply(change)
+    }
+}
+
 /// Changes a device through tmsh.
 ///
 /// A read session cannot make a writer. The caller binds one to a connection

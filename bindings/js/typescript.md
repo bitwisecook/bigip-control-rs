@@ -281,6 +281,31 @@ which can have a part of the answer from the store. Thus write only `reason` and
 
 [Rules and limits](../protocol/docs/secrets.md)
 
+## Use any tmsh component
+
+The example reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
+Put `bigip-control-bridge` on PATH.
+
+```sh
+node bindings/js/examples/tmsh_change.mts /Common/web "Web service"
+```
+
+<!-- example: source bindings/js/examples/tmsh_change.mts -->
+
+- **Only the role of the account limits a change**, and nothing is saved until you run
+  `save` with the component `sys config`.
+- An array in the arguments is a list or a group of settings. A `SecretToken` is the place
+  for a secret, and only SSH accepts it.
+- `transaction` sends commands together or not at all, `merge` sends configuration text such
+  as an iRule, and `edit` gives the text of one object to your function.
+- A `TmshError` has the `delivery`, which tells how far the change came.
+- With a `CustomRestDriver`, `tmsh` gives a promise. The methods of a `TmshWriter` always
+  give one.
+
+[Rules and limits](../protocol/docs/tmsh.md)
+
 ## Write a driver in TypeScript
 
 To send iControl REST requests with your own HTTP client, give a function to

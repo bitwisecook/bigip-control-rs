@@ -9,7 +9,7 @@
 [Manual index](../../README.md) · [Source](../src/io/github/bitwisecook/bigip/package-info.java)
 
 The Java binding has two parts. `Endpoint`, `Archive`, `ReadSession`,
-`RuleTiming`, `Estate` and `Application` use a native library in your process.
+`TmshWriter`, `RuleTiming`, `Estate` and `Application` use a native library in your process.
 `Client` and `ReadSession.writeSecret` send requests of the binding protocol to the
 bigip-control-bridge program.
 
@@ -179,6 +179,28 @@ input, and then closes the `SecretValue`, which clears its array. If you call
 refusal is a `SecretException` with a `reason`.
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/SecretResolver.html) · [Rules and limits](../../protocol/docs/secrets.md)
+
+## Use any tmsh component
+
+The example reads a pool through tmsh, checks a change on the device, and sends it.
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
+iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
+Put the SDK jar on the class path and its JNI library on `java.library.path`. Then run
+`BigipTmshChange /Common/web "Web service"`.
+
+<!-- example: source bindings/java/examples/BigipTmshChange.java -->
+
+- **Only the role of the account limits a change**, and nothing is saved until you run
+  `save` with the component `sys config`.
+- A `ReadSession` can only read, so `TmshWriter` opens a connection of its own. Close it, or
+  use it in a `try` statement.
+- `transaction` sends commands together or not at all, `merge` sends configuration text such
+  as an iRule, and `edit` gives the text of one object to your function.
+- An `Argument.Block` is a list or a group of settings. An `Argument.Secret` is the place for
+  a secret. Give `withSecrets` the resolver. Only SSH accepts a secret.
+- A `ChangeException` has the `delivery`, which tells how far the change came.
+
+[Java API reference](../../../java-api/io/github/bitwisecook/bigip/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
 ## Write a driver in Java
 

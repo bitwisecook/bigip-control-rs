@@ -110,6 +110,12 @@ pub trait TmshTransport {
     fn list(&self, request: &TmshList) -> Result<String, ReadError>;
 }
 
+impl<T: TmshTransport + ?Sized> TmshTransport for &T {
+    fn list(&self, request: &TmshList) -> Result<String, ReadError> {
+        (**self).list(request)
+    }
+}
+
 /// The start of a line that tells the status of a component, for example that
 /// it is deprecated. tmsh writes it to standard error also after a success.
 const WARNING: &str = "[api-status-warning] ";

@@ -266,3 +266,35 @@ func TestWriteSecret(t *testing.T) {
 		t.Errorf("got %d changes", len(lab.changes))
 	}
 }
+
+func TestTmsh(t *testing.T) {
+	ctx := context.Background()
+	offline := errors.New(secret)
+	requests := 0
+	lab := &device{before: func(request *http.Request, _ []byte) (*http.Response, error) {
+		if request.URL.Path != "/mgmt/tm/util/bash" {
+			return nil, nil
+		}
+		if requests++; requests > 2 {
+			return nil, offline
+		}
+		return &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"application/json"}},
+			Body: io.NopCloser(strings.NewReader(`{"kind":"tm:util:bash:runstate","command":"run",` +
+				`"commandResult":"done\n__tcl_lsp_tmsh_status=ok\n"}`))}, nil
+	}}
+	site := adaptor(lab, nil)
+	help, err := site.Tmsh(ctx, bigip.TmshQuery{Action: bigip.TmshHelp, Component: "ltm"})
+	if err != nil || help.Text != "done" {
+		t.Fatalf("got %+v, %v", help, err)
+	}
+	save := bigip.TmshCommand{Verb: bigip.TmshSave, Component: "sys config"}
+	if output, err := site.TmshWriter().Run(ctx, save); err != nil || output != "done" {
+		t.Fatalf("got %q, %v", output, err)
+	}
+	_, err = site.TmshWriter().Run(ctx, save)
+	checkText(t, err)
+	var failure *bigip.TmshError
+	if !errors.As(err, &failure) || failure.Delivery != bigip.TmshMaybeDelivered || !errors.Is(err, offline) {
+		t.Fatalf("got %v", err)
+	}
+}

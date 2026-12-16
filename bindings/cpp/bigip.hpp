@@ -9,6 +9,7 @@
 #include "declared.hpp"
 #include "profile.hpp"
 #include "secrets.hpp"
+#include "tmsh.hpp"
 
 #include <algorithm>
 #include <array>

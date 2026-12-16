@@ -47,6 +47,7 @@ proc ::bigip::_typed {shape value} {
     variable shapes
     switch -- [lindex $shape 0] {
         text {return [list 1 $value]}
+        tmsh_arguments {return [_tmsh_arguments $value]}
         secret_map {return [list 1 [$value text]]}
         uint - number {
             set pattern {^(0|[1-9][0-9]*)$}
@@ -685,5 +686,6 @@ oo::class create ::bigip::Profiler {
 source [file join [file dirname [info script]] values.tcl]
 source [file join [file dirname [info script]] model.tcl]
 source [file join [file dirname [info script]] secrets.tcl]
+source [file join [file dirname [info script]] tmsh.tcl]
 
 package provide bigip::binding 2.0

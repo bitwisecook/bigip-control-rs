@@ -52,8 +52,10 @@ The [binding protocol](protocol/src/lib.rs) is a separate package that uses thes
 | tmsh | `list ltm rule`, `list ltm pool`, `list ltm virtual` and `list ltm monitor tcp`, through SSH or iControl REST | The same fields as iControl REST. A field is available only if the returned configuration can prove it. |
 | SCF, UCS and QKView | Configuration sources from a snapshot | The same managed projection for supported objects. If the coverage of the snapshot is not complete, a missing object or field can be unknown. |
 
-These four tmsh reads are the only managed reads through tmsh. The manuals also
-list the other public tmsh topics, and mark them as reference only.
+These four tmsh reads are the only ones that give managed objects. To read or change any
+other component, use [`tmsh_read` and `tmsh_change`](protocol/docs/tmsh.md). They give the
+text of tmsh and its settings, not managed objects. The manuals also list the other public
+tmsh topics, and mark them as reference only.
 
 The catalogue and OPTIONS describe the routes that a device declares. The
 target release, its provisioned modules and the credentials control which
@@ -139,6 +141,8 @@ have an address that is not resolved.
 | `secret_map` | `SecretMap` | `Client.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
 | `secret_write` | `Adaptor write_secret` | `Adaptor.WriteSecret` | `Adaptor.write_secret` |
+| `tmsh_read` | `Adaptor tmsh` | `Adaptor.Tmsh` | `Adaptor.tmsh` |
+| `tmsh_change` | `Adaptor tmsh_run`, `tmsh_transaction`, `tmsh_merge` and `tmsh_edit` | `Adaptor.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `Client.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `Client.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `Adaptor route` with `get/head/options` | `Client.InspectREST` | `Adaptor.rest[route].get/head/options` and `estate.inspect_rest` |

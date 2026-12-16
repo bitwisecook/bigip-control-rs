@@ -41,8 +41,8 @@ func (err *APIError) Error() string { return err.Code + ": " + err.Message }
 
 // Invoke runs one operation and decodes its result into the pointer result. If
 // ctx ends, the bridge process stops. A rejected operation returns an APIError,
-// which can be in a [DeclarationError], a [DeclaredApplyError] or a [SecretError].
-// Failures of the process and of JSON return other errors.
+// which can be in a [DeclarationError], a [DeclaredApplyError], a
+// [SecretError] or a [TmshError]. Failures of the process and of JSON return other errors.
 func (client Client) Invoke(ctx context.Context, operation string, input any, result any) error {
 	executable := client.Executable
 	if executable == "" {
@@ -88,6 +88,9 @@ func decodeReply(data []byte, result any) error {
 	}
 	if response.Error != nil {
 		if err := secretWriteError(&response.Error.APIError, response.Error.Detail); err != nil {
+			return err
+		}
+		if err := tmshChangeError(&response.Error.APIError, response.Error.Detail); err != nil {
 			return err
 		}
 		return declaredError(&response.Error.APIError, response.Error.Detail)

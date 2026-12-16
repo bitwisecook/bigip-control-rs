@@ -17,6 +17,10 @@ def result(response: dict[str, object]) -> Any:
         error = cast(dict[str, Any], response["error"])
         if "secret" in error.get("detail", ()):
             raise SecretError(SecretReason(error["detail"]["secret"]["reason"]), error["message"])
+        if "tmsh" in error.get("detail", ()):
+            from .tmsh import ChangeError, Delivery
+
+            raise ChangeError(Delivery(error["detail"]["tmsh"]["delivery"]), error["message"])
         if "detail" in error:
             from .declared import _failure
 

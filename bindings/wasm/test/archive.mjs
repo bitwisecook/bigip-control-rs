@@ -8,7 +8,7 @@ const { initSync, invoke, ArchiveReader } = await import(moduleUrl);
 const { createBrowserClient } = await import(browserUrl);
 initSync({ module: readFileSync(new URL("index_bg.wasm", moduleUrl)) });
 
-assert.throws(() => new ArchiveReader(new Uint8Array(), "unknown"), /expected scf, ucs or qkview/);
+assert.throws(() => new ArchiveReader(new Uint8Array(), "unknown"), /an archive format is scf, ucs or qkview/);
 assert.throws(() => new ArchiveReader(Uint8Array.of(255), "scf"), /UTF-8/);
 const encryptedHeader = new TextEncoder().encode("-----BEGIN PGP MESSAGE-----");
 assert.throws(() => new ArchiveReader(encryptedHeader, "ucs"), /decrypted UCS/);

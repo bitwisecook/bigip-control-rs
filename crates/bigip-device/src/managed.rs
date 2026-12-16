@@ -211,13 +211,12 @@ pub trait ReadDriver {
     /// Reads any tmsh component.
     ///
     /// # Errors
-    /// Returns an error if the driver does not use tmsh, or if tmsh refuses the
-    /// query.
+    /// Returns an error for an archive, or if tmsh refuses the query.
     #[cfg(not(target_family = "wasm"))]
     fn tmsh(&self, _: &tmsh::Query) -> Result<tmsh::Output, ReadError> {
         Err(ReadError::Unsupported {
             operation: "a tmsh query",
-            driver: "the tmsh driver",
+            driver: "a connection to a device",
         })
     }
 
@@ -256,6 +255,10 @@ pub trait ReadDriver {
 
 #[cfg(not(target_family = "wasm"))]
 impl<T: Transport> ReadDriver for Appliance<T> {
+    fn tmsh(&self, query: &tmsh::Query) -> Result<tmsh::Output, ReadError> {
+        query.run(self)
+    }
+
     fn profile_timing(&self, rule: &str) -> Result<bigip_profiler::TimingSample, ReadError> {
         Ok(Appliance::profile_timing(self, rule)?)
     }

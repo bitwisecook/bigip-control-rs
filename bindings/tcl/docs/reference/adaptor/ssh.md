@@ -11,10 +11,10 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`.
 
 <!-- example: tmsh Tcl -->
 
-The adaptor uses fixed list commands for the supported projections. To use the
-iControl REST utility instead of SSH, use `TMSH new options rest`. The REST
-utility must have a POST. The REST transport sends a POST only for these fixed
-list commands.
+The managed objects use fixed list commands. To read or change any other component,
+[use the `tmsh` methods of the adaptor](../../index.md#use-any-tmsh-component). To use the
+iControl REST utility instead of SSH, use `TMSH new options rest`. The REST utility needs
+a POST also for a read.
 
 To write a secret over SSH, add the option `-secrets` with a resolver. The REST utility
 cannot write one, because the process list of the device would show it.

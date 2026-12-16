@@ -5,8 +5,12 @@ use std::ffi::c_char;
 
 use bigip_control::{
     appliance::Appliance,
-    managed::{NativeAppliance, SshConnection, tmsh},
+    managed::{
+        NativeAppliance, SshConnection, TmshTransport,
+        tmsh::{self, ChangeTransport},
+    },
     secret::{SecretField, SecretState},
+    transport::Transport,
 };
 
 use crate::{
@@ -20,10 +24,62 @@ use crate::{
 
 /// A connection that can change a device. A [`Session`](crate::session::Session)
 /// can only read.
-pub enum Writer {
+pub struct Writer {
+    device: Device,
+    secrets: Option<Resolver>,
+}
+
+enum Device {
     Rest(Box<NativeAppliance>),
-    Ssh(tmsh::Writer<SshConnection>),
+    Ssh(SshConnection),
     Driver(Box<Appliance<Driver>>),
+}
+
+/// A connection that can run each tmsh request.
+pub trait Tmsh: TmshTransport + ChangeTransport {}
+
+impl<T: TmshTransport + ChangeTransport> Tmsh for T {}
+
+pub type TmshWriter<'a> = tmsh::Writer<&'a (dyn Tmsh + 'a)>;
+
+impl Writer {
+    pub fn over_driver(device: Appliance<Driver>, secrets: Option<&Resolver>) -> Self {
+        Self::new(
+            Device::Driver(Box::new(with_secrets(device, secrets))),
+            secrets,
+        )
+    }
+
+    fn new(device: Device, secrets: Option<&Resolver>) -> Self {
+        Self {
+            device,
+            secrets: secrets.cloned(),
+        }
+    }
+
+    pub fn tmsh(&self) -> TmshWriter<'_> {
+        self.filled(match &self.device {
+            Device::Rest(device) => &**device,
+            Device::Ssh(connection) => connection,
+            Device::Driver(device) => &**device,
+        })
+    }
+
+    /// Gives a tmsh writer the resolver of this writer.
+    fn filled<T: ChangeTransport>(&self, transport: T) -> tmsh::Writer<T> {
+        let writer = tmsh::Writer::new(transport);
+        match &self.secrets {
+            Some(secrets) => writer.with_secrets(secrets.clone()),
+            None => writer,
+        }
+    }
+}
+
+fn with_secrets<T: Transport>(device: Appliance<T>, secrets: Option<&Resolver>) -> Appliance<T> {
+    match secrets {
+        Some(secrets) => device.with_secrets(secrets.clone()),
+        None => device,
+    }
 }
 
 /// # Safety
@@ -37,10 +93,10 @@ pub unsafe extern "C" fn bigip_writer_open_rest(
     reply(error, "REST writer failed", || {
         // SAFETY: the caller has the same obligation.
         let device = unsafe { connection(options) }?.connect_for_writes()?;
-        Ok(Writer::Rest(Box::new(match secrets {
-            Some(secrets) => device.with_secrets(secrets.clone()),
-            None => device,
-        })))
+        Ok(Writer::new(
+            Device::Rest(Box::new(with_secrets(device, secrets))),
+            secrets,
+        ))
     })
 }
 
@@ -54,11 +110,8 @@ pub unsafe extern "C" fn bigip_writer_open_ssh(
 ) -> Option<Box<Writer>> {
     reply(error, "SSH writer failed", || {
         // SAFETY: the caller has the same obligation.
-        let writer = tmsh::Writer::new(unsafe { ssh_connection(options) }?);
-        Ok(Writer::Ssh(match secrets {
-            Some(secrets) => writer.with_secrets(secrets.clone()),
-            None => writer,
-        }))
+        let connection = unsafe { ssh_connection(options) }?;
+        Ok(Writer::new(Device::Ssh(connection), secrets))
     })
 }
 
@@ -105,10 +158,10 @@ pub unsafe extern "C" fn bigip_write_secret(
         let field = unsafe { field.ok_or("missing field for a secret")?.field() }?;
         // SAFETY: the caller has the same obligation.
         let token = unsafe { token.ok_or("missing secret token")?.token() }?;
-        Ok(match writer {
-            Writer::Rest(device) => device.write_secret(&field, &token),
-            Writer::Ssh(writer) => writer.write_secret(&field, &token),
-            Writer::Driver(device) => device.write_secret(&field, &token),
+        Ok(match &writer.device {
+            Device::Rest(device) => device.write_secret(&field, &token),
+            Device::Ssh(connection) => writer.filled(connection).write_secret(&field, &token),
+            Device::Driver(device) => device.write_secret(&field, &token),
         }?)
     });
     match state.as_deref() {

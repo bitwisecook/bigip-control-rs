@@ -15,7 +15,7 @@ use bigip_control::{
 use serde::de::Error as _;
 use serde_json::Value;
 
-use super::{Failure, declared, native, objects::ViewMessage, secrets};
+use super::{Failure, declared, native, objects::ViewMessage, secrets, tmsh};
 
 /// Connects one operation to its device.
 pub(crate) trait Source {
@@ -32,6 +32,8 @@ pub(crate) trait Source {
         token: &SecretToken,
         value: SecretValue,
     ) -> Result<SecretState, Failure>;
+
+    fn change(self, request: tmsh::Request) -> Result<Value, Failure>;
 }
 
 /// A driver of the library, from its settings.
@@ -55,6 +57,10 @@ impl Source for ReadConnection {
         value: SecretValue,
     ) -> Result<SecretState, Failure> {
         secrets::write(self, target, token, value)
+    }
+
+    fn change(self, request: tmsh::Request) -> Result<Value, Failure> {
+        request.through(self)
     }
 }
 
@@ -87,6 +93,10 @@ impl<T: Transport + Send + Sync + 'static> Source for Caller<T> {
         value: SecretValue,
     ) -> Result<SecretState, Failure> {
         secrets::write_over(self.connect()?, target, token, value)
+    }
+
+    fn change(self, request: tmsh::Request) -> Result<Value, Failure> {
+        request.over(self.0)
     }
 }
 
@@ -127,6 +137,8 @@ pub(crate) fn invoke(operation: &str, input: Value, source: impl Source) -> Resu
             Ok(serde_json::to_value(ViewMessage::new(&view))?)
         }
         "secret_write" => secrets::write_message(input, source),
+        "tmsh_read" => tmsh::read_message(input, source),
+        "tmsh_change" => tmsh::change_message(input, source),
         _ => Err(Failure::invalid(format!(
             "{operation} does not accept a driver of the caller"
         ))),
