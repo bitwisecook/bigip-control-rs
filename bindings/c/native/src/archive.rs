@@ -7,7 +7,7 @@ use std::{
     ptr, slice,
 };
 
-use bigip_archive::PassphraseOptions;
+use bigip_archive_input::PassphraseOptions;
 use bigip_conf_tree::value::ObjectPath;
 use bigip_control::{
     archive::{ArchiveDriver, Format},

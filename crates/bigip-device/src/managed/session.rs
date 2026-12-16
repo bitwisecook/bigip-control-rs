@@ -4,7 +4,7 @@
 use bigip_model::lifecycle::{ObjectId, Observation};
 use std::path::PathBuf;
 
-use bigip_archive::PassphraseOptions;
+use bigip_archive_input::PassphraseOptions;
 use serde::Deserialize;
 use serde_json::Value;
 

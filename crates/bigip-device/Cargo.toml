@@ -17,7 +17,8 @@ ssh = ["dep:russh", "dep:russh-sftp", "dep:tokio"]
 
 [dependencies]
 base64 = "0.23"
-bigip-archive = { path = "../../../bigip-conf-tree-rs/crates/bigip-archive" }
+bigip-archive = { path = "../../../bigip-archive-rs/crates/bigip-archive" }
+bigip-archive-input = { path = "../../../bigip-archive-rs/crates/bigip-archive-input" }
 bigip-conf-tree = { path = "../../../bigip-conf-tree-rs/crates/bigip-conf-tree" }
 bigip-model = { path = "../bigip-model" }
 bigip-profiler = { path = "../bigip-profiler" }

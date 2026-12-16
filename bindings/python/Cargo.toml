@@ -23,7 +23,8 @@ pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
 serde = "1"
 serde_json = "1"
 bigip-conf-tree = { path = "../../../bigip-conf-tree-rs/crates/bigip-conf-tree" }
-bigip-archive = { path = "../../../bigip-conf-tree-rs/crates/bigip-archive" }
+bigip-archive = { path = "../../../bigip-archive-rs/crates/bigip-archive" }
+bigip-archive-input = { path = "../../../bigip-archive-rs/crates/bigip-archive-input" }
 bigip-control = { path = "../../crates/bigip-control", features = ["ssh"] }
 bigip-control-protocol = { path = "../protocol" }
 

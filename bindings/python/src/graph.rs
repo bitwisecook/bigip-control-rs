@@ -23,7 +23,8 @@ use pyo3::{
     types::PyString,
 };
 
-use bigip_archive::{PassphraseOptions, ucs::ConfigMember};
+use bigip_archive::ConfigMember;
+use bigip_archive_input::PassphraseOptions;
 use bigip_control::{
     archive::{ArchiveSnapshot, Format, Provenance},
     managed::MonitorPolicy,

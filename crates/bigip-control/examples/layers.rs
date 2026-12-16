@@ -5,7 +5,7 @@
 
 use std::{collections::BTreeMap, error::Error, path::Path};
 
-use bigip_archive::PassphraseOptions;
+use bigip_archive_input::PassphraseOptions;
 use bigip_control::{
     api::Api,
     appliance::Appliance,

@@ -5,7 +5,7 @@
 
 use std::collections::BTreeSet;
 
-use bigip_archive::PassphraseOptions;
+use bigip_archive_input::PassphraseOptions;
 use bigip_conf_tree::objects::read_objects;
 use bigip_model::{
     ltm,

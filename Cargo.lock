@@ -129,7 +129,6 @@ name = "bigip-archive"
 version = "0.1.0"
 dependencies = [
  "aes",
- "bigip-conf-tree",
  "digest",
  "flate2",
  "md-5",
@@ -137,7 +136,14 @@ dependencies = [
  "sha1",
  "sha2",
  "tar",
- "tcl-core-types",
+ "thiserror",
+]
+
+[[package]]
+name = "bigip-archive-input"
+version = "0.1.0"
+dependencies = [
+ "bigip-archive",
  "thiserror",
 ]
 
@@ -160,7 +166,7 @@ dependencies = [
 name = "bigip-control"
 version = "0.1.0"
 dependencies = [
- "bigip-archive",
+ "bigip-archive-input",
  "bigip-device",
  "bigip-journal",
  "bigip-model",
@@ -181,7 +187,7 @@ dependencies = [
 name = "bigip-control-c"
 version = "0.1.0"
 dependencies = [
- "bigip-archive",
+ "bigip-archive-input",
  "bigip-conf-tree",
  "bigip-control",
  "serde_json",
@@ -211,6 +217,7 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "bigip-archive",
+ "bigip-archive-input",
  "bigip-conf-tree",
  "bigip-model",
  "bigip-profiler",

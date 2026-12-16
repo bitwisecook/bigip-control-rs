@@ -25,7 +25,7 @@ bigip-profiler = { path = "../bigip-profiler" }
 bigip-journal = { path = "../bigip-journal" }
 
 [dev-dependencies]
-bigip-archive = { path = "../../../bigip-conf-tree-rs/crates/bigip-archive" }
+bigip-archive-input = { path = "../../../bigip-archive-rs/crates/bigip-archive-input" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
