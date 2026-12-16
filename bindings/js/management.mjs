@@ -1104,7 +1104,8 @@ export class Adaptor {
    *
    * No device is qualified for a write yet. Thus a plan that needs a request always causes an error with the code `deployment_blocked`, and sends nothing.
    * @param {DeclaredPlan} plan Plan from `ManagementClient.planDeclared`.
-   * @param {{onlyWriter?: boolean}} [options] Set `onlyWriter` to true only if nothing else changes the
+   * @param {object} [options]
+   * @param {boolean} [options.onlyWriter] Set it to true only if nothing else changes the
    * application or its objects until this method returns.
    * @returns {AppliedDeclaration}
    * @throws {TypeError} If the driver is not a RestDriver. This method does not accept a CustomRestDriver.

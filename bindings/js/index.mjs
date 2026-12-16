@@ -6,8 +6,6 @@ import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-/** @typedef {import("./management.mjs").DeclaredFailure} DeclaredFailure */
-
 /** The library rejected an operation. A process or JSON failure is an ordinary Error. */
 export class BindingError extends Error {
   /**
@@ -114,7 +112,7 @@ export class RestRequest {
  * Answer of the device, for each status. A `Response` from `fetch` is also an answer.
  * @typedef {object} RestAnswer
  * @property {number} status HTTP status.
- * @property {Iterable<[string, string]>|Record<string, string|string[]>} [headers] Headers. A record can have an
+ * @property {Iterable<string[]>|Record<string, (string|string[])>} [headers] Headers. A record can have an
  * array for a header that occurs more than one time, as `headers` of `http.IncomingMessage` does.
  * @property {string|Uint8Array|ArrayBuffer|null} [body] Body.
  */

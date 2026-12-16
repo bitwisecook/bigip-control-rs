@@ -20,8 +20,9 @@ from .rest import RestClient
 from .secrets import SecretState, SecretToken, _encode, resolve
 
 if TYPE_CHECKING:
+    from . import declared
     from .connections import ConnectionSample
-    from .declared import Applications, ApplicationRead, Applied, Check, Plan
+    from .declared import Applications, ApplicationRead, Applied, Check
     from .objects import View
     from .profile import TimingSample
 
@@ -257,7 +258,7 @@ class Adaptor:
         except NativeDriverError as error:
             raise DriverError(*error.args) from error
 
-    def check_declared(self, plan: Plan) -> Check:
+    def check_declared(self, plan: declared.Plan) -> Check:
         """Find what prevents a plan on this device. Changes nothing."""
         from .declared import _check, _pair
 
@@ -268,7 +269,7 @@ class Adaptor:
         except NativeDriverError as error:
             raise DriverError(*error.args) from error
 
-    def apply_declared(self, plan: Plan, *, only_writer: bool = False) -> Applied:
+    def apply_declared(self, plan: declared.Plan, *, only_writer: bool = False) -> Applied:
         """Check a plan, send its request, and compare the result with the declaration.
 
         Set ``only_writer`` to true only if nothing else changes the application or its
