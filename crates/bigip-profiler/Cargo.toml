@@ -18,7 +18,7 @@ hex.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-tcl-compiler = { git = "https://github.com/bitwisecook/tcl-lsp", rev = "6bf8b9079231beea1c0cc0eca2de1bcfe1e994dd" }
+tcl-compiler = { git = "https://github.com/bitwisecook/tcl-lsp", tag = "bigip-integration-v1" }
 thiserror.workspace = true
 
 [lints]

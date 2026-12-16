@@ -23,7 +23,7 @@ use pyo3::{
     types::PyString,
 };
 
-use bigip_archive::ucs::ConfigMember;
+use bigip_archive::ConfigMember;
 use bigip_control::{
     archive::{ArchiveSnapshot, Provenance, without_prompt},
     managed::MonitorPolicy,

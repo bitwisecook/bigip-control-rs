@@ -15,7 +15,8 @@ authors = ["tcl-lsp contributors", "bigip-control-rs contributors"]
 [workspace.dependencies]
 base64 = "0.23"
 bigip-secrets = { path = "crates/bigip-secrets" }
-bigip-archive = { path = "../bigip-conf-tree-rs/crates/bigip-archive" }
+bigip-archive = { path = "../bigip-archive-rs/crates/bigip-archive" }
+bigip-archive-input = { path = "../bigip-archive-rs/crates/bigip-archive-input" }
 bigip-conf-tree = { path = "../bigip-conf-tree-rs/crates/bigip-conf-tree" }
 bigip-control = { path = "crates/bigip-control" }
 bigip-control-protocol = { path = "bindings/protocol" }

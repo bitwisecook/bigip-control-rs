@@ -28,7 +28,7 @@ bigip-secrets.workspace = true
 bigip-journal.workspace = true
 
 [dev-dependencies]
-bigip-archive.workspace = true
+bigip-archive-input.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

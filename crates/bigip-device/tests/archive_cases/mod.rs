@@ -3,7 +3,8 @@
 
 use std::fs;
 
-use bigip_archive::{PassphraseOptions, ucs::config_members};
+use bigip_archive::config_members;
+use bigip_archive_input::PassphraseOptions;
 use bigip_device::archive::{ArchiveDriver, Format};
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
 use flate2::{Compression, write::GzEncoder};

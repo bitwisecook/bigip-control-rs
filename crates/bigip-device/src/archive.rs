@@ -14,9 +14,10 @@ use std::{
 };
 
 use bigip_archive::{
-    PassphraseOptions, UcsError, decrypt_if_encrypted, is_pgp_bytes, resolve_passphrase,
+    UcsError, decrypt_if_encrypted, is_pgp_bytes,
     ucs::{ConfigMember, config_members, ucs_to_scf},
 };
+use bigip_archive_input::{PassphraseOptions, resolve_passphrase};
 use bigip_conf_tree::{
     model::{BigipPoolMember, ModelObject},
     parser::{helpers::parse_property_occurrences, parse_bigip_conf},

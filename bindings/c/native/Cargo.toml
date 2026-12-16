@@ -17,7 +17,6 @@ crate-type = ["staticlib"]
 [dependencies]
 serde_json.workspace = true
 bigip-conf-tree.workspace = true
-bigip-archive.workspace = true
 bigip-control = { workspace = true, features = ["ssh"] }
 bigip-control-protocol = { workspace = true, features = ["ssh"] }
 

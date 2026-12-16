@@ -18,6 +18,7 @@ ssh = ["dep:russh", "dep:russh-sftp", "dep:tokio"]
 [dependencies]
 base64.workspace = true
 bigip-archive.workspace = true
+bigip-archive-input.workspace = true
 bigip-conf-tree.workspace = true
 bigip-model.workspace = true
 bigip-profiler.workspace = true
