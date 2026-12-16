@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Exercise the managed pool projection over loopback REST."""
+"""A pool read follows each page. It fails if the pages are not complete or the pool changes."""
 
 import argparse
 from functools import partial
@@ -62,8 +62,12 @@ class PoolHandler(Handler):
                 "kind": "tm:ltm:pool:poolstate", "fullPath": POOL, "generation": generation,
                 "monitor": "min 1 of { /Common/tcp /Common/http }",
             })
-        elif self.path == MEMBERS and self.mode == "unqualified":
-            self.send(HTTPStatus.OK, {"kind": KIND, "items": list(ROWS[:1])})
+        elif self.path == MEMBERS and self.mode == "partial":
+            self.send(HTTPStatus.OK, {"kind": KIND, "items": list(ROWS[:1]), "totalItems": 3})
+        elif self.path == MEMBERS and self.mode == "unpaged":
+            self.send(HTTPStatus.OK, {"kind": KIND, "items": list(ROWS)})
+        elif self.path == MEMBERS and self.mode == "no items":
+            self.send(HTTPStatus.OK, {"kind": KIND})
         elif self.path == MEMBERS and self.mode == "empty":
             self.send(HTTPStatus.OK, {
                 "kind": KIND, "items": [], "startIndex": 1, "itemsPerPage": 0, "totalItems": 0,
@@ -103,9 +107,11 @@ def verify(command, mode):
             )
             output = canonical_members(result.stdout)
             success = success and result.returncode == 0 and output is not None and re.fullmatch(expected, output) is not None
-    elif mode == "unqualified":
+    elif mode == "partial":
         success = requests == [MEMBERS] and result.returncode != 0 and not result.stdout
-    elif mode == "empty":
+    elif mode == "unpaged":
+        success = requests == [MEMBERS] and result.returncode == 0 and canonical_members(result.stdout) == EXPECTED
+    elif mode in {"empty", "no items"}:
         success = requests == [MEMBERS] and result.returncode == 0 and not result.stdout
     else:
         success = requests == [MEMBERS, CONTINUATION] and result.returncode == 0 and canonical_members(result.stdout) == EXPECTED
@@ -124,8 +130,10 @@ if __name__ == "__main__":
     if not command:
         parser.error("supply the pool member client command")
     verify(command, "paged")
+    verify(command, "unpaged")
     verify(command, "empty")
-    verify(command, "unqualified")
+    verify(command, "no items")
+    verify(command, "partial")
     if args.configuration:
         verify(command, "configuration")
         verify(command, "changed")
