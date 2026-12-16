@@ -118,8 +118,8 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the SDK jar on the
 class path and its JNI library on `java.library.path`. Give the example the path of
 an application, such as `/Common/shop`.
 
-`Declared.plan` opens no connection. The properties of an object are JSON text. No
-driver has a qualified write yet. Thus `Declared.apply` throws a
+`Declared.plan` opens no connection. The properties of an object are JSON text.
+A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build, `Declared.apply` throws a
 `Declared.RequestException` with the failure `DEPLOYMENT_BLOCKED` and sends nothing.
 
 `Declared.compare` compares a declaration with a saved response. `Declared.rehearse`

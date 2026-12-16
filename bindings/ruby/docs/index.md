@@ -79,7 +79,8 @@ Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` a
 `BIGIP_PASSWORD`. Then run `ruby declared.rb /Common/shop`.
 
 `Client#plan_declared` opens no connection. For the plan that goes back, exchange
-the two declarations. No driver has a qualified write yet. Thus `--apply` raises a
+the two declarations. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each
+other build, `--apply` raises a
 `BindingError` with the code `deployment_blocked` and sends nothing.
 
 `Client#compare_declared` compares a declaration with a saved response.
@@ -142,7 +143,6 @@ Ruby API reference: [write_secret](../../../ruby-api/BigIP/ReadAdaptor.html#meth
 [SecretAgent](../../../ruby-api/BigIP/SecretAgent.html) and
 [SecretError](../../../ruby-api/BigIP/SecretError.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
-## Write a driver in Ruby
 ## Use any tmsh component
 
 The example reads a pool through tmsh, checks a change on the device, and sends it.
@@ -163,6 +163,7 @@ Install the gem and put the bridge on PATH. Then run
 
 [Ruby API reference](../../../ruby-api/BigIP/TmshWriter.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
+## Write a driver in Ruby
 
 To send iControl REST requests with your own HTTP client, give a block to
 `BigIP::CustomRestDriver`, or an object with the method `call`. It gets a

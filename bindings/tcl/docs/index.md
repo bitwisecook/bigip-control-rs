@@ -132,8 +132,8 @@ package to `auto_path`. Then run `tclsh declared.tcl /Common/shop`.
 
 The properties of an object are typed values, as in a desired configuration. The
 `plan_declared` method of an `Application` opens no connection. An empty
-declaration plans a creation or a deletion. No driver has a qualified write yet.
-Thus `--apply` causes the error code `BIGIP deployment_blocked` and sends nothing.
+declaration plans a creation or a deletion. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3.
+On each other build, `--apply` causes the error code `BIGIP deployment_blocked` and sends nothing.
 
 `compare_declared` compares a declaration with a saved response. `rehearse_declared`
 runs a plan on a device in memory. The third element of the error code is a

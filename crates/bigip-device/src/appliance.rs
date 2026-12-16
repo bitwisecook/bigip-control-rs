@@ -59,14 +59,21 @@ const ATTACHMENTS: Resource = Resource {
 };
 
 struct WriteCapability {
-    member: &'static str,
+    /// `None` qualifies each device with this version and build.
+    member: Option<&'static str>,
     version: &'static str,
     build: &'static str,
     kind: &'static str,
     operation: &'static str,
 }
 
-const WRITE_CAPABILITIES: &[WriteCapability] = &[];
+const WRITE_CAPABILITIES: &[WriteCapability] = &[WriteCapability {
+    member: None,
+    version: "21.1.0.4",
+    build: "0.0.3",
+    kind: crate::declared::KIND,
+    operation: crate::declared::OPERATION,
+}];
 
 #[derive(Clone, Debug)]
 pub struct TransactionWait {
@@ -874,7 +881,7 @@ impl<T: Transport> Appliance<T> {
             return true;
         }
         WRITE_CAPABILITIES.iter().any(|entry| {
-            entry.member == identity.member
+            entry.member.is_none_or(|member| member == identity.member)
                 && entry.version == identity.version
                 && entry.build == identity.build
                 && entry.kind == kind

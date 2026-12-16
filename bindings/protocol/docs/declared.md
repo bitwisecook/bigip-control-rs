@@ -19,8 +19,8 @@ differently.
 available in a browser. `declared_rehearse` opens no connection, but needs a native
 library. The other operations use the native REST driver.
 
-No driver has a qualified write yet. Thus `declared_apply` refuses each plan that
-needs a request. It returns `deployment_blocked` and sends nothing.
+A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build,
+`declared_apply` refuses each plan that needs a request. It returns `deployment_blocked` and sends nothing.
 
 The driver uses `/mgmt/shared/declarative/app-service`. Early builds had the same
 service at a different address, and the driver does not support them.

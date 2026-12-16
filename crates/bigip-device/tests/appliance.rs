@@ -352,12 +352,16 @@ fn attachment_edits_preserve_order_and_plan_exact_inverses() {
 }
 
 fn local_device(machine: &str) -> [Step; 2] {
+    device_on(machine, "21.1.0.1", "0.0.26")
+}
+
+fn device_on(machine: &str, version: &str, build: &str) -> [Step; 2] {
     [
         Step::json(
             "GET",
             "/mgmt/tm/sys/version",
             &json!({"entries": {"version": {"nestedStats": {"entries": {
-                "Version": {"description":"21.1.0.1"}, "Build": {"description":"0.0.26"}
+                "Version": {"description":version}, "Build": {"description":build}
             }}}}}),
         ),
         Step::json(

@@ -20,8 +20,8 @@ use crate::{
 
 pub(super) const APPLICATIONS: &str = "/mgmt/shared/declarative/app-service";
 pub(super) const PARTITIONS: &str = "/mgmt/tm/auth/partition";
-const KIND: &str = "tm:sys:app-service";
-const OPERATION: &str = "declare";
+pub(crate) const KIND: &str = "tm:sys:app-service";
+pub(crate) const OPERATION: &str = "declare";
 
 /// The applications of one device.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -585,7 +585,8 @@ impl<T: Transport> Appliance<T> {
     /// this function returns. If it is false, a plan that needs a request is
     /// blocked.
     ///
-    /// No device is qualified for a write now.
+    /// A write is possible on version 21.1.0.4, build 0.0.3. No other build is
+    /// qualified.
     ///
     /// # Errors
     /// Returns [`ApplyError::Blocked`] before a request if the check fails, if

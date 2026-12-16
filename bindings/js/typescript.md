@@ -207,8 +207,8 @@ Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `node bindings/js/examples/declared.mts /Common/shop`.
 
 `ManagementClient.planDeclared` opens no connection. For the plan that goes back,
-exchange the two declarations. No driver has a qualified write yet. Thus `--apply`
-causes a `BindingError` with the code `deployment_blocked` and sends nothing.
+exchange the two declarations. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3.
+On each other build, `--apply` causes a `BindingError` with the code `deployment_blocked` and sends nothing.
 
 `compareDeclared` compares a declaration with a saved response. `rehearseDeclared`
 runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`

@@ -173,9 +173,9 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 `bindings/go/examples`, run `go run ./declared /Common/shop`.
 
 `Client.PlanDeclared` opens no connection. For the plan that goes back, call it
-with the two declarations exchanged. No driver has a qualified write yet. Thus
-`--apply` returns an `APIError` with the code `deployment_blocked` and sends
-nothing.
+with the two declarations exchanged. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3.
+On each other build, `--apply` returns an `APIError` with the code
+`deployment_blocked` and sends nothing.
 
 `Client.CompareDeclared` compares a declaration with a saved response.
 `Client.RehearseDeclared` runs a plan on a device in memory. Use `errors.As` to get a

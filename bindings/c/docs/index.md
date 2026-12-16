@@ -94,8 +94,8 @@ applications on the device, and shows what prevents the plan.
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
 run it with the path of an application, such as `/Common/shop`.
 
-`bigip_declared_plan_new` opens no connection. The properties of an object are JSON text. No driver
-has a qualified write yet. Thus `bigip_apply_declared` has the result
+`bigip_declared_plan_new` opens no connection. The properties of an object are JSON text.
+A write is possible only on BIG-IP 21.1.0.4, build 0.0.3. On each other build, `bigip_apply_declared` has the result
 `BIGIP_READ_BLOCKED`, and sends nothing.
 
 `bigip_declared_compare` compares a declaration with a saved response.

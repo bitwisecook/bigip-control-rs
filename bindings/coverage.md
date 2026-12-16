@@ -23,7 +23,7 @@ that you use.
 | [application](../crates/bigip-orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. Python also supplies the fixture rollout. |
 | [archive](../crates/bigip-device/src/archive.rs) | Read-only SCF, UCS and QKView | Python gives graph views. All bindings give observations from an archive. |
 | [backup](../crates/bigip-device/src/backup.rs) | Saves the configuration of a device as a UCS archive on this computer | Only in Rust. |
-| [declared](../crates/bigip-device/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications and check a plan. No device has a qualified write yet. |
+| [declared](../crates/bigip-device/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
 | [estate](../crates/bigip-orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python, Go, Tcl, JavaScript and TypeScript can also do a preflight with connected writers. |
 | [journal](../crates/bigip-journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [lifecycle](../crates/bigip-model/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. Python has a managed observation API. |

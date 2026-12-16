@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: MIT
 
-"""A declared application is read, planned and checked, and no change reaches the device."""
+"""A declared application is read, planned and checked. A change goes only to a qualified build."""
 
 import argparse
 from functools import partial
 from http import HTTPStatus
+import json
 import os
 import subprocess
 
@@ -14,6 +15,7 @@ APPLICATION = "/Common/shop"
 LIST = "/mgmt/shared/declarative/app-service"
 ITEM = f"{LIST}/~Common~shop"
 DEVICES = "/mgmt/tm/cm/device"
+VERSION = "/mgmt/tm/sys/version"
 POOL = {
     "kind": "tm:ltm:pool:poolstate", "name": "web", "partition": "Common", "subPath": "shop",
     "fullPath": "/Common/shop/web", "description": "changed on the device",
@@ -27,6 +29,11 @@ BODIES = {
         "resources": [{"kind": "tm:ltm:pool", "properties": POOL}],
     },
 }
+QUALIFIED = {"entries": {"version": {"nestedStats": {"entries": {
+    "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.3"},
+}}}}}
+# Each language prints its own value for this action.
+REPLACE = ("replace", '"replace"', "REPLACE", "2")
 READ = """machineId:sdk-fixture 21.1.0 0.0.26
 /Common/shop
 tm:ltm:pool /Common/shop/web
@@ -54,15 +61,32 @@ class DeclaredHandler(Handler):
                 "code": 401, "message": "user doesn't have access to show sys app-service", "apiError": 1,
             })
         elif path in BODIES:
-            self.send(HTTPStatus.OK, BODIES[path])
+            self.send(HTTPStatus.OK, self.body(path))
         else:
             self.send(HTTPStatus.BAD_REQUEST, {"message": "unexpected declared fixture GET"})
+
+    def body(self, path):
+        if self.mode == "qualified" and path == VERSION:
+            return QUALIFIED
+        if path == ITEM and ("PUT", ITEM) in self.requests:
+            return {**BODIES[ITEM], "resources": [
+                {"kind": "tm:ltm:pool", "properties": {**POOL, "description": "after"}}]}
+        return BODIES[path]
+
+    def do_PUT(self):
+        if self.mode != "qualified" or self.path != ITEM or ("PUT", ITEM) in self.requests:
+            self.refuse()
+            return
+        self.requests.append(("PUT", ITEM))
+        sent = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        pool = sent["resources"][0]["properties"]
+        self.send(*((HTTPStatus.OK, sent) if pool["description"] == "after" else (HTTPStatus.BAD_REQUEST, {})))
 
     def refuse(self):
         self.requests.append((self.command, self.path))
         self.send(HTTPStatus.BAD_REQUEST, {"message": "the fixture accepts no change"})
 
-    do_POST = do_PUT = do_PATCH = do_DELETE = refuse
+    do_POST = do_PATCH = do_DELETE = refuse
 
 
 def run(command, mode, arguments=()):
@@ -74,8 +98,9 @@ def run(command, mode, arguments=()):
         )
         result = subprocess.run(
             [*command, APPLICATION, *arguments], env=env, capture_output=True, text=True, timeout=60, check=False)
-    if any(method != "GET" for method, _ in requests):
-        raise SystemExit(f"{mode}: a change reached the device: {requests}")
+    changes = [request for request in requests if request[0] != "GET"]
+    if changes != ([("PUT", ITEM)] if mode == "qualified" else []):
+        raise SystemExit(f"{mode}: unexpected changes: {changes}")
     return result, {path for _, path in requests}
 
 
@@ -103,6 +128,9 @@ def main():
         raise SystemExit(f"read: unexpected result {result.stdout!r} {result.stderr!r} {paths}")
     fails(command, "apply", f"{APPLICATION} was not changed: no declarative write is qualified",
           code("deployment_blocked"), ("--apply",))
+    result, _ = run(command, "qualified", ("--apply",))
+    if result.returncode != 0 or result.stdout.split() not in [[APPLICATION, action] for action in REPLACE]:
+        raise SystemExit(f"qualified: unexpected result {result.stdout!r} {result.stderr!r}")
     fails(command, "peer_change", "belongs to another device or build", code("wrong_device"))
     fails(command, "denied", "doesn't have access", code("denied"))
 

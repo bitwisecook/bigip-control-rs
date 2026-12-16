@@ -9,9 +9,10 @@ use bigip_device::declared::{
 };
 use bigip_device::http::Response;
 use bigip_device::transport::{self, Delivery};
+use bigip_model::observe::DeviceIdentity;
 use serde_json::{Value, json};
 
-use super::{Script, Step, answered, identity, local_device, lost_response};
+use super::{Script, Step, answered, device_on, identity, local_device, lost_response};
 
 const LIST: &str = "/mgmt/shared/declarative/app-service";
 const SHOP: &str = "/mgmt/shared/declarative/app-service/~Store~shop";
@@ -314,6 +315,38 @@ fn a_device_without_a_qualified_write_gets_no_request() {
         "/Store/shop was not changed: no declarative write is qualified for this device and build"
     );
     assert!(script.0.borrow().is_empty());
+}
+
+#[test]
+fn only_the_tested_version_and_build_is_qualified() {
+    let plan = create(&json!([pool("web", "one")]));
+    for (machine, version, build, qualified) in [
+        ("fixture-1", "21.1.0.4", "0.0.3", true),
+        ("fixture-2", "21.1.0.4", "0.0.3", true),
+        ("fixture-1", "21.1.0.4", "0.0.4", false),
+        ("fixture-1", "21.1.0.5", "0.0.3", false),
+        ("fixture-1", "21.1.0.1", "0.0.26", false),
+    ] {
+        let steps = device_on(machine, version, build)
+            .into_iter()
+            .chain([
+                not_found("GET", "get"),
+                list(&["/Store/other"]),
+                partitions("Store"),
+            ])
+            .chain(device_on(machine, version, build));
+        let script = Script::new(steps.collect::<Vec<_>>());
+        let device = DeviceIdentity {
+            version: version.into(),
+            build: build.into(),
+            ..identity(&format!("machineId:{machine}"))
+        };
+        let check = Appliance::for_test(Api::new(&script), device)
+            .check_declared(&plan)
+            .unwrap();
+        assert_eq!(check.is_ready(), qualified, "{version} {build}");
+        assert_eq!(check.blockers.is_empty(), qualified, "{version} {build}");
+    }
 }
 
 #[test]
