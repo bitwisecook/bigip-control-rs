@@ -43,6 +43,8 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
 }
 
 #[pyfunction]
-fn invoke_json(request: &str) -> PyResult<String> {
-    bigip_control_protocol::invoke(request).map_err(adaptor::value_error)
+fn invoke_json(py: Python<'_>, request: &str) -> PyResult<String> {
+    // Some operations wait for a device, and other Python threads must not.
+    py.detach(|| bigip_control_protocol::invoke(request))
+        .map_err(adaptor::value_error)
 }

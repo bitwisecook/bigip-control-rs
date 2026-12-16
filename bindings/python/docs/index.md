@@ -181,7 +181,10 @@ class VaultSecretResolver:
         return found["data"]["data"].get(field)
 
 driver = IControlRest(host, user, password, secrets=VaultSecretResolver(client))
+token = SecretToken("shop/probe#password", source="vault")
 ```
+
+A token with a path needs a `source`. The resolver gets it in `lookup.source`.
 
 An agent that serves more than one application also has a map of names and
 permissions. `SecretAgent` takes a resolver for each kind of source in the map, and

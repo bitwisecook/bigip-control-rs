@@ -202,7 +202,7 @@ class VaultSecretResolver:                          # a class of the user
 
 driver = IControlRest(host, user, password, secrets=VaultSecretResolver())
 Adaptor(driver=driver).write_secret(
-    "ltm monitor http", "/Common/probe", "password", SecretToken("kv/shop/probe#password"))
+    "ltm monitor http", "/Common/probe", "password", SecretToken("kv/shop/probe#password", source="vault"))
 ```
 
 The same interface serves each size of installation:

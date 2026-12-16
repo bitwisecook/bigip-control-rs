@@ -3,6 +3,9 @@
 import json
 from pathlib import Path
 import pickle
+from socketserver import BaseRequestHandler, TCPServer
+from threading import Thread
+from time import monotonic
 import unittest
 from unittest.mock import patch
 
@@ -275,7 +278,32 @@ class WriteTest(unittest.TestCase):
         self.assertEqual(driver, IControlRest("bigip", "deploy", "password"))
 
 
+class ThreadTest(unittest.TestCase):
+    def test_other_threads_continue_during_a_call_to_a_device(self):
+        # The server is a thread of this program, and its handler closes each connection.
+        # If the call stops the other threads, it gets no answer and ends at its timeout.
+        with TCPServer(("127.0.0.1", 0), BaseRequestHandler) as server:
+            Thread(target=server.serve_forever, daemon=True).start()
+            driver = IControlRest("127.0.0.1", "admin", "fixture", port=server.server_address[1], timeout=5)
+            start = monotonic()
+            with self.assertRaises(DriverError):
+                estate.inspect_rest(driver, "GET", "/mgmt/tm/sys/version")
+            duration = monotonic() - start
+            server.shutdown()
+        self.assertLess(duration, 4)
+
+
 class EstateTest(unittest.TestCase):
+    def test_a_token_with_a_path_needs_a_source(self):
+        manifest = json.loads(FIXTURE.read_text())["manifest"]
+        virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "virtual")
+        located = SecretToken("kv/shop/probe#password", source="vault")
+        virtual["desired"]["password"] = located
+        self.assertEqual(estate.secrets(manifest), {"east": (located,)})
+        virtual["desired"]["password"] = SecretToken("kv/shop/probe#password")
+        with self.assertRaisesRegex(DriverError, "add a source to give a location"):
+            estate.secrets(manifest)
+
     def test_a_rehearsal_asks_the_map_of_each_agent(self):
         document = json.loads(FIXTURE.read_text())
         manifest = document["manifest"]

@@ -97,10 +97,14 @@ class SecretError(Exception):
 class SecretToken:
     """Says which secret a field uses. Put it in a plan in place of the value.
 
-    ``secret`` is the text that the resolver of the driver gets, for example
-    ``checkout-probe``, ``kv/shop/probe#password`` or the ARN of a secret in AWS. An agent
-    with a :class:`SecretMap` reads it as a name in the map, or as a location in the
-    ``source``.
+    ``secret`` is a name that the resolver of the driver, or the map of an agent, has. A name
+    can have only letters, digits, ``.``, ``_`` and ``-``. With a ``source``, ``secret`` is a
+    location in that source, such as a path in a store or the ARN of a secret in AWS::
+
+        SecretToken("checkout-probe")
+        SecretToken("kv/shop/probe#password", source="openbao")
+
+    A plan and a driver refuse a path that has no ``source``.
     """
 
     secret: str

@@ -137,6 +137,9 @@ because the text can be a secret in the wrong place.
 | `secret` only | The resolver, or the map of the agent, which has an entry with this name. |
 | `source` and `secret` | The plan gives the location. The map has only the source. |
 
+A name can have only letters, digits, `.`, `_` and `-`. A path is not a name, so a
+token with a path needs a `source`, also if the resolver does not use it.
+
 Only the resolver reads the location. It can be a Vault path, the ARN of an AWS
 secret or the URL of an Azure secret.
 

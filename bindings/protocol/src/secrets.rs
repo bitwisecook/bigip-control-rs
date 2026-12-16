@@ -36,6 +36,9 @@ use bigip_control::managed::tmsh::Writer;
 use super::{Code, source::Source};
 use super::{Failure, refused_input};
 
+const NOT_A_TOKEN: &str =
+    "this is not a secret token. A token has a name, or a source and a location";
+
 #[cfg(not(target_family = "wasm"))]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -55,8 +58,7 @@ pub(crate) fn write_message(input: Value, source: impl Source) -> Result<Value, 
     // An error from serde can repeat a field, so these errors have no cause.
     let input: WriteInput = serde_json::from_value(input)
         .map_err(|_| Failure::invalid("the input of secret_write is not correct"))?;
-    let token = serde_json::from_value(input.token)
-        .map_err(|_| Failure::invalid("the token is not a secret token"))?;
+    let token = serde_json::from_value(input.token).map_err(|_| Failure::invalid(NOT_A_TOKEN))?;
     let target = serde_json::from_value(input.target)?;
     let state = source.write(&target, &token, input.value.into())?;
     Ok(json!({"state": state}))
@@ -162,10 +164,7 @@ fn lookup(map: &SecretMap, application: &str, token: Value) -> Value {
         |reason: &str, message: String| json!({"refusal": {"reason": reason, "message": message}});
     // The error from serde can repeat the input, and that can be a value.
     let Ok(token) = serde_json::from_value::<SecretToken>(token) else {
-        return refusal(
-            "invalid_token",
-            "this is not a secret token. A token has a name, or a source and a location".into(),
-        );
+        return refusal("invalid_token", NOT_A_TOKEN.into());
     };
     match map.lookup(application, &token) {
         Ok(lookup) => json!({"lookup": lookup}),
