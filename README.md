@@ -22,7 +22,8 @@ checkout. [tcl-lsp](https://github.com/bitwisecook/tcl-lsp) provides the
 compiler used by the profiler and the Tcl primitives used by the parser.
 
 Run `cargo test --workspace --all-features --locked` for offline tests.
-The native REST transport blocks live configuration writes.
+By default, the native REST transport blocks live configuration writes. A REST
+client in Rust can [permit changes](docs/guides/rest-protocol.md#permit-changes).
 
 The [proposed workspace design](docs/design/workspace.md) covers the
 multi-module application schema, naming and adoption of existing objects,

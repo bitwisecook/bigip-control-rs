@@ -101,11 +101,13 @@ pub struct RouteCapture {
 #[derive(Debug, Deserialize)]
 #[doc(hidden)]
 pub struct TemplateEvidence {
+    #[serde(default)]
     pub source: String,
     pub kind: String,
     pub documented: Vec<String>,
     pub advertised: Vec<String>,
     pub exercised: Vec<String>,
+    #[serde(default)]
     pub evidence: String,
 }
 

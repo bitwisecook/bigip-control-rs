@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use bigip_device::{
-    api::{Api, Class},
-    appliance::Appliance,
-    managed::ReadDriver,
-};
+use bigip_device::{api::Api, appliance::Appliance, managed::ReadDriver};
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
 use serde_json::{Value, json};
 
@@ -121,7 +117,7 @@ fn managed_pool_configured_endpoints_keep_explicit_route_domain_and_port() {
 }
 
 #[test]
-fn managed_pool_members_distinguish_verified_empty_from_unqualified_collection() {
+fn managed_pool_members_accept_an_empty_collection_with_or_without_paging_fields() {
     let script = Script::new(
         local_device("east")
             .into_iter()
@@ -129,18 +125,17 @@ fn managed_pool_members_distinguish_verified_empty_from_unqualified_collection()
             .chain([member_page(MEMBERS, 1, 0, &json!([]), None)])
             .chain(local_device("east"))
             .chain(local_device("east"))
-            .chain([Step::json("GET", MEMBERS, &json!({"kind":KIND,"items":[]}))]),
+            .chain([Step::json("GET", MEMBERS, &json!({"kind":KIND,"items":[]}))])
+            .chain(local_device("east")),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
     let fields = json!({"member_endpoints":null});
-    assert!(matches!(
-        appliance.observe("machineId:east", &id(), &fields).unwrap(),
-        Observation::Present { value, restorable: false, .. } if value == json!({"member_endpoints":[]})
-    ));
-    let error = appliance
-        .observe("machineId:east", &id(), &fields)
-        .unwrap_err();
-    assert_eq!(error.class(), Some(Class::Unrecognised));
+    for _ in 0..2 {
+        assert!(matches!(
+            appliance.observe("machineId:east", &id(), &fields).unwrap(),
+            Observation::Present { value, restorable: false, .. } if value == json!({"member_endpoints":[]})
+        ));
+    }
     assert!(script.0.borrow().is_empty());
 }
 

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use crate::api::{Api, Error};
 use crate::appliance::Appliance;
-use crate::transport::{self, Authentication, Client, Options};
+use crate::transport::{self, Access, Authentication, Client, Options};
 
 pub type NativeAppliance = Appliance<Client>;
 
@@ -43,6 +43,7 @@ impl NativeAppliance {
                 password: connection.password,
             },
             &Options {
+                access: Access::ReadOnly,
                 verify_tls: connection.verify_tls,
                 timeout,
                 connect_timeout: timeout.map_or(Duration::from_secs(5), |value| {

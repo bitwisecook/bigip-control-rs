@@ -32,8 +32,10 @@ the protocol adapter.
 | `MaybeDelivered` | The appliance may have received the request. A reset during exchange or an unreadable response can leave the outcome unknown. |
 | `Answered` | An answer arrived. Interpret it with the operation decoder even when its HTTP status is 2xx. |
 
-The native transport accepts GET, HEAD and OPTIONS for ordinary requests.
-Other methods are rejected before sending. Managed authentication handles
+By default, the native transport accepts GET, HEAD and OPTIONS for ordinary
+requests, and rejects other methods before sending. `Access::ReadWrite` in the
+options [permits all methods](rest-protocol.md#permit-changes).
+Managed authentication handles
 its own login and token revocation exchanges.
 
 The transport sends once. The [protocol adapter](rest-protocol.md#read-retries)

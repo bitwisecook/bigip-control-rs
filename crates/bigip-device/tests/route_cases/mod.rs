@@ -23,7 +23,7 @@ fn the_catalog_covers_v21_and_keeps_each_profile_separate() {
             .iter()
             .filter(|row| row.has_v21_evidence())
             .count(),
-        1937
+        4847
     );
     let identity = DeviceIdentity {
         member: "fixture".into(),

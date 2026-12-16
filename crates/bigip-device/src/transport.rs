@@ -110,7 +110,19 @@ pub enum Authentication<'a> {
     },
 }
 
+/// What a [`Client`] can do to the appliance.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Access {
+    /// Refuses each request that can change the appliance, and does not send it.
+    #[default]
+    ReadOnly,
+    /// Sends all requests. The role of the user on the appliance is then the
+    /// only limit.
+    ReadWrite,
+}
+
 pub struct Options {
+    pub access: Access,
     pub verify_tls: bool,
     pub timeout: Option<Duration>,
     pub connect_timeout: Duration,
@@ -120,6 +132,7 @@ pub struct Options {
 impl Default for Options {
     fn default() -> Self {
         Self {
+            access: Access::ReadOnly,
             verify_tls: true,
             timeout: Some(Duration::from_secs(30)),
             connect_timeout: Duration::from_secs(5),
@@ -129,7 +142,11 @@ impl Default for Options {
 }
 
 /// Reusable HTTPS client bound to a single management origin.
+///
+/// It refuses a request that can change the appliance, unless the options give
+/// [`Access::ReadWrite`].
 pub struct Client {
+    access: Access,
     authority: Authority,
     agent: ureq::Agent,
     session: Mutex<Session>,
@@ -190,6 +207,7 @@ impl Client {
             .timeout_resolve(Some(options.connect_timeout))
             .build();
         Ok(Self {
+            access: options.access,
             authority,
             agent: ureq::Agent::with_parts(
                 config,
@@ -405,10 +423,11 @@ impl Transport for Client {
 
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
         self.origin_uri(request.uri())?;
-        if !matches!(
+        let reads = matches!(
             *request.method(),
             Method::GET | Method::HEAD | Method::OPTIONS
-        ) {
+        );
+        if !reads && self.access == Access::ReadOnly {
             return Err(Error::MutationDisabled);
         }
         self.send_authenticated(request)

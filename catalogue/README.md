@@ -14,8 +14,8 @@ and credential.
   unspecified.
 - `tmsh-v17-topics.tsv` stores public topic titles and links from the F5
   Sphinx inventory.
-- `v21-routes.json` lists the iControl REST routes. The Rust build turns
-  it into a compact index.
+- `v21-routes.json` lists the iControl REST routes that a device or a public F5
+  document confirms. The Rust build turns it into a compact index.
 - `tmm-opcodes.json` names the iRule bytecode instructions.
 
 Two files in [`bindings`](../bindings/README.md) use these sources.

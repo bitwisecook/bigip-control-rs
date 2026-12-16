@@ -56,9 +56,10 @@ jobs:
           python bindings/tests/test_archive_fixture.py -- "$CARGO_TARGET_DIR/debug/examples/archive_topology"
       - name: Check native Rust catalogue requests
         run: |
-          cargo build --locked -p bigip-control --features ssh --example rest_catalogue_fixture --example rest_catalogue_https
+          cargo build --locked -p bigip-control --features ssh --example rest_catalogue_fixture --example rest_catalogue_https --example rest_changes_https
           python bindings/tests/test_rest_catalogue.py -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_fixture"
           python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/rust.json" -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_https"
+          python bindings/tests/test_rest_changes_https.py "$CARGO_TARGET_DIR/debug/examples/rest_changes_https"
       - name: Check the Rust REST manual examples
         run: |
           cargo build --locked -p bigip-control --example inspect_rest

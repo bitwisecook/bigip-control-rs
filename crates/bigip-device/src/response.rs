@@ -283,6 +283,74 @@ impl Rule {
     }
 }
 
+/// Returns true if the answer proves that the resource of the request does not
+/// exist.
+///
+/// A change can get the same answers for a different object that it names, so
+/// only the answers to GET and DELETE are proof. An unknown route and a resource
+/// without statistics also have the status 404, and they are not absence.
+fn is_absence(error: &ApplianceError, kind: Option<&str>) -> bool {
+    let path = error.path.split('?').next().unwrap_or_default();
+    let message = error.message.as_str();
+    if !matches!(error.method, Method::GET | Method::DELETE) {
+        return false;
+    }
+    let from_mcpd = error
+        .mcpd
+        .as_ref()
+        .is_some_and(|mcpd| mcpd.code == "01020036" && mcpd.severity == 3)
+        && message.ends_with(" was not found.");
+    match (error.status.as_u16(), kind, error.api_error) {
+        (404, None, Some(3)) | (400, Some(":resterrorresponse"), None) => from_mcpd,
+        // A task that failed has no result.
+        (400, None, Some(2)) => message == "Task result DELETE operation requires a result",
+        (404, None, Some(2)) => {
+            message.starts_with("there is no command with the command id ")
+                && path.starts_with("/mgmt/tm/transaction/")
+        }
+        (404, None, Some(1)) => {
+            message.starts_with("Task not found - ID: ")
+                || (message.starts_with("Object not found - ") && !path.ends_with("/stats"))
+        }
+        (404, Some(":resterrorresponse"), None) => {
+            from_mcpd
+                || path.strip_prefix("/mgmt/") == Some(message)
+                || (path.starts_with("/mgmt/tm/asm/")
+                    && message.ends_with("No matching record was found."))
+                || (path.starts_with("/mgmt/tm/live-update/") && message.starts_with("No such "))
+        }
+        _ => false,
+    }
+}
+
+/// Returns true if the configuration daemon examined a change and refused it.
+///
+/// Its errors start with its own code, and a submitted transaction puts a prefix
+/// before it. Other errors, such as a timeout, do not show the result.
+fn is_refused_change(error: &ApplianceError) -> bool {
+    let transaction = error.path.starts_with("/mgmt/tm/transaction/");
+    matches!(
+        error.method,
+        Method::POST | Method::PUT | Method::PATCH | Method::DELETE
+    ) && error.status.is_client_error()
+        && error.mcpd.as_ref().is_some_and(|mcpd| mcpd.severity == 3)
+        && match error.api_error {
+            Some(3) => !transaction,
+            Some(2) => transaction && error.message.starts_with("transaction failed:"),
+            _ => false,
+        }
+}
+
+/// Returns true if the appliance limits the number of requests, or if a task in
+/// the background blocks the request. The web server gives the first answer, and
+/// its body is not JSON.
+fn is_busy(error: &ApplianceError) -> bool {
+    error.status == StatusCode::TOO_MANY_REQUESTS
+        || error
+            .message
+            .starts_with("There is an active asynchronous ")
+}
+
 impl ApplianceError {
     pub(crate) fn from_response(
         method: Method,
@@ -323,6 +391,12 @@ impl ApplianceError {
             error.class = rule.class;
             error.evidence = Some(rule.evidence);
             error.authentication_issue = rule.authentication_issue;
+        } else if code == Some(u64::from(error.status.as_u16())) && is_absence(&error, kind) {
+            error.class = Class::NotFound;
+        } else if code == Some(u64::from(error.status.as_u16())) && is_refused_change(&error) {
+            error.class = Class::Rejected;
+        } else if is_busy(&error) {
+            error.class = Class::Busy;
         }
         error
     }

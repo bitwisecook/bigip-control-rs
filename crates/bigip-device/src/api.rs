@@ -3,6 +3,11 @@
 
 //! Typed iControl REST protocol operations over any transport.
 
+mod changes;
+mod tasks;
+mod transactions;
+mod uploads;
+
 use std::collections::BTreeSet;
 use std::io::Write;
 use std::time::{Duration, SystemTime};
@@ -13,6 +18,11 @@ use serde_json::{Value, json};
 use ureq::http::header::{ACCEPT, CONTENT_RANGE, CONTENT_TYPE, HeaderMap, HeaderValue};
 use ureq::http::{Method, Request, Response};
 
+pub use self::{
+    changes::{Change, CommandResult},
+    tasks::Task,
+    transactions::TransactionCommand,
+};
 #[doc(hidden)]
 pub use crate::response::Evidence;
 pub use crate::response::{ApplianceError, AuthenticationIssue, Class, McpdCode};
@@ -37,14 +47,21 @@ pub enum Error {
     Response(String),
     #[error("file transfer writer failed: {0}")]
     Write(#[source] std::io::Error),
+    #[error("file transfer reader failed: {0}")]
+    Read(#[source] std::io::Error),
 }
 
 impl Error {
+    pub(crate) fn response(fault: impl Into<String>) -> Self {
+        Self::Response(fault.into())
+    }
+
     #[must_use]
     pub fn delivery(&self) -> Delivery {
         match self {
             Self::Transport(error) => error.delivery(),
             Self::Appliance(error) => error.delivery,
+            Self::Read(_) => Delivery::NotSent,
             Self::Response(_) | Self::Write(_) => Delivery::Answered,
         }
     }
@@ -56,7 +73,7 @@ impl Error {
                 Some(error.class)
             }
             Self::Response(_) => Some(Class::Unrecognised),
-            Self::Transport(_) | Self::Write(_) => None,
+            Self::Transport(_) | Self::Write(_) | Self::Read(_) => None,
         }
     }
 
@@ -196,10 +213,21 @@ impl<T: Transport> Api<T> {
         )
     }
 
-    /// Read all pages of a collection. A partial response returns an error.
+    /// Reads all pages of a collection. A partial result is an error.
+    ///
+    /// BIG-IP gives the paging fields only for a request that limits the page.
+    /// A reply without them is the full collection. An empty collection can have
+    /// no `items`. Some services give the total with the full collection.
+    ///
+    /// A few shared services give no `kind`. Use an empty `kind` for them.
+    ///
+    /// To read a collection that is larger than the response limit of the
+    /// client, put the size of a page in the query, for example `?$top=500`.
     ///
     /// # Errors
-    /// Returns transport or appliance errors if any page or link is invalid.
+    /// Returns a transport or appliance error if a page or a link is not valid.
+    /// A service that limits the page and gives no paging fields is also an
+    /// error, because other items can be missing.
     pub fn collection(&self, path: &str, kind: &str) -> Result<Collection, Error> {
         let mut path = self.transport.page_path(path)?;
         let resource = path.split('?').next().unwrap_or_default().to_owned();
@@ -213,17 +241,28 @@ impl<T: Transport> Api<T> {
             if !seen.insert(path.clone()) {
                 break;
             }
+            let first = total.is_none();
             let response = self.json(Method::GET, &path, None, HeaderMap::new(), |value| {
-                value.get("kind").and_then(Value::as_str) == Some(kind)
-                    && value.get("items").is_some_and(Value::is_array)
-                    && value.get("totalItems").and_then(Value::as_u64).is_some()
-                    && value.get("startIndex").and_then(Value::as_u64).is_some()
-                    && value.get("itemsPerPage").and_then(Value::as_u64).is_some()
+                value["kind"].as_str().unwrap_or_default() == kind
+                    && (is_page(value) || first && is_full_collection(value))
             })?;
             if let Some(warning) = response.headers().get("x-f5-api-status") {
                 collection.warnings.push(warning.clone());
             }
+            if !is_page(response.body()) {
+                if is_cut(&path, response.body()) {
+                    break;
+                }
+                if let Some(Value::Array(items)) = response.into_body().get_mut("items") {
+                    collection.items.append(items);
+                }
+                return Ok(collection);
+            }
             let page: CollectionPage = decode(response)?;
+            // Some services start an empty collection at zero.
+            if first && page.total_items == 0 && page.items.is_empty() {
+                return Ok(collection);
+            }
             let previous = u64::try_from(collection.items.len()).unwrap_or(u64::MAX);
             if *total.get_or_insert(page.total_items) != page.total_items
                 || page.start_index != previous.saturating_add(1)
@@ -461,7 +500,8 @@ impl<T: Transport> Api<T> {
         .map(|transaction| transaction.id)
     }
 
-    /// Queue an operation with an explicit transaction identifier.
+    /// Queue an operation with an explicit transaction identifier. Use a null
+    /// payload for DELETE.
     ///
     /// # Errors
     /// Returns request or response errors.
@@ -477,7 +517,8 @@ impl<T: Transport> Api<T> {
             .map(|_| ())
     }
 
-    /// Queue a command and retain the appliance's order acknowledgement.
+    /// Queue a command and retain the appliance's order acknowledgement. Use a
+    /// null payload for DELETE.
     ///
     /// # Errors
     /// Returns transport or appliance errors if the queued command cannot be verified.
@@ -493,10 +534,11 @@ impl<T: Transport> Api<T> {
             "x-f5-rest-coordination-id",
             HeaderValue::from(transaction.0),
         );
-        let response = self.json(method, path, Some(payload), headers, |value| {
+        let payload = (!payload.is_null()).then_some(payload);
+        let response = self.json(method, path, payload, headers, |value| {
             value.get("evalOrder").and_then(Value::as_u64).is_some()
                 && value.get("commandId").and_then(Value::as_u64).is_some()
-                && value.get("body").is_some_and(Value::is_object)
+                && (payload.is_none() || value.get("body").is_some_and(Value::is_object))
         })?;
         let body = response.body();
         let evaluation_order = body["evalOrder"]
@@ -528,17 +570,20 @@ impl<T: Transport> Api<T> {
         self.transaction(Method::GET, id, None)
     }
 
-    /// Delete an unsubmitted transaction.
+    /// Deletes a transaction. An absent transaction is not an error.
+    ///
+    /// The appliance keeps a transaction that completed or failed until its time
+    /// limit. If you delete it, the configuration does not change.
     ///
     /// # Errors
-    /// Returns request or appliance errors.
+    /// Returns a request or appliance error.
     pub fn discard(&self, id: TransactionId) -> Result<(), Error> {
         let result = self.json(
             Method::DELETE,
             &id.path(),
             None,
             HeaderMap::new(),
-            |value| valid_transaction(value, Some(id)),
+            |value| *value == json!({}) || valid_transaction(value, Some(id)),
         );
         match result {
             Ok(_) => Ok(()),
@@ -650,9 +695,47 @@ pub struct Collection {
     pub warnings: Vec<HeaderValue>,
 }
 
+fn is_page(value: &Value) -> bool {
+    let is_number = |field| value[field].is_u64();
+    // A resource that has only statistics gives a total, but no items.
+    (value["items"].is_array() || value.get("items").is_none() && value["totalItems"] == 0)
+        && ["totalItems", "startIndex", "itemsPerPage"]
+            .into_iter()
+            .all(is_number)
+}
+
+fn is_full_collection(value: &Value) -> bool {
+    let items = value.get("items");
+    let count = items.and_then(Value::as_array).map_or(0, Vec::len);
+    items.is_none_or(Value::is_array)
+        && value
+            .get("totalItems")
+            .is_none_or(|total| total.as_u64() == u64::try_from(count).ok())
+        && ["startIndex", "itemsPerPage", "nextLink"]
+            .into_iter()
+            .all(|field| value.get(field).is_none())
+}
+
+/// Returns true if the query can be the reason that a reply without a total has
+/// no more items.
+fn is_cut(path: &str, value: &Value) -> bool {
+    let option = |name: &str| {
+        path.split_once('?')?.1.split('&').find_map(|pair| {
+            let (key, value) = pair.split_once('=')?;
+            (key.strip_prefix('$').or_else(|| key.strip_prefix("%24"))? == name).then_some(value)
+        })
+    };
+    let count = value["items"].as_array().map_or(0, Vec::len);
+    // A count above the limit shows that the service ignores the limit.
+    value.get("totalItems").is_none()
+        && (option("skip").is_some_and(|skip| skip != "0")
+            || option("top").is_some_and(|top| top.parse() == Ok(count)))
+}
+
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct CollectionPage {
+    #[serde(default)]
     items: Vec<Value>,
     items_per_page: u64,
     start_index: u64,

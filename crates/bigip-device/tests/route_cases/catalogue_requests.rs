@@ -4,8 +4,8 @@
 use std::{cell::Cell, fmt::Write as _};
 
 use bigip_device::{
-    api::Api,
-    http::{Request, Response},
+    api::{Api, Change},
+    http::{HeaderMap, Request, Response},
     routes::{Endpoint, InspectMethod, RouteCatalog},
     transport::{self, Transport},
 };
@@ -82,6 +82,56 @@ fn bind(endpoint: &Endpoint) -> (bigip_device::routes::EndpointPath, String) {
         .with_query(&[("$select", "fullPath,generation"), ("name", "a & b")]);
     target.push_str("?%24select=fullPath%2Cgeneration&name=a%20%26%20b");
     (bound, target)
+}
+
+struct ChangeFixture<'a> {
+    method: &'a str,
+    target: &'a str,
+    body: &'a [u8],
+    sent: Cell<bool>,
+}
+
+impl Transport for &ChangeFixture<'_> {
+    fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error> {
+        assert!(!self.sent.replace(true), "a change was sent again");
+        assert_eq!(request.method().as_str(), self.method);
+        assert_eq!(request.uri(), self.target);
+        assert_eq!(request.body().as_slice(), self.body);
+        assert_eq!(
+            request.headers().get("content-type").is_some(),
+            !self.body.is_empty()
+        );
+        Ok(Response::new(request.into_body()))
+    }
+}
+
+#[test]
+fn each_route_accepts_each_kind_of_change() {
+    let payload = serde_json::json!({"description": "a \u{e9}"});
+    let body = serde_json::to_vec(&payload).unwrap();
+    for endpoint in RouteCatalog::v21().endpoints() {
+        let (bound, target) = bind(endpoint);
+        for (method, change) in [
+            ("POST", Change::Create(&payload)),
+            ("PATCH", Change::Modify(&payload)),
+            ("PUT", Change::Replace(&payload)),
+            ("DELETE", Change::Delete),
+        ] {
+            let deletes = matches!(change, Change::Delete);
+            let fixture = ChangeFixture {
+                method,
+                target: &target,
+                body: if deletes { &[] } else { &body },
+                sent: Cell::new(false),
+            };
+            let answer = Api::new(&fixture)
+                .change(&bound, change, HeaderMap::new())
+                .unwrap_or_else(|error| panic!("{method} {}: {error}", endpoint.path()));
+            assert!(fixture.sent.get());
+            assert_eq!(answer.body().is_null(), deletes);
+            assert!(deletes || *answer.body() == payload);
+        }
+    }
 }
 
 #[test]

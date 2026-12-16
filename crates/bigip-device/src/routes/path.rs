@@ -24,6 +24,19 @@ pub fn bind_catalogued(template: &str, parameters: &[&str]) -> Result<EndpointPa
     bind_path(template, parameters)
 }
 
+/// Returns the path for a template that is not in the catalogue.
+///
+/// Use it for a route of a different release or of a module that the catalogue
+/// does not have. The encoding is the same as for a catalogued route, but
+/// nothing shows that the route exists.
+///
+/// # Errors
+/// Returns an error if the template is not below `/mgmt`, the number of values
+/// is wrong, or a segment is not valid.
+pub fn bind_uncatalogued(template: &str, parameters: &[&str]) -> Result<EndpointPath, PathError> {
+    bind_path(template, parameters)
+}
+
 pub(super) fn bind_path(path: &str, parameters: &[&str]) -> Result<EndpointPath, PathError> {
     let template = path.strip_prefix("/mgmt/").ok_or(PathError::InvalidPath)?;
     let mut values = parameters.iter();
@@ -65,7 +78,7 @@ fn encode_parameter(value: &str) -> Result<String, PathError> {
     Ok(encode_component(value, value.starts_with('/')))
 }
 
-#[derive(Debug, thiserror::Error, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, thiserror::Error, Eq, PartialEq)]
 pub enum PathError {
     #[error("route arguments do not match the endpoint template")]
     ParameterCount,
@@ -86,13 +99,38 @@ impl EndpointPath {
         &self.0
     }
 
+    /// Returns the endpoint with the statistics of this one, without the query.
+    #[must_use]
+    pub fn stats(&self) -> Self {
+        self.below("stats")
+    }
+
+    /// Returns the endpoint with the fields of a new resource and their defaults,
+    /// without the query. Only a collection has one.
+    #[must_use]
+    pub fn example(&self) -> Self {
+        self.below("example")
+    }
+
+    /// Returns the endpoint that answers when the service of this one is ready,
+    /// without the query. Only a collection has one.
+    #[must_use]
+    pub fn available(&self) -> Self {
+        self.below("available")
+    }
+
+    fn below(&self, name: &str) -> Self {
+        Self(format!("{}/{name}", self.path()))
+    }
+
+    fn path(&self) -> &str {
+        self.0.split_once('?').map_or(&self.0, |(path, _)| path)
+    }
+
     /// Replace the query with encoded native option names and values.
     #[must_use]
     pub fn with_query(&self, pairs: &[(&str, &str)]) -> Self {
-        let path = self
-            .0
-            .split_once('?')
-            .map_or(self.as_str(), |(path, _)| path);
+        let path = self.path();
         if pairs.is_empty() {
             return Self(path.to_owned());
         }
@@ -142,5 +180,35 @@ mod tests {
             Err(PathError::UnknownRoute)
         );
         assert_eq!(bind_catalogued(POOL, &[]), Err(PathError::ParameterCount));
+    }
+
+    #[test]
+    fn an_uncatalogued_template_has_the_same_rules() {
+        let path = bind_uncatalogued("/mgmt/tm/new/thing/{id}/part", &["/Common/a b"]).unwrap();
+        assert_eq!(path.as_str(), "/mgmt/tm/new/thing/~Common~a%20b/part");
+        for (template, parameters, error) in [
+            (
+                "https://other.test/mgmt/tm",
+                &[][..],
+                PathError::InvalidPath,
+            ),
+            ("/tmui/login.jsp", &[], PathError::InvalidPath),
+            ("/mgmt/tm/../shared", &[], PathError::InvalidPath),
+            ("/mgmt/tm/ltm?x=1", &[], PathError::InvalidPath),
+            ("/mgmt/tm/{id}", &[], PathError::ParameterCount),
+            ("/mgmt/tm/{id}", &["a/../b"], PathError::InvalidParameter),
+        ] {
+            assert_eq!(bind_uncatalogued(template, parameters), Err(error));
+        }
+    }
+
+    #[test]
+    fn a_suffix_replaces_the_query() {
+        let pools = bind_catalogued("/mgmt/tm/ltm/pool", &[])
+            .unwrap()
+            .with_query(&[("$top", "1")]);
+        assert_eq!(pools.stats().as_str(), "/mgmt/tm/ltm/pool/stats");
+        assert_eq!(pools.example().as_str(), "/mgmt/tm/ltm/pool/example");
+        assert_eq!(pools.available().as_str(), "/mgmt/tm/ltm/pool/available");
     }
 }

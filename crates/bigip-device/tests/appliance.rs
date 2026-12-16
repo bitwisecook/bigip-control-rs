@@ -3,6 +3,7 @@
 
 mod archive_cases;
 mod profile_cases;
+mod rest_cases;
 mod route_cases;
 mod tmsh_cases;
 
@@ -984,7 +985,7 @@ fn new_lab_responses_keep_fence_rejection_role_denial_and_profiler_contention_di
             "/mgmt/tm/ltm/rule-profiler",
             Class::Busy,
         ),
-        (FENCE, 465, 404, "GET", RULE_PATH, Class::Unrecognised),
+        (FENCE, 465, 404, "GET", RULE_PATH, Class::NotFound),
     ] {
         let raw = transcript.lines().nth(line - 1).unwrap();
         let body: Value = serde_json::from_str(raw).unwrap();
@@ -1004,7 +1005,7 @@ fn new_lab_responses_keep_fence_rejection_role_denial_and_profiler_contention_di
         };
         assert_eq!(error.class, class);
         assert_eq!(Some(error.message.as_str()), body["message"].as_str());
-        if class == Class::Unrecognised {
+        if class == Class::NotFound {
             assert_eq!(error.evidence, None);
             assert_eq!(error.mcpd.unwrap().code, "01020036");
         } else {
