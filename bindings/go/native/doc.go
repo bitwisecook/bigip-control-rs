@@ -13,4 +13,7 @@
 // library and put its folder in CGO_LDFLAGS, for example "-L/opt/bigip/lib". If
 // cgo is off, the package compiles, and each call that needs it returns an
 // error.
+//
+// On Linux, do not use Go 1.26.11 or 1.27.4. They stop with "disallowed LTO
+// section". Go 1.26.12 and 1.27.5 do not have this problem.
 package native

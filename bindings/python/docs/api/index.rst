@@ -364,6 +364,14 @@ of the application to this example. No driver has a qualified write yet. Thus
    bigip_control.declared.Unconfirmed
    bigip_control.declared.Doubt
    bigip_control.declared.Applied
+   bigip_control.declared.ApplyError
+   bigip_control.declared.Outcome
+   bigip_control.declared.DeclarationError
+   bigip_control.declared.DeclarationReason
+   bigip_control.declared.compare
+   bigip_control.declared.ComparedApplication
+   bigip_control.declared.rehearse
+   bigip_control.declared.Fault
 
 Use any tmsh component
 ~~~~~~~~~~~~~~~~~~~~~~

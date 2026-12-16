@@ -6,6 +6,8 @@ import {
   RestDriver, TmshDriver, TmshError, createClient, type TmshCommand, type TmshOutput, type TmshQuery,
 } from "../index.mjs";
 
+declare const process: { env: Record<string, string | undefined>; argv: string[]; exitCode?: number };
+
 const { env } = process;
 const [pool, description] = process.argv.slice(2);
 const { BIGIP_HOST: host, BIGIP_USERNAME: username, BIGIP_PASSWORD: password } = env;

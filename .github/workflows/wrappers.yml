@@ -441,6 +441,8 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version: '1.27'
+          # Go 1.27.4 refuses the bitcode of the Rust standard library. Go 1.27.5 accepts it.
+          check-latest: true
           cache: false
       - name: Check catalogue requests with the Tcl and Go drivers
         run: |

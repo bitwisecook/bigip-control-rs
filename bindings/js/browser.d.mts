@@ -22,7 +22,8 @@ export interface BrowserArchiveReader {
 
 /** Managed objects that read a snapshot. The objects are valid only until the caller frees the reader. */
 export interface BrowserArchive extends Omit<Adaptor, "driver" | "route" | "sampleConnections"
-  | "declaredApplications" | "declaredApplication" | "checkDeclared" | "applyDeclared" | "writeSecret"> {
+  | "declaredApplications" | "declaredApplication" | "checkDeclared" | "applyDeclared" | "writeSecret" | "tmsh"
+  | "tmshWriter"> {
   readonly driver: BrowserArchiveReader;
 }
 

@@ -3851,7 +3851,7 @@ language = "java"
 group = "declared_apply_call"
 items = ["operation:declared_apply"]
 symbol = "Declared.apply"
-manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan)"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan,boolean)"
 example = "bindings/java/examples/BigipDeclared.java"
 test = "bindings/tests/test_declared.py"
 
@@ -3860,7 +3860,7 @@ language = "java"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan)"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan,boolean)"
 test = "bindings/java/test/DeclaredTest.java"
 
 [[unavailable]]
@@ -3868,7 +3868,7 @@ language = "java"
 family = "Rust API"
 group = "declared_direct"
 reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
-manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan)"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan,boolean)"
 test = "bindings/java/test/DeclaredTest.java"
 
 [[proof]]
@@ -3882,8 +3882,8 @@ test = "bindings/wasm/test/declared.mjs"
 [[proof]]
 language = "wasm"
 group = "declared_error"
-symbol = "BindingError"
-manual = "wasm-api/classes/BindingError.html"
+symbol = "BrowserBindingError"
+manual = "wasm-api/classes/BrowserBindingError.html"
 example = "bindings/wasm/examples/declared.mjs"
 test = "bindings/wasm/test/declared.mjs"
 
@@ -4030,7 +4030,7 @@ language = "wasm"
 family = "Binding protocol"
 items = ["operation:secret_write"]
 reason = "The browser package has no connection to a device, and a page is not a safe place for a secret."
-manual = "wasm-api/interfaces/BrowserClient.html#secretlookup"
+manual = "wasm-api/index.html#driver-availability"
 test = "bindings/wasm/test/secrets.mjs"
 
 [[proof]]
