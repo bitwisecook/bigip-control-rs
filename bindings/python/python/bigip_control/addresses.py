@@ -1,11 +1,12 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Native IP addresses with the parts that BIG-IP adds.
+"""Native IP addresses with the route domain and port of BIG-IP.
 
-Each class extends Python's own address, so ``destination in ip_network(...)``
-works. ``ip`` gives the plain address. Like Python's ``IPv4Interface``, an
-address here is never equal to a plain one, even if their digits are the same.
+Each class is a subclass of an :mod:`ipaddress` class, thus
+``destination in ip_network(...)`` works. ``ip`` gives the plain address. An
+address of these classes is never equal to a plain address, as with
+``IPv4Interface``.
 """
 
 from __future__ import annotations
@@ -32,8 +33,6 @@ class Port(int):
 
 @total_ordering
 class _Scoped:
-    """What every address here adds: a route domain, and perhaps a port."""
-
     __slots__ = ()
 
     route_domain: int | None
@@ -76,7 +75,7 @@ class _Scoped:
     def __repr__(self) -> str:
         return f"{type(self).__name__}({str(self)!r})"
 
-    # Python works these out from the text, which is not a plain address here.
+    # Python calculates these values from the text, and this text is not a plain address.
     @property
     def exploded(self) -> str:
         return self.ip.exploded
@@ -132,7 +131,7 @@ class ScopedIPv6Address(_Scoped, IPv6Address):
 
 
 class IPv4Destination(_Ported, IPv4Address):
-    """An IPv4 address and port."""
+    """An IPv4 address and port, with an optional route domain."""
 
     __slots__ = ("port", "route_domain")
 
@@ -149,7 +148,7 @@ class IPv4Destination(_Ported, IPv4Address):
 
 
 class IPv6Destination(_Ported, IPv6Address):
-    """An IPv6 address and port."""
+    """An IPv6 address and port, with an optional route domain."""
 
     __slots__ = ("port", "route_domain")
 
@@ -170,7 +169,7 @@ Destination: TypeAlias = Union[IPv4Destination, IPv6Destination]
 
 
 def scoped_address(ip: PlainAddress | str, route_domain: int | None = None) -> Address:
-    """An address of either family."""
+    """Return an IPv4 or IPv6 address with its route domain."""
     plain = ip_address(ip)
     if isinstance(plain, IPv4Address):
         return ScopedIPv4Address(plain, route_domain)
@@ -180,7 +179,7 @@ def scoped_address(ip: PlainAddress | str, route_domain: int | None = None) -> A
 def destination(
     ip: PlainAddress | str, port: int, route_domain: int | None = None
 ) -> Destination:
-    """A destination of either family."""
+    """Return an IPv4 or IPv6 destination."""
     plain = ip_address(ip)
     if isinstance(plain, IPv4Address):
         return IPv4Destination(plain, port, route_domain)

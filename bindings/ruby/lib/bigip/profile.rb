@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 
 module BigIP
-  # Optional counts and CPU cycles for one event and priority.
+  # Counts and CPU cycles for one event and priority. A counter is nil if the response
+  # does not contain it.
   class EventTiming
     attr_reader :event, :priority, :executions, :failures, :aborts
     attr_reader :min_cycles, :avg_cycles, :max_cycles
@@ -15,7 +16,7 @@ module BigIP
     end
   end
 
-  # Event timing rows and the optional generation and warning from rule stats.
+  # The timing counters of one iRule. The generation and the warning can be nil.
   class RuleTiming
     attr_reader :path, :generation, :events, :warning
 
@@ -29,7 +30,7 @@ module BigIP
     end
   end
 
-  # Local appliance identity verified during a read.
+  # The identity and the software version of the appliance that returned a sample.
   class DeviceIdentity
     attr_reader :member, :version, :build
 
@@ -41,7 +42,7 @@ module BigIP
     end
   end
 
-  # Verified device and counters from a connected timing read.
+  # Timing counters and the appliance that returned them.
   class TimingSample
     attr_reader :device, :timing
 

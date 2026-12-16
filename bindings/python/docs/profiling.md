@@ -4,27 +4,28 @@
 
 ## Decode a saved timing response
 
-Run `python bindings/python/examples/timing.py /Common/checkout fixtures/profiler/rule-timing.json`
-with the Python package installed. The output gives the event, execution count,
-minimum cycles and abort count. A dash means the counter was absent.
+Install the Python package. Then run
+`python bindings/python/examples/timing.py /Common/checkout fixtures/profiler/rule-timing.json`.
+The output gives the event, the execution count, the minimum cycles and the abort
+count. A dash means that the response does not contain the counter.
 
 <!-- example: source bindings/python/examples/timing.py -->
 
 ## Sample timing from a connected rule
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run
-`python bindings/python/examples/sample_timing.py /Common/checkout` to print
-the verified device, appliance warning and event counters. The read uses the
-adaptor's bound iControl REST connection.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`python bindings/python/examples/sample_timing.py /Common/checkout`. The script
+prints the verified device, the warning from the appliance and the event counters. The
+read uses the iControl REST connection of the adaptor.
 
 <!-- example: source bindings/python/examples/sample_timing.py -->
 
-Replay takes a `Capture` with the virtual, iRule, event and log records.
-Frames, opcode occurrences and stack counts are Python objects. Counters
-are Python integers. The timestamps provide ordering information.
+`profile.replay` reads a `Capture` with the virtual server, the iRule, the event and
+the log records. Frames, opcode occurrences and stack counts are Python objects.
+Counters are Python integers. The timestamps give the order of the records.
 
-Save as `replay.py` and pass the virtual path, iRule path, event name and
-log filename as arguments.
+Save this script as `replay.py`. Its arguments are the path of the virtual server, the
+path of the iRule, the event name and the name of the log file.
 
 ```python
 import sys
@@ -39,11 +40,11 @@ for row in replay.opcode_stacks:
     print(" → ".join(row.stack), row.count)
 ```
 
-Disassembly takes a `BytecodeRecord`. Instructions have numeric PCs,
-operands, jump targets and optional half-open source ranges. A control
-flow object contains basic blocks and edges.
+`profile.disassemble` reads a `BytecodeRecord`. Each instruction has a numeric
+program counter, operands, and an optional jump target. Its optional source range is
+half-open. The control flow object contains the basic blocks and their edges.
 
-Save as `disassemble.py` and pass a bytecode JSON Lines export.
+Save this script as `disassemble.py`. Its argument is a bytecode export in JSON Lines.
 
 ```python
 import json

@@ -11,10 +11,10 @@ import (
 	"strings"
 )
 
-// Partition is the leading component of a qualified BIG-IP path.
+// Partition is the first component of a full BIG-IP path, without slashes.
 type Partition string
 
-// Folder is an absolute BIG-IP container path, including its partition.
+// Folder is the full path of a BIG-IP folder. It includes the partition.
 type Folder string
 
 // Partition returns the partition that contains the folder.
@@ -23,7 +23,8 @@ func (folder Folder) Partition() Partition {
 	return Partition(name)
 }
 
-// Parent returns the enclosing folder, or an empty value for a partition root.
+// Parent returns the folder that contains this one, or an empty value for a
+// partition.
 func (folder Folder) Parent() Folder {
 	index := strings.LastIndexByte(string(folder), '/')
 	if index <= 0 {
@@ -32,7 +33,7 @@ func (folder Folder) Parent() Folder {
 	return Folder(folder[:index])
 }
 
-// Segments lists the folders below the partition, in order.
+// Segments lists the folder names below the partition, in order.
 func (folder Folder) Segments() []string {
 	_, suffix, nested := strings.Cut(strings.TrimPrefix(string(folder), "/"), "/")
 	if !nested {
@@ -41,10 +42,10 @@ func (folder Folder) Segments() []string {
 	return strings.Split(suffix, "/")
 }
 
-// ObjectPath is an absolute partition, folder and object name.
+// ObjectPath is the full path of an object: partition, folders and name.
 type ObjectPath string
 
-// ParseObjectPath validates a qualified BIG-IP object path.
+// ParseObjectPath reads a full path. It rejects empty segments, "." and "..".
 func ParseObjectPath(text string) (ObjectPath, error) {
 	suffix, absolute := strings.CutPrefix(text, "/")
 	parts := strings.Split(suffix, "/")
@@ -59,7 +60,7 @@ func ParseObjectPath(text string) (ObjectPath, error) {
 	return ObjectPath(text), nil
 }
 
-// Folder returns the containing BIG-IP folder.
+// Folder returns the folder that contains the object.
 func (path ObjectPath) Folder() Folder {
 	index := strings.LastIndexByte(string(path), '/')
 	if index <= 0 {
@@ -68,16 +69,15 @@ func (path ObjectPath) Folder() Folder {
 	return Folder(path[:index])
 }
 
-// Name returns the leaf object name.
+// Name returns the last component of the path.
 func (path ObjectPath) Name() string {
 	return string(path[strings.LastIndexByte(string(path), '/')+1:])
 }
 
-// Partition returns the leading path component.
 func (path ObjectPath) Partition() Partition { return path.Folder().Partition() }
 
-// Path returns the qualified name, or the zero ObjectPath when the authority
-// supplied an unqualified name or a path outside the stated partition.
+// Path returns the full name. It returns an empty path if the name is not a
+// full path, or if it is outside the partition of the identity.
 func (id ObjectID) Path() ObjectPath {
 	path, err := ParseObjectPath(id.Name)
 	if err != nil || path.Partition() != Partition(id.Partition) {
@@ -86,11 +86,11 @@ func (id ObjectID) Path() ObjectPath {
 	return path
 }
 
-// RouteDomain is an explicit BIG-IP routing scope. A nil endpoint scope is omitted.
+// RouteDomain is the number of a BIG-IP route domain.
 type RouteDomain uint32
 
-// Endpoint is a BIG-IP IP or DNS destination. An invalid IP indicates a DNS
-// address. A nil Port is omitted and an explicit zero denotes a wildcard.
+// Endpoint is a BIG-IP address with an optional port. It can be an IP address
+// or a DNS name. Make one with Client.ParseEndpoint.
 type Endpoint struct {
 	ip           netip.Addr
 	hostname     string
@@ -101,19 +101,21 @@ type Endpoint struct {
 	source       string
 }
 
-// IP returns the native address, or an invalid address for a DNS endpoint.
+// IP returns the address. For a DNS name, the address is not valid.
 func (endpoint Endpoint) IP() netip.Addr { return endpoint.ip }
 
-// Hostname returns the DNS host, or an empty string for an IP endpoint.
+// Hostname returns the DNS name, or an empty string for an IP address.
 func (endpoint Endpoint) Hostname() string { return endpoint.hostname }
 
-// Folder returns the endpoint's explicit folder, if any.
+// Folder returns the folder in the text of the endpoint, or an empty value.
 func (endpoint Endpoint) Folder() Folder { return endpoint.folder }
 
-// Partition returns the endpoint's explicit partition, if any.
+// Partition returns the partition in the text of the endpoint, or an empty
+// value.
 func (endpoint Endpoint) Partition() Partition { return endpoint.folder.Partition() }
 
-// RouteDomain returns the numeric scope and whether it was explicit.
+// RouteDomain returns the route domain. The second result is false if the text
+// had none.
 func (endpoint Endpoint) RouteDomain() (RouteDomain, bool) {
 	if endpoint.routeDomain == nil {
 		return 0, false
@@ -121,7 +123,8 @@ func (endpoint Endpoint) RouteDomain() (RouteDomain, bool) {
 	return *endpoint.routeDomain, true
 }
 
-// Port returns the numeric port and whether it was explicit.
+// Port returns the port, and zero matches all ports. The second result is false
+// if the text had no port.
 func (endpoint Endpoint) Port() (uint16, bool) {
 	if endpoint.port == nil {
 		return 0, false
@@ -129,13 +132,13 @@ func (endpoint Endpoint) Port() (uint16, bool) {
 	return *endpoint.port, true
 }
 
-// PortSpelling returns the original spelling, including a wildcard.
+// PortSpelling returns the port as the text had it, such as "any".
 func (endpoint Endpoint) PortSpelling() string { return endpoint.portSpelling }
 
-// String returns the endpoint's input spelling.
+// String returns the text that ParseEndpoint read.
 func (endpoint Endpoint) String() string { return endpoint.source }
 
-// MarshalJSON writes the BIG-IP endpoint spelling used by estate configuration.
+// MarshalJSON writes the text of the endpoint.
 func (endpoint Endpoint) MarshalJSON() ([]byte, error) {
 	if endpoint.source == "" {
 		return nil, fmt.Errorf("endpoint must be constructed with ParseEndpoint")
@@ -166,7 +169,8 @@ func (fields endpointFields) endpoint(source string) (Endpoint, error) {
 	return value, err
 }
 
-// ParseEndpoint reads BIG-IP endpoint syntax using the shared model parser.
+// ParseEndpoint reads the BIG-IP syntax for an address and port. The bridge
+// parses the text, so that all languages accept the same syntax.
 func (client Client) ParseEndpoint(ctx context.Context, source string) (Endpoint, error) {
 	var fields endpointFields
 	if err := client.Invoke(ctx, "endpoint_parse", source, &fields); err != nil {

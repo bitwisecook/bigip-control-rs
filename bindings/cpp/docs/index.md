@@ -8,7 +8,13 @@
 
 [Manual index](../../README.md) · [Source](../manual.dox)
 
-Build bigip.o with a C11 compiler as described in the [C manual](../../c/docs/index.md). Include cpp/bigip.hpp and link bigip.o into your POSIX C++17 application. Put bigip-control-bridge on PATH or supply its path as the second argument.
+The C++ binding has two parts. The typed API reads configuration and devices in
+your process through the static C library. `bigip::invoke` sends requests of the
+binding protocol to the bigip-control-bridge program.
+
+Build bigip.o with a C11 compiler, as the [C manual](../../c/docs/index.md)
+shows. Include cpp/bigip.hpp and link bigip.o into your POSIX C++17 application.
+Put bigip-control-bridge on PATH, or give its path as the second argument.
 
 ```cpp
 #include "cpp/bigip.hpp"
@@ -21,13 +27,17 @@ int main() {
 }
 ```
 
-bigip::invoke returns an owned std::string containing the JSON envelope. Use your JSON library to inspect the result or operation error. A transport failure throws std::runtime_error. An embedded NUL throws std::invalid_argument.
+bigip::invoke returns the JSON reply as a std::string. Use a JSON library to
+read the result or the error. If the process fails, the function throws
+std::runtime_error. If the request contains a NUL byte, it throws
+std::invalid_argument.
 
-Run doxygen c/Doxyfile from the binding directory to generate this manual.
+Run doxygen c/Doxyfile from the binding folder to make the Doxygen manual.
 
 ## API reference
 
-Parse typed destinations from the static SDK. See the [complete C++ example](../../../c-family-api/cpp_endpoint_example.html).
+The typed API parses BIG-IP addresses. See the [complete C++
+example](../../../c-family-api/cpp_endpoint_example.html).
 
 - [bigip::invoke](invoke.md)
 
@@ -35,41 +45,145 @@ Parse typed destinations from the static SDK. See the [complete C++ example](../
 
 ## Read a topology snapshot
 
-Use the static SDK to open an SCF, UCS or QKView and follow the qualified
-references between LTM and BIG-IP DNS objects. The native manual includes a
-complete C++ program with build commands.
+`bigip::Archive` opens an SCF, UCS or QKView file. The example follows the full
+paths between LTM and BIG-IP DNS objects. The Doxygen manual contains the
+program and its build commands.
 
 [Read a topology snapshot](../../../c-family-api/cpp_archive_example.html)
 
 ## Decode a saved timing response
 
-The C++ SDK returns owning event rows with `std::optional<std::uint64_t>`
-counters. The native manual includes a complete program and build commands.
-[C++ timing reference](../../../c-family-api/cpp_rule_timing_example.html)
+The API decodes a saved stats reply of an iRule. Each counter is a
+`std::optional<std::uint64_t>`, because the device can omit it. The Doxygen
+manual contains the program and its build commands. See the [C++ timing
+reference](../../../c-family-api/cpp_rule_timing_example.html).
 
 ## Sample timing from a connected rule
 
-Use the read-only REST session to collect event counters and verify the
-appliance identity before and after the read.
-[C++ sampling reference](../../../c-family-api/cpp_sample_timing_example.html)
+A REST session reads the counters of each event. It reads the identity of the
+device before and after the counters. If the identity changes, the sample fails.
+See the [C++ sampling
+reference](../../../c-family-api/cpp_sample_timing_example.html).
 
 ## Sample a connection table
 
-Use the native REST read session with a listener port to read the verified
-appliance identity and the client and origin legs. The sample preserves
-binary addresses, optional route domains, ports and unsigned counters.
+A REST session reads the connections to a listener port. The sample contains the
+identity of the device, and the addresses and counters of the client leg and the
+server leg. A route domain or port that the device did not report is empty.
 
 [C++ sampling reference](../../../c-family-api/cpp_sample_connections_example.html)
 
+## Plan a declared application
+
+The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
+declaration. The example compares two declarations. Then it reads the
+applications on the device, and shows what prevents the plan.
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
+run it with the path of an application, such as `/Common/shop`.
+
+A `bigip::DeclaredPlan` opens no connection. The properties of an object are JSON text. No driver
+has a qualified write yet. Thus `bigip::apply_declared` throws a
+`bigip::DeclaredError` with the code `BIGIP_READ_BLOCKED`, and sends nothing.
+
+`bigip::compare_declared` compares a declaration with a saved response.
+`bigip::rehearse_declared` runs a plan on a device in memory. A
+`bigip::DeclarationError` has the reason, and a `bigip::DeclaredApplyError` has the
+outcome.
+
+[C++ declared application reference](../../../c-family-api/cpp_declared_example.html) · [Rules and limits](../../protocol/docs/declared.md)
+
+## Use secrets
+
+Give the `bigip::Writer` a resolver. The rest of your program has only a
+`bigip::SecretToken`, and the writer gets the value immediately before it sends the
+change. The example writes a password to a monitor, and makes sure that the device
+encrypted it.
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Compile the
+example and run `./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
+
+<!-- example: source bindings/cpp/examples/write_secret.cpp -->
+
+A resolver is a subclass of `bigip::SecretResolver`, or a function such as a lambda. It
+returns a `bigip::SecretValue`, or `std::nullopt` if it does not have the secret. This one
+reads Vault with cpp-httplib and nlohmann/json:
+
+```cpp
+class VaultSecretResolver : public bigip::SecretResolver {
+public:
+    explicit VaultSecretResolver(httplib::Client client) : client_(std::move(client)) {}
+
+    std::optional<bigip::SecretValue> resolve(const bigip::SecretLookup &lookup) override {
+        const auto end = lookup.location.find('#');
+        const auto answer = client_.Get("/v1/secret/data/" + lookup.location.substr(0, end) +
+                                        (lookup.version ? "?version=" + *lookup.version : ""));
+        if (answer && answer->status == 404) return std::nullopt;
+        if (!answer || answer->status != 200) throw std::runtime_error("Vault did not answer");
+        const auto fields = nlohmann::json::parse(answer->body).at("data").at("data");
+        const auto field = fields.find(lookup.location.substr(end + 1));
+        if (field == fields.end()) return std::nullopt;
+        return field->get<std::string>();
+    }
+
+private:
+    httplib::Client client_;
+};
+
+const bigip::Writer device(options, VaultSecretResolver(std::move(client)));
+```
+
+An agent that serves more than one application also has a map of names and
+permissions. `bigip::SecretAgent` takes a resolver for each kind of source in the map, and
+`for_application` gives the resolver for a writer. The next example makes sure that an
+agent can supply the secrets of a plan. It shows the size of each value, or the reason
+for a refusal.
+
+Compile the example and run it with the path of a map and the path of a manifest.
+
+<!-- example: source bindings/cpp/examples/secrets.cpp -->
+
+You can move a `bigip::SecretValue` but not copy it. Its destructor overwrites the memory.
+A failure is a `bigip::SecretError` with a `reason`. The exception of your resolver is
+nested in it.
+
+[C++ write reference](../../../c-family-api/cpp_write_secret_example.html) · [C++ agent reference](../../../c-family-api/cpp_secrets_example.html) · [Rules and limits](../../protocol/docs/secrets.md)
+
+## Write a driver in C++
+
+To send iControl REST requests with your own HTTP client, make a subclass of
+`bigip::RestDriver` with a `send` method. It gets a `bigip::RestMessage` and returns a
+`bigip::RestAnswer`. The library makes the requests, checks the answers and puts the
+value of each secret in the request.
+
+The example uses libcurl. It reads a pool and writes a password to a monitor. Set
+`BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Compile the
+example with `-lcurl` and run `./driver /Common/backend /Common/probe checkout-probe`.
+
+<!-- example: source bindings/cpp/examples/driver.cpp -->
+
+A `bigip::ReadSession` and a `bigip::Writer` share the driver with your program through
+a `std::shared_ptr`.
+
+- Send each request one time, with a time limit, and do not follow a redirect.
+- If `send` throws an exception, the library reports that the result is not known. The
+  exception is nested in the error, and its text is not in the message.
+- Do not log the body of a request, because it can contain a secret.
+- `bigip::apply_declared` and the operations of an estate that change a device need the
+  connection settings of the library, and do not accept your driver.
+
+[C++ reference](../../../c-family-api/cpp_driver_example.html)
+
 ## Read a pool's configured members
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile and run the
-example with a qualified pool path. The result owns its members and can
-outlive the session. A member can have an unresolved address.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
+run it with the full path of a pool. The result stays valid after the session
+closes. If the driver cannot resolve the address of a member, the endpoint is
+empty.
 
-Pass `--with-monitor` to use `ReadSession::pool_configuration` and read the members,
-monitor policy and revision together. If the pool changes during paging,
-the configuration is unavailable.
+Use `--with-monitor` to call `ReadSession::pool_configuration`. It reads the
+members, the monitor policy and the revision together. If the pool changes while
+the driver reads the pages, the state is unknown.
 
 <!-- example: source bindings/cpp/examples/pool_members.cpp -->
 
@@ -77,9 +191,9 @@ the configuration is unavailable.
 
 ## Read TCP monitor timing
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run the example
-to read the configured interval, timeout and revision together. Both
-durations are exact unsigned values in seconds.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. The example reads the
+interval, the timeout and the revision together. The two times are in seconds.
+The REST and tmsh drivers read TCP monitors only.
 
 ```sh
 ./cpp_monitor_timing /Common/tcp-check
@@ -89,18 +203,19 @@ durations are exact unsigned values in seconds.
 
 ## Read a virtual server's configuration
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the extracted
-SDK, save and run the complete example below.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Save the example below
+in the SDK folder, then compile and run it:
 
 ```sh
-c++ -std=c++17 -Iinclude virtual_configuration.cpp packages/libbigip_control_c.a -lpthread -ldl -lm -o cpp_virtual_configuration
+c++ -std=c++17 -Iinclude virtual_configuration.cpp lib/libbigip-control.a -lpthread -ldl -lm -o cpp_virtual_configuration
 ./cpp_virtual_configuration /Common/frontend
 ```
 
-The observation contains a typed listener, optional pool path and ordered
-iRule paths at one revision. The REST driver requires all three fields.
+The result contains the listener, the optional path of the pool and the paths of
+the iRules, with one revision. If the driver does not establish all the fields,
+the state is unknown.
 
-Append `--tmsh` to read through tmsh over the same HTTPS connection.
+To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
 <!-- example: source bindings/cpp/examples/virtual_configuration.cpp -->
 
@@ -108,10 +223,12 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 ![C++ rehearses LTM changes and compensation if DNS publication fails.](../examples/estate.svg)
 
-[Build and run the complete program](../../../c-family-api/cpp_estate_example.html)
-with the checkout estate fixture. Pass `--preview` to print the proposed
-actions and their prerequisites. A rehearsal prints preflight blockers,
-write receipts, final observations and any compensation still pending.
+[Build and run the complete
+program](../../../c-family-api/cpp_estate_example.html) with the checkout estate
+fixture. The program runs in memory and does not write to a device. Use
+`--preview` to print the necessary actions and their prerequisites. A rehearsal
+prints the blockers, the writes, the final observations and the objects that the
+rollback did not put back.
 
 <!-- example: source bindings/cpp/examples/estate.cpp -->
 
@@ -119,23 +236,25 @@ write receipts, final observations and any compensation still pending.
 
 ![C++ plans an east canary before promotion at both sites.](../examples/canary.svg)
 
-[Build and run the complete program](../../../c-family-api/cpp_rollout_example.html)
-with the checkout release fixture. The planner runs in-process and returns
-native stages, dependency-ordered object changes and traffic weights.
+[Build and run the complete
+program](../../../c-family-api/cpp_rollout_example.html) with the checkout
+release fixture. The planner does not use the bridge program. It returns the
+stages, the object changes in dependency order and the traffic weights.
 
 <!-- example: source bindings/cpp/examples/rollout.cpp -->
 
 ## Inspect a catalogue route
 
-[Browse iControl REST routes and their methods](../../../reference/cpp/rest/index.html)
-for build instructions and the exact command for each route. Set
-`BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+[Browse iControl REST routes and their
+methods](../../../reference/cpp/rest/index.html) for the build instructions and
+the command for each route. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`.
 
 ```sh
 ./cpp_inspect_rest GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
-Append query arguments as `NAME=VALUE` pairs after `--`. The program
-prints native HTTP status, repeated headers and exact response bytes.
+Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
+HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/cpp/examples/inspect_rest.cpp -->

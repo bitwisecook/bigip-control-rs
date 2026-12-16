@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 mod archive_cases;
+mod declared_cases;
 mod profile_cases;
+mod rest_cases;
 mod route_cases;
+mod secret_cases;
 mod tmsh_cases;
 
 use std::cell::RefCell;
@@ -17,8 +20,8 @@ use bigip_conf_tree::{
     },
     value::{ListEdit, ObjectPath},
 };
-use bigip_device::api::{Api, TransactionId};
-use bigip_device::appliance::{Appliance, Error, Outcome, TransactionWait};
+use bigip_device::api::{Api, DeviceIdentity, TransactionId};
+use bigip_device::appliance::{Appliance, Error, Outcome, Refusal, TransactionWait};
 use bigip_device::http::{Request, Response};
 use bigip_device::transport::{self, Transport};
 use serde_json::{Value, json};
@@ -63,23 +66,37 @@ impl Step {
     }
 }
 
-struct Script(RefCell<VecDeque<Step>>, &'static str, bool);
+struct Script(RefCell<VecDeque<Step>>);
 
 impl Script {
     fn new(steps: impl IntoIterator<Item = Step>) -> Self {
-        Self(RefCell::new(steps.into_iter().collect()), "fixture-1", true)
+        Self(RefCell::new(steps.into_iter().collect()))
+    }
+
+    /// Returns a session that can use the write path.
+    fn appliance(&self) -> Appliance<&Self> {
+        self.protected().with_test_writes()
+    }
+
+    /// Returns a session with the write path of a real device.
+    fn protected(&self) -> Appliance<&Self> {
+        Appliance::for_test(Api::new(self), identity("fixture-1"))
+    }
+}
+
+fn lost_response() -> transport::Error {
+    transport::Error::Exchange(std::io::Error::other("lost response").into())
+}
+
+fn identity(member: &str) -> DeviceIdentity {
+    DeviceIdentity {
+        member: member.into(),
+        version: "21.1.0.1".into(),
+        build: "0.0.26".into(),
     }
 }
 
 impl Transport for &Script {
-    fn fixture_identity(&self) -> Option<&str> {
-        Some(self.1)
-    }
-
-    fn fixture_if_match(&self) -> bool {
-        self.2
-    }
-
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error> {
         let step = self
             .0
@@ -168,7 +185,7 @@ fn commit_rechecks_and_rereads_then_repeat_is_noop() {
         current("new", 2, "\"after\""),
         current("new", 2, "\"after\""),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let baseline = appliance.rule_source(RULE).unwrap();
     assert_eq!(
         appliance
@@ -195,7 +212,7 @@ fn concurrent_change_discards_unsubmitted_transaction() {
         current("other writer", 2, "\"other\""),
         tx("DELETE", TX_ID, "ROLLED_BACK"),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let baseline = appliance.rule_source(RULE).unwrap();
     assert!(matches!(
         appliance.ensure_rule_source(&baseline, "new", &wait()),
@@ -210,8 +227,7 @@ fn unverified_precondition_blocks_mutation_even_with_an_etag() {
         current("old", 1, "\"before\""),
         current("old", 1, "\"before\""),
     ]);
-    let script = Script(script.0, script.1, false);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.protected();
     let baseline = appliance.rule_source(RULE).unwrap();
     assert!(matches!(
         appliance.ensure_rule_source(&baseline, "new", &wait()),
@@ -223,7 +239,7 @@ fn unverified_precondition_blocks_mutation_even_with_an_etag() {
 #[test]
 fn missing_commit_acknowledgement_is_rechecked_without_resubmitting() {
     let mut commit = tx("PATCH", TX_ID, "VALIDATING").sending(json!({"state": "VALIDATING"}));
-    commit.reply = Err(transport::Error::Exchange("response lost".into()));
+    commit.reply = Err(lost_response());
     let script = Script::new([
         current("old", 1, "\"before\""),
         current("old", 1, "\"before\""),
@@ -234,7 +250,7 @@ fn missing_commit_acknowledgement_is_rechecked_without_resubmitting() {
         tx("GET", TX_ID, "COMPLETED"),
         current("new", 2, "\"after\""),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let baseline = appliance.rule_source(RULE).unwrap();
     assert_eq!(
         appliance
@@ -279,7 +295,7 @@ fn attachment_recheck_uses_the_ordered_list_and_sends_only_rules() {
         tx("PATCH", TX_ID, "COMPLETED").sending(json!({"state": "VALIDATING"})),
         read(&reversed),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let expected = appliance.attachments("/Common/vs").unwrap();
     assert_eq!(
         appliance
@@ -306,7 +322,7 @@ fn attachment_edits_preserve_order_and_plan_exact_inverses() {
         "/mgmt/tm/ltm/virtual/~Common~vs?$select=fullPath,generation,rules",
         &json!({"fullPath": "/Common/vs", "generation": 1, "rules": ["/Common/a", "/Common/app/b"]}),
     )]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let snapshot = appliance.attachments("/Common/vs").unwrap();
     let a = ObjectPath::parse_qualified("/Common/a").unwrap();
     let b = ObjectPath::parse_qualified("/Common/app/b").unwrap();
@@ -387,8 +403,8 @@ fn managed_read_preserves_rest_denial_and_delivery() {
     assert!(script.0.borrow().is_empty());
 
     let failure = ReadFailure::from(error);
-    assert_eq!(failure.class.as_deref(), Some("Denied"));
-    assert_eq!(failure.delivery.as_deref(), Some("Answered"));
+    assert_eq!(failure.class, Some(Class::Denied));
+    assert_eq!(failure.delivery, Some(Delivery::Answered));
     assert!(failure.message.contains("Access Denied"));
 }
 
@@ -408,15 +424,10 @@ fn rest_attachment_evidence_uses_the_connected_release_and_build() {
             .insert("etag", r#""before""#.parse().unwrap());
         response
     };
-    let script = Script(
-        RefCell::new(
-            local_device("lab")
-                .into_iter()
-                .chain([selected(), selected()])
-                .collect(),
-        ),
-        "unused",
-        false,
+    let script = Script::new(
+        local_device("lab")
+            .into_iter()
+            .chain([selected(), selected()]),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
     let snapshot = appliance.attachments("/Common/vs").unwrap();
@@ -503,7 +514,7 @@ fn a_completed_commit_with_mismatched_readback_is_superseded() {
         tx("PATCH", TX_ID, "COMPLETED").sending(json!({"state": "VALIDATING"})),
         current("other writer", 3, "\"other\""),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let baseline = appliance.rule_source(RULE).unwrap();
     assert!(matches!(
         appliance.ensure_rule_source(&baseline, "new", &wait()),
@@ -561,13 +572,13 @@ fn answered_compile_error_survives_without_polling_the_missing_transaction() {
             &json!({"code": 404, "message": "Transaction 7 not found"}),
         ),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let baseline = appliance.rule_source(RULE).unwrap();
     let error = appliance
         .ensure_rule_source(&baseline, "new", &wait())
         .unwrap_err();
     let Error::Rejected {
-        source: Some(bigip_device::api::Error::Appliance(error)),
+        refusal: Refusal::Response(bigip_device::api::Error::Appliance(error)),
         ..
     } = error
     else {
@@ -595,9 +606,7 @@ fn selected_virtual_without_rules_is_empty_and_retains_warning() {
         .headers_mut()
         .insert("x-f5-api-status", "DEPRECATED_PROPERTY".parse().unwrap());
     let script = Script::new([step]);
-    let snapshot = Appliance::new(Api::new(&script))
-        .attachments("/Common/vs")
-        .unwrap();
+    let snapshot = script.appliance().attachments("/Common/vs").unwrap();
     assert_eq!(snapshot.value().as_slice(), [] as [String; 0]);
     assert_eq!(snapshot.warning().unwrap(), "DEPRECATED_PROPERTY");
 }
@@ -648,7 +657,7 @@ fn lab_object_with_generation_but_no_etag_refuses_a_guarded_write() {
         )
     };
     let script = Script::new([lab_readback(), lab_readback()]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let baseline = appliance.rule_source(RULE).unwrap();
     assert_eq!(baseline.generation(), Some(115_612));
     assert!(matches!(
@@ -699,10 +708,10 @@ fn protocol_can_queue_two_operations_under_one_lab_transaction() {
     let id = api.begin().unwrap();
     assert_eq!(id, TransactionId(ID));
     let first = api
-        .enqueue_with_receipt(id, Method::PATCH, RULE_PATH, &rule, HeaderMap::new())
+        .enqueue(id, Method::PATCH, RULE_PATH, &rule, HeaderMap::new())
         .unwrap();
     let second = api
-        .enqueue_with_receipt(
+        .enqueue(
             id,
             Method::PATCH,
             VIRTUAL,
@@ -712,14 +721,11 @@ fn protocol_can_queue_two_operations_under_one_lab_transaction() {
         .unwrap();
     assert_eq!(first.evaluation_order, 1);
     assert_eq!(second.command_id, 2);
-    assert_eq!(
-        bigip_model::lifecycle::CooperativeFence::check_queue_order(first, second),
-        Ok(())
-    );
-    assert_eq!(
-        bigip_model::lifecycle::CooperativeFence::check_queue_order(second, first),
+    assert!(first.check_before(&second).is_ok());
+    assert!(matches!(
+        second.check_before(&first),
         Err(bigip_model::lifecycle::FenceError::UnverifiedOrder)
-    );
+    ));
     assert_eq!(api.commit(id).unwrap().state, TransactionState::Completed);
     assert_eq!(
         api.transaction_state(id).unwrap().state,
@@ -730,13 +736,19 @@ fn protocol_can_queue_two_operations_under_one_lab_transaction() {
 
 const UCS_DOWNLOAD: &str = "/mgmt/shared/file-transfer/ucs-downloads/snapshot.ucs";
 
+const PASSPHRASE: &str = "fixture passphrase";
+
 fn save_ucs() -> Step {
     Step::json(
         "POST",
         "/mgmt/tm/sys/ucs",
         &json!({"kind": "tm:sys:ucs:savestate", "command": "save", "name": "snapshot"}),
     )
-    .sending(json!({"command": "save", "name": "snapshot"}))
+    .sending(json!({
+        "command": "save",
+        "name": "snapshot",
+        "options": [{"passphrase": PASSPHRASE}],
+    }))
 }
 
 fn ucs_download(
@@ -761,15 +773,65 @@ fn ucs_download(
 }
 
 #[test]
+fn a_ucs_without_a_passphrase_is_refused_before_any_request() {
+    let script = Script::new([]);
+    let result = Api::new(&script).save_ucs("snapshot", "");
+    assert_eq!(result.unwrap_err().delivery(), transport::Delivery::NotSent);
+}
+
+#[test]
+fn an_error_after_a_secret_keeps_its_codes_and_has_no_text_of_the_appliance() {
+    use bigip_device::{api::Change, http, routes::bind_catalogued};
+
+    const MONITOR: &str = "/mgmt/tm/ltm/monitor/http/~Common~probe";
+    const SECRET: &str = "hunter2";
+    let refusal = json!({
+        "code": 400,
+        "message": "01070822:3: Access Denied: password hunter2 is not valid",
+        "apiError": 3,
+    });
+    let script = Script::new([
+        answered("PATCH", MONITOR, 400, &refusal).sending(json!({"interval": 5})),
+        answered("PATCH", MONITOR, 400, &refusal).sending(json!({"password": SECRET})),
+        answered("PATCH", TX_ID, 400, &refusal).sending(json!({"state": "VALIDATING"})),
+    ]);
+    let api = Api::new(&script);
+    let fault = |error: bigip_device::api::Error| match error {
+        bigip_device::api::Error::Appliance(error) => error,
+        error => panic!("{error:?}"),
+    };
+    let send = |payload| {
+        let template = "/mgmt/tm/ltm/monitor/http/{resource-id}";
+        let path = bind_catalogued(template, &["/Common/probe"]).unwrap();
+        fault(
+            api.change(&path, Change::Modify(&payload), http::HeaderMap::new())
+                .unwrap_err(),
+        )
+    };
+    let before = send(json!({"interval": 5}));
+    assert!(before.message.contains("is not valid"));
+    let refused = send(json!({"password": SECRET}));
+    // The commit has no secret, but the appliance can repeat an earlier one.
+    let commit = fault(api.commit(TransactionId(42)).unwrap_err());
+    for error in [refused, commit] {
+        assert!(!format!("{error} {error:?}").contains(SECRET));
+        assert_eq!((error.class, error.status), (before.class, before.status));
+        assert_eq!((error.api_error, &error.mcpd), (Some(3), &before.mcpd));
+        assert!(error.mcpd.is_some());
+    }
+    assert!(script.0.borrow().is_empty());
+}
+
+#[test]
 fn unrecognised_ucs_404_does_not_poll() {
     use bigip_device::api::Class;
     use bigip_device::appliance::{UcsCollectionError, UcsName};
 
     let script = Script::new([save_ucs(), ucs_download("0-0/0", 404, b"not ready", None)]);
-    let appliance = Appliance::new(Api::new(&script));
-    let name = UcsName::new("snapshot".into()).unwrap();
+    let appliance = script.appliance();
+    let name = "snapshot".parse::<UcsName>().unwrap();
     assert!(
-        matches!(appliance.collect_ucs(&name, &mut Vec::new(), 1024),
+        matches!(appliance.collect_ucs(&name, PASSPHRASE, &mut Vec::new(), 1024),
         Err(UcsCollectionError::Download { source, .. }) if source.class() == Some(Class::Unrecognised))
     );
     assert!(script.0.borrow().is_empty());
@@ -786,10 +848,10 @@ fn partial_ucs_is_rejected_and_retrieval_can_resume_without_a_save() {
         ucs_download("0-0/0", 200, b"c", Some("0-0/8")),
         ucs_download("0-7/8", 200, b"complete", Some("0-7/8")),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
-    let name = UcsName::new("snapshot".into()).unwrap();
+    let appliance = script.appliance();
+    let name = "snapshot".parse::<UcsName>().unwrap();
     assert!(matches!(
-        appliance.collect_ucs(&name, &mut Vec::new(), 1024),
+        appliance.collect_ucs(&name, PASSPHRASE, &mut Vec::new(), 1024),
         Err(UcsCollectionError::Download { name: attempted, .. }) if attempted == name,
     ));
     let mut file = Vec::new();
@@ -803,13 +865,13 @@ fn an_uncertain_ucs_save_preserves_the_name_without_resubmitting() {
     use bigip_device::appliance::{UcsCollectionError, UcsName};
 
     let mut save = save_ucs();
-    save.reply = Err(transport::Error::Exchange("lost response".into()));
+    save.reply = Err(lost_response());
     let script = Script::new([save]);
-    let appliance = Appliance::new(Api::new(&script));
-    assert!(UcsName::new("../snapshot.ucs".into()).is_err());
-    let name = UcsName::new("snapshot".into()).unwrap();
+    let appliance = script.appliance();
+    assert!("../snapshot.ucs".parse::<UcsName>().is_err());
+    let name = "snapshot".parse::<UcsName>().unwrap();
     assert!(matches!(
-        appliance.collect_ucs(&name, &mut Vec::new(), 1024),
+        appliance.collect_ucs(&name, PASSPHRASE, &mut Vec::new(), 1024),
         Err(UcsCollectionError::Save { name: attempted, source: bigip_device::api::Error::Transport(transport::Error::Exchange(_)) }) if attempted == name,
     ));
     assert!(script.0.borrow().is_empty());
@@ -818,10 +880,14 @@ fn an_uncertain_ucs_save_preserves_the_name_without_resubmitting() {
 #[test]
 fn snapshot_from_a_different_peer_is_refused_before_any_request() {
     let source = Script::new([current("old", 1, "\"before\"")]);
-    let baseline = Appliance::new(Api::new(&source)).rule_source(RULE).unwrap();
-    let peer = Script(RefCell::default(), "fixture-2", true);
+    let baseline = source.appliance().rule_source(RULE).unwrap();
+    let peer = Script::new([]);
     assert!(matches!(
-        Appliance::new(Api::new(&peer)).ensure_rule_source(&baseline, "new", &wait()),
+        Appliance::for_test(Api::new(&peer), identity("fixture-2")).ensure_rule_source(
+            &baseline,
+            "new",
+            &wait()
+        ),
         Err(Error::WrongDevice(_))
     ));
 }
@@ -883,13 +949,13 @@ fn response_signatures_replay_role_denials_and_reject_a_200_error_envelope() {
             "POST",
             PROFILER,
             400,
-            &json!({"code": 400, "message": "01070822:3: Access Denied: user (tclprobefu21_irm) does not have create access to object (rule_profiler)", "apiError": 3}),
+            &json!({"code": 400, "message": "01070822:3: Access Denied: user (rule-author) does not have create access to object (rule_profiler)", "apiError": 3}),
         ),
         answered(
             "POST",
             PROFILER,
             401,
-            &json!({"code": 401, "message": "user tclprobefu21_aped with role application-editor doesn't have access to start ltm rule-profiler", "apiError": 1}),
+            &json!({"code": 401, "message": "user operator with role application-editor doesn't have access to start ltm rule-profiler", "apiError": 1}),
         ),
         answered(
             "GET",
@@ -945,50 +1011,29 @@ fn response_signatures_replay_role_denials_and_reject_a_200_error_envelope() {
 }
 
 #[test]
-fn new_lab_responses_keep_fence_rejection_role_denial_and_profiler_contention_distinct() {
-    use bigip_device::api::{Class, Error as ApiError, Evidence, ObjectRequest};
+fn fence_rejection_role_denial_and_profiler_contention_are_distinct() {
+    use bigip_device::api::{Class, Error as ApiError, ObjectRequest};
     use bigip_device::http::Method;
 
     const FENCE: &str = include_str!("../../../fixtures/fence-responses.txt");
     const PROFILER: &str = include_str!("../../../fixtures/profiler-responses.txt");
-    for (transcript, line, status, method, path, class) in [
-        (
-            FENCE,
-            152,
-            409,
-            "PATCH",
-            "/mgmt/tm/transaction/7",
-            Class::Rejected,
-        ),
-        (
-            FENCE,
-            453,
-            400,
-            "PATCH",
-            "/mgmt/tm/transaction/7",
-            Class::Rejected,
-        ),
-        (
-            FENCE,
-            1082,
-            400,
-            "PATCH",
-            "/mgmt/tm/transaction/7",
-            Class::Denied,
-        ),
-        (
-            PROFILER,
-            407,
-            400,
-            "POST",
-            "/mgmt/tm/ltm/rule-profiler",
-            Class::Busy,
-        ),
-        (FENCE, 465, 404, "GET", RULE_PATH, Class::Unrecognised),
-    ] {
-        let raw = transcript.lines().nth(line - 1).unwrap();
-        let body: Value = serde_json::from_str(raw).unwrap();
-        let script = Script::new([answered(method, path, status, &body)]);
+    const TRANSACTION: &str = "/mgmt/tm/transaction/7";
+    const START: &str = "/mgmt/tm/ltm/rule-profiler";
+    let cases = [
+        (409, "PATCH", TRANSACTION, Class::Rejected),
+        (400, "PATCH", TRANSACTION, Class::Rejected),
+        (404, "GET", RULE_PATH, Class::NotFound),
+        (400, "PATCH", TRANSACTION, Class::Denied),
+        (400, "POST", START, Class::Busy),
+    ];
+    let bodies: Vec<Value> = FENCE
+        .lines()
+        .chain(PROFILER.lines())
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(bodies.len(), cases.len());
+    for (body, (status, method, path, class)) in bodies.iter().zip(cases) {
+        let script = Script::new([answered(method, path, status, body)]);
         let error = Api::new(&script)
             .object(ObjectRequest {
                 method: Method::from_bytes(method.as_bytes()).unwrap(),
@@ -1004,15 +1049,8 @@ fn new_lab_responses_keep_fence_rejection_role_denial_and_profiler_contention_di
         };
         assert_eq!(error.class, class);
         assert_eq!(Some(error.message.as_str()), body["message"].as_str());
-        if class == Class::Unrecognised {
-            assert_eq!(error.evidence, None);
+        if class == Class::NotFound {
             assert_eq!(error.mcpd.unwrap().code, "01020036");
-        } else {
-            assert!(matches!(
-                error.evidence,
-                Some(Evidence::Transcript { line: recorded, .. })
-                    if usize::try_from(recorded).unwrap() == line
-            ));
         }
         assert!(script.0.borrow().is_empty());
     }
@@ -1068,11 +1106,11 @@ fn refused_commit_discards_without_polling_and_keeps_the_denial() {
         .sending(json!({"state": "VALIDATING"})),
         tx("DELETE", TX_ID, "ROLLED_BACK"),
     ]);
-    let appliance = Appliance::new(Api::new(&script));
+    let appliance = script.appliance();
     let baseline = appliance.rule_source(RULE).unwrap();
     assert!(
         matches!(appliance.ensure_rule_source(&baseline, "new", &wait()),
-        Err(Error::Rejected { reason, discard: None, .. }) if reason.contains("privilege refused"))
+        Err(Error::Rejected { refusal, discard: None, .. }) if refusal.to_string().contains("privilege refused"))
     );
     assert!(script.0.borrow().is_empty());
 }

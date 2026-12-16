@@ -2,70 +2,77 @@
 
 [Python manual](index.md) · [Driver coverage](../../coverage.md)
 
-The public modules are `bigip_control.adaptor` for operations and managed
-values, and `bigip_control.drivers` for driver options.
+`bigip_control.adaptor` has the operations and the managed values.
+`bigip_control.drivers` has the driver options.
 
 <!-- example: source bindings/python/examples/observe.py -->
 
-Choose the backend at construction and keep the same observation calls.
+Select the driver when you build the adaptor. The read calls are the same for all
+drivers.
 
 | Driver | Options |
 | --- | --- |
 | `drivers.SCF(path)` | An SCF file. |
 | `drivers.UCS(path, passphrase=None)` | A UCS archive and its optional passphrase. |
 | `drivers.QKView(path)` | A supported QKView archive. |
-| `drivers.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)` | HTTPS credentials and connection settings. A managed read opens a connection and verifies the device identity. |
-| `drivers.TMSH(drivers.SSH(host, username, password, known_hosts, port=22))` | Read through SSH with the supplied host-key store. |
-| `drivers.TMSH(drivers.IControlRest(...))` | Read through the REST utility carrier. This requires permission to run the qualified tmsh command. |
+| `drivers.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)` | HTTPS credentials and connection settings. The adaptor connects and reads the device identity at construction. |
+| `drivers.TMSH(drivers.SSH(host, username, password, known_hosts, port=22))` | Read through SSH, with the known-hosts file that you give. |
+| `drivers.TMSH(drivers.IControlRest(...))` | Read through the iControl REST utility endpoint. The account must have permission to run the tmsh command. |
 
 ## Managed object handles
 
-Use `appliance.virtual_server(path)`, `appliance.pool(path)`, `appliance.rule(path)`
-or `appliance.monitor(path)` with a fully qualified object path. Each handle
-has an `id` for plans and a `path` for display. Pass `authority="east"` at
-adaptor construction to use the estate's authority name.
+Get a handle with `appliance.virtual_server(path)`, `appliance.pool(path)`,
+`appliance.rule(path)` or `appliance.monitor(path)`. The object path must be fully
+qualified. Each handle has an `id` for plans and a `path` to show. To use the
+authority name of an estate, pass `authority="east"` to the adaptor.
 
-- `virtual.destination` is an `Endpoint` with a native `ipaddress` value for IPs.
-- `virtual.pool` is a pool handle on the same connection, or `None` if the
-  driver confirms the virtual has no default pool.
-- `virtual.rules` provides iRule handles with a `source` property.
-- `pool.monitor_policy` and `pool.members` are independent reads. The
-  available member projection depends on the driver.
+- `virtual.destination` is an `Endpoint`. An IP address in it is a native
+  `ipaddress` value.
+- `virtual.pool` is a pool handle on the same connection. It is `None` if the
+  driver confirms that the virtual server has no default pool.
+- `virtual.rules` gives iRule handles. Each handle has a `source` property.
+- `pool.members` gives the name of each member, with its endpoint if the driver
+  can resolve it.
+- `pool.configured_endpoints` reads the member names as endpoints. Each name must
+  be an address or a DNS name.
+- `pool.monitor_policy` and `pool.members` are independent reads.
 - `monitor.interval` and `monitor.timeout` are integers in seconds.
 
-Accessing a property reads it through the bound adaptor.
-`ProjectionUnavailableError` carries the object identity, requested
-property and observation state when the driver cannot establish a value.
+Each access to a property is a read through the adaptor. If the driver cannot
+establish the value, the property raises `ProjectionUnavailableError`. The error
+holds the object identity, the requested property and the observation state.
 
 ## Object support
 
 | Object | Entry point | Native Python view |
 | --- | --- | --- |
-| Virtual server | `virtual_server(path)` | An endpoint, optional linked pool and ordered iRule handles. |
-| Pool | `pool(path)` | Endpoint members and monitor policy, each read independently. |
+| Virtual server | `virtual_server(path)` | An endpoint, an optional linked pool and ordered iRule handles. |
+| Pool | `pool(path)` | Named members with optional endpoints, and the monitor policy, in independent reads. |
 | iRule | `rule(path)` | Source text. |
 | TCP monitor | `monitor(path)` | Interval and timeout in seconds. |
 | DNS pool | `dns_pool(path)` | Record type and server-qualified member names from configuration snapshots. |
 | Wide IP | `wide_ip(path)` | Record type and linked DNS pools from configuration snapshots. |
-| DNS server virtual, profile, WAF policy, firewall policy | `reference(kind, path)` | A bound identity for manifests and diagnostics. Managed properties are unqualified. |
+| DNS server virtual, profile, WAF policy, firewall policy | `reference(kind, path)` | An identity for manifests and diagnostics. The drivers do not read its properties. |
 
 ## Native REST routes
 
-After connecting an iControl REST driver, select a catalogue route with
-`appliance.rest[template]`. Call `get`, `head` or `options` with its path
-parameters, then use the response's status, headers, bytes or decoded JSON.
+With an iControl REST driver, select a catalogue route with
+`appliance.rest[template]`. Call `get`, `head` or `options` with the path
+parameters of the route. The response has the status, the headers, the bytes and
+the decoded JSON.
 
 <!-- example: rest Python -->
 
 ## Observation API
 
 - `ObjectId` contains an authority, partition, `ObjectKind` and qualified name.
-- `Observation` contains a typed `ObservationState`, optional revision and
-  owner, and a dictionary of the requested fields. `destination` exposes the
-  same native `Endpoint` used by the graph API, including `ipaddress` for IP
-  addresses.
-- `DriverError` carries a diagnostic in its message and provides
-  `classification` and `delivery` when the REST layer supplies them.
+- `Observation` contains a typed `ObservationState`, an optional revision and
+  owner, and a dictionary of the requested fields. Its `destination` is the same
+  native `Endpoint` as in the graph API, with `ipaddress` values for IP addresses.
+- `DriverError` has the diagnostic in its message. Its `code` is an [error code of
+  the binding protocol](../../protocol/docs/README.md#errors). It also has
+  `classification` and `delivery` if the REST layer supplies them.
 
-Select supported properties from the [driver coverage table](../../coverage.md).
-An unavailable projection produces `ObservationState.UNKNOWN`.
+The [driver coverage table](../../coverage.md) lists the properties that each
+driver supports. If a projection is not available, the state is
+`ObservationState.UNKNOWN`.

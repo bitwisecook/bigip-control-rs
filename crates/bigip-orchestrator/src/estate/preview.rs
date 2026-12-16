@@ -4,19 +4,19 @@ use std::collections::BTreeMap;
 
 use bigip_model::{
     lifecycle::{ObjectId, Observation},
-    observe::{ObservationSource, ReadFailure},
+    observe::{Class, Delivery, ObservationSource, ReadFailure},
 };
 use serde::Serialize;
 
 use super::{Plan, PlanError, PreviewStep};
 
-/// A failed observation attached to a planned object.
+/// A failed read of an object in the plan.
 #[derive(Debug, Serialize)]
 pub struct ReadDiagnostic {
     pub id: ObjectId,
     pub message: String,
-    pub class: Option<String>,
-    pub delivery: Option<String>,
+    pub class: Option<Class>,
+    pub delivery: Option<Delivery>,
 }
 
 impl ReadDiagnostic {
@@ -30,7 +30,7 @@ impl ReadDiagnostic {
     }
 }
 
-/// Proposed changes and the read failures encountered while preparing them.
+/// The planned changes, and the reads that failed.
 #[derive(Debug, Serialize)]
 pub struct ReaderPreview {
     pub steps: Vec<PreviewStep>,
@@ -38,12 +38,15 @@ pub struct ReaderPreview {
 }
 
 impl Plan {
-    /// Preview using open readers keyed by configuration authority.
+    /// Reads each object through the reader of its authority, then previews the
+    /// plan.
     ///
-    /// An omitted reader or an individual read failure leaves the observation unknown.
+    /// If an authority has no reader or a read fails, the observation is
+    /// `Unknown`.
     ///
     /// # Errors
-    /// Rejects a reader whose authority is outside this plan.
+    /// Returns an error if a reader is for an authority that is not in the
+    /// plan.
     pub fn preview_readers(
         &self,
         readers: &BTreeMap<&str, &dyn ObservationSource>,

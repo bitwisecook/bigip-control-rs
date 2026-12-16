@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-Ordered canary or blue/green stages for a validated release manifest.
+Ordered stages of a canary or blue/green release.
 
 ```ts
 export interface ApplicationPlan {
@@ -51,7 +51,7 @@ stages: Array<{
 
 ## Usage
 
-Each stage contains its ordinal, promotion flag, estate revision, site allocations and ordered changes. See the [application plan operation](../../../protocol/docs/application-plan.md) for a release example.
+Each stage has its number, promotion flag, estate revision, site allocations and ordered changes. For a release example, see the [application plan operation](../../../protocol/docs/application-plan.md).
 
 ## Related reference
 

@@ -27,7 +27,7 @@ function dispatch(request: Request) {
 }
 
 for (const path of process.argv.slice(2)) {
-  // This cast is for files made by prepare.py. Validate external JSON before using it as Request.
+  // The cast is safe only because prepare.py writes these files. Validate JSON from other sources first.
   const request = JSON.parse(readFileSync(path, "utf8")) as Request;
   try {
     console.log(JSON.stringify({ version: 1, result: dispatch(request) }));

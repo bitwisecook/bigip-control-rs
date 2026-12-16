@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-A pool resolved in a configuration snapshot.
+A pool in a configuration snapshot.
 
 ## Example
 
@@ -39,7 +39,7 @@ Qualified object path.
 members: list[PoolMember]
 ```
 
-Pool member views in the order returned by the configuration model.
+Pool members, in the order of the configuration model.
 
 Types [`PoolMember`](pool-member.md).
 
@@ -49,6 +49,6 @@ Types [`PoolMember`](pool-member.md).
 monitor_policy: PoolMonitorPolicy | None
 ```
 
-Managed monitor policy, or `None` when the snapshot omits the expression. Raises `ValueError` if the expression cannot be parsed.
+Monitor policy, or `None` if the snapshot has no monitor expression. Raises `ValueError` if the expression is not valid.
 
 Types [`PoolMonitorPolicy`](pool-monitor-policy.md).

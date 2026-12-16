@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Read catalogued REST routes through an existing appliance connection."""
+"""Read catalogued REST routes on the connection of an adaptor."""
 
 import json
 from collections.abc import Mapping, Sequence
@@ -19,7 +19,7 @@ def _query_values(query: Mapping[str, QueryValue]) -> dict[str, str]:
 def request_target(
     template: str, *parameters: str, query: Mapping[str, QueryValue] | None = None,
 ) -> str:
-    """Bind a v21 template and query to an encoded request target without a connection."""
+    """Encode a v21 route template, its parameters and a query. Opens no connection."""
     from ._protocol import request
 
     return request("rest_bind", {
@@ -29,25 +29,28 @@ def request_target(
 
 @dataclass(frozen=True)
 class Response:
-    """Native HTTP status, repeated headers and bytes."""
+    """The native HTTP status, headers and body.
+
+    A header name can occur more than one time.
+    """
 
     status: int
     headers: tuple[tuple[str, str], ...]
     content: bytes
 
     def json(self) -> object:
-        """Decode the response body as a Python JSON value."""
+        """Decode the body as JSON."""
         return json.loads(self.content)
 
     @property
     def text(self) -> str:
-        """Decode the response body as UTF-8 text."""
+        """The body as UTF-8 text."""
         return self.content.decode("utf-8")
 
 
 @dataclass(frozen=True)
 class Route:
-    """A catalogue template with ordered path parameters."""
+    """A route template of the catalogue. The path parameters of each call are in template order."""
 
     _session: ManagedSession = field(repr=False)
     template: str
@@ -63,7 +66,7 @@ class Route:
         return Response(status, tuple(headers), content)
 
     def request_target(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> str:
-        """Return the encoded request target for the bound template and supplied arguments."""
+        """Encode the request target of this route. Opens no connection."""
         return request_target(self.template, *parameters, query=query)
 
     def get(
@@ -73,7 +76,10 @@ class Route:
         top: int | None = None,
         query: Mapping[str, QueryValue] | None = None,
     ) -> Response:
-        """Read a route, optionally projecting fields or limiting the first page."""
+        """Send a GET request.
+
+        ``select`` gives the field names. ``top`` limits the first page only.
+        """
         if isinstance(select, str):
             raise TypeError("select must be a sequence of field names")
         options = dict(query or {})
@@ -90,17 +96,17 @@ class Route:
         return self._inspect("GET", parameters, options)
 
     def head(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> Response:
-        """Read the response headers for a bound route."""
+        """Send a HEAD request."""
         return self._inspect("HEAD", parameters, query or {})
 
     def options(self, *parameters: str, query: Mapping[str, QueryValue] | None = None) -> Response:
-        """Inspect the methods the appliance advertises for a bound route."""
+        """Send an OPTIONS request. The response gives the methods that the appliance supports."""
         return self._inspect("OPTIONS", parameters, query or {})
 
 
 @dataclass(frozen=True)
 class RestClient:
-    """An index of the native REST routes on a connected adaptor."""
+    """The REST routes of a connected adaptor. Index it with a route template."""
 
     _session: ManagedSession = field(repr=False)
 

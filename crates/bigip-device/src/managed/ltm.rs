@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Typed LTM observations from a managed read session.
+//! Typed LTM reads from a managed session.
 
 use bigip_conf_tree::value::{Destination, ObjectPath};
 use serde::{Deserialize, de::DeserializeOwned};
@@ -9,56 +9,60 @@ use serde_json::{Value, json};
 
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
 
-use super::{MonitorPolicy, ReadError, ReadSession};
+use super::{MonitorPolicy, MonitorPolicyError, ReadError, ReadSession};
 
-/// The state and revision established by one typed read.
+const LTM_READ: &str = "LTM read";
+
+/// The result of one typed read.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum LtmRead<T> {
-    /// The driver established the requested value.
+    /// The value, and the revision at which the driver read it.
     Present { revision: String, value: T },
-    /// The driver verified absence, with a lifecycle revision when available.
+    /// The object does not exist. The revision is present if the authority
+    /// gives one.
     Absent { revision: Option<String> },
-    /// The driver could not establish the requested property.
+    /// The driver cannot give a certain answer.
     Unknown,
 }
 
-/// Virtual-server configuration established by one managed observation.
+/// The configuration of a virtual server from one observation.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct VirtualConfiguration {
-    /// Listener endpoint, including its route domain and port when configured.
+pub struct VirtualReadback {
+    /// The address, with the route domain and port if they are configured.
     pub destination: Destination,
-    /// Qualified default pool path, if configured.
+    /// The full path of the default pool, if there is one.
     pub pool: Option<ObjectPath>,
-    /// Qualified iRule paths in configured attachment order.
+    /// The full paths of the iRules, in order.
     pub rules: Vec<ObjectPath>,
 }
 
-/// A named member of an LTM pool. Its address can be unresolved.
+/// A member of an LTM pool. `endpoint` is `None` if its address is not known.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PoolMember {
     pub name: String,
     pub endpoint: Option<Destination>,
 }
 
-/// Pool membership and monitor policy from a single managed observation.
+/// The members and monitor policy of a pool from one observation.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct PoolConfiguration {
-    /// Configured members in the order reported by the driver.
+pub struct PoolReadback {
+    /// The members, in the order that the driver gives.
     pub members: Vec<PoolMember>,
-    /// Configured monitor policy with qualified references.
+    /// The monitor policy, with full paths.
     pub monitor_policy: MonitorPolicy,
 }
 
-/// Configured monitor probe timing from one observation.
+/// The timing of a monitor from one observation.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
 pub struct MonitorTiming {
-    /// Probe interval in seconds.
+    /// The time between probes, in seconds.
     pub interval: u64,
-    /// Failure timeout in seconds.
+    /// The time after which the monitor fails, in seconds.
     pub timeout: u64,
 }
 
-/// Typed LTM reads for a configuration authority through one session.
+/// Typed LTM reads for one configuration authority, through one session.
+#[derive(Clone, Copy, Debug)]
 pub struct LtmReader<'a> {
     session: &'a ReadSession,
     authority: &'a str,
@@ -69,7 +73,10 @@ impl<'a> LtmReader<'a> {
         Self { session, authority }
     }
 
-    /// Read the listener address, including any route domain and port.
+    /// Reads the address, with its route domain and port.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn virtual_destination(
         &self,
         path: &ObjectPath,
@@ -79,7 +86,10 @@ impl<'a> LtmReader<'a> {
         })
     }
 
-    /// Read the qualified default pool, if configured.
+    /// Reads the full path of the default pool, if there is one.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn virtual_pool(
         &self,
         path: &ObjectPath,
@@ -90,30 +100,33 @@ impl<'a> LtmReader<'a> {
         })
     }
 
-    /// Read qualified iRule attachments in their configured order.
+    /// Reads the full paths of the iRules, in order.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn virtual_rules(&self, path: &ObjectPath) -> Result<LtmRead<Vec<ObjectPath>>, ReadError> {
         self.property(Kind::Virtual, path, "rule_paths", |paths: Vec<String>| {
             linked_paths(path, &paths)
         })
     }
 
-    /// Read the listener, default pool and ordered iRule links together.
+    /// Reads the address, default pool and ordered iRules in one observation.
     ///
-    /// The result is unknown if the driver cannot establish every field.
+    /// The result is [`LtmRead::Unknown`] if the driver cannot give all three.
     ///
     /// # Errors
-    /// Reports driver failures and invalid projections.
+    /// Returns an error if the driver fails or a value is not valid.
     pub fn virtual_configuration(
         &self,
         path: &ObjectPath,
-    ) -> Result<LtmRead<VirtualConfiguration>, ReadError> {
+    ) -> Result<LtmRead<VirtualReadback>, ReadError> {
         self.read(
             Kind::Virtual,
             path,
             &json!({"destination":null, "pool":null, "rule_paths":null}),
             |value| {
                 let wire: VirtualProjection = decode(value)?;
-                Ok(VirtualConfiguration {
+                Ok(VirtualReadback {
                     destination: destination(&wire.destination)?,
                     pool: wire
                         .pool
@@ -126,34 +139,39 @@ impl<'a> LtmReader<'a> {
         )
     }
 
-    /// Read the names and resolvable endpoints of configured pool members.
+    /// Reads the names of the pool members, and their endpoints if they are
+    /// known.
     ///
-    /// The archive and tmsh drivers report an empty list for an explicit
-    /// empty members block. An omitted or ambiguous block returns
-    /// [`LtmRead::Unknown`]. The REST driver verifies collection pagination.
+    /// The archive and tmsh drivers return an empty list only for a members
+    /// block that is present and empty. If the block is missing or not clear,
+    /// the result is [`LtmRead::Unknown`]. The REST driver makes sure that all
+    /// pages are there.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn pool_members(&self, path: &ObjectPath) -> Result<LtmRead<Vec<PoolMember>>, ReadError> {
         self.property(Kind::Pool, path, "member_endpoints", pool_members)
     }
 
-    /// Read the pool's members and monitor policy together.
+    /// Reads the members and monitor policy of a pool in one observation.
     ///
-    /// The REST driver verifies the policy and pool generation around the
-    /// paged members read. Returns [`LtmRead::Unknown`] if the driver cannot
-    /// establish both fields. The result is a read-only observation.
+    /// The REST driver reads the policy and the pool generation before and
+    /// after the members. The result is [`LtmRead::Unknown`] if the driver
+    /// cannot give the two fields.
     ///
     /// # Errors
-    /// Reports driver failures and invalid projections.
+    /// Returns an error if the driver fails or a value is not valid.
     pub fn pool_configuration(
         &self,
         path: &ObjectPath,
-    ) -> Result<LtmRead<PoolConfiguration>, ReadError> {
+    ) -> Result<LtmRead<PoolReadback>, ReadError> {
         self.read(
             Kind::Pool,
             path,
             &json!({"member_endpoints":null, "monitor_policy":null}),
             |value| {
                 let wire: PoolProjection = decode(value)?;
-                Ok(PoolConfiguration {
+                Ok(PoolReadback {
                     members: pool_members(wire.member_endpoints)?,
                     monitor_policy: wire.monitor_policy.into_policy(path)?,
                 })
@@ -161,7 +179,10 @@ impl<'a> LtmReader<'a> {
         )
     }
 
-    /// Read the pool's structured monitor policy with qualified monitor paths.
+    /// Reads the monitor policy of a pool, with full paths.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn pool_monitor_policy(
         &self,
         path: &ObjectPath,
@@ -174,23 +195,29 @@ impl<'a> LtmReader<'a> {
         )
     }
 
-    /// Read an iRule's Tcl source.
+    /// Reads the Tcl source of an iRule.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn rule_source(&self, path: &ObjectPath) -> Result<LtmRead<String>, ReadError> {
         self.property(Kind::Rule, path, "source", Ok)
     }
 
-    /// Read the confirmed native monitor type, where the driver can establish it.
+    /// Reads the native type of a monitor, if the driver can give it.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn monitor_kind(&self, path: &ObjectPath) -> Result<LtmRead<String>, ReadError> {
         self.property(Kind::Monitor, path, "type", Ok)
     }
 
-    /// Read the monitor's configured interval and timeout in one observation.
+    /// Reads the interval and timeout of a monitor in one observation.
     ///
-    /// The REST and tmsh drivers support TCP monitors. The archive driver
-    /// uses the fields recorded in the supplied configuration.
+    /// The REST and tmsh drivers support only TCP monitors. The archive driver
+    /// uses the fields in the configuration.
     ///
     /// # Errors
-    /// Reports driver failures and invalid projections.
+    /// Returns an error if the driver fails or a value is not valid.
     pub fn monitor_timing(&self, path: &ObjectPath) -> Result<LtmRead<MonitorTiming>, ReadError> {
         self.read(
             Kind::Monitor,
@@ -200,12 +227,18 @@ impl<'a> LtmReader<'a> {
         )
     }
 
-    /// Read the monitor's configured interval in seconds.
+    /// Reads the interval of a monitor, in seconds.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn monitor_interval(&self, path: &ObjectPath) -> Result<LtmRead<u64>, ReadError> {
         self.property(Kind::Monitor, path, "interval", Ok)
     }
 
-    /// Read the monitor's configured timeout in seconds.
+    /// Reads the timeout of a monitor, in seconds.
+    ///
+    /// # Errors
+    /// Returns an error if the driver fails or the value is not valid.
     pub fn monitor_timeout(&self, path: &ObjectPath) -> Result<LtmRead<u64>, ReadError> {
         self.property(Kind::Monitor, path, "timeout", Ok)
     }
@@ -221,7 +254,9 @@ impl<'a> LtmReader<'a> {
             let field = value
                 .as_object_mut()
                 .and_then(|object| object.remove(field))
-                .ok_or_else(|| ReadError::Driver(format!("read of {path} omitted {field}")))?;
+                .ok_or_else(|| {
+                    ReadError::invalid(LTM_READ, format!("the read of {path} omitted {field}"))
+                })?;
             convert(decode(field)?)
         })
     }
@@ -234,7 +269,8 @@ impl<'a> LtmReader<'a> {
         convert: impl FnOnce(Value) -> Result<T, ReadError>,
     ) -> Result<LtmRead<T>, ReadError> {
         let name = path.to_string();
-        ObjectPath::parse_qualified(&name).map_err(|error| ReadError::Driver(error.to_string()))?;
+        ObjectPath::parse_qualified(&name)
+            .map_err(|error| ReadError::invalid("object path", error))?;
         let id = ObjectId {
             authority: self.authority.into(),
             partition: path.partition().short_name().into(),
@@ -258,18 +294,17 @@ impl<'a> LtmReader<'a> {
 }
 
 fn decode<T: DeserializeOwned>(value: Value) -> Result<T, ReadError> {
-    serde_json::from_value(value)
-        .map_err(|error| ReadError::Driver(format!("invalid LTM projection: {error}")))
+    serde_json::from_value(value).map_err(|error| ReadError::invalid(LTM_READ, error))
 }
 
 fn destination(text: &str) -> Result<Destination, ReadError> {
-    Destination::parse(text).map_err(|error| ReadError::Driver(error.to_string()))
+    Destination::parse(text).map_err(|error| ReadError::invalid("address", error))
 }
 
 fn linked_path(owner: &ObjectPath, reference: &str) -> Result<ObjectPath, ReadError> {
     owner
         .qualify_reference(reference)
-        .map_err(|error| ReadError::Driver(error.to_string()))
+        .map_err(|error| ReadError::invalid("object path", error))
 }
 
 fn linked_paths(owner: &ObjectPath, paths: &[String]) -> Result<Vec<ObjectPath>, ReadError> {
@@ -340,7 +375,7 @@ impl PolicyProjection {
                     monitors: qualify(monitors)?,
                 })
             }
-            _ => Err(ReadError::Driver("invalid LTM monitor policy".into())),
+            _ => Err(ReadError::invalid(LTM_READ, MonitorPolicyError)),
         }
     }
 }

@@ -11,41 +11,42 @@ import java.util.Optional;
 import static io.github.bitwisecook.bigip.NativeStats.counter;
 
 /**
- * Counters from a rule stats response.
+ * Timing counters of one iRule.
  *
- * @param path qualified rule path
- * @param generation configuration generation when present
- * @param events event and priority rows
- * @param warning appliance warning when reported
+ * @param path full path of the iRule
+ * @param generation configuration generation, if the device reported it
+ * @param events one entry for each event and priority
+ * @param warning warning from the device, if there is one
  */
 public record RuleTiming(String path, Optional<BigInteger> generation, List<Event> events, Optional<String> warning) {
-    /** Construct a timing result with an immutable event list. */
+    /** Keeps an immutable copy of the events. */
     public RuleTiming {
         events = List.copyOf(events);
     }
 
     /**
-     * Construct a timing result without an appliance warning.
+     * Makes a result without a warning.
      *
-     * @param path qualified rule path
-     * @param generation configuration generation when present
-     * @param events event and priority rows
+     * @param path full path of the iRule
+     * @param generation configuration generation, if the device reported it
+     * @param events one entry for each event and priority
      */
     public RuleTiming(String path, Optional<BigInteger> generation, List<Event> events) {
         this(path, generation, events, Optional.empty());
     }
 
     /**
-     * Optional counts and CPU cycles for one event and priority.
+     * Counters of one event and priority. An empty counter is one that the device did
+     * not report.
      *
      * @param event event name
      * @param priority handler priority
-     * @param executions total invocations
-     * @param failures failure count
-     * @param aborts abort count
-     * @param minCycles reported minimum CPU cycles
-     * @param avgCycles reported average CPU cycles
-     * @param maxCycles reported maximum CPU cycles
+     * @param executions all runs
+     * @param failures failed runs
+     * @param aborts aborted runs
+     * @param minCycles minimum CPU cycles per run
+     * @param avgCycles average CPU cycles per run
+     * @param maxCycles maximum CPU cycles per run
      */
     public record Event(String event, Optional<BigInteger> priority, Optional<BigInteger> executions,
                         Optional<BigInteger> failures, Optional<BigInteger> aborts,
@@ -53,15 +54,16 @@ public record RuleTiming(String path, Optional<BigInteger> generation, List<Even
                         Optional<BigInteger> maxCycles) {}
 
     /**
-     * Decode the original UTF-8 stats JSON without opening a connection.
-     * Counters use BigInteger to retain the full unsigned width.
+     * Decodes a saved iControl REST stats reply of an iRule. Give it the original
+     * bytes, because a JSON parser can lose digits of a 64-bit count. It does not
+     * connect to a device.
      *
      * {@snippet file="BigipRuleTiming.java"}
      *
-     * @param rule qualified rule path
-     * @param document original UTF-8 JSON bytes
-     * @return the decoded timing result
-     * @throws IllegalArgumentException for an invalid rule or document
+     * @param rule full path of the iRule
+     * @param document reply in UTF-8 JSON
+     * @return the counters
+     * @throws IllegalArgumentException if the rule or the document is not valid
      */
     public static RuleTiming parse(String rule, byte[] document) {
         var nativeTiming = Native.parse(NativeText.encode(rule, "rule path"),
@@ -108,8 +110,8 @@ public record RuleTiming(String path, Optional<BigInteger> generation, List<Even
                 case 4 -> TimingSample.Failure.WRONG_DEVICE;
                 default -> TimingSample.Failure.DRIVER_ERROR;
             };
-            throw new TimingSample.ReadException(failure,
-                message == null ? "Cannot sample BIG-IP rule timing" : NativeText.decode(message));
+            throw NativeDriver.explain(new TimingSample.ReadException(failure,
+                message == null ? "Cannot sample BIG-IP rule timing" : NativeText.decode(message)));
         }
     }
 }

@@ -3,19 +3,22 @@
 [Tcl API reference](index.md)
 
 `::bigip::IPAddress new host ?routeDomain?` accepts IPv4 and IPv6.
-Methods `address`, `family` and `route_domain` return the normalised host,
-the integer 4 or 6, and the optional route-domain ID.
+`address` returns the normalised host, `family` returns the integer 4 or 6, and
+`route_domain` returns the optional route domain ID.
 
 `$address endpoint ?port? ?folder?` renders an IP endpoint for a pool member
-or virtual destination. Use an absolute folder such as `/Common/App`.
-An empty port omits it. Explicit `0`, `*`, `any` and `all` render as the
-wildcard port `0`. IPv6 endpoints with a port use brackets. An explicit
-route-domain ID of zero is preserved.
+or a virtual server destination. The folder must be absolute, for example
+`/Common/App`. If the port is empty, the endpoint has no port. An explicit `0`,
+`*`, `any` or `all` becomes the wildcard port `0`. An explicit route domain ID
+of zero stays in the endpoint.
 
-`::bigip::IPNetwork new cidr` accepts an IPv4 or IPv6 prefix. Methods
-`cidr` and `family` describe the network. `$network contains $address`
-checks IP membership independently of the address's route domain.
-Tcllib's `ip` package handles address normalisation and prefix arithmetic.
+An IPv6 endpoint with a port has brackets, as in `[2001:db8::10]:443`. BIG-IP
+writes `2001:db8::10.443`. The readers accept the two forms.
+
+`::bigip::IPNetwork new cidr` accepts an IPv4 or IPv6 prefix. `cidr` and
+`family` describe the network. `$network contains $address` compares only the IP
+address. It ignores the route domain. The `ip` package from Tcllib normalises
+addresses and calculates prefixes.
 
 ```tcl
 package require bigip::binding
@@ -37,9 +40,12 @@ try {
 
 ## Kind-specific properties
 
-Use `::bigip::value type ?value?` where a managed object has free-form
-`desired` or observation `value` fields. The types are `text`, `number`,
-`bool`, `null`, `list` and `dict`. Wrap each member of a list or dict so empty
-strings, lists and dicts retain their intended types. Existing JSON
-fragments can also be supplied to these fields. Other inputs have declared
-types and take ordinary Tcl values directly.
+The `desired` field of a managed object and the `value` field of an observation
+have a different schema for each kind. For these fields, use
+`::bigip::value type ?value?`. The types are `text`, `number`, `bool`, `null`,
+`list` and `dict`.
+
+Tcl values have no JSON type. Thus you must wrap each member of a list or dict,
+so that empty strings, lists and dicts keep their types. These fields also
+accept a JSON fragment. Each other input has a declared type and accepts an
+ordinary Tcl value directly.

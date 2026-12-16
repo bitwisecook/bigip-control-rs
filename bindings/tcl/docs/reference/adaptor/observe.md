@@ -6,13 +6,13 @@
 $adaptor observe id fields ?writer?
 ```
 
-Construct the adaptor with a driver. Pass an ObjectId or a managed object
-handle and a list of managed property names. The Projection exposes
-`writer` and `observation`. Inspect the observation's `state` before using
-its `value`. The optional writer argument requires a particular connected
-writer.
+Create the adaptor with a driver. Pass an ObjectId or a managed object handle,
+and a list of managed property names. The Projection has `writer` and
+`observation`. Read the `state` of the observation before you use its `value`.
+If you pass a writer, the connected writer must be the same.
 
-Save the script and pass an SCF snapshot containing /Common/checkout as its first argument.
+Save the script. Then pass an SCF snapshot that contains /Common/checkout as its
+first argument.
 
 ```tcl
 package require bigip::binding 2.0
@@ -29,5 +29,5 @@ try {
 }
 ```
 
-A driver failure raises an error with a `BIGIP` error code. Unsupported or
-incomplete projections remain unknown.
+If the driver fails, the method causes an error with a `BIGIP` error code. A
+projection that is incomplete or not supported has the state unknown.

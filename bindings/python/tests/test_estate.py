@@ -66,7 +66,7 @@ class EstateTests(unittest.TestCase):
         self.assertTrue(any("live connection" in blocker.reason for blocker in check.blockers))
         with self.assertRaises(DriverError) as error:
             estate.deploy(self.manifest, connections)
-        self.assertEqual(error.exception.classification, "deployment_blocked")
+        self.assertEqual(error.exception.code, "deployment_blocked")
 
     def test_archive_preview_blocks_unbound_dns_authority(self):
         result = estate.preview_with_drivers(

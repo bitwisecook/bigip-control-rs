@@ -34,6 +34,9 @@
       "ReplayReport": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/ReplayReport.html",
       "RuleTiming": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/RuleTiming.html",
       "Rule": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/Rule.html",
+      "SecretLookup": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretLookup.html",
+      "SecretMapFields": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/interfaces/SecretMapFields.html",
+      "SecretReason": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/types/SecretReason.html",
       "VirtualServer": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/VirtualServer.html",
       "WideIp": "https://bitwisecook.github.io/bigip-control-rs/typescript-api/classes/WideIp.html"
     }

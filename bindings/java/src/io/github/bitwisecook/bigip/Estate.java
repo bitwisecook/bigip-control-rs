@@ -6,48 +6,53 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeMap;
 import io.github.bitwisecook.bigip.Application.ObjectIdentity;
 
-/** Preflight and compensation of isolated BIG-IP estate fixtures. */
+/**
+ * Compares an estate with its manifest, and runs deployments on a fixture in memory. It
+ * does not write to a device.
+ */
 public final class Estate {
     private Estate() {}
 
-    /** An open read-only authority source for an estate preview. */
+    /** Open archive or session that supplies one authority of a preview. */
     public sealed interface Reader permits Archive, ReadSession {}
 
     /**
-     * A failed attempt to observe one estate object.
-     * @param object affected object
-     * @param message read failure description
-     * @param classification appliance response class, when available
-     * @param delivery request delivery state, when available
+     * Read that failed during a preview.
+     * @param object object that the library did not read
+     * @param message description of the failure
+     * @param classification class of the reply from the device, if there is one
+     * @param delivery what is known about the delivery of the request
      */
     public record ReadDiagnostic(ObjectIdentity object, String message,
                                  Optional<String> classification, Optional<String> delivery) {}
 
     /**
-     * An estate preview whose results remain usable after the readers close.
-     * @param steps proposed steps in dependency order
-     * @param diagnostics failed observations
+     * Estate preview and the reads that failed. It stays valid after the readers close.
+     * @param steps steps, in dependency order
+     * @param diagnostics reads that failed
      */
     public record ReaderPreview(List<PreviewStep> steps, List<ReadDiagnostic> diagnostics) {
-        /** Store copies of the supplied lists. */
+        /** Keeps immutable copies of the lists. */
         public ReaderPreview {
             steps = List.copyOf(steps);
             diagnostics = List.copyOf(diagnostics);
         }
     }
 
-    /** Proposed change after comparing desired and observed configuration. */
+    /** Action that a step must do to the observed object. */
     public enum PreviewAction {
-        /** Create an absent object. */ CREATE,
-        /** Update an existing object. */ UPDATE,
-        /** No change is necessary. */ ALREADY_SATISFIED,
-        /** Preconditions for a safe change were not established. */ BLOCKED;
+        /** Create the object. */ CREATE,
+        /** Change the object. */ UPDATE,
+        /** Do nothing. */ ALREADY_SATISFIED,
+        /** The library cannot make sure that the change is safe. */ BLOCKED;
 
         private static final PreviewAction[] BY_CODE = values();
 
@@ -58,51 +63,52 @@ public final class Estate {
     }
 
     /**
-     * A proposed estate change in dependency order.
+     * One step of an estate preview.
      *
-     * @param object affected object
-     * @param action proposed operation
-     * @param activation whether the object activates traffic
-     * @param prerequisites identities of required objects
-     * @param reason explanation when the operation is blocked
+     * @param object object to change
+     * @param action action that is necessary
+     * @param activation true if the step sends traffic to the object
+     * @param prerequisites objects that must be ready first
+     * @param reason reason why the step is blocked
      */
     public record PreviewStep(ObjectIdentity object, PreviewAction action, boolean activation,
                               List<ObjectIdentity> prerequisites, Optional<String> reason) {
-        /** Create a step and copy its prerequisites. */
+        /** Keeps an immutable copy of the prerequisites. */
         public PreviewStep { prerequisites = List.copyOf(prerequisites); }
     }
 
     /**
-     * A failed qualification, optionally tied to an object.
+     * One reason why a deployment is not safe.
      *
-     * @param object affected object, if identified
-     * @param reason reason the operation is blocked
+     * @param object object with the problem, or empty if the reason applies to the full
+     *     estate
+     * @param reason reason, as text for people
      */
     public record Blocker(Optional<ObjectIdentity> object, String reason) {}
 
     /**
-     * Readiness of the fixture's proposed changes and inverse operations.
+     * Result of the checks before a fixture deployment.
      *
-     * @param blockers all failed qualifications in dependency order
+     * @param blockers all the reasons against the deployment, in dependency order
      */
     public record Preflight(List<Blocker> blockers) {
-        /** Create a preflight result and copy its blockers. */
+        /** Keeps an immutable copy of the blockers. */
         public Preflight { blockers = List.copyOf(blockers); }
 
         /**
-         * Report fixture readiness.
+         * Tells if the deployment can run.
          *
-         * @return true when each proposed change and inverse was qualified
+         * @return true if there are no blockers
          */
         public boolean ready() { return blockers.isEmpty(); }
     }
 
-    /** Phase reached by the fixture transaction. */
+    /** Phase that the transaction reached. */
     public enum Mode {
-        /** Forward changes are being applied. */ APPLY,
-        /** Compensation still has work pending. */ ROLLBACK,
-        /** Forward changes completed. */ COMPLETE,
-        /** Compensation completed. */ ROLLED_BACK;
+        /** The changes are not complete. */ APPLY,
+        /** The rollback is not complete. */ ROLLBACK,
+        /** The changes are complete. */ COMPLETE,
+        /** The rollback is complete. */ ROLLED_BACK;
 
         private static final Mode[] BY_CODE = values();
 
@@ -112,12 +118,12 @@ public final class Estate {
         }
     }
 
-    /** Configuration availability in the final fixture. */
+    /** State of an object in the fixture. */
     public enum ObservationState {
-        /** The configuration could not be established. */ UNKNOWN,
-        /** The object is present. */ PRESENT,
-        /** The object is absent. */ ABSENT,
-        /** The object is absent and has a verified revision. */ VERSIONED_ABSENT;
+        /** The observation does not show if the object exists. */ UNKNOWN,
+        /** The object exists. */ PRESENT,
+        /** The object does not exist. */ ABSENT,
+        /** The object does not exist, and the authority gave a revision for its absence. */ VERSIONED_ABSENT;
 
         private static final ObservationState[] BY_CODE = values();
 
@@ -128,39 +134,39 @@ public final class Estate {
     }
 
     /**
-     * One write attempt in forward or reverse transaction order.
+     * One write that the transaction tried.
      *
-     * @param object object targeted by the write
-     * @param restoring whether this write compensates a prior change
-     * @param applied whether the fixture accepted the write
+     * @param object object to change
+     * @param restoring true if the write puts back an earlier state
+     * @param applied false if the fixture refused the write
      */
     public record Receipt(ObjectIdentity object, boolean restoring, boolean applied) {}
 
     /**
      * Final state of one object in the fixture.
      *
-     * @param object observed object
-     * @param state configuration availability
-     * @param revision verified revision, when available
-     * @param owner recorded owner, when available
-     * @param restorable whether the configuration can be restored
-     * @param configurationJson kind-specific configuration of a present object
+     * @param object the observed object
+     * @param state state of the object
+     * @param revision revision, if there is one
+     * @param owner owner, if the observation names one
+     * @param restorable true if the configuration is sufficient to put the object back
+     * @param configurationJson JSON configuration of an object that exists
      */
     public record Observation(ObjectIdentity object, ObservationState state, Optional<String> revision,
                               Optional<String> owner, boolean restorable, Optional<String> configurationJson) {}
 
     /**
-     * Immutable fixture outcome, including changes and compensation.
+     * Result of a fixture deployment.
      *
-     * @param mode current transaction phase
-     * @param failure failure diagnostic, when a write did not complete
-     * @param writes attempted writes in execution order
-     * @param pending objects with unresolved compensation operations
-     * @param observations final observed state in dependency order
+     * @param mode phase that the transaction reached
+     * @param failure description of the failure, if there is one
+     * @param writes writes, in the order that the transaction tried them
+     * @param pending objects that the rollback did not put back
+     * @param observations final state of each object, in dependency order
      */
     public record Outcome(Mode mode, Optional<String> failure, List<Receipt> writes,
                           List<ObjectIdentity> pending, List<Observation> observations) {
-        /** Create an outcome and copy its retained records. */
+        /** Keeps immutable copies of the lists. */
         public Outcome {
             writes = List.copyOf(writes);
             pending = List.copyOf(pending);
@@ -169,24 +175,24 @@ public final class Estate {
     }
 
     /**
-     * Compare the saved observations to the desired estate.
+     * Compares the manifest and the observations of a fixture file.
      *
-     * @param path path to the UTF-8 estate fixture
-     * @return the ordered create, update, satisfied or blocked steps
-     * @see #rehearse(Path) complete fixture example
-     * @throws IOException if the fixture cannot be read
-     * @throws IllegalArgumentException if the fixture is invalid
+     * @param path path of the fixture
+     * @return the steps, in dependency order
+     * @see #rehearse(Path) example
+     * @throws IOException if the file is not readable
+     * @throws IllegalArgumentException if the fixture is not valid
      */
     public static List<PreviewStep> preview(Path path) throws IOException {
         return preview(Files.readAllBytes(path));
     }
 
     /**
-     * Compare the observations and desired estate in a UTF-8 fixture.
+     * Compares the manifest and the observations of a fixture.
      *
-     * @param document the encoded estate fixture
-     * @return the ordered preview steps
-     * @throws IllegalArgumentException if the fixture is invalid
+     * @param document fixture in UTF-8 JSON
+     * @return the steps, in dependency order
+     * @throws IllegalArgumentException if the fixture is not valid
      */
     public static List<PreviewStep> preview(byte[] document) {
         long handle = Native.preview(Objects.requireNonNull(document));
@@ -198,28 +204,30 @@ public final class Estate {
     }
 
     /**
-     * Compare an estate manifest against open readers keyed by configuration authority.
-     * Missing or failed observations leave dependent steps blocked.
+     * Compares an estate manifest with the readers of its authorities. If a read fails
+     * or an authority has no reader, the steps that depend on it are blocked.
      *
-     * Extract the Java SDK. Download
+     * <p>Extract the Java SDK. Download
      * <a href="../../../../../fixtures/estate/checkout-rehearsal.json">checkout-rehearsal.json</a>
      * and <a href="../../../../../fixtures/estate/checkout.scf">checkout.scf</a>.
-     * Save the complete example as {@code BigipEstateReaders.java} and run
+     * Save the example as {@code BigipEstateReaders.java} and run
      * <pre>{@code
      * jq '.manifest' checkout-rehearsal.json > checkout-manifest.json
      * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
      *   -cp packages/bigip-control-0.1.0.jar BigipEstateReaders.java checkout-manifest.json checkout.scf
      * }</pre>
-     * The archive supplies east. The preview blocks DNS publication because no DNS reader was supplied.
+     * The archive supplies the east authority. The DNS authority has no reader, thus
+     * the preview blocks the DNS publication.
      * <img src="../../../../../bindings/java/examples/estate-readers.svg"
      *      alt="Java reads east from SCF and reports unavailable DNS observations before publication.">
      * {@snippet file="BigipEstateReaders.java"}
      *
-     * @param manifest path to the UTF-8 estate manifest
-     * @param readers open archives or REST and tmsh sessions by authority
-     * @return the ordered steps and read diagnostics
-     * @throws IOException if the manifest cannot be read
-     * @throws IllegalArgumentException if the manifest or authority binding is invalid
+     * @param manifest path of the estate manifest
+     * @param readers open archives or sessions, by authority name
+     * @return the steps and the reads that failed
+     * @throws IOException if the manifest is not readable
+     * @throws IllegalArgumentException if the manifest or an authority name is not
+     *     valid
      * @throws IllegalStateException if a reader is closed
      */
     public static ReaderPreview preview(Path manifest, Map<String, ? extends Reader> readers) throws IOException {
@@ -227,12 +235,13 @@ public final class Estate {
     }
 
     /**
-     * Compare the UTF-8 estate manifest against open readers.
+     * Compares an estate manifest with the readers of its authorities.
      *
-     * @param manifest encoded estate manifest
-     * @param readers open archives or REST and tmsh sessions by authority
-     * @return the ordered steps and read diagnostics
-     * @throws IllegalArgumentException if the manifest or authority binding is invalid
+     * @param manifest estate manifest in UTF-8 JSON
+     * @param readers open archives or sessions, by authority name
+     * @return the steps and the reads that failed
+     * @throws IllegalArgumentException if the manifest or an authority name is not
+     *     valid
      * @throws IllegalStateException if a reader is closed
      */
     public static ReaderPreview preview(byte[] manifest, Map<String, ? extends Reader> readers) {
@@ -286,23 +295,23 @@ public final class Estate {
     }
 
     /**
-     * Read a fixture and check forward changes and inverses without applying them.
+     * Examines each change of a fixture file and its inverse. It does not apply them.
      *
-     * @param path path to the UTF-8 estate fixture
-     * @return the qualifications rejected by the fixture
-     * @throws IOException if the fixture cannot be read
-     * @throws IllegalArgumentException if the fixture is invalid
+     * @param path path of the fixture
+     * @return the result of the checks
+     * @throws IOException if the file is not readable
+     * @throws IllegalArgumentException if the fixture is not valid
      */
     public static Preflight preflight(Path path) throws IOException {
         return preflight(Files.readAllBytes(path));
     }
 
     /**
-     * Check a fixture's proposed changes from its UTF-8 document.
+     * Examines each change of a fixture and its inverse. It does not apply them.
      *
-     * @param document the encoded estate fixture
-     * @return the qualifications rejected by the fixture
-     * @throws IllegalArgumentException if the fixture is invalid
+     * @param document fixture in UTF-8 JSON
+     * @return the result of the checks
+     * @throws IllegalArgumentException if the fixture is not valid
      */
     public static Preflight preflight(byte[] document) {
         long handle = Native.check(Objects.requireNonNull(document));
@@ -317,33 +326,38 @@ public final class Estate {
     }
 
     /**
-     * Rehearse a deployment and any resulting compensation against an isolated fixture.
-     * Extract the Java SDK and save the complete example below as {@code BigipEstate.java}.
-     * With JDK 17 or newer, run
+     * Runs a deployment in memory, and its rollback after a failure.
+     *
+     * <p>Extract the Java SDK and save the example as {@code BigipEstate.java}. With
+     * JDK 17 or newer, run
      * <pre>{@code
-     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages      *   -cp packages/bigip-control-0.1.0.jar BigipEstate.java /path/to/checkout-rehearsal.json
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipEstate.java /path/to/checkout-rehearsal.json
      * }</pre>
      *
      * <img src="../../../../../bindings/java/examples/estate.svg"
      *      alt="Java applies the LTM changes and compensates them when DNS publication is refused.">
-     * Pass {@code --preview} before the fixture path to list the proposed changes.
+     * To list the steps of a preview, put {@code --preview} before the path of the
+     * fixture.
      * {@snippet file="BigipEstate.java"}
      *
-     * @param path path to the UTF-8 estate fixture
-     * @return an owned Java value containing the outcome
-     * @throws IOException if the fixture cannot be read
-     * @throws IllegalArgumentException if the fixture is invalid or fails preflight
+     * @param path path of the fixture
+     * @return the result of the deployment. If the checks find a blocker, it has the mode
+     *     {@code ROLLED_BACK}, a failure and no writes
+     * @throws IOException if the file is not readable
+     * @throws IllegalArgumentException if the fixture is not valid
      */
     public static Outcome rehearse(Path path) throws IOException {
         return rehearse(Files.readAllBytes(path));
     }
 
     /**
-     * Rehearse a deployment using an encoded fixture document.
+     * Runs a deployment in memory, and its rollback after a failure.
      *
-     * @param document the UTF-8 estate fixture
-     * @return an owned Java value containing the outcome
-     * @throws IllegalArgumentException if the fixture is invalid or fails preflight
+     * @param document fixture in UTF-8 JSON
+     * @return the result of the deployment. If the checks find a blocker, it has the mode
+     *     {@code ROLLED_BACK}, a failure and no writes
+     * @throws IllegalArgumentException if the fixture is not valid
      */
     public static Outcome rehearse(byte[] document) {
         long handle = Native.start(Objects.requireNonNull(document));
@@ -359,6 +373,52 @@ public final class Estate {
         } finally {
             Native.freeOutcome(handle);
         }
+    }
+
+    /**
+     * Secrets that the agents of an estate must supply.
+     * @param application application of the manifest
+     * @param authorities secrets of each authority that uses one, by the name of the authority
+     */
+    public record Secrets(String application, Map<String, List<SecretToken>> authorities) {
+        /** Keeps immutable copies of the lists. */
+        public Secrets {
+            var copy = new TreeMap<String, List<SecretToken>>();
+            authorities.forEach((authority, tokens) -> copy.put(authority, List.copyOf(tokens)));
+            authorities = Collections.unmodifiableSortedMap(copy);
+        }
+    }
+
+    /**
+     * Finds the secrets in an estate manifest.
+     *
+     * @param manifest path of the estate manifest
+     * @return the secrets that the agent of each authority must supply
+     * @throws IOException if the file is not readable
+     * @throws IllegalArgumentException if the manifest is not valid
+     * @see #secrets(byte[])
+     */
+    public static Secrets secrets(Path manifest) throws IOException {
+        return secrets(Files.readAllBytes(manifest));
+    }
+
+    /**
+     * Finds the secrets in an estate manifest. It does not connect to a device. Before a
+     * deployment, use {@link SecretAgent#check} for each of them.
+     *
+     * @param manifest estate manifest in UTF-8 JSON
+     * @return the secrets that the agent of each authority must supply
+     * @throws IllegalArgumentException if the manifest is not valid
+     */
+    public static Secrets secrets(byte[] manifest) {
+        var fields = Native.secrets(Objects.requireNonNull(manifest));
+        var authorities = new TreeMap<String, List<SecretToken>>();
+        for (int index = 1; index < fields.length; index += 4) {
+            authorities.computeIfAbsent(NativeText.decode(fields[index]), name -> new ArrayList<>())
+                .add(new SecretToken(NativeText.decode(fields[index + 1]), Native.optionalText(fields[index + 2]),
+                    Native.optionalText(fields[index + 3])));
+        }
+        return new Secrets(NativeText.decode(fields[0]), authorities);
     }
 
     private record StepInfo(ObjectIdentity object, PreviewAction action, boolean activation,
@@ -386,6 +446,9 @@ public final class Estate {
         private static native Receipt write(long outcome, int index);
         private static native ObjectIdentity pending(long outcome, int index);
         private static native Observation observation(long outcome, int index);
+        // The application, and then the authority, the secret, the source or null and the version
+        // or null of each token.
+        private static native byte[][] secrets(byte[] manifest);
 
         private static void fail(byte[] message) {
             throw new IllegalArgumentException(message == null ? "Cannot run BIG-IP fixture" : NativeText.decode(message));

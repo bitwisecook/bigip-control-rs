@@ -1,10 +1,11 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Read-only BIG-IP graph views and an offline rollout fixture."""
+"""Read-only graph views of BIG-IP snapshots, and a rollout fixture in memory."""
 
 import json
 
+from .secrets import _encode
 from ._native import (
     Endpoint,
     FixtureRollout,
@@ -27,10 +28,10 @@ from ._native import (
 
 
 def invoke(operation: str, input_data: object) -> dict[str, object]:
-    """Execute a version 1 request and return its response envelope."""
+    """Run one version 1 request. The envelope has ``version`` and one of ``result`` or ``error``."""
     return json.loads(
         invoke_json(
-            json.dumps({"version": 1, "operation": operation, "input": input_data})
+            json.dumps({"version": 1, "operation": operation, "input": input_data}, default=_encode)
         )
     )
 

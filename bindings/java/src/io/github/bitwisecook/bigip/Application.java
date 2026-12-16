@@ -11,19 +11,19 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Offline blue/green and canary planning over the native BIG-IP estate planner. */
+/** Plans blue/green and canary releases. It does not connect to a device. */
 public final class Application {
     private Application() {}
 
-    /** Kinds that can appear in a planned configuration change. */
+    /** Kind of an object in an estate. */
     public enum ObjectKind {
         /** LTM virtual server. */ VIRTUAL_SERVER,
         /** LTM pool. */ POOL,
         /** LTM monitor. */ MONITOR,
         /** iRule. */ RULE,
         /** BIG-IP DNS pool. */ DNS_POOL,
-        /** BIG-IP DNS Wide IP. */ WIDE_IP,
-        /** BIG-IP DNS virtual server member. */ DNS_SERVER_VIRTUAL,
+        /** BIG-IP DNS wide IP. */ WIDE_IP,
+        /** Server virtual of BIG-IP DNS. */ DNS_SERVER_VIRTUAL,
         /** LTM profile. */ PROFILE,
         /** Firewall policy. */ FIREWALL_POLICY,
         /** Advanced WAF policy. */ WAF_POLICY;
@@ -37,12 +37,12 @@ public final class Application {
     }
 
     /**
-     * An object within a configuration authority.
+     * Identity of an object in an estate.
      *
-     * @param authority configuration authority
-     * @param partition partition recorded by the authority
-     * @param kind managed object kind
-     * @param name original object name, qualified when available
+     * @param authority authority that owns the object
+     * @param partition partition that the authority recorded
+     * @param kind object kind
+     * @param name name that the authority recorded, which is usually a full path
      */
     public record ObjectIdentity(String authority, String partition, ObjectKind kind, String name) {
         private static ObjectIdentity fromNative(byte[] authority, byte[] partition, int kind, byte[] name) {
@@ -51,9 +51,10 @@ public final class Application {
         }
 
         /**
-         * Navigate the original name if it is qualified in the recorded partition.
+         * Returns the components of the name.
          *
-         * @return the qualified path or an empty result for authority-only names
+         * @return the full path, or empty if the name is not a full path in the
+         *     recorded partition
          */
         public Optional<ObjectPath> path() {
             if (!name.startsWith("/")) return Optional.empty();
@@ -68,41 +69,41 @@ public final class Application {
     }
 
     /**
-     * A qualified administrative path and its components.
+     * Full path of an object.
      *
-     * @param partition leading partition
-     * @param folders folders below the partition
-     * @param name leaf name
+     * @param partition first component of the path
+     * @param folders folders below the partition, in order
+     * @param name last component of the path
      */
     public record ObjectPath(String partition, List<String> folders, String name) {
-        /** Create a path and copy its folder list. */
+        /** Keeps an immutable copy of the folders. */
         public ObjectPath { folders = List.copyOf(folders); }
 
-        /** @return the fully qualified path */
+        /** @return the full path, with slashes */
         @Override public String toString() {
             return "/" + partition + "/" + (folders.isEmpty() ? "" : String.join("/", folders) + "/") + name;
         }
     }
 
     /**
-     * A native traffic target and its allocated weight.
+     * Target and its share of traffic.
      *
-     * @param object candidate object identity
-     * @param basisPoints share of traffic on a scale of zero to 10,000
+     * @param object traffic target
+     * @param basisPoints share of traffic, where 10,000 is all the traffic
      */
     public record WeightedTarget(ObjectIdentity object, int basisPoints) {}
 
     /**
-     * The before and after weights for the listener at one site.
+     * Change of traffic at one site.
      *
-     * @param site site identifier
-     * @param ingress listener identity
-     * @param before weights before the stage
-     * @param after proposed weights
+     * @param site site name
+     * @param ingress listener whose traffic changes
+     * @param before targets before the stage
+     * @param after targets after the stage
      */
     public record TrafficAllocation(String site, ObjectIdentity ingress, List<WeightedTarget> before,
                                     List<WeightedTarget> after) {
-        /** Create an allocation and copy the target lists. */
+        /** Keeps immutable copies of the lists. */
         public TrafficAllocation {
             before = List.copyOf(before);
             after = List.copyOf(after);
@@ -110,29 +111,29 @@ public final class Application {
     }
 
     /**
-     * An estate operation and the objects that must be ready first.
+     * One step of a stage.
      *
-     * @param object object to prepare or activate
-     * @param activation whether this step activates traffic
-     * @param prerequisites dependency identities
+     * @param object object to change
+     * @param activation true if the step sends traffic to the object
+     * @param prerequisites objects that must be ready first
      */
     public record EstateStep(ObjectIdentity object, boolean activation, List<ObjectIdentity> prerequisites) {
-        /** Create a step and copy its prerequisites. */
+        /** Keeps an immutable copy of the prerequisites. */
         public EstateStep { prerequisites = List.copyOf(prerequisites); }
     }
 
     /**
-     * One stage of a release.
+     * One stage of a release plan.
      *
-     * @param number one-based stage number
-     * @param promotion whether this stage completes promotion
-     * @param estateRevision revision for this stage
-     * @param allocations changed allocations in site order
-     * @param steps estate operations in dependency order
+     * @param number number of the stage, where the first is 1
+     * @param promotion true if the stage completes the change to green
+     * @param estateRevision revision of the estate after the stage
+     * @param allocations traffic changes, in site order
+     * @param steps steps, in dependency order
      */
     public record ReleaseStage(int number, boolean promotion, String estateRevision,
                                List<TrafficAllocation> allocations, List<EstateStep> steps) {
-        /** Create a stage with immutable collections. */
+        /** Keeps immutable copies of the lists. */
         public ReleaseStage {
             allocations = List.copyOf(allocations);
             steps = List.copyOf(steps);
@@ -140,46 +141,49 @@ public final class Application {
     }
 
     /**
-     * An immutable sequence of offline release stages.
+     * Plan of a release.
      *
      * @param application application name
-     * @param blueRevision original release revision
-     * @param greenRevision candidate release revision
-     * @param stages stages in execution order
+     * @param blueRevision revision that serves traffic before the release
+     * @param greenRevision revision that serves traffic after the release
+     * @param stages stages, in the order to run them
      */
     public record ReleasePlan(String application, String blueRevision, String greenRevision,
                               List<ReleaseStage> stages) {
-        /** Create a plan and copy its stages. */
+        /** Keeps an immutable copy of the stages. */
         public ReleasePlan { stages = List.copyOf(stages); }
     }
 
     /**
-     * Read a UTF-8 release document and plan every stage offline. Extract
-     * the Java SDK and save the complete example below as {@code BigipRollout.java}.
-     * With JDK 17 or newer, run
+     * Plans the stages of a release from a JSON document. It does not connect to a
+     * device.
+     *
+     * <p>Extract the Java SDK and save the example as {@code BigipRollout.java}. With
+     * JDK 17 or newer, run
      * <pre>{@code
-     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages      *   -cp packages/bigip-control-0.1.0.jar BigipRollout.java /path/to/checkout-two-site-release.json
+     * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
+     *   -cp packages/bigip-control-0.1.0.jar BigipRollout.java /path/to/checkout-two-site-release.json
      * }</pre>
      *
      * <img src="../../../../../bindings/java/examples/canary.svg"
      *      alt="Java plans an east canary followed by promotion at both sites.">
      * {@snippet file="BigipRollout.java"}
      *
-     * @param path path to the release document
-     * @return the planned changes and traffic allocations
-     * @throws IOException if the document cannot be read
-     * @throws IllegalArgumentException if the release is invalid
+     * @param path path of the release document
+     * @return the plan
+     * @throws IOException if the file is not readable
+     * @throws IllegalArgumentException if the release is not valid
      */
     public static ReleasePlan plan(Path path) throws IOException {
         return plan(Files.readAllBytes(path));
     }
 
     /**
-     * Plan a release from the bytes of a UTF-8 document.
+     * Plans the stages of a release from the bytes of a JSON document.
      *
-     * @param document release document bytes
-     * @return an owned Java value containing the plan
-     * @throws IllegalArgumentException if the release is invalid
+     * @param document release document in UTF-8
+     * @return the plan
+     * @throws IllegalArgumentException if the release is not valid
      */
     public static ReleasePlan plan(byte[] document) {
         long handle = Native.open(Objects.requireNonNull(document));

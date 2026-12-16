@@ -2,16 +2,21 @@
 // SPDX-License-Identifier: MIT
 
 mod application;
+mod placed;
+mod secrets;
 mod support;
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_model::lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult};
-use bigip_model::observe::{ObservationSource, ReadFailure};
+use bigip_model::{
+    Report,
+    lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult},
+    observe::{Class, Delivery, ObservationSource, ReadFailure},
+};
 use bigip_orchestrator::estate::{
-    Backend, Coordinator, Error, Journal, JournalStore, Manifest, Mode, Plan, PreviewAction,
-    Retirement, RetirementInventory, RetirementObject, StepState, SweepResult, VirtualTransaction,
+    Backend, BackendError, DeployError, Journal, JournalStore, Manifest, Mode, Plan,
+    RetirementInventory, RetirementObject, StepState, SweepResult, VirtualTransaction,
 };
 use serde_json::{Value, json};
 
@@ -25,7 +30,7 @@ struct Store {
 }
 
 impl JournalStore for Store {
-    fn checkpoint(&mut self, journal: &Journal) -> Result<(), String> {
+    fn checkpoint(&mut self, journal: &Journal) -> Result<(), BackendError> {
         if self.fail_at_complete && journal.mode() == Mode::Complete {
             return Err("cannot checkpoint completion".into());
         }
@@ -50,7 +55,7 @@ fn estate_publishes_last_and_repeated_apply_is_read_only() {
     let mut journal = Journal::new(&plan);
     let mut backend = Fixture::default();
     let mut store = Store::default();
-    let mut coordinator = Coordinator::new(&plan, &mut backend, &mut store);
+    let mut coordinator = VirtualTransaction::new(&plan, &mut backend, &mut store);
     coordinator.apply(&mut journal).unwrap();
     coordinator.apply(&mut journal).unwrap();
     assert_eq!(journal.mode(), Mode::Complete);
@@ -71,8 +76,8 @@ fn estate_blocks_bad_plan_and_never_writes_without_persisted_intent() {
         ..Store::default()
     };
     assert!(matches!(
-        Coordinator::new(&plan, &mut backend, &mut store).apply(&mut journal),
-        Err(Error::Storage(_))
+        VirtualTransaction::new(&plan, &mut backend, &mut store).apply(&mut journal),
+        Err(DeployError::Storage(_))
     ));
     assert_eq!(backend.writes.len(), 0);
 }
@@ -90,8 +95,10 @@ fn estate_reconciles_lost_response_and_protects_its_dependencies() {
         ..Fixture::default()
     };
     let mut store = Store::default();
-    let result = Coordinator::new(&plan, &mut backend, &mut store).apply(&mut journal);
-    assert!(matches!(result, Err(Error::ApplyFailed { pending, .. }) if pending.contains(&west)));
+    let result = VirtualTransaction::new(&plan, &mut backend, &mut store).apply(&mut journal);
+    assert!(
+        matches!(result, Err(DeployError::ApplyFailed { pending, .. }) if pending.iter().any(|row| row.object == west))
+    );
     assert!(
         !backend
             .writes
@@ -107,7 +114,7 @@ fn estate_reconciles_lost_response_and_protects_its_dependencies() {
     let mut resumed = serde_json::from_slice(store.saved.as_ref().unwrap()).unwrap();
     backend.unavailable = None;
     assert_eq!(
-        Coordinator::new(&plan, &mut backend, &mut store)
+        VirtualTransaction::new(&plan, &mut backend, &mut store)
             .rollback(&mut resumed)
             .unwrap()
             .len(),
@@ -148,7 +155,7 @@ fn virtual_transaction_restores_ltm_after_a_rejected_wide_ip_change() {
     let mut store = Store::default();
     let result = VirtualTransaction::new(&plan, &mut backend, &mut store).apply(&mut journal);
 
-    assert!(matches!(result, Err(Error::ApplyFailed { pending, .. }) if pending.is_empty()));
+    assert!(matches!(result, Err(DeployError::ApplyFailed { pending, .. }) if pending.is_empty()));
     assert_eq!(journal.mode(), Mode::RolledBack);
     let attempted_publication = backend
         .writes
@@ -174,7 +181,7 @@ fn estate_withdraws_publication_and_waits_for_drain_before_restoring_sites() {
         ..Fixture::default()
     };
     let mut store = Store::default();
-    let mut coordinator = Coordinator::new(&plan, &mut backend, &mut store);
+    let mut coordinator = VirtualTransaction::new(&plan, &mut backend, &mut store);
     coordinator.apply(&mut journal).unwrap();
     let pending = coordinator.rollback(&mut journal).unwrap();
     assert_eq!(pending.len(), plan.steps().len());
@@ -182,7 +189,7 @@ fn estate_withdraws_publication_and_waits_for_drain_before_restoring_sites() {
     assert_eq!(backend.writes.last(), Some(&(publication.clone(), true)));
     backend.fail_drain = false;
     assert_eq!(
-        Coordinator::new(&plan, &mut backend, &mut store)
+        VirtualTransaction::new(&plan, &mut backend, &mut store)
             .rollback(&mut journal)
             .unwrap()
             .len(),
@@ -224,7 +231,7 @@ fn retirement_rechecks_ownership_and_incoming_references_before_sweeping() {
         roots: BTreeSet::new(),
         objects: BTreeMap::from([(pool, old), (virtual_id.clone(), listener)]),
     };
-    let candidates = Retirement::preview(&inventory, "checkout", 5);
+    let candidates = inventory.candidates("checkout", 5);
     assert_eq!(candidates.len(), 1);
     assert_eq!(candidates[0].object, virtual_id);
     let mut backend = Fixture {
@@ -233,40 +240,28 @@ fn retirement_rechecks_ownership_and_incoming_references_before_sweeping() {
     };
     inventory.roots.insert(virtual_id);
     assert_eq!(
-        Retirement::sweep_one(
-            &candidates[0],
-            &inventory,
-            5,
-            authority,
-            &mut backend,
-            |_| panic!("protected object")
-        )
-        .unwrap(),
-        SweepResult::Refused
+        candidates[0]
+            .sweep(&inventory, 5, authority, &mut backend, |_| panic!(
+                "protected object"
+            ))
+            .unwrap(),
+        SweepResult::Refused {
+            reason: "the object is not a candidate in the new inventory".into()
+        }
     );
     inventory.roots.clear();
     assert_eq!(
-        Retirement::sweep_one(
-            &candidates[0],
-            &inventory,
-            5,
-            authority,
-            &mut backend,
-            |_| Ok(())
-        )
-        .unwrap(),
+        candidates[0]
+            .sweep(&inventory, 5, authority, &mut backend, |_| Ok(()))
+            .unwrap(),
         SweepResult::Removed
     );
     assert_eq!(
-        Retirement::sweep_one(
-            &candidates[0],
-            &inventory,
-            5,
-            authority,
-            &mut backend,
-            |_| panic!("already absent")
-        )
-        .unwrap(),
+        candidates[0]
+            .sweep(&inventory, 5, authority, &mut backend, |_| panic!(
+                "already absent"
+            ))
+            .unwrap(),
         SweepResult::AlreadyAbsent
     );
 }
@@ -283,8 +278,8 @@ fn estate_rechecks_site_health_at_publication_and_reverses_safe_work() {
         ..Fixture::default()
     };
     let mut store = Store::default();
-    let result = Coordinator::new(&plan, &mut backend, &mut store).apply(&mut journal);
-    assert!(matches!(result, Err(Error::ApplyFailed { pending, .. }) if pending.is_empty()));
+    let result = VirtualTransaction::new(&plan, &mut backend, &mut store).apply(&mut journal);
+    assert!(matches!(result, Err(DeployError::ApplyFailed { pending, .. }) if pending.is_empty()));
     assert_eq!(journal.mode(), Mode::RolledBack);
     assert!(!backend.writes.iter().any(|(id, _)| id == &publication));
     assert!(backend.values.values().all(Observation::is_absent));
@@ -304,11 +299,13 @@ fn an_unknown_site_blocks_publication_in_the_preview() {
     let steps = plan.preview(&observed);
     let publication = steps.last().unwrap();
     assert!(publication.activation);
-    assert_eq!(publication.action, PreviewAction::Blocked);
-    assert_eq!(publication.reason, Some("a dependency is blocked"));
+    assert_eq!(
+        serde_json::to_value(publication.action).unwrap(),
+        json!({"action": "blocked", "reason": "a dependency is blocked"})
+    );
 }
 
-/// Answers every read in the same way and records which writer was asked for.
+/// Gives the same answer to every read, and records each requested writer.
 struct Reader {
     answer: Result<Observation, ReadFailure>,
     writers: RefCell<BTreeSet<String>>,
@@ -336,8 +333,8 @@ fn a_preview_names_each_failed_read_and_blocks_what_depends_on_it() {
     let east = reader(Ok(absent("0")));
     let west = reader(Err(ReadFailure {
         message: "permission denied".into(),
-        class: Some("Denied".into()),
-        delivery: Some("Answered".into()),
+        class: Some(Class::Denied),
+        delivery: Some(Delivery::Answered),
     }));
     let plan = Plan::build(manifest()).unwrap();
     let readers: BTreeMap<&str, &dyn ObservationSource> =
@@ -354,10 +351,10 @@ fn a_preview_names_each_failed_read_and_blocks_what_depends_on_it() {
     );
     for step in &preview.steps {
         let expected = match step.id.authority.as_str() {
-            "east" => PreviewAction::Create,
-            _ => PreviewAction::Blocked,
+            "east" => "create",
+            _ => "blocked",
         };
-        assert_eq!(step.action, expected, "{:?}", step.id);
+        assert_eq!(step.action.as_str(), expected, "{}", step.id);
     }
     let failure = |authority: &str| {
         let row = preview
@@ -365,15 +362,15 @@ fn a_preview_names_each_failed_read_and_blocks_what_depends_on_it() {
             .iter()
             .find(|row| row.id.authority == authority)
             .unwrap();
-        (
-            row.message.as_str(),
-            row.class.as_deref(),
-            row.delivery.as_deref(),
-        )
+        (row.message.as_str(), row.class, row.delivery)
     };
     assert_eq!(
         failure("west"),
-        ("permission denied", Some("Denied"), Some("Answered"))
+        (
+            "permission denied",
+            Some(Class::Denied),
+            Some(Delivery::Answered)
+        )
     );
     assert_eq!(failure("dns"), ("no driver for this authority", None, None));
 
@@ -438,9 +435,9 @@ fn create_requires_an_authoritative_absence_epoch() {
         ..Fixture::default()
     };
     let mut store = Store::default();
-    let result = Coordinator::new(&plan, &mut backend, &mut store).apply(&mut journal);
+    let result = VirtualTransaction::new(&plan, &mut backend, &mut store).apply(&mut journal);
     assert!(
-        matches!(result, Err(Error::ApplyFailed { cause, .. }) if cause.to_string().contains("absence epoch"))
+        matches!(result, Err(DeployError::ApplyFailed { cause, .. }) if Report::new(&*cause).to_string().contains("absence epoch"))
     );
     assert_eq!(backend.writes.len(), 0);
 }
@@ -472,11 +469,15 @@ fn estate_router_blocks_a_denied_plan_then_compensates_a_failed_dns_commit() {
     let mut store = Store::default();
     {
         let mut router = bind_workers(&manifest, &mut workers);
-        let errors = Coordinator::new(&plan, &mut router, &mut store)
+        let errors = VirtualTransaction::new(&plan, &mut router, &mut store)
             .check()
             .unwrap_err();
         assert_eq!(errors.len(), 1);
-        assert!(errors[0].to_string().contains("principal cannot perform"));
+        assert!(
+            Report::new(&errors[0])
+                .to_string()
+                .contains("principal cannot perform")
+        );
     }
     assert!(store.saved.is_none());
     assert!(workers.values().all(|worker| worker.writes.is_empty()));
@@ -487,10 +488,10 @@ fn estate_router_blocks_a_denied_plan_then_compensates_a_failed_dns_commit() {
     let mut journal = Journal::new(&plan);
     {
         let mut router = bind_workers(&manifest, &mut workers);
-        let error = Coordinator::new(&plan, &mut router, &mut store)
+        let error = VirtualTransaction::new(&plan, &mut router, &mut store)
             .apply(&mut journal)
             .unwrap_err();
-        assert!(matches!(error, Error::ApplyFailed { pending, .. } if pending.is_empty()));
+        assert!(matches!(error, DeployError::ApplyFailed { pending, .. } if pending.is_empty()));
     }
     assert_eq!(journal.mode(), Mode::RolledBack);
     for site in ["east", "west"] {

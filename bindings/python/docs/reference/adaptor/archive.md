@@ -8,9 +8,9 @@ drivers.UCS(path, passphrase=None)
 drivers.QKView(path)
 ```
 
-Pass a string or path object. The driver opens the configuration snapshot
-for read-only observations, without a live device identity. A missing object
-or property can remain unknown when the archive has incomplete coverage.
+Pass a string or a path object. The driver reads the configuration snapshot. It has no
+identity of a live device. If the coverage of the archive is not complete, the state of
+an absent object or property is unknown.
 
 <!-- example: source bindings/python/examples/observe.py -->
 
@@ -18,5 +18,5 @@ or property can remain unknown when the archive has incomplete coverage.
 python3 bindings/python/examples/observe.py /Common/checkout --scf fixtures/checkout.scf
 ```
 
-Use [Adaptor.observe](observe.md) for a managed projection, or
-[Graph](../../index.md#graph) to navigate typed links in an archive.
+[Adaptor.observe](observe.md) reads a managed projection.
+[Graph](../../index.md#graph) gives the typed links in an archive.

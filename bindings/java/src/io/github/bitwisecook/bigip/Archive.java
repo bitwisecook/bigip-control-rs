@@ -18,7 +18,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.LongConsumer;
 
-/** A read-only BIG-IP snapshot indexed in-process. Use try-with-resources to release it. */
+/**
+ * Saved BIG-IP configuration that is ready for reads. It uses native memory, thus use
+ * it in a try-with-resources statement.
+ */
 public final class Archive implements AutoCloseable, Estate.Reader {
     static final Cleaner CLEANER = Cleaner.create();
     private final Handle handle;
@@ -26,96 +29,100 @@ public final class Archive implements AutoCloseable, Estate.Reader {
 
     Handle estateHandle() { return handle; }
 
-    /** Supported saved configuration formats. */
+    /** Format of an archive. */
     public enum Format {
-        /** Saved text configuration. */ SCF(1),
-        /** User configuration set. */ UCS(2),
-        /** Diagnostic snapshot. */ QKVIEW(3);
+        /** Single configuration file. */ SCF(1),
+        /** User configuration set archive. */ UCS(2),
+        /** Diagnostic archive. */ QKVIEW(3);
 
         private final int code;
         Format(int code) { this.code = code; }
     }
 
-    /** Managed object kinds used by read drivers. */
+    /** Kind of an object that the library can read. */
     public enum Kind {
         /** LTM virtual server. */ VIRTUAL_SERVER(1),
         /** LTM pool. */ POOL(2),
         /** LTM monitor. */ MONITOR(3),
         /** iRule. */ RULE(4),
         /** BIG-IP DNS pool. */ DNS_POOL(5),
-        /** BIG-IP DNS Wide IP. */ WIDE_IP(6);
+        /** BIG-IP DNS wide IP. */ WIDE_IP(6);
 
         final int code;
         Kind(int code) { this.code = code; }
     }
 
-    /** A native managed field value. */
+    /**
+     * Value of a managed field. The methods of this interface throw
+     * {@link ClassCastException} if the value has another type.
+     */
     public sealed interface Value permits Text, Unsigned, Elements, Fields, NullValue {
         /**
-         * Get this value as text.
-         * @return UTF-8 text decoded as a Java string
+         * Reads a text value.
+         * @return the text
          */
         default String text() { return ((Text) this).value(); }
 
         /**
-         * Get this value as an unsigned integer.
+         * Reads an unsigned integer.
          * @return the integer
          */
         default BigInteger number() { return ((Unsigned) this).value(); }
 
         /**
-         * Get this value as a list.
+         * Reads a list.
          * @return the immutable list
          */
         default List<Value> elements() { return ((Elements) this).values(); }
 
         /**
-         * Get this value as an object.
-         * @return the native object fields
+         * Reads an object.
+         * @return the fields
          */
         default Fields object() { return (Fields) this; }
     }
 
     /**
-     * A text field.
-     * @param value decoded text
+     * Text value.
+     * @param value text
      */
     public record Text(String value) implements Value {}
 
     /**
-     * An unsigned 64-bit field.
-     * @param value unsigned integer without precision loss
+     * Unsigned 64-bit value. A {@code BigInteger} holds it, because a {@code long} has
+     * a sign.
+     * @param value unsigned integer
      */
     public record Unsigned(BigInteger value) implements Value {}
 
     /**
-     * A list-valued field.
-     * @param values ordered values
+     * List value.
+     * @param values items, in order
      */
     public record Elements(List<Value> values) implements Value {
         /**
-         * Make an immutable list value.
-         * @param values ordered values
+         * Keeps an immutable copy of the items.
+         * @param values items, in order
          */
         public Elements { values = List.copyOf(values); }
     }
 
     /**
-     * An object-valued field.
-     * @param values named fields in lexical order
+     * Object value.
+     * @param values fields, in lexical order of their names
      */
     public record Fields(Map<String, Value> values) implements Value {
         /**
-         * Make an immutable object value.
-         * @param values named fields
+         * Keeps an immutable copy of the fields.
+         * @param values fields, in the order to keep
          */
         public Fields { values = Collections.unmodifiableMap(new LinkedHashMap<>(values)); }
 
         /**
-         * Read a named field.
+         * Returns one field.
          * @param name field name
-         * @return the field value
-         * @throws NoSuchElementException if the field is unavailable
+         * @return the value
+         * @throws NoSuchElementException if there is no such field
          */
         public Value field(String name) {
             var result = values.get(name);
@@ -124,15 +131,16 @@ public final class Archive implements AutoCloseable, Estate.Reader {
         }
     }
 
-    /** A confirmed null field. */
+    /** Value of a field that the driver confirmed as empty. */
     public enum NullValue implements Value {
-        /** The null value. */ INSTANCE
+        /** The only instance. */ INSTANCE
     }
 
     /**
-     * A projection and its snapshot revision. An unknown observation has neither.
-     * @param value projected fields, if known
-     * @param revision snapshot revision, if the value is known
+     * Result of one object read. The two parts are empty if the archive does not
+     * establish all the fields.
+     * @param value fields that were read
+     * @param revision revision of the archive
      */
     public record Observation(Optional<Fields> value, Optional<String> revision) {}
 
@@ -142,8 +150,9 @@ public final class Archive implements AutoCloseable, Estate.Reader {
     }
 
     /**
-     * Open a read-only archive using the bundled native library. Extract the SDK
-     * and run the complete example below after saving it as {@code BigipArchive.java}.
+     * Opens an archive that has no passphrase.
+     *
+     * <p>Extract the SDK and save the example as {@code BigipArchive.java}, then run
      * <pre>{@code
      * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
      *   -cp packages/bigip-control-0.1.0.jar BigipArchive.java scf /path/to/archive-objects.scf
@@ -151,22 +160,22 @@ public final class Archive implements AutoCloseable, Estate.Reader {
      *
      * {@snippet file="BigipArchive.java"}
      *
-     * @param path snapshot path
-     * @param format explicit snapshot format
-     * @return indexed read-only snapshot
-     * @throws IOException if the archive cannot be read
+     * @param path path of the file
+     * @param format format of the file
+     * @return the open archive
+     * @throws IOException if the file is not readable
      */
     public static Archive open(Path path, Format format) throws IOException {
         return open(path, format, Optional.empty());
     }
 
     /**
-     * Open a snapshot with an optional UCS passphrase.
-     * @param path snapshot path
-     * @param format explicit snapshot format
-     * @param passphrase UCS passphrase, if supplied
-     * @return indexed read-only snapshot
-     * @throws IOException if the archive cannot be read
+     * Opens an archive.
+     * @param path path of the file
+     * @param format format of the file
+     * @param passphrase passphrase of an encrypted UCS
+     * @return the open archive
+     * @throws IOException if the file is not readable
      */
     public static Archive open(Path path, Format format, Optional<String> passphrase) throws IOException {
         byte[] password = passphrase.map(value -> NativeText.encode(value, "passphrase")).orElse(null);
@@ -184,14 +193,14 @@ public final class Archive implements AutoCloseable, Estate.Reader {
     }
 
     /**
-     * Read selected managed fields of a qualified object. Observations own
-     * their Java values and remain usable after the archive closes.
+     * Reads fields of one object. The observation stays valid after the archive closes.
      * @param kind object kind
-     * @param name partition-qualified object path
-     * @param fields managed field names
-     * @return observed fields and revision, or an unknown observation
-     * @throws IOException if the native read fails
-     * @throws IllegalStateException if the archive has been closed
+     * @param name full path of the object
+     * @param fields field names
+     * @return the observation, which is empty if the archive does not establish all the
+     *     fields
+     * @throws IOException if the read fails
+     * @throws IllegalStateException if the archive is closed
      */
     public Observation observe(Kind kind, String name, String... fields) throws IOException {
         Objects.requireNonNull(kind, "kind");
@@ -207,7 +216,7 @@ public final class Archive implements AutoCloseable, Estate.Reader {
         }
     }
 
-    /** Release the indexed snapshot. Repeated calls are safe. */
+    /** Frees the native memory. A second call has no effect. */
     @Override public void close() {
         handle.run();
         cleanable.clean();
@@ -322,7 +331,8 @@ public final class Archive implements AutoCloseable, Estate.Reader {
         private static native long fieldAt(long value, int index);
 
         private static void fail(byte[] message) throws IOException {
-            throw new IOException(message == null ? "BIG-IP read operation failed" : NativeText.decode(message));
+            throw NativeDriver.explain(
+                new IOException(message == null ? "BIG-IP read operation failed" : NativeText.decode(message)));
         }
     }
 }

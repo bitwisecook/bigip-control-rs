@@ -2,10 +2,11 @@
 
 [Tcl adaptor](index.md)
 
-Use `SCF new path`, `UCS new path` or `QKView new path`. Pass an options
-dictionary with `passphrase` for an encrypted UCS when needed.
-Use `::bigip::Archive new format path ?options?` if the format is known
-only at runtime. Archive drivers provide read-only projections and lack a live writer identity.
+Use `SCF new path`, `UCS new path` or `QKView new path`. For an encrypted UCS,
+pass an options dictionary with `passphrase`. If you know the format only when
+the script runs, use `::bigip::Archive new format path ?options?`.
+
+Archive drivers are read-only. Their observations have no live writer identity.
 
 ```tcl
 package require bigip::binding 2.0
@@ -24,4 +25,4 @@ try {
 }
 ```
 
-Select supported fields through [observe](observe.md).
+To select the fields to read, use [observe](observe.md).

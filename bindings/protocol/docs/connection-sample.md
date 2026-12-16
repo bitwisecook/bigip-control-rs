@@ -1,17 +1,19 @@
 # Sample a connection table
 
 Send `connection_sample` with a native REST `driver` and an integer
-`listener_port`. The response contains the verified `device` and a `table`
-with its `query`, `connections` and optional API `warning`. The same
-operation returns a typed error if the driver denies the read or the local
-appliance identity changes during sampling.
+`listener_port`. The response contains the `device` that answered, and a `table`.
+The table has its `query`, its `connections` and an API `warning` if there is one.
 
-Each row names the client, listener, appliance-side source and origin
-endpoints. Endpoints carry an IP address, optional route domain and optional
-port. Either origin-side endpoint may be absent. The two counter sets are
-relative to the appliance. Counter values are decimal strings in the wire
-response and native integers in the SDKs. Missing counters remain distinct
-from zero.
+If the driver refuses the read, the operation returns a typed error. It also
+returns an error if the identity of the appliance changes during the read.
+
+Each row gives the endpoints of the client, the listener, the source on the
+appliance and the origin. An endpoint has an IP address, and can have a route
+domain and a port. The source and the origin can be absent.
+
+A row has one set of counters for each leg, from the point of view of the
+appliance. Each counter is a decimal string in the response, and a native integer
+in the language packages. A missing counter is not the same as zero.
 
 [Rust](../../../crates/bigip-control/docs/index.md#sample-a-connection-table) ·
 [Python](../../python/docs/index.md#sample-a-connection-table) ·

@@ -7,6 +7,7 @@
 mod support;
 
 use std::{
+    error::Error as _,
     fs,
     os::unix::fs::DirBuilderExt,
     path::PathBuf,
@@ -15,7 +16,7 @@ use std::{
 
 use bigip_journal::{DurableJournal, JournalError};
 use bigip_model::lifecycle::Observation;
-use bigip_orchestrator::estate::{Error, Mode, Plan};
+use bigip_orchestrator::estate::{DeployError, Mode, Plan};
 
 use support::{Fixture, manifest};
 
@@ -43,14 +44,16 @@ fn encrypted_checkpoint_survives_reopen_and_rejects_another_key() {
     let dir = Directory::private();
     let mut proposal = manifest();
     let secret = "sentinel-test-only-config-value";
-    proposal.objects[2].desired["password"] = serde_json::json!(secret);
+    proposal.objects[2].desired["description"] = serde_json::json!(secret);
     let plan = Plan::build(proposal.clone()).unwrap();
     let mut backend = Fixture::default();
     let key = [4; 32];
     {
         let mut store = DurableJournal::open(&dir.0, &plan, &key).unwrap();
-        assert!(DurableJournal::open(&dir.0, &plan, &key).is_err());
+        let busy = DurableJournal::open(&dir.0, &plan, &key).unwrap_err();
+        assert!(matches!(busy, JournalError::Database(_)) && busy.source().is_some());
         store.apply(&mut backend).unwrap();
+        assert!(!format!("{store:?}").contains(secret));
         assert_eq!(store.journal().mode(), Mode::Complete);
     }
     let bytes = fs::read(dir.0.join("estate-journal.redb")).unwrap();
@@ -63,7 +66,7 @@ fn encrypted_checkpoint_survives_reopen_and_rejects_another_key() {
         DurableJournal::open(&dir.0, &plan, &[5; 32]),
         Err(JournalError::Authentication)
     ));
-    proposal.objects[2].desired["password"] = serde_json::json!("changed under same revision");
+    proposal.objects[2].desired["description"] = serde_json::json!("changed under same revision");
     let changed = Plan::build(proposal).unwrap();
     assert!(matches!(
         DurableJournal::open(&dir.0, &changed, &key),
@@ -90,7 +93,7 @@ fn unresolved_journal_keeps_claims_until_rollback_finishes() {
     {
         let mut store = DurableJournal::open(&dir.0, &plan, &key).unwrap();
         assert!(
-            matches!(store.apply(&mut backend), Err(Error::ApplyFailed { pending, .. }) if !pending.is_empty())
+            matches!(store.apply(&mut backend), Err(DeployError::ApplyFailed { pending, .. }) if !pending.is_empty())
         );
     }
     let mut competing = proposal;

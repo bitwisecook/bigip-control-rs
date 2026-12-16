@@ -27,7 +27,7 @@ final class TmshTest {
             session.observe(Archive.Kind.VIRTUAL_SERVER, path, "destination");
             throw new AssertionError("secondary read after close");
         } catch (IllegalStateException expected) {
-            // Expected from the closed session.
+            // A closed session must refuse the read.
         }
         BigipTmsh.main(args);
     }

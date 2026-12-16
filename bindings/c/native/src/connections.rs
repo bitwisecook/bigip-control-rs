@@ -1,17 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-use std::{
-    ffi::c_char,
-    panic::{AssertUnwindSafe, catch_unwind},
-};
-
 use bigip_control::{
-    managed::{Connection, ConnectionQuery, ConnectionSample, Endpoint, LegCounters, ReadError},
+    managed::{Connection, ConnectionQuery, ConnectionSample, Endpoint, LegCounters},
     profile::Counter,
 };
 
 use crate::{
-    Bytes, ip_octets,
+    endpoint::ip_octets,
+    ffi::{Bytes, Out, OwnedText, write_view},
     profile::{OptionalCounter, ReadDevice, ReadStatus, read_reply},
     session::Session,
 };
@@ -99,87 +95,59 @@ impl From<&Connection> for ConnectionRow {
                 .into(),
             idle_seconds: row.idle_seconds.into(),
             tmm: row.tmm.into(),
-            slot: row.slot.as_deref().unwrap_or_default().as_bytes().into(),
+            slot: row.slot.as_deref().into(),
             has_slot: row.slot.is_some(),
         }
     }
 }
 
-/// # Safety
-/// Session is null or live. Non-null outputs are writable and disjoint.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_sample_connections(
-    session: *const Session,
-    listener_port: u16,
-    status: *mut ReadStatus,
-    error: *mut *mut c_char,
-) -> *mut ConnectionSample {
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        let session = unsafe { session.as_ref() }
-            .ok_or_else(|| ReadError::Driver("missing read session".into()))?;
-        session
-            .reader
-            .connection_sample(ConnectionQuery { listener_port })
-    }));
-    unsafe { read_reply(result, "connection sample read failed", status, error) }
-}
-
-/// # Safety
-/// A non-null sample must be an owned live result of a connection read.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_connection_sample_free(sample: *const ConnectionSample) {
-    if !sample.is_null() {
-        drop(unsafe { Box::from_raw(sample.cast_mut()) });
-    }
-}
-
-/// # Safety
-/// A non-null sample must be live. A non-null output is writable and disjoint.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_connection_sample_info(
-    sample: *const ConnectionSample,
-    output: *mut ConnectionInfo,
-) -> bool {
-    let Some(sample) = (unsafe { sample.as_ref() }) else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe {
-        output.write(ConnectionInfo {
+impl From<&ConnectionSample> for ConnectionInfo {
+    fn from(sample: &ConnectionSample) -> Self {
+        let warning = sample.table.warning.as_deref();
+        Self {
             device: (&sample.device).into(),
             listener_port: sample.table.query.listener_port,
             count: sample.table.connections.len(),
-            warning: sample
-                .table
-                .warning
-                .as_deref()
-                .unwrap_or_default()
-                .as_bytes()
-                .into(),
-            has_warning: sample.table.warning.is_some(),
-        });
+            warning: warning.into(),
+            has_warning: warning.is_some(),
+        }
     }
-    true
 }
 
-/// # Safety
-/// A non-null sample must be live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_connection_sample_row(
-    sample: *const ConnectionSample,
-    index: usize,
-    output: *mut ConnectionRow,
+pub extern "C" fn bigip_session_sample_connections(
+    session: Option<&Session>,
+    listener_port: u16,
+    status: Out<'_, ReadStatus>,
+    error: Out<'_, OwnedText>,
+) -> Option<Box<ConnectionSample>> {
+    read_reply(
+        session,
+        status,
+        error,
+        "connection sample read failed",
+        |reader| Ok(reader.connection_sample(ConnectionQuery { listener_port })?),
+    )
+}
+
+/// Releases a connection sample. Null is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_sample_free(_: Option<Box<ConnectionSample>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_sample_info(
+    sample: Option<&ConnectionSample>,
+    output: Out<'_, ConnectionInfo>,
 ) -> bool {
-    let Some(row) =
-        unsafe { sample.as_ref() }.and_then(|sample| sample.table.connections.get(index))
-    else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe { output.write(row.into()) };
-    true
+    write_view(output, sample.map(ConnectionInfo::from))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_sample_row(
+    sample: Option<&ConnectionSample>,
+    index: usize,
+    output: Out<'_, ConnectionRow>,
+) -> bool {
+    let row = sample.and_then(|sample| sample.table.connections.get(index));
+    write_view(output, row.map(ConnectionRow::from))
 }

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Versioned requests for language bindings and Wasm hosts.
+//! Versioned requests for the language wrappers and Wasm hosts.
 //!
 //! ```
 //! use bigip_control_protocol::invoke;
@@ -17,22 +17,30 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
+#[cfg(not(target_family = "wasm"))]
+use bigip_control::transport::Transport;
 use bigip_control::{
+    Report,
     application::{Release, Stage},
     estate::{
-        Error as EstateError, Manifest,
+        DeployError, Manifest,
         fixture::{ObservedObject, Rehearsal, RehearsalError, preview_observed},
     },
-    managed::{Address, Destination, MonitorPolicy},
+    managed::{Address, Destination, MonitorPolicy, ReadError},
+    observe::Class,
     profile::{
         RecordOrder, ReplayScope, disassemble, disassemble_value, parse_rule_timing, replay,
     },
 };
 
+pub mod declared;
 #[cfg(not(target_family = "wasm"))]
 mod native;
 pub mod objects;
 mod rest;
+pub mod secrets;
+#[cfg(not(target_family = "wasm"))]
+mod source;
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const VERSION: u32 = 1;
@@ -71,34 +79,159 @@ struct TimingInput {
     document: String,
 }
 
-#[derive(Debug, Serialize)]
-pub struct Failure {
-    pub code: &'static str,
-    pub message: String,
+/// The kind of a [`Failure`]. Every language binding gives these codes.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Code {
+    InvalidRequest,
+    RequestTooLarge,
+    UnsupportedVersion,
+    UnknownOperation,
+    EditRefused,
+    DeploymentBlocked,
+    WrongDevice,
+    Denied,
+    Unauthenticated,
+    DriverError,
+    /// The library has a fault.
+    InternalError,
 }
 
-/// Dispatch one request. The returned JSON always carries the protocol version.
+impl Code {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::InvalidRequest => "invalid_request",
+            Self::RequestTooLarge => "request_too_large",
+            Self::UnsupportedVersion => "unsupported_version",
+            Self::UnknownOperation => "unknown_operation",
+            Self::EditRefused => "edit_refused",
+            Self::DeploymentBlocked => "deployment_blocked",
+            Self::WrongDevice => "wrong_device",
+            Self::Denied => "denied",
+            Self::Unauthenticated => "unauthenticated",
+            Self::DriverError => "driver_error",
+            Self::InternalError => "internal_error",
+        }
+    }
+}
+
+impl From<&ReadError> for Code {
+    fn from(error: &ReadError) -> Self {
+        match error {
+            #[cfg(not(target_family = "wasm"))]
+            ReadError::Rest(bigip_control::appliance::Error::WrongDevice(_)) => Self::WrongDevice,
+            _ => Self::for_class(error.class()),
+        }
+    }
+}
+
+impl Code {
+    const fn for_class(class: Option<Class>) -> Self {
+        match class {
+            Some(Class::Denied) => Self::Denied,
+            Some(Class::Unauthenticated) => Self::Unauthenticated,
+            _ => Self::DriverError,
+        }
+    }
+}
+
+/// The reason that an operation failed.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, thiserror::Error)]
+#[error("{message}")]
+pub struct Failure {
+    pub code: Code,
+    pub message: String,
+    /// The fields of the error, for a program. Only `secret_write` and the
+    /// operations on declared applications give them.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<Value>,
+}
+
+impl Failure {
+    pub fn new(code: Code, message: impl Into<String>) -> Self {
+        Self {
+            code,
+            message: message.into(),
+            detail: None,
+        }
+    }
+
+    fn with_detail(self, detail: Value) -> Self {
+        Self {
+            detail: Some(detail),
+            ..self
+        }
+    }
+
+    fn invalid(message: impl Into<String>) -> Self {
+        Self::new(Code::InvalidRequest, message)
+    }
+}
+
+impl From<serde_json::Error> for Failure {
+    fn from(error: serde_json::Error) -> Self {
+        Self::invalid(error.to_string())
+    }
+}
+
+impl From<ReadError> for Failure {
+    fn from(error: ReadError) -> Self {
+        Self::new(Code::from(&error), Report::new(&error).to_string())
+    }
+}
+
+/// The input has the right form, but the library refuses it.
+fn refused_input(error: impl std::error::Error) -> Failure {
+    Failure::invalid(Report::new(&error).to_string())
+}
+
+/// Runs one JSON request. The response is JSON, and always contains the
+/// protocol version. A failed operation is an `error` in the response.
 ///
 /// # Errors
-/// Returns a serialization error if the envelope could not be encoded.
+/// Returns an error only if the response cannot be encoded.
 pub fn invoke(request: &str) -> serde_json::Result<String> {
     invoke_bytes(request.as_bytes())
 }
 
-/// Dispatch a UTF-8 JSON request received as raw bytes.
+/// Runs one JSON request from UTF-8 bytes, as [`invoke`] does.
 ///
 /// # Errors
-/// Returns a serialization error if the envelope could not be encoded.
+/// Returns an error only if the response cannot be encoded.
 pub fn invoke_bytes(request: &[u8]) -> serde_json::Result<String> {
+    reply(request, invoke_value)
+}
+
+/// Runs one JSON request over a transport of the caller, as [`invoke_value_over`]
+/// does.
+///
+/// # Errors
+/// Returns an error only if the response cannot be encoded.
+#[cfg(not(target_family = "wasm"))]
+pub fn invoke_bytes_over(
+    request: &[u8],
+    transport: impl Transport + Send + Sync + 'static,
+) -> serde_json::Result<String> {
+    reply(request, |operation, input| {
+        invoke_value_over(operation, input, transport)
+    })
+}
+
+fn reply(
+    request: &[u8],
+    run: impl FnOnce(&str, Value) -> Result<Value, Failure>,
+) -> serde_json::Result<String> {
     let result = if request.len() > MAX_REQUEST_BYTES {
-        Err(Failure {
-            code: "request_too_large",
-            message: "requests are limited to 16 MiB".into(),
-        })
+        Err(Failure::new(
+            Code::RequestTooLarge,
+            "requests are limited to 16 MiB",
+        ))
     } else {
         serde_json::from_slice(request)
-            .map_err(invalid)
-            .and_then(dispatch)
+            .map_err(Failure::from)
+            .and_then(|request| dispatch(request, run))
     };
     match result {
         Ok(value) => serde_json::to_string(&json!({"version": VERSION, "result": value})),
@@ -106,38 +239,82 @@ pub fn invoke_bytes(request: &[u8]) -> serde_json::Result<String> {
     }
 }
 
-fn dispatch(request: Request) -> Result<Value, Failure> {
+fn dispatch(
+    request: Request,
+    run: impl FnOnce(&str, Value) -> Result<Value, Failure>,
+) -> Result<Value, Failure> {
     if request.version != VERSION {
-        return Err(Failure {
-            code: "unsupported_version",
-            message: format!("expected version {VERSION}, received {}", request.version),
-        });
+        return Err(Failure::new(
+            Code::UnsupportedVersion,
+            format!("expected version {VERSION}, received {}", request.version),
+        ));
     }
-    invoke_value(&request.operation, request.input)
+    run(&request.operation, request.input)
 }
 
-/// Dispatch a typed binding operation in-process.
-pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
+/// Runs one operation on one device over a transport of the caller. The input has
+/// no `driver`.
+///
+/// # Errors
+/// Returns a failure if the operation needs a driver of the library, its input is not
+/// valid, or it fails.
+#[cfg(not(target_family = "wasm"))]
+pub fn invoke_value_over(
+    operation: &str,
+    input: Value,
+    transport: impl Transport + Send + Sync + 'static,
+) -> Result<Value, Failure> {
+    source::invoke(operation, input, source::Caller(transport))
+}
+
+/// Runs one operation in this process, without the JSON envelope.
+///
+/// # Errors
+/// Returns a failure if the operation is not known, its input is not valid, or
+/// it fails.
+pub fn invoke_value(
+    operation: &str,
+    #[cfg_attr(
+        target_family = "wasm",
+        expect(unused_mut, reason = "a browser has no driver")
+    )]
+    mut input: Value,
+) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
         "application_plan" => {
-            application_preview(serde_json::from_value(input).map_err(invalid)?).map_err(invalid)
+            application_preview(serde_json::from_value(input)?).map_err(refused_input)
         }
         "estate_preview" => {
-            let input: EstateInput = serde_json::from_value(input).map_err(invalid)?;
+            let input: EstateInput = serde_json::from_value(input)?;
             let steps = preview_observed(input.manifest, input.observed).map_err(|error| {
                 if matches!(error, RehearsalError::Duplicate(_)) {
-                    invalid("duplicate estate observation")
+                    Failure::invalid("duplicate estate observation")
                 } else {
-                    invalid(error)
+                    refused_input(error)
                 }
             })?;
-            serde_json::to_value(steps).map_err(invalid)
+            Ok(serde_json::to_value(steps)?)
         }
         #[cfg(not(target_family = "wasm"))]
-        "managed_observe" => native::observe(input),
+        "managed_observe"
+        | "rest_inspect"
+        | "profile_timing_sample"
+        | "connection_sample"
+        | "declared_applications"
+        | "declared_application"
+        | "declared_check"
+        | "object_view" => {
+            let driver = source::take_driver(&mut input)?;
+            source::invoke(operation, input, driver)
+        }
         #[cfg(not(target_family = "wasm"))]
-        "rest_inspect" => native::inspect(input),
+        "secret_write" => {
+            // An error from serde can repeat a field, so this error has no cause.
+            let driver = source::take_driver(&mut input)
+                .map_err(|_| Failure::invalid("the driver of secret_write is not correct"))?;
+            source::invoke(operation, input, driver)
+        }
         "rest_bind" => rest::bind(input),
         #[cfg(not(target_family = "wasm"))]
         "estate_preview_drivers" => native::preview(input),
@@ -146,21 +323,23 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         #[cfg(not(target_family = "wasm"))]
         "estate_check_deployment" => native::check_deployment(input),
         "estate_deploy_fixture" | "estate_rehearse" => {
-            let input: Rehearsal = serde_json::from_value(input).map_err(invalid)?;
-            serde_json::to_value(input.run().map_err(invalid)?).map_err(invalid)
+            let input: Rehearsal = serde_json::from_value(input)?;
+            Ok(serde_json::to_value(input.run().map_err(refused_input)?)?)
         }
         "estate_check_fixture" => {
-            let input: Rehearsal = serde_json::from_value(input).map_err(invalid)?;
-            Ok(deployment_check(input.check().map_err(invalid)?))
+            let input: Rehearsal = serde_json::from_value(input)?;
+            Ok(deployment_check(input.check().map_err(refused_input)?))
         }
+        "secret_map" => secrets::map_message(input),
+        "secret_lookup" => secrets::lookup_message(input),
+        "estate_secrets" => secrets::estate_message(input),
         "monitor_policy" => {
-            let expression: String = serde_json::from_value(input).map_err(invalid)?;
-            Ok(MonitorPolicy::parse(&expression)
-                .map_err(invalid)?
-                .projection())
+            let expression: String = serde_json::from_value(input)?;
+            let policy: MonitorPolicy = expression.parse().map_err(refused_input)?;
+            Ok(policy.projection())
         }
         "profile_replay" => {
-            let input: ReplayInput = serde_json::from_value(input).map_err(invalid)?;
+            let input: ReplayInput = serde_json::from_value(input)?;
             let order = if input.newest_first {
                 RecordOrder::NewestFirst
             } else {
@@ -171,51 +350,48 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
                 rule: &input.rule,
                 event: &input.event,
             };
-            serde_json::to_value(replay(&input.records, &scope, order)).map_err(invalid)
+            Ok(serde_json::to_value(replay(&input.records, &scope, order))?)
         }
         "profile_disassemble" => {
             let output = match input {
                 Value::String(bytecode) => disassemble(&bytecode),
                 value => disassemble_value(value),
             };
-            serde_json::to_value(output.map_err(invalid)?).map_err(invalid)
+            Ok(serde_json::to_value(output.map_err(refused_input)?)?)
         }
         "profile_timing_decode" => {
-            let input: TimingInput = serde_json::from_value(input).map_err(invalid)?;
-            let timing = parse_rule_timing(&input.rule, &input.document).map_err(invalid)?;
-            serde_json::to_value(timing).map_err(invalid)
+            let input: TimingInput = serde_json::from_value(input)?;
+            let timing = parse_rule_timing(&input.rule, &input.document).map_err(refused_input)?;
+            Ok(serde_json::to_value(timing)?)
         }
+        "declared_plan" => Ok(serde_json::to_value(declared::plan(input)?)?),
+        "declared_compare" => Ok(serde_json::to_value(declared::compare(input)?)?),
         #[cfg(not(target_family = "wasm"))]
-        "profile_timing_sample" => native::profile_timing(input),
+        "declared_apply" => declared::apply(input),
         #[cfg(not(target_family = "wasm"))]
-        "connection_sample" => native::connection_sample(input),
-        #[cfg(not(target_family = "wasm"))]
-        "object_view" => {
-            let view = native::object_view(input)?;
-            serde_json::to_value(objects::ViewMessage::new(&view)).map_err(invalid)
-        }
+        "declared_rehearse" => declared::rehearse(input),
         "object_draft" => objects::draft(input),
-        _ => Err(Failure {
-            code: "unknown_operation",
-            message: format!("unknown operation {operation}"),
-        }),
+        _ => Err(Failure::new(
+            Code::UnknownOperation,
+            format!("unknown operation {operation}"),
+        )),
     }
 }
 
 fn endpoint_projection(input: Value) -> Result<Value, Failure> {
     if input.is_array() {
-        let sources: Vec<String> = serde_json::from_value(input).map_err(invalid)?;
+        let sources: Vec<String> = serde_json::from_value(input)?;
         return sources
             .iter()
             .map(|source| endpoint_fields(source))
             .collect();
     }
-    let source: String = serde_json::from_value(input).map_err(invalid)?;
+    let source: String = serde_json::from_value(input)?;
     endpoint_fields(&source)
 }
 
 fn endpoint_fields(source: &str) -> Result<Value, Failure> {
-    let value = Destination::parse(source).map_err(invalid)?;
+    let value = Destination::parse(source).map_err(refused_input)?;
     let (address, family, scoped_domain) = match &value.address {
         Address::Ip(ip) => (
             ip.addr.to_string(),
@@ -236,21 +412,24 @@ fn endpoint_fields(source: &str) -> Result<Value, Failure> {
     }))
 }
 
-fn deployment_check(errors: Vec<EstateError>) -> Value {
+fn deployment_check(errors: Vec<DeployError>) -> Value {
     let blockers: Vec<_> = errors
         .into_iter()
         .map(|error| match error {
-            EstateError::Blocked { object, reason } => json!({"id": object, "reason": reason}),
-            other => json!({"id": null, "reason": other.to_string()}),
+            DeployError::Blocked { object, reason } => {
+                json!({"id": object, "reason": Report::new(&*reason).to_string()})
+            }
+            other => json!({"id": null, "reason": Report::new(&other).to_string()}),
         })
         .collect();
     json!({"ready": blockers.is_empty(), "blockers": blockers})
 }
 
-/// Render the same offline application preview used by the command line.
+/// Returns the plan of a release in the form that the `application_plan`
+/// operation gives.
 ///
 /// # Errors
-/// Rejects an invalid release or topology.
+/// Returns an error if the release or the topology is not valid.
 pub fn application_preview(release: Release) -> Result<Value, bigip_control::application::Error> {
     let application = release.topology.application.clone();
     let blue = release.blue_revision.clone();
@@ -271,16 +450,49 @@ fn stage_preview(stage: &Stage) -> Value {
     })
 }
 
-fn invalid(error: impl std::fmt::Display) -> Failure {
-    Failure {
-        code: "invalid_request",
-        message: error.to_string(),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_declared_plan_has_the_changes_and_both_declarations() {
+        let declaration = |description: &str| {
+            json!({
+                "name": "shop", "partition": "Common",
+                "resources": [{
+                    "kind": "tm:ltm:pool",
+                    "properties": {"name": "web", "description": description},
+                }],
+            })
+        };
+        let plan = |previous: Value, desired: Value| {
+            invoke_value(
+                "declared_plan",
+                json!({"previous": previous, "desired": desired}),
+            )
+        };
+        let (before, after) = (declaration("one"), declaration("two"));
+        assert_eq!(
+            plan(before.clone(), after.clone()).unwrap(),
+            json!({
+                "application": "/Common/shop", "action": "replace",
+                "changes": [{
+                    "kind": "tm:ltm:pool", "name": "web",
+                    "action": "update", "properties": ["description"],
+                }],
+                "previous": before, "desired": after,
+            })
+        );
+        let error = plan(Value::Null, Value::Null).unwrap_err();
+        assert_eq!(error.code, Code::InvalidRequest);
+        let mut bad = declaration("one");
+        bad["resources"][0]["properties"]["generation"] = json!(4);
+        let error = plan(Value::Null, bad).unwrap_err();
+        assert_eq!(
+            error.message,
+            "tm:ltm:pool web has the read-only property generation"
+        );
+    }
 
     #[test]
     fn native_destination_matches_the_binding_projection() {
@@ -321,7 +533,7 @@ mod tests {
             "observed": [duplicate, duplicate],
         });
         let error = invoke_value("estate_preview", input).unwrap_err();
-        assert_eq!(error.code, "invalid_request");
+        assert_eq!(error.code, Code::InvalidRequest);
         assert_eq!(error.message, "duplicate estate observation");
     }
 

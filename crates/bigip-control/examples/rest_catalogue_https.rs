@@ -3,32 +3,23 @@
 use std::{env, error::Error, io};
 
 use bigip_control::{
-    managed::{ReadConnection, ReadSession},
-    routes::{InspectMethod, RouteCatalog},
+    managed::{ReadSession, RestConnection},
+    routes::{InspectMethod, RouteCatalogue},
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let catalogue = RouteCatalog::v21();
-    let session = ReadSession::open(ReadConnection::Rest {
-        host: "127.0.0.1".into(),
-        username: "reader".into(),
-        password: "fixture".into(),
+    let catalogue = RouteCatalogue::v21();
+    let session = ReadSession::open(RestConnection {
         port: env::var("BIGIP_REST_FIXTURE_PORT")?.parse()?,
         verify_tls: false,
-        timeout_seconds: 30.0,
-        tmsh: false,
+        ..RestConnection::new("127.0.0.1", "reader", "fixture")
     })?;
     for line in io::stdin().lines() {
         let line = line?;
         let mut fields = line.split('\t');
         let probe = fields.next().ok_or("missing fixture probe")?;
         let verb = fields.next().ok_or("missing method")?;
-        let method = match verb {
-            "GET" => InspectMethod::Get,
-            "HEAD" => InspectMethod::Head,
-            "OPTIONS" => InspectMethod::Options,
-            _ => return Err(format!("invalid inspection method: {verb}").into()),
-        };
+        let method: InspectMethod = verb.parse()?;
         let template = fields.next().ok_or("missing route template")?;
         let endpoint = catalogue
             .endpoint(template)

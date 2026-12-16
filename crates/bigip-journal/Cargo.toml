@@ -13,16 +13,16 @@ repository.workspace = true
 authors.workspace = true
 
 [target.'cfg(unix)'.dependencies]
-base64 = "0.23"
-bigip-model = { path = "../bigip-model" }
-bigip-orchestrator = { path = "../bigip-orchestrator" }
+base64.workspace = true
+bigip-model.workspace = true
+bigip-orchestrator.workspace = true
 redb = "5"
 ring = "0.17"
 rustix = { version = "1", features = ["fs", "process"] }
-serde_json = "1"
-sha2 = "0.11"
-thiserror = "2"
-zeroize = "1"
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
 
 [lints]
 workspace = true

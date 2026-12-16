@@ -1,19 +1,20 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Encrypted durable checkpoints for coordinators sharing one local store.
+//! Encrypted checkpoints on a local disk, for coordinators that share one
+//! store.
 //!
-//! The store needs Unix file permissions and locks, so this package is empty on
+//! The store uses Unix file permissions and locks, so this package is empty on
 //! other platforms.
 
 #![cfg(unix)]
 
-use std::{collections::BTreeMap, fs::File, io, os::unix::fs::MetadataExt, path::Path};
+use std::{collections::BTreeMap, fmt, fs::File, io, os::unix::fs::MetadataExt, path::Path};
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use bigip_model::lifecycle::ObjectId;
 use bigip_orchestrator::estate::{
-    Backend, Error, Journal, JournalStore, Mode, Plan, VirtualTransaction,
+    Backend, BackendError, DeployError, Journal, JournalStore, Mode, Pending, Plan,
+    VirtualTransaction,
 };
 use redb::{
     Database, Durability, ReadableTable, ReadableTableMetadata, TableDefinition,
@@ -37,16 +38,29 @@ const STORE_LABEL: &[u8] = b"BIG-IP estate journal key v1";
 const MAX_CHECKPOINT: usize = 32 * 1024 * 1024;
 const NONCE_BYTES: usize = 12;
 
-/// A coordinator session backed by an encrypted local database.
+/// A coordinator session with an encrypted local database.
 ///
-/// All participating processes must share the same private directory on a
-/// local filesystem. The database keeps interrupted claims until that plan
-/// is resumed or rolled back. Appliance-side write qualification remains
-/// the backend's responsibility.
+/// All processes must use the same private directory on a local file system.
+/// After an interruption, the database keeps the claims of a plan until you
+/// resume the plan or roll it back.
+///
+/// The database does not protect the appliance, so the backend must still
+/// qualify each write.
 pub struct DurableJournal<'a> {
     plan: &'a Plan,
     journal: Journal,
     store: Store,
+}
+
+/// Leaves out the key and the saved configuration, which can contain secrets.
+impl fmt::Debug for DurableJournal<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("DurableJournal")
+            .field("application", &self.plan.application())
+            .field("revision", &self.plan.revision())
+            .field("mode", &self.journal.mode())
+            .finish_non_exhaustive()
+    }
 }
 
 struct Store {
@@ -64,14 +78,17 @@ enum Checkpoint {
     Update,
 }
 
+/// The reason that a journal did not open or did not write a checkpoint. The
+/// text does not contain the source, so a report must include both.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum JournalError {
     #[error("the journal needs a private directory and database owned by the current user")]
     InsecureStorage,
-    #[error("journal storage: {0}")]
+    #[error("the journal storage failed")]
     Io(#[from] io::Error),
-    #[error("journal database: {0}")]
-    Database(String),
+    #[error("the journal database failed")]
+    Database(#[source] redb::Error),
     #[error("the journal key is incorrect or the checkpoint is damaged")]
     Authentication,
     #[error("unable to encrypt the journal checkpoint")]
@@ -82,16 +99,23 @@ pub enum JournalError {
     WrongPlan,
     #[error("authority {0} is claimed by an unresolved estate plan")]
     AuthorityClaimed(String),
+    /// A decoding error has no source here, because its text can contain a value
+    /// from the configuration.
     #[error("journal checkpoint or authority claims are inconsistent")]
     InvalidCheckpoint,
 }
 
 impl<'a> DurableJournal<'a> {
-    /// Open or resume a plan. The key must come from the caller's secret
-    /// store and remain stable across restarts.
+    /// Opens or resumes a plan.
+    ///
+    /// Keep the key in a secret store, and use the same key after a restart.
     ///
     /// # Errors
-    /// Returns storage, key, plan mismatch or conflicting claim errors.
+    /// Returns an error if:
+    ///
+    /// - the storage is not private, or the key is wrong
+    /// - the checkpoint is for a different plan
+    /// - a different plan has a claim on an authority.
     pub fn open(directory: &Path, plan: &'a Plan, key: &[u8; 32]) -> Result<Self, JournalError> {
         let database = open_database(directory)?;
         let cipher = LessSafeKey::new(
@@ -111,17 +135,13 @@ impl<'a> DurableJournal<'a> {
                 .collect(),
             failed: false,
         };
-        let persisted = store.read()?;
-        let persisted_exists = persisted.is_some();
-        let journal = persisted.unwrap_or_else(|| Journal::new(plan));
+        let (journal, checkpoint) = match store.read()? {
+            Some(journal) => (journal, Checkpoint::Resume),
+            None => (Journal::new(plan), Checkpoint::OpenNew),
+        };
         if !journal.matches_plan(plan) {
             return Err(JournalError::WrongPlan);
         }
-        let checkpoint = if persisted_exists {
-            Checkpoint::Resume
-        } else {
-            Checkpoint::OpenNew
-        };
         store.commit(&journal, checkpoint)?;
         Ok(Self {
             plan,
@@ -135,30 +155,31 @@ impl<'a> DurableJournal<'a> {
         &self.journal
     }
 
-    /// Apply or resume the held journal through the specified backend.
+    /// Applies or resumes the plan through the backend.
     ///
     /// # Errors
-    /// Returns coordinator or checkpoint errors. Reopen after a storage
-    /// error to recover the last durable checkpoint before retrying.
-    pub fn apply(&mut self, backend: &mut impl Backend) -> Result<(), Error> {
+    /// Returns a coordinator or checkpoint error. After a storage error, open
+    /// the journal again to get the last checkpoint on disk.
+    pub fn apply(&mut self, backend: &mut impl Backend) -> Result<(), DeployError> {
         self.store.ensure_usable()?;
         VirtualTransaction::new(self.plan, backend, &mut self.store).apply(&mut self.journal)
     }
 
-    /// Roll back the held journal. A non-empty result needs reconciliation.
+    /// Rolls back the plan, and returns the objects that are still pending. The
+    /// caller must reconcile those.
     ///
     /// # Errors
-    /// Returns coordinator or checkpoint errors.
-    pub fn rollback(&mut self, backend: &mut impl Backend) -> Result<Vec<ObjectId>, Error> {
+    /// Returns a coordinator or checkpoint error.
+    pub fn rollback(&mut self, backend: &mut impl Backend) -> Result<Vec<Pending>, DeployError> {
         self.store.ensure_usable()?;
         VirtualTransaction::new(self.plan, backend, &mut self.store).rollback(&mut self.journal)
     }
 }
 
 impl Store {
-    fn ensure_usable(&self) -> Result<(), Error> {
+    fn ensure_usable(&self) -> Result<(), DeployError> {
         if self.failed {
-            Err(Error::Storage(
+            Err(DeployError::Storage(
                 "reopen the journal after a failed checkpoint".into(),
             ))
         } else {
@@ -290,11 +311,11 @@ impl Store {
 }
 
 impl JournalStore for Store {
-    fn checkpoint(&mut self, journal: &Journal) -> Result<(), String> {
-        self.ensure_usable().map_err(|error| error.to_string())?;
+    fn checkpoint(&mut self, journal: &Journal) -> Result<(), BackendError> {
+        self.ensure_usable()?;
         let result = self.commit(journal, Checkpoint::Update);
         self.failed = result.is_err();
-        result.map_err(|error| error.to_string())
+        Ok(result?)
     }
 }
 
@@ -308,8 +329,8 @@ fn digest(parts: &[&str]) -> String {
     URL_SAFE_NO_PAD.encode(hash.finalize())
 }
 
-fn database_error(error: impl std::fmt::Display) -> JournalError {
-    JournalError::Database(error.to_string())
+fn database_error(error: impl Into<redb::Error>) -> JournalError {
+    JournalError::Database(error.into())
 }
 
 fn open_database(directory: &Path) -> Result<Database, JournalError> {

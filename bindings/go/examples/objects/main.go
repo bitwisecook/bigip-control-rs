@@ -1,7 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Follow linked objects, then plan some renames. It changes nothing.
+// This example reads linked objects, then plans some renames. It does not
+// change the device.
 package main
 
 import (
@@ -40,7 +41,8 @@ func driver() (bigip.ReadDriver, error) {
 	return driver, nil
 }
 
-// named gives what a link leads to, or what it names and why it cannot be followed.
+// named returns the name of the target, or the reason why the link does not
+// lead to one.
 func named(name string, err error) string {
 	var link *bigip.LinkError
 	if !errors.As(err, &link) {
@@ -142,7 +144,9 @@ func change(ctx context.Context, view *bigip.View, remove bool) (*bigip.ChangePl
 	draft.AddLtmPool("/Shop/canary").AddMember(v6, 8443).SetRatio(1)
 	rename := bigip.PlanOptions{Move: []string{"ltm node"}}
 	if !remove {
-		// A copy means a deletion at the end, so on a device BIG-IP has to move the pools.
+		// Without a move, the plan makes a copy and deletes the original. A
+		// device cannot prove that the original is unused, thus the plan must
+		// move the pools.
 		rename.Move = append(rename.Move, "ltm pool")
 	}
 	var blocked *bigip.BlockedError
@@ -153,7 +157,8 @@ func change(ctx context.Context, view *bigip.View, remove bool) (*bigip.ChangePl
 		}
 		fmt.Println()
 	}
-	// Someone changed the iRule, and it no longer needs the old name of the pool.
+	// This call says that a person examined the iRule, and that it does not use
+	// the old name of the pool.
 	rule, err := view.Get(bigip.ObjectRef{Kind: "ltm rule", Name: "/Shop/route"})
 	if err != nil {
 		return nil, err
@@ -161,7 +166,8 @@ func change(ctx context.Context, view *bigip.View, remove bool) (*bigip.ChangePl
 	draft.Reviewed(rule)
 	if remove {
 		draft.Delete(images)
-		// Someone looked at the policy, and it no longer needs this pool.
+		// This call says that a person examined the policy, and that it does
+		// not use this pool.
 		policy, err := view.Get(bigip.ObjectRef{Kind: "ltm policy", Name: "/Shop/paths"})
 		if err != nil {
 			return nil, err
@@ -244,7 +250,8 @@ func run(ctx context.Context) error {
 	if errors.Is(draft.Check(ctx), bigip.ErrOtherView) {
 		fmt.Println("refused an object from another view")
 	}
-	// A device never proves that a pool is unused, so only text allows a deletion.
+	// A device never proves that a pool is unused, thus the example deletes a
+	// pool only if it reads text.
 	plan, err := change(ctx, view, len(os.Args) == 2)
 	if err != nil {
 		return err

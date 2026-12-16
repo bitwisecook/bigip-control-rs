@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Invoke each language's reference generator for the published SDK manuals."""
+"""Run the reference generator of each language for the published manuals."""
 
 import os
 from pathlib import Path

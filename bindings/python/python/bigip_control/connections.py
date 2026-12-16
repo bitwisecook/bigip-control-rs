@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Typed connection-table observations from a read-only adaptor."""
+"""Typed observations of the connection table."""
 
 from dataclasses import dataclass
 from ipaddress import IPv4Address, IPv6Address, ip_address
@@ -11,7 +11,7 @@ from .profile import DeviceIdentity, _counter
 
 @dataclass(frozen=True)
 class ConnectionEndpoint:
-    """An IPv4 or IPv6 endpoint with a separate route domain and port."""
+    """An IP address with a separate route domain and port."""
 
     ip: IPv4Address | IPv6Address
     route_domain: int | None
@@ -20,7 +20,7 @@ class ConnectionEndpoint:
 
 @dataclass(frozen=True)
 class LegCounters:
-    """Traffic counters relative to the appliance on this leg."""
+    """Traffic counters of one leg. The direction is relative to the appliance."""
 
     bytes_received: int | None
     bytes_sent: int | None
@@ -30,7 +30,7 @@ class LegCounters:
 
 @dataclass(frozen=True)
 class Connection:
-    """Client-side and optional origin-side endpoints of one connection."""
+    """One connection. ``appliance`` and ``origin`` are the optional endpoints on the origin side."""
 
     client: ConnectionEndpoint
     listener: ConnectionEndpoint
@@ -46,7 +46,7 @@ class Connection:
 
 @dataclass(frozen=True)
 class ConnectionTable:
-    """Rows for one listener port and an optional appliance warning."""
+    """Connections to one listener port, with the warning from the appliance."""
 
     listener_port: int
     connections: tuple[Connection, ...]
@@ -55,7 +55,10 @@ class ConnectionTable:
 
 @dataclass(frozen=True)
 class ConnectionSample:
-    """A connection table and the appliance verified around the read."""
+    """A connection table and the appliance that returned it.
+
+    The adaptor compares the appliance identity before and after the read.
+    """
 
     device: DeviceIdentity
     table: ConnectionTable

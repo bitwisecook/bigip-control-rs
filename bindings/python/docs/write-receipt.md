@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-A forward write or compensation attempt recorded by the fixture.
+An attempted write in the fixture: a forward change or a compensation.
 
 ## Example
 
@@ -34,7 +34,7 @@ Types [`ManagedObjectId`](managed-object-id.md).
 restoring: bool
 ```
 
-Whether the write was part of compensation.
+`True` if the write was part of a compensation.
 
 ## applied
 
@@ -42,4 +42,4 @@ Whether the write was part of compensation.
 applied: bool
 ```
 
-Whether the fixture applied the change.
+`True` if the fixture applied the change.

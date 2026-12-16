@@ -3,10 +3,12 @@
 require_relative "managed"
 
 module BigIP
-  # Managed tmsh reads through the native SSH carrier.
+  # Connection options for tmsh commands on SSH.
   class SshDriver
-    # Use an OpenSSH known-hosts file to verify the management host.
-    def initialize(host:, username:, password:, known_hosts:, port: 22)
+    # known_hosts is the path of an OpenSSH known-hosts file. The driver records the key
+    # of a new host. It refuses a host if the key is different from the recorded key. The
+    # secrets are the resolver for ReadAdaptor#write_secret, as in RestDriver.
+    def initialize(host:, username:, password:, known_hosts:, port: 22, secrets: nil)
       unless port.is_a?(Integer) && port.between?(1, 65_535)
         raise ArgumentError, "SSH port must be between 1 and 65535"
       end
@@ -18,14 +20,15 @@ module BigIP
         kind: "ssh", host: host.dup.freeze, username: username.dup.freeze,
         password: password.dup.freeze, known_hosts: trust.dup.freeze, port: port
       }.freeze
+      @secrets = secrets
     end
 
-    # Bind read-only objects over tmsh.
+    # See Client#adaptor.
     def adaptor(client, authority:)
-      ReadAdaptor.new(client, @configuration, authority: authority)
+      ReadAdaptor.new(client, @configuration, authority: authority, secrets: @secrets)
     end
 
-    # Keep credentials out of the default object representation.
+    # Omits the credentials and the resolver.
     def inspect
       "#<#{self.class} host=#{@configuration.fetch(:host).inspect} port=#{@configuration.fetch(:port)}>"
     end

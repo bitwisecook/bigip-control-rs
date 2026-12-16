@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Estate previews, deployment preflight and fixture transactions."""
+"""Previews, checks and fixture transactions for an estate."""
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, fields
@@ -12,6 +12,7 @@ from typing import Literal, TypedDict, cast
 from . import Endpoint, drivers
 from ._protocol import request as _request
 from .adaptor import ManagedObject, MonitorPolicy, ObjectId, ObjectKind, Observation, ObservationState
+from .secrets import SecretMap, SecretToken
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,7 @@ class Authority:
 
 
 @dataclass(frozen=True)
-class Site:
+class ServingPath:
     name: str
     listener: ObjectId
     dns_member: ObjectId
@@ -30,7 +31,7 @@ class Site:
 
 @dataclass(frozen=True, kw_only=True)
 class PoolMemberSpec:
-    """A desired pool endpoint with an optional configured member name."""
+    """A desired pool member with an optional member name."""
 
     address: Endpoint
     name: str | None = None
@@ -46,7 +47,7 @@ class PoolConfiguration:
 
 @dataclass(frozen=True, kw_only=True)
 class ListenerConfiguration:
-    """A desired listener destination and optional linked objects."""
+    """The desired destination of a listener, with its optional linked objects."""
 
     destination: Endpoint
     pool: str | ObjectId | ManagedObject | None = None
@@ -55,7 +56,7 @@ class ListenerConfiguration:
 
 @dataclass(frozen=True, kw_only=True)
 class MonitorConfiguration:
-    """TCP monitor interval and timeout in seconds."""
+    """The interval and timeout of a TCP monitor, in seconds."""
 
     interval: int
     timeout: int
@@ -63,7 +64,7 @@ class MonitorConfiguration:
 
 @dataclass(frozen=True, kw_only=True)
 class DNSConfiguration:
-    """A DNS pool or Wide IP's record type."""
+    """The record type of a DNS pool or a wide IP."""
 
     record_type: str
 
@@ -99,12 +100,12 @@ class DesiredObject:
 
 @dataclass(frozen=True)
 class Manifest:
-    """A desired estate topology built with Python object identities and values."""
+    """The desired topology of an estate."""
 
     application: str
     revision: str
     authorities: Mapping[str, Authority]
-    sites: Sequence[Site]
+    sites: Sequence[ServingPath]
     publication: ObjectId
     objects: Sequence[DesiredObject]
 
@@ -169,7 +170,7 @@ def _manifest_input(manifest: ManifestInput) -> dict[str, object]:
 
 @dataclass(frozen=True)
 class ObservedObject:
-    """An object and its initial or final fixture observation."""
+    """An object and its observation before or after a fixture transaction."""
 
     id: ObjectId
     observation: Observation
@@ -177,7 +178,7 @@ class ObservedObject:
 
 @dataclass(frozen=True)
 class FixtureWrite:
-    """An attempted change within the isolated fixture."""
+    """An attempted change in the fixture."""
 
     object: ObjectId
     restoring: bool
@@ -186,7 +187,10 @@ class FixtureWrite:
 
 @dataclass(frozen=True)
 class RehearsalResult:
-    """The final transaction phase, write trace and observations."""
+    """The final phase of a transaction, with its writes and observations.
+
+    ``pending`` lists the objects that the rollback did not restore.
+    """
 
     mode: Literal["apply", "rollback", "complete", "rolled_back"]
     failure: str | None
@@ -217,11 +221,21 @@ class ConnectedPreview(TypedDict):
 def preview(
     manifest: ManifestInput, *, observed: Sequence[ObservedObject] = ()
 ) -> list[PreviewStep]:
-    """Preview an estate using explicit fixture observations."""
+    """Preview an estate from observations that the caller supplies. Opens no connection."""
     return _request("estate_preview", {
         "manifest": _manifest_input(manifest),
         "observed": [asdict(item) for item in observed],
     })
+
+
+def secrets(manifest: ManifestInput) -> dict[str, tuple[SecretToken, ...]]:
+    """The secrets that the agent of each authority must supply. Opens no connection.
+
+    An authority without secrets is not in the result. Ask each agent for its secrets with
+    :meth:`.secrets.SecretAgent.check` before you deploy.
+    """
+    found = _request("estate_secrets", {"manifest": _manifest_input(manifest)})
+    return {authority: tuple(SecretToken(**token) for token in tokens) for authority, tokens in found.items()}
 
 
 def _identity(data: dict[str, str]) -> ObjectId:
@@ -240,13 +254,16 @@ def _observation(data: dict) -> Observation:
 
 @dataclass(frozen=True)
 class FixtureBackend:
-    """An isolated estate and optional failure injection for a deployment."""
+    """An estate in memory. It can simulate a refusal, a failed verification or a blocked drain."""
 
     observed: Sequence[ObservedObject] = ()
     reject: ObjectId | None = None
     fail_verification: ObjectId | None = None
     rollback_after_apply: bool = False
     block_drain: bool = False
+    #: The secret map of the agent for each authority. The fixture then refuses a secret
+    #: that its agent does not supply. If it is None, the fixture accepts each secret.
+    agents: Mapping[str, SecretMap] | None = None
 
     def _input(self, manifest: ManifestInput) -> dict[str, object]:
         return {
@@ -256,12 +273,13 @@ class FixtureBackend:
             "fail_verification": asdict(self.fail_verification) if self.fail_verification is not None else None,
             "rollback_after_apply": self.rollback_after_apply,
             "block_drain": self.block_drain,
+            "agents": None if self.agents is None else dict(self.agents),
         }
 
 
 @dataclass(frozen=True)
 class DeploymentBlocker:
-    """A failed qualification and its affected object."""
+    """The reason that blocks a deployment, and its object."""
 
     id: ObjectId | None
     reason: str
@@ -269,7 +287,7 @@ class DeploymentBlocker:
 
 @dataclass(frozen=True)
 class DeploymentCheck:
-    """The result of checking forward changes and inverses."""
+    """The result of a check of the changes and their inverses."""
 
     ready: bool
     blockers: list[DeploymentBlocker]
@@ -283,9 +301,10 @@ def rehearse(
     fail_verification: ObjectId | None = None,
     rollback_after_apply: bool = False,
     block_drain: bool = False,
+    agents: Mapping[str, SecretMap] | None = None,
 ) -> RehearsalResult:
-    """Exercise apply, verification and rollback without opening a connection."""
-    fixture = FixtureBackend(observed, reject, fail_verification, rollback_after_apply, block_drain)
+    """Run apply, verification and rollback in memory. Opens no connection."""
+    fixture = FixtureBackend(observed, reject, fail_verification, rollback_after_apply, block_drain, agents)
     return _transaction_result(_request("estate_rehearse", fixture._input(manifest)))
 
 
@@ -343,7 +362,7 @@ def _connected_input(
 def check_deployment(
     manifest: ManifestInput, target: FixtureBackend | Mapping[str, drivers.Driver]
 ) -> DeploymentCheck:
-    """Preflight a fixture or the designated writers without applying changes."""
+    """Examine the changes and their inverses on a fixture or on devices. Changes nothing."""
     if isinstance(target, FixtureBackend):
         result = _request("estate_check_fixture", target._input(manifest))
     else:
@@ -360,7 +379,11 @@ def check_deployment(
 def deploy(
     manifest: ManifestInput, target: FixtureBackend | Mapping[str, drivers.Driver]
 ) -> RehearsalResult:
-    """Run a checked deployment. Connected changes without qualified writes raise DriverError."""
+    """Examine a deployment, then run it.
+
+    No driver supplies a qualified write. Thus a target of drivers always raises
+    :class:`~bigip_control.adaptor.DriverError`, and only a fixture can change.
+    """
     if isinstance(target, FixtureBackend):
         result = _request("estate_deploy_fixture", target._input(manifest))
     else:
@@ -371,7 +394,7 @@ def deploy(
 def preview_with_drivers(
     manifest: ManifestInput, *, connections: Mapping[str, drivers.Driver]
 ) -> ConnectedPreview:
-    """Read each authority through its configured driver and preview the estate."""
+    """Read each authority through its driver and preview the estate."""
     return cast(ConnectedPreview, _request(
         "estate_preview_drivers",
         _connected_input(manifest, connections),
@@ -403,13 +426,13 @@ class EstatePreview:
 
 @dataclass(frozen=True)
 class Estate:
-    """A desired topology bound to one deployment target."""
+    """A desired topology with its deployment target."""
 
     manifest: ManifestInput
     target: FixtureBackend | Mapping[str, drivers.Driver]
 
     def preview(self) -> EstatePreview:
-        """Observe the bound authorities and expose the plan as Python objects."""
+        """Read the target and return the planned changes in dependency order."""
         if isinstance(self.target, FixtureBackend):
             steps = preview(self.manifest, observed=self.target.observed)
             diagnostics: list[ReadDiagnostic] = []
@@ -431,12 +454,16 @@ class Estate:
             ),
         )
 
+    def secrets(self) -> dict[str, tuple[SecretToken, ...]]:
+        """The secrets that the agent of each authority must supply. See :func:`secrets`."""
+        return secrets(self.manifest)
+
     def check(self) -> DeploymentCheck:
-        """Check the deployment and its required inverse operations."""
+        """Examine the changes and their inverses. Changes nothing."""
         return check_deployment(self.manifest, self.target)
 
     def deploy(self) -> RehearsalResult:
-        """Execute through the bound target after rechecking its baselines."""
+        """Read the target again, then run the deployment. See :func:`deploy`."""
         return deploy(self.manifest, self.target)
 
 
@@ -459,7 +486,10 @@ def inspect_rest(
     parameters: Sequence[str] = (),
     query: Mapping[str, str] | None = None,
 ) -> RESTResponse:
-    """Read a catalogued route and retain its native response."""
+    """Read one route of the v21 catalogue and return the native response.
+
+    ``parameters`` are the values for the route template, in order.
+    """
     return cast(RESTResponse, _request("rest_inspect", {
         "driver": _driver(driver),
         "method": method,

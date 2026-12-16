@@ -4,23 +4,32 @@
 
 ## Input
 
-A single bytecode record as a JSON **string**. The record contains
-`code_hex`, `source_hex`, `command_count`, `command_map_hex`,
-`command_map_offsets`, and optional `literal_hex`. The supported opcode
-table is from BIG-IP 21.1.0.1. The hex fields encode the bytecode, original source bytes and command-map streams.
+One bytecode record as a JSON **string**. The record contains `code_hex`,
+`source_hex`, `command_count`, `command_map_hex` and `command_map_offsets`. It can
+also contain `literal_hex`.
+
+The fields with names that end in `_hex` hold bytes as hexadecimal text: the
+bytecode, the original source, the command map and the literals. The operation
+decodes the opcodes of BIG-IP 21.1.0.1.
 
 ## Output
 
-The build, `handler_source`, `handler_source_sha256`, optional literal
-slots, `instructions`, and `control_flow`. Instruction rows expose the
-program counter, opcode, mnemonic, raw and typed operands, literal slot,
-jump and fallthrough targets, and mapped source when available.
-Control flow contains basic blocks and directed edges. Disassembly alone
-leaves execution counts null.
+The build, `handler_source`, `handler_source_sha256`, the literal slots if the
+record has them, `instructions` and `control_flow`.
+
+Each instruction has:
+
+- its program counter, opcode and mnemonic
+- its raw and typed operands, and its literal slot
+- its jump target and its fallthrough target, if it has them
+- its source text, if the command map gives one.
+
+The control flow contains basic blocks and directed edges. The execution counts
+are null, because this operation does not read a trace.
 
 ## Example
 
-Given a bytecode export in JSON Lines format, pass its first record to the bridge.
+This command sends the first record of a bytecode export in JSON Lines format.
 
 ```sh
 head -n 1 bytecode.jsonl |

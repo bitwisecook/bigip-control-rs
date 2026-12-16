@@ -7,14 +7,13 @@ use super::*;
 use bigip_control::load::from_text;
 
 const TEXT: &str = include_str!("../../../../fixtures/objects/checkout.conf");
-/// What every wrapper must get for the changes in [`changes`].
+/// The result that every wrapper must give for [`changes`].
 const EXPECTED: &str = include_str!("../../../../fixtures/objects/changes.json");
 
 fn view() -> View {
     from_text("east", TEXT, true).unwrap()
 }
 
-/// The position of an object.
 fn at(view: &View, kind: &str, name: &str) -> usize {
     let mut objects = view.objects();
     let is_it =
@@ -22,7 +21,7 @@ fn at(view: &View, kind: &str, name: &str) -> usize {
     objects.find(is_it).unwrap().id().index()
 }
 
-/// The same changes that the tests of each wrapper make.
+/// The tests of each wrapper make the same changes.
 fn changes(view: &View) -> Vec<Json> {
     let pool = |name| at(view, "ltm pool", name);
     let [blue, green] = ["/Shop/blue", "/Shop/green"].map(pool);
@@ -62,7 +61,8 @@ fn a_view_survives_the_journey() {
     assert_eq!(back, message);
     let again = back.view(&ltm::schema()).unwrap();
     assert_eq!(ViewMessage::new(&again), message);
-    // Code and undescribed fields stay behind. Only the names found in them go.
+    // The message must not contain code or the text of unknown fields, but only
+    // the names in them.
     assert!(!text.contains("HTTP_REQUEST") && !text.contains("first-match"));
 }
 
@@ -75,7 +75,7 @@ fn the_shared_changes_give_the_expected_steps() {
         state["plan"],
         serde_json::from_str::<Json>(EXPECTED).unwrap()
     );
-    // A member's name follows the node that it is built from.
+    // The draft renames only the node, and the name of the member follows it.
     let member = at(&view, "ltm pool members", "/Common/web1:8443").to_string();
     assert_eq!(state["changed"][member]["name"], "/Common/web1-a:8443");
     assert_eq!(
@@ -164,5 +164,5 @@ fn a_broken_message_is_refused() {
     let mut message = serde_json::to_value(ViewMessage::new(&view)).unwrap();
     message["objects"][0]["links"] = json!([{"field": "node", "to": 10_000}]);
     let error = draft(json!({"view": message, "edits": []})).unwrap_err();
-    assert_eq!(error.code, "invalid_request");
+    assert_eq!(error.code, Code::InvalidRequest);
 }

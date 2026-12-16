@@ -1,0 +1,25 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-secrets"
+publish.workspace = true
+description = "Resolve the secrets of a change immediately before it goes to a BIG-IP"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-model.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+bigip-orchestrator.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

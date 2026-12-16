@@ -19,6 +19,8 @@ import tomllib
 import zipfile
 
 import java_wrapper
+import node_wrapper
+import ruby_wrapper
 import tcl_wrapper
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,16 +28,17 @@ WRAPPER = ROOT / "bindings"
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 NAME = f"bigip-control-{VERSION}"
 TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
+C_LIBRARY = TARGET / "release/libbigip_control_c.a"
 GO_MODULE = (WRAPPER / "go/go.mod").read_text().split()[1]
 
 REQUIREMENTS = {
     "cargo": ("git", "cargo"),
     "c-cpp": ("cargo", "cc", "ar", "c++"),
-    "go": ("cargo", "go"),
+    "go": ("cargo", "cc", "go"),
     "java": ("cargo", "cc", "javac", "jar", "java"),
-    "javascript": ("cargo", "node", "npm"),
+    "javascript": ("cargo", "cc", "node", "npm"),
     "python": ("cargo", "maturin"),
-    "ruby": ("cargo", "gem", "ruby"),
+    "ruby": ("cargo", "cc", "make", "gem", *ruby_wrapper.rubies()),
     "tcl": ("cargo", "cc"),
     "wasm": ("cargo", "rustup", "wasm-bindgen", "node", "npm"),
 }
@@ -94,7 +97,7 @@ def pack_tar(output, files):
 def cargo_sources(package, scratch):
     tree = ROOT.parent / "bigip-conf-tree-rs"
     revision = (ROOT / "bigip-conf-tree-rs.rev").read_text().strip()
-    # Keep the original sibling layout so Cargo resolves the locked path dependencies.
+    # Cargo resolves the locked path dependencies only if the folders keep their relative positions.
     source = scratch / "cargo-source"
     source.mkdir()
     for path in run("git", "ls-files", "-z", capture=True).split("\0"):
@@ -122,12 +125,14 @@ def c_package(package, scratch, env):
     shutil.copy(WRAPPER / "cpp/archive.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/application.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/estate.hpp", native / "include/cpp")
+    shutil.copy(WRAPPER / "cpp/declared.hpp", native / "include/cpp")
+    shutil.copy(WRAPPER / "cpp/secrets.hpp", native / "include/cpp")
     shutil.copy(WRAPPER / "cpp/profile.hpp", native / "include/cpp")
     shutil.copy(ROOT / "LICENSE", native)
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
     run("cc", "-std=c11", "-O2", "-fPIC", "-c", WRAPPER / "c/bigip.c", "-o", obj)
-    shutil.copyfile(TARGET / "release/libbigip_control_c.a", library)
+    shutil.copyfile(C_LIBRARY, library)
     run("ar", "rcs", library, obj)
     binary = scratch / "c-sdk-smoke"
     for compiler, source in (("cc", "layers.c"), ("c++", "layers.cpp")):
@@ -168,11 +173,22 @@ def c_package(package, scratch, env):
         ("c++", "sample_timing.cpp", "test_timing_sample.py", "--check-codes"),
         ("cc", "sample_connections.c", "test_connection_sample.py", "--check-codes"),
         ("c++", "sample_connections.cpp", "test_connection_sample.py", "--check-codes"),
+        ("cc", "declared.c", "test_declared.py", "--check-codes"),
+        ("c++", "declared.cpp", "test_declared.py", "--check-codes"),
+        ("cc", "secrets.c", "test_secrets.py"),
+        ("cc", "write_secret.c", "test_write_secret.py"),
+        ("c++", "secrets.cpp", "test_secrets.py"),
+        ("c++", "write_secret.cpp", "test_write_secret.py"),
     ):
         example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, *options, "--", binary, env=env)
+    for compiler, source in (("cc", "driver.c"), ("c++", "driver.cpp")):
+        example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            "-I", native / "include", example, library, "-lcurl", "-lpthread", "-ldl", "-lm", "-o", binary)
+        run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", binary, env=env)
     binary.unlink()
     pack_tar(package / f"{NAME}-c-cpp.tar.gz", [(native, "bigip-control")])
 
@@ -200,27 +216,37 @@ def go_package(package, scratch, env):
     (versions / "list").write_text(f"{version}\n")
     with zipfile.ZipFile(versions / f"{version}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         prefix = f"{GO_MODULE}@{version}"
-        for path in sorted((WRAPPER / "go").glob("*")):
-            if path.is_file():
-                archive.write(path, f"{prefix}/{path.name}")
+        for folder in ("", "internal/library/", "native/"):
+            for path in sorted((WRAPPER / "go" / folder).glob("*")):
+                if path.is_file() and path.suffix != ".a":
+                    archive.write(path, f"{prefix}/{folder}{path.name}")
+        archive.write(WRAPPER / "c/bigip.h", f"{prefix}/native/bigip.h")
+        archive.write(C_LIBRARY, f"{prefix}/native/libbigip-control.a")
         archive.write(ROOT / "LICENSE", f"{prefix}/LICENSE")
     consumer = scratch / "go-consumer"
     consumer.mkdir()
     shutil.copy(WRAPPER / "go/examples/main.go", consumer)
+    shutil.copytree(WRAPPER / "go/examples/driver", consumer / "driver")
     (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"))
+    libraries = scratch / "go-library"
+    libraries.mkdir()
+    (libraries / "libbigip-control.a").symlink_to(C_LIBRARY)
     run("go", "test", "./...", cwd=WRAPPER / "go",
-        env=dict(go_env, BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"])))
+        env=dict(go_env, CGO_LDFLAGS=f"-L{libraries}",
+                 BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"])))
     run("go", "mod", "download", GO_MODULE, cwd=consumer, env=go_env)
     assert_response(run("go", "run", ".", request_file(scratch), cwd=consumer, env=go_env, capture=True))
+    run("go", "build", "-o", scratch / "go-driver", "./driver", cwd=consumer, env=go_env)
+    run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", scratch / "go-driver", env=env)
     pack_tar(package / f"{NAME}-go-proxy.tar.gz", [(proxy, "go-proxy")])
 
 
 def java_package(package, scratch, env):
     classes = scratch / "classes"
     jar = package / f"{NAME}.jar"
-    library = java_wrapper.build(classes, scratch / "jni", TARGET / "release/libbigip_control_c.a")
+    library = java_wrapper.build(classes, scratch / "jni", C_LIBRARY)
     shutil.copy(library, package)
     shutil.copy(ROOT / "LICENSE", classes)
     run("jar", "--create", "--file", jar, "-C", classes, ".")
@@ -239,7 +265,11 @@ def java_package(package, scratch, env):
         WRAPPER / "java/examples/BigipEstateReaders.java",
         WRAPPER / "java/examples/BigipTmsh.java", WRAPPER / "java/examples/BigipRest.java",
         WRAPPER / "java/examples/BigipRestTarget.java", WRAPPER / "java/examples/BigipRuleTiming.java",
-        WRAPPER / "java/examples/BigipSampleTiming.java", WRAPPER / "java/examples/BigipSampleConnections.java")
+        WRAPPER / "java/examples/BigipSampleTiming.java", WRAPPER / "java/examples/BigipSampleConnections.java",
+        WRAPPER / "java/examples/BigipDeclared.java", WRAPPER / "java/test/DeclaredTest.java",
+        WRAPPER / "java/examples/BigipSecrets.java", WRAPPER / "java/examples/BigipWriteSecret.java",
+        WRAPPER / "java/test/SecretsTest.java", WRAPPER / "java/examples/BigipDriver.java",
+        WRAPPER / "java/test/DriverTest.java")
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
@@ -270,6 +300,25 @@ def java_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--check-codes", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "BigipSampleConnections", env=env)
+    run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "DeclaredTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--check-codes", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipDeclared", env=env)
+    run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "SecretsTest",
+        ROOT / "fixtures/estate/checkout-rehearsal.json", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_secrets.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipSecrets", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_write_secret.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipWriteSecret", env=env)
+    run("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "DriverTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", "java",
+        "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
+        "-cp", f"{jar}{os.pathsep}{example}", "BigipDriver", env=env)
 
 
 
@@ -294,8 +343,9 @@ def npm_package(package, scratch, env, wasm=False):
             shutil.copy(WRAPPER / "js" / name, stage)
         shutil.copy(WRAPPER / "wasm/README.md", stage)
     else:
-        for name in ("package.json", "index.mjs", "index.d.mts", "management.mjs", "management.d.mts", "examples.md"):
+        for name in ("package.json", "index.mjs", "index.d.mts", "management.mjs", "management.d.mts", "README.md"):
             shutil.copy(WRAPPER / "js" / name, stage)
+        node_wrapper.build(C_LIBRARY, stage / "native")
     info = json.loads(run("npm", "pack", "--json", "--pack-destination", package, cwd=stage, capture=True))
     installed = scratch / ("unpacked-wasm" if wasm else "unpacked-js")
     installed.mkdir()
@@ -334,6 +384,11 @@ console.log(invoke({json.dumps(REQUEST)}));"""
             run(minimum, *estate_test, env=env)
         run("node", WRAPPER / "wasm/test/rest-target.mjs", entry, browser,
             ROOT / "catalogue/v21-routes.json", env=env)
+        run("node", WRAPPER / "wasm/test/declared.mjs", entry, browser, env=env)
+        secrets_example = installed / "package/secrets-example.mjs"
+        shutil.copy(WRAPPER / "wasm/examples/secrets.mjs", secrets_example)
+        run("node", WRAPPER / "wasm/test/secrets.mjs", entry, browser, secrets_example.as_uri(),
+            ROOT / "fixtures/estate/checkout-rehearsal.json", env=env)
         run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "node",
             WRAPPER / "wasm/test/timing.mjs", entry, browser, env=env)
     else:
@@ -356,6 +411,10 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
             ("timing", "test_rule_timing.py"),
             ("sample_timing", "test_timing_sample.py", "--check-codes"),
             ("sample_connections", "test_connection_sample.py", "--check-codes"),
+            ("declared", "test_declared.py", "--check-codes"),
+            ("secrets", "test_secrets.py"),
+            ("write_secret", "test_write_secret.py"),
+            ("driver", "test_driver.py"),
         ):
             sample = installed / f"{name}.mjs"
             text = (WRAPPER / f"js/examples/{name}.mjs").read_text()
@@ -380,13 +439,13 @@ def python_package(package, scratch, env):
 
 def ruby_package(package, scratch, env):
     source = scratch / "gem-source"
-    shutil.copytree(WRAPPER / "ruby", source)
+    shutil.copytree(WRAPPER / "ruby", source, ignore=shutil.ignore_patterns("native"))
+    ruby_wrapper.build(C_LIBRARY, source / "lib/bigip/native")
     shutil.copy(ROOT / "LICENSE", source)
     for path in (source / "LICENSE", source / "README.rdoc", *source.rglob("*.rb")):
         path.chmod(0o644)
-    gem = package / f"bigip-control-{VERSION}.gem"
-    run("gem", "build", "--strict", "bigip-control.gemspec", "--output", gem, cwd=source,
-        env=dict(env, BIGIP_CONTROL_VERSION=VERSION))
+    run("gem", "build", "--strict", "bigip-control.gemspec", cwd=source, env=dict(env, BIGIP_CONTROL_VERSION=VERSION))
+    gem = Path(shutil.move(next(source.glob("*.gem")), package))
     home = scratch / "gem-home"
     run("gem", "install", "--local", "--ignore-dependencies", "--no-document", "--install-dir", home, gem, env=env)
     code = ('require "bigip"; request = JSON.parse(STDIN.read); '
@@ -400,6 +459,19 @@ def ruby_package(package, scratch, env):
         WRAPPER / "ruby/examples/sample_timing.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--check-codes", "--", "ruby",
         source / "examples/sample_connections.rb", env=installed)
+    run("ruby", WRAPPER / "ruby/test/declared_test.rb", env=installed)
+    run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--check-codes", "--", "ruby",
+        source / "examples/declared.rb", env=installed)
+    run("ruby", WRAPPER / "ruby/test/secrets_test.rb",
+        ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
+    run(sys.executable, ROOT / "bindings/tests/test_secrets.py", "--", "ruby",
+        source / "examples/secrets.rb", env=installed)
+    run(sys.executable, ROOT / "bindings/tests/test_write_secret.py", "--", "ruby",
+        source / "examples/write_secret.rb", env=installed)
+    for ruby in ruby_wrapper.rubies():
+        run(ruby, "-w", WRAPPER / "ruby/test/driver_test.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", ruby,
+            source / "examples/driver.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "ruby",
         WRAPPER / "ruby/test/archive_fixture_test.rb", env=installed)
     run("ruby", WRAPPER / "ruby/test/estate_test.rb",
@@ -455,7 +527,7 @@ def bundle(out, strict):
             binary.mkdir()
             shutil.copy2(TARGET / "release/bigip-control-bridge", binary)
             env["PATH"] = str(binary) + os.pathsep + env["PATH"]
-        if any(name in available for name in ("c-cpp", "java")):
+        if any(name in available for name in ("c-cpp", "go", "java", "javascript", "ruby")):
             run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
         builders = {
             "cargo": lambda: cargo_sources(package, scratch),

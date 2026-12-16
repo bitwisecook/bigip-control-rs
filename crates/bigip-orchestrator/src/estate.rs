@@ -1,27 +1,43 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Plans and coordinates application changes across BIG-IP authorities.
+//! Defines an estate, and plans and coordinates application changes on it.
+//!
+//! - An [`Estate`] says which devices there are and how traffic goes through
+//!   them. [`Snapshot::place`] selects the units for an application.
+//! - A [`Plan`] puts the changes for the application in order.
+//!   [`Plan::for_placement`] compares them with the rules of the estate first.
+//! - A [`VirtualTransaction`] makes the changes, and can restore them.
 
-mod allocation;
+pub(crate) mod allocation;
 mod coordinator;
 pub mod fixture;
+mod placed;
 mod plan;
 mod preview;
 mod retirement;
 mod router;
 
-pub use allocation::{Allocation, WeightedTarget};
-/// Compatibility name for the estate virtual transaction.
-pub use coordinator::VirtualTransaction as Coordinator;
-pub use coordinator::{Backend, Error, Journal, JournalStore, Mode, StepState, VirtualTransaction};
-pub use plan::{
-    Authority, AuthorityKind, Manifest, Object, Plan, PlanError, PlanStep, PreviewAction,
-    PreviewStep, Site,
-};
-pub use preview::{ReadDiagnostic, ReaderPreview};
-pub use retirement::{
-    Retirement, RetirementCandidate, RetirementInventory, RetirementObject, SweepResult,
+#[doc(inline)]
+pub use bigip_estate::{
+    Action, Advertise, Amounts, Answer, Architecture, Authority, AuthorityKind, Call, Carries,
+    Change, Configures, Correction, Demand, Device, DnsAnswer, DnsZone, Edge, Endpoint, Error,
+    Estate, Field, Flow, Folder, Functions, Group, Hop, Interface, Item, Labels, Limit, Link,
+    LinkBy, Listener, Lookup, Management, Member, Nat, Network, Over, Part, Placement, Prefix,
+    Question, Role, RoleBy, Route, Rule, Site, Snapshot, Snat, Space, Step, SyncMode, Tls, Unit,
+    Use, Violation, Zone,
 };
 
-pub use router::Router;
+pub use allocation::{Allocation, WeightedTarget};
+pub use coordinator::{
+    Backend, BackendError, DeployError, Journal, JournalStore, Mode, Pending, StepState,
+    VirtualTransaction,
+};
+pub use placed::PlacementError;
+pub use plan::{
+    BlockReason, Manifest, Object, Plan, PlanError, PlanStep, PreviewAction, PreviewStep,
+    ServingPath,
+};
+pub use preview::{ReadDiagnostic, ReaderPreview};
+pub use retirement::{RetirementCandidate, RetirementInventory, RetirementObject, SweepResult};
+pub use router::{AlreadyBound, Router};

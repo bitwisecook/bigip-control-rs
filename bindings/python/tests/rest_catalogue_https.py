@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Drive the installed Python adaptor against the REST catalogue fixture."""
+"""Read the REST catalogue fixture through the installed Python adaptor."""
 
 from os import environ
 import sys

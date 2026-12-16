@@ -11,8 +11,6 @@ permissions:
   contents: read
 
 jobs:
-  # Paused on pushes and pull requests until the object model and wrapper
-  # redesign is complete. A release tag or a manual run still builds packages.
   packages:
     if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     strategy:
@@ -64,6 +62,16 @@ jobs:
           cache: false
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
         with:
+          ruby-version: '3.3'
+      - name: Record Ruby 3.3 for the native modules of the gem
+        run: printf 'BIGIP_RUBIES=%s\n' "$(command -v ruby)" >> "$GITHUB_ENV"
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '4.0'
+      - name: Record Ruby 4.0 and the default Ruby for the native modules of the gem
+        run: printf 'BIGIP_RUBIES=%s:%s:ruby\n' "$BIGIP_RUBIES" "$(command -v ruby)" >> "$GITHUB_ENV"
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
           ruby-version: '3.4'
       - name: Install packaging tools
         env:
@@ -75,7 +83,7 @@ jobs:
             echo "CC_wasm32_unknown_unknown=$(brew --prefix llvm)/bin/clang" >> "$GITHUB_ENV"
           else
             sudo apt-get update
-            sudo apt-get install -y clang
+            sudo apt-get install -y clang libcurl4-openssl-dev
           fi
           bash tools/install-tcl-ci.sh
           version=$(python -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("bindings/wasm/Cargo.lock","rb"))["package"] if p["name"] == "wasm-bindgen"))')

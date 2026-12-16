@@ -143,9 +143,69 @@ oo::class create ::bigip::Configuration {
     method encoded {} {return [::bigip::value dict $properties]}
 }
 
-# JSON types whose representations cannot be inferred from Tcl's string value.
+# One object of an application of the Declarative API. The properties are a dictionary or
+# a Configuration with typed values: the `name` of the object, without a path, and its
+# other REST properties. A field for a secret, such as `password`, contains a token such as
+# {"secret": "name"} and not a value.
+oo::class create ::bigip::DeclaredResource {
+    superclass ::bigip::Configuration
+    variable kind fields
+
+    # The settings are a dictionary of typed values, for fromData and serviceDiscovery.
+    constructor {restKind properties {settings {}}} {
+        foreach field {kind properties} {
+            if {[dict exists $settings $field]} {
+                error "$field is not a setting"
+            }
+        }
+        set kind $restKind
+        set fields $properties
+        if {[info object isa typeof $properties ::bigip::Configuration]} {
+            set fields [$properties to_dict]
+        }
+        next [dict merge $settings [dict create kind [::bigip::value text $kind] \
+            properties [::bigip::value dict $fields]]]
+    }
+    method kind {} {return $kind}
+    method properties {} {return $fields}
+}
+
+# All the objects of one application, for example /Common/shop. The settings are a
+# dictionary of typed values, for the other fields that the Declarative API accepts.
+oo::class create ::bigip::Declaration {
+    superclass ::bigip::Configuration
+    variable path members
+
+    constructor {application resources {settings {}}} {
+        set parts [::bigip::_path_parts $application 2]
+        if {[llength $parts] != 2} {
+            error "expected an application path such as /Common/shop: $application"
+        }
+        foreach field {name partition resources} {
+            if {[dict exists $settings $field]} {
+                error "$field is not a setting"
+            }
+        }
+        set path $application
+        set members $resources
+        lassign $parts partition name
+        next [dict merge $settings [dict create name [::bigip::value text $name] \
+            partition [::bigip::value text $partition] resources [::bigip::value list $resources]]]
+    }
+    method application {} {return $path}
+    method resources {} {return $members}
+}
+
+proc ::bigip::_declarations {pair} {
+    return [dict map {side declaration} $pair {
+        expr {$declaration eq {} ? [::bigip::value null] : $declaration}
+    }]
+}
+
+# A Tcl value has no JSON type, so the caller must name the type. Type `json` holds JSON text,
+# such as a saved manifest.
 oo::class create ::bigip::Value {}
-foreach type {null text number bool list dict} {
+foreach type {null text number bool list dict json} {
     oo::objdefine ::bigip::Value method $type {{value {}}} \
         [format {::bigip::value %s $value} $type]
 }
@@ -186,14 +246,15 @@ oo::class create ::bigip::Record {
     unexport read wrap
 }
 
-# These schemas describe the Tcl interface to the shared binding's records.
+# Each record has pairs of field and shape. `-` gives the value, `?` changes null to
+# an empty value, and `counter` also gives an integer. Other shapes give TclOO records.
 foreach {name fields} {
     VirtualReadback {revision - destination - pool - rules -}
     ObjectId {authority - partition - kind - name -}
     Authority {kind - writer - members -}
-    Site {name - listener ObjectId dns_member ObjectId}
+    ServingPath {name - listener ObjectId dns_member ObjectId}
     DesiredObject {id ObjectId desired - requires {list ObjectId} borrowed -}
-    Manifest {application - revision - authorities {map Authority} sites {list Site}
+    Manifest {application - revision - authorities {map Authority} sites {list ServingPath}
               publication ObjectId objects {list DesiredObject}}
     Observation {state - revision - owner ? value - restorable -}
     ObservedObject {id ObjectId observation Observation}
@@ -201,15 +262,15 @@ foreach {name fields} {
     MonitorPolicy {mode - minimum - monitors -}
     MonitorTiming {revision - interval - timeout -}
     EstatePreview {steps {list PlannedChange} diagnostics {list ReadFailure}}
-    PlannedChange {id ObjectId requires {list ObjectId} activation - action - reason -}
-    ReadFailure {id ObjectId message - class - delivery -}
+    PlannedChange {id ObjectId requires {list ObjectId} activation - action - reason ?}
+    ReadFailure {id ObjectId message - class ? delivery ?}
     DeploymentBlocker {id ObjectId reason -}
     DeploymentCheck {ready - blockers {list DeploymentBlocker}}
     FixtureWrite {object ObjectId restoring - applied -}
     DeploymentOutcome {mode - failure ? pending {list ObjectId} writes {list FixtureWrite}
                        observed {list ObservedObject}}
     Rehearsal {manifest Manifest observed {list ObservedObject} reject ObjectId
-               fail_verification ObjectId rollback_after_apply - block_drain -}
+               fail_verification ObjectId rollback_after_apply - block_drain - agents -}
     Ingress {listener ObjectId blue ObjectId green ObjectId}
     Rollout {strategy - stages -}
     Release {topology Manifest blue_revision - green_revision - ingress {map Ingress} rollout Rollout}
@@ -226,21 +287,35 @@ foreach {name fields} {
                 ip_protocol counter idle_seconds counter slot ? tmm counter}
     ConnectionEndpoint {ip - route_domain counter port counter}
     LegCounters {bytes_received counter bytes_sent counter packets_received counter packets_sent counter}
+    DeclaredPlan {application - action - changes {list DeclaredChange} previous - desired -}
+    DeclaredChange {kind - name - action - properties -}
+    DeclaredApplications {device DeviceIdentity applications -}
+    DeclaredApplicationRead {device DeviceIdentity application ObservedApplication}
+    ObservedApplication {application - resources {list ObservedResource} settings - incomplete -}
+    ObservedResource {kind - path - properties -}
+    DeclaredCheck {device DeviceIdentity ready - blockers {list DeclaredBlocker} comparison DeclaredComparison}
+    DeclaredBlocker {reason - message - partition - resource DeclaredMember}
+    DeclaredMember {kind - name -}
+    DeclaredComparison {missing {list DeclaredMember} unexpected {list DeclaredMember}
+                        unconfirmed {list DeclaredUnconfirmed} incomplete -}
+    DeclaredUnconfirmed {kind - name - property - doubt -}
+    AppliedDeclaration {device DeviceIdentity application - action - comparison DeclaredComparison}
+    ComparedApplication {application ObservedApplication comparison DeclaredComparison}
     TimingSample {device DeviceIdentity timing RuleTiming}
     RuleTiming {path - generation counter events {list EventTiming} warning ?}
     EventTiming {event - priority counter executions counter failures counter aborts counter
                  min_cycles counter avg_cycles counter max_cycles counter}
     Capture {virtual_path - rule - event - records - newest_first -}
-    BytecodeRecord {code_hex - source_hex - command_count - literal_hex - command_map_hex - command_map_offsets -}
+    BytecodeRecord {code_hex - source_hex - command_count - literal_hex ? command_map_hex - command_map_offsets -}
     Replay {frames {list Frame} instructions {list OpcodeOccurrence} command_stacks {list StackCount}
             opcode_stacks {list StackCount} malformed_lines - incomplete_events - unattributed_records - capture_notices -}
-    Frame {frame - subject - parent - first_line - last_line - first_raw_time - last_raw_time - flow - tmm -}
-    OpcodeOccurrence {opcode - parent - line -}
+    Frame {frame - subject - parent ? first_line - last_line ? first_raw_time - last_raw_time ? flow - tmm -}
+    OpcodeOccurrence {opcode - parent ? line -}
     StackCount {stack - count -}
-    Disassembly {build - handler_source - handler_source_sha256 - literal_hex -
+    Disassembly {build - handler_source - handler_source_sha256 - literal_hex ?
                  instructions {list Instruction} control_flow ControlFlow}
-    Instruction {pc - opcode - mnemonic - operand_hex - operands {list Operand} literal_index -
-                 target_pc - fallthrough_pc - source SourceRange executions -}
+    Instruction {pc - opcode - mnemonic - operand_hex - operands {list Operand} literal_index ?
+                 target_pc ? fallthrough_pc ? source SourceRange executions ?}
     Operand {kind - value -}
     SourceRange {start_byte - end_byte - start_line - end_line -}
     ControlFlow {blocks {list BasicBlock} edges {list FlowEdge}}
@@ -284,6 +359,18 @@ oo::define ::bigip::ConnectionEndpoint {
         }
         return $address
     }
+}
+
+oo::define ::bigip::DeclaredPlan {
+    method declarations {} {
+        return [::bigip::_declarations [dict create previous [my previous] desired [my desired]]]
+    }
+}
+
+# True if the read confirmed all the declaration, and the device listed no other object. If the
+# comparison is `incomplete`, the device could not list the objects, and others can exist.
+oo::define ::bigip::DeclaredComparison method confirmed {} {
+    return [expr {![my incomplete] && [my missing] eq {} && [my unexpected] eq {} && [my unconfirmed] eq {}}]
 }
 
 oo::define ::bigip::RestResponse method bytes {} {

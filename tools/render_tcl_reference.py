@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Render shared reference pages from the public endpoint and topic inventories."""
+"""Render the reference pages of all languages from the REST route and tmsh topic inventories."""
 
 from collections import defaultdict
 import gzip
@@ -49,25 +49,25 @@ REST_READS = {
     "/mgmt/tm/ltm/rule/{resource-id}": ("rule", "source"),
 }
 METHODS = {
-    "GET": "Read the resource or collection.",
+    "GET": "Reads the resource or the collection.",
     "HEAD": "Read response headers.",
-    "OPTIONS": "Inspect the methods the endpoint advertises.",
-    "POST": "Submit a creation request or a route-specific action.",
-    "PUT": "Replace the resource using the endpoint's full request shape.",
-    "PATCH": "Modify fields on an existing resource.",
-    "DELETE": "Remove the resource when the endpoint permits it.",
+    "OPTIONS": "Reads the list of methods that the endpoint accepts.",
+    "POST": "Creates a resource, or does an action of this route.",
+    "PUT": "Replaces the resource. The request contains all the fields of the endpoint.",
+    "PATCH": "Changes fields of a resource that exists.",
+    "DELETE": "Deletes the resource, if the endpoint permits it.",
 }
 OBJECTS = {
-    "monitor": ("Monitor", "LTM", "TCP interval and timeout, with the monitor type available from configuration."),
-    "pool": ("Pool", "LTM", "Backend members and monitor policy through the managed REST, tmsh and configuration drivers."),
-    "rule": ("iRule", "LTM", "Source text exposed as the managed source field."),
-    "virtual": ("Virtual server", "LTM", "Destination, default pool and configured iRule attachments."),
-    "profile": ("Profile", "LTM", "Estate identity. A managed profile observation is unqualified."),
-    "firewall_policy": ("Firewall policy", "AFM", "Borrowed estate dependency. A managed firewall observation is unqualified."),
-    "waf_policy": ("WAF policy", "Advanced WAF", "Borrowed estate dependency. A managed WAF observation is unqualified."),
-    "dns_server_virtual": ("DNS server virtual", "GTM", "Connects a DNS serving member to an LTM listener in the estate plan."),
-    "dns_pool": ("DNS pool", "GTM", "Archive projections can expose record type and members. The planner uses DNS server virtual dependencies."),
-    "wide_ip": ("Wide IP", "GTM", "Archive projections can expose record type and pools. An A Wide IP is the estate publication step."),
+    "monitor": ("Monitor", "LTM", "The interval and the timeout of a TCP monitor, and the monitor type."),
+    "pool": ("Pool", "LTM", "The members and the monitor policy. The REST, tmsh and archive drivers can read them."),
+    "rule": ("iRule", "LTM", "The Tcl source of the iRule."),
+    "virtual": ("Virtual server", "LTM", "The destination, the default pool and the attached iRules."),
+    "profile": ("Profile", "LTM", "An identity for an estate plan. The drivers cannot read the fields of a profile."),
+    "firewall_policy": ("Firewall policy", "AFM", "An object that an estate plan uses and does not own. The drivers cannot read its fields."),
+    "waf_policy": ("WAF policy", "Advanced WAF", "An object that an estate plan uses and does not own. The drivers cannot read its fields."),
+    "dns_server_virtual": ("DNS server virtual", "GTM", "The link between a DNS pool member and an LTM listener in an estate plan."),
+    "dns_pool": ("DNS pool", "GTM", "An archive can give the record type and the members. An estate plan uses the DNS server virtuals of the pool."),
+    "wide_ip": ("Wide IP", "GTM", "An archive can give the record type and the pools. An estate plan publishes an application with an A wide IP."),
 }
 
 
@@ -85,8 +85,6 @@ def identifier(value):
 
 
 
-# Python projects supported fields onto bound objects. Keep the low-level
-# observation API available for callers that need revision or read state.
 PYTHON_OBJECTS = {
     "virtual": ("virtual_server", ("destination", "pool", "rules")),
     "pool": ("pool", ("members", "monitor_policy")),
@@ -174,7 +172,7 @@ def read_example(language, kind, fields, *, ssh, anchor=None):
     programs = read_programs(kind, fields, ssh=ssh)
     inputs = REST_ENV
     if ssh:
-        inputs += " Set BIGIP_KNOWN_HOSTS to your OpenSSH known-hosts file."
+        inputs += " Set BIGIP_KNOWN_HOSTS to the path of your OpenSSH known-hosts file."
     return f"<p>{inputs}</p>" + example_block(language, programs[language], anchor=anchor)
 
 
@@ -182,13 +180,13 @@ def pool_example(root, language, *, configuration):
     source, command = POOL_EXAMPLES[language]
     arguments = " /Common/backend" + (" --with-monitor" if configuration else "")
     if language == "Go":
-        setup = "Run from the Go examples module."
+        setup = "Run it from the Go examples module."
     else:
         setup = f"Save the script as {source}."
     details = (
-        "The adaptor rechecks the pool generation and monitor policy around the paged member read."
+        "The adaptor reads the generation and the monitor policy of the pool before and after the member pages."
         if configuration else
-        "The adaptor verifies the complete member collection and keeps unresolved member names."
+        "The adaptor reads all the member pages, and keeps the names of members that are not resolved."
     )
     return (
         f"<p>{REST_ENV} {setup} {details}</p>"
@@ -200,9 +198,9 @@ def pool_example(root, language, *, configuration):
 
 def monitor_example(root, language):
     source, command = MONITOR_EXAMPLES[language]
-    setup = "Run from the Go examples module." if language == "Go" else f"Save the script as {source}."
+    setup = "Run it from the Go examples module." if language == "Go" else f"Save the script as {source}."
     return (
-        f"<p>{REST_ENV} {setup} The interval and timeout are read together in seconds with a revision.</p>"
+        f"<p>{REST_ENV} {setup} The program reads the interval and the timeout together, in seconds, with one revision.</p>"
         f"<p><code>{escape(command)} /Common/tcp-check</code></p>"
         + example_block(language, example_source(root, language, source),
                         anchor=f"managed-{language.lower()}")
@@ -211,15 +209,15 @@ def monitor_example(root, language):
 
 def virtual_example(root, language, *, tmsh=False):
     source, command = VIRTUAL_EXAMPLES[language]
-    setup = "Run from the Go examples module." if language == "Go" else f"Save the script as {source}."
+    setup = "Run it from the Go examples module." if language == "Go" else f"Save the script as {source}."
     if tmsh:
         command = f"{command} -tmsh /Common/frontend" if language == "Go" else f"{command} /Common/frontend --tmsh"
-        detail = "The tmsh carrier uses the configured HTTPS connection."
+        detail = "The tmsh commands use the configured HTTPS connection."
     else:
         command += " /Common/frontend"
-        detail = "An omitted requested field makes the REST read unavailable."
+        detail = "If the response does not contain a requested field, the result is unavailable."
     return (
-        f"<p>{REST_ENV} {setup} Read the listener, default pool and ordered iRules with one revision. {detail}</p>"
+        f"<p>{REST_ENV} {setup} The program reads the listener, the default pool and the ordered iRules with one revision. {detail}</p>"
         f"<p><code>{escape(command)}</code></p>"
         + example_block(language, example_source(root, language, source),
                         anchor=f"managed-{language.lower()}")
@@ -253,7 +251,7 @@ def render_rest(root, page, language):
         property_link = ""
         if rows:
             property_link = '<p><a href="properties.html">Property reference</a></p>'
-            definitions = "<p>The vendor table describes resource fields. Types, defaults and access can vary by BIG-IP build. For a collection GET, these describe its items.</p>"
+            definitions = "<p>The vendor table gives the fields of the resource. The types, the defaults and the access can be different in each BIG-IP build. The table can show <code>read/write</code> for a field that only the system sets, for example a status or a time. For a GET of a collection, the fields are those of its items.</p>"
             if is_virtual:
                 definitions += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)
             definitions += "<h2>Published properties</h2>" + usage.properties(rows, virtual["fields"] if is_virtual else {})
@@ -263,7 +261,7 @@ def render_rest(root, page, language):
             body = f"<p>{METHODS.get(method, 'Native HTTP method.')}</p>"
             body += usage.examples(path, method, language, root=root)
             if method == "GET" and any(item["kind"] == "collection" for item in row.get("vendor", [])):
-                body += "<h2>Collection response</h2><p>When present, the collection envelope uses these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
+                body += "<h2>Collection response</h2><p>If the response has a collection envelope, the envelope has these keys.</p>" + usage.response_table(usage.COLLECTION_FIELDS)
             managed_get = language in MANAGED_REFERENCE_LANGUAGES and method == "GET"
             if managed_get and path == TCP_MONITOR_ROUTE:
                 body += "<h2>Managed monitor timing</h2>" + monitor_example(root, language)
@@ -278,14 +276,14 @@ def render_rest(root, page, language):
             elif managed_get and path in REST_READS:
                 kind, fields = REST_READS[path]
                 projection = read_example(language, kind, fields, ssh=False, anchor=f"managed-{language.lower()}")
-                body += ("<h2>Managed projection</h2><p>Use the typed adaptor to read the supported fields "
-                         "without handling the native response envelope.</p>" + projection)
+                body += ("<h2>Managed projection</h2><p>The typed adaptor reads the supported fields. "
+                         "Your program does not receive the native response envelope.</p>" + projection)
             body += property_link
             if is_virtual and method == "GET":
                 body += "<h2>Common identity and readback properties</h2>" + usage.response_table(usage.ITEM_FIELDS)
                 body += "<h2>Virtual server properties</h2>" + usage.properties(rows, virtual["fields"]) + property_links
             elif not rows:
-                body += "<p>The collected vendor references do not provide a property table for this route.</p>"
+                body += "<p>The vendor references do not have a property table for this route.</p>"
             api = None
             if method in usage.READ_METHODS:
                 if language == "Rust":
@@ -314,8 +312,8 @@ def render_rest(root, page, language):
     for group, routes in sorted(groups.items()):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
     body = (
-        "<p>Open a route to find method examples, properties and vendor documentation. "
-        "Live writes are disabled.</p>"
+        "<p>Open a route to see the examples for each method, the properties and the vendor documentation. "
+        "The library does not send writes to a device.</p>"
         + listing(link(f"{group}.html", f"{group} ({len(routes)} routes)") for group, routes in sorted(groups.items()))
     )
     page("rest/index.html", "iControl REST endpoint reference", body, "../catalogue.html")
@@ -368,11 +366,11 @@ def tmsh_topology_example(root, language):
         )
     command = join([*runner, "/Common/checkout"])
     return (
-        f"<h2>Read a linked topology</h2><p>{REST_ENV} Run from the repository root. "
-        "Pass the qualified path of a virtual server to read it and follow its default pool, iRules, "
-        "and TCP monitors. For SSH, set BIGIP_KNOWN_HOSTS to your OpenSSH known-hosts file. "
-        "Set BIGIP_SSH_PORT or BIGIP_REST_PORT to override the corresponding port.</p>"
-        "<p>The first invocation uses SSH. The second selects tmsh over HTTPS.</p>"
+        f"<h2>Read a linked topology</h2><p>{REST_ENV} Run it from the repository root. "
+        "The argument is the full path of a virtual server. The program reads it, and follows the links to its "
+        "default pool, iRules and TCP monitors. For SSH, set BIGIP_KNOWN_HOSTS to the path of your OpenSSH "
+        "known-hosts file. To change a port, set BIGIP_SSH_PORT or BIGIP_REST_PORT.</p>"
+        "<p>The first command uses SSH. The second command uses tmsh over HTTPS.</p>"
         f"<pre><code>{escape(setup + 'BIGIP_TMSH_TRANSPORT=ssh ' + command)}\n{escape('BIGIP_TMSH_TRANSPORT=rest ' + command)}</code></pre>"
         + example_block(language, (root / source).read_text(encoding="utf-8"), anchor=usage.reference_slug(language))
     )
@@ -407,8 +405,8 @@ def render_tmsh(root, page, language):
         api = None
         if title in TMSH_READS:
             kind, fields = TMSH_READS[title]
-            body += (f"<h2>Managed list</h2><p>The adaptor uses <code>tmsh list {escape(title)}</code> "
-                     "for one qualified object.</p>")
+            body += (f"<h2>Managed list</h2><p>The adaptor runs <code>tmsh list {escape(title)}</code> "
+                     "for one object, and you give its full path.</p>")
             if language in TMSH_TOPOLOGY_PROGRAMS:
                 body += tmsh_topology_example(root, language)
                 api = tmsh_topology_api(language, kind)
@@ -431,8 +429,8 @@ def render_tmsh(root, page, language):
         page(f"tmsh/{module}.html", f"tmsh {module}", listing(topics), "index.html")
     page(
         "tmsh/index.html", "tmsh command and topic reference",
-        "<p>Browse the public F5 v17 command and topic inventory by module. "
-        f"Each topic links to the vendor syntax and shows {language} calls where available.</p>"
+        "<p>These are the public F5 v17 commands and topics, for each module. "
+        f"Each topic has a link to the vendor syntax. If {language} can call it, the topic has an example.</p>"
         + listing(link(f"{module}.html", f"{module} ({len(topics)} topics)") for module, topics in sorted(modules.items())),
         "../catalogue.html",
     )
@@ -459,8 +457,8 @@ def render_objects(root, page, language):
             if kind == "virtual":
                 program = (root / "bindings/python/examples/observe.py").read_text()
                 inputs = (
-                    "Pass the virtual path as the first argument. For a live read, set BIGIP_HOST, "
-                    "BIGIP_USERNAME and BIGIP_PASSWORD. To use a snapshot, pass --scf and its filename."
+                    "The first argument is the path of the virtual server. To read a device, set BIGIP_HOST, "
+                    "BIGIP_USERNAME and BIGIP_PASSWORD. To read a snapshot, add --scf and its filename."
                 )
             elif kind in PYTHON_OBJECTS:
                 _, properties = PYTHON_OBJECTS[kind]
@@ -482,7 +480,7 @@ def render_objects(root, page, language):
                     "appliance = adaptor.Adaptor(driver=drivers.SCF(sys.argv[1]))\n"
                     + lookup
                 )
-                inputs = "Pass the SCF path and the fully qualified object path as arguments."
+                inputs = "The arguments are the path of the SCF and the full path of the object."
             title = "Read a managed object" if kind in {*PYTHON_OBJECTS, "dns_pool", "wide_ip"} else "Create a managed reference"
             body = (
                 f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
@@ -511,7 +509,7 @@ def render_objects(root, page, language):
             )
             body = (
                 f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
-                "<h2>TclOO object</h2><p>Pass an SCF and the fully qualified object path.</p>"
+                "<h2>TclOO object</h2><p>The arguments are the path of the SCF and the full path of the object.</p>"
                 + example_block(language, program)
             )
         else:
@@ -534,7 +532,7 @@ def render_objects(root, page, language):
             )
             body = (
                 f"<p>{escape(fields_description)}</p><p>Authority type: {authority}.</p>"
-                "<h2>Go object</h2><p>Pass an SCF and the fully qualified object path.</p>"
+                "<h2>Go object</h2><p>The arguments are the path of the SCF and the full path of the object.</p>"
                 + example_block(language, program)
             )
 

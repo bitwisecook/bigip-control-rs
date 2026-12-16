@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-Identity exposed for a rollout object or receipt.
+Identity of an object in a rollout outcome or a write receipt.
 
 ## Example
 
@@ -35,17 +35,17 @@ Configuration authority that owns the object.
 path: ObjectPath | None
 ```
 
-Qualified object path when supplied by the authority. Use `path.folder`
-and `path.partition` to navigate its administrative hierarchy.
+Qualified object path, or `None` if the authority did not supply one. `path.folder`
+and `path.partition` give its folder and its partition.
 
 ## name
 
-The object's name as stored by its configuration authority.
+Object name, as the configuration authority records it.
 
 ## partition
 
-The recorded partition of the identity.
+Partition, as the configuration authority records it.
 
 ## kind
 
-The native `ObjectKind` describing the object.
+Object kind, as an `ObjectKind`.

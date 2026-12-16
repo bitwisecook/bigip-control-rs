@@ -5,55 +5,86 @@ require "json"
 require_relative "managed"
 
 module BigIP
-  # Read-only iControl REST connection settings.
+  # Connection options for iControl REST.
+  #
+  # A driver that can write a secret has a resolver, which gets the value of a SecretToken
+  # immediately before the driver sends it:
+  #
+  #   driver = BigIP::RestDriver.new(host: host, username: user, password: password,
+  #                                  secrets: BigIP::EnvSecretResolver.new)
+  #   adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "east")
+  #   # The value is in the environment variable CHECKOUT_PROBE.
+  #   adaptor.write_secret("ltm monitor http", "/Common/probe", "password",
+  #                        BigIP::SecretToken.new("checkout-probe"))
+  #
+  # For a store such as Vault, write a class with the method +resolve+. It gets a
+  # SecretLookup. It returns the value as a String or a SecretValue, or nil if the store does
+  # not have the secret. An exception says that the store cannot answer:
+  #
+  #   class VaultSecretResolver
+  #     def initialize(client)
+  #       @client = client # a Vault::Client from the gem vault
+  #     end
+  #
+  #     def resolve(lookup)
+  #       path, field = lookup.location.split("#", 2)
+  #       mount, path = path.split("/", 2)
+  #       @client.kv(mount).read(path, lookup.version)&.data&.fetch(field.to_sym, nil)
+  #     end
+  #   end
+  #
+  # A Proc or a Method that gets the lookup is also a resolver. The driver calls the resolver
+  # one time for each token in a change. The call can block, so give it a timeout.
   class RestDriver
-    # Defaults to HTTPS with certificate verification.
-    def initialize(host:, username:, password:, port: 443, verify_tls: true, timeout: 30)
+    # The timeout is in seconds.
+    def initialize(host:, username:, password:, port: 443, verify_tls: true, timeout: 30, secrets: nil)
       @configuration = {
         kind: "rest", host: host.dup.freeze, username: username.dup.freeze, password: password.dup.freeze,
         port: port, verify_tls: verify_tls, timeout_seconds: timeout
       }.freeze
+      @secrets = secrets
     end
 
-    # Select managed tmsh reads with the same HTTPS connection settings.
+    # Returns a driver that reads through tmsh commands on the same HTTPS connection
+    # options.
     def tmsh
       TmshRestDriver.new(@configuration)
     end
 
-    # Bind managed reads over this REST connection.
+    # See Client#adaptor.
     def adaptor(client, authority:)
-      ReadAdaptor.new(client, @configuration, authority: authority)
+      ReadAdaptor.new(client, @configuration, authority: authority, secrets: @secrets)
     end
 
-    # Bind a catalogue route over the shared Rust driver.
+    # See RestClient#[].
     def route(client, template, parameters)
       RestRoute.new(client, @configuration, template, parameters)
     end
 
-    # Keep credentials out of the default object representation.
+    # Omits the credentials and the resolver.
     def inspect
       "#<#{self.class} host=#{@configuration.fetch(:host).inspect} port=#{@configuration.fetch(:port)}>"
     end
   end
 
-  # Read-only tmsh carrier configured by RestDriver#tmsh.
+  # Reads managed objects through tmsh commands on HTTPS. RestDriver#tmsh returns it.
   class TmshRestDriver
     def initialize(connection)
       @configuration = connection.merge(tmsh: true).freeze
     end
 
-    # Bind managed object reads over tmsh.
+    # See Client#adaptor.
     def adaptor(client, authority:)
       ReadAdaptor.new(client, @configuration, authority: authority)
     end
 
-    # Keep credentials out of the default object representation.
+    # Omits the credentials.
     def inspect
       "#<#{self.class} host=#{@configuration.fetch(:host).inspect} port=#{@configuration.fetch(:port)}>"
     end
   end
 
-  # Native HTTP status, repeated headers and response bytes.
+  # The native HTTP status, headers and body. A header name can occur more than one time.
   class RestResponse
     attr_reader :status, :headers, :body
 
@@ -72,14 +103,14 @@ module BigIP
               end.freeze
     end
 
-    # Parse the response body as a Ruby JSON value.
+    # Decodes the body as JSON.
     def json
       JSON.parse(body)
     end
 
-    # Return all values of a case-insensitive HTTP header name.
+    # Returns all the values of a header. The name is not case-sensitive.
     def header_values(name)
-      headers.filter_map { |key, value| value if key.casecmp?(name) }
+      headers.select { |key, _| key.casecmp?(name) }.map(&:last)
     end
   end
 
@@ -93,7 +124,7 @@ module BigIP
   end
   private_constant :RestInput
 
-  # A bound catalogue route. Positional parameters are qualified names.
+  # A catalogue route with its parameters.
   class RestRoute
     attr_reader :template, :parameters
 
@@ -104,27 +135,28 @@ module BigIP
       @parameters = parameters.map { |value| value.to_s.dup.freeze }.freeze
     end
 
-    # Describe the bound route without exposing connection credentials.
+    # Omits the credentials.
     def inspect
       "#<#{self.class} template=#{template.inspect} parameters=#{parameters.inspect}>"
     end
 
-    # Read a bound route with an optional query hash.
+    # Sends a GET request and returns a RestResponse.
     def get(query = {})
       request("GET", query)
     end
 
-    # Read HTTP response headers for a bound route.
+    # Sends a HEAD request and returns a RestResponse.
     def head(query = {})
       request("HEAD", query)
     end
 
-    # Read HTTP options for a bound route.
+    # Sends an OPTIONS request and returns a RestResponse. The Allow header gives the
+    # methods of the route.
     def options(query = {})
       request("OPTIONS", query)
     end
 
-    # Preview the encoded request target without connecting to the appliance.
+    # Returns the encoded request target. Opens no connection.
     def request_target(query = {})
       @client.rest_request_target(template, *parameters, query: query)
     end
@@ -138,14 +170,15 @@ module BigIP
     end
   end
 
-  # Read-only index of the v21 catalogue on a connected appliance.
+  # The routes of the v21 catalogue on one device.
   class RestClient
     def initialize(client, driver)
       @client = client
       @driver = driver
     end
 
-    # Bind a template with ordered path strings or ObjectPath values.
+    # Returns a RestRoute. The parameters are strings or ObjectPath values in template
+    # order. Do not escape them.
     def [](template, *parameters)
       @driver.route(@client, template, parameters)
     end

@@ -1,22 +1,16 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::{
-    ffi::{CString, c_char},
-    panic::{AssertUnwindSafe, catch_unwind},
-    slice,
-};
+use std::ffi::{CString, c_char};
 
 use bigip_control::{
     http::Response,
-    managed::{ReadConnection, ReadSession},
-    routes::{EndpointPath, InspectMethod, RouteCatalog},
+    managed::{ReadSession, RestConnection},
+    routes::{EndpointPath, InspectMethod, bind_catalogued},
 };
 
 use crate::{
-    Bytes,
-    archive::{Result, string},
-    boxed_reply,
+    ffi::{Bytes, Out, OwnedText, Result, array, reply, string, write_view},
     session::Session,
 };
 
@@ -51,178 +45,166 @@ pub struct Header {
     value: Bytes,
 }
 
-pub struct RestResponse(Response<Vec<u8>>);
-
-unsafe fn array<'a, T>(data: *const T, count: usize) -> Result<&'a [T]> {
-    if count == 0 {
-        return Ok(&[]);
+impl Header {
+    /// Lends a header to C, for as long as the name and the value exist.
+    pub fn new(name: &str, value: &[u8]) -> Self {
+        Self {
+            name: name.as_bytes().into(),
+            value: value.into(),
+        }
     }
-    if data.is_null() || count > isize::MAX as usize / size_of::<T>() {
-        return Err("invalid REST argument array".into());
-    }
-    Ok(unsafe { slice::from_raw_parts(data, count) })
 }
 
+pub struct RestResponse(Response<Vec<u8>>);
+
 /// # Safety
-/// Non-null options and its NUL-terminated strings are readable. Non-null error is writable.
+/// Each non-null string in the options must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_open_rest(
-    options: *const RestOptions,
-    error: *mut *mut c_char,
-) -> *mut Session {
+    options: Option<&RestOptions>,
+    error: Out<'_, OwnedText>,
+) -> Option<Box<Session>> {
+    // SAFETY: the caller has the same obligation.
     unsafe { open_https(options, error, false) }
 }
 
 /// # Safety
-/// Non-null options and its NUL-terminated strings are readable. Non-null error is writable.
+/// Each non-null string in the options must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_open_tmsh_rest(
-    options: *const RestOptions,
-    error: *mut *mut c_char,
-) -> *mut Session {
+    options: Option<&RestOptions>,
+    error: Out<'_, OwnedText>,
+) -> Option<Box<Session>> {
+    // SAFETY: the caller has the same obligation.
     unsafe { open_https(options, error, true) }
 }
 
+/// # Safety
+/// Each non-null string in the options must be a readable C string.
 unsafe fn open_https(
-    options: *const RestOptions,
-    error: *mut *mut c_char,
+    options: Option<&RestOptions>,
+    error: Out<'_, OwnedText>,
     tmsh: bool,
-) -> *mut Session {
-    let result = catch_unwind(|| {
-        let options = unsafe { options.as_ref() }.ok_or("missing REST options")?;
-        let host = unsafe { string(options.host) }?.to_owned();
-        let authority = host.clone();
-        let reader = ReadSession::open(ReadConnection::Rest {
-            host,
-            username: unsafe { string(options.username) }?.into(),
-            password: unsafe { string(options.password) }?.into(),
-            port: if options.port == 0 { 443 } else { options.port },
-            verify_tls: !options.insecure,
-            timeout_seconds: 30.0,
-            tmsh,
-        })?;
+) -> Option<Box<Session>> {
+    reply(error, "REST session failed", || {
+        // SAFETY: the caller has the same obligation.
+        let mut connection = unsafe { connection(options) }?;
+        connection.tmsh = tmsh;
+        let authority = connection.host.clone();
+        let reader = ReadSession::open(connection)?;
         Ok(Session { reader, authority })
-    });
-    unsafe { boxed_reply(result, "REST session failed", error) }
-}
-
-unsafe fn bind_request(request: &RestRequest) -> Result<EndpointPath> {
-    let route = RouteCatalog::v21()
-        .endpoint(unsafe { string(request.route) }?)
-        .ok_or("route is not in the v21 catalogue")?;
-    let parameters = unsafe { array(request.parameters, request.parameter_count) }?
-        .iter()
-        .map(|&value| unsafe { string(value) })
-        .collect::<Result<Vec<_>>>()?;
-    let query = unsafe { array(request.query, request.query_count) }?
-        .iter()
-        .map(|pair| {
-            Ok((unsafe { string(pair.name) }?, unsafe {
-                string(pair.value)
-            }?))
-        })
-        .collect::<Result<Vec<_>>>()?;
-    Ok(route.bind(&parameters)?.with_query(&query))
+    })
 }
 
 /// # Safety
-/// Non-null request and its counted arrays are readable. All supplied
-/// strings are NUL-terminated. Non-null error is writable.
+/// Each non-null string in the options must be a readable C string.
+pub unsafe fn connection(options: Option<&RestOptions>) -> Result<RestConnection> {
+    let options = options.ok_or("missing REST options")?;
+    // SAFETY: each string in the options is null or a readable C string.
+    let text = |field| unsafe { string(field) };
+    let mut connection = RestConnection::new(
+        text(options.host)?,
+        text(options.username)?,
+        text(options.password)?,
+    );
+    if options.port != 0 {
+        connection.port = options.port;
+    }
+    connection.verify_tls = !options.insecure;
+    Ok(connection)
+}
+
+/// # Safety
+/// The counted arrays of the request must be readable, and each non-null string
+/// in it must be a readable C string.
+unsafe fn bind_request(request: &RestRequest) -> Result<EndpointPath> {
+    const PROBLEM: &str = "invalid REST argument array";
+    // SAFETY: each string in the request is null or a readable C string.
+    let text = |field| unsafe { string(field) };
+    // SAFETY: the array has `parameter_count` values.
+    let parameters = unsafe { array(request.parameters, request.parameter_count, PROBLEM) }?
+        .iter()
+        .map(|&value| text(value))
+        .collect::<Result<Vec<_>>>()?;
+    // SAFETY: the array has `query_count` values.
+    let query = unsafe { array(request.query, request.query_count, PROBLEM) }?
+        .iter()
+        .map(|pair| Ok((text(pair.name)?, text(pair.value)?)))
+        .collect::<Result<Vec<_>>>()?;
+    Ok(bind_catalogued(text(request.route)?, &parameters)?.with_query(&query))
+}
+
+/// # Safety
+/// The counted arrays of the request must be readable, and each non-null string
+/// in it must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_rest_request_target(
-    request: *const RestRequest,
-    error: *mut *mut c_char,
-) -> *mut c_char {
-    let result = catch_unwind(|| {
-        let request = unsafe { request.as_ref() }.ok_or("missing REST request")?;
+    request: Option<&RestRequest>,
+    error: Out<'_, OwnedText>,
+) -> OwnedText {
+    let target = reply(error, "REST request binding failed", || {
+        let request = request.ok_or("missing REST request")?;
+        // SAFETY: the caller has the same obligation.
         let endpoint = unsafe { bind_request(request) }?;
-        Ok(CString::new(endpoint.as_str())?)
+        Ok(OwnedText::from(CString::new(endpoint.as_str())?))
     });
-    let target = unsafe { boxed_reply(result, "REST request binding failed", error) };
-    if target.is_null() {
-        target.cast()
-    } else {
-        unsafe { *Box::from_raw(target) }.into_raw()
-    }
+    target.map_or_default(|target| *target)
 }
 
 /// # Safety
-/// Non-null session is live. Non-null request and its counted arrays are readable.
-/// All supplied strings are NUL-terminated. Non-null error is writable.
+/// The counted arrays of the request must be readable, and each non-null string
+/// in it must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_inspect_rest(
-    session: *const Session,
-    request: *const RestRequest,
-    error: *mut *mut c_char,
-) -> *mut RestResponse {
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        let session = unsafe { session.as_ref() }.ok_or("missing managed session")?;
-        let request = unsafe { request.as_ref() }.ok_or("missing REST request")?;
+    session: Option<&Session>,
+    request: Option<&RestRequest>,
+    error: Out<'_, OwnedText>,
+) -> Option<Box<RestResponse>> {
+    reply(error, "REST inspection failed", || {
+        let session = session.ok_or("missing managed session")?;
+        let request = request.ok_or("missing REST request")?;
         let method = match request.method {
             1 => InspectMethod::Get,
             2 => InspectMethod::Head,
             3 => InspectMethod::Options,
             _ => return Err("unsupported REST inspection method".into()),
         };
+        // SAFETY: the caller has the same obligation.
         let endpoint = unsafe { bind_request(request) }?;
         Ok(RestResponse(
             session.reader.inspect_endpoint(&endpoint, method)?,
         ))
-    }));
-    unsafe { boxed_reply(result, "REST inspection failed", error) }
+    })
 }
 
-/// # Safety
-/// A non-null response is an owned handle returned by this library.
+/// Releases a response. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rest_response_free(response: *const RestResponse) {
-    if !response.is_null() {
-        drop(unsafe { Box::from_raw(response.cast_mut()) });
-    }
+pub extern "C" fn bigip_rest_response_free(_: Option<Box<RestResponse>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_rest_response_status(response: Option<&RestResponse>) -> u16 {
+    response.map_or(0, |response| response.0.status().as_u16())
 }
 
-/// # Safety
-/// A non-null response is live.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rest_response_status(response: *const RestResponse) -> u16 {
-    unsafe { response.as_ref() }.map_or(0, |reply| reply.0.status().as_u16())
+pub extern "C" fn bigip_rest_response_body(response: Option<&RestResponse>) -> Bytes {
+    response.map_or_default(|response| response.0.body().as_slice().into())
 }
 
-/// # Safety
-/// A non-null response is live. Its bytes remain borrowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rest_response_body(response: *const RestResponse) -> Bytes {
-    unsafe { response.as_ref() }
-        .map_or(&[][..], |reply| reply.0.body().as_slice())
-        .into()
+pub extern "C" fn bigip_rest_response_header_count(response: Option<&RestResponse>) -> usize {
+    response.map_or(0, |response| response.0.headers().len())
 }
 
-/// # Safety
-/// A non-null response is live.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rest_response_header_count(response: *const RestResponse) -> usize {
-    unsafe { response.as_ref() }.map_or(0, |reply| reply.0.headers().len())
-}
-
-/// # Safety
-/// A non-null response is live and a non-null header is writable.
-/// The name and value remain borrowed from the response.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rest_response_header(
-    response: *const RestResponse,
+pub extern "C" fn bigip_rest_response_header(
+    response: Option<&RestResponse>,
     index: usize,
-    header: *mut Header,
+    output: Out<'_, Header>,
 ) -> bool {
-    let (Some(response), Some(header)) = (unsafe { response.as_ref() }, unsafe { header.as_mut() })
-    else {
-        return false;
-    };
-    let Some((name, value)) = response.0.headers().iter().nth(index) else {
-        return false;
-    };
-    *header = Header {
-        name: name.as_str().as_bytes().into(),
-        value: value.as_bytes().into(),
-    };
-    true
+    let header = response.and_then(|response| response.0.headers().iter().nth(index));
+    write_view(
+        output,
+        header.map(|(name, value)| Header::new(name.as_str(), value.as_bytes())),
+    )
 }

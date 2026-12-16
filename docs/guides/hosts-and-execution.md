@@ -2,49 +2,55 @@
 
 [Stack manual](README.md) · [Language manuals](../../bindings/README.md) · [Execution contract](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-orchestration-execution.md)
 
-The native Rust stack exposes the transport, REST protocol, managed readers,
-configuration model, lifecycle, estate, application and profiler references.
-The public surface depends on the host. Use the offline protocol when
-portable clients need the same request and response shapes.
+The native Rust stack includes all the layers: the transport, the REST
+protocol, the managed readers, the configuration model, lifecycle, estate,
+application and the profiler. The public functions are different for each
+host. If portable clients must have the same request and response shapes, use
+the offline protocol.
 
 ## Host capabilities
 
-| Host | Current surface |
+| Host | Available functions |
 | --- | --- |
-| Rust | Native APIs for every layer, with fixture-backed mutation orchestration. |
+| Rust | Native APIs for every layer. The orchestration of changes uses fixtures. |
 | `bigip-control-bridge` | Native read commands, offline estate and application plans, saved trace replay, bytecode disassembly, and the `binding` JSON entry point. |
-| Python | Versioned offline operations, typed archive and SCF graphs, and in-process fixture-based blue/green and canary execution. |
-| Go, C, C++, Tcl, Ruby, Java, JavaScript and TypeScript | Clients for the versioned offline operations through the local `bigip-control-bridge` process. Each manual describes result ownership and host diagnostics. |
-| Browser WebAssembly | Versioned offline operations in memory through the generated module. The host provides files or captured data. |
-| VS Code | Read-only profiler views and CLI integration for configured BIG-IP access. Source linking and edited-range indications refer to the captured revision. |
-| CLI query and report | Analyse supplied configuration or report data using the shared model. Live collection and offline archive reading have distinct roles. |
+| Python | Versioned offline operations, typed archive and SCF graphs, and blue/green and canary execution with fixtures in the same process. |
+| Go, C, C++, Tcl, Ruby, Java, JavaScript and TypeScript | Clients for the versioned offline operations through the local `bigip-control-bridge` process. Each manual describes the ownership of results and the host diagnostics. |
+| Browser WebAssembly | Versioned offline operations in memory through the generated module. The host supplies files or captured data. |
+| VS Code | Read-only profiler views and CLI integration for configured BIG-IP access. Source links and the marks on edited ranges refer to the captured revision. |
+| CLI query and report | Analysis of supplied configuration or report data with the shared model. Live collection and offline archive reads have different roles. |
 
-The [wire protocol](../../bindings/protocol/docs/README.md) defines monitor policy,
-estate preview, application plan, profile replay and disassembly. Native
-device, graph and worker APIs use typed handles where available. Consult
-the host's object references before copying an example intended for a
-different binding.
+The [wire protocol](../../bindings/protocol/docs/README.md) defines monitor
+policy, estate preview, application plan, profile replay and disassembly.
+Native device, graph and worker APIs use typed handles where they are
+available. Before you copy an example for a different binding, read the object
+references of your host.
 
-## Run in process or provide a worker adapter
+## Run in process or supply a worker adaptor
 
-The supplied Rust router invokes in-process workers by authority. The
-application chooses stage and gate decisions. The coordinator owns the
-plan and checked transitions, while the worker owns the writer and scoped
-appliance exchange. The host owns credentials, persistence configuration,
-telemetry inputs and any external queue. The integration contract describes
-how a caller can carry worker requests, persist checkpoints, and retain
-attempt identity through retry and restart. Distributed queue and storage
-implementations are caller extensions. A queue acknowledgement is separate
-from an appliance readback or a verified stage.
+The supplied Rust router calls workers in the same process, by authority. Each
+part has its own responsibility:
 
-An operator or host can read the error at the layer where the failure
-originated and keep its meaning as it travels upward.
+- The application selects the stage and the gate decisions.
+- The coordinator owns the plan and the checked transitions.
+- The worker owns the writer and the scoped exchange with the device.
+- The host owns the credentials, the persistence configuration, the telemetry
+  inputs and any external queue.
 
-| Failure | Diagnostics to retain |
+The integration contract tells a caller how to carry worker requests and store
+checkpoints. It also tells the caller how to keep the attempt identity through
+a retry and a restart. Distributed queues and stores are extensions that the
+caller supplies. An acknowledgement from a queue is not a readback from a
+device or a verified stage.
+
+An operator or host can read the error at the layer where the failure started.
+The error keeps its meaning as it goes to the higher layers.
+
+| Failure | Diagnostics to keep |
 | --- | --- |
 | Transport or protocol | Origin, delivery, operation class and sanitised native diagnostic. |
 | Managed object read | Writer, authority, device identity, qualified path, requested projection and coverage. |
-| Checked write or compensation | Exact baseline, forward and inverse, attempt and transaction identity, outcome and readback. |
-| Estate or application | Plan and stage revision, before/after weights, original failure, pending IDs and protected dependencies. |
+| Checked write or compensation | Exact initial state, forward and inverse, attempt and transaction identity, outcome and readback. |
+| Estate or application | Plan and stage revision, weights before and after, original failure, pending objects with their reasons, and protected dependencies. |
 
-[Native Rust and Python usage examples](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rust-python-examples.md) · [Binding design and proposed interfaces](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-binding-operations.md)
+[Native Rust and Python usage examples](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rust-python-examples.md) · [Binding design](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-binding-operations.md)

@@ -46,15 +46,16 @@ for language in "$@"; do
             "$scratch/client" "${requests[@]}"
             ;;
         go)
-            (cd bindings/go && BIGIP_TEST_BRIDGE="$(command -v bigip-control-bridge)" go test ./... >&2)
+            ln -sf "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" "$scratch/libbigip-control.a"
+            (cd bindings/go && CGO_LDFLAGS="-L$scratch" BIGIP_TEST_BRIDGE="$(command -v bigip-control-bridge)" go test ./... >&2)
             (cd bindings/go/examples && go run . "${requests[@]}")
             ;;
         java)
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
             python3 tools/java_wrapper.py "$scratch/java" "$scratch/jni" "$library"
             javac --release 17 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
-                bindings/java/test/EstateTest.java bindings/java/test/RolloutTest.java bindings/java/test/EndpointTest.java bindings/java/test/ArchiveTest.java bindings/java/test/TmshTest.java bindings/java/test/RestTest.java bindings/java/test/RestCatalogueFixture.java bindings/java/test/RestCatalogueHttps.java \
-                bindings/java/examples/BigipLayers.java bindings/java/examples/BigipEndpoint.java bindings/java/examples/BigipArchive.java bindings/java/examples/BigipTmsh.java bindings/java/examples/BigipRest.java bindings/java/examples/BigipRestTarget.java bindings/java/examples/BigipRuleTiming.java bindings/java/examples/BigipSampleTiming.java bindings/java/examples/BigipSampleConnections.java bindings/java/examples/BigipPoolMembers.java bindings/java/examples/BigipMonitorTiming.java bindings/java/examples/BigipVirtualConfiguration.java bindings/java/examples/BigipInspectRest.java bindings/java/examples/BigipRollout.java bindings/java/examples/BigipEstate.java bindings/java/examples/BigipEstateReaders.java
+                bindings/java/test/EstateTest.java bindings/java/test/RolloutTest.java bindings/java/test/EndpointTest.java bindings/java/test/ArchiveTest.java bindings/java/test/TmshTest.java bindings/java/test/RestTest.java bindings/java/test/RestCatalogueFixture.java bindings/java/test/RestCatalogueHttps.java bindings/java/test/DeclaredTest.java bindings/java/test/SecretsTest.java bindings/java/test/DriverTest.java \
+                bindings/java/examples/BigipLayers.java bindings/java/examples/BigipEndpoint.java bindings/java/examples/BigipArchive.java bindings/java/examples/BigipTmsh.java bindings/java/examples/BigipRest.java bindings/java/examples/BigipRestTarget.java bindings/java/examples/BigipRuleTiming.java bindings/java/examples/BigipSampleTiming.java bindings/java/examples/BigipSampleConnections.java bindings/java/examples/BigipDeclared.java bindings/java/examples/BigipSecrets.java bindings/java/examples/BigipWriteSecret.java bindings/java/examples/BigipDriver.java bindings/java/examples/BigipPoolMembers.java bindings/java/examples/BigipMonitorTiming.java bindings/java/examples/BigipVirtualConfiguration.java bindings/java/examples/BigipInspectRest.java bindings/java/examples/BigipRollout.java bindings/java/examples/BigipEstate.java bindings/java/examples/BigipEstateReaders.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
@@ -90,6 +91,20 @@ for language in "$@"; do
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipSampleTiming >&2
             python3 bindings/tests/test_connection_sample.py --check-codes -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipSampleConnections >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                DeclaredTest >&2
+            python3 bindings/tests/test_declared.py --check-codes -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipDeclared >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                SecretsTest fixtures/estate/checkout-rehearsal.json >&2
+            python3 bindings/tests/test_secrets.py -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipSecrets >&2
+            python3 bindings/tests/test_write_secret.py -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipWriteSecret >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                DriverTest >&2
+            python3 bindings/tests/test_driver.py -- java --enable-native-access=ALL-UNNAMED \
+                -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipDriver >&2
             python3 bindings/tests/test_rest_pool_members.py --configuration -- java --enable-native-access=ALL-UNNAMED \
                 -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipPoolMembers >&2
             python3 bindings/tests/test_rest_monitor_timing.py --full-width -- java --enable-native-access=ALL-UNNAMED \

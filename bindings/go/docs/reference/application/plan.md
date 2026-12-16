@@ -8,9 +8,10 @@
 func (client Client) PlanApplication(ctx context.Context, release Release) (ApplicationPlan, error)
 ```
 
-Pass a [Release](release.md) whose ingress maps refer to the topology.
-The plan contains the revision names and ordered stages, including
-before/after allocations and estate steps.
+The ingress map of the [Release](release.md) must refer to objects in the
+topology. The plan contains the names of the revisions and the stages in order.
+Each stage has the traffic allocations before and after it, and its estate
+steps.
 
 <!-- example: source bindings/go/examples/estate/main.go -->
 

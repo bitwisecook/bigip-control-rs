@@ -6,16 +6,16 @@
 
 | Type | Contract |
 | --- | --- |
-| `ObjectKind` | Union of the supported managed object kind names. |
-| `JsonValue` | JSON scalar, array or object. Use it for kind-specific properties. |
-| `Authority` | Configuration kind, writer and member IDs. |
-| `EstateObject` | Object ID, desired kind-specific properties, prerequisite IDs and optional borrowed flag. |
-| `Site` | Site name, listener and DNS member. |
+| `ObjectKind` | Union of the managed object kinds that the planner knows. |
+| `JsonValue` | JSON scalar, array or object. Use it for properties that are different for each kind. |
+| `Authority` | Authority kind, writer and member IDs. |
+| `EstateObject` | Object ID, desired properties, IDs of the objects that it depends on, and optional borrowed flag. |
+| `ServingPath` | Site name, listener and DNS member. |
 | `Manifest` | Application, revision, authorities, sites, publication object and desired objects. |
-| `Observation` | Discriminated by `state`. Present values include the revision, value, restoration status and optional owner. Versioned absence includes a revision. |
-| `EstateInput` | Manifest and optional observed object/observation pairs. |
+| `Observation` | `state` selects the type. A present object has a revision, a value, a restorable flag and an optional owner. A versioned absence has a revision. |
+| `EstateInput` | Manifest and optional pairs of object ID and observation. |
 | `Ingress` | Listener ID and blue and green target IDs. |
-| `Rollout` | Blue/green or a canary sequence. Canary weights are green basis points per ingress. |
+| `Rollout` | Blue/green or canary stages. A canary weight is the green basis points for one ingress. |
 | `Release` | Topology, blue and green revisions, ingress map and rollout strategy. |
 
 [Estate preview](../../../protocol/docs/estate-preview.md) · [Application plan](../../../protocol/docs/application-plan.md)
@@ -25,10 +25,10 @@
 | Type | Contract |
 | --- | --- |
 | `Counter` | Exact decimal text for a 64-bit counter. |
-| `Occurrence` | Frame kind, subject, parent, log line bounds, raw ordering times, flow ID and TMM. |
-| `BytecodeRecord` | Captured code and source in hexadecimal, command-map offsets, command count and optional literal slots. Encode the record as a JSON string when invoking disassembly. |
+| `Occurrence` | Frame kind, subject, parent, log line bounds, raw times that show the order, flow ID and TMM. |
+| `BytecodeRecord` | Captured code and source in hexadecimal, command-map offsets, command count and optional literal slots. For disassembly, pass the record as JSON text. |
 | `SourceRange` | Start and end byte offsets and line bounds in the handler source. |
-| `Instruction` | Opcode, mnemonic, typed operands, optional control-flow targets and optional source mapping. |
+| `Instruction` | Opcode, mnemonic, typed operands, optional branch targets and optional source range. |
 | `Disassembly` | BIG-IP build, handler source and digest, literal slots, instructions, and the control-flow graph. |
 
 ```typescript

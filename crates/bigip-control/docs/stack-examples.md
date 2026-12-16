@@ -7,8 +7,8 @@
 [Transport](../../../docs/guides/transport.md)
 
 Set `BIGIP_HOST` to the management host and `BIGIP_TOKEN` to a valid
-authentication token. Run each program as a Cargo example with access to
-the `bigip-control` crate.
+authentication token. To run one of these programs, add it to a Cargo package
+that depends on `bigip-control`.
 
 ```rust
 use std::env;
@@ -31,7 +31,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 [iControl REST protocol](../../../docs/guides/rest-protocol.md)
 
-Set `BIGIP_HOST`, `BIGIP_TOKEN` and `BIGIP_POOL` (the fully qualified pool path).
+Set `BIGIP_HOST`, `BIGIP_TOKEN` and `BIGIP_POOL`. `BIGIP_POOL` is the full path of
+the pool.
 
 ```rust
 use std::env;
@@ -39,7 +40,7 @@ use bigip_control::{
     api::Api,
     appliance::Appliance,
     managed::ReadShape,
-    routes::RouteCatalog,
+    routes::RouteCatalogue,
     transport::{Authentication, Client, Options},
 };
 
@@ -49,7 +50,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let name = env::var("BIGIP_POOL")?;
     let api = Api::new(Client::new(&host, Authentication::Token(&token), &Options::default())?);
     let appliance = Appliance::connect(api)?;
-    let endpoint = RouteCatalog::v21()
+    let endpoint = RouteCatalogue::v21()
         .endpoint("/mgmt/tm/ltm/pool/{resource-id}")
         .ok_or("pool route missing from catalogue")?
         .bind(&[&name])?;
@@ -63,8 +64,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-To read a projected virtual directly, set `BIGIP_HOST`, `BIGIP_TOKEN`
-and `BIGIP_VIRTUAL` (the fully qualified virtual path).
+This program reads only some fields of a virtual server. Set `BIGIP_HOST`,
+`BIGIP_TOKEN` and `BIGIP_VIRTUAL`. `BIGIP_VIRTUAL` is the full path of the virtual
+server.
 
 ```rust
 use std::env;
@@ -99,6 +101,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ## Checked object lifecycle
 
 [Checked object lifecycle](../../../docs/guides/object-lifecycle.md)
+
+A checked change depends on an earlier observation. This program gets its
+operation, the inverse and the fence. It does not connect to a device.
 
 ```rust
 use serde_json::json;

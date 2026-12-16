@@ -5,15 +5,19 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
-use bigip_model::lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult};
+use bigip_model::{
+    Report,
+    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
+};
 
-use super::{Authority, Backend};
+use super::{Authority, Backend, BackendError};
 
 #[derive(Clone, Debug)]
 pub struct RetirementObject {
     pub observation: Observation,
     pub references: BTreeSet<ObjectId>,
-    /// Unix time at which rollback retention and traffic drain have ended.
+    /// The Unix time at which rollback retention ends and the traffic drain is
+    /// complete. Without a time, the object is not eligible.
     pub eligible_after: Option<u64>,
 }
 
@@ -31,55 +35,53 @@ pub struct RetirementCandidate {
     pub expected: Observation,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SweepResult {
     AlreadyAbsent,
     Removed,
-    Refused,
+    Refused { reason: String },
     Uncertain,
 }
 
-pub struct Retirement;
+fn refused(reason: impl Into<String>) -> SweepResult {
+    SweepResult::Refused {
+        reason: reason.into(),
+    }
+}
 
-impl Retirement {
-    /// Find eligible unreferenced dependents. Refresh the inventory after
-    /// each deletion before considering its dependencies.
+impl RetirementInventory {
+    /// Returns the eligible objects that nothing refers to.
+    ///
+    /// The result is empty if the inventory is not complete. A deletion can
+    /// release the dependencies of the object, so read the inventory again
+    /// after each one.
     #[must_use]
-    pub fn preview(
-        inventory: &RetirementInventory,
-        owner: &str,
-        now: u64,
-    ) -> Vec<RetirementCandidate> {
+    pub fn candidates(&self, owner: &str, now: u64) -> Vec<RetirementCandidate> {
+        let is_present = |id: &ObjectId| {
+            self.objects
+                .get(id)
+                .is_some_and(|target| matches!(target.observation, Observation::Present { .. }))
+        };
         if owner.is_empty()
-            || !inventory.complete
-            || inventory.objects.values().any(|object| {
-                !object.observation.usable()
-                    || object.references.iter().any(|id| {
-                        !inventory.objects.get(id).is_some_and(|target| {
-                            matches!(target.observation, Observation::Present { .. })
-                        })
-                    })
+            || !self.complete
+            || self.objects.values().any(|object| {
+                !object.observation.is_usable() || !object.references.iter().all(is_present)
             })
-            || inventory
-                .roots
-                .iter()
-                .any(|id| !inventory.objects.contains_key(id))
+            || self.roots.iter().any(|id| !self.objects.contains_key(id))
         {
             return Vec::new();
         }
-        let referenced: BTreeSet<_> = inventory
+        let referenced: BTreeSet<_> = self
             .objects
             .values()
-            .flat_map(|object| object.references.iter())
-            .chain(&inventory.roots)
+            .flat_map(|object| &object.references)
+            .chain(&self.roots)
             .collect();
-        inventory
-            .objects
+        self.objects
             .iter()
             .filter(|&(id, object)| {
-                object.observation.owned_by(owner)
-                    && object.observation.usable()
+                object.observation.is_owned_by(owner)
                     && object
                         .eligible_after
                         .is_some_and(|deadline| deadline <= now)
@@ -92,54 +94,62 @@ impl Retirement {
             })
             .collect()
     }
+}
 
-    /// Check a candidate against a freshly collected, authority-wide view
-    /// and submit once after persisting the intent. Reconcile an earlier
-    /// intent separately by checking for verified absence.
+impl RetirementCandidate {
+    /// Deletes this object, if a new inventory of the full authority still
+    /// agrees with it.
+    ///
+    /// `persist_intent` must save the candidate before the deletion starts.
+    /// This submits the deletion one time. To resolve an earlier intent, read
+    /// the object separately and make sure that it is absent.
     ///
     /// # Errors
-    /// Returns an error when intent cannot be persisted.
-    pub fn sweep_one(
-        candidate: &RetirementCandidate,
+    /// Returns an error if the intent cannot be saved.
+    pub fn sweep(
+        &self,
         current: &RetirementInventory,
         now: u64,
         authority: &Authority,
         backend: &mut impl Backend,
-        persist_intent: impl FnOnce(&RetirementCandidate) -> Result<(), String>,
-    ) -> Result<SweepResult, String> {
-        let object = &candidate.object;
-        match backend.observe(authority, object) {
-            Ok(observed) if observed.is_absent() && observed.usable() => {
+        persist_intent: impl FnOnce(&Self) -> Result<(), BackendError>,
+    ) -> Result<SweepResult, BackendError> {
+        match backend.observe(authority, &self.object) {
+            Ok(observed) if observed.is_absent() && observed.is_usable() => {
                 return Ok(SweepResult::AlreadyAbsent);
             }
-            Ok(observed) if observed == candidate.expected => {}
-            _ => return Ok(SweepResult::Refused),
+            Ok(observed) if observed == self.expected => {}
+            Ok(_) => return Ok(refused("the object changed since the inventory")),
+            Err(error) => return Ok(refused(Report::new(&*error).to_string())),
         }
-        if !Self::preview(current, &candidate.owner, now).contains(candidate) {
-            return Ok(SweepResult::Refused);
+        if !current.candidates(&self.owner, now).contains(self) {
+            return Ok(refused(
+                "the object is not a candidate in the new inventory",
+            ));
         }
         let change = CheckedChange {
-            object,
-            expected: &candidate.expected,
-            owner: &candidate.owner,
+            object: &self.object,
+            expected: &self.expected,
+            owner: &self.owner,
             change: Change::Delete,
         };
-        if change.cooperative_fence().is_err() || backend.qualify(authority, change).is_err() {
-            return Ok(SweepResult::Refused);
+        if let Err(error) = change.cooperative_fence() {
+            return Ok(refused(Report::new(&error).to_string()));
         }
-        persist_intent(candidate)?;
-        if matches!(backend.write(authority, change), WriteResult::Refused(_)) {
-            return Ok(SweepResult::Refused);
+        if let Err(error) = backend.qualify(authority, change) {
+            return Ok(refused(Report::new(&*error).to_string()));
         }
-        Ok(
-            if backend
-                .observe(authority, object)
-                .is_ok_and(|observed| observed.is_absent() && observed.usable())
-            {
-                SweepResult::Removed
-            } else {
-                SweepResult::Uncertain
-            },
-        )
+        persist_intent(self)?;
+        if let WriteResult::Refused(reason) = backend.write(authority, change) {
+            return Ok(refused(reason));
+        }
+        let removed = backend
+            .observe(authority, &self.object)
+            .is_ok_and(|observed| observed.is_absent() && observed.is_usable());
+        Ok(if removed {
+            SweepResult::Removed
+        } else {
+            SweepResult::Uncertain
+        })
     }
 }

@@ -1,30 +1,40 @@
-# BIG-IP control workspace design
+# Design of the BIG-IP control workspace
 
-**Proposed design · December 2026** · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
+This page is the entry to the design. The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-A platform team can embed the planner, run a deployment in one process, or route work to separate workers near each BIG-IP. All three use the same desired objects, stage rules and verification criteria. The host chooses how to wake up the orchestrator, persist progress, deliver work and obtain credentials.
+[Public API](api/README.md) · [Object model](object-model.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Estate definition](estate-definition.md) · [Secrets](secrets.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
 
-This proposal describes a target Cargo workspace. The [folders](#target-directories-and-dependency-direction) and the first packages are in place. The [next section](#where-todays-code-goes) lists what each still has to change. Nothing depends on the earlier layout, so there are no compatibility layers. Current native access supports managed reads. Checked mutation and release execution use fixtures. Moving source files grants no additional device capabilities. Live provisioning requires a separately qualified backend for each operation and its inverse.
+A platform team can use the project in three ways:
 
-See the [public API design](api/README.md) for shared records, signatures and examples. Start with the [appliance adaptor](api/adapter.md) for direct access.
+- Put the planner into its own program.
+- Run a deployment in one process.
+- Send work to workers that are near each BIG-IP.
 
-## Choosing an integration point
+All three use the same desired objects, stage rules and verification criteria. The host selects how to start the orchestrator, keep progress, send work and get credentials.
+
+The managed drivers read BIG-IP configuration. Checked changes and releases run against fixtures. A live change is possible only through a backend that is qualified for that operation and for its inverse.
+
+The [public API design](api/README.md) gives the shared records, signatures and examples. For direct access to one device, start with the [appliance adaptor](api/adapter.md).
+
+## Integration points
+
+Select the smallest extension that does the work.
 
 | What the operator wants to change | Smallest extension |
 |---|---|
-| Which BIG-IP modules an application uses, or a house-style building block | [Application document or composite kind](application-schema.md) |
+| The BIG-IP modules that an application uses, or a local building block | [Application document or composite kind](application-schema.md) |
 | Object names, folders, labels, ownership or existing objects | [Naming and ownership policy](naming.md) |
-| Device roles, peer programming, placement, environments or phase ordering | [Inventory and policy bundle](planning.md#configuration-axes) |
+| Device roles, peer programming, placement, environments or the sequence of phases | [Inventory and policy bundle](planning.md#configuration-axes) |
 | The contents of a policy, iRule or data group | [Structured content, code and tables](policy-content.md) |
 | A new module, resource kind, profile type or policy language | [Module pack](application-schema.md#module-packs) |
 | What a wrapper can read or link to | [Object model](object-model.md), [shared catalogue](shared-catalogue.md) and [native types](native-types.md) |
-| Support for a new BIG-IP version | [Pack update](application-schema.md#following-big-ip-as-it-changes) |
-| A placement algorithm, or how traffic shifts | [Expression, process or Rust extension](planning.md#writing-an-extension) |
+| Support for a new BIG-IP version | [Pack update](application-schema.md#how-packs-follow-big-ip-changes) |
+| A placement algorithm, or how traffic moves | [Expression, process or Rust extension](planning.md#how-to-write-an-extension) |
 | Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |
-| A protocol, command carrier, or a particular device's access method | [Driver or transport registration](#registration-and-capability-selection) |
+| A protocol, a command carrier or the access method of one device | [Driver or transport registration](#registration-and-capability-selection) |
 | Periodic, offline or event-driven compliance | [Independent audit](api/audit.md) with optional repair proposals |
-| Supplied secrets, access policies, structured logging, OpenTelemetry or history | [Per-instance host providers](api/operations.md) |
-| Local execution, queue or database | [Execution adapter](execution-contracts.md#adapter-implementation-guide) |
+| Supplied secrets, access policies, structured logging, OpenTelemetry or history | [Host providers for each instance](api/operations.md) |
+| Local execution, queue or database | [Execution adaptor](execution-contracts.md#how-to-write-an-adaptor) |
 | Separate orchestrator and site agents, with Kafka, RabbitMQ, Resque or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
 | Kubernetes, OpenTofu, Terraform, Ansible or a portal | [External host](reconciliation.md#external-controller-integration) |
 
@@ -49,33 +59,43 @@ flowchart TD
   M --> A["Archive driver"]
   M --> T["tmsh driver"]
   M --> I["iControl REST driver"]
-  T -->|"SSH adapter"| X["SSH transport"]
-  T -->|"typed REST adapter"| I
+  T -->|"SSH adaptor"| X["SSH transport"]
+  T -->|"typed REST adaptor"| I
   I --> Y["HTTPS transport"]
 ```
 
-Arrows show calls and data flow. The host can use the supplied runner to handle the store and relay. [Direct and polling workers](api/runtime.md#deliver-work-in-either-direction) can bypass the relay. The diagram shows one worker, which can run in the caller's process. An external controller owns its resource watches, reconciliation queue and status updates. Its scheduling queue and the optional device work queue have independent lifetimes.
+The arrows show calls and data flow.
+
+- The supplied runner can operate the store and the relay for the host.
+- [Direct workers and workers that poll](api/runtime.md#work-delivery-in-either-direction) do not use the relay.
+- The diagram shows one worker. That worker can run in the process of the caller.
+- An external controller owns its resource watches, its reconciliation queue and its status updates. Its scheduling queue and the optional queue for device work are independent.
 
 | Deployment | State | Work delivery | Process boundary |
 |---|---|---|---|
 | Offline plan or preview | Input documents and supplied observations | None | Browser, CLI or binding |
-| Independent audit | Supplied expectations and observations, optional history | Direct, pushed or fetched records | Collector, comparator and compliance consumers can scale separately |
+| Independent audit | Supplied expectations and observations, optional history | Direct, pushed or fetched records | Collector, comparator and compliance consumers scale separately |
 | Fixture rehearsal | In-memory store | Direct | One process, disposable state |
-| Restartable local service | Encrypted local store on a supported filesystem | Direct | One writer process with restart recovery |
-| Replicated controller | Shared store with conditional commits and authority claims | Direct or customer dispatcher | Multiple reconcilers, bounded worker concurrency |
-| Distributed estate | Shared store accessed through narrow worker and relay interfaces | Customer queue | Separate worker pools by authority or network zone |
+| Local service that can restart | Encrypted local store on a supported file system | Direct | One writer process that recovers after a restart |
+| Replicated controller | Shared store with conditional commits and authority claims | Direct or customer dispatcher | Many reconcilers, a limit on concurrent workers |
+| Distributed estate | Shared store, which workers and relays reach through narrow interfaces | Customer queue | Separate worker pools for each authority or network zone |
 
-A host can change one column at a time subject to the store's coordination guarantees. Switching delivery requires draining or invalidating old deliveries against the same work ledger. Moving stores requires a single cutover with the old writers stopped, all outstanding claims and identities preserved, and a verified import before resuming.
+A host can change one column at a time if the coordination guarantees of the store are sufficient.
 
-## Target directories and dependency direction
+- To change the delivery method, first drain or invalidate the old deliveries in the same work ledger.
+- To move to a different store, do one cutover. Stop the old writers, keep all open claims and identities, and make sure that the import is correct. Then start again.
+
+## Directories and dependency direction
 
 ```text
 crates/
   bigip-model/          field meanings and the safe order of steps
   bigip-device/         REST, SSH, tmsh and archive drivers
   bigip-profiler/       timing and connection samples
+  bigip-estate/         devices, traffic, placement and rules
   bigip-orchestrator/   estate and application planning
   bigip-journal/        encrypted local store
+  bigip-secrets/        resolvers that get the values of secrets
   bigip-control/        the one package that Rust users import
 bindings/
   protocol/             requests and replies shared by the wrappers
@@ -87,41 +107,44 @@ docs/                   guides and design
 tools/                  packaging and manual builders
 ```
 
-Each package under `crates/` has the name of its folder. Rust users import `bigip_control`, which re-exports the others. Each language folder holds that wrapper's source, tests, examples and manual. Files that more than one language uses go in `fixtures/` or `bindings/tests/`.
+Each package in `crates/` has the name of its folder. Rust users import `bigip_control`, which exports the other packages again. Each language folder holds the source, tests, examples and manual of one wrapper. Files that more than one language uses are in `fixtures/` or `bindings/tests/`.
 
-The object model, configuration parser and archive reader are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives), `bigip-conf-tree` and `bigip-archive`. This repository needs no other sibling checkout.
+The object model, the configuration parser and the archive reader are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives), `bigip-conf-tree` and `bigip-archive`. No other repository is necessary.
 
-Create a package only for a heavy dependency, a portability boundary or an interface that others implement. Use modules and features for everything else.
+A package exists only for one of these reasons: it isolates a large dependency, it is a portability boundary, or other people implement its interface. Modules and features are sufficient for everything else.
 
 | Package | Owns | Depends on |
 |---|---|---|
-| `bigip-model` | Re-exports the [object model](object-model.md) from `bigip-object`. Shared validation of single-authority change invariants, logical IDs, native keys, labels, application document, module pack interface, observations, checked forward and inverse changes, the [order of steps](object-model.md#the-order-of-steps) within one authority, fences, plan and work records | `bigip-object` |
-| `bigip-adapter` | Public `Appliance`, driver binding interfaces, registry and optional checked worker backend. No concrete driver dependency. | model, optional execution |
-| `bigip-packs` | LTM, GTM, APM, AFM, Advanced WAF and PEM packs, plus the generic catalogue pack. Each is a feature. A `worker` feature adds the matching device adapters. An `irule-analysis` feature adds the Tcl code analyser. | model, optional adapter and device |
-| `bigip-audit` | Read-only scheduling, partitioning, comparison, aggregation, drift policy and compliance interfaces. Uses shared observation and projection records. | model |
-| `bigip-orchestrator` | Schema expansion, naming, ownership, estate and release planning, remediation planning, bounded decision function and runner | model, execution |
-| `bigip-execution` | Checked single-authority executor, store, dispatch, worker and deployer interfaces, wire protocol, worker entry point, in-memory store, direct dispatcher, fixture backend and conformance suite | model |
-| `bigip-device` | tmsh and iControl REST drivers, the archive driver over `bigip-archive`, HTTPS and SSH transports, sessions and route catalogue, each behind a feature | model, optional profiler |
-| `bigip-journal` | Unix encrypted store and atomic claims | execution |
-| `bigip-profiler` | Timing and connection samples, statistics decoding, replay, disassembly and attribution | model |
-| `bigip-control` | Public re-exports, feature bundles, examples and cross-package tests | Selected packages above |
-| `bindings/protocol` | Language-neutral requests and replies, used by the bridge and by every wrapper that runs in-process | `bigip-control` |
+| `bigip-model` | The [object model](object-model.md) from `bigip-object`, which it exports again. The rules for a change to one authority, logical IDs, native keys, labels, the application document and the interface for module packs. Observations, checked forward and inverse changes, the [order of steps](object-model.md#the-order-of-steps) in one authority, fences, and the records for plans and work. | `bigip-object` |
+| `bigip-adapter` | The public `Appliance`, the interfaces that bind a driver, the registry and the optional checked worker backend. It does not depend on a specific driver. | model, optional execution |
+| `bigip-packs` | The LTM, GTM, APM, AFM, Advanced WAF and PEM packs, and the generic catalogue pack. Each pack is a feature. The `worker` feature adds the device adaptors. The `irule-analysis` feature adds the analyser for Tcl code. | model, optional adaptor and device |
+| `bigip-audit` | Read-only interfaces to schedule, partition, compare and aggregate, and for drift policy and compliance. It uses the shared records for observations and projections. | model |
+| `bigip-estate` | The [estate definition](estate-definition.md): its items, the snapshot, placement, publication, trace, rules and the Tcl text. It starts no connection and has no other package of the project below it, so a report can use it alone. | none |
+| `bigip-orchestrator` | Schema expansion, naming, ownership, the planners for estates, releases and remediation, the bounded decision function and the runner | model, estate, execution |
+| `bigip-execution` | The checked executor for one authority. The interfaces for the store, dispatcher, worker and deployer. The wire protocol, the entry point for workers, the in-memory store, the direct dispatcher, the fixture backend and the conformance suite. | model |
+| `bigip-device` | The tmsh and iControl REST drivers, the archive driver on `bigip-archive`, the HTTPS and SSH transports, sessions and the route catalogue. Each is a feature. | model, optional profiler |
+| `bigip-journal` | The encrypted store and atomic claims, on Unix | execution |
+| `bigip-secrets` | The [value of a secret](secrets.md#types), and the resolvers that get it for a driver. It is separate so that the packages that plan cannot hold a value. | model |
+| `bigip-profiler` | Timing and connection samples, statistics decoders, replay, disassembly and attribution | model |
+| `bigip-control` | Public exports, sets of features, and examples | The packages above that the user selects |
+| `bindings/protocol` | Requests and replies that do not depend on a language. The bridge and each in-process wrapper use them. | `bigip-control` |
 
-Four packages in this table, `bigip-packs`, `bigip-adapter`, `bigip-execution` and `bigip-audit`, do not exist yet. Add each one with its first code. Until then:
+The repository contains the packages in the directory list. It does not contain `bigip-packs`, `bigip-adapter`, `bigip-execution` and `bigip-audit`, so these rules apply to it:
 
-- `bigip-orchestrator` also holds the transaction, the journal interface and the fixture backend that will move to `bigip-execution`. `bigip-journal` therefore depends on `bigip-orchestrator`.
-- `bigip-device` always includes `bigip-profiler`, and `bigip-control` always includes every package. SSH is the only optional feature. Add the others with the packs.
-- `bigip-orchestrator` uses three value types from `bigip-conf-tree`, which brings in the Tcl compiler. Those types move to `bigip-object`.
+- `bigip-orchestrator` holds the transaction, the journal interface and the fixture backend. Thus `bigip-journal` depends on `bigip-orchestrator`.
+- `bigip-device` always includes `bigip-profiler`, and `bigip-control` always includes every package. SSH is the only optional feature.
+- `bigip-orchestrator` uses three value types from `bigip-conf-tree`, which depends on the Tcl compiler.
 
-`catalogue/` holds the public pack data. The catalogue compiler, which can also read [private packs](shared-catalogue.md#public-and-private-packs), and the generators for JSON Schema, Rust, wrappers and reference pages are build tools. They are not a runtime dependency.
+`catalogue/` holds the public data of the packs. The catalogue compiler can also read [private packs](shared-catalogue.md#public-and-private-packs). The compiler and the generators for JSON Schema, Rust, wrappers and reference pages are build tools. They are not dependencies at run time.
 
-The diagram leaves out the `bigip-` prefix.
+The diagram does not show the `bigip-` prefix.
 
 ```mermaid
 flowchart BT
   audit --> model
   execution --> model
   orchestrator --> model
+  orchestrator --> estate
   orchestrator --> execution
   profiler --> model
   device --> model
@@ -132,110 +155,125 @@ flowchart BT
   packs -. worker .-> device
   packs -. worker .-> adapter
   journal --> execution
+  agent --> model
   control -.-> orchestrator
   control -.-> adapter
   control -.-> audit
   control --> packs
   control -.-> device
   control -.-> journal
+  control -.-> agent
   protocol["bindings/protocol"] --> control
 ```
 
-Dotted arrows are optional features. The catalogue's compiled output ships inside `bigip-packs`, where `describe` reads it. The orchestrator takes packs from a registry and has no dependency on `bigip-packs`, so the supplied packs and a customer's use one interface. A planning host can omit every transport, the Tcl compiler, the journal engine and the bindings. A remote device worker depends on `bigip-execution`, `bigip-adapter`, its drivers and the packs it serves. An appliance-only build omits `bigip-orchestrator`, `bigip-execution` and `bigip-journal`.
+The dotted arrows are optional features.
 
-Execution uses a protocol-independent worker outcome. The optional worker backend in `bigip-adapter` maps normalised operations and classified diagnostics into that outcome.
+- The compiled output of the catalogue is in `bigip-packs`, and `describe` reads it there.
+- The orchestrator gets packs from a registry and does not depend on `bigip-packs`. Thus the supplied packs and the packs of a customer use one interface.
+- A host that only plans can omit every transport, the Tcl compiler, the journal engine and the bindings.
+- A remote device worker depends on `bigip-execution`, `bigip-adapter`, its drivers and its packs.
+- A build for one appliance omits `bigip-orchestrator`, `bigip-execution` and `bigip-journal`.
 
-### Where today's code goes
+The outcome of a worker does not depend on a protocol. The optional worker backend in `bigip-adapter` maps normalised operations and classified diagnostics to that outcome.
 
-The original crate is split into the packages above. This table lists what each part still has to become. Paths are relative to `crates/`. Destinations leave out the `bigip-` prefix. Move tests with the implementation they exercise.
+The dependency rules also apply to tests and features. A trait implementation is in the package of the trait or in the package of the concrete type.
 
-| Source today | Change still to make |
-|---|---|
-| `bigip-model/src/lifecycle.rs`, `lifecycle/fence.rs` | Replace the closed `Kind` enum and `ObjectId` with open kinds from the [object model](object-model.md) and [native keys](naming.md#identity). Give the fence digest a new version and take its name and folder from the authority's settings. |
-| `bigip-model/src/observe.rs` | Grow `ObservationSource` into the [designed interface](api/README.md#signature-conventions), with scans, deadlines and provenance. |
-| `bigip-orchestrator/src/application.rs`, `application/rollout.rs`, `estate/plan.rs`, `estate/allocation.rs`, `estate/retirement.rs` | Rewrite for the [service graph](planning.md#composable-plan-shapes). Remove `Manifest`, `Site`, `Ingress`, `Release` and `AuthorityKind`. Keep the dependency ordering, allocation and retirement checks. |
-| `bigip-orchestrator/src/estate/coordinator.rs`, `estate/router.rs`, `estate/fixture.rs` | Keep the transition logic. Move interfaces, direct dispatch and fixtures to `execution`. |
-| `bigip-journal/src/lib.rs` | Give it a new checkpoint schema. Depend on `execution`. |
-| `bigip-device/src/managed.rs`, `managed/monitors.rs`, projections in `archive.rs` and `managed/rest.rs`, kind table in `objects.rs` | Move the appliance API to `adapter`. Move field projections, property names and monitor policy to the LTM and GTM packs. Keep the native driver traits. Every kind uses the pack's normalisation. |
-| `bigip-device/src/archive.rs`, `managed/tmsh.rs` | Make tmsh decoding available to browser builds, as archive decoding is. |
-| `bigip-device/src/api.rs`, `response.rs`, `routes.rs`, `appliance.rs`, `transport.rs`, `ssh.rs` | Keep byte exchange, BIG-IP login and typed operations in separate modules. Make the portable catalogue its own feature. |
-| `bigip-profiler/src/` | Make replay and bytecode optional features. |
-| `../bindings/protocol/src/` | Introduce protocol version 2. |
+### Design guarantees
 
-Dependency rules apply to tests and features too. Put tests requiring both a concrete store and an orchestrator in the integration suite. A trait implementation lives with the trait or the concrete type.
+- The package graph has no cycles. A minimal build of the orchestrator has no network client, broker, Kubernetes SDK, Tcl compiler or database engine.
+- A program that uses only REST builds without SSH. Browser code uses only portable dependencies.
+- One application document can describe a service that uses LTM, GTM, APM, AFM and Advanced WAF. The document stays valid if you remove the components of one module.
+- A new module must have a pack. It does not change `bigip-model` or `bigip-orchestrator`.
+- A policy, an iRule and a data group keep all their content through a read, a conversion and a render. Unknown content is reported and kept.
+- A pack keeps the fields, profile types and policy actions that it does not know. It reports [observable, understood and manageable coverage](shared-catalogue.md#coverage-by-operation) separately.
+- You can adopt an estate and then change it, and no object gets a new name.
+- You can supply a naming rule, a composite kind, a process extension or a module pack from a different repository.
+- The REST and SSH carriers give the same projection for every tmsh component that a pack declares.
+- A live change that uses a disposable store fails before it is sent.
+- An auditor can compare records offline with only `bigip-model` and `bigip-audit`. An audit cannot send work, and a repair proposal must have a new validation.
+- A store, dispatcher or worker in a different project uses only public interfaces. The result of a release is the same with direct delivery and with a queue.
+- Every wrapper gives the same objects, links and drafts. An object of the wrong kind or from a different view is rejected.
+- A new field in a pack changes the JSON Schema, the Rust types, the wrappers and the manuals through the generators.
+
+The wire version, the checkpoint schema, the binding protocol, the module packs and the Cargo packages each have their own version.
 
 ## Driver and transport contracts
 
-The signatures below describe behaviour and data ownership. Names are proposed. A transport invocation has a finite deadline, byte limits and cancellation context. Long-running hosts can await operations and place existing synchronous drivers on a bounded blocking pool. A synchronous facade may drive that pool from outside an async runtime. The decision function performs no blocking work.
+The signatures below describe behaviour and the ownership of data. Each transport call has a deadline, byte limits and a context for cancellation.
+
+- A host that runs for a long time can await operations, and can put synchronous drivers on a blocking pool with a limit.
+- A synchronous facade can drive that pool from outside an async runtime.
+- The decision function does not block.
 
 | Interface | Request | Result and invariants |
 |---|---|---|
-| `HttpExchange.send` | One prepared origin-relative request, headers, byte body and limits | Status, repeated headers and bounded body or a delivery error. Send once, pin origin, verify TLS by default, disable redirects and reject conflicting authority or authentication headers. |
-| `SshSession.exec` / `download` | Bound endpoint, verified trust policy, command or remote artefact path, limits | Distinct stdout, stderr, exit status, completion, or bounded byte stream with delivery error. The caller interprets command success. Preserve trust-store failures and host-key changes. |
-| `TmshTransport.list` | Opaque validated `TmshList` for one fully qualified object, or one kind within a folder | Complete bounded UTF-8 output or a classified error. Preserve the existing 8 MiB read limit, command failure and missing-status checks. |
-| `ReadDriver.discover` | Bound writer, folder or whole authority, kinds and cursor | Paged native keys with references and coverage. An unread folder or kind is reported as a gap, never as absence. |
-| `ReadDriver.observe` | Bound writer, native key, non-empty typed projection | Observation plus provenance or a structured error. Validate partition, writer, kind, requested identity, completeness and projection aliases. Retain the difference between an omitted field and an explicit empty collection. |
-| Optional read capabilities | Endpoint inspection, rule timing, connection sample, snapshot retrieval | Each capability has a typed request and result. Unsupported operations fail explicitly. Archive provenance includes source and coverage. Live samples carry verified device identity. |
-| `SessionFactory.open` | Driver choice, compatible connection settings, credential reference, trust and timeout policy | Session with writer identity and advertised read capabilities. Close releases owned resources. Managed REST sessions revoke their own tokens. Caller-owned tokens retain caller ownership. |
+| `HttpExchange.send` | One prepared request relative to the origin, headers, byte body and limits | Status, repeated headers and bounded body, or a delivery error. Send once, pin the origin, examine TLS by default and disable redirects. Reject authority or authentication headers that conflict. |
+| `SshSession.exec` / `download` | Bound endpoint, verified trust policy, command or remote artefact path, limits | Separate stdout, stderr, exit status and completion, or a bounded byte stream with a delivery error. The caller decides if the command was successful. Keep failures of the trust store and changes of the host key. |
+| `TmshTransport.list` | Opaque validated `TmshList` for one object with a full name, or one kind in a folder | Complete bounded UTF-8 output or a classified error. The read limit is 8 MiB. A failed command and a missing status are errors. |
+| `ReadDriver.discover` | Bound writer, folder or full authority, kinds and cursor | Pages of native keys with references and coverage. A folder or kind that was not read is a gap, and never proof that an object is absent. |
+| `ReadDriver.observe` | Bound writer, native key, typed projection that is not empty | Observation with provenance, or a structured error. Validate the partition, writer, kind, requested identity, completeness and projection aliases. Keep the difference between an omitted field and an explicit empty collection. |
+| Optional read capabilities | Endpoint inspection, rule timing, connection sample, snapshot download | Each capability has a typed request and result. An unsupported operation gives an explicit error. Archive provenance includes the source and the coverage. Live samples include the verified device identity. |
+| `SessionFactory.open` | Driver selection, compatible connection settings, credential reference, trust and timeout policy | Session with the identity of the writer and its read capabilities. Close releases the owned resources. A managed REST session revokes its own token. A token from the caller stays the property of the caller. |
 
-**REST over HTTPS.** The REST driver defines an opaque prepared request with private constructors for ordinary reads, managed authentication and validated utility reads. It owns login, refresh, revocation, response envelopes, API classification, same-origin page validation and bounded retry decisions. The HTTPS implementation consumes this interface with only the exchange feature enabled. It enforces method and request-purpose policy at the native boundary. A raw POST remains refused, even if its body matches a supported utility read. A custom HTTP carrier receives the same prepared request interface. Fixture permissions stay isolated from native sessions.
+**REST over HTTPS.** The REST driver defines an opaque prepared request. Its private constructors are for usual reads, managed authentication and validated utility reads. The driver owns login, refresh, revocation, response envelopes, API classification, validation of pages from the same origin, and bounded decisions to retry.
 
-**tmsh over REST or SSH.** A list constructor accepts only kinds for which a module pack declares a tmsh component, and canonical matching paths. The first set is virtuals, pools, iRules and TCP monitors. The two adapters consume the same validated request. SSH runs it through an exec channel and checks complete output, stderr and exit status. REST uses the existing iControl REST driver, its authenticated HTTPS session, the typed utility POST and the exit-status trailer. For one object the tmsh driver requires exactly one matching, fully parsed stanza on a present result. For a collection it checks every stanza, scope and completion evidence before reporting coverage. It uses the shared projection code, including pool membership and monitor semantics. Transport choice stays explicit. A fallback policy may switch on a confirmed connection failure before sending. Denials and uncertain delivery retain the original failure.
+The HTTPS implementation uses this interface with only the exchange feature. It applies the policy for method and purpose at the native boundary. It refuses a raw POST, even if the body is the same as a supported utility read. A custom HTTP carrier gets the same prepared request. Fixture permissions do not apply to native sessions.
 
-**Read evidence.** `Unknown`, confirmed absence, versioned absence and present observations keep distinct meanings. Preserve the object revision, owner, restoration evidence, source, writer, device build and warning fields where available. A digest of tmsh output identifies a read. A cooperative write needs a qualified device revision or absence epoch. A snapshot can inform preview. Historical evidence cannot qualify a live submit.
+**tmsh over REST or SSH.** For a managed read, a list constructor accepts only canonical paths and the kinds for which a pack declares a tmsh component. A `Query` accepts any component, and gives text and entries, not a managed observation. The two adaptors use the same validated requests. A change goes through a different interface, `ChangeTransport`, which only a `Writer` uses.
 
-**Diagnostics.** Preserve `NotSent`, `MaybeDelivered` and `Answered` separately from the semantic result. Keep the original API status, classification, operation and safe evidence reference through each adapter. Restrict retries to the layer owning the operation. Count them against one deadline. Credentials resolve in the worker's trust domain. Store sensitive configuration and before-images in protected storage. Public errors, status, queue messages and tracing use IDs and sanitised reason codes.
+- SSH runs the request through an exec channel. If the login shell is tmsh, it sends the request as input. It examines the complete output, stderr and exit status.
+- REST uses the iControl REST driver, its authenticated HTTPS session, the typed utility POST and the trailer that gives the exit status.
+
+For one object, a present result must have exactly one stanza that matches and parses fully. For a collection, the tmsh driver examines every stanza, the scope and the proof of completion before it reports coverage. It uses the shared projection code, which includes pool membership and monitor rules. The host selects the transport explicitly. A policy can select a second transport only after a confirmed connection failure before the request was sent. A denied request and an uncertain delivery keep their first failure.
+
+**Read evidence.** `Unknown`, confirmed absence, versioned absence and present observations have different meanings. Keep the object revision, owner, restoration evidence, source, writer, device build and warning fields where they are available.
+
+- A digest of tmsh output identifies a read.
+- A cooperative write must have a qualified device revision or an absence epoch.
+- A snapshot can give information for a preview. It cannot qualify a live change.
+
+**Diagnostics.** Keep `NotSent`, `MaybeDelivered` and `Answered` separate from the semantic result. Keep the first API status, classification, operation and safe evidence reference through each adaptor. Only the layer that owns the operation can retry it, and all tries use one deadline.
+
+Credentials resolve in the trust domain of the worker. Put sensitive configuration and before-images in protected storage. Public errors, status, queue messages and traces use IDs and sanitised reason codes.
 
 ### Registration and capability selection
 
-The host builds a registry of named factories. Configuration references registered IDs. Registration accepts an interface kind, stable provider ID, implementation and schema versions, supported inputs, output types, feature requirements and a settings validator. Duplicate registrations and unknown settings are errors. Resolve each profile to an immutable binding revision. A configuration reload affects new plans. Re-evaluate revoked access before the next operation even on older plans.
+The host builds a registry of named factories, and the configuration refers to the registered IDs. A registration contains:
+
+- the kind of interface and a stable provider ID
+- the versions of the implementation and the schema
+- the supported inputs, the output types and the necessary features
+- a validator for the settings
+
+Duplicate registrations and unknown settings are errors. Resolve each profile to an immutable binding revision. A new configuration applies only to new plans. Before each operation, examine revoked access again, also for older plans.
 
 | Replaceable interface | Responsibility and compatibility check |
 |---|---|
-| `TransportFactory` | Open a bounded exchange for a named endpoint and trust profile. Advertise the carrier interface, such as HTTP exchange or SSH session. |
-| `DriverFactory` | Accept a compatible carrier or an offline source. Advertise typed operations and device dialects. A tmsh carrier can itself use a registered REST session. Reject recursive provider references. |
-| `ResourceAdapter` | Map a versioned resource kind and fields to driver operations. Supply normalisation, identity checks, coverage rules, comparison and prerequisite extraction for planning. Supply actual readback and operation qualification at the worker. |
-| `SessionFactory` | Resolve the approved binding into a scoped managed session, including explicit fallback policy, connection lifetime, cancellation and credential rotation. |
+| `TransportFactory` | Opens a bounded exchange for a named endpoint and trust profile. It declares the carrier interface, such as HTTP exchange or SSH session. |
+| `DriverFactory` | Accepts a compatible carrier or an offline source. It declares typed operations and device dialects. A tmsh carrier can use a registered REST session. Reject recursive provider references. |
+| `ResourceAdapter` | Maps a versioned resource kind and its fields to driver operations. For planning, it supplies normalisation, identity rules, coverage rules, comparison and the list of prerequisites. At the worker, it supplies the actual readback and the qualification of the operation. |
+| `SessionFactory` | Resolves the approved binding to a scoped managed session. The binding includes the explicit policy for a second transport, the connection lifetime, cancellation and credential rotation. |
 
-For example, one group can use REST for timing, tmsh over SSH for selected configuration reads and an external observer for route readiness. A second group can select tmsh over iControl REST and a site-specific adapter for a different object schema. Both produce the same managed fields only where their adapters attest equivalent semantics. Keep different evidence sources distinct. Require a consistency check before combining readings from different revisions.
+For example, one device group can use three sources:
 
-Resolve each operation against the intersection of registered capabilities, target build and provisioning, authorised scope, verified session identity and local policy. A capability record includes operation, kind, schema, field coverage, direction, evidence source and expiry. Return the chosen provider chain and diagnostics for rejected candidates. A plan records the required capabilities. The worker confirms them again on the selected target. A read-capable fallback cannot inherit write, ownership or restoration claims from another provider.
+- REST for timing
+- tmsh over SSH for some configuration reads
+- an external observer for route readiness
 
-Place the neutral resource schema, module pack interface and comparison contract in `bigip-model`. Packs provide the comparison rules. The [adaptor](api/adapter.md#binding-a-driver) composes them with a bound reader. Split each extension into a portable planning component and a worker component where needed. Both agree on schema and comparison version. This keeps the planner independent of transport implementations. Map any newly supported protocol to a new driver package. The initial native iControl REST carrier is HTTPS.
+A second group can use tmsh over iControl REST and a local adaptor for a different object schema. Both groups give the same managed fields only where their adaptors attest the same meaning. Keep different sources of evidence separate. Before you combine readings from different revisions, do a consistency check.
 
-Keep [operational providers](api/operations.md) injectable per host. The initial local facade accepts supplied credentials and an optional structured event callback. Metrics and tracing can default to no-op. No broker, vault client, logging framework or telemetry SDK is required in the core packages.
+An operation is possible only if each of these supports it:
 
-## Order of work
+- the registry
+- the target build and its provisioned modules
+- the authorised scope
+- the verified identity of the session
+- the local policy
 
-There are no forwarding packages, old module paths, legacy manifest frontend or journal import. Change the model first, then update its consumers.
+A capability record includes the operation, kind, schema, field coverage, direction, evidence source and expiry. Return the selected provider chain, and a diagnostic for each rejected candidate. A plan records the necessary capabilities, and the worker confirms them again on the selected target. A second provider that can read does not inherit claims for write, ownership or restoration.
 
-1. **Model and packs.** Save the current projections, error classes, route data and tmsh and archive fixtures as test inputs. Build `bigip-model` with the shapes, parts and link settings, then the LTM, GTM and generic catalogue packs. Define the [catalogue format](shared-catalogue.md#sources) first and generate the profile and monitor families from it. Generate linked Rust, Python and Tcl classes for virtuals, pools and self IPs, and follow them from an archive, REST and tmsh. Describe one access policy, LTM policy, PEM policy, iRule and data group as test data before fixing the pack interface. Results that describe device behaviour must stay the same. Results that describe the old manifest can change.
-2. **Devices and standalone adaptor.** Bind the drivers in `bigip-device` through `bigip-adapter` and add discovery. Run the [equivalence cases](api/adapter.md#equivalence-cases) without an orchestrator. Test REST-only, SSH-enabled, archive-only and offline WebAssembly builds.
-3. **Naming and adoption.** Deliver discovery, recognition and adoption reports against archives and live reads. This needs no write access and can be tried on real estates early.
-4. **Planner and audit.** Run the [independent audit](api/audit.md) on supplied projections and observations with a fake clock. Implement the application schema, naming, estate and release planning. Rewrite the checkout examples as application documents, including one that uses all five modules.
-5. **Consumers.** Generate the remaining wrappers, bindings, manuals and coverage inventory from the catalogue. Remove the handwritten field lists and classes. Update the examples, build scripts and CI for the new model. Pause their CI jobs during steps 1 to 4, and restore every job here.
-6. **Durable local execution.** Build the encrypted single-writer journal, direct dispatcher and recovery path. Rehearse a virtual, pool, members and monitor from discovery through adoption, a staged rollout and rollback with fixture authorities. Pass the [restart checks](execution-contracts.md#local-restart-and-recovery) with the actual journal and fresh processes before enabling any live mutation.
-7. **First live write.** Change one field on an adopted pool, on one qualified device version, using the durable store. Prove the fence, lost-response inspection, restart and verified restoration before adding another operation.
-8. **More modules and steps.** Add policy apply, group operations and bundles. Qualify APM, AFM, Advanced WAF and PEM separately. For each, start by attaching an existing policy, then deploy documents, then edit structured content.
-9. **Distributed execution.** Add shared stores and remote worker support. Exercise external broker adapters with the same conformance suite used for direct delivery.
+`bigip-model` holds the neutral resource schema, the interface for module packs and the comparison contract. The packs supply the comparison rules. The [adaptor](api/adapter.md#how-to-bind-a-driver) combines them with a bound reader.
 
-The execution wire version, checkpoint schema, binding protocol, module packs and Cargo packages are versioned independently. From the first published version, each needs an upgrade path. Maintain the pinned configuration dependencies and their licence boundaries. A change to a queue adapter must be testable with the public contracts alone.
+Divide an extension into a portable part for planning and a part for the worker. Both parts use the same schema and comparison version. Thus the planner does not depend on a transport. A new protocol has its own driver package. The native iControl REST carrier is HTTPS.
 
-## Acceptance criteria
-
-Exercise [reference consumers and scale experiments](api/conformance.md) with public interfaces and fixture authorities.
-
-- Cargo metadata shows an acyclic crate graph. A minimal orchestrator build pulls in no network client, broker, Kubernetes SDK, Tcl compiler or database engine. A REST-only program builds without SSH. Browser code uses only portable dependencies.
-- One application document describes a service using LTM, GTM, APM, AFM and Advanced WAF. Removing any module's components leaves a valid document. Adding a module needs a pack and no change to `bigip-model` or `bigip-orchestrator`.
-- An access policy, LTM policy, PEM policy, iRule and data group each survive a read, conversion and render with no difference or loss. Unknown content is reported and kept.
-- Reading an object from a newer BIG-IP version preserves fields, profile types and policy actions that the pack doesn't know. Report [observable, understood and manageable coverage](shared-catalogue.md#coverage-by-operation) separately. A pack update can expose a field for management only where the adapter already has the required qualification.
-- The [naming and adoption scenarios](naming.md#acceptance-scenarios) pass. An estate can be adopted and then changed without renaming an object.
-- A naming rule, composite kind, process extension and module pack can each be supplied from outside this repository.
-- SSH and HTTPS loopbacks yield identical topology projections for every tmsh component a pack declares. Raw mutations, malformed command status, mismatched identities, partial output, missing pages and unsupported routes retain their failures.
-- Attempting a live change with a disposable store fails before submission. A direct worker recovers the original run after process death from the local journal, inspecting any uncertain effect before another write.
-- An auditor can compare records offline with only `bigip-model` and `bigip-audit`. A disconnected audit or an unverified persistence observation cannot issue work. Repair proposals require fresh validation.
-- A downstream project can implement a store, dispatcher or worker using public interfaces. The same release passes the [execution conformance scenarios](execution-contracts.md#conformance-suite) under direct and queued delivery. An external host can drive a listener-only reconciliation using the [controller integration contract](reconciliation.md#external-controller-integration).
-- Every wrapper and its documentation covers the new model before the first published version.
-- From a virtual server, every wrapper can reach a pool member's address, a firewall rule, an access policy agent and a WAF policy by following typed links. The address is accepted by that language's own network library. A link that cannot be followed names itself and the reason.
-- Every wrapper can create an object with a typed spec, and edit, rename and delete objects in a draft. The same draft gives the same application document in each language. An object of the wrong kind or from another view is rejected.
-- Adding a field to a pack updates the JSON Schema, Rust types, wrappers and manuals with no other handwritten change.
+Each host supplies its own [operational providers](api/operations.md). The local facade accepts supplied credentials and an optional callback for structured events. Metrics and traces are optional. The core packages do not depend on a broker, vault client, logging framework or telemetry SDK.

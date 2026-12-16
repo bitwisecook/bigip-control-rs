@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use bigip_control::routes::{EndpointPath, bind_catalogued};
 
-use super::{Failure, invalid};
+use super::{Failure, refused_input};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -31,12 +31,12 @@ pub(super) fn bind_route(
         .map(|(key, value)| (key.as_str(), value.as_str()))
         .collect();
     Ok(bind_catalogued(template, &parameters)
-        .map_err(invalid)?
+        .map_err(refused_input)?
         .with_query(&query))
 }
 
 pub(super) fn bind(input: Value) -> Result<Value, Failure> {
-    let binding: RestBinding = serde_json::from_value(input).map_err(invalid)?;
+    let binding: RestBinding = serde_json::from_value(input)?;
     let endpoint = bind_route(&binding.route, &binding.parameters, &binding.query)?;
     Ok(Value::String(endpoint.as_str().into()))
 }

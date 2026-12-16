@@ -1,26 +1,14 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Interpretation of answered iControl REST exchanges.
+//! The meaning of iControl REST responses.
 
+use bigip_model::observe::{Class, Delivery};
 use serde_json::Value;
 use ureq::http::{Method, Response, StatusCode};
 
-use crate::transport::Delivery;
-
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Class {
-    Accepted,
-    Empty,
-    NotFound,
-    Denied,
-    Unauthenticated,
-    Rejected,
-    Busy,
-    Unrecognised,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum AuthenticationIssue {
     PasswordExpired,
     InvalidOrExpiredToken,
@@ -32,33 +20,8 @@ pub struct McpdCode {
     pub severity: u8,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-#[doc(hidden)]
-pub enum Evidence {
-    Transcript {
-        path: &'static str,
-        line: u32,
-        version: &'static str,
-        build: &'static str,
-    },
-    ReviewFixture(&'static str),
-}
-
-const fn observed(line: u32) -> Evidence {
-    transcript(TRANSCRIPT, line)
-}
-
-const fn transcript(path: &'static str, line: u32) -> Evidence {
-    Evidence::Transcript {
-        path,
-        line,
-        version: "21.1.0.1",
-        build: "0.0.26",
-    }
-}
-
 #[derive(Debug, thiserror::Error)]
-#[error("{method} {path}: HTTP {status} ({class:?}): {message}")]
+#[error("{method} {path}: HTTP {status} ({class}): {message}")]
 pub struct ApplianceError {
     pub method: Method,
     pub path: String,
@@ -70,18 +33,8 @@ pub struct ApplianceError {
     pub message: String,
     pub retry_after: Option<String>,
     pub warning: Option<String>,
-    #[doc(hidden)]
-    pub evidence: Option<Evidence>,
     pub authentication_issue: Option<AuthenticationIssue>,
 }
-
-const TRANSCRIPT: &str =
-    "scripts/dev/bigip-probes/results/bigip-21-follow-up/API-roles-20261208T130715Z.txt";
-
-const FENCING: &str =
-    "scripts/dev/bigip-probes/results/bigip-21-follow-up/FENCE-1-20261209T074515Z.txt";
-const PROFILER_LIFECYCLE: &str =
-    "scripts/dev/bigip-probes/results/bigip-21-follow-up/PROF-2-lifecycle-20261209T075251Z.txt";
 
 struct Rule {
     path: &'static str,
@@ -93,7 +46,6 @@ struct Rule {
     kind: Option<&'static str>,
     message: &'static str,
     class: Class,
-    evidence: Evidence,
     authentication_issue: Option<AuthenticationIssue>,
 }
 
@@ -107,8 +59,15 @@ const ROLE_SYNTAX: Rule = Rule {
     kind: None,
     message: "",
     class: Class::Denied,
-    evidence: observed(544),
     authentication_issue: None,
+};
+
+/// A rule for the Declarative API, which has no `apiError`.
+const DECLARED: Rule = Rule {
+    path: "/mgmt/shared/declarative/app-service",
+    api_error: None,
+    class: Class::Rejected,
+    ..ROLE_SYNTAX
 };
 
 const RULES: &[Rule] = &[
@@ -122,42 +81,36 @@ const RULES: &[Rule] = &[
         path: "/mgmt/tm/ltm/rule",
         method: Some(Method::POST),
         message: "\"rule\" unexpected argument",
-        evidence: observed(557),
         ..ROLE_SYNTAX
     },
     Rule {
         path: "/mgmt/tm/ltm/rule-profiler",
         method: Some(Method::POST),
         message: "\"rule-profiler\" unexpected argument",
-        evidence: observed(573),
         ..ROLE_SYNTAX
     },
     Rule {
         path: "/mgmt/tm/ltm/rule-profiler/",
         method: Some(Method::DELETE),
         message: "\"rule-profiler\" unexpected argument",
-        evidence: observed(604),
         ..ROLE_SYNTAX
     },
     Rule {
         path: "/mgmt/tm/ltm/rule-profiler",
         method: Some(Method::POST),
         message: "unexpected argument \"start\"",
-        evidence: observed(863),
         ..ROLE_SYNTAX
     },
     Rule {
         path: "/mgmt/tm/ltm/rule-profiler",
         method: Some(Method::POST),
         message: "unexpected argument \"stop\"",
-        evidence: observed(1018),
         ..ROLE_SYNTAX
     },
     Rule {
         path: "/mgmt/tm/util/bash",
         method: Some(Method::POST),
         message: "\"bash\" unexpected argument",
-        evidence: observed(376),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -165,14 +118,12 @@ const RULES: &[Rule] = &[
         api_error: Some(3),
         code: Some(("01070822", 3)),
         message: "Access Denied",
-        evidence: observed(694),
         ..ROLE_SYNTAX
     },
     Rule {
         status: 401,
         api_error: Some(1),
         message: "doesn't have access to",
-        evidence: observed(586),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -182,7 +133,6 @@ const RULES: &[Rule] = &[
         status: 403,
         api_error: Some(1),
         message: "Operation is not allowed on component /ltm/rule-profiler.",
-        evidence: observed(153),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -192,7 +142,6 @@ const RULES: &[Rule] = &[
         api_error: Some(3),
         message: "No log message found",
         class: Class::Empty,
-        evidence: observed(161),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -201,12 +150,9 @@ const RULES: &[Rule] = &[
         api_error: None,
         message: "Password expired",
         class: Class::Unauthenticated,
-        evidence: observed(82),
         authentication_issue: Some(AuthenticationIssue::PasswordExpired),
         ..ROLE_SYNTAX
     },
-    // The review regression is synthetic. It establishes error preservation,
-    // with rollback and the device's exact compile-error shape still to capture.
     Rule {
         path: "/mgmt/tm/ltm/rule-profiler",
         method: Some(Method::POST),
@@ -214,7 +160,6 @@ const RULES: &[Rule] = &[
         code: Some(("01071bdd", 4)),
         message: "Another profiler is already enabled",
         class: Class::Busy,
-        evidence: transcript(PROFILER_LIFECYCLE, 407),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -222,7 +167,6 @@ const RULES: &[Rule] = &[
         method: Some(Method::PATCH),
         api_error: Some(2),
         message: "doesn't have access to",
-        evidence: transcript(FENCING, 1082),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -231,7 +175,6 @@ const RULES: &[Rule] = &[
         api_error: Some(2),
         message: "transaction failed:can't parse TCL script",
         class: Class::Rejected,
-        evidence: transcript(FENCING, 453),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -242,7 +185,6 @@ const RULES: &[Rule] = &[
         code: Some(("01020066", 3)),
         message: "already exists in partition",
         class: Class::Rejected,
-        evidence: transcript(FENCING, 152),
         ..ROLE_SYNTAX
     },
     Rule {
@@ -251,10 +193,45 @@ const RULES: &[Rule] = &[
         code: Some(("01070151", 3)),
         message: "transaction failed:",
         class: Class::Rejected,
-        evidence: Evidence::ReviewFixture(
-            "answered_compile_error_survives_without_polling_the_missing_transaction",
-        ),
         ..ROLE_SYNTAX
+    },
+    // A `404` is also the answer for a reference to an object that does not
+    // exist, so only this message means that the application is absent.
+    Rule {
+        status: 404,
+        message: ": requested application instance (",
+        class: Class::NotFound,
+        ..DECLARED
+    },
+    Rule {
+        status: 400,
+        message: ": transaction commit failed with status 400",
+        ..DECLARED
+    },
+    Rule {
+        status: 404,
+        message: ": transaction commit failed with status 404",
+        ..DECLARED
+    },
+    Rule {
+        status: 409,
+        message: ": transaction commit failed with status 409",
+        ..DECLARED
+    },
+    Rule {
+        status: 422,
+        message: " already exists, please use the update operation instead",
+        ..DECLARED
+    },
+    Rule {
+        status: 422,
+        message: "additional properties ",
+        ..DECLARED
+    },
+    Rule {
+        status: 422,
+        message: "validation error",
+        ..DECLARED
     },
 ];
 
@@ -283,6 +260,82 @@ impl Rule {
     }
 }
 
+/// Returns true if the answer proves that the resource of the request does not
+/// exist.
+///
+/// A change can get the same answers for a different object that it names, so
+/// only the answers to GET and DELETE are proof. An unknown route and a resource
+/// without statistics also have the status 404, and they are not absence.
+fn is_absence(error: &ApplianceError, kind: Option<&str>) -> bool {
+    let path = error.path.split('?').next().unwrap_or_default();
+    let message = error.message.as_str();
+    if !matches!(error.method, Method::GET | Method::DELETE) {
+        return false;
+    }
+    let from_mcpd = error
+        .mcpd
+        .as_ref()
+        .is_some_and(|mcpd| mcpd.code == "01020036" && mcpd.severity == 3)
+        && message.ends_with(" was not found.");
+    match (error.status.as_u16(), kind, error.api_error) {
+        (404, None, Some(3)) | (400, Some(":resterrorresponse"), None) => from_mcpd,
+        // A task that failed has no result.
+        (400, None, Some(2)) => message == "Task result DELETE operation requires a result",
+        (404, None, Some(2)) => {
+            message.starts_with("there is no command with the command id ")
+                && path.starts_with("/mgmt/tm/transaction/")
+        }
+        (404, None, Some(1)) => {
+            message.starts_with("Task not found - ID: ")
+                || (message.starts_with("Object not found - ") && !path.ends_with("/stats"))
+        }
+        (404, Some(":resterrorresponse"), None) => {
+            from_mcpd
+                || path.strip_prefix("/mgmt/") == Some(message)
+                || (path.starts_with("/mgmt/tm/asm/")
+                    && message.ends_with("No matching record was found."))
+                || (path.starts_with("/mgmt/tm/live-update/") && message.starts_with("No such "))
+        }
+        _ => false,
+    }
+}
+
+/// Returns true if the configuration daemon examined a change and refused it.
+///
+/// Its errors start with its own code, and a submitted transaction puts a prefix
+/// before it. Other errors, such as a timeout, do not show the result.
+fn is_refused_change(error: &ApplianceError) -> bool {
+    let transaction = error.path.starts_with("/mgmt/tm/transaction/");
+    matches!(
+        error.method,
+        Method::POST | Method::PUT | Method::PATCH | Method::DELETE
+    ) && error.status.is_client_error()
+        && error.mcpd.as_ref().is_some_and(|mcpd| mcpd.severity == 3)
+        && match error.api_error {
+            Some(3) => !transaction,
+            Some(2) => transaction && error.message.starts_with("transaction failed:"),
+            _ => false,
+        }
+}
+
+/// Returns true if the appliance limits the number of requests, or if a task in
+/// the background blocks the request. The web server gives the first answer, and
+/// its body is not JSON.
+fn is_busy(error: &ApplianceError) -> bool {
+    error.status == StatusCode::TOO_MANY_REQUESTS
+        || error
+            .message
+            .starts_with("There is an active asynchronous ")
+        // The Declarative API puts that message in its own, with a `404` for a
+        // read and a `500` for a change.
+        || (error.path.starts_with(DECLARED.path)
+            && error.message.contains("There is an active asynchronous "))
+}
+
+/// An extension of a response on a connection that sent the value of a secret.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct SecretSent;
+
 impl ApplianceError {
     pub(crate) fn from_response(
         method: Method,
@@ -310,7 +363,6 @@ impl ApplianceError {
             message,
             retry_after: header(response, "retry-after"),
             warning: header(response, "x-f5-api-status"),
-            evidence: None,
             authentication_issue: None,
         };
         let kind = detail
@@ -321,8 +373,18 @@ impl ApplianceError {
             .and_then(Value::as_u64);
         if let Some(rule) = RULES.iter().find(|rule| rule.matches(&error, kind, code)) {
             error.class = rule.class;
-            error.evidence = Some(rule.evidence);
             error.authentication_issue = rule.authentication_issue;
+        } else if code == Some(u64::from(error.status.as_u16())) && is_absence(&error, kind) {
+            error.class = Class::NotFound;
+        } else if code == Some(u64::from(error.status.as_u16())) && is_refused_change(&error) {
+            error.class = Class::Rejected;
+        } else if is_busy(&error) {
+            error.class = Class::Busy;
+        }
+        // The rules read the text, so this is last.
+        if response.extensions().get::<SecretSent>().is_some() {
+            error.message =
+                "the text of the appliance is withheld, because it can repeat a secret".into();
         }
         error
     }

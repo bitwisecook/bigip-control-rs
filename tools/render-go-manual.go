@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Extract Go documentation using the standard library's go/doc renderer.
+// Render the Go reference with the go/doc package.
 package main
 
 import (

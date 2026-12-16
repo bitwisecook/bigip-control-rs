@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check qualified virtual-server configuration through a loopback REST fixture."""
+"""A virtual server read keeps the iRule order. An incomplete response causes an error."""
 
 import argparse
 from functools import partial
@@ -75,7 +75,9 @@ if __name__ == "__main__":
                               "rule /Tenant/Apps/second\nrule /Common/first\n")
     verify(command, dict(COMPLETE, destination="/Tenant/Apps/192.0.2.1:443", pool=None, rules=[]),
            f"192.0.2.1 - 443 {REVISION}\npool -\n")
-    for field in ("destination", "pool", "rules", "generation"):
+    bare = {key: value for key, value in COMPLETE.items() if key not in ("pool", "rules")}
+    verify(command, bare, f"2001:db8::1 0 0 {REVISION}\npool -\n")
+    for field in ("destination", "generation"):
         verify(command, {key: value for key, value in COMPLETE.items() if key != field}, None)
     verify(command, dict(COMPLETE, rules=["unqualified"]), None)
     verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None)

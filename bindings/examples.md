@@ -1,28 +1,29 @@
 # BIG-IP SDK examples by layer and language
 
-These programs call this repository's SDK. They share a checkout application
-fixture with east and west sites, plus a saved iRule trace and bytecode listing.
-All examples run offline with live writes disabled.
+These programs use the SDK in this repository. They share one fixture: a checkout
+application with an east site and a west site, an iRule trace and a bytecode
+listing. All the examples run offline, and they cannot write to a device.
 
 | Layer | Native example | Shared binding example |
 | --- | --- | --- |
-| Transport | Send a recorded GET and inspect the HTTP exchange in [Rust](#rust). | |
-| iControl REST protocol | Decode that exchange into a snapshot with an attachment list and generation in [Rust](#rust). | |
-| Managed appliance | Read a virtual over recorded REST and tmsh, fetch connection stats, and parse a pool monitor quorum in [Rust](#rust). | `01-monitor` parses `min 1 of { /Common/tcp /Common/https }`. |
-| Archive and object model | Compare a live-shaped read to an SCF observation in [Rust](#rust). Resolve a virtual's typed IP and pool links in [Python](#python). | |
-| Object lifecycle | Plan a checked attachment change and derive its cooperative fence in [Rust](#rust). | |
-| Estate | Build and preview the dependency-ordered plan in [Rust](#rust). | `02-estate` previews the checkout estate against supplied observations. |
-| Traffic and application | Apply an east canary, reject west promotion and verify east returns to its canary allocation in [Rust](#rust) and [Python](#python). | `03-release` returns the two-site canary and promotion plans with traffic weights. |
-| Profiling and diagnostics | Read captured iRule timing counters and inspect replayed stacks and disassembly in [Rust](#rust). | `04-replay` counts replayed records. `05-disassemble` returns instructions, jump targets and recorded source ranges. |
-| Error handling | Inspect a rejected promotion and check that compensation has no pending work in [Rust](#rust) and [Python](#python). | `06-rejected` exposes the structured error for an invalid monitor quorum. |
+| Transport | Send a recorded GET and examine the HTTP exchange in [Rust](#rust). | |
+| iControl REST protocol | Decode that exchange to a snapshot with a list of attachments and a generation in [Rust](#rust). | |
+| Managed appliance | Read a virtual server from recorded REST and tmsh, get connection statistics, and parse the monitor quorum of a pool in [Rust](#rust). | `01-monitor` parses `min 1 of { /Common/tcp /Common/https }`. |
+| Archive and object model | Compare a REST read with an observation from an SCF in [Rust](#rust). Resolve the typed IP address and the pool links of a virtual server in [Python](#python). | |
+| Object lifecycle | Plan a checked change of an attachment and calculate its cooperative fence in [Rust](#rust). | |
+| Estate | Build a plan in the order of its dependencies and preview it in [Rust](#rust). | `02-estate` compares the checkout estate with supplied observations. |
+| Traffic and application | Apply a canary in east and reject the promotion in west. East then returns to its canary allocation. This example is in [Rust](#rust) and [Python](#python). | `03-release` returns the canary and promotion plans for two sites, with traffic weights. |
+| Profiling and diagnostics | Read recorded counters for iRule timing, and examine replayed stacks and disassembly in [Rust](#rust). | `04-replay` counts the replayed records. `05-disassemble` returns instructions, the targets of jumps and source ranges. |
+| Error handling | Examine a rejected promotion and make sure that compensation is complete in [Rust](#rust) and [Python](#python). | `06-rejected` returns the structured error for an invalid monitor quorum. |
 
 Every language below runs the shared cases through its own binding. The
-native Rust example and the Python typed example also exercise the interfaces
-listed above. Direct SSH, HTTPS, job collection and live stats APIs are
-documented in the [managed appliance manual](../docs/guides/managed-appliance.md).
-Profiler records give counts and order. Use separate timing measurements
-for durations. See the [protocol results and error reference](protocol/docs/README.md)
-for response shapes.
+[managed appliance manual](../docs/guides/managed-appliance.md) describes SSH,
+HTTPS, the collection of jobs and live statistics. The
+[protocol reference](protocol/docs/README.md) gives the form of each response and
+error.
+
+Profiler records give counts and order. They do not give durations. To measure a
+duration, use the timing functions.
 
 ## Estate and application examples
 
@@ -32,8 +33,9 @@ for response shapes.
 
 ## Set up the examples
 
-Run the following from the repository root. The process bindings find
-`bigip-control-bridge` on `PATH`. Python, Tcl and the browser use their in-process runtimes.
+Run these commands from the repository root. The process bindings find
+`bigip-control-bridge` on `PATH`. Python, Tcl and the browser do not use the
+bridge.
 
 ```sh
 bash tools/sync-bigip-conf-tree-rs.sh
@@ -41,21 +43,27 @@ cargo build --locked --bin bigip-control-bridge
 export PATH="${CARGO_TARGET_DIR:-$PWD/target}/debug:$PATH"
 ```
 
-Use one request path for a single operation, or the glob below for the full
-sequence. Each client emits a JSON envelope for each request. On rejection,
-the envelope has `error.code` and `error.message`.
+Give one request path to run one operation, or use the pattern in the commands
+below to run all of them. Each client writes one JSON envelope for each request.
+If a request is rejected, the envelope has `error.code` and `error.message`.
 
 ## Rust
 
-The [native example](../crates/bigip-control/examples/layers.rs) starts
-with a recorded `Transport`, constructs `Api` and `Appliance`, reads the
-same virtual through a fixture `TmshTransport` and an `ArchiveDriver`, and
-plans a `CheckedChange`. It reads connection and rule timing statistics
-from the captured REST responses. It then runs `Plan::preview`, rehearses
-`Rollout::advance` with an in-memory backend and journal, and imports iRule
-replay and disassembly data. Rust programs do not need the requests that the
-wrappers send. The [protocol example](protocol/examples/requests.rs) sends them
-anyway, to compare with another language.
+The [native example](../crates/bigip-control/examples/layers.rs) does these
+operations:
+
+- It makes an `Api` and an `Appliance` from a recorded `Transport`.
+- It reads the same virtual server through a fixture `TmshTransport` and an
+  `ArchiveDriver`.
+- It plans a `CheckedChange`.
+- It reads connection and rule timing statistics from recorded REST responses.
+- It runs `Plan::preview`, and then `Rollout::advance` with a backend and a
+  journal in memory.
+- It reads iRule replay and disassembly data.
+
+A Rust program calls these functions directly, so it does not use the requests of
+the wrappers. To compare Rust with a different language, use the
+[protocol example](protocol/examples/requests.rs), which sends the same requests.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -71,13 +79,16 @@ cargo run --locked --manifest-path Cargo.toml -p bigip-control-protocol --exampl
 
 ## Python
 
-In an active virtual environment with maturin installed, run the
+Install maturin in an active virtual environment, and then run the
 [Python example](python/examples/layers.py). It calls `bigip_control.invoke` for
 the shared requests. In typed mode it uses `Graph.from_archive`,
-`graph.pool_links` and `FixtureRollout.apply`. The fixture confirms
-500 basis points go to green in east after the canary, and west remains
-all-blue after the failed promotion. A separate successful rehearsal
-verifies that both sites reach 100% green.
+`graph.pool_links` and `FixtureRollout.apply`.
+
+The typed example has two rehearsals:
+
+- The first promotion fails. East keeps 500 basis points on green from the canary,
+  and west stays fully on blue.
+- The second promotion is successful, and the two sites are 100% green.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -92,8 +103,8 @@ python bindings/python/examples/layers.py --typed
 
 ## Go
 
-The [Go example](go/examples/main.go) calls `Client.Invoke` under a context deadline
-and uses `errors.As` to inspect `*bigip.APIError`.
+The [Go example](go/examples/main.go) calls `Client.Invoke` with a context that has
+a deadline. It uses `errors.As` to get the `*bigip.APIError`.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -106,8 +117,8 @@ python3 bindings/tests/prepare.py "$requests_dir"
 
 ## C (C11)
 
-The [C example](c/examples/layers.c) calls `bigip_invoke`, checks its return status
-and releases the output buffer.
+The [C example](c/examples/layers.c) calls `bigip_invoke`, examines the status that
+it returns, and releases the output buffer.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -123,8 +134,9 @@ cc -std=c11 bindings/c/examples/layers.c "$build_examples/bigip.o" -o "$build_ex
 
 ## C++ (C++17)
 
-The [C++ example](cpp/examples/layers.cpp) calls `bigip::invoke` and handles a
-process error via the C++ API. The command builds the C transport before linking.
+The [C++ example](cpp/examples/layers.cpp) calls `bigip::invoke` and catches a
+process error through the C++ API. The commands first build the C transport, and
+then link it.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -141,7 +153,7 @@ c++ -std=c++17 bindings/cpp/examples/layers.cpp "$build_examples/bigip.o" -o "$b
 ## Tcl
 
 The [Tcl example](tcl/examples/layers.tcl) loads the native `bigip::binding` package
-and passes each existing JSON request to its in-process protocol method.
+and gives each JSON request to its protocol method in the same process.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -170,7 +182,7 @@ ruby bindings/ruby/examples/layers.rb "$requests_dir"/*.json
 ## Java
 
 The [Java example](java/examples/BigipLayers.java) uses `Client.invoke` to send the
-versioned requests and print each envelope.
+requests, and prints each envelope.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -185,7 +197,7 @@ java -cp "$build_examples" BigipLayers "$requests_dir"/*.json
 
 ## JavaScript
 
-The [Node.js example](js/examples/layers.mjs) invokes the operations and catches
+The [Node.js example](js/examples/layers.mjs) runs the operations and catches
 `BindingError`.
 
 ```sh
@@ -199,9 +211,9 @@ node bindings/js/examples/layers.mjs "$requests_dir"/*.json
 
 ## TypeScript
 
-The [TypeScript example](js/examples/layers.mts) dispatches through the typed
-operation overloads and uses the typed error code. Run it with Node.js 26 or
-a TypeScript runner that supports ES modules.
+The [TypeScript example](js/examples/layers.mts) calls the typed overload of each
+operation and uses the typed error code. Run it with Node.js 26, or with a
+TypeScript runner that supports ES modules.
 
 ```sh
 requests_dir=$(mktemp -d)
@@ -214,11 +226,11 @@ node bindings/js/examples/layers.mts "$requests_dir"/*.json
 
 ## WebAssembly
 
-Build the web bindings by following the [browser manual](wasm/README.md).
-Serve the generated `dist` directory, [browser.mjs](wasm/examples/browser.mjs) and
-the request files under the same HTTP origin, with the request files in
-`requests/`. The helper accepts JSON text, a browser `File` or a fetched
-`Response`.
+1. Build the web bindings. The [browser manual](wasm/README.md) gives the
+   procedure.
+2. Put the generated `dist` directory, [browser.mjs](wasm/examples/browser.mjs)
+   and the request files on one HTTP origin. Put the request files in `requests/`.
+3. Call `run` with JSON text, a browser `File` or a `Response`.
 
 ```js
 const { run } = await import("./browser.mjs");

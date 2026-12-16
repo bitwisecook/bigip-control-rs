@@ -3,12 +3,20 @@
 [Go adaptor](index.md) · [tmsh command pages](../../../../../reference/go/tmsh/index.html)
 
 Use `bigip.ReadDriver{Kind: bigip.SSHDriver}` with `Host`, `Username`,
-`Password` and `KnownHosts`. `Port` defaults to 22. SSH is the live tmsh
-read carrier. The REST utility carrier requires a POST, which the current
-transport blocks.
+`Password` and `KnownHosts`. The default `Port` is 22.
+
+The driver compares the host key with the key in the known-hosts file. If the
+file has no key for the host, the driver records the key and connects. If the
+keys are different, the driver refuses the connection.
+
+To [write a secret](../../index.md#use-secrets), set `Secrets` to a `SecretResolver`.
+The driver sends the value on the standard input of tmsh, and never in a command.
+
+To run tmsh over HTTPS, use `bigip.TMSHOverREST` with a [REST driver](rest.md). That
+driver cannot write a secret.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`.
 
 <!-- example: tmsh Go -->
 
-Pass it to [Observe](observe.md) for a supported managed list projection.
+Give the driver to [Observe](observe.md) to read the fields of an object.

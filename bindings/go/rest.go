@@ -12,33 +12,36 @@ import (
 	"net/url"
 )
 
-// REST opens the native read-only REST carrier with TLS verification.
+// REST returns a driver that reads a device through iControl REST. It validates
+// the TLS certificate.
 func REST(host, username, password string) ReadDriver {
 	return ReadDriver{Kind: RESTDriver, Host: host, Username: username, Password: password}
 }
 
-// TMSHOverSSH configures the SSH carrier with an explicit known-hosts file.
+// TMSHOverSSH returns a driver that runs tmsh over SSH. The host key must be in
+// the known-hosts file.
 func TMSHOverSSH(host, username, password, knownHosts string) ReadDriver {
 	return ReadDriver{Kind: SSHDriver, Host: host, Username: username, Password: password, KnownHosts: knownHosts}
 }
 
-// TMSHOverREST selects the managed tmsh carrier on a REST connection.
+// TMSHOverREST changes a REST driver to run tmsh through iControl REST.
 func TMSHOverREST(driver ReadDriver) (ReadDriver, error) {
-	if driver.Kind != RESTDriver {
-		return ReadDriver{}, fmt.Errorf("tmsh over HTTPS requires a REST driver")
+	if driver.Kind != RESTDriver || driver.Transport != nil {
+		return ReadDriver{}, fmt.Errorf("tmsh over HTTPS requires a REST driver without a Transport")
 	}
 	driver.Tmsh = true
 	return driver, nil
 }
 
-// Route is a read-only catalogue route bound to its adaptor.
+// Route is a read-only REST route from the catalogue.
 type Route struct {
 	adaptor    Adaptor
 	template   string
 	parameters []string
 }
 
-// Route binds ordered path parameters. Only the native REST carrier can inspect routes.
+// Route returns a route. The parameters replace the template segments, in
+// order. The adaptor must use the native REST driver.
 func (adaptor Adaptor) Route(template string, parameters ...string) (Route, error) {
 	if adaptor.driver.Kind != RESTDriver || adaptor.driver.Tmsh {
 		return Route{}, fmt.Errorf("route inspection requires the native REST driver")
@@ -46,39 +49,42 @@ func (adaptor Adaptor) Route(template string, parameters ...string) (Route, erro
 	return Route{adaptor: adaptor, template: template, parameters: append([]string(nil), parameters...)}, nil
 }
 
-// Response contains HTTP status, repeated headers and the original body bytes.
+// Response is an HTTP reply. Body holds the original bytes. An HTTP error
+// status is also a Response.
 type Response struct {
 	StatusCode int
 	Header     http.Header
 	Body       []byte
 }
 
-// DecodeJSON decodes the response body into a destination pointer.
+// DecodeJSON decodes the body into a pointer.
 func (response Response) DecodeJSON(destination any) error {
 	return json.Unmarshal(response.Body, destination)
 }
 
-// Get reads the bound route with optional query arguments.
+// Get reads the route. Each query parameter must have only one value.
 func (route Route) Get(ctx context.Context, query url.Values) (Response, error) {
 	return route.inspect(ctx, http.MethodGet, query)
 }
 
-// Head reads headers from the bound route.
+// Head reads only the headers.
 func (route Route) Head(ctx context.Context, query url.Values) (Response, error) {
 	return route.inspect(ctx, http.MethodHead, query)
 }
 
-// Options reads the advertised methods for the bound route.
+// Options reads the methods that the route supports.
 func (route Route) Options(ctx context.Context, query url.Values) (Response, error) {
 	return route.inspect(ctx, http.MethodOptions, query)
 }
 
-// RequestTarget previews the encoded target for this bound route.
+// RequestTarget returns the encoded path and query of the route. It does not
+// connect to the device.
 func (route Route) RequestTarget(ctx context.Context, query url.Values) (string, error) {
 	return route.adaptor.client.RESTRequestTarget(ctx, route.template, route.parameters, query)
 }
 
-// RESTRequestTarget binds a v21 template to an encoded target without a connection.
+// RESTRequestTarget returns the encoded path and query for a v21 route
+// template. It does not connect to a device.
 func (client Client) RESTRequestTarget(ctx context.Context, template string, parameters []string, query url.Values) (string, error) {
 	values, err := restQueryValues(query)
 	if err != nil {
@@ -111,7 +117,7 @@ func (route Route) inspect(ctx context.Context, method string, query url.Values)
 		return Response{}, err
 	}
 	native, err := route.adaptor.client.InspectREST(ctx, RESTInspection{
-		Driver: route.adaptor.driver, Method: method, Route: route.template, Parameters: route.parameters, Query: values,
+		Driver: route.adaptor.connected(), Method: method, Route: route.template, Parameters: route.parameters, Query: values,
 	})
 	if err != nil {
 		return Response{}, err

@@ -4,24 +4,28 @@
 
 ## Input
 
-An application release manifest with `topology`, `blue_revision`,
-`green_revision`, `ingress`, and `rollout`. The manifest defines the
-authorities, topology, and blue and green targets available at each site.
-The rollout strategy is `blue_green` or `canary`.
+The manifest of an application release, with `topology`, `blue_revision`,
+`green_revision`, `ingress` and `rollout`. The manifest gives the authorities, the
+topology, and the blue and green targets at each site. The strategy of the rollout
+is `blue_green` or `canary`.
 
 ## Output
 
-The application name, blue and green revision names, and ordered `stages`.
-Each stage carries `stage`, `promotion`, `estate_revision`,
-`allocations`, and `steps`. Allocations are indexed by site and each contains
-an `ingress` ID and `before` and `after` arrays of `target` and
-`basis_points`. Each step carries an `id`, `requires`, and `activation`.
-The plan previews changes; applying or rolling back a fixture uses the
+The name of the application, the names of the blue and green revisions, and the
+`stages` in order.
+
+- Each stage has `stage`, `promotion`, `estate_revision`, `allocations` and `steps`.
+- `allocations` has one entry for each site. Each entry has an `ingress` ID, and
+  `before` and `after` arrays of `target` and `basis_points`.
+- Each step has an `id`, `requires` and `activation`.
+
+This operation only shows the changes. To apply a release to a simulated estate or
+roll it back, use the
 [Python fixture rollout](../../python/docs/fixture-rollout.md).
 
 ## Example
 
-From the repository root, wrap the [two-site checkout release](../../../fixtures/estate/checkout-two-site-release.json).
+From the repository root, put the [two-site checkout release](../../../fixtures/estate/checkout-two-site-release.json) in a request.
 
 ```sh
 jq '{version:1, operation:"application_plan", input:.}'   fixtures/estate/checkout-two-site-release.json |

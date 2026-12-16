@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Verify every catalogued read method through a binding and loopback HTTPS."""
+"""Each read method in the catalogue sends the correct request and returns the exact response over HTTPS."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor

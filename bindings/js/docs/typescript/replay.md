@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-Frame order, observed opcodes, per-stack counts and capture diagnostics.
+Ordered frames, opcodes, counts for each stack, and faults in the capture.
 
 ```ts
 export interface Replay {
@@ -67,4 +67,4 @@ capture_notices: number[];
 
 ## Usage
 
-Use the [profiling types](operation-types.md#profiling) and the [wire reference](../../../protocol/docs/profile-replay.md) for frame fields. Convert decimal string counts to `bigint` for arithmetic.
+For the frame fields, see the [profiling types](operation-types.md#profiling) and the [wire reference](../../../protocol/docs/profile-replay.md). For arithmetic, convert the decimal string counts to `bigint`.

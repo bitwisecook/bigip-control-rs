@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-A typed virtual destination or pool member endpoint. IP addresses use the standard-library `ipaddress` types.
+The destination of a virtual server or the endpoint of a pool member. An IP address has an `ipaddress` type from the standard library.
 
 ## Example
 
@@ -32,7 +32,7 @@ if endpoint is not None:
 address: IPv4Address | IPv6Address | str
 ```
 
-An `IPv4Address`, an `IPv6Address` or a string for a non-IP address.
+An `IPv4Address`, an `IPv6Address`, or a string for an address that is not an IP address.
 
 ## folder
 
@@ -40,7 +40,7 @@ An `IPv4Address`, an `IPv6Address` or a string for a non-IP address.
 folder: str | None
 ```
 
-Partition or folder prefix when present in the endpoint spelling.
+Partition or folder prefix, or `None` if the endpoint text has none.
 
 ## route_domain
 
@@ -48,7 +48,7 @@ Partition or folder prefix when present in the endpoint spelling.
 route_domain: int | None
 ```
 
-Numeric route domain, or `None` when omitted.
+Numeric route domain, or `None` if the endpoint text has none.
 
 ## port
 
@@ -56,7 +56,7 @@ Numeric route domain, or `None` when omitted.
 port: int | None
 ```
 
-Numeric port when present. A wildcard can use the numeric value zero. Inspect `port_spelling` for wildcard or other spelling.
+Numeric port, or `None` if there is none. The value for a wildcard can be zero. `port_spelling` gives the original text.
 
 ## port_spelling
 
@@ -64,4 +64,4 @@ Numeric port when present. A wildcard can use the numeric value zero. Inspect `p
 port_spelling: str | None
 ```
 
-Original port spelling when present.
+Original text of the port, or `None` if the endpoint has no port.

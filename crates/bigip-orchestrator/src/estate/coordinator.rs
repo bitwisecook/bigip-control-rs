@@ -5,55 +5,127 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
 
-use bigip_model::lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult};
+use bigip_model::{
+    Report,
+    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
+    secret::{self, SecretToken},
+};
 
 use super::allocation::Baseline;
 use super::{Authority, Manifest, Plan, PlanStep};
 
-/// Implementations must verify the designated writer, authority health and
-/// commit-time protection. Readback and readiness include peer convergence.
+/// The reason that a backend or a store cannot do an operation.
+pub type BackendError = Box<dyn std::error::Error + Send + Sync>;
+
+/// The reads and writes of a [`VirtualTransaction`].
+///
+/// An implementation must use the designated writer, make sure that the
+/// authority is healthy, and protect each change when it commits. A read and a
+/// readiness test must include the peers of the authority.
 pub trait Backend {
+    /// Reads the managed fields of an object.
+    ///
+    /// A field for a secret must have a [token](bigip_model::secret), because the
+    /// journal saves the observation. Give the token of the last write if the
+    /// device still has that secret. If not, give the name of a value that this
+    /// worker keeps and can write back. If there is no such value, the
+    /// observation is not restorable.
+    ///
     /// # Errors
-    /// Returns an error if the authority or its observation is unavailable.
-    fn observe(&mut self, authority: &Authority, object: &ObjectId) -> Result<Observation, String>;
+    /// Returns an error if the authority or the observation is not available.
+    fn observe(
+        &mut self,
+        authority: &Authority,
+        object: &ObjectId,
+    ) -> Result<Observation, BackendError>;
 
+    /// Makes sure that the designated writer supports the change and its
+    /// inverse.
+    ///
+    /// `change.operations()` gives the two operations. On this build, the fence
+    /// and the protected change must commit atomically and in that order.
+    ///
     /// # Errors
-    /// Returns an error unless both this change and its required inverse
-    /// are supported on the designated writer. `change.operations()` exposes
-    /// the object operations to qualify. Verify that ordered fence
-    /// creation and the protected mutation commit atomically on this build.
-    fn qualify(&mut self, authority: &Authority, change: CheckedChange<'_>) -> Result<(), String>;
+    /// Returns an error unless all of this is certain.
+    fn qualify(
+        &mut self,
+        authority: &Authority,
+        change: CheckedChange<'_>,
+    ) -> Result<(), BackendError>;
 
-    /// Queue the fence creation before this mutation in the same transaction.
-    /// Submit once, enforcing the baseline and retaining the committed fence.
+    /// Makes sure that this worker can get a secret and can write it to this
+    /// field. `field` is a JSON pointer in the desired fields, and
+    /// `change.owner` is the application.
+    ///
+    /// The coordinator asks this for each token before the first write, and
+    /// again before the write that uses the token. Refuse a source or a name
+    /// that is not known, and a secret that this application must not use. The
+    /// reason must not contain the value.
+    ///
+    /// A driver with a resolver makes this check itself, for example
+    /// `Api::check_secret`.
+    ///
+    /// A worker that does not supply this function refuses all secrets. It thus
+    /// never writes a token to a device as if the token were the value.
+    ///
+    /// # Errors
+    /// Returns an error if the worker cannot supply the secret.
+    fn check_secret(
+        &mut self,
+        _authority: &Authority,
+        _change: CheckedChange<'_>,
+        _field: &str,
+        token: &SecretToken,
+    ) -> Result<(), BackendError> {
+        Err(format!("this worker has no source for the secret {token}").into())
+    }
+
+    /// Submits the change one time.
+    ///
+    /// Give each [token](bigip_model::secret) to the driver without a change.
+    /// The resolver of the driver gets the value immediately before the driver
+    /// sends it, so this worker does not need the value.
+    ///
+    /// Queue the fence before the change, in the same transaction. The write
+    /// must fail if the object does not match the expected observation. Keep
+    /// the fence after the commit.
     fn write(&mut self, authority: &Authority, change: CheckedChange<'_>) -> WriteResult;
 
+    /// Makes sure that the object, its peers and the traffic path are ready.
+    ///
     /// # Errors
-    /// Returns an error until the expected object, peer state and serving path are ready.
-    fn verify(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), String>;
+    /// Returns an error until they are ready.
+    fn verify(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), BackendError>;
 
+    /// Makes sure that the restored object is the same on all peers.
+    ///
     /// # Errors
-    /// Returns an error until the restored object and its peers have converged.
+    /// Returns an error until the peers agree.
     fn verify_restored(
         &mut self,
         authority: &Authority,
         step: &PlanStep,
         expected: &Observation,
-    ) -> Result<(), String>;
+    ) -> Result<(), BackendError>;
 
-    /// # Errors
-    /// Returns an error until restored publication has converged and traffic has drained.
-    fn drained(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), String>;
-}
-
-/// A session in durable, access-controlled storage holding exclusive
-/// coordination rights for the plan and all its affected authorities.
-pub trait JournalStore {
-    /// Atomically persist this checkpoint before allowing another write.
+    /// Makes sure that the restored publication is on all peers and that the
+    /// traffic drain is complete.
     ///
     /// # Errors
-    /// Returns an error on storage failure or loss of coordination rights.
-    fn checkpoint(&mut self, journal: &Journal) -> Result<(), String>;
+    /// Returns an error until the two conditions are true.
+    fn drained(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), BackendError>;
+}
+
+/// Durable storage for a journal, with access control.
+///
+/// The store must hold exclusive rights to the plan and to all its authorities.
+pub trait JournalStore {
+    /// Saves the journal atomically. The coordinator starts the next write only
+    /// after this succeeds.
+    ///
+    /// # Errors
+    /// Returns an error if the storage fails or the exclusive rights are lost.
+    fn checkpoint(&mut self, journal: &Journal) -> Result<(), BackendError>;
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -111,21 +183,22 @@ impl Journal {
         }
     }
 
-    /// Start a corrected revision after the former revision has reconciled.
+    /// Returns a journal for a corrected revision of the same application.
     ///
     /// # Errors
-    /// An unresolved journal or a different application cannot roll forward.
-    pub fn roll_forward(&self, next: &Plan) -> Result<Self, Error> {
+    /// Returns an error if this journal is not complete or rolled back, or if
+    /// `next` has a different application or the same revision.
+    pub fn roll_forward(&self, next: &Plan) -> Result<Self, DeployError> {
         if !matches!(self.mode, Mode::Complete | Mode::RolledBack)
             || self.manifest.application != next.manifest.application
             || self.manifest.revision == next.manifest.revision
         {
-            return Err(Error::InvalidJournal);
+            return Err(DeployError::InvalidJournal);
         }
         Ok(Self::new(next))
     }
 
-    /// Whether this journal records exactly this plan.
+    /// Returns true if this journal is for exactly this plan.
     #[must_use]
     pub fn matches_plan(&self, plan: &Plan) -> bool {
         self.manifest == plan.manifest
@@ -143,7 +216,8 @@ impl Journal {
         &self.steps
     }
 
-    /// Keep resources belonging to any active, retained, or unresolved journal.
+    /// Returns all the objects of the plan. Keep them while this journal is
+    /// active, retained or not resolved.
     #[must_use]
     pub fn protected_objects(&self) -> BTreeSet<ObjectId> {
         self.manifest
@@ -154,27 +228,50 @@ impl Journal {
     }
 }
 
-#[derive(Debug, thiserror::Error, Eq, PartialEq)]
-pub enum Error {
+#[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
+pub enum DeployError {
     #[error("journal is not for this exact plan or cannot perform the requested transition")]
     InvalidJournal,
-    #[error("checkpoint failed: {0}")]
-    Storage(String),
-    #[error("{object:?}: {reason}")]
+    #[error("the checkpoint failed")]
+    Storage(#[source] BackendError),
+    #[error("{object} is blocked")]
     Blocked {
         object: Box<ObjectId>,
-        reason: String,
+        #[source]
+        reason: BackendError,
     },
-    #[error("deployment failed: {cause}; rollback pending: {pending:?}")]
+    #[error("the deployment failed, and {} objects wait for rollback", pending.len())]
     ApplyFailed {
+        #[source]
         cause: Box<Self>,
-        pending: Vec<ObjectId>,
+        pending: Vec<Pending>,
     },
 }
 
-/// A journalled transaction over an estate plan. Each backend controls its
-/// local transaction boundary. On failure, restore verified changes in
-/// reverse dependency order and preserve dependencies of unresolved steps.
+/// An object that a rollback could not restore.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Pending {
+    pub object: ObjectId,
+    /// The fault to repair before the next rollback.
+    pub reason: String,
+}
+
+impl Pending {
+    fn new(step: &PlanStep, reason: impl Into<String>) -> Self {
+        Self {
+            object: step.object.id.clone(),
+            reason: reason.into(),
+        }
+    }
+}
+
+/// A transaction over an estate plan, with a journal.
+///
+/// Each backend controls the transaction on its own authority. After a failure,
+/// this restores verified changes in reverse order of dependency. It keeps the
+/// dependencies of a step that is not resolved.
+#[derive(Debug)]
 pub struct VirtualTransaction<'a, B, S> {
     plan: &'a Plan,
     backend: &'a mut B,
@@ -190,11 +287,12 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         }
     }
 
-    /// Check every proposed change and its inverse before any write or checkpoint.
+    /// Qualifies every change and its inverse. This writes nothing and saves no
+    /// checkpoint.
     ///
     /// # Errors
-    /// Returns all failed observations and qualifications in dependency order.
-    pub fn check(&mut self) -> Result<(), Vec<Error>> {
+    /// Returns all the failures, in order of dependency.
+    pub fn check(&mut self) -> Result<(), Vec<DeployError>> {
         let errors: Vec<_> = self
             .plan
             .steps
@@ -208,16 +306,20 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         }
     }
 
-    /// Reconcile previously submitted steps before applying outstanding work.
-    /// On failure, switch to rollback and protect dependencies of unresolved steps.
+    /// Applies the plan. Steps that the journal shows as submitted are
+    /// reconciled before other work starts.
+    ///
+    /// After a failure, this rolls back and keeps the dependencies of steps
+    /// that are not resolved.
     ///
     /// # Errors
-    /// Returns plan, appliance or storage failure. A storage failure stops all writes.
-    pub fn apply(&mut self, journal: &mut Journal) -> Result<(), Error> {
+    /// Returns a plan, appliance or storage error. After a storage error, there
+    /// are no more writes.
+    pub fn apply(&mut self, journal: &mut Journal) -> Result<(), DeployError> {
         self.validate(journal)?;
         match journal.mode {
             Mode::Apply | Mode::Complete => {}
-            _ => return Err(Error::InvalidJournal),
+            _ => return Err(DeployError::InvalidJournal),
         }
         if journal.mode == Mode::Apply
             && let Err(cause) = self.preflight(journal)
@@ -232,13 +334,17 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         self.set_mode(journal, Mode::Complete)
     }
 
-    /// Restore in reverse dependency order. A pending consumer protects all
-    /// its dependencies while independent paths can still be restored.
+    /// Restores the objects in reverse order of dependency, and returns those
+    /// that are still pending.
+    ///
+    /// A pending object keeps all its dependencies. Independent paths can still
+    /// be restored.
     ///
     /// # Errors
-    /// Returns an error if the journal does not match or persistence fails.
-    /// Appliance failures are returned as pending object IDs.
-    pub fn rollback(&mut self, journal: &mut Journal) -> Result<Vec<ObjectId>, Error> {
+    /// Returns an error if the journal does not match the plan or a checkpoint
+    /// fails. An appliance failure is not an error here, because the result
+    /// contains its object and the reason.
+    pub fn rollback(&mut self, journal: &mut Journal) -> Result<Vec<Pending>, DeployError> {
         self.validate(journal)?;
         if journal.mode == Mode::RolledBack {
             return Ok(Vec::new());
@@ -257,15 +363,20 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
             );
             if protected.contains(&step.object.id) {
                 if needs_restore {
-                    pending.push(step.object.id.clone());
+                    let reason = "an object that depends on it is not restored";
+                    pending.push(Pending::new(step, reason));
                 }
                 protected.extend(step.object.requires.iter().cloned());
             } else if needs_restore {
                 match self.restore(journal, index) {
                     Ok(()) => {}
-                    Err(error @ Error::Storage(_)) => return Err(error),
-                    Err(_) => {
-                        pending.push(step.object.id.clone());
+                    Err(error @ DeployError::Storage(_)) => return Err(error),
+                    Err(DeployError::Blocked { reason, .. }) => {
+                        pending.push(Pending::new(step, Report::new(&*reason).to_string()));
+                        protected.extend(step.object.requires.iter().cloned());
+                    }
+                    Err(error) => {
+                        pending.push(Pending::new(step, Report::new(&error).to_string()));
                         protected.extend(step.object.requires.iter().cloned());
                     }
                 }
@@ -277,25 +388,25 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         Ok(pending)
     }
 
-    fn failed(&mut self, journal: &mut Journal, cause: Error) -> Result<(), Error> {
-        if matches!(cause, Error::Storage(_)) || journal.mode == Mode::Complete {
+    fn failed(&mut self, journal: &mut Journal, cause: DeployError) -> Result<(), DeployError> {
+        if matches!(cause, DeployError::Storage(_)) || journal.mode == Mode::Complete {
             return Err(cause);
         }
         let pending = self.rollback(journal)?;
-        Err(Error::ApplyFailed {
+        Err(DeployError::ApplyFailed {
             cause: Box::new(cause),
             pending,
         })
     }
 
-    fn validate(&self, journal: &Journal) -> Result<(), Error> {
+    fn validate(&self, journal: &Journal) -> Result<(), DeployError> {
         if !journal.matches_plan(self.plan) {
-            return Err(Error::InvalidJournal);
+            return Err(DeployError::InvalidJournal);
         }
         Ok(())
     }
 
-    fn preflight(&mut self, journal: &mut Journal) -> Result<(), Error> {
+    fn preflight(&mut self, journal: &mut Journal) -> Result<(), DeployError> {
         for (index, step) in self.plan.steps.iter().enumerate() {
             if journal.steps[index] != StepState::Pending {
                 continue;
@@ -306,24 +417,21 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         Ok(())
     }
 
-    fn prepare(&mut self, step: &PlanStep) -> Result<Observation, Error> {
-        let observed = self
-            .backend
-            .observe(self.authority(step), &step.object.id)
-            .map_err(|why| blocked(step, why))?;
+    fn prepare(&mut self, step: &PlanStep) -> Result<Observation, DeployError> {
+        let observed = self.observe(step)?;
         if !self.plan.allocation_matches(step, &observed) {
             return Err(blocked(
                 step,
                 "serving allocation differs from the stage baseline",
             ));
         }
-        if !observed.usable() || !self.plan.matches(step, &observed) {
+        if !observed.is_usable() || !self.plan.matches(step, &observed) {
             self.qualify(step, &observed)?;
         }
         Ok(observed)
     }
 
-    fn advance(&mut self, journal: &mut Journal, index: usize) -> Result<(), Error> {
+    fn advance(&mut self, journal: &mut Journal, index: usize) -> Result<(), DeployError> {
         let step = &self.plan.steps[index];
         if step.activation {
             self.verify_barrier(journal, index)?;
@@ -358,10 +466,10 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         }
         self.backend
             .verify(self.authority(step), step)
-            .map_err(|why| blocked(step, why))
+            .map_err(|reason| blocked(step, reason))
     }
 
-    fn verify_barrier(&mut self, journal: &Journal, publication: usize) -> Result<(), Error> {
+    fn verify_barrier(&mut self, journal: &Journal, publication: usize) -> Result<(), DeployError> {
         for (index, step) in self.plan.steps[..publication].iter().enumerate() {
             let observed = self.read(step)?;
             let verified = match &journal.steps[index] {
@@ -377,7 +485,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
             }
             self.backend
                 .verify(self.authority(step), step)
-                .map_err(|why| blocked(step, why))?;
+                .map_err(|reason| blocked(step, reason))?;
         }
         Ok(())
     }
@@ -387,7 +495,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         journal: &mut Journal,
         index: usize,
         before: Observation,
-    ) -> Result<(), Error> {
+    ) -> Result<(), DeployError> {
         let step = &self.plan.steps[index];
         self.qualify(step, &before)?;
         self.record(
@@ -412,10 +520,10 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         self.record(journal, index, StepState::Applied { before, after })?;
         self.backend
             .verify(self.authority(step), step)
-            .map_err(|why| blocked(step, why))
+            .map_err(|reason| blocked(step, reason))
     }
 
-    fn restore(&mut self, journal: &mut Journal, index: usize) -> Result<(), Error> {
+    fn restore(&mut self, journal: &mut Journal, index: usize) -> Result<(), DeployError> {
         let step = &self.plan.steps[index];
         if let StepState::Restoring { before } = journal.steps[index].clone() {
             return self.finish_restore(journal, index, &before);
@@ -444,10 +552,10 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         let change = self.change(step, &after, operation);
         change
             .cooperative_fence()
-            .map_err(|error| blocked(step, error.to_string()))?;
+            .map_err(|error| blocked(step, error))?;
         self.backend
             .qualify(self.authority(step), change)
-            .map_err(|why| blocked(step, why))?;
+            .map_err(|reason| blocked(step, reason))?;
         self.record(
             journal,
             index,
@@ -471,7 +579,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         journal: &mut Journal,
         index: usize,
         before: &Observation,
-    ) -> Result<(), Error> {
+    ) -> Result<(), DeployError> {
         let step = &self.plan.steps[index];
         if !self.read(step)?.same_object(before) {
             return Err(blocked(step, "restored object changed before verification"));
@@ -492,17 +600,17 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         }
         self.backend
             .verify_restored(authority, step, before)
-            .map_err(|why| blocked(step, why))?;
+            .map_err(|reason| blocked(step, reason))?;
         if step.activation {
             self.backend
                 .drained(authority, step)
-                .map_err(|why| blocked(step, why))?;
+                .map_err(|reason| blocked(step, reason))?;
         }
         self.record(journal, index, StepState::Restored)
     }
 
-    fn qualify(&mut self, step: &PlanStep, before: &Observation) -> Result<(), Error> {
-        if step.object.borrowed || !before.reversible(&self.plan.manifest.application) {
+    fn qualify(&mut self, step: &PlanStep, before: &Observation) -> Result<(), DeployError> {
+        if step.object.borrowed || !before.is_reversible_by(&self.plan.manifest.application) {
             return Err(blocked(
                 step,
                 "baseline is unknown, borrowed or cannot be restored",
@@ -511,18 +619,34 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         let change = self.change(step, before, Change::Ensure(&step.object.desired));
         change
             .cooperative_fence()
-            .map_err(|error| blocked(step, error.to_string()))?;
+            .map_err(|error| blocked(step, error))?;
+        let tokens = secret::tokens(&step.object.desired).map_err(|error| blocked(step, error))?;
+        for (field, token) in &tokens {
+            self.backend
+                .check_secret(self.authority(step), change, field, token)
+                .map_err(|reason| blocked(step, reason))?;
+        }
         self.backend
             .qualify(self.authority(step), change)
-            .map_err(|why| blocked(step, why))
+            .map_err(|reason| blocked(step, reason))
     }
 
-    fn read(&mut self, step: &PlanStep) -> Result<Observation, Error> {
-        let observation = self
+    /// The journal saves the result, so it cannot contain the value of a secret.
+    fn observe(&mut self, step: &PlanStep) -> Result<Observation, DeployError> {
+        let observed = self
             .backend
             .observe(self.authority(step), &step.object.id)
-            .map_err(|why| blocked(step, why))?;
-        if observation.usable() {
+            .map_err(|reason| blocked(step, reason))?;
+        if let Observation::Present { value, .. } = &observed {
+            secret::tokens(value)
+                .map_err(|error| blocked(step, format!("the observation is refused: {error}")))?;
+        }
+        Ok(observed)
+    }
+
+    fn read(&mut self, step: &PlanStep) -> Result<Observation, DeployError> {
+        let observation = self.observe(step)?;
+        if observation.is_usable() {
             Ok(observation)
         } else {
             Err(blocked(step, "object observation is incomplete"))
@@ -532,7 +656,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
     fn owned_result(&self, step: &PlanStep, observed: &Observation) -> bool {
         !step.object.borrowed
             && self.plan.matches(step, observed)
-            && observed.owned_by(&self.plan.manifest.application)
+            && observed.is_owned_by(&self.plan.manifest.application)
     }
 
     fn authority(&self, step: &PlanStep) -> &'a Authority {
@@ -561,7 +685,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         journal: &mut Journal,
         index: usize,
         state: StepState,
-    ) -> Result<(), Error> {
+    ) -> Result<(), DeployError> {
         let previous = std::mem::replace(&mut journal.steps[index], state);
         if let Err(error) = self.save(journal) {
             journal.steps[index] = previous;
@@ -570,7 +694,7 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         Ok(())
     }
 
-    fn set_mode(&mut self, journal: &mut Journal, mode: Mode) -> Result<(), Error> {
+    fn set_mode(&mut self, journal: &mut Journal, mode: Mode) -> Result<(), DeployError> {
         let previous = std::mem::replace(&mut journal.mode, mode);
         if let Err(error) = self.save(journal) {
             journal.mode = previous;
@@ -579,13 +703,13 @@ impl<'a, B: Backend, S: JournalStore> VirtualTransaction<'a, B, S> {
         Ok(())
     }
 
-    fn save(&mut self, journal: &Journal) -> Result<(), Error> {
-        self.store.checkpoint(journal).map_err(Error::Storage)
+    fn save(&mut self, journal: &Journal) -> Result<(), DeployError> {
+        self.store.checkpoint(journal).map_err(DeployError::Storage)
     }
 }
 
-fn blocked(step: &PlanStep, reason: impl Into<String>) -> Error {
-    Error::Blocked {
+fn blocked(step: &PlanStep, reason: impl Into<BackendError>) -> DeployError {
+    DeployError::Blocked {
         object: Box::new(step.object.id.clone()),
         reason: reason.into(),
     }

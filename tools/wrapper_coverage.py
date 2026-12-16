@@ -17,7 +17,7 @@ SAFE_INSPECTION = {"GET", "HEAD", "OPTIONS"}
 
 
 class Crate:
-    """One package's rustdoc JSON, and how to open the packages that it re-exports."""
+    """The rustdoc JSON of one package, with access to the packages that it re-exports."""
 
     def __init__(self, data, open_crate):
         if data["includes_private"]:
@@ -33,7 +33,7 @@ class Crate:
         return self.index.get(str(item_id))
 
     def imported(self, item_id):
-        """Find an item that another package defines, in that package's own JSON."""
+        """Return an item that another package defines, from the JSON of that package."""
         entry = self.paths.get(str(item_id))
         other = entry and self.open_crate(entry["path"][0])
         target = other and other.get(other.defined.get(tuple(entry["path"])))
@@ -41,10 +41,10 @@ class Crate:
 
 
 def public_api(data, read=lambda _name: None):
-    """Walk the compiled exports, including re-exports and associated items.
+    """Return the public items of a package, with its re-exports and associated items.
 
-    `read` returns the rustdoc JSON of another package by crate name, or nothing
-    when that package is outside this inventory.
+    `read` returns the rustdoc JSON of another package by crate name. It returns None
+    if the package is not in this inventory.
     """
     items = {}
     opened = {}
@@ -127,7 +127,7 @@ def operations():
     dispatch = source.split("match operation {", 1)[1].split('        _ =>', 1)[0]
     return {
         method
-        for line in re.findall(r'^        (".*?") =>', dispatch, re.M)
+        for line in re.findall(r'^        ("\w+"(?:\s+\| "\w+")*) =>', dispatch, re.M)
         for method in re.findall(r'"(\w+)"', line)
     }
 
@@ -201,10 +201,13 @@ def audit_unavailable(items, covered, settings, site):
     for entry in settings.get("unavailable", ()):
         language = entry["language"]
         family = entry["family"]
-        if (language not in covered or family not in {"iControl REST", "tmsh", "Archive"}
-                or family not in families or not entry["reason"].strip()):
-            raise ValueError(f"invalid driver availability record: {entry}")
         selected = entry.get("items")
+        if group := entry.get("group"):
+            selected = [*(selected or ()), *settings["proof_groups"][group]]
+        # Only a driver can be absent as a whole. For other items, the record must name each one.
+        if (language not in covered or family not in families or not entry["reason"].strip()
+                or (selected is None and family not in {"iControl REST", "tmsh", "Archive"})):
+            raise ValueError(f"invalid driver availability record: {entry}")
         if selected is not None and (not isinstance(selected, list) or not selected
                                      or not all(isinstance(item, str) for item in selected)):
             raise ValueError(f"invalid unavailable items for {language} {family}")
@@ -349,10 +352,7 @@ def load_inventory(path, site=None, rest_requests=None, rest_https_requests=()):
     settings = tomllib.loads(EVIDENCE.read_text())
     data = audit(json.loads(path.read_text()), settings, site, read)
     if rest_requests is not None:
-        check_manual("crates/bigip-control/docs/index.html#audit-catalogue-requests", site)
         data["rest_request_transport"] = check_rest_requests(rest_requests, data["items"])
-    if rest_https_requests:
-        check_manual("bindings/coverage.html#catalogue-requests-over-https", site)
     data["rest_https_transport"], data["rest_https_matrix"] = check_rest_https_reports(
         rest_https_requests, data["items"], settings
     )

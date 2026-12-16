@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-A pool member as captured in a snapshot.
+A pool member in a configuration snapshot.
 
 ## Example
 
@@ -32,7 +32,7 @@ for member in pool.members:
 name: str
 ```
 
-Member name as captured by the model.
+Member name from the snapshot.
 
 ## endpoint
 
@@ -40,6 +40,6 @@ Member name as captured by the model.
 endpoint: Endpoint | None
 ```
 
-Parsed endpoint if the captured member contains a usable address and endpoint spelling.
+Parsed endpoint, or `None` if the snapshot does not give a usable address and port.
 
 Types [`Endpoint`](endpoint.md).

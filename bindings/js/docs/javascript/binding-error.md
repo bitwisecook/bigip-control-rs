@@ -2,8 +2,9 @@
 
 [JavaScript manual](../../README.md#api-reference)
 
-Extends the standard JavaScript `Error`. An operation rejection throws
-this type with its [protocol code](../../../protocol/docs/README.md#errors) and message.
+This class extends the standard JavaScript `Error`. If the library rejects an
+operation, the call throws this type with the message and the
+[protocol code](../../../protocol/docs/README.md#errors).
 
 ## constructor
 

@@ -8,14 +8,19 @@
 
 [Manual index](../../README.md) · [Source](../manual.dox)
 
-From the parent binding directory, build the POSIX transport with
+The C binding has two parts. The static library contains the typed API, which
+reads configuration and devices in your process. The POSIX transport, `bigip.c`,
+sends requests of the binding protocol to the bigip-control-bridge program.
+
+Build the transport from the parent binding folder:
 
 ```sh
 cc -std=c11 -c c/bigip.c -o bigip.o
 doxygen c/Doxyfile
 ```
 
-Link `bigip.o` into your C application. Put bigip-control-bridge on PATH or pass its path explicitly. Release a successful response with bigip_free.
+Link `bigip.o` into your C application. Put bigip-control-bridge on `PATH`, or
+give its path to `bigip_invoke`. Free the reply with `bigip_free`.
 
 ```c
 #include "c/bigip.h"
@@ -36,11 +41,13 @@ int main(void) {
 }
 ```
 
-Use the application's JSON library to inspect the result or error. For C++17, see the [BIG-IP C++ binding](../../cpp/docs/index.md).
+Use a JSON library to read the result or the error. For C++17, see the [BIG-IP
+C++ binding](../../cpp/docs/index.md).
 
 ## API reference
 
-Parse typed destinations from the static SDK. See the [complete C example](../../../c-family-api/c_endpoint_example.html).
+The static library parses BIG-IP addresses. See the [complete C
+example](../../../c-family-api/c_endpoint_example.html).
 
 - [bigip_status](bigip_status.md)
 - [bigip_invoke](bigip_invoke.md)
@@ -50,42 +57,149 @@ Parse typed destinations from the static SDK. See the [complete C example](../..
 
 ## Read a topology snapshot
 
-Use the static SDK to open an SCF, UCS or QKView and follow the qualified
-references between LTM and BIG-IP DNS objects. The native manual includes a
-complete C program with build commands.
+The static library opens an SCF, UCS or QKView file. The example follows the
+full paths between LTM and BIG-IP DNS objects. The Doxygen manual contains the
+program and its build commands.
 
 [Read a topology snapshot](../../../c-family-api/c_archive_example.html)
 
 ## Decode a saved timing response
 
-The static SDK returns unsigned rule timing counters with explicit presence
-flags. The native manual includes a complete program and build commands.
-[C timing reference](../../../c-family-api/c_rule_timing_example.html)
+The static library decodes a saved stats reply of an iRule. Each unsigned
+counter has a flag that shows if it is present. The Doxygen manual contains the
+program and its build commands. See the [C timing
+reference](../../../c-family-api/c_rule_timing_example.html).
 
 ## Sample timing from a connected rule
 
-Use the read-only REST session to collect event counters and verify the
-appliance identity before and after the read.
-[C sampling reference](../../../c-family-api/c_sample_timing_example.html)
+A REST session reads the counters of each event. It reads the identity of the
+device before and after the counters. If the identity changes, the sample fails.
+See the [C sampling
+reference](../../../c-family-api/c_sample_timing_example.html).
 
 ## Sample a connection table
 
-Use the native REST read session with a listener port to read the verified
-appliance identity and the client and origin legs. The sample preserves
-binary addresses, optional route domains, ports and unsigned counters.
+A REST session reads the connections to a listener port. The sample contains the
+identity of the device, and the addresses and counters of the client leg and the
+server leg. A route domain or port that the device did not report has a flag.
 
 [C sampling reference](../../../c-family-api/c_sample_connections_example.html)
 
+## Plan a declared application
+
+The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
+declaration. The example compares two declarations. Then it reads the
+applications on the device, and shows what prevents the plan.
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
+run it with the path of an application, such as `/Common/shop`.
+
+`bigip_declared_plan_new` opens no connection. The properties of an object are JSON text. No driver
+has a qualified write yet. Thus `bigip_apply_declared` has the result
+`BIGIP_READ_BLOCKED`, and sends nothing.
+
+`bigip_declared_compare` compares a declaration with a saved response.
+`bigip_declared_rehearse` runs a plan on a device in memory. The last output of a
+function that can fail is a `bigip_declared_failure` with the cause.
+
+[C declared application reference](../../../c-family-api/c_declared_example.html) · [Rules and limits](../../protocol/docs/declared.md)
+
+## Use secrets
+
+Give the writer a resolver. The rest of your program has only a `bigip_secret_token`,
+and the writer gets the value immediately before it sends the change. The example writes
+a password to a monitor, and makes sure that the device encrypted it.
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Compile the
+example and run `./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
+
+<!-- example: source bindings/c/examples/write_secret.c -->
+
+A `bigip_session` can only read, so `bigip_writer_open_rest` and `bigip_writer_open_ssh`
+open a different connection. A chain, an agent and a writer share their resolvers. You can
+free your pointer to a resolver immediately after you give it to one of them.
+
+`bigip_secret_resolver_new` makes a resolver from a function and a context. The function
+has three answers:
+
+| Answer | Meaning |
+| --- | --- |
+| `true`, after `bigip_secret_answer_set` | The value. The library copies it. |
+| `true`, without a value | The store does not have the secret. |
+| `false` | The store cannot answer. |
+
+This one reads Vault. `vault_read` and `vault_free` are functions of your program, for
+example with libcurl:
+
+```c
+static bool vault_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
+    char *value = NULL;
+    int status = vault_read(context, lookup->location, lookup->version, &value);
+    if (status == 404) return true;
+    bool stored = status == 200 && bigip_secret_answer_set(answer, value, strlen(value));
+    vault_free(value); // overwrites the value
+    return stored;
+}
+
+const bigip_secret_resolver *secrets = bigip_secret_resolver_new(vault_secret, vault, NULL, &error);
+```
+
+An agent that serves more than one application also has a map of names and
+permissions. `bigip_secret_agent_new` takes a resolver for each kind of source in the map,
+and `bigip_secret_agent_for_application` gives the resolver for a writer. The next example
+makes sure that an agent can supply the secrets of a plan. It shows the size of each
+value, or the reason for a refusal.
+
+Compile the example and run it with the path of a map and the path of a manifest.
+
+<!-- example: source bindings/c/examples/secrets.c -->
+
+`bigip_secret_value_free` overwrites the value. A failure has a `bigip_secret_reason`. The
+message does not have the error of your function, so keep that error in the context if you
+need it.
+
+[C write reference](../../../c-family-api/c_write_secret_example.html) · [C agent reference](../../../c-family-api/c_secrets_example.html) · [Rules and limits](../../protocol/docs/secrets.md)
+
+## Write a driver in C
+
+To send iControl REST requests with your own HTTP client, write a function and give it
+to `bigip_rest_driver_new`. The function gets a `bigip_rest_message`, and puts the
+answer of the device in a `bigip_rest_answer`. The library makes the requests, checks
+the answers and puts the value of each secret in the request.
+
+| Answer | Meaning |
+| --- | --- |
+| `true`, after `bigip_rest_answer_set_status` | The device answered, with any status. |
+| `false` | There is no answer, so the result is not known. |
+
+The example uses libcurl. It reads a pool and writes a password to a monitor. Set
+`BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Compile the
+example with `-lcurl` and run `./driver /Common/backend /Common/probe checkout-probe`.
+
+<!-- example: source bindings/c/examples/driver.c -->
+
+`bigip_session_open_driver` opens a session that reads, and `bigip_writer_open_driver`
+opens a writer. They share the driver, so you can free your pointer immediately.
+
+- Send each request one time, with a time limit, and do not follow a redirect.
+- Do not log the body of a request, because it can contain a secret.
+- The message does not have the error of your function, so keep that error in the
+  context if you need it.
+- `bigip_apply_declared` and the operations of an estate that change a device need the
+  connection settings of the library, and do not accept your driver.
+
+[C reference](../../../c-family-api/c_driver_example.html)
+
 ## Read a pool's configured members
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile and run the
-example with a qualified pool path. The borrowed member fields remain valid
-until you free the result. Check the read state to distinguish a verified
-empty pool from an unavailable member list.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Compile the example and
+run it with the full path of a pool. The fields of a member are valid until you
+free the result. Examine the read state, because an unknown result also has no
+members.
 
-Pass `--with-monitor` to use `bigip_session_pool_configuration` and read the members,
-monitor policy and revision together. If the pool changes during paging,
-the configuration is unavailable.
+Use `--with-monitor` to call `bigip_session_pool_configuration`. It reads the
+members, the monitor policy and the revision together. If the pool changes while
+the driver reads the pages, the state is unknown.
 
 <!-- example: source bindings/c/examples/pool_members.c -->
 
@@ -93,9 +207,9 @@ the configuration is unavailable.
 
 ## Read TCP monitor timing
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run the example
-to read the configured interval, timeout and revision together. Both
-durations are exact unsigned values in seconds.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. The example reads the
+interval, the timeout and the revision together. The two times are in seconds.
+The REST and tmsh drivers read TCP monitors only.
 
 ```sh
 ./c_monitor_timing /Common/tcp-check
@@ -105,18 +219,19 @@ durations are exact unsigned values in seconds.
 
 ## Read a virtual server's configuration
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the extracted
-SDK, save and run the complete example below.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Save the example below
+in the SDK folder, then compile and run it:
 
 ```sh
-cc -std=c11 -Iinclude virtual_configuration.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_virtual_configuration
+cc -std=c11 -Iinclude virtual_configuration.c lib/libbigip-control.a -lpthread -ldl -lm -o c_virtual_configuration
 ./c_virtual_configuration /Common/frontend
 ```
 
-The observation contains a typed listener, optional pool path and ordered
-iRule paths at one revision. The REST driver requires all three fields.
+The result contains the listener, the optional path of the pool and the paths of
+the iRules, with one revision. If the driver does not establish all the fields,
+the state is unknown.
 
-Append `--tmsh` to read through tmsh over the same HTTPS connection.
+To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
 <!-- example: source bindings/c/examples/virtual_configuration.c -->
 
@@ -124,10 +239,12 @@ Append `--tmsh` to read through tmsh over the same HTTPS connection.
 
 ![C rehearses LTM changes and compensation if DNS publication fails.](../examples/estate.svg)
 
-[Build and run the complete program](../../../c-family-api/c_estate_example.html)
-with the checkout estate fixture. Pass `--preview` to print the proposed
-actions and their prerequisites. A rehearsal prints preflight blockers,
-write receipts, final observations and any compensation still pending.
+[Build and run the complete
+program](../../../c-family-api/c_estate_example.html) with the checkout estate
+fixture. The program runs in memory and does not write to a device. Use
+`--preview` to print the necessary actions and their prerequisites. A rehearsal
+prints the blockers, the writes, the final observations and the objects that the
+rollback did not put back.
 
 <!-- example: source bindings/c/examples/estate.c -->
 
@@ -135,23 +252,25 @@ write receipts, final observations and any compensation still pending.
 
 ![C plans an east canary before promotion at both sites.](../examples/canary.svg)
 
-[Build and run the complete program](../../../c-family-api/c_rollout_example.html)
-with the checkout release fixture. The planner runs in-process and returns
-native stages, dependency-ordered object changes and traffic weights.
+[Build and run the complete
+program](../../../c-family-api/c_rollout_example.html) with the checkout release
+fixture. The planner does not use the bridge program. It returns the stages, the
+object changes in dependency order and the traffic weights.
 
 <!-- example: source bindings/c/examples/rollout.c -->
 
 ## Inspect a catalogue route
 
-[Browse iControl REST routes and their methods](../../../reference/c/rest/index.html)
-for build instructions and the exact command for each route. Set
-`BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
+[Browse iControl REST routes and their
+methods](../../../reference/c/rest/index.html) for the build instructions and
+the command for each route. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`.
 
 ```sh
 ./c_inspect_rest GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
-Append query arguments as `NAME=VALUE` pairs after `--`. The program
-prints native HTTP status, repeated headers and exact response bytes.
+Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
+HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/c/examples/inspect_rest.c -->

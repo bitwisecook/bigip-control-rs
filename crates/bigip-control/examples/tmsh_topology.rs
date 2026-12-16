@@ -4,7 +4,7 @@
 use std::env;
 
 use bigip_control::managed::{
-    MonitorPolicy, ObjectPath, ReadConnection, ReadSession, ltm::LtmRead,
+    MonitorPolicy, ObjectPath, ReadConnection, ReadSession, RestConnection, ltm::LtmRead,
 };
 use serde_json::json;
 
@@ -22,7 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let password = env::var("BIGIP_PASSWORD")?;
     let connection = match env::var("BIGIP_TMSH_TRANSPORT").as_deref().unwrap_or("ssh") {
         #[cfg(feature = "ssh")]
-        "ssh" => ReadConnection::Ssh {
+        "ssh" => ReadConnection::Ssh(bigip_control::managed::SshConnection {
             host: host.clone(),
             username,
             password,
@@ -30,19 +30,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .ok_or("set BIGIP_KNOWN_HOSTS")?
                 .into(),
             port: env::var("BIGIP_SSH_PORT").map_or(Ok(22), |value| value.parse())?,
-        },
+        }),
         #[cfg(not(feature = "ssh"))]
         "ssh" => return Err("enable the ssh feature or set BIGIP_TMSH_TRANSPORT=rest".into()),
-        "rest" => ReadConnection::Rest {
-            host: host.clone(),
-            username,
-            password,
+        "rest" => ReadConnection::Rest(RestConnection {
             port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
             verify_tls: host != "127.0.0.1"
                 || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
-            timeout_seconds: 30.0,
             tmsh: true,
-        },
+            ..RestConnection::new(&host, username, password)
+        }),
         _ => return Err("BIGIP_TMSH_TRANSPORT must be ssh or rest".into()),
     };
     let session = ReadSession::open(connection)?;

@@ -1,12 +1,12 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Reads REST replies into the records that a view is built from.
+//! Reads REST replies into the records that make a view.
 
 use bigip_object::{Field, Form, Input, Kind, KindSchema, Schema, unescape};
 use serde_json::{Map, Value};
 
-/// Keys that describe the reply, and not the object.
+/// These keys describe the reply, and not the object.
 const ENVELOPE: [&str; 7] = [
     "kind",
     "selfLink",
@@ -17,19 +17,40 @@ const ENVELOPE: [&str; 7] = [
     "fullPath",
 ];
 
-/// Read one object of a kind. The reply must have been requested with
-/// `expandSubcollections=true`, because a pool's members are in one.
+/// REST returns `monitor none` of a node as this name. There is no monitor with
+/// this name.
+const NO_MONITOR: &str = "/Common/none";
+
+/// REST returns this address for a node or member that has a host name.
+const NO_ADDRESS: &str = "any6";
+
+/// A reply that does not describe an object.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
+#[non_exhaustive]
+pub enum ReplyError {
+    /// The reply for this kind is not a JSON object.
+    #[error("{0} is not a JSON object")]
+    NotAnObject(Kind),
+    /// The reply for this kind has no `fullPath` and no `name`.
+    #[error("{0} has no name")]
+    NoName(Kind),
+}
+
+/// Reads one object of a kind.
+///
+/// Request the reply with `expandSubcollections=true`, because the members of a
+/// pool are in a subcollection. Without it, the pool has no members.
 ///
 /// # Errors
-/// Says what is wrong if the value is not an object with a name.
-pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, String> {
+/// Returns the fault if the value is not an object with a name.
+pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, ReplyError> {
     let fields = item
         .as_object()
-        .ok_or_else(|| format!("{kind} is not a JSON object"))?;
+        .ok_or_else(|| ReplyError::NotAnObject(kind.clone()))?;
     let name = ["fullPath", "name"].iter().find_map(|key| fields.get(*key));
     let name = name
         .and_then(Value::as_str)
-        .ok_or_else(|| format!("{kind} has no name"))?;
+        .ok_or_else(|| ReplyError::NoName(kind.clone()))?;
     let mut input = Input::new(kind.clone(), name);
     let empty = KindSchema::new(kind.as_str());
     let known = schema.get(kind).unwrap_or(&empty);
@@ -59,7 +80,7 @@ fn read_field(
     field: &Field,
     fields: &Map<String, Value>,
     schema: &Schema,
-) -> Result<(), String> {
+) -> Result<(), ReplyError> {
     let name = &*field.name;
     let value = fields.get(&*field.rest);
     let is_true = |key: &str| fields.get(key).and_then(Value::as_bool) == Some(true);
@@ -85,13 +106,18 @@ fn read_field(
                 Some(value @ (Value::Bool(_) | Value::Number(_))) => value.to_string(),
                 _ => return Ok(()),
             };
+            let text = match &field.form {
+                Form::Address if text == NO_ADDRESS => return Ok(()),
+                Form::Monitors(_) if text.trim() == NO_MONITOR => "none".into(),
+                _ => text,
+            };
             input.words.insert(name.into(), text.into());
         }
     }
     Ok(())
 }
 
-/// Every string in a value, except the addresses of other replies.
+/// Skips the addresses of other replies, because they are not configuration.
 fn keep_text(value: &Value, texts: &mut Vec<Box<str>>) {
     match value {
         Value::String(text) => texts.push(text.as_str().into()),

@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-Managed identity independent of the native REST or tmsh spelling.
+Managed identity. It is the same for REST and tmsh, which spell paths differently.
 
 ```ts
 export interface ObjectId {
@@ -39,4 +39,4 @@ name: string;
 
 ## Usage
 
-Read these fields as a tuple. For example, a pool can have authority `east`, partition `Common`, kind `pool` and name `/Common/checkout-backend`.
+The four fields together identify one object. For example, a pool can have authority `east`, partition `Common`, kind `pool` and name `/Common/checkout-backend`.

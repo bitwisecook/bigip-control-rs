@@ -9,23 +9,24 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use bigip_control::{
+    Report,
+    appliance::validate_path,
     estate::{
-        Authority, Backend, Error, Manifest, Plan, PlanStep, VirtualTransaction,
-        fixture::FixtureCheckpoint,
+        Authority, Backend, BackendError, DeployError, Manifest, Plan, PlanStep,
+        VirtualTransaction, fixture::FixtureCheckpoint,
     },
     lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
-    load::{Load, load},
-    managed::{ConnectionQuery, ReadConnection, ReadDriver, ReadError, ReadSession},
-    observe::ObservationSource,
+    load::Load,
+    managed::{ConnectionQuery, ReadConnection, ReadSession},
+    observe::{ObservationSource, ReadFailure},
     routes::InspectMethod,
 };
 
-use super::{Failure, deployment_check, invalid, rest::bind_route};
+use super::{Code, Failure, deployment_check, refused_input, rest::bind_route, source::Source};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ObserveInput {
-    driver: ReadConnection,
     id: ObjectId,
     fields: Vec<String>,
     writer: Option<String>,
@@ -41,7 +42,6 @@ struct ConnectedPreview {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct InspectInput {
-    driver: ReadConnection,
     method: InspectMethod,
     route: String,
     #[serde(default)]
@@ -53,14 +53,12 @@ struct InspectInput {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct TimingSampleInput {
-    driver: ReadConnection,
     rule: String,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ViewInput {
-    driver: ReadConnection,
     authority: String,
     kind: String,
     #[serde(default)]
@@ -69,66 +67,46 @@ struct ViewInput {
     whole: bool,
 }
 
-pub(super) fn object_view(input: Value) -> Result<View, Failure> {
-    let input: ViewInput = serde_json::from_value(input).map_err(invalid)?;
+pub(super) fn object_view(input: Value, source: impl Source) -> Result<View, Failure> {
+    let input: ViewInput = serde_json::from_value(input)?;
     let request = Load {
         authority: input.authority,
         kind: Kind::new(&input.kind),
         follow: input.follow,
         whole: input.whole,
     };
-    load(input.driver, &request).map_err(|error| driver_failure(&error))
+    source.load(&request)
 }
 
-pub(super) fn profile_timing(input: Value) -> Result<Value, Failure> {
-    let input: TimingSampleInput = serde_json::from_value(input).map_err(invalid)?;
-    if !matches!(input.driver, ReadConnection::Rest { tmsh: false, .. }) {
-        return Err(invalid("rule timing requires the native REST driver"));
-    }
-    bigip_control::appliance::validate_path(&input.rule).map_err(invalid)?;
-    let session = ReadSession::open(input.driver).map_err(|error| driver_failure(&error))?;
-    let sample = session
-        .profile_timing(&input.rule)
-        .map_err(|error| driver_failure(&error))?;
-    serde_json::to_value(sample).map_err(invalid)
+pub(super) fn profile_timing(input: Value, source: impl Source) -> Result<Value, Failure> {
+    let input: TimingSampleInput = serde_json::from_value(input)?;
+    validate_path(&input.rule).map_err(refused_input)?;
+    let session = source.open_rest("rule timing")?;
+    let sample = session.profile_timing(&input.rule)?;
+    Ok(serde_json::to_value(sample)?)
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ConnectionSampleInput {
-    driver: ReadConnection,
     listener_port: u16,
 }
 
-pub(super) fn connection_sample(input: Value) -> Result<Value, Failure> {
-    let input: ConnectionSampleInput = serde_json::from_value(input).map_err(invalid)?;
-    if !matches!(input.driver, ReadConnection::Rest { tmsh: false, .. }) {
-        return Err(invalid(
-            "connection sampling requires the native REST driver",
-        ));
-    }
-    let session = ReadSession::open(input.driver).map_err(|error| driver_failure(&error))?;
-    let sample = session
-        .connection_sample(ConnectionQuery {
-            listener_port: input.listener_port,
-        })
-        .map_err(|error| driver_failure(&error))?;
-    serde_json::to_value(sample).map_err(invalid)
+pub(super) fn connection_sample(input: Value, source: impl Source) -> Result<Value, Failure> {
+    let input: ConnectionSampleInput = serde_json::from_value(input)?;
+    let session = source.open_rest("connection sampling")?;
+    let sample = session.connection_sample(ConnectionQuery {
+        listener_port: input.listener_port,
+    })?;
+    Ok(serde_json::to_value(sample)?)
 }
 
-pub(super) fn inspect(input: Value) -> Result<Value, Failure> {
-    let input: InspectInput = serde_json::from_value(input).map_err(invalid)?;
+pub(super) fn inspect(input: Value, source: impl Source) -> Result<Value, Failure> {
+    let input: InspectInput = serde_json::from_value(input)?;
     let endpoint = bind_route(&input.route, &input.parameters, &input.query)?;
-    if !matches!(input.driver, ReadConnection::Rest { tmsh: false, .. }) {
-        return Err(invalid("route inspection requires the native REST driver"));
-    }
-    let appliance = input
-        .driver
-        .rest_appliance()
-        .map_err(|error| driver_failure(&error))?;
-    let response = appliance
-        .inspect_endpoint(&endpoint, input.method)
-        .map_err(|error| driver_failure(&error))?;
+    let response = source
+        .open_rest("route inspection")?
+        .inspect_endpoint(&endpoint, input.method)?;
     Ok(inspection_result(&response))
 }
 
@@ -146,7 +124,11 @@ fn inspection_result(response: &bigip_control::http::Response<Vec<u8>>) -> Value
     let headers: Vec<_> = response
         .headers()
         .iter()
-        .filter_map(|(name, value)| Some([name.as_str(), value.to_str().ok()?]))
+        // ISO 8859-1 keeps a byte that is not ASCII.
+        .map(|(name, value)| {
+            let value: String = value.as_bytes().iter().copied().map(char::from).collect();
+            [name.to_string(), value]
+        })
         .collect();
     let mut result = json!({
         "status":response.status().as_u16(), "headers":headers, "encoding":encoding, "body":body
@@ -158,9 +140,9 @@ fn inspection_result(response: &bigip_control::http::Response<Vec<u8>>) -> Value
     result
 }
 
-pub(super) fn observe(input: Value) -> Result<Value, Failure> {
-    let input: ObserveInput = serde_json::from_value(input).map_err(invalid)?;
-    let session = ReadSession::open(input.driver).map_err(|error| driver_failure(&error))?;
+pub(super) fn observe(input: Value, source: impl Source) -> Result<Value, Failure> {
+    let input: ObserveInput = serde_json::from_value(input)?;
+    let session = source.open()?;
     let projection = Value::Object(
         input
             .fields
@@ -168,54 +150,58 @@ pub(super) fn observe(input: Value) -> Result<Value, Failure> {
             .map(|field| (field, Value::Null))
             .collect(),
     );
-    let observation = session
-        .observe(input.writer.as_deref(), &input.id, &projection)
-        .map_err(|error| driver_failure(&error))?;
+    let observation = session.observe(input.writer.as_deref(), &input.id, &projection)?;
     Ok(json!({"writer": session.writer(), "observation": observation}))
 }
 
 pub(super) fn preview(input: Value) -> Result<Value, Failure> {
-    let ConnectedPreview { manifest, drivers } = serde_json::from_value(input).map_err(invalid)?;
+    let ConnectedPreview { manifest, drivers } = serde_json::from_value(input)?;
     let ConnectedEstate { plan, sessions } = connect_estate(manifest, drivers)?;
     let readers = sessions
         .iter()
-        .map(|(id, session)| (id.as_str(), session as &dyn ObservationSource))
+        .map(|(id, reader)| (id.as_str(), reader as &dyn ObservationSource))
         .collect();
-    serde_json::to_value(plan.preview_readers(&readers).map_err(invalid)?).map_err(invalid)
+    let preview = plan.preview_readers(&readers).map_err(refused_input)?;
+    Ok(serde_json::to_value(preview)?)
 }
 
 struct ConnectedEstate {
     plan: Plan,
-    sessions: BTreeMap<String, ReadSession>,
+    sessions: BTreeMap<String, Reader>,
+}
+
+/// A driver that cannot connect fails the reads of its own authority, and the
+/// other authorities stay readable.
+struct Reader(Result<ReadSession, ReadFailure>);
+
+impl ObservationSource for Reader {
+    fn observe(
+        &self,
+        writer: &str,
+        id: &ObjectId,
+        projection: &Value,
+    ) -> Result<Observation, ReadFailure> {
+        let session = self.0.as_ref().map_err(Clone::clone)?;
+        ObservationSource::observe(session, writer, id, projection)
+    }
 }
 
 fn connect_estate(
     manifest: Manifest,
     drivers: BTreeMap<String, ReadConnection>,
 ) -> Result<ConnectedEstate, Failure> {
-    let writers: BTreeMap<_, _> = manifest
-        .authorities
-        .iter()
-        .map(|(id, authority)| (id.clone(), authority.writer.clone()))
+    // Refuse an unknown authority before any session connects to a device.
+    if let Some(id) = drivers
+        .keys()
+        .find(|id| !manifest.authorities.contains_key(*id))
+    {
+        return Err(Failure::invalid(format!("unknown authority {id}")));
+    }
+    let plan = Plan::build(manifest).map_err(refused_input)?;
+    let sessions = drivers
+        .into_iter()
+        .map(|(id, driver)| (id, Reader(ReadSession::open(driver).map_err(Into::into))))
         .collect();
-    let plan = Plan::build(manifest).map_err(invalid)?;
-    // Reject invalid bindings before opening any sessions.
-    if let Some(id) = drivers.keys().find(|id| !writers.contains_key(*id)) {
-        return Err(invalid(format!("unknown authority {id}")));
-    }
-    let mut sessions = BTreeMap::new();
-    for (id, driver) in drivers {
-        let session = ReadSession::open(driver).map_err(|error| driver_failure(&error))?;
-        if session
-            .writer()
-            .is_some_and(|registered| registered != writers[&id])
-        {
-            return Err(invalid(format!(
-                "driver for {id} is bound to a different writer"
-            )));
-        }
-        sessions.insert(id, session);
-    }
     Ok(ConnectedEstate { plan, sessions })
 }
 
@@ -223,25 +209,28 @@ const LIVE_WRITE_BLOCKER: &str =
     "no qualified estate mutation and inverse are available on this transport";
 
 struct ConnectedBackend<'a> {
-    sessions: &'a BTreeMap<String, ReadSession>,
+    sessions: &'a BTreeMap<String, Reader>,
     desired: BTreeMap<&'a ObjectId, &'a Value>,
 }
 
 impl Backend for ConnectedBackend<'_> {
-    fn observe(&mut self, authority: &Authority, object: &ObjectId) -> Result<Observation, String> {
-        let session = self
+    fn observe(
+        &mut self,
+        authority: &Authority,
+        object: &ObjectId,
+    ) -> Result<Observation, BackendError> {
+        let Reader(session) = self
             .sessions
             .get(&object.authority)
             .ok_or("no driver for this authority")?;
+        let session = session.as_ref().map_err(Clone::clone)?;
         if session.writer() != Some(authority.writer.as_str()) {
             return Err("deployment requires a live connection to the designated writer".into());
         }
-        session
-            .observe(Some(&authority.writer), object, self.desired[object])
-            .map_err(|error| error.to_string())
+        Ok(session.observe(Some(&authority.writer), object, self.desired[object])?)
     }
 
-    fn qualify(&mut self, _: &Authority, _: CheckedChange<'_>) -> Result<(), String> {
+    fn qualify(&mut self, _: &Authority, _: CheckedChange<'_>) -> Result<(), BackendError> {
         Err(LIVE_WRITE_BLOCKER.into())
     }
 
@@ -249,7 +238,7 @@ impl Backend for ConnectedBackend<'_> {
         WriteResult::Refused(LIVE_WRITE_BLOCKER.into())
     }
 
-    fn verify(&mut self, _: &Authority, _: &PlanStep) -> Result<(), String> {
+    fn verify(&mut self, _: &Authority, _: &PlanStep) -> Result<(), BackendError> {
         Err("serving readiness and writer convergence are unqualified".into())
     }
 
@@ -258,17 +247,17 @@ impl Backend for ConnectedBackend<'_> {
         authority: &Authority,
         step: &PlanStep,
         _: &Observation,
-    ) -> Result<(), String> {
+    ) -> Result<(), BackendError> {
         self.verify(authority, step)
     }
 
-    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), String> {
+    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), BackendError> {
         Err("traffic drain is unqualified".into())
     }
 }
 
-fn deployment_blockers(input: Value) -> Result<Vec<Error>, Failure> {
-    let ConnectedPreview { manifest, drivers } = serde_json::from_value(input).map_err(invalid)?;
+fn deployment_blockers(input: Value) -> Result<Vec<DeployError>, Failure> {
+    let ConnectedPreview { manifest, drivers } = serde_json::from_value(input)?;
     let publication = manifest.publication.clone();
     let ConnectedEstate { plan, sessions, .. } = connect_estate(manifest, drivers)?;
     let desired = plan
@@ -285,7 +274,7 @@ fn deployment_blockers(input: Value) -> Result<Vec<Error>, Failure> {
         .check()
         .err()
         .unwrap_or_default();
-    blockers.push(Error::Blocked {
+    blockers.push(DeployError::Blocked {
         object: Box::new(publication),
         reason: LIVE_WRITE_BLOCKER.into(),
     });
@@ -298,49 +287,35 @@ pub(super) fn check_deployment(input: Value) -> Result<Value, Failure> {
 
 pub(super) fn deploy(input: Value) -> Result<Value, Failure> {
     let blockers = deployment_blockers(input)?;
-    Err(Failure {
-        code: "deployment_blocked",
-        message: blockers
-            .iter()
-            .map(ToString::to_string)
-            .collect::<Vec<_>>()
-            .join("\n"),
-    })
-}
-
-fn driver_failure(error: &ReadError) -> Failure {
-    let code = match error {
-        ReadError::Rest(bigip_control::appliance::Error::WrongDevice(_)) => "wrong_device",
-        _ => match error.class() {
-            Some(bigip_control::api::Class::Denied) => "denied",
-            Some(bigip_control::api::Class::Unauthenticated) => "unauthenticated",
-            _ => "driver_error",
-        },
-    };
-    Failure {
-        code,
-        message: error.to_string(),
-    }
+    let lines: Vec<_> = blockers
+        .iter()
+        .map(|blocker| Report::new(blocker).to_string())
+        .collect();
+    Err(Failure::new(Code::DeploymentBlocked, lines.join("\n")))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use bigip_control::http::Response;
+    use crate::invoke_value;
+    use bigip_control::http::{HeaderValue, Response};
 
     #[test]
     fn timing_requires_direct_rest_and_a_qualified_rule() {
         let driver = json!({
             "kind": "rest", "host": "test.invalid", "username": "reader", "password": "fixture",
         });
-        let path = profile_timing(json!({"driver": driver, "rule": "checkout"})).unwrap_err();
-        assert_eq!(path.code, "invalid_request");
-        assert!(path.message.contains("fully qualified object path"));
+        let sample = |driver: &Value, rule: &str| {
+            let input = json!({"driver": driver, "rule": rule});
+            invoke_value("profile_timing_sample", input).unwrap_err()
+        };
+        let path = sample(&driver, "checkout");
+        assert_eq!(path.code, Code::InvalidRequest);
+        assert!(path.message.contains("not a full object path"));
         let mut tmsh = driver;
         tmsh["tmsh"] = json!(true);
-        let carrier =
-            profile_timing(json!({"driver": tmsh, "rule": "/Common/checkout"})).unwrap_err();
-        assert_eq!(carrier.code, "invalid_request");
+        let carrier = sample(&tmsh, "/Common/checkout");
+        assert_eq!(carrier.code, Code::InvalidRequest);
         assert!(carrier.message.contains("native REST driver"));
     }
 
@@ -350,21 +325,21 @@ mod tests {
             "kind": "rest", "host": "test.invalid", "username": "reader", "password": "fixture",
             "tmsh": true
         });
-        let error = connection_sample(json!({"driver": tmsh, "listener_port": 443})).unwrap_err();
-        assert_eq!(error.code, "invalid_request");
+        let sample = |driver: &Value, port: u32| {
+            let input = json!({"driver": driver, "listener_port": port});
+            invoke_value("connection_sample", input).unwrap_err()
+        };
+        let error = sample(&tmsh, 443);
+        assert_eq!(error.code, Code::InvalidRequest);
         assert!(error.message.contains("native REST driver"));
         let mut rest = tmsh;
         rest["tmsh"] = json!(false);
-        let error =
-            connection_sample(json!({"driver": rest, "listener_port": 65_536})).unwrap_err();
-        assert_eq!(error.code, "invalid_request");
+        let error = sample(&rest, 65_536);
+        assert_eq!(error.code, Code::InvalidRequest);
     }
 
     fn request(method: &str, route: &str, parameters: &Value, query: &Value) -> Value {
-        json!({
-            "driver":{"kind":"rest","host":"test.invalid","username":"reader","password":"fixture"},
-            "method":method, "route":route, "parameters":parameters,"query":query,
-        })
+        json!({"method":method, "route":route, "parameters":parameters,"query":query})
     }
 
     #[test]
@@ -414,8 +389,48 @@ mod tests {
                 &json!({}),
             ),
         ] {
-            assert_eq!(inspect(input).err().unwrap().code, "invalid_request");
+            let mut input = input;
+            input["driver"] = json!({
+                "kind":"rest", "host":"test.invalid", "username":"reader", "password":"fixture",
+            });
+            let failure = invoke_value("rest_inspect", input).unwrap_err();
+            assert_eq!(failure.code, Code::InvalidRequest);
         }
+    }
+
+    #[test]
+    fn a_driver_that_cannot_connect_blocks_only_its_own_authority() {
+        let fixture: Value = serde_json::from_str(include_str!(
+            "../../../fixtures/estate/checkout-rehearsal.json"
+        ))
+        .unwrap();
+        let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/estate");
+        let archive =
+            |file: &str| json!({"kind":"archive","format":"scf","path":format!("{folder}/{file}")});
+        let result = preview(json!({
+            "manifest": fixture["manifest"],
+            "drivers": {"east": archive("checkout.scf"), "dns": archive("missing.scf")},
+        }))
+        .unwrap();
+        let steps = result["steps"].as_array().unwrap();
+        let readable = steps
+            .iter()
+            .filter(|step| step["id"]["authority"] == "east")
+            .count();
+        for step in steps {
+            let expected = match step["id"]["authority"].as_str() {
+                Some("east") => "already_satisfied",
+                _ => "blocked",
+            };
+            assert_eq!(step["action"], expected, "{step}");
+        }
+        let diagnostics = result["diagnostics"].as_array().unwrap();
+        assert_eq!(diagnostics.len(), steps.len() - readable);
+        assert!(
+            diagnostics
+                .iter()
+                .all(|row| row["id"]["authority"] == "dns")
+        );
     }
 
     #[test]
@@ -423,6 +438,7 @@ mod tests {
         let response = Response::builder()
             .status(400)
             .header("content-type", "application/json")
+            .header("x-note", HeaderValue::from_bytes(b"caf\xe9").unwrap())
             .body(br#"  {"code": 400, "message": "fixture response", "apiError": 7}  "#.to_vec())
             .unwrap();
         let result = inspection_result(&response);
@@ -439,7 +455,10 @@ mod tests {
         );
         assert_eq!(
             result["headers"],
-            json!([["content-type", "application/json"]])
+            json!([
+                ["content-type", "application/json"],
+                ["x-note", "caf\u{e9}"]
+            ])
         );
     }
 }

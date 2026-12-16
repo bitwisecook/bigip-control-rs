@@ -2,20 +2,20 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
-    ffi::{CString, c_char},
-    panic::{AssertUnwindSafe, catch_unwind},
+    ffi::{CString, NulError, c_char},
     ptr,
 };
 
 use bigip_control::managed::{
-    MonitorPolicy, ObjectPath, ReadConnection, ReadSession,
-    ltm::{LtmRead, MonitorTiming, PoolConfiguration, PoolMember as LtmPoolMember},
+    MonitorPolicy, ObjectPath, ReadSession, SshConnection,
+    ltm::{self, LtmRead, LtmReader, MonitorTiming, PoolReadback},
 };
 
 use crate::{
-    Endpoint,
-    archive::{ArchiveRead, ReadState, object_id, read_fields, string},
-    boxed_reply,
+    archive::{ArchiveRead, ReadState, read_fields},
+    endpoint::Endpoint,
+    ffi::{Out, OwnedText, Result, borrowed, reply, string, write_view},
+    object::object_id,
 };
 
 #[repr(C)]
@@ -28,64 +28,66 @@ pub struct SshOptions {
 }
 
 pub struct Session {
-    pub(super) reader: ReadSession,
-    pub(super) authority: String,
+    pub reader: ReadSession,
+    pub authority: String,
 }
 
 /// # Safety
-/// Non-null options and its string fields are readable. The strings are
-/// NUL-terminated. Non-null error is writable.
+/// Each non-null string in the options must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_open_ssh(
-    options: *const SshOptions,
-    error: *mut *mut c_char,
-) -> *mut Session {
-    let result = catch_unwind(|| {
-        let options = unsafe { options.as_ref() }.ok_or("missing SSH options")?;
-        let host = unsafe { string(options.host) }?.to_owned();
-        let authority = host.clone();
-        let reader = ReadSession::open(ReadConnection::Ssh {
-            host,
-            username: unsafe { string(options.username) }?.into(),
-            password: unsafe { string(options.password) }?.into(),
-            known_hosts: unsafe { string(options.known_hosts) }?.into(),
-            port: if options.port == 0 { 22 } else { options.port },
-        })?;
+    options: Option<&SshOptions>,
+    error: Out<'_, OwnedText>,
+) -> Option<Box<Session>> {
+    reply(error, "SSH session failed", || {
+        // SAFETY: the caller has the same obligation.
+        let connection = unsafe { ssh_connection(options) }?;
+        let authority = connection.host.clone();
+        let reader = ReadSession::open(connection)?;
         Ok(Session { reader, authority })
-    });
-    unsafe { boxed_reply(result, "SSH session failed", error) }
+    })
 }
 
 /// # Safety
-/// A non-null session is an owned handle returned by this library.
+/// Each non-null string in the options must be a readable C string.
+pub unsafe fn ssh_connection(options: Option<&SshOptions>) -> Result<SshConnection> {
+    let options = options.ok_or("missing SSH options")?;
+    // SAFETY: each string in the options is null or a readable C string.
+    let text = |field| unsafe { string(field) };
+    Ok(SshConnection {
+        host: text(options.host)?.into(),
+        username: text(options.username)?.into(),
+        password: text(options.password)?.into(),
+        known_hosts: text(options.known_hosts)?.into(),
+        port: if options.port == 0 { 22 } else { options.port },
+    })
+}
+
+/// Releases a session. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_session_free(session: *const Session) {
-    if !session.is_null() {
-        drop(unsafe { Box::from_raw(session.cast_mut()) });
-    }
-}
+pub extern "C" fn bigip_session_free(_: Option<Box<Session>>) {}
 
 /// # Safety
-/// Session is null or live. A non-null name is readable and NUL-terminated.
-/// A nonempty fields array contains `field_count` readable C strings.
-/// Non-null error is writable.
+/// A non-null name must be a readable C string. Non-null fields must contain
+/// `field_count` pointers, each null or a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_read_object(
-    session: *const Session,
+    session: Option<&Session>,
     kind: u32,
     name: *const c_char,
     fields: *const *const c_char,
     field_count: usize,
-    error: *mut *mut c_char,
-) -> *mut ArchiveRead {
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        let session = unsafe { session.as_ref() }.ok_or("missing managed session")?;
+    error: Out<'_, OwnedText>,
+) -> Option<Box<ArchiveRead>> {
+    reply(error, "managed observation failed", || {
+        let session = session.ok_or("missing managed session")?;
+        // SAFETY: the caller passes null or a readable C string.
         let path = ObjectPath::parse_qualified(unsafe { string(name) }?)?;
         let id = object_id(&path, kind, &session.authority)?;
+        // SAFETY: the caller passes null or `field_count` strings.
         let projection = unsafe { read_fields(fields, field_count) }?;
         session.reader.observe(None, &id, &projection)?.try_into()
-    }));
-    unsafe { boxed_reply(result, "managed observation failed", error) }
+    })
 }
 
 pub struct PoolMembers {
@@ -117,13 +119,11 @@ pub struct PoolMonitorPolicy {
     monitor_count: usize,
 }
 
-type PoolResult = Result<PoolMembers, Box<dyn std::error::Error>>;
-
 impl PoolMembers {
     fn from_read<T>(
         result: LtmRead<T>,
-        parts: impl FnOnce(T) -> (Vec<LtmPoolMember>, Option<MonitorPolicy>),
-    ) -> PoolResult {
+        parts: impl FnOnce(T) -> (Vec<ltm::PoolMember>, Option<MonitorPolicy>),
+    ) -> Result<Self> {
         let (state, revision, value) = read_parts(result);
         let (members, policy) = value.map_or_else(|| (Vec::new(), None), parts);
         let entries = members
@@ -131,13 +131,10 @@ impl PoolMembers {
             .map(|member| {
                 Ok((
                     CString::new(member.name)?,
-                    member
-                        .endpoint
-                        .map(Endpoint::from_destination)
-                        .transpose()?,
+                    member.endpoint.map(Endpoint::try_from).transpose()?,
                 ))
             })
-            .collect::<Result<_, Box<dyn std::error::Error>>>()?;
+            .collect::<Result<_>>()?;
         Ok(Self {
             state,
             revision: revision.map(CString::new).transpose()?,
@@ -148,9 +145,9 @@ impl PoolMembers {
 }
 
 impl TryFrom<MonitorPolicy> for PoolPolicy {
-    type Error = std::ffi::NulError;
+    type Error = NulError;
 
-    fn try_from(value: MonitorPolicy) -> Result<Self, Self::Error> {
+    fn try_from(value: MonitorPolicy) -> std::result::Result<Self, NulError> {
         let (mode, minimum, monitors) = match value {
             MonitorPolicy::Inherit => (MonitorMode::Inherit, 0, Vec::new()),
             MonitorPolicy::Disabled => (MonitorMode::Disabled, 0, Vec::new()),
@@ -162,7 +159,7 @@ impl TryFrom<MonitorPolicy> for PoolPolicy {
         let monitors = monitors
             .into_iter()
             .map(|path| CString::new(path.to_string()))
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<std::result::Result<_, _>>()?;
         Ok(Self {
             mode,
             minimum,
@@ -178,40 +175,35 @@ pub struct PoolMember {
 }
 
 /// # Safety
-/// Session is null or live. A non-null name is readable and NUL-terminated.
-/// Non-null error is writable.
+/// A non-null name must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_pool_members(
-    session: *const Session,
+    session: Option<&Session>,
     name: *const c_char,
-    error: *mut *mut c_char,
-) -> *mut PoolMembers {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<PoolMembers>> {
+    // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |session, path| {
-            let result = session.reader.ltm(&session.authority).pool_members(path)?;
-            PoolMembers::from_read(result, |members| (members, None))
+        read_ltm(session, name, error, |ltm, path| {
+            PoolMembers::from_read(ltm.pool_members(path)?, |members| (members, None))
         })
     }
 }
 
 /// # Safety
-/// Session is null or live. A non-null name is readable and NUL-terminated.
-/// Non-null error is writable.
+/// A non-null name must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_pool_configuration(
-    session: *const Session,
+    session: Option<&Session>,
     name: *const c_char,
-    error: *mut *mut c_char,
-) -> *mut PoolMembers {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<PoolMembers>> {
+    // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |session, path| {
-            let result = session
-                .reader
-                .ltm(&session.authority)
-                .pool_configuration(path)?;
+        read_ltm(session, name, error, |ltm, path| {
             PoolMembers::from_read(
-                result,
-                |PoolConfiguration {
+                ltm.pool_configuration(path)?,
+                |PoolReadback {
                      members,
                      monitor_policy,
                  }| { (members, Some(monitor_policy)) },
@@ -235,111 +227,79 @@ fn read_parts<T>(result: LtmRead<T>) -> (ReadState, Option<String>, Option<T>) {
     }
 }
 
+/// # Safety
+/// A non-null name must be a readable C string.
 unsafe fn read_ltm<T>(
-    session: *const Session,
+    session: Option<&Session>,
     name: *const c_char,
-    error: *mut *mut c_char,
-    read: impl FnOnce(&Session, &ObjectPath) -> Result<T, Box<dyn std::error::Error>>,
-) -> *mut T {
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        let session = unsafe { session.as_ref() }.ok_or("missing managed session")?;
+    error: Out<'_, OwnedText>,
+    read: impl FnOnce(&LtmReader<'_>, &ObjectPath) -> Result<T>,
+) -> Option<Box<T>> {
+    reply(error, "managed LTM read failed", || {
+        let session = session.ok_or("missing managed session")?;
+        // SAFETY: the caller has the same obligation.
         let path = ObjectPath::parse_qualified(unsafe { string(name) }?)?;
-        read(session, &path)
-    }));
-    unsafe { boxed_reply(result, "managed LTM read failed", error) }
+        read(&session.reader.ltm(&session.authority), &path)
+    })
 }
 
-/// # Safety
-/// Read is null or an owned pool member result.
+/// Releases a pool read. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_pool_members_free(read: *const PoolMembers) {
-    if !read.is_null() {
-        drop(unsafe { Box::from_raw(read.cast_mut()) });
-    }
+pub extern "C" fn bigip_pool_members_free(_: Option<Box<PoolMembers>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_pool_members_state(read: Option<&PoolMembers>) -> ReadState {
+    read.map_or(ReadState::Invalid, |read| read.state)
 }
 
-/// # Safety
-/// Read is null or a live pool member result.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_pool_members_state(read: *const PoolMembers) -> ReadState {
-    unsafe { read.as_ref() }.map_or(ReadState::Invalid, |read| read.state)
+pub extern "C" fn bigip_pool_members_revision(read: Option<&PoolMembers>) -> *const c_char {
+    borrowed(read.and_then(|read| read.revision.as_ref()))
 }
 
-/// # Safety
-/// Read is null or a live pool member result. The revision is borrowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_pool_members_revision(read: *const PoolMembers) -> *const c_char {
-    unsafe { read.as_ref() }
-        .and_then(|read| read.revision.as_ref())
-        .map_or(ptr::null(), |revision| revision.as_ptr())
+pub extern "C" fn bigip_pool_members_count(read: Option<&PoolMembers>) -> usize {
+    read.map_or(0, |read| read.entries.len())
 }
 
-/// # Safety
-/// Read is null or a live pool member result.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_pool_members_count(read: *const PoolMembers) -> usize {
-    unsafe { read.as_ref() }.map_or(0, |read| read.entries.len())
-}
-
-/// # Safety
-/// Read is null or a live pool member result. Non-null member is writable.
-/// The output fields are borrowed from the result.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_pool_members_at(
-    read: *const PoolMembers,
+pub extern "C" fn bigip_pool_members_at(
+    read: Option<&PoolMembers>,
     index: usize,
-    member: *mut PoolMember,
+    output: Out<'_, PoolMember>,
 ) -> bool {
-    let Some((name, endpoint)) = unsafe { read.as_ref() }.and_then(|read| read.entries.get(index))
-    else {
-        return false;
-    };
-    if member.is_null() {
-        return false;
-    }
-    unsafe {
-        member.write(PoolMember {
+    let entry = read.and_then(|read| read.entries.get(index));
+    write_view(
+        output,
+        entry.map(|(name, endpoint)| PoolMember {
             name: name.as_ptr(),
             endpoint: endpoint.as_ref().map_or(ptr::null(), ptr::from_ref),
-        });
-    }
-    true
+        }),
+    )
 }
 
-/// # Safety
-/// Read is null or a live pool member result. A non-null output is writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_pool_monitor_policy(
-    read: *const PoolMembers,
-    output: *mut PoolMonitorPolicy,
+pub extern "C" fn bigip_pool_monitor_policy(
+    read: Option<&PoolMembers>,
+    output: Out<'_, PoolMonitorPolicy>,
 ) -> bool {
-    let Some(policy) = unsafe { read.as_ref() }.and_then(|read| read.policy.as_ref()) else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe {
-        output.write(PoolMonitorPolicy {
+    let policy = read.and_then(|read| read.policy.as_ref());
+    write_view(
+        output,
+        policy.map(|policy| PoolMonitorPolicy {
             mode: policy.mode,
             minimum: policy.minimum,
             monitor_count: policy.monitors.len(),
-        });
-    }
-    true
+        }),
+    )
 }
 
-/// # Safety
-/// Read is null or a live pool member result. The monitor path is borrowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_pool_monitor_at(
-    read: *const PoolMembers,
-    index: usize,
-) -> *const c_char {
-    unsafe { read.as_ref() }
-        .and_then(|read| read.policy.as_ref())
-        .and_then(|policy| policy.monitors.get(index))
-        .map_or(ptr::null(), |name| name.as_ptr())
+pub extern "C" fn bigip_pool_monitor_at(read: Option<&PoolMembers>, index: usize) -> *const c_char {
+    borrowed(
+        read.and_then(|read| read.policy.as_ref())
+            .and_then(|policy| policy.monitors.get(index)),
+    )
 }
 
 pub struct VirtualRead {
@@ -354,6 +314,25 @@ struct VirtualConfiguration {
     rules: Vec<CString>,
 }
 
+impl TryFrom<ltm::VirtualReadback> for VirtualConfiguration {
+    type Error = Box<dyn std::error::Error>;
+
+    fn try_from(value: ltm::VirtualReadback) -> Result<Self> {
+        Ok(Self {
+            destination: value.destination.try_into()?,
+            pool: value
+                .pool
+                .map(|pool| CString::new(pool.to_string()))
+                .transpose()?,
+            rules: value
+                .rules
+                .into_iter()
+                .map(|rule| CString::new(rule.to_string()))
+                .collect::<std::result::Result<_, _>>()?,
+        })
+    }
+}
+
 #[repr(C)]
 pub struct VirtualConfigurationView {
     destination: *const Endpoint,
@@ -362,109 +341,65 @@ pub struct VirtualConfigurationView {
 }
 
 /// # Safety
-/// Session is null or live. A non-null name is readable and NUL-terminated.
-/// Non-null error is writable.
+/// A non-null name must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_virtual_configuration(
-    session: *const Session,
+    session: Option<&Session>,
     name: *const c_char,
-    error: *mut *mut c_char,
-) -> *mut VirtualRead {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<VirtualRead>> {
+    // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |session, path| {
-            let result = session
-                .reader
-                .ltm(&session.authority)
-                .virtual_configuration(path)?;
-            let (state, revision, value) = read_parts(result);
-            let configuration = value
-                .map(|value| -> Result<_, Box<dyn std::error::Error>> {
-                    Ok(VirtualConfiguration {
-                        destination: Endpoint::from_destination(value.destination)?,
-                        pool: value
-                            .pool
-                            .map(|pool| CString::new(pool.to_string()))
-                            .transpose()?,
-                        rules: value
-                            .rules
-                            .into_iter()
-                            .map(|rule| CString::new(rule.to_string()))
-                            .collect::<Result<_, _>>()?,
-                    })
-                })
-                .transpose()?;
+        read_ltm(session, name, error, |ltm, path| {
+            let (state, revision, value) = read_parts(ltm.virtual_configuration(path)?);
             Ok(VirtualRead {
                 state,
+                configuration: value.map(VirtualConfiguration::try_from).transpose()?,
                 revision: revision.map(CString::new).transpose()?,
-                configuration,
             })
         })
     }
 }
 
-/// # Safety
-/// Read is null or an owned virtual configuration observation.
+/// Releases a virtual server read. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_virtual_read_free(read: *const VirtualRead) {
-    if !read.is_null() {
-        drop(unsafe { Box::from_raw(read.cast_mut()) });
-    }
+pub extern "C" fn bigip_virtual_read_free(_: Option<Box<VirtualRead>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_virtual_read_state(read: Option<&VirtualRead>) -> ReadState {
+    read.map_or(ReadState::Invalid, |read| read.state)
 }
 
-/// # Safety
-/// Read is null or a live virtual configuration observation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_virtual_read_state(read: *const VirtualRead) -> ReadState {
-    unsafe { read.as_ref() }.map_or(ReadState::Invalid, |read| read.state)
+pub extern "C" fn bigip_virtual_read_revision(read: Option<&VirtualRead>) -> *const c_char {
+    borrowed(read.and_then(|read| read.revision.as_ref()))
 }
 
-/// # Safety
-/// Read is null or a live virtual configuration observation. The revision is borrowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_virtual_read_revision(read: *const VirtualRead) -> *const c_char {
-    unsafe { read.as_ref() }
-        .and_then(|read| read.revision.as_ref())
-        .map_or(ptr::null(), |revision| revision.as_ptr())
-}
-
-/// # Safety
-/// Read is null or a live observation. Non-null output is writable.
-/// The output fields are borrowed from the observation.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_virtual_read_configuration(
-    read: *const VirtualRead,
-    output: *mut VirtualConfigurationView,
+pub extern "C" fn bigip_virtual_read_configuration(
+    read: Option<&VirtualRead>,
+    output: Out<'_, VirtualConfigurationView>,
 ) -> bool {
-    let Some(value) = unsafe { read.as_ref() }.and_then(|read| read.configuration.as_ref()) else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe {
-        output.write(VirtualConfigurationView {
+    let configuration = read.and_then(|read| read.configuration.as_ref());
+    write_view(
+        output,
+        configuration.map(|value| VirtualConfigurationView {
             destination: &raw const value.destination,
-            pool: value
-                .pool
-                .as_ref()
-                .map_or(ptr::null(), |pool| pool.as_ptr()),
+            pool: borrowed(value.pool.as_ref()),
             rule_count: value.rules.len(),
-        });
-    }
-    true
+        }),
+    )
 }
 
-/// # Safety
-/// Read is null or a live observation. The rule path is borrowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_virtual_read_rule_at(
-    read: *const VirtualRead,
+pub extern "C" fn bigip_virtual_read_rule_at(
+    read: Option<&VirtualRead>,
     index: usize,
 ) -> *const c_char {
-    unsafe { read.as_ref() }
-        .and_then(|read| read.configuration.as_ref())
-        .and_then(|value| value.rules.get(index))
-        .map_or(ptr::null(), |rule| rule.as_ptr())
+    borrowed(
+        read.and_then(|read| read.configuration.as_ref())
+            .and_then(|value| value.rules.get(index)),
+    )
 }
 
 pub struct MonitorRead {
@@ -480,21 +415,17 @@ pub struct MonitorTimingValues {
 }
 
 /// # Safety
-/// Session is null or live. A non-null name is readable and NUL-terminated.
-/// Non-null error is writable.
+/// A non-null name must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_monitor_timing(
-    session: *const Session,
+    session: Option<&Session>,
     name: *const c_char,
-    error: *mut *mut c_char,
-) -> *mut MonitorRead {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<MonitorRead>> {
+    // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |session, path| {
-            let result = session
-                .reader
-                .ltm(&session.authority)
-                .monitor_timing(path)?;
-            let (state, revision, timing) = read_parts(result);
+        read_ltm(session, name, error, |ltm, path| {
+            let (state, revision, timing) = read_parts(ltm.monitor_timing(path)?);
             Ok(MonitorRead {
                 state,
                 revision: revision.map(CString::new).transpose()?,
@@ -504,49 +435,31 @@ pub unsafe extern "C" fn bigip_session_monitor_timing(
     }
 }
 
-/// # Safety
-/// Read is null or an owned monitor timing result.
+/// Releases a monitor read. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_monitor_read_free(read: *const MonitorRead) {
-    if !read.is_null() {
-        drop(unsafe { Box::from_raw(read.cast_mut()) });
-    }
+pub extern "C" fn bigip_monitor_read_free(_: Option<Box<MonitorRead>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_monitor_read_state(read: Option<&MonitorRead>) -> ReadState {
+    read.map_or(ReadState::Invalid, |read| read.state)
 }
 
-/// # Safety
-/// Read is null or a live monitor timing result.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_monitor_read_state(read: *const MonitorRead) -> ReadState {
-    unsafe { read.as_ref() }.map_or(ReadState::Invalid, |read| read.state)
+pub extern "C" fn bigip_monitor_read_revision(read: Option<&MonitorRead>) -> *const c_char {
+    borrowed(read.and_then(|read| read.revision.as_ref()))
 }
 
-/// # Safety
-/// Read is null or a live monitor timing result. The revision is borrowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_monitor_read_revision(read: *const MonitorRead) -> *const c_char {
-    unsafe { read.as_ref() }
-        .and_then(|read| read.revision.as_ref())
-        .map_or(ptr::null(), |revision| revision.as_ptr())
-}
-
-/// # Safety
-/// Read is null or a live monitor timing result. A non-null output is writable.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_monitor_read_timing(
-    read: *const MonitorRead,
-    output: *mut MonitorTimingValues,
+pub extern "C" fn bigip_monitor_read_timing(
+    read: Option<&MonitorRead>,
+    output: Out<'_, MonitorTimingValues>,
 ) -> bool {
-    let Some(timing) = unsafe { read.as_ref() }.and_then(|read| read.timing) else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe {
-        output.write(MonitorTimingValues {
+    let timing = read.and_then(|read| read.timing);
+    write_view(
+        output,
+        timing.map(|timing| MonitorTimingValues {
             interval: timing.interval,
             timeout: timing.timeout,
-        });
-    }
-    true
+        }),
+    )
 }

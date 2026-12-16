@@ -2,39 +2,42 @@
 
 [Language manuals](../../bindings/README.md) · [Runnable SDK examples](../../bindings/examples.md) · [Rust API](../../crates/bigip-control/docs/index.md) · [Offline protocol](../../bindings/protocol/docs/README.md)
 
-Start at the highest layer whose output matches the task. Use application
-rollout for a staged traffic change, estate for a dependency-ordered plan
-across configuration authorities, and the managed appliance for one
-writer's objects, commands and stats. Use the REST protocol or transport
-directly when diagnosing a wire exchange or implementing an adapter.
+Start at the highest layer that gives the output for your task:
 
-[![Hosts call application rollout, traffic allocation, estate planning, object lifecycle and the managed adapter. The adapter connects to iControl REST and HTTPS, tmsh, archives, and the typed model. Profiling connects to the managed adapter and model.](management-stack.svg)](management-stack.svg)
+- For a staged traffic change, use application rollout.
+- For a plan in dependency order across configuration authorities, use estate.
+- For the objects, commands and statistics of one writer, use the managed
+  appliance.
+- To diagnose an exchange with a device or to write an adaptor, use the REST
+  protocol or the transport directly.
 
-| Layer or integration | Entry points and what the guide covers |
+[![Hosts call application rollout, traffic allocation, estate planning, object lifecycle and the managed adaptor. The adaptor connects to iControl REST and HTTPS, tmsh, archives, and the typed model. Profiling connects to the managed adaptor and model.](management-stack.svg)](management-stack.svg)
+
+| Layer or integration | Entry points and contents of the guide |
 | --- | --- |
 | [Transport](transport.md) | Management origins, TLS, credentials, deadlines, delivery and recorded transports |
 | [iControl REST protocol](rest-protocol.md) | Native requests, response classification, collections, transactions, range transfers and the [endpoint index](https://clouddocs.f5.com/api/icontrol-rest/) |
-| [Managed appliance and drivers](managed-appliance.md) | REST and [tmsh](https://clouddocs.f5.com/cli/tmsh-reference/latest/) reads, normalised properties, connections, typed stats and job ownership |
-| [Model, graph and archives](model-and-archives.md) | Registry, typed values, source references, snapshot coverage and consumption by query/report |
-| [Object lifecycle](object-lifecycle.md) | Observations, forward and inverse mutations, checked attachment edits, fencing and recovery |
-| [Estate orchestration](estate.md) | Authorities, plan validation, preflight, journalling, worker routing, compensation and retirement |
-| [Traffic and application releases](application.md) | Blue/green and canary stages, baseline checks, decisions, telemetry and fixture rollback |
+| [Managed appliance and drivers](managed-appliance.md) | REST and [tmsh](https://clouddocs.f5.com/cli/tmsh-reference/latest/) reads, normalised properties, connections, typed statistics and job ownership |
+| [Model, graph and archives](model-and-archives.md) | Registry, typed values, source references, snapshot coverage and use by queries and reports |
+| [Object lifecycle](object-lifecycle.md) | Observations, forward and inverse changes, checked attachment edits, fences and recovery |
+| [Estate orchestration](estate.md) | Authorities, plan validation, preflight, the journal, worker routes, compensation and retirement |
+| [Traffic and application releases](application.md) | Blue/green and canary stages, checks of the initial state, decisions, telemetry and fixture rollback |
 | [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet data |
 | [Hosts and execution](hosts-and-execution.md) | CLI, language coverage, editor workflows, worker and persistence boundaries |
 
 ## Which execution paths are available?
 
-| Task | Current path |
+| Task | Path |
 | --- | --- |
-| Inspect an authorised device | Native REST reads and qualified tmsh reads over SSH. Capability depends on endpoint, appliance build, role and partition. |
-| Inspect a saved snapshot | SCF, UCS and supported QKView layouts. Coverage and provenance travel with observations. |
-| Preview multi-device changes | Native Rust, the CLI or the versioned offline binding API. |
-| Rehearse a release and rollback | In-process Rust coordinator using fixture workers, or Python's `FixtureRollout`. |
-| Read or replay profiling data | Native timing and connection reads, plus offline log replay and bytecode import. |
-| Apply mutations to a live estate | Live writes are disabled. |
+| Inspect an authorised device | Native REST reads and qualified tmsh reads over SSH. The endpoint, the device build, the role and the partition set the available capability. |
+| Inspect a saved snapshot | SCF, UCS and supported QKView layouts. Each observation carries its coverage and provenance. |
+| Preview changes on more than one device | Native Rust, the CLI or the versioned offline binding API. |
+| Rehearse a release and rollback | The Rust coordinator in the same process, with fixture workers, or `FixtureRollout` in Python. |
+| Read or replay profiling data | Native timing and connection reads, offline log replay and bytecode import. |
+| Apply changes to a live estate | Live writes are disabled. |
 
-A single operation may cross several layers. For example, a release selects
-the ingress and targets, estate validates the dependencies, lifecycle
-defines the inverse, and the managed layer supplies qualified observations.
-The lower layers retain diagnostics that explain why a higher-level step
+One operation can use more than one layer. For example, a release selects the
+ingress and the targets. Estate validates the dependencies, and lifecycle
+defines the inverse. The managed layer supplies qualified observations. The
+lower layers keep the diagnostics that tell you why a step in a higher layer
 was blocked.

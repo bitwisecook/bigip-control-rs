@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Language call examples and vendor property metadata for REST manuals."""
+"""Call examples for each language, and the property metadata of the REST manuals."""
 
 from functools import lru_cache
 from html import escape
@@ -15,22 +15,22 @@ VIRTUAL = "/mgmt/tm/ltm/virtual"
 READ_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 ITEM_FIELDS = {
-    "name": ("string", "Leaf name of the object in its partition."),
+    "name": ("string", "Name of the object, without its partition and folder."),
     "partition": ("string", "Administrative partition."),
-    "subPath": ("string", "Folder below the partition, when present."),
-    "fullPath": ("string", "Qualified object name, including partition and folders."),
-    "kind": ("string", "Native response kind used to identify the resource type."),
-    "generation": ("integer", "Device revision marker, useful for readback. It is not a conditional write."),
+    "subPath": ("string", "Folder below the partition, if there is one."),
+    "fullPath": ("string", "Full name of the object, with its partition and folders."),
+    "kind": ("string", "Native response kind. It identifies the type of the resource."),
+    "generation": ("integer", "Revision of the object on the device. You can compare it when you read the object again. It does not make a write conditional."),
     "selfLink": ("string", "The response's native resource URI."),
 }
 
 COLLECTION_FIELDS = {
-    "items": ("list", "Resource dictionaries returned in this page."),
+    "items": ("list", "Resources in this page."),
     "kind": ("string", "Native collection kind."),
-    "selfLink": ("string", "URI representing this collection result."),
-    "nextLink": ("string", "Continuation URI, when another page is advertised."),
-    "totalItems": ("integer", "Reported item count, when supplied by the endpoint."),
-    "startIndex": ("integer", "Index of the first returned item, when supplied."),
+    "selfLink": ("string", "URI of this collection result."),
+    "nextLink": ("string", "URI of the next page, if there is one."),
+    "totalItems": ("integer", "Number of items, if the endpoint supplies it."),
+    "startIndex": ("integer", "Index of the first item in this page, if the endpoint supplies it."),
     "itemsPerPage": ("integer", "Reported page size, when supplied."),
 }
 
@@ -140,7 +140,7 @@ def reference_slug(language):
 def inspection_source(root, language):
     source, _ = INSPECTION_PROGRAMS[language]
     rendered = example_block(language, (root / source).read_text(encoding="utf-8"), anchor=reference_slug(language))
-    # Every method page carries an inline copy. Invisible whitespace has no token colour to preserve.
+    # Each method page contains this block. Whitespace has no colour, thus its spans only make the pages larger.
     return re.sub(r'<span class="w">([ \t\n]+)</span>', r"\1", rendered)
 
 
@@ -157,10 +157,10 @@ def inspection_example(root, path, method, language):
     bridge = " Put bigip-control-bridge on PATH." if language in {"JavaScript", "TypeScript", "Ruby"} else ""
     shell = native_example_setup(language, source, runner[0]) + join(command)
     return (
-        f"<h2>Call this route</h2><p>{REST_ENV}{bridge} Run from the repository root. "
-        "Replace the example resource keys with qualified keys for your appliance. "
-        "The program prints the native HTTP status, headers and body. Check the status "
-        "and appliance response before using the result.</p>"
+        f"<h2>Call this route</h2><p>{REST_ENV}{bridge} Run the program from the repository root. "
+        "Replace the example resource keys with the full keys of your objects. "
+        "The program prints the native HTTP status, the headers and the body. Examine the status "
+        "and the response before you use the result.</p>"
         f"<pre><code>{escape(shell)}</code></pre>"
         + inspection_source(root, language)
     )
@@ -168,21 +168,21 @@ def inspection_example(root, path, method, language):
 
 def examples(path, method, language, *, root):
     if method not in READ_METHODS:
-        return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an appliance-side operation listed for reference.</p>'
+        return '<h2>Binding availability</h2><p>The bindings allow GET, HEAD and OPTIONS. This method is an operation of the device, and the page is for reference only.</p>'
     if language in INSPECTION_PROGRAMS:
         return inspection_example(root, path, method, language)
     parameters, virtual_list, programs = example_programs(path, method)
     body = (
         f"<h2>Call this route</h2><p>{REST_ENV} "
-        "Replace example keys with the object's natural key. <code>status</code> is the native "
-        "HTTP status. Check it and the response body for appliance errors, including errors "
-        "in a successful HTTP response.</p>"
+        "Replace the example keys with the keys of your object. <code>status</code> is the native "
+        "HTTP status. Examine it and the response body for errors. A response with a successful "
+        "HTTP status can also contain an error.</p>"
     )
     if parameters:
-        body += "<p><code>parameters</code> binds each template segment in order. Pass qualified names unescaped.</p>"
+        body += "<p><code>parameters</code> gives one value for each segment of the template, in order. Do not escape full names.</p>"
     if virtual_list:
         body += (
-            "<p><code>$select</code> projects the named item fields. <code>$top</code> limits "
-            "the page. This example reads one page. BIG-IP can omit fields from individual items.</p>"
+            "<p><code>$select</code> selects the fields of each item. <code>$top</code> limits "
+            "the size of the page. This example reads one page. BIG-IP can leave out fields of an item.</p>"
         )
     return body + example_block(language, programs[language])

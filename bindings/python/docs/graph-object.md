@@ -32,7 +32,7 @@ if source is not None:
 authority: str
 ```
 
-Configuration authority supplied when opening the snapshot.
+Configuration authority that the caller gave for the snapshot.
 
 ## kind
 
@@ -40,7 +40,7 @@ Configuration authority supplied when opening the snapshot.
 kind: str
 ```
 
-Configuration model kind, for example `ltm_virtual`.
+Object kind in the configuration model, for example `ltm_virtual`.
 
 ## path
 

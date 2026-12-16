@@ -6,31 +6,41 @@
 
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use bigip_control::object::View;
+use bigip_control::{
+    load::{Load, load_over},
+    object::{Kind, View},
+};
 use bigip_control_protocol::{Failure, objects};
-use pyo3::{exceptions::PyValueError, prelude::*};
+use pyo3::prelude::*;
 use serde::{Serialize, de::DeserializeOwned};
 
-use crate::adaptor::NativeDriverError;
+use crate::{
+    adaptor::{NativeDriverError, read_error, value_error},
+    driver,
+};
 
-/// A view, as Rust holds it.
 #[pyclass(frozen, module = "bigip_control._native")]
 pub(crate) struct ObjectView(View);
 
-/// A draft of one view.
 #[pyclass(frozen, module = "bigip_control._native")]
 pub(crate) struct ObjectDraft(Mutex<objects::ObjectDraft>);
 
 fn failure(error: &Failure) -> PyErr {
-    NativeDriverError::new_err((error.message.clone(), error.code, None::<String>))
+    let unclassified = None::<&str>;
+    NativeDriverError::new_err((
+        error.message.clone(),
+        unclassified,
+        unclassified,
+        error.code.as_str(),
+    ))
 }
 
 fn read<T: DeserializeOwned>(text: &str) -> PyResult<T> {
-    serde_json::from_str(text).map_err(|error| PyValueError::new_err(error.to_string()))
+    serde_json::from_str(text).map_err(value_error)
 }
 
 fn write(value: &impl Serialize) -> PyResult<String> {
-    serde_json::to_string(value).map_err(|error| PyValueError::new_err(error.to_string()))
+    serde_json::to_string(value).map_err(value_error)
 }
 
 #[pymethods]
@@ -42,6 +52,27 @@ impl ObjectView {
         py.detach(|| objects::load(request))
             .map(Self)
             .map_err(|error| failure(&error))
+    }
+
+    /// Read a device through a driver in Python.
+    #[staticmethod]
+    fn load_over(
+        py: Python<'_>,
+        driver: Py<PyAny>,
+        authority: String,
+        kind: &str,
+        follow: Vec<String>,
+        whole: bool,
+    ) -> PyResult<Self> {
+        let request = Load {
+            authority,
+            kind: Kind::new(kind),
+            follow,
+            whole,
+        };
+        py.detach(|| load_over(&driver::connect(driver)?, &request))
+            .map(Self)
+            .map_err(|error| read_error(py, &error))
     }
 
     fn describe(&self) -> PyResult<String> {

@@ -1,0 +1,239 @@
+{
+ "/mgmt/tm/sys/file/ssl-cert": {
+  "kind": "tm:sys:file:ssl-cert:ssl-certcollectionstate",
+  "selfLink": "https://localhost/mgmt/tm/sys/file/ssl-cert?ver=21.1.0",
+  "items": [
+   {
+    "kind": "tm:sys:file:ssl-cert:ssl-certstate",
+    "name": "www.crt",
+    "partition": "Common",
+    "fullPath": "/Common/www.crt",
+    "generation": 1,
+    "subject": "CN=www.example.test,O=Example,C=AU",
+    "issuer": "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU",
+    "expirationDate": 1804895999,
+    "expirationString": "Mar 12 23:59:59 2027 GMT",
+    "keyType": "ec-public",
+    "certificateKeySize": 256,
+    "certificateKeyCurveName": "prime256v1",
+    "fingerprint": "SHA256/A3:73:22:C1:1B:7E:2A:3D:E1:73:53:A9:AE:D5:6B:21:25:BD:ED:77:B9:0E:B3:FE:7F:37:CB:61:31:32:91:67",
+    "isBundle": "true",
+    "bundleCertificatesReference": {
+     "link": "https://localhost/mgmt/tm/sys/file/ssl-cert/~Common~www.crt/bundle-certificates?ver=21.1.0",
+     "isSubcollection": true,
+     "items": [
+      {
+       "subject": "CN=www.example.test,O=Example,C=AU",
+       "issuer": "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU",
+       "expirationDate": 1804895999,
+       "keyType": "ec-public",
+       "certificateKeySize": 256,
+       "certificateKeyCurveName": "prime256v1",
+       "fingerprint": "SHA256/A3:73:22:C1:1B:7E:2A:3D:E1:73:53:A9:AE:D5:6B:21:25:BD:ED:77:B9:0E:B3:FE:7F:37:CB:61:31:32:91:67"
+      },
+      {
+       "subject": "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU",
+       "issuer": "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU",
+       "expirationDate": 2051222400,
+       "keyType": "rsa-public",
+       "certificateKeySize": 3072,
+       "certificateKeyCurveName": "none",
+       "fingerprint": "SHA256/EA:BC:69:41:63:27:08:07:4D:E6:A0:AB:5E:C8:CB:EC:F0:2E:BC:92:A9:8C:F8:31:98:7C:0A:D7:11:DD:B9:BA"
+      }
+     ]
+    }
+   },
+   {
+    "kind": "tm:sys:file:ssl-cert:ssl-certstate",
+    "name": "legacy.crt",
+    "partition": "Common",
+    "fullPath": "/Common/legacy.crt",
+    "generation": 1,
+    "subject": "CN=legacy.example.test,O=Example,C=AU",
+    "issuer": "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU",
+    "expirationDate": 1798761599,
+    "expirationString": "Dec 31 23:59:59 2026 GMT",
+    "keyType": "rsa-public",
+    "certificateKeySize": 2048,
+    "certificateKeyCurveName": "none",
+    "fingerprint": "SHA256/B7:52:F8:C5:F2:F5:14:B3:D3:CD:B1:F7:97:C6:2E:6C:FA:81:E8:71:C2:F7:04:0E:3B:DE:56:56:C4:06:39:32",
+    "isBundle": "false",
+    "bundleCertificatesReference": {
+     "link": "https://localhost/mgmt/tm/sys/file/ssl-cert/~Common~legacy.crt/bundle-certificates?ver=21.1.0",
+     "isSubcollection": true
+    }
+   },
+   {
+    "kind": "tm:sys:file:ssl-cert:ssl-certstate",
+    "name": "api.crt",
+    "partition": "Shop",
+    "fullPath": "/Shop/api.crt",
+    "generation": 1,
+    "subject": "CN=api.example.test,O=Example,C=AU",
+    "issuer": "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU",
+    "expirationDate": 1843430400,
+    "expirationString": "Jun  1 00:00:00 2028 GMT",
+    "keyType": "ec-public",
+    "certificateKeySize": 384,
+    "certificateKeyCurveName": "secp384r1",
+    "fingerprint": "SHA256/EC:F5:66:10:E9:EE:6E:EB:11:21:42:03:D8:EE:22:A1:DA:F0:7E:FD:20:E7:A6:62:4C:32:56:B3:A1:9A:04:12",
+    "isBundle": "false",
+    "bundleCertificatesReference": {
+     "link": "https://localhost/mgmt/tm/sys/file/ssl-cert/~Shop~api.crt/bundle-certificates?ver=21.1.0",
+     "isSubcollection": true
+    }
+   }
+  ]
+ },
+ "/mgmt/tm/ltm/profile/client-ssl": {
+  "kind": "tm:ltm:profile:client-ssl:client-sslcollectionstate",
+  "selfLink": "https://localhost/mgmt/tm/ltm/profile/client-ssl?ver=21.1.0",
+  "items": [
+   {
+    "kind": "tm:ltm:profile:client-ssl:client-sslstate",
+    "name": "clientssl",
+    "partition": "Common",
+    "fullPath": "/Common/clientssl",
+    "generation": 1,
+    "ciphers": "none",
+    "cipherGroup": "/Common/f5-default",
+    "defaultsFrom": "none",
+    "tmOptions": "{ dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }"
+   },
+   {
+    "kind": "tm:ltm:profile:client-ssl:client-sslstate",
+    "name": "pqc",
+    "partition": "Shop",
+    "fullPath": "/Shop/pqc",
+    "generation": 1,
+    "ciphers": "none",
+    "cipherGroup": "/Common/pqc",
+    "defaultsFrom": "/Common/clientssl",
+    "tmOptions": "{ dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }"
+   },
+   {
+    "kind": "tm:ltm:profile:client-ssl:client-sslstate",
+    "name": "pqc-without-tls13",
+    "partition": "Shop",
+    "fullPath": "/Shop/pqc-without-tls13",
+    "generation": 1,
+    "ciphers": "none",
+    "cipherGroup": "/Common/pqc",
+    "defaultsFrom": "/Shop/pqc",
+    "tmOptions": "{ dont-insert-empty-fragments no-tlsv1.3 }"
+   },
+   {
+    "kind": "tm:ltm:profile:client-ssl:client-sslstate",
+    "name": "legacy",
+    "partition": "Shop",
+    "fullPath": "/Shop/legacy",
+    "generation": 1,
+    "ciphers": "ECDHE:!RC4",
+    "cipherGroup": "none",
+    "defaultsFrom": "/Common/clientssl",
+    "tmOptions": "{ dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }"
+   }
+  ]
+ },
+ "/mgmt/tm/ltm/profile/server-ssl": {
+  "kind": "tm:ltm:profile:server-ssl:server-sslcollectionstate",
+  "selfLink": "https://localhost/mgmt/tm/ltm/profile/server-ssl?ver=21.1.0",
+  "items": [
+   {
+    "kind": "tm:ltm:profile:server-ssl:server-sslstate",
+    "name": "serverssl",
+    "partition": "Common",
+    "fullPath": "/Common/serverssl",
+    "generation": 1,
+    "ciphers": "none",
+    "cipherGroup": "/Common/f5-default",
+    "defaultsFrom": "none",
+    "tmOptions": "{ dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }"
+   },
+   {
+    "kind": "tm:ltm:profile:server-ssl:server-sslstate",
+    "name": "to-origin",
+    "partition": "Shop",
+    "fullPath": "/Shop/to-origin",
+    "generation": 1,
+    "ciphers": "none",
+    "cipherGroup": "/Common/f5-default",
+    "defaultsFrom": "/Common/serverssl",
+    "tmOptions": "{ dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }"
+   }
+  ]
+ },
+ "/mgmt/tm/ltm/cipher/group": {
+  "kind": "tm:ltm:cipher:group:groupcollectionstate",
+  "selfLink": "https://localhost/mgmt/tm/ltm/cipher/group?ver=21.1.0",
+  "items": [
+   {
+    "kind": "tm:ltm:cipher:group:groupstate",
+    "name": "f5-default",
+    "partition": "Common",
+    "fullPath": "/Common/f5-default",
+    "generation": 1,
+    "ordering": "default",
+    "allow": [
+     {
+      "name": "f5-default",
+      "partition": "Common",
+      "nameReference": {
+       "link": "https://localhost/mgmt/tm/ltm/cipher/rule/~Common~f5-default?ver=21.1.0"
+      }
+     }
+    ]
+   },
+   {
+    "kind": "tm:ltm:cipher:group:groupstate",
+    "name": "pqc",
+    "partition": "Common",
+    "fullPath": "/Common/pqc",
+    "generation": 1,
+    "ordering": "default",
+    "allow": [
+     {
+      "name": "pqc",
+      "partition": "Common",
+      "nameReference": {
+       "link": "https://localhost/mgmt/tm/ltm/cipher/rule/~Common~pqc?ver=21.1.0"
+      }
+     },
+     {
+      "name": "f5-default",
+      "partition": "Common",
+      "nameReference": {
+       "link": "https://localhost/mgmt/tm/ltm/cipher/rule/~Common~f5-default?ver=21.1.0"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "/mgmt/tm/ltm/cipher/rule": {
+  "kind": "tm:ltm:cipher:rule:rulecollectionstate",
+  "selfLink": "https://localhost/mgmt/tm/ltm/cipher/rule?ver=21.1.0",
+  "items": [
+   {
+    "kind": "tm:ltm:cipher:rule:rulestate",
+    "name": "f5-default",
+    "partition": "Common",
+    "fullPath": "/Common/f5-default",
+    "generation": 1,
+    "cipher": "DEFAULT",
+    "dhGroups": "DEFAULT",
+    "signatureAlgorithms": "DEFAULT"
+   },
+   {
+    "kind": "tm:ltm:cipher:rule:rulestate",
+    "name": "pqc",
+    "partition": "Common",
+    "fullPath": "/Common/pqc",
+    "generation": 1,
+    "cipher": "TLSv1_3",
+    "dhGroups": "X25519MLKEM768:DEFAULT",
+    "signatureAlgorithms": "DEFAULT"
+   }
+  ]
+ }
+}

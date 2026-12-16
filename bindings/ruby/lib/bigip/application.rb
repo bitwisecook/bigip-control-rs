@@ -3,15 +3,15 @@
 module BigIP
   # The desired topology, revisions, ingress listeners and rollout strategy.
   Release = Struct.new(:topology, :blue_revision, :green_revision, :ingress, :rollout, keyword_init: true) do
-    # Open a saved release manifest without connecting to an appliance.
+    # Loads a release manifest from a JSON file.
     def self.load(path)
       new(**JSON.parse(File.read(path, encoding: "UTF-8"), symbolize_names: true))
     end
   end
 
-  # One candidate object and its traffic weight. 10,000 basis points is 100 percent.
+  # A target and its traffic weight. 10,000 basis points are 100 percent of the traffic.
   WeightedTarget = Struct.new(:target, :basis_points, keyword_init: true) do
-    # Decode the allocation entry as a native identity and integer weight.
+    # Builds the value from the hash of a bridge result.
     def self.from_projection(fields)
       new(target: ObjectIdentity.from_projection(fields.fetch("target")), basis_points: fields.fetch("basis_points"))
     end
@@ -19,7 +19,7 @@ module BigIP
 
   # The traffic allocation at one ingress before and after a stage.
   TrafficAllocation = Struct.new(:ingress, :before, :after, keyword_init: true) do
-    # Decode the listener and before and after weights.
+    # Builds the value from the hash of a bridge result.
     def self.from_projection(fields)
       new(ingress: ObjectIdentity.from_projection(fields.fetch("ingress")),
           before: fields.fetch("before").map { |target| WeightedTarget.from_projection(target) },
@@ -27,13 +27,13 @@ module BigIP
     end
   end
 
-  # The stage number, estate changes and new traffic weights by site.
+  # One stage of a plan. The keys of allocations are the site names.
   ReleaseStage = Struct.new(:number, :promotion, :estate_revision, :steps, :allocations, keyword_init: true) do
     def promotion?
       promotion
     end
 
-    # Decode the dependency-ordered changes and allocations for one stage.
+    # Builds the value from the hash of a bridge result.
     def self.from_projection(fields)
       new(number: fields.fetch("stage"), promotion: fields.fetch("promotion"),
           estate_revision: fields.fetch("estate_revision"),
@@ -42,9 +42,9 @@ module BigIP
     end
   end
 
-  # An offline plan ordered from the first stage to promotion.
+  # The planned stages of a release, in order.
   ReleasePlan = Struct.new(:application, :blue_revision, :green_revision, :stages, keyword_init: true) do
-    # Decode the ordered release plan without exposing the protocol envelope.
+    # Builds the value from the hash of a bridge result.
     def self.from_projection(fields)
       new(application: fields.fetch("application"), blue_revision: fields.fetch("blue_revision"),
           green_revision: fields.fetch("green_revision"),

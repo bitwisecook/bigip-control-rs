@@ -8,18 +8,21 @@ import (
 	"fmt"
 )
 
-// Configuration is a typed desired configuration accepted by NewDesiredObject.
+// Configuration is the necessary configuration of one kind of object. Give it
+// to NewDesiredObject.
 type Configuration interface {
 	supportsKind(ObjectKind) bool
 }
 
-// PoolMemberSpec describes a backend endpoint and its optional configured name.
+// PoolMemberSpec is an endpoint of a pool. If Name is empty, the member has no
+// configured name of its own. The drivers read members as endpoints, so a
+// preview with drivers blocks a pool that has a member with a Name.
 type PoolMemberSpec struct {
 	Name    ObjectPath
 	Address Endpoint
 }
 
-// MarshalJSON emits the compact unnamed or named member form accepted by the planner.
+// MarshalJSON writes only the endpoint for a member that has no name.
 func (member PoolMemberSpec) MarshalJSON() ([]byte, error) {
 	if member.Name == "" {
 		return json.Marshal(member.Address)
@@ -30,7 +33,7 @@ func (member PoolMemberSpec) MarshalJSON() ([]byte, error) {
 	}{member.Name, member.Address})
 }
 
-// PoolConfiguration describes the desired members and monitor policy of an LTM pool.
+// PoolConfiguration is the necessary configuration of an LTM pool.
 type PoolConfiguration struct {
 	Members       []PoolMemberSpec `json:"members"`
 	MonitorPolicy *MonitorPolicy   `json:"monitor_policy,omitempty"`
@@ -38,7 +41,7 @@ type PoolConfiguration struct {
 
 func (PoolConfiguration) supportsKind(kind ObjectKind) bool { return kind == PoolKind }
 
-// MarshalJSON represents a pool without members as an empty list.
+// MarshalJSON writes an empty list, not null, for a pool without members.
 func (configuration PoolConfiguration) MarshalJSON() ([]byte, error) {
 	type wire PoolConfiguration
 	if configuration.Members == nil {
@@ -47,7 +50,8 @@ func (configuration PoolConfiguration) MarshalJSON() ([]byte, error) {
 	return json.Marshal(wire(configuration))
 }
 
-// ListenerConfiguration describes a destination with optional LTM pool and rules.
+// ListenerConfiguration is the necessary configuration of a virtual server. The
+// pool and the rules are optional.
 type ListenerConfiguration struct {
 	Destination Endpoint     `json:"destination"`
 	Pool        ObjectPath   `json:"pool,omitempty"`
@@ -58,7 +62,7 @@ func (ListenerConfiguration) supportsKind(kind ObjectKind) bool {
 	return kind == VirtualKind || kind == DNSServerVirtualKind
 }
 
-// MonitorConfiguration describes a TCP monitor's interval and timeout in seconds.
+// MonitorConfiguration is the timing of a TCP monitor, in seconds.
 type MonitorConfiguration struct {
 	Interval uint64 `json:"interval"`
 	Timeout  uint64 `json:"timeout"`
@@ -66,7 +70,7 @@ type MonitorConfiguration struct {
 
 func (MonitorConfiguration) supportsKind(kind ObjectKind) bool { return kind == MonitorKind }
 
-// DNSConfiguration describes a DNS pool or Wide IP's record type.
+// DNSConfiguration is the record type of a DNS pool or a wide IP.
 type DNSConfiguration struct {
 	RecordType string `json:"record_type"`
 }
@@ -75,14 +79,15 @@ func (DNSConfiguration) supportsKind(kind ObjectKind) bool {
 	return kind == DNSPoolKind || kind == WideIPKind
 }
 
-// RuleConfiguration supplies the source of a desired iRule.
+// RuleConfiguration is the source code of an iRule.
 type RuleConfiguration struct {
 	Source string `json:"apiAnonymous"`
 }
 
 func (RuleConfiguration) supportsKind(kind ObjectKind) bool { return kind == RuleKind }
 
-// NewDesiredObject encodes the configuration and prerequisites for the estate planner.
+// NewDesiredObject makes an estate object from its configuration and the
+// objects that it depends on. It rejects a configuration for another kind.
 func NewDesiredObject(id ObjectID, configuration Configuration, requires ...ObjectID) (EstateObject, error) {
 	value, err := json.Marshal(configuration)
 	if err != nil {
@@ -94,7 +99,8 @@ func NewDesiredObject(id ObjectID, configuration Configuration, requires ...Obje
 	return EstateObject{ID: id, Desired: value, Requires: append([]ObjectID(nil), requires...)}, nil
 }
 
-// NewObjectID constructs an estate identity from one qualified path.
+// NewObjectID makes an estate identity from a full path. The partition comes
+// from the path.
 func NewObjectID(authority string, kind ObjectKind, text string) (ObjectID, error) {
 	path, err := ParseObjectPath(text)
 	if err != nil {

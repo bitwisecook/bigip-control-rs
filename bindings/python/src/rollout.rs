@@ -4,17 +4,24 @@
 use std::collections::BTreeMap;
 
 use bigip_control::{
+    Report,
     application::{GateDecision, Ingress, Release, Rollout},
     estate::{
-        Error, Mode, WeightedTarget,
+        DeployError, Mode, Pending, WeightedTarget,
         fixture::{FixtureBackend, FixtureCheckpoint, FixtureWrite},
     },
     lifecycle::{ObjectId, Observation},
 };
 use pyo3::{
-    exceptions::{PyKeyError, PyRuntimeError, PyValueError},
+    exceptions::{PyKeyError, PyRuntimeError},
     prelude::*,
 };
+
+use crate::adaptor::value_error;
+
+fn runtime_error(error: impl std::error::Error) -> PyErr {
+    PyRuntimeError::new_err(Report::new(&error).to_string())
+}
 
 #[pyclass(module = "bigip_control")]
 pub(crate) struct FixtureRollout {
@@ -26,16 +33,14 @@ pub(crate) struct FixtureRollout {
 
 #[pymethods]
 impl FixtureRollout {
-    /// Prepare a release over a simulated all-blue estate.
+    /// Return a rollout in a simulated estate, with all traffic on blue.
     #[staticmethod]
     fn from_json(manifest: &str) -> PyResult<Self> {
-        let release: Release = serde_json::from_str(manifest)
-            .map_err(|error| PyValueError::new_err(error.to_string()))?;
+        let release: Release = serde_json::from_str(manifest).map_err(value_error)?;
         let owner = release.topology.application.clone();
         let ingress = release.ingress.clone();
         let mut values = BTreeMap::new();
-        let rollout =
-            Rollout::new(release).map_err(|error| PyValueError::new_err(error.to_string()))?;
+        let rollout = Rollout::new(release).map_err(value_error)?;
         for stage in rollout.stages() {
             let plan = &stage.estate;
             for step in plan.steps() {
@@ -71,7 +76,7 @@ impl FixtureRollout {
         self.rollout.current_stage().number
     }
 
-    /// Apply the current stage, advancing after a verified previous stage.
+    /// Apply the current stage. If that stage is complete, apply the next one.
     #[pyo3(signature = (*, reject_site = None, fail_verification_site = None))]
     fn apply(
         &mut self,
@@ -92,19 +97,20 @@ impl FixtureRollout {
         );
         match result {
             Ok(_) => Ok(self.outcome(None, Vec::new())),
-            Err(Error::ApplyFailed { cause, pending }) => {
-                Ok(self.outcome(Some(cause.to_string()), pending))
+            Err(DeployError::ApplyFailed { cause, pending }) => {
+                Ok(self.outcome(Some(Report::new(&*cause).to_string()), pending))
             }
-            Err(error) => Err(PyRuntimeError::new_err(error.to_string())),
+            Err(error) => Err(runtime_error(error)),
         }
     }
 
-    /// Compensate the current stage and report any unresolved objects.
+    /// Restore the allocation from before the current stage, and return the
+    /// pending objects.
     fn rollback(&mut self) -> PyResult<RolloutOutcome> {
         let pending = self
             .rollout
             .rollback(&mut self.backend, &mut self.checkpoint)
-            .map_err(|error| PyRuntimeError::new_err(error.to_string()))?;
+            .map_err(runtime_error)?;
         Ok(self.outcome(None, pending))
     }
 
@@ -115,8 +121,7 @@ impl FixtureRollout {
             return Err(PyRuntimeError::new_err("fixture ingress is unavailable"));
         };
         let weights: Vec<WeightedTarget> =
-            serde_json::from_value(value["traffic_allocation"].clone())
-                .map_err(|error| PyRuntimeError::new_err(error.to_string()))?;
+            serde_json::from_value(value["traffic_allocation"].clone()).map_err(runtime_error)?;
         let weight = |id: &ObjectId| {
             weights
                 .iter()
@@ -148,11 +153,14 @@ impl FixtureRollout {
             .ok_or_else(|| PyKeyError::new_err(site.to_owned()))
     }
 
-    fn outcome(&self, failure: Option<String>, pending: Vec<ObjectId>) -> RolloutOutcome {
+    fn outcome(&self, failure: Option<String>, pending: Vec<Pending>) -> RolloutOutcome {
         RolloutOutcome {
             mode: self.rollout.mode().into(),
             failure,
-            pending: pending.into_iter().map(ManagedObjectId).collect(),
+            pending: pending
+                .into_iter()
+                .map(|row| ManagedObjectId(row.object))
+                .collect(),
         }
     }
 }
@@ -188,23 +196,22 @@ impl ManagedObjectId {
         &self.0.authority
     }
 
-    /// Partition recorded by the object's authority.
+    /// The partition, as the authority records it.
     #[getter]
     fn partition(&self) -> &str {
         &self.0.partition
     }
 
-    /// Name recorded by the object's authority.
+    /// The name, as the authority records it.
     #[getter]
     fn name(&self) -> &str {
         &self.0.name
     }
 
-    /// Native object kind.
+    /// The native kind of the object.
     #[getter]
     fn kind<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let kind = serde_json::to_value(self.0.kind)
-            .map_err(|error| PyRuntimeError::new_err(error.to_string()))?;
+        let kind = serde_json::to_value(self.0.kind).map_err(runtime_error)?;
         let name = kind
             .as_str()
             .ok_or_else(|| PyRuntimeError::new_err("object kind must be a string"))?;
@@ -213,7 +220,8 @@ impl ManagedObjectId {
             .call1((name,))
     }
 
-    /// Qualified Python `ObjectPath` when the authority supplied one.
+    /// The full path, or `None` if the name is not a full path in the
+    /// partition.
     #[getter]
     fn path<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         py.import("bigip_control.model")?

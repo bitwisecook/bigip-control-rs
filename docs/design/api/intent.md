@@ -1,8 +1,12 @@
 # From customer intent to an estate plan
 
+This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
+
 [API conventions](README.md) · [Appliance](adapter.md) · [Application schema](../application-schema.md) · [Planning rules](../planning.md)
 
-A source of truth records what the customer wants. A renderer translates that into a portable document or graph. The estate planner determines feasible placements and changes. An optional release planner chooses transitions among feasible states. The host can run any of these in a different process, save the result for review or supply an equivalent value directly.
+A source of truth records what the customer wants. A renderer translates that into a portable document or graph. The estate planner calculates feasible placements and changes. An optional release planner selects the transitions between feasible states.
+
+The host can run each of these parts in a different process. It can save a result for review, or it can supply an equivalent value directly.
 
 ## Inputs from any source of truth
 
@@ -15,46 +19,98 @@ DesiredIntent  = deployment key, accepted input digest, intent revision, rendere
 Payload        = ApplicationDocument | ServiceGraph | PlacedServiceGraph | CandidatePlan
 ```
 
-An accepted intent is immutable. It may be rebuilt from a Git commit, database rows, a CMDB, a controller resource with endpoint sets, an uploaded document or a direct function argument. The host maps subject identity to a [deployment key](../reconciliation.md#identity-and-revision). Source identity includes incarnation, so deleting and recreating an object with the same display name cannot inherit ownership. Multiple hosts controlling the same resources must share an ownership authority or have disjoint approved scopes.
+An accepted intent is immutable. The host can build it again from any of these sources:
+
+- a Git commit
+- database rows
+- a CMDB
+- a controller resource with endpoint sets
+- an uploaded document
+- a direct function argument.
+
+The host maps the identity of the subject to a [deployment key](../reconciliation.md#identity-and-revision). The identity of the source includes its incarnation. Thus, if an object is deleted and created again with the same display name, the new object cannot inherit ownership. If more than one host controls the same resources, the hosts must share an ownership authority, or their approved scopes must be disjoint.
 
 | Optional port | Request → response | Use |
 |---|---|---|
-| `IntentSource.fetch` | Key and exact revision or latest → record, tombstone, unavailable or unknown | Fetch one input on demand. A missing row alone cannot authorise retirement. |
-| `IntentSource.list` | Scope and snapshot cursor → page of records | Bootstrap or rescan an authoritative collection. |
-| `ChangeFeed.read` | Source, partition, cursor, limit and wait budget → changes, next cursor or gap | Pull events. A host receiving callbacks can submit the same changes directly. |
-| `IntentSink.accept` | Source change and expected local revision → accepted, duplicate, stale, conflict or refresh required | Optional durable inbox. Persist deduplication and pending refresh together before acknowledging. |
+| `IntentSource.fetch` | Key and exact revision or latest → record, tombstone, unavailable or unknown | Get one input when it is necessary. A missing row alone cannot authorise retirement. |
+| `IntentSource.list` | Scope and snapshot cursor → page of records | Read an authoritative collection for the first time, or scan it again. |
+| `ChangeFeed.read` | Source, partition, cursor, limit and wait budget → changes, next cursor or gap | Pull events. A host that receives callbacks can submit the same changes directly. |
+| `IntentSink.accept` | Source change and expected local revision → accepted, duplicate, stale, conflict or refresh required | Optional durable inbox. Save the record of duplicates and the pending refresh together before you acknowledge. |
 | `InputResolver.assemble` | Root, available records, dependency rules and authority policy → input set, missing requests or conflict | Pure. A customer can supply a complete set directly. |
-| `IntentRenderer.render` | Input set, output schema, pinned renderer settings and allowed context → rendered payload, source map, diagnostics and receipt | Pure with respect to declared inputs. No writes, implicit lookups or device access. |
+| `IntentRenderer.render` | Input set, output schema, pinned renderer settings and permitted context → rendered payload, source map, diagnostics and receipt | Pure with respect to the declared inputs. No writes, implicit lookups or device access. |
 
-**Push and pull converge at the input set.** A complete authorised delivery can be accepted without fetching from a source. A notification alone requests refresh. A caller can also pass a complete snapshot with no feed. Advance cursors only past durably accepted events. On a gap or lost ordering, resnapshot the affected partition and reconcile with its last accepted version. For opaque unordered versions, require an authoritative current read or an explicit predecessor check. Arrival time never decides freshness. Treat incomplete scans as unknown. Deletion requires authoritative evidence and separate retirement approval according to policy.
+### Push and pull
 
-**Combining sources.** Declare authority per path, merge order, keys of collections, permissible overrides and required dependencies. For example, Git supplies the listener and release policy, a CMDB supplies environment and owner and a service registry supplies members. A registry timeout preserves the last accepted members. A proved empty member set is a material change subject to availability policy. Reject conflicting writers or incompatible snapshot combinations. Pin a vector of source revisions and the effective content digest. An update to unrelated metadata need not produce a new deployment.
+Push and pull give the same input set. The host can accept a complete authorised delivery and not read the source. A notification alone requests a refresh. A caller can also pass a complete snapshot with no feed.
 
-A receipt records input digest, renderer ID, implementation and configuration digests, output schema, dependencies, source paths and output digest. The host can chain renderers with typed input and output contracts, reject cycles and limit expansion. Store the exact approved output for recovery. A process, template engine or external application platform may produce it. Untrusted outputs pass the same validator. No requirement to store YAML, use a library-owned desired-state database or install a watcher.
+- Move a cursor only past events that were accepted durably.
+- After a gap or a loss of order, take a new snapshot of the affected partition. Then reconcile it with its last accepted version.
+- If versions are opaque and have no order, there must be an authoritative read of the current version, or an explicit comparison with the predecessor. The time of arrival never decides which version is newer.
+- An incomplete scan is unknown.
+- A deletion must have authoritative evidence. The policy can make a separate approval of the retirement necessary.
+
+### How to combine sources
+
+Declare these items:
+
+- the authority for each path
+- the order of the merge
+- the keys of collections
+- the permitted overrides
+- the required dependencies.
+
+For example, Git supplies the listener and the release policy. A CMDB supplies the environment and the owner. A service registry supplies the members. If the registry times out, the last accepted members stay. A proved empty set of members is a material change, and the availability policy applies to it.
+
+Reject conflicting writers and incompatible combinations of snapshots. Pin a vector of source revisions and the effective content digest. An update to unrelated metadata does not have to cause a new deployment.
+
+### Renderer receipts
+
+A receipt records these items:
+
+- the digest of the input
+- the renderer ID
+- the digests of the implementation and the configuration
+- the output schema
+- the dependencies
+- the source paths
+- the digest of the output.
+
+The host can connect renderers in a chain with typed contracts for input and output. It can reject cycles and limit the expansion. Store the exact approved output for recovery. A process, a template engine or an external application platform can make the output. An untrusted output goes through the same validator. The host does not have to store YAML, use a desired-state database that the library owns, or install a watcher.
 
 ## Independent planning interfaces
 
-All transformations below are pure. A caller satisfies a returned `NeedsInputs` list outside the planner, then calls again with pinned observations. Each pass returns diagnostics and a trace mapping decisions to source paths, rule IDs and rejected alternatives. The [bounded search](../planning.md#candidate-search-and-termination) controls repeated candidate passes. Before naming, a `PlacedServiceGraph` contains logical placements. A change to an already bound object can also carry a proven native binding.
+All the transformations in this section are pure. If inputs are missing, the planner returns a `NeedsInputs` list. The caller gets those inputs outside the planner, then calls again with pinned observations. Each pass returns diagnostics and a trace. The trace maps each decision to its source paths, rule IDs and rejected alternatives. The [bounded search](../planning.md#candidate-search-and-termination) controls repeated passes over candidates.
+
+Before names are assigned, a `PlacedServiceGraph` contains logical placements. A change to an object that is already bound can also carry a proven native binding.
 
 | Operation | Input | Output |
 |---|---|---|
 | `ApplicationCompiler.expand` | Application document, pack registry, imports and parameters | `ServiceGraph` with logical nodes, typed links, exposed entry points, unresolved constraints and optional release preferences |
-| `EstatePlanner.requirements` | Graph, previous bindings, policy and scope | Inventory queries, evidence requests, capability and allocation constraints |
+| `EstatePlanner.requirements` | Graph, previous bindings, policy and scope | Inventory queries, evidence requests, and constraints on capability and allocation |
 | `EstatePlanner.place` | Graph, supplied inventory slice, previous assignments, constraints and budget | Candidate `PlacedServiceGraph` with placements, feasible control points, protected consumers and provisional reservations |
-| `ReleasePlanner.stages` | Placed graph, current verified allocations, release policy and requested goal | Ordered or partially ordered `StageIntent` records and rollback targets |
+| `ReleasePlanner.stages` | Placed graph, current verified allocations, release policy and requested goal | `StageIntent` records with a full or partial order, and rollback targets |
 | `EstatePlanner.compile` | Placed graph, selected stages, naming and ownership evidence, observations and pack semantics | `CandidatePlan` with native resources, steps, dependencies, barriers, prerequisites and inverses |
-| `PlanValidator.validate` | Candidate, original intent, input proofs, scope and policy | Immutable validated plan with digest, needs inputs or rejected diagnostics |
-| `ExpectedState.project` | Validated plan, selected checkpoint, current bindings and ownership | Expected managed projections per authority, dependencies, permitted intermediate values and coverage requirements |
+| `PlanValidator.validate` | Candidate, original intent, input proofs, scope and policy | Immutable validated plan with digest, a request for inputs, or a rejection with diagnostics |
+| `ExpectedState.project` | Validated plan, selected checkpoint, current bindings and ownership | Expected managed projections for each authority, dependencies, permitted intermediate values and coverage requirements |
 
-A customer can invoke the estate planner for a virtual and pool with an explicit single-stage change. No application, DNS role or cohort is required. A release-only tool can call `stages` and return the result to an external workflow engine. A supplied placed graph skips selection but must still prove placement constraints. A candidate from an external planner must carry the evidence to reconstruct its obligations. The validator recomputes ownership, physical conflicts, dependency closure, capacity, permitted transitions and recovery requirements. A supplied digest or claimed validation status has no authority.
+A customer can use these interfaces in parts:
 
-Use the [interchange records](../planning.md#interchange-between-planners) at the phase where their fields are available. Before naming, links and control points reference logical IDs plus placement IDs. After naming they resolve to canonical resource keys. A stage expresses required starting values. Only execution can attest that those values were observed. A planned downstream stage cannot contain a fabricated verification.
+- The estate planner can make an explicit single-stage change to a virtual server and a pool. An application, a DNS role and a cohort are not necessary.
+- A tool for releases only can call `stages` and return the result to an external workflow engine.
+- A supplied placed graph skips the selection, but it must prove the placement constraints.
+- A candidate from an external planner must carry sufficient evidence to establish its obligations again.
+
+The validator calculates these items again: ownership, physical conflicts, dependency closure, capacity, permitted transitions and recovery requirements. A supplied digest or a claimed validation status has no authority.
+
+Use the [interchange records](../planning.md#interchange-between-planners) at the phase where their fields are available. Before names are assigned, links and control points refer to logical IDs and placement IDs. After that, they resolve to canonical resource keys.
+
+A stage states the starting values that it must have. Only execution can attest that those values were observed. A planned later stage cannot contain an invented verification.
 
 ## An example at three levels
 
-1. An appliance script reads `/Payments/checkout` and uses the [adaptor](adapter.md#one-pool-without-an-estate) to prepare a member ratio edit. Its preview shows one affected path and any additional evidence needed.
-2. An estate tool supplies a graph containing that pool and the virtual that uses it. Both independent T1 peers get their own placement and before-image. The planner uses the same pack comparator on each. An operator can stop at preview or run the checked one-stage plan.
-3. An application platform renders a checkout service from an internal product ID and endpoint set. It requests a green cohort on T2, with a 5% step at T1. The release planner asks for a distribution. The estate planner uses a [qualified mechanism](../application-schema.md#how-a-split-becomes-device-changes) to produce concrete resources and changes. A member ratio edit by itself proves no particular traffic distribution.
+1. An appliance script reads `/Payments/checkout` and uses the [adaptor](adapter.md#one-pool-without-an-estate) to prepare an edit of a member ratio. Its preview shows one affected path and any other evidence that is necessary.
+2. An estate tool supplies a graph that contains that pool and the virtual server that uses it. Each of the two independent T1 peers gets its own placement and before-image. The planner uses the same pack comparator on each peer. An operator can stop at the preview or run the checked plan with one stage.
+3. An application platform renders a checkout service from an internal product ID and an endpoint set. It requests a green cohort on T2, with a step of 5% at T1. The release planner asks for a distribution. The estate planner uses a [qualified mechanism](../application-schema.md#how-a-split-becomes-device-changes) to make concrete resources and changes. An edit of a member ratio alone does not prove any specific distribution of traffic.
 
 ## Inventory and relationship consistency
 
@@ -63,24 +119,69 @@ Use the [interchange records](../planning.md#interchange-between-planners) at th
 | `Inventory.snapshot` | Scope, required freshness and coverage → snapshot ID, source revisions, expiry and gaps |
 | `Inventory.query` | Snapshot, typed predicate, projection and cursor → stable page of devices, capabilities, roles or resources |
 | `Inventory.edges` | Snapshot, keys, direction, relation types, depth and cursor → links, completeness and possible runtime references |
-| `Inventory.affected` | Changed keys, capabilities or labels and prior snapshot → affected deployment and placement IDs, or rescan scope |
+| `Inventory.affected` | Changed keys, capabilities or labels and the earlier snapshot → affected deployment and placement IDs, or the scope of a new scan |
 | `Inventory.changes_since` | Scope and previous source revisions → changed records, proved tombstones and new revisions, or gap |
 | `RelationshipRegistry.attach / detach` | Consumer, target, lifecycle epoch, expected edge revision and operation ID → conditional edge receipt or conflict |
 | `RelationshipRegistry.begin_retire` | Target, expected epoch and complete reverse-reference evidence → retiring epoch or blockers |
 
-Back a snapshot by a local immutable view, remote query service or index. Pin membership and coverage. Batch the reachable graph by scope. Limit pages, fan-out and depth. Incomplete closure requires additional reads or blocks the affected action. A change to a label can introduce a candidate missing from the old result, so index selector dependencies as well as existing edges. Build a full inventory only when the query needs it.
+A snapshot can use a local immutable view, a remote query service or an index.
 
-For cooperating writers, admitting an attachment must atomically register its reference against an active target before device submission. Retain it through uncertain effects and remove it only after verified detachment. `Active → Retiring` checks registered readers, pending attachments and rollback references under the same exclusion. Reject new attachments while retiring. Re-read external consumers and qualify exclusion before delete. Mark retired only after verified absence. A cancelled retirement reopens with a new epoch after inspection. If external writers cannot be excluded under the approved policy, hold deletion.
+- Pin the membership and the coverage.
+- Read the reachable graph in batches by scope. Limit the pages, the fan-out and the depth.
+- If a closure is incomplete, do more reads or block the affected action.
+- A change to a label can add a candidate that was not in the old result. Thus, index the dependencies of selectors and also the existing edges.
+- Build a full inventory only when the query must have it.
 
-For ownership transfer across a ledger and an external marker, enter `TransferPending` with both approvals and block either owner's writes. Apply the marker as a checked step, verify both sources, then switch grants and epoch. Divergent evidence enters `TransferConflict`. Recover by inspection. A store-only transfer can take one conditional transaction.
+### Attachment and retirement
+
+These rules apply to writers that cooperate:
+
+1. When an attachment is admitted, register its reference to an active target atomically. Do this before submission to the device.
+2. Keep the reference through uncertain effects. Remove it only after the detachment is verified.
+3. For the change `Active → Retiring`, examine the registered readers, the pending attachments and the rollback references under the same exclusion.
+4. While the target retires, reject new attachments.
+5. Before the deletion, read the external consumers again and qualify the exclusion.
+6. Mark the target as retired only after its absence is verified.
+
+If a retirement is cancelled, inspect the target, then open it again with a new epoch. If external writers cannot be excluded under the approved policy, hold the deletion.
+
+### Ownership transfer
+
+A transfer of ownership can include a ledger and an external marker. For that transfer, do these steps:
+
+1. Enter `TransferPending` with the two approvals. Block the writes of the two owners.
+2. Apply the marker as a checked step.
+3. Make sure that the two sources are correct.
+4. Change the grants and the epoch.
+
+If the evidence of the two sources differs, the transfer enters `TransferConflict`. Recover by inspection. A transfer that is only in the store can use one conditional transaction.
 
 ## Allocations outside the journal
 
-`AllocationProvider` supports `candidates(query, snapshot)`, `reserve(proposal, expectedRevision, operationId)`, `inspect(operationId)`, `renew(reservation, expiry)`, `commit(reservation, binding)` and `release(reservation, proof)`. Mutating calls carry stable operation IDs and expected reservation epochs. Return tentative, committed, released, expired, refused or unknown, with authoritative allocation, units and expiry where applicable.
+`AllocationProvider` supports these operations:
 
-Planning uses supplied candidates only. Record reservation intent before contacting IPAM or another allocator. On lost reply or failed local persistence inspect the same operation before retrying. Do not assign a different VIP under an approved plan. A changed allocation or lost reservation blocks dependent exposure and can require replanning. A committed allocation outlives a run. Keep both cohorts' allocations while rollback is possible. Release only with proof that no active, uncertain or retained path requires them. External allocation needs no distributed transaction with the execution store.
+- `candidates(query, snapshot)`
+- `reserve(proposal, expectedRevision, operationId)`
+- `inspect(operationId)`
+- `renew(reservation, expiry)`
+- `commit(reservation, binding)`
+- `release(reservation, proof)`
+
+Each call that changes an allocation carries a stable operation ID and the expected epoch of the reservation. The result is tentative, committed, released, expired, refused or unknown. Where applicable, it includes the authoritative allocation, the units and the expiry.
+
+- Planning uses only the candidates that were supplied.
+- Record the intent to reserve before you contact IPAM or another allocator.
+- If the reply is lost or the local save fails, inspect the same operation before you retry.
+- Do not assign a different VIP under an approved plan.
+- A changed allocation or a lost reservation blocks the dependent exposure. It can make a new plan necessary.
+- A committed allocation stays after the run ends. Keep the allocations of the two cohorts while a rollback is possible.
+- Release an allocation only with proof that no active, uncertain or retained path must have it.
+
+An external allocation does not have to share a distributed transaction with the execution store.
 
 ## Admission and future revisions
+
+To admit a plan is to register it as a run after the checks in this section.
 
 ```text
 BaselineRef = Observed(observationRef) | VersionedAbsence(proofRef)
@@ -88,16 +189,24 @@ BaselineRef = Observed(observationRef) | VersionedAbsence(proofRef)
             | Checkpoint(checkpointId, key, facet, projection)
 ```
 
-Hash the reference and required semantic predicate into the plan. A reference to a step must point to a required predecessor on every path to that operation. Reject forward references, missing projections and ambiguous producers. Bind it to actual immutable evidence at execution, before issuing the dependent permit. Recheck the current revision, writer, role and predicate. A changed dependency needs inspection. Never rewrite an approved digest to insert a future revision.
+Hash the reference and the required semantic predicate into the plan. A reference to a step must point to a predecessor that is required on every path to that operation. Reject these items:
 
-For a T1 ramp from 0 to 500 to 2,500 basis points, the first step can pin observation 123. The next step requires the verified output of the first on that peer with green at 500. The approval includes this dependency. The journal stores the actual new revision and the saved value for rollback. Preflight qualifies the entire stage's capabilities, inverse recipes and known inputs. Divide at a verification barrier when downstream baselines cannot yet be witnessed. No device action proceeds with an unresolved baseline.
+- forward references
+- missing projections
+- ambiguous producers.
+
+At execution, bind the reference to actual immutable evidence before the dependent permit is issued. Compare the current revision, writer, role and predicate again. If a dependency changed, inspect it. Never write an approved digest again to insert a future revision.
+
+For example, a T1 ramp goes from 0 to 500 to 2,500 basis points. The first step can pin observation 123. The next step must have the verified output of the first step on that peer, with green at 500. The approval includes this dependency. The journal stores the actual new revision and the saved value for rollback.
+
+Preflight qualifies the capabilities, inverse recipes and known inputs of the full stage. If later baselines cannot be observed yet, divide the stage at a verification barrier. No device action continues with an unresolved baseline.
 
 | Plan lifecycle | Required operation |
 |---|---|
-| Register | `PlanStore.put(validatedPlan, refs, retention) → PlanRef`. Verify all content before publishing. Identical digest and scope are idempotent. Local admission can register an inline plan atomically. |
-| Review | `get(ref)` and `explain(ref, cursor)` return authorised content or a redacted projection. `approve(ref, scope, actor, policyRevision, expiry, decisionId)` binds approval to the exact digest. |
-| Admit | `submit(deployment, expectedVersion, desiredRevision, planRef, approvalRefs, idempotencyKey, mode)` rechecks authority, referenced inputs and expiry. Atomically register the run and its retention roots or return stale, duplicate or conflict. |
-| Execute | Resolve pinned content by reference, materialise observations in the run and [reconcile](../reconciliation.md#state-transitions). Resuming requires no rerender. |
-| Retain and expire | `pin(ref, reason)` and `unpin(ref, reason)` track active runs, inspections, audit projections and rollback windows. `expire(ref, expectedVersion)` rejects reachable plans. |
+| Register | `PlanStore.put(validatedPlan, refs, retention) → PlanRef`. Make sure that all the content is correct before you publish. An identical digest and scope are idempotent. Local admission can register an inline plan atomically. |
+| Review | `get(ref)` and `explain(ref, cursor)` return authorised content or a redacted projection. `approve(ref, scope, actor, policyRevision, expiry, decisionId)` binds the approval to the exact digest. |
+| Admit | `submit(deployment, expectedVersion, desiredRevision, planRef, approvalRefs, idempotencyKey, mode)` examines the authority, the referenced inputs and the expiry again. It registers the run and its retention roots atomically, or it returns stale, duplicate or conflict. |
+| Execute | Resolve pinned content by reference, materialise the observations in the run and [reconcile](../reconciliation.md#state-transitions). It is not necessary to render again when a run continues. |
+| Keep and expire | `pin(ref, reason)` and `unpin(ref, reason)` track active runs, inspections, audit projections and rollback windows. `expire(ref, expectedVersion)` rejects a plan that is reachable. |
 
-A host may keep approval and content in its own systems. Bind a verified snapshot or receipt into admission and recheck revocations at action boundaries. A digest that cannot be resolved and validated cannot be executed.
+A host can keep the approval and the content in its own systems. Bind a verified snapshot or receipt into admission. Look for revocations again at the boundary of each action. If a digest cannot be resolved and validated, the plan cannot run.

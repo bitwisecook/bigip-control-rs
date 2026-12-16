@@ -1,14 +1,16 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Follow linked objects, then plan some renames. It changes nothing.
+//! Follows linked objects, then plans some renames. It does not write to a
+//! device.
 
 use std::{env, error::Error, process::ExitCode};
 
 use bigip_control::{
+    archive::Format,
     load::{Load, load},
     ltm,
-    managed::{ArchiveFormat, ReadConnection},
+    managed::{ArchiveFile, ReadConnection, RestConnection},
     object::{
         Kind, LinkError, Object, ObjectRef, Reason, Refusal, User, Value, Via, View, graph::Target,
     },
@@ -19,24 +21,26 @@ type Outcome<T = ()> = Result<T, Box<dyn Error>>;
 
 fn source(path: Option<&str>) -> Outcome<ReadConnection> {
     if let Some(path) = path {
-        return Ok(ReadConnection::Archive {
+        return Ok(ArchiveFile {
             path: path.into(),
-            format: ArchiveFormat::Scf,
+            format: Format::Scf,
             passphrase: None,
-        });
+        }
+        .into());
     }
     let host = env::var("BIGIP_HOST")?;
     let verify_tls =
         host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    Ok(ReadConnection::Rest {
-        host,
-        username: env::var("BIGIP_USERNAME")?,
-        password: env::var("BIGIP_PASSWORD")?,
+    Ok(RestConnection {
         port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
         verify_tls,
-        timeout_seconds: 30.0,
-        tmsh: false,
-    })
+        ..RestConnection::new(
+            host,
+            env::var("BIGIP_USERNAME")?,
+            env::var("BIGIP_PASSWORD")?,
+        )
+    }
+    .into())
 }
 
 fn read(path: Option<&str>) -> Outcome<View> {
@@ -60,7 +64,8 @@ fn text(object: Object<'_>, field: &str) -> String {
     object.value(field).map_or_default(ToString::to_string)
 }
 
-/// What a link leads to, or what it names and why it cannot be followed.
+/// The target of a link, or its name and the reason that the link has no
+/// object.
 fn named(link: Result<Object<'_>, LinkError>) -> String {
     match link {
         Ok(object) => object.name().unwrap_or_default().into(),
@@ -165,7 +170,8 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
     let node = find(view, "ltm node", "/Shop/v6")?;
     let member = draft.add_part(&canary, "ltm pool members", node, 8443)?;
     draft.set(&member, "ratio", 1)?;
-    // A copy means a deletion at the end, so on a device BIG-IP has to move the pools.
+    // A copy ends with a deletion, and a device cannot prove that nothing else
+    // uses the pool. Thus BIG-IP must move the pools.
     let can_move =
         |kind: &Kind| kind.as_str() == "ltm node" || (kind.as_str() == "ltm pool" && !remove);
     let rules = Rules {
@@ -179,11 +185,12 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
             users.collect::<Vec<_>>().join(" ")
         );
     }
-    // Someone changed the iRule, and it no longer needs the old name of the pool.
+    // A person must first make sure that the iRule does not use the old name of
+    // the pool.
     draft.reviewed(find(view, "ltm rule", "/Shop/route")?)?;
     if remove {
         draft.delete(find(view, "ltm pool", "/Shop/images")?)?;
-        // Someone looked at the policy, and it no longer needs this pool.
+        // A person must first make sure that the policy does not use this pool.
         draft.reviewed(find(view, "ltm policy", "/Shop/paths")?)?;
     }
     Ok(plan(&draft, &rules)?)
@@ -247,7 +254,8 @@ fn run() -> Outcome {
     {
         println!("refused an object from another view");
     }
-    // A device never proves that a pool is unused, so only text allows a deletion.
+    // A device never proves that a pool is unused, so delete one only if the
+    // input is configuration text.
     report(&change(&view, path.is_some())?);
     Ok(())
 }

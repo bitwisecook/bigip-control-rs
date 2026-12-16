@@ -7,8 +7,8 @@ use std::{
 };
 
 use bigip_control::{
-    managed::{ReadConnection, ReadSession},
-    routes::{InspectMethod, RouteCatalog},
+    managed::{ReadSession, RestConnection},
+    routes::{InspectMethod, RouteCatalogue},
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -18,13 +18,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             "usage: inspect_rest GET|HEAD|OPTIONS TEMPLATE [KEY ...] [-- NAME=VALUE ...]".into(),
         );
     };
-    let method = match verb.as_str() {
-        "GET" => InspectMethod::Get,
-        "HEAD" => InspectMethod::Head,
-        "OPTIONS" => InspectMethod::Options,
-        _ => return Err(format!("invalid inspection method: {verb}").into()),
-    };
-    let catalogue = RouteCatalog::v21();
+    let method: InspectMethod = verb.parse()?;
+    let catalogue = RouteCatalogue::v21();
     let route = catalogue
         .endpoint(template)
         .ok_or("unknown route template")?;
@@ -46,14 +41,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     let host = env::var("BIGIP_HOST")?;
     let verify_tls =
         host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    let session = ReadSession::open(ReadConnection::Rest {
-        host,
-        username: env::var("BIGIP_USERNAME")?,
-        password: env::var("BIGIP_PASSWORD")?,
+    let session = ReadSession::open(RestConnection {
         port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
         verify_tls,
-        timeout_seconds: 30.0,
-        tmsh: false,
+        ..RestConnection::new(
+            host,
+            env::var("BIGIP_USERNAME")?,
+            env::var("BIGIP_PASSWORD")?,
+        )
     })?;
     let response = session.inspect_endpoint(&bound, method)?;
     let mut output = io::stdout().lock();

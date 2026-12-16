@@ -18,7 +18,7 @@ driver = IControlRest(
 )
 pool = Adaptor(driver=driver).pool(args.pool)
 configuration = pool.read_configuration() if args.with_monitor else None
-members = configuration.members if configuration is not None else pool.named_members
+members = configuration.members if configuration is not None else pool.members
 for member in members:
     endpoint = member.endpoint
     if endpoint is None:

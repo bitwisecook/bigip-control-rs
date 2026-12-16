@@ -8,7 +8,7 @@ autosummary_generate = True
 exclude_patterns = ["_templates"]
 templates_path = ["_templates"]
 
-# Link to the shared catalogues locally when this manual is part of the site.
+# The published site sets bigip_manual_root to a relative path. A separate build links to the web.
 def configure_catalogue_links(app, config):
     root = config.bigip_manual_root
     config.rst_epilog = "\n".join(

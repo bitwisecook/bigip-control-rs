@@ -121,7 +121,7 @@ fn managed_pool_configured_endpoints_keep_explicit_route_domain_and_port() {
 }
 
 #[test]
-fn managed_pool_members_distinguish_verified_empty_from_unqualified_collection() {
+fn managed_pool_members_accept_a_full_reply_and_reject_a_partial_one() {
     let script = Script::new(
         local_device("east")
             .into_iter()
@@ -129,14 +129,35 @@ fn managed_pool_members_distinguish_verified_empty_from_unqualified_collection()
             .chain([member_page(MEMBERS, 1, 0, &json!([]), None)])
             .chain(local_device("east"))
             .chain(local_device("east"))
-            .chain([Step::json("GET", MEMBERS, &json!({"kind":KIND,"items":[]}))]),
+            .chain([Step::json("GET", MEMBERS, &json!({"kind":KIND}))])
+            .chain(local_device("east"))
+            .chain(local_device("east"))
+            .chain([Step::json(
+                "GET",
+                MEMBERS,
+                &json!({"kind":KIND,"items":[{"fullPath":"/Tenant/Apps/front:0"}]}),
+            )])
+            .chain(local_device("east"))
+            .chain(local_device("east"))
+            .chain([Step::json(
+                "GET",
+                MEMBERS,
+                &json!({"kind":KIND,"items":[],"totalItems":2}),
+            )]),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
     let fields = json!({"member_endpoints":null});
-    assert!(matches!(
-        appliance.observe("machineId:east", &id(), &fields).unwrap(),
-        Observation::Present { value, restorable: false, .. } if value == json!({"member_endpoints":[]})
-    ));
+    for members in [
+        json!([]),
+        json!([]),
+        json!([{"name":"/Tenant/Apps/front:0","endpoint":null}]),
+    ] {
+        assert!(matches!(
+            appliance.observe("machineId:east", &id(), &fields).unwrap(),
+            Observation::Present { value, restorable: false, .. }
+                if value == json!({"member_endpoints":members})
+        ));
+    }
     let error = appliance
         .observe("machineId:east", &id(), &fields)
         .unwrap_err();

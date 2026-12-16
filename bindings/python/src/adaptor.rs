@@ -4,12 +4,21 @@
 use std::path::PathBuf;
 
 use bigip_control::{
+    Report,
+    declared::ApplicationPath,
     lifecycle::ObjectId,
-    managed::{ArchiveFormat, ConnectionQuery, ReadConnection, ReadError, ReadSession},
-    routes::{InspectMethod, RouteCatalog},
+    managed::{
+        ArchiveFile, ConnectionQuery, ReadConnection, ReadError, ReadSession, RestConnection,
+        SshConnection, timeout_from_seconds,
+    },
+    observe::{Class, Delivery},
+    routes::{InspectMethod, bind_catalogued},
 };
+use bigip_control_protocol::{Code, declared};
 use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyBytes};
 use serde_json::{Map, Value};
+
+use crate::driver::{self, PyTransport};
 
 create_exception!(
     bigip_control,
@@ -22,15 +31,21 @@ pub(crate) struct ManagedSession(ReadSession);
 
 type NativeInspection = (u16, Vec<(String, String)>, Py<PyBytes>);
 
-fn read_error(error: &ReadError) -> PyErr {
-    let class = match error {
-        ReadError::Rest(bigip_control::appliance::Error::WrongDevice(_)) => {
-            Some("WrongDevice".into())
-        }
-        _ => error.class().map(|class| format!("{class:?}")),
-    };
-    let delivery = error.delivery().map(|delivery| format!("{delivery:?}"));
-    NativeDriverError::new_err((error.to_string(), class, delivery))
+/// The caller gave a value that the library does not accept.
+pub(crate) fn value_error(error: impl std::error::Error) -> PyErr {
+    PyValueError::new_err(Report::new(&error).to_string())
+}
+
+pub(crate) fn read_error(py: Python<'_>, error: &ReadError) -> PyErr {
+    let raised = driver::raised(error).map(|cause| cause.clone_ref(py));
+    let error = NativeDriverError::new_err((
+        Report::new(error).to_string(),
+        error.class().map(Class::as_str),
+        error.delivery().map(Delivery::as_str),
+        Code::from(error).as_str(),
+    ));
+    error.set_cause(py, raised);
+    error
 }
 
 #[pymethods]
@@ -42,16 +57,11 @@ impl ManagedSession {
         format: &str,
         passphrase: Option<String>,
     ) -> PyResult<Self> {
-        let format = match format {
-            "scf" => ArchiveFormat::Scf,
-            "ucs" => ArchiveFormat::Ucs,
-            "qkview" => ArchiveFormat::Qkview,
-            _ => return Err(PyValueError::new_err("expected scf, ucs or qkview")),
-        };
         let path: PathBuf = path.extract()?;
+        let format = format.parse().map_err(value_error)?;
         Self::open(
             py,
-            ReadConnection::Archive {
+            ArchiveFile {
                 path,
                 format,
                 passphrase,
@@ -68,21 +78,16 @@ impl ManagedSession {
         timeout_seconds: f64,
         tmsh: bool,
     ) -> PyResult<Self> {
-        if !timeout_seconds.is_finite() || timeout_seconds <= 0.0 {
-            return Err(PyValueError::new_err(
-                "timeout must be a positive finite number",
-            ));
-        }
+        let (host, port) = endpoint;
+        let (username, password) = credentials;
         Self::open(
             py,
-            ReadConnection::Rest {
-                host: endpoint.0.into(),
-                port: endpoint.1,
-                username: credentials.0.into(),
-                password: credentials.1.into(),
+            RestConnection {
+                port,
                 verify_tls,
-                timeout_seconds,
+                timeout: timeout_from_seconds(timeout_seconds).map_err(value_error)?,
                 tmsh,
+                ..RestConnection::new(host, username, password)
             },
         )
     }
@@ -96,7 +101,7 @@ impl ManagedSession {
     ) -> PyResult<Self> {
         Self::open(
             py,
-            ReadConnection::Ssh {
+            SshConnection {
                 host: endpoint.0,
                 port: endpoint.1,
                 username: credentials.0,
@@ -104,6 +109,14 @@ impl ManagedSession {
                 known_hosts,
             },
         )
+    }
+
+    /// Uses the `send` method of a driver in Python.
+    #[staticmethod]
+    fn over(py: Python<'_>, driver: Py<PyAny>) -> PyResult<Self> {
+        py.detach(|| ReadSession::over(PyTransport(driver)))
+            .map(Self)
+            .map_err(|error| read_error(py, &error))
     }
 
     fn inspect(
@@ -114,16 +127,7 @@ impl ManagedSession {
         parameters: &Bound<'_, PyAny>,
         query: &Bound<'_, PyAny>,
     ) -> PyResult<NativeInspection> {
-        let method = match method {
-            "GET" => InspectMethod::Get,
-            "HEAD" => InspectMethod::Head,
-            "OPTIONS" => InspectMethod::Options,
-            _ => {
-                return Err(PyValueError::new_err(
-                    "native inspection accepts GET, HEAD and OPTIONS",
-                ));
-            }
-        };
+        let method: InspectMethod = method.parse().map_err(value_error)?;
         let parameters = parameters.extract::<Vec<String>>()?;
         let query = query.extract::<Vec<(String, String)>>()?;
         let parameters: Vec<_> = parameters.iter().map(String::as_str).collect();
@@ -131,19 +135,20 @@ impl ManagedSession {
             .iter()
             .map(|(key, value)| (key.as_str(), value.as_str()))
             .collect();
-        let endpoint = RouteCatalog::v21()
-            .endpoint(route)
-            .ok_or_else(|| PyValueError::new_err("route is not in the v21 catalogue"))?
-            .bind(&parameters)
-            .map_err(|error| PyValueError::new_err(error.to_string()))?
+        let endpoint = bind_catalogued(route, &parameters)
+            .map_err(value_error)?
             .with_query(&query);
         let response = py
             .detach(|| self.0.inspect_endpoint(&endpoint, method))
-            .map_err(|error| read_error(&error))?;
+            .map_err(|error| read_error(py, &error))?;
         let headers = response
             .headers()
             .iter()
-            .filter_map(|(name, value)| Some((name.as_str().into(), value.to_str().ok()?.into())))
+            // ISO 8859-1 keeps a byte that is not ASCII.
+            .map(|(name, value)| {
+                let value = value.as_bytes().iter().copied().map(char::from).collect();
+                (name.to_string(), value)
+            })
             .collect();
         Ok((
             response.status().as_u16(),
@@ -153,8 +158,7 @@ impl ManagedSession {
     }
 
     fn observe(&self, py: Python<'_>, identity: &str, fields: Vec<String>) -> PyResult<String> {
-        let invalid = |error: serde_json::Error| PyValueError::new_err(error.to_string());
-        let id: ObjectId = serde_json::from_str(identity).map_err(invalid)?;
+        let id: ObjectId = serde_json::from_str(identity).map_err(value_error)?;
         let projection = Value::Object(
             fields
                 .into_iter()
@@ -163,29 +167,54 @@ impl ManagedSession {
         );
         let observation = py
             .detach(|| self.0.observe(None, &id, &projection))
-            .map_err(|error| read_error(&error))?;
-        serde_json::to_string(&observation).map_err(invalid)
+            .map_err(|error| read_error(py, &error))?;
+        serde_json::to_string(&observation).map_err(value_error)
     }
 
     fn connection_sample(&self, py: Python<'_>, listener_port: u16) -> PyResult<String> {
         let sample = py
             .detach(|| self.0.connection_sample(ConnectionQuery { listener_port }))
-            .map_err(|error| read_error(&error))?;
-        serde_json::to_string(&sample).map_err(|error| PyValueError::new_err(error.to_string()))
+            .map_err(|error| read_error(py, &error))?;
+        serde_json::to_string(&sample).map_err(value_error)
+    }
+
+    fn declared_applications(&self, py: Python<'_>) -> PyResult<String> {
+        let applications = py
+            .detach(|| self.0.declared_applications())
+            .map_err(|error| read_error(py, &error))?;
+        serde_json::to_string(&applications).map_err(value_error)
+    }
+
+    fn declared_application(&self, py: Python<'_>, application: &str) -> PyResult<String> {
+        let application: ApplicationPath = application.parse().map_err(value_error)?;
+        let read = py
+            .detach(|| self.0.declared_application(&application))
+            .map_err(|error| read_error(py, &error))?;
+        serde_json::to_string(&read).map_err(value_error)
+    }
+
+    fn check_declared(&self, py: Python<'_>, plan: &str) -> PyResult<String> {
+        let plan = serde_json::from_str(plan).map_err(value_error)?;
+        let plan = declared::plan(plan).map_err(value_error)?;
+        let check = py
+            .detach(|| self.0.check_declared(&plan))
+            .map_err(|error| read_error(py, &error))?;
+        let message = declared::check_message(&check).map_err(value_error)?;
+        Ok(message.to_string())
     }
 
     fn profile_timing(&self, py: Python<'_>, rule: &str) -> PyResult<String> {
         let sample = py
             .detach(|| self.0.profile_timing(rule))
-            .map_err(|error| read_error(&error))?;
-        serde_json::to_string(&sample).map_err(|error| PyValueError::new_err(error.to_string()))
+            .map_err(|error| read_error(py, &error))?;
+        serde_json::to_string(&sample).map_err(value_error)
     }
 }
 
 impl ManagedSession {
-    fn open(py: Python<'_>, options: ReadConnection) -> PyResult<Self> {
-        py.detach(|| ReadSession::open(options))
+    fn open(py: Python<'_>, connection: impl Into<ReadConnection> + Send) -> PyResult<Self> {
+        py.detach(|| ReadSession::open(connection))
             .map(Self)
-            .map_err(|error| read_error(&error))
+            .map_err(|error| read_error(py, &error))
     }
 }

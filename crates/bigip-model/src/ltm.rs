@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The LTM kinds that are understood so far.
+//! The schema for the supported LTM kinds.
 
 use bigip_object::{
     Endpoint, Field, Form, Kind, KindSchema, Object, Schema, Value,
@@ -20,9 +20,10 @@ pub const RULE: &str = "ltm rule";
 /// A virtual server.
 pub const VIRTUAL: &str = "ltm virtual";
 
-/// Virtuals, pools, members, nodes and iRules.
+/// Returns the schema for virtual servers, pools, members, nodes and iRules.
 ///
-/// Fields that are not here are still searched for the names of other objects.
+/// A reader also searches the fields that are not in the schema for the names
+/// of other objects.
 #[must_use]
 pub fn schema() -> Schema {
     let mut schema = Schema::new([server(), pool(), member(), node(), rule()]);
@@ -63,8 +64,9 @@ fn server() -> KindSchema {
             Field::new("traffic-matching-criteria", criteria)
                 .named("traffic-matching-criteria", "trafficMatchingCriteria"),
         )
-        // Two virtuals that are equal in all of these conflict. Two that share
-        // only some of their VLANs conflict as well, which is not noticed here.
+        // Two virtual servers that are equal in all of these fields conflict.
+        // Two that share only some of their VLANs also conflict, but this check
+        // does not find that.
         .unique(&[
             "destination",
             "ip-protocol",
@@ -126,14 +128,18 @@ fn monitor() -> Field {
     Field::new("monitor", Form::Monitors(vec![Kind::new("ltm monitor *")]))
 }
 
-/// Where a pool member receives traffic: its own address, and the port in its
-/// name. `None` for a hostname, or a port written as a service name.
+/// Returns the address and port at which a pool member receives traffic.
+///
+/// The address is that of the member or of its node. The port comes from the
+/// name of the member. Returns `None` for a host name, and for a port that is a
+/// service name.
 #[must_use]
 pub fn destination(member: Object<'_>) -> Option<Endpoint> {
     destination_in(member.view(), member.id())
 }
 
-/// The same for a pool member in a draft.
+/// Returns the [`destination`] of a pool member in any graph, for example a
+/// draft.
 #[must_use]
 pub fn destination_in(graph: &impl Graph, member: NodeId) -> Option<Endpoint> {
     let node = graph.node(member)?;

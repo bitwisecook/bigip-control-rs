@@ -265,3 +265,29 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_di
     if ((*env)->ExceptionCheck(env)) return NULL;
     return (*env)->CallStaticObjectMethod(env, type, decode, object, message, classification, delivery);
 }
+
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_secrets(
+    JNIEnv *env, jclass type, jbyteArray source
+) {
+    char *bytes = jni_copy_text(env, source);
+    if (bytes == NULL) return NULL;
+    bigip_bytes manifest = {(const uint8_t *)bytes, (size_t)(*env)->GetArrayLength(env, source)};
+    char *error = NULL;
+    const bigip_estate_secrets *secrets = bigip_estate_secrets_new(manifest, &error);
+    free(bytes);
+    if (secrets == NULL) {
+        jni_fail(env, type, error);
+        return NULL;
+    }
+    size_t count = 0;
+    bigip_estate_secret item;
+    while (bigip_estate_secret_at(secrets, count, &item)) ++count;
+    jobjectArray output = jni_text_array(env, 4 * count + 1);
+    jni_set_text(env, output, 0, bigip_estate_secrets_application(secrets));
+    for (size_t i = 0; i < count && bigip_estate_secret_at(secrets, i, &item); ++i) {
+        const char *fields[] = {item.authority, item.token.secret, item.token.source, item.token.version};
+        for (size_t j = 0; j < 4; ++j) jni_set_text(env, output, 4 * i + j + 1, fields[j]);
+    }
+    bigip_estate_secrets_free(secrets);
+    return output;
+}

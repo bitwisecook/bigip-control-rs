@@ -8,7 +8,7 @@ import (
 	"encoding/json"
 )
 
-// ObjectKind is the managed kind of an estate object.
+// ObjectKind is the kind of an object in an estate.
 type ObjectKind string
 
 const (
@@ -24,7 +24,7 @@ const (
 	WideIPKind           ObjectKind = "wide_ip"
 )
 
-// ObjectID names an object in a partition on a configuration authority.
+// ObjectID identifies an object in an estate. Name is usually a full path.
 type ObjectID struct {
 	Authority string     `json:"authority"`
 	Partition string     `json:"partition"`
@@ -32,7 +32,7 @@ type ObjectID struct {
 	Name      string     `json:"name"`
 }
 
-// AuthorityKind is the configuration plane that owns an object.
+// AuthorityKind is the type of configuration that an authority owns.
 type AuthorityKind string
 
 const (
@@ -42,15 +42,17 @@ const (
 	FirewallAuthority AuthorityKind = "firewall"
 )
 
-// Authority identifies a configuration writer and its members.
+// Authority is the one device that writes a configuration, and the members that
+// share it. Writer is the identity of that device.
 type Authority struct {
 	Kind    AuthorityKind `json:"kind"`
 	Writer  string        `json:"writer"`
 	Members []string      `json:"members"`
 }
 
-// EstateObject describes the desired object and its prerequisites. Desired
-// contains the kind-specific JSON properties.
+// EstateObject is an object and the configuration that it must have. Desired
+// holds JSON fields for its kind. Borrowed means that the estate uses the
+// object but does not own it.
 type EstateObject struct {
 	ID       ObjectID        `json:"id"`
 	Desired  json.RawMessage `json:"desired"`
@@ -58,25 +60,27 @@ type EstateObject struct {
 	Borrowed bool            `json:"borrowed,omitempty"`
 }
 
-// Site associates a listener with its DNS member.
-type Site struct {
+// ServingPath connects a listener to the DNS member that publishes it.
+type ServingPath struct {
 	Name      string   `json:"name"`
 	Listener  ObjectID `json:"listener"`
 	DNSMember ObjectID `json:"dns_member"`
 }
 
-// Manifest is an application topology and its desired estate objects.
+// Manifest is the topology of an application and the objects that it must have.
+// Publication is the object that sends clients to the sites.
 type Manifest struct {
 	Application string               `json:"application"`
 	Revision    string               `json:"revision"`
 	Authorities map[string]Authority `json:"authorities"`
-	Sites       []Site               `json:"sites"`
+	Sites       []ServingPath        `json:"sites"`
 	Publication ObjectID             `json:"publication"`
 	Objects     []EstateObject       `json:"objects"`
 }
 
-// ObservationState distinguishes absence, a versioned absence, presence and
-// an unknown observation.
+// ObservationState tells what one read established. Absent and VersionedAbsent
+// are proof that the object does not exist. Unknown is not. No driver reports
+// Absent or VersionedAbsent. Only VersionedAbsent lets a plan create the object.
 type ObservationState string
 
 const (
@@ -86,8 +90,8 @@ const (
 	Unknown         ObservationState = "unknown"
 )
 
-// Observation carries the revision and kind-specific value supplied by the
-// caller. Present observations require Value, and Restorable defaults to false.
+// Observation is the result of one read of an object. Present must have a
+// Value. Restorable means that Value is sufficient to put the object back.
 type Observation struct {
 	State      ObservationState `json:"state"`
 	Revision   string           `json:"revision,omitempty"`
@@ -96,26 +100,27 @@ type Observation struct {
 	Restorable bool             `json:"restorable"`
 }
 
-// ObservedObject associates a supplied observation with an object.
+// ObservedObject is an object and its observation.
 type ObservedObject struct {
 	ID          ObjectID    `json:"id"`
 	Observation Observation `json:"observation"`
 }
 
-// EstateInput supplies a manifest and any observations to compare against it.
+// EstateInput is a manifest and the observations to compare with it.
 type EstateInput struct {
 	Manifest Manifest         `json:"manifest"`
 	Observed []ObservedObject `json:"observed,omitempty"`
 }
 
-// PlanStep is one object and its prerequisites in dependency order.
+// PlanStep is one object of a plan. Activation means that the step sends
+// traffic to the object.
 type PlanStep struct {
 	ID         ObjectID   `json:"id"`
 	Requires   []ObjectID `json:"requires"`
 	Activation bool       `json:"activation"`
 }
 
-// PreviewAction describes how a plan step differs from the observed state.
+// PreviewAction is what a step must do to the observed object.
 type PreviewAction string
 
 const (
@@ -125,28 +130,30 @@ const (
 	Blocked          PreviewAction = "blocked"
 )
 
-// PreviewStep adds the proposed action and optional explanation.
+// PreviewStep is a step and its action. Reason says why a step is blocked.
 type PreviewStep struct {
 	PlanStep
 	Action PreviewAction `json:"action"`
 	Reason *string       `json:"reason"`
 }
 
-// PreviewEstate compares the supplied observations to a validated manifest.
+// PreviewEstate compares observations with a manifest. If an observation is
+// missing, the step and those that depend on it are blocked. It does not
+// connect to a device.
 func (client Client) PreviewEstate(ctx context.Context, input EstateInput) ([]PreviewStep, error) {
 	var result []PreviewStep
 	err := client.Invoke(ctx, "estate_preview", input, &result)
 	return result, err
 }
 
-// Ingress is a listener and its blue and green targets.
+// Ingress is a listener and the blue and green targets that can serve it.
 type Ingress struct {
 	Listener ObjectID `json:"listener"`
 	Blue     ObjectID `json:"blue"`
 	Green    ObjectID `json:"green"`
 }
 
-// Strategy selects full promotion or staged canary traffic.
+// Strategy selects one change to green, or a change in stages.
 type Strategy string
 
 const (
@@ -154,13 +161,14 @@ const (
 	Canary    Strategy = "canary"
 )
 
-// Rollout assigns green traffic in basis points by ingress at each canary stage.
+// Rollout sets the green share of traffic for each canary stage. Each stage
+// maps an ingress name to basis points, and 10,000 is all the traffic.
 type Rollout struct {
 	Strategy Strategy            `json:"strategy"`
 	Stages   []map[string]uint16 `json:"stages,omitempty"`
 }
 
-// Release describes the topology, revisions and traffic rollout to plan.
+// Release is the topology, the revisions and the rollout to plan.
 type Release struct {
 	Topology      Manifest           `json:"topology"`
 	BlueRevision  string             `json:"blue_revision"`
@@ -169,20 +177,22 @@ type Release struct {
 	Rollout       Rollout            `json:"rollout"`
 }
 
-// WeightedTarget assigns a share of traffic in basis points.
+// WeightedTarget is a target and its share of traffic. A share of 10,000 basis
+// points is all the traffic.
 type WeightedTarget struct {
 	Target      ObjectID `json:"target"`
 	BasisPoints uint16   `json:"basis_points"`
 }
 
-// Allocation compares the before and after weights for a listener.
+// Allocation is the traffic of a listener before and after a stage.
 type Allocation struct {
 	Ingress ObjectID         `json:"ingress"`
 	Before  []WeightedTarget `json:"before"`
 	After   []WeightedTarget `json:"after"`
 }
 
-// Stage describes one planned traffic and configuration change.
+// Stage is one step of a rollout. Promotion means that the stage completes the
+// change to green.
 type Stage struct {
 	Number         int                   `json:"stage"`
 	Promotion      bool                  `json:"promotion"`
@@ -191,7 +201,7 @@ type Stage struct {
 	Steps          []PlanStep            `json:"steps"`
 }
 
-// ApplicationPlan is the ordered, offline plan for a release.
+// ApplicationPlan is the stages of a release, in order.
 type ApplicationPlan struct {
 	Application   string  `json:"application"`
 	BlueRevision  string  `json:"blue_revision"`
@@ -199,7 +209,8 @@ type ApplicationPlan struct {
 	Stages        []Stage `json:"stages"`
 }
 
-// PlanApplication plans every stage of a release.
+// PlanApplication plans the stages of a release. It does not connect to a
+// device.
 func (client Client) PlanApplication(ctx context.Context, release Release) (ApplicationPlan, error) {
 	var result ApplicationPlan
 	err := client.Invoke(ctx, "application_plan", release, &result)

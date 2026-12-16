@@ -3,7 +3,7 @@
 require_relative "managed"
 
 module BigIP
-  # Read-only managed objects backed by a saved SCF, UCS or QKView.
+  # Reads managed objects from a saved SCF, UCS or QKView.
   class ArchiveAdaptor < ReadAdaptor
     attr_reader :path, :format
 
@@ -18,7 +18,7 @@ module BigIP
       super(client, configuration, authority: authority)
     end
 
-    # Describe the archive without including its passphrase.
+    # Omits the passphrase.
     def inspect
       "#<#{self.class} format=#{format.inspect} path=#{path.inspect} authority=#{authority.inspect}>"
     end

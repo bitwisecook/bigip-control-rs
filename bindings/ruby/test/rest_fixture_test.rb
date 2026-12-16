@@ -30,5 +30,5 @@ begin
   collection.get("$top" => 10, :"$top" => 20)
   raise "accepted repeated query parameter"
 rescue ArgumentError
-  # The query is rejected before the fixture receives another exchange.
+  # The fixture has no exchange for this query, thus the binding must reject it first.
 end

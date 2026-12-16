@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check every v21 request template through a binding's offline API."""
+"""A language encodes each v21 route template to the correct request target."""
 
 import argparse
 from itertools import zip_longest

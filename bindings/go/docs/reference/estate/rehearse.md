@@ -2,16 +2,20 @@
 
 [Go estate](index.md) · [Deployment guide](../../estate-deployment.md#rehearse-apply-and-rollback)
 
-![The Wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
+![The wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
 
 ```go
 func (client Client) RehearseEstate(ctx context.Context, input RehearsalInput) (RehearsalResult, error)
 ```
 
-Set the manifest and fixture observations in `RehearsalInput`.
-`Reject` injects a refusal at one object and `FailVerification` injects a
-verification failure. Set `RollbackAfterApply` for an explicit rollback and
-`BlockDrain` to exercise the publication drain barrier.
+`RehearsalInput` contains the manifest and the state from which the rehearsal
+starts. It can also simulate these failures:
+
+- `Reject` refuses the change to one object.
+- `FailVerification` fails the check of one object after its change.
+- `BlockDrain` stops the simulated drain of connections.
+
+Set `RollbackAfterApply` to start a rollback after a deployment that succeeds.
 
 <!-- example: source bindings/go/examples/estate/main.go -->
 
@@ -19,5 +23,6 @@ verification failure. Set `RollbackAfterApply` for an explicit rollback and
 (cd bindings/go/examples && go run ./estate rollback ../../../fixtures/estate/checkout-rehearsal.json)
 ```
 
-Inspect `Mode`, `Failure`, `Pending`, `Writes` and final `Observed` state.
-The transaction uses an isolated fixture.
+The result contains `Mode`, `Failure`, `Pending`, `Writes` and the final
+`Observed` state. The transaction runs in memory and does not connect to a
+device.

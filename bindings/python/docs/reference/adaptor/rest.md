@@ -6,9 +6,9 @@
 drivers.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)
 ```
 
-The adaptor connects over HTTPS and verifies device identity at construction.
-Use the identified writer when binding this driver to an estate authority.
-
+The adaptor connects through HTTPS and reads the device identity at construction.
+`timeout` is in seconds. If you use this driver for an estate authority, the writer of
+the authority must be the identity of the device.
 
 [Observe a projection](observe.md) · [Preview an estate with drivers](../estate/preview-with-drivers.md)
 
@@ -18,13 +18,19 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
 
 <!-- example: rest Python -->
 
-The result preserves the native HTTP status, repeated header pairs and
-body. Inspect the status and the response document. Use `parameters`
-for ordered template substitutions. GET, HEAD and OPTIONS are supported.
+The result has the native HTTP status, the header pairs and the body. A header name
+can occur more than one time. Examine the status before you use the body.
+`parameters` gives the values for the route template, in order. Only GET, HEAD and
+OPTIONS are available.
 [REST routes and methods](../../../../../reference/python/rest/index.html)
 
-The bound route lives on the existing adaptor session. Pass ordered
-resource keys to `get`, `head` or `options`. Use `select` for field
-names, `top` for a first-page limit and `query` for other native options.
-The response exposes `status`, repeated `headers`, raw `content`, `text`
-and `json()`. For common objects, prefer the [managed properties](../../adaptor.md#managed-object-handles).
+A bound route uses the connection of the adaptor. Pass the resource keys to `get`,
+`head` or `options`, in order.
+
+- `select` gives the field names.
+- `top` limits the number of items on the first page.
+- `query` gives the other native options.
+
+The response has `status`, `headers`, the raw `content`, `text` and `json()`. For
+common objects, use the [managed properties](../../adaptor.md#managed-object-handles)
+instead.

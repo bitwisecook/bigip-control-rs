@@ -6,7 +6,9 @@
 
 #include "../c/bigip.h"
 #include "archive.hpp"
+#include "declared.hpp"
 #include "profile.hpp"
+#include "secrets.hpp"
 
 #include <algorithm>
 #include <array>
@@ -18,24 +20,27 @@
 #include <string_view>
 #include <variant>
 
-/** Native BIG-IP values and offline requests using C++17. */
+/**
+ * C++17 interface to the BIG-IP library. Each result owns its data. A string argument with a NUL
+ * byte throws std::invalid_argument, and a failed read throws std::runtime_error.
+ */
 namespace bigip {
 
-using IPv4Address = std::array<std::uint8_t, 4>; /**< Network-order address bytes. */
-using IPv6Address = std::array<std::uint8_t, 16>; /**< Network-order address bytes. */
+using IPv4Address = std::array<std::uint8_t, 4>; /**< IPv4 address in network order. */
+using IPv6Address = std::array<std::uint8_t, 16>; /**< IPv6 address in network order. */
 
-/** Explicit port, including BIG-IP's wildcard spellings for port zero. */
+/** Port that the source names. */
 struct Port {
-    std::uint16_t number; /**< Zero for any port. */
-    std::string spelling; /**< Original input spelling. */
+    std::uint16_t number; /**< Zero matches all ports. */
+    std::string spelling; /**< Port as the source has it. */
 };
 
-/** Owned BIG-IP destination value. */
+/** Parsed BIG-IP address and port. */
 struct Endpoint {
-    std::variant<IPv4Address, IPv6Address, std::string> address; /**< Binary IP or FQDN. */
-    std::optional<std::string> folder; /**< Partition/folder path when supplied. */
-    std::optional<std::uint32_t> route_domain; /**< Route-domain ID when supplied. */
-    std::optional<Port> port; /**< Port when supplied. */
+    std::variant<IPv4Address, IPv6Address, std::string> address; /**< IP address or DNS name. */
+    std::optional<std::string> folder; /**< Path of the folder, with its partition. */
+    std::optional<std::uint32_t> route_domain; /**< Route domain. Zero is a valid one. */
+    std::optional<Port> port; /**< Port, if the source has one. */
 };
 
 namespace detail {
@@ -60,9 +65,9 @@ inline Endpoint endpoint_value(const bigip_endpoint &value) {
 }
 
 /**
- * Parse an endpoint using the native BIG-IP value parser.
- * @throws std::invalid_argument If the source is invalid or contains a NUL byte.
- * See the complete @ref cpp_endpoint_example "C++ endpoint example".
+ * Parses a BIG-IP address and port. It does not connect to a device or use DNS.
+ * @throws std::invalid_argument If the source is not valid.
+ * See the @ref cpp_endpoint_example "C++ endpoint example".
  */
 inline Endpoint parse_endpoint(std::string_view source) {
     if (source.find('\0') != std::string_view::npos) {
@@ -79,31 +84,31 @@ inline Endpoint parse_endpoint(std::string_view source) {
     return detail::endpoint_value(*value);
 }
 
-/** A configured pool member, including unresolved endpoint addresses. */
+/** One configured member of a pool. */
 struct PoolMember {
-    std::string name; /**< Qualified member path. */
-    std::optional<Endpoint> endpoint; /**< Resolved endpoint, when available. */
+    std::string name; /**< Full name of the member. */
+    std::optional<Endpoint> endpoint; /**< Empty if the driver cannot resolve the address. */
 };
 
-/** Selection mode of a configured pool monitor policy. */
+/** How a monitor policy uses its monitors. */
 enum class MonitorMode : std::uint32_t {
     inherit = BIGIP_MONITOR_INHERIT, disabled = BIGIP_MONITOR_DISABLED,
     all_of = BIGIP_MONITOR_ALL_OF, at_least = BIGIP_MONITOR_AT_LEAST
 };
 
-/** Configured monitor expression with its qualified paths. */
+/** Monitor policy of a pool. */
 struct PoolMonitorPolicy {
-    MonitorMode mode; /**< How the policy selects monitors. */
-    std::optional<std::size_t> minimum; /**< Quorum when the mode is at_least. */
-    std::vector<std::string> monitors; /**< Qualified monitor paths in configured order. */
+    MonitorMode mode; /**< Use of the monitors. */
+    std::optional<std::size_t> minimum; /**< Number of monitors that must succeed in mode at_least. */
+    std::vector<std::string> monitors; /**< Full paths of the monitors. */
 };
 
-/** Owned members and the state established by the read. */
+/** Members of a pool from one read. */
 struct PoolMembers {
-    ReadState state; /**< Availability, including a verified empty list. */
-    std::optional<std::string> revision; /**< Revision of a present or versioned absent result. */
-    std::vector<PoolMember> entries; /**< Configured member order as returned by the driver. */
-    std::optional<PoolMonitorPolicy> monitor_policy; /**< Filled by an established combined read. */
+    ReadState state; /**< Examine the state first, because an unknown pool also has no entries. */
+    std::optional<std::string> revision; /**< Revision, if the state has one. */
+    std::vector<PoolMember> entries; /**< Members, in the order that the driver returns. */
+    std::optional<PoolMonitorPolicy> monitor_policy; /**< Set only by ReadSession::pool_configuration(). */
 };
 
 namespace detail {
@@ -111,11 +116,12 @@ template <typename Read>
 PoolMembers read_pool(const bigip_session *session, std::string_view pool, Read read) {
     const auto path = detail::managed_string(pool);
     char *message = nullptr;
+    const NativeCall call;
     const auto *raw = read(session, path.c_str(), &message);
     const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
     const std::unique_ptr<const bigip_pool_members, decltype(&bigip_pool_members_free)> owned(
         raw, bigip_pool_members_free);
-    if (!owned) throw std::runtime_error(error ? error.get() : "Cannot read BIG-IP pool members");
+    if (!owned) call.fail(std::runtime_error(error ? error.get() : "Cannot read BIG-IP pool members"));
     PoolMembers result{static_cast<ReadState>(bigip_pool_members_state(raw)), std::nullopt, {}, std::nullopt};
     if (const auto *revision = bigip_pool_members_revision(raw)) result.revision = revision;
     const auto count = bigip_pool_members_count(raw);
@@ -153,33 +159,34 @@ inline PoolMembers ReadSession::pool_configuration(std::string_view pool) const 
     return detail::read_pool(session_.get(), pool, bigip_session_pool_configuration);
 }
 
-/** Virtual configuration established by one managed read. */
-struct VirtualConfiguration {
-    Endpoint destination; /**< @anchor virtual_destination_cpp Configured listener. */
-    std::optional<std::string> pool; /**< @anchor virtual_pool_cpp Qualified default pool path when configured. */
-    std::vector<std::string> rules; /**< @anchor virtual_rules_cpp Qualified iRule paths in attachment order. */
+/** Fields of a virtual server. */
+struct VirtualReadback {
+    Endpoint destination; /**< @anchor virtual_destination_cpp Address and port of the listener. */
+    std::optional<std::string> pool; /**< @anchor virtual_pool_cpp Full path of the default pool, if there is one. */
+    std::vector<std::string> rules; /**< @anchor virtual_rules_cpp Full paths of the iRules, in attachment order. */
 };
 
-/** Owned virtual configuration observation. */
+/** Configuration of a virtual server from one read. */
 struct VirtualRead {
-    ReadState state; /**< Availability established by the driver. */
-    std::optional<std::string> revision; /**< Revision when available. */
-    std::optional<VirtualConfiguration> configuration; /**< Present when all fields are established. */
+    ReadState state; /**< Examine it before you use the other fields. */
+    std::optional<std::string> revision; /**< Revision, if the state has one. */
+    std::optional<VirtualReadback> configuration; /**< Set only if the driver established all the fields. */
 };
 
 inline VirtualRead ReadSession::virtual_configuration(std::string_view name) const {
     const auto path = detail::managed_string(name);
     char *message = nullptr;
+    const detail::NativeCall call;
     const auto *raw = bigip_session_virtual_configuration(session_.get(), path.c_str(), &message);
     const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
     const std::unique_ptr<const bigip_virtual_read, decltype(&bigip_virtual_read_free)> owned(
         raw, bigip_virtual_read_free);
-    if (!owned) throw std::runtime_error(error ? error.get() : "Cannot read BIG-IP virtual configuration");
+    if (!owned) call.fail(std::runtime_error(error ? error.get() : "Cannot read BIG-IP virtual configuration"));
     VirtualRead result{static_cast<ReadState>(bigip_virtual_read_state(raw)), std::nullopt, std::nullopt};
     if (const auto *revision = bigip_virtual_read_revision(raw)) result.revision = revision;
     bigip_virtual_configuration fields{};
     if (bigip_virtual_read_configuration(raw, &fields)) {
-        VirtualConfiguration value{detail::endpoint_value(*fields.destination), std::nullopt, {}};
+        VirtualReadback value{detail::endpoint_value(*fields.destination), std::nullopt, {}};
         if (fields.pool) value.pool = fields.pool;
         value.rules.reserve(fields.rule_count);
         for (std::size_t index = 0; index < fields.rule_count; ++index) {
@@ -190,27 +197,28 @@ inline VirtualRead ReadSession::virtual_configuration(std::string_view name) con
     return result;
 }
 
-/** Configured probe timing in seconds. */
+/** Configured timing of a monitor. */
 struct MonitorTiming {
-    std::uint64_t interval; /**< Probe interval. */
-    std::uint64_t timeout; /**< Failure timeout. */
+    std::uint64_t interval; /**< Time between probes, in seconds. */
+    std::uint64_t timeout; /**< Time without a good reply before the monitor fails, in seconds. */
 };
 
-/** Owned timing observation with explicit availability and revision. */
+/** Timing of a monitor from one read. */
 struct MonitorRead {
-    ReadState state; /**< Availability established by the read. */
-    std::optional<std::string> revision; /**< Revision when available. */
-    std::optional<MonitorTiming> timing; /**< Present only if both durations are established. */
+    ReadState state; /**< Examine it before you use the other fields. */
+    std::optional<std::string> revision; /**< Revision, if the state has one. */
+    std::optional<MonitorTiming> timing; /**< Set only if the driver established the two values. */
 };
 
 inline MonitorRead ReadSession::monitor_timing(std::string_view monitor) const {
     const auto path = detail::managed_string(monitor);
     char *message = nullptr;
+    const detail::NativeCall call;
     const auto *raw = bigip_session_monitor_timing(session_.get(), path.c_str(), &message);
     const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
     const std::unique_ptr<const bigip_monitor_read, decltype(&bigip_monitor_read_free)> owned(
         raw, bigip_monitor_read_free);
-    if (!owned) throw std::runtime_error(error ? error.get() : "Cannot read BIG-IP monitor timing");
+    if (!owned) call.fail(std::runtime_error(error ? error.get() : "Cannot read BIG-IP monitor timing"));
     MonitorRead result{static_cast<ReadState>(bigip_monitor_read_state(raw)), std::nullopt, std::nullopt};
     if (const auto *revision = bigip_monitor_read_revision(raw)) result.revision = revision;
     bigip_monitor_timing timing{};
@@ -218,54 +226,54 @@ inline MonitorRead ReadSession::monitor_timing(std::string_view monitor) const {
     return result;
 }
 
-/** A network endpoint with optional BIG-IP scope and service. */
+/** IP address with an optional route domain and port. */
 struct ConnectionEndpoint {
-    std::variant<IPv4Address, IPv6Address> ip; /**< Network-order address bytes. */
-    std::optional<std::uint32_t> route_domain; /**< Route domain when reported. */
-    std::optional<std::uint16_t> port; /**< TCP or UDP port when reported. */
+    std::variant<IPv4Address, IPv6Address> ip; /**< IP address in network order. */
+    std::optional<std::uint32_t> route_domain; /**< Route domain, if the device reported it. */
+    std::optional<std::uint16_t> port; /**< Port, if the device reported it. */
 };
 
-/** Counters relative to the appliance on one leg. */
+/** Traffic counters of one leg. The device is the receiver and the sender. */
 struct LegCounters {
-    std::optional<std::uint64_t> bytes_received; /**< Incoming bytes. */
-    std::optional<std::uint64_t> bytes_sent; /**< Outgoing bytes. */
-    std::optional<std::uint64_t> packets_received; /**< Incoming packets. */
-    std::optional<std::uint64_t> packets_sent; /**< Outgoing packets. */
+    std::optional<std::uint64_t> bytes_received; /**< Bytes received. */
+    std::optional<std::uint64_t> bytes_sent; /**< Bytes sent. */
+    std::optional<std::uint64_t> packets_received; /**< Packets received. */
+    std::optional<std::uint64_t> packets_sent; /**< Packets sent. */
 };
 
-/** One client-side connection and its optional origin-side endpoints. */
+/** One client flow. */
 struct Connection {
-    ConnectionEndpoint client; /**< External client. */
-    ConnectionEndpoint listener; /**< Appliance listener. */
-    std::optional<ConnectionEndpoint> appliance; /**< Appliance source on the origin leg. */
-    std::optional<ConnectionEndpoint> origin; /**< Backend endpoint. */
-    LegCounters client_leg; /**< Client-facing counters. */
-    LegCounters origin_leg; /**< Origin-facing counters. */
-    std::optional<std::uint8_t> ip_protocol; /**< IP protocol number. */
-    std::optional<std::uint64_t> idle_seconds; /**< Idle time in seconds. */
-    std::optional<std::uint64_t> tmm; /**< Traffic management microkernel index. */
-    std::optional<std::string> slot; /**< Appliance slot. */
+    ConnectionEndpoint client; /**< Client. */
+    ConnectionEndpoint listener; /**< Listener to which the client connected. */
+    std::optional<ConnectionEndpoint> appliance; /**< Source on the server side, if there is one. */
+    std::optional<ConnectionEndpoint> origin; /**< Server, if there is one. */
+    LegCounters client_leg; /**< Counters between the client and the device. */
+    LegCounters origin_leg; /**< Counters between the device and the server. */
+    std::optional<std::uint8_t> ip_protocol; /**< IP protocol number, such as 6 for TCP. */
+    std::optional<std::uint64_t> idle_seconds; /**< Time without traffic, in seconds. */
+    std::optional<std::uint64_t> tmm; /**< Index of the TMM (Traffic Management Microkernel). */
+    std::optional<std::string> slot; /**< Slot of the device, if it reported one. */
 };
 
-/** Connection table for one listener port. */
+/** Connections to one listener port. */
 struct ConnectionTable {
-    std::uint16_t listener_port; /**< Requested listener port. */
-    std::vector<Connection> connections; /**< Connection rows. */
-    std::optional<std::string> warning; /**< Appliance warning when reported. */
+    std::uint16_t listener_port; /**< Listener port. */
+    std::vector<Connection> connections; /**< Connections that the device reported. */
+    std::optional<std::string> warning; /**< Warning from the device, if there is one. */
 };
 
-/** Owned table and verified appliance identity from one read. */
+/** Connections and the device that they came from. */
 struct ConnectionSample {
-    DeviceIdentity device; /**< Verified local member and software. */
-    ConnectionTable table; /**< Connection table for the requested listener. */
+    DeviceIdentity device; /**< Device that the connections came from. */
+    ConnectionTable table; /**< Connections to the listener port. */
 };
 
-/** A connection-table read failed. */
+/** Failed connection read. */
 class ConnectionReadError : public std::runtime_error {
 public:
-    /** Construct a failed read with a driver classification. */
+    /** Makes an error from a BIGIP_READ_* status and a message. */
     ConnectionReadError(bigip_read_status code, const char *message) : std::runtime_error(message), code_(code) {}
-    /** Return the BIGIP_READ_* status. */
+    /** Returns the BIGIP_READ_* status. */
     bigip_read_status code() const noexcept { return code_; }
 
 private:
@@ -308,13 +316,14 @@ inline Connection own_connection(const bigip_connection_row &row) {
 }
 
 inline ConnectionSample ReadSession::sample_connections(std::uint16_t listener_port) const {
+    const detail::NativeCall call;
     bigip_read_status status = BIGIP_READ_DRIVER_ERROR;
     char *message = nullptr;
     const std::unique_ptr<const bigip_connection_sample, decltype(&bigip_connection_sample_free)> sample(
         bigip_session_sample_connections(session_.get(), listener_port, &status, &message),
         bigip_connection_sample_free);
     const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-    if (!sample) throw ConnectionReadError(status, error ? error.get() : "Cannot sample BIG-IP connections");
+    if (!sample) call.fail(ConnectionReadError(status, error ? error.get() : "Cannot sample BIG-IP connections"));
     bigip_connection_info info{};
     if (!bigip_connection_sample_info(sample.get(), &info)) throw std::logic_error("Missing connection sample");
     ConnectionSample result{
@@ -331,12 +340,12 @@ inline ConnectionSample ReadSession::sample_connections(std::uint16_t listener_p
 }
 
 /**
- * Execute a version 1 request and return its complete JSON envelope.
- * @param request UTF-8 request as a JSON object.
- * @param executable Executable path or nullptr to use bigip-control-bridge from PATH.
- * @return Owned response string. An operation rejection is in its error member.
+ * Runs one request of the binding protocol in a bigip-control-bridge process.
+ * @param request JSON request for protocol version 1.
+ * @param executable Path or name of the program. nullptr finds bigip-control-bridge in PATH.
+ * @return JSON reply. If the bridge rejected the operation, the reply contains the error.
  * @throws std::invalid_argument If the request contains a NUL byte.
- * @throws std::runtime_error If the process or response fails.
+ * @throws std::runtime_error If the process fails or its reply is not readable.
  */
 inline std::string invoke(std::string_view request, const char *executable = nullptr) {
     if (request.find('\0') != std::string_view::npos) {

@@ -7,71 +7,71 @@
 
 namespace bigip {
 
-/** Proposed action from comparing desired and observed configuration. */
+/** Action that a step must do to the observed object. */
 enum class PreviewAction : std::uint32_t {
     create = BIGIP_PREVIEW_CREATE, update = BIGIP_PREVIEW_UPDATE,
     already_satisfied = BIGIP_PREVIEW_ALREADY_SATISFIED, blocked = BIGIP_PREVIEW_BLOCKED
 };
 
-/** Proposed estate step and the objects that must be ready first. */
+/** One step of an estate preview. */
 struct FixturePreviewStep {
-    PlanObject object; /**< Affected object. */
-    PreviewAction action; /**< Proposed operation. */
-    bool activation; /**< True when the object activates traffic. */
-    std::vector<PlanObject> prerequisites; /**< Dependency identities. */
-    std::string reason; /**< Explanation when the operation is blocked. */
+    PlanObject object; /**< Object to change. */
+    PreviewAction action; /**< Action that is necessary. */
+    bool activation; /**< True if the step sends traffic to the object. */
+    std::vector<PlanObject> prerequisites; /**< Objects that must be ready first. */
+    std::string reason; /**< Reason why the step is blocked, or empty. */
 };
 
-/** A proposed change that cannot pass fixture preflight. */
+/** One reason why a deployment is not safe. */
 struct FixtureBlocker {
-    std::optional<PlanObject> object; /**< Affected object, when identified. */
-    std::string reason; /**< Failed qualification. */
+    std::optional<PlanObject> object; /**< Object with the problem. Empty if the reason applies to the full estate. */
+    std::string reason; /**< Reason, as text for people. */
 };
 
-/** Result of checking forward changes and inverses. */
+/** Result of the checks before a fixture deployment. */
 struct FixtureCheck {
-    std::vector<FixtureBlocker> blockers; /**< Rejected qualifications. */
+    std::vector<FixtureBlocker> blockers; /**< All the reasons against the deployment. */
 
-    /** Return true when every change and inverse is qualified. */
+    /** Returns true if there are no blockers. */
     bool ready() const { return blockers.empty(); }
 };
 
-/** Current transaction phase. */
+/** Phase that the transaction reached. Mode rollback means that the rollback is not complete. */
 enum class FixtureMode : std::uint32_t {
     apply = BIGIP_FIXTURE_APPLY, rollback = BIGIP_FIXTURE_ROLLBACK,
     complete = BIGIP_FIXTURE_COMPLETE, rolled_back = BIGIP_FIXTURE_ROLLED_BACK
 };
 
-/** Availability of an object in a fixture observation. */
+/** State of an observation. Versioned absence is absence with a revision from the authority. */
 enum class ObservationState : std::uint32_t {
     unknown = BIGIP_READ_UNKNOWN, present = BIGIP_READ_PRESENT,
     absent = BIGIP_READ_ABSENT, versioned_absent = BIGIP_READ_VERSIONED_ABSENT
 };
 
-/** One attempted forward or compensation write. */
+/** One write that the transaction tried. */
 struct FixtureReceipt {
-    PlanObject object; /**< Target object. */
-    bool restoring; /**< True for compensation. */
-    bool applied; /**< True if the fixture accepted the change. */
+    PlanObject object; /**< Object to change. */
+    bool restoring; /**< True if the write puts back an earlier state. */
+    bool applied; /**< False if the fixture refused the write. */
 };
 
-/** Final configuration observation for an object. */
+/** Final state of one object in the fixture. */
 struct FixtureObservation {
-    PlanObject object; /**< Observed object. */
-    ObservationState state; /**< Configuration availability. */
-    std::string revision; /**< Revision, when established. */
-    std::optional<std::string> owner; /**< Owner, when recorded. */
-    bool restorable; /**< True when the configuration can be restored. */
-    std::string configuration_json; /**< Kind-specific configuration for a present object. */
+    PlanObject object; /**< Object. */
+    ObservationState state; /**< Examine it before you use the other fields. */
+    std::string revision; /**< Revision, or empty. */
+    std::optional<std::string> owner; /**< Owner, if the observation names one. */
+    bool restorable; /**< True if the configuration is sufficient to put the object back. */
+    std::string configuration_json; /**< JSON configuration of an object that is present. */
 };
 
-/** Owned fixture outcome, with receipts and unresolved compensation. */
+/** Result of a fixture deployment. */
 struct FixtureOutcome {
-    FixtureMode mode; /**< Current transaction phase. */
-    std::string failure; /**< Failure diagnostic, if any. */
-    std::vector<FixtureReceipt> writes; /**< Attempted writes in execution order. */
-    std::vector<PlanObject> pending; /**< Unresolved compensation operations. */
-    std::vector<FixtureObservation> observations; /**< Final state in dependency order. */
+    FixtureMode mode; /**< Phase that the transaction reached. */
+    std::string failure; /**< Failure, or empty. */
+    std::vector<FixtureReceipt> writes; /**< Writes, in the order that the transaction tried them. */
+    std::vector<PlanObject> pending; /**< Objects that the rollback did not put back. */
+    std::vector<FixtureObservation> observations; /**< Final state of each object, in dependency order. */
 };
 
 namespace detail {
@@ -114,37 +114,41 @@ inline std::vector<FixturePreviewStep> read_preview(const bigip_estate_preview *
 
 /**
  * @anchor fixture_preview_cpp
- * Compare the manifest and observations in a fixture document.
- * See @ref cpp_estate_example for a complete program.
+ * Compares the manifest and the observations of a fixture document in JSON. It does not connect to
+ * a device.
+ * See @ref cpp_estate_example for a full program.
  */
 inline std::vector<FixturePreviewStep> fixture_preview(std::string_view document) {
     auto preview = detail::run_fixture(document, bigip_fixture_preview, bigip_fixture_preview_free);
     return detail::read_preview(preview.get());
 }
 
-/** A read failure encountered while previewing the estate. */
+/** Read that failed during a preview. */
 struct ReadDiagnostic {
-    PlanObject object; /**< Affected object. */
-    std::string message; /**< Read failure description. */
-    std::optional<std::string> classification; /**< Appliance response class, when available. */
-    std::optional<std::string> delivery; /**< Delivery state, when available. */
+    PlanObject object; /**< Object that the library did not read. */
+    std::string message; /**< Failure, as text for people. */
+    std::optional<std::string> classification; /**< Class of the reply from the device, if there is one. */
+    std::optional<std::string> delivery; /**< What is known about the delivery of the request. */
 };
 
-/** Owned preview of proposed changes and any read failures. */
+/** Estate preview and the reads that failed. */
 struct ReaderPreview {
-    std::vector<FixturePreviewStep> steps; /**< Dependency-ordered steps. */
-    std::vector<ReadDiagnostic> diagnostics; /**< Failed observations. */
+    std::vector<FixturePreviewStep> steps; /**< Steps, in dependency order. */
+    std::vector<ReadDiagnostic> diagnostics; /**< Reads that failed. */
 };
 
-/** Borrow a read-only driver for one authority. Keep it open until preview returns. */
+/**
+ * Reader for one authority. It refers to the archive or session, thus keep that object open until
+ * preview_readers() returns.
+ */
 class EstateReader {
 public:
-    /** Bind an open archive. */
+    /** Uses an open archive. */
     EstateReader(std::string authority, const Archive &archive)
         : authority_(std::move(authority)), archive_(&archive) {}
     EstateReader(std::string, const Archive &&) = delete;
 
-    /** Bind an open REST or tmsh session. */
+    /** Uses an open REST or tmsh session. */
     EstateReader(std::string authority, const ReadSession &session)
         : authority_(std::move(authority)), session_(&session) {}
     EstateReader(std::string, const ReadSession &&) = delete;
@@ -164,7 +168,8 @@ private:
 
 /**
  * @anchor estate_preview_readers_cpp
- * Preview an estate manifest against open readers. See @ref cpp_estate_readers_example.
+ * Compares an estate manifest in JSON with the readers of its authorities. See
+ * @ref cpp_estate_readers_example.
  */
 inline ReaderPreview preview_readers(std::string_view manifest, const std::vector<EstateReader> &readers) {
     std::vector<bigip_estate_reader> native;
@@ -200,8 +205,8 @@ inline ReaderPreview preview_readers(std::string_view manifest, const std::vecto
 
 /**
  * @anchor fixture_preflight_cpp
- * Check an isolated fixture without applying its changes.
- * See @ref cpp_estate_example for a complete program.
+ * Examines each change of a fixture and its inverse. It does not apply them.
+ * See @ref cpp_estate_example for a full program.
  */
 inline FixtureCheck fixture_preflight(std::string_view document) {
     auto check = detail::run_fixture(document, bigip_fixture_preflight, bigip_fixture_check_free);
@@ -220,8 +225,10 @@ inline FixtureCheck fixture_preflight(std::string_view document) {
 
 /**
  * @anchor fixture_rehearse_cpp
- * Run an isolated fixture, including compensation on failure.
- * See @ref cpp_estate_example for a complete program.
+ * Runs a deployment in memory, and its rollback after a failure. If the document is not valid, it
+ * throws std::runtime_error. If the checks find a blocker, the outcome has the mode rolled_back,
+ * a failure and no writes.
+ * See @ref cpp_estate_example for a full program.
  */
 inline FixtureOutcome fixture_rehearse(std::string_view document) {
     auto outcome = detail::run_fixture(document, bigip_fixture_rehearse, bigip_fixture_outcome_free);

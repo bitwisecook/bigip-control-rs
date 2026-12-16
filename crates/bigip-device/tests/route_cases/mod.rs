@@ -5,7 +5,7 @@ use bigip_device::{
     api::{Api, Class, DeviceIdentity},
     appliance::Appliance,
     managed::{ReadDriver, ReadShape, ReadValue},
-    routes::{InspectMethod, PathError, RouteCatalog},
+    routes::{InspectMethod, PathError, RouteCatalogue},
     transport::Delivery,
 };
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
@@ -15,7 +15,7 @@ use super::{Script, Step, answered, local_device};
 
 #[test]
 fn the_catalog_covers_v21_and_keeps_each_profile_separate() {
-    let catalog = RouteCatalog::v21();
+    let catalog = RouteCatalogue::v21();
     assert_eq!(catalog.profiles.len(), 4);
     assert_eq!(
         catalog
@@ -23,7 +23,7 @@ fn the_catalog_covers_v21_and_keeps_each_profile_separate() {
             .iter()
             .filter(|row| row.has_v21_evidence())
             .count(),
-        1937
+        4847
     );
     let identity = DeviceIdentity {
         member: "fixture".into(),
@@ -49,16 +49,13 @@ fn the_catalog_covers_v21_and_keeps_each_profile_separate() {
         assert!(!bound.as_str().contains(['{', '<']));
     }
     let gtm = catalog.endpoint("/mgmt/tm/gtm/wideip").unwrap();
-    assert_eq!(gtm.captures["vm212-ha-seed"].options_status, Some(404));
-    assert_eq!(
-        gtm.captures["vm211-gtm-sync-only"].options_status,
-        Some(200)
-    );
+    assert_eq!(gtm.captures["ha"].options_status, Some(404));
+    assert_eq!(gtm.captures["gtm-sync-only"].options_status, Some(200));
 }
 
 #[test]
 fn bind_keys_and_queries_without_changing_the_request_target() {
-    let catalog = RouteCatalog::v21();
+    let catalog = RouteCatalogue::v21();
     let route = catalog
         .endpoint("/mgmt/tm/ltm/pool/{resource-id}/members/{member-id}")
         .unwrap();
@@ -88,7 +85,7 @@ fn bind_keys_and_queries_without_changing_the_request_target() {
 fn the_driver_preserves_native_options_status() {
     let path = "/mgmt/tm/gtm/wideip";
     let script = Script::new([answered("OPTIONS", path, 404, &json!({"code": 404}))]);
-    let endpoint = RouteCatalog::v21()
+    let endpoint = RouteCatalogue::v21()
         .endpoint(path)
         .unwrap()
         .bind(&[])
@@ -121,7 +118,7 @@ fn the_adapter_paginates_and_stamps_a_collection() {
             .chain(local_device("east")),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let endpoint = RouteCatalog::v21()
+    let endpoint = RouteCatalogue::v21()
         .endpoint(path)
         .unwrap()
         .bind(&[])
@@ -150,7 +147,7 @@ fn the_adapter_rejects_an_error_envelope_inside_http_success() {
             )]),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let endpoint = RouteCatalog::v21()
+    let endpoint = RouteCatalogue::v21()
         .endpoint(path)
         .unwrap()
         .bind(&[])
@@ -184,7 +181,7 @@ fn the_adapter_discards_a_successful_read_after_a_peer_change() {
             .chain(local_device("west")),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let endpoint = RouteCatalog::v21()
+    let endpoint = RouteCatalogue::v21()
         .endpoint("/mgmt/tm/ltm/rule/{resource-id}")
         .unwrap()
         .bind(&["/Common/example"])
@@ -216,7 +213,7 @@ fn bound_native_route_discards_a_response_after_a_peer_change() {
             .chain(local_device("west")),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let endpoint = RouteCatalog::v21()
+    let endpoint = RouteCatalogue::v21()
         .endpoint(path)
         .unwrap()
         .bind(&[])
@@ -224,7 +221,10 @@ fn bound_native_route_discards_a_response_after_a_peer_change() {
     let error = appliance
         .inspect_endpoint(&endpoint, InspectMethod::Get)
         .unwrap_err();
-    assert_eq!(error.to_string(), "REST device changed during inspection");
+    assert!(matches!(
+        error,
+        bigip_device::managed::ReadError::Rest(bigip_device::appliance::Error::WrongDevice(_))
+    ));
     assert!(script.0.borrow().is_empty());
 }
 
@@ -244,7 +244,7 @@ fn the_adapter_reads_an_unpaged_collection_without_claiming_completeness() {
             .chain(local_device("east")),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let endpoint = RouteCatalog::v21()
+    let endpoint = RouteCatalogue::v21()
         .endpoint("/mgmt/tm/ltm/pool/{resource-id}/members")
         .unwrap()
         .bind(&["/Common/example"])
@@ -308,7 +308,6 @@ fn the_pool_adapter_normalises_the_captured_monitor_forms() {
 
 #[test]
 fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
-    // Synthetic response shapes. Appliance-specific write qualification is separate.
     let script = Script::new(
         local_device("east")
             .into_iter()
@@ -364,6 +363,33 @@ fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
         matches!(monitor, Observation::Present { value, owner: None, restorable: false, .. }
         if value == json!({"interval":5,"timeout":16}))
     );
+    assert!(script.0.borrow().is_empty());
+}
+
+#[test]
+fn a_virtual_server_without_a_pool_or_irules_is_present() {
+    let script = Script::new(
+        local_device("east")
+            .into_iter()
+            .chain(local_device("east"))
+            .chain([Step::json(
+                "GET",
+                "/mgmt/tm/ltm/virtual/~Common~idle?%24select=fullPath%2Cgeneration%2Cpool%2Crules",
+                &json!({"fullPath":"/Common/idle","generation":8}),
+            )])
+            .chain(local_device("east")),
+    );
+    let appliance = Appliance::connect(Api::new(&script)).unwrap();
+    let id = ObjectId {
+        authority: "site".into(),
+        partition: "Common".into(),
+        kind: Kind::Virtual,
+        name: "/Common/idle".into(),
+    };
+    let fields = json!({"pool":null,"rule_paths":null});
+    let object = appliance.observe("machineId:east", &id, &fields).unwrap();
+    assert!(matches!(object, Observation::Present { value, .. }
+        if value == json!({"pool":null,"rule_paths":[]})));
     assert!(script.0.borrow().is_empty());
 }
 

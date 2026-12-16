@@ -1,11 +1,11 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Checked desired-state operations for BIG-IP objects.
+//! Checked changes to the desired state of BIG-IP objects.
 
 mod artefacts;
 
-pub use artefacts::{UcsCleanup, UcsCollectionError, UcsName, UcsReceipt};
+pub use artefacts::{UcsCleanup, UcsCollectionError, UcsName, UcsNameError, UcsReceipt};
 
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -17,15 +17,21 @@ use bigip_conf_tree::{
     },
     value::{ListEdit, ListTransition, ObjectPath},
 };
+use bigip_model::{
+    Report,
+    lifecycle::{Kind, ObjectId, Observation},
+};
+use bigip_secrets::SecretResolver;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use ureq::http::Method;
 use ureq::http::header::{ETAG, HeaderMap, HeaderValue, IF_MATCH};
 
 use crate::api::{
-    self, Api, Class, DeviceIdentity, ObjectRequest, Transaction, TransactionId, TransactionState,
-    object_path,
+    self, Api, Class, DeviceIdentity, ObjectRequest, Release, Transaction, TransactionId,
+    TransactionState, object_path,
 };
+use crate::objects::ObjectKind;
 use crate::transport::{Delivery, Transport};
 
 const RULES: &str = "/mgmt/tm/ltm/rule";
@@ -91,6 +97,7 @@ impl Cancellation {
         }
     }
 
+    /// Returns false if the caller cancelled before the end of `duration`.
     fn wait(&self, duration: Duration) -> bool {
         let (cancelled, wake) = &*self.0;
         let Ok(cancelled) = cancelled.lock() else {
@@ -160,20 +167,35 @@ pub type Attachments = Snapshot<Vec<String>>;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Outcome {
-    /// The first read already matched the desired state.
+    /// The object already had the desired value.
     Unchanged,
-    /// The transaction completed and the readback matched.
+    /// The transaction is complete, and the object has the desired value.
     Applied(TransactionId),
-    /// A completed transaction was followed by a different observed value.
+    /// The transaction is complete, but the object now has a different value.
     Superseded(TransactionId),
-    /// Readback matched after a submission whose terminal status was unavailable.
+    /// The state of the transaction is not known, but the object has the
+    /// desired value.
     Reconciled(TransactionId),
 }
 
+/// Why an appliance did not commit a transaction.
 #[derive(Debug, thiserror::Error)]
+pub enum Refusal {
+    /// The transaction failed after the appliance started it.
+    #[error("{}", .0.as_deref().unwrap_or("the appliance gave no reason"))]
+    Transaction(Option<String>),
+    /// The appliance refused the request to commit.
+    #[error(transparent)]
+    Response(#[from] api::Error),
+}
+
+#[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     #[error(transparent)]
     Api(#[from] api::Error),
+    #[error("{0:?} is not a full object path")]
+    InvalidPath(String),
     #[error("transaction was cancelled before submission")]
     Cancelled,
     #[error("the resource changed since it was read: {0}")]
@@ -182,188 +204,348 @@ pub enum Error {
     WrongDevice(String),
     #[error("no verified transactional write precondition for {0}")]
     Unprotected(String),
-    #[error("transaction {id:?} was not submitted: {cause}; discard error: {discard:?}")]
+    #[error("transaction {id} was not submitted{}", left_open(discard.as_deref()))]
     Unsubmitted {
         id: TransactionId,
+        #[source]
         cause: Box<Self>,
-        discard: Option<api::Error>,
+        /// The reason that the transaction is still open on the appliance.
+        discard: Option<Box<api::Error>>,
     },
-    #[error("transaction {id:?} was rejected: {reason}")]
+    #[error("transaction {id} was rejected{}", left_open(discard.as_deref()))]
     Rejected {
         id: TransactionId,
-        reason: String,
-        source: Option<api::Error>,
-        discard: Option<api::Error>,
+        #[source]
+        refusal: Refusal,
+        /// The reason that the transaction is still open on the appliance.
+        discard: Option<Box<api::Error>>,
     },
-    #[error("transaction {id:?} outcome is uncertain: {reason}")]
+    #[error("transaction {id} outcome is uncertain: {reason}")]
     Uncertain { id: TransactionId, reason: String },
 }
 
+/// Why the state of a submitted transaction is not known.
+#[derive(Debug, thiserror::Error)]
+enum WaitError {
+    #[error(transparent)]
+    Api(#[from] api::Error),
+    #[error("the transaction did not finish in {0:?}")]
+    Deadline(Duration),
+    #[error("the wait for the transaction was cancelled")]
+    Cancelled,
+}
+
+/// The appliance refused the user, so it did not start the transaction.
+pub(crate) fn is_authorization_refusal(error: &api::Error) -> bool {
+    matches!(error.class(), Some(Class::Denied | Class::Unauthenticated))
+        || error.authorization_refused()
+}
+
+fn left_open(discard: Option<&api::Error>) -> &'static str {
+    if discard.is_some() {
+        ", and it is still open on the appliance"
+    } else {
+        ""
+    }
+}
+
+impl Error {
+    /// Returns the class of the response, if the appliance answered.
+    #[must_use]
+    pub fn class(&self) -> Option<Class> {
+        match self {
+            Self::Api(error) => error.class(),
+            _ => None,
+        }
+    }
+
+    /// Returns how far the request came, if that is known.
+    #[must_use]
+    pub fn delivery(&self) -> Option<Delivery> {
+        match self {
+            Self::Api(error) => Some(error.delivery()),
+            Self::InvalidPath(_) | Self::Cancelled => Some(Delivery::NotSent),
+            Self::Uncertain { .. } => Some(Delivery::MaybeDelivered),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug)]
 pub struct Appliance<T> {
     api: Api<T>,
     identity: Option<DeviceIdentity>,
+    tests_writes: bool,
 }
 
 impl<T: Transport> Appliance<T> {
     #[must_use]
     pub fn new(api: Api<T>) -> Self {
-        let identity = api.fixture_identity().map(|member| DeviceIdentity {
-            member: member.into(),
-            version: "fixture".into(),
-            build: "fixture".into(),
-        });
-        Self { api, identity }
+        Self {
+            api,
+            identity: None,
+            tests_writes: false,
+        }
     }
 
-    /// Connect and stamp subsequent snapshots with the appliance's identity.
+    /// Makes a session for a test in which a script answers. The script has this
+    /// identity, so it does not have to answer the request for one.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn for_test(api: Api<T>, identity: DeviceIdentity) -> Self {
+        Self {
+            identity: Some(identity),
+            ..Self::new(api)
+        }
+    }
+
+    /// Opens the write path for a test. No device is qualified for it.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn with_test_writes(self) -> Self {
+        Self {
+            tests_writes: true,
+            ..self
+        }
+    }
+
+    /// Connects, and records the identity of the appliance in each later
+    /// snapshot.
     ///
     /// # Errors
-    /// Returns an error when device identity cannot be verified.
+    /// Returns an error if the identity of the device is not clear.
     pub fn connect(api: Api<T>) -> Result<Self, Error> {
         let identity = Some(api.device_identity()?);
-        Ok(Self { api, identity })
+        Ok(Self {
+            identity,
+            ..Self::new(api)
+        })
     }
 
-    /// Verify device identity on this connection before comparing snapshots.
+    /// Reads the identity of the device on this connection, so that snapshots
+    /// can be compared.
+    ///
+    /// # Errors
+    /// Returns an error if the identity of the device is not clear.
     pub fn identify(self) -> Result<Self, Error> {
         Self::connect(self.api)
     }
 
-    /// Read the current identity, including changes since the session began.
+    /// Reads the identity again, because it can change after the session
+    /// starts.
+    ///
+    /// # Errors
+    /// Returns an error if the response does not identify exactly one local
+    /// device.
     pub fn current_identity(&self) -> Result<DeviceIdentity, api::Error> {
         self.api.device_identity()
     }
 
-    pub fn version(&self) -> Result<(String, String), api::Error> {
+    /// Reads the running version and build.
+    ///
+    /// # Errors
+    /// Returns a transport or appliance error, or an error if a value is
+    /// missing.
+    pub fn version(&self) -> Result<Release, api::Error> {
         self.api.version()
     }
 
+    /// Reads the timing counters of each event in an iRule, and does not reset
+    /// them.
+    ///
+    /// # Errors
+    /// Returns a transport or role error, or an error if the statistics are not
+    /// valid.
     pub fn rule_timing(&self, rule: &str) -> Result<bigip_profiler::RuleTiming, api::Error> {
         self.api.rule_timing(rule)
     }
 
+    /// Reads the connections whose client-side server port is `port`.
+    ///
+    /// # Errors
+    /// Returns a transport or role error, or an error if the rows are not
+    /// valid.
     pub fn connections(&self, port: u16) -> Result<bigip_profiler::ConnectionSnapshot, api::Error> {
         self.api.connections(port)
     }
 
+    /// Reads the LTM log for a tmsh date range. Returns `None` if the range has no
+    /// messages.
+    ///
+    /// # Errors
+    /// Returns a transport or appliance error.
     pub fn ltm_log_since(&self, since: &str) -> Result<Option<String>, api::Error> {
         self.api.ltm_log(&format!("?options=range,{since}"))
     }
 
-    pub fn pull_object(&self, kind: &str, full_path: &str) -> Result<Value, String> {
+    /// Reads one object.
+    ///
+    /// # Errors
+    /// Returns a transport or appliance error.
+    pub fn pull_object(&self, kind: ObjectKind, full_path: &str) -> Result<Value, api::Error> {
         crate::objects::pull_object(&self.api, kind, full_path)
     }
 
-    pub fn push_object(&self, kind: &str, payload: &Value, create: bool) -> Result<Value, String> {
-        crate::objects::push_object(&self.api, kind, payload, create)
+    /// Creates one object.
+    ///
+    /// The HTTPS [`Client`](crate::transport::Client) sends this request only
+    /// with [`Access::ReadWrite`](crate::transport::Access::ReadWrite).
+    ///
+    /// # Errors
+    /// Returns a transport or appliance error.
+    pub fn create_object(&self, kind: ObjectKind, payload: &Value) -> Result<Value, api::Error> {
+        crate::objects::create_object(&self.api, kind, payload)
     }
 
-    /// Identity established when this appliance session connected.
+    /// Replaces one object that exists.
+    ///
+    /// The HTTPS [`Client`](crate::transport::Client) sends this request only
+    /// with [`Access::ReadWrite`](crate::transport::Access::ReadWrite).
+    ///
+    /// # Errors
+    /// Returns a transport or appliance error, or an error if the payload has no
+    /// `fullPath` and no `name`.
+    pub fn replace_object(&self, kind: ObjectKind, payload: &Value) -> Result<Value, api::Error> {
+        crate::objects::replace_object(&self.api, kind, payload)
+    }
+
+    /// Returns the identity that the appliance had when this session connected.
     #[must_use]
     pub fn identity(&self) -> Option<&DeviceIdentity> {
         self.identity.as_ref()
     }
 
-    /// Access protocol operations on the same connection.
+    /// Gives the driver the resolver for the secrets in its changes, as
+    /// [`Api::with_secrets`] does.
+    #[must_use]
+    pub fn with_secrets(mut self, resolver: impl SecretResolver + 'static) -> Self {
+        self.api = self.api.with_secrets(resolver);
+        self
+    }
+
+    /// Returns the protocol operations on the same connection.
     #[must_use]
     pub fn api(&self) -> &Api<T> {
         &self.api
     }
 
-    /// Read the exact deployed source for a fully qualified iRule path.
+    /// Reads the exact source of an iRule. `path` must be a full path.
     ///
     /// # Errors
-    /// Returns REST or object identity errors.
+    /// Returns a REST error, or an error if the response is for a different
+    /// object.
     pub fn rule_source(&self, path: &str) -> Result<RuleSource, Error> {
         self.read(RULE, path)
     }
 
-    /// Read the ordered rules attached to a fully qualified virtual server.
+    /// Reads the iRules of a virtual server, in order. `path` must be a full
+    /// path.
     ///
     /// # Errors
-    /// Returns REST or object identity errors.
+    /// Returns a REST error, or an error if the response is for a different
+    /// object.
     pub fn attachments(&self, path: &str) -> Result<Attachments, Error> {
         self.read(ATTACHMENTS, path)
     }
 
-    /// Sample timing on the appliance that opened this session.
+    /// Reads iRule timing, and makes sure that the same appliance answers
+    /// before and after.
     ///
     /// # Errors
-    /// Returns an error if identity or the timing response cannot be checked.
+    /// Returns an error if the appliance changed or the timing response is not
+    /// valid.
     pub fn profile_timing(&self, rule: &str) -> Result<bigip_profiler::TimingSample, Error> {
         validate_path(rule)?;
-        let device = self.verify_read_device(rule)?;
-        let timing = self.api.rule_timing(rule)?;
-        self.verify_read_device(rule)?;
+        let (device, timing) =
+            self.on_same_device(rule, || Ok::<_, Error>(self.api.rule_timing(rule)?))?;
         Ok(bigip_profiler::TimingSample { device, timing })
     }
 
-    pub(crate) fn verify_read_device(&self, subject: &str) -> Result<DeviceIdentity, Error> {
-        let device = self
-            .identity
-            .as_ref()
-            .ok_or_else(|| Error::WrongDevice(subject.into()))?;
-        if self.api.device_identity()? != *device {
-            return Err(Error::WrongDevice(subject.into()));
-        }
-        Ok(device.clone())
+    /// Runs a read, and makes sure that this session's appliance answers before
+    /// and after it. An address can move to a different appliance at any time.
+    pub(crate) fn on_same_device<R, E: From<Error>>(
+        &self,
+        subject: &str,
+        read: impl FnOnce() -> Result<R, E>,
+    ) -> Result<(DeviceIdentity, R), E> {
+        self.verify_device(subject)?;
+        let result = read()?;
+        let device = self.verify_device(subject)?;
+        Ok((device.clone(), result))
     }
 
-    /// Observe verified LTM projections for an estate preview. Ownership and
-    /// full-object restoration require independent inventory.
+    pub(crate) fn verify_device(&self, subject: &str) -> Result<&DeviceIdentity, Error> {
+        let wrong_device = || Error::WrongDevice(subject.into());
+        let device = self.identity.as_ref().ok_or_else(wrong_device)?;
+        if self.api.device_identity()? != *device {
+            return Err(wrong_device());
+        }
+        Ok(device)
+    }
+
+    /// Makes sure that the session has this writer, and that the name is a full
+    /// path in its partition.
+    pub(crate) fn check_target(&self, writer: &str, object: &ObjectId) -> Result<(), Error> {
+        if !object.is_qualified() {
+            return Err(Error::InvalidPath(object.name.clone()));
+        }
+        if self
+            .identity
+            .as_ref()
+            .is_none_or(|own| own.member != writer)
+        {
+            return Err(Error::WrongDevice(object.name.clone()));
+        }
+        Ok(())
+    }
+
+    /// Reads a rule or a virtual server for an estate preview. Other kinds
+    /// return `Unknown`.
+    ///
+    /// The result has no owner and is never restorable, because a separate
+    /// inventory must supply those facts.
     ///
     /// # Errors
-    /// Returns REST or device-identity errors. Unqualified kinds are unknown.
+    /// Returns a REST error, or an error if the device is not the expected
+    /// writer.
     pub fn estate_observation(
         &self,
         expected_writer: &str,
-        object: &bigip_model::lifecycle::ObjectId,
-    ) -> Result<bigip_model::lifecycle::Observation, Error> {
-        use bigip_model::lifecycle::{Kind, Observation};
-        if !matches!(object.kind, Kind::Rule | Kind::Virtual) {
-            return Ok(Observation::Unknown);
-        }
-        let identity = self
-            .identity
-            .as_ref()
-            .filter(|identity| identity.member == expected_writer)
-            .ok_or_else(|| Error::WrongDevice(object.name.clone()))?;
-        if self.api.device_identity()? != *identity || !object.qualified_in_partition() {
-            return Err(Error::WrongDevice(object.name.clone()));
-        }
+        object: &ObjectId,
+    ) -> Result<Observation, Error> {
         let resource = match object.kind {
             Kind::Rule => RULE,
             Kind::Virtual => ATTACHMENTS,
             _ => return Ok(Observation::Unknown),
         };
-        let snapshot = match self.read::<Value>(resource, &object.name) {
-            Err(Error::Api(error)) if error.class() == Some(Class::NotFound) => None,
-            result => Some(result?),
-        };
-        if self.api.device_identity()? != *identity {
-            return Err(Error::WrongDevice(object.name.clone()));
-        }
+        self.check_target(expected_writer, object)?;
+        let (device, snapshot) = self.on_same_device(&object.name, || {
+            match self.read::<Value>(resource, &object.name) {
+                Err(error) if error.class() == Some(Class::NotFound) => Ok(None),
+                result => result.map(Some),
+            }
+        })?;
         let Some(snapshot) = snapshot else {
             return Ok(Observation::Absent);
         };
         Ok(snapshot
             .generation
             .map_or(Observation::Unknown, |generation| Observation::Present {
-                revision: format!(
-                    "{}:{}:{}:{generation}",
-                    identity.member, identity.version, identity.build
-                ),
+                revision: device.revision(generation),
                 owner: None,
                 value: json!({ (resource.field): snapshot.value }),
                 restorable: false,
             }))
     }
 
-    /// Ensure an existing rule has the desired source without rewriting an
-    /// already matching rule. The snapshot is the caller's edit baseline.
+    /// Changes the source of an iRule that exists. If the source is already
+    /// correct, nothing is written.
+    ///
+    /// `expected` is the snapshot on which the change depends.
     ///
     /// # Errors
-    /// Reports conflicts, unverified preconditions, and transaction failures.
+    /// Returns an error if the object changed, the device has no qualified
+    /// write precondition, or the transaction fails.
     pub fn ensure_rule_source(
         &self,
         expected: &RuleSource,
@@ -373,10 +555,11 @@ impl<T: Transport> Appliance<T> {
         self.ensure(RULE, expected, desired, wait)
     }
 
-    /// Ensure a virtual has this exact ordered attachment list.
+    /// Gives a virtual server exactly this ordered list of iRules.
     ///
     /// # Errors
-    /// Reports conflicts, unverified preconditions, and transaction failures.
+    /// Returns an error if the object changed, the device has no qualified
+    /// write precondition, or the transaction fails.
     pub fn ensure_attachments(
         &self,
         expected: &Attachments,
@@ -389,12 +572,13 @@ impl<T: Transport> Appliance<T> {
         self.ensure(ATTACHMENTS, expected, desired, wait)
     }
 
-    /// Plan a typed attachment edit against the selected virtual's snapshot.
-    /// REST lowers both the edit and its inverse to exact ordered replacements.
+    /// Plans a typed edit of the iRule list in a snapshot of a virtual server.
+    ///
+    /// Over REST, the edit and its inverse each replace the full ordered list.
     ///
     /// # Errors
-    /// Returns an error for a snapshot from another device or an invalid
-    /// attachment path in the before-image or the edit.
+    /// Returns an error if the snapshot is from a different device, or if an
+    /// iRule path in the snapshot or the edit is not valid.
     pub fn plan_attachment_edit(
         &self,
         expected: &Attachments,
@@ -419,8 +603,8 @@ impl<T: Transport> Appliance<T> {
         Ok(edit.plan(&before))
     }
 
-    /// Look up observed REST behaviour for the connected build. This is
-    /// independent of write qualification for the device and credentials.
+    /// Returns the REST behaviour on record for the connected build. This does
+    /// not qualify a write for the device or its credentials.
     #[must_use]
     #[doc(hidden)]
     pub fn operation_evidence(&self, key: CapabilityKey<'_>) -> CapabilityEvidence {
@@ -438,7 +622,7 @@ impl<T: Transport> Appliance<T> {
             })
     }
 
-    /// Evidence for the native replacement used by a planned attachment edit.
+    /// Returns the evidence for the full replacement that a planned edit uses.
     #[must_use]
     #[doc(hidden)]
     pub fn attachment_edit_evidence(
@@ -456,11 +640,11 @@ impl<T: Transport> Appliance<T> {
         })
     }
 
-    /// Apply a typed attachment edit using the existing checked replacement.
+    /// Applies a typed edit of the iRule list as a checked replacement.
     ///
     /// # Errors
-    /// Reports an invalid plan, conflict, unverified write capability or
-    /// transaction failure.
+    /// Returns an error if the plan is not valid, the object changed, the
+    /// device has no qualified write precondition, or the transaction fails.
     pub fn edit_attachments(
         &self,
         expected: &Attachments,
@@ -519,10 +703,9 @@ impl<T: Transport> Appliance<T> {
             .and_then(|object| object.remove(resource.field))
             .or_else(|| resource.list.then(|| json!([])))
             .ok_or_else(|| {
-                api::Error::Response(format!("{path} did not return {}", resource.field))
+                api::Error::response(format!("{path} did not return {}", resource.field))
             })?;
-        let value = serde_json::from_value(value)
-            .map_err(|error| api::Error::Response(error.to_string()))?;
+        let value = serde_json::from_value(value).map_err(api::Error::response)?;
         Ok(Snapshot {
             full_path: path.to_owned(),
             generation,
@@ -559,13 +742,13 @@ impl<T: Transport> Appliance<T> {
         let Some(etag) = current
             .etag
             .as_ref()
-            .filter(|_| self.has_write_capability(resource))
+            .filter(|_| self.has_write_capability(resource.kind, "transactional-patch"))
         else {
             return Err(Error::Unprotected(name.clone()));
         };
         let path = object_path(resource.collection, name);
         let desired_payload = serde_json::to_value(desired)
-            .map_err(|error| api::Error::Response(error.to_string()))?;
+            .map_err(|error| api::Error::from(crate::transport::Error::request(error)))?;
         let payload = json!({(resource.field): desired_payload});
         if !wait.cancellation.wait(Duration::ZERO) {
             return Err(Error::Cancelled);
@@ -577,7 +760,7 @@ impl<T: Transport> Appliance<T> {
             .api
             .enqueue(id, Method::PATCH, &path, &payload, headers)
             .map_err(Error::from)
-            .and_then(|()| {
+            .and_then(|_| {
                 if !self.read::<V>(resource, name)?.same_version(&current) {
                     return Err(Error::Conflict(name.clone()));
                 }
@@ -590,11 +773,17 @@ impl<T: Transport> Appliance<T> {
             return Err(Error::Unsubmitted {
                 id,
                 cause: Box::new(cause),
-                discard: self.api.discard(id).err(),
+                discard: self.close(id),
             });
         }
 
         self.finish_commit::<V, D>(resource, name, desired, id, wait)
+    }
+
+    /// Removes a transaction that will not commit, and returns the reason if the
+    /// appliance still has it.
+    fn close(&self, id: TransactionId) -> Option<Box<api::Error>> {
+        self.api.discard(id).err().map(Box::new)
     }
 
     fn finish_commit<V, D>(
@@ -619,37 +808,26 @@ impl<T: Transport> Appliance<T> {
             {
                 return Err(Error::Rejected {
                     id,
-                    reason: transaction
-                        .failure_reason
-                        .unwrap_or_else(|| format!("{:?}", transaction.state)),
-                    source: None,
+                    refusal: Refusal::Transaction(transaction.failure_reason),
                     discard: None,
                 });
             }
-            Err(error) if error.delivery() == Delivery::NotSent => {
+            Err(WaitError::Api(error)) if error.delivery() == Delivery::NotSent => {
                 return Err(Error::Unsubmitted {
                     id,
                     cause: Box::new(error.into()),
-                    discard: self.api.discard(id).err(),
+                    discard: self.close(id),
                 });
             }
-            Err(error)
-                if error.class() == Some(Class::Rejected)
-                    || matches!(error.class(), Some(Class::Denied | Class::Unauthenticated))
-                    || error.authorization_refused() =>
+            Err(WaitError::Api(error))
+                if error.class() == Some(Class::Rejected) || is_authorization_refusal(&error) =>
             {
-                let refused = matches!(error.class(), Some(Class::Denied | Class::Unauthenticated))
-                    || error.authorization_refused();
-                let discard = if refused {
-                    self.api.discard(id).err()
-                } else {
-                    None
-                };
                 return Err(Error::Rejected {
                     id,
-                    reason: error.to_string(),
-                    source: Some(error),
-                    discard,
+                    discard: is_authorization_refusal(&error)
+                        .then(|| self.close(id))
+                        .flatten(),
+                    refusal: error.into(),
                 });
             }
             other => other,
@@ -679,25 +857,28 @@ impl<T: Transport> Appliance<T> {
         }
         let detail = match readback {
             Ok(_) => "desired value was not observed after submission".to_owned(),
-            Err(error) => error.to_string(),
+            Err(error) => Report::new(&error).to_string(),
         };
-        let reason = status.map_or_else(|error| format!("{error}; {detail}"), |_| detail.clone());
+        let reason = match status {
+            Ok(_) => detail,
+            Err(error) => format!("{}; {detail}", Report::new(&error)),
+        };
         Err(Error::Uncertain { id, reason })
     }
 
-    fn has_write_capability(&self, resource: Resource) -> bool {
+    pub(crate) fn has_write_capability(&self, kind: &str, operation: &str) -> bool {
         let Some(identity) = &self.identity else {
             return false;
         };
-        if self.api.fixture_if_match() {
+        if self.tests_writes {
             return true;
         }
         WRITE_CAPABILITIES.iter().any(|entry| {
             entry.member == identity.member
                 && entry.version == identity.version
                 && entry.build == identity.build
-                && entry.kind == resource.kind
-                && entry.operation == "transactional-patch"
+                && entry.kind == kind
+                && entry.operation == operation
         })
     }
 
@@ -705,7 +886,7 @@ impl<T: Transport> Appliance<T> {
         &self,
         id: TransactionId,
         wait: &TransactionWait,
-    ) -> Result<Transaction, api::Error> {
+    ) -> Result<Transaction, WaitError> {
         let started = Instant::now();
         let mut transaction = match self.api.commit(id) {
             Err(error) if error.delivery() == Delivery::MaybeDelivered => {
@@ -724,35 +905,30 @@ impl<T: Transport> Appliance<T> {
             }
             let remaining = wait.timeout.saturating_sub(started.elapsed());
             if remaining.is_zero() {
-                return Err(api::Error::Response(
-                    "transaction did not reach a terminal state before the deadline".into(),
-                ));
+                return Err(WaitError::Deadline(wait.timeout));
             }
             if !wait.cancellation.wait(remaining.min(wait.poll_interval)) {
-                return Err(api::Error::Response(
-                    "transaction polling was cancelled".into(),
-                ));
+                return Err(WaitError::Cancelled);
             }
             if started.elapsed() >= wait.timeout {
-                return Err(api::Error::Response(
-                    "transaction did not reach a terminal state before the deadline".into(),
-                ));
+                return Err(WaitError::Deadline(wait.timeout));
             }
             transaction = self.api.transaction_state(id)?;
         }
     }
 }
 
-fn typed_attachment_path(path: &str) -> Result<ObjectPath, api::Error> {
+fn typed_attachment_path(path: &str) -> Result<ObjectPath, Error> {
     validate_path(path)?;
-    ObjectPath::parse_qualified(path).map_err(|error| api::Error::Response(error.to_string()))
+    ObjectPath::parse_qualified(path).map_err(|_| Error::InvalidPath(path.into()))
 }
 
-/// Check that an object path names its partition, as `/Common/checkout` does.
+/// Makes sure that an object path contains its partition, for example
+/// `/Common/checkout`.
 ///
 /// # Errors
-/// Rejects a relative path, an empty segment and an already encoded path.
-pub fn validate_path(path: &str) -> Result<(), api::Error> {
+/// Returns an error for a relative path, an empty segment or an encoded path.
+pub fn validate_path(path: &str) -> Result<(), Error> {
     let qualified = path.strip_prefix('/').is_some_and(|path| {
         path.contains('/')
             && path
@@ -760,9 +936,7 @@ pub fn validate_path(path: &str) -> Result<(), api::Error> {
                 .all(|part| !part.is_empty() && !matches!(part, "." | ".."))
     });
     if !qualified || path.contains('~') {
-        return Err(api::Error::Response(format!(
-            "{path:?} is not a fully qualified object path"
-        )));
+        return Err(Error::InvalidPath(path.into()));
     }
     Ok(())
 }

@@ -1,0 +1,63 @@
+ltm profile client-ssl Common/clientssl {
+    cipher-group Common/f5-default
+    ciphers none
+    defaults-from none
+    options { dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }
+}
+ltm profile client-ssl Shop/pqc {
+    cipher-group Common/pqc
+    ciphers none
+    defaults-from Common/clientssl
+    options { dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }
+}
+ltm profile client-ssl Shop/pqc-without-tls13 {
+    cipher-group Common/pqc
+    ciphers none
+    defaults-from Shop/pqc
+    options { dont-insert-empty-fragments no-tlsv1.3 }
+}
+ltm profile client-ssl Shop/legacy {
+    cipher-group none
+    ciphers ECDHE:!RC4
+    defaults-from Common/clientssl
+    options { dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }
+}
+ltm profile server-ssl Common/serverssl {
+    cipher-group Common/f5-default
+    ciphers none
+    defaults-from none
+    options { dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }
+}
+ltm profile server-ssl Shop/to-origin {
+    cipher-group Common/f5-default
+    ciphers none
+    defaults-from Common/serverssl
+    options { dont-insert-empty-fragments no-tlsv1.1 no-tlsv1 no-ssl }
+}
+ltm cipher group Common/f5-default {
+    allow {
+        Common/f5-default { }
+    }
+    exclude none
+    ordering default
+    require none
+}
+ltm cipher group Common/pqc {
+    allow {
+        Common/pqc { }
+        Common/f5-default { }
+    }
+    exclude none
+    ordering default
+    require none
+}
+ltm cipher rule Common/f5-default {
+    cipher DEFAULT
+    dh-groups DEFAULT
+    signature-algorithms DEFAULT
+}
+ltm cipher rule Common/pqc {
+    cipher TLSv1_3
+    dh-groups X25519MLKEM768:DEFAULT
+    signature-algorithms DEFAULT
+}

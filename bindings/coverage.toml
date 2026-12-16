@@ -13,8 +13,8 @@ javascript = "Node.js 18+"
 typescript = "TypeScript ES2022 on Node.js 18+"
 wasm = "wasm-bindgen browser module"
 
-# Report names produced by the Management wrappers workflow. The browser
-# verifies REST request targets offline and has no HTTPS carrier.
+# Each name must match an HTTPS report file. The browser has no entry because it
+# encodes request targets offline and has no HTTPS transport.
 [rest_https_runtimes]
 rust = ["rust"]
 python = ["python-3.10", "python-3.14"]
@@ -27,8 +27,8 @@ java = ["java-17", "java-27"]
 javascript = ["javascript-node18", "javascript-node26"]
 typescript = ["typescript-node18", "typescript-node26"]
 
-# Fields the archive adaptor can qualify when the selected snapshot contains
-# this object and field. Each format has a separate inventory entry.
+# Fields that the archive adaptor can establish if the snapshot contains the object
+# and the field. Each format has its own inventory entry.
 [archive_projections]
 virtual = ["destination", "pool", "rule_paths"]
 pool = ["members", "member_endpoints", "monitor_policy"]
@@ -38,6 +38,484 @@ dns_pool = ["members", "record_type"]
 wide_ip = ["pools", "record_type"]
 
 [proof_groups]
+declared_declaration = [
+    "rust:declared",
+    "rust:declared::ApplicationPath",
+    "rust:declared::ApplicationPath::name",
+    "rust:declared::ApplicationPath::new",
+    "rust:declared::ApplicationPath::partition",
+    "rust:declared::Declaration",
+    "rust:declared::Declaration::application",
+    "rust:declared::Declaration::new",
+    "rust:declared::Declaration::resources",
+    "rust:declared::Declaration::settings",
+    "rust:declared::Declaration::with_settings",
+    "rust:declared::Resource",
+    "rust:declared::Resource::kind",
+    "rust:declared::Resource::member",
+    "rust:declared::Resource::name",
+    "rust:declared::Resource::new",
+    "rust:declared::Resource::settings",
+    "rust:declared::Resource::with_settings",
+    "rust:declared::Resource::properties",
+]
+declared_error = [
+    "rust:declared::DeclarationError",
+    "rust:declared::DeclarationError::Duplicate",
+    "rust:declared::DeclarationError::Duplicate::resource",
+    "rust:declared::DeclarationError::Kind",
+    "rust:declared::DeclarationError::Kind::kind",
+    "rust:declared::DeclarationError::Name",
+    "rust:declared::DeclarationError::Name::kind",
+    "rust:declared::DeclarationError::Name::name",
+    "rust:declared::DeclarationError::Partition",
+    "rust:declared::DeclarationError::Partition::kind",
+    "rust:declared::DeclarationError::Partition::name",
+    "rust:declared::DeclarationError::Partition::partition",
+    "rust:declared::DeclarationError::Path",
+    "rust:declared::DeclarationError::Path::path",
+    "rust:declared::DeclarationError::Properties",
+    "rust:declared::DeclarationError::Properties::kind",
+    "rust:declared::DeclarationError::ReadOnly",
+    "rust:declared::DeclarationError::ReadOnly::kind",
+    "rust:declared::DeclarationError::ReadOnly::name",
+    "rust:declared::DeclarationError::ReadOnly::property",
+    "rust:declared::DeclarationError::ResponseKind",
+    "rust:declared::DeclarationError::ResponseKind::declared",
+    "rust:declared::DeclarationError::ResponseKind::kind",
+    "rust:declared::DeclarationError::Secret",
+    "rust:declared::DeclarationError::Secret::fault",
+    "rust:declared::DeclarationError::Secret::kind",
+    "rust:declared::DeclarationError::Secret::name",
+    "rust:declared::DeclarationError::Setting",
+    "rust:declared::DeclarationError::Setting::field",
+    "rust:declared::PlanError",
+    "rust:declared::PlanError::Applications",
+    "rust:declared::PlanError::Applications::desired",
+    "rust:declared::PlanError::Applications::previous",
+    "rust:declared::PlanError::NoDeclaration",
+    "rust:declared::PlanError::NoResources",
+    "rust:declared::PlanError::NoResources::application",
+    "rust:declared::PlanError::Settings",
+    "rust:declared::PlanError::Settings::application",
+]
+declared_plan = [
+    "rust:declared::Action",
+    "rust:declared::Action::Create",
+    "rust:declared::Action::Delete",
+    "rust:declared::Action::Replace",
+    "rust:declared::Action::Unchanged",
+    "rust:declared::Change",
+    "rust:declared::Change::action",
+    "rust:declared::Change::properties",
+    "rust:declared::Change::resource",
+    "rust:declared::Member",
+    "rust:declared::Member::kind",
+    "rust:declared::Member::name",
+    "rust:declared::Plan",
+    "rust:declared::Plan::action",
+    "rust:declared::Plan::application",
+    "rust:declared::Plan::changes",
+    "rust:declared::Plan::desired",
+    "rust:declared::Plan::inverse",
+    "rust:declared::Plan::new",
+    "rust:declared::Plan::previous",
+    "rust:declared::ResourceAction",
+    "rust:declared::ResourceAction::Add",
+    "rust:declared::ResourceAction::Keep",
+    "rust:declared::ResourceAction::Remove",
+    "rust:declared::ResourceAction::Update",
+]
+declared_observed = [
+    "rust:declared::ObservedApplication",
+    "rust:declared::ObservedApplication::application",
+    "rust:declared::ObservedApplication::incomplete",
+    "rust:declared::ObservedApplication::resources",
+    "rust:declared::ObservedApplication::settings",
+    "rust:declared::ObservedResource",
+    "rust:declared::ObservedResource::kind",
+    "rust:declared::ObservedResource::path",
+    "rust:declared::ObservedResource::properties",
+]
+declared_list = [
+    "rust:declared::Applications",
+    "rust:declared::Applications::applications",
+    "rust:declared::Applications::device",
+]
+declared_read = [
+    "rust:declared::ApplicationRead",
+    "rust:declared::ApplicationRead::application",
+    "rust:declared::ApplicationRead::device",
+]
+declared_comparison = [
+    "rust:declared::Comparison",
+    "rust:declared::Comparison::is_confirmed",
+    "rust:declared::Comparison::incomplete",
+    "rust:declared::Comparison::missing",
+    "rust:declared::Comparison::unconfirmed",
+    "rust:declared::Comparison::unexpected",
+    "rust:declared::Doubt",
+    "rust:declared::Doubt::Additional",
+    "rust:declared::Doubt::Different",
+    "rust:declared::Doubt::Kept",
+    "rust:declared::Doubt::NotReported",
+    "rust:declared::Unconfirmed",
+    "rust:declared::Unconfirmed::doubt",
+    "rust:declared::Unconfirmed::property",
+    "rust:declared::Unconfirmed::resource",
+]
+declared_check = [
+    "rust:declared::Blocker",
+    "rust:declared::Blocker::Absent",
+    "rust:declared::Blocker::Exists",
+    "rust:declared::Blocker::MissingPartition",
+    "rust:declared::Blocker::MissingPartition::partition",
+    "rust:declared::Blocker::MissingResource",
+    "rust:declared::Blocker::MissingResource::resource",
+    "rust:declared::Blocker::OtherWriters",
+    "rust:declared::Blocker::Secret",
+    "rust:declared::Blocker::Secret::resource",
+    "rust:declared::Blocker::Unqualified",
+    "rust:declared::Check",
+    "rust:declared::Check::blockers",
+    "rust:declared::Check::comparison",
+    "rust:declared::Check::device",
+    "rust:declared::Check::is_ready",
+]
+declared_applied = [
+    "rust:declared::Applied",
+    "rust:declared::Applied::action",
+    "rust:declared::Applied::application",
+    "rust:declared::Applied::comparison",
+    "rust:declared::Applied::device",
+]
+declared_apply_error = [
+    "rust:declared::ApplyError",
+    "rust:declared::ApplyError::Appliance",
+    "rust:declared::ApplyError::Appliance::0",
+    "rust:declared::ApplyError::Blocked",
+    "rust:declared::ApplyError::Blocked::application",
+    "rust:declared::ApplyError::Blocked::blockers",
+    "rust:declared::ApplyError::Refused",
+    "rust:declared::ApplyError::Refused::application",
+    "rust:declared::ApplyError::Refused::cause",
+    "rust:declared::ApplyError::Refused::markup",
+    "rust:declared::ApplyError::Uncertain",
+    "rust:declared::ApplyError::Uncertain::application",
+    "rust:declared::ApplyError::Uncertain::observed",
+    "rust:declared::ApplyError::Uncertain::reason",
+    "rust:declared::ApplyError::delivery",
+]
+declared_compare = [
+    "rust:declared::ObservedApplication::compare",
+    "rust:declared::ObservedApplication::from_response",
+]
+declared_rehearse = [
+    "rust:declared::Rehearsal",
+    "rust:declared::Rehearsal::new",
+    "rust:declared::Rehearsal::with_fault",
+    "rust:declared::Rehearsal::apply",
+    "rust:declared::Fault",
+    "rust:declared::Fault::LoseResponse",
+    "rust:declared::Fault::Refuse",
+]
+declared_list_call = [
+    "rust:api::Api::declared_applications",
+    "rust:appliance::Appliance::declared_applications",
+    "rust:appliance::Appliance::impl ReadDriver::declared_applications",
+    "rust:managed::ReadDriver::declared_applications",
+    "rust:managed::ReadSession::declared_applications",
+]
+declared_read_call = [
+    "rust:api::Api::declared_application",
+    "rust:appliance::Appliance::declared_application",
+    "rust:appliance::Appliance::impl ReadDriver::declared_application",
+    "rust:managed::ReadDriver::declared_application",
+    "rust:managed::ReadSession::declared_application",
+]
+declared_check_call = [
+    "rust:appliance::Appliance::check_declared",
+    "rust:appliance::Appliance::impl ReadDriver::check_declared",
+    "rust:managed::ReadDriver::check_declared",
+    "rust:managed::ReadSession::check_declared",
+]
+declared_apply_call = [
+    "rust:appliance::Appliance::apply_declared",
+]
+declared_direct = [
+    "rust:api::Api::create_declared",
+    "rust:api::Api::replace_declared",
+    "rust:api::Api::delete_declared",
+    "rust:declared::Rehearsal::check",
+]
+declared_traits = [
+    "rust:declared::Action::impl Clone",
+    "rust:declared::Action::impl Clone::clone",
+    "rust:declared::Action::impl Copy",
+    "rust:declared::Action::impl Debug",
+    "rust:declared::Action::impl Debug::fmt",
+    "rust:declared::Action::impl Eq",
+    "rust:declared::Action::impl PartialEq",
+    "rust:declared::Action::impl PartialEq::eq",
+    "rust:declared::Action::impl Serialize",
+    "rust:declared::Action::impl Serialize::serialize",
+    "rust:declared::Action::impl StructuralPartialEq",
+    "rust:declared::ApplicationPath::impl Clone",
+    "rust:declared::ApplicationPath::impl Clone::clone",
+    "rust:declared::ApplicationPath::impl Debug",
+    "rust:declared::ApplicationPath::impl Debug::fmt",
+    "rust:declared::ApplicationPath::impl Deserialize",
+    "rust:declared::ApplicationPath::impl Deserialize::deserialize",
+    "rust:declared::ApplicationPath::impl Display",
+    "rust:declared::ApplicationPath::impl Display::fmt",
+    "rust:declared::ApplicationPath::impl Eq",
+    "rust:declared::ApplicationPath::impl From",
+    "rust:declared::ApplicationPath::impl From::from",
+    "rust:declared::ApplicationPath::impl FromStr",
+    "rust:declared::ApplicationPath::impl FromStr::Err",
+    "rust:declared::ApplicationPath::impl FromStr::from_str",
+    "rust:declared::ApplicationPath::impl Hash",
+    "rust:declared::ApplicationPath::impl Hash::hash",
+    "rust:declared::ApplicationPath::impl Ord",
+    "rust:declared::ApplicationPath::impl Ord::cmp",
+    "rust:declared::ApplicationPath::impl PartialEq",
+    "rust:declared::ApplicationPath::impl PartialEq::eq",
+    "rust:declared::ApplicationPath::impl PartialOrd",
+    "rust:declared::ApplicationPath::impl PartialOrd::partial_cmp",
+    "rust:declared::ApplicationPath::impl Serialize",
+    "rust:declared::ApplicationPath::impl Serialize::serialize",
+    "rust:declared::ApplicationPath::impl StructuralPartialEq",
+    "rust:declared::ApplicationPath::impl TryFrom",
+    "rust:declared::ApplicationPath::impl TryFrom::Error",
+    "rust:declared::ApplicationPath::impl TryFrom::try_from",
+    "rust:declared::ApplicationRead::impl Clone",
+    "rust:declared::ApplicationRead::impl Clone::clone",
+    "rust:declared::ApplicationRead::impl Debug",
+    "rust:declared::ApplicationRead::impl Debug::fmt",
+    "rust:declared::ApplicationRead::impl Eq",
+    "rust:declared::ApplicationRead::impl PartialEq",
+    "rust:declared::ApplicationRead::impl PartialEq::eq",
+    "rust:declared::ApplicationRead::impl Serialize",
+    "rust:declared::ApplicationRead::impl Serialize::serialize",
+    "rust:declared::ApplicationRead::impl StructuralPartialEq",
+    "rust:declared::Applications::impl Clone",
+    "rust:declared::Applications::impl Clone::clone",
+    "rust:declared::Applications::impl Debug",
+    "rust:declared::Applications::impl Debug::fmt",
+    "rust:declared::Applications::impl Eq",
+    "rust:declared::Applications::impl PartialEq",
+    "rust:declared::Applications::impl PartialEq::eq",
+    "rust:declared::Applications::impl Serialize",
+    "rust:declared::Applications::impl Serialize::serialize",
+    "rust:declared::Applications::impl StructuralPartialEq",
+    "rust:declared::Applied::impl Clone",
+    "rust:declared::Applied::impl Clone::clone",
+    "rust:declared::Applied::impl Debug",
+    "rust:declared::Applied::impl Debug::fmt",
+    "rust:declared::Applied::impl Eq",
+    "rust:declared::Applied::impl PartialEq",
+    "rust:declared::Applied::impl PartialEq::eq",
+    "rust:declared::Applied::impl Serialize",
+    "rust:declared::Applied::impl Serialize::serialize",
+    "rust:declared::Applied::impl StructuralPartialEq",
+    "rust:declared::ApplyError::impl Debug",
+    "rust:declared::ApplyError::impl Debug::fmt",
+    "rust:declared::ApplyError::impl Display",
+    "rust:declared::ApplyError::impl Display::fmt",
+    "rust:declared::ApplyError::impl Error",
+    "rust:declared::ApplyError::impl Error::source",
+    "rust:declared::ApplyError::impl From",
+    "rust:declared::ApplyError::impl From::from",
+    "rust:declared::Blocker::impl Clone",
+    "rust:declared::Blocker::impl Clone::clone",
+    "rust:declared::Blocker::impl Debug",
+    "rust:declared::Blocker::impl Debug::fmt",
+    "rust:declared::Blocker::impl Display",
+    "rust:declared::Blocker::impl Display::fmt",
+    "rust:declared::Blocker::impl Eq",
+    "rust:declared::Blocker::impl PartialEq",
+    "rust:declared::Blocker::impl PartialEq::eq",
+    "rust:declared::Blocker::impl Serialize",
+    "rust:declared::Blocker::impl Serialize::serialize",
+    "rust:declared::Blocker::impl StructuralPartialEq",
+    "rust:declared::Change::impl Clone",
+    "rust:declared::Change::impl Clone::clone",
+    "rust:declared::Change::impl Debug",
+    "rust:declared::Change::impl Debug::fmt",
+    "rust:declared::Change::impl Eq",
+    "rust:declared::Change::impl PartialEq",
+    "rust:declared::Change::impl PartialEq::eq",
+    "rust:declared::Change::impl Serialize",
+    "rust:declared::Change::impl Serialize::serialize",
+    "rust:declared::Change::impl StructuralPartialEq",
+    "rust:declared::Check::impl Clone",
+    "rust:declared::Check::impl Clone::clone",
+    "rust:declared::Check::impl Debug",
+    "rust:declared::Check::impl Debug::fmt",
+    "rust:declared::Check::impl Eq",
+    "rust:declared::Check::impl PartialEq",
+    "rust:declared::Check::impl PartialEq::eq",
+    "rust:declared::Check::impl Serialize",
+    "rust:declared::Check::impl Serialize::serialize",
+    "rust:declared::Check::impl StructuralPartialEq",
+    "rust:declared::Comparison::impl Clone",
+    "rust:declared::Comparison::impl Clone::clone",
+    "rust:declared::Comparison::impl Debug",
+    "rust:declared::Comparison::impl Debug::fmt",
+    "rust:declared::Comparison::impl Default",
+    "rust:declared::Comparison::impl Default::default",
+    "rust:declared::Comparison::impl Eq",
+    "rust:declared::Comparison::impl PartialEq",
+    "rust:declared::Comparison::impl PartialEq::eq",
+    "rust:declared::Comparison::impl Serialize",
+    "rust:declared::Comparison::impl Serialize::serialize",
+    "rust:declared::Comparison::impl StructuralPartialEq",
+    "rust:declared::Declaration::impl Clone",
+    "rust:declared::Declaration::impl Clone::clone",
+    "rust:declared::Declaration::impl Debug",
+    "rust:declared::Declaration::impl Debug::fmt",
+    "rust:declared::Declaration::impl Deserialize",
+    "rust:declared::Declaration::impl Deserialize::deserialize",
+    "rust:declared::Declaration::impl Eq",
+    "rust:declared::Declaration::impl PartialEq",
+    "rust:declared::Declaration::impl PartialEq::eq",
+    "rust:declared::Declaration::impl Serialize",
+    "rust:declared::Declaration::impl Serialize::serialize",
+    "rust:declared::Declaration::impl StructuralPartialEq",
+    "rust:declared::DeclarationError::impl Clone",
+    "rust:declared::DeclarationError::impl Clone::clone",
+    "rust:declared::DeclarationError::impl Debug",
+    "rust:declared::DeclarationError::impl Debug::fmt",
+    "rust:declared::DeclarationError::impl Display",
+    "rust:declared::DeclarationError::impl Display::fmt",
+    "rust:declared::DeclarationError::impl Eq",
+    "rust:declared::DeclarationError::impl Error",
+    "rust:declared::DeclarationError::impl PartialEq",
+    "rust:declared::DeclarationError::impl PartialEq::eq",
+    "rust:declared::DeclarationError::impl Serialize",
+    "rust:declared::DeclarationError::impl Serialize::serialize",
+    "rust:declared::DeclarationError::impl StructuralPartialEq",
+    "rust:declared::Doubt::impl Clone",
+    "rust:declared::Doubt::impl Clone::clone",
+    "rust:declared::Doubt::impl Copy",
+    "rust:declared::Doubt::impl Debug",
+    "rust:declared::Doubt::impl Debug::fmt",
+    "rust:declared::Doubt::impl Eq",
+    "rust:declared::Doubt::impl PartialEq",
+    "rust:declared::Doubt::impl PartialEq::eq",
+    "rust:declared::Doubt::impl Serialize",
+    "rust:declared::Doubt::impl Serialize::serialize",
+    "rust:declared::Doubt::impl StructuralPartialEq",
+    "rust:declared::Fault::impl Clone",
+    "rust:declared::Fault::impl Clone::clone",
+    "rust:declared::Fault::impl Copy",
+    "rust:declared::Fault::impl Debug",
+    "rust:declared::Fault::impl Debug::fmt",
+    "rust:declared::Fault::impl Deserialize",
+    "rust:declared::Fault::impl Deserialize::deserialize",
+    "rust:declared::Fault::impl Eq",
+    "rust:declared::Fault::impl PartialEq",
+    "rust:declared::Fault::impl PartialEq::eq",
+    "rust:declared::Fault::impl Serialize",
+    "rust:declared::Fault::impl Serialize::serialize",
+    "rust:declared::Fault::impl StructuralPartialEq",
+    "rust:declared::Member::impl Clone",
+    "rust:declared::Member::impl Clone::clone",
+    "rust:declared::Member::impl Debug",
+    "rust:declared::Member::impl Debug::fmt",
+    "rust:declared::Member::impl Display",
+    "rust:declared::Member::impl Display::fmt",
+    "rust:declared::Member::impl Eq",
+    "rust:declared::Member::impl Ord",
+    "rust:declared::Member::impl Ord::cmp",
+    "rust:declared::Member::impl PartialEq",
+    "rust:declared::Member::impl PartialEq::eq",
+    "rust:declared::Member::impl PartialOrd",
+    "rust:declared::Member::impl PartialOrd::partial_cmp",
+    "rust:declared::Member::impl Serialize",
+    "rust:declared::Member::impl Serialize::serialize",
+    "rust:declared::Member::impl StructuralPartialEq",
+    "rust:declared::ObservedApplication::impl Clone",
+    "rust:declared::ObservedApplication::impl Clone::clone",
+    "rust:declared::ObservedApplication::impl Debug",
+    "rust:declared::ObservedApplication::impl Debug::fmt",
+    "rust:declared::ObservedApplication::impl Eq",
+    "rust:declared::ObservedApplication::impl PartialEq",
+    "rust:declared::ObservedApplication::impl PartialEq::eq",
+    "rust:declared::ObservedApplication::impl Serialize",
+    "rust:declared::ObservedApplication::impl Serialize::serialize",
+    "rust:declared::ObservedApplication::impl StructuralPartialEq",
+    "rust:declared::ObservedResource::impl Clone",
+    "rust:declared::ObservedResource::impl Clone::clone",
+    "rust:declared::ObservedResource::impl Debug",
+    "rust:declared::ObservedResource::impl Debug::fmt",
+    "rust:declared::ObservedResource::impl Eq",
+    "rust:declared::ObservedResource::impl PartialEq",
+    "rust:declared::ObservedResource::impl PartialEq::eq",
+    "rust:declared::ObservedResource::impl Serialize",
+    "rust:declared::ObservedResource::impl Serialize::serialize",
+    "rust:declared::ObservedResource::impl StructuralPartialEq",
+    "rust:declared::Plan::impl Clone",
+    "rust:declared::Plan::impl Clone::clone",
+    "rust:declared::Plan::impl Debug",
+    "rust:declared::Plan::impl Debug::fmt",
+    "rust:declared::Plan::impl Eq",
+    "rust:declared::Plan::impl PartialEq",
+    "rust:declared::Plan::impl PartialEq::eq",
+    "rust:declared::Plan::impl Serialize",
+    "rust:declared::Plan::impl Serialize::serialize",
+    "rust:declared::Plan::impl StructuralPartialEq",
+    "rust:declared::PlanError::impl Clone",
+    "rust:declared::PlanError::impl Clone::clone",
+    "rust:declared::PlanError::impl Debug",
+    "rust:declared::PlanError::impl Debug::fmt",
+    "rust:declared::PlanError::impl Display",
+    "rust:declared::PlanError::impl Display::fmt",
+    "rust:declared::PlanError::impl Eq",
+    "rust:declared::PlanError::impl Error",
+    "rust:declared::PlanError::impl PartialEq",
+    "rust:declared::PlanError::impl PartialEq::eq",
+    "rust:declared::PlanError::impl Serialize",
+    "rust:declared::PlanError::impl Serialize::serialize",
+    "rust:declared::PlanError::impl StructuralPartialEq",
+    "rust:declared::Rehearsal::impl Debug",
+    "rust:declared::Rehearsal::impl Debug::fmt",
+    "rust:declared::Rehearsal::impl Default",
+    "rust:declared::Rehearsal::impl Default::default",
+    "rust:declared::Rehearsal::impl Transport",
+    "rust:declared::Rehearsal::impl Transport::send",
+    "rust:declared::Resource::impl Clone",
+    "rust:declared::Resource::impl Clone::clone",
+    "rust:declared::Resource::impl Debug",
+    "rust:declared::Resource::impl Debug::fmt",
+    "rust:declared::Resource::impl Eq",
+    "rust:declared::Resource::impl PartialEq",
+    "rust:declared::Resource::impl PartialEq::eq",
+    "rust:declared::Resource::impl Serialize",
+    "rust:declared::Resource::impl Serialize::serialize",
+    "rust:declared::Resource::impl StructuralPartialEq",
+    "rust:declared::ResourceAction::impl Clone",
+    "rust:declared::ResourceAction::impl Clone::clone",
+    "rust:declared::ResourceAction::impl Copy",
+    "rust:declared::ResourceAction::impl Debug",
+    "rust:declared::ResourceAction::impl Debug::fmt",
+    "rust:declared::ResourceAction::impl Eq",
+    "rust:declared::ResourceAction::impl PartialEq",
+    "rust:declared::ResourceAction::impl PartialEq::eq",
+    "rust:declared::ResourceAction::impl Serialize",
+    "rust:declared::ResourceAction::impl Serialize::serialize",
+    "rust:declared::ResourceAction::impl StructuralPartialEq",
+    "rust:declared::Unconfirmed::impl Clone",
+    "rust:declared::Unconfirmed::impl Clone::clone",
+    "rust:declared::Unconfirmed::impl Debug",
+    "rust:declared::Unconfirmed::impl Debug::fmt",
+    "rust:declared::Unconfirmed::impl Eq",
+    "rust:declared::Unconfirmed::impl PartialEq",
+    "rust:declared::Unconfirmed::impl PartialEq::eq",
+    "rust:declared::Unconfirmed::impl Serialize",
+    "rust:declared::Unconfirmed::impl Serialize::serialize",
+    "rust:declared::Unconfirmed::impl StructuralPartialEq",
+]
 archive_topology = [
     "archive:scf",
     "archive:scf:virtual.destination", "archive:scf:virtual.pool", "archive:scf:virtual.rule_paths",
@@ -64,25 +542,25 @@ archive_topology = [
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::RouteCatalog::v21"]
-symbol = "RouteCatalog::v21"
-manual = "rustdoc/bigip_control/routes/struct.RouteCatalog.html#method.v21"
+items = ["rust:routes::RouteCatalogue::v21"]
+symbol = "RouteCatalogue::v21"
+manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.v21"
 example = "crates/bigip-control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::RouteCatalog::endpoints"]
-symbol = "RouteCatalog::endpoints"
-manual = "rustdoc/bigip_control/routes/struct.RouteCatalog.html#method.endpoints"
+items = ["rust:routes::RouteCatalogue::endpoints"]
+symbol = "RouteCatalogue::endpoints"
+manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.endpoints"
 example = "crates/bigip-control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:routes::RouteCatalog::endpoint"]
-symbol = "RouteCatalog::endpoint"
-manual = "rustdoc/bigip_control/routes/struct.RouteCatalog.html#method.endpoint"
+items = ["rust:routes::RouteCatalogue::endpoint"]
+symbol = "RouteCatalogue::endpoint"
+manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.endpoint"
 example = "crates/bigip-control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
@@ -120,9 +598,9 @@ test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::MonitorPolicy::parse"]
-symbol = "MonitorPolicy::parse"
-manual = "rustdoc/bigip_control/managed/enum.MonitorPolicy.html#method.parse"
+items = ["rust:managed::MonitorPolicy::impl FromStr::from_str"]
+symbol = "MonitorPolicy::from_str"
+manual = "rustdoc/bigip_control/managed/enum.MonitorPolicy.html#method.from_str"
 example = "crates/bigip-control/examples/layers.rs"
 test = "crates/bigip-device/tests/archive_cases/mod.rs"
 
@@ -1790,6 +2268,2294 @@ test = "bindings/tests/test_connection_sample.py"
 
 [[proof]]
 language = "rust"
+group = "declared_declaration"
+symbol = "Declaration"
+manual = "rustdoc/bigip_control/declared/struct.Declaration.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_error"
+symbol = "DeclarationError"
+manual = "rustdoc/bigip_control/declared/enum.DeclarationError.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "Plan"
+manual = "rustdoc/bigip_control/declared/struct.Plan.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_observed"
+symbol = "ObservedApplication"
+manual = "rustdoc/bigip_control/declared/struct.ObservedApplication.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_list"
+symbol = "Applications"
+manual = "rustdoc/bigip_control/declared/struct.Applications.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_read"
+symbol = "ApplicationRead"
+manual = "rustdoc/bigip_control/declared/struct.ApplicationRead.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_comparison"
+symbol = "Comparison"
+manual = "rustdoc/bigip_control/declared/struct.Comparison.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_check"
+symbol = "Check"
+manual = "rustdoc/bigip_control/declared/struct.Check.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_applied"
+symbol = "Applied"
+manual = "rustdoc/bigip_control/declared/struct.Applied.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_apply_error"
+symbol = "ApplyError"
+manual = "rustdoc/bigip_control/declared/enum.ApplyError.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "ObservedApplication::compare"
+manual = "rustdoc/bigip_control/declared/struct.ObservedApplication.html#method.compare"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "Rehearsal"
+manual = "rustdoc/bigip_control/declared/struct.Rehearsal.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "ReadSession::declared_applications"
+manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.declared_applications"
+example = "crates/bigip-control/examples/declared.rs"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "rust"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "ReadSession::declared_application"
+manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.declared_application"
+example = "crates/bigip-control/examples/declared.rs"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "rust"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "ReadSession::check_declared"
+manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.check_declared"
+example = "crates/bigip-control/examples/declared.rs"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "rust"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "Appliance::apply_declared"
+manual = "rustdoc/bigip_control/appliance/struct.Appliance.html#method.apply_declared"
+example = "crates/bigip-control/examples/declared.rs"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "rust"
+group = "declared_direct"
+symbol = "Api::create_declared"
+manual = "rustdoc/bigip_control/api/struct.Api.html#method.create_declared"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "rust"
+group = "declared_traits"
+symbol = "declared"
+manual = "rustdoc/bigip_control/declared/index.html"
+example = "crates/bigip-control/examples/declared.rs"
+test = "crates/bigip-device/tests/declared_cases/mod.rs"
+
+[[proof]]
+language = "python"
+group = "declared_declaration"
+symbol = "declared.Declaration"
+manual = "python-api/api/bigip_control.declared.Declaration.html#bigip_control.declared.Declaration"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_error"
+symbol = "declared.DeclarationError"
+manual = "python-api/api/bigip_control.declared.DeclarationError.html#bigip_control.declared.DeclarationError"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "declared.plan"
+manual = "python-api/api/bigip_control.declared.plan.html#bigip_control.declared.plan"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_observed"
+symbol = "declared.ObservedApplication"
+manual = "python-api/api/bigip_control.declared.ObservedApplication.html#bigip_control.declared.ObservedApplication"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_list"
+symbol = "declared.Applications"
+manual = "python-api/api/bigip_control.declared.Applications.html#bigip_control.declared.Applications"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_read"
+symbol = "declared.ApplicationRead"
+manual = "python-api/api/bigip_control.declared.ApplicationRead.html#bigip_control.declared.ApplicationRead"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_comparison"
+symbol = "declared.Comparison"
+manual = "python-api/api/bigip_control.declared.Comparison.html#bigip_control.declared.Comparison"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_check"
+symbol = "declared.Check"
+manual = "python-api/api/bigip_control.declared.Check.html#bigip_control.declared.Check"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_applied"
+symbol = "declared.Applied"
+manual = "python-api/api/bigip_control.declared.Applied.html#bigip_control.declared.Applied"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_apply_error"
+symbol = "declared.ApplyError"
+manual = "python-api/api/bigip_control.declared.ApplyError.html#bigip_control.declared.ApplyError"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "declared.compare"
+manual = "python-api/api/bigip_control.declared.compare.html#bigip_control.declared.compare"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "declared.rehearse"
+manual = "python-api/api/bigip_control.declared.rehearse.html#bigip_control.declared.rehearse"
+example = "bindings/python/examples/declared.py"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "Adaptor.declared_applications"
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.declared_applications"
+example = "bindings/python/examples/declared.py"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "Adaptor.declared_application"
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.declared_application"
+example = "bindings/python/examples/declared.py"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "Adaptor.check_declared"
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared"
+example = "bindings/python/examples/declared.py"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "python"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "Adaptor.apply_declared"
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.apply_declared"
+example = "bindings/python/examples/declared.py"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "python"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.apply_declared"
+test = "bindings/python/tests/test_declared.py"
+
+[[unavailable]]
+language = "python"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.apply_declared"
+test = "bindings/python/tests/test_declared.py"
+
+[[proof]]
+language = "go"
+group = "declared_declaration"
+symbol = "Declaration"
+manual = "go-api/Declaration.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_error"
+symbol = "DeclarationError"
+manual = "go-api/DeclarationError.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "Client.PlanDeclared"
+manual = "go-api/Client.html#PlanDeclared"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_observed"
+symbol = "ObservedApplication"
+manual = "go-api/ObservedApplication.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_list"
+symbol = "DeclaredApplications"
+manual = "go-api/DeclaredApplications.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_read"
+symbol = "DeclaredApplicationRead"
+manual = "go-api/DeclaredApplicationRead.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_comparison"
+symbol = "DeclaredComparison"
+manual = "go-api/DeclaredComparison.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_check"
+symbol = "DeclaredCheck"
+manual = "go-api/DeclaredCheck.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_applied"
+symbol = "AppliedDeclaration"
+manual = "go-api/AppliedDeclaration.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_apply_error"
+symbol = "DeclaredApplyError"
+manual = "go-api/DeclaredApplyError.html"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "Client.CompareDeclared"
+manual = "go-api/Client.html#CompareDeclared"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "Client.RehearseDeclared"
+manual = "go-api/Client.html#RehearseDeclared"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "go"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "Adaptor.DeclaredApplications"
+manual = "go-api/Adaptor.html#DeclaredApplications"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "go"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "Adaptor.DeclaredApplication"
+manual = "go-api/Adaptor.html#DeclaredApplication"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "go"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "Adaptor.CheckDeclared"
+manual = "go-api/Adaptor.html#CheckDeclared"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "go"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "Adaptor.ApplyDeclared"
+manual = "go-api/Adaptor.html#ApplyDeclared"
+example = "bindings/go/examples/declared/main.go"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "go"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "go-api/Adaptor.html#ApplyDeclared"
+test = "bindings/go/declared_test.go"
+
+[[unavailable]]
+language = "go"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "go-api/Adaptor.html#ApplyDeclared"
+test = "bindings/go/declared_test.go"
+
+[[proof]]
+language = "tcl"
+group = "declared_declaration"
+symbol = "Declaration"
+manual = "tcl-api/Declaration.html"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_error"
+symbol = "Application plan_declared"
+manual = "tcl-api/Application.html#plan_declared"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "Application plan_declared"
+manual = "tcl-api/Application.html#plan_declared"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_observed"
+symbol = "ObservedApplication"
+manual = "tcl-api/ObservedApplication.html"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_list"
+symbol = "DeclaredApplications"
+manual = "tcl-api/DeclaredApplications.html"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_read"
+symbol = "DeclaredApplicationRead"
+manual = "tcl-api/DeclaredApplicationRead.html"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_comparison"
+symbol = "DeclaredComparison"
+manual = "tcl-api/DeclaredComparison.html"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_check"
+symbol = "DeclaredCheck"
+manual = "tcl-api/DeclaredCheck.html"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_applied"
+symbol = "AppliedDeclaration"
+manual = "tcl-api/AppliedDeclaration.html"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_apply_error"
+symbol = "Application rehearse_declared"
+manual = "tcl-api/Application.html#rehearse_declared"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "Application compare_declared"
+manual = "tcl-api/Application.html#compare_declared"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "Application rehearse_declared"
+manual = "tcl-api/Application.html#rehearse_declared"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "tcl"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "Adaptor declared_applications"
+manual = "tcl-api/Adaptor.html#declared_applications"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "tcl"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "Adaptor declared_application"
+manual = "tcl-api/Adaptor.html#declared_application"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "tcl"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "Adaptor check_declared"
+manual = "tcl-api/Adaptor.html#check_declared"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "tcl"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "Adaptor apply_declared"
+manual = "tcl-api/Adaptor.html#apply_declared"
+example = "bindings/tcl/examples/declared.tcl"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "tcl"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "tcl-api/Adaptor.html#apply_declared"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[unavailable]]
+language = "tcl"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "tcl-api/Adaptor.html#apply_declared"
+test = "bindings/tcl/tests/test-tcl-binding.tcl"
+
+[[proof]]
+language = "ruby"
+group = "declared_declaration"
+symbol = "BigIP::Declaration"
+manual = "ruby-api/BigIP/Declaration.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_error"
+symbol = "BigIP::DeclarationError"
+manual = "ruby-api/BigIP/DeclarationError.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "BigIP::Client#plan_declared"
+manual = "ruby-api/BigIP/Client.html#method-i-plan_declared"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_observed"
+symbol = "BigIP::ObservedApplication"
+manual = "ruby-api/BigIP/ObservedApplication.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_list"
+symbol = "BigIP::DeclaredApplications"
+manual = "ruby-api/BigIP/DeclaredApplications.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_read"
+symbol = "BigIP::DeclaredApplicationRead"
+manual = "ruby-api/BigIP/DeclaredApplicationRead.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_comparison"
+symbol = "BigIP::DeclaredComparison"
+manual = "ruby-api/BigIP/DeclaredComparison.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_check"
+symbol = "BigIP::DeclaredCheck"
+manual = "ruby-api/BigIP/DeclaredCheck.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_applied"
+symbol = "BigIP::AppliedDeclaration"
+manual = "ruby-api/BigIP/AppliedDeclaration.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_apply_error"
+symbol = "BigIP::DeclaredApplyError"
+manual = "ruby-api/BigIP/DeclaredApplyError.html"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "BigIP::Client#compare_declared"
+manual = "ruby-api/BigIP/Client.html#method-i-compare_declared"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "BigIP::Client#rehearse_declared"
+manual = "ruby-api/BigIP/Client.html#method-i-rehearse_declared"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "ruby"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "BigIP::ReadAdaptor#declared_applications"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-declared_applications"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "ruby"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "BigIP::ReadAdaptor#declared_application"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-declared_application"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "ruby"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "BigIP::ReadAdaptor#check_declared"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-check_declared"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "ruby"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "BigIP::ReadAdaptor#apply_declared"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-apply_declared"
+example = "bindings/ruby/examples/declared.rb"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "ruby"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-apply_declared"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[unavailable]]
+language = "ruby"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-apply_declared"
+test = "bindings/ruby/test/declared_test.rb"
+
+[[proof]]
+language = "javascript"
+group = "declared_declaration"
+symbol = "Declaration"
+manual = "javascript-api/Declaration.html"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_error"
+symbol = "ManagementClient.planDeclared"
+manual = "javascript-api/ManagementClient.html#planDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "ManagementClient.planDeclared"
+manual = "javascript-api/ManagementClient.html#planDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_observed"
+symbol = "Adaptor.declaredApplication"
+manual = "javascript-api/Adaptor.html#declaredApplication"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_list"
+symbol = "Adaptor.declaredApplications"
+manual = "javascript-api/Adaptor.html#declaredApplications"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_read"
+symbol = "Adaptor.declaredApplication"
+manual = "javascript-api/Adaptor.html#declaredApplication"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_comparison"
+symbol = "ManagementClient.compareDeclared"
+manual = "javascript-api/ManagementClient.html#compareDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_check"
+symbol = "Adaptor.checkDeclared"
+manual = "javascript-api/Adaptor.html#checkDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_applied"
+symbol = "Adaptor.applyDeclared"
+manual = "javascript-api/Adaptor.html#applyDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_apply_error"
+symbol = "ManagementClient.rehearseDeclared"
+manual = "javascript-api/ManagementClient.html#rehearseDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "ManagementClient.compareDeclared"
+manual = "javascript-api/ManagementClient.html#compareDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "ManagementClient.rehearseDeclared"
+manual = "javascript-api/ManagementClient.html#rehearseDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "javascript"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "Adaptor.declaredApplications"
+manual = "javascript-api/Adaptor.html#declaredApplications"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "javascript"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "Adaptor.declaredApplication"
+manual = "javascript-api/Adaptor.html#declaredApplication"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "javascript"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "Adaptor.checkDeclared"
+manual = "javascript-api/Adaptor.html#checkDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "javascript"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "Adaptor.applyDeclared"
+manual = "javascript-api/Adaptor.html#applyDeclared"
+example = "bindings/js/examples/declared.mjs"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "javascript"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "javascript-api/Adaptor.html#applyDeclared"
+test = "bindings/js/test/management.test.mjs"
+
+[[unavailable]]
+language = "javascript"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "javascript-api/Adaptor.html#applyDeclared"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_declaration"
+symbol = "Declaration"
+manual = "typescript-api/classes/Declaration.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_error"
+symbol = "DeclarationFailure"
+manual = "typescript-api/interfaces/DeclarationFailure.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "ManagementClient.planDeclared"
+manual = "typescript-api/classes/ManagementClient.html#plandeclared"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_observed"
+symbol = "ObservedApplication"
+manual = "typescript-api/interfaces/ObservedApplication.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_list"
+symbol = "DeclaredApplications"
+manual = "typescript-api/interfaces/DeclaredApplications.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_read"
+symbol = "DeclaredApplicationRead"
+manual = "typescript-api/interfaces/DeclaredApplicationRead.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_comparison"
+symbol = "DeclaredComparison"
+manual = "typescript-api/interfaces/DeclaredComparison.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_check"
+symbol = "DeclaredCheck"
+manual = "typescript-api/interfaces/DeclaredCheck.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_applied"
+symbol = "AppliedDeclaration"
+manual = "typescript-api/interfaces/AppliedDeclaration.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_apply_error"
+symbol = "ApplyFailure"
+manual = "typescript-api/interfaces/ApplyFailure.html"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "ManagementClient.compareDeclared"
+manual = "typescript-api/classes/ManagementClient.html#comparedeclared"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "ManagementClient.rehearseDeclared"
+manual = "typescript-api/classes/ManagementClient.html#rehearsedeclared"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "typescript"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "Adaptor.declaredApplications"
+manual = "typescript-api/classes/Adaptor.html#declaredapplications"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "typescript"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "Adaptor.declaredApplication"
+manual = "typescript-api/classes/Adaptor.html#declaredapplication"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "typescript"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "Adaptor.checkDeclared"
+manual = "typescript-api/classes/Adaptor.html#checkdeclared"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "typescript"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "Adaptor.applyDeclared"
+manual = "typescript-api/classes/Adaptor.html#applydeclared"
+example = "bindings/js/examples/declared.mts"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "typescript"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "typescript-api/classes/Adaptor.html#applydeclared"
+test = "bindings/js/test/management.test.mjs"
+
+[[unavailable]]
+language = "typescript"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "typescript-api/classes/Adaptor.html#applydeclared"
+test = "bindings/js/test/management.test.mjs"
+
+[[proof]]
+language = "c"
+group = "declared_declaration"
+symbol = "bigip_declared_resource"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_error"
+symbol = "bigip_declared_failure_info"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "bigip_declared_plan_new"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_observed"
+symbol = "bigip_declared_read_resource"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_list"
+symbol = "bigip_declared_list_path"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_read"
+symbol = "bigip_declared_read_info"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_comparison"
+symbol = "bigip_declared_comparison_counts"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_check"
+symbol = "bigip_declared_check_info"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_applied"
+symbol = "bigip_declared_result_info"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_apply_error"
+symbol = "bigip_declared_failure_view"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "bigip_declared_compare"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "bigip_declared_rehearse"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "c"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "bigip_session_declared_applications"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "c"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "bigip_session_declared_application"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "c"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "bigip_session_check_declared"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "c"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "bigip_apply_declared"
+manual = "c-family-api/c_declared_example.html"
+example = "bindings/c/examples/declared.c"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "c"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "c-family-api/c_declared_example.html"
+test = "bindings/c/tests/declared_test.c"
+
+[[unavailable]]
+language = "c"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "c-family-api/c_declared_example.html"
+test = "bindings/c/tests/declared_test.c"
+
+[[proof]]
+language = "cpp"
+group = "declared_declaration"
+symbol = "Declaration"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_error"
+symbol = "DeclarationError"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "DeclaredPlan"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_observed"
+symbol = "ObservedApplication"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_list"
+symbol = "DeclaredApplications"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_read"
+symbol = "DeclaredApplicationRead"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_comparison"
+symbol = "DeclaredComparison"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_check"
+symbol = "DeclaredCheck"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_applied"
+symbol = "AppliedDeclaration"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_apply_error"
+symbol = "DeclaredApplyError"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "compare_declared"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "rehearse_declared"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "cpp"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "ReadSession::declared_applications"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "cpp"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "ReadSession::declared_application"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "cpp"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "ReadSession::check_declared"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "cpp"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "apply_declared"
+manual = "c-family-api/cpp_declared_example.html"
+example = "bindings/cpp/examples/declared.cpp"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "cpp"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "c-family-api/cpp_declared_example.html"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[unavailable]]
+language = "cpp"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "c-family-api/cpp_declared_example.html"
+test = "bindings/cpp/tests/declared_test.cpp"
+
+[[proof]]
+language = "java"
+group = "declared_declaration"
+symbol = "Declared.Declaration"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.Declaration.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_error"
+symbol = "Declared.DeclarationException"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.DeclarationException.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "Declared.plan"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#plan(java.util.Optional,java.util.Optional)"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_observed"
+symbol = "Declared.ObservedApplication"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.ObservedApplication.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_list"
+symbol = "Declared.Applications"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.Applications.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_read"
+symbol = "Declared.ApplicationRead"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.ApplicationRead.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_comparison"
+symbol = "Declared.Comparison"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.Comparison.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_check"
+symbol = "Declared.Check"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.Check.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_applied"
+symbol = "Declared.Applied"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.Applied.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_apply_error"
+symbol = "Declared.ApplyException"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.ApplyException.html"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "Declared.compare"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#compare(io.github.bitwisecook.bigip.Declared.Declaration,java.lang.String)"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_rehearse"
+items = ["operation:declared_rehearse"]
+symbol = "Declared.rehearse"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#rehearse(io.github.bitwisecook.bigip.Declared.Plan,java.util.Optional,io.github.bitwisecook.bigip.Declared.Fault)"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "java"
+group = "declared_list_call"
+items = ["operation:declared_applications"]
+symbol = "ReadSession.declaredApplications"
+manual = "java-api/io/github/bitwisecook/bigip/ReadSession.html#declaredApplications()"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "java"
+group = "declared_read_call"
+items = ["operation:declared_application"]
+symbol = "ReadSession.declaredApplication"
+manual = "java-api/io/github/bitwisecook/bigip/ReadSession.html#declaredApplication(java.lang.String)"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "java"
+group = "declared_check_call"
+items = ["operation:declared_check"]
+symbol = "ReadSession.checkDeclared"
+manual = "java-api/io/github/bitwisecook/bigip/ReadSession.html#checkDeclared(io.github.bitwisecook.bigip.Declared.Plan)"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/tests/test_declared.py"
+
+[[proof]]
+language = "java"
+group = "declared_apply_call"
+items = ["operation:declared_apply"]
+symbol = "Declared.apply"
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan)"
+example = "bindings/java/examples/BigipDeclared.java"
+test = "bindings/tests/test_declared.py"
+
+[[unavailable]]
+language = "java"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan)"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[unavailable]]
+language = "java"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "java-api/io/github/bitwisecook/bigip/Declared.html#apply(java.lang.String,java.lang.String,java.lang.String,int,boolean,io.github.bitwisecook.bigip.Declared.Plan)"
+test = "bindings/java/test/DeclaredTest.java"
+
+[[proof]]
+language = "wasm"
+group = "declared_declaration"
+symbol = "Declaration"
+manual = "wasm-api/classes/Declaration.html"
+example = "bindings/wasm/examples/declared.mjs"
+test = "bindings/wasm/test/declared.mjs"
+
+[[proof]]
+language = "wasm"
+group = "declared_error"
+symbol = "BindingError"
+manual = "wasm-api/classes/BindingError.html"
+example = "bindings/wasm/examples/declared.mjs"
+test = "bindings/wasm/test/declared.mjs"
+
+[[proof]]
+language = "wasm"
+group = "declared_plan"
+items = ["operation:declared_plan"]
+symbol = "BrowserClient.planDeclared"
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+example = "bindings/wasm/examples/declared.mjs"
+test = "bindings/wasm/test/declared.mjs"
+
+[[proof]]
+language = "wasm"
+group = "declared_observed"
+symbol = "BrowserClient.compareDeclared"
+manual = "wasm-api/interfaces/BrowserClient.html#comparedeclared"
+example = "bindings/wasm/examples/declared.mjs"
+test = "bindings/wasm/test/declared.mjs"
+
+[[proof]]
+language = "wasm"
+group = "declared_comparison"
+symbol = "BrowserClient.compareDeclared"
+manual = "wasm-api/interfaces/BrowserClient.html#comparedeclared"
+example = "bindings/wasm/examples/declared.mjs"
+test = "bindings/wasm/test/declared.mjs"
+
+[[proof]]
+language = "wasm"
+group = "declared_compare"
+items = ["operation:declared_compare"]
+symbol = "BrowserClient.compareDeclared"
+manual = "wasm-api/interfaces/BrowserClient.html#comparedeclared"
+example = "bindings/wasm/examples/declared.mjs"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_traits"
+reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_direct"
+reason = "The functions that change and rehearse an application always do the checks first. They have no separate unchecked form."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_list"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_read"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_check"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_applied"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_apply_error"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_rehearse"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_list_call"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_read_call"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_check_call"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Rust API"
+group = "declared_apply_call"
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Binding protocol"
+items = ["operation:declared_applications", "operation:declared_application", "operation:declared_check", "operation:declared_apply", "operation:declared_rehearse"]
+reason = "The browser package has no connection to a device."
+manual = "wasm-api/interfaces/BrowserClient.html#plandeclared"
+test = "bindings/wasm/test/declared.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Binding protocol"
+items = ["operation:secret_write"]
+reason = "The browser package has no connection to a device, and a page is not a safe place for a secret."
+manual = "wasm-api/interfaces/BrowserClient.html#secretlookup"
+test = "bindings/wasm/test/secrets.mjs"
+
+[[proof]]
+language = "rust"
+items = ["rust:appliance::Appliance::write_secret"]
+symbol = "Appliance::write_secret"
+manual = "rustdoc/bigip_control/appliance/struct.Appliance.html#method.write_secret"
+example = "crates/bigip-control/examples/write_secret.rs"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "Appliance::with_secrets"
+manual = "rustdoc/bigip_control/appliance/struct.Appliance.html#method.with_secrets"
+example = "crates/bigip-control/examples/write_secret.rs"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "python"
+items = ["rust:appliance::Appliance::write_secret", "operation:secret_write"]
+symbol = "Adaptor.write_secret"
+manual = "python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.write_secret"
+example = "bindings/python/examples/write_secret.py"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "python"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "IControlRest.secrets"
+manual = "python-api/api/bigip_control.drivers.IControlRest.html#bigip_control.drivers.IControlRest.secrets"
+example = "bindings/python/examples/write_secret.py"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "go"
+items = ["rust:appliance::Appliance::write_secret", "operation:secret_write"]
+symbol = "Adaptor.WriteSecret"
+manual = "go-api/Adaptor.html#WriteSecret"
+example = "bindings/go/examples/write-secret/main.go"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "go"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "SecretResolver"
+manual = "go-api/SecretResolver.html"
+example = "bindings/go/examples/write-secret/main.go"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:appliance::Appliance::write_secret", "operation:secret_write"]
+symbol = "Adaptor write_secret"
+manual = "tcl-api/Adaptor.html#write_secret"
+example = "bindings/tcl/examples/write_secret.tcl"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "RestDriver -secrets"
+manual = "tcl-api/RestDriver.html"
+example = "bindings/tcl/examples/write_secret.tcl"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:appliance::Appliance::write_secret", "operation:secret_write"]
+symbol = "BigIP::ReadAdaptor#write_secret"
+manual = "ruby-api/BigIP/ReadAdaptor.html#method-i-write_secret"
+example = "bindings/ruby/examples/write_secret.rb"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "BigIP::RestDriver.new"
+manual = "ruby-api/BigIP/RestDriver.html#method-c-new"
+example = "bindings/ruby/examples/write_secret.rb"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:appliance::Appliance::write_secret", "operation:secret_write"]
+symbol = "Adaptor.writeSecret"
+manual = "javascript-api/Adaptor.html#writeSecret"
+example = "bindings/js/examples/write_secret.mjs"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "RestDriver.secrets"
+manual = "javascript-api/RestDriver.html#secrets"
+example = "bindings/js/examples/write_secret.mjs"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:appliance::Appliance::write_secret", "operation:secret_write"]
+symbol = "Adaptor.writeSecret"
+manual = "typescript-api/classes/Adaptor.html#writesecret"
+example = "bindings/js/examples/write_secret.mts"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "RestDriver.secrets"
+manual = "typescript-api/classes/RestDriver.html#secrets"
+example = "bindings/js/examples/write_secret.mts"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "c"
+items = ["rust:appliance::Appliance::write_secret"]
+symbol = "bigip_write_secret"
+manual = "c-family-api/c_write_secret_example.html"
+example = "bindings/c/examples/write_secret.c"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "c"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "bigip_secret_resolver_new"
+manual = "c-family-api/c_write_secret_example.html"
+example = "bindings/c/examples/write_secret.c"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:appliance::Appliance::write_secret"]
+symbol = "Writer::write_secret"
+manual = "c-family-api/cpp_write_secret_example.html"
+example = "bindings/cpp/examples/write_secret.cpp"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "SecretResolver::resolve"
+manual = "c-family-api/cpp_write_secret_example.html"
+example = "bindings/cpp/examples/write_secret.cpp"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "java"
+items = ["rust:appliance::Appliance::write_secret"]
+symbol = "ReadSession.writeSecret"
+manual = "java-api/io/github/bitwisecook/bigip/ReadSession.html#writeSecret(java.lang.String,java.lang.String,java.lang.String,io.github.bitwisecook.bigip.SecretToken)"
+example = "bindings/java/examples/BigipWriteSecret.java"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "java"
+items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
+symbol = "SecretResolver.resolve"
+manual = "java-api/io/github/bitwisecook/bigip/SecretResolver.html#resolve(io.github.bitwisecook.bigip.SecretLookup)"
+example = "bindings/java/examples/BigipWriteSecret.java"
+test = "bindings/tests/test_write_secret.py"
+
+[[proof]]
+language = "c"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "bigip_rest_driver_new"
+manual = "c-family-api/c_driver_example.html"
+example = "bindings/c/examples/driver.c"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "RestDriver::send"
+manual = "c-family-api/cpp_driver_example.html"
+example = "bindings/cpp/examples/driver.cpp"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "java"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "RestDriver.send"
+manual = "java-api/io/github/bitwisecook/bigip/RestDriver.html#send(io.github.bitwisecook.bigip.RestRequest)"
+example = "bindings/java/examples/BigipDriver.java"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "RestDriver"
+manual = "tcl-api/RestDriver.html"
+example = "bindings/tcl/examples/driver.tcl"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "go"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "RESTOver"
+manual = "go-api/ReadDriver.html#RESTOver"
+example = "bindings/go/examples/driver/main.go"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "BigIP::CustomRestDriver.new"
+manual = "ruby-api/BigIP/CustomRestDriver.html#method-c-new"
+example = "bindings/ruby/examples/driver.rb"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "CustomRestDriver"
+manual = "javascript-api/CustomRestDriver.html"
+example = "bindings/js/examples/driver.mjs"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:managed::ReadSession::over", "rust:transport::Transport::send"]
+symbol = "CustomRestDriver"
+manual = "typescript-api/classes/CustomRestDriver.html"
+example = "bindings/js/examples/driver.mts"
+test = "bindings/tests/test_driver.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent::get"
+manual = "rustdoc/bigip_control/secret/struct.SecretAgent.html#method.get"
+example = "crates/bigip-control/examples/secrets.rs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent::check"
+manual = "rustdoc/bigip_control/secret/struct.SecretAgent.html#method.check"
+example = "crates/bigip-control/examples/secrets.rs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:secret::SecretMap::lookup"]
+symbol = "SecretMap::lookup"
+manual = "rustdoc/bigip_control/secret/struct.SecretMap.html#method.lookup"
+example = "crates/bigip-control/examples/secrets.rs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "rust"
+items = ["rust:estate::Plan::secrets"]
+symbol = "Plan::secrets"
+manual = "rustdoc/bigip_control/estate/struct.Plan.html#method.secrets"
+example = "crates/bigip-control/examples/secrets.rs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "python"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent.get"
+manual = "python-api/api/bigip_control.secrets.SecretAgent.html#bigip_control.secrets.SecretAgent.get"
+example = "bindings/python/examples/agent_secrets.py"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "python"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent.check"
+manual = "python-api/api/bigip_control.secrets.SecretAgent.html#bigip_control.secrets.SecretAgent.check"
+example = "bindings/python/examples/agent_secrets.py"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "python"
+items = ["operation:secret_map"]
+symbol = "SecretMap.loads"
+manual = "python-api/api/bigip_control.secrets.SecretMap.html#bigip_control.secrets.SecretMap.loads"
+example = "bindings/python/examples/agent_secrets.py"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "python"
+items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
+symbol = "SecretMap.lookup"
+manual = "python-api/api/bigip_control.secrets.SecretMap.html#bigip_control.secrets.SecretMap.lookup"
+example = "bindings/python/examples/agent_secrets.py"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "python"
+items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
+symbol = "estate.secrets"
+manual = "python-api/api/bigip_control.estate.secrets.html#bigip_control.estate.secrets"
+example = "bindings/python/examples/agent_secrets.py"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "go"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent.Get"
+manual = "go-api/SecretAgent.html#Get"
+example = "bindings/go/examples/secrets/main.go"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "go"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent.Check"
+manual = "go-api/SecretAgent.html#Check"
+example = "bindings/go/examples/secrets/main.go"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "go"
+items = ["operation:secret_map"]
+symbol = "Client.ParseSecretMap"
+manual = "go-api/Client.html#ParseSecretMap"
+example = "bindings/go/examples/secrets/main.go"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "go"
+items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
+symbol = "SecretMap.Lookup"
+manual = "go-api/SecretMap.html#Lookup"
+example = "bindings/go/examples/secrets/main.go"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "go"
+items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
+symbol = "Client.EstateSecrets"
+manual = "go-api/Client.html#EstateSecrets"
+example = "bindings/go/examples/secrets/main.go"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent get"
+manual = "tcl-api/SecretAgent.html#get"
+example = "bindings/tcl/examples/secrets.tcl"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent check"
+manual = "tcl-api/SecretAgent.html#check"
+example = "bindings/tcl/examples/secrets.tcl"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "tcl"
+items = ["operation:secret_map"]
+symbol = "SecretMap"
+manual = "tcl-api/SecretMap.html"
+example = "bindings/tcl/examples/secrets.tcl"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
+symbol = "SecretMap lookup"
+manual = "tcl-api/SecretMap.html#lookup"
+example = "bindings/tcl/examples/secrets.tcl"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "tcl"
+items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
+symbol = "Estate secrets"
+manual = "tcl-api/Estate.html#secrets"
+example = "bindings/tcl/examples/secrets.tcl"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "BigIP::SecretAgent#get"
+manual = "ruby-api/BigIP/SecretAgent.html#method-i-get"
+example = "bindings/ruby/examples/secrets.rb"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "BigIP::SecretAgent#check"
+manual = "ruby-api/BigIP/SecretAgent.html#method-i-check"
+example = "bindings/ruby/examples/secrets.rb"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "ruby"
+items = ["operation:secret_map"]
+symbol = "BigIP::Client#secret_map"
+manual = "ruby-api/BigIP/Client.html#method-i-secret_map"
+example = "bindings/ruby/examples/secrets.rb"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
+symbol = "BigIP::SecretMap#lookup"
+manual = "ruby-api/BigIP/SecretMap.html#method-i-lookup"
+example = "bindings/ruby/examples/secrets.rb"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "ruby"
+items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
+symbol = "BigIP::Client#estate_secrets"
+manual = "ruby-api/BigIP/Client.html#method-i-estate_secrets"
+example = "bindings/ruby/examples/secrets.rb"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent.get"
+manual = "javascript-api/SecretAgent.html#get"
+example = "bindings/js/examples/secrets.mjs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent.check"
+manual = "javascript-api/SecretAgent.html#check"
+example = "bindings/js/examples/secrets.mjs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "javascript"
+items = ["operation:secret_map"]
+symbol = "ManagementClient.secretMap"
+manual = "javascript-api/ManagementClient.html#secretMap"
+example = "bindings/js/examples/secrets.mjs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
+symbol = "SecretMap.lookup"
+manual = "javascript-api/SecretMap.html#lookup"
+example = "bindings/js/examples/secrets.mjs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "javascript"
+items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
+symbol = "Estate.secrets"
+manual = "javascript-api/Estate.html#secrets"
+example = "bindings/js/examples/secrets.mjs"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent.get"
+manual = "typescript-api/classes/SecretAgent.html#get"
+example = "bindings/js/examples/secrets.mts"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent.check"
+manual = "typescript-api/classes/SecretAgent.html#check"
+example = "bindings/js/examples/secrets.mts"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "typescript"
+items = ["operation:secret_map"]
+symbol = "ManagementClient.secretMap"
+manual = "typescript-api/classes/ManagementClient.html#secretmap"
+example = "bindings/js/examples/secrets.mts"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
+symbol = "SecretMap.lookup"
+manual = "typescript-api/classes/SecretMap.html#lookup"
+example = "bindings/js/examples/secrets.mts"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "typescript"
+items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
+symbol = "Estate.secrets"
+manual = "typescript-api/classes/Estate.html#secrets"
+example = "bindings/js/examples/secrets.mts"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "c"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "bigip_secret_agent_get"
+manual = "c-family-api/c_secrets_example.html"
+example = "bindings/c/examples/secrets.c"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "c"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "bigip_secret_agent_check"
+manual = "c-family-api/c_secrets_example.html"
+example = "bindings/c/examples/secrets.c"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "c"
+items = ["rust:secret::SecretMap::lookup"]
+symbol = "bigip_secret_map_lookup"
+manual = "c-family-api/c_secrets_example.html"
+example = "bindings/c/examples/secrets.c"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "c"
+items = ["rust:estate::Plan::secrets"]
+symbol = "bigip_estate_secrets_new"
+manual = "c-family-api/c_secrets_example.html"
+example = "bindings/c/examples/secrets.c"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent::get"
+manual = "c-family-api/cpp_secrets_example.html"
+example = "bindings/cpp/examples/secrets.cpp"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent::check"
+manual = "c-family-api/cpp_secrets_example.html"
+example = "bindings/cpp/examples/secrets.cpp"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:secret::SecretMap::lookup"]
+symbol = "SecretMap::lookup"
+manual = "c-family-api/cpp_secrets_example.html"
+example = "bindings/cpp/examples/secrets.cpp"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "cpp"
+items = ["rust:estate::Plan::secrets"]
+symbol = "estate_secrets"
+manual = "c-family-api/cpp_secrets_example.html"
+example = "bindings/cpp/examples/secrets.cpp"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "java"
+items = ["rust:secret::SecretAgent::get"]
+symbol = "SecretAgent.get"
+manual = "java-api/io/github/bitwisecook/bigip/SecretAgent.html#get(java.lang.String,io.github.bitwisecook.bigip.SecretToken)"
+example = "bindings/java/examples/BigipSecrets.java"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "java"
+items = ["rust:secret::SecretAgent::check"]
+symbol = "SecretAgent.check"
+manual = "java-api/io/github/bitwisecook/bigip/SecretAgent.html#check(java.lang.String,io.github.bitwisecook.bigip.SecretToken)"
+example = "bindings/java/examples/BigipSecrets.java"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "java"
+items = ["rust:secret::SecretMap::lookup"]
+symbol = "SecretMap.lookup"
+manual = "java-api/io/github/bitwisecook/bigip/SecretMap.html#lookup(java.lang.String,io.github.bitwisecook.bigip.SecretToken)"
+example = "bindings/java/examples/BigipSecrets.java"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "java"
+items = ["rust:estate::Plan::secrets"]
+symbol = "Estate.secrets"
+manual = "java-api/io/github/bitwisecook/bigip/Estate.html#secrets(java.nio.file.Path)"
+example = "bindings/java/examples/BigipSecrets.java"
+test = "bindings/tests/test_secrets.py"
+
+[[proof]]
+language = "wasm"
+items = ["operation:secret_map"]
+symbol = "BrowserClient.secretMap"
+manual = "wasm-api/interfaces/BrowserClient.html#secretmap"
+example = "bindings/wasm/examples/secrets.mjs"
+test = "bindings/wasm/test/secrets.mjs"
+
+[[proof]]
+language = "wasm"
+items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
+symbol = "SecretMap.lookup"
+manual = "wasm-api/classes/SecretMap.html#lookup"
+example = "bindings/wasm/examples/secrets.mjs"
+test = "bindings/wasm/test/secrets.mjs"
+
+[[proof]]
+language = "wasm"
+items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
+symbol = "BrowserEstate.secrets"
+manual = "wasm-api/interfaces/BrowserEstate.html#secrets"
+example = "bindings/wasm/examples/secrets.mjs"
+test = "bindings/wasm/test/secrets.mjs"
+
+[[proof]]
+language = "rust"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
 symbol = "LtmReader::pool_members"
 manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.pool_members"
@@ -1799,8 +4565,8 @@ test = "bindings/tests/test_rest_pool_members.py"
 [[proof]]
 language = "python"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
-symbol = "ManagedPool.named_members"
-manual = "python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.named_members"
+symbol = "ManagedPool.members"
+manual = "python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.members"
 example = "bindings/python/examples/pool_members.py"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -1878,25 +4644,25 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::PoolConfiguration"]
-symbol = "PoolConfiguration"
-manual = "rustdoc/bigip_control/managed/ltm/struct.PoolConfiguration.html"
+items = ["rust:managed::ltm::PoolReadback"]
+symbol = "PoolReadback"
+manual = "rustdoc/bigip_control/managed/ltm/struct.PoolReadback.html"
 example = "crates/bigip-control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
-symbol = "PoolConfiguration.members"
-manual = "rustdoc/bigip_control/managed/ltm/struct.PoolConfiguration.html#structfield.members"
+items = ["rust:managed::ltm::PoolReadback::members"]
+symbol = "PoolReadback.members"
+manual = "rustdoc/bigip_control/managed/ltm/struct.PoolReadback.html#structfield.members"
 example = "crates/bigip-control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
-symbol = "PoolConfiguration.monitor_policy"
-manual = "rustdoc/bigip_control/managed/ltm/struct.PoolConfiguration.html#structfield.monitor_policy"
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
+symbol = "PoolReadback.monitor_policy"
+manual = "rustdoc/bigip_control/managed/ltm/struct.PoolReadback.html#structfield.monitor_policy"
 example = "crates/bigip-control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -1910,25 +4676,25 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::PoolConfiguration"]
-symbol = "PoolConfiguration"
-manual = "python-api/api/bigip_control.adaptor.PoolConfiguration.html#bigip_control.adaptor.PoolConfiguration"
+items = ["rust:managed::ltm::PoolReadback"]
+symbol = "PoolReadback"
+manual = "python-api/api/bigip_control.adaptor.PoolReadback.html#bigip_control.adaptor.PoolReadback"
 example = "bindings/python/examples/pool_members.py"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
-symbol = "PoolConfiguration.members"
-manual = "python-api/api/bigip_control.adaptor.PoolConfiguration.html#bigip_control.adaptor.PoolConfiguration.members"
+items = ["rust:managed::ltm::PoolReadback::members"]
+symbol = "PoolReadback.members"
+manual = "python-api/api/bigip_control.adaptor.PoolReadback.html#bigip_control.adaptor.PoolReadback.members"
 example = "bindings/python/examples/pool_members.py"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
-symbol = "PoolConfiguration.monitor_policy"
-manual = "python-api/api/bigip_control.adaptor.PoolConfiguration.html#bigip_control.adaptor.PoolConfiguration.monitor_policy"
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
+symbol = "PoolReadback.monitor_policy"
+manual = "python-api/api/bigip_control.adaptor.PoolReadback.html#bigip_control.adaptor.PoolReadback.monitor_policy"
 example = "bindings/python/examples/pool_members.py"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -1942,7 +4708,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::PoolReadback"]
 symbol = "PoolReadback"
 manual = "go-api/PoolReadback.html"
 example = "bindings/go/examples/pool-members/main.go"
@@ -1958,7 +4724,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::PoolReadback"]
 symbol = "PoolReadback"
 manual = "tcl-api/PoolReadback.html"
 example = "bindings/tcl/examples/pool_members.tcl"
@@ -1966,7 +4732,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "PoolReadback members"
 manual = "tcl-api/PoolReadback.html#members"
 example = "bindings/tcl/examples/pool_members.tcl"
@@ -1974,7 +4740,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "PoolReadback monitor_policy"
 manual = "tcl-api/PoolReadback.html#monitor_policy"
 example = "bindings/tcl/examples/pool_members.tcl"
@@ -1990,7 +4756,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::PoolReadback"]
 symbol = "BigIP::PoolReadback"
 manual = "ruby-api/BigIP/PoolReadback.html"
 example = "bindings/ruby/examples/pool_members.rb"
@@ -2006,7 +4772,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::PoolReadback"]
 symbol = "PoolReadback"
 manual = "javascript-api/PoolReadback.html"
 example = "bindings/js/examples/pool_members.mjs"
@@ -2022,7 +4788,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::PoolReadback"]
 symbol = "PoolReadback"
 manual = "typescript-api/classes/PoolReadback.html"
 example = "bindings/js/examples/pool_members.mts"
@@ -2030,7 +4796,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "wasm"
-items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rust:managed::ltm::PoolReadback"]
 symbol = "Pool.readConfiguration"
 manual = "wasm-api/index.html#read-a-topology-snapshot"
 example = "bindings/wasm/examples/archive.mjs"
@@ -2038,7 +4804,7 @@ test = "bindings/wasm/test/archive.mjs"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "BigIP::PoolReadback#members"
 manual = "ruby-api/BigIP/PoolReadback.html#attribute-i-members"
 example = "bindings/ruby/examples/pool_members.rb"
@@ -2046,7 +4812,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "BigIP::PoolReadback#monitor_policy"
 manual = "ruby-api/BigIP/PoolReadback.html#attribute-i-monitor_policy"
 example = "bindings/ruby/examples/pool_members.rb"
@@ -2054,7 +4820,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "PoolReadback.members"
 manual = "javascript-api/PoolReadback.html#members"
 example = "bindings/js/examples/pool_members.mjs"
@@ -2062,7 +4828,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "PoolReadback.monitorPolicy"
 manual = "javascript-api/PoolReadback.html#monitorPolicy"
 example = "bindings/js/examples/pool_members.mjs"
@@ -2070,7 +4836,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "PoolReadback.members"
 manual = "typescript-api/classes/PoolReadback.html#members"
 example = "bindings/js/examples/pool_members.mts"
@@ -2078,7 +4844,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "PoolReadback.monitorPolicy"
 manual = "typescript-api/classes/PoolReadback.html#monitorpolicy"
 example = "bindings/js/examples/pool_members.mts"
@@ -2086,7 +4852,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolReadback"]
 symbol = "bigip_session_pool_configuration"
 manual = "c-family-api/c_pool_members_example.html"
 example = "bindings/c/examples/pool_members.c"
@@ -2094,7 +4860,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}", "rust:managed::ltm::PoolReadback"]
 symbol = "ReadSession::pool_configuration"
 manual = "c-family-api/cpp_pool_members_example.html"
 example = "bindings/cpp/examples/pool_members.cpp"
@@ -2110,7 +4876,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::PoolConfiguration"]
+items = ["rust:managed::ltm::PoolReadback"]
 symbol = "ReadSession.PoolReadback"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.PoolReadback.html"
 example = "bindings/java/examples/BigipPoolMembers.java"
@@ -2118,7 +4884,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "ReadSession.PoolReadback.members"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.PoolReadback.html#members()"
 example = "bindings/java/examples/BigipPoolMembers.java"
@@ -2126,7 +4892,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "ReadSession.PoolReadback.monitorPolicy"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.PoolReadback.html#monitorPolicy()"
 example = "bindings/java/examples/BigipPoolMembers.java"
@@ -2134,7 +4900,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "PoolReadback.Members"
 manual = "go-api/PoolReadback.html#Members"
 example = "bindings/go/examples/pool-members/main.go"
@@ -2142,7 +4908,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "PoolReadback.MonitorPolicy"
 manual = "go-api/PoolReadback.html#MonitorPolicy"
 example = "bindings/go/examples/pool-members/main.go"
@@ -2150,7 +4916,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "bigip_pool_members_at"
 manual = "c-family-api/c_pool_members_example.html#c_pool_result_members"
 example = "bindings/c/examples/pool_members.c"
@@ -2158,7 +4924,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "bigip_pool_monitor_policy and bigip_pool_monitor_at"
 manual = "c-family-api/c_pool_members_example.html#c_pool_result_policy"
 example = "bindings/c/examples/pool_members.c"
@@ -2166,7 +4932,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "PoolMembers::entries"
 manual = "c-family-api/cpp_pool_members_example.html#cpp_pool_result_members"
 example = "bindings/cpp/examples/pool_members.cpp"
@@ -2174,7 +4940,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "PoolMembers::monitor_policy"
 manual = "c-family-api/cpp_pool_members_example.html#cpp_pool_result_policy"
 example = "bindings/cpp/examples/pool_members.cpp"
@@ -2182,7 +4948,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
 language = "wasm"
-items = ["rust:managed::ltm::PoolConfiguration::members"]
+items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "PoolReadback.members"
 manual = "wasm-api/index.html#members-and-revision"
 example = "bindings/wasm/examples/archive.mjs"
@@ -2190,7 +4956,7 @@ test = "bindings/wasm/test/archive.mjs"
 
 [[proof]]
 language = "wasm"
-items = ["rust:managed::ltm::PoolConfiguration::monitor_policy"]
+items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "PoolReadback.monitorPolicy"
 manual = "wasm-api/index.html#monitor-policy"
 example = "bindings/wasm/examples/archive.mjs"
@@ -2534,33 +5300,33 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::VirtualConfiguration"]
-symbol = "VirtualConfiguration"
-manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html"
+items = ["rust:managed::ltm::VirtualReadback"]
+symbol = "VirtualReadback"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html"
 example = "crates/bigip-control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
-symbol = "VirtualConfiguration.destination"
-manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html#structfield.destination"
+items = ["rust:managed::ltm::VirtualReadback::destination"]
+symbol = "VirtualReadback.destination"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html#structfield.destination"
 example = "crates/bigip-control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
-symbol = "VirtualConfiguration.pool"
-manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html#structfield.pool"
+items = ["rust:managed::ltm::VirtualReadback::pool"]
+symbol = "VirtualReadback.pool"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html#structfield.pool"
 example = "crates/bigip-control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
-symbol = "VirtualConfiguration.rules"
-manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualConfiguration.html#structfield.rules"
+items = ["rust:managed::ltm::VirtualReadback::rules"]
+symbol = "VirtualReadback.rules"
+manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html#structfield.rules"
 example = "crates/bigip-control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
@@ -2574,33 +5340,33 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::VirtualConfiguration"]
-symbol = "VirtualConfiguration"
-manual = "python-api/api/bigip_control.adaptor.VirtualConfiguration.html"
+items = ["rust:managed::ltm::VirtualReadback"]
+symbol = "VirtualReadback"
+manual = "python-api/api/bigip_control.adaptor.VirtualReadback.html"
 example = "bindings/python/examples/virtual_configuration.py"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
-symbol = "VirtualConfiguration.destination"
-manual = "python-api/api/bigip_control.adaptor.VirtualConfiguration.html#bigip_control.adaptor.VirtualConfiguration.destination"
+items = ["rust:managed::ltm::VirtualReadback::destination"]
+symbol = "VirtualReadback.destination"
+manual = "python-api/api/bigip_control.adaptor.VirtualReadback.html#bigip_control.adaptor.VirtualReadback.destination"
 example = "bindings/python/examples/virtual_configuration.py"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
-symbol = "VirtualConfiguration.pool"
-manual = "python-api/api/bigip_control.adaptor.VirtualConfiguration.html#bigip_control.adaptor.VirtualConfiguration.pool"
+items = ["rust:managed::ltm::VirtualReadback::pool"]
+symbol = "VirtualReadback.pool"
+manual = "python-api/api/bigip_control.adaptor.VirtualReadback.html#bigip_control.adaptor.VirtualReadback.pool"
 example = "bindings/python/examples/virtual_configuration.py"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
-symbol = "VirtualConfiguration.rules"
-manual = "python-api/api/bigip_control.adaptor.VirtualConfiguration.html#bigip_control.adaptor.VirtualConfiguration.rules"
+items = ["rust:managed::ltm::VirtualReadback::rules"]
+symbol = "VirtualReadback.rules"
+manual = "python-api/api/bigip_control.adaptor.VirtualReadback.html#bigip_control.adaptor.VirtualReadback.rules"
 example = "bindings/python/examples/virtual_configuration.py"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
@@ -2614,7 +5380,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::VirtualConfiguration"]
+items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "VirtualReadback"
 manual = "go-api/VirtualReadback.html"
 example = "bindings/go/examples/virtual-configuration/main.go"
@@ -2622,7 +5388,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "VirtualReadback.Destination"
 manual = "go-api/VirtualReadback.html#Destination"
 example = "bindings/go/examples/virtual-configuration/main.go"
@@ -2630,7 +5396,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "VirtualReadback.Pool"
 manual = "go-api/VirtualReadback.html#Pool"
 example = "bindings/go/examples/virtual-configuration/main.go"
@@ -2638,7 +5404,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "VirtualReadback.Rules"
 manual = "go-api/VirtualReadback.html#Rules"
 example = "bindings/go/examples/virtual-configuration/main.go"
@@ -2654,7 +5420,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::VirtualConfiguration"]
+items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "VirtualReadback"
 manual = "tcl-api/VirtualReadback.html"
 example = "bindings/tcl/examples/virtual_configuration.tcl"
@@ -2662,7 +5428,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "VirtualReadback.destination"
 manual = "tcl-api/VirtualReadback.html#destination"
 example = "bindings/tcl/examples/virtual_configuration.tcl"
@@ -2670,7 +5436,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "VirtualReadback.pool"
 manual = "tcl-api/VirtualReadback.html#pool"
 example = "bindings/tcl/examples/virtual_configuration.tcl"
@@ -2678,7 +5444,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "VirtualReadback.rules"
 manual = "tcl-api/VirtualReadback.html#rules"
 example = "bindings/tcl/examples/virtual_configuration.tcl"
@@ -2694,7 +5460,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::VirtualConfiguration"]
+items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "VirtualReadback"
 manual = "javascript-api/VirtualReadback.html"
 example = "bindings/js/examples/virtual_configuration.mjs"
@@ -2702,7 +5468,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "VirtualReadback.destination"
 manual = "javascript-api/VirtualReadback.html#destination"
 example = "bindings/js/examples/virtual_configuration.mjs"
@@ -2710,7 +5476,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "VirtualReadback.pool"
 manual = "javascript-api/VirtualReadback.html#pool"
 example = "bindings/js/examples/virtual_configuration.mjs"
@@ -2718,7 +5484,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "VirtualReadback.rules"
 manual = "javascript-api/VirtualReadback.html#rules"
 example = "bindings/js/examples/virtual_configuration.mjs"
@@ -2734,7 +5500,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::VirtualConfiguration"]
+items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "VirtualReadback"
 manual = "typescript-api/classes/VirtualReadback.html"
 example = "bindings/js/examples/virtual_configuration.mts"
@@ -2742,7 +5508,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "VirtualReadback.destination"
 manual = "typescript-api/classes/VirtualReadback.html#destination"
 example = "bindings/js/examples/virtual_configuration.mts"
@@ -2750,7 +5516,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "VirtualReadback.pool"
 manual = "typescript-api/classes/VirtualReadback.html#pool"
 example = "bindings/js/examples/virtual_configuration.mts"
@@ -2758,7 +5524,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "VirtualReadback.rules"
 manual = "typescript-api/classes/VirtualReadback.html#rules"
 example = "bindings/js/examples/virtual_configuration.mts"
@@ -2774,7 +5540,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::VirtualConfiguration"]
+items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "BigIP::VirtualReadback"
 manual = "ruby-api/BigIP/VirtualReadback.html"
 example = "bindings/ruby/examples/virtual_configuration.rb"
@@ -2782,7 +5548,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "BigIP::VirtualReadback#destination"
 manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-destination"
 example = "bindings/ruby/examples/virtual_configuration.rb"
@@ -2790,7 +5556,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "BigIP::VirtualReadback#pool"
 manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-pool"
 example = "bindings/ruby/examples/virtual_configuration.rb"
@@ -2798,7 +5564,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "BigIP::VirtualReadback#rules"
 manual = "ruby-api/BigIP/VirtualReadback.html#attribute-i-rules"
 example = "bindings/ruby/examples/virtual_configuration.rb"
@@ -2806,7 +5572,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "wasm"
-items = ["rust:managed::ltm::LtmReader::virtual_configuration", "rust:managed::ltm::VirtualConfiguration", "rust:managed::ltm::VirtualConfiguration::destination", "rust:managed::ltm::VirtualConfiguration::pool", "rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::LtmReader::virtual_configuration", "rust:managed::ltm::VirtualReadback", "rust:managed::ltm::VirtualReadback::destination", "rust:managed::ltm::VirtualReadback::pool", "rust:managed::ltm::VirtualReadback::rules"]
 symbol = "VirtualServer.readConfiguration"
 manual = "wasm-api/index.html#virtual-server-configuration"
 example = "bindings/wasm/examples/archive.mjs"
@@ -2822,7 +5588,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::VirtualConfiguration"]
+items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "bigip_virtual_configuration"
 manual = "c-family-api/structbigip__virtual__configuration.html"
 example = "bindings/c/examples/virtual_configuration.c"
@@ -2830,7 +5596,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "bigip_virtual_configuration.destination"
 manual = "c-family-api/structbigip__virtual__configuration.html#virtual_destination_c"
 example = "bindings/c/examples/virtual_configuration.c"
@@ -2838,7 +5604,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "bigip_virtual_configuration.pool"
 manual = "c-family-api/structbigip__virtual__configuration.html#virtual_pool_c"
 example = "bindings/c/examples/virtual_configuration.c"
@@ -2846,7 +5612,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "bigip_virtual_read_rule_at"
 manual = "c-family-api/bigip_8h.html#virtual_rules_c"
 example = "bindings/c/examples/virtual_configuration.c"
@@ -2862,33 +5628,33 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::VirtualConfiguration"]
-symbol = "bigip::VirtualConfiguration"
-manual = "c-family-api/structbigip_1_1VirtualConfiguration.html"
+items = ["rust:managed::ltm::VirtualReadback"]
+symbol = "bigip::VirtualReadback"
+manual = "c-family-api/structbigip_1_1VirtualReadback.html"
 example = "bindings/cpp/examples/virtual_configuration.cpp"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
-symbol = "bigip::VirtualConfiguration::destination"
-manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_destination_cpp"
+items = ["rust:managed::ltm::VirtualReadback::destination"]
+symbol = "bigip::VirtualReadback::destination"
+manual = "c-family-api/structbigip_1_1VirtualReadback.html#virtual_destination_cpp"
 example = "bindings/cpp/examples/virtual_configuration.cpp"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
-symbol = "bigip::VirtualConfiguration::pool"
-manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_pool_cpp"
+items = ["rust:managed::ltm::VirtualReadback::pool"]
+symbol = "bigip::VirtualReadback::pool"
+manual = "c-family-api/structbigip_1_1VirtualReadback.html#virtual_pool_cpp"
 example = "bindings/cpp/examples/virtual_configuration.cpp"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
-symbol = "bigip::VirtualConfiguration::rules"
-manual = "c-family-api/structbigip_1_1VirtualConfiguration.html#virtual_rules_cpp"
+items = ["rust:managed::ltm::VirtualReadback::rules"]
+symbol = "bigip::VirtualReadback::rules"
+manual = "c-family-api/structbigip_1_1VirtualReadback.html#virtual_rules_cpp"
 example = "bindings/cpp/examples/virtual_configuration.cpp"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
@@ -2902,7 +5668,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::VirtualConfiguration"]
+items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "ReadSession.VirtualReadback"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.VirtualReadback.html"
 example = "bindings/java/examples/BigipVirtualConfiguration.java"
@@ -2910,7 +5676,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::VirtualConfiguration::destination"]
+items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "ReadSession.VirtualReadback.destination"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.VirtualReadback.html#destination()"
 example = "bindings/java/examples/BigipVirtualConfiguration.java"
@@ -2918,7 +5684,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::VirtualConfiguration::pool"]
+items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "ReadSession.VirtualReadback.pool"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.VirtualReadback.html#pool()"
 example = "bindings/java/examples/BigipVirtualConfiguration.java"
@@ -2926,7 +5692,7 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ltm::VirtualConfiguration::rules"]
+items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "ReadSession.VirtualReadback.rules"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.VirtualReadback.html#rules()"
 example = "bindings/java/examples/BigipVirtualConfiguration.java"
@@ -2934,15 +5700,15 @@ test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
 language = "rust"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
-symbol = "ReadConnection::Rest::tmsh"
-manual = "rustdoc/bigip_control/managed/enum.ReadConnection.html#variant.Rest.field.tmsh"
+items = ["rust:managed::RestConnection::tmsh"]
+symbol = "RestConnection::tmsh"
+manual = "rustdoc/bigip_control/managed/struct.RestConnection.html#structfield.tmsh"
 example = "crates/bigip-control/examples/tmsh_topology.rs"
 test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "go"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "TMSHOverREST"
 manual = "go-api/ReadDriver.html#TMSHOverREST"
 example = "bindings/go/examples/virtual-configuration/main.go"
@@ -2950,7 +5716,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "python"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "TMSH"
 manual = "python-api/api/bigip_control.drivers.TMSH.html#bigip_control.drivers.TMSH"
 example = "bindings/python/examples/virtual_configuration.py"
@@ -2958,7 +5724,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "tcl"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "TMSH rest"
 manual = "tcl-api/TMSH.html"
 example = "bindings/tcl/examples/virtual_configuration.tcl"
@@ -2966,7 +5732,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "javascript"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "TmshDriver.overREST"
 manual = "javascript-api/TmshDriver.html#.overREST"
 example = "bindings/js/examples/tmsh.mjs"
@@ -2974,7 +5740,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "typescript"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "TmshDriver.overREST"
 manual = "typescript-api/classes/TmshDriver.html#overrest"
 example = "bindings/js/examples/tmsh.mts"
@@ -2982,7 +5748,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "ruby"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "BigIP::RestDriver#tmsh"
 manual = "ruby-api/BigIP/RestDriver.html#method-i-tmsh"
 example = "bindings/ruby/examples/tmsh.rb"
@@ -2990,7 +5756,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "c"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "bigip_session_open_tmsh_rest"
 manual = "c-family-api/bigip_8h.html#tmsh_over_https_c"
 example = "bindings/c/examples/tmsh.c"
@@ -2998,7 +5764,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "cpp"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "bigip::ReadSession::tmsh_over_rest"
 manual = "c-family-api/classbigip_1_1ReadSession.html#tmsh_over_https_cpp"
 example = "bindings/cpp/examples/tmsh.cpp"
@@ -3006,7 +5772,7 @@ test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
 language = "java"
-items = ["rust:managed::ReadConnection::Rest::tmsh"]
+items = ["rust:managed::RestConnection::tmsh"]
 symbol = "ReadSession.openTmshOverRest"
 manual = "java-api/io/github/bitwisecook/bigip/ReadSession.html#openTmshOverRest(java.lang.String,java.lang.String,java.lang.String,int,boolean)"
 example = "bindings/java/examples/BigipTmsh.java"

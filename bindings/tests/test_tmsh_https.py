@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check tmsh topology reads through the native iControl REST HTTPS transport."""
+"""A topology read over the iControl REST utility runs only the four managed tmsh list commands."""
 
 import argparse
 from functools import partial

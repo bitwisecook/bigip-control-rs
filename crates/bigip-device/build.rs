@@ -5,7 +5,7 @@ use std::{env, fs, path::PathBuf};
 
 fn main() {
     const CATALOGUE: &str = "../../catalogue/v21-routes.json";
-    println!("cargo:rerun-if-changed={CATALOGUE}");
+    println!("cargo::rerun-if-changed={CATALOGUE}");
     let catalogue: serde_json::Value =
         serde_json::from_slice(&fs::read(CATALOGUE).expect("read the v21 REST catalogue"))
             .expect("decode the v21 REST catalogue");

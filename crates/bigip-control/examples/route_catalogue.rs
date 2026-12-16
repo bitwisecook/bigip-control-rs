@@ -5,7 +5,7 @@ use std::error::Error;
 use bigip_control::{
     api::Api,
     http::{Method, Request, Response},
-    routes::{InspectMethod, RouteCatalog},
+    routes::{InspectMethod, RouteCatalogue},
     transport::{self, Transport},
 };
 
@@ -22,7 +22,7 @@ impl Transport for Fixture {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let catalogue = RouteCatalog::v21();
+    let catalogue = RouteCatalogue::v21();
     println!("{} routes", catalogue.endpoints().len());
     let route = catalogue
         .endpoint("/mgmt/tm/ltm/pool/{resource-id}/members/{member-id}")

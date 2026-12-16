@@ -3,9 +3,9 @@
 
 """Linked BIG-IP objects.
 
-A :class:`View` holds what one load returned and never changes. A
-:class:`Draft` holds changes to one view. Links lead to objects and not to
-names, so renaming an object once renames it for everything that uses it.
+A :class:`View` holds what one load returned and is immutable. A
+:class:`Draft` holds changes to one view. A link refers to an object and not to
+a name. Thus one rename changes the name for each object that uses it.
 """
 
 from __future__ import annotations
@@ -31,7 +31,11 @@ Record = dict[str, Any]
 
 
 class Reason(str, Enum):
-    """Why a link does not lead to an object."""
+    """Why a link does not resolve to an object.
+
+    ``NOT_FOUND`` means that the load read all the objects that the name can refer to.
+    If it did not, the reason is ``NOT_LOADED``.
+    """
 
     NOT_CONFIGURED = "not_configured"
     NOT_FOUND = "not_found"
@@ -40,7 +44,7 @@ class Reason(str, Enum):
 
 @dataclass(frozen=True)
 class ObjectRef:
-    """An object's kind, name and parent. It outlives any view."""
+    """The kind, name and parent of an object. It does not depend on a view."""
 
     kind: str
     name: str | None = None
@@ -57,7 +61,7 @@ class ObjectRef:
 
 
 class LinkError(LookupError):
-    """A link or a name that does not lead to an object."""
+    """A link or a name does not resolve to an object."""
 
     def __init__(self, object: ObjectRef | None, field: str, target: str | None, reason: Reason):
         self.object = object
@@ -73,24 +77,32 @@ class LinkError(LookupError):
 
 
 class ObjectNotFoundError(LinkError, KeyError):
-    """No object with this name is in the view or collection."""
+    """The view or the collection has no object with this name."""
 
 
 class NotRecognisedError(ValueError):
-    """A field holds something that its type does not cover."""
+    """The type of a field does not support the configured value."""
 
 
 class EditError(ValueError):
-    """A draft did not accept a change. The draft is as it was before."""
+    """A draft rejected a change. The draft is unchanged."""
 
 
 class PlanBlockedError(RuntimeError):
-    """No safe order of steps exists.
+    """No safe order of steps exists. ``objects`` are the objects that prevent it.
 
-    ``reason`` is ``still_named``, ``not_proved``, ``cannot_coexist``,
-    ``needs_temporary_name``, ``values_in_loop`` or ``only_at_creation``, and ``objects`` are the ones in
-    the way. For ``still_named``, they have text with the old name of an object.
-    Change it, then call :meth:`Draft.reviewed` for each.
+    ``reason`` is one of these values:
+
+    - ``refused``: the result is not valid, and ``objects`` is empty.
+      :meth:`Draft.check` gives the reasons.
+    - ``still_named``: the text of ``objects`` contains the old name of an object.
+      Change the text, then call :meth:`Draft.reviewed` for each object.
+    - ``not_proved``: the plan must delete an original after a copy, but the load did
+      not read everything that can use it.
+    - ``cannot_coexist``: the original and its copy cannot exist at the same time.
+    - ``needs_temporary_name``: names change places, and ``temporary`` is not set.
+    - ``values_in_loop``: each object waits for a value that another object has.
+    - ``only_at_creation``: BIG-IP sets the field only when it creates the object.
     """
 
     def __init__(self, message: str, reason: str, objects: tuple[ObjectRef, ...]) -> None:
@@ -110,7 +122,7 @@ class Use:
 
 
 class Uses(Sequence[Use]):
-    """Everything that uses an object."""
+    """All the known uses of an object."""
 
     def __init__(self, uses: Sequence[Use], complete: bool) -> None:
         self._uses = uses
@@ -130,7 +142,7 @@ class Uses(Sequence[Use]):
 
 
 class _Source:
-    """A view or a draft: objects by position. Positions are never shown."""
+    """The objects of a view or a draft, by position. No public value shows a position."""
 
     def _record(self, at: int) -> Record:
         raise NotImplementedError
@@ -162,7 +174,7 @@ class _Source:
 
     @property
     def ltm(self) -> Ltm:
-        """Local traffic objects."""
+        """The LTM objects."""
         from .ltm import Ltm
 
         return Ltm(self)
@@ -172,7 +184,7 @@ class _Source:
 
 
 class View(_Source):
-    """The objects that one load returned. It never changes."""
+    """The objects that one load returned. A view is immutable."""
 
     def __init__(self, native: ObjectView) -> None:
         self._native = native
@@ -193,37 +205,47 @@ class View(_Source):
         follow: Iterable[str] = (),
         whole: bool = False,
     ) -> View:
-        """Read every object of a kind, and everything on the ``follow`` paths.
+        """Read all the objects of a kind, and the objects on the ``follow`` paths.
 
-        ``whole`` says that the account, or a text file, covers every partition of
-        the whole configuration. Only then can an object be *not found*, or be
-        deleted safely. A UCS archive always covers everything. A live device
-        never proves that an object is unused, because not every kind is read.
+        An example of a path is ``default-pool.members.node``.
+
+        Set ``whole`` only if the account or the text file covers all the partitions
+        of the full configuration. Without it, the reason for an absent object is
+        ``NOT_LOADED``, and a deletion is not safe. A UCS archive always covers the
+        full configuration. A live device cannot prove that an object is unused,
+        because the load does not read all the kinds.
         """
         from .estate import _driver
 
         if isinstance(follow, str):
             raise TypeError("follow must be an iterable of paths")
+        follow = [path.replace("_", "-") for path in follow]
+        if isinstance(driver, drivers.RestDriver):
+            return cls._native(lambda: ObjectView.load_over(driver, authority, kind, follow, whole))
         request = {
             "driver": _driver(driver),
             "authority": authority,
             "kind": kind,
-            "follow": [path.replace("_", "-") for path in follow],
+            "follow": follow,
             "whole": whole,
         }
+        return cls._native(lambda: ObjectView.load(json.dumps(request)))
+
+    @classmethod
+    def _native(cls, load: Callable[[], ObjectView]) -> View:
         try:
-            return cls(ObjectView.load(json.dumps(request)))
+            return cls(load())
         except NativeDriverError as error:
             from .adaptor import DriverError
 
-            raise DriverError(*error.args) from error
+            raise DriverError(*error.args) from error.__cause__ or error
 
     def draft(self) -> Draft:
-        """Start making changes."""
+        """Return a new draft of this view."""
         return Draft(self)
 
     def get(self, ref: ObjectRef) -> BigipObject | None:
-        """Find an object, such as one from an earlier view."""
+        """Find an object by its reference, for example a reference from an earlier view."""
         at = self._index.get(ref)
         return None if at is None else self._object(at)
 
@@ -307,11 +329,11 @@ _CLASSES: dict[str, type[BigipObject]] = {}
 class BigipObject:
     """One object in a view or a draft.
 
-    It is only a position, so two objects are equal if they are the same object
-    in the same view. Use :attr:`ref` to find it in another view.
+    Two objects are equal only if they are the same object in the same view. To
+    find the object in another view, use :attr:`ref`.
     """
 
-    # With slots and no dictionary, setting a misspelt field is an error.
+    # Slots make the assignment of a misspelt field an error.
     __slots__ = ("_at", "_source")
     __match_args__: ClassVar[tuple[str, ...]] = ("name",)
 
@@ -334,12 +356,12 @@ class BigipObject:
 
     @property
     def kind(self) -> str:
-        """What it is, such as ``ltm pool``."""
+        """The kind, for example ``ltm pool``."""
         return cast(str, self._record["kind"])
 
     @property
     def name(self) -> str | None:
-        """The full name, or None for an object that has none."""
+        """The full name, or None if the object has no name."""
         name = self._record["name"]
         try:
             return ObjectPath(name) if name is not None else None
@@ -348,18 +370,18 @@ class BigipObject:
 
     @property
     def ref(self) -> ObjectRef:
-        """Its kind, name and parent, for use as a key or in another view."""
+        """The reference of the object, for use as a key or in another view."""
         return self._source._reference(self._at)
 
     @property
     def parent(self) -> BigipObject | None:
-        """The object that it is part of."""
+        """The object that this object is part of, or None."""
         owner = self._record.get("parent")
         return None if owner is None else self._source._object(owner)
 
     @property
     def used_by(self) -> Uses:
-        """Everything that uses it."""
+        """The objects that use this object."""
         return self._source._users(self._at)
 
     def __eq__(self, other: object) -> bool:
@@ -378,7 +400,6 @@ class BigipObject:
 
 
 def _edit(target: BigipObject, change: str, **details: object) -> None:
-    """Make one change to an object that a draft opened."""
     source = target._source
     if not isinstance(source, Draft):
         raise AttributeError(f"{target} is in a view. Change draft.edit({target!r}) instead")
@@ -386,8 +407,6 @@ def _edit(target: BigipObject, change: str, **details: object) -> None:
 
 
 class _Field(Generic[T]):
-    """One field of a kind. Its name in the catalogue has hyphens."""
-
     def __init__(self, field: str | None = None) -> None:
         self.field = field or ""
 
@@ -407,7 +426,7 @@ class _Field(Generic[T]):
 
 
 class Value(_Field[T]):
-    """A field that is not a link."""
+    """A field that holds a value."""
 
     def __init__(
         self, native: Callable[[Any], T | None], *, required: bool = False, fixed: bool = False
@@ -439,7 +458,6 @@ class Value(_Field[T]):
 
 
 def _message(value: object) -> object:
-    """A native value as the Rust side reads it."""
     if isinstance(value, tuple) and len(value) == 2:
         value = addresses.destination(*value)
     if isinstance(value, (IPv4Address, IPv6Address)):
@@ -454,29 +472,24 @@ def _message(value: object) -> object:
 
 
 def text(stored: Any) -> str | None:
-    """Any text."""
     return stored if isinstance(stored, str) else str(stored)
 
 
 def number(stored: Any) -> int | None:
-    """A whole number."""
     return stored if type(stored) is int else None
 
 
 def flag(stored: Any) -> bool | None:
-    """On or off."""
     return stored if isinstance(stored, bool) else None
 
 
 def address(stored: Any) -> addresses.Address | None:
-    """An address with no port."""
     if not isinstance(stored, dict) or "port" in stored:
         return None
     return addresses.scoped_address(stored["ip"], stored.get("route_domain"))
 
 
 def destination(stored: Any) -> addresses.Destination | None:
-    """An address and a port."""
     if not isinstance(stored, dict) or "port" not in stored:
         return None
     return addresses.destination(stored["ip"], stored["port"], stored.get("route_domain"))
@@ -494,7 +507,7 @@ def _follow(target: BigipObject, name: str, link: Record) -> BigipObject:
 
 
 class Link(_Field[ObjectT]):
-    """A field that leads to one object."""
+    """A field that links to one object."""
 
     def read(self, target: BigipObject) -> ObjectT:
         for link in _stored_links(target, self.field):
@@ -506,7 +519,7 @@ class Link(_Field[ObjectT]):
 
 
 class LinkList(_Field[tuple[ObjectT, ...]]):
-    """A field that leads to several objects, in order."""
+    """A field that links to more than one object, in order."""
 
     def read(self, target: BigipObject) -> tuple[ObjectT, ...]:
         links = _stored_links(target, self.field)
@@ -527,7 +540,7 @@ def _set_links(target: BigipObject, field: str, objects: tuple[BigipObject, ...]
 
 @dataclass(frozen=True)
 class LinkState(Generic[ObjectT]):
-    """One link as configured."""
+    """One link, as the configuration has it."""
 
     _target: BigipObject = field(repr=False)
     _link: Record = field(repr=False, compare=False)
@@ -538,21 +551,24 @@ class LinkState(Generic[ObjectT]):
     """Why it cannot be followed, or None if it can."""
 
     def get(self) -> ObjectT:
-        """Follow it."""
+        """Return the object. Raises :class:`LinkError` if the link does not resolve."""
         if self.reason is Reason.NOT_CONFIGURED:
             raise LinkError(self._target.ref, self.field, None, self.reason)
         return cast(ObjectT, _follow(self._target, self.field, self._link))
 
     def optional(self) -> ObjectT | None:
-        """Follow it, or give None if it is not set. It still fails if the object
-        was not found or not loaded."""
+        """Return the object, or None if the link is not configured.
+
+        Raises :class:`LinkError` if the object is not found or not loaded.
+        """
         return None if self.reason is Reason.NOT_CONFIGURED else self.get()
 
 
 class Links:
-    """The links of one object as they are configured. Reading them never fails.
+    """The links of one object, as the configuration has them.
 
-    Each kind with links has a subclass with one property for each of them.
+    A read of a link never fails. Each kind with links has a subclass with one
+    property for each link.
     """
 
     __slots__ = ("_target",)
@@ -577,7 +593,7 @@ class Links:
 
 
 class Objects(Mapping[str, ObjectT]):
-    """Objects of one kind, by full name. A number gives one by its place."""
+    """Objects of one kind. The key is a full name, or a number for the place in the order."""
 
     def __init__(self, source: _Source, kind: type[ObjectT], positions: Iterable[int]) -> None:
         self._source = source
@@ -608,7 +624,7 @@ class Objects(Mapping[str, ObjectT]):
 
 
 class Parts(Objects[ObjectT]):
-    """Objects that are part of one owner, such as a pool's members."""
+    """Objects that are part of one owner, for example the members of a pool."""
 
     def __init__(self, owner: BigipObject, kind: type[ObjectT]) -> None:
         source = owner._source
@@ -622,7 +638,7 @@ class Parts(Objects[ObjectT]):
 
 @dataclass(frozen=True)
 class User:
-    """One use of an object, as plain values."""
+    """One use of an object, without a link to a view."""
 
     object: ObjectRef
     field: str
@@ -630,7 +646,7 @@ class User:
 
 @dataclass(frozen=True)
 class Refusal:
-    """One reason why the result of a draft would not be valid."""
+    """One reason why the result of a draft is not valid."""
 
     reason: str
     object: ObjectRef
@@ -644,7 +660,7 @@ class Refusal:
 
 @dataclass(frozen=True)
 class Setting:
-    """What a field becomes. With no value and no links, it is cleared."""
+    """The new content of a field. With no value and no links, the step clears the field."""
 
     value: object = None
     links: tuple[ObjectRef, ...] = ()
@@ -652,7 +668,7 @@ class Setting:
 
 @dataclass(frozen=True)
 class Create:
-    """Create an object, perhaps as a copy of another with some changes."""
+    """Create an object. If ``copy_of`` is set, ``settings`` holds only the differences."""
 
     object: ObjectRef
     copy_of: ObjectRef | None = None
@@ -687,7 +703,10 @@ Step = Union[Create, Move, Change, Delete]
 
 @dataclass(frozen=True)
 class Review:
-    """Code that uses a name which is about to change. Nothing rewrites it."""
+    """An object whose code contains a name that the plan changes.
+
+    The plan does not change code.
+    """
 
     user: ObjectRef
     old: ObjectRef
@@ -696,14 +715,14 @@ class Review:
 
 @dataclass(frozen=True)
 class Plan:
-    """Steps in a safe order, and code that a person has to look at first."""
+    """Steps in a safe order, and the code that a person must examine before the steps."""
 
     review: tuple[Review, ...]
     steps: tuple[Step, ...]
 
 
 class Draft(_Source):
-    """Changes to one view. Reading it gives what the changes would leave."""
+    """Changes to one view. A read of the draft gives the result of the changes."""
 
     def __init__(self, view: View) -> None:
         self.view = view
@@ -711,15 +730,15 @@ class Draft(_Source):
         self._added = 0
 
     def edit(self, target: ObjectT) -> ObjectT:
-        """Open an object to change its fields."""
+        """Return the object in this draft, where you can change its fields."""
         return type(target)(self, self._own(target))
 
     def rename(self, target: BigipObject, name: str) -> None:
-        """Change an object's name, for everything that uses it."""
+        """Change the name of an object, and each link to it."""
         self._apply("rename", object=self._own(target), name=str(name))
 
     def move_folder(self, folder: str, to: str) -> None:
-        """Rename everything in a folder."""
+        """Rename all the objects in a folder."""
         self._apply("move_folder", **{"from": str(folder), "to": str(to)})
 
     def delete(self, target: BigipObject) -> None:
@@ -727,23 +746,23 @@ class Draft(_Source):
         self._apply("delete", object=self._own(target))
 
     def add(self, kind: type[ObjectT], name: str, **fields: object) -> ObjectT:
-        """Add an object, and set some of its fields."""
+        """Add an object and set its fields."""
         return self._add(kind, fields, "add", kind=kind._kind, name=str(name))
 
     def reviewed(self, target: BigipObject) -> None:
-        """Record that a person checked the names in an object's code."""
+        """Record that a person examined the names in the code of an object."""
         self._apply("reviewed", object=self._own(target))
 
     def check(self) -> tuple[Refusal, ...]:
-        """Every reason why the result would not be valid. Empty if it is."""
+        """Return the reasons why the result is not valid. The tuple is empty if it is valid."""
         return tuple(map(_refusal, self._state["refusals"]))
 
     def plan(self, *, move: Iterable[str] = (), temporary: str | None = None) -> Plan:
-        """Work out a safe order for the changes.
+        """Calculate a safe order for the changes.
 
-        ``move`` lists the kinds that can be renamed in place. Other objects are
-        copied, their users pointed at the copy, and the original deleted.
-        ``temporary`` is added to a name when names change places.
+        ``move`` lists the kinds that the device can rename in place. For an object of
+        another kind, the plan makes a copy, changes its users to the copy and deletes
+        the original. If names change places, the plan adds ``temporary`` to a name.
 
         Raises :class:`PlanBlockedError` if there is no safe order.
         """
@@ -771,8 +790,13 @@ class Draft(_Source):
         self._apply(change, **details)
         added = made(self, len(self.view) + self._added)
         self._added += 1
-        for name, value in fields.items():
-            setattr(added, name, value)
+        try:
+            for name, value in fields.items():
+                setattr(added, name, value)
+        except Exception:
+            # A refused field must not leave a part of the object in the draft.
+            self._apply("delete", object=added._at)
+            raise
         return added
 
     @cached_property

@@ -96,12 +96,12 @@ def _release_input(release: Release | Mapping[str, object]) -> dict[str, object]
 
 
 def rehearse(release: Release) -> FixtureRollout:
-    """Open an isolated all-blue fixture from a typed release."""
+    """Open a fixture in memory with all traffic on blue."""
     return FixtureRollout.from_json(json.dumps(_release_input(release)))
 
 
 def plan(release: Release | Mapping[str, object]) -> ReleasePlan:
-    """Validate a release and return its ordered traffic allocation stages."""
+    """Validate a release and return its stages in order."""
     payload = _release_input(release)
     result = request("application_plan", payload)
     return ReleasePlan(

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Prepare the same synthetic snapshot in each supported archive format."""
+"""One configuration gives the same objects from an SCF, a UCS and a QKView."""
 
 import argparse
 from pathlib import Path

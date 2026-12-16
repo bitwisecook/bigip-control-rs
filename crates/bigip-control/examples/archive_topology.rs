@@ -3,19 +3,14 @@
 
 use bigip_control::{
     lifecycle::{Kind, ObjectId, Observation},
-    managed::{ArchiveFormat, ReadConnection, ReadSession},
+    managed::{ArchiveFile, ReadSession},
 };
 use serde_json::{Value, json};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let usage = "usage: archive_topology scf|ucs|qkview path [folder]";
-    let format = match args.next().as_deref() {
-        Some("scf") => ArchiveFormat::Scf,
-        Some("ucs") => ArchiveFormat::Ucs,
-        Some("qkview") => ArchiveFormat::Qkview,
-        _ => return Err(usage.into()),
-    };
+    let format = args.next().ok_or(usage)?.parse()?;
     let path = args.next().ok_or(usage)?.into();
     let folder = args.next().unwrap_or_else(|| "/Tenant/App".to_owned());
     let partition = folder
@@ -23,7 +18,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .nth(1)
         .filter(|value| !value.is_empty())
         .ok_or("expected a partition-qualified folder")?;
-    let session = ReadSession::open(ReadConnection::Archive {
+    let session = ReadSession::open(ArchiveFile {
         path,
         format,
         passphrase: None,

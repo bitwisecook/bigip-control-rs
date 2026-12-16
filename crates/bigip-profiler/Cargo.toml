@@ -13,13 +13,13 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
-bigip-model = { path = "../bigip-model" }
-hex = "0.4"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-sha2 = "0.11"
+bigip-model.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 tcl-compiler = { git = "https://github.com/bitwisecook/tcl-lsp", rev = "6bf8b9079231beea1c0cc0eca2de1bcfe1e994dd" }
-thiserror = "2"
+thiserror.workspace = true
 
 [lints]
 workspace = true

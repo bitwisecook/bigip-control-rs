@@ -1,7 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Plans run step by step on a simulated device and end as the draft says.
+//! Runs each plan on a model of the device, and compares the result with the
+//! draft.
 
 mod device;
 
@@ -29,7 +30,6 @@ fn view(inputs: Vec<Input>) -> View {
     View::build("lab", &ltm::schema(), Coverage::Everything, inputs).unwrap()
 }
 
-/// One virtual, two pools with a member each, and two nodes.
 fn checkout() -> View {
     let pool = |name: &str, member: &str| {
         Input::new(POOL, name)
@@ -52,7 +52,8 @@ fn find(view: &View, kind: &str, name: &str) -> Handle {
     view.get(&ObjectRef::new(kind, name)).unwrap().into()
 }
 
-/// The plan as short lines, once it has been run on the simulated device.
+/// Runs the plan on the model of the device, and returns its steps as short
+/// lines.
 fn lines(draft: &Draft, rules: &Rules<'_>) -> Vec<String> {
     let plan = plan(draft, rules).unwrap();
     verify(draft, &plan).unwrap();
@@ -166,14 +167,14 @@ fn a_swap_needs_a_temporary_name() {
 fn two_objects_cannot_share_an_address_even_briefly() {
     let view = checkout();
     let server = find(&view, VIRTUAL, "/A/checkout");
-    // A copy would listen where the original still does.
+    // A copy has the same address as the original, and BIG-IP refuses that.
     let mut draft = view.draft();
     draft.rename(&server, "/A/shop").unwrap();
     assert!(matches!(
         plan(&draft, &COPY),
         Err(Blocked::CannotCoexist(_))
     ));
-    // A new virtual waits until the old one has gone.
+    // A new virtual must wait for the address of the old one.
     let mut draft = view.draft();
     let new = draft.add(VIRTUAL, "/A/a-new-one").unwrap();
     let end = view.get(&ObjectRef::new(VIRTUAL, "/A/checkout")).unwrap();
@@ -206,7 +207,7 @@ fn a_replaced_object_is_changed_in_place() {
             "delete ltm pool /A/blue members /A/web1:80",
         ]
     );
-    // An address is fixed, and replacing the node would interrupt its users.
+    // An address is fixed, and a new node in its place interrupts the users.
     let mut draft = view.draft();
     let node = find(&view, NODE, "/A/web1");
     let address: bigip_object::Address = "10.0.1.9".parse().unwrap();
@@ -236,7 +237,7 @@ fn an_old_name_in_text_stops_a_rename() {
         }
         other => panic!("{other:?}"),
     };
-    // BIG-IP neither moves nor deletes a pool that an iRule names.
+    // BIG-IP refuses to move or delete a pool that an iRule names.
     let mut draft = view.draft();
     let blue = find(&view, POOL, "/A/blue");
     draft.rename(blue, "/A/azure").unwrap();
@@ -245,7 +246,7 @@ fn an_old_name_in_text_stops_a_rename() {
     draft.reviewed(find(&view, RULE, "/A/route")).unwrap();
     let plan = plan(&draft, &COPY).unwrap();
     assert_eq!(plan.review[0].new.to_string(), "ltm pool /A/azure");
-    // Its own move updates a policy. After a copy, the policy would stay behind.
+    // A move updates a policy. After a copy, the policy still has the old name.
     let mut draft = view.draft();
     let green = find(&view, POOL, "/A/green");
     draft.rename(green, "/A/olive").unwrap();
@@ -297,7 +298,7 @@ fn code_goes_before_what_it_names() {
             "delete ltm pool /A/blue",
         ]
     );
-    // BIG-IP stops following short names once the code is no longer in use.
+    // BIG-IP resolves short names only in code that is in use.
     let mut draft = view.draft();
     draft
         .rename(find(&view, POOL, "/A/blue"), "/A/azure")
@@ -315,9 +316,7 @@ fn a_draft_that_is_not_valid_has_no_plan() {
     assert!(matches!(plan(&draft, &COPY), Err(Blocked::Refused(_))));
 }
 
-// Random drafts
-
-/// A small repeatable source of numbers.
+/// A fixed seed makes each failure repeatable.
 struct Random(u64);
 
 impl Random {
@@ -337,8 +336,8 @@ const NAMES: [&str; 5] = ["/A/a", "/A/b", "/A/c", "/A/d", "/A/e"];
 const LINKS: [&str; 3] = ["f0", "f1", "list"];
 const RULES: [&str; 2] = ["/A/r1", "/A/r2"];
 
-/// Pools, virtuals and nodes that can all link to each other, which is more
-/// than BIG-IP allows, and iRules that name pools.
+/// All kinds can link to each other, which BIG-IP does not let them do. This
+/// makes more loops.
 fn tangled(unique: bool) -> Schema {
     let outside: Vec<_> = [POOL, VIRTUAL, NODE].map(Kind::new).into();
     let mut all = outside.clone();
@@ -400,7 +399,8 @@ fn random_view(random: &mut Random, schema: &Schema) -> View {
         }
         for field in LINKS {
             if random.below(4) == 0 {
-                // Kinds are told apart by name, so link by the first match.
+                // The kind of a target comes from its name, so the first match
+                // is sufficient.
                 let (_, target) = names[random.below(names.len())];
                 input = if field == "list" {
                     let (_, other) = names[random.below(names.len())];
@@ -450,7 +450,8 @@ fn random_draft(random: &mut Random, view: &View) -> Draft {
         let Some(object) = random.pick(&objects).cloned() else {
             break;
         };
-        // Some edits are refused, such as a link to the wrong kind. That is fine.
+        // The draft refuses some edits, such as a link to the wrong kind. The
+        // test ignores that.
         match random.below(12) {
             0..=2 => drop(draft.rename(&object, NAMES[random.below(5)])),
             3 => {
@@ -518,7 +519,6 @@ fn random_draft(random: &mut Random, view: &View) -> Draft {
     draft
 }
 
-/// Exchange two names or two addresses.
 fn swap(draft: &mut Draft, one: &Handle, two: &Handle, names: bool) {
     let name = |object| Some(draft.entry(object).unwrap().name()?.into_owned());
     let address = |object| draft.entry(object).unwrap().value("address").cloned();
@@ -536,7 +536,7 @@ fn swap(draft: &mut Draft, one: &Handle, two: &Handle, names: bool) {
     }
 }
 
-/// Set `BIGIP_ORDER_RUNS` for a longer run.
+/// `BIGIP_ORDER_RUNS` sets the number of runs.
 #[test]
 fn random_drafts_end_as_they_say() {
     let runs = std::env::var("BIGIP_ORDER_RUNS");
@@ -585,7 +585,8 @@ fn random_drafts_end_as_they_say() {
         *seen.entry(result).or_default() += 1;
     }
     println!("{runs} random drafts: {seen:#?}");
-    // Make sure that the test still reaches every case.
+    // Without this, a change to the random data can skip a case and no test
+    // fails.
     for case in [
         "ran",
         "refused by the check",

@@ -2,24 +2,32 @@
 
 import { ManagementClient } from "./management.mjs";
 
+export { Declaration, SecretError, SecretMap, SecretToken } from "./management.mjs";
+
 const driverCapabilities = Object.freeze({
   archive: "read-only",
   rest: "native-host-required",
   tmsh: "native-host-required",
 });
 
-/** Rejection from the browser's offline binding. */
+/** The WebAssembly module rejected an operation. */
 export class BrowserBindingError extends Error {
-  /** @param {string} code Protocol error code. @param {string} message Diagnostic. */
-  constructor(code, message) {
+  /**
+   * @param {string} code Protocol error code.
+   * @param {string} message Reason for the rejection.
+   * @param {import("./management.mjs").DeclarationFailure|null} [detail] Fields of the error of a declaration.
+   */
+  constructor(code, message, detail = null) {
     super(message);
     this.code = code;
+    this.detail = detail;
   }
 }
 
 /**
- * Bind a client to the invoke export of an initialised WebAssembly module.
- * @param {function(string): string} invoke Generated wasm-bindgen export.
+ * Create a client for an initialised WebAssembly module. It has only offline
+ * operations: REST and tmsh connections are possible only from a native host.
+ * @param {function(string): string} invoke The `invoke` export of the module.
  */
 export function createBrowserClient(invoke) {
   const client = new ManagementClient((operation, input) => {
@@ -29,7 +37,7 @@ export function createBrowserClient(invoke) {
       throw new Error("Invalid BIG-IP response envelope");
     }
     if (Object.hasOwn(response, "error")) {
-      throw new BrowserBindingError(response.error.code, response.error.message);
+      throw new BrowserBindingError(response.error.code, response.error.message, response.error.detail);
     }
     return response.result;
   });
@@ -40,10 +48,13 @@ export function createBrowserClient(invoke) {
     endpoints: client.endpoints.bind(client),
     monitorPolicy: client.monitorPolicy.bind(client),
     planRelease: client.planRelease.bind(client),
+    planDeclared: client.planDeclared.bind(client),
+    compareDeclared: client.compareDeclared.bind(client),
+    secretMap: client.secretMap.bind(client),
     parseRuleTiming: client.parseRuleTiming.bind(client),
     replay: client.replay.bind(client),
     disassemble: client.disassemble.bind(client),
-    archive(reader, { authority = "snapshot" } = {}) {
+    archive(reader, { authority = "default" } = {}) {
       const archive = new ManagementClient((operation, input) => {
         if (operation === "managed_observe") {
           const { id, fields } = input;

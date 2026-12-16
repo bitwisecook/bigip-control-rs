@@ -3,18 +3,17 @@
 
 [package]
 name = "bigip-control-bridge"
-version = "0.1.0"
-edition = "2024"
-rust-version = "1.100.1"
+publish.workspace = true
 description = "Process bridge for the BIG-IP management binding protocol"
-license = "MIT"
-publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
 
 [dependencies]
-bigip-control-protocol = { path = "../protocol", features = ["ssh"] }
+bigip-control-protocol = { workspace = true, features = ["ssh"] }
 
-[lints.rust]
-unsafe_code = "forbid"
-
-[lints.clippy]
-pedantic = "warn"
+[lints]
+workspace = true

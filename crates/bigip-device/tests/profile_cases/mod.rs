@@ -12,11 +12,9 @@ use serde_json::Value;
 use super::{Script, Step, answered};
 
 const API_CAPTURE: &str = include_str!("../../../../fixtures/rest-stats.jsonl");
-const REPLAY_CAPTURE: &str = include_str!(
-    "../../../../fixtures/profiler/PERF-3-vm-profile-20261208T103406Z.p1_sw.first.records.txt"
-);
-const RULE: &str = "/Common/__tcl_lsp_probe_fu21_api_rule";
-const STATS: &str = "/mgmt/tm/ltm/rule/~Common~__tcl_lsp_probe_fu21_api_rule/stats";
+const REPLAY_CAPTURE: &str = include_str!("../../../../fixtures/profiler/rule-trace.txt");
+const RULE: &str = "/Common/checkout_rule";
+const STATS: &str = "/mgmt/tm/ltm/rule/~Common~checkout_rule/stats";
 const CONNECTIONS: &str = "/mgmt/tm/sys/connection?options=cs-server-port,19960,all-properties";
 
 fn evidence(kind: &str, index: usize) -> Value {
@@ -188,8 +186,8 @@ fn managed_connection_preserves_ipv6_route_domain_and_missing_origin() {
 #[test]
 fn replay_counts_completed_scoped_frames_in_either_delivery_order() {
     let scope = ReplayScope {
-        virtual_path: "/Common/__tcl_lsp_probe_fu21_p3_vs",
-        rule: "/Common/__tcl_lsp_probe_fu21_p3_p1_sw",
+        virtual_path: "/Common/trace_vs",
+        rule: "/Common/trace_rule",
         event: "HTTP_REQUEST",
     };
     let result = replay(REPLAY_CAPTURE, &scope, RecordOrder::OldestFirst);
@@ -255,14 +253,12 @@ fn matched_bytecode_recovers_both_branch_arms_and_the_fused_loop_jump() {
     use bigip_profiler::attribute;
 
     let scope = ReplayScope {
-        virtual_path: "/Common/__tcl_lsp_probe_fu21_s1_vs_b",
-        rule: "/Common/__tcl_lsp_probe_fu21_s1_branch",
+        virtual_path: "/Common/checkout_vs",
+        rule: "/Common/checkout_branch",
         event: "HTTP_REQUEST",
     };
     let capture = include_str!("../../../../fixtures/profiler/branch-trace.txt");
-    let bytecode = include_str!(
-        "../../../../fixtures/profiler/SRC-1-costs-20261209T080316Z.branch-rule.jsonl"
-    );
+    let bytecode = include_str!("../../../../fixtures/profiler/branch-rule.jsonl");
     let trace = replay(capture, &scope, RecordOrder::OldestFirst);
     assert_eq!(trace.incomplete_events, 0);
     let attribution = serde_json::to_value(attribute(&trace, bytecode).unwrap()).unwrap();
@@ -296,9 +292,7 @@ fn matched_bytecode_recovers_both_branch_arms_and_the_fused_loop_jump() {
 fn disassembly_links_identical_opcodes_to_distinct_command_ranges() {
     use bigip_profiler::disassemble;
 
-    let bytecode = include_str!(
-        "../../../../fixtures/profiler/SRC-1-costs-20261209T080316Z.branch-rule.jsonl"
-    );
+    let bytecode = include_str!("../../../../fixtures/profiler/branch-rule.jsonl");
     let data = serde_json::to_value(disassemble(bytecode).unwrap()).unwrap();
     let listing = data["instructions"].as_array().unwrap();
     let instruction = |pc| listing.iter().find(|row| row["pc"] == pc).unwrap();

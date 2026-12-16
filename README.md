@@ -1,66 +1,88 @@
 # BIG-IP control libraries
 
-`bigip-control` is a Rust library for reading BIG-IP devices and planning
-changes to them. It provides the native iControl REST transport and v21 route
-catalogue, managed reads, tmsh adapters, connection statistics, profiling,
-linked objects and drafts, estate transactions and application rollout planning.
-The `ssh` feature adds the native SSH and SFTP carrier.
+`bigip-control` is a Rust library that reads BIG-IP devices and plans changes to
+them. It supplies:
+
+- an iControl REST transport with a catalogue of the v21 routes
+- managed reads through iControl REST, tmsh, and SCF, UCS or QKView archives
+- linked objects and drafts
+- statistics for rules and connections, and profile analysis
+- estate transactions and release plans for applications
+- plans and checks for applications of the BIG-IP 21.1 Declarative API
+
+The `ssh` feature adds an SSH and SFTP carrier.
 
 | Folder | Contents |
 | --- | --- |
-| [`crates`](crates) | Rust packages. Import `bigip-control`, or one of the [smaller packages](docs/design/workspace.md#target-directories-and-dependency-direction) that it re-exports. |
-| [`bindings`](bindings/README.md) | Wrappers for C, C++, Go, Java, JavaScript, TypeScript, Python, Ruby, Tcl and WebAssembly. Each has its own source, tests, examples and manual. |
+| [`crates`](crates) | Rust packages. Import `bigip-control`, or one of the [smaller packages](docs/design/workspace.md#directories-and-dependency-direction) that it exports. |
+| [`bindings`](bindings/README.md) | Wrappers for C, C++, Go, Java, JavaScript, TypeScript, Python, Ruby, Tcl and WebAssembly. Each wrapper has its own source, tests, examples and manual. |
 | [`catalogue`](catalogue/README.md) | Endpoint and field data that generates code and manuals |
-| [`fixtures`](fixtures/README.md) | Test data used by every language |
+| [`fixtures`](fixtures/README.md) | Test data that every language uses |
 | [`docs`](docs/guides/README.md) | Guides and [design](docs/design/workspace.md) |
-| [`tools`](tools) | Packaging and manual builders |
+| [`tools`](tools) | Programs that build the packages and the manuals |
 
-The object model, the configuration parser and the UCS, SCF and QKView reader
-come from [bigip-conf-tree-rs](https://github.com/bitwisecook/bigip-conf-tree-rs).
-Run `bash tools/sync-bigip-conf-tree-rs.sh` to prepare its pinned sibling
-checkout. [tcl-lsp](https://github.com/bitwisecook/tcl-lsp) provides the
-compiler used by the profiler and the Tcl primitives used by the parser.
+The object model, the configuration parser and the archive reader come from
+[bigip-conf-tree-rs](https://github.com/bitwisecook/bigip-conf-tree-rs). To get
+the correct revision beside this repository, run
+`bash tools/sync-bigip-conf-tree-rs.sh`. The
+[tcl-lsp](https://github.com/bitwisecook/tcl-lsp) repository supplies the compiler
+for the profiler and the Tcl functions for the parser.
 
-Run `cargo test --workspace --all-features --locked` for offline tests.
-The native REST transport blocks live configuration writes.
-
-The [proposed workspace design](docs/design/workspace.md) covers the
-multi-module application schema, naming and adoption of existing objects,
-estate and release planning, driver and transport boundaries, and the contracts
-for external hosts, queues, stores and workers.
-Start with the [public API proposal](docs/design/api/README.md) for standalone
-[appliance access](docs/design/api/adapter.md), [intent and planning](docs/design/api/intent.md),
-[independent configuration audits](docs/design/api/audit.md), [execution hosts](docs/design/api/runtime.md)
-and [secrets and telemetry](docs/design/api/operations.md).
+**By default, the library only reads. The REST transport blocks every write, and
+a read session has no function that changes a device. In Rust, a
+[REST client can permit changes](docs/guides/rest-protocol.md#permit-changes).**
 
 ## Read configuration with tmsh
 
-`managed::TmshDriver` reads virtual servers, pools, iRules, and TCP monitors.
-Open a `managed::ReadSession` with `ReadConnection::Ssh` and the `ssh` feature, or
-use `ReadConnection::Rest { tmsh: true, .. }` to run the same reads through
-the iControl REST driver over HTTPS.
+`managed::TmshDriver` gives typed reads of virtual servers, pools, iRules and TCP
+monitors. In Rust, `ReadSession::tmsh` also reads any other tmsh component, and a
+`Writer` sends changes.
+[Use any tmsh component](docs/guides/managed-appliance.md#use-any-tmsh-component)
 
-The `tmsh_topology` example takes `BIGIP_HOST`, `BIGIP_USERNAME`, and
-`BIGIP_PASSWORD` for either transport. For SSH, also set `BIGIP_KNOWN_HOSTS`
-to your known-hosts file. For iControl REST, use an account authorised for
-`/mgmt/tm/util/bash`.
+- For SSH, build with the `ssh` feature and open a `managed::ReadSession` with
+  an `SshConnection`.
+- For HTTPS, use a `RestConnection` with `tmsh: true`. The iControl REST driver
+  then runs the same reads.
+
+The `tmsh_topology` example reads `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD` from the environment.
+
+- For SSH, also set `BIGIP_KNOWN_HOSTS` to the path of your known-hosts file.
+- For iControl REST, use an account that can use `/mgmt/tm/util/bash`.
 
 ```sh
 BIGIP_TMSH_TRANSPORT=ssh cargo run -p bigip-control --features ssh --example tmsh_topology -- /Common/checkout
 BIGIP_TMSH_TRANSPORT=rest cargo run -p bigip-control --example tmsh_topology -- /Common/checkout
 ```
 
-The libraries in this repository use the [MIT licence](LICENSE). The
-pinned Tcl dependencies are distributed under their own licences.
-See the [tcl-lsp licence](https://github.com/bitwisecook/tcl-lsp/blob/6bf8b9079231beea1c0cc0eca2de1bcfe1e994dd/LICENSE)
-for its AGPL-3.0-or-later terms.
-
 ## Get the language wrappers
 
-Run `make tools` to discover available builders, `make bundle` to build the
-supported packages on your laptop, or `make bundle-all` to require every
-package. Run `make docs` to render the manuals locally.
+| Command | Result |
+| --- | --- |
+| `make tools` | Shows which builders are available on your computer |
+| `make bundle` | Builds the packages that your computer supports |
+| `make bundle-all` | Builds every package, and stops if a builder is missing |
+| `make docs` | Renders the manuals |
 
 [Build and install packages](docs/build-wrappers.md) ·
 [Language wrappers and manuals](bindings/README.md) ·
-[GitHub Actions downloads](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
+[Package downloads](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
+
+## Design
+
+The [design](docs/design/workspace.md) shows how the packages, drivers,
+transports, planners and hosts connect. Start with these pages:
+
+- [Public API](docs/design/api/README.md): the interfaces and their records
+- [Appliance adaptor](docs/design/api/adapter.md): access to one device
+- [Intent and planning](docs/design/api/intent.md): from a source of truth to a plan
+- [Independent audits](docs/design/api/audit.md): how to compare a device with its expected configuration
+- [Execution hosts](docs/design/api/runtime.md): how to run the work in your own system
+- [Secrets and telemetry](docs/design/api/operations.md): how to supply credentials and get events
+
+## Licence
+
+The libraries in this repository use the [MIT licence](LICENSE). The Tcl
+dependencies have their own licences. Refer to the
+[tcl-lsp licence](https://github.com/bitwisecook/tcl-lsp/blob/6bf8b9079231beea1c0cc0eca2de1bcfe1e994dd/LICENSE)
+for its AGPL-3.0-or-later terms.

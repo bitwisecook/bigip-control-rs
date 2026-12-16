@@ -6,7 +6,10 @@
 #include "text.h"
 
 static inline jlongArray counter_array(JNIEnv *env, const bigip_optional_counter *counters, size_t count) {
-    /* A presence mask followed by the unsigned counter bits. */
+    /*
+     * The first element is a bit mask of the counters that are present. NativeStats.counter
+     * reads this layout.
+     */
     jlong values[11] = {0};
     for (size_t i = 0; i < count; ++i) {
         if (!counters[i].present) continue;

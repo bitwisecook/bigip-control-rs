@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check connected timing through a read-only loopback HTTPS fixture."""
+"""A timing sample fails if the device changes during the read or denies it."""
 
 import argparse
 from functools import partial

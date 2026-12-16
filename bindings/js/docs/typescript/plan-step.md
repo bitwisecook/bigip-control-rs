@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-One planned estate change and the identities that must be ready first.
+One planned change and the objects that must be ready first.
 
 ```ts
 export interface PlanStep {
@@ -32,7 +32,7 @@ activation: boolean;
 
 ## Usage
 
-Check the other object identities in `requires` before an activation step.
+Before an activation step, make sure that all the objects in `requires` are ready.
 
 ## Related reference
 

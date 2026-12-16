@@ -3,7 +3,7 @@
 require "ipaddr"
 
 module BigIP
-  # A fully qualified administrative folder, including its partition.
+  # A qualified folder path that includes the partition.
   class Folder
     attr_reader :partition, :segments
 
@@ -19,7 +19,7 @@ module BigIP
       freeze
     end
 
-    # The containing folder, or nil at the partition root.
+    # The parent folder, or nil for the root folder of the partition.
     def parent
       return if segments.empty?
 
@@ -31,7 +31,7 @@ module BigIP
     end
   end
 
-  # A qualified BIG-IP object name and its containing folder.
+  # The qualified path of an object.
   class ObjectPath
     attr_reader :folder, :name
 
@@ -55,16 +55,16 @@ module BigIP
     end
   end
 
-  # A pool's inherited, disabled, all-of or quorum monitor selection.
+  # How a pool selects its monitors.
   class MonitorPolicy
     # One of :inherit, :disabled, :all_of or :at_least.
     attr_reader :mode
-    # An integer for quorum policies, or nil.
+    # The number of monitors that must succeed for :at_least, or nil.
     attr_reader :minimum
-    # The monitored ObjectPath values in expression order.
+    # The monitors as ObjectPath values, in the order of the expression.
     attr_reader :monitors
 
-    # Decode the shared monitor policy projection.
+    # Builds the value from the hash of a bridge result.
     def self.from_projection(fields)
       monitors = fields.fetch("monitors", []).map { |path| ObjectPath.new(path) }
       new(mode: fields.fetch("mode").to_sym, minimum: fields["minimum"], monitors: monitors)
@@ -78,7 +78,7 @@ module BigIP
     end
   end
 
-  # A host or IP address, with its independent BIG-IP scope and service.
+  # An IP address or a hostname, with an optional folder, route domain and port.
   class Endpoint
     attr_reader :port, :port_spelling, :route_domain, :folder, :ip, :hostname
 
@@ -97,7 +97,7 @@ module BigIP
       freeze
     end
 
-    # The IPAddr or hostname string, whichever names this endpoint.
+    # The IPAddr, or the hostname if the address is not an IP address.
     def address
       ip || hostname
     end
@@ -106,7 +106,7 @@ module BigIP
       folder&.partition
     end
 
-    # The original BIG-IP spelling, including any wildcard.
+    # The original text of the endpoint.
     def to_s
       @source
     end

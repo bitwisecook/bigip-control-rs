@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-/** A field the selected driver could not qualify. */
+/** The driver cannot establish a field. `state` is the state of the observation. */
 export class ProjectionError extends Error {
   constructor(id, property, state) {
     super(`${id.name}: cannot establish ${property} (${state})`);
@@ -10,7 +10,7 @@ export class ProjectionError extends Error {
   }
 }
 
-/** An administrative folder including its partition. */
+/** Absolute folder path. `segments` does not include the partition. */
 export class Folder {
   constructor(path) {
     this.path = path;
@@ -20,7 +20,7 @@ export class Folder {
     Object.freeze(this);
   }
 
-  /** Return the enclosing folder, or null at the partition root. */
+  /** Parent folder, or null at the partition root. */
   get parent() {
     return this.segments.length ? new Folder(this.path.slice(0, this.path.lastIndexOf("/"))) : null;
   }
@@ -36,7 +36,7 @@ function pathParts(path, minimum) {
   return parts;
 }
 
-/** A qualified object path independent of the appliance carrier. */
+/** Qualified object path. It is the same for each driver. */
 export class ObjectPath {
   constructor(path) {
     this.path = path;
@@ -47,7 +47,7 @@ export class ObjectPath {
 
   get partition() { return this.folder.partition; }
 
-  /** Resolve a relative reference within the containing folder. */
+  /** Resolve a reference. A relative reference starts at the folder of this object. */
   resolve(reference) {
     if (reference instanceof ObjectPath) return reference;
     return new ObjectPath(reference.startsWith("/") ? reference : `${this.folder}/${reference}`);
@@ -56,7 +56,7 @@ export class ObjectPath {
   toString() { return this.path; }
 }
 
-/** Parsed BIG-IP endpoint. Missing ports and route domains are null. */
+/** Parsed BIG-IP endpoint. An absent port or route domain is null, and an explicit zero stays zero. */
 export class Endpoint {
   constructor(source, fields) {
     this.source = source;
@@ -77,7 +77,7 @@ export class Endpoint {
   toJSON() { return this.source; }
 }
 
-/** Read-only saved configuration in SCF, UCS or QKView format. */
+/** Read-only driver for a saved SCF, UCS or QKView file. The passphrase decrypts a UCS. */
 export class ArchiveDriver {
   constructor(path, { format = "scf", passphrase } = {}) {
     this.configuration = Object.freeze({
@@ -86,35 +86,68 @@ export class ArchiveDriver {
   }
 }
 
-/** Direct iControl REST connection settings. */
+/**
+ * iControl REST connection settings. The defaults are port 443, TLS verification and a timeout of 30 seconds.
+ * `secrets` is the resolver for `Adaptor.writeSecret`.
+ */
 export class RestDriver {
-  constructor({ host, username, password, port, verifyTLS = true, timeoutSeconds }) {
+  #secrets;
+
+  constructor({ host, username, password, port, verifyTLS = true, timeoutSeconds, secrets = null }) {
     this.configuration = Object.freeze({
       kind: "rest", host, username, password, port, verify_tls: verifyTLS, timeout_seconds: timeoutSeconds,
     });
-  }
-}
-
-/** A read-only tmsh carrier via SSH or the native REST utility. */
-export class TmshDriver {
-  static overSSH({ host, username, password, port, knownHosts }) {
-    return new TmshDriver({ kind: "ssh", host, username, password, port, known_hosts: knownHosts });
+    this.#secrets = secrets;
   }
 
   /**
-   * Use a REST connection for managed read-only tmsh commands.
+   * Resolver that gets the value of a token. `console.log` does not show it.
+   * @type {SecretSource|null}
+   */
+  get secrets() { return this.#secrets; }
+}
+
+/** tmsh driver over SSH or over the iControl REST utility. Only SSH can write a secret. */
+export class TmshDriver {
+  #secrets;
+
+  static overSSH({ host, username, password, port, knownHosts, secrets }) {
+    return new TmshDriver({ kind: "ssh", host, username, password, port, known_hosts: knownHosts }, secrets);
+  }
+
+  /**
+   * Send the managed read-only tmsh commands over HTTPS.
    * @param {RestDriver} driver HTTPS connection settings.
    * @returns {TmshDriver}
    */
   static overREST(driver) {
     if (!(driver instanceof RestDriver)) throw new TypeError("expected a direct REST driver");
-    return new TmshDriver({ ...driver.configuration, tmsh: true });
+    return new TmshDriver({ ...driver.configuration, tmsh: true }, driver.secrets);
   }
 
-  constructor(configuration) { this.configuration = Object.freeze(configuration); }
+  constructor(configuration, secrets = null) {
+    this.configuration = Object.freeze(configuration);
+    this.#secrets = secrets;
+  }
+
+  /**
+   * Resolver that gets the value of a token. `console.log` does not show it.
+   * @type {SecretSource|null}
+   */
+  get secrets() { return this.#secrets; }
 }
 
-/** A source and target reference in the managed object graph. */
+/** Apply a function to the result of a read. A driver of the user gives a Promise of the result. */
+function then(result, change) {
+  return result instanceof Promise ? result.then(change) : change(result);
+}
+
+/** Direct iControl REST, through the library or through a driver of the user. */
+function isDirectREST(driver) {
+  return driver instanceof RestDriver || typeof driver._invoke === "function";
+}
+
+/** Link from one managed object to another. `property` names the field that holds the link. */
 export class ObjectLink {
   constructor(parent, property, target) {
     this.parent = parent;
@@ -124,7 +157,11 @@ export class ObjectLink {
   }
 }
 
-/** An object identity bound to a read adaptor. */
+/**
+ * Object identity bound to one adaptor. Each access to a configured field, such as `Pool.members`, is a new read.
+ *
+ * With a `CustomRestDriver`, each read gives a Promise of its result. Thus use `await pool.members`.
+ */
 export class ManagedObject {
   constructor(adaptor, path, kind) {
     this.adaptor = adaptor;
@@ -137,19 +174,20 @@ export class ManagedObject {
   get folder() { return this.path.folder; }
   get partition() { return this.path.partition; }
 
-  /** Read selected fields with their observed revision and availability. */
+  /** Read fields in one observation, which gives their state and revision. */
   observe(...fields) { return this.adaptor.observe(this.id, fields); }
 
   _property(property) {
-    const { observation } = this.observe(property);
-    if (observation.state !== "present" || !Object.hasOwn(observation.value, property)) {
-      throw new ProjectionError(this.id, property, observation.state);
-    }
-    return observation.value[property];
+    return then(this.observe(property), ({ observation }) => {
+      if (observation.state !== "present" || !Object.hasOwn(observation.value, property)) {
+        throw new ProjectionError(this.id, property, observation.state);
+      }
+      return observation.value[property];
+    });
   }
 }
 
-/** Listener and linked objects from one managed read of a virtual server. */
+/** Listener and linked objects of a virtual server from one observation. */
 export class VirtualReadback {
   constructor(revision, destination, pool, rules) {
     /**
@@ -176,35 +214,37 @@ export class VirtualReadback {
   }
 }
 
-/** A virtual server and its outgoing pool and iRule references. */
+/** LTM virtual server with links to its pool and iRules. */
 export class VirtualServer extends ManagedObject {
-  get destination() { return this.adaptor.client.endpoint(this._property("destination")); }
+  get destination() {
+    return then(this._property("destination"), destination => this.adaptor.client.endpoint(destination));
+  }
 
   get pool() {
-    return this._poolReference(this._property("pool"));
+    return then(this._property("pool"), reference => this._poolReference(reference));
   }
 
   get poolLink() {
-    const pool = this.pool;
-    return pool === null ? null : new ObjectLink(this, "pool", pool);
+    return then(this.pool, pool => pool === null ? null : new ObjectLink(this, "pool", pool));
   }
 
-  get rules() { return this._ruleReferences(this._property("rule_paths")); }
+  get rules() { return then(this._property("rule_paths"), paths => this._ruleReferences(paths)); }
 
   /**
-   * Read the listener, optional pool and ordered iRules with one revision.
+   * Read the listener, optional pool and ordered iRules in one observation, so that they share a revision.
    * @returns {VirtualReadback}
-   * @throws {ProjectionError} If the driver cannot establish all fields.
+   * @throws {ProjectionError} If the driver cannot establish all the fields.
    */
   readConfiguration() {
-    const { observation: { state, revision, value } } = this.observe("destination", "pool", "rule_paths");
-    if (state !== "present" || !revision || typeof value?.destination !== "string"
-        || !(value.pool === null || typeof value.pool === "string")
-        || !Array.isArray(value.rule_paths) || !value.rule_paths.every(path => typeof path === "string")) {
-      throw new ProjectionError(this.id, "configuration", state);
-    }
-    return new VirtualReadback(revision, this.adaptor.client.endpoint(value.destination),
-      this._poolReference(value.pool), this._ruleReferences(value.rule_paths));
+    return then(this.observe("destination", "pool", "rule_paths"), ({ observation: { state, revision, value } }) => {
+      if (state !== "present" || !revision || typeof value?.destination !== "string"
+          || !(value.pool === null || typeof value.pool === "string")
+          || !Array.isArray(value.rule_paths) || !value.rule_paths.every(path => typeof path === "string")) {
+        throw new ProjectionError(this.id, "configuration", state);
+      }
+      return new VirtualReadback(revision, this.adaptor.client.endpoint(value.destination),
+        this._poolReference(value.pool), this._ruleReferences(value.rule_paths));
+    });
   }
 
   _poolReference(reference) {
@@ -214,7 +254,7 @@ export class VirtualServer extends ManagedObject {
   _ruleReferences(paths) { return paths.map(path => this.adaptor.rule(this.path.resolve(path))); }
 }
 
-/** A configured pool member, including unresolved names. */
+/** Configured pool member. `endpoint` is null when the address is unresolved. */
 export class PoolMember {
   constructor(pool, name, endpoint) {
     this.parent = pool;
@@ -230,7 +270,7 @@ export class PoolMember {
 export class PoolReadback {
   constructor(revision, members, policy) {
     /**
-     * Revision established by the read.
+     * Revision of the observation.
      * @type {string}
      * @readonly
      */
@@ -242,7 +282,7 @@ export class PoolReadback {
      */
     this.members = Object.freeze(members);
     /**
-     * Configured policy.
+     * Configured monitor policy.
      * @type {{mode: string, minimum: number|null, monitors: ObjectPath[]}}
      * @readonly
      */
@@ -258,59 +298,75 @@ function poolMembers(pool, rows) {
   return rows.map(({ name, endpoint }) => new PoolMember(pool, name, endpoint === null ? null : endpoints[index++]));
 }
 
-/** An LTM pool with named members and its associated monitors. */
+/** LTM pool with named members and links to its monitors. */
 export class Pool extends ManagedObject {
   /**
-   * Configured members, with a null endpoint when the address is unresolved.
+   * Configured members. `endpoint` is null when the address is unresolved.
    * @type {PoolMember[]}
-   * @throws {BindingError} If the driver cannot verify the collection pages.
+   * @throws {BindingError} If the driver cannot make sure that the collection is complete.
    */
-  get members() { return poolMembers(this, this._property("member_endpoints")); }
+  get members() { return then(this._property("member_endpoints"), rows => poolMembers(this, rows)); }
 
   /**
-   * Read members and monitor policy together. REST rechecks the policy and
-   * pool generation around the paged members read.
+   * Read members and monitor policy in one observation. REST reads the members
+   * in pages, so the driver reads the pool generation and policy again after the
+   * last page. If one of them changed, the read fails.
    * @returns {PoolReadback}
-   * @throws {ProjectionError} If either field cannot be established.
+   * @throws {ProjectionError} If the driver cannot establish the two fields.
    */
   readConfiguration() {
-    const { observation: { state, revision, value } } = this.observe("member_endpoints", "monitor_policy");
-    if (state !== "present" || !revision || !Array.isArray(value?.member_endpoints) || value.monitor_policy == null) {
-      throw new ProjectionError(this.id, "configuration", state);
-    }
-    return new PoolReadback(revision, poolMembers(this, value.member_endpoints), monitorPolicy(value.monitor_policy));
+    return then(this.observe("member_endpoints", "monitor_policy"), ({ observation: { state, revision, value } }) => {
+      if (state !== "present" || !revision || !Array.isArray(value?.member_endpoints) || value.monitor_policy == null) {
+        throw new ProjectionError(this.id, "configuration", state);
+      }
+      return new PoolReadback(revision, poolMembers(this, value.member_endpoints), monitorPolicy(value.monitor_policy));
+    });
   }
 
-  /** Read endpoint-shaped member names as written in the configuration. */
-  get configuredEndpoints() { return this.adaptor.client.endpoints(this._property("members")); }
+  /** Endpoints parsed from the member names in the configuration. */
+  get configuredEndpoints() {
+    return then(this._property("members"), members => this.adaptor.client.endpoints(members));
+  }
 
-  get destinations() { return this.members.flatMap(member => member.endpoint === null ? [] : [member.endpoint]); }
-  get monitorPolicy() { return monitorPolicy(this._property("monitor_policy")); }
-  get monitors() { return this.monitorPolicy.monitors.map(path => this.adaptor.monitor(this.path.resolve(path))); }
+  get destinations() {
+    return then(this.members, members => members.flatMap(({ endpoint }) => endpoint === null ? [] : [endpoint]));
+  }
+
+  get monitorPolicy() { return then(this._property("monitor_policy"), monitorPolicy); }
+
+  get monitors() {
+    return then(this.monitorPolicy,
+      ({ monitors }) => monitors.map(path => this.adaptor.monitor(this.path.resolve(path))));
+  }
 }
 
-/** A source-bearing iRule. */
+/** LTM iRule. */
 export class Rule extends ManagedObject {
-  /** Read the configured iRule source as text. @type {string} */
+  /**
+   * Source text of the iRule.
+   * @type {string}
+   */
   get source() { return this._property("source"); }
 
   /**
-   * Read event counters and verify the appliance identity around the read.
+   * Read event counters. The driver compares the device identity before and after
+   * the read, so that all the counters come from one device.
    * @returns {TimingSample}
+   * @throws {TypeError} If the driver is not a RestDriver.
+   * @throws {BindingError} With code `wrong_device` if the device changes.
    */
   sampleTiming() {
-    const { client, driver } = this.adaptor;
-    if (!(driver instanceof RestDriver)) throw new TypeError("rule timing requires direct REST");
-    const result = client._request("profile_timing_sample", { driver: driver.configuration, rule: this.id.name });
-    return { device: result.device, timing: ruleTiming(result.timing) };
+    if (!isDirectREST(this.adaptor.driver)) throw new TypeError("rule timing requires direct REST");
+    return then(this.adaptor._request("profile_timing_sample", { rule: this.id.name }),
+      ({ device, timing }) => ({ device, timing: ruleTiming(timing) }));
   }
 }
 
-/** Configured probe timing from one monitor observation. */
+/** Interval and timeout of a monitor from one observation. */
 export class MonitorTiming {
   constructor(revision, interval, timeout) {
     /**
-     * Revision established by the read.
+     * Revision of the observation.
      * @type {string}
      * @readonly
      */
@@ -331,40 +387,587 @@ export class MonitorTiming {
   }
 }
 
-/** A TCP monitor with probe timing in seconds. */
+/** LTM TCP monitor. The interval and timeout are in seconds. */
 export class Monitor extends ManagedObject {
-  /** Read the monitor type recorded by the driver. */
+  /** Monitor type that the driver reports. */
   get type() { return this._property("type"); }
 
-  /** Read the configured probe interval in seconds. @type {number} */
+  /**
+   * Probe interval in seconds.
+   * @type {number}
+   */
   get interval() { return this._property("interval"); }
   get timeout() { return this._property("timeout"); }
 
   /**
-   * Read the interval, timeout and revision together. Durations must be
-   * representable as exact JavaScript integers.
+   * Read the interval and timeout in one observation.
    * @returns {MonitorTiming}
-   * @throws {ProjectionError} If either field cannot be established exactly.
+   * @throws {ProjectionError} If a duration is not available or is not a safe integer.
    */
   readTiming() {
-    const { observation: { state, revision, value } } = this.observe("interval", "timeout");
-    if (state !== "present" || !revision || !Number.isSafeInteger(value?.interval) || !Number.isSafeInteger(value?.timeout)) {
-      throw new ProjectionError(this.id, "timing", state);
-    }
-    return new MonitorTiming(revision, value.interval, value.timeout);
+    return then(this.observe("interval", "timeout"), ({ observation: { state, revision, value } }) => {
+      if (state !== "present" || !revision || !Number.isSafeInteger(value?.interval) || !Number.isSafeInteger(value?.timeout)) {
+        throw new ProjectionError(this.id, "timing", state);
+      }
+      return new MonitorTiming(revision, value.interval, value.timeout);
+    });
   }
 }
 
-/** A BIG-IP DNS pool with server-qualified member names. */
+/** BIG-IP DNS pool. Each member name includes its server. */
 export class DnsPool extends ManagedObject {
   get recordType() { return this._property("record_type"); }
   get memberNames() { return this._property("members"); }
 }
 
-/** A BIG-IP Wide IP with outgoing DNS pool references. */
+/** BIG-IP DNS wide IP with links to its pools. */
 export class WideIp extends ManagedObject {
   get recordType() { return this._property("record_type"); }
-  get pools() { return this._property("pools").map(path => this.adaptor.dnsPool(this.path.resolve(path))); }
+
+  get pools() {
+    return then(this._property("pools"), paths => paths.map(path => this.adaptor.dnsPool(this.path.resolve(path))));
+  }
+}
+
+function declaredPath(application) {
+  const path = new ObjectPath(String(application));
+  if (path.folder.parent !== null) throw new TypeError(`${path} is not an application path such as /Common/shop`);
+  return path;
+}
+
+/**
+ * All the objects of one application of the BIG-IP 21.1 Declarative API.
+ *
+ * A resource has a REST `kind`, such as `tm:ltm:pool`, and `properties` with the `name` of the object,
+ * without a path, and its other REST properties. A field for a secret, such as `password`, contains a token
+ * such as `{secret: "name"}` and not a value.
+ */
+export class Declaration {
+  /**
+   * @param {string|ObjectPath} application Path of the application, such as `/Common/shop`.
+   * @param {Array<{kind: string, properties: object}>} resources Objects of the application. An object can also
+   * have `fromData` and `serviceDiscovery`.
+   * @param {object} [settings] Other fields that the Declarative API accepts for an application.
+   */
+  constructor(application, resources, settings = {}) {
+    const reserved = ["name", "partition", "resources"].find(name => Object.hasOwn(settings, name));
+    if (reserved) throw new TypeError(`${reserved} is not a setting`);
+    /**
+     * @type {ObjectPath}
+     * @readonly
+     */
+    this.application = declaredPath(application);
+    /**
+     * @type {ReadonlyArray<{kind: string, properties: object}>}
+     * @readonly
+     */
+    this.resources = Object.freeze([...resources]);
+    /**
+     * @type {object}
+     * @readonly
+     */
+    this.settings = Object.freeze({ ...settings });
+    Object.freeze(this);
+  }
+
+  /** The form that the device accepts. */
+  toJSON() {
+    const { partition, name } = this.application;
+    return { ...this.settings, name, partition, resources: this.resources };
+  }
+}
+
+/**
+ * What a plan does to one object.
+ * @typedef {object} DeclaredChange
+ * @property {string} kind REST kind.
+ * @property {string} name Name of the object.
+ * @property {"add"|"update"|"remove"|"keep"} action Change of the object.
+ * @property {string[]} properties Names of the properties that an update changes.
+ */
+
+/**
+ * Difference between two declarations of one application. It does not prove that a device will accept the
+ * desired declaration. For the plan that goes back, exchange the two declarations.
+ * @typedef {object} DeclaredPlan
+ * @property {ObjectPath} application Path of the application.
+ * @property {"create"|"replace"|"delete"|"unchanged"} action Request of the plan. `unchanged` sends none.
+ * @property {DeclaredChange[]} changes The desired objects in their order, and then the objects to remove.
+ * @property {Declaration|null} previous Declaration that made the application.
+ * @property {Declaration|null} desired Declaration that the plan applies.
+ */
+
+/**
+ * Paths of the applications, and the device that reported them.
+ * @typedef {object} DeclaredApplications
+ * @property {DeviceIdentity} device Device identity.
+ * @property {ObjectPath[]} applications Paths of the applications.
+ */
+
+/**
+ * An application as the device reports it now, and not the declaration that made it. It shows a later change
+ * to an object, and can include objects that the device made.
+ * @typedef {object} ObservedApplication
+ * @property {ObjectPath} application Path of the application.
+ * @property {Array<{kind: string, path: ObjectPath, properties: object}>} resources Objects. Their properties
+ * include defaults and read-only fields.
+ * @property {object} settings Other fields that the device reports for the application.
+ * @property {boolean} incomplete True if the device could not list the objects, and the driver read only the
+ * declared objects.
+ */
+
+/**
+ * One application and the device that reported it.
+ * @typedef {object} DeclaredApplicationRead
+ * @property {DeviceIdentity} device Device identity.
+ * @property {ObservedApplication|null} application Application, or null if it does not exist.
+ */
+
+/**
+ * Difference between a declaration and what the device reports.
+ * @typedef {object} DeclaredComparison
+ * @property {Array<{kind: string, name: string}>} missing Declared objects that the device does not report.
+ * @property {Array<{kind: string, name: string}>} unexpected Reported objects that are not in the
+ * declaration. The device makes some objects itself, for example a node for a pool member.
+ * @property {Array<{kind: string, name: string, property: string,
+ * doubt: "not_reported"|"different"|"additional"|"kept"}>} unconfirmed Declared properties that the read did
+ * not confirm. The device ignores a property that it does not know, and then does not report it. `kept` means
+ * that the replacement omits the property, and the read still has the previous value.
+ * @property {boolean} incomplete True if the device could not list the objects. Then `unexpected` is empty, but
+ * other objects can exist.
+ * @property {boolean} confirmed True if the read confirmed all the declaration and the device listed no other object.
+ */
+
+/**
+ * Why a plan cannot run now.
+ * @typedef {object} DeclaredBlocker
+ * @property {"unqualified"|"exists"|"absent"|"missing_partition"|"missing_resource"|"secret"|"other_writers"} reason Reason.
+ * `unqualified` means that no test has proved a write on this device and build. `other_writers` means that the
+ * options did not have `onlyWriter`. `secret` means that an object
+ * uses a secret, and the driver cannot get its value.
+ * @property {string} message Message for a person.
+ * @property {string|null} partition Partition, for `missing_partition`.
+ * @property {{kind: string, name: string}|null} resource Object, for `missing_resource` and `secret`.
+ */
+
+/**
+ * What prevents a plan on a device.
+ * @typedef {object} DeclaredCheck
+ * @property {DeviceIdentity} device Device identity.
+ * @property {boolean} ready True if nothing prevents the plan.
+ * @property {DeclaredBlocker[]} blockers Reasons that prevent the plan.
+ * @property {DeclaredComparison|null} comparison The previous declaration and the current application, or null
+ * if one of them does not exist.
+ */
+
+/**
+ * A change that the device accepted.
+ * @typedef {object} AppliedDeclaration
+ * @property {DeviceIdentity} device Device identity.
+ * @property {ObjectPath} application Path of the application.
+ * @property {"create"|"replace"|"delete"|"unchanged"} action Request of the plan.
+ * @property {DeclaredComparison|null} comparison The desired declaration and the application after the
+ * request, or null after a deletion. Look at `unconfirmed` before you depend on a value.
+ */
+
+/**
+ * An application from a saved response, and its difference from a declaration.
+ * @typedef {object} ComparedApplication
+ * @property {ObservedApplication} application Application in the response.
+ * @property {DeclaredComparison} comparison The declaration and the application.
+ */
+
+/**
+ * `detail` of the error for a declaration or a plan that is not valid. It also has the string fields that the
+ * reason refers to, for example `kind`, `name` and `property`. It never has the value of a secret.
+ * @typedef {object} DeclarationFailure
+ * @property {"path"|"kind"|"response_kind"|"properties"|"name"|"read_only"|"partition"|"secret"|"duplicate"
+ * |"setting"|"no_declaration"|"applications"|"settings"|"no_resources"} reason Reason.
+ */
+
+/**
+ * `detail` of the error for a change that did not run, or with a result that is not known.
+ * @typedef {object} ApplyFailure
+ * @property {"blocked"|"refused"|"uncertain"|"not_sent"} outcome `refused` means that a read shows the same
+ * application. After `uncertain`, read the application before you do anything else.
+ * @property {"NotSent"|"MaybeDelivered"|"Answered"} delivery How far the request came.
+ * @property {string} [application] Path of the application. `not_sent` does not have it.
+ * @property {DeclaredBlocker[]} [blockers] Reasons that prevent the plan, for `blocked`.
+ * @property {object|null} [observed] Application after the change, for `uncertain`. It is null if the
+ * application does not exist or the read failed. Its paths are strings.
+ */
+
+/**
+ * Fields of an error from an operation on a declared application.
+ * @typedef {DeclarationFailure|ApplyFailure} DeclaredFailure
+ */
+
+function frozen(value) {
+  if (value !== null && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach(frozen);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+function declaredPlan(client, { previous = null, desired = null }) {
+  const plan = client._request("declared_plan", { previous, desired });
+  return frozen({ ...plan, application: new ObjectPath(plan.application), previous, desired });
+}
+
+function declaredComparison(comparison) {
+  if (comparison === null) return null;
+  const { missing, unexpected, unconfirmed, incomplete } = comparison;
+  const confirmed = !(incomplete || missing.length + unexpected.length + unconfirmed.length);
+  return { missing, unexpected, unconfirmed, incomplete, confirmed };
+}
+
+function appliedDeclaration({ device, application, action, comparison }) {
+  return frozen({ device, application: new ObjectPath(application), action, comparison: declaredComparison(comparison) });
+}
+
+function observedApplication(observed) {
+  if (observed === null) return null;
+  return {
+    application: new ObjectPath(observed.application),
+    resources: observed.resources.map(({ kind, path, properties }) => ({ kind, path: new ObjectPath(path), properties })),
+    settings: observed.settings,
+    incomplete: observed.incomplete,
+  };
+}
+
+/**
+ * Why a secret is not available, or why it is not on the device.
+ * @typedef {"no_resolver"|"not_found"|"resolver_failed"|"invalid_value"|"unknown_secret"|"unknown_source"|
+ * "not_allowed"|"invalid_location"|"invalid_token"|"not_written"|"refused"|"uncertain"|"unconfirmed"|
+ * "not_encrypted"} SecretReason
+ */
+
+/**
+ * How the device shows a field after the write. `not_shown` means that the device accepted the change, but does
+ * not show the field. REST also ignores a field that the object does not have, so examine the name of the field.
+ * @typedef {"encrypted"|"not_shown"} SecretState
+ */
+
+/**
+ * A secret is not available, or is not on the device. The message never has the value.
+ *
+ * If a resolver failed, `cause` has its error. That error can repeat a part of the answer from the store, and
+ * `console.error` prints it. Thus write only `reason` and `message` to a log.
+ */
+export class SecretError extends Error {
+  /**
+   * @param {SecretReason} reason Reason for the failure.
+   * @param {string} message Message for a person.
+   * @param {object} [options] Options of `Error`, such as `cause`.
+   */
+  constructor(reason, message, options) {
+    super(message, options);
+    this.name = "SecretError";
+    /**
+     * @type {SecretReason}
+     * @readonly
+     */
+    this.reason = reason;
+  }
+}
+
+/** Says which secret a field uses. Use it in a manifest or a declaration in place of the value. */
+export class SecretToken {
+  /**
+   * @param {string} secret Name of the secret. If there is a source, it is a location in that source, such as
+   * `kv/shop/probe#password`, or the ARN of a secret in AWS.
+   * @param {object} [options] Source and version.
+   * @param {string|null} [options.source] Name of the source with the location.
+   * @param {string|null} [options.version] Version. Without one, the source selects it.
+   */
+  constructor(secret, { source = null, version = null } = {}) {
+    /**
+     * @type {string}
+     * @readonly
+     */
+    this.secret = secret;
+    /**
+     * @type {string|null}
+     * @readonly
+     */
+    this.source = source;
+    /**
+     * @type {string|null}
+     * @readonly
+     */
+    this.version = version;
+    Object.freeze(this);
+  }
+
+  /** The token as text for a person. */
+  toString() {
+    const { secret, source, version } = this;
+    return `${secret}${source === null ? "" : ` in ${source}`}${version === null ? "" : ` version ${version}`}`;
+  }
+
+  /** The form in a plan. */
+  toJSON() {
+    return Object.fromEntries(Object.entries(this).filter(([, value]) => value !== null));
+  }
+}
+
+/**
+ * What a resolver needs to get one secret. Without a secret map, `location` is the text of the token, and `kind`,
+ * `settings` and `application` are empty.
+ * @typedef {object} SecretLookup
+ * @property {string} location Where the secret is, such as its path in a store or its name.
+ * @property {string} source Name of the source in the token or in the map, or empty text.
+ * @property {string|null} version Version to get, or null if the store selects it.
+ * @property {string} kind Kind of the source in the map, such as `vault`.
+ * @property {Readonly<Record<string, string>>} settings Other fields of the source, such as its address and role.
+ * @property {string} application Application that uses the secret.
+ */
+
+/**
+ * Says where an agent gets each secret, and which application can use it. You maintain the map on the agent. It
+ * has no secret value. Make one with `ManagementClient.secretMap`.
+ */
+export class SecretMap {
+  #fields;
+
+  constructor(client, source) {
+    this.client = client;
+    this.#fields = client._request("secret_map", source);
+    /**
+     * Kind of each source, by the name of the source.
+     * @type {ReadonlyMap<string, string>}
+     * @readonly
+     */
+    this.sources = new Map(Object.entries(this.#fields.sources).map(([name, { kind }]) => [name, kind]));
+    /**
+     * Names that a token can use without a source.
+     * @type {ReadonlyArray<string>}
+     * @readonly
+     */
+    this.names = Object.freeze(Object.keys(this.#fields.secrets));
+    Object.freeze(this);
+  }
+
+  /**
+   * Find the source and the location of a token. This does not connect to the source.
+   * @param {string} application Application that uses the secret.
+   * @param {SecretToken} token Secret.
+   * @returns {SecretLookup}
+   * @throws {SecretError} If the map does not permit the lookup.
+   */
+  lookup(application, token) {
+    if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
+    const [{ lookup, refusal }] = this.client._request("secret_lookup", { map: this, application, tokens: [token] });
+    if (refusal !== undefined) throw new SecretError(refusal.reason, refusal.message);
+    return frozen(lookup);
+  }
+
+  /** The fields of the map. */
+  toJSON() { return this.#fields; }
+}
+
+/**
+ * Value of one secret. `JSON.stringify` refuses it, and no text form shows it. JavaScript cannot overwrite a
+ * string, so each copy that is text stays in memory until the garbage collector removes it.
+ */
+export class SecretValue {
+  #data;
+
+  /** @param {string|Uint8Array} secret Secret. The value uses an array without a copy. */
+  constructor(secret) {
+    // An encoder replaces a half of a surrogate pair, and the device would then get a different secret.
+    if (typeof secret === "string" ? /\p{Surrogate}/u.test(secret) : !(secret instanceof Uint8Array)) {
+      throw new TypeError("a secret must be text or a Uint8Array");
+    }
+    this.#data = typeof secret === "string" ? new TextEncoder().encode(secret) : secret;
+  }
+
+  /** The secret as text. */
+  reveal() { return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(this.#data); }
+
+  /**
+   * The bytes of the secret. `clear` overwrites this array.
+   * @returns {Uint8Array}
+   */
+  revealBytes() { return this.#data; }
+
+  /** Overwrite the bytes of the secret. A `using` statement does this at the end of its block. */
+  clear() {
+    this.#data.fill(0);
+    this.#data = new Uint8Array();
+  }
+
+  [Symbol.dispose ?? Symbol.for("Symbol.dispose")]() { this.clear(); }
+
+  toString() { return "SecretValue(hidden)"; }
+  toJSON() { throw new TypeError("a SecretValue cannot be saved"); }
+}
+
+/**
+ * What a resolver returns. Null and undefined mean that it does not have the secret. The library overwrites a
+ * `Uint8Array` or a `SecretValue` after its use, so return a new one for each call.
+ * @typedef {string|Uint8Array|SecretValue|null|undefined} FoundSecret
+ */
+
+/**
+ * Function that does the same as `SecretResolver.resolve`. An error means that it cannot answer. The driver calls
+ * it one time for each token in a change. Use a time limit for each request to a store.
+ * @callback SecretResolverFunction
+ * @param {SecretLookup} lookup Location of the secret.
+ * @returns {FoundSecret|Promise<FoundSecret>} Secret.
+ */
+
+/**
+ * Gets secrets from one place, such as a store or a file. For your store, write a class with this method.
+ * @typedef {object} SecretResolver
+ * @property {SecretResolverFunction} resolve Gets one secret.
+ */
+
+/**
+ * Resolver, or a function that does the same.
+ * @typedef {SecretResolver|SecretResolverFunction} SecretSource
+ */
+
+function callResolver(resolver, lookup) {
+  return typeof resolver === "function" ? resolver(lookup) : resolver.resolve(lookup);
+}
+
+/** BIG-IP reads empty text as no password, and `$M$` as a value that it encrypted. */
+function isPermitted(value) {
+  try {
+    const text = value.reveal();
+    return text !== "" && !text.startsWith("$M$");
+  } catch {
+    return false;
+  }
+}
+
+async function askResolver(resolver, lookup, token) {
+  let value;
+  try {
+    const found = (await callResolver(resolver, lookup)) ?? null;
+    value = found === null || found instanceof SecretValue ? found : new SecretValue(found);
+  } catch (cause) {
+    // An agent is also a resolver, and its error already has a reason.
+    if (cause instanceof SecretError) throw cause;
+    throw new SecretError("resolver_failed", `the secret resolver failed for ${token}`, { cause });
+  }
+  if (value === null) throw new SecretError("not_found", `the secret resolver does not have ${token}`);
+  if (!isPermitted(value)) {
+    value.clear();
+    throw new SecretError("invalid_value", `the value for ${token} is empty, is not text or starts with $M$`);
+  }
+  return value;
+}
+
+/**
+ * Get the value of a token as `Adaptor.writeSecret` does. Use this to test a resolver, or if your program sends a
+ * secret itself. Call `clear` after you use the value.
+ * @param {SecretSource|null} resolver Resolver.
+ * @param {SecretToken} token Secret.
+ * @returns {Promise<SecretValue>}
+ * @throws {SecretError} If the resolver does not give a value that is permitted.
+ */
+export async function resolveSecret(resolver, token) {
+  if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
+  if (resolver == null) throw new SecretError("no_resolver", `${token} needs a driver with a secret resolver`);
+  const { secret: location, source, version } = token;
+  return askResolver(resolver,
+    frozen({ location, source: source ?? "", version, kind: "", settings: {}, application: "" }), token);
+}
+
+/**
+ * Ask other resolvers in order, and return the first value. This asks the next resolver only if one does not have
+ * the secret. A resolver that fails stops the search, because the next one can have an old value.
+ */
+export class ChainSecretResolver {
+  #resolvers;
+
+  /** @param {...SecretSource} resolvers Resolvers in their order. */
+  constructor(...resolvers) { this.#resolvers = resolvers; }
+
+  /**
+   * @param {SecretLookup} lookup Location of the secret.
+   * @returns {Promise<FoundSecret>}
+   */
+  async resolve(lookup) {
+    for (const resolver of this.#resolvers) {
+      const found = (await callResolver(resolver, lookup)) ?? null;
+      if (found !== null) return found;
+    }
+    return null;
+  }
+}
+
+/**
+ * Secret map with a resolver for each kind of source. Use it in an agent that serves more than one application.
+ * @example
+ * const agent = new SecretAgent(client.secretMap(readFileSync("agent.toml", "utf8")), {
+ *   vault: ({ settings, location }) => readVault(settings.address, location),
+ * });
+ * await agent.check("checkout", new SecretToken("checkout-probe")); // before the first write
+ * const driver = new RestDriver({ host, username, password, secrets: agent.forApplication("checkout") });
+ */
+export class SecretAgent {
+  #resolvers;
+
+  /**
+   * @param {SecretMap} map Secret map.
+   * @param {Record<string, SecretSource>} resolvers Resolver for each kind of source, such as `vault`.
+   */
+  constructor(map, resolvers) {
+    /**
+     * @type {SecretMap}
+     * @readonly
+     */
+    this.map = map;
+    this.#resolvers = new Map(Object.entries(resolvers));
+  }
+
+  /**
+   * Resolver for the driver that writes for one application. If the source does not have the secret, it gives null,
+   * so that a `ChainSecretResolver` asks the next resolver. Each other failure stops the chain.
+   * @param {string} application Application that uses the secrets.
+   * @returns {SecretResolverFunction}
+   */
+  forApplication(application) {
+    return async ({ location, source, version }) => {
+      try {
+        return await this.get(application, new SecretToken(location, { source: source || null, version }));
+      } catch (error) {
+        if (error instanceof SecretError && error.reason === "not_found") return null;
+        throw error;
+      }
+    };
+  }
+
+  /**
+   * Make sure that the agent can supply a secret now. This gets the value and discards it, because only a read
+   * shows that the source gives the secret.
+   * @param {string} application Application that uses the secret.
+   * @param {SecretToken} token Secret.
+   * @returns {Promise<void>}
+   * @throws {SecretError} If the agent cannot supply the secret.
+   */
+  async check(application, token) { (await this.get(application, token)).clear(); }
+
+  /**
+   * Get the value of a secret. A driver that has a resolver from `forApplication` calls this itself. Call `clear`
+   * after you use the value.
+   * @param {string} application Application that uses the secret.
+   * @param {SecretToken} token Secret.
+   * @returns {Promise<SecretValue>}
+   * @throws {SecretError} If the agent cannot supply the secret.
+   */
+  async get(application, token) {
+    const lookup = this.map.lookup(application, token);
+    const resolver = this.#resolvers.get(lookup.kind);
+    if (resolver === undefined) {
+      throw new SecretError("no_resolver", `${token} needs a secret resolver for the kind ${lookup.kind}`);
+    }
+    return askResolver(resolver, lookup, token);
+  }
 }
 
 const objectClasses = new Map([
@@ -372,7 +975,10 @@ const objectClasses = new Map([
   ["dns_pool", DnsPool], ["wide_ip", WideIp],
 ]);
 
-/** Managed reads over one authority and one interchangeable driver. */
+/**
+ * Managed reads of one authority through one driver, and the write of a secret. With a `CustomRestDriver`, each read
+ * gives a Promise of its result.
+ */
 export class Adaptor {
   constructor(client, { authority, driver }) {
     this.client = client;
@@ -400,28 +1006,122 @@ export class Adaptor {
     return object;
   }
 
-  observe(id, fields) {
-    return this.client._request("managed_observe", { id, fields, driver: this.driver.configuration });
+  observe(id, fields) { return this._request("managed_observe", { id, fields }); }
+
+  _request(operation, input) {
+    const { client, driver } = this;
+    return typeof driver._invoke === "function" ? driver._invoke(operation, input)
+      : client._request(operation, { driver: driver.configuration, ...input });
   }
 
   /**
-   * Read both legs of connections to a listener port using native REST.
+   * Write a secret to one field of an object that exists. Only the driver gets the value, from its `secrets`. This
+   * then reads the field again, and makes sure that the device encrypted the value. It does not save the
+   * configuration.
+   * @param {string} component Component, such as `ltm monitor http`.
+   * @param {string|ObjectPath} object Object, such as `/Common/probe`.
+   * @param {string} field Field, such as `password`.
+   * @param {SecretToken} token Secret.
+   * @returns {Promise<SecretState>}
+   * @throws {SecretError} If the value is not available or is not on the device.
+   * @throws {TypeError} If the driver reads an archive, or the token is not a `SecretToken`.
+   * @throws {BindingError} If the connection fails, or the field is not for a secret.
+   * @throws {Error} If the bridge process stops before it answers. The device possibly has the value.
+   */
+  async writeSecret(component, object, field, token) {
+    const { driver } = this;
+    if (!(isDirectREST(driver) || driver instanceof TmshDriver)) {
+      throw new TypeError("an archive cannot be changed");
+    }
+    const value = await resolveSecret(driver.secrets, token);
+    try {
+      const target = { component, object: String(object), field };
+      return (await this._request("secret_write", { target, token, value: value.reveal() })).state;
+    } catch (error) {
+      const reason = error.detail?.secret?.reason;
+      if (reason === undefined) throw error;
+      throw new SecretError(reason, error.message, error.cause === undefined ? undefined : { cause: error.cause });
+    } finally {
+      value.clear();
+    }
+  }
+
+  /**
+   * Read the two legs of each connection to a listener port.
    * @param {number} listenerPort Listener port from 0 to 65535.
-   * @returns {ConnectionSample} Counters and verified appliance identity.
+   * @returns {ConnectionSample} Counters and the device identity, which is the same before and after the read.
+   * @throws {TypeError} If the driver is not a RestDriver.
    */
   sampleConnections(listenerPort) {
-    if (!(this.driver instanceof RestDriver)) throw new TypeError("connection sampling requires direct REST");
+    if (!isDirectREST(this.driver)) throw new TypeError("connection sampling requires direct REST");
     if (!Number.isInteger(listenerPort) || listenerPort < 0 || listenerPort > 65535) {
       throw new RangeError("listenerPort must be an integer from 0 to 65535");
     }
-    const result = this.client._request("connection_sample", {
-      driver: this.driver.configuration, listener_port: listenerPort,
-    });
-    return Object.freeze({ device: Object.freeze(result.device), table: connectionTable(result.table) });
+    return then(this._request("connection_sample", { listener_port: listenerPort }),
+      ({ device, table }) => Object.freeze({ device: Object.freeze(device), table: connectionTable(table) }));
+  }
+
+  /**
+   * Read the path of each application of the Declarative API.
+   * @returns {DeclaredApplications}
+   * @throws {TypeError} If the driver is not a RestDriver.
+   * @throws {BindingError} If the read fails or the device changes during it.
+   */
+  declaredApplications() {
+    return then(this._declared("declared_applications"), ({ device, applications }) =>
+      frozen({ device, applications: applications.map(path => new ObjectPath(path)) }));
+  }
+
+  /**
+   * Read an application as it is now.
+   * @param {string|ObjectPath} application Path of the application, such as `/Common/shop`.
+   * @returns {DeclaredApplicationRead}
+   * @throws {TypeError} If the driver is not a RestDriver or the path is not valid.
+   * @throws {BindingError} If the read fails or the device changes during it.
+   */
+  declaredApplication(application) {
+    return then(this._declared("declared_application", { application: String(declaredPath(application)) }), read =>
+      frozen({ device: read.device, application: observedApplication(read.application) }));
+  }
+
+  /**
+   * Find what prevents a plan on this device. This changes nothing.
+   * @param {DeclaredPlan} plan Plan from `ManagementClient.planDeclared`.
+   * @returns {DeclaredCheck}
+   * @throws {TypeError} If the driver is not a RestDriver.
+   * @throws {BindingError} If a read fails or the device changes during it.
+   */
+  checkDeclared({ previous, desired }) {
+    return then(this._declared("declared_check", { previous, desired }), check => frozen({
+      device: check.device, ready: check.ready, comparison: declaredComparison(check.comparison),
+      blockers: check.blockers.map(({ reason, message, partition = null, resource = null }) =>
+        ({ reason, message, partition, resource })),
+    }));
+  }
+
+  /**
+   * Check a plan, send its request, and compare the result with the declaration.
+   *
+   * No device is qualified for a write yet. Thus a plan that needs a request always causes an error with the code `deployment_blocked`, and sends nothing.
+   * @param {DeclaredPlan} plan Plan from `ManagementClient.planDeclared`.
+   * @param {{onlyWriter?: boolean}} [options] Set `onlyWriter` to true only if nothing else changes the
+   * application or its objects until this method returns.
+   * @returns {AppliedDeclaration}
+   * @throws {TypeError} If the driver is not a RestDriver. This method does not accept a CustomRestDriver.
+   * @throws {BindingError} If the plan is blocked or refused, or its result is not known.
+   */
+  applyDeclared({ previous, desired }, { onlyWriter = false } = {}) {
+    if (!(this.driver instanceof RestDriver)) throw new TypeError("a change needs a RestDriver of the library");
+    return appliedDeclaration(this._declared("declared_apply", { previous, desired, only_writer: onlyWriter }));
+  }
+
+  _declared(operation, input = {}) {
+    if (!isDirectREST(this.driver)) throw new TypeError("the Declarative API requires direct REST");
+    return this._request(operation, input);
   }
 
   route(template, ...parameters) {
-    if (!(this.driver instanceof RestDriver)) throw new TypeError("route inspection requires direct REST");
+    if (!isDirectREST(this.driver)) throw new TypeError("route inspection requires direct REST");
     return new Route(this, template, parameters);
   }
 }
@@ -437,7 +1137,7 @@ function restBinding(template, parameters, query) {
   };
 }
 
-/** A catalogue route bound to its native REST path parameters. */
+/** Read-only catalogue route with its path parameters. */
 export class Route {
   constructor(adaptor, template, parameters) {
     this.adaptor = adaptor;
@@ -445,27 +1145,25 @@ export class Route {
     this.parameters = Object.freeze([...parameters]);
   }
 
-  /** Read the collection or resource with optional query arguments. */
+  /** Read the collection or resource. */
   get(query) { return this._inspect("GET", query); }
-  /** Read the response headers for the bound route. */
+  /** Read the response headers. */
   head(query) { return this._inspect("HEAD", query); }
-  /** Inspect the methods this route advertises. */
+  /** Read the methods that the device advertises for this route. */
   options(query) { return this._inspect("OPTIONS", query); }
 
-  /** Preview the exact encoded target without inspecting the route. */
+  /** Encode the request target without a connection to the device. */
   requestTarget(query) {
     return this.adaptor.client.restRequestTarget(this.template, this.parameters, query);
   }
 
   _inspect(method, query = {}) {
-    return new RestResponse(this.adaptor.client._request("rest_inspect", {
-      driver: this.adaptor.driver.configuration, method,
-      ...restBinding(this.template, this.parameters, query),
-    }));
+    const input = { method, ...restBinding(this.template, this.parameters, query) };
+    return then(this.adaptor._request("rest_inspect", input), response => new RestResponse(response));
   }
 }
 
-/** Inspected HTTP response with status, repeated headers and native bytes. */
+/** HTTP response. `headerEntries` keeps repeated headers, and `body` is the byte array of the response. */
 export class RestResponse {
   constructor({ status, headers, encoding, body, body_base64 }) {
     this.status = status;
@@ -492,13 +1190,13 @@ function hex(bytes) {
 }
 
 /**
- * Counters for one event and priority.
+ * Counters for one event and priority. A null counter was not in the response.
  * @typedef {object} EventTiming
  * @property {string} event Event name.
  * @property {bigint|null} priority Handler priority.
- * @property {bigint|null} executions Total invocations.
- * @property {bigint|null} failures Failure count.
- * @property {bigint|null} aborts Abort count.
+ * @property {bigint|null} executions Number of executions.
+ * @property {bigint|null} failures Number of failures.
+ * @property {bigint|null} aborts Number of aborts.
  * @property {bigint|null} minCycles Reported minimum CPU cycles.
  * @property {bigint|null} avgCycles Reported average CPU cycles.
  * @property {bigint|null} maxCycles Reported maximum CPU cycles.
@@ -510,19 +1208,19 @@ function hex(bytes) {
  * @property {string} path Qualified rule path.
  * @property {bigint|null} generation Configuration generation.
  * @property {EventTiming[]} events Event timing rows.
- * @property {string|null} warning Appliance warning when reported.
+ * @property {string|null} warning Warning from the device.
  */
 
 /**
- * Local appliance identity verified during a read.
+ * Identity of the local device, which is the same before and after the read.
  * @typedef {object} DeviceIdentity
  * @property {string} member Local member identity.
- * @property {string} version Running software version.
- * @property {string} build Running software build.
+ * @property {string} version Software version of the device.
+ * @property {string} build Software build of the device.
  */
 
 /**
- * Verified device and timing counters from one sample.
+ * Device identity and event counters from one read.
  * @typedef {object} TimingSample
  * @property {DeviceIdentity} device Device identity.
  * @property {RuleTiming} timing Event counters.
@@ -551,7 +1249,7 @@ function ruleTiming(timing) {
 }
 
 /**
- * IP endpoint and optional scope and service.
+ * IP address with an optional route domain and port.
  * @typedef {object} ConnectionEndpoint
  * @property {string} ip Canonical IPv4 or IPv6 address.
  * @property {number|null} routeDomain BIG-IP route domain.
@@ -559,41 +1257,41 @@ function ruleTiming(timing) {
  */
 
 /**
- * Counters relative to the appliance on one leg.
+ * Counters for one leg. The device is the receiver of `bytesReceived` and the sender of `bytesSent`.
  * @typedef {object} LegCounters
- * @property {bigint|null} bytesReceived Incoming bytes.
- * @property {bigint|null} bytesSent Outgoing bytes.
- * @property {bigint|null} packetsReceived Incoming packets.
- * @property {bigint|null} packetsSent Outgoing packets.
+ * @property {bigint|null} bytesReceived Bytes into the device.
+ * @property {bigint|null} bytesSent Bytes out of the device.
+ * @property {bigint|null} packetsReceived Packets into the device.
+ * @property {bigint|null} packetsSent Packets out of the device.
  */
 
 /**
- * Managed client and origin legs.
+ * One connection with its client leg and origin leg.
  * @typedef {object} Connection
- * @property {ConnectionEndpoint} client External client.
- * @property {ConnectionEndpoint} listener Listening endpoint.
- * @property {ConnectionEndpoint|null} appliance Appliance source on the origin leg.
- * @property {ConnectionEndpoint|null} origin Backend endpoint.
- * @property {LegCounters} clientLeg Client-facing counters.
- * @property {LegCounters} originLeg Origin-facing counters.
+ * @property {ConnectionEndpoint} client Client address.
+ * @property {ConnectionEndpoint} listener Listener address on the client leg.
+ * @property {ConnectionEndpoint|null} appliance Source address of the device on the origin leg.
+ * @property {ConnectionEndpoint|null} origin Server address on the origin leg.
+ * @property {LegCounters} clientLeg Counters between the client and the device.
+ * @property {LegCounters} originLeg Counters between the device and the server.
  * @property {number|null} ipProtocol IP protocol number.
  * @property {bigint|null} idleSeconds Idle time in seconds.
- * @property {string|null} slot Appliance slot.
- * @property {bigint|null} tmm Traffic management microkernel index.
+ * @property {string|null} slot Slot of the device.
+ * @property {bigint|null} tmm Index of the Traffic Management Microkernel (TMM).
  */
 
 /**
  * Connections to a listener port.
  * @typedef {object} ConnectionTable
  * @property {number} listenerPort Requested listener port.
- * @property {ReadonlyArray<Connection>} connections Managed connection rows.
- * @property {string|null} warning Appliance warning when reported.
+ * @property {ReadonlyArray<Connection>} connections One row for each connection.
+ * @property {string|null} warning Warning from the device.
  */
 
 /**
- * Connection table and appliance identity from one read.
+ * Connection table and device identity from one read.
  * @typedef {object} ConnectionSample
- * @property {DeviceIdentity} device Verified appliance identity.
+ * @property {DeviceIdentity} device Device identity.
  * @property {ConnectionTable} table Connection table.
  */
 
@@ -622,12 +1320,12 @@ function connectionTable(table) {
   });
 }
 
-/** Layered client over the shared Rust request interface. */
+/** Client that sends each operation to the shared Rust library. */
 export class ManagementClient {
-  /** Supply a synchronous function that returns an unwrapped binding result. */
+  /** `request` must be synchronous and must return the result without its envelope. */
   constructor(request) { this._request = request; }
 
-  /** Bind a v21 template and query to an encoded request target without a connection. */
+  /** Encode a v21 route template, path parameters and query as a request target. This opens no connection. */
   restRequestTarget(template, parameters = [], query = {}) {
     return this._request("rest_bind", restBinding(template, parameters, query));
   }
@@ -635,22 +1333,31 @@ export class ManagementClient {
   /** Bind a driver to one configuration authority. */
   adaptor(options) { return new Adaptor(this, options); }
 
-  /** Parse an address, optional route domain and port using the BIG-IP dialect. */
+  /** Parse a BIG-IP address with an optional route domain and port. */
   endpoint(source) { return new Endpoint(source, this._request("endpoint_parse", source)); }
 
-  /** Parse multiple endpoints in one request. */
+  /** Parse a list of endpoints in one request, because on Node.js each request starts a process. */
   endpoints(sources) {
     if (!sources.length) return [];
     return this._request("endpoint_parse", sources).map((fields, index) => new Endpoint(sources[index], fields));
   }
 
-  /** Parse a monitor expression and return linked object paths. */
+  /** Parse a monitor expression. `monitors` contains qualified object paths. */
   monitorPolicy(expression) { return monitorPolicy(this._request("monitor_policy", expression)); }
 
-  /** Bind a topology to drivers or an isolated rehearsal fixture. */
+  /**
+   * Read the secret map of an agent.
+   * @param {string|object} source TOML text, or an object with the same fields.
+   * @returns {SecretMap}
+   * @throws {BindingError} If the map is not correct. The message does not repeat the text, because the text can
+   * have a secret in the wrong place.
+   */
+  secretMap(source) { return new SecretMap(this, source); }
+
+  /** Bind a manifest to drivers or to an isolated fixture. */
   estate(manifest, target) { return new Estate(this, manifest, target); }
 
-  /** Plan traffic allocation for a progressive application release. */
+  /** Plan the traffic stages of a blue/green or canary release. This changes no device. */
   planRelease(release) {
     return releasePlan(this._request("application_plan", {
       topology: manifestInput(release.topology), blue_revision: release.blueRevision ?? release.blue_revision,
@@ -659,16 +1366,55 @@ export class ManagementClient {
   }
 
   /**
-   * Decode the original JSON body of a saved rule stats response.
+   * Plan a creation (no `previous`), a replacement, or a deletion (no `desired`). This opens no connection.
+   * @param {object} declarations Declarations of one application, with the same settings.
+   * @param {Declaration} [declarations.previous] Declaration that made the application.
+   * @param {Declaration} [declarations.desired] Declaration that the plan applies.
+   * @returns {DeclaredPlan}
+   * @throws {BindingError} If a declaration is not valid, or the two do not make a plan.
+   */
+  planDeclared(declarations) { return declaredPlan(this, declarations); }
+
+  /**
+   * Compare a declaration with a response for its application that you saved. This opens no connection.
+   * @param {Declaration} declaration Declaration of the application.
+   * @param {object} response JSON body of the response.
+   * @returns {ComparedApplication}
+   * @throws {BindingError} If the declaration is not valid, or the response is not for its application.
+   */
+  compareDeclared(declaration, response) {
+    const { application, comparison } = this._request("declared_compare", { declaration, response });
+    return frozen({ application: observedApplication(application), comparison: declaredComparison(comparison) });
+  }
+
+  /**
+   * Run a plan on a device in memory, with the requests and checks of a real one. This opens no connection.
+   * The device accepts every declaration, so this does not prove that a BIG-IP device does the same.
+   * @param {DeclaredPlan} plan Plan from `planDeclared`.
+   * @param {object} [options] State of the device.
+   * @param {Declaration|null} [options.current] Application on the device. The default is the previous
+   * declaration of the plan.
+   * @param {"refuse"|"lose_response"|null} [options.fault] `refuse` makes the device refuse the change.
+   * `lose_response` makes the change and loses its response.
+   * @returns {AppliedDeclaration}
+   * @throws {BindingError} As `Adaptor.applyDeclared` does.
+   */
+  rehearseDeclared({ previous, desired }, { current = null, fault = null } = {}) {
+    return appliedDeclaration(this._request("declared_rehearse", { previous, desired, current, fault }));
+  }
+
+  /**
+   * Decode the JSON body of a saved rule stats response. Give the original text,
+   * because `JSON.parse` loses digits of large counters.
    * @param {string} rule Qualified rule path.
    * @param {string} document Original JSON text.
-   * @returns {RuleTiming} Event timing rows and optional counters as bigint values.
+   * @returns {RuleTiming} Event rows with bigint counters.
    */
   parseRuleTiming(rule, document) {
     return ruleTiming(this._request("profile_timing_decode", { rule, document }));
   }
 
-  /** Replay records with lossless counters and raw timestamp values. */
+  /** Replay captured profiler records. Counters and raw times are bigint, so that no digits are lost. */
   replay(capture) {
     const report = this._request("profile_replay", {
       virtual_path: capture.virtualPath, rule: capture.rule, event: capture.event,
@@ -690,7 +1436,7 @@ export class ManagementClient {
     };
   }
 
-  /** Decode bytecode and link instructions to source spans and branch targets. */
+  /** Decode bytecode and link instructions to source ranges and branch targets. */
   disassemble(bytecode) {
     const encoded = this._request("profile_disassemble", {
       code_hex: hex(bytecode.code), source_hex: hex(bytecode.source),
@@ -701,7 +1447,7 @@ export class ManagementClient {
   }
 }
 
-/** Identity of a planned object within one configuration authority. */
+/** Identity of a planned object in one authority. */
 export class EstateObjectId {
   #path;
 
@@ -721,7 +1467,10 @@ export class EstateObjectId {
     Object.freeze(this);
   }
 
-  /** Qualified path if supplied by the authority. @type {ObjectPath|null} */
+  /**
+   * Qualified path, or null when the authority gives an unqualified name.
+   * @type {ObjectPath|null}
+   */
   get path() { return this.#path; }
 }
 
@@ -738,7 +1487,7 @@ function deploymentOutcome(result) {
   };
 }
 
-/** A bound estate with a connected read target or an isolated fixture. */
+/** Manifest bound to connected drivers or to an isolated fixture. */
 export class Estate {
   constructor(client, manifest, target = {}) {
     this.client = client;
@@ -747,10 +1496,13 @@ export class Estate {
   }
 
   _input() {
-    const { drivers, observed, reject, failVerification, rollbackAfterApply, blockDrain } = this.target;
+    const { drivers, observed, reject, failVerification, rollbackAfterApply, blockDrain, agents } = this.target;
+    if (Object.values(drivers ?? {}).some(driver => typeof driver._invoke === "function")) {
+      throw new TypeError("an estate needs drivers of the library");
+    }
     return drivers === undefined ? {
       manifest: manifestInput(this.manifest), observed, reject, fail_verification: failVerification,
-      rollback_after_apply: rollbackAfterApply, block_drain: blockDrain,
+      rollback_after_apply: rollbackAfterApply, block_drain: blockDrain, agents,
     } : {
       manifest: manifestInput(this.manifest), drivers: Object.fromEntries(
         Object.entries(drivers).map(([authority, driver]) => [authority, driver.configuration]),
@@ -758,7 +1510,18 @@ export class Estate {
     };
   }
 
-  /** Resolve the ordered changes and any observation errors. */
+  /**
+   * Find the secrets that the agent of each authority must supply. This opens no connection. Before a deployment,
+   * use `SecretAgent.check` for each of them.
+   * @returns {Map<string, SecretToken[]>} Secrets, by the name of the authority.
+   */
+  secrets() {
+    const found = this.client._request("estate_secrets", { manifest: manifestInput(this.manifest) });
+    return new Map(Object.entries(found).map(([authority, tokens]) =>
+      [authority, tokens.map(({ secret, ...options }) => new SecretToken(secret, options))]));
+  }
+
+  /** Compare the manifest with the observations. `diagnostics` contains the reads that failed. */
   preview() {
     if (this.target.drivers !== undefined) {
       const result = this.client._request("estate_preview_drivers", this._input());
@@ -774,7 +1537,7 @@ export class Estate {
     return { steps: steps.map(estateStep), diagnostics: [] };
   }
 
-  /** Check capabilities and deployment inputs. */
+  /** Report if the deployment can start, and the reason for each blocker. */
   check() {
     const { ready, blockers } = this.client._request(
       this.target.drivers === undefined ? "estate_check_fixture" : "estate_check_deployment", this._input(),
@@ -784,14 +1547,17 @@ export class Estate {
     };
   }
 
-  /** Run an isolated fixture deployment or return the connected deployment guard. */
+  /**
+   * Deploy to an isolated fixture. With connected drivers, the call fails with code
+   * `deployment_blocked`, because an estate does not write to a device.
+   */
   deploy() {
     return deploymentOutcome(this.client._request(
       this.target.drivers === undefined ? "estate_deploy_fixture" : "estate_deploy", this._input(),
     ));
   }
 
-  /** Exercise apply and compensation against an isolated fixture. */
+  /** Apply and compensate against an isolated fixture. Connected drivers cause a TypeError. */
   rehearse() {
     if (this.target.drivers !== undefined) throw new TypeError("rehearsal requires a fixture");
     return deploymentOutcome(this.client._request("estate_rehearse", this._input()));
@@ -821,7 +1587,7 @@ function releasePlan(result) {
   };
 }
 
-/** Decoded bytecode with direct navigation by address and branch target. */
+/** Decoded bytecode with lookup by address and by branch target. */
 export class DecodedBytecode {
   constructor(data) {
     this.build = data.build;

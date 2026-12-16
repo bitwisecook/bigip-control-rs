@@ -13,7 +13,7 @@ pub enum RecordOrder {
     NewestFirst,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Copy, Debug, Serialize)]
 pub struct ReplayScope<'a> {
     pub virtual_path: &'a str,
     pub rule: &'a str,
@@ -56,7 +56,7 @@ pub struct StackCount {
     pub count: Counter,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Default, Serialize)]
 pub struct Replay {
     pub frames: Vec<Occurrence>,
     #[serde(skip)]
@@ -126,7 +126,6 @@ impl<'a> Record<'a> {
         let tmm = fields.next()?;
         let flow = fields.next()?;
         let tuple = fields.next()?;
-        // number-drift-ok: a hexadecimal profiler flow identifier.
         let flow_id = flow.strip_prefix("0x");
         if !virtual_path.starts_with('/')
             || subject.is_empty()
@@ -150,31 +149,21 @@ impl<'a> Record<'a> {
     }
 }
 
-/// Normalise one captured log snapshot. Timestamps describe ordering.
-/// Folded counts come only from complete, unambiguous groups in the requested scope.
+/// Returns the frames, instructions and stack counts in one captured log.
+///
+/// The times in the log give an order, and not a duration. Stack counts contain
+/// only complete and unambiguous events in the requested scope.
 #[must_use]
 pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay {
-    let mut output = Replay {
-        frames: Vec::new(),
-        complete_events: Vec::new(),
-        instructions: Vec::new(),
-        command_stacks: Vec::new(),
-        opcode_stacks: Vec::new(),
-        malformed_lines: Vec::new(),
-        incomplete_events: 0,
-        unattributed_records: 0,
-        capture_notices: Vec::new(),
-    };
+    let mut totals = Totals::default();
     let mut active = BTreeMap::new();
-    let mut commands = Counts::new();
-    let mut opcodes = Counts::new();
     let lines: Vec<_> = log.lines().enumerate().collect();
     let mut lines = lines.into_iter();
     while let Some((line, text)) = match order {
         RecordOrder::OldestFirst => lines.next(),
         RecordOrder::NewestFirst => lines.next_back(),
     } {
-        if let Some(record) = parse_line(text, line + 1, &mut output) {
+        if let Some(record) = parse_line(text, line + 1, &mut totals.output) {
             if record.virtual_path != scope.virtual_path {
                 continue;
             }
@@ -182,7 +171,7 @@ pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay 
             match record.kind {
                 Kind::Entry(Frame::Event) => {
                     if let Some(event) = active.remove(&key) {
-                        finish(event, false, &mut output, &mut commands, &mut opcodes);
+                        totals.interrupt(event);
                     }
                     if record.subject == scope.event {
                         let mut event = Event {
@@ -195,32 +184,28 @@ pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay 
                 }
                 Kind::Exit(Frame::Event) => {
                     if let Some(mut event) = active.remove(&key) {
-                        event.process(&record, scope.rule, &mut output.unattributed_records);
-                        finish(
-                            event,
-                            record.subject == scope.event,
-                            &mut output,
-                            &mut commands,
-                            &mut opcodes,
-                        );
+                        event.process(&record, scope.rule, &mut totals.output.unattributed_records);
+                        if record.subject == scope.event {
+                            totals.close(event);
+                        } else {
+                            totals.interrupt(event);
+                        }
                     } else if record.subject == scope.event {
-                        output.incomplete_events += 1;
+                        totals.output.incomplete_events += 1;
                     }
                 }
                 _ => {
                     if let Some(event) = active.get_mut(&key) {
-                        event.process(&record, scope.rule, &mut output.unattributed_records);
+                        event.process(&record, scope.rule, &mut totals.output.unattributed_records);
                     }
                 }
             }
         }
     }
     for event in active.into_values() {
-        finish(event, false, &mut output, &mut commands, &mut opcodes);
+        totals.interrupt(event);
     }
-    output.command_stacks = as_stacks(commands);
-    output.opcode_stacks = as_stacks(opcodes);
-    output
+    totals.into_replay()
 }
 
 fn parse_line<'a>(line: &'a str, number: usize, output: &mut Replay) -> Option<Record<'a>> {
@@ -352,37 +337,65 @@ impl Event {
     }
 }
 
-fn finish(
-    event: Event,
-    closed: bool,
-    result: &mut Replay,
-    commands: &mut Counts,
-    opcodes: &mut Counts,
-) {
-    if !closed || event.invalid || !event.open.is_empty() || event.foreign_depth != 0 {
-        result.incomplete_events += 1;
-    } else {
-        result.complete_events.push(result.frames.len());
-        for (stack, count) in event.commands {
-            *commands.entry(stack).or_default() += count;
+/// The result until now. The stack counts become rows only at the end, because
+/// events share them.
+#[derive(Default)]
+struct Totals {
+    output: Replay,
+    commands: Counts,
+    opcodes: Counts,
+}
+
+impl Totals {
+    /// Adds an event that has its exit record.
+    fn close(&mut self, event: Event) {
+        if event.invalid || !event.open.is_empty() || event.foreign_depth != 0 {
+            self.interrupt(event);
+            return;
         }
-        for (stack, count) in event.opcodes {
-            *opcodes.entry(stack).or_default() += count;
+        self.output.complete_events.push(self.output.frames.len());
+        add_counts(&mut self.commands, event.commands);
+        add_counts(&mut self.opcodes, event.opcodes);
+        self.append(event.frames, event.instructions);
+    }
+
+    /// Adds an event that is not complete. Its frames are useful, but its counts
+    /// would be too low.
+    fn interrupt(&mut self, event: Event) {
+        self.output.incomplete_events += 1;
+        self.append(event.frames, event.instructions);
+    }
+
+    /// Changes each parent from a position in the event to one in the output.
+    fn append(&mut self, frames: Vec<Occurrence>, instructions: Vec<OpcodeOccurrence>) {
+        let base = self.output.frames.len();
+        self.output
+            .instructions
+            .extend(instructions.into_iter().map(|mut instruction| {
+                instruction.parent += base;
+                instruction
+            }));
+        self.output
+            .frames
+            .extend(frames.into_iter().map(|mut frame| {
+                frame.parent = frame.parent.map(|index| base + index);
+                frame
+            }));
+    }
+
+    fn into_replay(self) -> Replay {
+        Replay {
+            command_stacks: as_stacks(self.commands),
+            opcode_stacks: as_stacks(self.opcodes),
+            ..self.output
         }
     }
-    let base = result.frames.len();
-    result
-        .instructions
-        .extend(event.instructions.into_iter().map(|mut instruction| {
-            instruction.parent += base;
-            instruction
-        }));
-    result
-        .frames
-        .extend(event.frames.into_iter().map(|mut frame| {
-            frame.parent = frame.parent.map(|index| base + index);
-            frame
-        }));
+}
+
+fn add_counts(total: &mut Counts, counts: Counts) {
+    for (stack, count) in counts {
+        *total.entry(stack).or_default() += count;
+    }
 }
 
 fn as_stacks(counts: Counts) -> Vec<StackCount> {

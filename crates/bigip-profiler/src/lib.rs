@@ -1,38 +1,50 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Read-only profiling observations and transformations.
+//! Profiler observations, and calculations on them. This package does not
+//! change a device.
 
 mod attribution;
+mod bytecode;
 mod replay;
 
-pub use attribution::{
-    Attribution, BytecodeError, Disassembly, attribute, disassemble, disassemble_value,
-};
-
+pub use attribution::{Attribution, BranchCount, SourceCount, attribute};
+pub use bytecode::{BytecodeError, Disassembly, disassemble, disassemble_value};
 pub use replay::{
     Frame, Occurrence, OpcodeOccurrence, RecordOrder, Replay, ReplayScope, StackCount, replay,
 };
 
-use std::collections::BTreeSet;
-use std::time::Duration;
+use std::{collections::BTreeSet, fmt, time::Duration};
 
 use bigip_model::observe::DeviceIdentity;
 use serde::Serialize;
 use serde_json::Value;
 
-/// The `kind` of an iRule statistics reply.
+/// The `kind` of a response with iRule statistics.
 pub const RULE_STATS_KIND: &str = "tm:ltm:rule:rulestats";
-/// The `kind` of a connection table reply.
+/// The `kind` of a response with the connection table.
 pub const CONNECTION_STATS_KIND: &str = "tm:sys:connection:connectionstats";
 
-/// Serialise counters as decimal strings for lossless JSON consumers.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// A counter. JSON contains it as a decimal string, because some JSON readers
+/// round large numbers.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Counter(pub u64);
+
+impl From<u64> for Counter {
+    fn from(value: u64) -> Self {
+        Self(value)
+    }
+}
+
+impl fmt::Display for Counter {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
 
 impl Serialize for Counter {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.collect_str(&self.0)
+        serializer.collect_str(self)
     }
 }
 
@@ -71,8 +83,12 @@ pub struct ExecutionDelta {
 }
 
 impl TimingSample {
-    /// A lossless count and elapsed interval for executions per second.
-    /// A different device, revision, or decreasing counter starts a new baseline.
+    /// Returns the executions of each event between two samples, and the
+    /// elapsed time.
+    ///
+    /// The result has no row for an event if its counter went down. It is empty
+    /// if the device or the revision changed, because the counters are then not
+    /// comparable.
     #[must_use]
     pub fn execution_deltas(&self, before: &Self, elapsed: Duration) -> Vec<ExecutionDelta> {
         let Ok(elapsed_ns) = u64::try_from(elapsed.as_nanos()) else {
@@ -137,29 +153,33 @@ pub struct ConnectionLeg {
     pub packets_out: Option<Counter>,
 }
 
-/// A saved rule timing response could not be decoded.
+/// The reason that a saved timing response is not valid.
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum TimingDecodeError {
-    #[error("invalid rule timing JSON: {0}")]
+    #[error("invalid rule timing JSON")]
     Json(#[from] serde_json::Error),
     #[error("unexpected rule timing response for {0}")]
     Shape(String),
 }
 
-/// Read the JSON body of a saved rule stats response without a connection.
+/// Reads the timing in the JSON body of a saved response with iRule statistics.
 ///
-/// Counters are cycles or counts, and each row belongs to one event and priority.
+/// Each row is for one event and one priority. The units of the counters are
+/// cycles or events.
 ///
 /// # Errors
-/// Rejects invalid JSON, unrelated stats and ambiguous event rows.
+/// Returns an error if the JSON is not valid, the statistics are for a
+/// different object, or two rows have the same event and priority.
 pub fn parse_rule_timing(rule: &str, document: &str) -> Result<RuleTiming, TimingDecodeError> {
     let body = serde_json::from_str(document)?;
     decode_timing(&body, rule, None).ok_or_else(|| TimingDecodeError::Shape(rule.into()))
 }
 
-/// Decode the timing rows of one iRule from a statistics reply.
+/// Reads the timing rows of one iRule from a response.
 ///
-/// Returns nothing for another rule, an unrelated reply or ambiguous rows.
+/// Returns `None` if the response is for a different rule or kind, or if two
+/// rows have the same event and priority.
 #[must_use]
 pub fn decode_timing(body: &Value, rule: &str, warning: Option<String>) -> Option<RuleTiming> {
     if body.get("kind")?.as_str()? != RULE_STATS_KIND {
@@ -181,7 +201,7 @@ pub fn decode_timing(body: &Value, rule: &str, warning: Option<String>) -> Optio
             return None;
         }
         let priority = counter(fields, "priority");
-        if !keys.insert((event, priority.map(|value| value.0))) {
+        if !keys.insert((event, priority)) {
             return None;
         }
         events.push(EventTiming {
@@ -195,14 +215,7 @@ pub fn decode_timing(body: &Value, rule: &str, warning: Option<String>) -> Optio
             max_cycles: counter(fields, "maxCycles"),
         });
     }
-    events.sort_by(|first, second| {
-        first.event.cmp(&second.event).then_with(|| {
-            first
-                .priority
-                .map(|x| x.0)
-                .cmp(&second.priority.map(|x| x.0))
-        })
-    });
+    events.sort_by(|a, b| (&a.event, a.priority).cmp(&(&b.event, b.priority)));
     Some(RuleTiming {
         path: rule.into(),
         generation: body.get("generation").and_then(Value::as_u64).map(Counter),
@@ -211,9 +224,10 @@ pub fn decode_timing(body: &Value, rule: &str, warning: Option<String>) -> Optio
     })
 }
 
-/// Decode the connections to one listener port from a connection table reply.
+/// Reads the connections to one listener port from a response.
 ///
-/// Returns nothing when any row belongs to another port or names no addresses.
+/// Returns `None` if a row has a different port, or has no client or listener
+/// address.
 #[must_use]
 pub fn decode_connections(
     body: &Value,

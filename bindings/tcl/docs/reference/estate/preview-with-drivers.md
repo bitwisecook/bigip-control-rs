@@ -2,15 +2,20 @@
 
 [Tcl estate](index.md) · [Driver reference](../adaptor/index.md)
 
-![The Wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
+![The wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
 
 ```tcl
 $estate preview_with_drivers manifest drivers
 ```
 
-Pass a manifest and a `drivers` dictionary keyed by manifest authority.
-The result dictionary contains `steps` and `diagnostics`. A failed read
-preserves the error and blocks dependent steps.
+Pass a manifest and a `drivers` dictionary. The keys of `drivers` are the
+authorities of the manifest. The result contains `steps` and `diagnostics`. If a
+driver cannot connect or a read fails, `diagnostics` contains the error and the
+preview blocks the dependent steps.
+
+No driver reports an owner or proves that an object does not exist. Thus an
+object that differs, or that is not there, gives `blocked` and not `update` or
+`create`.
 
 <!-- example: source bindings/tcl/examples/estate.tcl -->
 

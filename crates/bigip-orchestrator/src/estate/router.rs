@@ -1,36 +1,52 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::collections::BTreeMap;
+use std::{
+    collections::{BTreeMap, btree_map::Entry},
+    fmt,
+};
 
-use bigip_model::lifecycle::{CheckedChange, ObjectId, Observation, WriteResult};
+use bigip_model::{
+    lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
+    secret::SecretToken,
+};
 
-use super::{Authority, Backend, PlanStep};
+use super::{Authority, Backend, BackendError, PlanStep};
 
-/// Route each configuration authority to its explicitly bound worker.
+/// Sends each call to the worker that is bound to its authority.
 #[derive(Default)]
 pub struct Router<'a> {
     workers: BTreeMap<String, (Authority, &'a mut dyn Backend)>,
 }
 
+impl fmt::Debug for Router<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_set().entries(self.workers.keys()).finish()
+    }
+}
+
+/// The authority with this name has a worker.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
+#[error("authority {0} already has a worker")]
+pub struct AlreadyBound(pub String);
+
 impl<'a> Router<'a> {
-    /// Adds an authority and its permitted writer configuration.
+    /// Binds a worker to an authority and to its permitted writer.
     ///
     /// # Errors
-    /// Rejects duplicate authority bindings.
+    /// Returns an error if the authority already has a worker.
     pub fn bind(
         &mut self,
         id: String,
         authority: Authority,
         worker: &'a mut dyn Backend,
-    ) -> Result<(), String> {
-        use std::collections::btree_map::Entry;
+    ) -> Result<(), AlreadyBound> {
         match self.workers.entry(id) {
             Entry::Vacant(entry) => {
                 entry.insert((authority, worker));
                 Ok(())
             }
-            Entry::Occupied(entry) => Err(format!("worker already bound for {}", entry.key())),
+            Entry::Occupied(entry) => Err(AlreadyBound(entry.key().clone())),
         }
     }
 
@@ -38,35 +54,54 @@ impl<'a> Router<'a> {
         &mut self,
         authority: &Authority,
         object: &ObjectId,
-    ) -> Result<&mut dyn Backend, String> {
+    ) -> Result<&mut dyn Backend, BackendError> {
         let Some((bound, worker)) = self.workers.get_mut(&object.authority) else {
-            return Err(format!("no worker for {}", object.authority));
+            return Err(format!("no worker for {}", object.authority).into());
         };
         if bound != authority {
-            return Err(format!("worker authority changed for {}", object.authority));
+            return Err(format!("worker authority changed for {}", object.authority).into());
         }
         Ok(&mut **worker)
     }
 }
 
 impl Backend for Router<'_> {
-    fn observe(&mut self, authority: &Authority, object: &ObjectId) -> Result<Observation, String> {
+    fn observe(
+        &mut self,
+        authority: &Authority,
+        object: &ObjectId,
+    ) -> Result<Observation, BackendError> {
         self.worker(authority, object)?.observe(authority, object)
     }
 
-    fn qualify(&mut self, authority: &Authority, change: CheckedChange<'_>) -> Result<(), String> {
+    fn qualify(
+        &mut self,
+        authority: &Authority,
+        change: CheckedChange<'_>,
+    ) -> Result<(), BackendError> {
         self.worker(authority, change.object)?
             .qualify(authority, change)
+    }
+
+    fn check_secret(
+        &mut self,
+        authority: &Authority,
+        change: CheckedChange<'_>,
+        field: &str,
+        token: &SecretToken,
+    ) -> Result<(), BackendError> {
+        self.worker(authority, change.object)?
+            .check_secret(authority, change, field, token)
     }
 
     fn write(&mut self, authority: &Authority, change: CheckedChange<'_>) -> WriteResult {
         match self.worker(authority, change.object) {
             Ok(worker) => worker.write(authority, change),
-            Err(error) => WriteResult::Refused(error),
+            Err(error) => WriteResult::Refused(error.to_string()),
         }
     }
 
-    fn verify(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), String> {
+    fn verify(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), BackendError> {
         self.worker(authority, &step.object.id)?
             .verify(authority, step)
     }
@@ -76,12 +111,12 @@ impl Backend for Router<'_> {
         authority: &Authority,
         step: &PlanStep,
         expected: &Observation,
-    ) -> Result<(), String> {
+    ) -> Result<(), BackendError> {
         self.worker(authority, &step.object.id)?
             .verify_restored(authority, step, expected)
     }
 
-    fn drained(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), String> {
+    fn drained(&mut self, authority: &Authority, step: &PlanStep) -> Result<(), BackendError> {
         self.worker(authority, &step.object.id)?
             .drained(authority, step)
     }

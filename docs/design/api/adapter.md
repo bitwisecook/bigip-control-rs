@@ -1,12 +1,16 @@
 # The appliance adaptor
 
+This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
+
 [Public API conventions](README.md) · [Device contracts](../workspace.md#driver-and-transport-contracts) · [Packs](../application-schema.md#module-packs)
 
-The `bigip-adapter` package exposes one bound `Appliance`. It is useful in a script, an inventory collector, a controller or a worker. It needs no deployment key, role, topology, release, queue or journal to read, compare and prepare a change. The caller supplies an authority identity and a reader. A convenience constructor in the facade assembles a reader from a connection profile and installed packs. An archive can use a caller-assigned offline authority with explicit provenance.
+The `bigip-adapter` package has one bound `Appliance`. You can use it in a script, an inventory collector, a controller or a worker. It can read, compare and prepare a change without a deployment key, role, topology, release, queue or journal.
+
+The caller supplies an authority identity and a reader. A convenience constructor in the facade makes a reader from a connection profile and the installed packs. An archive can use an offline authority that the caller assigns. The provenance must then be explicit.
 
 ## One pool without an estate
 
-Proposed Python surface, with a connection profile supplied by the host.
+In this Python example, the host supplies the connection profile.
 
 ```python
 with Appliance.open(profile, authority="east-a") as device:
@@ -21,9 +25,11 @@ with Appliance.open(profile, authority="east-a") as device:
     print(preview.changes, preview.blockers)
 ```
 
-`load` performs one logical read and returns an immutable [view](../object-model.md). Looking up an object in it reports absent, incomplete and unsupported separately. Accessing a loaded member does no I/O. Ask for links with `follow`. A [draft](../object-model.md#changing-objects) remembers its baseline, touched paths and requested clears. `prepare` works from supplied observations and capability evidence. Missing inputs appear as requirements in the preview. It never writes or implicitly adopts. The same draft can become a [listed application component](../application-schema.md#fields-left-out) if the user later needs ownership and rollout management.
+`load` does one logical read and returns an immutable [view](../object-model.md). When you look up an object in the view, the result shows absent, incomplete and unsupported separately. Access to a loaded member does no I/O. To get links, call `follow`.
 
-A generic client can use the same path for a kind unknown when it was compiled.
+A [draft](../object-model.md#changes-to-objects) records its baseline, the paths that you touched and the clears that you requested. `prepare` uses the supplied observations and the evidence of capabilities. If an input is missing, the preview shows it as a requirement. `prepare` never writes, and it never adopts an object implicitly. If you want ownership and rollout management later, the same draft can become a [listed application component](../application-schema.md#fields-left-out).
+
+A generic client can do the same for a kind that was unknown when you compiled the client.
 
 ```rust
 let key = device.key("ltm/pool", "/Payments/checkout")?;
@@ -34,29 +40,37 @@ draft.edit(view.get(&key)?)?.set_entry("members", "web1:8443", "ratio", 5)?;
 let preview = device.prepare(&draft)?;
 ```
 
-Both examples require a complete projection of the requested member. Member keys above are shorthand resolved within the pool's partition by the pack. Reject ambiguity. An archive and a live session expose the same read API. A difference in provenance or coverage stays visible even when values compare equal.
+The two examples must have a complete projection of the requested member. The member keys in the examples are short forms. The pack resolves them in the partition of the pool, and an ambiguous key is rejected.
 
-## Public surface
+An archive and a live session have the same read API. A difference in provenance or coverage stays visible, even when the values are equal.
+
+## Public operations
 
 | Operation | Inputs → result | Behaviour |
 |---|---|---|
-| `open` / `from_reader` | Profile and authority, or bound reader and semantics registry → appliance | Verify live identity on open. A caller-owned reader stays open on detach. |
-| `describe` | Kind, optional paths and operation → schema, semantics version, coverage and capabilities | Local lookup. Report unsupported and unknown separately. |
-| `key` | Kind, full path, optional parent → key | Validate namespace, canonicalise aliases and preserve stable identity. |
-| `observe` | Key, projection, facet and consistency requirement → observation | I/O. Default facet is running configuration. Returns evidence about one key, for a collector or auditor. Programs that follow links or make changes use `load`. |
-| `observe_many` | Bounded list of uniquely tagged reads → tagged outcomes | I/O. Every tag gets a result or problem. Group compatible reads without promising an atomic snapshot. |
-| `scan` | Scope, projection, filters, order, limit, cursor → page of observations | I/O. Expose which filters were evaluated locally. A keys-only projection supports discovery. |
-| `load` / `extend` | Reads, requested links, depth and size budgets → immutable view. `extend` also takes an earlier view. | I/O. Batch, deduplicate by key and facet, detect cycles and retain every missing link reason. `extend` returns a new view and leaves the old one alone. |
-| `compare` | Draft, or an observed value and a desired spec, plus a comparison policy → difference set | Pure. Classify drift, preserved values and unknowns by field. |
-| `prepare` | Draft or difference set, optional additional evidence → change preview | Pure. Runs `compare` on a draft first. Return prerequisites, effects in a [safe order](../object-model.md#the-order-of-steps), protection, affected paths, inverse requirements and blockers. |
-| `qualify` | Preview, current binding and operation scope → qualification | I/O. Recheck writer, permissions, support, baseline, inverse and expiry. Qualification has no write authority. |
-| `close` | Drain deadline → closed or outstanding attempt IDs and diagnostics | Stop new calls, release owned sessions and leave caller-owned resources intact. |
+| `open` / `from_reader` | Profile and authority, or bound reader and semantics registry → appliance | `open` makes sure that the live identity is correct. A reader that the caller owns stays open after a detach. |
+| `describe` | Kind, optional paths and operation → schema, semantics version, coverage and capabilities | Local lookup. Reports unsupported and unknown separately. |
+| `key` | Kind, full path, optional parent → key | Validates the namespace, makes aliases canonical and keeps a stable identity. |
+| `observe` | Key, projection, facet and consistency requirement → observation | I/O. The default facet is the running configuration. Returns evidence for one key, for a collector or an auditor. A program that follows links or makes changes uses `load`. |
+| `observe_many` | Bounded list of reads, each with a unique tag → tagged outcomes | I/O. Each tag gets a result or a problem. Compatible reads can be grouped, but the operation does not promise an atomic snapshot. |
+| `scan` | Scope, projection, filters, order, limit, cursor → page of observations | I/O. Shows which filters were evaluated locally. To discover objects, use a projection of keys only. |
+| `load` / `extend` | Reads, requested links, budgets for depth and size → immutable view. `extend` also takes an earlier view. | I/O. Reads in batches, removes duplicates by key and facet, and finds cycles. Keeps the reason for each missing link. `extend` returns a new view and does not change the earlier view. |
+| `compare` | Draft, or an observed value and a desired specification, plus a comparison policy → difference set | Pure. Classifies drift, kept values and unknown values by field. |
+| `prepare` | Draft or difference set, optional other evidence → change preview | Pure. Runs `compare` on a draft first. Returns the prerequisites, the effects in a [safe order](../object-model.md#the-order-of-steps) and the protection. Also returns the affected paths, the requirements of the inverse and the blockers. |
+| `qualify` | Preview, current binding and operation scope → qualification | I/O. Examines the writer, permissions, support, baseline, inverse and expiry again. A qualification gives no authority to write. |
+| `close` | Drain deadline → closed, or outstanding attempt IDs and diagnostics | Stops new calls and releases the sessions that the appliance owns. Does not change resources that the caller owns. |
 
-A consumer can implement only `ObservationSource`, using `scan` with a single-key fallback or an explicit unsupported outcome. Batch reads have a bounded fallback over `observe`. Direct reads and previews require no executor. To submit a live edit, pass the preview to a host's checked single-authority execution path. It can use the local journal or supply its own durable execution ports. There is no implicit `save()` on an object. Apply, save to persistent configuration and activate traffic are separate decisions.
+A customer can implement only `ObservationSource`. Its `scan` can read a single key instead, or it can return an explicit unsupported outcome. A batch read can use a bounded number of `observe` calls instead. Direct reads and previews do not use an executor.
+
+To submit a live edit, give the preview to the execution path of a host. That path does the checks and changes one authority. It can use the local journal, or the host can supply its own durable execution ports. An object has no implicit `save()`. These are three separate decisions:
+
+- apply the change
+- save it to the persistent configuration
+- activate the traffic.
 
 ### A checked change without an estate
 
-Bind an optional `ChangeExecutor` to the appliance client. The host supplies an ownership scope, policy, approvals and a durable store. A caller with only a reader can still hand off a preview to another process. The executor receives the same canonical change in either case.
+You can bind an optional `ChangeExecutor` to the appliance client. The host supplies an ownership scope, a policy, approvals and a durable store. A caller that has only a reader can give a preview to another process. In the two cases, the executor receives the same canonical change.
 
 ```python
 checked = executor.check(preview, scope)
@@ -67,16 +81,30 @@ if checked.ready:
 
 | Operation | Contract |
 |---|---|
-| `check(preview, scope)` | Refresh dependencies and qualify the change and inverse. Return an immutable candidate reference, exact impact, digest and blockers. No effect. |
-| `submit(ref, approval, requestId)` | Resolve the approved content, admit conditionally and return a durable handle. Reusing the request ID for different content conflicts. |
-| `status(handle)` / `resume(handle, budget)` | Inspect the recorded outcome or progress bounded work using the [worker contract](runtime.md#worker-backend-operations). A timeout leaves the handle usable. |
-| `restore(handle, approval)` | Recheck ownership and the verified effect before requesting a compensating operation with its own attempt identity. |
+| `check(preview, scope)` | Refresh the dependencies, and qualify the change and its inverse. Return an immutable candidate reference, the exact impact, the digest and the blockers. No effect. |
+| `submit(ref, approval, requestId)` | Resolve the approved content, admit it conditionally and return a durable handle. If a request ID is used again for different content, that is a conflict. |
+| `status(handle)` / `resume(handle, budget)` | Inspect the recorded outcome, or continue bounded work with the [worker contract](runtime.md#worker-backend-operations). After a timeout, you can still use the handle. |
+| `restore(handle, approval)` | Examine the ownership and the verified effect again. Then request a compensation operation that has its own attempt identity. |
 
-The local `bigip-execution` package wraps a single bounded change using `bigip-model` validation, a supplied ownership policy and the same durable admission and worker checks. It accepts only self-contained operations whose complete impact can be established within that scope. A host can supply these checks through an external executor. No application document, release strategy or fleet inventory is mandatory. Require enough evidence to establish the actual impact. If this edit also needs peer programming, traffic gates or broader consumer checks that the caller cannot supply, return those obligations as blockers. A single-device request cannot waive them.
+The local `bigip-execution` package wraps one bounded change. It uses these parts:
+
+- the validation in `bigip-model`
+- an ownership policy that the host supplies
+- the same durable checks for admission and for workers.
+
+The package accepts only self-contained operations. It must be able to establish the complete impact of an operation in that scope. A host can supply these checks through an external executor. An application document, a release strategy and a fleet inventory are not mandatory.
+
+The evidence must be sufficient to establish the actual impact. An edit can also depend on these items:
+
+- programming of a peer
+- traffic gates
+- broader checks of consumers.
+
+If the caller cannot supply them, return those obligations as blockers. A request for a single device cannot waive them.
 
 ### Canonical change example
 
-Suppose a complete read of `/Payments/checkout` finds member `/Payments/web1:8443` with ratio 2, and the caller requests 5. This illustrative fragment is the portable difference handed to the caller. It contains no endpoint, command, credential or delivery setting.
+In this example, a complete read of `/Payments/checkout` finds member `/Payments/web1:8443` with ratio 2. The caller requests ratio 5. This fragment is the portable difference that the caller receives. It contains no endpoint, command, credential or delivery setting.
 
 ```json
 {
@@ -90,11 +118,15 @@ Suppose a complete read of `/Payments/checkout` finds member `/Payments/web1:844
 }
 ```
 
-This is one difference within a preview. The containing record pins the semantics version and evidence. A native binding might require a whole-pool write. In that case the requested path remains one ratio, the conflict footprint broadens to the pool and the [merge rules](../naming.md#shared-writes) apply. A source that proves the value but lacks an adequate revision can produce this difference while failing write qualification. A second read that finds an operator override must re-evaluate the field class and baseline before granting an effect.
+This is one difference in a preview. The record that contains it pins the semantics version and the evidence.
+
+A native binding can make a write of the whole pool necessary. Then the requested path stays one ratio, but the conflict footprint becomes the whole pool. The [merge rules](../naming.md#shared-writes) apply.
+
+A source can prove the value but not have an adequate revision. That source can produce this difference, but the write does not qualify. A second read can find that an operator changed the value. Before you grant an effect, evaluate the field class and the baseline again.
 
 ## One meaning for each field
 
-The model owns portable values and semantic interfaces. The pack supplies the rules. A native binding can parse a particular representation, but every source uses the same canonical comparison for a given semantics version.
+The model owns the portable values and the semantic interfaces. The pack supplies the rules. A native binding can parse its own representation. But for one semantics version, every source uses the same canonical comparison.
 
 ```text
 Observation = key, facet, presence, projected fields, edges, coverage, provenance
@@ -107,24 +139,50 @@ Provenance  = source, authority, member, deviceIdentity, build, revision?, roleE
               collectedAt, expiresAt, schemaVersion, semanticsVersion, warnings
 ```
 
-`Unset` requires proof of omission under the source's schema. Omitted from a partial response means `Unread`. Preserve unknown text or protected bytes in `Opaque`. Values include exact numbers and units, open enums, addresses with route domain, endpoints with port or hostname, paths, ordered sequences, keyed maps, tagged alternatives and typed links. Plain address conversion can discard route domain or port only through an explicit projection. The wrappers return these as [native types](../native-types.md). A typed getter cannot silently coerce an unfamiliar value to zero. A secret carries a reference and proof of version or fingerprint, never its contents.
+`Unset` must have proof that the field was omitted under the schema of the source. If a field is omitted from a partial response, it is `Unread`. Keep unknown text or protected bytes in `Opaque`.
 
-Compare declared configuration separately from effective values, operational state and persistence. Default and explicit zero may be equivalent for effective traffic while requiring different inverses. Preserve order only where significant. Keyed member order is immaterial unless the pack declares ordering. Keep link settings on the edge. A match on managed paths says nothing about unread paths. An unknown required value blocks destructive comparison and replacement.
+A value can be one of these types:
+
+- an exact number and its unit
+- an open enum
+- an address with a route domain
+- an endpoint with a port or a host name
+- a path
+- an ordered sequence or a keyed map
+- a tagged alternative
+- a typed link.
+
+A conversion to a plain address can discard the route domain or the port only through an explicit projection. The wrappers return these values as [native types](../native-types.md). A typed getter cannot silently change an unfamiliar value to zero. A secret carries a reference and a proof of its version or fingerprint. It never carries its contents.
+
+These rules apply to a comparison:
+
+- Compare the declared configuration separately from the effective values, the operational state and the persistence.
+- A default and an explicit zero can be equivalent for effective traffic. They can have different inverses.
+- Keep the order only where it is significant. The order of keyed members is not significant unless the pack declares an order.
+- Keep the settings of a link on the edge.
+- A match on the managed paths gives no information on the paths that were not read.
+- If a required value is unknown, block a destructive comparison and a replacement.
 
 | Replaceable pure operation | Contract |
 |---|---|
-| `ResourceSchema.validate(kind, version, projection, values)` | Typed values or path-specific diagnostics |
-| `Normaliser.normalise(fields, context)` | Canonical fields, defaults, retained opaque data and missing inputs. Applying it twice is stable. |
+| `ResourceSchema.validate(kind, version, projection, values)` | Typed values, or diagnostics for each path |
+| `Normaliser.normalise(fields, context)` | Canonical fields, defaults, opaque data that it kept and missing inputs. A second application gives the same result. |
 | `ReferenceExtractor.edges(value, coverage)` | Typed links, possible references, provenance and unresolved sets |
-| `ResourceComparator.diff(observation, intent, rules)` | Ordered differences, matched paths, preserved paths and unknowns |
-| `ResourcePlanner.prepare(diff, evidence)` | Checked semantic operations, dependency and footprint requirements, exposure classification and inverse recipe |
-| `ResourceVerifier.evaluate(expectation, observations, time)` | Verified, converging with next check, diverged or unknown, with reasons and evidence |
+| `ResourceComparator.diff(observation, intent, rules)` | Ordered differences, matched paths, kept paths and unknowns |
+| `ResourcePlanner.prepare(diff, evidence)` | Checked semantic operations, requirements for dependencies and footprint, class of exposure and inverse recipe |
+| `ResourceVerifier.evaluate(expectation, observations, time)` | Verified, converging with the time of the next check, diverged or unknown. Includes reasons and evidence. |
 
-The default composition uses pack implementations. A customer can replace one operation by registering a compatible implementation ID and version. Include a replacement's semantics digest in expected projections, plans and audits. A version mismatch requires renormalisation from adequate evidence or a new read. Custom comparison cannot turn an unread value into absence, grant ownership or narrow a physical write footprint.
+The default composition uses the implementations in the pack. To replace one operation, a customer registers a compatible implementation ID and version. Include the semantics digest of the replacement in expected projections, plans and audits. If the versions do not match, normalise again from adequate evidence, or do a new read.
 
-## Binding a driver
+A custom comparison cannot do these actions:
 
-`bigip-device` owns native driver and carrier APIs. The binding in a module's worker feature pairs a typed codec with a compatible driver. `bigip-adapter` owns the public reader and binding interfaces. No public consumer above this boundary matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
+- change an unread value into absence
+- grant ownership
+- make a physical write footprint narrower.
+
+## How to bind a driver
+
+`bigip-device` owns the native APIs of drivers and carriers. The binding is in the worker feature of a module. It pairs a typed codec with a compatible driver. `bigip-adapter` owns the public interfaces for readers and bindings. Above this boundary, no public consumer matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
 
 ```text
 Appliance → registry → ResourceBinding → typed driver → transport
@@ -134,45 +192,67 @@ Appliance → registry → ResourceBinding → typed driver → transport
 
 | Boundary | Contract |
 |---|---|
-| `DriverFactory.open` | Profile, trust and session settings → bound session, verified identity, build, dialect and supported capability handles |
+| `DriverFactory.open` | Profile, trust and session settings → bound session, verified identity, build, dialect and handles for the supported capabilities |
 | `BindingFactory.bind` | Driver handle, pack, supported versions and authority constraints → resource binding or incompatibility |
-| `ResourceCodec.request / decode` | Projection → typed native read, native reply → fields, missing paths, identity evidence and coverage. Internal to a binding. |
+| `ResourceCodec.request / decode` | Projection → typed native read. Native reply → fields, missing paths, identity evidence and coverage. Internal to a binding. |
 | `ResourceBinding.read / scan` | Canonical request → decoded record or page, with provenance and classified problems |
 | `ResourceBinding.encode / qualify` | Semantic operation and fresh evidence → protected native operation, actual footprint, inverse capability, expiry and proof, or refusal |
 | `ResourceExecutor.submit / inspect` | Admitted attempt and protected operation → receipt or delivery outcome. Attempt and receipt → effect evidence. |
-| `ResourceBinding.readback` | Operation and evidence requirements → observations evaluated by the same verifier used for rehearsal |
+| `ResourceBinding.readback` | Operation and evidence requirements → observations. The verifier that evaluates them is the same one that a rehearsal uses. |
 
-A binding factory can be a typed constructor that captures its driver. Erase the type at the resource binding boundary. A new dialect supplies its own factory and codecs. Adding an SSH carrier for the same tmsh driver changes no pack semantics. A site with an existing canonical reader can implement `ObservationSource` directly. A custom mutation backend must separately meet the [execution contract](../execution-contracts.md#public-ports).
+A binding factory can be a typed constructor that captures its driver. Erase the type at the boundary of the resource binding.
 
-Register by kind or family, operation, facet, schema range, supported build, dialect and semantics version. Resolve in explicit profile order after intersecting capabilities. Reject ambiguous equal priorities and recursive dependencies. A fallback is eligible only with equivalent semantics, caller permission and a proved unsent operation. Never retry a possibly delivered mutation on another route. An alternative observation is separately attributed evidence.
+- A new dialect supplies its own factory and codecs.
+- An SSH carrier for the same tmsh driver changes no pack semantics.
+- A site that has a canonical reader can implement `ObservationSource` directly.
+- A custom backend for writes must separately obey the [execution contract](../execution-contracts.md#public-ports).
+
+Register a binding by kind or family, operation, facet, schema range, supported build, dialect and semantics version. Intersect the capabilities, then resolve the binding in the explicit order of the profile. Reject equal priorities that are ambiguous, and reject recursive dependencies.
+
+An alternative binding is eligible only if all these conditions are true:
+
+- The semantics are equivalent.
+- The caller has permission.
+- There is proof that the operation was not sent.
+
+If a write was possibly delivered, never retry it on another route. An alternative observation is separate evidence with its own source.
 
 ## Native capabilities and ownership
 
-Keep each capability independently discoverable. Profiling, connection sampling and native endpoint inspection are optional driver extensions. The ordinary reader need not define their methods.
+A program can discover each capability independently. Profiling, connection samples and the inspection of native endpoints are optional extensions of a driver. An ordinary reader does not have to define their methods.
 
 | Port | Operations and result |
 |---|---|
-| `HttpExchange` | Send a prepared exchange once. Return status, repeated headers and a bounded byte stream. The REST driver owns paging, envelope errors and its own session refresh. |
-| `SshSession` | Execute a prepared request with separate output streams, exit status and completion. A separate transfer capability reads a bounded artefact stream. |
-| `TmshTransport` | Execute the same typed list request over SSH or an existing REST session. Require complete command and exit evidence. |
-| `NativeReader` | Read one or enumerate a collection. Exactly one matching object for a successful present single read. Validate every key and collection boundary for a scan. |
-| `Transaction` | Open, stage qualified operations, inspect, commit once or abort. Persist the transaction receipt before a commit that can take effect. |
-| `TaskInspection` | Resolve a receipt to pending with next check, applied, rejected, aborted or unknown. Never infer rejection from a missing response. |
-| `PolicyActivation` / `GroupOperation` | Apply a stored revision or perform a qualified group operation. Return observed active version or resulting membership and role evidence. |
-| `Snapshot` / `Profiler` | Collect a scoped archive or bounded sample. Return source, interval, identity, coverage and a protected reference. Samples can feed a gate through an evidence provider. |
+| `HttpExchange` | Send a prepared exchange one time. Return the status, the repeated headers and a bounded byte stream. The REST driver owns the pages, the envelope errors and the refresh of its own session. |
+| `SshSession` | Run a prepared request with separate output streams, an exit status and completion. A separate transfer capability reads a bounded artefact stream. |
+| `TmshTransport` | Run the same typed list request through SSH or an existing REST session. The evidence of the command and of its exit must be complete. |
+| `NativeReader` | Read one object or enumerate a collection. A successful single read of a present object has exactly one match. In a scan, validate every key and the boundary of the collection. |
+| `Transaction` | Open, stage qualified operations, inspect, commit one time or abort. Save the transaction receipt before a commit that can have an effect. |
+| `TaskInspection` | Resolve a receipt to pending with the time of the next check, applied, rejected, aborted or unknown. A missing response never proves rejection. |
+| `PolicyActivation` / `GroupOperation` | Apply a stored revision, or do a qualified group operation. Return the active version that was observed, or evidence of the new membership and role. |
+| `Snapshot` / `Profiler` | Collect a scoped archive or a bounded sample. Return the source, interval, identity, coverage and a protected reference. Samples can supply a gate through an evidence provider. |
 
-Pool connections by trusted endpoint, authority, identity, credential version and trust policy. Bound simultaneous exchanges, queued acquisition, idle lifetime and bytes. Serialise a session that cannot multiplex. On cancellation drain or discard an incomplete stream. Truncation invalidates coverage. Where native enumeration exceeds a bound, subdivide into provably covering scopes or report a gap. A cursor over cached partial output cannot certify a complete scan.
+Pool connections by trusted endpoint, authority, identity, credential version and trust policy. Set a limit for each of these items:
+
+- simultaneous exchanges
+- the queue for a connection
+- the lifetime of an idle connection
+- bytes.
+
+If a session cannot multiplex, send one exchange at a time. When an exchange is cancelled, drain or discard its incomplete stream. Truncation makes the coverage invalid.
+
+A native enumeration can exceed a limit. If that occurs, divide it into scopes that provably cover it, or report a gap. A cursor over cached partial output cannot certify a complete scan.
 
 ## Equivalence cases
 
-Use the same checked fixtures for REST over HTTPS, tmsh over SSH, tmsh over REST and an archive wherever supported.
+These sources give the same public result wherever they support the input: REST over HTTPS, tmsh over SSH, tmsh over REST, and an archive.
 
 | Input | Required public result |
 |---|---|
-| A ratio expressed as text or an integer, members in a different order | Same canonical member ratio and no managed difference. Different provenance survives. |
-| A monitor expression with a different required count | Semantic difference even when the monitor names match. |
-| An omitted collection, explicit empty collection and inaccessible page | Three distinct observations. Only complete evidence can prove no members. |
-| Same virtual name on two authorities or same address in two route domains | Distinct identities in the corresponding scope. |
-| A multi-object tmsh response | Valid for a complete collection scan. Refuse it as a single-object result. |
-| Unfamiliar property or missing write support | Round-trip or retain the unknown value. Preview reports the precise blocker. |
-| One member edit on a shared pool | Direct preview, estate plan and audit agree on the path and values. Only authorised execution may change it. |
+| A ratio expressed as text or an integer, members in a different order | The same canonical member ratio and no managed difference. The different provenance stays visible. |
+| A monitor expression with a different required count | A semantic difference, even when the monitor names match. |
+| An omitted collection, an explicit empty collection and an inaccessible page | Three distinct observations. Only complete evidence can prove that there are no members. |
+| The same virtual name on two authorities, or the same address in two route domains | Distinct identities in the corresponding scope. |
+| A tmsh response with many objects | Valid for a complete collection scan. Refused as the result of a single read. |
+| An unfamiliar property, or no support for a write | The unknown value is kept or makes a round trip. The preview reports the exact blocker. |
+| An edit of one member on a shared pool | The direct preview, the estate plan and the audit agree on the path and the values. Only authorised execution can change it. |

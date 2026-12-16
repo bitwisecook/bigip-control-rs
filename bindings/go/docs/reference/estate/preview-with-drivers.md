@@ -2,15 +2,20 @@
 
 [Go estate](index.md) · [Drivers](../adaptor/index.md)
 
-![The Wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
+![The wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
 
 ```go
 func (client Client) PreviewEstateWithDrivers(ctx context.Context, input ConnectedEstateInput) (ConnectedPreview, error)
 ```
 
-Pass a `Manifest` and a map of `ReadDriver` values keyed by authority.
-The result includes ordered `Steps` and `Diagnostics` for individual read
-failures. An unavailable observation leaves its dependants blocked.
+The input contains a `Manifest` and a map from each authority name to its
+`ReadDriver`. The result contains `Steps` in dependency order, and `Diagnostics`
+for the reads that failed. If a driver cannot connect or a read fails, the steps
+that depend on it are blocked.
+
+No driver reports an owner or proves that an object does not exist. Thus an
+object that differs, or that is not there, gives `blocked` and not `update` or
+`create`.
 
 <!-- example: source bindings/go/examples/estate/main.go -->
 

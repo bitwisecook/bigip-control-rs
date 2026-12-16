@@ -1,7 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Exercise the native BIG-IP layers with in-memory exchanges and saved captures.
+//! Runs the native BIG-IP layers on recorded exchanges and saved captures. It
+//! uses no network.
 
 use std::{collections::BTreeMap, error::Error, path::Path};
 
@@ -11,7 +12,9 @@ use bigip_control::{
     appliance::Appliance,
     application::{GateDecision, Release, Rollout},
     archive::{ArchiveDriver, Format},
-    estate::{Authority, Backend, Journal, JournalStore, Manifest, Mode, Plan, PlanStep},
+    estate::{
+        Authority, Backend, BackendError, Journal, JournalStore, Manifest, Mode, Plan, PlanStep,
+    },
     http::{Method, Request, Response},
     lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult},
     managed::{
@@ -30,7 +33,7 @@ const TRACE: &str = include_str!("../../../fixtures/profiler/branch-trace.txt");
 const BYTECODE: &str = include_str!("../../../fixtures/profiler/opcode-probe.jsonl");
 const STATS_CAPTURE: &str = include_str!("../../../fixtures/rest-stats.jsonl");
 const CONNECTION_STATS: &str = "/mgmt/tm/sys/connection";
-const RULE_STATS: &str = "/mgmt/tm/ltm/rule/~Common~__tcl_lsp_probe_fu21_api_rule/stats";
+const RULE_STATS: &str = "/mgmt/tm/ltm/rule/~Common~checkout_rule/stats";
 const VIRTUAL: &str = "/Common/checkout";
 
 struct RecordedRest;
@@ -72,7 +75,7 @@ fn recorded_stats(kind: &str) -> Value {
 struct RecordedTmsh;
 
 impl TmshTransport for RecordedTmsh {
-    fn list(&self, request: &TmshList<'_>) -> Result<String, ReadError> {
+    fn list(&self, request: &TmshList) -> Result<String, ReadError> {
         assert_eq!(
             request.shell_command(),
             "tmsh list ltm virtual /Common/checkout"
@@ -101,7 +104,7 @@ fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
             row.client, row.listener, row.origin
         );
     }
-    let timing = appliance.profile_timing("/Common/__tcl_lsp_probe_fu21_api_rule")?;
+    let timing = appliance.profile_timing("/Common/checkout_rule")?;
     for event in timing.timing.events {
         println!("{} timing executions: {:?}", event.event, event.executions);
     }
@@ -141,7 +144,7 @@ fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
     };
     assert!(change.operations().is_some());
     println!("checked fence: {}", change.cooperative_fence()?.name());
-    let monitor = MonitorPolicy::parse("min 1 of { /Common/tcp /Common/https }")?;
+    let monitor = "min 1 of { /Common/tcp /Common/https }".parse::<MonitorPolicy>()?;
     assert_eq!(monitor.projection()["minimum"], 1);
     Ok(())
 }
@@ -179,14 +182,14 @@ struct FixtureWorker {
 }
 
 impl Backend for FixtureWorker {
-    fn observe(&mut self, _: &Authority, id: &ObjectId) -> Result<Observation, String> {
+    fn observe(&mut self, _: &Authority, id: &ObjectId) -> Result<Observation, BackendError> {
         self.objects
             .get(id)
             .cloned()
-            .ok_or_else(|| format!("missing {}", id.name))
+            .ok_or_else(|| format!("missing {}", id.name).into())
     }
 
-    fn qualify(&mut self, _: &Authority, change: CheckedChange<'_>) -> Result<(), String> {
+    fn qualify(&mut self, _: &Authority, change: CheckedChange<'_>) -> Result<(), BackendError> {
         change
             .operations()
             .ok_or_else(|| "inverse unavailable".into())
@@ -215,7 +218,7 @@ impl Backend for FixtureWorker {
         WriteResult::Applied
     }
 
-    fn verify(&mut self, _: &Authority, step: &PlanStep) -> Result<(), String> {
+    fn verify(&mut self, _: &Authority, step: &PlanStep) -> Result<(), BackendError> {
         match self.objects.get(&step.object.id) {
             Some(Observation::Present { value, .. }) if *value == step.object.desired => Ok(()),
             _ => Err("fixture verification failed".into()),
@@ -227,7 +230,7 @@ impl Backend for FixtureWorker {
         _: &Authority,
         step: &PlanStep,
         expected: &Observation,
-    ) -> Result<(), String> {
+    ) -> Result<(), BackendError> {
         if self.objects.get(&step.object.id) == Some(expected) {
             Ok(())
         } else {
@@ -235,7 +238,7 @@ impl Backend for FixtureWorker {
         }
     }
 
-    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), String> {
+    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), BackendError> {
         Ok(())
     }
 }
@@ -244,7 +247,7 @@ impl Backend for FixtureWorker {
 struct FixtureJournal(Option<Value>);
 
 impl JournalStore for FixtureJournal {
-    fn checkpoint(&mut self, journal: &Journal) -> Result<(), String> {
+    fn checkpoint(&mut self, journal: &Journal) -> Result<(), BackendError> {
         self.0 = Some(serde_json::to_value(journal).map_err(|error| error.to_string())?);
         Ok(())
     }
@@ -284,7 +287,7 @@ fn rehearse_release() -> Result<(), Box<dyn Error>> {
     let canary = worker.objects[&east].clone();
     let failure = rollout.advance(&mut worker, &mut store, GateDecision::Approve);
     assert!(
-        matches!(failure, Err(bigip_control::estate::Error::ApplyFailed { pending, .. }) if pending.is_empty())
+        matches!(failure, Err(bigip_control::estate::DeployError::ApplyFailed { pending, .. }) if pending.is_empty())
     );
     assert_eq!(rollout.mode(), Mode::RolledBack);
     assert_eq!(worker.objects[&east], canary);
@@ -294,8 +297,8 @@ fn rehearse_release() -> Result<(), Box<dyn Error>> {
 
 fn replay_profile() -> Result<(), Box<dyn Error>> {
     let scope = ReplayScope {
-        virtual_path: "/Common/__tcl_lsp_probe_fu21_s1_vs_b",
-        rule: "/Common/__tcl_lsp_probe_fu21_s1_branch",
+        virtual_path: "/Common/checkout_vs",
+        rule: "/Common/checkout_branch",
         event: "HTTP_REQUEST",
     };
     let capture = replay(TRACE, &scope, RecordOrder::OldestFirst);

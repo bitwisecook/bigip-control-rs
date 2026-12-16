@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check native estate preflight and compensation against the shared fixture."""
+"""Each language gives the same preflight, deployment and compensation for the shared fixture."""
 
 import argparse
 import json

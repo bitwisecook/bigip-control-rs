@@ -12,7 +12,8 @@ import (
 	"strings"
 )
 
-// scope is a route domain number plus one, so that zero means none was written.
+// scope is a route domain number plus one. Zero means that the text had no
+// route domain.
 type scope uint32
 
 func (s scope) number() (RouteDomain, bool) {
@@ -30,24 +31,25 @@ func (s scope) String() string {
 }
 
 // Address is an IP address in a route domain. It embeds the plain address, so
-// prefix.Contains(address.Addr) works. Two addresses are equal only if both the
-// address and the route domain are.
+// prefix.Contains(address.Addr) works. Two addresses are equal only if the
+// address and the route domain are equal.
 type Address struct {
 	netip.Addr
 	scope scope
 }
 
-// NewAddress returns an address with no route domain of its own, which means
-// the default one of its partition.
+// NewAddress returns an address with no route domain of its own. BIG-IP uses
+// the default route domain of the partition for such an address.
 func NewAddress(ip netip.Addr) Address { return Address{Addr: ip} }
 
-// In returns the address in a route domain.
+// In returns the same address in a route domain.
 func (address Address) In(domain RouteDomain) Address {
 	address.scope = scope(domain) + 1
 	return address
 }
 
-// RouteDomain returns the route domain and whether one was written.
+// RouteDomain returns the route domain. The second result is false if the
+// address has none of its own.
 func (address Address) RouteDomain() (RouteDomain, bool) { return address.scope.number() }
 
 // String returns the BIG-IP form, such as 10.0.0.1%5.
@@ -67,7 +69,7 @@ func ParseAddress(text string) (Address, error) {
 	}
 	address := NewAddress(plain)
 	if scoped {
-		number, err := strconv.ParseUint(domain, 10, 31)
+		number, err := strconv.ParseUint(domain, 10, 32)
 		if err != nil {
 			return Address{}, fmt.Errorf("%q has no valid route domain", text)
 		}
@@ -81,10 +83,11 @@ func (address Address) Compare(other Address) int {
 	return cmp.Or(address.Addr.Compare(other.Addr), cmp.Compare(address.scope, other.scope))
 }
 
-// Less reports whether it sorts before another.
+// Less reports if the address sorts before another one.
 func (address Address) Less(other Address) bool { return address.Compare(other) < 0 }
 
-// The embedded methods below would leave out the route domain.
+// The embedded type also has these methods, but they ignore the route domain.
+// The methods below replace them.
 
 // AppendTo appends the form that String writes.
 func (address Address) AppendTo(b []byte) []byte { return append(b, address.String()...) }
@@ -119,25 +122,26 @@ func (address *Address) UnmarshalBinary(text []byte) error { return address.Unma
 
 // Destination is an address and port in a route domain. It embeds the plain
 // pair, so destination.Addr() and destination.Port() work. Port zero matches
-// every port.
+// all ports.
 type Destination struct {
 	netip.AddrPort
 	scope scope
 }
 
-// NewDestination returns a destination with no route domain of its own, which
-// means the default one of its partition.
+// NewDestination returns a destination with no route domain of its own. BIG-IP
+// uses the default route domain of the partition for such a destination.
 func NewDestination(ip netip.Addr, port uint16) Destination {
 	return Destination{AddrPort: netip.AddrPortFrom(ip, port)}
 }
 
-// In returns the destination in a route domain.
+// In returns the same destination in a route domain.
 func (destination Destination) In(domain RouteDomain) Destination {
 	destination.scope = scope(domain) + 1
 	return destination
 }
 
-// RouteDomain returns the route domain and whether one was written.
+// RouteDomain returns the route domain. The second result is false if the
+// destination has none of its own.
 func (destination Destination) RouteDomain() (RouteDomain, bool) { return destination.scope.number() }
 
 // Address returns the address without the port.
@@ -146,6 +150,7 @@ func (destination Destination) Address() Address {
 }
 
 // String returns the BIG-IP form, such as 10.0.0.1%5:443 or 2001:db8::1.443.
+// The port of an IPv6 address follows a full stop.
 func (destination Destination) String() string {
 	if !destination.IsValid() {
 		return ""
@@ -223,7 +228,8 @@ func (destination *Destination) UnmarshalBinary(text []byte) error {
 	return destination.UnmarshalText(text)
 }
 
-// endpointMessage is how the Rust side writes both types.
+// endpointMessage is the JSON form of both types in the bridge protocol. A
+// message with no port is an address.
 type endpointMessage struct {
 	IP          netip.Addr   `json:"ip"`
 	RouteDomain *RouteDomain `json:"route_domain,omitempty"`

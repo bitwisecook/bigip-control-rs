@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Local traffic objects: virtual servers, pools, members, nodes and iRules."""
+"""LTM objects: virtual servers, pools, pool members, nodes and iRules."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from .objects import (
 
 
 class Node(BigipObject, kind="ltm node"):
-    """A server that pool members are named after."""
+    """A server. The name of a pool member starts with the name of its node."""
 
     __slots__ = ()
 
@@ -38,7 +38,7 @@ class Node(BigipObject, kind="ltm node"):
 
 
 class PoolMemberLinks(Links):
-    """A pool member's links as they are configured."""
+    """The links of a pool member, as the configuration has them."""
 
     __slots__ = ()
 
@@ -48,7 +48,7 @@ class PoolMemberLinks(Links):
 
 
 class PoolMember(BigipObject, kind="ltm pool members"):
-    """A node and port in a pool."""
+    """A node and a port in a pool."""
 
     __slots__ = ()
 
@@ -62,15 +62,15 @@ class PoolMember(BigipObject, kind="ltm pool members"):
 
     @property
     def links(self) -> PoolMemberLinks:
-        """Its links, without following them."""
+        """The links as configured. A read of them never fails."""
         return PoolMemberLinks(self)
 
 
 class PoolMembers(Parts[PoolMember]):
-    """The members of one pool, by full name."""
+    """The members of one pool. The keys are full names."""
 
     def add(self, node: Node, port: int, **fields: object) -> PoolMember:
-        """Add a member to a pool that a draft opened."""
+        """Add a member. The pool must be open in a draft."""
         source = self._owner._source
         if not isinstance(source, Draft):
             _edit(self._owner, "add_part")
@@ -87,7 +87,7 @@ class PoolMembers(Parts[PoolMember]):
 
 
 class PoolLinks(Links):
-    """A pool's links as they are configured."""
+    """The links of a pool, as the configuration has them."""
 
     __slots__ = ()
 
@@ -97,7 +97,7 @@ class PoolLinks(Links):
 
 
 class Pool(BigipObject, kind="ltm pool"):
-    """Servers that share traffic."""
+    """An LTM pool."""
 
     __slots__ = ()
 
@@ -111,18 +111,18 @@ class Pool(BigipObject, kind="ltm pool"):
 
     @property
     def links(self) -> PoolLinks:
-        """Its links, without following them."""
+        """The links as configured. A read of them never fails."""
         return PoolLinks(self)
 
 
 class Rule(BigipObject, kind="ltm rule"):
-    """An iRule. Names in its code appear in ``used_by`` of other objects."""
+    """An iRule. An object that its code names has the iRule in ``used_by``."""
 
     __slots__ = ()
 
 
 class VirtualLinks(Links):
-    """A virtual server's links as they are configured."""
+    """The links of a virtual server, as the configuration has them."""
 
     __slots__ = ()
 
@@ -157,12 +157,12 @@ class Virtual(BigipObject, kind="ltm virtual"):
 
     @property
     def links(self) -> VirtualLinks:
-        """Its links, without following them."""
+        """The links as configured. A read of them never fails."""
         return VirtualLinks(self)
 
 
 class Ltm:
-    """The local traffic objects of a view or a draft."""
+    """The LTM objects of a view or a draft."""
 
     def __init__(self, source: _Source) -> None:
         self._source = source

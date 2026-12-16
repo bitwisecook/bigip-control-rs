@@ -177,8 +177,10 @@ class ViewTest(unittest.TestCase):
             gc.enable()
 
     def test_a_driver_that_cannot_load_says_so(self):
-        with self.assertRaises(DriverError):
+        with self.assertRaises(DriverError) as raised:
             Adaptor(driver=SCF(CONFIGURATION)).load("ltm/nothing")
+        self.assertEqual(raised.exception.code, "driver_error")
+        self.assertIsNone(raised.exception.classification)
         with self.assertRaises(DriverError):
             Adaptor(driver=SCF(CONFIGURATION)).load("ltm/virtual", follow=["poool"])
 
@@ -255,6 +257,14 @@ class DraftTest(unittest.TestCase):
         edit.default_pool = canary
         self.assertEqual(edit.default_pool.members[0].destination.port, 8443)
         self.assertEqual(self.draft.check(), ())
+
+    def test_a_refused_field_leaves_no_part_of_the_new_object(self):
+        with self.assertRaises(TypeError):
+            self.draft.add(ltm.Pool, "/Shop/canary", load_balancing_mode=object())
+        self.assertEqual(self.draft.plan().steps, ())
+        self.draft.add(ltm.Pool, "/Shop/canary", load_balancing_mode="round-robin")
+        [step] = self.draft.plan().steps
+        self.assertEqual(step.object.name, "/Shop/canary")
 
     def test_an_object_in_use_is_not_deleted(self):
         blue = self.pools["/Shop/blue"]

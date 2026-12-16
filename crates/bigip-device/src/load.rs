@@ -3,9 +3,8 @@
 
 //! Loads objects from a device or an archive into one view.
 
-use std::collections::BTreeSet;
+use std::{collections::BTreeSet, fmt::Display};
 
-use bigip_archive::PassphraseOptions;
 use bigip_conf_tree::objects::read_objects;
 use bigip_model::{
     ltm,
@@ -15,73 +14,82 @@ use bigip_model::{
 use serde_json::Value;
 
 use crate::{
-    api::{self, Api},
-    appliance::{Appliance, Error},
-    archive::{ArchiveSnapshot, Format},
+    api::Api,
+    appliance::Appliance,
+    archive::{ArchiveSnapshot, Format, without_prompt},
     http::{HeaderMap, Method},
-    managed::{ArchiveFormat, ReadConnection, ReadError},
+    managed::{ReadConnection, ReadError, RestConnection},
     transport::Transport,
 };
 
 const PAGE: usize = 500;
-/// How many times to read before giving up on a device that keeps changing.
+/// The limit for a device that changes during each read.
 const ATTEMPTS: usize = 4;
 
-/// What to load.
+/// The objects to load.
 #[derive(Clone, Debug)]
 pub struct Load {
     /// A name for the device or archive.
     pub authority: String,
     /// Read every object of this kind.
     pub kind: Kind,
-    /// Links to follow from it, such as `default-pool.members.node`. Every object
-    /// of each linked kind is read.
+    /// Links to follow from that kind, for example `default-pool.members.node`.
+    /// `load` reads every object of each linked kind.
     pub follow: Vec<String>,
-    /// Whether the source covers every partition of the whole configuration. For
-    /// a device, that depends on the account. Only then can a missing object be
-    /// *not found*, or a deletion be allowed. A UCS archive always does.
+    /// True if the source covers every partition of the full configuration. For
+    /// a device, that depends on the account. A UCS archive always covers
+    /// everything.
+    ///
+    /// Only a full source can show that an object is *not found*, or let a
+    /// draft delete one.
     pub whole: bool,
 }
 
-/// Load a view. An archive is always read completely.
+const UNSUPPORTED: ReadError = ReadError::Unsupported {
+    operation: "a load of objects",
+    driver: "the native REST driver or an archive",
+};
+
+/// Loads a view. An archive is always read completely.
 ///
 /// # Errors
-/// Returns driver errors, unknown kinds or links, and unreadable objects.
-pub fn load(source: ReadConnection, request: &Load) -> Result<View, ReadError> {
+/// Returns an error if the driver fails, a kind or a link is unknown, or an
+/// object is not readable.
+pub fn load(source: impl Into<ReadConnection>, request: &Load) -> Result<View, ReadError> {
     let kinds = kinds(&ltm::schema(), request)?;
-    match source {
-        ReadConnection::Archive {
-            path,
-            format,
-            passphrase,
-        } => {
-            let whole = request.whole || matches!(format, ArchiveFormat::Ucs);
-            let options = PassphraseOptions {
-                explicit: passphrase,
-                allow_prompt: false,
-                ..PassphraseOptions::default()
-            };
-            let text = ArchiveSnapshot::all_text(&path, Format::from(format), &options);
-            from_text(&request.authority, &text.map_err(driver)?, whole)
+    match source.into() {
+        ReadConnection::Archive(file) => {
+            let whole = request.whole || file.format == Format::Ucs;
+            let passphrase = without_prompt(file.passphrase);
+            let text = ArchiveSnapshot::all_text(&file.path, file.format, &passphrase)?;
+            from_text(&request.authority, &text, whole)
         }
-        source @ ReadConnection::Rest { tmsh: false, .. } => {
-            from_device(&source.rest_appliance()?, request, &kinds)
+        ReadConnection::Rest(connection @ RestConnection { tmsh: false, .. }) => {
+            from_device(&connection.connect()?, request, &kinds)
         }
-        ReadConnection::Rest { .. } => Err(unsupported()),
+        ReadConnection::Rest(_) => Err(UNSUPPORTED),
         #[cfg(feature = "ssh")]
-        ReadConnection::Ssh { .. } => Err(unsupported()),
+        ReadConnection::Ssh(_) => Err(UNSUPPORTED),
     }
 }
 
-fn unsupported() -> ReadError {
-    driver("loading objects needs native REST or an archive")
-}
-
-/// Build a view from configuration text. `whole` says whether the text is the
-/// whole configuration. Text that cannot be fully understood never is.
+/// Loads a view over a connection that is open.
 ///
 /// # Errors
-/// Refuses an object that is there twice.
+/// Returns an error if the driver fails, a kind or a link is unknown, or an
+/// object is not readable.
+pub fn load_over<T: Transport>(device: &Appliance<T>, request: &Load) -> Result<View, ReadError> {
+    let kinds = kinds(&ltm::schema(), request)?;
+    from_device(device, request, &kinds)
+}
+
+/// Makes a view from configuration text.
+///
+/// `whole` is true if the text is the full configuration. Text that the parser
+/// does not fully understand never counts as full.
+///
+/// # Errors
+/// Returns an error if the text contains the same object twice.
 pub fn from_text(authority: &str, source: &str, whole: bool) -> Result<View, ReadError> {
     let schema = ltm::schema();
     let read = read_objects(source, "/Common", &schema);
@@ -90,17 +98,16 @@ pub fn from_text(authority: &str, source: &str, whole: bool) -> Result<View, Rea
     } else {
         Coverage::Kinds(BTreeSet::new())
     };
-    View::build(authority, &schema, coverage, read.inputs).map_err(driver)
+    View::build(authority, &schema, coverage, read.inputs).map_err(unreadable)
 }
 
-/// Read kinds from a device until two readings in a row agree.
+/// Reads until two results in a row agree, because the configuration can change
+/// during a read.
 fn from_device<T: Transport>(
     device: &Appliance<T>,
     request: &Load,
     kinds: &BTreeSet<Kind>,
 ) -> Result<View, ReadError> {
-    let wrong_device = || Error::WrongDevice(request.authority.clone());
-    let identity = device.identity().ok_or_else(wrong_device)?;
     let mut before = read_kinds(device.api(), kinds)?;
     for _ in 1..ATTEMPTS {
         let after = read_kinds(device.api(), kinds)?;
@@ -108,14 +115,12 @@ fn from_device<T: Transport>(
             before = after;
             continue;
         }
-        if device.current_identity().map_err(Error::from)? != *identity {
-            return Err(wrong_device().into());
-        }
+        device.verify_device(&request.authority)?;
         let schema = ltm::schema();
         let mut inputs: Vec<Input> = vec![];
         for (kind, items) in &after {
             for item in items {
-                inputs.push(read_object(kind, item, &schema).map_err(driver)?);
+                inputs.push(read_object(kind, item, &schema).map_err(unreadable)?);
             }
         }
         let read = if request.whole {
@@ -124,14 +129,13 @@ fn from_device<T: Transport>(
             BTreeSet::new()
         };
         return View::build(&request.authority, &schema, Coverage::Kinds(read), inputs)
-            .map_err(driver);
+            .map_err(unreadable);
     }
-    Err(driver("the configuration kept changing while it was read"))
+    Err(ReadError::Unstable)
 }
 
-/// The kinds to read for a request, from the links that it follows.
 fn kinds(schema: &Schema, request: &Load) -> Result<BTreeSet<Kind>, ReadError> {
-    let unknown = |what: &dyn std::fmt::Display| driver(format!("{what} is not known"));
+    let unknown = |what: &dyn Display| ReadError::invalid("load", format!("{what} is not known"));
     if schema.get(&request.kind).is_none() {
         return Err(unknown(&request.kind));
     }
@@ -160,7 +164,7 @@ fn read_kinds<T: Transport>(api: &Api<T>, kinds: &BTreeSet<Kind>) -> Result<Read
     let mut read = vec![];
     for kind in kinds {
         if let Some(family) = kind.as_str().strip_suffix(" *") {
-            for member in family_members(api, family)? {
+            for member in kinds_in_family(api, family)? {
                 let items = read_collection(api, &member)?;
                 read.push((member, items));
             }
@@ -175,12 +179,10 @@ fn path(kind: &str) -> String {
     format!("/mgmt/tm/{}", kind.replace(' ', "/"))
 }
 
-/// The kinds in a family, such as each type of monitor.
-fn family_members<T: Transport>(api: &Api<T>, family: &str) -> Result<Vec<Kind>, ReadError> {
+/// A family is a group of kinds, for example all the types of monitor.
+fn kinds_in_family<T: Transport>(api: &Api<T>, family: &str) -> Result<Vec<Kind>, ReadError> {
     let path = path(family);
-    let reply = get(api, &path, |value| {
-        value.get("items").is_some_and(Value::is_array)
-    })?;
+    let reply = get(api, &path, |value| value["items"].is_array())?;
     let mut kinds = vec![];
     for item in reply["items"].as_array().into_iter().flatten() {
         let link = item.pointer("/reference/link").and_then(Value::as_str);
@@ -191,15 +193,19 @@ fn family_members<T: Transport>(api: &Api<T>, family: &str) -> Result<Vec<Kind>,
                 let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
                 !last.is_empty() && last.chars().all(plain)
             });
-        let last = last.ok_or_else(|| driver(format!("{path} lists an unexpected address")))?;
+        let last = last.ok_or_else(|| unreadable(format!("{path} lists an unexpected address")))?;
         kinds.push(Kind::new(&format!("{family} {last}")));
     }
     Ok(kinds)
 }
 
-/// Read every object of a kind. Each page is asked for by number, because a page
-/// without its subcollections looks the same as pools that have no members.
-fn read_collection<T: Transport>(api: &Api<T>, kind: &Kind) -> Result<Vec<Value>, ReadError> {
+/// Asks for each page by number, so that each request expands the
+/// subcollections. A page without them looks the same as pools that have no
+/// members.
+pub(crate) fn read_collection<T: Transport>(
+    api: &Api<T>,
+    kind: &Kind,
+) -> Result<Vec<Value>, ReadError> {
     let words: Vec<_> = kind.as_str().split(' ').collect();
     let last = words.last().copied().unwrap_or_default();
     let state = format!("tm:{}:{last}collectionstate", words.join(":"));
@@ -210,20 +216,25 @@ fn read_collection<T: Transport>(api: &Api<T>, kind: &Kind) -> Result<Vec<Value>
             path(kind.as_str()),
             items.len()
         );
-        let is_page = |value: &Value| value.get("kind").and_then(Value::as_str) == Some(&state);
+        let is_page = |value: &Value| value["kind"] == state;
         let mut reply = get(api, &path, is_page)?;
         let page = match reply.get_mut("items").map(Value::take) {
             Some(Value::Array(page)) => page,
             None => vec![],
-            Some(_) => return Err(driver(format!("{kind}: a page has no list of items"))),
+            Some(_) => return Err(unreadable(format!("{kind}: a page has no list of items"))),
         };
+        // Without this test, a device that ignores `$skip` never stops.
+        if page.first().is_some_and(|first| items.contains(first)) {
+            return Err(unreadable(format!("{kind}: the same page came again")));
+        }
         let count = page.len();
         items.extend(page);
-        match reply.get("totalItems").and_then(Value::as_u64) {
+        match reply["totalItems"].as_u64() {
             Some(total) if items.len() as u64 == total => return Ok(items),
-            Some(_) if count > 0 => {}
+            Some(total) if count > 0 && (items.len() as u64) < total => {}
             None if count < PAGE => return Ok(items),
-            _ => return Err(driver(format!("{kind}: the pages do not add up"))),
+            None => {}
+            _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
         }
     }
 }
@@ -233,13 +244,12 @@ fn get<T: Transport>(
     path: &str,
     accepts: impl FnOnce(&Value) -> bool,
 ) -> Result<Value, ReadError> {
-    let reply = api.json(Method::GET, path, None, HeaderMap::new(), accepts);
-    let reply = reply.map_err(|error: api::Error| Error::from(error))?;
+    let reply = api.json(Method::GET, path, None, HeaderMap::new(), accepts)?;
     Ok(reply.into_body())
 }
 
-/// The name and generation of everything read. BIG-IP gives an object a new
-/// generation whenever it changes.
+/// BIG-IP gives an object a new generation after each change, so equal results
+/// show that nothing changed.
 fn revisions(read: &Read) -> BTreeSet<(String, Option<u64>)> {
     fn collect(owner: &str, item: &Value, found: &mut BTreeSet<(String, Option<u64>)>) {
         let name = item.get("fullPath").or_else(|| item.get("name"));
@@ -266,8 +276,8 @@ fn revisions(read: &Read) -> BTreeSet<(String, Option<u64>)> {
     found
 }
 
-fn driver(error: impl std::fmt::Display) -> ReadError {
-    ReadError::Driver(error.to_string())
+fn unreadable(reason: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> ReadError {
+    ReadError::invalid("configuration", reason)
 }
 
 #[cfg(test)]

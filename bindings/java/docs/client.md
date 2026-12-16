@@ -2,7 +2,8 @@
 
 [Java manual](index.md#api-reference)
 
-Runs one UTF-8 JSON request over the installed bigip-control-bridge executable.
+Runs requests of the binding protocol in the bigip-control-bridge program. Each
+call starts one process, and the program gets the request on its standard input.
 
 ## Constructor Details
 
@@ -12,11 +13,11 @@ Runs one UTF-8 JSON request over the installed bigip-control-bridge executable.
 public Client(String executable)
 ```
 
-Create a client using the caller's executable.
+Selects the bridge program.
 
 Parameters:
 
-`executable` - path to bigip-control-bridge or a program name on PATH
+`executable` - path of bigip-control-bridge, or its name on PATH
 
 ## Method Details
 
@@ -26,21 +27,25 @@ Parameters:
 public String invoke(String request) throws IOException, InterruptedException
 ```
 
-Execute one version 1 request.
+Runs one request and waits for the reply. The limit for a request is 16 MiB,
+and the limit for a reply is 64 MiB.
 
 Parameters:
 
-`request` - UTF-8 JSON request encoded as a Java string
+`request` - JSON request for protocol version 1
 
 Returns:
 
-JSON response envelope, including any operation rejection
+The JSON reply, which contains the error if the bridge rejected the operation
 
 Throws:
 
-[`IOException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html "class or interface in java.io") - if the process or output fails
+[`IOException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/IOException.html
+"class or interface in java.io") - if the process fails or the reply is too
+large
 
-[`InterruptedException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/InterruptedException.html "class or interface in java.lang") - if the caller interrupts the wait
+[`InterruptedException`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/InterruptedException.html
+"class or interface in java.lang") - if another thread interrupts the wait
 
-
-See the [package example](index.md#api-reference) for creating the client and handling its response.
+The [package example](index.md#api-reference) makes a client and prints the
+reply.

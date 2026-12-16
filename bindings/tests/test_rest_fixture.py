@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Exercise SDK route calls against a read-only HTTPS fixture on loopback."""
+"""Route calls give the status, repeated headers and exact body of an HTTPS response."""
 
 import argparse
 from base64 import b64encode

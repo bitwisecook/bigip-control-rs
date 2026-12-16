@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Backend-neutral reads used by estate planning.
+//! Reads of managed objects that are the same for every driver.
 
 #[cfg(not(target_family = "wasm"))]
 mod connections;
@@ -12,16 +12,18 @@ mod native;
 #[cfg(not(target_family = "wasm"))]
 mod session;
 #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
-pub use crate::ssh::fetch as collect_ssh_configuration;
+pub use crate::ssh::{SshConnection, SshError};
 #[cfg(not(target_family = "wasm"))]
-pub use native::{BasicConnection, NativeAppliance, allows_ssh_fallback};
+pub use native::{
+    NativeAppliance, RestConnection, TimeoutError, allows_ssh_fallback, timeout_from_seconds,
+};
 #[cfg(not(target_family = "wasm"))]
-pub use session::{ArchiveFormat, ReadConnection, ReadSession};
+pub use session::{ArchiveFile, ReadConnection, ReadSession};
 mod monitors;
 #[cfg(not(target_family = "wasm"))]
 mod rest;
 #[cfg(not(target_family = "wasm"))]
-mod tmsh;
+pub mod tmsh;
 
 pub use bigip_conf_tree::value::{Address, Destination, ObjectPath};
 #[cfg(not(target_family = "wasm"))]
@@ -33,43 +35,100 @@ pub use monitors::{MonitorPolicy, MonitorPolicyError};
 #[cfg(not(target_family = "wasm"))]
 pub use rest::{EndpointRead, ReadShape, ReadValue};
 #[cfg(not(target_family = "wasm"))]
+pub(crate) use tmsh::read as read_tmsh;
+#[cfg(not(target_family = "wasm"))]
 pub use tmsh::{TmshDriver, TmshList, TmshTransport};
 
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
-use bigip_model::observe::{ObservationSource, ReadFailure};
+use bigip_model::{
+    Report,
+    lifecycle::{Kind, ObjectId, Observation},
+    observe::{Class, Delivery, ObservationSource, ReadFailure},
+};
 use serde_json::Value;
 
-use crate::archive::ArchiveDriver;
 #[cfg(not(target_family = "wasm"))]
 use crate::{
-    api::Class,
+    api,
     appliance::{self, Appliance},
-    transport::{Delivery, Transport},
+    declared,
+    transport::Transport,
+};
+use crate::{
+    archive::{self, ArchiveDriver},
+    routes::PathError,
 };
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum ReadError {
     #[cfg(not(target_family = "wasm"))]
     #[error(transparent)]
     Rest(#[from] appliance::Error),
-    #[error("{0}")]
-    Driver(String),
+    #[error(transparent)]
+    Archive(#[from] archive::Error),
+    #[error(transparent)]
+    Route(#[from] PathError),
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    #[error(transparent)]
+    Ssh(#[from] SshError),
+    /// A different driver can do this operation.
+    #[error("{operation} needs {driver}")]
+    Unsupported {
+        operation: &'static str,
+        driver: &'static str,
+    },
+    #[error("the driver is bound to a different writer")]
+    WrongWriter,
+    /// tmsh ran on the device and reported a failure. The text is its message.
+    #[error("tmsh refused the command: {0}")]
+    TmshRefused(String),
+    #[error("the configuration kept changing while it was read")]
+    Unstable,
+    /// The driver or the caller gave a value that is not valid.
+    #[error("invalid {subject}")]
+    Invalid {
+        subject: &'static str,
+        #[source]
+        reason: Box<dyn std::error::Error + Send + Sync>,
+    },
 }
 
 #[cfg(not(target_family = "wasm"))]
+impl From<api::Error> for ReadError {
+    fn from(error: api::Error) -> Self {
+        Self::Rest(error.into())
+    }
+}
+
 impl ReadError {
+    pub(crate) fn invalid(
+        subject: &'static str,
+        reason: impl Into<Box<dyn std::error::Error + Send + Sync>>,
+    ) -> Self {
+        Self::Invalid {
+            subject,
+            reason: reason.into(),
+        }
+    }
+
+    /// Returns the class of the response, if the device answered.
     #[must_use]
     pub fn class(&self) -> Option<Class> {
         match self {
-            Self::Rest(appliance::Error::Api(error)) => error.class(),
+            #[cfg(not(target_family = "wasm"))]
+            Self::Rest(error) => error.class(),
+            Self::TmshRefused(_) => Some(Class::Unrecognised),
             _ => None,
         }
     }
 
+    /// Returns how far the request came, if the driver knows it.
     #[must_use]
     pub fn delivery(&self) -> Option<Delivery> {
         match self {
-            Self::Rest(appliance::Error::Api(error)) => Some(error.delivery()),
+            #[cfg(not(target_family = "wasm"))]
+            Self::Rest(error) => error.delivery(),
+            Self::TmshRefused(_) => Some(Delivery::Answered),
             _ => None,
         }
     }
@@ -77,64 +136,116 @@ impl ReadError {
 
 impl From<ReadError> for ReadFailure {
     fn from(error: ReadError) -> Self {
-        // Archives are the only source in a browser build. They have no REST
-        // class, and nothing was delivered.
-        #[cfg(target_family = "wasm")]
-        let (class, delivery) = (None, None);
-        #[cfg(not(target_family = "wasm"))]
-        let (class, delivery) = (
-            error.class().map(|class| format!("{class:?}")),
-            error.delivery().map(|delivery| format!("{delivery:?}")),
-        );
         Self {
-            message: error.to_string(),
-            class,
-            delivery,
+            message: Report::new(&error).to_string(),
+            class: error.class(),
+            delivery: error.delivery(),
         }
     }
 }
 
-/// Read the projection used to compare a desired object with an observed one.
+#[cfg(not(target_family = "wasm"))]
+const NO_DECLARATIVE_API: ReadError = ReadError::Unsupported {
+    operation: "the Declarative API",
+    driver: "the native REST driver",
+};
+
+/// A driver that reads the fields of an object.
 pub trait ReadDriver {
-    /// Sample iRule timing with the connected appliance's identity.
+    /// Reads iRule timing, with the identity of the connected appliance.
     ///
     /// # Errors
-    /// The driver must support native REST timing and verify the appliance.
+    /// Returns an error if the driver has no native REST timing, or if the
+    /// appliance changed.
     #[cfg(not(target_family = "wasm"))]
     fn profile_timing(&self, _: &str) -> Result<bigip_profiler::TimingSample, ReadError> {
-        Err(ReadError::Driver(
-            "rule timing requires the native REST driver".into(),
-        ))
+        Err(ReadError::Unsupported {
+            operation: "rule timing",
+            driver: "the native REST driver",
+        })
     }
 
-    /// Sample both legs of connections to a listener port.
+    /// Reads the two legs of each connection to a listener port.
     ///
     /// # Errors
-    /// Requires a driver that supports the connection table.
+    /// Returns an error if the driver cannot read the connection table.
     #[cfg(not(target_family = "wasm"))]
     fn connection_sample(&self, _: ConnectionQuery) -> Result<ConnectionSample, ReadError> {
-        Err(ReadError::Driver(
-            "connection sampling requires the native REST driver".into(),
-        ))
+        Err(ReadError::Unsupported {
+            operation: "connection sampling",
+            driver: "the native REST driver",
+        })
     }
 
-    /// Inspect a native REST route through an already bound session.
+    /// Reads the full path of each declared application.
     ///
     /// # Errors
-    /// An archive or tmsh driver cannot supply a native REST response.
+    /// Returns an error if the driver cannot use the Declarative API.
+    #[cfg(not(target_family = "wasm"))]
+    fn declared_applications(&self) -> Result<declared::Applications, ReadError> {
+        Err(NO_DECLARATIVE_API)
+    }
+
+    /// Reads one declared application.
+    ///
+    /// # Errors
+    /// Returns an error if the driver cannot use the Declarative API.
+    #[cfg(not(target_family = "wasm"))]
+    fn declared_application(
+        &self,
+        _: &declared::ApplicationPath,
+    ) -> Result<declared::ApplicationRead, ReadError> {
+        Err(NO_DECLARATIVE_API)
+    }
+
+    /// Finds what prevents a plan for a declared application. It sends no
+    /// change.
+    ///
+    /// # Errors
+    /// Returns an error if the driver cannot use the Declarative API.
+    #[cfg(not(target_family = "wasm"))]
+    fn check_declared(&self, _: &declared::Plan) -> Result<declared::Check, ReadError> {
+        Err(NO_DECLARATIVE_API)
+    }
+
+    /// Reads any tmsh component.
+    ///
+    /// # Errors
+    /// Returns an error if the driver does not use tmsh, or if tmsh refuses the
+    /// query.
+    #[cfg(not(target_family = "wasm"))]
+    fn tmsh(&self, _: &tmsh::Query) -> Result<tmsh::Output, ReadError> {
+        Err(ReadError::Unsupported {
+            operation: "a tmsh query",
+            driver: "the tmsh driver",
+        })
+    }
+
+    /// Sends one inspection request to a native REST route, through this
+    /// session.
+    ///
+    /// # Errors
+    /// Returns an error for an archive or tmsh driver, because it has no native
+    /// REST response.
     #[cfg(not(target_family = "wasm"))]
     fn inspect_endpoint(
         &self,
         _: &crate::routes::EndpointPath,
         _: crate::routes::InspectMethod,
     ) -> Result<crate::http::Response<Vec<u8>>, ReadError> {
-        Err(ReadError::Driver(
-            "this driver has no native REST route interface".into(),
-        ))
+        Err(ReadError::Unsupported {
+            operation: "a request to a route",
+            driver: "the native REST driver",
+        })
     }
 
+    /// Reads the fields that the keys of `projection` name.
+    ///
+    /// The value of `record_type` selects between two DNS objects with one
+    /// name. The other values have no effect.
+    ///
     /// # Errors
-    /// Returns the original failure when the driver cannot complete the read.
+    /// Returns the original failure if the driver cannot complete the read.
     fn observe(
         &self,
         writer: &str,
@@ -153,21 +264,28 @@ impl<T: Transport> ReadDriver for Appliance<T> {
         Appliance::connection_sample(self, query)
     }
 
+    fn declared_applications(&self) -> Result<declared::Applications, ReadError> {
+        Ok(Appliance::declared_applications(self)?)
+    }
+
+    fn declared_application(
+        &self,
+        application: &declared::ApplicationPath,
+    ) -> Result<declared::ApplicationRead, ReadError> {
+        Ok(Appliance::declared_application(self, application)?)
+    }
+
+    fn check_declared(&self, plan: &declared::Plan) -> Result<declared::Check, ReadError> {
+        Ok(Appliance::check_declared(self, plan)?)
+    }
+
     fn inspect_endpoint(
         &self,
         endpoint: &crate::routes::EndpointPath,
         method: crate::routes::InspectMethod,
     ) -> Result<crate::http::Response<Vec<u8>>, ReadError> {
-        let response = self
-            .api()
-            .inspect_endpoint(endpoint, method)
-            .map_err(appliance::Error::from)?;
-        let identity = self.current_identity().map_err(appliance::Error::from)?;
-        if self.identity() != Some(&identity) {
-            return Err(ReadError::Driver(
-                "REST device changed during inspection".into(),
-            ));
-        }
+        let response = self.api().inspect_endpoint(endpoint, method)?;
+        self.verify_device(endpoint.as_str())?;
         Ok(response)
     }
 
@@ -226,7 +344,8 @@ impl ObservationSource for ReadSession {
     }
 }
 
-// Keep this mapping scoped by kind. Native names remain valid in old manifests.
+// Each row applies to one kind only. A manifest can also contain the native
+// name, which `projected` uses unchanged.
 const PROPERTY_NAMES: &[(Kind, &str, &str)] = &[
     (Kind::Rule, "source", "apiAnonymous"),
     (Kind::Virtual, "rule_paths", "rules"),
@@ -248,12 +367,13 @@ fn projected(
             .into()
     };
     let wire_fields: serde_json::Map<_, _> = requested
-        .keys()
-        .map(|key| (native(key), Value::Null))
+        .iter()
+        .map(|(key, desired)| (native(key), desired.clone()))
         .collect();
     if wire_fields.len() != requested.len() {
-        return Err(ReadError::Driver(
-            "projection names the same property twice".into(),
+        return Err(ReadError::invalid(
+            "projection",
+            "it names the same property twice",
         ));
     }
     let mut observed = observe(&Value::Object(wire_fields))?;

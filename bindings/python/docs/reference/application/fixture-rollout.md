@@ -2,16 +2,17 @@
 
 [Python applications](index.md) · [Python type reference](../../../python/bigip_control/__init__.pyi)
 
-![Promote both sites directly or start with an east canary. Failed promotion restores the preceding allocation.](../../../../../docs/guides/blue-green.svg)
+![Promote both sites directly or start with an east canary. A failed promotion restores the earlier allocation.](../../../../../docs/guides/blue-green.svg)
 
-Construct a fixture with `FixtureRollout.from_json(manifest)`, passing the
-release as JSON text. `stage_count` and `current_stage` describe progress.
+Build a fixture with `FixtureRollout.from_json(manifest)`. The argument is the release
+as JSON text. `stage_count` and `current_stage` show the progress.
 
-- `apply(reject_site=None, fail_verification_site=None)` advances a stage and
-  can inject a site failure. It returns a `RolloutOutcome`.
-- `rollback()` compensates the current stage and reports pending objects.
-- `weights(site)` returns the site's blue and green basis points.
-- `writes` lists attempted fixture changes, with restoration and application flags.
+- `apply(reject_site=None, fail_verification_site=None)` advances one stage. It can
+  simulate a failure at a site. It returns a `RolloutOutcome`.
+- `rollback()` compensates the current stage and reports the pending objects.
+- `weights(site)` returns the blue and green basis points of the site.
+- `writes` lists the attempted changes in the fixture. Each receipt shows if the
+  change was a compensation and if the fixture applied it.
 
 <!-- example: source bindings/python/examples/rollout.py -->
 

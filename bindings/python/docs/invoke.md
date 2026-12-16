@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-Execute one version 1 offline operation. The dictionary has `version` and exactly one of `result` or `error`. Use the [operation reference](../../protocol/docs/README.md) for request and response shapes.
+Run one version 1 operation. The response is a dictionary with `version` and one of `result` or `error`. The [operation reference](../../protocol/docs/README.md) gives the request and the response of each operation.
 
 ## Example
 

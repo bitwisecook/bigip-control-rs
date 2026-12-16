@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 
+/// <reference lib="esnext.disposable" />
+
 import type {
-  Authority, Ingress, Instruction, JsonValue, Manifest, ObjectId, ObjectKind, Observation, PlanStep, PreviewStep, Release, Rollout,
+  Authority, CustomRestDriver, Ingress, Instruction, JsonValue, Manifest, ObjectId, ObjectKind, Observation, PlanStep, PreviewStep, Release, Rollout,
 } from "./index.mjs";
 
-/** A projection the selected driver could not qualify. */
+/** The driver cannot establish a field. `state` is the state of the observation. */
 export class ProjectionError extends Error {
   constructor(id: ObjectId, property: string, state: Observation["state"]);
   readonly id: ObjectId;
@@ -12,7 +14,7 @@ export class ProjectionError extends Error {
   readonly state: Observation["state"];
 }
 
-/** Absolute administrative path for a BIG-IP folder. */
+/** Absolute folder path. `segments` does not include the partition, and `parent` is null at the partition root. */
 export class Folder {
   constructor(path: string);
   readonly path: string;
@@ -22,7 +24,7 @@ export class Folder {
   toString(): string;
 }
 
-/** Absolute path of one configured object. */
+/** Qualified object path. `resolve` starts a relative reference at the folder of this object. */
 export class ObjectPath {
   constructor(path: string);
   readonly path: string;
@@ -33,7 +35,7 @@ export class ObjectPath {
   toString(): string;
 }
 
-/** Parsed BIG-IP IP or DNS destination. */
+/** Parsed BIG-IP endpoint. A part that the source does not have is null, and an explicit zero stays zero. */
 export class Endpoint {
   private constructor();
   readonly source: string;
@@ -50,15 +52,16 @@ export class Endpoint {
   toJSON(): string;
 }
 
-/** Archive formats available to the configuration adaptor. */
+/** Archive formats. */
 export type ArchiveFormat = "scf" | "ucs" | "qkview";
 
-/** Read-only snapshot driver settings. */
+/** Read-only driver for a saved configuration. The default format is `scf`, and the passphrase decrypts a UCS. */
 export class ArchiveDriver {
+  #private;
   constructor(path: string, options?: { format?: ArchiveFormat; passphrase?: string });
 }
 
-/** Direct management connection settings. */
+/** Connection settings. The defaults are port 443, TLS verification and a timeout of 30 seconds. */
 export interface RestOptions {
   host: string;
   username: string;
@@ -66,110 +69,130 @@ export interface RestOptions {
   port?: number;
   verifyTLS?: boolean;
   timeoutSeconds?: number;
+  /** Gets the value of a token for `Adaptor.writeSecret`. */
+  secrets?: SecretSource | null;
 }
 
-/** Direct iControl REST driver settings. */
+/** iControl REST driver. */
 export class RestDriver {
+  #private;
   constructor(options: RestOptions);
+  /** Resolver that gets the value of a token. `console.log` does not show it. */
+  readonly secrets: SecretSource | null;
 }
 
-/** Settings for a tmsh carrier. */
+/** tmsh driver over SSH or over the iControl REST utility. Only SSH can write a secret. */
 export class TmshDriver {
+  #private;
   private constructor();
-  static overSSH(options: Pick<RestOptions, "host" | "username" | "password" | "port"> & { knownHosts: string }): TmshDriver;
-  /** Use a REST connection for managed read-only tmsh commands. */
+  static overSSH(
+    options: Pick<RestOptions, "host" | "username" | "password" | "port" | "secrets"> & { knownHosts: string },
+  ): TmshDriver;
+  /** Send the managed read-only tmsh commands over HTTPS. */
   static overREST(driver: RestDriver): TmshDriver;
+  /** Resolver that gets the value of a token. `console.log` does not show it. */
+  readonly secrets: SecretSource | null;
 }
 
-/** Drivers that support the shared read adaptor. */
+/** Drivers of the library. */
 export type Driver = ArchiveDriver | RestDriver | TmshDriver;
 
-/** Driver observation with writer identity and revised values. */
+/** Drivers that an adaptor can use. */
+export type AnyDriver = Driver | CustomRestDriver;
+
+/** Result of a read. A `CustomRestDriver` gives a Promise, and a driver of the library gives the value. */
+export type Read<D extends AnyDriver, T> = D extends CustomRestDriver ? Promise<T> : T;
+
+/** Observation and the writer that supplied it. An archive has no live writer, so `writer` is null. */
 export interface Projection {
   writer: string | null;
   observation: Observation;
 }
 
-/** A managed reference with its originating property. */
-export class ObjectLink<T extends ManagedObject> {
-  constructor(parent: ManagedObject, property: string, target: T);
-  readonly parent: ManagedObject;
+/** Link from one managed object to another. `property` names the field that holds the link. */
+export class ObjectLink<T extends ManagedObject<any>> {
+  constructor(parent: ManagedObject<any>, property: string, target: T);
+  readonly parent: ManagedObject<any>;
   readonly property: string;
   readonly target: T;
 }
 
-/** An object bound to the adaptor that owns its authority. */
-export class ManagedObject {
+/**
+ * Object identity bound to one adaptor. Each access to a configured field, such as `Pool.members`, is a new read.
+ *
+ * `D` is the type of the driver. With a `CustomRestDriver`, each read gives a Promise. Thus use `await pool.members`.
+ */
+export class ManagedObject<D extends AnyDriver = Driver> {
   readonly id: ObjectId;
   readonly path: ObjectPath;
   readonly folder: Folder;
   readonly partition: string;
-  observe(...fields: string[]): Projection;
+  observe(...fields: string[]): Read<D, Projection>;
 }
 
-/** Bound LTM virtual server. */
-export class VirtualServer extends ManagedObject {
-  readonly destination: Endpoint;
-  readonly pool: Pool | null;
-  readonly poolLink: ObjectLink<Pool> | null;
-  readonly rules: Rule[];
-  /** Read the listener, optional pool and ordered iRules with one revision. */
-  readConfiguration(): VirtualReadback;
+/** LTM virtual server with links to its pool and iRules. */
+export class VirtualServer<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  readonly destination: Read<D, Endpoint>;
+  readonly pool: Read<D, Pool<D> | null>;
+  readonly poolLink: Read<D, ObjectLink<Pool<D>> | null>;
+  readonly rules: Read<D, Rule<D>[]>;
+  /** Read the listener, optional pool and ordered iRules in one observation, so that they share a revision. */
+  readConfiguration(): Read<D, VirtualReadback<D>>;
 }
 
-/** Listener and linked objects from one managed observation. */
-export class VirtualReadback {
+/** Listener and linked objects of a virtual server from one observation. */
+export class VirtualReadback<D extends AnyDriver = Driver> {
   private constructor();
   readonly revision: string;
   readonly destination: Endpoint;
-  readonly pool: Pool | null;
-  readonly rules: readonly Rule[];
+  readonly pool: Pool<D> | null;
+  readonly rules: readonly Rule<D>[];
 }
 
-/** A named pool member whose endpoint may be unavailable. */
-export class PoolMember {
-  readonly parent: Pool;
+/** Configured pool member. `endpoint` is null when the address is unresolved. */
+export class PoolMember<D extends AnyDriver = Driver> {
+  readonly parent: Pool<D>;
   readonly property: "members";
   readonly name: string;
   readonly endpoint: Endpoint | null;
 }
 
-/** A managed monitor expression with its configured paths. */
+/** Monitor policy. `minimum` is null unless `mode` is `at_least`. */
 export interface NativeMonitorPolicy {
   mode: "inherit" | "disabled" | "all_of" | "at_least";
   minimum: number | null;
   monitors: ObjectPath[];
 }
 
-/** Configured members and monitor policy from one read-only observation. */
-export class PoolReadback {
+/** Configured members and monitor policy from one observation. */
+export class PoolReadback<D extends AnyDriver = Driver> {
   private constructor();
   readonly revision: string;
-  readonly members: readonly PoolMember[];
+  readonly members: readonly PoolMember<D>[];
   readonly monitorPolicy: NativeMonitorPolicy;
 }
 
-/** Bound LTM pool. */
-export class Pool extends ManagedObject {
-  /** Configured members. A REST read throws if the collection pages cannot be verified. */
-  readonly members: PoolMember[];
-  /** Read members and monitor policy together. An unavailable observation throws. */
-  readConfiguration(): PoolReadback;
-  /** Endpoint-shaped member names as written in the configuration. */
-  readonly configuredEndpoints: Endpoint[];
-  readonly destinations: Endpoint[];
-  readonly monitorPolicy: NativeMonitorPolicy;
-  readonly monitors: Monitor[];
+/** LTM pool with named members and links to its monitors. */
+export class Pool<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  /** Configured members. A REST read throws if the driver cannot make sure that the collection is complete. */
+  readonly members: Read<D, PoolMember<D>[]>;
+  /** Read members and monitor policy in one observation. If the pool changes during the read, this throws. */
+  readConfiguration(): Read<D, PoolReadback<D>>;
+  /** Endpoints parsed from the member names in the configuration. */
+  readonly configuredEndpoints: Read<D, Endpoint[]>;
+  readonly destinations: Read<D, Endpoint[]>;
+  readonly monitorPolicy: Read<D, NativeMonitorPolicy>;
+  readonly monitors: Read<D, Monitor<D>[]>;
 }
 
-/** Bound iRule. */
-export class Rule extends ManagedObject {
-  readonly source: string;
-  /** Read timing counters and verify the bound iControl REST device. */
-  sampleTiming(): TimingSample;
+/** LTM iRule. */
+export class Rule<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  readonly source: Read<D, string>;
+  /** Read event counters through direct REST. If the device changes during the read, this throws. */
+  sampleTiming(): Read<D, TimingSample>;
 }
 
-/** Configured probe timing in seconds and the observation revision. */
+/** Interval and timeout in seconds from one observation. */
 export class MonitorTiming {
   private constructor();
   readonly revision: string;
@@ -177,75 +200,106 @@ export class MonitorTiming {
   readonly timeout: number;
 }
 
-/** Bound TCP monitor. */
-export class Monitor extends ManagedObject {
-  /** Monitor type recorded by the driver. */
-  readonly type: string;
-  readonly interval: number;
-  readonly timeout: number;
-  /** Read both configured durations with a revision. Throws if either cannot be established exactly. */
-  readTiming(): MonitorTiming;
+/** LTM TCP monitor. The interval and timeout are in seconds. */
+export class Monitor<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  /** Monitor type that the driver reports. */
+  readonly type: Read<D, string>;
+  readonly interval: Read<D, number>;
+  readonly timeout: Read<D, number>;
+  /** Read the two durations in one observation. If one is not available or is not a safe integer, this throws. */
+  readTiming(): Read<D, MonitorTiming>;
 }
 
-/** Bound BIG-IP DNS pool. */
-export class DnsPool extends ManagedObject {
-  readonly recordType: string;
-  readonly memberNames: string[];
+/** BIG-IP DNS pool. Each member name includes its server. */
+export class DnsPool<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  readonly recordType: Read<D, string>;
+  readonly memberNames: Read<D, string[]>;
 }
 
-/** Bound BIG-IP DNS Wide IP. */
-export class WideIp extends ManagedObject {
-  readonly recordType: string;
-  readonly pools: DnsPool[];
+/** BIG-IP DNS wide IP with links to its pools. */
+export class WideIp<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  readonly recordType: Read<D, string>;
+  readonly pools: Read<D, DnsPool<D>[]>;
 }
 
-/** Read operations bound to one authority and carrier. */
-export class Adaptor {
+/**
+ * Managed reads of one authority through one driver, and the write of a secret. `D` is the type of the driver. With a
+ * `CustomRestDriver`, each read gives a Promise.
+ */
+export class Adaptor<D extends AnyDriver = Driver> {
   readonly authority: string;
-  readonly driver: Driver;
-  reference(kind: ObjectKind, path: string | ObjectPath): ManagedObject;
-  virtualServer(path: string | ObjectPath): VirtualServer;
-  pool(path: string | ObjectPath): Pool;
-  rule(path: string | ObjectPath): Rule;
-  monitor(path: string | ObjectPath): Monitor;
-  dnsPool(path: string | ObjectPath): DnsPool;
-  wideIp(path: string | ObjectPath): WideIp;
-  resolve(id: ObjectId): ManagedObject;
-  observe(id: ObjectId, fields: string[]): Projection;
-  /** Sample both legs of connections to a listener port using native REST. */
-  sampleConnections(listenerPort: number): ConnectionSample;
-  route(template: string, ...parameters: string[]): Route;
+  readonly driver: D;
+  reference(kind: ObjectKind, path: string | ObjectPath): ManagedObject<D>;
+  virtualServer(path: string | ObjectPath): VirtualServer<D>;
+  pool(path: string | ObjectPath): Pool<D>;
+  rule(path: string | ObjectPath): Rule<D>;
+  monitor(path: string | ObjectPath): Monitor<D>;
+  dnsPool(path: string | ObjectPath): DnsPool<D>;
+  wideIp(path: string | ObjectPath): WideIp<D>;
+  resolve(id: ObjectId): ManagedObject<D>;
+  observe(id: ObjectId, fields: string[]): Read<D, Projection>;
+  /**
+   * Write a secret to one field of an object that exists. Only the driver gets the value, from its `secrets`. This
+   * then reads the field again, and makes sure that the device encrypted the value. It does not save the
+   * configuration.
+   * @param component Component, such as `ltm monitor http`.
+   * @param object Object, such as `/Common/probe`.
+   * @param field Field, such as `password`.
+   * @throws `SecretError` if the value is not available or is not on the device.
+   * @throws `TypeError` if the driver reads an archive.
+   * @throws `BindingError` if the connection fails, or the field is not for a secret.
+   * @throws `Error` if the bridge process stops before it answers. The device possibly has the value.
+   */
+  writeSecret(component: string, object: string | ObjectPath, field: string, token: SecretToken): Promise<SecretState>;
+  /** Read the two legs of each connection to a listener port, from 0 to 65535, through direct REST. */
+  sampleConnections(listenerPort: number): Read<D, ConnectionSample>;
+  /** Read the path of each application of the Declarative API, through direct REST. */
+  declaredApplications(): Read<D, DeclaredApplications>;
+  /** Read an application, such as `/Common/shop`, as it is now. */
+  declaredApplication(application: string | ObjectPath): Read<D, DeclaredApplicationRead>;
+  /** Find what prevents a plan on this device. This changes nothing. */
+  checkDeclared(plan: DeclaredPlan): Read<D, DeclaredCheck>;
+  /**
+   * Check a plan, send its request, and compare the result with the declaration. This needs a `RestDriver`, and
+   * does not accept a `CustomRestDriver`.
+   *
+   * Set `onlyWriter` to true only if nothing else changes the application or its objects until this
+   * method returns. No device is qualified for a write yet. Thus a plan that needs a request always
+   * causes a `BindingError` with the code `deployment_blocked`, and sends nothing.
+   */
+  applyDeclared(plan: DeclaredPlan, options?: { readonly onlyWriter?: boolean }): AppliedDeclaration;
+  route(template: string, ...parameters: string[]): Route<D>;
 }
 
-/** Unique inspection query arguments. */
+/** Query arguments. Each name can occur only once. */
 export type Query = URLSearchParams | Record<string, string | number | boolean>;
 
-/** A bound, read-only catalogue route. */
-export class Route {
+/** Read-only catalogue route with its path parameters. */
+export class Route<D extends AnyDriver = Driver> {
   readonly template: string;
   readonly parameters: readonly string[];
-  /** Read the collection or resource with optional query arguments. */
-  get(query?: Query): RestResponse;
-  /** Read the response headers for the bound route. */
-  head(query?: Query): RestResponse;
-  /** Inspect the methods this route advertises. */
-  options(query?: Query): RestResponse;
-  /** Preview the exact encoded request target without opening a connection. */
+  /** Read the collection or resource. */
+  get(query?: Query): Read<D, RestResponse>;
+  /** Read the response headers. */
+  head(query?: Query): Read<D, RestResponse>;
+  /** Read the methods that the device advertises for this route. */
+  options(query?: Query): Read<D, RestResponse>;
+  /** Encode the request target without a connection to the device. */
   requestTarget(query?: Query): string;
 }
 
-/** Native HTTP inspection result. */
+/** HTTP response. `headerEntries` keeps repeated headers. */
 export class RestResponse {
   readonly status: number;
   readonly headerEntries: ReadonlyArray<readonly [string, string]>;
   readonly headers: Headers;
-  /** Body bytes as returned by the REST driver. */
+  /** Body bytes from the REST driver. */
   readonly body: Uint8Array;
   text(): string;
   json(): JsonValue;
 }
 
-/** Desired topology whose endpoint fields can contain native Endpoint values. */
+/** Desired topology. Its endpoint fields can contain `Endpoint` objects. */
 export interface DesiredManifest {
   application: string;
   revision: string;
@@ -253,21 +307,221 @@ export interface DesiredManifest {
   sites: Array<{ name: string; listener: ObjectId; dnsMember: ObjectId }>;
   publication: ObjectId;
   objects: Array<{
-    id: ObjectId; desired: Record<string, JsonValue | Endpoint | Array<Endpoint | {name: string; address: Endpoint}>>;
+    id: ObjectId;
+    desired: Record<string, JsonValue | Endpoint | SecretToken | Array<Endpoint | {name: string; address: Endpoint}>>;
     requires?: ObjectId[]; borrowed?: boolean;
   }>;
 }
 
-/** Connected read targets or a fixture for an estate transaction. */
+/**
+ * Why a secret is not available, or why it is not on the device.
+ *
+ * - `no_resolver`: the driver has no resolver, or the agent has none for the kind of the source.
+ * - `not_found`: the resolver does not have the secret.
+ * - `resolver_failed`: the resolver failed.
+ * - `invalid_value`: the value is empty, is not text or starts with `$M$`.
+ * - `unknown_secret`, `unknown_source`: the map has no secret or no source with this name.
+ * - `not_allowed`: the map does not permit this application to use this location.
+ * - `invalid_location`: the location has an empty, `.` or `..` part.
+ * - `invalid_token`: the token has text that is not permitted.
+ * - `not_written`: the driver did not send the change, for example because the object does not exist.
+ * - `refused`: the device refused the change.
+ * - `uncertain`: the device possibly has the value. Read the object before you write again.
+ * - `unconfirmed`: the device accepted the value, but the read after the write failed.
+ * - `not_encrypted`: the device shows the value as clear text. Replace the secret at its source.
+ */
+export type SecretReason =
+  | "no_resolver" | "not_found" | "resolver_failed" | "invalid_value"
+  | "unknown_secret" | "unknown_source" | "not_allowed" | "invalid_location" | "invalid_token"
+  | "not_written" | "refused" | "uncertain" | "unconfirmed" | "not_encrypted";
+
+/**
+ * How the device shows a field after the write. `not_shown` means that the device accepted the change, but does not
+ * show the field. REST also ignores a field that the object does not have, so examine the name of the field.
+ */
+export type SecretState = "encrypted" | "not_shown";
+
+/**
+ * A secret is not available, or is not on the device. The message never has the value.
+ *
+ * If a resolver failed, `cause` has its error. That error can repeat a part of the answer from the store, and
+ * `console.error` prints it. Thus write only `reason` and `message` to a log.
+ */
+export class SecretError extends Error {
+  constructor(reason: SecretReason, message: string, options?: ErrorOptions);
+  readonly reason: SecretReason;
+}
+
+/** Says which secret a field uses. Use it in a manifest or a declaration in place of the value. */
+export class SecretToken {
+  /**
+   * @param secret Name of the secret. If there is a source, it is a location in that source, such as
+   * `kv/shop/probe#password`, or the ARN of a secret in AWS.
+   * @param options Source with the location, and the version. Without a version, the source selects it.
+   */
+  constructor(secret: string, options?: { source?: string | null; version?: string | null });
+  readonly secret: string;
+  readonly source: string | null;
+  readonly version: string | null;
+  /** The token as text for a person. */
+  toString(): string;
+  /** The form in a plan. */
+  toJSON(): { secret: string; source?: string; version?: string };
+}
+
+/**
+ * What a resolver needs to get one secret. Without a secret map, `location` is the text of the token, and `kind`,
+ * `settings` and `application` are empty.
+ */
+export interface SecretLookup {
+  /** Where the secret is, such as its path in a store or its name. */
+  readonly location: string;
+  /** Name of the source in the token or in the map, or empty text. */
+  readonly source: string;
+  /** Version to get, or null if the store selects it. */
+  readonly version: string | null;
+  /** Kind of the source in the map, such as `vault`. */
+  readonly kind: string;
+  /** Other fields of the source, such as its address and role. */
+  readonly settings: Readonly<Record<string, string>>;
+  /** Application that uses the secret. */
+  readonly application: string;
+}
+
+/** Fields of a secret map. The other fields of a source are its settings. */
+export interface SecretMapFields {
+  sources?: Record<string, {
+    kind: string;
+    allow?: Array<{ application: string; locations: string[] }>;
+    [setting: string]: string | number | boolean | Array<{ application: string; locations: string[] }> | undefined;
+  }>;
+  secrets?: Record<string, { source: string; secret: string; version?: string }>;
+}
+
+/**
+ * Says where an agent gets each secret, and which application can use it. You maintain the map on the agent. It
+ * has no secret value. Make one with `ManagementClient.secretMap`.
+ */
+export class SecretMap {
+  private constructor();
+  /** Kind of each source, by the name of the source. */
+  readonly sources: ReadonlyMap<string, string>;
+  /** Names that a token can use without a source. */
+  readonly names: readonly string[];
+  /**
+   * Find the source and the location of a token. This does not connect to the source.
+   * @throws `SecretError` if the map does not permit the lookup.
+   */
+  lookup(application: string, token: SecretToken): SecretLookup;
+  /** The fields of the map. */
+  toJSON(): SecretMapFields;
+}
+
+/**
+ * Value of one secret. `JSON.stringify` refuses it, and no text form shows it. JavaScript cannot overwrite a string,
+ * so each copy that is text stays in memory until the garbage collector removes it.
+ */
+export class SecretValue implements Disposable {
+  /** The value uses an array without a copy. */
+  constructor(secret: string | Uint8Array);
+  /** The secret as text. */
+  reveal(): string;
+  /** The bytes of the secret. `clear` overwrites this array. */
+  revealBytes(): Uint8Array;
+  /** Overwrite the bytes of the secret. A `using` statement does this at the end of its block. */
+  clear(): void;
+  [Symbol.dispose](): void;
+  /** Throws a TypeError, because a secret must not be saved. */
+  toJSON(): never;
+}
+
+/**
+ * What a resolver returns. Null and undefined mean that it does not have the secret. The library overwrites a
+ * `Uint8Array` or a `SecretValue` after its use, so return a new one for each call.
+ */
+export type FoundSecret = string | Uint8Array | SecretValue | null | undefined;
+
+/** Gets secrets from one place, such as a store or a file. For your store, write a class with this method. */
+export interface SecretResolver {
+  /**
+   * Get one secret. An error means that the resolver cannot answer. The driver calls this one time for each token
+   * in a change. Use a time limit for each request to a store.
+   */
+  resolve(lookup: SecretLookup): FoundSecret | Promise<FoundSecret>;
+}
+
+/** Function that does the same as `SecretResolver.resolve`. */
+export type SecretResolverFunction = (lookup: SecretLookup) => FoundSecret | Promise<FoundSecret>;
+
+/** Resolver, or a function that does the same. */
+export type SecretSource = SecretResolver | SecretResolverFunction;
+
+/**
+ * Get the value of a token as `Adaptor.writeSecret` does. Use this to test a resolver, or if your program sends a
+ * secret itself. Call `clear` after you use the value.
+ * @throws `SecretError` if the resolver does not give a value that is permitted.
+ */
+export function resolveSecret(resolver: SecretSource | null, token: SecretToken): Promise<SecretValue>;
+
+/**
+ * Ask other resolvers in order, and return the first value. This asks the next resolver only if one does not have
+ * the secret. A resolver that fails stops the search, because the next one can have an old value.
+ */
+export class ChainSecretResolver implements SecretResolver {
+  constructor(...resolvers: SecretSource[]);
+  resolve(lookup: SecretLookup): Promise<FoundSecret>;
+}
+
+/**
+ * Secret map with a resolver for each kind of source. Use it in an agent that serves more than one application.
+ *
+ * @example
+ * ```ts
+ * const agent = new SecretAgent(client.secretMap(readFileSync("agent.toml", "utf8")), {
+ *   vault: ({ settings, location }) => readVault(settings.address, location),
+ * });
+ * await agent.check("checkout", new SecretToken("checkout-probe")); // before the first write
+ * const driver = new RestDriver({ host, username, password, secrets: agent.forApplication("checkout") });
+ * ```
+ */
+export class SecretAgent {
+  /** `resolvers` has the resolver for each kind of source, such as `vault`. */
+  constructor(map: SecretMap, resolvers: Record<string, SecretSource>);
+  readonly map: SecretMap;
+  /**
+   * Resolver for the driver that writes for one application. If the source does not have the secret, it gives null,
+   * so that a `ChainSecretResolver` asks the next resolver. Each other failure stops the chain.
+   */
+  forApplication(application: string): SecretResolverFunction;
+  /**
+   * Make sure that the agent can supply a secret now. This gets the value and discards it, because only a read
+   * shows that the source gives the secret.
+   * @throws `SecretError` if the agent cannot supply the secret.
+   */
+  check(application: string, token: SecretToken): Promise<void>;
+  /**
+   * Get the value of a secret. A driver that has a resolver from `forApplication` calls this itself. Call `clear`
+   * after you use the value.
+   * @throws `SecretError` if the agent cannot supply the secret.
+   */
+  get(application: string, token: SecretToken): Promise<SecretValue>;
+}
+
+/** One connected driver for each authority, or an isolated fixture with optional faults. */
 export type EstateTarget = { drivers: Record<string, Driver> } | {
   observed?: Array<{ id: ObjectId; observation: Observation }>;
   reject?: ObjectId;
   failVerification?: ObjectId;
   rollbackAfterApply?: boolean;
   blockDrain?: boolean;
+  /**
+   * Secret map of the agent for each authority. The checks then refuse a secret that its agent does not supply.
+   * Without this, they accept each secret.
+   */
+  agents?: Record<string, SecretMap>;
 };
 
-/** Identity of a planned object with a qualified path within its authority. */
+/** Identity of a planned object. `path` is null when the authority gives an unqualified name. */
 export class EstateObjectId implements ObjectId {
   constructor(id: ObjectId);
   readonly authority: string;
@@ -277,19 +531,19 @@ export class EstateObjectId implements ObjectId {
   readonly path: ObjectPath | null;
 }
 
-/** Planned object, its prerequisites, and whether it activates traffic. */
+/** One planned change and the objects that must be ready first. `activation` is true if the step activates traffic. */
 export interface EstatePlanStep extends PlanStep {
   id: EstateObjectId;
   requires: EstateObjectId[];
 }
 
-/** One operation in a preview, with the reason for a blocked action. */
+/** Plan step after comparison with the observations. `reason` explains a blocked action. */
 export interface EstatePreviewStep extends EstatePlanStep {
   action: PreviewStep["action"];
   reason: PreviewStep["reason"];
 }
 
-/** Per-change read diagnostic from a connected preview. */
+/** Failed read of one object in a connected preview. */
 export interface ReadDiagnostic {
   id: EstateObjectId;
   message: string;
@@ -297,7 +551,7 @@ export interface ReadDiagnostic {
   delivery: string | null;
 }
 
-/** Result of a fixture deployment or compensation. */
+/** Result of a fixture deployment. `pending` lists the objects that still have a compensation to do. */
 export interface DeploymentOutcome {
   mode: "apply" | "rollback" | "complete" | "rolled_back";
   failure: string | null;
@@ -306,15 +560,20 @@ export interface DeploymentOutcome {
   observed: Array<{ id: EstateObjectId; observation: Observation }>;
 }
 
-/** Estate bound to its desired topology and deployment target. */
+/** Manifest bound to connected drivers or to an isolated fixture. An estate does not write to a device. */
 export class Estate {
+  /**
+   * Find the secrets that the agent of each authority must supply. This opens no connection. Before a deployment,
+   * use `SecretAgent.check` for each of them.
+   */
+  secrets(): Map<string, SecretToken[]>;
   preview(): { steps: EstatePreviewStep[]; diagnostics: ReadDiagnostic[] };
   check(): { ready: boolean; blockers: Array<{ id: EstateObjectId | null; reason: string }> };
   deploy(): DeploymentOutcome;
   rehearse(): DeploymentOutcome;
 }
 
-/** One blue/green or canary release over a typed topology. */
+/** Blue/green or canary release of a typed topology. */
 export interface NativeRelease {
   topology: DesiredManifest;
   blueRevision: string;
@@ -323,13 +582,13 @@ export interface NativeRelease {
   rollout: Rollout;
 }
 
-/** A candidate and its allocation in basis points. */
+/** Target and its part of the traffic. 10,000 basis points equals 100 percent. */
 export interface TrafficWeight {
   target: EstateObjectId;
   basisPoints: number;
 }
 
-/** One rollout stage with allocations indexed by site. */
+/** One rollout stage. `allocations` uses the site name as its key. */
 export interface ReleaseStage {
   number: number;
   promotion: boolean;
@@ -338,7 +597,7 @@ export interface ReleaseStage {
   allocations: Map<string, { ingress: EstateObjectId; before: TrafficWeight[]; after: TrafficWeight[] }>;
 }
 
-/** Typed plan for all stages of a rollout. */
+/** Ordered stages of a rollout. */
 export interface ReleasePlan {
   application: string;
   blueRevision: string;
@@ -346,7 +605,7 @@ export interface ReleasePlan {
   stages: ReleaseStage[];
 }
 
-/** Optional execution counts and CPU cycles for one event and priority. */
+/** Counters and CPU cycles for one event and priority. A null counter was not in the response. */
 export interface EventTiming {
   event: string;
   priority: bigint | null;
@@ -366,27 +625,27 @@ export interface RuleTiming {
   warning: string | null;
 }
 
-/** The local member and software version verified around the stats read. */
+/** Identity of the local device, which is the same before and after the read. */
 export interface DeviceIdentity {
   member: string;
   version: string;
   build: string;
 }
 
-/** Appliance identity and counters from one connected read. */
+/** Device identity and event counters from one read. */
 export interface TimingSample {
   device: DeviceIdentity;
   timing: RuleTiming;
 }
 
-/** An IP address, with optional route domain and port. */
+/** IP address with an optional route domain and port. */
 export interface ConnectionEndpoint {
   readonly ip: string;
   readonly routeDomain: number | null;
   readonly port: number | null;
 }
 
-/** Counters relative to the appliance on one leg. */
+/** Counters for one leg. The device is the receiver of `bytesReceived` and the sender of `bytesSent`. */
 export interface LegCounters {
   readonly bytesReceived: bigint | null;
   readonly bytesSent: bigint | null;
@@ -394,7 +653,7 @@ export interface LegCounters {
   readonly packetsSent: bigint | null;
 }
 
-/** Managed endpoints and counters for one connection. */
+/** One connection with its client leg and origin leg. `appliance` is the source address of the device. */
 export interface Connection {
   readonly client: ConnectionEndpoint;
   readonly listener: ConnectionEndpoint;
@@ -415,13 +674,196 @@ export interface ConnectionTable {
   readonly warning: string | null;
 }
 
-/** Connection table and appliance identity from one read. */
+/** Connection table and device identity from one read. */
 export interface ConnectionSample {
   readonly device: Readonly<DeviceIdentity>;
   readonly table: ConnectionTable;
 }
 
-/** Input for a captured event replay. */
+/**
+ * One object of an application. `properties` has the `name` of the object, without a path, and its other REST
+ * properties. A field for a secret, such as `password`, contains a token such as `{secret: "name"}` and not a value.
+ */
+export interface DeclaredResource {
+  /** REST kind, such as `tm:ltm:pool`. */
+  readonly kind: string;
+  readonly properties: { readonly name: string; readonly [property: string]: JsonValue | SecretToken };
+  /** Content of an iRule or a file. */
+  readonly fromData?: { readonly [field: string]: JsonValue | SecretToken };
+  /** Sources of the members of a pool. */
+  readonly serviceDiscovery?: JsonValue | { readonly [field: string]: JsonValue | SecretToken };
+}
+
+/** All the objects of one application of the BIG-IP 21.1 Declarative API. */
+export class Declaration {
+  /** `settings` has the other fields that the Declarative API accepts for an application. */
+  constructor(application: string | ObjectPath, resources: readonly DeclaredResource[], settings?: Record<string, JsonValue>);
+  readonly application: ObjectPath;
+  readonly resources: readonly DeclaredResource[];
+  readonly settings: Readonly<Record<string, JsonValue>>;
+  /** The form that the device accepts. */
+  toJSON(): object;
+}
+
+/** Kind and name of an object in an application. */
+export interface DeclaredMember {
+  readonly kind: string;
+  readonly name: string;
+}
+
+/** What a plan does to one object. `properties` are the names of the ones that an update changes. */
+export interface DeclaredChange extends DeclaredMember {
+  readonly action: "add" | "update" | "remove" | "keep";
+  readonly properties: readonly string[];
+}
+
+/** Request of a plan. `unchanged` sends no request. */
+export type DeclaredAction = "create" | "replace" | "delete" | "unchanged";
+
+/**
+ * Difference between two declarations of one application. It does not prove that a device will accept the desired
+ * declaration. For the plan that goes back, exchange the two declarations.
+ */
+export interface DeclaredPlan {
+  readonly application: ObjectPath;
+  readonly action: DeclaredAction;
+  /** The desired objects in their order, and then the objects to remove. */
+  readonly changes: readonly DeclaredChange[];
+  readonly previous: Declaration | null;
+  readonly desired: Declaration | null;
+}
+
+/** Paths of the applications, and the device that reported them. */
+export interface DeclaredApplications {
+  readonly device: Readonly<DeviceIdentity>;
+  readonly applications: readonly ObjectPath[];
+}
+
+/** An object that the device reports. Its properties include defaults and read-only fields. */
+export interface ObservedResource {
+  readonly kind: string;
+  readonly path: ObjectPath;
+  readonly properties: Readonly<Record<string, JsonValue>>;
+}
+
+/**
+ * An application as the device reports it now, and not the declaration that made it. It shows a later change to an
+ * object, and can include objects that the device made.
+ */
+export interface ObservedApplication {
+  readonly application: ObjectPath;
+  readonly resources: readonly ObservedResource[];
+  readonly settings: Readonly<Record<string, JsonValue>>;
+  /** True if the device could not list the objects, and the driver read only the declared objects. */
+  readonly incomplete: boolean;
+}
+
+/** One application and the device that reported it. `application` is null if it does not exist. */
+export interface DeclaredApplicationRead {
+  readonly device: Readonly<DeviceIdentity>;
+  readonly application: ObservedApplication | null;
+}
+
+/**
+ * A declared property that a read did not confirm. `additional` means that the read has all the declared entries and
+ * also other entries. `kept` means that the replacement omits the property, and the read still has the previous value.
+ * The device ignores a property that it does not know, and then does not report it.
+ */
+export interface DeclaredUnconfirmed extends DeclaredMember {
+  readonly property: string;
+  readonly doubt: "not_reported" | "different" | "additional" | "kept";
+}
+
+/** Difference between a declaration and what the device reports. */
+export interface DeclaredComparison {
+  /** Declared objects that the device does not report. */
+  readonly missing: readonly DeclaredMember[];
+  /** Reported objects that are not in the declaration, for example a node that the device made for a pool member. */
+  readonly unexpected: readonly DeclaredMember[];
+  readonly unconfirmed: readonly DeclaredUnconfirmed[];
+  /** True if the device could not list the objects. Then `unexpected` is empty, but other objects can exist. */
+  readonly incomplete: boolean;
+  /** True if the read confirmed all the declaration and the device listed no other object. */
+  readonly confirmed: boolean;
+}
+
+/**
+ * Why a plan cannot run now. `unqualified` means that no test has proved a write on this device and build.
+ * `other_writers` means that the options did not have `onlyWriter`. `secret`
+ * means that an object uses a secret, and the driver cannot get its value.
+ */
+export interface DeclaredBlocker {
+  readonly reason: "unqualified" | "exists" | "absent" | "missing_partition" | "missing_resource" | "secret" | "other_writers";
+  readonly message: string;
+  /** Partition, for `missing_partition`. */
+  readonly partition: string | null;
+  /** Object, for `missing_resource` and `secret`. */
+  readonly resource: DeclaredMember | null;
+}
+
+/** What prevents a plan on a device. */
+export interface DeclaredCheck {
+  readonly device: Readonly<DeviceIdentity>;
+  /** True if nothing prevents the plan. */
+  readonly ready: boolean;
+  readonly blockers: readonly DeclaredBlocker[];
+  /** The previous declaration and the current application, or null if one of them does not exist. */
+  readonly comparison: DeclaredComparison | null;
+}
+
+/** A change that the device accepted. */
+export interface AppliedDeclaration {
+  readonly device: Readonly<DeviceIdentity>;
+  readonly application: ObjectPath;
+  readonly action: DeclaredAction;
+  /**
+   * The desired declaration and the application after the request, or null after a deletion. Look at `unconfirmed`
+   * before you depend on a value.
+   */
+  readonly comparison: DeclaredComparison | null;
+}
+
+/** An application from a saved response, and its difference from a declaration. */
+export interface ComparedApplication {
+  readonly application: ObservedApplication;
+  readonly comparison: DeclaredComparison;
+}
+
+/**
+ * `detail` of the error for a declaration or a plan that is not valid. It also has the fields that the reason refers
+ * to, for example `kind`, `name` and `property`. It never has the value of a secret.
+ */
+export interface DeclarationFailure {
+  readonly reason: "path" | "kind" | "response_kind" | "properties" | "name" | "read_only" | "partition" | "secret"
+    | "duplicate" | "setting" | "no_declaration" | "applications" | "settings" | "no_resources";
+  readonly outcome?: undefined;
+  readonly [field: string]: string | undefined;
+}
+
+/**
+ * `detail` of the error for a change that did not run, or with a result that is not known. `refused` means that a read
+ * shows the same application. After `uncertain`, read the application before you do anything else.
+ */
+export interface ApplyFailure {
+  readonly outcome: "blocked" | "refused" | "uncertain" | "not_sent";
+  /** How far the request came. */
+  readonly delivery: "NotSent" | "MaybeDelivered" | "Answered";
+  /** Path of the application. `not_sent` does not have it. */
+  readonly application?: string;
+  /** Reasons that prevent the plan, for `blocked`. */
+  readonly blockers?: readonly (Pick<DeclaredBlocker, "reason" | "message"> & Partial<DeclaredBlocker>)[];
+  /** The application after `uncertain`, or null if it does not exist or the read failed. */
+  readonly observed?: {
+    readonly application: string;
+    readonly resources: readonly { readonly kind: string; readonly path: string; readonly properties: object }[];
+    readonly settings: object;
+  } | null;
+}
+
+/** Fields of an error from an operation on a declared application. */
+export type DeclaredFailure = DeclarationFailure | ApplyFailure;
+
+/** Captured profiler records, and the virtual server, iRule and event to select from them. */
 export interface Capture {
   virtualPath: string;
   rule: string;
@@ -430,7 +872,7 @@ export interface Capture {
   newestFirst?: boolean;
 }
 
-/** Replay report with full-width native counters. */
+/** Replay report. Counters and raw times are bigint, so that no digits are lost. */
 export interface ReplayReport {
   frames: Array<{
     frame: string; subject: string; parent: number | null; firstLine: number; lastLine: number | null;
@@ -445,7 +887,7 @@ export interface ReplayReport {
   captureNotices: number[];
 }
 
-/** Captured bytecode and command map as native byte arrays. */
+/** Captured bytecode and its command map as byte arrays. */
 export interface Bytecode {
   code: Uint8Array;
   source: Uint8Array;
@@ -455,7 +897,7 @@ export interface Bytecode {
   literals?: Uint8Array[];
 }
 
-/** Decoded instruction with its source and branch addresses. */
+/** Decoded instruction. The branch targets, source range and execution count can be null. */
 export interface NativeInstruction {
   pc: number;
   opcode: number;
@@ -469,7 +911,7 @@ export interface NativeInstruction {
   source: { startByte: number; endByte: number; startLine: number; endLine: number } | null;
 }
 
-/** Decoded bytecode and navigation by address. */
+/** Decoded bytecode with lookup by address and by branch target. */
 export class DecodedBytecode {
   readonly build: string;
   readonly source: string;
@@ -484,18 +926,36 @@ export class DecodedBytecode {
   target(instruction: NativeInstruction): NativeInstruction | null;
 }
 
-/** Layered client over an installed native or in-process request function. */
+/** Client that sends each operation to the shared Rust library. `request` must be synchronous. */
 export class ManagementClient {
-  /** Bind a v21 template and query to an encoded request target without a connection. */
+  /** Encode a v21 route template, path parameters and query as a request target. This opens no connection. */
   restRequestTarget(template: string, parameters?: readonly string[], query?: Query): string;
   constructor(request: (operation: string, input: unknown) => unknown);
-  adaptor(options: { authority: string; driver: Driver }): Adaptor;
+  adaptor<D extends AnyDriver>(options: { authority: string; driver: D }): Adaptor<D>;
   endpoint(source: string): Endpoint;
   endpoints(sources: string[]): Endpoint[];
   monitorPolicy(expression: string): NativeMonitorPolicy;
+  /**
+   * Read the secret map of an agent from TOML text, or from an object with the same fields. An error does not
+   * repeat the text, because the text can have a secret in the wrong place.
+   */
+  secretMap(source: string | SecretMapFields): SecretMap;
   estate(manifest: DesiredManifest | Manifest, target?: EstateTarget): Estate;
   planRelease(release: NativeRelease | Release): ReleasePlan;
-  /** Decode the original JSON body of a saved rule stats response. */
+  /** Plan a creation (no `previous`), a replacement, or a deletion (no `desired`). This opens no connection. */
+  planDeclared(declarations: { previous?: Declaration | null; desired?: Declaration | null }): DeclaredPlan;
+  /** Compare a declaration with the JSON body of a response that you saved. This opens no connection. */
+  compareDeclared(declaration: Declaration, response: object): ComparedApplication;
+  /**
+   * Run a plan on a device in memory, with the requests and checks of a real one. This opens no connection. The
+   * device has `current`, or the previous declaration of the plan. It accepts every declaration, so this does not
+   * prove that a BIG-IP device does the same. `refuse` makes the device refuse the change. `lose_response` makes the
+   * change and loses its response. The errors are the same as those of `Adaptor.applyDeclared`.
+   */
+  rehearseDeclared(
+    plan: DeclaredPlan, options?: { current?: Declaration | null; fault?: "refuse" | "lose_response" | null },
+  ): AppliedDeclaration;
+  /** Decode a saved rule stats response. Give the original text, because `JSON.parse` loses digits of large counters. */
   parseRuleTiming(rule: string, document: string): RuleTiming;
   replay(capture: Capture): ReplayReport;
   disassemble(bytecode: Bytecode): DecodedBytecode;

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Shared device reference inventory and verified managed tmsh projections."""
+"""The REST routes and tmsh topics of the manuals, and the managed tmsh projections."""
 
 import json
 from pathlib import Path

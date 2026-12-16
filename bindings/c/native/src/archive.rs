@@ -2,26 +2,27 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
-    ffi::{CStr, CString, c_char},
-    panic::{AssertUnwindSafe, catch_unwind},
-    ptr, slice,
+    ffi::{CString, c_char},
+    path::Path,
 };
 
-use bigip_archive::PassphraseOptions;
 use bigip_conf_tree::value::ObjectPath;
 use bigip_control::{
-    archive::{ArchiveDriver, Format},
-    lifecycle::{Kind, ObjectId, Observation},
+    archive::{ArchiveDriver, Format, without_prompt},
+    lifecycle::Observation,
     managed::ReadDriver,
 };
 use serde_json::Value;
 
-use super::boxed_reply;
+use crate::{
+    ffi::{Out, OwnedText, Result, array, borrowed, reply, string, write_view},
+    object::object_id,
+};
 
 pub struct Archive(ArchiveDriver);
 
 impl Archive {
-    pub(super) fn driver(&self) -> &ArchiveDriver {
+    pub fn driver(&self) -> &ArchiveDriver {
         &self.0
     }
 }
@@ -61,8 +62,6 @@ pub enum ValueKind {
     Object,
 }
 
-pub(super) type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-
 impl TryFrom<Value> for ArchiveValue {
     type Error = Box<dyn std::error::Error>;
 
@@ -92,102 +91,75 @@ impl TryFrom<Value> for ArchiveValue {
     }
 }
 
-pub(super) unsafe fn string<'a>(input: *const c_char) -> Result<&'a str> {
-    if input.is_null() {
-        return Err("missing required string".into());
-    }
-    Ok(unsafe { CStr::from_ptr(input) }.to_str()?)
-}
-
 /// # Safety
-/// All non-null strings are readable and NUL-terminated. Non-null error is writable.
+/// Each non-null string must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_archive_open(
     path: *const c_char,
     format: u32,
     passphrase: *const c_char,
-    error: *mut *mut c_char,
-) -> *mut Archive {
-    let result = catch_unwind(|| {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<Archive>> {
+    reply(error, "archive reader failed", || {
         let format = match format {
             1 => Format::Scf,
             2 => Format::Ucs,
             3 => Format::Qkview,
             _ => return Err("unknown archive format".into()),
         };
-        let path = std::path::Path::new(unsafe { string(path) }?);
-        let passphrase = if passphrase.is_null() {
-            None
-        } else {
-            Some(unsafe { string(passphrase) }?.to_owned())
-        };
-        let options = PassphraseOptions {
-            explicit: passphrase,
-            allow_prompt: false,
-            ..PassphraseOptions::default()
-        };
+        // SAFETY: the caller passes null or a readable C string.
+        let text = |input| unsafe { string(input) };
+        let path = Path::new(text(path)?);
+        let passphrase = (!passphrase.is_null())
+            .then(|| text(passphrase).map(str::to_owned))
+            .transpose()?;
+        let options = without_prompt(passphrase);
         Ok(Archive(ArchiveDriver::open(path, format, &options)?))
-    });
-    unsafe { boxed_reply(result, "archive reader failed", error) }
+    })
 }
 
-/// # Safety
-/// Archive is null or an owned handle returned by this library.
+/// Releases an archive. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_free(archive: *const Archive) {
-    if !archive.is_null() {
-        drop(unsafe { Box::from_raw(archive.cast_mut()) });
-    }
-}
+pub extern "C" fn bigip_archive_free(_: Option<Box<Archive>>) {}
 
 /// # Safety
-/// Archive is null or live. Non-null strings are NUL-terminated. Non-null error is writable.
-/// A nonempty fields array contains `field_count` readable string pointers.
+/// A non-null name must be a readable C string. Non-null fields must contain
+/// `field_count` pointers, each null or a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_archive_read_object(
-    archive: *const Archive,
+    archive: Option<&Archive>,
     kind: u32,
     name: *const c_char,
     fields: *const *const c_char,
     field_count: usize,
-    error: *mut *mut c_char,
-) -> *mut ArchiveRead {
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        let archive = unsafe { archive.as_ref() }.ok_or("missing archive")?;
+    error: Out<'_, OwnedText>,
+) -> Option<Box<ArchiveRead>> {
+    reply(error, "archive observation failed", || {
+        let archive = archive.ok_or("missing archive")?;
+        // SAFETY: the caller passes null or a readable C string.
         let path = ObjectPath::parse(unsafe { string(name) }?)?;
         let id = object_id(&path, kind, "snapshot")?;
+        // SAFETY: the caller passes null or `field_count` strings.
         let projection = unsafe { read_fields(fields, field_count) }?;
         ReadDriver::observe(&archive.0, "archive", &id, &projection)?.try_into()
-    }));
-    unsafe { boxed_reply(result, "archive observation failed", error) }
-}
-
-pub(super) fn object_id(path: &ObjectPath, kind: u32, authority: &str) -> Result<ObjectId> {
-    let kind = match kind {
-        1 => Kind::Virtual,
-        2 => Kind::Pool,
-        3 => Kind::Monitor,
-        4 => Kind::Rule,
-        5 => Kind::DnsPool,
-        6 => Kind::WideIp,
-        _ => return Err("unknown managed object kind".into()),
-    };
-    Ok(ObjectId {
-        authority: authority.into(),
-        partition: path.partition().short_name().into(),
-        kind,
-        name: path.to_string(),
     })
 }
 
-pub(super) unsafe fn read_fields(fields: *const *const c_char, count: usize) -> Result<Value> {
-    if count == 0 || fields.is_null() || count > isize::MAX as usize / size_of::<*const c_char>() {
-        return Err("expected a nonempty field array".into());
+/// # Safety
+/// Non-null fields must contain `count` pointers, each null or a readable C
+/// string.
+pub unsafe fn read_fields(fields: *const *const c_char, count: usize) -> Result<Value> {
+    const PROBLEM: &str = "expected a nonempty field array";
+    // SAFETY: the caller has the same obligation.
+    let fields = unsafe { array(fields, count, PROBLEM) }?;
+    if fields.is_empty() {
+        return Err(PROBLEM.into());
     }
-    let fields = unsafe { slice::from_raw_parts(fields, count) };
+    // SAFETY: each pointer in the array is null or a readable C string.
+    let text = |field| unsafe { string(field) };
     fields
         .iter()
-        .map(|&field| Ok((unsafe { string(field) }?.to_owned(), Value::Null)))
+        .map(|&field| Ok((text(field)?.to_owned(), Value::Null)))
         .collect::<Result<_>>()
         .map(Value::Object)
 }
@@ -209,11 +181,9 @@ impl TryFrom<Observation> for ArchiveRead {
     }
 }
 
-/// # Safety
-/// Read is null or a live observation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_read_state(read: *const ArchiveRead) -> ReadState {
-    match unsafe { read.as_ref() } {
+pub extern "C" fn bigip_read_state(read: Option<&ArchiveRead>) -> ReadState {
+    match read {
         None => ReadState::Invalid,
         Some(ArchiveRead::Unknown) => ReadState::Unknown,
         Some(ArchiveRead::Present(..)) => ReadState::Present,
@@ -222,42 +192,31 @@ pub unsafe extern "C" fn bigip_read_state(read: *const ArchiveRead) -> ReadState
     }
 }
 
-/// # Safety
-/// Read is null or an owned observation returned by this library.
+/// Releases an observation. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_read_free(read: *const ArchiveRead) {
-    if !read.is_null() {
-        drop(unsafe { Box::from_raw(read.cast_mut()) });
+pub extern "C" fn bigip_archive_read_free(_: Option<Box<ArchiveRead>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_archive_read_value(read: Option<&ArchiveRead>) -> Option<&ArchiveValue> {
+    match read? {
+        ArchiveRead::Present(value, _) => Some(value),
+        _ => None,
     }
 }
 
-/// # Safety
-/// Read is null or a live observation. The value is borrowed from it.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_read_value(read: *const ArchiveRead) -> *const ArchiveValue {
-    match unsafe { read.as_ref() } {
-        Some(ArchiveRead::Present(value, _)) => ptr::from_ref(value),
-        _ => ptr::null(),
-    }
-}
-
-/// # Safety
-/// Read is null or a live observation. The revision is borrowed from it.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_read_revision(read: *const ArchiveRead) -> *const c_char {
-    match unsafe { read.as_ref() } {
+pub extern "C" fn bigip_archive_read_revision(read: Option<&ArchiveRead>) -> *const c_char {
+    borrowed(match read {
         Some(ArchiveRead::Present(_, revision) | ArchiveRead::VersionedAbsent(revision)) => {
-            revision.as_ptr()
+            Some(revision)
         }
-        _ => ptr::null(),
-    }
+        _ => None,
+    })
 }
 
-/// # Safety
-/// Value is null or borrowed from a live observation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_value_kind(value: *const ArchiveValue) -> ValueKind {
-    match unsafe { value.as_ref() } {
+pub extern "C" fn bigip_archive_value_kind(value: Option<&ArchiveValue>) -> ValueKind {
+    match value {
         None => ValueKind::Invalid,
         Some(ArchiveValue::Null) => ValueKind::Null,
         Some(ArchiveValue::Text(_)) => ValueKind::Text,
@@ -267,83 +226,71 @@ pub unsafe extern "C" fn bigip_archive_value_kind(value: *const ArchiveValue) ->
     }
 }
 
-/// # Safety
-/// Value is null or borrowed from a live observation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_value_text(value: *const ArchiveValue) -> *const c_char {
-    match unsafe { value.as_ref() } {
-        Some(ArchiveValue::Text(value)) => value.as_ptr(),
-        _ => ptr::null(),
-    }
+pub extern "C" fn bigip_archive_value_text(value: Option<&ArchiveValue>) -> *const c_char {
+    borrowed(match value {
+        Some(ArchiveValue::Text(value)) => Some(value),
+        _ => None,
+    })
 }
 
-/// # Safety
-/// Value is null or borrowed from a live observation. Non-null output is writable.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_value_unsigned(
-    value: *const ArchiveValue,
-    output: *mut u64,
+pub extern "C" fn bigip_archive_value_unsigned(
+    value: Option<&ArchiveValue>,
+    output: Out<'_, u64>,
 ) -> bool {
-    if let (Some(ArchiveValue::Unsigned(value)), Some(output)) =
-        (unsafe { value.as_ref() }, unsafe { output.as_mut() })
-    {
-        *output = *value;
-        true
-    } else {
-        false
-    }
+    let number = match value {
+        Some(ArchiveValue::Unsigned(value)) => Some(*value),
+        _ => None,
+    };
+    write_view(output, number)
 }
 
-/// # Safety
-/// Value is null or borrowed from a live observation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_value_size(value: *const ArchiveValue) -> usize {
-    match unsafe { value.as_ref() } {
+pub extern "C" fn bigip_archive_value_size(value: Option<&ArchiveValue>) -> usize {
+    match value {
         Some(ArchiveValue::List(values)) => values.len(),
         Some(ArchiveValue::Object(fields)) => fields.len(),
         _ => 0,
     }
 }
 
-/// # Safety
-/// Value is null or borrowed from a live observation.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_value_at(
-    value: *const ArchiveValue,
+pub extern "C" fn bigip_archive_value_at(
+    value: Option<&ArchiveValue>,
     index: usize,
-) -> *const ArchiveValue {
-    match unsafe { value.as_ref() } {
-        Some(ArchiveValue::List(values)) => values.get(index).map_or(ptr::null(), ptr::from_ref),
-        _ => ptr::null(),
+) -> Option<&ArchiveValue> {
+    match value? {
+        ArchiveValue::List(values) => values.get(index),
+        _ => None,
     }
 }
 
 /// # Safety
-/// Value is null or borrowed from a live observation. A non-null key is a readable C string.
+/// A non-null key must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_archive_value_field(
-    value: *const ArchiveValue,
+    value: Option<&ArchiveValue>,
     key: *const c_char,
-) -> *const ArchiveValue {
-    match (unsafe { value.as_ref() }, unsafe { string(key) }) {
-        (Some(ArchiveValue::Object(fields)), Ok(key)) => fields
-            .binary_search_by(|(name, _)| name.as_bytes().cmp(key.as_bytes()))
-            .map_or(ptr::null(), |index| ptr::from_ref(&fields[index].1)),
-        _ => ptr::null(),
-    }
+) -> Option<&ArchiveValue> {
+    let ArchiveValue::Object(fields) = value? else {
+        return None;
+    };
+    // SAFETY: the caller passes null or a readable C string.
+    let key = unsafe { string(key) }.ok()?;
+    let index = fields
+        .binary_search_by(|(name, _)| name.as_bytes().cmp(key.as_bytes()))
+        .ok()?;
+    Some(&fields[index].1)
 }
 
-/// # Safety
-/// Value is null or borrowed from a live observation. The field name is borrowed.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_archive_value_field_name(
-    value: *const ArchiveValue,
+pub extern "C" fn bigip_archive_value_field_name(
+    value: Option<&ArchiveValue>,
     index: usize,
 ) -> *const c_char {
-    match unsafe { value.as_ref() } {
-        Some(ArchiveValue::Object(fields)) => fields
-            .get(index)
-            .map_or(ptr::null(), |(name, _)| name.as_ptr()),
-        _ => ptr::null(),
-    }
+    borrowed(match value {
+        Some(ArchiveValue::Object(fields)) => fields.get(index).map(|(name, _)| name),
+        _ => None,
+    })
 }

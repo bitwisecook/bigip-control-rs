@@ -1,8 +1,8 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Check that a language reads, follows and plans the shared objects like every
-other one, from configuration text and over loopback REST."""
+"""Each language gives the same report for the shared objects, from configuration
+text and over loopback REST."""
 
 import argparse
 from difflib import unified_diff
@@ -19,7 +19,7 @@ from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
 OBJECTS = Path(__file__).resolve().parents[2] / "fixtures/objects"
 COLLECTIONS = json.loads((OBJECTS / "checkout.json").read_text(encoding="utf-8"))
 MONITORS = "/mgmt/tm/ltm/monitor"
-# Fewer than the client asks for, so every language has to read several pages.
+# Smaller than the page that a client requests, so that each language must read more than one page.
 PAGE = 2
 
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 
 module BigIP
-  # The driver could not establish a requested object property.
+  # The driver cannot establish the value of a property.
   class ProjectionUnavailable < KeyError
     attr_reader :object, :property, :state
 
@@ -13,47 +13,50 @@ module BigIP
     end
   end
 
-  # Read-only objects bound to a driver and configuration authority.
+  # Gives handles for the objects of one device or archive. Each property access is a
+  # new read.
   class ReadAdaptor
     attr_reader :authority
 
-    def initialize(client, configuration, authority:)
+    def initialize(client, configuration, authority:, secrets: nil)
       @client = client
       @configuration = configuration
       @authority = authority.dup.freeze
+      @secrets = secrets
     end
 
-    # Bind an LTM virtual server.
+    # Returns a handle for a virtual server. The call reads nothing.
     def virtual_server(path)
       ManagedVirtualServer.new(self, path, :virtual)
     end
 
-    # Bind an LTM pool.
+    # Returns a handle for an LTM pool.
     def pool(path)
       ManagedPool.new(self, path, :pool)
     end
 
-    # Bind an iRule.
+    # Returns a handle for an iRule.
     def rule(path)
       ManagedRule.new(self, path, :rule)
     end
 
-    # Bind an LTM monitor.
+    # Returns a handle for an LTM monitor.
     def monitor(path)
       ManagedMonitor.new(self, path, :monitor)
     end
 
-    # Bind a BIG-IP DNS pool.
+    # Returns a handle for a BIG-IP DNS pool.
     def dns_pool(path)
       ManagedDnsPool.new(self, path, :dns_pool)
     end
 
-    # Bind a BIG-IP DNS Wide IP.
+    # Returns a handle for a wide IP.
     def wide_ip(path)
       ManagedWideIp.new(self, path, :wide_ip)
     end
 
-    # Preserve the read state, revision and availability.
+    # Reads some fields of an object into an EstateObservation. If the driver does not
+    # support the projection, the state is :unknown.
     def observe(object, *fields)
       data = @client.invoke("managed_observe", driver: @configuration, id: object.to_h,
                             fields: fields.map(&:to_s)).fetch("observation")
@@ -63,8 +66,40 @@ module BigIP
       )
     end
 
-    # Sample both legs of connections to a listener port over native REST.
-    # A rejected read or change of device raises BindingError.
+    # Writes a secret to one field of an object that exists.
+    #
+    # The component is for example "ltm monitor http". Only the driver gets the value of the
+    # SecretToken, from its +secrets+. This then reads the field again, and makes sure that
+    # the device encrypted the value. It does not save the configuration.
+    #
+    # Returns how the device shows the field after the write:
+    #
+    # [:encrypted] As text that it encrypted with its master key.
+    # [:not_shown] It accepted the change, but it does not show the field. REST also ignores
+    #              a field that the object does not have, so examine the name of the field.
+    #
+    # Raises SecretError if the value is not available or is not on the device. Raises
+    # ArgumentError if the driver cannot write a secret, and BindingError if the connection
+    # fails.
+    def write_secret(component, path, field, token)
+      raise TypeError, "expected a SecretToken, not #{token.class}" unless token.is_a?(SecretToken)
+      if @configuration.fetch(:kind) == "archive" || @configuration[:tmsh]
+        raise ArgumentError, "an archive and tmsh over REST cannot write a secret"
+      end
+
+      value = SecretRequest.resolve(@secrets, token)
+      begin
+        @client.invoke(
+          "secret_write", driver: @configuration, token: token, value: value.reveal,
+                          target: { component: component, object: path.to_s, field: field.to_s }
+        ).fetch("state").to_sym
+      ensure
+        value.clear
+      end
+    end
+
+    # Reads the connections to a listener port through iControl REST. Raises
+    # BindingError if the device rejects the read or if the device changes during it.
     def sample_connections(listener_port)
       unless listener_port.is_a?(Integer) && (0..65_535).cover?(listener_port)
         raise ArgumentError, "listener_port must be an integer from 0 to 65535"
@@ -73,7 +108,42 @@ module BigIP
       ConnectionSample.new(@client.invoke("connection_sample", driver: @configuration, listener_port: listener_port))
     end
 
-    # Read a rule's timing while verifying the bound REST appliance.
+    # Reads the path of each application of the Declarative API into DeclaredApplications.
+    # The driver must be a RestDriver. This method and the other declared methods raise
+    # BindingError if a request fails or the device changes during it.
+    def declared_applications
+      DeclaredApplications.new(@client.invoke("declared_applications", driver: @configuration))
+    end
+
+    # Reads an application, for example "/Common/shop", as it is now. Returns a
+    # DeclaredApplicationRead.
+    def declared_application(application)
+      DeclaredApplicationRead.new(
+        @client.invoke("declared_application", driver: @configuration, application: application.to_s)
+      )
+    end
+
+    # Finds what prevents a DeclaredPlan on this device. Changes nothing. Returns a
+    # DeclaredCheck.
+    def check_declared(plan)
+      DeclaredCheck.new(@client.invoke("declared_check", declared_change(plan)))
+    end
+
+    # Checks a DeclaredPlan, sends its request, and compares the result with the
+    # declaration. Returns an AppliedDeclaration.
+    #
+    # Set only_writer to true only if nothing else changes the application or its objects
+    # until this method returns. No device is qualified for a write yet.
+    # Thus a plan that needs a request always raises BindingError with the code
+    # "deployment_blocked", and sends nothing.
+    def apply_declared(plan, only_writer: false)
+      AppliedDeclaration.new(
+        @client.invoke("declared_apply", declared_change(plan).merge(only_writer: only_writer))
+      )
+    end
+
+    # Reads the timing counters of an iRule. Raises ArgumentError if the driver is not a
+    # RestDriver, and BindingError if the device changes during the read.
     def sample_rule_timing(path)
       unless @configuration.fetch(:kind) == "rest" && !@configuration[:tmsh]
         raise ArgumentError, "rule timing requires direct REST"
@@ -82,20 +152,27 @@ module BigIP
       TimingSample.new(@client.invoke("profile_timing_sample", driver: @configuration, rule: path.to_s))
     end
 
-    # Parse endpoints in their original order.
+    # Parses endpoints. The order does not change.
     def endpoints(sources)
       return [] if sources.empty?
 
       @client.endpoints(sources)
     end
 
-    # Describe the authority without exposing the driver credentials.
+    # Omits the credentials.
     def inspect
       "#<#{self.class} authority=#{authority.inspect}>"
     end
+
+    private
+
+    def declared_change(plan)
+      { driver: @configuration, previous: plan.previous&.to_h, desired: plan.desired&.to_h }
+    end
   end
 
-  # An object identity bound to a read-only adaptor.
+  # A handle: an object identity on an adaptor. If the driver cannot establish the
+  # value of a property, its method raises ProjectionUnavailable.
   class ManagedObject
     attr_reader :id, :path, :adaptor
     alias archive adaptor
@@ -107,7 +184,7 @@ module BigIP
                                kind: kind, name: @path.to_s.freeze).freeze
     end
 
-    # Read selected properties and retain an explicit availability state.
+    # Reads some fields in one observation. See ReadAdaptor#observe.
     def observe(*fields)
       adaptor.observe(id, *fields)
     end
@@ -142,7 +219,7 @@ module BigIP
     end
   end
 
-  # Listener and linked objects from one managed read of a virtual server.
+  # The listener and the linked objects from one read of a virtual server.
   class VirtualReadback
     attr_reader :revision, :destination, :pool, :rules
 
@@ -155,9 +232,10 @@ module BigIP
     end
   end
 
-  # A bound virtual server and its outgoing LTM references.
+  # A handle for a virtual server.
   class ManagedVirtualServer < ManagedObject
-    # Read the listener, default pool and ordered iRules with one revision.
+    # Reads the destination, the default pool and the iRules with one revision. Raises
+    # ProjectionUnavailable if the driver cannot establish all the fields.
     def read_configuration
       revision, fields = observe_fields("configuration", "destination", "pool", "rule_paths")
       VirtualReadback.new(
@@ -181,10 +259,10 @@ module BigIP
     end
   end
 
-  # A named pool member with an optional resolved endpoint.
+  # A pool member. The endpoint is nil if the address is unresolved.
   ManagedPoolMember = Struct.new(:pool, :name, :endpoint, keyword_init: true)
 
-  # Configured members and monitor policy from one read-only observation.
+  # The members and the monitor policy from one read of a pool.
   class PoolReadback
     attr_reader :revision, :members, :monitor_policy
 
@@ -196,22 +274,23 @@ module BigIP
     end
   end
 
-  # A bound LTM pool with named members and native monitor policy.
+  # A handle for an LTM pool.
   class ManagedPool < ManagedObject
-    # Endpoint-shaped member names as written in the configuration.
+    # The member names, as endpoints.
     def configured_endpoints
       adaptor.endpoints(property("members"))
     end
 
-    # Member names and any resolvable endpoints. A REST read raises
-    # BindingError if the collection pages cannot be verified.
+    # The members as ManagedPoolMember values. With a REST driver, raises BindingError
+    # if the page data does not prove that the collection is complete.
     def members
       members_from(property("member_endpoints"))
     end
 
-    # Read members and monitor policy together. REST rechecks the pool
-    # generation and policy around the paged member read. Raises
-    # ProjectionUnavailable if either field cannot be established.
+    # Reads the members and the monitor policy with one revision. The REST driver reads
+    # members in pages. Thus it reads the policy and the pool generation before and after
+    # the pages, and rejects a change. Raises ProjectionUnavailable if the driver cannot
+    # establish a field.
     def read_configuration
       revision, fields = observe_fields("configuration", "member_endpoints", "monitor_policy")
       PoolReadback.new(
@@ -231,7 +310,7 @@ module BigIP
     private
 
     def members_from(rows)
-      endpoints = adaptor.endpoints(rows.filter_map { |row| row.fetch("endpoint") }).each
+      endpoints = adaptor.endpoints(rows.map { |row| row.fetch("endpoint") }.compact).each
       rows.map do |row|
         endpoint = row.fetch("endpoint") && endpoints.next
         ManagedPoolMember.new(pool: self, name: row.fetch("name"), endpoint: endpoint).freeze
@@ -239,19 +318,19 @@ module BigIP
     end
   end
 
-  # A bound iRule and its Tcl source.
+  # A handle for an iRule.
   class ManagedRule < ManagedObject
     def source
       property("source")
     end
 
-    # Read event timing and retain the appliance identity and any warning.
+    # Reads the timing counters into a TimingSample. See ReadAdaptor#sample_rule_timing.
     def sample_timing
       adaptor.sample_rule_timing(path)
     end
   end
 
-  # Configured probe interval and failure timeout in seconds.
+  # The interval and the timeout of a monitor in seconds, from one read.
   class MonitorTiming
     attr_reader :revision, :interval, :timeout
 
@@ -263,7 +342,7 @@ module BigIP
     end
   end
 
-  # A bound LTM monitor with timing values in seconds.
+  # A handle for an LTM monitor. The interval and the timeout are in seconds.
   class ManagedMonitor < ManagedObject
     def type
       property("type")
@@ -277,14 +356,14 @@ module BigIP
       property("timeout")
     end
 
-    # Read the interval, timeout and observation revision together.
+    # Reads the interval and the timeout with one revision.
     def read_timing
       revision, fields = observe_fields("timing", "interval", "timeout")
       MonitorTiming.new(revision: revision, interval: fields.fetch("interval"), timeout: fields.fetch("timeout"))
     end
   end
 
-  # A bound BIG-IP DNS pool with server-qualified member names.
+  # A handle for a BIG-IP DNS pool. Each member name includes its server.
   class ManagedDnsPool < ManagedObject
     def record_type
       property("record_type")
@@ -295,7 +374,7 @@ module BigIP
     end
   end
 
-  # A bound Wide IP with outgoing BIG-IP DNS pool references.
+  # A handle for a wide IP.
   class ManagedWideIp < ManagedObject
     def record_type
       property("record_type")

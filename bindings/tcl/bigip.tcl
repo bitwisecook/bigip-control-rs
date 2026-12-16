@@ -13,7 +13,7 @@ namespace eval ::bigip {
         observation {state text revision text owner text value json restorable bool}
         observed {id object_id observation observation}
         estate {manifest manifest observed {list observed}}
-        rehearsal {manifest manifest observed {list observed} reject object_id fail_verification object_id rollback_after_apply bool block_drain bool}
+        rehearsal {manifest manifest observed {list observed} reject object_id fail_verification object_id rollback_after_apply bool block_drain bool agents {map secret_map}}
         driver {kind text path text format text passphrase text host text port uint username text password text verify_tls bool timeout_seconds number tmsh bool known_hosts text}
         connected_estate {manifest manifest drivers {map driver}}
         rest_binding {route text parameters {list text} query {map text}}
@@ -25,15 +25,29 @@ namespace eval ::bigip {
         timing {rule text document text}
         timing_sample {driver driver rule text}
         connection_sample {driver driver listener_port uint}
+        declared_plan {previous json desired json}
+        declared_compare {declaration json response json}
+        declared_rehearse {previous json desired json current json fault text}
+        estate_secrets {manifest manifest}
+        secret_lookup {map secret_map application text tokens {list json}}
+        secret_field {component text object text field text}
+        secret_write {driver driver target secret_field token json value text}
+        declared_list {driver driver}
+        declared_read {driver driver application text}
+        declared_change {driver driver previous json desired json}
+        declared_apply {driver driver previous json desired json only_writer bool}
         replay {virtual_path text rule text event text records text newest_first bool}
         record {code_hex text source_hex text command_count uint literal_hex {list text} command_map_hex text command_map_offsets {list uint}}
     }
 }
 
+# Returns a node {kind value}. The kinds are null, text, number, false, true, list, dict
+# and JSON text, from 0 to 7. They must match the constants in native/src/lib.rs.
 proc ::bigip::_typed {shape value} {
     variable shapes
     switch -- [lindex $shape 0] {
         text {return [list 1 $value]}
+        secret_map {return [list 1 [$value text]]}
         uint - number {
             set pattern {^(0|[1-9][0-9]*)$}
             if {$shape eq "number"} {
@@ -74,6 +88,9 @@ proc ::bigip::_typed {shape value} {
             if {[info object isa typeof $value ::bigip::Record]} {
                 set value [$value to_dict]
             }
+            if {[string match {@bigip/value *} $value]} {
+                return [lindex $value 1]
+            }
             set fields [dict get $shapes $shape]
             set encoded [dict map {key item} $value {
                 if {![dict exists $fields $key]} {
@@ -99,6 +116,7 @@ proc ::bigip::value {type {data {}}} {
         bool {set node [_typed bool $data]}
         list {set node [_typed {list json} $data]}
         dict {set node [_typed {map json} $data]}
+        json {set node [list 7 $data]}
         default {return -code error "unknown BIG-IP value type: $type"}
     }
     return [list @bigip/value $node]
@@ -156,23 +174,30 @@ oo::class create ::bigip::Bridge {
 
     method invoke {request} {
         if {$executable ne {}} {
-            return [exec -- $executable binding << $request]
+            return [exec -ignorestderr -- $executable binding << $request]
         }
         package require bigip::native 1.0
         tailcall ::bigip::_native_json $request
     }
 
-    method call {operation shape input} {
+    # With a command, the operation uses a driver that you write, and not one in the input.
+    method call {operation shape input {command {}}} {
         set node [::bigip::_typed $shape $input]
         if {$executable eq {}} {
             package require bigip::native 1.0
             set tokens {}
             ::bigip::_pack $node tokens
+            if {$command ne {}} {tailcall ::bigip::_native_call $operation $tokens $command}
             tailcall ::bigip::_native_call $operation $tokens
+        }
+        if {$command ne {}} {
+            return -code error -errorcode {BIGIP invalid_request} \
+                "a driver that you write needs the native package, and not a bridge program"
         }
         package require json
         package require json::write
         set value [::bigip::_json $node]
+        # This operation takes its record as JSON text, not as an object.
         if {$operation eq "profile_disassemble"} {
             set value [::json::write string $value]
         }
@@ -184,39 +209,122 @@ oo::class create ::bigip::Bridge {
         }
         if {[dict exists $response error]} {
             set failure [dict get $response error]
-            return -code error -errorcode [list BIGIP [dict get $failure code]] [dict get $failure message]
+            set code [list BIGIP [dict get $failure code]]
+            if {[dict exists $failure detail]} {
+                lappend code [dict get $failure detail]
+            }
+            return -code error -errorcode $code [dict get $failure message]
         }
         return [dict get $response result]
     }
 }
 
 oo::class create ::bigip::Driver {
-    variable settings
+    variable settings resolver
 
-    constructor {configuration} {
+    # The options are pairs. `-secrets` is the resolver for the `write_secret` method of an
+    # adaptor, which is a command prefix.
+    constructor {configuration args} {
         set settings $configuration
+        set resolver {}
+        if {[llength $args] % 2} {error "driver options require values"}
+        foreach {option value} $args {
+            if {$option ne "-secrets"} {error "unknown driver option: $option"}
+            set resolver $value
+        }
     }
 
     method configuration {} {
         return $settings
     }
+    method secrets {} {
+        return $resolver
+    }
+
+    # Only a driver that you write has a command.
+    method command {} {}
+}
+
+# A driver that you write, with your own HTTP client. It is a command prefix. The library
+# makes each request, and decodes and checks each answer. The driver adds the credentials.
+#
+# The command gets one more argument, sends the request one time, and returns the answer
+# with any status. It runs at the global level. The request is a dictionary:
+#
+#   method   The HTTP method.
+#   target   The path and the query, without the host.
+#   headers  A list of names and values, as for the package http.
+#   body     The bytes to send. They can contain the value of a secret, so do not log them.
+#
+# The answer is a dictionary with the `status`, the `headers` and the `body`. The body is
+# bytes, so do not decode it. Without headers or a body, you can omit the two fields.
+#
+# If the command causes an error, the library reports that the result is not known. The
+# text of that error stays out of the message and the error options, because it can repeat
+# the request. The method `failure` returns it.
+#
+# An estate and the method `apply_declared` of an adaptor need a driver of the library.
+oo::class create ::bigip::RestDriver {
+    superclass ::bigip::Driver
+    variable sender failure
+
+    constructor {command args} {
+        next {} {*}$args
+        set sender $command
+        set failure {}
+    }
+
+    method configuration {} {
+        return -code error -errorcode {BIGIP invalid_request} \
+            "an estate and apply_declared need a driver of the library"
+    }
+    method command {} {return [list [self] send]}
+
+    # Returns the message and the error options of the last request, or an empty list if it
+    # had an answer. They can contain the value of a secret, so do not log them.
+    method failure {} {return $failure}
+
+    # Returns the answer in the form for send_request in native/bigip.c.
+    method send {request} {
+        set failure {}
+        if {![catch {uplevel #0 [list {*}$sender $request]} answer options] &&
+            ![catch {::bigip::_answer $answer} answer options]} {
+            return $answer
+        }
+        set failure [list $answer $options]
+        error "the command of the driver failed"
+    }
+}
+
+proc ::bigip::_answer {answer} {
+    set answer [dict merge {headers {} body {}} $answer]
+    set status [dict get $answer status]
+    set headers [dict get $answer headers]
+    set body [dict get $answer body]
+    if {![regexp {^[1-9][0-9]{2}$} $status]} {error "the status is not an HTTP status"}
+    if {[regexp {[^\u0000-\u00ff]} $body]} {error "the body is not bytes"}
+    if {[llength $headers] % 2} {error "a header has no value"}
+    return [list [list 1 $status] [list 8 $body] {*}[lmap text $headers {list 1 $text}]]
 }
 
 oo::class create ::bigip::IControlRest {
     superclass ::bigip::Driver
 
-    constructor {configuration} {
-        next [dict replace $configuration kind rest]
+    constructor {configuration args} {
+        next [dict replace $configuration kind rest] {*}$args
     }
 }
 
 oo::class create ::bigip::TMSH {
     superclass ::bigip::Driver
 
-    constructor {configuration {transport ssh}} {
+    # The options can follow a transport, which is `ssh` by default.
+    constructor {configuration args} {
+        set transport ssh
+        if {[llength $args] % 2} {set args [lassign $args transport]}
         switch -- $transport {
-            ssh {next [dict replace $configuration kind ssh]}
-            rest {next [dict replace $configuration kind rest tmsh true]}
+            ssh {next [dict replace $configuration kind ssh] {*}$args}
+            rest {next [dict replace $configuration kind rest tmsh true] {*}$args}
             default {error "unknown tmsh carrier: $transport"}
         }
     }
@@ -267,8 +375,8 @@ oo::class create ::bigip::Layer {
         }
     }
 
-    method call {operation shape input} {
-        tailcall $bridge call $operation $shape $input
+    method call {operation shape input args} {
+        tailcall $bridge call $operation $shape $input {*}$args
     }
     method connection {} {return $bridge}
     method result {input class data} {
@@ -295,7 +403,7 @@ oo::class create ::bigip::Adaptor {
     constructor {source args} {
         set driver $source
         set connection {}
-        set authority offline
+        set authority default
         if {[string match -* [lindex $args 0]]} {
             if {[llength $args] % 2} {error "adaptor options require values"}
             foreach {option value} $args {
@@ -315,6 +423,7 @@ oo::class create ::bigip::Adaptor {
         next $connection
     }
 
+    # A caller can destroy a handle, so a cached handle is used only if it still exists.
     method object {kind path} {
         set class [dict get $::bigip::managed_classes $kind]
         if {![dict exists $handles $kind $path] ||
@@ -356,15 +465,56 @@ oo::class create ::bigip::Adaptor {
         my call monitor_policy text $expression
     }
 
+    # Runs an operation on the device of the driver.
+    method device {operation shape input} {
+        set command [$driver command]
+        if {$command ne {}} {tailcall my call $operation $shape $input $command}
+        tailcall my call $operation $shape [dict replace $input driver [$driver configuration]]
+    }
+    unexport device
+
     method observe {id fields {writer {}}} {
         if {[info object isa typeof $id ::bigip::ManagedObject]} {
             set id [$id id]
         }
-        set input [dict create driver [$driver configuration] id $id fields $fields]
+        set input [dict create id $id fields $fields]
         if {$writer ne {}} {
             dict set input writer $writer
         }
-        return [my result $id Projection [my call managed_observe projection $input]]
+        return [my result $id Projection [my device managed_observe projection $input]]
+    }
+
+    # Writes a secret to one field of an object that exists, such as the field `password` of
+    # /Common/probe, which is an `ltm monitor http`. Only the driver gets the value of the
+    # SecretToken, from its `-secrets` option. This then reads the field again, and makes sure
+    # that the device encrypted the value. It does not save the configuration.
+    #
+    # Returns `encrypted`, or `not_shown` if the device accepted the change but does not show
+    # the field. REST also ignores a field that the object does not have, so examine the name
+    # of the field. If the value is not available or is not on the device, the error code is
+    # {BIGIP SECRET reason}.
+    method write_secret {component path field token} {
+        ::bigip::_check_token $token
+        if {[$driver command] eq {}} {
+            set settings [$driver configuration]
+            if {[dict get $settings kind] eq "archive" ||
+                ([dict exists $settings tmsh] && [dict get $settings tmsh])} {
+                return -code error -errorcode {BIGIP invalid_request} \
+                    "an archive and tmsh over REST cannot write a secret"
+            }
+        }
+        set input [dict create token $token \
+            target [dict create component $component object $path field $field] \
+            value [::bigip::_driver_secret $driver $token]]
+        # The error options of Tcl contain the arguments of the calls, and thus the value.
+        if {[catch {my device secret_write secret_write $input} answer options]} {
+            set code [dict get $options -errorcode]
+            if {[dict exists [lindex $code 2] secret reason]} {
+                set code [list BIGIP SECRET [dict get [lindex $code 2] secret reason]]
+            }
+            return -code error -errorcode $code $answer
+        }
+        return [dict get $answer state]
     }
 
     method rest_target {route parameters query} {
@@ -372,18 +522,40 @@ oo::class create ::bigip::Adaptor {
     }
 
     method rest_inspect {method route {parameters {}} {query {}}} {
-        my call rest_inspect inspection [dict create driver [$driver configuration] \
+        my device rest_inspect inspection [dict create \
             method $method route $route parameters $parameters query $query]
     }
 
     method sample_connections {listenerPort} {
-        my own ::bigip::ConnectionSample [my call connection_sample connection_sample \
-            [dict create driver [$driver configuration] listener_port $listenerPort]]
+        my own ::bigip::ConnectionSample [my device connection_sample connection_sample \
+            [dict create listener_port $listenerPort]]
+    }
+
+    method declared_applications {} {
+        my own ::bigip::DeclaredApplications [my device declared_applications declared_list {}]
+    }
+
+    method declared_application {application} {
+        my own ::bigip::DeclaredApplicationRead [my device declared_application declared_read \
+            [dict create application $application]]
+    }
+
+    method check_declared {plan} {
+        my own ::bigip::DeclaredCheck [my device declared_check declared_change \
+            [$plan declarations]]
+    }
+
+    # Set only_writer to true only if nothing else changes the application until this
+    # method returns. No device is qualified for a write yet. Thus a plan that needs a
+    # request always causes the error deployment_blocked, and sends nothing.
+    method apply_declared {plan {only_writer false}} {
+        my own ::bigip::AppliedDeclaration [my call declared_apply declared_apply \
+            [dict create driver [$driver configuration] {*}[$plan declarations] only_writer $only_writer]]
     }
 
     method sample_timing {rule} {
-        my own ::bigip::TimingSample [my call profile_timing_sample timing_sample \
-            [dict create driver [$driver configuration] rule $rule]]
+        my own ::bigip::TimingSample [my device profile_timing_sample timing_sample \
+            [dict create rule $rule]]
     }
 }
 
@@ -417,6 +589,17 @@ oo::class create ::bigip::Estate {
         return [my result $manifest EstatePreview $data]
     }
 
+    # Returns a dictionary from each authority to a list of SecretToken objects, which its
+    # agent must supply. Opens no connection.
+    method secrets {manifest} {
+        set found [my call estate_secrets estate_secrets [dict create manifest $manifest]]
+        return [dict map {authority tokens} $found {
+            lmap token $tokens {
+                my own ::bigip::SecretToken [dict get $token secret] [dict remove $token secret]
+            }
+        }]
+    }
+
     method check_deployment {manifest target} {
         if {[info object isa typeof $target ::bigip::FixtureBackend]} {
             set data [my call estate_check_fixture rehearsal [$target deployment_input $manifest]]
@@ -448,6 +631,39 @@ oo::class create ::bigip::Application {
     method plan {release} {
         return [my result $release ReleasePlan [my call application_plan release $release]]
     }
+
+    # An empty `previous` plans a creation, and an empty `desired` plans a deletion. If the
+    # declarations do not make a plan, the third element of the error code is a dictionary
+    # with the `reason` and its fields.
+    method plan_declared {previous desired} {
+        set declarations [dict create previous $previous desired $desired]
+        set data [my call declared_plan declared_plan [::bigip::_declarations $declarations]]
+        return [my own ::bigip::DeclaredPlan [dict merge $data $declarations]]
+    }
+
+    # Compares a declaration with the JSON text of a response that you saved. It does not
+    # connect to a device.
+    method compare_declared {declaration response} {
+        my own ::bigip::ComparedApplication [my call declared_compare declared_compare \
+            [dict create declaration $declaration response $response]]
+    }
+
+    # Runs a plan on a device in memory, with the requests and checks of a real one. The
+    # device accepts every declaration, so this does not prove that a BIG-IP device does the
+    # same. The options are `current`, the declaration on the device if it is not the
+    # previous one, and `fault`. The fault `refuse` makes the device refuse the change, and
+    # `lose_response` makes the change and loses its response. If the change fails, the third
+    # element of the error code is a dictionary with the `outcome`, the `delivery`, the
+    # `application`, and the `blockers` or the `observed` application.
+    method rehearse_declared {plan {options {}}} {
+        foreach option [dict keys $options] {
+            if {$option ni {current fault}} {
+                error "unknown rehearsal option: $option"
+            }
+        }
+        my own ::bigip::AppliedDeclaration [my call declared_rehearse declared_rehearse \
+            [dict merge [$plan declarations] $options]]
+    }
 }
 
 oo::class create ::bigip::Profiler {
@@ -468,5 +684,6 @@ oo::class create ::bigip::Profiler {
 
 source [file join [file dirname [info script]] values.tcl]
 source [file join [file dirname [info script]] model.tcl]
+source [file join [file dirname [info script]] secrets.tcl]
 
 package provide bigip::binding 2.0

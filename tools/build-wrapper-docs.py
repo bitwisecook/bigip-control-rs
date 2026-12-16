@@ -38,7 +38,7 @@ TCL_MANUAL = "tcl-api"
 GO_SOURCE = ROOT / "bindings/go/doc.go"
 GO_MANUAL = "go-api"
 MANUAL_FOLDERS = ("bindings", "crates/bigip-control/docs", "docs/guides")
-# Pages link to these generated folders as if the site were the repository.
+# The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_wrapper_docs.NATIVE.values())}
 REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
@@ -60,22 +60,23 @@ MANUALS = {
 EXAMPLE_FILES = {
     "java": ("bindings/java/examples/BigipEstateReaders.java", "bindings/java/examples/estate-readers.svg",
              "bindings/java/examples/BigipEstate.java", "bindings/java/examples/estate.svg", "bindings/java/examples/BigipRollout.java", "bindings/java/examples/canary.svg", "bindings/java/examples/BigipArchive.java", "bindings/java/examples/BigipTmsh.java", "bindings/java/examples/BigipRest.java", "bindings/java/examples/BigipInspectRest.java", "bindings/java/examples/BigipRestTarget.java",
-             "bindings/java/examples/BigipRuleTiming.java", "bindings/java/examples/BigipSampleTiming.java", "bindings/java/examples/BigipSampleConnections.java", "bindings/java/examples/BigipPoolMembers.java", "bindings/java/examples/BigipMonitorTiming.java", "bindings/java/examples/BigipVirtualConfiguration.java", "fixtures/profiler/rule-timing.json",
+             "bindings/java/examples/BigipRuleTiming.java", "bindings/java/examples/BigipSampleTiming.java", "bindings/java/examples/BigipSampleConnections.java", "bindings/java/examples/BigipDeclared.java", "bindings/java/examples/BigipSecrets.java", "bindings/java/examples/BigipWriteSecret.java", "bindings/java/examples/BigipDriver.java", "bindings/java/examples/BigipPoolMembers.java", "bindings/java/examples/BigipMonitorTiming.java", "bindings/java/examples/BigipVirtualConfiguration.java", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
     "c": ("bindings/c/examples/estate_readers.c", "bindings/c/examples/estate-readers.svg",
             "bindings/c/examples/estate.c", "bindings/c/examples/estate.svg",
             "bindings/c/examples/rollout.c", "bindings/c/examples/canary.svg", "bindings/c/examples/archive.c", "bindings/c/examples/tmsh.c", "bindings/c/examples/rest.c", "bindings/c/examples/inspect_rest.c", "bindings/c/examples/rest_target.c", "fixtures/archive-objects.scf",
-          "bindings/c/examples/rule_timing.c", "bindings/c/examples/sample_timing.c", "bindings/c/examples/sample_connections.c", "bindings/c/examples/pool_members.c", "bindings/c/examples/monitor_timing.c", "bindings/c/examples/virtual_configuration.c", "fixtures/profiler/rule-timing.json"),
+          "bindings/c/examples/rule_timing.c", "bindings/c/examples/sample_timing.c", "bindings/c/examples/sample_connections.c", "bindings/c/examples/declared.c", "bindings/c/examples/secrets.c", "bindings/c/examples/write_secret.c", "bindings/c/examples/driver.c", "bindings/c/examples/pool_members.c", "bindings/c/examples/monitor_timing.c", "bindings/c/examples/virtual_configuration.c", "fixtures/profiler/rule-timing.json"),
     "cpp": ("bindings/cpp/examples/estate_readers.cpp", "bindings/cpp/examples/estate-readers.svg",
             "bindings/cpp/examples/estate.cpp", "bindings/cpp/examples/estate.svg",
             "bindings/cpp/examples/rollout.cpp", "bindings/cpp/examples/canary.svg", "bindings/cpp/examples/archive.cpp", "bindings/cpp/examples/tmsh.cpp", "bindings/cpp/examples/rest.cpp", "bindings/cpp/examples/inspect_rest.cpp", "bindings/cpp/examples/rest_target.cpp", "fixtures/archive-objects.scf",
-            "bindings/cpp/examples/rule_timing.cpp", "bindings/cpp/examples/sample_timing.cpp", "bindings/cpp/examples/sample_connections.cpp", "bindings/cpp/examples/pool_members.cpp", "bindings/cpp/examples/monitor_timing.cpp", "bindings/cpp/examples/virtual_configuration.cpp", "fixtures/profiler/rule-timing.json"),
+            "bindings/cpp/examples/rule_timing.cpp", "bindings/cpp/examples/sample_timing.cpp", "bindings/cpp/examples/sample_connections.cpp", "bindings/cpp/examples/declared.cpp", "bindings/cpp/examples/secrets.cpp", "bindings/cpp/examples/write_secret.cpp", "bindings/cpp/examples/driver.cpp", "bindings/cpp/examples/pool_members.cpp", "bindings/cpp/examples/monitor_timing.cpp", "bindings/cpp/examples/virtual_configuration.cpp", "fixtures/profiler/rule-timing.json"),
     "rust": ("crates/bigip-control/examples/inspect_rest.rs", "crates/bigip-control/examples/route_catalogue.rs",
              "crates/bigip-control/examples/destination.rs", "crates/bigip-control/examples/layers.rs",
              "crates/bigip-control/examples/archive_topology.rs", "crates/bigip-control/examples/tmsh_topology.rs",
              "crates/bigip-control/examples/rule_timing.rs", "fixtures/profiler/rule-timing.json",
              "crates/bigip-control/examples/sample_timing.rs",
              "crates/bigip-control/examples/sample_connections.rs",
+             "crates/bigip-control/examples/declared.rs", "crates/bigip-control/examples/secrets.rs", "crates/bigip-control/examples/write_secret.rs",
              "crates/bigip-control/examples/pool_members.rs",
              "crates/bigip-control/examples/monitor_timing.rs",
              "crates/bigip-control/examples/virtual_configuration.rs",
@@ -88,6 +89,7 @@ EXAMPLE_FILES = {
              "bindings/ruby/examples/timing.rb", "fixtures/profiler/rule-timing.json",
              "bindings/ruby/examples/sample_timing.rb",
              "bindings/ruby/examples/sample_connections.rb",
+             "bindings/ruby/examples/declared.rb", "bindings/ruby/examples/secrets.rb", "bindings/ruby/examples/write_secret.rb", "bindings/ruby/examples/driver.rb",
              "bindings/ruby/examples/pool_members.rb",
              "bindings/ruby/examples/monitor_timing.rb",
              "bindings/ruby/examples/virtual_configuration.rb",
@@ -95,7 +97,7 @@ EXAMPLE_FILES = {
     "wasm": ("bindings/wasm/examples/estate.mjs", "bindings/wasm/examples/estate.html",
              "bindings/wasm/examples/estate.svg", "bindings/wasm/examples/canary.svg",
              "bindings/wasm/examples/endpoint.mjs", "bindings/wasm/examples/archive.mjs", "bindings/wasm/examples/archive.html",
-             "bindings/wasm/examples/drivers.mjs", "bindings/wasm/examples/rest-target.mjs",
+             "bindings/wasm/examples/declared.mjs", "bindings/wasm/examples/secrets.mjs", "bindings/wasm/examples/drivers.mjs", "bindings/wasm/examples/rest-target.mjs",
              "bindings/wasm/examples/timing.mjs", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
     "javascript": ("bindings/js/examples/endpoint.mjs", "bindings/js/examples/monitor_policy.mjs",
@@ -105,6 +107,7 @@ EXAMPLE_FILES = {
                    "bindings/js/examples/timing.mjs", "fixtures/profiler/rule-timing.json",
                    "bindings/js/examples/sample_timing.mjs",
                    "bindings/js/examples/sample_connections.mjs",
+                   "bindings/js/examples/declared.mjs", "bindings/js/examples/secrets.mjs", "bindings/js/examples/write_secret.mjs", "bindings/js/examples/driver.mjs",
                    "bindings/js/examples/pool_members.mjs",
                    "bindings/js/examples/monitor_timing.mjs",
                    "bindings/js/examples/virtual_configuration.mjs",
@@ -116,6 +119,7 @@ EXAMPLE_FILES = {
                    "bindings/js/examples/timing.mts", "fixtures/profiler/rule-timing.json",
                    "bindings/js/examples/sample_timing.mts",
                    "bindings/js/examples/sample_connections.mts",
+                   "bindings/js/examples/declared.mts", "bindings/js/examples/secrets.mts", "bindings/js/examples/write_secret.mts", "bindings/js/examples/driver.mts",
                    "bindings/js/examples/pool_members.mts",
                    "bindings/js/examples/monitor_timing.mts",
                    "bindings/js/examples/virtual_configuration.mts",
@@ -124,6 +128,8 @@ EXAMPLE_FILES = {
             "bindings/tcl/examples/timing.tcl", "fixtures/profiler/rule-timing.json",
             "bindings/tcl/examples/sample_timing.tcl",
             "bindings/tcl/examples/sample_connections.tcl",
+            "bindings/tcl/examples/declared.tcl", "bindings/tcl/examples/secrets.tcl", "bindings/tcl/examples/write_secret.tcl",
+            "bindings/tcl/examples/driver.tcl",
             "bindings/tcl/examples/pool_members.tcl",
             "bindings/tcl/examples/monitor_timing.tcl",
             "bindings/tcl/examples/virtual_configuration.tcl",
@@ -134,6 +140,7 @@ EXAMPLE_FILES = {
         "bindings/go/examples/timing/main.go", "fixtures/profiler/rule-timing.json",
         "bindings/go/examples/sample-timing/main.go",
         "bindings/go/examples/sample-connections/main.go",
+        "bindings/go/examples/declared/main.go", "bindings/go/examples/secrets/main.go", "bindings/go/examples/write-secret/main.go", "bindings/go/examples/driver/main.go",
         "bindings/go/examples/pool-members/main.go",
         "bindings/go/examples/monitor-timing/main.go",
         "bindings/go/examples/virtual-configuration/main.go",
@@ -148,6 +155,7 @@ EXAMPLE_FILES = {
         "bindings/python/examples/timing.py", "fixtures/profiler/rule-timing.json",
         "bindings/python/examples/sample_timing.py",
         "bindings/python/examples/sample_connections.py",
+        "bindings/python/examples/declared.py", "bindings/python/examples/agent_secrets.py", "bindings/python/examples/write_secret.py",
         "bindings/python/examples/pool_members.py",
         "bindings/python/examples/monitor_timing.py",
         "bindings/python/examples/virtual_configuration.py",
@@ -189,7 +197,7 @@ def relative(path, start):
 
 
 def example_blocks(path, source):
-    """Expand example directives into visible, copyable code blocks."""
+    """Replace each example directive with a code block that holds the example."""
     def expand(match):
         kind, target = match.groups()
         if kind == "source":
@@ -323,7 +331,8 @@ def check_coverage():
     modules = set(re.findall(r"^pub use \w+ as (\w+);", exports, re.M))
     for names in re.findall(r"^pub use \w+::\{?([\w, \n]+)\}?;", exports, re.M):
         modules.update(re.findall(r"\w+", names))
-    modules.remove("http")  # The http crate's own types.
+    modules.update(re.findall(r"^pub mod (\w+) \{", exports, re.M))
+    modules.remove("http")  # A crate of another project has no row in the table.
     coverage = (ROOT / "bindings/coverage.md").read_text()
     documented = set(re.findall(r"^\| \[(\w+)\]\(", coverage, re.M))
     if modules != documented:
@@ -333,7 +342,7 @@ def check_coverage():
     dispatch = protocol.split("match operation {", 1)[1].split('        _ =>', 1)[0]
     operations = {
         operation
-        for line in re.findall(r'^        (".*?") =>', dispatch, re.M)
+        for line in re.findall(r'^        ("\w+"(?:\s+\| "\w+")*) =>', dispatch, re.M)
         for operation in re.findall(r'"(\w+)"', line)
     }
     documented_operations = set(re.findall(r"^\| `(\w+)` \|", coverage, re.M))
@@ -426,7 +435,7 @@ def build_go_manual(out):
             example = (ROOT / "bindings/go/examples/managed/main.go").read_text(encoding="utf-8")
             body += ('<p><a href="../bindings/go/docs/index.html">Go guide and catalogues</a></p>'
                      "<h2>Read a managed snapshot</h2>"
-                     "<p>Run the script with an SCF and a qualified virtual server path.</p>"
+                     "<p>The arguments are the path of the SCF and the full path of a virtual server.</p>"
                      + highlighted_code("Go", example))
             body += "<h2>Types</h2><ul>"
             body += "".join(f'<li><a href="{symbol}.html">{symbol}</a></li>'
@@ -513,7 +522,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     if rustdoc:
         cargo = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
         shutil.copytree(cargo / "doc", out / "rustdoc", dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.json"))
-        # A package shown as a module of another one has no item list of its own.
+        # A re-exported package has no all.html. Its sidebar must link to the page of the package that exports it.
         for page in (out / "rustdoc").glob("bigip_*/*/index.html"):
             if not (page.parent / "all.html").exists():
                 text = page.read_text(encoding="utf-8")
@@ -577,39 +586,24 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
     for value in data["items"].values():
         family = value["family"]
         totals[family] = totals.get(family, 0) + 1
-    families = sorted(totals)
     body = ('<h1>Native wrapper coverage</h1>'
-            '<p>Each language is measured against the same compiled API and catalogues. '
-            'Recorded coverage requires a native reference, runnable example and a fixture test. '
-            'Numbers count reviewed records in the register. Unrecorded items may already have bindings.</p>'
-            '<p><a href="inventory.json">Download the complete inventory and coverage records</a></p>'
+            '<p>This page shows the size of the Rust API and of the catalogues, the drivers that can read '
+            'each group of items, and the native reference of each language.</p>'
+            '<p><a href="inventory.json">Download the complete inventory</a></p>'
             '<h2>Inventory</h2><ul>')
     body += "".join(f"<li>{escape(name)} · {count}</li>" for name, count in sorted(totals.items()))
-    body += "</ul><h2>Recorded language coverage</h2>"
-    body += "<table><thead><tr><th>Language and runtime</th>"
-    body += "".join(f"<th>{escape(family)}</th>" for family in families)
-    body += "</tr></thead><tbody>"
-    for language, runtime in data["languages"].items():
-        summary = data["summary"][language]
-        body += f'<tr><th scope="row">{escape(language)} ({escape(runtime)})</th>'
-        for family in families:
-            counts = summary[family]
-            body += (f'<td>{counts["covered"]} covered<br>{counts["unavailable"]} unavailable'
-                     f'<br>{counts["unrecorded"]} unrecorded</td>')
-        body += "</tr>"
-    body += "</tbody></table>"
+    body += "</ul>"
     availability = Counter((item["family"], item["driver"]) for item in data["items"].values()
                            if "driver" in item)
     body += ("<h2>Driver availability</h2>"
-             "<p>Inspection covers the REST exchange; typed response shapes are audited separately. "
-             "Catalogue-only items have no generic invocation in this catalogue interface. "
-             "Archive fields depend on the contents of the snapshot.</p>"
+             "<p>Inspection sends a REST request and returns the response as it is. It does not check the "
+             "type of the response. A catalogue-only item has a reference, but no function that calls it. "
+             "The fields of an archive depend on the contents of the snapshot.</p>"
              "<table><thead><tr><th>Family</th><th>Driver support</th><th>Items</th></tr></thead><tbody>")
     for (family, driver), count in sorted(availability.items()):
         body += f"<tr><td>{escape(family)}</td><td>{escape(driver)}</td><td>{count}</td></tr>"
     body += ('</tbody></table><h2 id="unavailable-drivers">Unavailable drivers by language</h2>'
-             '<p>Each language reports native coverage, documented unavailability and unrecorded items. '
-             'Only unrecorded items block the completeness gate.</p>')
+             '<p>A language cannot use these drivers. The link gives the reason.</p>')
     body += "<table><thead><tr><th>Language</th><th>Driver family</th><th>Items</th><th>Availability</th></tr></thead><tbody>"
     for entry in data["unavailable"]:
         manual = escape("../" + entry["manual"], quote=True)
@@ -622,32 +616,6 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
         body += (f"<tr><td>{escape(entry['language'])}</td><td>{escape(entry['family'])}</td>"
                  f"<td>{entry['items']}</td><td><a href=\"{manual}\">{escape(entry['reason'])}</a>{detail}</td></tr>")
     body += "</tbody></table>"
-    if "rest_request_transport" in data:
-        count = len(data["rest_request_transport"])
-        body += (f'<h2 id="rest-request-transport">Scripted Rust REST requests</h2>'
-                 f'<p>The offline transport checked {count} catalogue requests. The fixture verifies '
-                 'HTTP methods, encoded paths and query strings, and preserves status, repeated headers '
-                 'and body bytes in its synthetic response.</p>'
-                 '<p><a href="../crates/bigip-control/docs/index.html#audit-catalogue-requests">Run the request audit</a></p>')
-    if matrix := data.get("rest_https_matrix"):
-        reports = data["rest_https_transport"]
-        body += ('<h2 id="rest-https-transport">REST requests through loopback HTTPS</h2>'
-                 '<p>The fixture exercises request encoding and HTTP data through a native SDK. '
-                 'Managed object coverage has its own records above.</p>'
-                 '<table><thead><tr><th>SDK</th><th>Runtime report</th><th>Status</th></tr></thead><tbody>')
-        for runtime, result in matrix.items():
-            status = f"{len(reports[runtime])} verified requests" if result["verified"] else "Report pending"
-            body += (f'<tr><td>{escape(result["language"])}</td><td>{escape(runtime)}</td>'
-                     f'<td>{status}</td></tr>')
-        body += '</tbody></table>'
-        supplemental = sorted(reports.keys() - matrix.keys())
-        if supplemental:
-            body += "<h3>Supplemental runs</h3><ul>"
-            for runtime in supplemental:
-                body += f"<li>{escape(runtime)} · {len(reports[runtime])} requests</li>"
-            body += "</ul>"
-        body += ('<p><a href="../bindings/coverage.html#catalogue-requests-over-https">'
-                 'Run the HTTPS request audit</a></p>')
 
     def source_href(path):
         location = out / path
@@ -656,19 +624,17 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
         repo = "https://github.com/bitwisecook/bigip-control-rs"
         return f"{repo}/blob/{quote(ref, safe='')}/{quote(path)}"
 
-    body += "<h2>Verified native references</h2>"
+    body += "<h2>Native references</h2>"
     body += ("<table><thead><tr><th>Language</th><th>Inventory item</th><th>Native member</th>"
-             "<th>Example</th><th>Fixture test</th></tr></thead><tbody>")
+             "<th>Example</th></tr></thead><tbody>")
     for language, records in data["covered"].items():
         for item, record in records.items():
             path = escape("../" + record["manual"], quote=True)
             example = escape(source_href(record["example"]), quote=True)
-            test = escape(source_href(record["test"]), quote=True)
             body += (
                 f"<tr><td>{escape(language)}</td><td><code>{escape(item)}</code></td>"
                 f'<td><a href="{path}">{escape(record["symbol"])}</a></td>'
-                f'<td><a href="{example}">Example source</a></td>'
-                f'<td><a href="{test}">Fixture test</a></td></tr>'
+                f'<td><a href="{example}">Example source</a></td></tr>'
             )
     body += "</tbody></table>"
     (directory / "index.html").write_text(
@@ -677,7 +643,7 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
     )
     index = out / "index.html"
     index.write_text(index.read_text().replace("</main>",
-        '<p><a href="coverage/index.html">Full native wrapper coverage inventory</a></p></main>'))
+        '<p><a href="coverage/index.html">Native wrapper coverage</a></p></main>'))
 
 
 def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):

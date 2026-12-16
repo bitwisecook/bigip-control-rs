@@ -39,7 +39,7 @@ Qualified object path.
 destination: Endpoint | None
 ```
 
-Parsed destination, or `None` when the snapshot has no destination.
+Parsed destination, or `None` if the snapshot has no destination.
 
 Types [`Endpoint`](endpoint.md).
 
@@ -49,6 +49,6 @@ Types [`Endpoint`](endpoint.md).
 pool: Pool | None
 ```
 
-Resolved default pool. Returns `None` when no pool is configured and raises `UnresolvedReferenceError` when the configured pool cannot be resolved.
+Resolved default pool, or `None` if there is no configured pool. Raises `UnresolvedReferenceError` if the snapshot does not contain the configured pool.
 
 Types [`Pool`](pool.md).

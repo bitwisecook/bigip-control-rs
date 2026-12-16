@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Write offline request files for the multi-language examples."""
+"""Write the offline requests that each language must answer in the same way."""
 
 import argparse
 import json
@@ -31,8 +31,8 @@ def main():
         "04-replay": (
             "profile_replay",
             {
-                "virtual_path": "/Common/__tcl_lsp_probe_fu21_s1_vs_b",
-                "rule": "/Common/__tcl_lsp_probe_fu21_s1_branch",
+                "virtual_path": "/Common/checkout_vs",
+                "rule": "/Common/checkout_branch",
                 "event": "HTTP_REQUEST",
                 "records": TRACE.read_text(),
             },

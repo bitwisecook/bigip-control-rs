@@ -1,19 +1,18 @@
 // SPDX-License-Identifier: MIT
 
-use std::{
-    ffi::c_char,
-    panic::{AssertUnwindSafe, catch_unwind},
-    slice, str,
-};
+use std::{ffi::c_char, str};
 
 use bigip_control::{
     api::{Class, DeviceIdentity},
     appliance::Error,
-    managed::ReadError,
-    profile::{Counter, RuleTiming, TimingSample, parse_rule_timing},
+    managed::{ReadError, ReadSession},
+    profile::{Counter, EventTiming, RuleTiming, TimingSample, parse_rule_timing},
 };
 
-use crate::{Bytes, archive::string, boxed_reply, session::Session};
+use crate::{
+    ffi::{Bytes, Out, OwnedText, Result, reply, string, write_view},
+    session::Session,
+};
 
 #[repr(C)]
 pub struct OptionalCounter {
@@ -42,6 +41,21 @@ pub struct TimingEvent {
     max_cycles: OptionalCounter,
 }
 
+impl From<&EventTiming> for TimingEvent {
+    fn from(row: &EventTiming) -> Self {
+        Self {
+            event: row.event.as_bytes().into(),
+            priority: row.priority.into(),
+            executions: row.executions.into(),
+            failures: row.failures.into(),
+            aborts: row.aborts.into(),
+            min_cycles: row.min_cycles.into(),
+            avg_cycles: row.avg_cycles.into(),
+            max_cycles: row.max_cycles.into(),
+        }
+    }
+}
+
 #[repr(u32)]
 pub enum ReadStatus {
     Ok = 0,
@@ -49,6 +63,27 @@ pub enum ReadStatus {
     Denied,
     Unauthenticated,
     WrongDevice,
+    /// Only a declared change has this status.
+    Blocked,
+}
+
+impl ReadStatus {
+    pub const fn for_class(class: Option<Class>) -> Self {
+        match class {
+            Some(Class::Denied) => Self::Denied,
+            Some(Class::Unauthenticated) => Self::Unauthenticated,
+            _ => Self::DriverError,
+        }
+    }
+}
+
+impl From<&ReadError> for ReadStatus {
+    fn from(error: &ReadError) -> Self {
+        if matches!(error, ReadError::Rest(Error::WrongDevice(_))) {
+            return Self::WrongDevice;
+        }
+        Self::for_class(error.class())
+    }
 }
 
 #[repr(C)]
@@ -68,195 +103,123 @@ impl From<&DeviceIdentity> for ReadDevice {
     }
 }
 
+/// Does one read. A read has a status and a message, so that a caller can act on
+/// the reason without a look at the text.
+pub fn read_reply<T>(
+    session: Option<&Session>,
+    status: Out<'_, ReadStatus>,
+    error: Out<'_, OwnedText>,
+    task: &str,
+    read: impl FnOnce(&ReadSession) -> Result<T>,
+) -> Option<Box<T>> {
+    let mut outcome = ReadStatus::DriverError;
+    let value = reply(error, task, || {
+        let session = session.ok_or("missing read session")?;
+        let result = read(&session.reader);
+        outcome = match &result {
+            Ok(_) => ReadStatus::Ok,
+            Err(error) => error
+                .downcast_ref::<ReadError>()
+                .map_or(ReadStatus::DriverError, ReadStatus::from),
+        };
+        result
+    });
+    write_view(status, Some(outcome));
+    value
+}
+
 /// # Safety
-/// Session is null or live, rule is a readable C string, and non-null
-/// status and error outputs are writable and cannot alias the inputs or each other.
+/// A non-null rule must be a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_sample_rule_timing(
-    session: *const Session,
+    session: Option<&Session>,
     rule: *const c_char,
-    status: *mut ReadStatus,
-    error: *mut *mut c_char,
-) -> *mut TimingSample {
-    let result = catch_unwind(AssertUnwindSafe(|| {
-        let session = unsafe { session.as_ref() }
-            .ok_or_else(|| ReadError::Driver("missing read session".into()))?;
-        let rule = unsafe { string(rule) }.map_err(|error| ReadError::Driver(error.to_string()))?;
-        session.reader.profile_timing(rule)
-    }));
-    unsafe { read_reply(result, "rule timing read failed", status, error) }
+    status: Out<'_, ReadStatus>,
+    error: Out<'_, OwnedText>,
+) -> Option<Box<TimingSample>> {
+    read_reply(
+        session,
+        status,
+        error,
+        "rule timing read failed",
+        |reader| {
+            // SAFETY: the caller passes null or a readable C string.
+            let rule = unsafe { string(rule) }?;
+            Ok(reader.profile_timing(rule)?)
+        },
+    )
 }
 
-pub(super) unsafe fn read_reply<T>(
-    result: std::thread::Result<Result<T, ReadError>>,
-    panic_message: &str,
-    status: *mut ReadStatus,
-    error: *mut *mut c_char,
-) -> *mut T {
-    if !status.is_null() {
-        let code = match &result {
-            Ok(Ok(_)) => ReadStatus::Ok,
-            Ok(Err(ReadError::Rest(Error::WrongDevice(_)))) => ReadStatus::WrongDevice,
-            Ok(Err(error)) => match error.class() {
-                Some(Class::Denied) => ReadStatus::Denied,
-                Some(Class::Unauthenticated) => ReadStatus::Unauthenticated,
-                _ => ReadStatus::DriverError,
-            },
-            Err(_) => ReadStatus::DriverError,
-        };
-        unsafe { status.write(code) };
-    }
-    unsafe {
-        boxed_reply(
-            result.map(|sample| sample.map_err(Into::into)),
-            panic_message,
-            error,
-        )
-    }
-}
-
-/// # Safety
-/// A non-null sample pointer must be a live result from a timing read.
+/// Releases a timing sample. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_timing_sample_free(sample: *const TimingSample) {
-    if !sample.is_null() {
-        drop(unsafe { Box::from_raw(sample.cast_mut()) });
-    }
+pub extern "C" fn bigip_timing_sample_free(_: Option<Box<TimingSample>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_timing_sample_rule(sample: Option<&TimingSample>) -> Option<&RuleTiming> {
+    sample.map(|sample| &sample.timing)
 }
 
-/// # Safety
-/// A non-null sample pointer must be a live result from a timing read.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_timing_sample_rule(
-    sample: *const TimingSample,
-) -> *const RuleTiming {
-    unsafe { sample.as_ref() }.map_or(std::ptr::null(), |value| &raw const value.timing)
-}
-
-/// # Safety
-/// A non-null sample pointer must be live. A non-null output pointer is
-/// writable and must not alias the sample.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_timing_sample_device(
-    sample: *const TimingSample,
-    output: *mut ReadDevice,
+pub extern "C" fn bigip_timing_sample_device(
+    sample: Option<&TimingSample>,
+    output: Out<'_, ReadDevice>,
 ) -> bool {
-    let Some(value) = (unsafe { sample.as_ref() }) else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe { output.write((&value.device).into()) };
-    true
+    write_view(output, sample.map(|sample| (&sample.device).into()))
 }
 
-/// # Safety
-/// A non-null timing pointer must refer to an owned or borrowed live result.
-/// A non-null output pointer is writable and does not alias timing data.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rule_timing_warning(
-    timing: *const RuleTiming,
-    output: *mut Bytes,
+pub extern "C" fn bigip_rule_timing_warning(
+    timing: Option<&RuleTiming>,
+    output: Out<'_, Bytes>,
 ) -> bool {
-    let Some(warning) = unsafe { timing.as_ref() }.and_then(|sample| sample.warning.as_ref())
-    else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe { output.write(warning.as_bytes().into()) };
-    true
+    let warning = timing.and_then(|timing| timing.warning.as_ref());
+    write_view(output, warning.map(|warning| warning.as_bytes().into()))
 }
 
 /// # Safety
-/// Rule is a readable C string and document points to its readable byte range.
-/// A non-null error pointer is writable and does not alias either input.
+/// A non-null rule must be a readable C string. The document must be readable
+/// for its length.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_parse_rule_timing(
     rule: *const c_char,
     document: Bytes,
-    error: *mut *mut c_char,
-) -> *mut RuleTiming {
-    let result = catch_unwind(|| {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<RuleTiming>> {
+    reply(error, "rule timing parser failed", || {
+        // SAFETY: the caller passes null or a readable C string.
         let rule = unsafe { string(rule) }?;
-        let bytes = if document.length == 0 {
-            &[]
-        } else {
-            if document.data.is_null() || document.length > isize::MAX as usize {
-                return Err("invalid rule timing buffer".into());
-            }
-            unsafe { slice::from_raw_parts(document.data, document.length) }
-        };
-        Ok(parse_rule_timing(rule, str::from_utf8(bytes)?)?)
-    });
-    unsafe { boxed_reply(result, "rule timing parser failed", error) }
+        // SAFETY: the caller passes a readable document.
+        let document = unsafe { document.readable() }.map_err(|_| "invalid rule timing buffer")?;
+        Ok(parse_rule_timing(rule, str::from_utf8(document)?)?)
+    })
 }
 
-/// # Safety
-/// A non-null timing pointer must be a live result from the timing parser.
+/// Releases a parsed timing. Null is safe, but a timing that a sample lends is
+/// not.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rule_timing_free(timing: *const RuleTiming) {
-    if !timing.is_null() {
-        drop(unsafe { Box::from_raw(timing.cast_mut()) });
-    }
+pub extern "C" fn bigip_rule_timing_free(_: Option<Box<RuleTiming>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_rule_timing_path(timing: Option<&RuleTiming>) -> Bytes {
+    timing.map(|timing| timing.path.as_str()).into()
 }
 
-/// # Safety
-/// A non-null timing pointer must refer to an owned or borrowed live result.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rule_timing_path(timing: *const RuleTiming) -> Bytes {
-    unsafe { timing.as_ref() }.map_or_else(
-        || Bytes::from(&[][..]),
-        |sample| sample.path.as_bytes().into(),
-    )
+pub extern "C" fn bigip_rule_timing_generation(timing: Option<&RuleTiming>) -> OptionalCounter {
+    timing.and_then(|timing| timing.generation).into()
 }
 
-/// # Safety
-/// A non-null timing pointer must refer to an owned or borrowed live result.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rule_timing_generation(
-    timing: *const RuleTiming,
-) -> OptionalCounter {
-    unsafe { timing.as_ref() }
-        .and_then(|sample| sample.generation)
-        .into()
+pub extern "C" fn bigip_rule_timing_event_count(timing: Option<&RuleTiming>) -> usize {
+    timing.map_or(0, |timing| timing.events.len())
 }
 
-/// # Safety
-/// A non-null timing pointer must refer to an owned or borrowed live result.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rule_timing_event_count(timing: *const RuleTiming) -> usize {
-    unsafe { timing.as_ref() }.map_or(0, |sample| sample.events.len())
-}
-
-/// # Safety
-/// A non-null timing pointer must refer to an owned or borrowed live result.
-/// A non-null output pointer is writable and does not alias the result.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_rule_timing_event(
-    timing: *const RuleTiming,
+pub extern "C" fn bigip_rule_timing_event(
+    timing: Option<&RuleTiming>,
     index: usize,
-    output: *mut TimingEvent,
+    output: Out<'_, TimingEvent>,
 ) -> bool {
-    let Some(row) = unsafe { timing.as_ref() }.and_then(|sample| sample.events.get(index)) else {
-        return false;
-    };
-    if output.is_null() {
-        return false;
-    }
-    unsafe {
-        output.write(TimingEvent {
-            event: row.event.as_bytes().into(),
-            priority: row.priority.into(),
-            executions: row.executions.into(),
-            failures: row.failures.into(),
-            aborts: row.aborts.into(),
-            min_cycles: row.min_cycles.into(),
-            avg_cycles: row.avg_cycles.into(),
-            max_cycles: row.max_cycles.into(),
-        });
-    }
-    true
+    let row = timing.and_then(|timing| timing.events.get(index));
+    write_view(output, row.map(TimingEvent::from))
 }

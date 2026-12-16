@@ -1,10 +1,17 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! A stand-in for BIG-IP. It shares no code with the planner, and refuses a
-//! taken name, a missing owner or target, a value that only one object can have,
-//! a change to a field that is fixed, the deletion of something in use, and the
-//! deletion or move of a pool that code still names.
+//! A model of the rules of BIG-IP. It shares no code with the planner, so a
+//! fault in the planner cannot hide here.
+//!
+//! It refuses:
+//!
+//! - a name that another object has
+//! - an owner or a target that does not exist
+//! - a value that only one object can have
+//! - a change to a fixed field
+//! - the deletion of an object that is in use
+//! - the deletion or move of a pool that code names.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -22,7 +29,7 @@ use bigip_object::{
 pub struct Device {
     objects: BTreeMap<ObjectRef, Settings>,
     schema: Schema,
-    /// The pools that each object with code names. The names never change.
+    /// The pools that each object with code names. No step changes the code.
     code: BTreeMap<ObjectRef, BTreeSet<ObjectRef>>,
 }
 
@@ -58,7 +65,8 @@ impl Device {
         }
     }
 
-    /// Note which pools are named in code that nobody has reviewed.
+    /// Records the pools that code names, except in code that a person
+    /// reviewed.
     pub fn with_code(mut self, graph: &impl Graph, reviewed: impl Fn(NodeId) -> bool) -> Self {
         for id in graph.ids().into_iter().filter(|id| !reviewed(*id)) {
             let links = graph.node(id).unwrap().links.iter();
@@ -191,7 +199,8 @@ impl Device {
         self.valid(object)
     }
 
-    /// A member is named after its node, and some values allow one object only.
+    /// The name of a member starts with the name of its node, and some values
+    /// can belong to only one object.
     fn valid(&self, object: &ObjectRef) -> Result<(), String> {
         let settings = &self.objects[object];
         if let Some(node) = settings.get("node").and_then(|s| target(s.links.first()?)) {
@@ -221,7 +230,7 @@ impl Device {
         }
     }
 
-    /// A native move. Links follow, and so do names built from the old one.
+    /// A native move also changes links, and names that contain the old one.
     fn rename(&mut self, object: &ObjectRef, to: &ObjectRef) -> Result<(), String> {
         self.needs(object)?;
         self.not_in_code(object)?;
@@ -273,7 +282,7 @@ fn targets(settings: &Settings) -> impl Iterator<Item = &ObjectRef> {
     settings.values().flat_map(|s| &s.links).filter_map(target)
 }
 
-/// The same part, under another owner.
+/// The same part, with a different owner.
 fn replace(object: &ObjectRef, old: &ObjectRef, new: &ObjectRef) -> ObjectRef {
     if object == old {
         return new.clone();
@@ -292,7 +301,6 @@ fn follow(object: &ObjectRef, names: &BTreeMap<ObjectRef, ObjectRef>) -> ObjectR
     renamed
 }
 
-/// Run every step, and return the device as they leave it.
 pub fn run(start: &Device, steps: &[Step]) -> Result<Device, String> {
     let mut device = start.clone();
     for (index, step) in steps.iter().enumerate() {

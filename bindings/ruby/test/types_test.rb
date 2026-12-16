@@ -45,5 +45,5 @@ begin
   route.request_target({ name: "first", "name" => "second" })
   raise "accepted repeated query keys"
 rescue ArgumentError
-  # The preview uses the same query validation as an inspection.
+  # A symbol and a string give the same query name.
 end

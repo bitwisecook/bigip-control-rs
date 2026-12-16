@@ -16,9 +16,9 @@ print(pool.path)
 rule, = virtual.rules
 print(rule.path)
 print(rule.source)
-configured, = pool.members
+configured, = pool.configured_endpoints
 print(configured)
-member, = pool.named_members
+member, = pool.members
 print(member.name)
 print(member.endpoint)
 print(pool.monitor_policy.mode)

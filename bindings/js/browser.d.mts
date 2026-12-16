@@ -2,68 +2,77 @@
 
 import type { Manifest, Release } from "./index.mjs";
 import type {
-  Adaptor, DesiredManifest, Endpoint, Estate, EstateTarget, ManagementClient, NativeRelease, ReleasePlan,
+  Adaptor, DeclarationFailure, DesiredManifest, Endpoint, Estate, EstateTarget, ManagementClient, NativeRelease, ReleasePlan,
 } from "./management.mjs";
 
-/** Rejection from the browser's offline binding. */
+export { Declaration, SecretError, SecretMap, SecretToken } from "./management.mjs";
+
+/** The WebAssembly module rejected an operation. */
 export class BrowserBindingError extends Error {
-  constructor(code: string, message: string);
+  constructor(code: string, message: string, detail?: DeclarationFailure | null);
   readonly code: string;
+  /** Fields of the error, or null. Only the operations on declared applications give them. */
+  readonly detail: DeclarationFailure | null;
 }
 
-/** Indexed snapshot from the initialised WebAssembly module. */
+/** Snapshot reader from the WebAssembly module. The caller must call its `free` method. */
 export interface BrowserArchiveReader {
   observe(request: string): string;
 }
 
-/** Managed objects backed by a caller-owned snapshot. */
-export interface BrowserArchive extends Omit<Adaptor, "driver" | "route" | "sampleConnections"> {
+/** Managed objects that read a snapshot. The objects are valid only until the caller frees the reader. */
+export interface BrowserArchive extends Omit<Adaptor, "driver" | "route" | "sampleConnections"
+  | "declaredApplications" | "declaredApplication" | "checkDeclared" | "applyDeclared" | "writeSecret"> {
   readonly driver: BrowserArchiveReader;
 }
 
-/** Availability of management drivers in the browser package. */
+/** Management drivers that the browser package has. */
 export interface BrowserDriverCapabilities {
-  /** Read an SCF, decrypted UCS or QKView from bytes. */
+  /** Reads the bytes of an SCF, a decrypted UCS or a QKView. */
   readonly archive: "read-only";
-  /** Direct iControl REST connections require a native host. */
+  /** iControl REST connections are possible only from a native host. */
   readonly rest: "native-host-required";
-  /** Remote tmsh commands require a native host. */
+  /** Remote tmsh commands are possible only from a native host. */
   readonly tmsh: "native-host-required";
 }
 
-/** An isolated estate transaction using caller-supplied fixture observations. */
-export interface BrowserEstate extends Pick<Estate, "preview" | "check" | "deploy" | "rehearse"> {
+/** Estate transaction on a fixture that the caller supplies. It has no connected drivers. */
+export interface BrowserEstate extends Pick<Estate, "secrets" | "preview" | "check" | "deploy" | "rehearse"> {
+  /** Find the secrets that the agent of each authority must supply. */
+  secrets(): ReturnType<Estate["secrets"]>;
+
   /** Preview the ordered object changes. */
   preview(): ReturnType<Estate["preview"]>;
 
-  /** Preflight the supplied observations and intended inverse changes. */
+  /** Make sure that the observations are complete and that each change has an inverse. */
   check(): ReturnType<Estate["check"]>;
 
-  /** Apply changes to the isolated fixture and return the write receipts. */
+  /** Apply the changes to the fixture and return the write receipts. */
   deploy(): ReturnType<Estate["deploy"]>;
 
-  /** Exercise apply and compensation against the isolated fixture. */
+  /** Apply and compensate against the fixture. */
   rehearse(): ReturnType<Estate["rehearse"]>;
 }
 
-/** Capabilities available without an appliance connection. */
+/** Operations that are possible without a device connection. */
 export interface BrowserClient extends Pick<ManagementClient,
-  "endpoints" | "restRequestTarget" | "monitorPolicy" | "parseRuleTiming" | "replay" | "disassemble"> {
-  /** Availability of the archive and remote management drivers. */
+  "endpoints" | "restRequestTarget" | "monitorPolicy" | "planDeclared" | "compareDeclared" | "secretMap" | "parseRuleTiming"
+  | "replay" | "disassemble"> {
+  /** Management drivers that the browser package has. */
   readonly driverCapabilities: BrowserDriverCapabilities;
 
-  /** Parse an endpoint using the embedded BIG-IP parser. */
+  /** Parse a BIG-IP address with an optional route domain and port. */
   endpoint(source: string): Endpoint;
 
-  /** Bind an indexed snapshot to a read-only adaptor. */
+  /** Bind a snapshot reader to a read-only adaptor. The default authority is `default`. */
   archive(reader: BrowserArchiveReader, options?: { authority?: string }): BrowserArchive;
 
-  /** Plan traffic changes from a native release or a saved release document. */
+  /** Plan the traffic stages of a native release or of a saved release document. */
   planRelease(release: NativeRelease | Release): ReleasePlan;
 
-  /** Build a transaction over caller-supplied fixture observations. */
+  /** Bind a manifest to a fixture. A target with `drivers` causes a TypeError. */
   estate(manifest: DesiredManifest | Manifest, target?: Exclude<EstateTarget, { drivers: unknown }>): BrowserEstate;
 }
 
-/** Wrap the invoke export after initialising the generated browser module. */
+/** Create a client from the `invoke` export. Initialise the WebAssembly module first. */
 export function createBrowserClient(invoke: (request: string) => string): BrowserClient;

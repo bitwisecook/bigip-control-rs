@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-Scope and captured profiler text for one offline replay.
+Captured profiler records, and the virtual server, iRule and event to select from them.
 
 ```ts
 export interface ReplayInput {
@@ -45,8 +45,8 @@ records: string;
 newest_first?: boolean;
 ```
 
-Records arrive newest first when true. The default is false.
+If this is true, the newest record is first. The default is false.
 
 ## Usage
 
-Scope the capture with qualified virtual and rule paths, and use the recorded event name. Declare newest-first order when needed.
+Use qualified paths for the virtual server and the iRule, and the event name from the records. If the newest record is first, set `newest_first`.

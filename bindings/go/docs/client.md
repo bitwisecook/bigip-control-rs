@@ -8,7 +8,9 @@ type Client struct {
 }
 ```
 
-Client runs one offline request through the specified bigip-control-bridge executable.
+Client runs the bigip-control-bridge program. Each call starts one process. If
+`Executable` is empty, the client runs `bigip-control-bridge` from PATH. The
+zero value is ready for use.
 
 ## Invoke
 
@@ -16,7 +18,10 @@ Client runs one offline request through the specified bigip-control-bridge execu
 func (client Client) Invoke(ctx context.Context, operation string, input any, result any) error
 ```
 
-Invoke executes one operation and unmarshals its result into a pointer.
+Invoke runs one operation and decodes its result into the pointer `result`. If
+`ctx` ends, the bridge process stops. A rejected operation returns an
+`APIError`, which can be in a `DeclarationError`, a `DeclaredApplyError` or a
+`SecretError`. Failures of the process and of JSON return other errors.
 
 ## ParseMonitorPolicy
 
@@ -24,7 +29,7 @@ Invoke executes one operation and unmarshals its result into a pointer.
 func (client Client) ParseMonitorPolicy(ctx context.Context, expression string) (MonitorPolicy, error)
 ```
 
-ParseMonitorPolicy parses a native monitor expression into its managed policy.
+ParseMonitorPolicy reads a monitor expression in tmsh syntax.
 
 ## Example
 
@@ -52,5 +57,5 @@ func main() {
 }
 ```
 
-The [typed operations](index.md#typed-operations) accept native values.
-Use [APIError](api-error.md) to inspect rejected requests.
+The [typed operations](index.md#typed-operations) accept Go values. Use
+[APIError](api-error.md) to examine a rejected request.

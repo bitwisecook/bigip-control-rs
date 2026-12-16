@@ -7,9 +7,15 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"net/http"
 )
 
-// RehearsalInput describes an isolated estate transaction and its baseline.
+// RehearsalInput is a manifest and the state from which a rehearsal starts.
+// Reject and FailVerification name an object at which to simulate a failure.
+// BlockDrain stops the simulated drain of connections. Agents has the secret map
+// of the agent for each authority. The rehearsal then refuses a secret that its
+// agent does not supply. If Agents is nil, it accepts each secret.
 type RehearsalInput struct {
 	Manifest           Manifest         `json:"manifest"`
 	Observed           []ObservedObject `json:"observed,omitempty"`
@@ -17,9 +23,11 @@ type RehearsalInput struct {
 	FailVerification   *ObjectID        `json:"fail_verification,omitempty"`
 	RollbackAfterApply bool             `json:"rollback_after_apply,omitempty"`
 	BlockDrain         bool             `json:"block_drain,omitempty"`
+
+	Agents map[string]*SecretMap `json:"agents"`
 }
 
-// TransactionMode reports the final phase of a virtual transaction.
+// TransactionMode is the phase that a transaction reached.
 type TransactionMode string
 
 const (
@@ -29,14 +37,17 @@ const (
 	TransactionRolledBack TransactionMode = "rolled_back"
 )
 
-// FixtureWrite records an attempted mutation or compensation.
+// FixtureWrite is one write that the transaction tried. Restoring is true for a
+// write that puts back an earlier state. Applied is false if the fixture
+// refused it.
 type FixtureWrite struct {
 	Object    ObjectID `json:"object"`
 	Restoring bool     `json:"restoring"`
 	Applied   bool     `json:"applied"`
 }
 
-// RehearsalResult reports the outcome and final fixture observations.
+// RehearsalResult is the result of a rehearsal. Pending lists the objects that
+// the rehearsal did not put back.
 type RehearsalResult struct {
 	Mode     TransactionMode  `json:"mode"`
 	Failure  *string          `json:"failure"`
@@ -45,14 +56,15 @@ type RehearsalResult struct {
 	Observed []ObservedObject `json:"observed"`
 }
 
-// RehearseEstate exercises the estate coordinator and compensation in memory.
+// RehearseEstate runs a deployment and its rollback in memory. It does not
+// connect to a device.
 func (client Client) RehearseEstate(ctx context.Context, input RehearsalInput) (RehearsalResult, error) {
 	var result RehearsalResult
 	err := client.Invoke(ctx, "estate_rehearse", input, &result)
 	return result, err
 }
 
-// DriverKind selects the read-only management carrier.
+// DriverKind selects how the library reads the configuration.
 type DriverKind string
 
 const (
@@ -61,8 +73,20 @@ const (
 	SSHDriver     DriverKind = "ssh"
 )
 
-// ReadDriver configures an archive, REST, or SSH carrier. Credentials travel
-// on the bridge's stdin. A nil VerifyTLS uses certificate verification.
+// ReadDriver selects an archive, or a device over REST or SSH. The bridge gets
+// the credentials on its standard input, thus they do not appear in its
+// arguments.
+//
+// If VerifyTLS is nil, the driver validates the certificate. If Port is zero,
+// the driver uses 443 for REST and 22 for SSH. If TimeoutSeconds is zero, the
+// limit of a REST read is 30 seconds.
+//
+// Secrets gets the value of a SecretToken immediately before
+// [Adaptor.WriteSecret] sends it. It is for a device, and not for an archive.
+//
+// Transport sends the REST requests of the library in this process. Then Host
+// and Port are only for the URL, and the other connection fields have no effect.
+// See [RESTOver].
 type ReadDriver struct {
 	Kind           DriverKind `json:"kind"`
 	Path           string     `json:"path,omitempty"`
@@ -76,9 +100,24 @@ type ReadDriver struct {
 	TimeoutSeconds float64    `json:"timeout_seconds,omitempty"`
 	Tmsh           bool       `json:"tmsh,omitempty"`
 	KnownHosts     string     `json:"known_hosts,omitempty"`
+
+	Secrets   SecretResolver    `json:"-"`
+	Transport http.RoundTripper `json:"-"`
 }
 
-// ObserveInput describes the typed projection to read from one driver.
+// String returns the fields without the password, the passphrase, the resolver
+// and the transport.
+func (driver ReadDriver) String() string {
+	type fields ReadDriver
+	driver.Password, driver.Passphrase, driver.Secrets, driver.Transport = "", nil, nil, nil
+	return fmt.Sprintf("%+v", fields(driver))
+}
+
+// GoString returns the same text as String.
+func (driver ReadDriver) GoString() string { return driver.String() }
+
+// ObserveInput selects an object and the fields to read. If Writer is set, the
+// driver must be connected to that device.
 type ObserveInput struct {
 	Driver ReadDriver `json:"driver"`
 	ID     ObjectID   `json:"id"`
@@ -86,26 +125,30 @@ type ObserveInput struct {
 	Writer string     `json:"writer,omitempty"`
 }
 
-// ObserveResult contains a projection and the connected writer, if any.
+// ObserveResult is an observation and the identity of the device. Writer is nil
+// for an archive.
 type ObserveResult struct {
 	Writer      *string     `json:"writer"`
 	Observation Observation `json:"observation"`
 }
 
-// Observe reads a managed object projection through the selected driver.
+// Observe reads some fields of one object. Examine the state of the observation
+// before you use its value.
 func (client Client) Observe(ctx context.Context, input ObserveInput) (ObserveResult, error) {
 	var result ObserveResult
-	err := client.Invoke(ctx, "managed_observe", input, &result)
+	driver := input.Driver
+	input.Driver.Transport = nil
+	err := client.invokeOn(ctx, driver, "managed_observe", input, &result)
 	return result, err
 }
 
-// ConnectedEstateInput routes each authority to its own read-only driver.
+// ConnectedEstateInput gives each authority its own read-only driver.
 type ConnectedEstateInput struct {
 	Manifest Manifest              `json:"manifest"`
 	Drivers  map[string]ReadDriver `json:"drivers"`
 }
 
-// DeploymentTarget selects connected authorities or an isolated fixture.
+// DeploymentTarget is a ConnectedEstateInput or a FixtureBackend.
 type DeploymentTarget interface {
 	deploymentRequest() deploymentRequest
 }
@@ -120,7 +163,8 @@ func (input ConnectedEstateInput) deploymentRequest() deploymentRequest {
 	return deploymentRequest{"estate_check_deployment", "estate_deploy", input}
 }
 
-// FixtureBackend carries baselines and optional failure injection for a deployment.
+// FixtureBackend runs a deployment in memory. See RehearsalInput for the
+// failures that it can simulate.
 type FixtureBackend RehearsalInput
 
 func validDeploymentTarget(target DeploymentTarget) bool {
@@ -138,19 +182,22 @@ func (input FixtureBackend) deploymentRequest() deploymentRequest {
 	return deploymentRequest{"estate_check_fixture", "estate_deploy_fixture", input}
 }
 
-// DeploymentBlocker identifies a failed preflight check.
+// DeploymentBlocker is one reason why a deployment is not safe. ID is nil if
+// the reason applies to the full estate.
 type DeploymentBlocker struct {
 	ID     *ObjectID `json:"id"`
 	Reason string    `json:"reason"`
 }
 
-// DeploymentCheck is the coordinator preflight result.
+// DeploymentCheck is the result of the checks before a deployment.
 type DeploymentCheck struct {
 	Ready    bool                `json:"ready"`
 	Blockers []DeploymentBlocker `json:"blockers"`
 }
 
-// CheckDeployment checks the proposed changes and their inverses before deployment.
+// CheckDeployment examines each change and its inverse, and does not apply
+// them. Connected authorities always have a blocker, because the library does
+// not write to a device.
 func (client Client) CheckDeployment(ctx context.Context, target DeploymentTarget) (DeploymentCheck, error) {
 	if !validDeploymentTarget(target) {
 		return DeploymentCheck{}, errors.New("deployment target is required")
@@ -161,7 +208,9 @@ func (client Client) CheckDeployment(ctx context.Context, target DeploymentTarge
 	return result, err
 }
 
-// Deploy runs the estate transaction. Unqualified connected changes return an APIError.
+// Deploy runs the transaction on a fixture. For connected authorities it
+// returns an APIError with code deployment_blocked, because the library does
+// not write to a device.
 func (client Client) Deploy(ctx context.Context, target DeploymentTarget) (RehearsalResult, error) {
 	if !validDeploymentTarget(target) {
 		return RehearsalResult{}, errors.New("deployment target is required")
@@ -172,7 +221,8 @@ func (client Client) Deploy(ctx context.Context, target DeploymentTarget) (Rehea
 	return result, err
 }
 
-// ReadDiagnostic preserves a failed observation and protocol details.
+// ReadDiagnostic is a read that failed. Class and Delivery are nil if the
+// driver did not report them.
 type ReadDiagnostic struct {
 	ID       ObjectID `json:"id"`
 	Message  string   `json:"message"`
@@ -180,21 +230,24 @@ type ReadDiagnostic struct {
 	Delivery *string  `json:"delivery"`
 }
 
-// ConnectedPreview includes both the plan and any individual read failures.
+// ConnectedPreview is an estate preview and the reads that failed.
 type ConnectedPreview struct {
 	Steps       []PreviewStep    `json:"steps"`
 	Diagnostics []ReadDiagnostic `json:"diagnostics"`
 }
 
-// PreviewEstateWithDrivers opens read-only drivers and previews the estate.
+// PreviewEstateWithDrivers reads each authority through its driver and compares
+// the result with the manifest. If a driver cannot connect or a read fails, the
+// steps that depend on it are blocked. No driver reports an owner or proves
+// absence, so an object that differs or is not there is also blocked.
 func (client Client) PreviewEstateWithDrivers(ctx context.Context, input ConnectedEstateInput) (ConnectedPreview, error) {
 	var result ConnectedPreview
 	err := client.Invoke(ctx, "estate_preview_drivers", input, &result)
 	return result, err
 }
 
-// RESTInspection selects a catalogued REST route and its immutable inputs.
-// Method is GET, HEAD or OPTIONS. Parameters bind template segments in order.
+// RESTInspection selects a REST route from the catalogue. Method is GET, HEAD
+// or OPTIONS. Parameters replace the template segments, in order.
 type RESTInspection struct {
 	Driver     ReadDriver        `json:"driver"`
 	Method     string            `json:"method"`
@@ -203,9 +256,9 @@ type RESTInspection struct {
 	Query      map[string]string `json:"query,omitempty"`
 }
 
-// RESTResponse preserves the native status and repeated headers.
-// Body is a JSON value, UTF-8 string or base64 string, as indicated by Encoding.
-// JSON and text replies also carry their original bytes in BodyBytes.
+// RESTResponse is the reply of the device. Headers can contain the same name
+// more than once. Encoding tells if Body is a JSON value, a UTF-8 string or a
+// base64 string. For JSON and text, BodyBytes holds the original bytes.
 type RESTResponse struct {
 	Status    uint16          `json:"status"`
 	Headers   [][2]string     `json:"headers"`
@@ -214,25 +267,28 @@ type RESTResponse struct {
 	BodyBytes []byte          `json:"body_base64,omitempty"`
 }
 
-// InspectREST sends a read-only request to a catalogued REST endpoint.
+// InspectREST sends one read-only request to a route in the catalogue.
 func (client Client) InspectREST(ctx context.Context, input RESTInspection) (RESTResponse, error) {
 	var result RESTResponse
-	err := client.Invoke(ctx, "rest_inspect", input, &result)
+	driver := input.Driver
+	input.Driver.Transport = nil
+	err := client.invokeOn(ctx, driver, "rest_inspect", input, &result)
 	return result, err
 }
 
-// Estate binds a deployment target to its coordinator.
+// Estate is a deployment target together with the client that runs it.
 type Estate struct {
 	client Client
 	target DeploymentTarget
 }
 
-// Estate binds the client to a fixture or connected deployment target.
+// Estate returns an estate for a target. It does not open a connection.
 func (client Client) Estate(target DeploymentTarget) Estate {
 	return Estate{client: client, target: target}
 }
 
-// Preview observes the connected authorities or uses the fixture's baseline.
+// Preview compares the manifest with the connected authorities, or with the
+// observations of the fixture.
 func (estate Estate) Preview(ctx context.Context) (ConnectedPreview, error) {
 	switch target := estate.target.(type) {
 	case ConnectedEstateInput:
@@ -252,12 +308,32 @@ func (estate Estate) Preview(ctx context.Context) (ConnectedPreview, error) {
 	return ConnectedPreview{}, errors.New("deployment target is required")
 }
 
-// Check checks all forward and inverse steps against the bound target.
+// Secrets returns the secrets that the agent of each authority must supply. See
+// Client.EstateSecrets.
+func (estate Estate) Secrets(ctx context.Context) (map[string][]SecretToken, error) {
+	switch target := estate.target.(type) {
+	case ConnectedEstateInput:
+		return estate.client.EstateSecrets(ctx, target.Manifest)
+	case FixtureBackend:
+		return estate.client.EstateSecrets(ctx, target.Manifest)
+	case *ConnectedEstateInput:
+		if target != nil {
+			return estate.client.EstateSecrets(ctx, target.Manifest)
+		}
+	case *FixtureBackend:
+		if target != nil {
+			return estate.client.EstateSecrets(ctx, target.Manifest)
+		}
+	}
+	return nil, errors.New("deployment target is required")
+}
+
+// Check examines each change and its inverse. It does not apply them.
 func (estate Estate) Check(ctx context.Context) (DeploymentCheck, error) {
 	return estate.client.CheckDeployment(ctx, estate.target)
 }
 
-// Deploy runs the coordinator against the bound target.
+// Deploy runs the transaction on the target. See Client.Deploy for the limits.
 func (estate Estate) Deploy(ctx context.Context) (RehearsalResult, error) {
 	return estate.client.Deploy(ctx, estate.target)
 }

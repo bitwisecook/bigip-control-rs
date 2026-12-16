@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Entrypoints for generated, single-language manual examples."""
+"""Examples in one language for the generated manuals."""
 
 from functools import lru_cache
 from html import escape
@@ -13,7 +13,7 @@ try:
 except ImportError:
     highlight = None
 
-REST_ENV = "Set BIGIP_HOST and BIGIP_USERNAME to the management host and account, and BIGIP_PASSWORD to its password."
+REST_ENV = "Set BIGIP_HOST to the management host, BIGIP_USERNAME to the account and BIGIP_PASSWORD to its password."
 
 
 def example_styles():
@@ -41,7 +41,6 @@ EXAMPLE_FOLDERS = {"JavaScript": "js", "TypeScript": "js", "C++": "cpp"}
 
 
 def example_source(root, language, name):
-    """Read an example that ships with a language's wrapper."""
     folder = root / "crates/bigip-control" if language == "Rust" else (
         root / "bindings" / EXAMPLE_FOLDERS.get(language, language.lower()))
     return (folder / "examples" / name).read_text(encoding="utf-8")

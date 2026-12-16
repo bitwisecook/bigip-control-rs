@@ -88,13 +88,13 @@ class PoolLink:
 
 class Graph:
     @staticmethod
-    def from_scf(source: str, *, authority: str = "offline") -> Graph: ...
+    def from_scf(source: str, *, authority: str = "default") -> Graph: ...
     @staticmethod
     def from_archive(
         path: str | PathLike[str],
         *,
         format: Literal["scf", "ucs", "qkview"],
-        authority: str = "offline",
+        authority: str = "default",
         passphrase: str | None = None,
     ) -> Graph: ...
     @property

@@ -2,9 +2,10 @@
 
 ## Build from source
 
-Use Git with SHA-256 support, Python 3.11 or newer, Make, and stable Rust.
-Build on Linux or macOS for the complete native bundle. The Cargo source
-archive includes tracked working-tree files and the pinned dependency sources.
+You must have Git with SHA-256 support, Python 3.11 or newer, Make, and stable
+Rust. For the complete native bundle, build on Linux or macOS. The Cargo
+source archive includes the tracked files of the working tree and the pinned
+dependency sources.
 
 ```sh
 git clone https://github.com/bitwisecook/bigip-control-rs.git
@@ -13,21 +14,33 @@ make tools
 make bundle
 ```
 
-`make tools` lists the available builders and missing prerequisites. `make
-bundle` fetches the pinned configuration repository as a sibling and builds
-the packages supported by your installed tools. It reports skipped packages
-in the bundle's `manifest.json`. Use `make bundle-all` to require every
-package. For a build directory outside the checkout, set `DIST=/path/to/dist`
-and an absolute `CARGO_TARGET_DIR` as needed.
+`make tools` lists the available builders and the missing prerequisites.
 
-Install a C and C++ compiler and archiver for C/C++, Go for the Go module,
-JDK 17+ for Java, Ruby and RubyGems for the gem, the Tcl 8.6 and Tcl 9.0 SDKs and Tcllib for the complete Tcl package,
-Node and npm for JavaScript, and maturin for the Python wheel. For WebAssembly,
-install the Rust target and the wasm-bindgen version reported by `make tools`.
-Set `CC_wasm32_unknown_unknown` to a WASM-capable clang if your default clang
-lacks that target. Set `BIGIP_TCLSH` to select a specific Tcl interpreter.
-The Tcl builder searches for `tclsh9.0` first. It also recognises Tcl 8.6
-and 9.1.
+`make bundle` gets the pinned configuration repository as a sibling. Then it
+builds the packages that your installed tools support. The `manifest.json`
+file of the bundle lists the packages that it did not build. To stop the build
+if a package is missing, use `make bundle-all`.
+
+To build in a directory outside the checkout, set `DIST=/path/to/dist`. If
+necessary, also set an absolute `CARGO_TARGET_DIR`.
+
+Install the tools for the packages that you want to build:
+
+| Package | Tools |
+| --- | --- |
+| C and C++ | A C and C++ compiler and an archiver |
+| Go | Go and a C compiler |
+| Java | JDK 17+ |
+| Ruby | Ruby with its headers, RubyGems, Make and a C compiler |
+| Tcl | The Tcl 8.6 and Tcl 9.0 SDKs and Tcllib, for the complete package |
+| JavaScript | Node with its headers, npm and a C compiler |
+| Python | maturin |
+| WebAssembly | The Rust target, and the wasm-bindgen version that `make tools` reports |
+
+If your default clang does not have the WebAssembly target, set
+`CC_wasm32_unknown_unknown` to a clang that has it. To select a specific Tcl
+interpreter, set `BIGIP_TCLSH`. The Tcl builder looks for `tclsh9.0` first. It
+also recognises Tcl 8.6 and 9.1.
 
 ```sh
 python3 -m pip install 'maturin>=1.16,<2'
@@ -35,16 +48,53 @@ rustup target add wasm32-unknown-unknown
 cargo install --locked wasm-bindgen-cli --version 0.2.130
 ```
 
-For just the Rust workspace and bridge, run `make setup`, then
+To build only the Rust workspace and the bridge, run `make setup`. Then run
 `cargo build --locked --release --workspace --all-features`.
+
+## Native modules for your own driver
+
+A driver that you write in Go, Ruby, JavaScript or TypeScript needs a native
+module, which calls your code. The modules are for one system and processor, and
+the packages in a bundle contain them. The other drivers do not need a module.
+
+For another platform, or to use the source tree, build the C library and then
+the module:
+
+```sh
+cargo build --locked --release -p bigip-control-c
+python3 tools/ruby_wrapper.py target/release/libbigip_control_c.a
+python3 tools/node_wrapper.py target/release/libbigip_control_c.a
+cp target/release/libbigip_control_c.a bindings/go/native/libbigip-control.a
+```
+
+- **Ruby** needs one module for each minor version, such as 3.4. The gem has the
+  modules for the interpreters in `BIGIP_RUBIES`, which is a list of paths as in
+  `PATH`. The default is `ruby`. Ruby 2.6 and later can build a module.
+- **Node.js** needs one module for all versions from 18. If the builder does not
+  find `node_api.h`, set `BIGIP_NODE_HEADERS` to its folder.
+- **Go** needs cgo and a C compiler to build your program. To use a library that
+  is not in the package, put `libbigip-control.a` in a folder, and set
+  `CGO_LDFLAGS` to `-L` and the path of that folder. Go does not detect a change
+  of the library, so use `go build -a` after you replace it.
+
+To put a module in another folder, give the folder as the second argument of the
+Python programs.
+
+Your driver uses its own TLS library. A BIG-IP in FIPS mode refuses a client that
+does not have the TLS 1.2 extension *extended master secret*. The curl and the Ruby
+of macOS do not have it, so a driver that uses them cannot connect to such a
+device. Use a build with OpenSSL 1.1.0 or later. The drivers of the library do
+not have this limit.
 
 ## Build the native Tcl package
 
-On Linux or macOS, install Tcllib and a Tcl SDK with headers, the Tcl stubs
-library and `tclConfig.sh`. With both the 8.6 and 9.0 SDKs installed, the
-builder emits one binary per Tcl ABI. The Tcl 9.0 binary also loads on 9.1.
-An SDK for a single ABI is enough for a local build. Use `BIGIP_TCL86_CONFIG`
-and `BIGIP_TCL90_CONFIG` to point to SDKs outside the search path.
+On Linux or macOS, install Tcllib and a Tcl SDK. The SDK must have the
+headers, the Tcl stubs library and `tclConfig.sh`. If the 8.6 and 9.0 SDKs are
+both installed, the builder makes one binary for each Tcl ABI. The Tcl 9.0
+binary also loads on 9.1.
+
+For a local build, an SDK for one ABI is sufficient. If an SDK is not in the
+search path, set `BIGIP_TCL86_CONFIG` or `BIGIP_TCL90_CONFIG` to its location.
 
 ```sh
 make tcl
@@ -56,45 +106,59 @@ lappend auto_path [file normalize dist/tcl]
 package require bigip::binding 2.0
 ```
 
-The packaged TclOO clients use the native extension automatically. The
-subprocess JSON protocol remains available by explicitly passing an
-executable to `::bigip::Bridge new`.
+The packaged TclOO clients use the native extension automatically. To use the
+subprocess JSON protocol instead, give an executable to `::bigip::Bridge new`.
 
 ## Install from a bundle
 
-Download the tarball for your system from a successful
+Download the tarball for your system from an applicable
+[GitHub release](https://github.com/bitwisecook/bigip-control-rs/releases).
+You can also use a successful
 [wrapper build](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
-that was started by hand, because ordinary pushes build only the manuals,
-or from an applicable [GitHub release](https://github.com/bitwisecook/bigip-control-rs/releases).
-Extract the tarball and put its `bin` directory on `PATH` for the process
-wrappers. Use the packages under `packages/`.
+that contains packages. Some of those builds contain only the manuals.
+
+Extract the tarball and use the packages in `packages/`. For the process
+wrappers, put the `bin` directory of the tarball on `PATH`.
 
 | Language | Package and installation |
 | --- | --- |
-| Rust | Extract the Cargo source archive and run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml` from the directory containing the extracted sibling repositories. Use the Rust crate through a Cargo path dependency. |
-| Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.10+ and uses the native extension. The Linux wheel targets the build host's glibc ABI. |
-| Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. |
-| Tcl | With Tcl 8.6, 9.0 or 9.1 and Tcllib installed, extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`, then run `package require bigip::binding`. |
+| Rust | Extract the Cargo source archive. From the directory that contains the extracted sibling repositories, run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml`. Use the Rust crate through a Cargo path dependency. |
+| Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.10+ and uses the native extension. The Linux wheel targets the glibc ABI of the build host. |
+| Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. The gem is for the platform of the bundle. |
+| Tcl | Install Tcl 8.6, 9.0 or 9.1 and Tcllib. Extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`. Then run `package require bigip::binding`. |
 | Java | Add the JAR to your classpath. For the typed `io.github.bitwisecook.bigip.Endpoint` and `Archive` APIs, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
-| C and C++ | Extract the headers and static library, add the `include` directory to your compiler search path, and link `lib/libbigip-control.a` with `-lpthread -ldl -lm`. The typed destination parser runs in-process. |
-| Go | Extract the proxy archive. Set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/bindings/go` for your local module, then run `go get github.com/bitwisecook/bigip-control-rs/bindings/go@v0.1.0`. |
-| JavaScript and TypeScript | Run `npm install /path/to/packages/bigip-control-0.1.0.tgz`, substituting the bundle version. Import `bigip-control`. It includes TypeScript declarations. |
+| C and C++ | Extract the headers and the static library. Add the `include` directory to the search path of your compiler. Link `lib/libbigip-control.a` with `-lpthread -ldl -lm`. The typed destination parser runs in your process. |
+| Go | Extract the proxy archive. For your local module, set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/bindings/go`. Then run `go get github.com/bitwisecook/bigip-control-rs/bindings/go@v0.1.0`. |
+| JavaScript and TypeScript | Run `npm install /path/to/packages/bigip-control-0.1.0.tgz` with the version of your bundle. Import `bigip-control`. It includes TypeScript declarations. |
 | WebAssembly | Install the `bigip-control-wasm-*.tgz` package and import `bigip-control-wasm`. Serve its Wasm file beside the ES module. |
 
-The bundle contains one shared native bridge. C, C++, Go, Java, JavaScript,
-TypeScript and Ruby use it for the versioned request API. The typed C, C++
-and Java endpoint APIs use the Rust value parser in-process. Their archive readers also run in-process. Python, Tcl
-and WebAssembly use the Rust library in-process.
+The bundle contains one shared native bridge. The wrappers use the Rust code
+in three ways:
+
+- **Bridge process.** C, C++, Go, Java, JavaScript, TypeScript and Ruby use
+  the bridge for the versioned request API.
+- **Native module.** Go, JavaScript, TypeScript and Ruby use the Rust library in
+  the same process for a driver that you write.
+- **In process.** Python, Tcl and WebAssembly use the Rust library in the same
+  process. The typed C, C++ and Java endpoint APIs use the Rust value parser
+  in the same process. Their archive readers also run in the same process.
 
 ## Build the manuals
 
-Install Pandoc and Graphviz and run `make docs` to build the guides, catalogues
-and generated diagrams.
-Open `dist/pages/index.html` in a browser. To build the same site as CI,
-also install Tcllib, Go, Doxygen, a JDK, Ruby with RDoc, Node.js with npm
-and the Rust WebAssembly target. The build runs Rustdoc, Tcllib doctools,
-Go's documentation tooling, Sphinx against the installed Python binding,
-Doxygen, Javadoc, RDoc, JSDoc and TypeDoc.
+To build the guides, the catalogues and the generated diagrams, install Pandoc
+and Graphviz and run `make docs`. Then open `dist/pages/index.html` in a
+browser.
+
+To build the full site with the native API references, also install these
+tools:
+
+- Tcllib, Go, Doxygen and a JDK
+- Ruby with RDoc, and Node.js with npm
+- The Rust WebAssembly target
+
+The full build runs Rustdoc, Tcllib doctools, the Go documentation tools,
+Sphinx, Doxygen, Javadoc, RDoc, JSDoc and TypeDoc. Sphinx reads the installed
+Python binding.
 
 ```sh
 python3 -m venv .venv
@@ -106,28 +170,26 @@ maturin develop --locked --manifest-path bindings/python/Cargo.toml
 make docs-native
 ```
 
-Open `dist/pages/tcl-api/index.html` for TclOO and `dist/pages/go-api/index.html` for Go.
-Open `dist/pages/python-api/index.html` for the Python API signatures,
-class and member links, and search. Sphinx reads the reStructuredText
-manual and imports the installed PyO3 module for autodoc. The generated
-route and object catalogues link to those API entries. Code examples use
-Sphinx, Pandoc or Pygments highlighting where available.
+Open `dist/pages/tcl-api/index.html` for TclOO and
+`dist/pages/go-api/index.html` for Go. Open `dist/pages/python-api/index.html`
+for the Python API signatures, the class and member links, and search.
 
-`make coverage-inventory` writes the machine-readable Rust and driver
-inventory, the reviewed native binding records and the scripted Rust REST
-request checks. `make rest-request-report` runs the catalogue request fixture
-on its own. `make coverage-goal`
-exits with a failure while any language lacks a record for an item.
-The native documentation build also verifies each recorded reference link.
+Sphinx reads the reStructuredText manual and imports the installed PyO3 module
+for autodoc. The generated route and object catalogues link to those API
+entries. Code examples use the colours of Sphinx, Pandoc or Pygments where
+they are available. The build also examines each recorded reference link.
 
-Both targets write a ZIP manual pack for each language under `dist/`.
-CI uploads those packs and an archive of the complete site. The main
-branch publishes the site when **Settings → Pages → Source** is set to
-**GitHub Actions**. [GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/).
-See the [manual index](../bindings/README.md) for all language entries.
+`make docs` and `make docs-native` write a ZIP manual pack for each language
+under `dist/`. `make coverage-inventory` writes a machine-readable inventory
+of the Rust API, the drivers and the native binding records.
 
-The stack diagram is checked in as SVG for browsers and offline manual packs.
-To regenerate it with Mermaid CLI 12.2.0 after editing the diagram source, run
+You can also read the published manuals on
+[GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/). See the
+[manual index](../bindings/README.md) for all language entries.
+
+The stack diagram is an SVG file, for browsers and offline manual packs. If
+you change the source of the diagram, use Mermaid CLI 12.2.0 to generate the
+file again:
 
 ```sh
 mmdc -i docs/guides/management-stack.mmd -o docs/guides/management-stack.svg -b white

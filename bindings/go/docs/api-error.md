@@ -9,7 +9,8 @@ type APIError struct {
 }
 ```
 
-APIError describes a rejected versioned operation.
+APIError is a request that the bridge rejected. `Code` is for programs and
+`Message` is for people.
 
 ## Error
 
@@ -17,9 +18,12 @@ APIError describes a rejected versioned operation.
 func (err *APIError) Error() string
 ```
 
-Use the standard `errors.As` helper when handling a rejected operation.
+Error returns the code and the message.
 
-Save as `main.go` in a module that imports the BIG-IP Go package.
+Use `errors.As` from the standard library to find an `APIError`. Failures of the
+process and of JSON return other errors.
+
+Save this example as `main.go` in a module that imports the BIG-IP Go package.
 
 ```go
 package main

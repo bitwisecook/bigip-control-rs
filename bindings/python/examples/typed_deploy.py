@@ -28,7 +28,7 @@ if args.scf:
     destination = virtual.destination
     members = [
         estate.PoolMemberSpec(name=member.name, address=member.endpoint)
-        for member in pool.named_members if member.endpoint is not None
+        for member in pool.members if member.endpoint is not None
     ]
 
 manifest = estate.Manifest(
@@ -38,7 +38,7 @@ manifest = estate.Manifest(
         "east": estate.Authority("ltm", "east-a", ("east-a",)),
         "dns": estate.Authority("dns", "dns-a", ("dns-a",)),
     },
-    sites=[estate.Site("east", listener, member)],
+    sites=[estate.ServingPath("east", listener, member)],
     publication=wide_ip,
     objects=[
         estate.DesiredObject(backend, estate.PoolConfiguration(members=members)),

@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: MIT
 
-use std::{ffi::c_char, panic::catch_unwind};
-
 use bigip_control::{
     application::Release,
     estate::{Allocation, WeightedTarget},
-    lifecycle::{Kind, ObjectId},
+    lifecycle::ObjectId,
 };
 
-use crate::{Bytes, boxed_reply, write_view};
+use crate::{
+    ffi::{Bytes, Out, OwnedText, Result, reply, write_view},
+    object::PlanObject,
+};
 
 pub struct ReleasePlan {
     application: String,
@@ -32,7 +33,7 @@ struct Step {
 }
 
 impl ReleasePlan {
-    fn parse(document: &[u8]) -> crate::archive::Result<Self> {
+    fn parse(document: &[u8]) -> Result<Self> {
         let release: Release = serde_json::from_slice(document)?;
         let application = release.topology.application.clone();
         let blue_revision = release.blue_revision.clone();
@@ -67,30 +68,25 @@ impl ReleasePlan {
 }
 
 /// # Safety
-/// A nonempty document must be readable for its length. Error, if supplied, is writable and disjoint.
+/// The document must be readable for its length.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_plan_release(
     document: Bytes,
-    error: *mut *mut c_char,
-) -> *mut ReleasePlan {
-    let result = catch_unwind(|| {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<ReleasePlan>> {
+    reply(error, "release planner failed", || {
+        // SAFETY: the caller has the same obligation.
         let source = unsafe { document.readable() }?;
         if source.is_empty() {
             return Err("expected a nonempty release document".into());
         }
         ReleasePlan::parse(source)
-    });
-    unsafe { boxed_reply(result, "release planner failed", error) }
+    })
 }
 
-/// # Safety
-/// Plan is null or an owned plan allocated by this library.
+/// Releases a plan. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_release_plan_free(plan: *const ReleasePlan) {
-    if !plan.is_null() {
-        drop(unsafe { Box::from_raw(plan.cast_mut()) });
-    }
-}
+pub extern "C" fn bigip_release_plan_free(_: Option<Box<ReleasePlan>>) {}
 
 #[repr(C)]
 pub struct ReleaseInfo {
@@ -107,38 +103,6 @@ pub struct StageInfo {
     estate_revision: Bytes,
     allocation_count: usize,
     step_count: usize,
-}
-
-#[derive(Default)]
-#[repr(C)]
-pub struct PlanObject {
-    authority: Bytes,
-    partition: Bytes,
-    kind: u32,
-    name: Bytes,
-}
-
-impl From<&ObjectId> for PlanObject {
-    fn from(id: &ObjectId) -> Self {
-        let kind = match id.kind {
-            Kind::Virtual => 1,
-            Kind::Pool => 2,
-            Kind::Monitor => 3,
-            Kind::Rule => 4,
-            Kind::DnsPool => 5,
-            Kind::WideIp => 6,
-            Kind::DnsServerVirtual => 7,
-            Kind::Profile => 8,
-            Kind::FirewallPolicy => 9,
-            Kind::WafPolicy => 10,
-        };
-        Self {
-            authority: id.authority.as_bytes().into(),
-            partition: id.partition.as_bytes().into(),
-            kind,
-            name: id.name.as_bytes().into(),
-        }
-    }
 }
 
 #[repr(C)]
@@ -171,96 +135,74 @@ pub struct StepInfo {
     requires_count: usize,
 }
 
-/// # Safety
-/// Plan is null or live. A non-null output is writable and disjoint.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_release_plan_info(
-    plan: *const ReleasePlan,
-    output: *mut ReleaseInfo,
-) -> bool {
-    let Some(plan) = (unsafe { plan.as_ref() }) else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            ReleaseInfo {
-                application: plan.application.as_bytes().into(),
-                blue_revision: plan.blue_revision.as_bytes().into(),
-                green_revision: plan.green_revision.as_bytes().into(),
-                stage_count: plan.stages.len(),
-            },
-        )
-    }
+fn stage(plan: Option<&ReleasePlan>, index: usize) -> Option<&Stage> {
+    plan?.stages.get(index)
 }
 
-/// # Safety
-/// Plan is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_release_stage_at(
-    plan: *const ReleasePlan,
+pub extern "C" fn bigip_release_plan_info(
+    plan: Option<&ReleasePlan>,
+    output: Out<'_, ReleaseInfo>,
+) -> bool {
+    write_view(
+        output,
+        plan.map(|plan| ReleaseInfo {
+            application: plan.application.as_bytes().into(),
+            blue_revision: plan.blue_revision.as_bytes().into(),
+            green_revision: plan.green_revision.as_bytes().into(),
+            stage_count: plan.stages.len(),
+        }),
+    )
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_release_stage_at(
+    plan: Option<&ReleasePlan>,
     stage_index: usize,
-    output: *mut StageInfo,
+    output: Out<'_, StageInfo>,
 ) -> bool {
-    let stage = unsafe { plan.as_ref() }.and_then(|plan| plan.stages.get(stage_index));
-    let Some(stage) = stage else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            StageInfo {
-                number: stage.number,
-                promotion: stage.promotion,
-                estate_revision: stage.revision.as_bytes().into(),
-                allocation_count: stage.allocations.len(),
-                step_count: stage.steps.len(),
-            },
-        )
-    }
+    write_view(
+        output,
+        stage(plan, stage_index).map(|stage| StageInfo {
+            number: stage.number,
+            promotion: stage.promotion,
+            estate_revision: stage.revision.as_bytes().into(),
+            allocation_count: stage.allocations.len(),
+            step_count: stage.steps.len(),
+        }),
+    )
 }
 
-/// # Safety
-/// Plan is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_release_allocation_at(
-    plan: *const ReleasePlan,
+pub extern "C" fn bigip_release_allocation_at(
+    plan: Option<&ReleasePlan>,
     stage_index: usize,
     allocation_index: usize,
-    output: *mut AllocationInfo,
+    output: Out<'_, AllocationInfo>,
 ) -> bool {
-    let allocation = unsafe { plan.as_ref() }
-        .and_then(|plan| plan.stages.get(stage_index))
-        .and_then(|stage| stage.allocations.get(allocation_index));
-    let Some((site, allocation)) = allocation else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            AllocationInfo {
-                site: site.as_bytes().into(),
-                ingress: (&allocation.ingress).into(),
-                before_count: allocation.before.len(),
-                after_count: allocation.after.len(),
-            },
-        )
-    }
+    let allocation =
+        stage(plan, stage_index).and_then(|stage| stage.allocations.get(allocation_index));
+    write_view(
+        output,
+        allocation.map(|(site, allocation)| AllocationInfo {
+            site: site.as_bytes().into(),
+            ingress: (&allocation.ingress).into(),
+            before_count: allocation.before.len(),
+            after_count: allocation.after.len(),
+        }),
+    )
 }
 
-/// # Safety
-/// Plan is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_release_target_at(
-    plan: *const ReleasePlan,
+pub extern "C" fn bigip_release_target_at(
+    plan: Option<&ReleasePlan>,
     stage_index: usize,
     allocation_index: usize,
     after: bool,
     target_index: usize,
-    output: *mut TargetInfo,
+    output: Out<'_, TargetInfo>,
 ) -> bool {
-    let target = unsafe { plan.as_ref() }
-        .and_then(|plan| plan.stages.get(stage_index))
+    let target = stage(plan, stage_index)
         .and_then(|stage| stage.allocations.get(allocation_index))
         .and_then(|(_, allocation)| {
             if after {
@@ -269,55 +211,37 @@ pub unsafe extern "C" fn bigip_release_target_at(
                 allocation.before.get(target_index)
             }
         });
-    let Some(target) = target else {
-        return false;
-    };
-    unsafe { write_view(output, target.into()) }
+    write_view(output, target.map(TargetInfo::from))
 }
 
-/// # Safety
-/// Plan is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_release_step_at(
-    plan: *const ReleasePlan,
+pub extern "C" fn bigip_release_step_at(
+    plan: Option<&ReleasePlan>,
     stage_index: usize,
     step_index: usize,
-    output: *mut StepInfo,
+    output: Out<'_, StepInfo>,
 ) -> bool {
-    let step = unsafe { plan.as_ref() }
-        .and_then(|plan| plan.stages.get(stage_index))
-        .and_then(|stage| stage.steps.get(step_index));
-    let Some(step) = step else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            StepInfo {
-                object: (&step.id).into(),
-                activation: step.activation,
-                requires_count: step.requires.len(),
-            },
-        )
-    }
+    let step = stage(plan, stage_index).and_then(|stage| stage.steps.get(step_index));
+    write_view(
+        output,
+        step.map(|step| StepInfo {
+            object: (&step.id).into(),
+            activation: step.activation,
+            requires_count: step.requires.len(),
+        }),
+    )
 }
 
-/// # Safety
-/// Plan is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_release_dependency_at(
-    plan: *const ReleasePlan,
+pub extern "C" fn bigip_release_dependency_at(
+    plan: Option<&ReleasePlan>,
     stage_index: usize,
     step_index: usize,
     dependency_index: usize,
-    output: *mut PlanObject,
+    output: Out<'_, PlanObject>,
 ) -> bool {
-    let dependency = unsafe { plan.as_ref() }
-        .and_then(|plan| plan.stages.get(stage_index))
+    let dependency = stage(plan, stage_index)
         .and_then(|stage| stage.steps.get(step_index))
         .and_then(|step| step.requires.get(dependency_index));
-    let Some(dependency) = dependency else {
-        return false;
-    };
-    unsafe { write_view(output, dependency.into()) }
+    write_view(output, dependency.map(PlanObject::from))
 }

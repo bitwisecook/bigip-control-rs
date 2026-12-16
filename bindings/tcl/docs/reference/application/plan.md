@@ -8,10 +8,10 @@
 $application plan release
 ```
 
-Pass a [Release](release.md) object. The plan returns ordered TclOO stage
-objects. Each allocation's target returns an ObjectId. Use its `path` method
-to read the qualified name, folder and partition. The first stage changes
-east only. The second stage promotes both sites.
+Pass a [Release](release.md) object. The plan returns TclOO stage objects in
+order. The target of each allocation is an ObjectId. Its `path` method gives the
+qualified name, folder and partition. In this example, the first stage changes
+east only. The second stage promotes the two sites.
 
 <!-- example: source bindings/tcl/examples/rollout.tcl -->
 

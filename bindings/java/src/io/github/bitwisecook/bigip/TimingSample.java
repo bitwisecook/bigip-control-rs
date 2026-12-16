@@ -5,36 +5,36 @@ package io.github.bitwisecook.bigip;
 import java.io.IOException;
 
 /**
- * Counters and verified appliance identity from one read.
+ * Timing counters and the device that they came from.
  *
- * @param device the local member and running software
- * @param timing event rows and optional warning
+ * @param device device that reported the counters
+ * @param timing counters of the iRule
  */
 public record TimingSample(Device device, RuleTiming timing) {
     /**
-     * The peer verified before and after the stats read.
+     * Identity of a device and its software.
      *
-     * @param member local appliance member
-     * @param version running software version
-     * @param build running software build
+     * @param member identity of the device, which a manifest uses for the writer
+     * @param version software version
+     * @param build software build
      */
     public record Device(String member, String version, String build) {}
 
-    /** Classified timing read failures. */
+    /** Cause of a failed timing read. */
     public enum Failure {
-        /** The driver could not complete the read. */
+        /** The driver did not complete the read. */
         DRIVER_ERROR,
-        /** The role lacks permission to read the statistics. */
+        /** The account does not have permission to read the statistics. */
         DENIED,
-        /** The appliance could not authenticate the request. */
+        /** The password of the account has expired. */
         UNAUTHENTICATED,
-        /** The appliance identity changed before or after the read. */
+        /** The device changed during the read. */
         WRONG_DEVICE
     }
 
-    /** An appliance or driver failure while sampling timing. */
+    /** Failed timing read. */
     public static final class ReadException extends IOException {
-        /** Cause retained when this exception is serialised. */
+        /** Cause of the failure. */
         private final Failure failure;
 
         ReadException(Failure failure, String message) {
@@ -43,8 +43,8 @@ public record TimingSample(Device device, RuleTiming timing) {
         }
 
         /**
-         * Gets the classified cause of the failed read.
-         * @return the failure category
+         * Returns the cause of the failure.
+         * @return the cause
          */
         public Failure failure() { return failure; }
     }

@@ -1,15 +1,15 @@
 # SPDX-License-Identifier: MIT
 
 module BigIP
-  # A configuration object scoped to one estate authority.
+  # The identity of an object in one authority.
   ObjectIdentity = Struct.new(:authority, :partition, :kind, :name, keyword_init: true) do
-    # Build an identity from the shared binding's object reference.
+    # Builds the value from the hash of a bridge result.
     def self.from_projection(fields)
       new(authority: fields.fetch("authority"), partition: fields.fetch("partition"),
           kind: fields.fetch("kind").to_sym, name: fields.fetch("name"))
     end
 
-    # The qualified object path, or nil when the authority supplied only a name.
+    # The qualified object path, or nil if the name is not a qualified path in the partition.
     def path
       path = ObjectPath.new(name)
       path if path.partition == partition
@@ -18,13 +18,14 @@ module BigIP
     end
   end
 
-  # A proposed object change and its prerequisite objects.
+  # A planned change of one object, with the objects that it depends on.
   PlanStep = Struct.new(:id, :requires, :activation, :action, :reason, keyword_init: true) do
     def activation?
       activation
     end
 
-    # Decode a plan step, including action and reason when observations were supplied.
+    # Builds the value from the hash of a bridge result. The action and the reason are
+    # nil in the stages of a ReleasePlan.
     def self.from_projection(fields)
       new(id: ObjectIdentity.from_projection(fields.fetch("id")),
           requires: fields.fetch("requires").map { |dependency| ObjectIdentity.from_projection(dependency) },
@@ -32,7 +33,7 @@ module BigIP
     end
   end
 
-  # A write attempt in application or compensation order.
+  # An attempted write. It is a forward change, or a compensation if restoring is true.
   WriteReceipt = Struct.new(:object, :applied, :restoring, keyword_init: true) do
     def applied?
       applied
@@ -43,38 +44,46 @@ module BigIP
     end
   end
 
-  # A baseline or final observation on an estate object.
+  # An observation of one object. If restorable is true, the value is sufficient to
+  # restore the object.
   EstateObservation = Struct.new(:object, :state, :revision, :owner, :value, :restorable, keyword_init: true)
 
-  # A reason deployment preflight cannot proceed, optionally tied to an object.
+  # A reason that blocks a deployment. The object is nil if the reason is not for one object.
   DeploymentBlocker = Struct.new(:object, :reason, keyword_init: true)
 
-  # The outcome of checking the fixture's proposed forward and inverse changes.
+  # The result of a check of the changes and their inverses.
   DeploymentCheck = Struct.new(:ready, :blockers, keyword_init: true) do
     def ready?
       ready
     end
   end
 
-  # The terminal mode, receipts, pending objects and final observations.
+  # The result of a transaction. pending lists the objects that the rollback did not restore.
   DeploymentOutcome = Struct.new(:mode, :failure, :writes, :pending, :observed, keyword_init: true)
 
-  # Run an estate transaction against the baseline supplied in a local fixture.
+  # Runs estate transactions on the observations in a JSON file. Opens no connection.
   class EstateFixture
-    def initialize(client, path, reject_publication: false)
+    def initialize(client, path, reject_publication: false, agents: nil)
       @client = client
       @document = JSON.parse(File.read(path, encoding: "UTF-8"))
       @document["reject"] = @document.fetch("manifest").fetch("publication") if reject_publication
+      @document["agents"] = agents if agents
     end
 
-    # Preview the object changes in dependency order against the saved observations.
+    # Returns the secrets that the agent of each authority must supply. See
+    # Client#estate_secrets.
+    def secrets
+      @client.estate_secrets(@document.fetch("manifest"))
+    end
+
+    # Returns the planned changes in dependency order.
     def preview
       steps = @client.invoke("estate_preview", manifest: @document.fetch("manifest"),
                                                observed: @document.fetch("observed", []))
       steps.map { |step| PlanStep.from_projection(step) }
     end
 
-    # Check whether the fixture has the observations needed for deployment.
+    # Examines the changes and their inverses. Changes nothing.
     def check
       fields = @client.invoke("estate_check_fixture", @document)
       blockers = fields.fetch("blockers").map do |blocker|
@@ -84,12 +93,12 @@ module BigIP
       DeploymentCheck.new(ready: fields.fetch("ready"), blockers: blockers)
     end
 
-    # Deploy the fixture and return the resulting write and compensation receipts.
+    # Runs the transaction and returns a DeploymentOutcome.
     def deploy
       result("estate_deploy_fixture")
     end
 
-    # Rehearse the fixture transaction and return the recorded outcome.
+    # Runs the transaction and returns a DeploymentOutcome, as deploy does.
     def rehearse
       result("estate_rehearse")
     end

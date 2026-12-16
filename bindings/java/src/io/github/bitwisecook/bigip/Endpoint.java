@@ -10,43 +10,44 @@ import java.util.Optional;
 import java.util.OptionalLong;
 
 /**
- * An immutable BIG-IP destination.
+ * BIG-IP address with an optional port.
  *
- * @param host IPv4, IPv6 or an FQDN
- * @param folder partition/folder path, when present
- * @param routeDomain unsigned 32-bit route-domain ID, when present
- * @param port explicit port, when present
+ * @param host IP address or DNS name
+ * @param folder path of the folder with its partition, if the source has one
+ * @param routeDomain unsigned 32-bit route domain, if the source has one
+ * @param port port, if the source has one
  */
 public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDomain, Optional<Port> port) {
-    /** Variant of host used by a destination. */
+    /** IP address or DNS name. */
     public sealed interface Host permits Ip, Fqdn {}
 
     /**
-     * A literal IP address.
+     * IP address.
      *
-     * @param address network address
+     * @param address IPv4 or IPv6 address
      */
     public record Ip(InetAddress address) implements Host {}
 
     /**
-     * A DNS hostname.
+     * DNS name.
      *
-     * @param name fully qualified name
+     * @param name full name
      */
     public record Fqdn(String name) implements Host {}
 
     /**
-     * A TCP or UDP port.
+     * Port.
      *
-     * @param number port number, with zero meaning any port
-     * @param spelling original BIG-IP port spelling
+     * @param number port number, where zero matches all ports
+     * @param spelling port as the source has it
      */
     public record Port(int number, String spelling) {}
 
     /**
-     * Parse a destination locally with the BIG-IP value parser. This does no DNS lookup.
-     * Extract the SDK for your platform and save the complete example below as
-     * {@code BigipEndpoint.java} at the root of the SDK. With JDK 17 or newer, run
+     * Parses a BIG-IP address and port. It does not connect to a device or use DNS.
+     *
+     * <p>Extract the SDK for your platform and save the example as
+     * {@code BigipEndpoint.java} in its root folder. With JDK 17 or newer, run
      * <pre>{@code
      * java --enable-native-access=ALL-UNNAMED -Djava.library.path=packages \
      *   -cp packages/bigip-control-0.1.0.jar BigipEndpoint.java
@@ -54,9 +55,9 @@ public record Endpoint(Host host, Optional<String> folder, OptionalLong routeDom
      *
      * {@snippet file="BigipEndpoint.java"}
      *
-     * @param source BIG-IP destination
+     * @param source text in BIG-IP syntax
      * @return the parsed endpoint
-     * @throws IllegalArgumentException if the destination is invalid
+     * @throws IllegalArgumentException if the text is not valid
      */
     public static Endpoint parse(String source) {
         return Native.parse(NativeText.encode(source, "destination"));

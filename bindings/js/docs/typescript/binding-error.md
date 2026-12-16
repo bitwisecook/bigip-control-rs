@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-An operation rejected by the versioned protocol. Transport failures use ordinary errors.
+The library rejected an operation. A process or JSON failure is an ordinary `Error`.
 
 ```ts
 export class BindingError extends Error {
@@ -18,7 +18,7 @@ export class BindingError extends Error {
 readonly code: string;
 ```
 
-Machine-readable rejection code. Inspect the inherited message for context.
+Machine-readable rejection code. The inherited message gives the details.
 
 ## constructor
 
@@ -28,4 +28,4 @@ constructor(code: string, message: string);
 
 ## Usage
 
-Use the code to distinguish a [protocol error](../../../protocol/docs/README.md#errors) from a process failure. The inherited `message` contains the diagnostic.
+The code shows that the failure is a [protocol error](../../../protocol/docs/README.md#errors) and not a process failure. The inherited `message` contains the diagnostic.

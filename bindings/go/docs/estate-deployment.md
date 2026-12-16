@@ -6,29 +6,34 @@
 
 [Complete Go estate program](../examples/estate/main.go) · [Go module](../examples/go.mod)
 
-Run these commands from the repository root with Go and
-`bigip-control-bridge` installed. The [checkout rehearsal fixture](../../../fixtures/estate/checkout-rehearsal.json)
-defines the writers, sites, objects and dependency edges.
+Install Go and `bigip-control-bridge`, then run these commands from the
+repository root. The [checkout rehearsal
+fixture](../../../fixtures/estate/checkout-rehearsal.json) contains the writers,
+sites, objects and dependencies.
 
 <!-- example: source bindings/go/examples/estate/main.go -->
 
 ## Preview with real observations
 
-The preview reads the east authority from the SCF file and blocks DNS
-publication because that authority has no connected driver.
+The preview reads the east authority from the SCF file. The DNS authority has no
+driver, thus the preview blocks the DNS publication.
 
 ```sh
 (cd bindings/go/examples && go run ./estate preview ../../../fixtures/estate/checkout-rehearsal.json ../../../fixtures/estate/checkout.scf)
 ```
 
-For an offline preview from the observations in a fixture, use `plan` with
-the same JSON file and omit the SCF argument.
+To use the observations in the fixture, use `plan` with the same JSON file and
+no SCF argument.
 
 ## Deploy a fixture
 
-Use `Client.CheckDeployment` and `Client.Deploy` with a `FixtureBackend`
-or `ConnectedEstateInput`. Run the program above in `deploy` mode for a
-successful fixture or `rollback` to refuse publication.
+Give `Client.CheckDeployment` and `Client.Deploy` a `FixtureBackend`, which runs
+the transaction in memory. The two methods also accept a `ConnectedEstateInput`.
+For connected authorities, the check always has a blocker and `Deploy` returns
+an `APIError` with code `deployment_blocked`. The library does not write to a
+device.
+
+Run the program above in `deploy` mode for a deployment that succeeds:
 
 ```sh
 (cd bindings/go/examples && go run ./estate deploy ../../../fixtures/estate/checkout-rehearsal.json)
@@ -38,8 +43,8 @@ successful fixture or `rollback` to refuse publication.
 
 ![Go deployment compensates the DNS objects and then the LTM objects when publication is refused.](../examples/estate.svg)
 
-The program injects a refusal at the Wide IP and checks that compensation
-completed with no pending objects.
+In `rollback` mode, the fixture refuses the change to the wide IP. The program
+makes sure that the rollback is complete and that no object is pending.
 
 ```sh
 (cd bindings/go/examples && go run ./estate rollback ../../../fixtures/estate/checkout-rehearsal.json)
@@ -47,10 +52,11 @@ completed with no pending objects.
 
 ## Plan a blue/green or canary release
 
-![The east canary advances to green at both sites or returns to the preceding allocation after a refusal.](../../../docs/guides/blue-green.svg)
+![The east canary advances to green at both sites or returns to the earlier allocation after a refusal.](../../../docs/guides/blue-green.svg)
 
 ```sh
 (cd bindings/go/examples && go run ./estate release ../../../fixtures/estate/checkout-two-site-release.json)
 ```
 
-Read the allocations and ordered estate steps in each stage.
+Each stage contains the traffic allocations and the estate steps in dependency
+order.

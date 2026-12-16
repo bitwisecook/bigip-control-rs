@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check generated REST examples and execute representative manual calls."""
+"""Each route page has an example, and the example program returns the exact response."""
 
 import argparse
 from functools import partial

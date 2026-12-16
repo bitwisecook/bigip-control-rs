@@ -3,13 +3,16 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_conf_tree::value::{Endpoint, ObjectPath, PoolMember};
+use bigip_conf_tree::value::{Endpoint, Folder, ObjectPath, PoolMember};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
 
 use super::plan::{Plan, PlanError, PlanStep, order};
+
+/// The sum of the weights of all targets.
+pub(crate) const BASIS_POINTS: u16 = 10_000;
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct WeightedTarget {
@@ -31,10 +34,12 @@ pub(super) struct Baseline {
 }
 
 impl Plan {
-    /// Plan a fixture-backed allocation change on existing LTM site listeners.
+    /// Plans a change of traffic weights on site listeners that exist. The
+    /// fixture backend can apply the result.
     ///
     /// # Errors
-    /// Rejects unknown ingress, target or invalid allocation weights.
+    /// Returns an error if an ingress or a target is unknown, or if the weights
+    /// are not valid.
     pub fn allocate(
         &self,
         revision: String,
@@ -125,7 +130,8 @@ impl Plan {
         })
     }
 
-    /// Expected managed projection for an ingress changed by this allocation.
+    /// Returns the fields that an ingress must have before this allocation.
+    /// Returns `None` if the plan does not change that ingress.
     #[must_use]
     pub fn allocation_before(&self, ingress: &ObjectId) -> Option<&Value> {
         self.baselines
@@ -143,7 +149,8 @@ impl Plan {
     }
     pub(super) fn matches(&self, step: &PlanStep, observed: &Observation) -> bool {
         if self.baselines.is_empty() {
-            observed.matches(&step.object.desired)
+            matches!(observed, Observation::Present { value, .. }
+                if same_configuration(&step.object.id, value, &step.object.desired))
         } else {
             projected_match(step, observed, &step.object.desired)
         }
@@ -152,7 +159,45 @@ impl Plan {
 
 fn projected_match(step: &PlanStep, observed: &Observation, expected: &Value) -> bool {
     matches!(observed, Observation::Present { value, .. }
-        if project(&step.object.id, value).is_ok_and(|projected| projected == *expected))
+        if project(&step.object.id, value)
+            .is_ok_and(|projected| same_configuration(&step.object.id, &projected, expected)))
+}
+
+/// A manifest can write an endpoint without its folder, but a device always
+/// gives the folder. The order of the members of a pool has no meaning.
+fn same_configuration(id: &ObjectId, left: &Value, right: &Value) -> bool {
+    left == right || canonical(id, left) == canonical(id, right)
+}
+
+fn canonical(id: &ObjectId, value: &Value) -> Value {
+    let full = |text: &str| {
+        let mut endpoint = Endpoint::parse(text).ok()?;
+        if endpoint.folder.is_none() {
+            endpoint.folder = Some(Folder::parse(&format!("/{}", id.partition)).ok()?);
+        }
+        Some(Value::from(endpoint.to_string()))
+    };
+    let qualify = |value: &mut Value| {
+        if let Some(endpoint) = value.as_str().and_then(full) {
+            *value = endpoint;
+        }
+    };
+    let mut value = value.clone();
+    match id.kind {
+        Kind::Pool => {
+            if let Some(Value::Array(members)) = value.get_mut("members") {
+                members.iter_mut().for_each(qualify);
+                members.sort_by_cached_key(Value::to_string);
+            }
+        }
+        Kind::Virtual | Kind::DnsServerVirtual => {
+            if let Some(destination) = value.get_mut("destination") {
+                qualify(destination);
+            }
+        }
+        _ => {}
+    }
+    value
 }
 
 fn project(id: &ObjectId, value: &Value) -> Result<Value, PlanError> {
@@ -213,7 +258,7 @@ fn weights<'a>(
             .values()
             .map(|&weight| u64::from(weight))
             .sum::<u64>()
-            != 10_000
+            != u64::from(BASIS_POINTS)
     {
         return Err(invalid(
             "allocation must span two or more targets and total 10000 basis points",

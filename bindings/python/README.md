@@ -1,16 +1,21 @@
 # BIG-IP Python bindings
 
-This PyO3 package exposes typed views of SCF, UCS and recognised QKView
-snapshots and fixture-backed blue/green and canary rollouts. An immutable graph exposes virtual
-destinations, default pools, typed pool members and resolved pool links
-with their source object and property. IPv4 and IPv6 hosts are Python
-`ipaddress` objects. Route domain and port stay on the endpoint. A pool's
-`monitor_policy` carries its typed mode, qualified monitor paths and any
-quorum threshold. A snapshot that omits the monitor expression yields
-`None`.
+This PyO3 package gives typed views of SCF, UCS and supported QKView snapshots.
+It also runs blue/green and canary rollouts against a fixture.
 
-Build and install into an active virtual environment with maturin from
-the repository root.
+A graph is an immutable view of one snapshot. It contains:
+
+- Virtual server destinations. An IPv4 or IPv6 host is a Python `ipaddress`
+  object. The endpoint holds the route domain and the port.
+- Default pools and typed pool members.
+- Resolved pool links, with the source object and property of each link.
+- The `monitor_policy` of a pool, with its typed mode, the qualified monitor
+  paths and the quorum, if it has one. The policy is `None` if the snapshot has
+  no monitor expression.
+
+Run these commands from the repository root, in an active virtual environment
+with maturin. The first command builds and installs the package. The second
+command runs its tests.
 
 ```sh
 maturin develop --manifest-path bindings/python/Cargo.toml
@@ -29,16 +34,17 @@ for link in graph.pool_links(virtual):
     print(link.target, link.parent.path, link.parent_prop)
 ```
 
-Use `Graph.from_archive(Path("east.ucs"), format="ucs", authority="east")`
-to resolve references across archive configuration members. The accepted formats
-are `scf`, `ucs` and `qkview`. An encrypted UCS accepts a `passphrase` keyword.
-`archive_sha256` identifies the original archive bytes and `archive_members`
-lists the container configuration members used to build the graph. A standalone
-SCF has no container members.
+`Graph.from_archive(Path("east.ucs"), format="ucs", authority="east")` resolves
+references between the configuration members of an archive. The format is `scf`,
+`ucs` or `qkview`. For an encrypted UCS, pass the `passphrase` keyword.
 
-The graph uses the Rust parser's resolved references. It exposes an
-unresolved configured default pool explicitly. Graph coverage of indirect
-links is limited to references the Rust snapshot graph can resolve.
+`archive_sha256` is the digest of the original archive bytes. `archive_members`
+lists the configuration members in the graph. An SCF is not a container, thus it
+has no members.
+
+The graph uses the references that the Rust parser resolves. If the snapshot does
+not contain the configured default pool, the graph gives an unresolved link.
+The graph contains an indirect link only if the Rust snapshot graph can resolve it.
 
 ```python
 import json
@@ -53,14 +59,17 @@ outcome = rollout.apply(reject_site="west")
 print(outcome.mode, outcome.failure, rollout.weights("east").blue)
 ```
 
-The fixture starts all-blue. It uses the Rust estate transaction to apply
-and reverse traffic changes and keeps the state in memory. Omit
-`reject_site` for a successful promotion, then call `rollback()` to
-restore blue. Keep the example's original canary strategy to rehearse a
-staged rollout. Each `apply()` advances one stage, and rollback restores
-the allocation at the start of that stage. If west rejects promotion in
-the example, east returns to 5% green and west stays at 0%. Pass
-`fail_verification_site="west"` to rehearse successful writes followed by failed
-verification and reverse-order compensation.
+The fixture starts with all traffic on blue. It uses the Rust estate transaction to
+apply and reverse the traffic changes, and it keeps the state in memory.
 
-This package contains no live write entry point.
+- For a successful promotion, omit `reject_site`. Then call `rollback()` to
+  restore blue.
+- To rehearse a release in stages, keep the original canary strategy of the
+  example. Each `apply()` advances one stage. A rollback restores the allocation
+  from the start of that stage.
+- If west rejects the promotion after the canary, east returns to 5% green and
+  west stays at 0%.
+- To rehearse writes that succeed and a verification that fails, pass
+  `fail_verification_site="west"`. The fixture compensates in reverse order.
+
+This package has no function that writes to a device.

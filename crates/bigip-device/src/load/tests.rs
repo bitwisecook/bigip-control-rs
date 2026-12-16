@@ -21,10 +21,10 @@ const FOLLOW: [&str; 4] = [
     "default-pool.members.node.monitor",
 ];
 
-/// Answers collection reads from the fixture, two objects to a page.
+/// Answers from the fixture, with two objects on each page.
 struct Device {
     collections: BTreeMap<String, Vec<Value>>,
-    /// Change a pool before each of this many readings of the pools.
+    /// Change a pool before this many reads of the pools.
     changes: RefCell<u64>,
 }
 
@@ -98,7 +98,7 @@ fn find<'v>(view: &'v View, kind: &str, name: &str) -> Object<'v> {
     view.get(&ObjectRef::new(kind, name)).unwrap()
 }
 
-/// Everything known about an object, apart from what its text mentions.
+/// All the facts about an object, except the names in its text.
 fn show(object: Object<'_>) -> Vec<String> {
     let mut lines: Vec<_> = object
         .values()
@@ -114,7 +114,8 @@ fn show(object: Object<'_>) -> Vec<String> {
                         .map(|t| format!("{object} {} -> {t}", field.name)),
                 );
             }
-            // The two sources can have different reasons.
+            // The reason for a missing target can be different for text and
+            // REST.
             Err(error) => lines.push(format!("{object} {} !> {:?}", field.name, error.target)),
         }
     }
@@ -129,8 +130,8 @@ fn text_and_rest_give_the_same_objects_and_links() {
     for kind in [ltm::VIRTUAL, ltm::POOL, ltm::MEMBER, ltm::NODE, ltm::RULE] {
         let kind = Kind::new(kind);
         let lines = |view: &View| -> Vec<_> { view.of_kind(&kind).flat_map(show).collect() };
-        // REST also returns the monitors that BIG-IP supplies, and not the VLAN,
-        // which nothing asked for.
+        // REST also returns the monitors that BIG-IP supplies. It does not
+        // return the VLAN, because the request does not follow that link.
         let (text, rest) = (lines(&text), lines(&rest));
         let stated = |line: &&String| {
             let skipped = [" monitor -> ", " monitor !> ", " vlans -> ", " vlans !> "];
@@ -181,7 +182,8 @@ fn a_link_chain_reaches_an_address() {
             broken.link("default-pool").unwrap_err().to_string(),
             "ltm virtual /Shop/checkout_v6 default-pool -> /Shop/gone: not found"
         );
-        // The iRule uses a short name, which is looked up from the virtual's folder.
+        // The iRule uses a short name, and BIG-IP resolves it from the folder
+        // of the virtual server.
         let green = find(&view, ltm::POOL, "/Shop/green");
         let uses: Vec<_> = green
             .used_by()
@@ -202,8 +204,8 @@ fn nothing_is_proved_unless_the_source_is_whole() {
         assert_eq!(error.reason, Reason::NotLoaded);
         assert!(!find(&view, ltm::POOL, "/Shop/images").users_known());
     }
-    // The LTM policy that uses this pool is not read over REST, so even a whole
-    // account cannot prove that nothing uses it.
+    // An LTM policy uses this pool, but a REST read does not include policies.
+    // Thus even a full account cannot prove that the pool has no users.
     let view = from_rest(&Device::new(0), &request(&FOLLOW, true)).unwrap();
     let images = find(&view, ltm::POOL, "/Shop/images");
     assert_eq!(images.used_by().count(), 0);
@@ -243,5 +245,77 @@ fn only_known_links_can_be_followed() {
     );
     for path in ["pool", "default-pool.member", "destination", "rules.x"] {
         assert!(kinds(&schema, &request(&[path], true)).is_err(), "{path}");
+    }
+}
+
+const MONITORS: &str = "\
+ltm node /Common/off {
+    address 192.0.2.1
+    monitor none
+}
+ltm node /Common/standard {
+    address 192.0.2.2
+}
+";
+
+#[test]
+fn a_node_without_a_monitor_is_the_same_in_text_and_rest() {
+    let text = from_text("east", MONITORS, true).unwrap();
+    let schema = ltm::schema();
+    let replies = [
+        ("off", "192.0.2.1", "/Common/none"),
+        ("standard", "192.0.2.2", "default"),
+    ];
+    let inputs = replies.map(|(name, address, monitor)| {
+        let reply = json!({
+            "fullPath": format!("/Common/{name}"),
+            "address": address,
+            "monitor": monitor,
+            "ratio": 1,
+        });
+        read_object(&Kind::new(ltm::NODE), &reply, &schema).unwrap()
+    });
+    let rest = View::build("east", &schema, Coverage::Everything, inputs.into()).unwrap();
+    for name in ["/Common/off", "/Common/standard"] {
+        let node = find(&rest, ltm::NODE, name);
+        assert_eq!(show(node), show(find(&text, ltm::NODE, name)));
+        assert_eq!(node.links("monitor").unwrap(), vec![]);
+    }
+}
+
+const HOST_NAME: &str = "\
+ltm node /Common/web {
+    fqdn {
+        name web.example
+    }
+}
+ltm pool /Common/web {
+    members {
+        /Common/web:80 {
+            fqdn {
+                name web.example
+            }
+        }
+    }
+}
+";
+
+#[test]
+fn a_host_name_has_no_address_in_text_and_rest() {
+    let text = from_text("east", HOST_NAME, true).unwrap();
+    let schema = ltm::schema();
+    let node = json!({"fullPath": "/Common/web", "address": "any6"});
+    let member = json!({"fullPath": "/Common/web:80", "address": "any6"});
+    let pool = json!({"fullPath": "/Common/web", "membersReference": {"items": [member]}});
+    let inputs = [(ltm::NODE, node), (ltm::POOL, pool)]
+        .map(|(kind, reply)| read_object(&Kind::new(kind), &reply, &schema).unwrap());
+    let rest = View::build("east", &schema, Coverage::Everything, inputs.into()).unwrap();
+    for view in [text, rest] {
+        let node = find(&view, ltm::NODE, "/Common/web");
+        let pool = find(&view, ltm::POOL, "/Common/web");
+        let member = pool.parts().next().unwrap();
+        assert_eq!(node.value("address"), None);
+        assert_eq!(member.value("address"), None);
+        assert_eq!(ltm::destination(member), None);
     }
 }

@@ -1,4 +1,4 @@
-"""Check the tmsh topic inventory and runnable examples in each native manual."""
+"""The manual of each language must contain the tmsh topics, with examples that run."""
 
 import sys
 import unittest

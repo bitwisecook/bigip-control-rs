@@ -1,11 +1,11 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The order in which to make the changes in a draft.
+//! The order of the changes in a draft.
 //!
-//! A valid result does not make every order safe. Each step here is valid on the
-//! device as the steps before it leave it. The same draft always gives the same
-//! steps.
+//! A draft can be valid while some orders of its changes are not. Each step
+//! here is valid on the device after the steps before it. The same draft always
+//! gives the same steps.
 
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
@@ -20,25 +20,36 @@ use bigip_object::{
     name::with_port,
 };
 
-/// What the administrator and the naming policy allow.
+/// The limits that the administrator and the naming policy set.
 pub struct Rules<'r> {
-    /// Whether objects of a kind can be renamed in place. If not, they are
-    /// copied, their users are pointed at the copy, and the original is deleted.
+    /// Returns true if objects of a kind can be renamed in place. If not, the
+    /// plan copies the object, changes its users to the copy and deletes the
+    /// original.
     pub can_move: &'r dyn Fn(&Kind) -> bool,
     /// Gives a temporary name for an object, for names that form a loop.
     pub temporary: Option<&'r dyn Fn(&str) -> String>,
 }
 
-/// What a field is to become. With no value and no links, it is cleared.
+impl fmt::Debug for Rules<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Rules")
+            .field("temporary", &self.temporary.is_some())
+            .finish_non_exhaustive()
+    }
+}
+
+/// The new content of a field. With no value and no links, the step clears the
+/// field.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Setting {
     /// The value, for a field that has one.
     pub value: Option<Value>,
-    /// Everything the field links to, in order.
+    /// The targets of the field, in order.
     pub links: Vec<Target<ObjectRef>>,
 }
 
-/// Fields to set or clear.
+/// The fields to set or clear.
 pub type Settings = BTreeMap<Arc<str>, Setting>;
 
 /// One change to one object.
@@ -48,16 +59,16 @@ pub enum Step {
     Create {
         /// The new object.
         object: ObjectRef,
-        /// Take everything, including parts, from this object first.
+        /// Copy everything from this object first, and its parts.
         copy_of: Option<ObjectRef>,
-        /// Its fields, or the ones that differ from the copied object.
+        /// The fields, or only those that differ from the copied object.
         settings: Settings,
     },
     /// Rename an object in place.
     Move {
         /// The object.
         object: ObjectRef,
-        /// What it becomes.
+        /// The object after the rename.
         to: ObjectRef,
     },
     /// Change some fields.
@@ -74,47 +85,47 @@ pub enum Step {
     },
 }
 
-/// Code or other text with a name that is about to change. Nothing here
-/// rewrites it.
+/// A name in code or other text that will change. A plan does not change the
+/// text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Review {
-    /// The object with the code.
+    /// The object with the text.
     pub user: ObjectRef,
-    /// What it uses, by its old name.
+    /// The object that the text names, by its old name.
     pub old: ObjectRef,
-    /// What that becomes.
+    /// The same object, by its new name.
     pub new: ObjectRef,
 }
 
-/// Steps in order, and what a person has to look at first.
+/// Steps in order, and the text that a person must examine first.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Plan {
-    /// Text to review. A person has already checked each one, or BIG-IP's own
-    /// move is expected to update it.
+    /// Text that names a changed object. A person marked each one as reviewed,
+    /// or the BIG-IP move updates it.
     pub review: Vec<Review>,
-    /// What to do.
+    /// The changes, in order.
     pub steps: Vec<Step>,
 }
 
-/// Why no safe order exists.
+/// The reason that no safe order exists.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Blocked {
-    /// The result itself would not be valid.
+    /// The result of the draft is not valid.
     Refused(Vec<Refusal>),
-    /// Text still has the old name, so BIG-IP would refuse to move or delete the
+    /// Text still has the old name, so BIG-IP refuses to move or delete the
     /// object. Change the text, then mark its owner as reviewed.
     StillNamed(Vec<Review>),
-    /// A copy would be made and the original deleted, but not everything that
-    /// could use it was read.
+    /// The plan must copy the object and delete the original, but the view does
+    /// not contain everything that can use it.
     NotProved(ObjectRef),
-    /// Two copies cannot exist, so a rename needs a native move or an outage.
+    /// Two copies cannot exist, so a rename must be a native move or an outage.
     CannotCoexist(ObjectRef),
-    /// The names form a loop, and no temporary name is allowed.
+    /// The names form a loop, and [`Rules::temporary`] is not set.
     NeedsTemporaryName(Vec<ObjectRef>),
     /// Each object waits for a value that another one still has.
     ValuesInLoop(Vec<ObjectRef>),
-    /// The field can be set only when the object is created. Replacing the
-    /// object would interrupt its users.
+    /// The field can be set only at creation. The plan does not replace the
+    /// object, because that interrupts its users.
     OnlyAtCreation {
         /// The object.
         object: ObjectRef,
@@ -161,10 +172,10 @@ impl fmt::Display for Blocked {
 
 impl Error for Blocked {}
 
-/// Work out how to make the changes in a draft.
+/// Returns the steps that make the changes in a draft.
 ///
 /// # Errors
-/// Says why, if the result would not be valid or no safe order exists.
+/// Returns the reason if the result is not valid or no safe order exists.
 pub fn plan(draft: &Draft, rules: &Rules<'_>) -> Result<Plan, Blocked> {
     draft.check().map_err(Blocked::Refused)?;
     let review = reviews(draft, rules)?;
@@ -176,10 +187,10 @@ pub fn plan(draft: &Draft, rules: &Rules<'_>) -> Result<Plan, Blocked> {
     })
 }
 
-/// Names in text are listed for a person, and never replaced.
+/// Lists names in text for a person, and never replaces them.
 ///
-/// BIG-IP refuses to move an object that code names. Its move does update the
-/// other fields, but after a copy they would still use the original.
+/// BIG-IP refuses to move an object that code names. A move updates the other
+/// fields, but after a copy they still use the original.
 fn reviews(draft: &Draft, rules: &Rules<'_>) -> Result<Vec<Review>, Blocked> {
     let view = draft.view();
     let (mut found, mut still_named) = (vec![], vec![]);
@@ -222,7 +233,8 @@ struct Held {
     kind: Kind,
     parent: Option<NodeId>,
     name: Option<Box<str>>,
-    /// What its name is built from, and the port.
+    /// The object that gives the start of this name, and the port. This object
+    /// is its follower.
     source: Option<(NodeId, Box<str>)>,
     values: BTreeMap<Arc<str>, Value>,
     links: Vec<Link>,
@@ -268,8 +280,7 @@ impl Held {
         UniqueKey::new(known, self.name.as_deref()?, &self.values, &self.links)
     }
 
-    /// The fields that are set, or that `other` sets.
-    fn fields<'h>(&'h self, other: &'h Self) -> BTreeSet<&'h Arc<str>> {
+    fn fields_of_either<'h>(&'h self, other: &'h Self) -> BTreeSet<&'h Arc<str>> {
         let links = self.links.iter().chain(&other.links);
         let values = self.values.keys().chain(other.values.keys());
         values.chain(links.map(|link| &link.field)).collect()
@@ -286,7 +297,7 @@ impl Held {
 
 type Place = (Option<NodeId>, Kind, Option<Box<str>>);
 
-/// The device as the steps so far would leave it.
+/// The state of the device after the steps that the plan already has.
 struct Now<'d> {
     schema: &'d Schema,
     held: BTreeMap<NodeId, Held>,
@@ -295,7 +306,8 @@ struct Now<'d> {
     users: HashMap<NodeId, BTreeSet<NodeId>>,
     parts: HashMap<NodeId, BTreeSet<NodeId>>,
     followers: HashMap<NodeId, BTreeSet<NodeId>>,
-    /// Objects whose text names this one. Text does not change in a plan.
+    /// The objects whose text names the key. A plan does not change text, so no
+    /// step updates this.
     named_by: HashMap<NodeId, BTreeSet<NodeId>>,
     steps: Vec<Step>,
 }
@@ -334,7 +346,7 @@ impl<'d> Now<'d> {
 
     fn remove(&mut self, id: NodeId) -> Held {
         let held = self.held.remove(&id).expect("the object exists");
-        // Objects that swap names can have replaced the entry already.
+        // When objects swap names, another object can have this entry already.
         if self.places.get(&held.place()) == Some(&id) {
             self.places.remove(&held.place());
         }
@@ -377,23 +389,21 @@ impl<'d> Now<'d> {
         index.get(&id).into_iter().flatten().copied().collect()
     }
 
-    /// An object and everything that is part of it.
-    fn whole(&self, id: NodeId) -> BTreeSet<NodeId> {
+    fn with_parts(&self, id: NodeId) -> BTreeSet<NodeId> {
         let mut whole = BTreeSet::from([id]);
         for part in Self::named(&self.parts, id) {
-            whole.extend(self.whole(part));
+            whole.extend(self.with_parts(part));
         }
         whole
     }
 
-    /// Objects outside `id` that link to it or to a part of it.
+    /// Links between the object and its own parts do not count.
     fn users(&self, id: NodeId) -> BTreeSet<NodeId> {
-        let whole = self.whole(id);
+        let whole = self.with_parts(id);
         let users = whole.iter().flat_map(|id| Self::named(&self.users, *id));
         users.filter(|user| !whole.contains(user)).collect()
     }
 
-    /// Objects whose name is built from this one's, with their ports.
     fn followers(&self, id: NodeId) -> Vec<(NodeId, Box<str>)> {
         let found = Self::named(&self.followers, id).into_iter();
         found
@@ -404,7 +414,8 @@ impl<'d> Now<'d> {
             .collect()
     }
 
-    /// Whether a name is free, and so is each name that is built from it.
+    /// A rename also renames the followers, so their new names must be free
+    /// too.
     fn can_take(&self, id: NodeId, name: Option<&str>) -> bool {
         let held = &self.held[&id];
         let place = (held.parent, held.kind.clone(), name.map(Into::into));
@@ -433,7 +444,6 @@ impl<'d> Now<'d> {
         }
     }
 
-    /// The fields of `user` that link to anything in `targets`.
     fn links_into(&self, user: NodeId, targets: &BTreeSet<NodeId>) -> Settings {
         let held = &self.held[&user];
         let links = held.links.iter();
@@ -446,7 +456,7 @@ impl<'d> Now<'d> {
     fn rename(&mut self, id: NodeId, name: &str, can_move: bool) {
         let object = self.at(id);
         if can_move {
-            self.settle(id, name);
+            self.set_name_with_followers(id, name);
             let to = self.at(id);
             self.steps.push(Step::Move { object, to });
         } else {
@@ -454,18 +464,19 @@ impl<'d> Now<'d> {
         }
     }
 
-    /// Take a name, together with every name built from it.
-    fn settle(&mut self, id: NodeId, name: &str) {
+    /// The names of the followers contain this name.
+    fn set_name_with_followers(&mut self, id: NodeId, name: &str) {
         self.change(id, |held| held.name = Some(name.into()));
         for (follower, port) in self.followers(id) {
-            self.settle(follower, &with_port(name, &port));
+            self.set_name_with_followers(follower, &with_port(name, &port));
         }
     }
 
-    /// Copy an object, point every user at the copy, then delete the original.
+    /// Used for a kind that cannot move. The original goes last, because BIG-IP
+    /// refuses to delete an object that is in use.
     fn copy(&mut self, id: NodeId, name: &str, changed: &BTreeSet<NodeId>) {
         let old = self.at(id);
-        let (whole, users) = (self.whole(id), self.users(id));
+        let (whole, users) = (self.with_parts(id), self.users(id));
         let followers: BTreeMap<_, _> = self.followers(id).into_iter().collect();
         self.change(id, |held| held.name = Some(name.into()));
         self.steps.push(Step::Create {
@@ -474,7 +485,8 @@ impl<'d> Now<'d> {
             settings: self.links_into(id, changed),
         });
         for user in users {
-            // The name of a follower contains the old name, so it is copied too.
+            // The name of a follower contains the old name, so it is copied
+            // too.
             if let Some(port) = followers.get(&user) {
                 self.copy(user, &with_port(name, port), &BTreeSet::from([id]));
             } else {
@@ -523,12 +535,12 @@ impl<'d, 'r> Planner<'d, 'r> {
             now,
             todo: BTreeSet::new(),
         };
-        planner.compare()?;
+        planner.find_tasks()?;
         Ok(planner)
     }
 
-    /// List what differs, and refuse what no order can achieve.
-    fn compare(&mut self) -> Result<(), Blocked> {
+    /// Refuses a change that no order can make.
+    fn find_tasks(&mut self) -> Result<(), Blocked> {
         for (&id, want) in &self.want {
             let Some(held) = self.now.held.get(&id) else {
                 self.todo.insert(Task::Create(id));
@@ -546,7 +558,7 @@ impl<'d, 'r> Planner<'d, 'r> {
                 }
                 self.todo.insert(Task::Rename(id));
             }
-            let fields = held.fields(want).into_iter();
+            let fields = held.fields_of_either(want).into_iter();
             for field in fields.filter(|field| !held.has_same(want, field)) {
                 let known = known.and_then(|known| known.get(field));
                 if known.is_some_and(|known| known.fixed) {
@@ -571,7 +583,8 @@ impl<'d, 'r> Planner<'d, 'r> {
         let mut given_temporary = BTreeSet::new();
         loop {
             let (want, now) = (&self.want, &self.now);
-            // A name that is built from another has followed it by now.
+            // A rename also renames the followers, so the task of a follower
+            // can be complete already.
             self.todo.retain(|task| match task {
                 Task::Rename(id) => now.held[id].name != want[id].name,
                 _ => true,
@@ -587,7 +600,8 @@ impl<'d, 'r> Planner<'d, 'r> {
             };
             let mut best = ready().filter(|task| !self.is_still_named(*task));
             let (safe, any) = (best.next(), ready().next());
-            // Text in an object that is about to go can hold up what it names.
+            // Text still names each object that is ready. Clear a link so that
+            // the owner of the text can go first.
             if safe.is_none() && any.is_some() && self.clear_a_link() {
                 continue;
             }
@@ -606,19 +620,20 @@ impl<'d, 'r> Planner<'d, 'r> {
                 let want = &self.want[&id];
                 want.source.is_none() && self.now.can_take(id, want.name.as_deref())
             }
-            Task::Create(id) => self.fits(id) && self.linked(id),
+            Task::Create(id) => self.can_create_without_links(id) && self.linked(id),
             Task::Update(id) => self.linked(id) && self.value_is_free(id),
             Task::Delete(id) => self.now.users(id).is_empty(),
         }
     }
 
-    /// Whether text that is about to go, or about to fall out of use, names an
-    /// object that should lose its name. BIG-IP would refuse that until then.
+    /// BIG-IP refuses to rename or delete an object while text names it. The
+    /// task must wait if the owner of that text will be deleted or will lose a
+    /// user.
     fn is_still_named(&self, task: Task) -> bool {
         let (Task::Rename(id) | Task::Delete(id)) = task else {
             return false;
         };
-        let whole = self.now.whole(id);
+        let whole = self.now.with_parts(id);
         let mut owners = whole
             .iter()
             .flat_map(|id| Now::named(&self.now.named_by, *id));
@@ -631,8 +646,8 @@ impl<'d, 'r> Planner<'d, 'r> {
         })
     }
 
-    /// The name of a new object. If it is built from another, that one may not
-    /// have its own final name yet.
+    /// If the name is built from another object, that object can still have its
+    /// old name.
     fn first_name(&self, id: NodeId) -> Option<Box<str>> {
         let want = &self.want[&id];
         match &want.source {
@@ -644,8 +659,8 @@ impl<'d, 'r> Planner<'d, 'r> {
         }
     }
 
-    /// Whether a new object could be created, apart from its links.
-    fn fits(&self, id: NodeId) -> bool {
+    /// `break_loop` can create an object and set its links later.
+    fn can_create_without_links(&self, id: NodeId) -> bool {
         let want = &self.want[&id];
         let mut needs = want.parent.iter().chain(want.source.iter().map(|s| &s.0));
         needs.all(|id| self.now.held.contains_key(id))
@@ -661,8 +676,8 @@ impl<'d, 'r> Planner<'d, 'r> {
         targets.all(|target| target == id || self.now.held.contains_key(&target))
     }
 
-    /// Whether nothing still has a value that it is about to give up and that
-    /// only one object can have.
+    /// A unique value is not free while another object has it and will give it
+    /// up later.
     fn value_is_free(&self, id: NodeId) -> bool {
         let Some(key) = self.want[&id].key(self.now.schema) else {
             return true;
@@ -685,7 +700,7 @@ impl<'d, 'r> Planner<'d, 'r> {
             Task::Delete(id) => {
                 let object = self.now.at(id);
                 self.now.steps.push(Step::Delete { object });
-                for part in self.now.whole(id).into_iter().rev() {
+                for part in self.now.with_parts(id).into_iter().rev() {
                     self.now.remove(part);
                 }
             }
@@ -697,7 +712,8 @@ impl<'d, 'r> Planner<'d, 'r> {
         self.now.rename(id, name, can_move);
     }
 
-    /// Create an object, with links only to what exists.
+    /// Leaves out links to objects that do not exist yet. `break_loop` adds an
+    /// update for them.
     fn create(&mut self, id: NodeId) {
         let mut held = self.want[&id].clone();
         held.name = self.first_name(id);
@@ -706,7 +722,7 @@ impl<'d, 'r> Planner<'d, 'r> {
             Target::Missing { .. } => true,
         });
         self.now.insert(id, held.clone());
-        let fields = held.fields(&held).into_iter();
+        let fields = held.fields_of_either(&held).into_iter();
         let settings = fields.map(|field| (field.clone(), self.now.setting(&held, field)));
         let step = Step::Create {
             object: self.now.at(id),
@@ -718,7 +734,7 @@ impl<'d, 'r> Planner<'d, 'r> {
 
     fn update(&mut self, id: NodeId) {
         let (want, held) = (&self.want[&id], &self.now.held[&id]);
-        let fields = held.fields(want).into_iter();
+        let fields = held.fields_of_either(want).into_iter();
         let settings: Settings = fields
             .filter(|field| !held.has_same(want, field))
             .map(|field| (field.clone(), self.now.setting(want, field)))
@@ -735,15 +751,16 @@ impl<'d, 'r> Planner<'d, 'r> {
         self.now.steps.push(step);
     }
 
-    /// Nothing is ready, so what is left waits for itself. Returns whether
-    /// there was a way on.
+    /// No task is ready, thus the remaining tasks wait for each other. Returns
+    /// false if the loop cannot be broken.
     fn break_loop(&mut self, given: &mut BTreeSet<NodeId>) -> Result<bool, Blocked> {
-        // New objects that link to each other: create them, then link them.
-        let fits = self.todo.iter().find_map(|task| match task {
-            Task::Create(id) => self.fits(*id).then_some(*id),
+        // New objects can link to each other, so create one now and set its
+        // links later.
+        let creatable = self.todo.iter().find_map(|task| match task {
+            Task::Create(id) => self.can_create_without_links(*id).then_some(*id),
             _ => None,
         });
-        if let Some(id) = fits {
+        if let Some(id) = creatable {
             self.create(id);
             self.todo.remove(&Task::Create(id));
             self.todo.insert(Task::Update(id));
@@ -772,12 +789,13 @@ impl<'d, 'r> Planner<'d, 'r> {
         Ok(self.clear_a_link())
     }
 
-    /// Deletions that link to each other: clear one link. A link that is part
-    /// of a name stays, so look for another one in the loop.
+    /// Objects to delete can link to each other, so clear one link. A link that
+    /// is part of a name cannot be cleared, so find a different one in the
+    /// loop.
     fn clear_a_link(&mut self) -> bool {
         let deleted = self.todo.iter().find_map(|task| match task {
             Task::Delete(id) => {
-                let (whole, users) = (self.now.whole(*id), self.now.users(*id));
+                let (whole, users) = (self.now.with_parts(*id), self.now.users(*id));
                 let mut users = users.into_iter().filter(|u| !self.want.contains_key(u));
                 users.find_map(|user| {
                     let mut links = self.now.links_into(user, &whole);
@@ -807,8 +825,8 @@ impl<'d, 'r> Planner<'d, 'r> {
         true
     }
 
-    /// Follow who has the wanted name until it repeats, so that the object to
-    /// move aside is really in the loop.
+    /// Follows the holders of the wanted names until one repeats. The first
+    /// object can wait for the loop and not be part of it.
     fn last_in_line(&self, mut id: NodeId, waiting: &[NodeId]) -> NodeId {
         let mut seen = BTreeSet::new();
         while seen.insert(id) {
@@ -840,8 +858,8 @@ impl<'d, 'r> Planner<'d, 'r> {
     }
 }
 
-/// New objects that take the place of deleted ones. Changing the existing
-/// object keeps its users connected.
+/// A new object that takes the place of a deleted one becomes a change, because
+/// a change keeps its users connected.
 fn replacements(draft: &Draft) -> BTreeMap<NodeId, NodeId> {
     let view = draft.view();
     let gone: Vec<_> = {
@@ -852,7 +870,8 @@ fn replacements(draft: &Draft) -> BTreeMap<NodeId, NodeId> {
     let mut by_source: HashMap<(Option<NodeId>, &Kind, NodeId, &str), NodeId> = HashMap::new();
     for &id in &gone {
         let node = view.node(id).expect("every position has a node");
-        // Compare what a built name is built from. Its text may be about to change.
+        // The text of a built name can change in the same draft, so compare its
+        // parts.
         if let Name::WithPort { object, port } = &node.name {
             by_source.insert((node.parent, &node.kind, *object, port), id);
         } else {
@@ -861,7 +880,7 @@ fn replacements(draft: &Draft) -> BTreeMap<NodeId, NodeId> {
         }
     }
     let mut same: BTreeMap<NodeId, NodeId> = BTreeMap::new();
-    // An owner is always added before its parts, so parts can match too.
+    // An owner always comes before its parts, so parts can match too.
     for id in draft.ids() {
         let Some(node) = draft.node(id).filter(|_| view.node(id).is_none()) else {
             continue;

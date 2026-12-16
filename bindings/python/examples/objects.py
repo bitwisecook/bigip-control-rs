@@ -25,7 +25,7 @@ def driver(path):
 
 
 def named(link):
-    """What a link leads to, or what it names and why it cannot be followed."""
+    """The name in a link, with the reason if the link does not resolve."""
     return link.path if link.reason is None else f"{link.path or 'none'} ({link.reason.value})"
 
 
@@ -76,17 +76,17 @@ def change(view, remove):
     old.description = None
     canary = draft.add(ltm.Pool, "/Shop/canary")
     canary.members.add(view.ltm.nodes["/Shop/v6"], 8443, ratio=1)
-    # A copy means a deletion at the end, so on a device BIG-IP has to move the pools.
+    # A copy ends with a deletion of the original. That is not safe on a device, thus BIG-IP must move the pools.
     move = ["ltm node"] if remove else ["ltm node", "ltm pool"]
     try:
         draft.plan(move=move)
     except objects.PlanBlockedError as error:
         print("blocked", error.reason, *error.objects)
-    # Someone changed the iRule, and it no longer needs the old name of the pool.
+    # A person changed the iRule. Its code does not contain the old name of the pool.
     draft.reviewed(view[objects.ObjectRef("ltm rule", "/Shop/route")])
     if remove:
         draft.delete(view.ltm.pools["/Shop/images"])
-        # Someone looked at the policy, and it no longer needs this pool.
+        # A person examined the policy. It does not use this pool.
         draft.reviewed(view[objects.ObjectRef("ltm policy", "/Shop/paths")])
     return draft.plan(move=move)
 
@@ -130,7 +130,7 @@ def main():
         view.draft().delete(device.load("ltm/virtual", follow=FOLLOW, whole=True).ltm.pools["/Shop/blue"])
     except objects.EditError:
         print("refused an object from another view")
-    # A device never proves that a pool is unused, so only text allows a deletion.
+    # A read from a device cannot prove that a pool is unused. Thus delete only if the source is text.
     report(change(view, remove=path is not None))
 
 

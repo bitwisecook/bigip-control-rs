@@ -4,74 +4,97 @@
 
 [Stack manual](README.md) · [Estate API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/index.html)
 
-Estate coordinates changes across configuration authorities. A planned
-serving path can include pool members and an LTM listener, then a DNS
-server virtual, DNS pool and wide IP. Each authority identifies a
-configuration domain and a designated writer. Two devices with matching
-object names need explicit authority membership before sharing a plan.
+Estate coordinates changes across configuration authorities. A planned serving
+path can include pool members and an LTM listener. Then it can include a DNS
+server virtual, a DNS pool and a wide IP. Each authority identifies a
+configuration domain and one designated writer. If two devices have objects
+with the same names, declare the authority of each device before they share a
+plan.
 
 ## Build and inspect a plan
 
-1. Declare the application, revision, authorities and writers, sites,
-   publication object, desired objects and their dependencies.
-2. Build a `Plan`. It checks supported topology, authority ownership,
-   object identity, dependencies and ordering. Dependencies come before
-   their consumers, with publication after its serving paths.
-3. Supply observations from fixtures or qualified readers. `Plan::inspect`
-   retains per-object errors. `Plan::preview` returns create, update,
-   already-satisfied or blocked actions and reasons. A preview is
-   declarative and omits sensitive deployed and desired configuration values.
-4. For execution, `VirtualTransaction::check` checks every forward and
-   inverse operation with the designated writer before any write or
-   checkpoint. Archive snapshots can inform planning. It cannot qualify a
-   live write.
+1. Declare the application, the revision, the authorities and their writers,
+   and the sites. Also declare the publication object, the desired objects and
+   their dependencies.
+2. Build a `Plan`. It examines the supported topology, the authority
+   ownership, the object identity, the dependencies and the order.
+   Dependencies come before the objects that use them. Publication comes after
+   its serving paths.
+3. Supply observations from fixtures or qualified readers.
+   `Plan::preview_readers` keeps the errors of each object. `Plan::preview`
+   returns an action for each object: create, update, already satisfied or
+   blocked. A blocked action contains its reason. A preview is declarative, and
+   it omits sensitive deployed and desired configuration values.
+4. For execution, call `VirtualTransaction::check`. It examines every forward
+   and inverse operation with the designated writer before a write or a
+   checkpoint. Archive snapshots can give information to a plan, but they
+   cannot qualify a live write.
 
 ```sh
 f5-query estate-plan fixtures/estate/checkout-estate.json
 ```
 
-Use the [checkout estate fixture](../../fixtures/estate/checkout-estate.json)
-to see how the east listener and DNS publication reference their prerequisites.
+The [checkout estate fixture](../../fixtures/estate/checkout-estate.json)
+shows how the east listener and the DNS publication refer to the objects that
+they depend on.
 
 ## Virtual transaction and compensation
 
-A virtual transaction spans authorities. Native commits are scoped to the
-writer and service that executes them. The coordinator preflights the whole
-plan, checkpoints intent, submits locally, and verifies the resulting object
-and serving readiness before continuing. A local receipt covers an
-individual attempt. It cannot make the overall plan atomic across devices.
+A virtual transaction covers more than one authority. A native commit applies
+only to the writer and the service that run it. The coordinator does these
+steps:
 
-On failure, the coordinator reconciles unresolved submissions and
-compensates applied steps in reverse dependency order. For example, a wide
-IP refusal after verified LTM changes triggers the LTM inverse operations.
-When a client-facing step may still serve traffic, its dependencies are
-protected while independent paths can recover. An error carries the
-original cause and pending IDs. Treat a non-empty pending list as recovery
-work. A completed rollback and a successful forward deployment are distinct
-journal states. A corrected revision can roll forward from a reconciled
-checkpoint of the same application, using a different revision.
+1. It does a preflight of the full plan.
+2. It writes a checkpoint of the intent.
+3. It submits the change locally.
+4. It makes sure that the changed object and the serving path are ready before
+   it continues.
 
-## Journalling and workers
+A local receipt covers one submission. It cannot make the full plan atomic
+across devices.
+
+After a failure, the coordinator reconciles the unresolved submissions. Then
+it compensates the applied steps in reverse dependency order. For example, if
+a wide IP is refused after verified LTM changes, the LTM inverse operations
+start. If a client-facing step can still serve traffic, the coordinator
+protects its dependencies while independent paths recover.
+
+An error carries the original cause and the pending objects. Each pending
+object has an ID and the reason that its rollback did not finish. If the pending
+list is not empty, recovery work remains. A completed rollback and a successful
+forward deployment are different journal states. From a reconciled checkpoint
+of the same application, you can roll forward to a corrected revision. That
+revision must have a different revision ID.
+
+## Journal and workers
 
 | API | Responsibility |
 | --- | --- |
-| `Backend` | Observe, qualify, submit, verify, verify restored state and confirm drain for one authority. |
-| `Router` | Bind backend workers by authority and refuse a changed writer configuration. |
-| `JournalStore` | Persist the exact intent and checkpoint changes with exclusive coordination rights. Storage failure stops further writes. |
-| `DurableJournal` | Unix implementation in `bigip_control::journal` that atomically stores encrypted checkpoints and authority claims in a caller-owned directory. It takes a caller-supplied 32-byte key. Restart recovery requires the same plan, key and durable store. |
+| `Backend` | All operations for one authority: observation, qualification, submission, verification, verification of the restored state, and confirmation of the drain. |
+| `Router` | Bind workers by authority and refuse a changed writer configuration. |
+| `JournalStore` | Store the exact intent and the checkpoint changes with exclusive coordination rights. If the storage fails, no more writes occur. |
+| `DurableJournal` | The Unix implementation in `bigip_control::journal`. It atomically stores encrypted checkpoints and authority claims in a directory that the caller owns. The caller supplies a 32-byte key. Recovery after a restart must use the same plan, key and durable store. |
 
-Treat before-images and checkpoints as configuration secrets. Reserve
-configuration save and HA sync as separate authority operations. They can
-persist or propagate unrelated pending changes. Group writer failover,
-service-specific ASM/WAF apply and GTM sync require further qualification.
-[Execution and ownership contract](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-orchestration-execution.md#recovery-and-ownership) · [Estate design](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-estate-operations.md#apply-roll-forward-and-roll-back)
+Treat before-images and checkpoints as configuration secrets. Keep the
+configuration save and the HA sync as separate authority operations, because
+they can store or send unrelated pending changes.
+
+These operations are not qualified: failover of a group writer, Advanced WAF apply
+for a specific service, and GTM sync.
+[Execution and ownership contract](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-orchestration-execution.md#recovery-and-ownership)
+·
+[Estate design](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-estate-operations.md#apply-roll-forward-and-roll-back)
 
 ## Retirement
 
-Retirement uses a complete, fresh inventory with directed references,
-active roots, retention and drain status. Preview marks reachable or
-protected objects and finds eligible owned candidates. A sweep rechecks
-ownership, references and the baseline before scheduling an individual
-delete. Keep shared, borrowed and unresolved dependencies until their
-owners and readers have settled.
-[Retirement reference](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/struct.Retirement.html) · [Retire unused objects](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-estate-operations.md#retire-unused-objects)
+Retirement uses a complete, fresh inventory with directed references, active
+roots, retention and drain status. A preview marks the objects that are
+reachable or protected, and finds the owned candidates for deletion. Before a
+sweep schedules each delete, it examines the ownership, the references and the
+initial state again.
+
+Keep dependencies that are shared, borrowed or unresolved until their owners
+and readers are settled.
+[Retirement reference](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/struct.Retirement.html)
+·
+[Retire unused objects](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-estate-operations.md#retire-unused-objects)

@@ -3,7 +3,7 @@
 
 import init, { invoke } from "./dist/bigip_control_wasm.js";
 
-// The input can be a browser File, a fetched Response, or UTF-8 JSON text.
+// The request can be a browser File, a Response or UTF-8 JSON text.
 export async function run(request, initOptions) {
   await init(initOptions);
   const input = typeof request === "string" ? request : await request.text();

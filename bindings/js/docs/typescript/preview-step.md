@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-A plan step compared against the observed estate. The reason explains a blocked action.
+Plan step after comparison with the observations. `reason` explains a blocked action.
 
 ```ts
 export type PreviewStep = PlanStep & {
@@ -13,7 +13,7 @@ export type PreviewStep = PlanStep & {
 
 ## Usage
 
-Inspect `reason` for an operation blocked by the observed state.
+If `action` is `blocked`, read `reason`.
 
 ## Related reference
 

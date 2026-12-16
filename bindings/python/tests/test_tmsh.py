@@ -37,7 +37,7 @@ class TmshFixtureTest(unittest.TestCase):
         pool = virtual.pool
         self.assertIsNotNone(pool)
         self.assertEqual(pool.name, "backend")
-        member, = pool.named_members
+        member, = pool.members
         self.assertEqual(member.endpoint.ip, ipaddress.IPv4Address("192.0.2.21"))
         self.assertEqual(member.endpoint.port, 8443)
         self.assertEqual(pool.monitor_policy.mode, "all_of")

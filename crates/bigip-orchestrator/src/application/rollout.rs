@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 use super::{Error, Release, Stage};
-use crate::estate::{self, Backend, Journal, JournalStore, Mode, VirtualTransaction};
-use bigip_model::lifecycle::ObjectId;
+use crate::estate::{self, Backend, Journal, JournalStore, Mode, Pending, VirtualTransaction};
 
-/// The caller evaluates telemetry and approval for the current allocation.
+/// The decision of the caller for the current allocation, from its telemetry
+/// and approvals.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum GateDecision {
     Hold,
@@ -17,11 +17,13 @@ pub enum GateDecision {
 pub enum Progress {
     Held,
     Verified,
-    RollbackPending { objects: Vec<ObjectId> },
+    RollbackPending { pending: Vec<Pending> },
     RolledBack,
 }
 
-/// In-process rollout control with one checked estate transaction per stage.
+/// Controls a rollout in this process, with one checked estate transaction for
+/// each stage.
+#[derive(Debug)]
 pub struct Rollout {
     stages: Vec<Stage>,
     current: usize,
@@ -29,10 +31,10 @@ pub struct Rollout {
 }
 
 impl Rollout {
-    /// Plan and initialise a release.
+    /// Returns a rollout at the first stage of the release.
     ///
     /// # Errors
-    /// Returns an error if the release topology or stages are invalid.
+    /// Returns an error if the topology or a stage of the release is not valid.
     pub fn new(release: Release) -> Result<Self, Error> {
         let stages = release.plan()?;
         let initial = stages
@@ -46,16 +48,17 @@ impl Rollout {
         })
     }
 
-    /// Resume from a checkpoint held by the caller's release store.
+    /// Continues from a checkpoint that the caller stored.
     ///
     /// # Errors
-    /// Rejects a checkpoint whose plan differs from every stage of this release.
-    pub fn resume(mut self, journal: Journal) -> Result<Self, estate::Error> {
+    /// Returns an error if the checkpoint does not match a stage of this
+    /// release.
+    pub fn resume(mut self, journal: Journal) -> Result<Self, estate::DeployError> {
         self.current = self
             .stages
             .iter()
             .position(|stage| journal.matches_plan(&stage.estate))
-            .ok_or(estate::Error::InvalidJournal)?;
+            .ok_or(estate::DeployError::InvalidJournal)?;
         self.journal = journal;
         Ok(self)
     }
@@ -80,26 +83,29 @@ impl Rollout {
         self.journal.mode()
     }
 
-    /// Start or resume a stage after approval. Approving a verified stage
-    /// advances to the next stage. Rejecting requests compensation of the
-    /// current stage to its prior verified allocation.
+    /// Applies the current stage, or continues it after an interruption.
+    ///
+    /// If the stage is complete, `Approve` moves to the next stage. `Reject`
+    /// restores the allocation from before the current stage. `Hold` changes
+    /// nothing.
     ///
     /// # Errors
-    /// Returns the estate error, including pending objects after a failed write.
+    /// Returns an estate error. After a failed write, the error contains the
+    /// pending objects.
     pub fn advance(
         &mut self,
         backend: &mut impl Backend,
         store: &mut impl JournalStore,
         decision: GateDecision,
-    ) -> Result<Progress, estate::Error> {
+    ) -> Result<Progress, estate::DeployError> {
         match decision {
             GateDecision::Hold => return Ok(Progress::Held),
             GateDecision::Reject => {
-                let objects = self.rollback(backend, store)?;
-                return Ok(if objects.is_empty() {
+                let pending = self.rollback(backend, store)?;
+                return Ok(if pending.is_empty() {
                     Progress::RolledBack
                 } else {
-                    Progress::RollbackPending { objects }
+                    Progress::RollbackPending { pending }
                 });
             }
             GateDecision::Approve => {}
@@ -116,15 +122,16 @@ impl Rollout {
         Ok(Progress::Verified)
     }
 
-    /// Compensate the current stage. Call again to recover pending objects.
+    /// Restores the allocation from before the current stage, and returns the
+    /// pending objects. If there are some, call this again.
     ///
     /// # Errors
-    /// Returns a checkpoint or invalid journal error.
+    /// Returns an error if a checkpoint fails or the journal is not valid.
     pub fn rollback(
         &mut self,
         backend: &mut impl Backend,
         store: &mut impl JournalStore,
-    ) -> Result<Vec<ObjectId>, estate::Error> {
+    ) -> Result<Vec<Pending>, estate::DeployError> {
         VirtualTransaction::new(&self.stages[self.current].estate, backend, store)
             .rollback(&mut self.journal)
     }

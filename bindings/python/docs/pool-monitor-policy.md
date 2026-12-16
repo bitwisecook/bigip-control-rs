@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-The normalised monitor expression associated with a pool.
+The normalised monitor expression of a pool.
 
 ## Example
 
@@ -32,7 +32,7 @@ if policy is not None:
 mode: PoolMonitorMode
 ```
 
-How the policy combines or inherits monitor checks.
+How the pool combines its monitors.
 
 Types [`PoolMonitorMode`](pool-monitor-mode.md).
 
@@ -42,7 +42,7 @@ Types [`PoolMonitorMode`](pool-monitor-mode.md).
 minimum: int | None
 ```
 
-Monitor quorum for `AtLeast`, or `None` for the other modes.
+Number of monitors that must succeed for `AtLeast`, or `None` for the other modes.
 
 ## monitor_paths
 
@@ -50,4 +50,4 @@ Monitor quorum for `AtLeast`, or `None` for the other modes.
 monitor_paths: list[str]
 ```
 
-Monitor references associated with the policy.
+Paths of the monitors in the policy.

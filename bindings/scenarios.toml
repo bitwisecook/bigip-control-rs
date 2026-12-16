@@ -5,7 +5,7 @@ topology = "checkout-rehearsal.json"
 nodes = [
   ["preflight", "Check fixture before changes"],
   ["east", "East LTM · monitor, pool, listener"],
-  ["dns", "DNS authority · member, pool, Wide IP"],
+  ["dns", "DNS authority · member, pool, wide IP"],
   ["verify", "Verify readback"],
   ["rollback", "Compensate DNS, then LTM"],
 ]

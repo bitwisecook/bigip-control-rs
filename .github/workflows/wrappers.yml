@@ -48,17 +48,19 @@ jobs:
           cargo clippy --locked -p bigip-device --features ssh --example tmsh_fixture -- -D warnings
           cargo build --locked -p bigip-device --features ssh --example tmsh_fixture
           cargo build --locked -p bigip-control-c
-          CC_wasm32_unknown_unknown=clang cargo check --locked \
-            --target wasm32-unknown-unknown --manifest-path bindings/wasm/Cargo.toml
+          cargo clippy --locked --manifest-path bindings/python/Cargo.toml -- -D warnings
+          CC_wasm32_unknown_unknown=clang cargo clippy --locked \
+            --target wasm32-unknown-unknown --manifest-path bindings/wasm/Cargo.toml -- -D warnings
       - name: Check native Rust archive projections
         run: |
           cargo build --locked -p bigip-control --features ssh --example archive_topology
           python bindings/tests/test_archive_fixture.py -- "$CARGO_TARGET_DIR/debug/examples/archive_topology"
       - name: Check native Rust catalogue requests
         run: |
-          cargo build --locked -p bigip-control --features ssh --example rest_catalogue_fixture --example rest_catalogue_https
+          cargo build --locked -p bigip-control --features ssh --example rest_catalogue_fixture --example rest_catalogue_https --example rest_changes_https
           python bindings/tests/test_rest_catalogue.py -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_fixture"
           python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/rust.json" -- "$CARGO_TARGET_DIR/debug/examples/rest_catalogue_https"
+          python bindings/tests/test_rest_changes_https.py "$CARGO_TARGET_DIR/debug/examples/rest_changes_https"
       - name: Check the Rust REST manual examples
         run: |
           cargo build --locked -p bigip-control --example inspect_rest
@@ -85,10 +87,13 @@ jobs:
           python bindings/tests/test_objects.py -- "$CARGO_TARGET_DIR/debug/examples/objects"
       - name: Check native Rust rule and connection statistics
         run: |
-          cargo build --locked -p bigip-control --features ssh --example rule_timing --example sample_timing --example sample_connections
+          cargo build --locked -p bigip-control --features ssh --example rule_timing --example sample_timing --example sample_connections --example declared --example secrets --example write_secret
           python bindings/tests/test_rule_timing.py -- "$CARGO_TARGET_DIR/debug/examples/rule_timing"
           python bindings/tests/test_timing_sample.py -- "$CARGO_TARGET_DIR/debug/examples/sample_timing"
           python bindings/tests/test_connection_sample.py -- "$CARGO_TARGET_DIR/debug/examples/sample_connections"
+          python bindings/tests/test_declared.py -- "$CARGO_TARGET_DIR/debug/examples/declared"
+          python bindings/tests/test_secrets.py -- "$CARGO_TARGET_DIR/debug/examples/secrets"
+          python bindings/tests/test_write_secret.py -- "$CARGO_TARGET_DIR/debug/examples/write_secret"
       - name: Check native Rust tmsh observations
         run: |
           cargo clippy --locked -p bigip-control --features ssh --example tmsh_topology -- -D warnings
@@ -146,9 +151,46 @@ jobs:
           python bindings/tests/test_timing_sample.py --check-codes -- "$RUNNER_TEMP/c-sample-timing"
           python bindings/tests/test_timing_sample.py --check-codes -- "$RUNNER_TEMP/cpp-sample-timing"
           cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/sample_connections.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-sample-connections"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/declared.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-declared"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/secrets.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-secrets"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/write_secret.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-write-secret"
           c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/sample_connections.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-sample-connections"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/declared.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-declared"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/secrets.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-secrets"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/write_secret.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-write-secret"
           python bindings/tests/test_connection_sample.py --check-codes -- "$RUNNER_TEMP/c-sample-connections"
+          python bindings/tests/test_declared.py --check-codes -- "$RUNNER_TEMP/c-declared"
+          python bindings/tests/test_secrets.py -- "$RUNNER_TEMP/c-secrets"
+          python bindings/tests/test_write_secret.py -- "$RUNNER_TEMP/c-write-secret"
           python bindings/tests/test_connection_sample.py --check-codes -- "$RUNNER_TEMP/cpp-sample-connections"
+          python bindings/tests/test_declared.py --check-codes -- "$RUNNER_TEMP/cpp-declared"
+          python bindings/tests/test_secrets.py -- "$RUNNER_TEMP/cpp-secrets"
+          python bindings/tests/test_write_secret.py -- "$RUNNER_TEMP/cpp-write-secret"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/tests/declared_test.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-declared-test"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/tests/secrets_test.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-secrets-test"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/tests/secrets_test.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-secrets-test"
+          "$RUNNER_TEMP/cpp-declared-test"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/tests/declared_test.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-declared-test"
+          "$RUNNER_TEMP/c-declared-test"
+          "$RUNNER_TEMP/cpp-secrets-test"
+          "$RUNNER_TEMP/c-secrets-test"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/tests/resolver_fixture.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-resolvers"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/tests/resolver_fixture.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-resolvers"
+          python bindings/c/tests/test_resolvers.py -- "$RUNNER_TEMP/c-resolvers"
+          python bindings/c/tests/test_resolvers.py -- "$RUNNER_TEMP/cpp-resolvers"
+      - name: Check drivers written in C and C++
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcurl4-openssl-dev
+          library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/tests/driver_test.c "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/c-driver-test"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/tests/driver_test.cpp "$library" -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-driver-test"
+          "$RUNNER_TEMP/c-driver-test"
+          "$RUNNER_TEMP/cpp-driver-test"
+          cc -std=c11 -Wall -Wextra -Werror -pedantic -I bindings bindings/c/examples/driver.c "$library" -lcurl -lpthread -ldl -lm -o "$RUNNER_TEMP/c-driver"
+          c++ -std=c++17 -Wall -Wextra -Werror -pedantic -I bindings bindings/cpp/examples/driver.cpp "$library" -lcurl -lpthread -ldl -lm -o "$RUNNER_TEMP/cpp-driver"
+          python bindings/tests/test_driver.py -- "$RUNNER_TEMP/c-driver"
+          python bindings/tests/test_driver.py -- "$RUNNER_TEMP/cpp-driver"
       - name: Check managed REST pool members in C and C++
         run: |
           library="$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
@@ -251,8 +293,10 @@ jobs:
           npm install --prefix "$transpiled" --no-save --ignore-scripts typescript@5.9.3 @types/node@18.19.130
           "$transpiled/node_modules/.bin/tsc" --types node --typeRoots "$transpiled/node_modules/@types" \
             --target ES2022 --module NodeNext --strict --rootDir bindings/js --outDir "$transpiled" \
-            bindings/js/examples/estate.mts bindings/js/examples/timing.mts bindings/js/examples/sample_timing.mts bindings/js/examples/sample_connections.mts bindings/js/test/rest-catalogue-https.fixture.mts bindings/js/examples/pool_members.mts bindings/js/examples/monitor_timing.mts bindings/js/examples/virtual_configuration.mts bindings/js/examples/inspect_rest.mts
+            bindings/js/examples/estate.mts bindings/js/examples/timing.mts bindings/js/examples/sample_timing.mts bindings/js/examples/sample_connections.mts bindings/js/examples/declared.mts bindings/js/examples/secrets.mts bindings/js/examples/write_secret.mts bindings/js/examples/driver.mts bindings/js/test/rest-catalogue-https.fixture.mts bindings/js/examples/pool_members.mts bindings/js/examples/monitor_timing.mts bindings/js/examples/virtual_configuration.mts bindings/js/examples/inspect_rest.mts
           cp bindings/js/{index,management}.mjs "$transpiled/"
+          python tools/node_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          cp -R bindings/js/native "$transpiled/"
           fixture=fixtures/estate/checkout-rehearsal.json
           for mode in deploy rollback; do
             node bindings/js/examples/estate.mjs "$fixture" "$mode" > "$RUNNER_TEMP/js-estate.log"
@@ -277,9 +321,27 @@ jobs:
           python bindings/tests/test_timing_sample.py --check-codes -- node bindings/js/examples/sample_timing.mts
           python bindings/tests/test_timing_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/sample_timing.mjs"
           python bindings/tests/test_connection_sample.py --check-codes -- node bindings/js/examples/sample_connections.mjs
+          python bindings/tests/test_declared.py --check-codes -- node bindings/js/examples/declared.mjs
+          python bindings/tests/test_secrets.py -- node bindings/js/examples/secrets.mjs
+          python bindings/tests/test_write_secret.py -- node bindings/js/examples/write_secret.mjs
           python bindings/tests/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/sample_connections.mjs
+          python bindings/tests/test_declared.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/declared.mjs
+          python bindings/tests/test_secrets.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/secrets.mjs
+          python bindings/tests/test_write_secret.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/write_secret.mjs
           python bindings/tests/test_connection_sample.py --check-codes -- node bindings/js/examples/sample_connections.mts
+          python bindings/tests/test_declared.py --check-codes -- node bindings/js/examples/declared.mts
+          python bindings/tests/test_secrets.py -- node bindings/js/examples/secrets.mts
+          python bindings/tests/test_write_secret.py -- node bindings/js/examples/write_secret.mts
           python bindings/tests/test_connection_sample.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/sample_connections.mjs"
+          python bindings/tests/test_declared.py --check-codes -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/declared.mjs"
+          python bindings/tests/test_secrets.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/secrets.mjs"
+          python bindings/tests/test_write_secret.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/write_secret.mjs"
+          node --test bindings/js/test/driver.test.mjs
+          npm exec --yes --package=node@18.20.8 -- node --test bindings/js/test/driver.test.mjs
+          python bindings/tests/test_driver.py -- node bindings/js/examples/driver.mjs
+          python bindings/tests/test_driver.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/driver.mjs
+          python bindings/tests/test_driver.py -- node bindings/js/examples/driver.mts
+          python bindings/tests/test_driver.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/driver.mjs"
           python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/pool_members.mjs
           python bindings/tests/test_rest_pool_members.py --configuration -- npm exec --yes --package=node@18.20.8 -- node bindings/js/examples/pool_members.mjs
           python bindings/tests/test_rest_pool_members.py --configuration -- node bindings/js/examples/pool_members.mts
@@ -337,6 +399,8 @@ jobs:
             "$interpreter" -m unittest discover -s bindings/python/tests -p test_estate.py
             "$interpreter" -m unittest discover -s bindings/python/tests -p test_slice.py
             "$interpreter" -m unittest discover -s bindings/python/tests -p test_objects.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -p test_declared.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -p test_secrets.py
             python bindings/tests/test_objects.py -- "$interpreter" bindings/python/examples/objects.py
             python bindings/tests/test_rest_catalogue.py -- "$interpreter" bindings/python/tests/rest_catalogue_fixture.py
             runtime=$("$interpreter" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
@@ -344,6 +408,9 @@ jobs:
             python bindings/tests/test_rule_timing.py -- "$interpreter" bindings/python/examples/timing.py
             python bindings/tests/test_timing_sample.py -- "$interpreter" bindings/python/examples/sample_timing.py
             python bindings/tests/test_connection_sample.py -- "$interpreter" bindings/python/examples/sample_connections.py
+            python bindings/tests/test_declared.py -- "$interpreter" bindings/python/examples/declared.py
+            python bindings/tests/test_secrets.py -- "$interpreter" bindings/python/examples/agent_secrets.py
+            python bindings/tests/test_write_secret.py -- "$interpreter" bindings/python/examples/write_secret.py
             python bindings/tests/test_rest_pool_members.py --configuration -- "$interpreter" bindings/python/examples/pool_members.py
             python bindings/tests/test_rest_monitor_timing.py -- "$interpreter" bindings/python/examples/monitor_timing.py
             python bindings/tests/test_rest_virtual_configuration.py -- "$interpreter" bindings/python/examples/virtual_configuration.py
@@ -374,6 +441,10 @@ jobs:
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python bindings/tests/test_rule_timing.py -- "$shell" bindings/tcl/examples/timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR" python bindings/tests/test_timing_sample.py -- "$shell" bindings/tcl/examples/sample_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_connection_sample.py --check-codes -- "$shell" bindings/tcl/examples/sample_connections.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_declared.py --check-codes -- "$shell" bindings/tcl/examples/declared.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_secrets.py -- "$shell" bindings/tcl/examples/secrets.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_write_secret.py -- "$shell" bindings/tcl/examples/write_secret.tcl
+            TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_driver.py -- "$shell" bindings/tcl/examples/driver.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_pool_members.py --configuration -- "$shell" bindings/tcl/examples/pool_members.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_monitor_timing.py -- "$shell" bindings/tcl/examples/monitor_timing.tcl
             TCLLIBPATH="$BIGIP_TCL_PACKAGE_DIR ${TCLLIBPATH:-}" python bindings/tests/test_rest_virtual_configuration.py -- "$shell" bindings/tcl/examples/virtual_configuration.tcl
@@ -383,6 +454,7 @@ jobs:
             python bindings/tests/test_archive_fixture.py -- "$shell" bindings/tcl/examples/archive.tcl
           done
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+          ln -s "$CARGO_TARGET_DIR/debug/libbigip_control_c.a" bindings/go/native/libbigip-control.a
           (
             cd bindings/go
             export BIGIP_TEST_BRIDGE="$CARGO_TARGET_DIR/debug/bigip-control-bridge"
@@ -392,6 +464,12 @@ jobs:
             object_tests='^Test(AddressesKeepEveryPart|ObjectRefsAreExactKeys|ZeroObjectsAreHarmless|LinksLeadToObjects|ObjectsSayWhatUsesThem|Drafts.*|AnObjectInUseIsNotDeleted)$'
             go test -run "$object_tests"
             GOTOOLCHAIN=go1.22.12 go test -run "$object_tests"
+            offline_tests='^Test(Declar.*|PlanDeclaredWithBridge|.*Secret.*|Transport.*)$'
+            go test -run "$offline_tests"
+            GOTOOLCHAIN=go1.22.12 go test -run "$offline_tests"
+            go test -race ./native
+            GOTOOLCHAIN=go1.22.12 go test ./native
+            CGO_ENABLED=0 go vet ./native
           )
           (cd bindings/go && python ../../bindings/tests/test_rest_fixture.py -- go test -run '^TestVirtualRouteFixture$' -v)
           (cd bindings/go && python ../../bindings/tests/test_rest_catalogue.py -- go run ./internal/test/restcatalogue)
@@ -408,9 +486,17 @@ jobs:
           python ../../../bindings/tests/test_rule_timing.py -- go run ./timing
           python ../../../bindings/tests/test_timing_sample.py -- go run ./sample-timing
           python ../../../bindings/tests/test_connection_sample.py -- go run ./sample-connections
+          python ../../../bindings/tests/test_declared.py -- go run ./declared
+          python ../../../bindings/tests/test_secrets.py -- go run ./secrets
+          python ../../../bindings/tests/test_write_secret.py -- go run ./write-secret
+          python ../../../bindings/tests/test_driver.py -- go run ./driver
           python ../../../bindings/tests/test_rule_timing.py -- env GOTOOLCHAIN=go1.22.12 go run ./timing
           python ../../../bindings/tests/test_timing_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./sample-timing
           python ../../../bindings/tests/test_connection_sample.py -- env GOTOOLCHAIN=go1.22.12 go run ./sample-connections
+          python ../../../bindings/tests/test_declared.py -- env GOTOOLCHAIN=go1.22.12 go run ./declared
+          python ../../../bindings/tests/test_secrets.py -- env GOTOOLCHAIN=go1.22.12 go run ./secrets
+          python ../../../bindings/tests/test_write_secret.py -- env GOTOOLCHAIN=go1.22.12 go run ./write-secret
+          python ../../../bindings/tests/test_driver.py -- env GOTOOLCHAIN=go1.22.12 go run ./driver
           python ../../../bindings/tests/test_rest_pool_members.py --configuration -- go run ./pool-members
           python ../../../bindings/tests/test_rest_pool_members.py --configuration -- env GOTOOLCHAIN=go1.22.12 go run ./pool-members
           python ../../../bindings/tests/test_rest_monitor_timing.py -- go run ./monitor-timing
@@ -429,6 +515,8 @@ jobs:
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ruby -I bindings/ruby/lib bindings/ruby/test/types_test.rb
+          ruby -I bindings/ruby/lib bindings/ruby/test/declared_test.rb
+          ruby -I bindings/ruby/lib bindings/ruby/test/secrets_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/estate_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/application_test.rb fixtures/estate/checkout-two-site-release.json
           python bindings/tests/test_rest_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/rest_fixture_test.rb
@@ -439,6 +527,12 @@ jobs:
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/timing.rb
           python bindings/tests/test_timing_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/sample_timing.rb
           python bindings/tests/test_connection_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/sample_connections.rb
+          python bindings/tests/test_declared.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/declared.rb
+          python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secrets.rb
+          python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/write_secret.rb
+          python tools/ruby_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          ruby -w -I bindings/ruby/lib bindings/ruby/test/driver_test.rb
+          python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver.rb
           python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/pool_members.rb
           python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/monitor_timing.rb
           python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/virtual_configuration.rb
@@ -454,6 +548,8 @@ jobs:
         run: |
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           ruby -I bindings/ruby/lib bindings/ruby/test/types_test.rb
+          ruby -I bindings/ruby/lib bindings/ruby/test/declared_test.rb
+          ruby -I bindings/ruby/lib bindings/ruby/test/secrets_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/estate_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/application_test.rb fixtures/estate/checkout-two-site-release.json
           python bindings/tests/test_rest_fixture.py -- ruby -I bindings/ruby/lib bindings/ruby/test/rest_fixture_test.rb
@@ -464,6 +560,12 @@ jobs:
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/timing.rb
           python bindings/tests/test_timing_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/sample_timing.rb
           python bindings/tests/test_connection_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/sample_connections.rb
+          python bindings/tests/test_declared.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/declared.rb
+          python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secrets.rb
+          python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/write_secret.rb
+          python tools/ruby_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          ruby -w -I bindings/ruby/lib bindings/ruby/test/driver_test.rb
+          python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver.rb
           python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/pool_members.rb
           python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/monitor_timing.rb
           python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/virtual_configuration.rb
@@ -488,6 +590,12 @@ jobs:
           python bindings/tests/test_rule_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/timing.rb
           python bindings/tests/test_timing_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/sample_timing.rb
           python bindings/tests/test_connection_sample.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/sample_connections.rb
+          python bindings/tests/test_declared.py --check-codes -- ruby -I bindings/ruby/lib bindings/ruby/examples/declared.rb
+          python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secrets.rb
+          python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/write_secret.rb
+          python tools/ruby_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          ruby -w -I bindings/ruby/lib bindings/ruby/test/driver_test.rb
+          python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver.rb
           python bindings/tests/test_rest_pool_members.py --configuration -- ruby -I bindings/ruby/lib bindings/ruby/examples/pool_members.rb
           python bindings/tests/test_rest_monitor_timing.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/monitor_timing.rb
           python bindings/tests/test_rest_virtual_configuration.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/virtual_configuration.rb

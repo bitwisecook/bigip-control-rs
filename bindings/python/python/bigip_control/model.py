@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Native string values for BIG-IP administrative paths."""
+"""BIG-IP paths as subclasses of ``str``."""
 
 from __future__ import annotations
 
@@ -24,12 +24,12 @@ class Partition(str):
 
     @property
     def root(self) -> Folder:
-        """Return the root folder of the partition."""
+        """The root folder of the partition."""
         return Folder(f"/{self}")
 
 
 class Folder(str):
-    """A qualified administrative folder including its partition."""
+    """A qualified folder path that includes the partition."""
 
     def __new__(cls, path: str) -> Folder:
         _parts(path, 1)
@@ -41,7 +41,7 @@ class Folder(str):
 
     @property
     def segments(self) -> tuple[str, ...]:
-        """Folder names below the partition, in order."""
+        """Folder names after the partition, in order."""
         return tuple(self.split("/")[2:])
 
     @property
@@ -50,7 +50,7 @@ class Folder(str):
 
 
 class ObjectPath(str):
-    """A qualified path identifying an object within one authority."""
+    """The qualified path of an object in one authority."""
 
     def __new__(cls, path: str) -> ObjectPath:
         _parts(path, 2)
@@ -66,12 +66,12 @@ class ObjectPath(str):
 
     @property
     def name(self) -> str:
-        """Return the leaf name."""
+        """The name of the object, without its folder."""
         return self.rsplit("/", 1)[1]
 
     @classmethod
     def from_identity(cls, partition: str, name: str) -> ObjectPath | None:
-        """Return the path when the object name is qualified in its stated partition."""
+        """Return the path, or None if the name is not a qualified path in the partition."""
         try:
             path = cls(name)
         except ValueError:
@@ -79,5 +79,5 @@ class ObjectPath(str):
         return path if path.partition == partition else None
 
     def resolve(self, reference: str) -> ObjectPath:
-        """Resolve a local reference within the containing folder."""
+        """Return a reference as a full path. A local name resolves to the folder of this object."""
         return ObjectPath(reference if reference.startswith("/") else f"{self.folder}/{reference}")

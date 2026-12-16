@@ -15,7 +15,7 @@ typedef int Tcl_Size;
 #define BIGIP_TCL_VERSION "9.0"
 #endif
 
-enum Kind { NIL, TEXT, NUMBER, FALSE_VALUE, TRUE_VALUE, LIST, DICT, JSON };
+enum Kind { NIL, TEXT, NUMBER, FALSE_VALUE, TRUE_VALUE, LIST, DICT, JSON, BYTES };
 enum { LIMIT = 16 * 1024 * 1024, MAX_DEPTH = 128 };
 
 typedef struct {
@@ -37,7 +37,10 @@ typedef struct {
 } Response;
 
 typedef struct Reply Reply;
-extern Reply *bigip_tcl_call(const char *, size_t, View, bool);
+typedef struct Answer Answer;
+typedef void SendFunction(void *, View, Answer *);
+extern Reply *bigip_tcl_call(const char *, size_t, View, bool, SendFunction *, void *);
+extern void bigip_tcl_answer(Answer *, View, bool);
 extern Response bigip_tcl_response(const Reply *);
 extern void bigip_tcl_free(Reply *);
 
@@ -71,7 +74,7 @@ pack(Tcl_Interp *interp, Tcl_Encoding encoding, Tcl_Obj *list,
             return TCL_ERROR;
         }
         if (part_count != 2 || Tcl_GetIntFromObj(interp, parts[0], &kind) != TCL_OK ||
-            kind < NIL || kind > JSON) {
+            kind < NIL || kind > BYTES) {
             return error(interp, "invalid_request", "invalid native value descriptor");
         }
         Token token = {(uint32_t) kind, 0, 0};
@@ -98,6 +101,18 @@ pack(Tcl_Interp *interp, Tcl_Encoding encoding, Tcl_Obj *list,
             }
             Tcl_DStringAppend(storage, Tcl_DStringValue(&converted), (Tcl_Size) token.len);
             Tcl_DStringFree(&converted);
+        } else if (kind == BYTES) {
+            Tcl_Size size;
+            const unsigned char *data = Tcl_GetByteArrayFromObj(parts[1], &size);
+            if (data == NULL) {
+                return error(interp, "invalid_request", "expected bytes");
+            }
+            token.start = (size_t) Tcl_DStringLength(storage);
+            token.len = (size_t) size;
+            if (token.len > LIMIT || token.start + token.len > LIMIT) {
+                return error(interp, "request_too_large", "native input exceeds 16 MiB");
+            }
+            Tcl_DStringAppend(storage, (const char *) data, size);
         }
         (*result)[i] = token;
     }
@@ -123,11 +138,17 @@ read_value(Tcl_Interp *interp, Tcl_Encoding encoding, View view, size_t *cursor,
         value = Tcl_NewBooleanObj(token.kind == TRUE_VALUE);
         break;
     case TEXT:
-    case NUMBER: {
+    case NUMBER:
+    case BYTES: {
         if (token.len > INT_MAX || token.start > view.size ||
             token.len > view.size - token.start) {
             error(interp, "invalid_response", "invalid native response string");
             return NULL;
+        }
+        if (token.kind == BYTES) {
+            value = Tcl_NewByteArrayObj((const unsigned char *) view.bytes + token.start,
+                                        (Tcl_Size) token.len);
+            break;
         }
         Tcl_DString converted;
         Tcl_ExternalToUtfDString(encoding, view.bytes + token.start,
@@ -180,12 +201,66 @@ read_value(Tcl_Interp *interp, Tcl_Encoding encoding, View view, size_t *cursor,
     return value;
 }
 
+typedef struct {
+    Tcl_Interp *interp;
+    Tcl_Encoding encoding;
+    Tcl_Obj *command;
+} Driver;
+
+/* Gives a request to the command of a driver. An error can contain the request, so the
+ * interpreter gets its earlier state again. */
+static void
+send_request(void *context, View request, Answer *answer)
+{
+    const Driver *driver = context;
+    Tcl_Interp *interp = driver->interp;
+    Tcl_InterpState state = Tcl_SaveInterpState(interp, TCL_OK);
+    Tcl_DString storage;
+    Tcl_DStringInit(&storage);
+    Token *tokens = NULL;
+    size_t count = 0, cursor = 0;
+    int status = TCL_ERROR;
+    Tcl_Obj *message = read_value(interp, driver->encoding, request, &cursor, 0);
+    if (message != NULL) {
+        Tcl_Obj *command = Tcl_DuplicateObj(driver->command);
+        Tcl_IncrRefCount(command);
+        status = Tcl_ListObjAppendElement(interp, command, message);
+        Tcl_DecrRefCount(message);
+        if (status == TCL_OK) {
+            status = Tcl_EvalObjEx(interp, command, TCL_EVAL_DIRECT | TCL_EVAL_GLOBAL);
+        }
+        Tcl_DecrRefCount(command);
+    }
+    if (status == TCL_OK) {
+        Tcl_Obj *values = Tcl_GetObjResult(interp);
+        Tcl_IncrRefCount(values);
+        status = pack(interp, driver->encoding, values, &tokens, &count, &storage);
+        Tcl_DecrRefCount(values);
+    }
+    if (status == TCL_OK) {
+        View view = {tokens, count, Tcl_DStringValue(&storage), (size_t) Tcl_DStringLength(&storage)};
+        bigip_tcl_answer(answer, view, false);
+    } else {
+        Tcl_DString reason;
+        Tcl_UtfToExternalDString(driver->encoding, Tcl_GetString(Tcl_GetObjResult(interp)), -1, &reason);
+        Token token = {TEXT, 0, (size_t) Tcl_DStringLength(&reason)};
+        View view = {&token, 1, Tcl_DStringValue(&reason), token.len};
+        bigip_tcl_answer(answer, view, true);
+        Tcl_DStringFree(&reason);
+    }
+    if (tokens != NULL) {
+        Tcl_Free((char *) tokens);
+    }
+    Tcl_DStringFree(&storage);
+    Tcl_RestoreInterpState(interp, state);
+}
+
 static int
 call(ClientData data, Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
 {
     bool raw = data != NULL;
-    if (objc != (raw ? 2 : 3)) {
-        Tcl_WrongNumArgs(interp, 1, objv, raw ? "request" : "operation values");
+    if (raw ? objc != 2 : objc != 3 && objc != 4) {
+        Tcl_WrongNumArgs(interp, 1, objv, raw ? "request" : "operation values ?driver?");
         return TCL_ERROR;
     }
     Tcl_Encoding encoding = Tcl_GetEncoding(interp, "utf-8");
@@ -206,8 +281,10 @@ call(ClientData data, Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
     if (status == TCL_OK) {
         Tcl_UtfToExternalDString(encoding, name, length, &operation);
         View input = {tokens, count, Tcl_DStringValue(&storage), (size_t) Tcl_DStringLength(&storage)};
+        Driver driver = {interp, encoding, objc == 4 ? objv[3] : NULL};
         Reply *reply = bigip_tcl_call(Tcl_DStringValue(&operation),
-            (size_t) Tcl_DStringLength(&operation), input, raw);
+            (size_t) Tcl_DStringLength(&operation), input, raw,
+            driver.command == NULL ? NULL : send_request, &driver);
         Response response = bigip_tcl_response(reply);
         size_t cursor = 0;
         Tcl_Obj *value = read_value(interp, encoding, response.view, &cursor, 0);
@@ -216,11 +293,12 @@ call(ClientData data, Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
             status = TCL_ERROR;
         } else {
             if (response.failed) {
-                Tcl_Obj *code, *message;
+                Tcl_Obj *code, *message, *detail;
                 Tcl_ListObjIndex(interp, value, 0, &code);
                 Tcl_ListObjIndex(interp, value, 1, &message);
-                Tcl_Obj *parts[] = {Tcl_NewStringObj("BIGIP", 5), code};
-                Tcl_SetObjErrorCode(interp, Tcl_NewListObj(2, parts));
+                Tcl_ListObjIndex(interp, value, 2, &detail);
+                Tcl_Obj *parts[] = {Tcl_NewStringObj("BIGIP", 5), code, detail};
+                Tcl_SetObjErrorCode(interp, Tcl_NewListObj(detail == NULL ? 2 : 3, parts));
                 Tcl_SetObjResult(interp, message);
                 status = TCL_ERROR;
             } else {

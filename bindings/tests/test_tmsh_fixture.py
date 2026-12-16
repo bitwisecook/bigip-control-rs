@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Run a native SDK through the loopback SSH read fixture."""
+"""A topology read over SSH runs only the four managed tmsh list commands."""
 
 import argparse
 import json

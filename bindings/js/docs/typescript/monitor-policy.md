@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-Managed monitor expression. Branch on mode before reading quorum or monitor paths.
+Monitor policy. Test `mode` first, because only some modes have `minimum` and `monitors`.
 
 ```ts
 export type MonitorPolicy =
@@ -13,4 +13,4 @@ export type MonitorPolicy =
 
 ## Usage
 
-Narrow the union on `mode`. The `at_least` variant supplies `minimum`; `at_least` and `all_of` supply `monitors`.
+To select one type of the union, compare `mode`. Only `at_least` has `minimum`. `at_least` and `all_of` have `monitors`.

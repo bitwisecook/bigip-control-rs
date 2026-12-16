@@ -2,8 +2,9 @@
 
 [Ruby manual](index.md#api-reference)
 
-A `StandardError` raised when an offline operation is rejected.
-Use the inherited `message` and the [protocol error code](../../protocol/docs/README.md#errors).
+A subclass of `StandardError`. A call raises it if the bridge rejects the operation.
+The inherited `message` has the diagnostic. `code` is a
+[protocol error code](../../protocol/docs/README.md#errors).
 
 ## new
 
@@ -11,7 +12,7 @@ Use the inherited `message` and the [protocol error code](../../protocol/docs/RE
 
 ## code
 
-The machine-readable rejection identifier.
+The rejection code, as a string.
 
 ```ruby
 require "bigip"

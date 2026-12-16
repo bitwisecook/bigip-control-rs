@@ -8,8 +8,9 @@
 
 [Manual index](../../README.md) · [Source](../README.rdoc)
 
-Put `bigip-control-bridge` on PATH or pass its executable path to BigIP::Client.
-Load `lib/bigip.rb` with Ruby's load path. The binding uses JSON and Open3.
+Put `bigip-control-bridge` on PATH, or pass the path of the executable to
+`BigIP::Client`. Load `lib/bigip.rb` from the Ruby load path. The binding uses the JSON
+and Open3 libraries.
 
 ```ruby
 require "bigip"
@@ -18,11 +19,12 @@ policy = client.invoke("monitor_policy", "min 1 of { /Common/tcp /Common/https }
 puts policy.fetch("mode")
 ```
 
-Results are Ruby hashes and arrays with string keys. A protocol rejection
-raises BigIP::BindingError. A subprocess failure raises IOError.
+The results are Ruby hashes and arrays with string keys. If the bridge rejects the
+operation, the call raises `BigIP::BindingError`. If the subprocess fails, the call
+raises `IOError`.
 
-Render this guide and the API documentation using
-`rdoc -i examples README.rdoc lib` from the Ruby wrapper directory.
+To render the README and the API reference, run `rdoc -i examples README.rdoc lib` in
+the folder of the Ruby wrapper.
 
 ## API reference
 
@@ -33,9 +35,10 @@ Render this guide and the API documentation using
 
 ## Rehearse a failed DNS publication
 
-![Ruby estate fixture applying LTM and DNS changes, then compensating in reverse order when publication is refused.](../examples/estate.svg)
+![The Ruby estate fixture applies LTM and DNS changes. After a refused publication, it compensates in reverse order.](../examples/estate.svg)
 
-Install the gem, put the bridge on PATH and run from the checkout.
+Install the gem and put the bridge on PATH. Then run this command from the repository
+root.
 
 ```sh
 ruby bindings/ruby/examples/estate.rb fixtures/estate/checkout-rehearsal.json rollback
@@ -45,9 +48,9 @@ ruby bindings/ruby/examples/estate.rb fixtures/estate/checkout-rehearsal.json ro
 
 ## Plan a two-site canary
 
-![Ruby plans an east canary followed by promotion at both sites.](../examples/canary.svg)
+![Ruby plans an east canary, then promotion at both sites.](../examples/canary.svg)
 
-Run from the checkout with the gem and bridge installed.
+Install the gem and the bridge. Then run this command from the repository root.
 
 ```sh
 ruby bindings/ruby/examples/rollout.rb fixtures/estate/checkout-two-site-release.json
@@ -57,26 +60,127 @@ ruby bindings/ruby/examples/rollout.rb fixtures/estate/checkout-two-site-release
 
 ## Sample a connection table
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Install the gem,
-put the bridge on PATH, and run `ruby sample_connections.rb 19960` with
-your listener port. The sample has native `IPAddr` endpoints and separate
-counters for the client and origin legs.
+Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Then run `ruby sample_connections.rb 19960` with your listener port.
+The sample has native `IPAddr` endpoints, and separate counters for the client leg and
+the origin leg.
 
 <!-- example: source bindings/ruby/examples/sample_connections.rb -->
 
 [Ruby API reference](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections)
 
+## Plan a declared application
+
+The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
+declaration. The example compares two declarations. Then it reads the
+applications on the device, and shows what prevents the plan.
+
+Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Then run `ruby declared.rb /Common/shop`.
+
+`Client#plan_declared` opens no connection. For the plan that goes back, exchange
+the two declarations. No driver has a qualified write yet. Thus `--apply` raises a
+`BindingError` with the code `deployment_blocked` and sends nothing.
+
+`Client#compare_declared` compares a declaration with a saved response.
+`Client#rehearse_declared` runs a plan on a device in memory. A `DeclarationError` has
+the `reason`, and a `DeclaredApplyError` has the `outcome`.
+
+<!-- example: source bindings/ruby/examples/declared.rb -->
+
+[Ruby API reference](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-check_declared) · [Rules and limits](../../protocol/docs/declared.md)
+
+## Use secrets
+
+Give the driver a resolver. The adaptor and everything above it have only a
+`SecretToken`, and the driver gets the value immediately before it sends the change.
+The example writes a password to a monitor, and makes sure that the device encrypted it.
+
+Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
+`BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Then run
+`ruby write_secret.rb "ltm monitor http" /Common/probe password checkout-probe`.
+
+<!-- example: source bindings/ruby/examples/write_secret.rb -->
+
+A resolver is an object with the method `resolve`, or a `Proc` or `Method`. It returns a
+`String` or a `SecretValue`, or `nil` if it does not have the secret. This one reads
+Vault with the gem `vault`:
+
+```ruby
+class VaultSecretResolver
+  def initialize(client)
+    @client = client
+  end
+
+  def resolve(lookup)
+    path, field = lookup.location.split("#", 2)
+    mount, path = path.split("/", 2)
+    @client.kv(mount).read(path, lookup.version)&.data&.fetch(field.to_sym, nil)
+  end
+end
+
+driver = BigIP::RestDriver.new(host: host, username: user, password: password,
+                               secrets: VaultSecretResolver.new(Vault::Client.new))
+```
+
+An agent that serves more than one application also has a map of names and
+permissions. `SecretAgent` takes a resolver for each kind of source in the map, and
+`for_application` gives the resolver for a driver. The next example makes sure that an
+agent can supply the secrets of a plan. It shows the size of each value, or the reason
+for a refusal.
+
+Run `ruby secrets.rb agent.toml manifest.json`.
+
+<!-- example: source bindings/ruby/examples/secrets.rb -->
+
+With a block, `get` clears the `SecretValue` at the end of the block. `reveal` returns a
+copy, which stays in memory until Ruby uses that memory again. The driver gives the value
+to the bridge on its standard input.
+
+Ruby API reference: [write_secret](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-write_secret),
+[resolvers](../../../ruby-api/BigIP/RestDriver.html),
+[SecretAgent](../../../ruby-api/BigIP/SecretAgent.html) and
+[SecretError](../../../ruby-api/BigIP/SecretError.html) · [Rules and limits](../../protocol/docs/secrets.md)
+
+## Write a driver in Ruby
+
+To send iControl REST requests with your own HTTP client, give a block to
+`BigIP::CustomRestDriver`, or an object with the method `call`. It gets a
+`BigIP::RestRequest` and returns an array with the status, the headers and the body. The
+library makes the requests, checks the answers and puts the value of each secret in the
+request.
+
+The example uses `Net::HTTP`. It reads a pool and writes a password to a monitor. Set
+`BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Run
+`ruby driver.rb /Common/backend /Common/probe checkout-probe`.
+
+<!-- example: source bindings/ruby/examples/driver.rb -->
+
+- Send each request one time, with a time limit, and do not follow a redirect.
+- If the driver raises an exception, the library reports that the result is not known.
+  The exception is the `cause`, and its text is not in the message.
+- Do not log the body of a request, because it can contain a secret. The library
+  overwrites the body after the call.
+- The driver needs the native module of the gem, which is for one platform and one
+  version of Ruby. Without it, `CustomRestDriver.new` raises `LoadError`. [Build the
+  module](../../../docs/build-wrappers.md#native-modules-for-your-own-driver) for other
+  ones.
+- The library calls the driver in the thread that uses the adaptor. Operations that do
+  not use a device continue to use the bridge.
+- `apply_declared` and an estate need a driver of the library.
+
+[Ruby API reference](../../../ruby-api/BigIP/CustomRestDriver.html)
+
 ## Read a pool's configured members
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Install the gem, put the
-bridge on PATH and run `ruby pool_members.rb /Tenant/Apps/backend`.
-Each member has a name, its parent pool and an optional endpoint with an
-`IPAddr` value. The read raises `BigIP::BindingError` when the pagination
-data is insufficient to verify completeness.
+Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Then run `ruby pool_members.rb /Tenant/Apps/backend`. Each member has
+a name, its pool and an optional endpoint with an `IPAddr` value. If the page data does
+not prove that the collection is complete, the read raises `BigIP::BindingError`.
 
-Pass `--with-monitor` to use `ManagedPool#read_configuration`. The
-`PoolReadback` includes the revision, members and monitor policy. A
-pool change during paging raises `BigIP::ProjectionUnavailable`.
+With `--with-monitor`, the script calls `ManagedPool#read_configuration`. The
+`PoolReadback` has the revision, the members and the monitor policy. If the pool changes
+between the pages, the read raises `BigIP::ProjectionUnavailable`.
 
 <!-- example: source bindings/ruby/examples/pool_members.rb -->
 
@@ -84,18 +188,19 @@ pool change during paging raises `BigIP::ProjectionUnavailable`.
 
 ## Read TCP monitor timing
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Put the bridge on PATH
-and run `ruby monitor_timing.rb /Common/tcp-check`.
-`ManagedMonitor#read_timing` returns the integer durations in seconds and
-their observation revision. Missing fields raise `BigIP::ProjectionUnavailable`.
+Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Then run `ruby monitor_timing.rb /Common/tcp-check`.
+`ManagedMonitor#read_timing` returns the interval and the timeout as integers in
+seconds, with their revision. If a field is absent, it raises
+`BigIP::ProjectionUnavailable`.
 
 <!-- example: source bindings/ruby/examples/monitor_timing.rb -->
 
 ## Read a virtual server's configuration
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
-`ruby virtual_configuration.rb /Common/frontend`. The readback includes the typed listener,
-optional default pool, ordered iRule links and one observation revision.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`ruby virtual_configuration.rb /Common/frontend`. The result has the typed listener, the
+optional default pool, the ordered iRule links and one revision.
 
 <!-- example: source bindings/ruby/examples/virtual_configuration.rb -->
 
@@ -103,15 +208,15 @@ optional default pool, ordered iRule links and one observation revision.
 
 [Browse iControl REST routes and their methods](../../../reference/ruby/rest/index.html).
 
-With `bigip-control-bridge` on PATH, set `BIGIP_HOST`, `BIGIP_USERNAME` and
-`BIGIP_PASSWORD`. Run from the repository root and supply a method, a route
-template and any unescaped resource keys.
+Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
+`BIGIP_PASSWORD`. Run the script from the repository root. Its arguments are a method, a
+route template and the resource keys. Do not escape the keys.
 
 ```sh
 ruby -I bindings/ruby/lib bindings/ruby/examples/inspect_rest.rb GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
-Append query arguments as `NAME=VALUE` pairs after `--`. The program
-prints the native HTTP status, repeated headers and exact response bytes.
+After `--`, give query arguments as `NAME=VALUE` pairs. The script prints the native
+HTTP status, all the headers and the exact bytes of the response.
 
 <!-- example: source bindings/ruby/examples/inspect_rest.rb -->

@@ -1,16 +1,19 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! What BIG-IP fields mean, and the order in which to change them.
+//! The meaning of BIG-IP fields, and the order in which to change them.
 //!
 //! Objects, views and drafts come from [`bigip_object`]. This package adds the
-//! rules that need knowledge of BIG-IP and are the same for every driver:
+//! rules for BIG-IP that are the same for every driver:
 //!
-//! - [`ltm`] says which fields are links, and to which kinds.
-//! - [`rest`] reads REST replies into the records that a view is built from.
-//! - [`order`] turns a draft into steps that are each valid when they run.
-//! - [`lifecycle`] checks one change against what was read before it.
+//! - [`ltm`] gives the fields that are links, and the kinds that they link to.
+//! - [`rest`] reads REST replies into the records that make a view.
+//! - [`order`] makes a list of steps from a draft. Each step is valid when it
+//!   runs.
+//! - [`lifecycle`] compares one change with the observation before it.
 //! - [`observe`] lets a planner read objects through any driver.
+//! - [`secret`] lets a plan name a secret without its value.
+//! - [`Report`] gives the text of an error and its causes.
 
 #![deny(missing_docs)]
 #![forbid(unsafe_code)]
@@ -19,7 +22,11 @@ pub mod lifecycle;
 pub mod ltm;
 pub mod observe;
 pub mod order;
+mod report;
 pub mod rest;
+pub mod secret;
+
+pub use report::Report;
 
 #[doc(inline)]
 pub use bigip_object as object;

@@ -1,0 +1,446 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! tmsh over SSH, for an account with a shell and for an account with tmsh. The
+//! server is in this process. It gives the answer that a test sets.
+
+#![cfg(feature = "ssh")]
+// The trait of the server has async methods, and not all of them wait.
+#![allow(clippy::unused_async_trait_impl)]
+
+use std::{
+    collections::HashMap,
+    net::SocketAddr,
+    path::PathBuf,
+    sync::{Arc, Mutex, mpsc},
+    time::Duration,
+};
+
+use bigip_device::{
+    managed::{
+        ReadError, ReadSession, SshConnection,
+        tmsh::{ChangeError, Command, Mode, Query, Verb, Writer},
+    },
+    transport::Delivery,
+};
+use russh::{
+    Channel, ChannelId, Preferred, kex,
+    keys::{PrivateKey, ssh_key::private::Ed25519Keypair},
+    server::{self, Auth, ChannelOpenHandle, Msg, Response, Server as _, Session},
+};
+
+const WARNING: &str = "[api-status-warning] ltm/pool is deprecated\n";
+
+#[derive(Clone, Copy, PartialEq)]
+enum Login {
+    Shell,
+    Tmsh,
+    Other,
+}
+
+/// The exit status, the output and the error output of a command.
+#[derive(Clone, Copy)]
+struct Answer(Option<u32>, &'static str, &'static str);
+
+const DONE: Answer = Answer(Some(0), "", "");
+
+/// A command and its input. The login shell has no command.
+type Received = (Option<String>, String);
+
+#[derive(Clone)]
+struct Device {
+    login: Login,
+    answer: Answer,
+    received: Arc<Mutex<Vec<Received>>>,
+}
+
+impl Device {
+    fn new(login: Login, answer: Answer) -> Self {
+        Self {
+            login,
+            answer,
+            received: Arc::default(),
+        }
+    }
+
+    fn received(&self) -> Vec<Received> {
+        std::mem::take(&mut *self.received.lock().unwrap())
+    }
+
+    fn run(&self, command: Option<&str>, input: &str) -> Answer {
+        if command == Some("true") {
+            return match self.login {
+                Login::Shell => DONE,
+                Login::Tmsh => Answer(Some(1), "", "Syntax Error: unexpected argument \"true\"\n"),
+                Login::Other => Answer(Some(1), "This account is not available.\n", ""),
+            };
+        }
+        self.received
+            .lock()
+            .unwrap()
+            .push((command.map(str::to_owned), input.into()));
+        if self.login != Login::Shell && command.is_some() {
+            return Answer(Some(1), "", "Syntax Error: unexpected argument \"tmsh\"\n");
+        }
+        self.answer
+    }
+
+    /// Starts the server, and returns a connection to it.
+    fn serve(&self) -> (SshConnection, KnownHosts) {
+        let device = self.clone();
+        let (send, port) = mpsc::channel();
+        std::thread::spawn(move || {
+            let key = PrivateKey::from(Ed25519Keypair::from_seed(&[7; 32]));
+            let config = Arc::new(server::Config {
+                keys: vec![key],
+                auth_rejection_time: Duration::ZERO,
+                // Some BIG-IP systems accept only these.
+                preferred: Preferred {
+                    kex: vec![kex::ECDH_SHA2_NISTP256, kex::ECDH_SHA2_NISTP384].into(),
+                    ..Preferred::DEFAULT
+                },
+                ..server::Config::default()
+            });
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            runtime.block_on(async {
+                let address = ("127.0.0.1", 0);
+                let socket = tokio::net::TcpListener::bind(address).await.unwrap();
+                send.send(socket.local_addr().unwrap().port()).unwrap();
+                Server(device).run_on_socket(config, &socket).await
+            })
+        });
+        let port = port.recv().unwrap();
+        let hosts = KnownHosts::new(port);
+        let connection = SshConnection {
+            host: "127.0.0.1".into(),
+            username: "admin".into(),
+            password: "fixture".into(),
+            known_hosts: hosts.0.join("known_hosts"),
+            port,
+        };
+        (connection, hosts)
+    }
+}
+
+/// A directory that the test deletes.
+struct KnownHosts(PathBuf);
+
+impl KnownHosts {
+    fn new(port: u16) -> Self {
+        let name = format!("bigip-ssh-tmsh-{}-{port}", std::process::id());
+        let path = std::env::temp_dir().join(name);
+        std::fs::create_dir_all(&path).unwrap();
+        Self(path)
+    }
+}
+
+impl Drop for KnownHosts {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+struct Server(Device);
+
+impl server::Server for Server {
+    type Handler = Connection;
+
+    fn new_client(&mut self, _: Option<SocketAddr>) -> Connection {
+        Connection {
+            device: self.0.clone(),
+            waiting: HashMap::new(),
+        }
+    }
+}
+
+struct Connection {
+    device: Device,
+    /// The channels that wait for the end of their input.
+    waiting: HashMap<ChannelId, (Option<String>, Vec<u8>)>,
+}
+
+impl Connection {
+    fn answer(
+        &self,
+        channel: ChannelId,
+        command: Option<&str>,
+        input: &[u8],
+        session: &mut Session,
+    ) -> Result<(), russh::Error> {
+        let Answer(status, output, errors) = self
+            .device
+            .run(command, std::str::from_utf8(input).unwrap());
+        session.extended_data(channel, 1, errors)?;
+        session.data(channel, output)?;
+        if let Some(status) = status {
+            session.exit_status_request(channel, status)?;
+        }
+        session.eof(channel)?;
+        session.close(channel)
+    }
+}
+
+impl server::Handler for Connection {
+    type Error = russh::Error;
+
+    /// An account with tmsh as its shell gives its password only as an answer.
+    async fn auth_password(&mut self, _: &str, password: &str) -> Result<Auth, russh::Error> {
+        Ok(
+            if self.device.login != Login::Tmsh && password == "fixture" {
+                Auth::Accept
+            } else {
+                Auth::reject()
+            },
+        )
+    }
+
+    async fn auth_keyboard_interactive<'a>(
+        &'a mut self,
+        _: &str,
+        _: &str,
+        response: Option<Response<'a>>,
+    ) -> Result<Auth, russh::Error> {
+        Ok(match response.map(Iterator::collect::<Vec<_>>) {
+            None => Auth::Partial {
+                name: "".into(),
+                instructions: "".into(),
+                prompts: vec![("Password: ".into(), false)].into(),
+            },
+            Some(answers) if answers == ["fixture"] => Auth::Accept,
+            Some(_) => Auth::reject(),
+        })
+    }
+
+    async fn channel_open_session(
+        &mut self,
+        _: Channel<Msg>,
+        reply: ChannelOpenHandle,
+        _: &mut Session,
+    ) -> Result<(), russh::Error> {
+        reply.accept().await;
+        Ok(())
+    }
+
+    async fn exec_request(
+        &mut self,
+        channel: ChannelId,
+        command: &[u8],
+        session: &mut Session,
+    ) -> Result<(), russh::Error> {
+        let command = std::str::from_utf8(command).unwrap();
+        session.channel_success(channel)?;
+        // These commands of the library read their input.
+        if self.device.login == Login::Shell && command.starts_with('(') {
+            self.waiting
+                .insert(channel, (Some(command.into()), Vec::new()));
+            return Ok(());
+        }
+        self.answer(channel, Some(command), b"", session)
+    }
+
+    async fn shell_request(
+        &mut self,
+        channel: ChannelId,
+        session: &mut Session,
+    ) -> Result<(), russh::Error> {
+        session.channel_success(channel)?;
+        self.waiting.insert(channel, (None, Vec::new()));
+        Ok(())
+    }
+
+    async fn data(
+        &mut self,
+        channel: ChannelId,
+        data: &[u8],
+        _: &mut Session,
+    ) -> Result<(), russh::Error> {
+        if let Some((_, input)) = self.waiting.get_mut(&channel) {
+            input.extend_from_slice(data);
+        }
+        Ok(())
+    }
+
+    async fn channel_eof(
+        &mut self,
+        channel: ChannelId,
+        session: &mut Session,
+    ) -> Result<(), russh::Error> {
+        match self.waiting.remove(&channel) {
+            Some((command, input)) => self.answer(channel, command.as_deref(), &input, session),
+            None => Ok(()),
+        }
+    }
+}
+
+fn pools() -> Query {
+    Query::list("ltm pool".parse().unwrap())
+}
+
+fn delete() -> Command {
+    Command::new(Verb::Delete, "ltm pool".parse().unwrap()).named("/Common/web")
+}
+
+const LIST: &str = "tmsh -q -c 'cd /; list ltm pool all-properties recursive'";
+const LIST_INPUT: &str = "cd /\nlist ltm pool all-properties recursive\n";
+
+#[test]
+fn a_read_session_reads_any_component_with_each_login_shell() {
+    let answer = Answer(Some(0), "ltm pool Common/web { }\n", WARNING);
+    for login in [Login::Shell, Login::Tmsh] {
+        let device = Device::new(login, answer);
+        let (connection, _hosts) = device.serve();
+        let output = ReadSession::open(connection)
+            .unwrap()
+            .tmsh(&pools())
+            .unwrap();
+        assert_eq!(
+            output.entries.unwrap()[0].name.as_deref(),
+            Some("/Common/web")
+        );
+        assert_eq!(output.warnings, ["ltm/pool is deprecated"]);
+        let mut expected = vec![(Some(LIST.to_owned()), String::new())];
+        if login == Login::Tmsh {
+            expected.push((None, LIST_INPUT.into()));
+        }
+        assert_eq!(device.received(), expected);
+    }
+}
+
+#[test]
+fn a_refused_read_has_the_message_of_tmsh() {
+    let missing = "01020036:3: The requested Pool (/Common/web) was not found.\n";
+    for (login, status) in [(Login::Shell, 1), (Login::Tmsh, 0)] {
+        let device = Device::new(login, Answer(Some(status), "", missing));
+        let (connection, _hosts) = device.serve();
+        let error = ReadSession::open(connection)
+            .unwrap()
+            .tmsh(&pools().named("/Common/web"))
+            .unwrap_err();
+        assert!(matches!(error, ReadError::TmshRefused(message) if message == missing.trim()));
+    }
+}
+
+#[test]
+fn a_change_has_the_form_for_the_login_shell() {
+    for login in [Login::Shell, Login::Tmsh] {
+        let device = Device::new(login, Answer(Some(0), "done", WARNING));
+        let (connection, _hosts) = device.serve();
+        let writer = Writer::new(connection);
+        assert_eq!(writer.run(&delete()).unwrap(), "done");
+        writer.transaction(&[delete()], Mode::Apply).unwrap();
+        writer.merge("ltm pool a { }\n", Mode::Apply).unwrap();
+        let received = device.received();
+        assert_eq!(received.len(), 3, "each change is sent one time");
+        let transaction =
+            "create cli transaction\ndelete ltm pool /Common/web\nsubmit cli transaction\n";
+        assert_eq!(received[1].1, transaction);
+        if login == Login::Shell {
+            let command = "tmsh -q delete ltm pool /Common/web";
+            assert_eq!(received[0], (Some(command.into()), String::new()));
+            assert_eq!(received[2].1, "ltm pool a { }\n");
+        } else {
+            assert!(received.iter().all(|(command, _)| command.is_none()));
+            assert_eq!(received[0].1, "delete ltm pool /Common/web\n");
+            assert!(received[2].1.starts_with("run util bash -c "));
+        }
+    }
+}
+
+#[test]
+fn a_change_that_is_not_confirmed_has_its_delivery() {
+    let refusal = "01070734:3: Configuration error";
+    for (login, answer, delivery) in [
+        (
+            Login::Shell,
+            Answer(Some(1), "", refusal),
+            Delivery::Answered,
+        ),
+        (
+            Login::Tmsh,
+            Answer(Some(0), "", refusal),
+            Delivery::Answered,
+        ),
+        (Login::Shell, Answer(None, "", ""), Delivery::MaybeDelivered),
+        (Login::Tmsh, Answer(None, "", ""), Delivery::MaybeDelivered),
+        (
+            Login::Shell,
+            Answer(Some(137), "", ""),
+            Delivery::MaybeDelivered,
+        ),
+        (Login::Other, DONE, Delivery::NotSent),
+    ] {
+        let device = Device::new(login, answer);
+        let (connection, _hosts) = device.serve();
+        let error = Writer::new(connection).run(&delete()).unwrap_err();
+        assert_eq!(error.delivery(), delivery, "{error}");
+        if let ChangeError::Refused { message, .. } = error {
+            assert_eq!(message, refusal);
+        }
+        let sent = usize::from(delivery != Delivery::NotSent);
+        assert_eq!(device.received().len(), sent);
+    }
+}
+
+#[test]
+fn a_wrong_password_is_refused_with_each_login_method() {
+    for login in [Login::Shell, Login::Tmsh] {
+        let device = Device::new(login, DONE);
+        let (connection, _hosts) = device.serve();
+        let password = "wrong".into();
+        let error = Writer::new(SshConnection {
+            password,
+            ..connection
+        })
+        .run(&delete())
+        .unwrap_err();
+        assert_eq!(error.delivery(), Delivery::NotSent);
+        let text = bigip_model::Report::new(&error).to_string();
+        assert!(text.contains("refused the password"), "{text}");
+        assert_eq!(device.received(), []);
+    }
+}
+
+#[test]
+fn a_change_without_a_connection_is_not_sent() {
+    let device = Device::new(Login::Tmsh, DONE);
+    let (connection, _hosts) = device.serve();
+    let large = "a".repeat(200_000);
+    let error = Writer::new(connection.clone())
+        .merge(&large, Mode::Apply)
+        .unwrap_err();
+    assert_eq!(error.delivery(), Delivery::NotSent);
+    assert_eq!(device.received().len(), 0);
+
+    let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = closed.local_addr().unwrap().port();
+    drop(closed);
+    let error = Writer::new(SshConnection { port, ..connection })
+        .within(Duration::from_secs(5))
+        .run(&delete())
+        .unwrap_err();
+    assert_eq!(error.delivery(), Delivery::NotSent);
+}
+
+#[test]
+fn a_secret_and_a_line_break_have_a_safe_form_for_each_login_shell() {
+    let user = Command::new(Verb::Modify, "auth user".parse().unwrap()).named("reader");
+    let secret = user.clone().argument("password").argument("hunter2");
+    let lines = user.argument("description").argument("a\nb");
+    for login in [Login::Shell, Login::Tmsh] {
+        let device = Device::new(login, DONE);
+        let (connection, _hosts) = device.serve();
+        let writer = Writer::new(connection);
+        writer.run(&secret).unwrap();
+        writer.run(&lines).unwrap();
+        let received = device.received();
+        assert_eq!(received[0].1, "modify auth user reader password hunter2\n");
+        assert!(!received[0].0.as_deref().unwrap_or("").contains("hunter2"));
+        if login == Login::Tmsh {
+            assert!(received[1].1.starts_with("run util bash -c "));
+            assert_eq!(received[1].1.lines().count(), 1);
+        }
+    }
+}

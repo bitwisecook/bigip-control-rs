@@ -6,7 +6,6 @@
 void bigip_free(char *response);
 ```
 
-Release the response returned by `bigip_invoke`.
-
+Frees the reply from `bigip_invoke`. `NULL` is safe.
 
 See the [complete example](index.md).

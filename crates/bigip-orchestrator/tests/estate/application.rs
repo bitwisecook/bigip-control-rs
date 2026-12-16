@@ -104,27 +104,27 @@ fn blue_green_promotes_and_rolls_back_without_writing_to_dependencies() {
     initialise(stage, &mut backend);
     let mut journal = Journal::new(&stage.estate);
     let mut store = Store::default();
-    Coordinator::new(&stage.estate, &mut backend, &mut store)
+    VirtualTransaction::new(&stage.estate, &mut backend, &mut store)
         .apply(&mut journal)
         .unwrap();
     assert_eq!(journal.mode(), Mode::Complete);
     assert_eq!(green(&backend, &ingress["east"]), 10_000);
     assert_eq!(green(&backend, &ingress["west"]), 10_000);
     assert_eq!(backend.writes.len(), 2);
-    Coordinator::new(&stage.estate, &mut backend, &mut store)
+    VirtualTransaction::new(&stage.estate, &mut backend, &mut store)
         .apply(&mut journal)
         .unwrap();
     assert_eq!(backend.writes.len(), 2);
 
     backend.fail_drain = true;
-    let pending = Coordinator::new(&stage.estate, &mut backend, &mut store)
+    let pending = VirtualTransaction::new(&stage.estate, &mut backend, &mut store)
         .rollback(&mut journal)
         .unwrap();
     assert_eq!(pending.len(), 2);
     assert_eq!(green(&backend, &ingress["east"]), 0);
     assert_eq!(green(&backend, &ingress["west"]), 0);
     backend.fail_drain = false;
-    let pending = Coordinator::new(&stage.estate, &mut backend, &mut store)
+    let pending = VirtualTransaction::new(&stage.estate, &mut backend, &mut store)
         .rollback(&mut journal)
         .unwrap();
     assert_eq!(pending, []);
@@ -159,7 +159,7 @@ fn canary_promotion_failure_restores_the_last_allocation() {
     initialise(canary, &mut backend);
     let mut journal = Journal::new(&canary.estate);
     let mut store = Store::default();
-    Coordinator::new(&canary.estate, &mut backend, &mut store)
+    VirtualTransaction::new(&canary.estate, &mut backend, &mut store)
         .apply(&mut journal)
         .unwrap();
     assert_eq!(green(&backend, &ingress["east"]), 500);
@@ -167,8 +167,9 @@ fn canary_promotion_failure_restores_the_last_allocation() {
 
     let mut journal = journal.roll_forward(&promotion.estate).unwrap();
     backend.fail = Some(ingress["west"].listener.clone());
-    let result = Coordinator::new(&promotion.estate, &mut backend, &mut store).apply(&mut journal);
-    assert!(matches!(result, Err(Error::ApplyFailed { pending, .. }) if pending.is_empty()));
+    let result =
+        VirtualTransaction::new(&promotion.estate, &mut backend, &mut store).apply(&mut journal);
+    assert!(matches!(result, Err(DeployError::ApplyFailed { pending, .. }) if pending.is_empty()));
     assert_eq!(journal.mode(), Mode::RolledBack);
     assert_eq!(green(&backend, &ingress["east"]), 500);
     assert_eq!(green(&backend, &ingress["west"]), 0);
@@ -191,7 +192,7 @@ fn stale_promotion_is_blocked_before_any_scope_changes() {
     let mut journal = Journal::new(promotion);
     let mut store = Store::default();
     assert!(
-        Coordinator::new(promotion, &mut backend, &mut store)
+        VirtualTransaction::new(promotion, &mut backend, &mut store)
             .apply(&mut journal)
             .is_err()
     );
@@ -235,7 +236,7 @@ fn equivalent_endpoint_spellings_use_typed_readback_and_bad_values_block() {
     value["members"] = json!(["/Common/Service/2001:0db8::2%3.8443"]);
     let mut journal = Journal::new(&stage.estate);
     let mut store = Store::default();
-    Coordinator::new(&stage.estate, &mut backend, &mut store)
+    VirtualTransaction::new(&stage.estate, &mut backend, &mut store)
         .apply(&mut journal)
         .unwrap();
     assert_eq!(green(&backend, &ingress), 10_000);
@@ -250,7 +251,7 @@ fn equivalent_endpoint_spellings_use_typed_readback_and_bad_values_block() {
     let mut journal = Journal::new(&stage.estate);
     backend.writes.clear();
     assert!(
-        Coordinator::new(&stage.estate, &mut backend, &mut store)
+        VirtualTransaction::new(&stage.estate, &mut backend, &mut store)
             .apply(&mut journal)
             .is_err()
     );
@@ -290,7 +291,7 @@ fn resumed_canary_waits_for_approval_and_rejection_restores_blue() {
     };
     assert!(matches!(
         rollout.advance(&mut backend, &mut store, GateDecision::Approve),
-        Err(Error::Storage(_))
+        Err(DeployError::Storage(_))
     ));
     assert_eq!(rollout.mode(), Mode::Apply);
     assert_eq!(rollout.current_stage().number, 1);

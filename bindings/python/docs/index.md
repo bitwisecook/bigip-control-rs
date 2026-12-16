@@ -19,12 +19,12 @@ graph = Graph.from_archive(sys.argv[1], format="scf", authority="east")
 print(graph.virtual_server("/Common/checkout").destination.address)
 ```
 
-`invoke` runs in-process and returns a result or error envelope. The typed graph uses Python ipaddress values. FixtureRollout supports promotion and rollback entirely in memory. See the package README for the fixture example.
+`invoke` runs in the Python process and returns an envelope with a result or an error. The typed graph uses `ipaddress` values. `FixtureRollout` runs promotion and rollback in memory. The [package README](../README.md) has the fixture example.
 
-Use the [managed adaptor](adaptor.md#managed-object-handles) for
-bound virtual servers, pools, rules, monitors and DNS objects. The
-[REST route interface](reference/adaptor/rest.md) preserves native
-status, headers and body on the same connection.
+The [managed adaptor](adaptor.md#managed-object-handles) gives handles for virtual
+servers, pools, iRules, monitors and DNS objects. The
+[REST route interface](reference/adaptor/rest.md) gives the native status, headers
+and body on the same connection.
 
 [How the adaptor, estate and application layers fit together](layers.md)
 
@@ -40,47 +40,47 @@ status, headers and body on the same connection.
 
 ## `invoke(operation: str, input_data: object) -> dict[str, object]`
 
-Execute a version 1 request and return its response envelope.
+Run one version 1 request and return its response envelope.
 
 ## `Graph`
 
 `from_archive(path, *, format, authority=Ellipsis, passphrase=None)`
 
-Open a supported archive and project its configuration members.
+Open a supported archive and read its configuration members into a graph.
 
 `from_scf(source, *, authority=Ellipsis)`
 
-Build an immutable view of the supplied configuration text.
+Build an immutable view of the configuration text.
 
 `pool_link(virtual_server)`
 
-Inspect the configured default pool reference, including unresolved links.
+Return the link to the configured default pool, also if the link is unresolved.
 
 `pool_links(virtual_server)`
 
-Follow visible pool links through the virtual and its rules or policies.
+Return the pool links of the virtual server and of its iRules and policies.
 
 `pools(virtual_server)`
 
-Return distinct resolved pools, in first-link order.
+Return each resolved pool one time, in the order of its first link.
 
 ## `FixtureRollout`
 
 `apply(*, reject_site=None, fail_verification_site=None)`
 
-Apply the current stage, advancing after a verified previous stage.
+Apply one stage. The rollout advances to the next stage only after the verification of the current stage.
 
 `from_json(manifest)`
 
-Prepare a release over a simulated all-blue estate.
+Prepare a release on a simulated estate with all traffic on blue.
 
-rollback()
+`rollback()`
 
-Compensate the current stage and report any unresolved objects.
+Restore the allocation from the start of the current stage and report the pending objects.
 
 ## Graph example
 
-Run this script to inspect an inline SCF configuration.
+This script reads an SCF configuration from a string.
 
 ```python
 from bigip_control import Graph
@@ -120,65 +120,164 @@ assert vs.pool.path == pool.path
 - [`WriteReceipt`](write-receipt.md)
 - [`invoke`](invoke.md)
 
-See the [fixture walkthrough](../README.md) for archive reads and staged promotion with compensation.
+The [package README](../README.md) shows archive reads, and promotion in stages with compensation.
 
 [Python management examples](stack-examples.md).
 
 ## Sample a connection table
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
-`python sample_connections.py 19960` with your listener port after
-installing the SDK. The sample contains native IP values and separate
-counters for the two legs.
+Install the package. Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then
+run `python sample_connections.py 19960` with your listener port. The sample
+contains native IP values and separate counters for the two legs of a connection.
 
 <!-- example: source bindings/python/examples/sample_connections.py -->
 
 [Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.sample_connections)
 
+## Plan a declared application
+
+The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
+declaration. The example compares two declarations. Then it reads the
+applications on the device, and shows what prevents the plan.
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`python declared.py /Common/shop`.
+
+`declared.plan` opens no connection. `Plan.inverse` gives the plan that goes back.
+No driver has a qualified write yet. Thus `--apply` raises a `DriverError` with the
+code `deployment_blocked` and sends nothing.
+
+`declared.compare` compares a declaration with a saved response. `declared.rehearse`
+runs a plan on a device in memory. A `DeclarationError` has the `reason`, and an
+`ApplyError` has the `outcome`.
+
+<!-- example: source bindings/python/examples/declared.py -->
+
+[Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared) · [Rules and limits](../../protocol/docs/declared.md)
+
+## Use secrets
+
+Give the driver a resolver. The adaptor and everything above it have only a
+`SecretToken`, and the driver gets the value immediately before it sends the change.
+The example writes a password to a monitor, and makes sure that the device encrypted it.
+
+Run `python write_secret.py "ltm monitor http" /Common/probe password checkout-probe`.
+
+<!-- example: source bindings/python/examples/write_secret.py -->
+
+A resolver is an object with a `resolve` method, or a function. It returns a `str`,
+`bytes` or a `SecretValue`, or `None` if it does not have the secret. This one reads
+Vault with the `hvac` package:
+
+```python
+class VaultSecretResolver:
+    def __init__(self, client):
+        self.client = client
+
+    def resolve(self, lookup):
+        path, _, field = lookup.location.partition("#")
+        found = self.client.secrets.kv.v2.read_secret_version(
+            path, version=lookup.version, raise_on_deleted_version=True)
+        return found["data"]["data"].get(field)
+
+driver = IControlRest(host, user, password, secrets=VaultSecretResolver(client))
+```
+
+An agent that serves more than one application also has a map of names and
+permissions. `SecretAgent` takes a resolver for each kind of source in the map, and
+`for_application` gives the resolver for a driver. The next example makes sure that an
+agent can supply the secrets of a plan. It shows the size of each value, or the reason
+for a refusal.
+
+Run `python agent_secrets.py agent.toml manifest.json`.
+
+<!-- example: source bindings/python/examples/agent_secrets.py -->
+
+A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns a
+`str`, and Python cannot clear that copy.
+
+[Python API reference](../../../python-api/api/bigip_control.secrets.html) · [Rules and limits](../../protocol/docs/secrets.md)
+
+## Write a driver in Python
+
+To send iControl REST requests with your own HTTP client, make a subclass of
+`drivers.RestDriver` with a `send` method. It gets a `Request` and returns a
+`rest.Response`. The library makes the requests, checks the answers and puts the value
+of each secret in the request, from the `secrets` of your driver.
+
+```python
+class SessionDriver(RestDriver):
+    def __init__(self, session, origin, secrets=None):
+        self.session, self.origin, self.secrets = session, origin, secrets
+
+    def send(self, request):
+        answer = self.session.request(
+            request.method, self.origin + request.target, data=request.content,
+            headers=dict(request.headers), timeout=30, allow_redirects=False)
+        return Response(answer.status_code, tuple(answer.headers.items()), answer.content)
+
+session = requests.Session()
+session.auth = (user, password)
+adaptor = Adaptor(driver=SessionDriver(session, "https://bigip.shop.example", EnvSecretResolver()))
+```
+
+Send each request one time. If `send` raises an exception, the library reports that the
+result is not known, and the exception is the `__cause__`. Do not log the body of a
+request, because it can contain a secret.
+
+The calls of an `Adaptor` and `View.load` accept such a driver. An estate and
+`apply_declared` need a driver of the library.
+
+[Python API reference](../../../python-api/api/bigip_control.drivers.RestDriver.html)
+
 ## Read a pool's configured members
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
-`python pool_members.py /Common/backend` with the qualified pool
-path. Named members retain their pool and optional address, route domain
-and port. The adaptor returns an error when the collection cannot be verified.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`python pool_members.py /Common/backend` with the qualified path of the pool. Each
+named member has a link to its pool, and an optional address, route domain and
+port. If the adaptor cannot make sure that the collection is complete, it raises an
+error.
 
-Pass `--with-monitor` to call `ManagedPool.read_configuration` and read the members
-and structured monitor policy in a single typed observation.
+To read the members and the monitor policy in one typed observation, pass
+`--with-monitor`. The script then calls `ManagedPool.read_configuration`.
 
 <!-- example: source bindings/python/examples/pool_members.py -->
 
-[Python API reference](../../../python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.named_members)
+[Python API reference](../../../python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.members)
 
 ## Read TCP monitor timing
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
-`python monitor_timing.py /Common/tcp-check`. The timing object
-retains the configured interval, timeout and revision together.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`python monitor_timing.py /Common/tcp-check`. The timing object contains the
+interval, the timeout and the revision of one read.
 
 <!-- example: source bindings/python/examples/monitor_timing.py -->
 
 ## Read a virtual server's configuration
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run
-`python virtual_configuration.py /Common/frontend`.
-The managed read returns the listener, optional pool and ordered iRule links
-with a single revision. The REST driver requires all three fields to be
-present. An explicit empty iRule list and an unset pool are valid results.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`python virtual_configuration.py /Common/frontend`. The managed read returns the
+listener, the optional pool and the ordered iRule links with one revision. An empty
+iRule list and an unset pool are valid results.
 
-Run `python virtual_configuration.py /Common/frontend --tmsh` to read through tmsh over HTTPS.
+To read through tmsh on the HTTPS connection, run
+`python virtual_configuration.py /Common/frontend --tmsh`.
 
 <!-- example: source bindings/python/examples/virtual_configuration.py -->
 
 ## Follow linked objects and plan changes
 
-Every object links to the others it uses, and `used_by` gives what uses it. `Adaptor.load` reads
-them into a view that never changes. A draft holds changes to it, and `plan` puts them in a safe order.
-Nothing here writes to a device.
+Each object has links to the objects that it uses, and `used_by` gives the objects
+that use it. `Adaptor.load` reads linked objects into an immutable view. A draft holds
+changes to a view, and `plan` puts the changes in a safe order. These functions do not
+write to a device.
 
 Run `python objects.py` with the path of `checkout.conf` from `fixtures/objects`.
-Without a path, it reads the device in `BIGIP_HOST` over iControl REST.
-Change the names in the example to your own.
+Without a path, the script reads the device in `BIGIP_HOST` through iControl REST.
+Change the names in the example to your own names.
 
-A rename reaches every user of the object. An object that is in use cannot be deleted, and the error lists its users. A live device never proves that an object is unused, so plan deletions from a UCS archive or the whole configuration as text.
+A rename changes each link to the object. You cannot delete an object that is in use.
+The error lists its users. A read from a live device cannot prove that an object is
+unused. Thus, plan deletions from a UCS archive or from the full configuration as text.
 
 <!-- example: source bindings/python/examples/objects.py -->

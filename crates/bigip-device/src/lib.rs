@@ -3,8 +3,9 @@
 
 //! Drivers that read BIG-IP over REST, SSH and tmsh, or from an archive.
 //!
-//! Browser builds keep the parts that need no network: [`archive`], the monitor
-//! policy and value types in [`managed`], and route encoding in [`routes`].
+//! Browser builds contain only the parts that use no network: [`archive`], the
+//! archive functions of [`tls`], the plans in [`declared`], the monitor policy
+//! and value types in [`managed`], and the route encoding in [`routes`].
 
 #[cfg(not(target_family = "wasm"))]
 pub mod api;
@@ -12,13 +13,19 @@ pub mod api;
 pub mod appliance;
 pub mod archive;
 #[cfg(not(target_family = "wasm"))]
+pub mod backup;
+pub mod declared;
+#[cfg(not(target_family = "wasm"))]
 pub mod load;
 pub mod managed;
 #[cfg(not(target_family = "wasm"))]
 pub mod objects;
 pub mod routes;
+#[cfg(not(target_family = "wasm"))]
+pub mod secrets;
 #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
 pub mod ssh;
+pub mod tls;
 #[cfg(not(target_family = "wasm"))]
 pub mod transport;
 

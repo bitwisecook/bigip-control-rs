@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check that native estate previews retain read failures without guessing state."""
+"""A preview reports each failed read and blocks the step. It does not guess the state."""
 
 import json
 from pathlib import Path
@@ -20,8 +20,8 @@ def main(command: list[str]) -> None:
         result = subprocess.run(invocation, check=True, capture_output=True, text=True, timeout=30)
         assert result.stdout.splitlines() == [
             "preview already_satisfied east /Common/checkout-tcp",
-            "preview blocked east /Common/checkout-backend",
-            "preview blocked east /Common/checkout",
+            "preview already_satisfied east /Common/checkout-backend",
+            "preview already_satisfied east /Common/checkout",
             "preview blocked dns /Common/checkout-east",
             "preview blocked dns /Common/checkout-a",
             "preview blocked dns /Common/checkout.example.net",

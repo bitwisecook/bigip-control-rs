@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Render language-specific examples from a shared estate scenario."""
+"""Render one estate scenario as an example in each language."""
 
 import json
 from pathlib import Path

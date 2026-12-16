@@ -16,18 +16,21 @@ authors.workspace = true
 ssh = ["bigip-device/ssh"]
 
 [dependencies]
-bigip-device = { path = "../bigip-device" }
-bigip-model = { path = "../bigip-model" }
-bigip-orchestrator = { path = "../bigip-orchestrator" }
-bigip-profiler = { path = "../bigip-profiler" }
+bigip-device.workspace = true
+bigip-model.workspace = true
+bigip-orchestrator.workspace = true
+bigip-profiler.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+bigip-secrets.workspace = true
 
 [target.'cfg(unix)'.dependencies]
-bigip-journal = { path = "../bigip-journal" }
+bigip-journal.workspace = true
 
 [dev-dependencies]
-bigip-archive = { path = "../../../bigip-conf-tree-rs/crates/bigip-archive" }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+bigip-archive.workspace = true
+serde.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

@@ -6,10 +6,13 @@
 std::string bigip::invoke(std::string_view request, const char *executable = nullptr);
 ```
 
-Pass a UTF-8 protocol envelope and optionally a path to bigip-control-bridge. The returned
-`std::string` owns the response. Inspect the JSON for operation errors.
-An embedded NUL raises `std::invalid_argument`. A subprocess or response
-failure raises `std::runtime_error`.
+Give the function a UTF-8 JSON request for protocol version 1. The second
+argument is the path of bigip-control-bridge. Without it, the function finds the
+program in `PATH`.
 
-See the [example](index.md) for compiling and linking the POSIX C transport
-and invoking a monitor operation.
+The function returns the JSON reply. If the bridge rejected the operation, the
+reply contains the error. If the request contains a NUL byte, the function
+throws `std::invalid_argument`. If the process fails or its reply is not
+readable, it throws `std::runtime_error`.
+
+The [example](index.md) shows how to compile and link the POSIX C transport.

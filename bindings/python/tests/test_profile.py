@@ -34,8 +34,8 @@ class ProfileTests(unittest.TestCase):
 
     def test_stack_counts_use_native_integers(self):
         captured = profile.Capture(
-            "/Common/__tcl_lsp_probe_fu21_s1_vs_b",
-            "/Common/__tcl_lsp_probe_fu21_s1_branch",
+            "/Common/checkout_vs",
+            "/Common/checkout_branch",
             "HTTP_REQUEST",
             (FIXTURES / "branch-trace.txt").read_text(),
         )

@@ -2,9 +2,9 @@
 
 [Go adaptor](index.md)
 
-Use `bigip.ReadDriver{Kind: bigip.ArchiveDriver}` with `Format` set to
-`scf`, `ucs` or `qkview` and a filesystem `Path`. Supply a
-`Passphrase` pointer for an encrypted UCS when needed.
+Use `bigip.ReadDriver{Kind: bigip.ArchiveDriver}`. Set `Format` to `scf`, `ucs`
+or `qkview`, and `Path` to the path of the file. For an encrypted UCS, set the
+`Passphrase` pointer.
 
 <!-- example: source bindings/go/examples/estate/main.go -->
 
@@ -12,5 +12,6 @@ Use `bigip.ReadDriver{Kind: bigip.ArchiveDriver}` with `Format` set to
 (cd bindings/go/examples && go run ./estate preview ../../../fixtures/estate/checkout-rehearsal.json ../../../fixtures/estate/checkout.scf)
 ```
 
-Archive results are read-only and have no connected writer. An omitted object
-or field may be unknown when snapshot coverage is incomplete.
+An archive is read-only and has no connected writer. If the archive does not
+cover the full configuration, an object or field that is not in it can have the
+state unknown.

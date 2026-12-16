@@ -16,18 +16,22 @@ authors.workspace = true
 ssh = ["dep:russh", "dep:russh-sftp", "dep:tokio"]
 
 [dependencies]
-base64 = "0.23"
-bigip-archive = { path = "../../../bigip-conf-tree-rs/crates/bigip-archive" }
-bigip-conf-tree = { path = "../../../bigip-conf-tree-rs/crates/bigip-conf-tree" }
-bigip-model = { path = "../bigip-model" }
-bigip-profiler = { path = "../bigip-profiler" }
-hex = "0.4"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-sha2 = "0.11"
-thiserror = "2"
+base64.workspace = true
+bigip-archive.workspace = true
+bigip-conf-tree.workspace = true
+bigip-model.workspace = true
+bigip-profiler.workspace = true
+flate2 = "1"
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tar = "0.4"
+thiserror.workspace = true
+x509-parser = "0.18"
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+bigip-secrets.workspace = true
 httpdate = "1"
 russh = { version = "0.66.1", optional = true }
 russh-sftp = { version = "4", optional = true }
@@ -35,11 +39,7 @@ tokio = { version = "1", features = ["rt", "net", "io-util", "time"], optional =
 ureq = "3"
 
 [build-dependencies]
-serde_json = "1"
-
-[dev-dependencies]
-flate2 = "1"
-tar = "0.4"
+serde_json.workspace = true
 
 [[example]]
 name = "tmsh_fixture"

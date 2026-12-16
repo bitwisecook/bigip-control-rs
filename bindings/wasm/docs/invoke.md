@@ -6,10 +6,11 @@
 invoke(request: string): string;
 ```
 
-Call the generated module's default asynchronous initialiser first.
-`invoke` then dispatches one request in memory and returns the JSON response
-envelope. An operation rejection appears in the returned `error` member.
-A failure to encode the response raises a JavaScript error.
+First call the default asynchronous initialiser of the generated module.
+Then `invoke` dispatches one request in memory and returns the JSON response
+envelope. If the library rejects the operation, the envelope has an `error`
+member. If the module cannot encode the response, the call throws a JavaScript
+error.
 
 ```javascript
 import init, { invoke } from "./dist/bigip_control_wasm.js";

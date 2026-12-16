@@ -1,14 +1,14 @@
 /**
  * @mainpage BIG-IP C binding
  *
- * From the parent binding directory, build the POSIX transport with
+ * Build the POSIX transport from the parent binding folder:
  * @code{.sh}
  * cc -std=c11 -c c/bigip.c -o bigip.o
  * doxygen c/Doxyfile
  * @endcode
  *
- * Link bigip.o into your C application. Put bigip-control-bridge on PATH or pass
- * its path explicitly. Release a successful response with bigip_free.
+ * Link bigip.o into your C application. Put bigip-control-bridge on PATH, or give its
+ * path to bigip_invoke(). Free the reply with bigip_free().
  *
  * @code{.c}
  * char *response;
@@ -20,25 +20,28 @@
  * }
  * @endcode
  *
- * Use the application's JSON library to inspect the result or error.
- * For C++17, see the @ref cpp_binding.
- * See @ref c_endpoint_example, @ref c_archive_example and @ref c_tmsh_example for the native typed API.
- * See @ref c_rest_example for HTTP inspection and @ref c_rest_target_example to preview a route.
+ * Use a JSON library to read the result or the error. For C++17, see the
+ * @ref cpp_binding.
+ *
+ * The typed API does not use the bridge program. See @ref c_endpoint_example,
+ * @ref c_archive_example and @ref c_tmsh_example. For iControl REST, see
+ * @ref c_rest_example and @ref c_rest_target_example.
  */
 
 /**
  * @page c_endpoint_example Parse a BIG-IP destination in C
  *
- * Extract the C/C++ SDK and save the program below as endpoint.c.
- * From the SDK directory, compile and run it with
+ * Extract the C/C++ SDK and save the program below as endpoint.c. From the SDK folder,
+ * compile it and run it:
  * @code{.sh}
  * cc -std=c11 -Iinclude endpoint.c lib/libbigip-control.a -lpthread -ldl -lm -o endpoint
  * ./endpoint '/Common/apps/[2001:db8::1%0]:any'
  * @endcode
  *
- * The example uses no management connection. A domain or port of zero is
- * distinct from an omitted domain or port. A malformed endpoint reports the
- * parser's error. See bigip_endpoint_parse() for ownership rules.
+ * The program does not connect to a device. A route domain or port of zero is different
+ * from one that the source does not have. If the endpoint is not valid, the program
+ * prints the message from the parser. See bigip_endpoint_parse() for the ownership
+ * rules.
  *
  * @include endpoint.c
  */
@@ -46,17 +49,17 @@
 /**
  * @page c_archive_example Read a topology snapshot in C
  *
- * Extract the C/C++ SDK and save the complete program below as archive.c.
- * Compile against the static library and pass the supplied SCF sample.
+ * Extract the C/C++ SDK and save the program below as archive.c. Compile it with the
+ * static library, and give it the SCF sample:
  * @code{.sh}
  * cc -std=c11 -Iinclude archive.c lib/libbigip-control.a -lpthread -ldl -lm -o archive
  * ./archive scf /path/to/archive-objects.scf
  * @endcode
  *
- * Use ucs or qkview and the appropriate snapshot file for those formats.
- * The program follows qualified pool, monitor, rule and DNS references.
- * The C ABI returns native strings, integers, lists and object fields.
- * A read result retains its values after the archive closes.
+ * For the other formats, use ucs or qkview and the applicable file. The program follows
+ * the full paths of pools, monitors, iRules and DNS objects. The C interface returns
+ * strings, integers, lists and object fields. A read result keeps its values after you
+ * free the archive.
  *
  * @include archive.c
  */
@@ -64,26 +67,25 @@
 /**
  * @page c_tmsh_example Read managed objects over SSH in C
  *
- * Extract the C/C++ SDK and save the complete program below as tmsh.c.
- * Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS
- * to your connection settings and OpenSSH known-hosts file.
- * Set BIGIP_SSH_PORT to use a custom port.
+ * Extract the C/C++ SDK and save the program below as tmsh.c. Set BIGIP_HOST,
+ * BIGIP_USERNAME and BIGIP_PASSWORD. Set BIGIP_KNOWN_HOSTS to the path of an OpenSSH
+ * known-hosts file. If the SSH port is not 22, set BIGIP_SSH_PORT.
  *
  * @code{.sh}
  * cc -std=c11 -Iinclude tmsh.c lib/libbigip-control.a -lpthread -ldl -lm -o tmsh
  * ./tmsh /Common/checkout
  * @endcode
  *
- * The program uses bigip_session_read_object() to follow a virtual server to
- * its iRules, default pool, named members and TCP monitors. The native
- * endpoint parser exposes the listener address, route domain and port.
- * Release each read result with bigip_archive_read_free(). Use
- * bigip_read_state() to distinguish unknown fields from a confirmed value.
+ * The program uses bigip_session_read_object() to follow a virtual server to its
+ * iRules, default pool, members and TCP monitors. The endpoint parser gives the
+ * address, route domain and port of the listener. Free each read result with
+ * bigip_archive_read_free(). Examine bigip_read_state() before you use a value, because
+ * the fields can be unknown.
  *
- * Set BIGIP_TMSH_TRANSPORT=rest to use bigip_session_open_tmsh_rest() with the
- * same management credentials. Set BIGIP_REST_PORT for a port other than 443.
+ * Set BIGIP_TMSH_TRANSPORT=rest to use bigip_session_open_tmsh_rest() with the same
+ * account. If the HTTPS port is not 443, set BIGIP_REST_PORT.
  * @code{.sh}
- * BIGIP_TMSH_TRANSPORT=rest ./c_tmsh /Common/checkout
+ * BIGIP_TMSH_TRANSPORT=rest ./tmsh /Common/checkout
  * @endcode
  *
  * @include tmsh.c
@@ -92,21 +94,20 @@
 /**
  * @page c_rest_example Inspect iControl REST routes in C
  *
- * Extract the C/C++ SDK and save the complete program below as rest.c.
- * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD to your connection
- * settings. Use BIGIP_REST_PORT for a custom HTTPS port.
+ * Extract the C/C++ SDK and save the program below as rest.c. Set BIGIP_HOST,
+ * BIGIP_USERNAME and BIGIP_PASSWORD. If the HTTPS port is not 443, set BIGIP_REST_PORT.
  *
  * @code{.sh}
  * cc -std=c11 -Iinclude rest.c lib/libbigip-control.a -lpthread -ldl -lm -o rest
  * ./rest /Common/checkout
  * @endcode
  *
- * The example uses GET, HEAD and OPTIONS on the virtual-server collection
- * and on one instance. Pass an unescaped, partition-qualified object name.
- * Each response retains the HTTP status, repeated header entries and bytes.
+ * The program sends GET, HEAD and OPTIONS to the virtual server collection and to one
+ * virtual server. Give it a full path without URL encoding. Each response keeps the
+ * HTTP status, all the headers and the original bytes.
  *
- * See @ref c_inspect_rest_example for a program that accepts any
- * catalogue route and its resource keys as arguments.
+ * See @ref c_inspect_rest_example for a program that accepts any route in the
+ * catalogue.
  *
  * @include rest.c
  */
@@ -114,9 +115,9 @@
 /**
  * @page c_rest_target_example Preview a REST request target in C
  *
- * Extract the C/C++ SDK and save the complete program below as rest_target.c.
- * The program binds the pool and member keys and query values without
- * an appliance connection. Pass an optional qualified pool path.
+ * Extract the C/C++ SDK and save the program below as rest_target.c. The program
+ * encodes the names of a pool and a member, and the query values. It does not connect
+ * to a device. The full path of the pool is an optional argument.
  *
  * @code{.sh}
  * cc -std=c11 -Iinclude rest_target.c lib/libbigip-control.a -lpthread -ldl -lm -o rest-target
@@ -129,10 +130,10 @@
 /**
  * @page c_rule_timing_example Decode a saved timing response in C
  *
- * Extract the C/C++ SDK and save the complete program below as rule_timing.c.
- * Supply the qualified rule path and the original JSON body of its stats
- * response. The example prints the event, executions, minimum cycles and
- * aborts. A missing counter prints as a dash.
+ * Extract the C/C++ SDK and save the program below as rule_timing.c. Give it the full
+ * path of the iRule and the original JSON body of the stats reply. The program prints
+ * the event, the number of runs, the minimum cycles and the aborts. A dash shows a
+ * counter that is not in the reply.
  *
  * @code{.sh}
  * cc -std=c11 -Iinclude rule_timing.c lib/libbigip-control.a -lpthread -ldl -lm -o rule-timing
@@ -145,12 +146,13 @@
 /**
  * @page c_sample_timing_example Sample timing from a connected rule in C
  *
- * Extract the C/C++ SDK and save the complete program below as sample_timing.c.
- * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
- * BIGIP_REST_PORT defaults to 443. Supply the qualified path of a rule with
- * timing enabled. The program prints the verified member, the API warning
- * if present and the event counters. A denied read or device change fails
- * before printing measurements.
+ * Extract the C/C++ SDK and save the program below as sample_timing.c. Set BIGIP_HOST,
+ * BIGIP_USERNAME and BIGIP_PASSWORD. If the HTTPS port is not 443, set BIGIP_REST_PORT.
+ * Give the program the full path of an iRule that has timing enabled.
+ *
+ * The program prints the identity of the device, the warning from the API and the
+ * counters of each event. If the device refuses the read or changes during the read,
+ * the program prints no counters.
  *
  * @code{.sh}
  * cc -std=c11 -Iinclude sample_timing.c lib/libbigip-control.a -lpthread -ldl -lm -o sample-timing
@@ -163,11 +165,12 @@
 /**
  * @page c_sample_connections_example Sample a connection table in C
  *
- * Extract the C/C++ SDK and save the complete program below as sample_connections.c.
- * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
- * BIGIP_REST_PORT defaults to 443. Pass the client-facing listener port.
- * The sample owns the verified appliance identity and counters after the
- * session closes. The two sets of counters are relative to the appliance.
+ * Extract the C/C++ SDK and save the program below as sample_connections.c. Set
+ * BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. If the HTTPS port is not 443, set
+ * BIGIP_REST_PORT. Give the program the port on which the listener accepts clients.
+ *
+ * The sample keeps the identity of the device and the counters after you free the
+ * session. In the two sets of counters, the device is the receiver and the sender.
  *
  * @code{.sh}
  * cc -std=c11 -Iinclude sample_connections.c lib/libbigip-control.a -lpthread -ldl -lm -o sample-connections
@@ -178,30 +181,112 @@
  */
 
 /**
- * @page c_pool_members_example Read a pool's configured members in C
+ * @page c_declared_example Plan a declared application in C
  *
- * Extract the SDK for your platform and save the complete program as
- * `pool_members.c`. Compile it on Linux from the SDK root.
+ * The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
+ * declaration. Extract the C/C++ SDK and save the program below as declared.c. Set
+ * BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Give the program the path of an
+ * application.
+ *
+ * bigip_declared_plan_new() compares two declarations and opens no connection.
+ * bigip_session_check_declared() shows what prevents the plan on a device. Free each result with its own function.
+ *
+ * No driver has a qualified write yet. Thus bigip_apply_declared() has the result
+ * BIGIP_READ_BLOCKED, and sends
+ * nothing.
+ *
+ * bigip_declared_compare() compares a declaration with a saved response.
+ * bigip_declared_rehearse() runs a plan on a device in memory. The last output of a
+ * function that can fail is a @ref bigip_declared_failure with the cause.
  *
  * @code{.sh}
- * cc -std=c11 -I. pool_members.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_pool_members
+ * cc -std=c11 -Iinclude declared.c lib/libbigip-control.a -lpthread -ldl -lm -o declared
+ * ./declared /Common/shop
+ * @endcode
+ *
+ * @include declared.c
+ */
+
+/**
+ * @page c_write_secret_example Write a secret to a device in C
+ *
+ * Extract the C/C++ SDK and save the program below as write_secret.c. Set BIGIP_HOST,
+ * BIGIP_USERNAME and BIGIP_PASSWORD. Set SECRETS_DIRECTORY to a directory with one file for each secret.
+ *
+ * bigip_secret_resolver_new() makes a resolver from a function. bigip_secret_resolver_chain() asks it
+ * only if the environment does not have the secret. bigip_write_secret() gets the value from the
+ * resolver of the writer, sends it, and makes sure that the device encrypted it.
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude write_secret.c lib/libbigip-control.a -lpthread -ldl -lm -o write_secret
+ * ./write_secret "ltm monitor http" /Common/probe password checkout-probe
+ * @endcode
+ *
+ * @include write_secret.c
+ */
+
+/**
+ * @page c_driver_example Write an iControl REST driver in C
+ *
+ * Extract the C/C++ SDK and save the program below as driver.c. Set BIGIP_HOST, BIGIP_USERNAME and
+ * BIGIP_PASSWORD, and set SHOP_CHECKOUT_PROBE to the secret.
+ *
+ * The program sends each request with libcurl. bigip_rest_driver_new() makes a driver from its
+ * function, which gets a request and gives the answer of the device. bigip_session_open_driver() reads
+ * a pool with it, and bigip_writer_open_driver() writes a password to a monitor.
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude driver.c lib/libbigip-control.a -lcurl -lpthread -ldl -lm -o driver
+ * ./driver /Common/backend /Common/probe checkout-probe
+ * @endcode
+ *
+ * @include driver.c
+ */
+
+/**
+ * @page c_secrets_example Supply the secrets of a plan in C
+ *
+ * A plan has a token in place of each secret. Extract the C/C++ SDK and save the program below as
+ * secrets.c. Give the program the path of a map and the path of a manifest.
+ *
+ * bigip_secret_map_parse() reads the map, which says where each secret is and which applications can use
+ * it. bigip_secret_agent_get() calls the resolver for the kind of the source. It returns the value, or
+ * the reason for a refusal. bigip_secret_value_free() overwrites the value.
+ *
+ * Your function must clear each buffer that it uses.
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude secrets.c lib/libbigip-control.a -lpthread -ldl -lm -o secrets
+ * ./secrets agent.toml manifest.json
+ * @endcode
+ *
+ * @include secrets.c
+ */
+
+/**
+ * @page c_pool_members_example Read a pool's configured members in C
+ *
+ * Extract the SDK for your platform and save the program as `pool_members.c`. On Linux,
+ * compile it from the SDK folder:
+ *
+ * @code{.sh}
+ * cc -std=c11 -Iinclude pool_members.c lib/libbigip-control.a -lpthread -ldl -lm -o c_pool_members
  * ./c_pool_members /Tenant/Apps/backend
  * @endcode
  *
- * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
- * bigip_session_pool_members() reads the complete collection and returns an
- * owned result. An endpoint can be NULL when the address is unresolved.
- * Borrowed member fields remain valid until bigip_pool_members_free().
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. bigip_session_pool_members() reads
+ * all the pages of the collection. An endpoint is NULL if the driver cannot resolve the
+ * address. The fields of a member are valid until you call bigip_pool_members_free().
  *
  * @section c_pool_result_members Members and revision
- * bigip_pool_members_at() borrows each named member from the result.
- * bigip_pool_members_revision() borrows its revision.
+ * bigip_pool_members_at() copies one member, and bigip_pool_members_revision() returns
+ * the revision. Their text belongs to the result.
  *
  * @section c_pool_result_policy Monitor policy
- * Pass `--with-monitor` to call bigip_session_pool_configuration().
- * Read the monitor mode and quorum with bigip_pool_monitor_policy() and
- * the qualified monitor paths with bigip_pool_monitor_at(). These paths
- * are borrowed. A pool change during paging leaves the result unknown.
+ * Put `--with-monitor` after the pool to call bigip_session_pool_configuration(). Read
+ * the mode and the minimum number of monitors with bigip_pool_monitor_policy(). Read
+ * the full path of each monitor with bigip_pool_monitor_at(). The paths belong to the
+ * result. If the pool changes while the driver reads the pages, the state is unknown.
  *
  * @include pool_members.c
  */
@@ -209,20 +294,18 @@
 /**
  * @page c_monitor_timing_example Read TCP monitor timing in C
  *
- * Extract the SDK for your platform and save the complete program as
- * `monitor_timing.c`. Compile it on Linux from the SDK root.
+ * Extract the SDK for your platform and save the program as `monitor_timing.c`. On
+ * Linux, compile it from the SDK folder:
  *
  * @code{.sh}
- * cc -std=c11 -I. monitor_timing.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_monitor_timing
+ * cc -std=c11 -Iinclude monitor_timing.c lib/libbigip-control.a -lpthread -ldl -lm -o c_monitor_timing
  * ./c_monitor_timing /Common/tcp-check
  * @endcode
  *
- * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in the environment.
- * bigip_session_monitor_timing() returns an owned observation.
- * Check availability with bigip_monitor_read_state(), and read the revision
- * with bigip_monitor_read_revision(). bigip_monitor_read_timing() copies
- * the configured interval and timeout as uint64_t seconds.
- * bigip_monitor_read_free() releases the result.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Examine the state with
+ * bigip_monitor_read_state(). Read the revision with bigip_monitor_read_revision().
+ * bigip_monitor_read_timing() copies the interval and the timeout, in seconds. Free the
+ * result with bigip_monitor_read_free().
  *
  * @include monitor_timing.c
  */
@@ -230,16 +313,16 @@
 /**
  * @page c_virtual_configuration_example Read a virtual server's configuration
  *
- * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
- * From the extracted Unix SDK, build and run the complete example.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. From the Unix SDK folder, compile
+ * the program and run it:
  * @code{.sh}
- * cc -std=c11 -Iinclude virtual_configuration.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_virtual_configuration
+ * cc -std=c11 -Iinclude virtual_configuration.c lib/libbigip-control.a -lpthread -ldl -lm -o c_virtual_configuration
  * ./c_virtual_configuration /Common/frontend
  * @endcode
  *
- * The result retains a typed listener, optional pool and ordered rule paths
- * from one observation. A missing required field makes the read unavailable.
- * Append --tmsh to read through tmsh over the same HTTPS connection.
+ * The result contains the listener, the optional pool and the iRules in order, with one
+ * revision. If the driver does not establish all the fields, the state is unknown. Put
+ * --tmsh at the end to read through tmsh with the same HTTPS account.
  *
  * @include virtual_configuration.c
  */
@@ -247,22 +330,22 @@
 /**
  * @page c_inspect_rest_example Inspect a catalogue route from the command line
  *
- * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD in your environment.
- * From the extracted Unix SDK, save the example and run it as follows.
+ * Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. From the Unix SDK folder, compile
+ * the program and run it:
  * @code{.sh}
- * cc -std=c11 -Iinclude inspect_rest.c packages/libbigip_control_c.a -lpthread -ldl -lm -o c_inspect_rest
+ * cc -std=c11 -Iinclude inspect_rest.c lib/libbigip-control.a -lpthread -ldl -lm -o c_inspect_rest
  * ./c_inspect_rest GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
  * @endcode
  *
- * Append query arguments as NAME=VALUE pairs after --.
+ * Put query parameters after --, as NAME=VALUE pairs.
  * @include inspect_rest.c
  */
 
 /**
  * @page c_rollout_example Plan a two-site canary in C
  *
- * Extract the C/C++ SDK. Save the program below as rollout.c
- * and supply the checkout-two-site-release.json fixture.
+ * Extract the C/C++ SDK and save the program below as rollout.c. Run it with the
+ * fixture checkout-two-site-release.json:
  * @code{.sh}
  * cc -std=c11 -Iinclude rollout.c lib/libbigip-control.a -lpthread -ldl -lm -o rollout
  * ./rollout /path/to/checkout-two-site-release.json
@@ -276,17 +359,17 @@
 /**
  * @page c_estate_example Rehearse an estate transaction in C
  *
- * Extract the C/C++ SDK. Save the program below as estate.c
- * and supply the checkout-rehearsal.json fixture.
+ * Extract the C/C++ SDK and save the program below as estate.c. Run it with the fixture
+ * checkout-rehearsal.json:
  * @code{.sh}
  * cc -std=c11 -Iinclude estate.c lib/libbigip-control.a -lpthread -ldl -lm -o estate
  * ./estate --preview /path/to/checkout-rehearsal.json
  * ./estate /path/to/checkout-rehearsal.json
  * @endcode
  *
- * To rehearse rollback, copy the fixture and set its reject field to its
- * manifest.publication identity. The fixture refuses DNS publication and
- * the coordinator restores the earlier changes in reverse order.
+ * To see a rollback, copy the fixture and set its reject field to the
+ * manifest.publication identity. The fixture then refuses the DNS publication, and the
+ * coordinator puts back the earlier changes in reverse order.
  * @htmlonly
  * <img src="../bindings/c/examples/estate.svg" alt="C rehearses LTM changes and compensates them when DNS publication is refused.">
  * @endhtmlonly
@@ -296,7 +379,7 @@
 /**
  * @page c_estate_readers_example Preview an estate from open C readers
  *
- * Extract the C/C++ SDK. Save the program below as estate_readers.c and download
+ * Extract the C/C++ SDK and save the program below as estate_readers.c. Download
  * <a href="../fixtures/estate/checkout-rehearsal.json">checkout-rehearsal.json</a>
  * and <a href="../fixtures/estate/checkout.scf">checkout.scf</a>.
  * @code{.sh}
@@ -305,10 +388,9 @@
  * ./estate-readers checkout-manifest.json checkout.scf
  * @endcode
  *
- * The SCF supplies the east authority. The DNS authority has no reader in
- * this example, so the preview blocks publication and lists the missing
- * observations. The same call accepts an open REST or tmsh session for
- * either authority.
+ * The SCF supplies the east authority. The DNS authority has no reader in this example.
+ * Thus the preview blocks the publication and lists the reads that failed. The same
+ * call accepts an open REST or tmsh session for each authority.
  * @htmlonly
  * <img src="../bindings/c/examples/estate-readers.svg" alt="C previews the east configuration from SCF, then blocks DNS publication because no DNS reader was supplied.">
  * @endhtmlonly

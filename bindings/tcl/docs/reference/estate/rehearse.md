@@ -2,20 +2,23 @@
 
 [Tcl estate](index.md) · [Deployment guide](../estate-deployment.md)
 
-![The Wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
+![The wide IP advertises the LTM listener through its DNS pool and server virtual.](../../../../../docs/guides/estate-topology.svg)
 
 ```tcl
 $estate rehearse fixture
 ```
 
-Supply a `manifest` and the fixture's `observed` baselines. Optional
-`reject` and `fail_verification` identify objects where the fixture should
-fail. Set `rollback_after_apply` to restore the baseline after apply.
-Set `block_drain` to leave dependencies protected at the simulated drain barrier.
+Supply a `manifest` and the `observed` baselines of the fixture. These fields
+are optional:
 
-The response contains the transaction `mode`, optional `failure`,
-`pending` objects, a `writes` trace, and the final `observed` states.
-Rehearsal uses an isolated fixture.
+- `reject` names the object whose write the fixture refuses.
+- `fail_verification` names the object whose readback or readiness test fails.
+- `rollback_after_apply` restores the baseline after a successful apply.
+- `block_drain` keeps the dependencies in place at the simulated drain barrier.
+
+The response contains the transaction `mode`, an optional `failure`, the
+`pending` objects, the `writes` and the final `observed` states. A rehearsal
+uses only the isolated fixture.
 
 <!-- example: source bindings/tcl/examples/plan.tcl -->
 

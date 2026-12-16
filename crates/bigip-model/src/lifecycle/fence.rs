@@ -1,21 +1,23 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Revision-scoped identities for cooperative transaction fences.
+//! Fences that let only one writer use an object revision.
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use sha2::{Digest, Sha256};
 
 use super::{CheckedChange, Observation};
 
-/// One fence creation must precede the protected mutation in the same
-/// appliance transaction. Retain the fence while the baseline is reusable.
+/// A small object that only one writer can create on the appliance.
+///
+/// Create it before the protected change, in the same transaction. Keep it
+/// while a writer can use the same observation again.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct CooperativeFence {
     name: String,
 }
 
-/// Where an appliance queued one command of a transaction.
+/// The position that an appliance gave to one command of a transaction.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct QueueReceipt {
     /// The transaction that holds the command.
@@ -32,19 +34,19 @@ impl CooperativeFence {
     pub fn name(&self) -> &str {
         &self.name
     }
+}
 
-    /// Verify that the appliance queued this fence before the protected change.
+impl QueueReceipt {
+    /// Makes sure that the appliance runs this command, a fence, before the
+    /// protected change.
     ///
     /// # Errors
-    /// Returns an error if acknowledgements disagree about the transaction or order.
-    pub fn check_queue_order(
-        fence: impl Into<QueueReceipt>,
-        mutation: impl Into<QueueReceipt>,
-    ) -> Result<(), FenceError> {
-        let (fence, mutation) = (fence.into(), mutation.into());
-        if fence.transaction == mutation.transaction
-            && fence.command_id != mutation.command_id
-            && fence.evaluation_order < mutation.evaluation_order
+    /// Returns an error if the receipts are from different transactions or the
+    /// order is wrong.
+    pub fn check_before(&self, change: &Self) -> Result<(), FenceError> {
+        if self.transaction == change.transaction
+            && self.command_id != change.command_id
+            && self.evaluation_order < change.evaluation_order
         {
             Ok(())
         } else {
@@ -53,29 +55,33 @@ impl CooperativeFence {
     }
 }
 
-/// Why a fence could not be made or trusted.
-#[derive(Debug, thiserror::Error, Eq, PartialEq)]
+/// The reason that a fence is not possible or not safe.
+#[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum FenceError {
-    /// The baseline has no revision.
+    /// The observation has no revision.
     #[error("cooperative fencing needs a verified object revision")]
     UnversionedObservation,
-    /// The object was absent, but the authority gave no revision for that.
+    /// The object is absent, but the authority gave no revision for that fact.
     #[error("creation needs a verified absence epoch")]
     UnversionedAbsence,
-    /// The identity could not be encoded.
+    /// The identity cannot be encoded.
     #[error("cannot encode cooperative fence identity")]
-    Encoding,
-    /// The fence was not queued ahead of the change in the same transaction.
+    Encoding(#[from] serde_json::Error),
+    /// The fence is not before the change in the same transaction.
     #[error("the queue did not place the fence before the mutation in one transaction")]
     UnverifiedOrder,
 }
 
 impl CheckedChange<'_> {
-    /// Derive the same fence for competing writes against the same object and
-    /// authoritative revision, regardless of the owner or intended value.
+    /// Returns the fence for this object and revision.
+    ///
+    /// The owner and the new value do not change the name. Thus two writers
+    /// that start from the same revision try to create the same fence, and only
+    /// one succeeds.
     ///
     /// # Errors
-    /// Returns an error if the baseline lacks a verified revision or epoch.
+    /// Returns an error if the observation has no revision.
     pub fn cooperative_fence(&self) -> Result<CooperativeFence, FenceError> {
         let (state, revision) = match self.expected {
             Observation::Present { revision, .. } => ("present", revision),
@@ -87,8 +93,7 @@ impl CheckedChange<'_> {
             return Err(FenceError::UnversionedObservation);
         }
         let identity =
-            serde_json::to_vec(&("tcl-lsp-cooperative-fence-v1", self.object, state, revision))
-                .map_err(|_| FenceError::Encoding)?;
+            serde_json::to_vec(&("tcl-lsp-cooperative-fence-v1", self.object, state, revision))?;
         let digest = URL_SAFE_NO_PAD.encode(Sha256::digest(identity));
         Ok(CooperativeFence {
             name: format!("tcl_lsp_fence_{digest}"),

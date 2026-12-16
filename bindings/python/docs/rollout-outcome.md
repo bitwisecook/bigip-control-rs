@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-A transition result and any work that still needs reconciliation.
+The result of a transition, with the objects that you must reconcile.
 
 ## Example
 
@@ -26,7 +26,7 @@ for item in result.pending:
 mode: RolloutMode
 ```
 
-Resulting state of the fixture rollout.
+State of the rollout after the transition.
 
 Types [`RolloutMode`](rollout-mode.md).
 
@@ -36,7 +36,7 @@ Types [`RolloutMode`](rollout-mode.md).
 failure: str | None
 ```
 
-Original failure diagnostic, or `None` if one was not reported.
+Diagnostic of the original failure, or `None` if the transition reported no failure.
 
 ## pending
 
@@ -44,6 +44,6 @@ Original failure diagnostic, or `None` if one was not reported.
 pending: list[ManagedObjectId]
 ```
 
-Object identities still requiring reconciliation or compensation.
+Identities of the objects that you must still reconcile or compensate.
 
 Types [`ManagedObjectId`](managed-object-id.md).

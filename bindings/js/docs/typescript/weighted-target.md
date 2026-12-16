@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-Candidate target and its share of traffic in basis points.
+Target and its part of the traffic in basis points.
 
 ```ts
 export interface WeightedTarget {

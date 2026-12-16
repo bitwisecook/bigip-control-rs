@@ -21,7 +21,8 @@ pub struct ConnectionQuery {
     pub listener_port: u16,
 }
 
-/// A connection table bound to the appliance verified around the read.
+/// A connection table, with the appliance that answered before and after the
+/// read.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct ConnectionSample {
     pub device: DeviceIdentity,
@@ -66,32 +67,33 @@ struct ConnectionAddress {
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct LegCounters {
-    /// Relative to the appliance on this leg.
+    /// The bytes that the appliance received on this leg.
     pub bytes_received: Option<Counter>,
     pub bytes_sent: Option<Counter>,
     pub packets_received: Option<Counter>,
     pub packets_sent: Option<Counter>,
 }
 
-/// Shared connection-table interface. Drivers own filter encoding and leg naming.
+/// A source of connection tables. The driver encodes the filter and names the
+/// legs.
 pub trait ConnectionDriver {
+    /// Reads the connections that match the query.
+    ///
     /// # Errors
-    /// Returns a transport, access or invalid response error.
+    /// Returns an error if the transport fails, access is refused, or the
+    /// response is not valid.
     fn connection_table(&self, query: ConnectionQuery) -> Result<ConnectionTable, ReadError>;
 }
 
 impl<T: Transport> ConnectionDriver for Api<T> {
     fn connection_table(&self, query: ConnectionQuery) -> Result<ConnectionTable, ReadError> {
-        let snapshot = self
-            .connections(query.listener_port)
-            .map_err(crate::appliance::Error::from)?;
+        let snapshot = self.connections(query.listener_port)?;
         let connections = snapshot
             .connections
             .into_iter()
             .map(|row| {
                 let required = |endpoint: Option<Endpoint>| {
-                    endpoint
-                        .ok_or_else(|| api::Error::Response("missing client-leg address".into()))
+                    endpoint.ok_or_else(|| api::Error::response("missing client-leg address"))
                 };
                 let client = required(endpoint(
                     row.client_side.client_address.as_deref(),
@@ -113,7 +115,7 @@ impl<T: Transport> ConnectionDriver for Api<T> {
                     .protocol
                     .map(|value| u8::try_from(value.0))
                     .transpose()
-                    .map_err(|_| api::Error::Response("invalid IP protocol number".into()))?;
+                    .map_err(api::Error::response)?;
                 Ok::<_, api::Error>(Connection {
                     client,
                     listener,
@@ -127,8 +129,7 @@ impl<T: Transport> ConnectionDriver for Api<T> {
                     tmm: row.tmm,
                 })
             })
-            .collect::<Result<_, _>>()
-            .map_err(crate::appliance::Error::from)?;
+            .collect::<Result<_, _>>()?;
         Ok(ConnectionTable {
             query,
             connections,
@@ -138,15 +139,15 @@ impl<T: Transport> ConnectionDriver for Api<T> {
 }
 
 impl<T: Transport> Appliance<T> {
-    /// Read connections on the appliance that opened this session.
+    /// Reads connections, and makes sure that the same appliance answers before
+    /// and after.
     ///
     /// # Errors
-    /// Returns a driver error or rejects a changed appliance identity.
+    /// Returns an error if the driver fails or the appliance changed.
     pub fn connection_sample(&self, query: ConnectionQuery) -> Result<ConnectionSample, ReadError> {
         let subject = format!("connection table for port {}", query.listener_port);
-        let device = self.verify_read_device(&subject)?;
-        let table = self.api().connection_table(query)?;
-        self.verify_read_device(&subject)?;
+        let (device, table) =
+            self.on_same_device(&subject, || self.api().connection_table(query))?;
         Ok(ConnectionSample { device, table })
     }
 }
@@ -156,7 +157,7 @@ fn endpoint(address: Option<&str>, port: Option<u16>) -> Result<Option<Endpoint>
         .map(|address| {
             IPAddress::parse(address)
                 .map(|address| Endpoint { address, port })
-                .map_err(|error| api::Error::Response(error.to_string()))
+                .map_err(api::Error::response)
         })
         .transpose()
 }

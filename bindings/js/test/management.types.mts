@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  ArchiveDriver, createClient,
-  type DesiredManifest, type Endpoint, type NativeMonitorPolicy, type ObjectLink, type Pool, type ReleasePlan,
+  ArchiveDriver, ChainSecretResolver, CustomRestDriver, DotEnvSecretResolver, EnvSecretResolver, RestDriver, SecretAgent,
+  SecretError, SecretToken, createClient,
+  type Adaptor, type DesiredManifest, type Endpoint, type NativeMonitorPolicy, type ObjectLink, type Pool,
+  type PoolMember, type ReleasePlan, type SecretLookup, type SecretResolver, type SecretResolverFunction,
+  type SecretState,
 } from "../index.mjs";
+import type { BrowserArchive } from "../browser.mjs";
 
 const client = createClient();
 const parsedEndpoint: Endpoint = client.endpoint("/Common/App/[2001:db8::1%0]:any");
@@ -16,6 +20,66 @@ const adaptor = client.adaptor({ authority: "east", driver: new ArchiveDriver("c
 const virtual = adaptor.virtualServer("/Common/checkout");
 const link: ObjectLink<Pool> | null = virtual.poolLink;
 const address: Endpoint | null | undefined = link?.target.members[0]?.endpoint;
+
+const map = client.secretMap({ sources: { vault: { kind: "vault", allow: [{ application: "a", locations: ["*"] }], port: 8200 } } });
+const agent = new SecretAgent(map, { vault: async ({ settings, location }) => `${settings.address}${location}` });
+export async function write(send: (body: Uint8Array) => Promise<void>): Promise<string | undefined> {
+  try {
+    using value = await agent.get("checkout", new SecretToken("kv/shop/probe", { source: "vault", version: "12" }));
+    await send(value.revealBytes());
+  } catch (error) {
+    if (error instanceof SecretError && error.reason === "not_allowed") return error.message;
+    throw error;
+  }
+  return undefined;
+}
+
+class StoreSecretResolver implements SecretResolver {
+  async resolve({ location, version }: SecretLookup): Promise<Uint8Array | null> {
+    return version === null ? new TextEncoder().encode(location) : null;
+  }
+}
+const found: SecretResolverFunction = ({ settings }) => settings.value;
+const secrets = new ChainSecretResolver(new EnvSecretResolver("SHOP_"), new DotEnvSecretResolver(), new StoreSecretResolver(), found);
+const connection = { host: "bigip", username: "deploy", password: "fixture" };
+const appliance = client.adaptor({ authority: "east", driver: new RestDriver({ ...connection, secrets }) });
+export const state: Promise<SecretState> =
+  appliance.writeSecret("ltm monitor http", "/Common/probe", "password", new SecretToken("checkout-probe"));
+export const driver = new RestDriver({ ...connection, secrets: agent.forApplication("checkout") });
+// @ts-expect-error: the adaptor accepts a token and not a value.
+void (() => appliance.writeSecret("ltm monitor http", "/Common/probe", "password", "value"));
+// @ts-expect-error: a number is not a secret.
+void new ChainSecretResolver(() => 5);
+// @ts-expect-error: a browser cannot write a secret.
+export type BrowserWrite = BrowserArchive["writeSecret"];
+export const tokens: SecretToken[] | undefined = client.estate({} as DesiredManifest, { agents: { east: map } }).secrets().get("east");
+
+// Each read with a driver of the user gives a Promise, and the types of the other drivers do not change.
+const custom = new CustomRestDriver(({ method, target, headers, body }) =>
+  fetch(new URL(target, "https://bigip"), { method, headers: { ...headers, authorization: "fixture" }, body }), { secrets });
+void new CustomRestDriver(() => ({ status: 200, headers: { "set-cookie": ["a=1", "b=2"], age: undefined }, body: "{}" }));
+const own: Adaptor<CustomRestDriver> = client.adaptor({ authority: "east", driver: custom });
+export async function readThroughOwnDriver(): Promise<string[]> {
+  const pool: Pool<CustomRestDriver> | null = await own.virtualServer("/Common/checkout").pool;
+  const monitors = await pool?.monitors ?? [];
+  const { timing } = await own.rule("/Common/redirect").sampleTiming();
+  const { status } = await own.route("/mgmt/tm/sys/version").get();
+  const members: PoolMember<CustomRestDriver>[] = await own.pool("/Common/web").members;
+  const interval: number = await monitors[0].interval;
+  return [`${timing.path} ${status} ${interval}`, ...members.map(({ name }) => name)];
+}
+export const plainAdaptor: Adaptor = appliance;
+export const plainMembers: PoolMember[] = appliance.pool("/Common/web").members;
+// @ts-expect-error: the result is a Promise.
+void (() => own.pool("/Common/web").members.length);
+// @ts-expect-error: an estate needs drivers of the library.
+void (() => client.estate({} as DesiredManifest, { drivers: { east: custom } }));
+// @ts-expect-error: a driver of the user is not a driver of the library.
+export const wrongDriver: RestDriver = custom;
+// @ts-expect-error: a driver of the library is not a driver of the user.
+export const wrongCustom: CustomRestDriver = new RestDriver(connection);
+// @ts-expect-error: an answer has a status.
+void new CustomRestDriver(() => ({ body: "{}" }));
 
 if (address) {
   const numericPort: number | null = address.port;

@@ -7,10 +7,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"strings"
 )
 
-// ArchiveFormat identifies a read-only configuration source.
+// ArchiveFormat is the type of a saved configuration file.
 type ArchiveFormat string
 
 const (
@@ -19,25 +20,37 @@ const (
 	QKView ArchiveFormat = "qkview"
 )
 
-// Archive opens a snapshot through the shared read adaptor.
+// Archive selects a saved configuration file as the source of reads.
 func Archive(path string, format ArchiveFormat) ReadDriver {
 	return ReadDriver{Kind: ArchiveDriver, Path: path, Format: string(format)}
 }
 
-// Adaptor binds one configuration authority to one read driver.
-// Network operations accept a context at the point of use.
+// Adaptor connects an authority to the driver that reads it. It holds no open
+// connection. Only a method that takes a context reads the source.
 type Adaptor struct {
 	client    Client
 	driver    ReadDriver
 	authority string
+	// These are pointers, because a resolver and a transport are not always
+	// comparable, and fmt can show their fields.
+	secrets   *SecretResolver
+	transport *http.RoundTripper
 }
 
-// Adaptor binds typed objects to a driver without opening a connection.
+// Adaptor returns an adaptor for an authority. It does not open a connection.
 func (client Client) Adaptor(authority string, driver ReadDriver) Adaptor {
-	return Adaptor{client: client, authority: authority, driver: driver}
+	adaptor := Adaptor{client: client, authority: authority, driver: driver}
+	if driver.Secrets != nil {
+		adaptor.secrets, adaptor.driver.Secrets = &driver.Secrets, nil
+	}
+	if driver.Transport != nil {
+		adaptor.transport, adaptor.driver.Transport = &driver.Transport, nil
+	}
+	return adaptor
 }
 
-// ProjectionError reports the state of a property a driver could not establish.
+// ProjectionError reports a property that the driver did not establish. State
+// is the state of the observation.
 type ProjectionError struct {
 	ID       ObjectID
 	Property string
@@ -48,30 +61,32 @@ func (err *ProjectionError) Error() string {
 	return fmt.Sprintf("%s: cannot establish %s (%s)", err.ID.Name, err.Property, err.State)
 }
 
-// ManagedObject is an identity bound to a read adaptor.
+// ManagedObject is an object identity together with the adaptor that reads it.
 type ManagedObject struct {
 	adaptor Adaptor
 	id      ObjectID
 }
 
-// ID returns the portable estate identity.
+// ID returns the estate identity.
 func (object ManagedObject) ID() ObjectID { return object.id }
 
-// Path returns the fully qualified path.
+// Path returns the full path, or an empty path for a name that has no folder.
 func (object ManagedObject) Path() ObjectPath { return object.id.Path() }
 
-// Observe reads caller-selected properties and retains the observation state.
+// Observe reads the named properties. Examine the state of the observation
+// before you use its value.
 func (object ManagedObject) Observe(ctx context.Context, fields ...string) (ObserveResult, error) {
-	return object.adaptor.client.Observe(ctx, ObserveInput{Driver: object.adaptor.driver, ID: object.id, Fields: fields})
+	return object.adaptor.client.Observe(ctx, ObserveInput{Driver: object.adaptor.connected(), ID: object.id, Fields: fields})
 }
 
-// Reference binds a kind and a qualified object path.
+// Reference returns an object from its kind and full path.
 func (adaptor Adaptor) Reference(kind ObjectKind, text string) (ManagedObject, error) {
 	id, err := NewObjectID(adaptor.authority, kind, text)
 	return ManagedObject{adaptor: adaptor, id: id}, err
 }
 
-// Resolve binds an estate identity to the matching authority and partition.
+// Resolve returns an object from its estate identity. It rejects an identity
+// from another authority, or one whose partition does not agree with its path.
 func (adaptor Adaptor) Resolve(id ObjectID) (ManagedObject, error) {
 	object, err := adaptor.Reference(id.Kind, id.Name)
 	if err != nil {
@@ -124,28 +139,30 @@ func links[T any](object ManagedObject, paths []string, bind func(string) (T, er
 	return result, nil
 }
 
-// VirtualServer is a virtual server with linked configuration objects.
+// VirtualServer is a virtual server. Its methods follow links to other objects.
 type VirtualServer struct{ ManagedObject }
 
-// VirtualServer binds a virtual server path to the adaptor.
+// VirtualServer returns a virtual server from its full path.
 func (adaptor Adaptor) VirtualServer(path string) (VirtualServer, error) {
 	object, err := adaptor.Reference(VirtualKind, path)
 	return VirtualServer{object}, err
 }
 
-// VirtualReadback holds a virtual server's listener and linked configuration.
+// VirtualReadback is the configuration of a virtual server from one read.
 type VirtualReadback struct {
-	// Revision identifies the observation established by the driver.
+	// Revision identifies the observation.
 	Revision string
-	// Destination is the configured listener endpoint.
+	// Destination is the endpoint on which the virtual server listens.
 	Destination Endpoint
-	// Pool is the default backend, or nil when no pool is configured.
+	// Pool is the default pool, or nil if the virtual server has none.
 	Pool *Pool
-	// Rules are the attached iRules in configured order.
+	// Rules are the attached iRules, in configured order.
 	Rules []Rule
 }
 
-// ReadConfiguration reads the listener, default pool and iRules with one revision.
+// ReadConfiguration reads the listener, the default pool and the iRules with
+// one revision. It returns a ProjectionError if the driver cannot establish all
+// three.
 func (virtual VirtualServer) ReadConfiguration(ctx context.Context) (VirtualReadback, error) {
 	result, err := virtual.Observe(ctx, "destination", "pool", "rule_paths")
 	if err != nil {
@@ -184,7 +201,7 @@ func (virtual VirtualServer) ReadConfiguration(ctx context.Context) (VirtualRead
 	return VirtualReadback{Revision: observation.Revision, Destination: destination, Pool: pool, Rules: rules}, nil
 }
 
-// Destination reads the virtual server's listener endpoint.
+// Destination reads the endpoint on which the virtual server listens.
 func (virtual VirtualServer) Destination(ctx context.Context) (Endpoint, error) {
 	source, err := property[string](ctx, virtual.ManagedObject, "destination")
 	if err != nil {
@@ -193,7 +210,8 @@ func (virtual VirtualServer) Destination(ctx context.Context) (Endpoint, error) 
 	return virtual.adaptor.client.ParseEndpoint(ctx, source)
 }
 
-// Pool returns the default pool, or nil when the driver confirms no pool.
+// Pool returns the default pool, or nil if the driver confirms that there is
+// none.
 func (virtual VirtualServer) Pool(ctx context.Context) (*Pool, error) {
 	path, err := property[*string](ctx, virtual.ManagedObject, "pool")
 	if err != nil {
@@ -213,14 +231,14 @@ func (virtual VirtualServer) poolReference(path *string) (*Pool, error) {
 	return &pool, nil
 }
 
-// ObjectLink records the source property and its resolved target.
+// ObjectLink is a link between two objects and the property that holds it.
 type ObjectLink[T any] struct {
 	Parent   ManagedObject
 	Property string
 	Target   T
 }
 
-// PoolLink follows the default pool and preserves the reference's origin.
+// PoolLink returns the link to the default pool, or nil if there is none.
 func (virtual VirtualServer) PoolLink(ctx context.Context) (*ObjectLink[Pool], error) {
 	pool, err := virtual.Pool(ctx)
 	if err != nil || pool == nil {
@@ -229,7 +247,7 @@ func (virtual VirtualServer) PoolLink(ctx context.Context) (*ObjectLink[Pool], e
 	return &ObjectLink[Pool]{Parent: virtual.ManagedObject, Property: "pool", Target: *pool}, nil
 }
 
-// Rules follows the iRule attachments in configured order.
+// Rules returns the attached iRules, in configured order.
 func (virtual VirtualServer) Rules(ctx context.Context) ([]Rule, error) {
 	paths, err := property[[]string](ctx, virtual.ManagedObject, "rule_paths")
 	if err != nil {
@@ -238,16 +256,17 @@ func (virtual VirtualServer) Rules(ctx context.Context) ([]Rule, error) {
 	return links(virtual.ManagedObject, paths, virtual.adaptor.Rule)
 }
 
-// Pool is an LTM pool bound to its read driver.
+// Pool is an LTM pool.
 type Pool struct{ ManagedObject }
 
-// Pool binds an LTM pool path to the adaptor.
+// Pool returns an LTM pool from its full path.
 func (adaptor Adaptor) Pool(path string) (Pool, error) {
 	object, err := adaptor.Reference(PoolKind, path)
 	return Pool{object}, err
 }
 
-// PoolMember keeps the configured name separate from its optional endpoint.
+// PoolMember is a configured member. Endpoint is nil if the driver cannot
+// resolve the address of the member.
 type PoolMember struct {
 	Name     string
 	Endpoint *Endpoint
@@ -259,19 +278,21 @@ type poolMemberProjection struct {
 	Endpoint *string `json:"endpoint"`
 }
 
-// PoolReadback holds a pool's configured members, monitor policy and observation revision.
+// PoolReadback is the configuration of a pool from one read.
 type PoolReadback struct {
-	// Revision identifies the observation established by the driver.
+	// Revision identifies the observation.
 	Revision string
-	// Members retains configured names and optional resolved endpoints.
+	// Members are the configured members, in the order that the driver returns.
 	Members []PoolMember
-	// MonitorPolicy retains the configured mode, quorum and qualified monitor paths.
+	// MonitorPolicy is the configured monitor policy.
 	MonitorPolicy MonitorPolicy
 }
 
-// ReadConfiguration reads members and monitor policy together. The REST driver
-// rechecks the policy and pool generation around the paged members read.
-// A ProjectionError reports that the driver could not establish both fields.
+// ReadConfiguration reads the members and the monitor policy together. The
+// members come in pages, thus the REST driver reads the policy and the pool
+// generation before the first page and after the last page. If the pool
+// changed, or the driver cannot establish a field, the method returns a
+// ProjectionError.
 func (pool Pool) ReadConfiguration(ctx context.Context) (PoolReadback, error) {
 	result, err := pool.Observe(ctx, "member_endpoints", "monitor_policy")
 	if err != nil {
@@ -297,7 +318,7 @@ func (pool Pool) ReadConfiguration(ctx context.Context) (PoolReadback, error) {
 	return PoolReadback{Revision: observation.Revision, Members: members, MonitorPolicy: *fields.MonitorPolicy}, nil
 }
 
-// Members reads named members even if the snapshot cannot resolve their endpoints.
+// Members returns all the configured members, with or without an endpoint.
 func (pool Pool) Members(ctx context.Context) ([]PoolMember, error) {
 	rows, err := property[[]poolMemberProjection](ctx, pool.ManagedObject, "member_endpoints")
 	if err != nil {
@@ -327,7 +348,9 @@ func (pool Pool) decodeMembers(ctx context.Context, rows []poolMemberProjection)
 	return members, nil
 }
 
-// ConfiguredEndpoints reads endpoint-shaped member names as written in the configuration.
+// ConfiguredEndpoints returns the endpoint that each member name contains. If
+// one name does not contain an endpoint, it returns a ProjectionError. Use
+// Destinations for the resolved endpoints.
 func (pool Pool) ConfiguredEndpoints(ctx context.Context) ([]Endpoint, error) {
 	sources, err := property[[]string](ctx, pool.ManagedObject, "members")
 	if err != nil {
@@ -336,7 +359,7 @@ func (pool Pool) ConfiguredEndpoints(ctx context.Context) ([]Endpoint, error) {
 	return pool.adaptor.client.parseEndpoints(ctx, sources)
 }
 
-// Destinations returns the resolvable endpoints of the pool's members.
+// Destinations returns the endpoints of the members that have one.
 func (pool Pool) Destinations(ctx context.Context) ([]Endpoint, error) {
 	members, err := pool.Members(ctx)
 	if err != nil {
@@ -351,12 +374,12 @@ func (pool Pool) Destinations(ctx context.Context) ([]Endpoint, error) {
 	return endpoints, nil
 }
 
-// MonitorPolicy reads the managed pool monitor expression.
+// MonitorPolicy reads the monitor policy of the pool.
 func (pool Pool) MonitorPolicy(ctx context.Context) (MonitorPolicy, error) {
 	return property[MonitorPolicy](ctx, pool.ManagedObject, "monitor_policy")
 }
 
-// Monitors follows the monitor references in the policy.
+// Monitors returns the monitors that the monitor policy names.
 func (pool Pool) Monitors(ctx context.Context) ([]Monitor, error) {
 	policy, err := pool.MonitorPolicy(ctx)
 	if err != nil {
@@ -365,45 +388,47 @@ func (pool Pool) Monitors(ctx context.Context) ([]Monitor, error) {
 	return links(pool.ManagedObject, policy.Monitors, pool.adaptor.Monitor)
 }
 
-// Rule is a managed iRule.
+// Rule is an iRule.
 type Rule struct{ ManagedObject }
 
-// Rule binds an iRule path to the adaptor.
+// Rule returns an iRule from its full path.
 func (adaptor Adaptor) Rule(path string) (Rule, error) {
 	object, err := adaptor.Reference(RuleKind, path)
 	return Rule{object}, err
 }
 
-// Source reads the iRule source text.
+// Source reads the source code of the iRule.
 func (rule Rule) Source(ctx context.Context) (string, error) {
 	return property[string](ctx, rule.ManagedObject, "source")
 }
 
-// Monitor is a managed TCP monitor.
+// Monitor is an LTM monitor. The REST and tmsh drivers read TCP monitors only.
 type Monitor struct{ ManagedObject }
 
-// Monitor binds a monitor path to the adaptor.
+// Monitor returns a monitor from its full path.
 func (adaptor Adaptor) Monitor(path string) (Monitor, error) {
 	object, err := adaptor.Reference(MonitorKind, path)
 	return Monitor{object}, err
 }
 
-// Type reads the monitor type recorded by the driver.
+// Type reads the type of the monitor from an archive or through tmsh. The REST
+// driver does not give it.
 func (monitor Monitor) Type(ctx context.Context) (string, error) {
 	return property[string](ctx, monitor.ManagedObject, "type")
 }
 
-// MonitorTiming holds configured probe timing and the observation revision.
+// MonitorTiming is the configured timing of a monitor from one read.
 type MonitorTiming struct {
-	// Revision identifies the observation established by the driver.
+	// Revision identifies the observation.
 	Revision string
-	// Interval is the probe interval in seconds.
+	// Interval is the time between probes, in seconds.
 	Interval uint64
-	// Timeout is the failure timeout in seconds.
+	// Timeout is the time without a good reply before the monitor fails, in
+	// seconds.
 	Timeout uint64
 }
 
-// ReadTiming reads the interval and timeout in one observation.
+// ReadTiming reads the interval and the timeout with one revision.
 func (monitor Monitor) ReadTiming(ctx context.Context) (MonitorTiming, error) {
 	result, err := monitor.Observe(ctx, "interval", "timeout")
 	if err != nil {
@@ -425,50 +450,50 @@ func (monitor Monitor) ReadTiming(ctx context.Context) (MonitorTiming, error) {
 	return MonitorTiming{Revision: observation.Revision, Interval: *fields.Interval, Timeout: *fields.Timeout}, nil
 }
 
-// Interval reads the probe interval in seconds.
+// Interval reads the time between probes, in seconds.
 func (monitor Monitor) Interval(ctx context.Context) (uint64, error) {
 	return property[uint64](ctx, monitor.ManagedObject, "interval")
 }
 
-// Timeout reads the failure timeout in seconds.
+// Timeout reads the time before the monitor fails, in seconds.
 func (monitor Monitor) Timeout(ctx context.Context) (uint64, error) {
 	return property[uint64](ctx, monitor.ManagedObject, "timeout")
 }
 
-// DNSPool is the managed view of a BIG-IP DNS pool.
+// DNSPool is a BIG-IP DNS pool.
 type DNSPool struct{ ManagedObject }
 
-// DNSPool binds a BIG-IP DNS pool to the adaptor.
+// DNSPool returns a BIG-IP DNS pool from its full path.
 func (adaptor Adaptor) DNSPool(path string) (DNSPool, error) {
 	object, err := adaptor.Reference(DNSPoolKind, path)
 	return DNSPool{object}, err
 }
 
-// RecordType reads the pool's configured DNS record type.
+// RecordType reads the DNS record type of the pool.
 func (pool DNSPool) RecordType(ctx context.Context) (string, error) {
 	return property[string](ctx, pool.ManagedObject, "record_type")
 }
 
-// MemberNames reads the server-qualified names of its DNS members.
+// MemberNames reads the names of the members. Each name includes its server.
 func (pool DNSPool) MemberNames(ctx context.Context) ([]string, error) {
 	return property[[]string](ctx, pool.ManagedObject, "members")
 }
 
-// WideIP is a BIG-IP DNS Wide IP with linked DNS pools.
+// WideIP is a BIG-IP DNS wide IP.
 type WideIP struct{ ManagedObject }
 
-// WideIP binds a Wide IP path to the adaptor.
+// WideIP returns a wide IP from its full path.
 func (adaptor Adaptor) WideIP(path string) (WideIP, error) {
 	object, err := adaptor.Reference(WideIPKind, path)
 	return WideIP{object}, err
 }
 
-// RecordType reads the Wide IP's configured DNS record type.
+// RecordType reads the DNS record type of the wide IP.
 func (wideIP WideIP) RecordType(ctx context.Context) (string, error) {
 	return property[string](ctx, wideIP.ManagedObject, "record_type")
 }
 
-// Pools follows the Wide IP's DNS pool references.
+// Pools returns the DNS pools of the wide IP.
 func (wideIP WideIP) Pools(ctx context.Context) ([]DNSPool, error) {
 	paths, err := property[[]string](ctx, wideIP.ManagedObject, "pools")
 	if err != nil {

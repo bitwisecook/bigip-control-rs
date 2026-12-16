@@ -2,9 +2,7 @@
 
 [Ruby manual](index.md#api-reference)
 
-Calls the installed `bigip-control-bridge` executable.
-
-
+Runs operations in the `bigip-control-bridge` executable.
 
 ## new
 
@@ -14,7 +12,8 @@ Calls the installed `bigip-control-bridge` executable.
 
 `client.invoke(operation, input)`
 
-Returns the operation result with string keys.
+Returns the result of the operation. Its hashes have string keys. If the bridge rejects
+the operation, the call raises [BindingError](binding-error.md). If the subprocess fails,
+the call raises `IOError`.
 
-
-See the [request example](index.md). A rejected operation raises [BindingError](binding-error.md).
+The [manual](index.md) has a request example.

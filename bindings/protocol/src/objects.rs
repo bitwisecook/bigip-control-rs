@@ -3,12 +3,13 @@
 
 //! Views and drafts for the language wrappers.
 //!
-//! A wrapper in the same process keeps a [`View`] and an [`ObjectDraft`]. One in
-//! another process gets the whole view as a [`ViewMessage`] and sends it back with
-//! its edits. Both use the same code, so every language gets the same answers.
+//! A wrapper in the same process keeps a [`View`] and an [`ObjectDraft`]. A
+//! wrapper in a different process gets the full view as a [`ViewMessage`], and
+//! sends it back with its edits. The two use the same code, so every language
+//! gets the same answers.
 //!
-//! Positions in these messages mean nothing without the view they came with. A
-//! wrapper never shows them to its user.
+//! A position in these messages is valid only with the view that it came with.
+//! A wrapper never shows a position to its user.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -16,7 +17,7 @@ use std::{
 };
 
 use bigip_control::{
-    ltm,
+    Report, ltm,
     object::{
         Address, BuildError, Coverage, Draft, Endpoint, Form, Handle, Kind, ObjectRef, Reason,
         Refusal, Schema, User, Value, Via, View,
@@ -27,7 +28,7 @@ use bigip_control::{
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use super::{Failure, invalid};
+use super::{Code, Failure, refused_input};
 
 /// A value as JSON: text, a number, true or false, or an address.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -83,7 +84,7 @@ impl From<Plain> for Value {
     }
 }
 
-/// A link, to a position or to a name that was not found.
+/// A link to a position, or to a name that has no object.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct LinkRecord {
     field: Box<str>,
@@ -95,17 +96,17 @@ struct LinkRecord {
     kinds: Vec<Box<str>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     reason: Option<Box<str>>,
-    /// The name was found in code, or in a field that is not described.
+    /// True if the name comes from code or from a field that is not in the
+    /// schema.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     in_text: bool,
 }
 
-/// One object of a view or a draft.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 struct Record {
     kind: Box<str>,
     name: Option<Box<str>>,
-    /// The object that the name is built from, and the port.
+    /// The object that gives the start of this name, and the port.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     named_after: Option<(usize, Box<str>)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -116,10 +117,11 @@ struct Record {
     links: Vec<LinkRecord>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     repeated: bool,
-    /// Where a pool member receives traffic. It is worked out, not stored.
+    /// The address and port of a pool member. This is calculated, so a wrapper
+    /// cannot change it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     destination: Option<Plain>,
-    /// Whether everything that could use it was read.
+    /// True if the view contains everything that can use the object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     users_known: bool,
 }
@@ -193,20 +195,20 @@ impl From<Record> for Node {
     }
 }
 
-/// A whole view. It can be sent to another process and back.
+/// A full view, in a form that can go to a different process and back.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ViewMessage {
     authority: String,
-    /// The kinds read in full, or nothing if the whole configuration was.
+    /// The kinds that were read in full. `None` means the full configuration.
     coverage: Option<Vec<Box<str>>>,
-    /// The described kinds of which an object that is not here does not exist.
+    /// The kinds for which a name that is not here does not exist.
     #[serde(default)]
     proved: Vec<Box<str>>,
     objects: Vec<Record>,
 }
 
 impl ViewMessage {
-    /// Describe a view.
+    /// Returns the message for a view.
     #[must_use]
     pub fn new(view: &View) -> Self {
         let schema = view.schema();
@@ -230,10 +232,10 @@ impl ViewMessage {
         }
     }
 
-    /// Make the view again.
+    /// Returns the view for a message.
     ///
     /// # Errors
-    /// Refuses a message whose positions do not fit together.
+    /// Returns an error if the positions in the message do not agree.
     pub fn view(self, schema: &Schema) -> Result<View, BuildError> {
         let coverage = match self.coverage {
             None => Coverage::Everything,
@@ -244,12 +246,12 @@ impl ViewMessage {
     }
 }
 
-/// One change to a draft. Objects are positions. One that the draft adds takes
-/// the next position.
+/// One change to a draft. Each object is a position, and a new object takes the
+/// next position.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "edit", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Edit {
-    /// Change an object's name.
+    /// Rename one object.
     Rename { object: usize, name: String },
     /// Rename everything in a folder.
     MoveFolder { from: String, to: String },
@@ -257,20 +259,21 @@ pub enum Edit {
     Delete { object: usize },
     /// Add an object.
     Add { kind: String, name: String },
-    /// Add a part that is named after another object, such as a pool member.
+    /// Add a part that takes its name from another object, for example a pool
+    /// member.
     AddPart {
         owner: usize,
         kind: String,
         named_after: usize,
         port: u16,
     },
-    /// Set a field. Text is read as the field's own type.
+    /// Set a field. The type of the field decides how its text is read.
     Set {
         object: usize,
         field: String,
         value: JsonValue,
     },
-    /// Set what a field links to.
+    /// Replace the targets of a field.
     Link {
         object: usize,
         field: String,
@@ -278,29 +281,30 @@ pub enum Edit {
     },
     /// Clear a field.
     Clear { object: usize, field: String },
-    /// Record that a person has checked the names in an object's code.
+    /// Record that a person examined the names in the text of an object.
     Reviewed { object: usize },
 }
 
-/// Any value that a field can have.
+/// A value of a field.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(transparent)]
 pub struct JsonValue(Plain);
 
-/// What the administrator allows when a draft is turned into steps.
+/// The limits that the administrator sets for a plan.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Allowed {
-    /// Kinds that can be renamed in place.
+    /// The kinds that can be renamed in place.
     #[serde(default, rename = "move")]
     pub move_kinds: Vec<String>,
-    /// What to add to a name to make a temporary one. Without it, names that
-    /// form a loop are refused.
+    /// The text to add to a name to make a temporary one. Without it, the plan
+    /// refuses names that form a loop.
     #[serde(default)]
     pub temporary: Option<String>,
 }
 
-/// A draft, and the objects added to it.
+/// A draft, and the objects that it adds.
+#[derive(Debug)]
 pub struct ObjectDraft {
     draft: Draft,
     before: Vec<Record>,
@@ -308,7 +312,7 @@ pub struct ObjectDraft {
 }
 
 impl ObjectDraft {
-    /// Start changing a view.
+    /// Returns a draft with no changes.
     #[must_use]
     pub fn new(view: &View) -> Self {
         let record = |id| Record::new(view, view, id, view.node(id).expect("it is in this view"));
@@ -325,13 +329,14 @@ impl ObjectDraft {
         }
         let added = position - self.before.len();
         let handle = self.added.get(added).cloned();
-        handle.ok_or_else(|| invalid(format!("there is no object {position}")))
+        handle.ok_or_else(|| Failure::invalid(format!("there is no object {position}")))
     }
 
-    /// Make one change.
+    /// Makes one change.
     ///
     /// # Errors
-    /// Says why the change was not accepted. The draft is then as it was.
+    /// Returns the reason if the draft refuses the change. The draft then stays
+    /// the same.
     pub fn apply(&mut self, edit: Edit) -> Result<(), Failure> {
         let result = match edit {
             Edit::Rename { object, name } => self.draft.rename(self.handle(object)?, &name),
@@ -386,7 +391,8 @@ impl ObjectDraft {
         result.map_err(refused)
     }
 
-    /// What the draft would leave, and every reason why that is not valid.
+    /// Returns the changed and removed objects, and every reason that the
+    /// result is not valid.
     #[must_use]
     pub fn state(&self) -> serde_json::Value {
         let view = self.draft.view();
@@ -410,7 +416,8 @@ impl ObjectDraft {
         })
     }
 
-    /// The steps that make the changes in a safe order, or why there are none.
+    /// Returns the steps in a safe order, or the reason that there is no safe
+    /// order.
     #[must_use]
     pub fn plan(&self, allowed: &Allowed) -> serde_json::Value {
         let kinds: Vec<_> = allowed.move_kinds.iter().map(|k| Kind::new(k)).collect();
@@ -449,35 +456,34 @@ impl ObjectDraft {
     }
 }
 
-fn refused(error: impl std::fmt::Display) -> Failure {
-    Failure {
-        code: "edit_refused",
-        message: error.to_string(),
-    }
+fn refused(error: impl std::error::Error) -> Failure {
+    Failure::new(Code::EditRefused, Report::new(&error).to_string())
 }
 
-/// What another process sends: the view it was given, and its changes.
+/// A wrapper in a different process has no [`ObjectDraft`], so it sends the
+/// view and all its edits each time.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct DraftInput {
     view: ViewMessage,
     edits: Vec<Edit>,
-    /// Also work out the steps.
+    /// If this is present, the reply also contains the steps.
     plan: Option<Allowed>,
 }
 
-/// Load a view for a wrapper that keeps it in this process.
+/// Loads a view for a wrapper that keeps it in this process.
 ///
 /// # Errors
-/// Refuses the same requests as the `object_view` operation.
+/// Returns the same errors as the `object_view` operation.
 #[cfg(not(target_family = "wasm"))]
-pub fn load(input: serde_json::Value) -> Result<View, Failure> {
-    super::native::object_view(input)
+pub fn load(mut input: serde_json::Value) -> Result<View, Failure> {
+    let driver = super::source::take_driver(&mut input)?;
+    super::native::object_view(input, driver)
 }
 
 pub(super) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failure> {
-    let input: DraftInput = serde_json::from_value(input).map_err(invalid)?;
-    let view = input.view.view(&ltm::schema()).map_err(invalid)?;
+    let input: DraftInput = serde_json::from_value(input)?;
+    let view = input.view.view(&ltm::schema()).map_err(refused_input)?;
     let mut draft = ObjectDraft::new(&view);
     for edit in input.edits {
         draft.apply(edit)?;

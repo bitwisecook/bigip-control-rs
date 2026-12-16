@@ -4,7 +4,7 @@
 
 [API and driver coverage](../coverage.md)
 
-Build the offline API with the Rust Wasm target and matching wasm-bindgen CLI.
+Build the offline API with the Rust Wasm target and the matching wasm-bindgen CLI.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -13,116 +13,162 @@ cargo build --manifest-path bindings/wasm/Cargo.toml --target wasm32-unknown-unk
 wasm-bindgen --target web --out-dir dist /tmp/bigip-wasm-build/wasm32-unknown-unknown/release/bigip_control_wasm.wasm
 ```
 
-Set `CC_wasm32_unknown_unknown` to the pinned wasi-sdk clang if required.
-When using the package produced by `make bundle`, initialise the generated
-module and pass its invoke export to the browser client. Install the Wasm
-package tarball from the bundle with `npm install /path/to/wasm-package.tgz`,
-then use this module as your browser bundler's entry point.
+If the build must have the pinned wasi-sdk clang, set `CC_wasm32_unknown_unknown`
+to its path.
+
+`make bundle` produces a Wasm package. Install the package file from the bundle
+with `npm install /path/to/wasm-package.tgz`. Initialise the generated module
+and pass its `invoke` export to the browser client. Use this module as the entry
+point of your browser bundler.
 
 <!-- example: source bindings/wasm/examples/endpoint.mjs -->
 
-The browser client exposes in-memory endpoint parsing, monitor policies,
-estate fixtures, rollout plans and profiling. It requires no appliance
-credentials.
+The browser client parses endpoints and monitor policies, runs estate fixtures,
+plans rollouts and decodes profiling data. It uses only data in memory, so it
+does not use device credentials.
 
 The module uses the [shared operation table](../README.md#requests-and-responses).
-It runs on in-memory data. Build API documentation with
+To build the API documentation, run
 `cargo doc --manifest-path bindings/wasm/Cargo.toml --target wasm32-unknown-unknown --no-deps`.
 
 ## Driver availability
 
-Read `client.driverCapabilities` after initialising the browser module.
-The archive driver accepts saved configuration bytes in read-only mode.
-Direct iControl REST requests and remote tmsh commands require a native
-host. Connected iRule timing and connection-table sampling also require
-a native host. The browser decodes saved rule timing responses and runs
-estate operations on caller-supplied fixtures.
+Initialise the browser module. Then read `client.driverCapabilities`.
 
-Use the following module as an entry point in your browser bundler.
-It renders the driver availability on the page.
+The archive driver reads the bytes of a saved configuration. These functions
+are possible only from a native host:
+
+- direct iControl REST requests
+- remote tmsh commands
+- samples of iRule timing and of the connection table from a device
+- reads, checks and changes of a declared application
+- the resolvers that get the value of a secret, and the write of a secret
+
+The browser can decode saved rule timing responses. It can run estate operations
+on fixtures that you supply.
+
+Use this module as the entry point of your browser bundler. It shows the driver
+availability on the page.
 
 <!-- example: source bindings/wasm/examples/drivers.mjs -->
 
 ## Preview a REST request target
 
-Use `client.restRequestTarget` with a v21 template, unescaped path keys
-and optional query values. The package embeds a compact list of templates.
-Use this module as your browser bundler's entry point to display the
-encoded request target without opening a connection.
+Call `client.restRequestTarget` with a v21 template, path keys and optional
+query values. Do not escape the keys. The package contains a compact list of
+templates.
+
+Use this module as the entry point of your browser bundler. It shows the encoded
+request target and does not open a connection.
 
 <!-- example: source bindings/wasm/examples/rest-target.mjs -->
 
+## Plan a declared application
+
+The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
+declaration. `client.planDeclared` compares two declarations and shows each
+change. It opens no connection.
+
+Use this module as the entry point of your browser bundler. It shows the plan on
+the page.
+
+`client.compareDeclared` compares a declaration with a saved response. The `detail` of
+an error has the `reason`. This package cannot connect to a device or rehearse a plan.
+
+<!-- example: source bindings/wasm/examples/declared.mjs -->
+
+[Rules and limits](../protocol/docs/declared.md)
+
+## Find the source of each secret
+
+A plan has a token in place of each secret. `secrets` lists the tokens for each
+authority, and a secret map gives the source and the location of each one. The map
+contains no secret. This module cannot get or write a value, because a page is not a
+safe place for one. Only the driver of a native language does that.
+
+Use this module as the entry point of your browser bundler. Call
+`explainSecrets` with a manifest and the TOML text of the map for each authority.
+
+<!-- example: source bindings/wasm/examples/secrets.mjs -->
+
+[Rules and limits](../protocol/docs/secrets.md)
+
 ## Decode a saved timing response
 
-Use this module as your browser bundler's entry point. Select the
-[sample rule stats JSON](../../fixtures/profiler/rule-timing.json) or supply a saved stats
-body for the rule path in the script. `parseRuleTiming` takes the original
-text and returns event counters as `bigint` values, with `null` for missing
-counters. The file is decoded in the browser.
+Use this module as the entry point of your browser bundler. Select the
+[sample rule stats JSON](../../fixtures/profiler/rule-timing.json), or supply a
+saved stats body for the rule path in the script.
+
+`parseRuleTiming` reads the original text, because `JSON.parse` loses digits of
+large counters. Event counters are `bigint` values. A counter that is not in the
+response is `null`. The browser decodes the file locally.
 
 <!-- example: source bindings/wasm/examples/timing.mjs -->
 
 ## Read a topology snapshot
 
-This example accepts a browser `File` containing an SCF, UCS or QKView and
-the explicit format string `scf`, `ucs` or `qkview`. UCS bytes must
-already be decrypted. The reader indexes the snapshot once, then exposes
-the same linked virtual servers, pools, monitors, iRules, DNS pools and
-Wide IPs as the other bindings. The example copies the result values and
-releases the WebAssembly reader before returning them. In the snapshot, an
-explicit `members { }` block gives an empty list. An omitted or ambiguous
-member block leaves membership unknown, even when the pool itself exists.
+This example reads a browser `File` that contains an SCF, UCS or QKView. You
+must give the format as `scf`, `ucs` or `qkview`. Decrypt the bytes of a UCS
+before you pass them.
+
+The reader indexes the snapshot one time. Then it gives the same linked virtual
+servers, pools, monitors, iRules, DNS pools and wide IPs as the other bindings.
+The example copies the result values. Then it frees the WebAssembly reader.
+
+In the snapshot, an explicit `members { }` block gives an empty list. If the
+block is absent or ambiguous, the membership is unknown, although the pool
+exists.
 
 ### Virtual server configuration
 
-The archive example calls `VirtualServer.readConfiguration()` to read the
-listener, optional default pool and ordered iRule links at one revision.
-It reads the pool configuration separately and reports its own revision.
-An incomplete virtual projection raises a projection error.
+The archive example calls `VirtualServer.readConfiguration()`. It reads the
+listener, the optional default pool and the ordered iRule links at one revision.
+The pool configuration is a different read with its own revision. If the virtual
+server projection is incomplete, the read throws a `ProjectionError`.
 
 ### Members and revision
 
-The pool's `readConfiguration()` returns `members`, `monitorPolicy` and the
-snapshot `revision` together. A member always retains its configured name.
-The endpoint is `null` if the archive leaves its address unresolved.
+The `readConfiguration()` method of the pool returns `members`, `monitorPolicy`
+and the snapshot `revision` together. A member always keeps its configured name.
+If the archive does not give its address, the endpoint is `null`.
 
 ### Monitor policy
 
-`monitorPolicy` exposes the configured mode, quorum and qualified monitor
-paths. If the archive cannot establish membership or policy,
+`monitorPolicy` has the configured mode, the quorum and the qualified monitor
+paths. If the archive cannot establish the members or the policy,
 `readConfiguration()` throws a `ProjectionError`.
 
 ### Monitor timing
 
-For each monitor referenced by the pool, `readTiming()` returns the
-configured interval and timeout in seconds and the snapshot revision.
-The read raises `ProjectionError` when a field is unavailable or outside
-JavaScript's exact integer range.
+For each monitor of the pool, `readTiming()` returns the configured interval and
+timeout in seconds, and the snapshot revision. If a field is not available, or
+is larger than the exact integer range of JavaScript, the read throws a
+`ProjectionError`.
 
 <!-- example: source bindings/wasm/examples/archive.mjs -->
 
-Save the module as `archive.mjs` and use this page as the bundler's entry point.
-The shipped `archive-objects.scf` example uses `/Tenant/App/checkout`.
+Save the module as `archive.mjs`. Use this page as the entry point of the
+bundler. The `archive-objects.scf` example has `/Tenant/App/checkout`.
 
 <!-- example: source bindings/wasm/examples/archive.html -->
 
 ## Preview and rehearse an estate or plan a canary
 
 Install the WebAssembly package from the bundle with
-`npm install /path/to/wasm-package.tgz`. Save these files as
-`estate.mjs` and `index.html`. Run `npx vite` from that directory
-and open the local address it prints.
+`npm install /path/to/wasm-package.tgz`. Save the two files below as
+`estate.mjs` and `index.html`. Run `npx vite` from that directory and open the
+local address that it prints.
 
 Select the [checkout estate fixture](../../fixtures/estate/checkout-rehearsal.json)
 to preview, deploy or rehearse a publication failure. The browser returns
-typed object paths and receipts. A refused DNS publication restores the
-earlier LTM changes in reverse order.
+typed object paths and receipts. If the fixture refuses the DNS publication, the
+transaction restores the earlier LTM changes in reverse order.
 
 ![The browser fixture rolls back the LTM changes when DNS publication is refused.](examples/estate.svg)
 
 Select the [two-site release document](../../fixtures/estate/checkout-two-site-release.json)
-and choose **Plan a canary release**. The first stage sends 500 basis
-points of east traffic to green. The next stage promotes both sites.
+and then **Plan a canary release**. The first stage sends 500 basis points of
+east traffic to green. The next stage promotes the two sites.
 
 ![The browser plans an east canary followed by promotion at both sites.](examples/canary.svg)
 

@@ -1,15 +1,15 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-/** Managed object kinds available to the estate planner. */
+/** Managed object kinds that the estate planner knows. */
 export type ObjectKind =
   | "monitor" | "pool" | "rule" | "virtual" | "profile"
   | "firewall_policy" | "waf_policy" | "dns_server_virtual" | "dns_pool" | "wide_ip";
 
-/** Configuration fields whose schema depends on the object kind. */
+/** JSON value for fields that have a different schema for each object kind. */
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
 
-/** Managed identity independent of the native REST or tmsh spelling. */
+/** Managed identity. It is the same for REST and tmsh, which spell paths differently. */
 export interface ObjectId {
   authority: string;
   partition: string;
@@ -17,20 +17,20 @@ export interface ObjectId {
   name: string;
 }
 
-/** Managed monitor expression. Branch on mode before reading quorum or monitor paths. */
+/** Monitor policy. Test `mode` first, because only some modes have `minimum` and `monitors`. */
 export type MonitorPolicy =
   | { mode: "inherit" | "disabled" }
   | { mode: "all_of"; monitors: string[] }
   | { mode: "at_least"; minimum: number; monitors: string[] };
 
-/** Configuration plane and members governed by the selected writer. */
+/** Authority with its kind, its writer and the members that the writer controls. */
 export interface Authority {
   kind: "ltm" | "dns" | "waf" | "firewall";
   writer: string;
   members: string[];
 }
 
-/** Desired object and its prerequisites. */
+/** Desired object and the objects that it depends on. A borrowed object belongs to another owner. */
 export interface EstateObject {
   id: ObjectId;
   desired: JsonValue;
@@ -38,46 +38,46 @@ export interface EstateObject {
   borrowed?: boolean;
 }
 
-/** One site's listener and the DNS member publishing it. */
-export interface Site {
+/** Listener of one site and the DNS member that publishes it. */
+export interface ServingPath {
   name: string;
   listener: ObjectId;
   dns_member: ObjectId;
 }
 
-/** Application topology and desired estate objects. */
+/** Application topology and the desired objects of the estate. */
 export interface Manifest {
   application: string;
   revision: string;
   authorities: Record<string, Authority>;
-  sites: Site[];
+  sites: ServingPath[];
   publication: ObjectId;
   objects: EstateObject[];
 }
 
-/** Qualified observation supplied to the offline planner. */
+/** State of one object. `revision` identifies the observed version. */
 export type Observation =
   | { state: "unknown" | "absent" }
   | { state: "versioned_absent"; revision: string }
   | { state: "present"; revision: string; value: JsonValue; restorable: boolean; owner?: string | null };
 
-/** Manifest and optional externally gathered observations. */
+/** Manifest and optional observations. A missing observation blocks the change of that object. */
 export interface EstateInput {
   manifest: Manifest;
   observed?: Array<{ id: ObjectId; observation: Observation }>;
 }
 
-/** Listener and targets for the blue and green revisions. */
+/** Listener with its blue and green targets. */
 export interface Ingress {
   listener: ObjectId;
   blue: ObjectId;
   green: ObjectId;
 }
 
-/** Immediate blue/green promotion or staged green weights in basis points. */
+/** Blue/green promotion in one stage, or canary stages. A stage maps each ingress to its green weight in basis points. */
 export type Rollout = { strategy: "blue_green" } | { strategy: "canary"; stages: Array<Record<string, number>> };
 
-/** Release topology and its desired traffic rollout. */
+/** Application topology, its two revisions and the rollout between them. */
 export interface Release {
   topology: Manifest;
   blue_revision: string;
@@ -86,27 +86,27 @@ export interface Release {
   rollout: Rollout;
 }
 
-/** One planned estate change and the identities that must be ready first. */
+/** One planned change and the objects that must be ready first. */
 export interface PlanStep {
   id: ObjectId;
   requires: ObjectId[];
   activation: boolean;
 }
 
-/** A plan step compared against the observed estate. The reason explains a blocked action. */
+/** Plan step after comparison with the observations. `reason` explains a blocked action. */
 export type PreviewStep = PlanStep & {
   action: "create" | "update" | "already_satisfied" | "blocked";
   reason: string | null;
 };
 
-/** Candidate target and its share of traffic in basis points. */
+/** Target and its part of the traffic in basis points. */
 export interface WeightedTarget {
   target: ObjectId;
   /** 10,000 basis points equals 100 percent. */
   basis_points: number;
 }
 
-/** Ordered canary or blue/green stages for a validated release manifest. */
+/** Ordered stages of a canary or blue/green release. */
 export interface ApplicationPlan {
   application: string;
   blue_revision: string;
@@ -120,7 +120,7 @@ export interface ApplicationPlan {
   }>;
 }
 
-/** Scope and captured profiler text for one offline replay. */
+/** Captured profiler records, and the virtual server, iRule and event to select from them. */
 export interface ReplayInput {
   virtual_path: string;
   rule: string;
@@ -130,10 +130,10 @@ export interface ReplayInput {
   newest_first?: boolean;
 }
 
-/** Unsigned counter encoded as decimal text. Pass it to BigInt for arithmetic. */
+/** Unsigned counter as decimal text, because a JSON number can lose digits. Use `BigInt` for arithmetic. */
 export type Counter = `${bigint}`;
 
-/** One frame matched in the captured profiler stream. */
+/** One frame from the captured profiler records. The last line and time of an incomplete frame are null. */
 export interface Occurrence {
   frame: "event" | "rule" | "rule_vm" | "command" | "command_vm";
   subject: string;
@@ -146,7 +146,7 @@ export interface Occurrence {
   tmm: string;
 }
 
-/** Frame order, observed opcodes, per-stack counts and capture diagnostics. */
+/** Ordered frames, opcodes, counts for each stack, and faults in the capture. */
 export interface Replay {
   frames: Occurrence[];
   instructions: Array<{ opcode: string; parent: number; line: number }>;
@@ -158,7 +158,7 @@ export interface Replay {
   capture_notices: number[];
 }
 
-/** Captured Tcl bytecode and the source mapping used by disassembly. */
+/** Captured Tcl bytecode with the command map that links it to its source. */
 export interface BytecodeRecord {
   code_hex: string;
   source_hex: string;
@@ -168,7 +168,7 @@ export interface BytecodeRecord {
   command_map_offsets: [number, number, number, number];
 }
 
-/** Source span associated with an instruction. */
+/** Source range of an instruction. */
 export interface SourceRange {
   start_byte: number;
   end_byte: number;
@@ -176,7 +176,7 @@ export interface SourceRange {
   end_line: number;
 }
 
-/** Decoded opcode, operands and optional source and branch targets. */
+/** Decoded instruction. The branch targets, source range and execution count can be null. */
 export interface Instruction {
   pc: number;
   opcode: number;
@@ -190,7 +190,7 @@ export interface Instruction {
   executions: Counter | null;
 }
 
-/** Instruction output and basic-block graph for a captured event handler. */
+/** Instructions and control-flow graph of a captured event handler. */
 export interface Disassembly {
   build: string;
   handler_source: string;
@@ -203,23 +203,25 @@ export interface Disassembly {
   };
 }
 
-/** Settings for launching the local bigip-control-bridge process. */
+/** Settings for the local bigip-control-bridge process. */
 export interface Options {
   /** Absolute executable path or program on PATH. Defaults to `bigip-control-bridge`. */
   executable?: string;
-  /** Milliseconds allowed for the subprocess. Defaults to 30,000. */
+  /** Milliseconds allowed for the process. By default there is no limit. */
   timeout?: number;
 }
 
-/** An operation rejected by the versioned protocol. Transport failures use ordinary errors. */
+/** The library rejected an operation. A process or JSON failure is an ordinary Error. */
 export class BindingError extends Error {
   /** Machine-readable rejection code. Inspect the inherited message for context. */
   readonly code: string;
-  constructor(code: string, message: string);
+  /** Fields of the error, or null. Only the operations on declared applications give them. */
+  readonly detail: DeclaredFailure | null;
+  constructor(code: string, message: string, detail?: DeclaredFailure | null, options?: { cause?: unknown });
 }
 
 /**
- * Parse the native monitor expression and return its managed policy.
+ * Parse a tmsh monitor expression.
  *
  * @example
  * ```ts
@@ -228,18 +230,142 @@ export class BindingError extends Error {
  * ```
  */
 export function invoke(operation: "monitor_policy", input: string, options?: Options): MonitorPolicy;
-/** Compare a manifest and optional observations to produce an ordered preview. */
+/** Compare a manifest with the observations. The steps are in dependency order. */
 export function invoke(operation: "estate_preview", input: EstateInput, options?: Options): PreviewStep[];
-/** Validate and plan a release without applying any stage. */
+/** Validate and plan a release. This applies no stage. */
 export function invoke(operation: "application_plan", input: Release, options?: Options): ApplicationPlan;
-/** Replay captured profiler records for the supplied virtual, iRule, and event. */
+/** Replay captured profiler records for one virtual server, iRule and event. */
 export function invoke(operation: "profile_replay", input: ReplayInput, options?: Options): Replay;
-/** Decode one captured bytecode record supplied as a JSON string. */
+/** Decode one captured bytecode record. The input is the JSON text of a `BytecodeRecord`. */
 export function invoke(operation: "profile_disassemble", input: string, options?: Options): Disassembly;
 
 export * from "./management.mjs";
 
-import type { ManagementClient } from "./management.mjs";
+import type { DeclaredFailure, ManagementClient, SecretLookup, SecretResolver, SecretSource } from "./management.mjs";
 
-/** Open a layered Node.js client using the installed BIG-IP bridge. */
+/** One iControl REST request for a `CustomRestDriver`. `console.log` does not show its body. */
+export class RestRequest {
+  private constructor();
+  readonly method: string;
+  /** Path and query, without the host. */
+  readonly target: string;
+  /** Headers, without credentials. */
+  readonly headers: Readonly<Record<string, string>>;
+  /**
+   * Body, or null for a read. It can contain the value of a secret, so do not log it. The library overwrites this
+   * array after the driver gives its answer. It is a `Uint8Array` that `fetch` accepts as a body.
+   */
+  readonly body: ReturnType<typeof Uint8Array.of> | null;
+}
+
+/** Answer of the device, for each status. A `Response` from `fetch` is also an answer. */
+export interface RestAnswer {
+  readonly status: number;
+  /**
+   * A record can have an array for a header that occurs more than one time, as `headers` of `http.IncomingMessage`
+   * does.
+   */
+  readonly headers?: Iterable<readonly [string, string]> | Readonly<Record<string, string | readonly string[] | undefined>>;
+  readonly body?: string | Uint8Array | ArrayBuffer | null;
+}
+
+/** Sends one request. It adds the credentials and sends the request one time. Use a time limit for each request. */
+export type RestSender = (request: RestRequest) => Response | RestAnswer | Promise<Response | RestAnswer>;
+
+/**
+ * A driver that you write, with your own HTTP client. The library makes each `RestRequest`, and decodes and checks
+ * each answer. The library operates in this process, and not in a bridge process.
+ *
+ * Each read of an `Adaptor` with this driver gives a Promise, because your function can be `async`. If your function
+ * fails, the result is not known. Its error is `cause` of the `BindingError` or the `SecretError`, and its text is not
+ * in their message.
+ *
+ * An `Estate` and `Adaptor.applyDeclared` need a driver of the library.
+ *
+ * @example
+ * ```ts
+ * const driver = new CustomRestDriver(({ method, target, headers, body }) => fetch(new URL(target, origin), {
+ *   method, body, headers: { ...headers, authorization }, redirect: "manual", signal: AbortSignal.timeout(30_000),
+ * }), { secrets: new EnvSecretResolver() });
+ * const adaptor = createClient().adaptor({ authority: "east", driver });
+ * const members = await adaptor.pool("/Common/web").members;
+ * ```
+ */
+export class CustomRestDriver {
+  #private;
+  /**
+   * @param send Function that sends one request.
+   * @param options `secrets` is the resolver for `Adaptor.writeSecret`.
+   * @throws `Error` if the package has no native module for this platform.
+   */
+  constructor(send: RestSender, options?: { secrets?: SecretSource | null });
+  /** Resolver that gets the value of a token. `console.log` does not show it. */
+  readonly secrets: SecretSource | null;
+}
+
+/**
+ * Gets secrets from the environment variables of the program. The secret `checkout-probe` is in `CHECKOUT_PROBE`,
+ * and `kv/shop/api#key` is in `KV_SHOP_API_KEY`.
+ */
+export class EnvSecretResolver implements SecretResolver {
+  /**
+   * @param prefix Text in front of each name, such as `SHOP_`. Use one if a person that you do not trust can write
+   * the tokens.
+   */
+  constructor(prefix?: string);
+  readonly prefix: string;
+  resolve(lookup: SecretLookup): string | undefined;
+}
+
+/**
+ * Gets secrets from a `.env` file. The names are the same as for `EnvSecretResolver`. This reads the file for each
+ * secret. Make sure that only your account can read it.
+ *
+ * A line is `NAME=value`, also after `export`. A `#` starts a comment at the start of a line or after a space. Text
+ * in `'` is used as it is. Text in `"` can have `\n`, `\r`, `\t`, `\"`, `\\` and `\$`. A `$` has no special
+ * meaning, and a value is always on one line. The last line with a name wins.
+ */
+export class DotEnvSecretResolver implements SecretResolver {
+  /**
+   * @param path Path of the file. The default is `.env` in the current directory.
+   * @param prefix Text in front of each name, as for `EnvSecretResolver`.
+   */
+  constructor(path?: string | URL, prefix?: string);
+  readonly path: string | URL;
+  readonly prefix: string;
+  resolve(lookup: SecretLookup): Promise<string | null>;
+}
+
+/**
+ * Gets secrets from a file with one `name=value` on each line. The name is the exact text of the token, such as
+ * `checkout-probe` or `kv/shop/api#key`. This reads the file for each secret. Make sure that only your account can
+ * read it.
+ *
+ * The value is all the text after the first `=`, without the spaces at its start and end. Quotes have no special
+ * meaning. An empty line and a line that starts with `#` have no effect. The last line with a name wins.
+ */
+export class KeyValueSecretResolver implements SecretResolver {
+  constructor(path: string | URL);
+  readonly path: string | URL;
+  resolve(lookup: SecretLookup): Promise<string | null>;
+}
+
+/**
+ * Gets secrets from the arguments of the program. The argument is `--secret NAME=VALUE` or `--secret=NAME=VALUE`,
+ * and the name is the exact text of the token. The last argument with a name wins, and `--` ends the arguments that
+ * this reads.
+ *
+ * Other users of the computer can see the arguments of a program, and a shell can keep them in its history. Use this
+ * for a test, and a file or a store for other work.
+ */
+export class ArgumentSecretResolver implements SecretResolver {
+  /**
+   * @param args Arguments. The default is the arguments of this program.
+   * @throws `TypeError` if an argument after `--secret` is not correct.
+   */
+  constructor(args?: Iterable<string>);
+  resolve(lookup: SecretLookup): string | undefined;
+}
+
+/** Create a Node.js client that uses the installed bigip-control-bridge. The options apply to each request. */
 export function createClient(options?: Options): ManagementClient;

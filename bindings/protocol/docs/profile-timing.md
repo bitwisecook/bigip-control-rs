@@ -1,21 +1,22 @@
 # Decode a saved rule timing response
 
-Send `profile_timing_decode` with two input fields. `rule` is the qualified
-rule path. `document` is the original JSON body text from that rule's stats
-endpoint. Pass the original text so the host JSON decoder cannot round a
-large counter before Rust sees it.
+Send `profile_timing_decode` with two input fields. `rule` is the full path of the
+iRule. `document` is the original text of the JSON body from the statistics
+endpoint of that iRule. Do not decode the text first, because the JSON decoder of
+the host can round a large counter.
 
-The result has a rule `path`, an optional `generation`, a list of event
-rows and a `warning` field that is null for a saved body. Rows are ordered
-by event name and priority. Each row has optional execution, failure,
-abort and cycle counters. Counters are decimal strings on the wire, and
-the native APIs expose the host language's integer type. Missing counters
-are null. A reported minimum of zero is preserved as zero.
+The result has the `path` of the iRule, a list of event rows and a `warning`. It can
+also have a `generation`. For a saved body, `warning` is null. The rows are in order
+of event name and priority.
 
-Each timing row reports aggregate measurements for an event handler.
-The decoder requires a rule stats response and checks that every row
-belongs to the requested rule. Duplicate event and priority pairs and
-malformed responses produce `invalid_request`.
+Each row contains the totals for one event handler. It can have counters for
+executions, failures, aborts and cycles. Each counter is a decimal string in the
+response, and an integer in the native APIs. A missing counter is null, and is not
+the same as zero.
+
+The operation returns `invalid_request` if the response is malformed or is not a
+statistics response. It returns the same error if a row is for a different iRule, or
+if two rows have the same event and priority.
 
 [Sample stats body](../../../fixtures/profiler/rule-timing.json) · [Python example](../../python/docs/profiling.md)
 · [Go example](../../go/docs/index.md#decode-a-saved-timing-response) · [Tcl example](../../tcl/docs/reference/profiler.md#decode-a-saved-timing-response)
@@ -26,14 +27,15 @@ malformed responses produce `invalid_request`.
 
 ## Sample connected timing
 
-`profile_timing_sample` takes a native iControl REST `driver` and a qualified
-`rule` path. The result contains `device` (member, version and build) and
-`timing` (the same event rows and an optional appliance warning).
+Send `profile_timing_sample` with a native iControl REST `driver` and the full path
+of the iRule in `rule`. The result contains `device` (member, version and build) and
+`timing`. The timing has the same event rows, and a warning if the appliance gives
+one.
 
-The driver verifies the appliance before and after the stats GET.
-A changed identity returns `wrong_device` and discards the sample.
-Role failures retain their classification. This operation is read-only
-and requires a native host.
+The driver reads the identity of the appliance before and after the statistics. If
+the identity changed, the operation returns `wrong_device` and no sample. If the
+role of the account does not let it read the statistics, the error has the class of
+that failure. This operation only reads, and operates only on a native host.
 
 [Python](../../python/docs/profiling.md#sample-timing-from-a-connected-rule) ·
 [Go](../../go/docs/index.md#sample-timing-from-a-connected-rule) ·

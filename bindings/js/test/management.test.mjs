@@ -2,9 +2,16 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ArchiveDriver, EstateObjectId, ProjectionError, RestDriver, createClient } from "../index.mjs";
+import { inspect } from "node:util";
+import {
+  ArchiveDriver, ArgumentSecretResolver, BindingError, ChainSecretResolver, Declaration, DotEnvSecretResolver,
+  EnvSecretResolver, EstateObjectId, KeyValueSecretResolver, ManagementClient, ProjectionError, RestDriver, SecretAgent,
+  SecretError, SecretToken, SecretValue, TmshDriver, createClient, resolveSecret,
+} from "../index.mjs";
 
 const bridge = process.env.BIGIP_TEST_BRIDGE;
 const client = createClient({ executable: bridge });
@@ -129,8 +136,8 @@ test("native profiler counters and bytecode navigation", { skip: !bridge }, () =
   assert.equal(disassembly.instructionAt(first.pc), first);
   const records = readFileSync(new URL("fixtures/profiler/branch-trace.txt", root), "utf8");
   const replay = client.replay({
-    virtualPath: "/Common/__tcl_lsp_probe_fu21_s1_vs_b",
-    rule: "/Common/__tcl_lsp_probe_fu21_s1_branch", event: "HTTP_REQUEST", records,
+    virtualPath: "/Common/checkout_vs",
+    rule: "/Common/checkout_branch", event: "HTTP_REQUEST", records,
   });
   assert.equal(typeof replay.opcodeStacks[0].count, "bigint");
   assert.equal(typeof replay.frames[0].firstRawTime, "bigint");
@@ -149,8 +156,361 @@ test("REST route refuses repeated query values before opening a connection", () 
   }
 });
 
+const shop = (description, application = "/Common/shop", settings = {}) =>
+  new Declaration(application, [{ kind: "tm:ltm:pool", properties: { name: "web", description } }], settings);
+
+test("a declared plan shows its changes and can go back", { skip: !bridge }, () => {
+  const plan = client.planDeclared({ previous: shop("before"), desired: shop("after") });
+  assert.equal(plan.application.name, "shop");
+  assert.equal(plan.action, "replace");
+  assert.deepEqual(plan.changes, [{ kind: "tm:ltm:pool", name: "web", action: "update", properties: ["description"] }]);
+  assert.equal(client.planDeclared({ previous: plan.desired, desired: plan.previous }).action, "replace");
+  assert.equal(client.planDeclared({ desired: shop("after") }).action, "create");
+  assert.equal(client.planDeclared({ previous: shop("after") }).action, "delete");
+  assert.equal(client.planDeclared({ previous: shop("after"), desired: shop("after") }).action, "unchanged");
+  for (const pair of [{}, { previous: shop("after"), desired: shop("after", "/Common/other") }]) {
+    assert.throws(() => client.planDeclared(pair), { code: "invalid_request" });
+  }
+});
+
+test("a saved response is compared with a declaration", { skip: !bridge }, () => {
+  const properties = { fullPath: "/Common/shop/web", description: "other" };
+  const response = { name: "/Common/shop", partition: "Common", resources: [{ kind: "tm:ltm:pool", properties }] };
+  const { application, comparison } = client.compareDeclared(shop("after"), response);
+  assert.equal(application.resources[0].path.name, "web");
+  assert.equal(comparison.unconfirmed[0].doubt, "different");
+  assert.throws(() => client.compareDeclared(shop("after", "/Common/other"), response), { code: "invalid_request" });
+});
+
+test("a rehearsal runs each action and gives each failure its fields", { skip: !bridge }, () => {
+  for (const [previous, desired, action] of [
+    [null, shop("after"), "create"], [shop("before"), shop("after"), "replace"],
+    [shop("after"), shop("after"), "unchanged"], [shop("after"), null, "delete"],
+  ]) {
+    const applied = client.rehearseDeclared(client.planDeclared({ previous, desired }));
+    assert.equal(applied.action, action);
+    assert.ok(applied.comparison === null || applied.comparison.confirmed);
+  }
+  const plan = client.planDeclared({ previous: shop("before"), desired: shop("after") });
+  const failure = options => {
+    try { client.rehearseDeclared(plan, options); } catch (error) { return error.detail; }
+    throw new Error("expected a failure");
+  };
+  const blocked = failure({ current: shop("other", "/Common/other") });
+  assert.deepEqual([blocked.outcome, blocked.delivery, blocked.blockers[0].reason], ["blocked", "NotSent", "absent"]);
+  assert.deepEqual(failure({ fault: "refuse" }), { outcome: "refused", application: "/Common/shop", delivery: "Answered" });
+  const lost = failure({ fault: "lose_response" });
+  assert.deepEqual([lost.outcome, lost.delivery, lost.observed.resources.length], ["uncertain", "MaybeDelivered", 2]);
+});
+
+test("an object can have other fields", { skip: !bridge }, () => {
+  const rule = text => new Declaration("/Common/shop", [
+    { kind: "tm:ltm:rule", properties: { name: "web" }, fromData: { text } },
+  ]);
+  assert.deepEqual(client.planDeclared({ previous: rule("a"), desired: rule("b") }).changes[0].properties, ["fromData"]);
+});
+
+test("a declaration that is not valid has its reason and fields", { skip: !bridge }, () => {
+  const declare = (kind, properties) => ({ desired: new Declaration("/Common/shop", [{ kind, properties }]) });
+  const web = { kind: "tm:ltm:pool", name: "web" };
+  for (const [pair, detail] of [
+    [{}, { reason: "no_declaration" }],
+    [{ desired: new Declaration("/Common/shop", []) }, { reason: "no_resources", application: "/Common/shop" }],
+    [declare("pool", { name: "web" }), { reason: "kind", kind: "pool" }],
+    [declare(web.kind, { name: "web", generation: 1 }), { reason: "read_only", ...web, property: "generation" }],
+  ]) {
+    assert.throws(() => client.planDeclared(pair), error => {
+      assert.deepEqual(error.detail, detail);
+      return true;
+    });
+  }
+});
+
+test("a declaration refuses a bad path and a setting that replaces a field", () => {
+  for (const path of ["shop", "/shop", "/Common/app/shop"]) assert.throws(() => shop("after", path), TypeError);
+  assert.throws(() => shop("after", "/Common/shop", { partition: "Other" }), TypeError);
+  assert.deepEqual(Object.keys(shop("after", "/Common/shop", { example: true }).toJSON()),
+    ["example", "name", "partition", "resources"]);
+});
+
+test("a declared check has typed blockers and a comparison", async () => {
+  const { ManagementClient } = await import("../management.mjs");
+  const web = { kind: "tm:ltm:pool", name: "web" };
+  const stub = new ManagementClient(() => ({
+    device: { member: "machineId:one", version: "21.1.0", build: "0.0.26" }, ready: false,
+    blockers: [{ reason: "missing_partition", partition: "Store", message: "no Store" },
+      { reason: "missing_resource", resource: web, message: "no web" }],
+    comparison: { missing: [], unexpected: [], unconfirmed: [{ ...web, property: "monitor", doubt: "not_reported" }], incomplete: true },
+  }));
+  const rest = stub.adaptor({ authority: "site", driver: new RestDriver({ host: "a", username: "b", password: "c" }) });
+  const check = rest.checkDeclared({ previous: shop("before"), desired: null });
+  assert.deepEqual(check.blockers.map(({ partition, resource }) => [partition, resource]), [["Store", null], [null, web]]);
+  assert.equal(check.comparison.confirmed, false);
+  assert.equal(check.comparison.incomplete, true);
+  assert.ok(Object.isFrozen(check.comparison.unconfirmed[0]));
+});
+
+const secret = "sentinel-hunter2";
+const secretMap = `
+[sources.vault-prod]
+kind = "vault"
+address = "https://vault.shop.example:8200"
+allow = [{ application = "checkout", locations = ["kv/shop/*"] }]
+[secrets.checkout-probe]
+source = "vault-prod"
+secret = "kv/shop/probe#password"
+version = "3"
+`;
+const probe = new SecretToken("checkout-probe");
+const refusal = reason => error =>
+  error instanceof SecretError && error.reason === reason && !error.message.includes(secret);
+
+test("a secret token is a part of a plan, and its value is hidden", () => {
+  const located = new SecretToken("kv/shop/probe", { source: "vault-prod", version: "12" });
+  assert.equal(String(located), "kv/shop/probe in vault-prod version 12");
+  assert.equal(JSON.stringify([probe, located]),
+    '[{"secret":"checkout-probe"},{"secret":"kv/shop/probe","source":"vault-prod","version":"12"}]');
+
+  const bytes = new TextEncoder().encode(secret);
+  for (const value of [new SecretValue(secret), new SecretValue(bytes)]) {
+    assert.equal(value.reveal(), secret);
+    for (const text of [String(value), inspect(value, { showHidden: true }), inspect({ value }, { depth: 9 })]) {
+      assert.ok(!text.includes(secret) && !text.includes("115, 101"), text);
+    }
+    assert.throws(() => JSON.stringify({ value }), TypeError);
+    value[Symbol.dispose ?? Symbol.for("Symbol.dispose")]();
+    assert.equal(value.reveal(), "");
+  }
+  assert.ok(bytes.every(byte => byte === 0));
+  assert.equal(new SecretValue("\ufeffsecret").reveal(), "\ufeffsecret");
+  for (const wrong of [undefined, 5, "half \ud83d"]) assert.throws(() => new SecretValue(wrong), TypeError);
+});
+
+test("a secret map finds a source and does not repeat its text in an error", { skip: !bridge }, () => {
+  const map = client.secretMap(secretMap);
+  assert.deepEqual([...map.sources], [["vault-prod", "vault"]]);
+  assert.deepEqual(map.names, ["checkout-probe"]);
+  assert.deepEqual(client.secretMap(map.toJSON()).toJSON(), map.toJSON());
+  assert.deepEqual(map.lookup("checkout", probe), {
+    source: "vault-prod", kind: "vault", settings: { address: "https://vault.shop.example:8200" },
+    location: "kv/shop/probe#password", version: "3", application: "checkout",
+  });
+  assert.equal(map.lookup("checkout", new SecretToken("kv/shop/a", { source: "vault-prod" })).version, null);
+  assert.throws(() => map.lookup("bank", probe), refusal("not_allowed"));
+  assert.throws(() => map.lookup("checkout", new SecretToken("other")), refusal("unknown_secret"));
+  assert.throws(() => map.lookup("checkout", new SecretToken(`${secret}!`)), refusal("invalid_token"));
+  assert.throws(() => map.lookup("checkout", secret), TypeError);
+  for (const text of [`token = ${secret}`, `${secretMap}password = "${secret}"`, { sources: secret }]) {
+    assert.throws(() => client.secretMap(text), error => error.code === "invalid_request" && !error.message.includes(secret));
+  }
+});
+
+test("an agent gets a secret from the resolver for its source", { skip: !bridge }, async () => {
+  const map = client.secretMap(secretMap);
+  const agent = resolver => new SecretAgent(map, { vault: resolver });
+  await agent(() => secret).check("checkout", probe);
+  await assert.rejects(new SecretAgent(map, {}).get("checkout", probe), refusal("no_resolver"));
+  await assert.rejects(agent(() => undefined).get("checkout", probe), refusal("not_found"));
+  await assert.rejects(agent(() => secret).get("checkout", new SecretToken("two words")), refusal("invalid_token"));
+
+  const shop = agent({ resolve: async ({ location, version }) => `${location} ${version}` }).forApplication("checkout");
+  assert.equal((await resolveSecret(shop, probe)).reveal(), "kv/shop/probe#password 3");
+  const newer = new SecretToken("kv/shop/other", { source: "vault-prod", version: "4" });
+  assert.equal((await resolveSecret(shop, newer)).reveal(), "kv/shop/other 4");
+  await assert.rejects(resolveSecret(agent(() => secret).forApplication("bank"), probe), refusal("not_allowed"));
+});
+
+test("a chain asks the next resolver only if the source of an agent does not have the secret", { skip: !bridge }, async () => {
+  const map = client.secretMap(secretMap);
+  const chain = (resolvers, application = "checkout") =>
+    new ChainSecretResolver(new SecretAgent(map, resolvers).forApplication(application), () => "last");
+  const absent = { vault: () => null };
+  assert.equal((await resolveSecret(chain(absent), probe)).reveal(), "last");
+  await assert.rejects(resolveSecret(new SecretAgent(map, absent).forApplication("checkout"), probe), refusal("not_found"));
+  await assert.rejects(new SecretAgent(map, absent).check("checkout", probe), refusal("not_found"));
+  for (const [resolver, token, reason] of [
+    [chain(absent), new SecretToken("other"), "unknown_secret"], [chain(absent, "bank"), probe, "not_allowed"],
+    [chain({}), probe, "no_resolver"], [chain({ vault: () => "" }), probe, "invalid_value"],
+    [chain({ vault: () => { throw new Error(secret); } }), probe, "resolver_failed"],
+  ]) {
+    await assert.rejects(resolveSecret(resolver, token), refusal(reason));
+  }
+});
+
+test("a resolver is an object or a function, and each failure has a reason", async () => {
+  const token = new SecretToken("kv/shop/a", { source: "vault", version: "2" });
+  const lookups = [];
+  for (const answer of [secret, Buffer.from(secret), new SecretValue(secret), Promise.resolve(secret)]) {
+    const resolve = lookup => { lookups.push(lookup); return answer; };
+    assert.equal((await resolveSecret(resolve, token)).reveal(), secret);
+    assert.equal((await resolveSecret({ resolve }, probe)).reveal(), secret);
+  }
+  assert.deepEqual(lookups.slice(0, 2), [
+    { location: "kv/shop/a", source: "vault", version: "2", kind: "", settings: {}, application: "" },
+    { location: "checkout-probe", source: "", version: null, kind: "", settings: {}, application: "" },
+  ]);
+  for (const [answer, reason] of [
+    [undefined, "not_found"], [null, "not_found"], [5, "resolver_failed"], ["", "invalid_value"],
+    [`$M$ab$${secret}`, "invalid_value"], [Uint8Array.of(0x73, 0xff), "invalid_value"],
+  ]) {
+    await assert.rejects(resolveSecret(() => answer, probe), refusal(reason));
+  }
+  await assert.rejects(resolveSecret(null, probe), refusal("no_resolver"));
+  await assert.rejects(resolveSecret(() => secret, secret), error => error instanceof TypeError && !error.message.includes(secret));
+  const cause = new Error(secret);
+  for (const resolve of [() => { throw cause; }, () => Promise.reject(cause)]) {
+    await assert.rejects(resolveSecret({ resolve }, probe), error => refusal("resolver_failed")(error) && error.cause === cause);
+  }
+});
+
+const expected = fixture("fixtures/secrets/expected.json");
+const secretFile = name => new URL(`fixtures/secrets/${name}`, root);
+const lookup = location => ({ location, source: "", version: null, kind: "", settings: {}, application: "" });
+async function assertFinds(resolver, values) {
+  for (const [location, value] of Object.entries(values)) {
+    assert.equal((await resolver.resolve(lookup(location))) ?? null, value, location);
+  }
+}
+
+test("a file gives each name its value, and an error has the line and not its text", async () => {
+  await assertFinds(new DotEnvSecretResolver(secretFile("example.env")), expected["example.env"]);
+  await assertFinds(new KeyValueSecretResolver(fileURLToPath(secretFile("example.properties"))), expected["example.properties"]);
+  await assertFinds(new DotEnvSecretResolver(secretFile("example.env"), "KV_"), { "shop-api-key": "sentinel-path" });
+  for (const [name, place] of Object.entries(expected.failures)) {
+    const Resolver = name.endsWith(".env") ? DotEnvSecretResolver : KeyValueSecretResolver;
+    await assert.rejects(new Resolver(secretFile(name)).resolve(lookup("good")), error =>
+      error.message.startsWith(`${place} `) && !error.message.includes("sentinel"));
+  }
+});
+
+test("a .env file has the same spaces and characters as in the other languages", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "bigip-secrets-"));
+  const path = join(folder, ".env");
+  const directory = process.cwd();
+  try {
+    writeFileSync(path, "A__B=\u0085﻿ one﻿\u0085\r\nC=\"two \\\u{1f511}\" # comment \nD=a\u0085#b\n");
+    process.chdir(folder);
+    await assertFinds(new DotEnvSecretResolver(), {
+      "a_\u{1f511}b": "﻿ one﻿", "a\u{1f511}b": null, c: "two \\\u{1f511}", d: "a",
+    });
+    writeFileSync(path, Buffer.from("A=sentinel\xff", "latin1"));
+    await assert.rejects(resolveSecret(new DotEnvSecretResolver(), new SecretToken("a")), refusal("resolver_failed"));
+  } finally {
+    process.chdir(directory);
+    rmSync(folder, { recursive: true });
+  }
+});
+
+test("the environment uses capital letters, and these resolvers refuse a version", async () => {
+  for (const [location, variable] of Object.entries(expected.environment)) {
+    process.env[variable] = secret;
+    process.env[`BIGIP_${variable}`] = "prefixed";
+    try {
+      await assertFinds(new EnvSecretResolver(), { [location]: secret });
+      await assertFinds(new EnvSecretResolver("BIGIP_"), { [location]: "prefixed" });
+    } finally {
+      delete process.env[variable];
+      delete process.env[`BIGIP_${variable}`];
+    }
+    await assertFinds(new EnvSecretResolver(), { [location]: null });
+  }
+  for (const resolver of [
+    new EnvSecretResolver(), new DotEnvSecretResolver(secretFile("example.env")),
+    new KeyValueSecretResolver(secretFile("example.properties")), new ArgumentSecretResolver([]),
+  ]) {
+    await assert.rejects(resolveSecret(resolver, new SecretToken("twice", { version: "2" })), refusal("resolver_failed"));
+  }
+});
+
+test("arguments give the last value for a name", async () => {
+  const { given, expected: values, refused } = expected.arguments;
+  await assertFinds(new ArgumentSecretResolver(given), values);
+  const { argv } = process;
+  process.argv = [...argv.slice(0, 2), ...given];
+  try {
+    await assertFinds(new ArgumentSecretResolver(), values);
+  } finally {
+    process.argv = argv;
+  }
+  for (const args of refused) {
+    assert.throws(() => new ArgumentSecretResolver(args), error =>
+      error instanceof TypeError && !error.message.includes("sentinel"));
+  }
+});
+
+test("a chain stops at the first value or failure", async () => {
+  const pairs = new KeyValueSecretResolver(secretFile("example.properties"));
+  const chain = new ChainSecretResolver(pairs, () => undefined, () => "last");
+  await assertFinds(chain, { equals: "sentinel=one=two", absent: "last", empty: "" });
+  await assertFinds(new ChainSecretResolver(), { absent: null });
+  const broken = new ChainSecretResolver(new KeyValueSecretResolver(secretFile("no-name.properties")), () => "last");
+  await assert.rejects(resolveSecret(broken, new SecretToken("absent")), refusal("resolver_failed"));
+});
+
+test("only the driver gets the value of a secret, and it clears the value", async () => {
+  const connection = { host: "bigip", username: "deploy", password: "fixture" };
+  const requests = [];
+  let failure = null;
+  const stub = new ManagementClient((operation, input) => {
+    requests.push(JSON.parse(JSON.stringify({ operation, input })));
+    if (failure !== null) throw failure;
+    return { state: "encrypted" };
+  });
+  const bytes = [];
+  const secrets = { resolve() { bytes.push(new TextEncoder().encode(secret)); return bytes.at(-1); } };
+  const write = (driver, token = probe) =>
+    stub.adaptor({ authority: "site", driver }).writeSecret("ltm monitor http", "/Common/probe", "password", token);
+
+  const rest = new RestDriver({ ...connection, secrets });
+  for (const driver of [rest, TmshDriver.overSSH({ ...connection, knownHosts: "known", secrets }), TmshDriver.overREST(rest)]) {
+    assert.equal(driver.secrets, secrets);
+    assert.ok(!inspect(driver).includes("secrets") && !JSON.stringify(driver).includes("secrets"));
+    assert.equal(await write(driver), "encrypted");
+    assert.deepEqual(requests.pop(), { operation: "secret_write", input: {
+      driver: JSON.parse(JSON.stringify(driver.configuration)), token: { secret: "checkout-probe" }, value: secret,
+      target: { component: "ltm monitor http", object: "/Common/probe", field: "password" },
+    } });
+  }
+  failure = new BindingError("denied", "cannot write", { secret: { reason: "refused", delivery: "Answered" } });
+  await assert.rejects(write(rest), refusal("refused"));
+  failure = new BindingError("transport", "no connection");
+  await assert.rejects(write(rest), error => error === failure);
+  assert.ok(bytes.length === 5 && bytes.every(array => array.every(byte => byte === 0)));
+
+  requests.length = 0;
+  await assert.rejects(write(new RestDriver(connection)), refusal("no_resolver"));
+  await assert.rejects(write(rest, secret), error => error instanceof TypeError && !error.message.includes(secret));
+  await assert.rejects(write(new ArchiveDriver("checkout.scf")), TypeError);
+  assert.deepEqual(requests, []);
+});
+
+test("the library refuses a field that is not for a secret, and tmsh over REST", { skip: !bridge }, async () => {
+  const rest = new RestDriver({ host: "test.invalid", username: "deploy", password: "fixture", secrets: () => secret });
+  for (const [driver, field] of [[rest, "description"], [TmshDriver.overREST(rest), "password"]]) {
+    const written = client.adaptor({ authority: "site", driver }).writeSecret("ltm monitor http", "/Common/probe", field, probe);
+    await assert.rejects(written, error =>
+      error instanceof BindingError && error.code === "invalid_request" && !error.message.includes(secret));
+  }
+});
+
+test("an estate finds its secrets and checks them with the map of each agent", { skip: !bridge }, () => {
+  const document = fixture("fixtures/estate/checkout-rehearsal.json");
+  const desired = manifest(document.manifest);
+  desired.objects = desired.objects.map(object =>
+    (object.id.kind === "virtual" ? { ...object, desired: { ...object.desired, password: new SecretToken("other") } } : object));
+  const target = { observed: document.observed };
+  const estate = client.estate(desired, target);
+  assert.deepEqual([...estate.secrets()], [["east", [new SecretToken("other")]]]);
+  assert.equal(estate.check().ready, true);
+  const { ready, blockers } = client.estate(desired, { ...target, agents: { east: client.secretMap(secretMap) } }).check();
+  assert.equal(ready, false);
+  assert.match(blockers[0].reason, /the secret map has no secret other/);
+});
+
 test("the browser surface unwraps results and rejects a connected estate before invoking WASM", async () => {
-  const { createBrowserClient, BrowserBindingError } = await import("../browser.mjs");
+  const exported = await import("../browser.mjs");
+  const { createBrowserClient, BrowserBindingError } = exported;
+  assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|Value|resolve/.test(name)), []);
   const calls = [];
   const browser = createBrowserClient(request => {
     calls.push(JSON.parse(request));
@@ -168,6 +528,8 @@ test("the browser surface unwraps results and rejects a connected estate before 
   assert.throws(() => browser.estate({}, { drivers: { east: {} } }), TypeError);
   assert.throws(() => browser.archive({}).rule("/Common/checkout").sampleTiming(), /requires direct REST/);
   assert.throws(() => browser.archive({}).sampleConnections(443), /requires direct REST/);
+  assert.throws(() => browser.archive({}).declaredApplications(), /requires direct REST/);
+  await assert.rejects(browser.archive({}).writeSecret("ltm monitor http", "/Common/probe", "password", probe), TypeError);
   assert.equal(calls.length, 2);
   assert.equal(browser.adaptor, undefined);
 });

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check a native application-plan example against the shared two-site release."""
+"""Each language gives the same plan for the shared two-site release."""
 
 import argparse
 import json

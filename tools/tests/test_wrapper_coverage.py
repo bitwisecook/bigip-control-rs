@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check that the wrapper coverage gate distinguishes gaps from unavailable drivers."""
+"""The coverage inventory must separate a gap from a driver that is not available."""
 
 from contextlib import redirect_stdout
 from io import StringIO
@@ -39,7 +39,6 @@ UNAVAILABLE = {
 
 
 def package(name, items, imported=()):
-    """The parts of a package's rustdoc JSON that the inventory reads."""
     root = {"name": name, "crate_id": 0, "visibility": "public", "span": None,
             "inner": {"module": {"items": list(items)}}}
     return {
@@ -132,6 +131,14 @@ class CoverageTest(unittest.TestCase):
         self.assertEqual(report["summary"]["wasm"]["iControl REST"],
                          {"covered": 1, "unavailable": 1, "unrecorded": 0})
 
+    def test_other_items_can_be_unavailable_by_name_or_by_group(self):
+        settings = {"languages": {"wasm": "browser"}, "proof_groups": {"sessions": [OPERATION]},
+                    "unavailable": [dict(UNAVAILABLE, family="Rust API", group="sessions")]}
+        with patch.object(coverage, "inventory", return_value=INVENTORY):
+            report = coverage.audit({"format_version": 1}, settings)
+        self.assertEqual(report["unavailable"][0]["item_keys"], [OPERATION])
+        self.assertEqual(report["summary"]["wasm"]["Rust API"], {"covered": 0, "unavailable": 1, "unrecorded": 0})
+
     def test_overlapping_availability_records_fail(self):
         with self.assertRaisesRegex(ValueError, "duplicate wasm unavailability"):
             self.audit([UNAVAILABLE, dict(UNAVAILABLE, items=[REST])])
@@ -142,7 +149,7 @@ class CoverageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid unavailable items"):
             self.audit([dict(UNAVAILABLE, items=[OPERATION])])
         with self.assertRaisesRegex(ValueError, "invalid driver availability record"):
-            self.audit([dict(UNAVAILABLE, family="Rust API", items=[OPERATION])])
+            self.audit([dict(UNAVAILABLE, family="Rust API")])
         with self.assertRaisesRegex(ValueError, "missing rendered reference"):
             self.audit([UNAVAILABLE], rendered_anchor=False)
         with self.assertRaisesRegex(ValueError, "missing wasm availability test"):

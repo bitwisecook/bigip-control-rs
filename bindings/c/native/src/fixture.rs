@@ -1,28 +1,23 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::{
-    collections::BTreeMap,
-    ffi::c_char,
-    panic::{AssertUnwindSafe, catch_unwind},
-    slice,
-};
+use std::collections::BTreeMap;
 
 use bigip_control::{
+    Report,
     estate::{
-        Error, Manifest, Mode, Plan, PreviewAction, PreviewStep, ReadDiagnostic,
+        BlockReason, DeployError, Manifest, Mode, Plan, PreviewAction, PreviewStep, ReadDiagnostic,
         fixture::{ObservedObject, Rehearsal, RehearsalResult, preview_observed},
     },
     lifecycle::{ObjectId, Observation},
-    observe::ObservationSource,
+    observe::{Class, Delivery, ObservationSource},
 };
 
 use crate::{
-    Bytes,
-    application::PlanObject,
     archive::{Archive, ReadState},
-    boxed_reply,
+    ffi::{Bytes, Out, OwnedText, Result, array, reply, write_view},
+    object::PlanObject,
     session::Session,
-    write_view,
 };
 
 struct Blocker {
@@ -40,7 +35,7 @@ pub struct FixtureOutcome {
 impl TryFrom<RehearsalResult> for FixtureOutcome {
     type Error = serde_json::Error;
 
-    fn try_from(result: RehearsalResult) -> Result<Self, Self::Error> {
+    fn try_from(result: RehearsalResult) -> serde_json::Result<Self> {
         let observed_json = result
             .observed
             .iter()
@@ -48,7 +43,7 @@ impl TryFrom<RehearsalResult> for FixtureOutcome {
                 Observation::Present { value, .. } => serde_json::to_vec(value),
                 _ => Ok(Vec::new()),
             })
-            .collect::<Result<_, _>>()?;
+            .collect::<serde_json::Result<_>>()?;
         Ok(Self {
             result,
             observed_json,
@@ -111,168 +106,129 @@ pub struct FixtureObservation {
 }
 
 /// # Safety
-/// A nonempty document must be readable for its length. Error, if supplied, is writable and disjoint.
+/// The document must be readable for its length.
+unsafe fn rehearsal(document: &Bytes) -> Result<Rehearsal> {
+    // SAFETY: the caller has the same obligation.
+    Ok(serde_json::from_slice(unsafe { document.readable() }?)?)
+}
+
+/// # Safety
+/// The document must be readable for its length.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_fixture_preflight(
     document: Bytes,
-    error: *mut *mut c_char,
-) -> *mut FixtureCheck {
-    let result = catch_unwind(|| {
-        let fixture: Rehearsal = serde_json::from_slice(unsafe { document.readable() }?)?;
+    error: Out<'_, OwnedText>,
+) -> Option<Box<FixtureCheck>> {
+    reply(error, "fixture preflight failed", || {
+        // SAFETY: the caller has the same obligation.
+        let fixture = unsafe { rehearsal(&document) }?;
         let blockers = fixture
             .check()?
             .into_iter()
             .map(|error| match error {
-                Error::Blocked { object, reason } => Blocker {
+                DeployError::Blocked { object, reason } => Blocker {
                     object: Some(object),
-                    reason,
+                    reason: Report::new(&*reason).to_string(),
                 },
                 other => Blocker {
                     object: None,
-                    reason: other.to_string(),
+                    reason: Report::new(&other).to_string(),
                 },
             })
             .collect();
         Ok(FixtureCheck(blockers))
-    });
-    unsafe { boxed_reply(result, "fixture preflight failed", error) }
+    })
 }
 
-/// # Safety
-/// Check is null or an owned live check allocated by this library.
+/// Releases a check. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_check_free(check: *const FixtureCheck) {
-    if !check.is_null() {
-        drop(unsafe { Box::from_raw(check.cast_mut()) });
-    }
-}
+pub extern "C" fn bigip_fixture_check_free(_: Option<Box<FixtureCheck>>) {}
 
-/// # Safety
-/// Check is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_blocker_count(
-    check: *const FixtureCheck,
-    output: *mut usize,
+pub extern "C" fn bigip_fixture_blocker_count(
+    check: Option<&FixtureCheck>,
+    output: Out<'_, usize>,
 ) -> bool {
-    let Some(check) = (unsafe { check.as_ref() }) else {
-        return false;
-    };
-    unsafe { write_view(output, check.0.len()) }
+    write_view(output, check.map(|check| check.0.len()))
 }
 
-/// # Safety
-/// Check is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_blocker_at(
-    check: *const FixtureCheck,
+pub extern "C" fn bigip_fixture_blocker_at(
+    check: Option<&FixtureCheck>,
     index: usize,
-    output: *mut FixtureBlocker,
+    output: Out<'_, FixtureBlocker>,
 ) -> bool {
-    let Some(blocker) = (unsafe { check.as_ref() }).and_then(|check| check.0.get(index)) else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            FixtureBlocker {
-                object: blocker
-                    .object
-                    .as_deref()
-                    .map_or_else(PlanObject::default, PlanObject::from),
-                has_object: blocker.object.is_some(),
-                reason: blocker.reason.as_bytes().into(),
-            },
-        )
-    }
+    let blocker = check.and_then(|check| check.0.get(index));
+    write_view(
+        output,
+        blocker.map(|blocker| FixtureBlocker {
+            object: blocker.object.as_deref().map_or_default(PlanObject::from),
+            has_object: blocker.object.is_some(),
+            reason: blocker.reason.as_bytes().into(),
+        }),
+    )
 }
 
 /// # Safety
-/// A nonempty document must be readable for its length. Error, if supplied, is writable and disjoint.
+/// The document must be readable for its length.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_fixture_rehearse(
     document: Bytes,
-    error: *mut *mut c_char,
-) -> *mut FixtureOutcome {
-    let result = catch_unwind(|| {
-        let fixture: Rehearsal = serde_json::from_slice(unsafe { document.readable() }?)?;
-        Ok(FixtureOutcome::try_from(fixture.run()?)?)
-    });
-    unsafe { boxed_reply(result, "fixture transaction failed", error) }
+    error: Out<'_, OwnedText>,
+) -> Option<Box<FixtureOutcome>> {
+    reply(error, "fixture transaction failed", || {
+        // SAFETY: the caller has the same obligation.
+        let fixture = unsafe { rehearsal(&document) }?;
+        Ok(fixture.run()?.try_into()?)
+    })
 }
 
-/// # Safety
-/// Outcome is null or an owned live outcome allocated by this library.
+/// Releases an outcome. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_outcome_free(outcome: *const FixtureOutcome) {
-    if !outcome.is_null() {
-        drop(unsafe { Box::from_raw(outcome.cast_mut()) });
-    }
-}
+pub extern "C" fn bigip_fixture_outcome_free(_: Option<Box<FixtureOutcome>>) {}
 
-/// # Safety
-/// Outcome is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_outcome_info(
-    outcome: *const FixtureOutcome,
-    output: *mut FixtureInfo,
+pub extern "C" fn bigip_fixture_outcome_info(
+    outcome: Option<&FixtureOutcome>,
+    output: Out<'_, FixtureInfo>,
 ) -> bool {
-    let Some(outcome) = (unsafe { outcome.as_ref() }) else {
-        return false;
-    };
-    let result = &outcome.result;
-    unsafe {
-        write_view(
-            output,
-            FixtureInfo {
-                mode: result.mode.into(),
-                failure: text(result.failure.as_deref()),
-                write_count: result.writes.len(),
-                pending_count: result.pending.len(),
-                observation_count: result.observed.len(),
-            },
-        )
-    }
+    write_view(
+        output,
+        outcome.map(|FixtureOutcome { result, .. }| FixtureInfo {
+            mode: result.mode.into(),
+            failure: result.failure.as_deref().into(),
+            write_count: result.writes.len(),
+            pending_count: result.pending.len(),
+            observation_count: result.observed.len(),
+        }),
+    )
 }
 
-/// # Safety
-/// Outcome is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_write_at(
-    outcome: *const FixtureOutcome,
+pub extern "C" fn bigip_fixture_write_at(
+    outcome: Option<&FixtureOutcome>,
     index: usize,
-    output: *mut Receipt,
+    output: Out<'_, Receipt>,
 ) -> bool {
-    let Some(write) =
-        (unsafe { outcome.as_ref() }).and_then(|outcome| outcome.result.writes.get(index))
-    else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            Receipt {
-                object: (&write.object).into(),
-                restoring: write.restoring,
-                applied: write.applied,
-            },
-        )
-    }
+    let write = outcome.and_then(|outcome| outcome.result.writes.get(index));
+    write_view(
+        output,
+        write.map(|write| Receipt {
+            object: (&write.object).into(),
+            restoring: write.restoring,
+            applied: write.applied,
+        }),
+    )
 }
 
-/// # Safety
-/// Outcome is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_pending_at(
-    outcome: *const FixtureOutcome,
+pub extern "C" fn bigip_fixture_pending_at(
+    outcome: Option<&FixtureOutcome>,
     index: usize,
-    output: *mut PlanObject,
+    output: Out<'_, PlanObject>,
 ) -> bool {
-    let Some(object) =
-        (unsafe { outcome.as_ref() }).and_then(|outcome| outcome.result.pending.get(index))
-    else {
-        return false;
-    };
-    unsafe { write_view(output, object.into()) }
+    let object = outcome.and_then(|outcome| outcome.result.pending.get(index));
+    write_view(output, object.map(PlanObject::from))
 }
 
 impl FixtureObservation {
@@ -301,8 +257,8 @@ impl FixtureObservation {
         Self {
             object: (&observed.id).into(),
             state,
-            revision: text(revision),
-            owner: text(owner),
+            revision: revision.into(),
+            owner: owner.into(),
             has_owner: owner.is_some(),
             restorable,
             configuration_json: configuration_json.into(),
@@ -310,28 +266,18 @@ impl FixtureObservation {
     }
 }
 
-fn text(value: Option<&str>) -> Bytes {
-    value.map_or_else(Bytes::default, |value| value.as_bytes().into())
-}
-
-/// # Safety
-/// Outcome is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_observation_at(
-    outcome: *const FixtureOutcome,
+pub extern "C" fn bigip_fixture_observation_at(
+    outcome: Option<&FixtureOutcome>,
     index: usize,
-    output: *mut FixtureObservation,
+    output: Out<'_, FixtureObservation>,
 ) -> bool {
-    let Some(outcome) = (unsafe { outcome.as_ref() }) else {
-        return false;
-    };
-    let Some(observed) = outcome.result.observed.get(index) else {
-        return false;
-    };
-    let Some(json) = outcome.observed_json.get(index) else {
-        return false;
-    };
-    unsafe { write_view(output, FixtureObservation::new(observed, json)) }
+    let observation = outcome.and_then(|outcome| {
+        let observed = outcome.result.observed.get(index)?;
+        let json = outcome.observed_json.get(index)?;
+        Some(FixtureObservation::new(observed, json))
+    });
+    write_view(output, observation)
 }
 
 pub struct FixturePreview {
@@ -349,7 +295,7 @@ impl FixturePreview {
                     requires: step.requires.into_iter().collect(),
                     activation: step.activation,
                     action: step.action.into(),
-                    reason: step.reason,
+                    reason: step.action.reason(),
                 })
                 .collect(),
             diagnostics,
@@ -362,7 +308,7 @@ struct PreviewEntry {
     requires: Vec<ObjectId>,
     activation: bool,
     action: StepAction,
-    reason: Option<&'static str>,
+    reason: Option<BlockReason>,
 }
 
 #[repr(u32)]
@@ -380,7 +326,7 @@ impl From<PreviewAction> for StepAction {
             PreviewAction::Create => Self::Create,
             PreviewAction::Update => Self::Update,
             PreviewAction::AlreadySatisfied => Self::AlreadySatisfied,
-            PreviewAction::Blocked => Self::Blocked,
+            PreviewAction::Blocked(_) => Self::Blocked,
         }
     }
 }
@@ -395,91 +341,69 @@ pub struct PreviewInfo {
 }
 
 /// # Safety
-/// A nonempty document must be readable for its length. Error, if supplied, is writable and disjoint.
+/// The document must be readable for its length.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_fixture_preview(
     document: Bytes,
-    error: *mut *mut c_char,
-) -> *mut FixturePreview {
-    let result = catch_unwind(|| {
-        let fixture: Rehearsal = serde_json::from_slice(unsafe { document.readable() }?)?;
+    error: Out<'_, OwnedText>,
+) -> Option<Box<FixturePreview>> {
+    reply(error, "fixture preview failed", || {
+        // SAFETY: the caller has the same obligation.
+        let fixture = unsafe { rehearsal(&document) }?;
         let steps = preview_observed(fixture.manifest, fixture.observed)?;
         Ok(FixturePreview::new(steps, Vec::new()))
-    });
-    unsafe { boxed_reply(result, "fixture preview failed", error) }
+    })
 }
 
-/// # Safety
-/// Preview is null or an owned live preview allocated by this library.
+/// Releases a preview. Null is safe.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_preview_free(preview: *const FixturePreview) {
-    if !preview.is_null() {
-        drop(unsafe { Box::from_raw(preview.cast_mut()) });
-    }
-}
+pub extern "C" fn bigip_fixture_preview_free(_: Option<Box<FixturePreview>>) {}
 
-/// # Safety
-/// Preview is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_preview_count(
-    preview: *const FixturePreview,
-    output: *mut usize,
+pub extern "C" fn bigip_fixture_preview_count(
+    preview: Option<&FixturePreview>,
+    output: Out<'_, usize>,
 ) -> bool {
-    let Some(preview) = (unsafe { preview.as_ref() }) else {
-        return false;
-    };
-    unsafe { write_view(output, preview.steps.len()) }
+    write_view(output, preview.map(|preview| preview.steps.len()))
 }
 
-/// # Safety
-/// Preview is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_preview_at(
-    preview: *const FixturePreview,
+pub extern "C" fn bigip_fixture_preview_at(
+    preview: Option<&FixturePreview>,
     index: usize,
-    output: *mut PreviewInfo,
+    output: Out<'_, PreviewInfo>,
 ) -> bool {
-    let Some(step) = (unsafe { preview.as_ref() }).and_then(|preview| preview.steps.get(index))
-    else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            PreviewInfo {
-                object: (&step.id).into(),
-                action: step.action,
-                activation: step.activation,
-                requires_count: step.requires.len(),
-                reason: text(step.reason),
-            },
-        )
-    }
+    let step = preview.and_then(|preview| preview.steps.get(index));
+    write_view(
+        output,
+        step.map(|step| PreviewInfo {
+            object: (&step.id).into(),
+            action: step.action,
+            activation: step.activation,
+            requires_count: step.requires.len(),
+            reason: step.reason.map(BlockReason::as_str).into(),
+        }),
+    )
 }
 
-/// # Safety
-/// Preview is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_fixture_preview_dependency_at(
-    preview: *const FixturePreview,
+pub extern "C" fn bigip_fixture_preview_dependency_at(
+    preview: Option<&FixturePreview>,
     index: usize,
     dependency: usize,
-    output: *mut PlanObject,
+    output: Out<'_, PlanObject>,
 ) -> bool {
-    let Some(object) = (unsafe { preview.as_ref() })
+    let object = preview
         .and_then(|preview| preview.steps.get(index))
-        .and_then(|step| step.requires.get(dependency))
-    else {
-        return false;
-    };
-    unsafe { write_view(output, object.into()) }
+        .and_then(|step| step.requires.get(dependency));
+    write_view(output, object.map(PlanObject::from))
 }
 
 #[repr(C)]
-pub struct EstateReader {
+pub struct EstateReader<'a> {
     authority: Bytes,
-    session: *const Session,
-    archive: *const Archive,
+    session: Option<&'a Session>,
+    archive: Option<&'a Archive>,
 }
 
 #[repr(C)]
@@ -491,31 +415,25 @@ pub struct PreviewDiagnostic {
 }
 
 /// # Safety
-/// Manifest is readable for its length. A nonempty readers array must be readable for count entries,
-/// whose authority bytes and non-null handles must be live. Error, if set, is writable and disjoint.
+/// The manifest must be readable for its length. Non-null readers must have
+/// `count` entries with live handles and readable authority bytes.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_estate_preview_readers(
     manifest: Bytes,
-    readers: *const EstateReader,
+    readers: *const EstateReader<'_>,
     count: usize,
-    error: *mut *mut c_char,
-) -> *mut FixturePreview {
-    let result = catch_unwind(AssertUnwindSafe(|| {
+    error: Out<'_, OwnedText>,
+) -> Option<Box<FixturePreview>> {
+    reply(error, "estate reader preview failed", || {
+        // SAFETY: the caller passes a readable manifest.
         let manifest: Manifest = serde_json::from_slice(unsafe { manifest.readable() }?)?;
-        let entries = if count == 0 {
-            &[]
-        } else {
-            if readers.is_null() || count > isize::MAX as usize / size_of::<EstateReader>() {
-                return Err("invalid estate reader array".into());
-            }
-            unsafe { slice::from_raw_parts(readers, count) }
-        };
+        // SAFETY: the caller passes null or `count` entries.
+        let readers = unsafe { array(readers, count, "invalid estate reader array") }?;
         let mut sources = BTreeMap::new();
-        for entry in entries {
-            let authority = std::str::from_utf8(unsafe { entry.authority.readable() }?)?;
-            let source: &dyn ObservationSource = match (unsafe { entry.session.as_ref() }, unsafe {
-                entry.archive.as_ref()
-            }) {
+        for reader in readers {
+            // SAFETY: the authority bytes of each entry are readable.
+            let authority = std::str::from_utf8(unsafe { reader.authority.readable() }?)?;
+            let source: &dyn ObservationSource = match (reader.session, reader.archive) {
                 (Some(session), None) => &session.reader,
                 (None, Some(archive)) => archive.driver(),
                 _ => return Err("each authority must have one session or archive".into()),
@@ -526,45 +444,31 @@ pub unsafe extern "C" fn bigip_estate_preview_readers(
         }
         let preview = Plan::build(manifest)?.preview_readers(&sources)?;
         Ok(FixturePreview::new(preview.steps, preview.diagnostics))
-    }));
-    unsafe { boxed_reply(result, "estate reader preview failed", error) }
+    })
 }
 
-/// # Safety
-/// Preview is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_estate_preview_diagnostic_count(
-    preview: *const FixturePreview,
-    output: *mut usize,
+pub extern "C" fn bigip_estate_preview_diagnostic_count(
+    preview: Option<&FixturePreview>,
+    output: Out<'_, usize>,
 ) -> bool {
-    let Some(preview) = (unsafe { preview.as_ref() }) else {
-        return false;
-    };
-    unsafe { write_view(output, preview.diagnostics.len()) }
+    write_view(output, preview.map(|preview| preview.diagnostics.len()))
 }
 
-/// # Safety
-/// Preview is null or live. A non-null output is writable and disjoint.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn bigip_estate_preview_diagnostic_at(
-    preview: *const FixturePreview,
+pub extern "C" fn bigip_estate_preview_diagnostic_at(
+    preview: Option<&FixturePreview>,
     index: usize,
-    output: *mut PreviewDiagnostic,
+    output: Out<'_, PreviewDiagnostic>,
 ) -> bool {
-    let Some(diagnostic) =
-        (unsafe { preview.as_ref() }).and_then(|preview| preview.diagnostics.get(index))
-    else {
-        return false;
-    };
-    unsafe {
-        write_view(
-            output,
-            PreviewDiagnostic {
-                object: (&diagnostic.id).into(),
-                message: diagnostic.message.as_bytes().into(),
-                classification: text(diagnostic.class.as_deref()),
-                delivery: text(diagnostic.delivery.as_deref()),
-            },
-        )
-    }
+    let diagnostic = preview.and_then(|preview| preview.diagnostics.get(index));
+    write_view(
+        output,
+        diagnostic.map(|diagnostic| PreviewDiagnostic {
+            object: (&diagnostic.id).into(),
+            message: diagnostic.message.as_bytes().into(),
+            classification: diagnostic.class.map(Class::as_str).into(),
+            delivery: diagnostic.delivery.map(Delivery::as_str).into(),
+        }),
+    )
 }

@@ -3,7 +3,7 @@
 use std::{env, error::Error, process::ExitCode};
 
 use bigip_control::{
-    managed::{ConnectionQuery, ReadConnection, ReadSession},
+    managed::{ConnectionQuery, ReadSession, RestConnection},
     profile::Counter,
 };
 
@@ -20,14 +20,14 @@ fn run() -> Result<(), Box<dyn Error>> {
     let verify_tls =
         host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
     let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
-    let session = ReadSession::open(ReadConnection::Rest {
-        host,
-        username: env::var("BIGIP_USERNAME")?,
-        password: env::var("BIGIP_PASSWORD")?,
+    let session = ReadSession::open(RestConnection {
         port,
         verify_tls,
-        timeout_seconds: 30.0,
-        tmsh: false,
+        ..RestConnection::new(
+            host,
+            env::var("BIGIP_USERNAME")?,
+            env::var("BIGIP_PASSWORD")?,
+        )
     })?;
     let sample = session.connection_sample(ConnectionQuery { listener_port })?;
     println!(

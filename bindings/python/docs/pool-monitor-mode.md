@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-The four monitor selection modes.
+How a pool selects its monitors.
 
 ## Example
 
@@ -22,7 +22,8 @@ if policy is not None and policy.mode == PoolMonitorMode.AtLeast:
 Inherit: ClassVar[PoolMonitorMode]
 ```
 
-Use an inherited monitor setting.
+The setting is `default`. A pool member with this setting uses the monitors of
+its pool.
 
 ## Disabled
 
@@ -30,7 +31,7 @@ Use an inherited monitor setting.
 Disabled: ClassVar[PoolMonitorMode]
 ```
 
-Explicitly disable monitors.
+The pool explicitly disables its monitors.
 
 ## AllOf
 
@@ -38,7 +39,7 @@ Explicitly disable monitors.
 AllOf: ClassVar[PoolMonitorMode]
 ```
 
-Require all listed monitors.
+All the listed monitors must succeed.
 
 ## AtLeast
 
@@ -46,4 +47,4 @@ Require all listed monitors.
 AtLeast: ClassVar[PoolMonitorMode]
 ```
 
-Require the configured minimum of the listed monitors.
+The configured minimum number of the listed monitors must succeed.

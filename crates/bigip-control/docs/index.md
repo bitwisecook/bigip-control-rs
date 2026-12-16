@@ -1,5 +1,7 @@
 # BIG-IP Rust bindings
 
+Use the Rust packages to read BIG-IP configuration and to plan changes to it.
+
 [Read-only archive drivers](../../../reference/rust/archive/index.html)
 
 [API and driver coverage](../../../bindings/coverage.md)
@@ -11,12 +13,10 @@
 ## API reference
 
 Open the [complete crate reference](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/index.html).
-Each module indexes its structs, enums, traits, functions, and constants.
-Each object page links its fields, variants, associated items, and source.
 
-`bigip-control` is the one package to import. It re-exports the modules of
-smaller packages, which can also be used alone. For example, `bigip-model` and
-`bigip-orchestrator` can plan a change without any network code.
+`bigip-control` is the one package to import. Its modules come from smaller
+packages that you can also use alone. For example, `bigip-model` and
+`bigip-orchestrator` plan a change and contain no network code.
 
 | Layer | Reference | Direct example link |
 | --- | --- | --- |
@@ -28,6 +28,8 @@ smaller packages, which can also be used alone. For example, `bigip-model` and
 | Application rollout | [application](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/index.html) | [Rollout::advance](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/application/struct.Rollout.html#method.advance) |
 | Timing, profiling and bytecode | [profile](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/profile/index.html) | [disassemble](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/profile/fn.disassemble.html) |
 | Linked objects and drafts | [object](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/object/index.html) · [load](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/load/index.html) · [order](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/order/index.html) | [View](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/object/struct.View.html) |
+| Declarative API | [declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/index.html) | [Plan::new](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/struct.Plan.html#method.new) |
+| Secrets | [secret](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/secret/index.html) · [agent](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/agent/index.html) | [SecretAgent::get](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/agent/struct.SecretAgent.html#method.get) |
 | Encrypted journal | [journal](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/journal/index.html) | [DurableJournal::open](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/journal/struct.DurableJournal.html#method.open) |
 
 ## Example
@@ -36,33 +38,36 @@ smaller packages, which can also be used alone. For example, `bigip-model` and
 use bigip_control::managed::{MonitorPolicy, MonitorPolicyError};
 
 fn main() -> Result<(), MonitorPolicyError> {
-    let policy = MonitorPolicy::parse("min 1 of { /Common/tcp /Common/https }")?;
+    let policy = "min 1 of { /Common/tcp /Common/https }".parse::<MonitorPolicy>()?;
     assert_eq!(policy.projection()["minimum"], 1);
     Ok(())
 }
 ```
 
-For native driver reads, archive access, estate planning and rollout fixture
-examples, use the [Rust and Python walkthrough](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rust-python-examples.md).
-The other languages share an [offline protocol](../../../bindings/protocol/docs/README.md), which Rust programs do not need.
+For more examples of native drivers, archives, estate plans and simulated
+releases, read the [Rust and Python walkthrough](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-rust-python-examples.md).
+The other languages share an [offline protocol](../../../bindings/protocol/docs/README.md). A Rust program does not use it.
 
 [Rust management examples](stack-examples.md).
 
 ## Bind and inspect catalogue routes
 
-Run `cargo run -p bigip-control --example route_catalogue` from the checkout.
-The example encodes a qualified pool member and reads an OPTIONS response
-from an in-memory transport. The fixture returns its original HTTP status.
+From the repository root, run
+`cargo run -p bigip-control --example route_catalogue`.
+The example encodes the full path of a pool member in a route. It then reads an
+OPTIONS response from a transport in memory. The HTTP status does not change on
+its way to the caller.
 
 <!-- example: source crates/bigip-control/examples/route_catalogue.rs -->
 
 ## Inspect a REST endpoint
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the checkout,
-pass a method, a catalogue route template and any resource keys. Add query
-parameters as `NAME=VALUE` arguments after a second `--`. The catalogue pages
-list advertised methods. The example also accepts `HEAD` for direct
-inspection when you need the response headers.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the repository
+root, give a method, a route template from the catalogue and the resource keys.
+Put query parameters after a second `--`, as `NAME=VALUE` arguments.
+
+The catalogue pages list the methods that each route advertises. To read only
+the response headers, use `HEAD`.
 
 ```sh
 cargo run --locked -p bigip-control --example inspect_rest -- \
@@ -73,10 +78,10 @@ cargo run --locked -p bigip-control --example inspect_rest -- \
 
 ## Parse a destination
 
-`bigip_control::managed::Destination` is the shared typed BIG-IP value.
-Parse a virtual destination or a named pool-member address locally. The
-parser preserves explicit route domain zero and the spelling of an explicit
-wildcard port. It returns IP literals and DNS names as variants of `Address`.
+`bigip_control::managed::Destination` holds the address of a virtual server or
+of a named pool member. The parser does not connect to a device. It keeps an
+explicit route domain zero and the spelling of an explicit wildcard port. An IP
+address and a DNS name are different variants of `Address`.
 
 ```sh
 cargo run --locked -p bigip-control --example destination -- '/Common/apps/[2001:db8::1%0]:any'
@@ -88,109 +93,181 @@ cargo run --locked -p bigip-control --example destination -- '/Common/apps/[2001
 
 ## Read a topology snapshot
 
-Use the managed Rust session to read projected LTM and BIG-IP DNS fields
-from an SCF, UCS or QKView. Pass the snapshot format, a path and optionally
-the object folder. The sample objects use `/Tenant/App`.
+A read session gets selected LTM and BIG-IP DNS fields from an SCF, UCS or
+QKView. Give the format and the path of the snapshot. You can also give the
+folder of the objects. The sample objects are in `/Tenant/App`.
 
 ```sh
 cargo run --locked -p bigip-control --example archive_topology -- scf fixtures/archive-objects.scf
 ```
 
 <!-- example: source crates/bigip-control/examples/archive_topology.rs -->
+
 ## Read managed objects over SSH
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and
-`BIGIP_KNOWN_HOSTS` to the connection settings and your OpenSSH known-hosts
-file. Set `BIGIP_SSH_PORT` when the service uses a custom port.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Set
+`BIGIP_KNOWN_HOSTS` to the path of your OpenSSH known-hosts file. If the SSH
+service uses a different port from 22, set `BIGIP_SSH_PORT`.
 
 ```sh
 cargo run --locked -p bigip-control --features ssh --example tmsh_topology -- /Common/checkout
 ```
 
-`ReadSession::ltm` exposes typed LTM reads through a read-only session.
-A confirmed value carries a revision. The example follows qualified paths
-from the virtual server to its default pool, iRules and monitors, and reads
-the address, route domain and port from typed destination values. An unknown
-property can be handled independently of other confirmed properties.
+`ReadSession::ltm` gives typed LTM reads. The session can only read. Each known
+value has a revision. The example follows full paths from the virtual server to
+its default pool, iRules and monitors. It gets the address, route domain and
+port from typed destination values. If one property is unknown, you can still
+use the others.
 
 <!-- example: source crates/bigip-control/examples/tmsh_topology.rs -->
 
 ## Decode a saved timing response
 
-From the checkout root, run
+From the repository root, run
 `cargo run -p bigip-control --example rule_timing -- /Common/checkout fixtures/profiler/rule-timing.json`.
-The output gives the event, execution count, minimum cycles and abort count.
-A dash means the counter was absent.
+Each line of output gives an event, its executions, its minimum cycles and its
+aborts. A dash shows that the response did not contain the counter.
 
 <!-- example: source crates/bigip-control/examples/rule_timing.rs -->
 
 ## Sample timing from a connected rule
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the checkout
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From the repository
 root, run
 `cargo run -p bigip-control --example sample_timing -- /Common/checkout`.
-`ReadSession::profile_timing` verifies the appliance identity around the read
-and returns it with the counters and any warning.
+
+`ReadSession::profile_timing` makes sure that the same appliance answers before
+and after the read. It returns the identity of that appliance, the counters and
+a warning if there is one.
 
 <!-- example: source crates/bigip-control/examples/sample_timing.rs -->
 
-## Audit catalogue requests
-
-Run `make rest-request-report` to exercise each recorded GET, HEAD and
-OPTIONS method through the Rust scripted transport. The test verifies the
-request method, encoded object keys and query values. The response is a
-synthetic HTTP exchange. Run `make coverage-inventory` to check the report
-against the catalogue and export the verified request keys.
-
 ## Sample a connection table
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
-`cargo run -p bigip-control --example sample_connections -- 19960` with
-your listener port. The sample verifies the device identity and separates
-the client and origin legs.
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Replace `19960` with
+your listener port and run
+`cargo run -p bigip-control --example sample_connections -- 19960`.
+
+The read makes sure that the same appliance answers before and after. The
+result has different counters for the client leg and the origin leg.
 
 <!-- example: source crates/bigip-control/examples/sample_connections.rs -->
 
+## Plan a declared application
+
+The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
+declaration. The example compares two declarations. Then it reads the
+applications on the device, and shows what prevents the plan.
+
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
+`cargo run -p bigip-control --example declared -- /Common/shop`.
+
+`declared::Plan::new` uses no connection. A `ReadSession` reads the applications
+and checks the plan. `Appliance::apply_declared` sends it.
+No device has a qualified write yet. Thus `--apply` stops and sends nothing.
+
+`declared::ObservedApplication::from_response` reads a saved response, and `compare`
+compares it with a declaration. A
+`declared::Rehearsal` runs a plan on a device in memory. `declared::DeclarationError`,
+`declared::PlanError` and `declared::ApplyError` give the cause of a failure.
+
+<!-- example: source crates/bigip-control/examples/declared.rs -->
+
+[declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/index.html) · [Rules and limits](../../../bindings/protocol/docs/declared.md)
+
+## Use secrets
+
+Give the driver a resolver. The adaptor and everything above it have only a
+`SecretToken`, and the driver gets the value immediately before it sends the change.
+The example writes a password to a monitor, and makes sure that the device encrypted it.
+
+Run `cargo run -p bigip-control --example write_secret -- "ltm monitor http" /Common/probe password checkout-probe`.
+
+<!-- example: source crates/bigip-control/examples/write_secret.rs -->
+
+Implement `SecretResolver` for your store, or use a closure. `resolve` returns
+`Ok(None)` if the store does not have the secret:
+
+```rust
+struct VaultSecretResolver {
+    vault: VaultClient, // the client of your Vault library
+}
+
+impl SecretResolver for VaultSecretResolver {
+    fn resolve(&self, lookup: &SecretLookup) -> Result<Option<SecretValue>, ResolverError> {
+        let (path, field) = lookup.location.split_once('#').ok_or("no field")?;
+        let found = self.vault.read(path, lookup.version.as_deref())?;
+        Ok(found.get(field).cloned().map(SecretValue::from))
+    }
+}
+```
+
+`Api::with_secrets` also fills each token in a payload that you send with `Api::change`,
+and a tmsh `Writer` each `Argument::Secret`. To send requests with your own HTTP client,
+implement `transport::Transport`.
+
+An agent that serves more than one application also has a map of names and
+permissions. `SecretAgent::with_resolver` takes a resolver for each kind of source in
+the map, and `SecretAgent::for_application` gives the resolver for a driver. The next
+example makes sure that an agent can supply the secrets of a plan. It shows the size of
+each value, or the reason for a refusal.
+
+Run `cargo run -p bigip-control --example secrets -- agent.toml manifest.json`.
+
+<!-- example: source crates/bigip-control/examples/secrets.rs -->
+
+A `SecretValue` overwrites its memory when you drop it.
+
+[secret](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/secret/index.html) · [Rules and limits](../../../bindings/protocol/docs/secrets.md)
+
 ## Read a pool's configured members
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `cargo run -p bigip-control --example pool_members -- /Common/backend`.
-The native REST adaptor checks the collection kind, counts and continuation
-paths. Members retain their qualified names and any resolvable endpoints.
 
-Pass `--with-monitor` to call `LtmReader::pool_configuration` and read the members
-and structured monitor policy in a single typed observation.
+The native REST adaptor makes sure that the kind, the counts and the links
+between pages are correct. Each member has its full name, and its endpoint if
+the driver can resolve it.
+
+To read the members and the monitor policy in one observation, add
+`--with-monitor`. The example then calls `LtmReader::pool_configuration`.
 
 <!-- example: source crates/bigip-control/examples/pool_members.rs -->
 
 ## Read TCP monitor timing
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`, then run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `cargo run -p bigip-control --example monitor_timing -- /Common/tcp-check`.
-The interval and timeout are in seconds. The read retains the revision.
+The interval and the timeout are in seconds, and have one revision.
 
 <!-- example: source crates/bigip-control/examples/monitor_timing.rs -->
 
 ## Read a virtual server's configuration
 
-Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Run
+Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `cargo run -p bigip-control --example virtual_configuration -- /Common/frontend`.
-The managed read returns the listener, optional pool and ordered iRule links
-with a single revision. The REST driver requires all three fields to be
-present. An explicit empty iRule list and an unset pool are valid results.
+
+The read returns the listener, the default pool and the iRules in order, with
+one revision. If the REST driver cannot give all three, the result is unknown.
+A virtual server with no pool or with an empty list of iRules is a valid result.
 
 <!-- example: source crates/bigip-control/examples/virtual_configuration.rs -->
 
 ## Follow linked objects and plan changes
 
-Every object links to the others it uses, and `used_by` gives what uses it. `load` reads
-them into a view that never changes. A `Draft` holds changes to it, and `order::plan` puts them in a safe order.
-Nothing here writes to a device.
+Each object has links to the objects that it uses, and `used_by` gives the objects
+that use it. `load` reads them into a view that never changes. A `Draft` holds
+changes to the view, and `order::plan` puts the changes in a safe order. The
+library does not write these changes to a device.
 
-Run `cargo run -p bigip-control --example objects --` with the path of `checkout.conf` from `fixtures/objects`.
-Without a path, it reads the device in `BIGIP_HOST` over iControl REST.
-Change the names in the example to your own.
+Run `cargo run -p bigip-control --example objects --` with the path of
+`checkout.conf` from `fixtures/objects`. Without a path, the example reads the
+device in `BIGIP_HOST` over iControl REST. Change the names in the example to
+your own.
 
-A rename reaches every user of the object. An object that is in use cannot be deleted, and the error lists its users. A live device never proves that an object is unused, so plan deletions from a UCS archive or the whole configuration as text.
+A rename also changes the link in every user of the object. You cannot delete an
+object that is in use, and the error lists its users. A device never proves that
+an object is unused. To plan a deletion, read a UCS archive or the text of the
+full configuration.
 
 <!-- example: source crates/bigip-control/examples/objects.rs -->

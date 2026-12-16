@@ -54,7 +54,7 @@ proc prepare_manifest {manifest} {
     return $manifest
 }
 
-# Every client and the raw compatibility method must work without exec.
+# The native package must not start a process, so a call to exec is an error.
 rename ::exec {}
 set request {{"version":1,"operation":"monitor_policy","input":"/Common/tcp"}}
 set native [::bigip::Bridge new]
@@ -341,6 +341,90 @@ try {
     file delete $modelFile
 }
 
+proc shop {description {application /Common/shop} {settings {}}} {
+    set pool [::bigip::DeclaredResource new tm:ltm:pool [dict create \
+        name [::bigip::value text web] description [::bigip::value text $description]]]
+    return [::bigip::Declaration new $application [list $pool] $settings]
+}
+set before [shop before]
+set after [shop after]
+set plan [$app plan_declared $before $after]
+set change [lindex [$plan changes] 0]
+if {[$plan application] ne "/Common/shop" || [$plan action] ne "replace" ||
+    [$plan previous] ne $before || [$plan desired] ne $after ||
+    [$change name] ne "web" || [$change action] ne "update" || [$change properties] ne "description"} {
+    error "unexpected application plan"
+}
+foreach {previous desired action} [list $after $before replace {} $after create $after {} delete $after $after unchanged] {
+    if {[[$app plan_declared $previous $desired] action] ne $action} {
+        error "expected the action $action"
+    }
+}
+set rule [::bigip::DeclaredResource new tm:ltm:rule [dict create name [::bigip::value text web]] \
+    [dict create fromData [::bigip::value dict [dict create text [::bigip::value text a]]]]]
+set loaded [$app plan_declared {} [::bigip::Declaration new /Common/shop [list $rule]]]
+if {[$loaded action] ne "create"} {
+    error "unexpected plan for an object with other fields"
+}
+if {![catch {::bigip::DeclaredResource new tm:ltm:rule {} [dict create kind [::bigip::value text other]]}]} {
+    error "accepted a setting that replaces the kind"
+}
+set empty [::bigip::Declaration new /Common/shop {}]
+set generated [::bigip::Declaration new /Common/shop [list [::bigip::DeclaredResource new tm:ltm:pool \
+    [dict create name [::bigip::value text web] generation [::bigip::value number 4]]]]]
+foreach {pair detail} [list {{} {}} {reason no_declaration} \
+        [list $before [shop after /Common/other]] \
+        {desired /Common/other previous /Common/shop reason applications} \
+        [list {} $empty] {application /Common/shop reason no_resources} \
+        [list {} $generated] {kind tm:ltm:pool name web property generation reason read_only}] {
+    if {![catch {$app plan_declared {*}$pair} message options]} {
+        error "accepted declarations that do not make a plan"
+    }
+    lassign [dict get $options -errorcode] origin code found
+    if {$origin ne "BIGIP" || $code ne "invalid_request" || [lsort -stride 2 $found] ne $detail} {
+        error "unexpected error code: [dict get $options -errorcode]"
+    }
+}
+if {![[[$app rehearse_declared $plan] comparison] confirmed]} {
+    error "unexpected rehearsal"
+}
+foreach {choice outcome delivery} [list [list current [shop other /Common/other]] blocked NotSent \
+        {fault refuse} refused Answered {fault lose_response} uncertain MaybeDelivered] {
+    if {![catch {$app rehearse_declared $plan $choice} message options]} {
+        error "expected the outcome $outcome"
+    }
+    set detail [lindex [dict get $options -errorcode] 2]
+    if {[dict get $detail outcome] ne $outcome || [dict get $detail delivery] ne $delivery ||
+        [dict get $detail application] ne "/Common/shop" ||
+        [dict exists $detail blockers] != ($outcome eq "blocked") ||
+        ($outcome eq "uncertain" && [llength [dict get $detail observed resources]] != 2)} {
+        error "unexpected failure: $detail"
+    }
+}
+set compared [$app compare_declared $after {{"name": "/Common/shop", "partition": "Common", "resources": [
+    {"kind": "tm:ltm:pool", "properties": {"fullPath": "/Common/shop/web", "description": "other"}}]}}]
+if {[[lindex [[$compared application] resources] 0] path] ne "/Common/shop/web" ||
+    [[lindex [[$compared comparison] unconfirmed] 0] doubt] ne "different"} {
+    error "unexpected comparison"
+}
+foreach arguments [list {after shop} {after /Common/app/shop} \
+                       [list after /Common/shop [dict create partition [::bigip::value text Other]]]] {
+    if {![catch {shop {*}$arguments}]} {
+        error "accepted an application or a setting that is not valid: $arguments"
+    }
+}
+set check [::bigip::DeclaredCheck new {ready false device {member one version 21.1.0 build 0.0.26}
+    blockers {{reason missing_partition partition Store message {no Store}}
+              {reason missing_resource resource {kind tm:ltm:pool name web} message {no web}}}
+    comparison {missing {} unexpected {} unconfirmed {{kind tm:ltm:pool name web property monitor doubt not_reported}} incomplete 1}}]
+lassign [$check blockers] partition resource
+if {[$partition partition] ne "Store" || [$partition resource] ne {} ||
+    [[$resource resource] name] ne "web" || [[$check comparison] confirmed] || ![[$check comparison] incomplete] ||
+    [[lindex [[$check comparison] unconfirmed] 0] doubt] ne "not_reported"} {
+    error "unexpected application check"
+}
+$check destroy
+
 set rest [::bigip::IControlRest new {host test.invalid username reader password fixture}]
 set restClient [::bigip::Adaptor new $rest]
 if {![catch {$restClient rest_inspect POST /mgmt/tm/ltm/virtual} message options] ||
@@ -393,6 +477,338 @@ foreach cidr {192.0.2.1/33 ::/129 192.0.2.1/24/24} {
 foreach object [list $v4 $v6 $network $defaultNetwork] {
     $object destroy
 }
+
+# A secret token, the resolvers, the map of an agent, and the values that a driver gets.
+set value sentinel-hunter2
+set toml {
+[sources.vault-prod]
+kind = "vault"
+address = "https://vault.shop.example:8200"
+allow = [{ application = "checkout", locations = ["kv/shop/*"] }]
+
+[secrets.checkout-probe]
+source = "vault-prod"
+secret = "kv/shop/probe#password"
+version = "3"
+}
+proc refused {code script} {
+    if {![catch {uplevel 1 $script} message options] ||
+        [lrange [dict get $options -errorcode] 0 [llength $code]-1] ne $code} {
+        error "expected $code: $message"
+    }
+    if {[string first $::value $message] >= 0} {error "the error has the secret"}
+    # Tcl also keeps the arguments of each call.
+    if {[lindex $code 1] eq "SECRET" &&
+        [string first sentinel [list $options $::errorInfo [info errorstack]]] >= 0} {
+        error "the error options have the secret"
+    }
+}
+proc same {found expected} {
+    if {$found ne $expected} {error "expected $expected, not $found"}
+}
+set probe [::bigip::SecretToken new checkout-probe]
+set located [::bigip::SecretToken new kv/shop/probe {source vault-prod version 12}]
+if {[$located text] ne "kv/shop/probe in vault-prod version 12" || [$probe text] ne "checkout-probe" ||
+    [$probe source] ne {} || [$located version] ne "12"} {
+    error "unexpected secret token"
+}
+set map [::bigip::SecretMap new $toml]
+if {[$map sources] ne {vault-prod vault} || [$map names] ne "checkout-probe"} {
+    error "unexpected secret map"
+}
+set lookup [$map lookup checkout $probe]
+foreach {field expected} {
+    application checkout kind vault location kv/shop/probe#password source vault-prod version 3
+    settings {address https://vault.shop.example:8200}
+} {
+    same [dict get $lookup $field] $expected
+}
+set lookup [$map lookup checkout [::bigip::SecretToken new kv/shop/probe {source vault-prod}]]
+same [dict get $lookup version] {}
+refused {BIGIP SECRET not_allowed} {$map lookup bank $probe}
+refused {BIGIP SECRET unknown_secret} {$map lookup checkout [::bigip::SecretToken new other]}
+refused {BIGIP SECRET invalid_token} {$map lookup checkout [::bigip::SecretToken new "two words"]}
+refused {BIGIP invalid_request} {::bigip::SecretMap new "${toml}password = \"$value\""}
+refused {BIGIP invalid_request} {::bigip::SecretMap new "token = $value"}
+
+proc store {answer lookup} {return $answer}
+proc password {lookup} {return $::value}
+proc broken {lookup} {error $::value}
+set agent [::bigip::SecretAgent new $map [list vault [list store $value]]]
+$agent check checkout $probe
+set kept [$agent with checkout $probe secret {
+    if {[$secret reveal] ne $value || [$secret length] != [string length $value]} {error "unexpected secret"}
+    set secret
+}]
+if {[info object isa object $kept] || [info exists secret]} {error "the agent kept a secret"}
+proc absent {lookup} {throw {BIGIP SECRET not_found} "$::value is not here"}
+foreach {code command} {
+    resolver_failed broken resolver_failed {store} not_found absent
+    invalid_value {store {}} invalid_value {store {$M$sentinel}}
+} {
+    set other [::bigip::SecretAgent new $map [list vault $command]]
+    refused [list BIGIP SECRET $code] {$other check checkout $probe}
+    $other destroy
+}
+set other [::bigip::SecretAgent new $map {}]
+refused {BIGIP SECRET no_resolver} {$other check checkout $probe}
+$other destroy
+
+# The files and the arguments have the same cases in each language.
+proc lookup {location {version {}}} {
+    return [dict create location $location source {} version $version kind {} settings {} application {}]
+}
+proc finds {resolver location expected} {
+    set status [catch {uplevel #0 [list {*}$resolver [lookup $location]]} found options]
+    if {$expected eq "null"} {
+        same [list $status [dict get $options -errorcode]] {1 {BIGIP SECRET not_found}}
+    } else {
+        same [list $location $status $found] [list $location 0 $expected]
+    }
+}
+set secretFixtures [file join $root fixtures secrets]
+set cases [::json::json2dict [fixture fixtures/secrets/expected.json]]
+set given [dict get $cases arguments given]
+set savedArguments $argv
+set argv $given
+set dotenv [::bigip::DotEnvSecretResolver [file join $secretFixtures example.env]]
+set pairs [::bigip::KeyValueSecretResolver [file join $secretFixtures example.properties]]
+foreach {resolver expected} [list \
+    $dotenv [dict get $cases example.env] $pairs [dict get $cases example.properties] \
+    [::bigip::ArgumentSecretResolver] [dict get $cases arguments expected] \
+    [::bigip::ArgumentSecretResolver ::given] [dict get $cases arguments expected]] {
+    dict for {location result} $expected {finds $resolver $location $result}
+    if {[string first sentinel $resolver] >= 0} {error "a resolver shows a value"}
+    refused NONE {{*}$resolver [lookup plain 2]}
+}
+set argv $savedArguments
+finds [::bigip::DotEnvSecretResolver [file join $secretFixtures example.env] KV_] shop-api-key sentinel-path
+dict for {name place} [dict get $cases failures] {
+    set command [expr {[file extension $name] eq ".env" ? "DotEnvSecretResolver" : "KeyValueSecretResolver"}]
+    if {![catch {{*}[::bigip::$command [file join $secretFixtures $name]] [lookup good]} message options] ||
+        ![string match "$place *" $message] || [string first sentinel [list $message $options]] >= 0} {
+        error "unexpected failure: $message"
+    }
+}
+foreach refusedArguments [dict get $cases arguments refused] {
+    refused NONE {::bigip::ArgumentSecretResolver ::refusedArguments}
+}
+set chain [::bigip::ChainSecretResolver absent $pairs {store last}]
+finds $chain equals sentinel=one=two
+finds $chain absent last
+
+# Only the driver gets the value, and it gives it only to one request.
+oo::class create Device {
+    variable requests answer
+    constructor {{state {return {state encrypted}}}} {
+        set requests {}
+        set answer $state
+    }
+    method call {operation shape input} {
+        lappend requests $operation [dict get $input value]
+        eval $answer
+    }
+    method requests {} {return $requests}
+}
+proc write {device resolver {token {}} {driver {::bigip::IControlRest}} {transport {}}} {
+    if {$token eq {}} {set token $::probe}
+    set source [$driver new {host test.invalid username writer password fixture} {*}$transport -secrets $resolver]
+    set adaptor [::bigip::Adaptor new $source -bridge $device]
+    try {
+        return [$adaptor write_secret "ltm monitor http" /Common/probe password $token]
+    } finally {
+        $adaptor destroy
+        $source destroy
+    }
+}
+dict for {location variable} [dict get $cases environment] {
+    set ::env($variable) $value
+    set ::env(BIGIP_$variable) prefixed
+    set token [::bigip::SecretToken new $location]
+    set device [Device new]
+    same [write $device [::bigip::EnvSecretResolver] $token] encrypted
+    write $device [::bigip::EnvSecretResolver BIGIP_] $token
+    same [$device requests] [list secret_write $value secret_write prefixed]
+    unset ::env($variable) ::env(BIGIP_$variable)
+}
+same [write [Device new {return {state not_shown}}] password {} ::bigip::TMSH] not_shown
+
+# An agent is the resolver of a driver, and its errors keep their reasons.
+proc where {lookup} {return "[dict get $lookup location] [dict get $lookup version]"}
+set shop [::bigip::SecretAgent new $map {vault where}]
+set device [Device new]
+write $device [$shop for_application checkout]
+write $device [$shop for_application checkout] [::bigip::SecretToken new kv/shop/other {source vault-prod version 4}]
+same [$device requests] {secret_write {kv/shop/probe#password 3} secret_write {kv/shop/other 4}}
+# In a chain, the next resolver gets only a secret that the source does not have.
+set device [Device new]
+foreach {resolvers application expected} {
+    {vault absent} checkout {} {vault absent} bank not_allowed
+    {vault broken} checkout resolver_failed {} checkout no_resolver
+} {
+    set other [::bigip::SecretAgent new $map $resolvers]
+    set chain [::bigip::ChainSecretResolver [$other for_application $application] {store next}]
+    if {$expected eq {}} {
+        same [write $device $chain] encrypted
+        refused {BIGIP SECRET not_found} {$other get $application $probe}
+        refused {BIGIP SECRET not_found} {write $device [$other for_application $application]}
+    } else {
+        refused [list BIGIP SECRET $expected] {write $device $chain}
+    }
+    $other destroy
+}
+same [$device requests] {secret_write next}
+set unused [Device new]
+refused {BIGIP SECRET not_allowed} {write $unused [$shop for_application bank]}
+refused {BIGIP SECRET no_resolver} {write $unused {}}
+refused {BIGIP SECRET not_found} {write $unused absent}
+refused {BIGIP SECRET resolver_failed} {
+    write $unused [::bigip::ChainSecretResolver [::bigip::KeyValueSecretResolver \
+        [file join $secretFixtures no-name.properties]] password]
+}
+refused NONE {write $unused broken "checkout probe"}
+refused {BIGIP invalid_request} {write $unused broken {} ::bigip::TMSH rest}
+set archive [::bigip::SCF new absent.scf]
+set adaptor [::bigip::Adaptor new $archive -bridge $unused]
+refused {BIGIP invalid_request} {$adaptor write_secret "ltm monitor http" /Common/probe password $probe}
+same [$unused requests] {}
+refused {BIGIP SECRET refused} {
+    write [Device new {
+        return -code error -errorcode {BIGIP conflict {secret {reason refused delivery Answered}}} "it is not valid"
+    }] password
+}
+# The library refuses a field that is not for a secret, before it opens a connection.
+set driver [::bigip::IControlRest new {host test.invalid username writer password fixture} -secrets password]
+set unsafe [::bigip::Adaptor new $driver]
+refused {BIGIP invalid_request} {$unsafe write_secret "ltm monitor http" /Common/probe description $probe}
+if {[string first sentinel [list $options $::errorInfo [info errorstack]]] >= 0} {
+    error "the error options have the secret"
+}
+foreach object [list $adaptor $archive $unsafe $driver] {$object destroy}
+
+# A driver that is a Tcl command, which is also the device.
+namespace eval device {
+    variable identity [dict create \
+        /mgmt/tm/sys/version {{"entries":{"version":{"nestedStats":{"entries":{"Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}} \
+        /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"lab"}]}}]
+    variable changes {}
+    variable before {}
+}
+proc device::send {name request} {
+    variable identity
+    variable changes
+    variable before
+    if {[namespace current] ne "::device" || $name ne "two words"} {error "unexpected call"}
+    if {[lsort [dict keys $request]] ne {body headers method target}} {error "unexpected request"}
+    set path [lindex [split [dict get $request target] ?] 0]
+    eval $before
+    set headers [list Set-Cookie a=1 Set-Cookie b=é]
+    if {[dict exists $identity $path]} {
+        return [dict create status 200 headers $headers body [dict get $identity $path]]
+    }
+    if {$path ne "/mgmt/tm/ltm/monitor/http/~Common~probe"} {
+        return {status 404 body {{"code":404,"message":"The requested object was not found."}}}
+    }
+    if {[dict get $request method] eq "PATCH"} {
+        lappend changes [dict get $request headers] [dict get $request body]
+    }
+    set secret [expr {[llength $changes] ? {,"password":"$M$ab$sealed"} : {}}]
+    set kind {"kind":"tm:ltm:monitor:http:httpstate","name":"probe","fullPath":"/Common/probe"}
+    return [dict create status 200 body "{$kind$secret}"]
+}
+set source [::bigip::RestDriver new {device::send {two words}} -secrets password]
+set adaptor [::bigip::Adaptor new $source]
+proc version {} {return [$::adaptor rest_inspect GET /mgmt/tm/sys/version]}
+proc secret {{object /Common/probe}} {
+    return [$::adaptor write_secret "ltm monitor http" $object password $::probe]
+}
+set reply [version]
+same [dict get $reply status] 200
+same [dict get $reply headers] [list {set-cookie a=1} [list set-cookie b=é]]
+same [$source failure] {}
+
+set plain $value
+set value sentinel-é€
+same [secret] encrypted
+set value $plain
+same [dict get [lindex $device::changes 0] content-type] application/json
+same [encoding convertfrom utf-8 [lindex $device::changes 1]] "{\"password\":\"sentinel-é€\"}"
+refused {BIGIP SECRET not_written} {secret /Common/absent}
+set device::changes {}
+
+# The text of an error in the command is only in the method `failure`.
+foreach {before failed} [list \
+    {throw {SHOP LOST} $::value} {{SHOP LOST} sentinel} {return -level 0 -code break} {} \
+    {return {status 200 body}} {} {return {headers {}}} {} {return {status 2000}} {} {return {status 20x}} {} \
+    {return {status 200 headers a}} {} [list return [dict create status 200 body €]] {} \
+] {
+    set device::before $before
+    if {![catch version message options]} {error "the driver accepted a failure"}
+    same [dict get $options -errorcode] {BIGIP driver_error}
+    if {[string first sentinel [list $message $options $::errorInfo [info errorstack]]] >= 0} {
+        error "the error has the text of the command"
+    }
+    if {![string match "*: the command of the driver failed" $message]} {error "unexpected message: $message"}
+    lassign [$source failure] text details
+    if {$text eq {} && [dict get $details -code] != 3} {error "the driver has no failure"}
+    if {$failed ne {}} {
+        same [dict get $details -errorcode] [lindex $failed 0]
+        if {![string match [lindex $failed 1]* $text]} {error "unexpected failure: $text"}
+    }
+}
+foreach headers [list {{not a name} text} [list X-Text two\nlines] [list X-Text €]] {
+    set device::before [list return [dict create status 200 headers $headers]]
+    refused {BIGIP driver_error} version
+    same [$source failure] {}
+}
+set device::before {if {[dict get $request method] eq "PATCH"} {error $::value}}
+refused {BIGIP SECRET uncertain} secret
+same [lindex [$source failure] 0] $value
+
+# The command can use another adaptor, and its errors do not change the caller.
+set device::before {
+    set ::device::before {}
+    catch {$::adaptor rest_inspect GET /mgmt/tm/absent}
+    ::version
+}
+same [dict get [version] status] 200
+same $device::changes {}
+
+refused {BIGIP invalid_request} {$source configuration}
+refused {BIGIP invalid_request} {
+    $adaptor apply_declared [[::bigip::Application new] plan_declared {} {}]
+}
+set program [::bigip::Adaptor new $source -bridge [::bigip::Bridge new /absent/bridge]]
+refused {BIGIP invalid_request} {$program rest_inspect GET /mgmt/tm/sys/version}
+foreach object [list $program $adaptor $source] {$object destroy}
+
+set secretManifest [prepare_manifest [dict get [::json::json2dict [fixture \
+    fixtures/estate/checkout-rehearsal.json]] manifest]]
+set secretObjects [lmap object [dict get $secretManifest objects] {
+    if {[dict get $object id kind] eq "virtual"} {
+        dict set object desired [::bigip::Value dict [dict create password [::bigip::SecretToken new other]]]
+    }
+    set object
+}]
+dict set secretManifest objects $secretObjects
+set secretEstate [::bigip::Estate new]
+set secretObserved [lmap object $secretObjects {
+    dict create id [dict get $object id] observation {state versioned_absent revision 1}
+}]
+set found [$secretEstate secrets $secretManifest]
+if {[dict keys $found] ne "east" || [[lindex [dict get $found east] 0] text] ne "other"} {
+    error "unexpected estate secrets"
+}
+foreach {options expected} [list {} 0 [list agents [dict create east $map]] 1] {
+    set backend [::bigip::FixtureBackend new $secretObserved $options]
+    set reasons [lmap blocker [dict get [$secretEstate check_deployment $secretManifest $backend] blockers] {
+        dict get $blocker reason
+    }]
+    if {([lsearch $reasons "*the secret map has no secret other"] >= 0) != $expected} {
+        error "unexpected secret blockers: $reasons"
+    }
+}
+
 puts "Tcl [info patchlevel]: native operations, managed reads and estate compensation verified"
 
 if {[info object isa object $vs] || [info object isa object $endpoint] ||

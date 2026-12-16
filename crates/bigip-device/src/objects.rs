@@ -1,146 +1,209 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Native mappings for object pull and push operations.
+//! Reads and writes one native object, and renders it as configuration text.
+
+use std::fmt;
+use std::str::FromStr;
 
 use serde_json::Value;
 
 use crate::{
-    api::{Api, ObjectRequest, object_path},
+    api::{Api, Error, ObjectRequest, object_path},
     http::{Method, Response},
-    transport::Transport,
+    transport::{self, Transport},
 };
 
-/// Object kinds with a native resource endpoint.
-///
-/// The CLI builds both subcommands'
-/// `value_parser` from [`OBJECT_KINDS`], and `kind_to_endpoint` resolves
-/// against these rows. The set used to be written out three times — twice in
-/// clap and once in the match plus its error string — and the copies had
-/// drifted: clap allowed four kinds while the three monitor and data-group
-/// kinds were implemented, endpoint-mapped, and named as supported in an
-/// error the user could never reach, because clap rejected the value first
-/// (#2073).
-///
-/// Sorted, so the generated help and the error text list kinds in one order.
-pub const OBJECT_KINDS: &[(&str, (&str, &str))] = &[
-    ("data-group-internal", ("ltm", "data-group/internal")),
-    ("monitor-http", ("ltm", "monitor/http")),
-    ("monitor-tcp", ("ltm", "monitor/tcp")),
-    ("node", ("ltm", "node")),
-    ("pool", ("ltm", "pool")),
-    ("rule", ("ltm", "rule")),
-    ("virtual", ("ltm", "virtual")),
-];
-
-/// The kind names alone, for clap's `value_parser`.
-#[must_use]
-pub fn object_kind_names() -> Vec<&'static str> {
-    OBJECT_KINDS.iter().map(|&(kind, _)| kind).collect()
+/// A kind of object that these functions can read and write.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ObjectKind {
+    DataGroupInternal,
+    MonitorHttp,
+    MonitorTcp,
+    Node,
+    Pool,
+    Rule,
+    Virtual,
 }
 
-/// Map a `kind` name to its `(module, type)` URI segments, or an error string
-/// for an unknown kind.
-fn kind_to_endpoint(kind: &str) -> Result<(&'static str, &'static str), String> {
-    OBJECT_KINDS
-        .iter()
-        .find(|&&(name, _)| name == kind)
-        .map(|&(_, endpoint)| endpoint)
-        .ok_or_else(|| {
-            let supported = object_kind_names()
-                .iter()
-                .map(|kind| format!("'{kind}'"))
-                .collect::<Vec<_>>()
-                .join(", ");
-            format!("unsupported object kind '{kind}' (supported: [{supported}])")
-        })
+impl ObjectKind {
+    /// The kinds in order of name, for help and error text.
+    pub const ALL: &[Self] = &[
+        Self::DataGroupInternal,
+        Self::MonitorHttp,
+        Self::MonitorTcp,
+        Self::Node,
+        Self::Pool,
+        Self::Rule,
+        Self::Virtual,
+    ];
+
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::DataGroupInternal => "data-group-internal",
+            Self::MonitorHttp => "monitor-http",
+            Self::MonitorTcp => "monitor-tcp",
+            Self::Node => "node",
+            Self::Pool => "pool",
+            Self::Rule => "rule",
+            Self::Virtual => "virtual",
+        }
+    }
+
+    const fn collection(self) -> &'static str {
+        match self {
+            Self::DataGroupInternal => "/mgmt/tm/ltm/data-group/internal",
+            Self::MonitorHttp => "/mgmt/tm/ltm/monitor/http",
+            Self::MonitorTcp => "/mgmt/tm/ltm/monitor/tcp",
+            Self::Node => "/mgmt/tm/ltm/node",
+            Self::Pool => "/mgmt/tm/ltm/pool",
+            Self::Rule => "/mgmt/tm/ltm/rule",
+            Self::Virtual => "/mgmt/tm/ltm/virtual",
+        }
+    }
+
+    /// The `kind` field that the appliance puts in a response.
+    const fn response_kind(self) -> &'static str {
+        match self {
+            Self::DataGroupInternal => "tm:ltm:data-group:internal:internalstate",
+            Self::MonitorHttp => "tm:ltm:monitor:http:httpstate",
+            Self::MonitorTcp => "tm:ltm:monitor:tcp:tcpstate",
+            Self::Node => "tm:ltm:node:nodestate",
+            Self::Pool => "tm:ltm:pool:poolstate",
+            Self::Rule => "tm:ltm:rule:rulestate",
+            Self::Virtual => "tm:ltm:virtual:virtualstate",
+        }
+    }
 }
 
-fn response_kind(module: &str, object_type: &str) -> String {
-    let path = object_type.replace('/', ":");
-    let leaf = object_type.rsplit('/').next().unwrap_or(object_type);
-    format!("tm:{module}:{path}:{leaf}state")
+impl fmt::Display for ObjectKind {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.as_str())
+    }
 }
 
-/// GET one object via iControl REST and return its JSON value.
+/// A name that is not the name of an [`ObjectKind`].
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ObjectKindError(String);
+
+impl fmt::Display for ObjectKindError {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(formatter, "{:?} is not one of these kinds:", self.0)?;
+        for (index, kind) in ObjectKind::ALL.iter().enumerate() {
+            let separator = if index == 0 { " " } else { ", " };
+            write!(formatter, "{separator}{kind}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for ObjectKindError {}
+
+impl FromStr for ObjectKind {
+    type Err = ObjectKindError;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|kind| kind.as_str() == name)
+            .ok_or_else(|| ObjectKindError(name.to_owned()))
+    }
+}
+
+/// Reads one object over iControl REST.
 ///
 /// # Errors
-/// Propagates transport / HTTP errors from iControl REST.
+/// Returns a transport or appliance error.
 pub fn pull_object(
     api: &Api<impl Transport>,
-    kind: &str,
+    kind: ObjectKind,
     full_path: &str,
-) -> Result<Value, String> {
-    let (module, otype) = kind_to_endpoint(kind)?;
-    let path = object_path(&format!("/mgmt/tm/{module}/{otype}"), full_path);
-    api.object(ObjectRequest {
-        method: Method::GET,
-        path: &path,
-        payload: None,
-        kind: &response_kind(module, otype),
-        full_path: Some(full_path),
-        projected: false,
-    })
-    .map(Response::into_body)
-    .map_err(|error| error.to_string())
+) -> Result<Value, Error> {
+    let path = object_path(kind.collection(), full_path);
+    request(api, kind, Method::GET, &path, None, Some(full_path))
 }
 
-/// PUT (default) or POST (`create`) one object via iControl REST.
+/// Creates one object.
 ///
 /// # Errors
-/// Returns an error when a replace payload lacks both `fullPath` and `name`,
-/// or propagates transport / HTTP errors.
-pub fn push_object(
+/// Returns a transport or appliance error.
+pub fn create_object(
     api: &Api<impl Transport>,
-    kind: &str,
+    kind: ObjectKind,
     payload: &Value,
-    create: bool,
-) -> Result<Value, String> {
-    let (module, otype) = kind_to_endpoint(kind)?;
-    let (method, path) = if create {
-        (Method::POST, format!("/mgmt/tm/{module}/{otype}"))
-    } else {
-        let full_path = payload
-            .get("fullPath")
-            .and_then(Value::as_str)
-            .filter(|s| !s.is_empty())
-            .or_else(|| payload.get("name").and_then(Value::as_str))
-            .filter(|s| !s.is_empty());
-        let Some(full_path) = full_path else {
-            return Err("payload must include fullPath or name".to_owned());
-        };
-        (
-            Method::PUT,
-            object_path(&format!("/mgmt/tm/{module}/{otype}"), full_path),
-        )
-    };
+) -> Result<Value, Error> {
+    request(
+        api,
+        kind,
+        Method::POST,
+        kind.collection(),
+        Some(payload),
+        payload["fullPath"].as_str(),
+    )
+}
+
+/// Replaces one object that exists.
+///
+/// # Errors
+/// Returns a transport or appliance error, or an error if the payload has no
+/// `fullPath` and no `name`.
+pub fn replace_object(
+    api: &Api<impl Transport>,
+    kind: ObjectKind,
+    payload: &Value,
+) -> Result<Value, Error> {
+    let name = ["fullPath", "name"]
+        .into_iter()
+        .find_map(|field| nonempty_str(payload.get(field)))
+        .ok_or_else(|| transport::Error::request("the payload has no fullPath and no name"))?;
+    let path = object_path(kind.collection(), name);
+    request(
+        api,
+        kind,
+        Method::PUT,
+        &path,
+        Some(payload),
+        payload["fullPath"].as_str(),
+    )
+}
+
+fn request(
+    api: &Api<impl Transport>,
+    kind: ObjectKind,
+    method: Method,
+    path: &str,
+    payload: Option<&Value>,
+    full_path: Option<&str>,
+) -> Result<Value, Error> {
     api.object(ObjectRequest {
         method,
-        path: &path,
-        payload: Some(payload),
-        kind: &response_kind(module, otype),
-        full_path: payload.get("fullPath").and_then(Value::as_str),
+        path,
+        payload,
+        kind: kind.response_kind(),
+        full_path,
         projected: false,
     })
     .map(Response::into_body)
-    .map_err(|error| error.to_string())
 }
 
-/// A JSON string field, treating empty strings as absent.
 fn nonempty_str(v: Option<&Value>) -> Option<&str> {
     v.and_then(Value::as_str).filter(|x| !x.is_empty())
 }
 
-/// Render an iControl REST object as an SCF stanza (best-effort) for virtuals,
-/// pools, nodes, and rules.
+/// Renders a virtual server, pool, node or iRule from REST as an SCF stanza.
+///
+/// The stanza contains only the main fields. Any other kind becomes a comment.
 #[must_use]
-pub fn object_to_scf_stanza(kind: &str, obj: &Value) -> String {
+pub fn object_to_scf_stanza(kind: ObjectKind, obj: &Value) -> String {
     let s = nonempty_str;
     let name = s(obj.get("fullPath"))
         .or_else(|| obj.get("name").and_then(Value::as_str))
         .unwrap_or("");
     match kind {
-        "virtual" => {
+        ObjectKind::Virtual => {
             let mut lines = vec![format!("ltm virtual {name} {{")];
             if let Some(d) = s(obj.get("destination")) {
                 lines.push(format!("    destination {d}"));
@@ -162,7 +225,7 @@ pub fn object_to_scf_stanza(kind: &str, obj: &Value) -> String {
             lines.push("}".to_owned());
             lines.join("\n") + "\n"
         }
-        "pool" => {
+        ObjectKind::Pool => {
             let mut lines = vec![format!("ltm pool {name} {{")];
             let members = obj
                 .get("membersReference")
@@ -194,7 +257,7 @@ pub fn object_to_scf_stanza(kind: &str, obj: &Value) -> String {
             lines.push("}".to_owned());
             lines.join("\n") + "\n"
         }
-        "node" => {
+        ObjectKind::Node => {
             let mut lines = vec![format!("ltm node {name} {{")];
             if let Some(a) = s(obj.get("address")) {
                 lines.push(format!("    address {a}"));
@@ -202,7 +265,7 @@ pub fn object_to_scf_stanza(kind: &str, obj: &Value) -> String {
             lines.push("}".to_owned());
             lines.join("\n") + "\n"
         }
-        "rule" => {
+        ObjectKind::Rule => {
             let body = obj
                 .get("apiAnonymous")
                 .and_then(Value::as_str)
@@ -218,39 +281,36 @@ pub fn object_to_scf_stanza(kind: &str, obj: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{OBJECT_KINDS, kind_to_endpoint, object_kind_names};
+    use super::*;
 
-    /// The CLI surface and the endpoint map are one set now. Three kinds used
-    /// to be implemented and endpoint-mapped while clap rejected the value
-    /// before `kind_to_endpoint` could run (#2073) — and the error the user
-    /// could not reach advertised them as supported.
     #[test]
-    fn every_offered_kind_resolves_to_an_endpoint() {
-        assert_eq!(object_kind_names().len(), OBJECT_KINDS.len());
-        for kind in object_kind_names() {
-            assert!(
-                kind_to_endpoint(kind).is_ok(),
-                "`{kind}` is offered on the command line but maps to no endpoint"
-            );
+    fn each_kind_reads_back_from_its_name() {
+        for kind in ObjectKind::ALL {
+            assert_eq!(kind.as_str().parse(), Ok(*kind));
         }
-        // The three that were unreachable are the point of the fix.
-        for kind in ["monitor-http", "monitor-tcp", "data-group-internal"] {
-            assert!(object_kind_names().contains(&kind), "{kind} is offered");
+        assert!(ObjectKind::ALL.is_sorted_by_key(|kind| kind.as_str()));
+    }
+
+    #[test]
+    fn the_response_kind_agrees_with_the_collection() {
+        for kind in ObjectKind::ALL {
+            let words: Vec<_> = kind.collection().split('/').skip(2).collect();
+            let leaf = words.last().unwrap();
+            assert_eq!(
+                kind.response_kind(),
+                format!("{}:{leaf}state", words.join(":"))
+            );
         }
     }
 
-    /// Sorted, so clap's `possible values` and the error text agree on order.
     #[test]
-    fn the_kind_set_is_sorted_and_its_error_lists_all_of_it() {
-        let names = object_kind_names();
-        let mut sorted = names.clone();
-        sorted.sort_unstable();
-        assert_eq!(names, sorted);
-
-        let message = kind_to_endpoint("nonesuch").expect_err("unknown kind errors");
-        assert!(message.starts_with("unsupported object kind 'nonesuch'"));
-        for kind in names {
-            assert!(message.contains(kind), "{message} must name `{kind}`");
+    fn the_error_for_an_unknown_kind_names_every_kind() {
+        let message = "nonesuch".parse::<ObjectKind>().unwrap_err().to_string();
+        assert!(
+            message.starts_with("\"nonesuch\" is not one of these kinds: data-group-internal,")
+        );
+        for kind in ObjectKind::ALL {
+            assert!(message.contains(kind.as_str()));
         }
     }
 }

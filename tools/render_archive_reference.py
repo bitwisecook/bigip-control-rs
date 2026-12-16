@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Generate field references for the read-only configuration archive drivers."""
+"""Render the field reference pages of the archive drivers."""
 
 from html import escape
 from pathlib import Path
@@ -10,34 +10,34 @@ from manual_examples import example_block, highlighted_code
 from render_rest_usage import native_example_setup, reference_slug
 
 FORMATS = {
-    "scf": ("SCF", "Read a single configuration file as text."),
-    "ucs": ("UCS", "Read the configuration members of a UCS archive. The browser requires decrypted bytes."),
-    "qkview": ("QKView", "Read the configuration members captured in a QKView. Omitted fields can be unknown."),
+    "scf": ("SCF", "A single configuration file that contains text."),
+    "ucs": ("UCS", "The configuration files in a UCS archive. The browser must have decrypted bytes."),
+    "qkview": ("QKView", "The configuration files in a QKView. If a field is missing, its value can be unknown."),
 }
 FIELDS = {
     "virtual": ("Virtual server", {
-        "destination": "Listener address and port, including the route domain when configured.",
-        "pool": "Qualified path of the default pool.",
-        "rule_paths": "Ordered qualified paths of the attached iRules.",
+        "destination": "Address and port of the listener, with the route domain if there is one.",
+        "pool": "Full path of the default pool.",
+        "rule_paths": "Full paths of the attached iRules, in order.",
     }),
     "pool": ("Pool", {
-        "members": "Configured member names in the pool.",
-        "member_endpoints": "Configured member names with their resolved endpoints, where available.",
-        "monitor_policy": "Monitor policy mode, qualified monitor links and quorum when applicable.",
+        "members": "Names of the pool members.",
+        "member_endpoints": "Names of the pool members, with the endpoint of each resolved member.",
+        "monitor_policy": "Mode of the monitor policy, links to the monitors, and the quorum if there is one.",
     }),
     "monitor": ("Monitor", {
-        "type": "Configured monitor type.",
-        "interval": "Configured probe interval in seconds.",
-        "timeout": "Configured failure timeout in seconds.",
+        "type": "Type of the monitor.",
+        "interval": "Time between probes, in seconds.",
+        "timeout": "Time until the monitor marks a failure, in seconds.",
     }),
-    "rule": ("iRule", {"source": "Saved Tcl source of the iRule."}),
+    "rule": ("iRule", {"source": "Tcl source of the iRule."}),
     "dns_pool": ("DNS pool", {
-        "members": "Configured DNS pool member names.",
+        "members": "Names of the DNS pool members.",
         "record_type": "DNS record type of the pool.",
     }),
     "wide_ip": ("Wide IP", {
-        "pools": "Qualified DNS pool paths referenced by the Wide IP.",
-        "record_type": "DNS record type of the Wide IP.",
+        "pools": "Full paths of the DNS pools of the wide IP.",
+        "record_type": "DNS record type of the wide IP.",
     }),
 }
 
@@ -96,8 +96,8 @@ def archive_example(root, language, format_name):
             "<h2>Read a saved snapshot in the browser</h2>"
             "<p>Install the WebAssembly package from the bundle with "
             "<code>npm install /path/to/wasm-package.tgz</code>. Save these files as "
-            "<code>archive.mjs</code> and <code>index.html</code>. Serve the page with a browser bundler "
-            "such as <code>npx vite</code> and select the snapshot file.</p>"
+            "<code>archive.mjs</code> and <code>index.html</code>. Serve the page with a bundler, "
+            "for example <code>npx vite</code>. Then select the snapshot file.</p>"
             + example_block("JavaScript", program, anchor=language_slug(language))
             + "<h3>HTML</h3>" + highlighted_code("HTML", page)
         )
@@ -121,9 +121,9 @@ def archive_example(root, language, format_name):
         setup = "make setup\npython -m pip install ./bindings/python\n"
     command = f"{setup}{runner} {format_name} {path}"
     return (
-        "<h2>Read a saved snapshot</h2><p>Start at the repository root. For the shipped SCF sample, "
-        "use the paths shown in the script. For a different snapshot, update the folder and names to "
-        "match its objects. The example uses fixture objects under <code>/Tenant/App</code>.</p>"
+        "<h2>Read a saved snapshot</h2><p>Start at the repository root. The script uses the objects "
+        "in <code>/Tenant/App</code> of the sample SCF. For a different snapshot, change the folder and the "
+        "names in the script.</p>"
         f"<pre><code>{escape(command)}</code></pre>"
         + example_block(language, (root / source).read_text(encoding="utf-8"), anchor=language_slug(language))
     )
@@ -150,7 +150,7 @@ def render(root: Path, language, page):
     projections = archive_inventory(root)
     parent = "../catalogue.html" if language != BROWSER else "../../../bindings/wasm/README.html"
     page("archive/index.html", "Read-only archive drivers",
-         '<p>Open a saved snapshot without connecting to an appliance.</p><ul>' +
+         '<p>These drivers read a saved snapshot. They do not connect to a device.</p><ul>' +
          "".join(f'<li><a href="{name}/index.html">{title}</a></li>' for name, (title, _) in FORMATS.items()) +
          "</ul>", parent)
     for name, (format_title, introduction) in FORMATS.items():
@@ -164,7 +164,7 @@ def render(root: Path, language, page):
                 title = f"{format_title} {label} · {field}"
                 route = f"{kind}/{field}.html"
                 fields += f'<li><a href="{route}">{field}</a></li>'
-                caveat = "An unavailable field is unknown. A known empty collection contains zero items."
+                caveat = "If the snapshot does not prove a field, its value is unknown. A known empty collection contains zero items."
                 page(f"archive/{name}/{route}", title,
                      f"<p>{descriptions[field]}</p><p>{caveat}</p>{example}", "../index.html", api)
             fields += "</ul>"

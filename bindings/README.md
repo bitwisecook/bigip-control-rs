@@ -3,18 +3,26 @@
 [Build and install the wrapper packages](../docs/build-wrappers.md) ·
 [API and driver coverage](coverage.md)
 
-These clients share version 1 of the offline BIG-IP API. The native process
-clients run `bigip-control-bridge binding`, which reads one UTF-8 JSON request from stdin
-and writes one JSON response. [Build the bridge](../docs/build-wrappers.md#build-from-source) for the
-process clients. Rust, Python and Tcl invoke the same operations in-process, and
-the browser runs them in WebAssembly.
+These clients share version 1 of the offline BIG-IP API.
 
-Start with the [runnable SDK examples by layer and language](examples.md).
-Each manual links to its public reference, including individual objects and
-member anchors where the binding exposes them. See the
-[native documentation builds](../docs/native-tools.md) for the language tools.
+- Rust, Python and Tcl run the operations in their own process. The typed API of
+  C, C++ and Java does too, but `ReadSession.writeSecret` in Java starts the
+  bridge below.
+- The browser runs them in WebAssembly.
+- Go, Ruby, JavaScript, TypeScript, and the raw clients of C, C++ and Java start
+  `bigip-control-bridge binding`. This program reads one UTF-8 JSON request from
+  stdin and writes one JSON response.
+  [Build the bridge](../docs/build-wrappers.md#build-from-source) for these clients.
+- With a driver that you write, Go, Ruby, JavaScript and TypeScript run the
+  operations on a device in their own process, with a
+  [native module](../docs/build-wrappers.md#native-modules-for-your-own-driver).
 
-| Language | Rendered manual | Documentation source | Runnable example |
+Start with the [SDK examples by layer and language](examples.md), which you can
+run. Each manual links to its public reference. The
+[native documentation builds](../docs/native-tools.md) page gives the tools for
+each language.
+
+| Language | Manual | Documentation source | Example |
 | --- | --- | --- | --- |
 | Rust | [Rust binding](../crates/bigip-control/docs/index.md) | [Rustdoc](../crates/bigip-control/src/lib.rs) | [Example](examples.md#rust) |
 | Python | [Python binding](python/docs/api/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/python/docs/api/index.rst) | [Example](examples.md#python) |
@@ -30,42 +38,46 @@ member anchors where the binding exposes them. See the
 
 ## Management stack
 
-Read the [layer manuals](../docs/guides/README.md) for transport, REST, managed
-appliance operations, the typed model and archives, object lifecycle,
-estate orchestration, traffic allocation, profiling and host integration.
-Each layer links to its reference, examples, and qualification limits.
-Use the [F5 iControl REST reference](https://clouddocs.f5.com/api/icontrol-rest/)
-and [F5 tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/)
-for vendor documentation. The [REST catalogue](../reference/tcl/rest/index.html) links to method examples and resource properties.
+The [layer manuals](../docs/guides/README.md) describe each layer, from the
+transport to host integration. Each layer links to its reference, its examples
+and its limits.
+
+For the documentation from F5, refer to the [F5 iControl REST reference](https://clouddocs.f5.com/api/icontrol-rest/)
+and the [F5 tmsh reference](https://clouddocs.f5.com/cli/tmsh-reference/latest/).
+The [REST catalogue](../reference/tcl/rest/index.html) links to method examples and resource properties.
 
 ## Requests and responses
 
-The [protocol reference](protocol/docs/README.md) gives the input,
-result and error contract for each operation.
+The [protocol reference](protocol/docs/README.md) gives the input, the result
+and the errors of each operation.
 
 | Operation | Use |
 | --- | --- |
 | [monitor_policy](protocol/docs/monitor-policy.md) | Interpret a native monitor expression. |
-| [estate_preview](protocol/docs/estate-preview.md) | Compare an estate manifest to observed configuration. |
-| [application_plan](protocol/docs/application-plan.md) | Plan blue/green or canary stages and their traffic allocations. |
-| [profile_replay](protocol/docs/profile-replay.md) | Replay captured profiler records and count stacks. |
-| [profile_disassemble](protocol/docs/profile-disassemble.md) | Decode instructions, branch targets and source ranges. |
-| [profile_timing_decode](protocol/docs/profile-timing.md) | Decode saved event timing counters. |
-| [profile_timing_sample](protocol/docs/profile-timing.md#sample-connected-timing) | Read event timing and verify the appliance identity. |
+| [estate_preview](protocol/docs/estate-preview.md) | Compare an estate manifest with observed configuration. |
+| [application_plan](protocol/docs/application-plan.md) | Plan blue/green or canary stages and the traffic for each stage. |
+| [profile_replay](protocol/docs/profile-replay.md) | Replay recorded profiler data and count the stacks. |
+| [profile_disassemble](protocol/docs/profile-disassemble.md) | Decode instructions, the targets of branches and source ranges. |
+| [profile_timing_decode](protocol/docs/profile-timing.md) | Decode saved counters for event timing. |
+| [declared_plan](protocol/docs/declared.md) | Compare two declarations of one application. |
+| [declared_compare](protocol/docs/declared.md) | Compare a declaration with a saved response. |
+| [declared_rehearse](protocol/docs/declared.md#rehearse-a-change) | Run a declared change on a device in memory. |
+| [estate_secrets](protocol/docs/secrets.md) | List the secrets that each agent must supply, and find the source of each one. |
+| [secret_write](protocol/docs/secrets.md) | Write a secret to one field, and make sure that the device encrypted it. |
+| [profile_timing_sample](protocol/docs/profile-timing.md#sample-connected-timing) | Read event timing, and make sure that the device is the correct one. |
 
-See the [estate fixture](../fixtures/estate/checkout-estate.json)
-and [release fixture](../fixtures/estate/checkout-two-site-release.json).
+Examples of input are the [estate fixture](../fixtures/estate/checkout-estate.json)
+and the [release fixture](../fixtures/estate/checkout-two-site-release.json).
 Disassembly accepts the same document as `f5-query profile disassemble`.
-Counters use decimal strings to preserve large counts in JSON.
+Counters are decimal strings, because JSON numbers cannot hold large counts.
 
-Saved data can be decoded offline. Connected reads use the native managed
-API. Python also provides a typed graph and fixture rollout. The standalone
-bridge takes connection options per request.
-
+You can decode saved data offline. Connected reads use the native managed API.
+Python also supplies a typed graph and a fixture rollout. The bridge gets the
+connection options in each request.
 
 ## Rust dependency source
 
-The wrappers use the Rust management API in this repository.
-Run `bash tools/sync-bigip-conf-tree-rs.sh` from the repository root to fetch
-the [configuration revision](../bigip-conf-tree-rs.rev) and its configuration tree.
-Native Git checks out those dependencies as siblings of this checkout.
+The wrappers use the Rust management API in this repository, which depends on
+`bigip-conf-tree-rs`. Run `bash tools/sync-bigip-conf-tree-rs.sh` from the
+repository root. The script gets the [correct revision](../bigip-conf-tree-rs.rev)
+and puts it in a folder beside this repository.

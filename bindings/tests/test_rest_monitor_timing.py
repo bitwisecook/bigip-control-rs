@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check qualified TCP monitor timing through a loopback REST fixture."""
+"""Monitor timing is exact. An incomplete or incorrect response causes an error."""
 
 import argparse
 from functools import partial

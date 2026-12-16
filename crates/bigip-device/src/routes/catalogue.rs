@@ -1,9 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The catalogue of routes, and requests that inspect them.
+//! The catalogue of REST routes, and requests that inspect them.
 
-use std::{collections::BTreeMap, sync::LazyLock};
+use std::{collections::BTreeMap, str::FromStr, sync::LazyLock};
 
 use serde::Deserialize;
 
@@ -15,25 +15,25 @@ use crate::{
 
 use super::path::{EndpointPath, PathError, bind_path};
 
-static V21: LazyLock<RouteCatalog> = LazyLock::new(|| {
+static V21: LazyLock<RouteCatalogue> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../../../catalogue/v21-routes.json"))
-        .expect("generated BIG-IP v21 route catalog")
+        .expect("the generated catalogue of v21 routes is valid")
 });
 
-/// BIG-IP REST paths and resource templates.
+/// The paths and resource templates of iControl REST.
 #[derive(Debug, Deserialize)]
-pub struct RouteCatalog {
+pub struct RouteCatalogue {
     pub profiles: BTreeMap<String, CaptureProfile>,
     routes: Vec<Endpoint>,
 }
 
-impl RouteCatalog {
+impl RouteCatalogue {
     #[must_use]
     pub fn v21() -> &'static Self {
         &V21
     }
 
-    /// Return capture contexts for the exact release and build.
+    /// Returns the capture profiles for one exact release and build.
     pub fn profiles_for<'a>(
         &'a self,
         identity: &'a DeviceIdentity,
@@ -44,7 +44,7 @@ impl RouteCatalog {
         })
     }
 
-    /// Sorted by the canonical path or template.
+    /// Returns the endpoints, sorted by path or template.
     #[must_use]
     pub fn endpoints(&self) -> &[Endpoint] {
         &self.routes
@@ -60,15 +60,13 @@ impl RouteCatalog {
     }
 }
 
-/// Recorded context for a suite of authenticated worker requests.
+/// The release, role and partition of a set of recorded requests.
 #[derive(Debug, Deserialize)]
 pub struct CaptureProfile {
     pub release: String,
     pub build: String,
     pub role: String,
     pub partition: String,
-    #[doc(hidden)]
-    pub source: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -81,9 +79,6 @@ pub struct Endpoint {
     pub templates: Vec<TemplateEvidence>,
     #[serde(default)]
     pub vendor: Vec<VendorReference>,
-    #[serde(default)]
-    #[doc(hidden)]
-    pub lab: Vec<String>,
     #[serde(default)]
     pub read_semantics: Vec<ReadSemantics>,
 }
@@ -101,23 +96,20 @@ pub struct RouteCapture {
 #[derive(Debug, Deserialize)]
 #[doc(hidden)]
 pub struct TemplateEvidence {
-    pub source: String,
     pub kind: String,
     pub documented: Vec<String>,
     pub advertised: Vec<String>,
     pub exercised: Vec<String>,
-    pub evidence: String,
 }
 
-/// Interpretation of an omitted field for an exact release and build.
+/// The meaning of a field that a response leaves out, for one release and
+/// build.
 #[derive(Debug, Deserialize)]
 pub struct ReadSemantics {
     pub field: String,
     pub missing: String,
     pub release: String,
     pub build: String,
-    #[doc(hidden)]
-    pub evidence: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -136,20 +128,24 @@ impl Endpoint {
     #[must_use]
     #[doc(hidden)]
     pub fn has_v21_evidence(&self) -> bool {
-        !self.captures.is_empty() || !self.templates.is_empty() || !self.lab.is_empty()
+        !self.captures.is_empty() || !self.templates.is_empty()
     }
 
-    /// Bind one unescaped value per template component, in path order.
-    /// Full paths such as `/Common/folder/object` use the BIG-IP object encoding.
+    /// Returns the path with one value for each template component, in path
+    /// order.
+    ///
+    /// Do not encode the values. A full path, for example
+    /// `/Common/folder/object`, gets the BIG-IP object encoding.
     ///
     /// # Errors
-    /// Returns an error for an incorrect number of values or an invalid segment.
+    /// Returns an error if the number of values is wrong or a segment is not
+    /// valid.
     pub fn bind(&self, parameters: &[&str]) -> Result<EndpointPath, PathError> {
         bind_path(&self.path, parameters)
     }
 }
 
-/// Native requests for inspecting a catalogued route.
+/// The methods that can inspect a route.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum InspectMethod {
@@ -158,11 +154,31 @@ pub enum InspectMethod {
     Options,
 }
 
+/// A method that can change the appliance, or that does not exist.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
+#[error("an inspection method is GET, HEAD or OPTIONS")]
+pub struct MethodError;
+
+impl FromStr for InspectMethod {
+    type Err = MethodError;
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
+        match name {
+            "GET" => Ok(Self::Get),
+            "HEAD" => Ok(Self::Head),
+            "OPTIONS" => Ok(Self::Options),
+            _ => Err(MethodError),
+        }
+    }
+}
+
 impl<T: Transport> Api<T> {
-    /// Preserve the appliance's status, headers and body for a catalogued route.
+    /// Returns the status, headers and body that the appliance gives for a
+    /// route.
     ///
     /// # Errors
-    /// Returns request or transport errors. HTTP responses retain their raw status.
+    /// Returns a request or transport error. A response with an HTTP error
+    /// status is not an error here.
     pub fn inspect_endpoint(
         &self,
         endpoint: &EndpointPath,

@@ -1,0 +1,33 @@
+sys file ssl-cert Common/www.crt {
+    certificate-key-curve-name prime256v1
+    certificate-key-size 256
+    expiration-date 1804895999
+    expiration-string "Mar 12 23:59:59 2027 GMT"
+    fingerprint SHA256/A3:73:22:C1:1B:7E:2A:3D:E1:73:53:A9:AE:D5:6B:21:25:BD:ED:77:B9:0E:B3:FE:7F:37:CB:61:31:32:91:67
+    is-bundle true
+    issuer "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU"
+    key-type ec-public
+    subject "CN=www.example.test,O=Example,C=AU"
+}
+sys file ssl-cert Common/legacy.crt {
+    certificate-key-curve-name none
+    certificate-key-size 2048
+    expiration-date 1798761599
+    expiration-string "Dec 31 23:59:59 2026 GMT"
+    fingerprint SHA256/B7:52:F8:C5:F2:F5:14:B3:D3:CD:B1:F7:97:C6:2E:6C:FA:81:E8:71:C2:F7:04:0E:3B:DE:56:56:C4:06:39:32
+    is-bundle false
+    issuer "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU"
+    key-type rsa-public
+    subject "CN=legacy.example.test,O=Example,C=AU"
+}
+sys file ssl-cert Shop/api.crt {
+    certificate-key-curve-name secp384r1
+    certificate-key-size 384
+    expiration-date 1843430400
+    expiration-string "Jun  1 00:00:00 2028 GMT"
+    fingerprint SHA256/EC:F5:66:10:E9:EE:6E:EB:11:21:42:03:D8:EE:22:A1:DA:F0:7E:FD:20:E7:A6:62:4C:32:56:B3:A1:9A:04:12
+    is-bundle false
+    issuer "CN=Example Issuing CA,O=Example, Pty Ltd,C=AU"
+    key-type ec-public
+    subject "CN=api.example.test,O=Example,C=AU"
+}

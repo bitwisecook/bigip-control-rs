@@ -13,8 +13,8 @@ import (
 )
 
 // Draft holds changes to one view. The view itself does not change. Each call
-// records one change, and the first mistake is kept for Check and Plan. A draft
-// is for one goroutine.
+// records one change. A draft keeps the first mistake, and Check and Plan
+// return it. Only one goroutine can use a draft.
 type Draft struct {
 	view  *View
 	edits []map[string]any
@@ -22,47 +22,50 @@ type Draft struct {
 	err   error
 }
 
-// Draft starts changing a view.
+// Draft starts a set of changes to the view.
 func (view *View) Draft() *Draft { return &Draft{view: view} }
 
-// User is one use of an object, as plain values.
+// User is one use of an object, as plain values that do not depend on a view.
 type User struct {
 	Object ObjectRef
 	Field  string
 }
 
-// RefusalReason says what kind of problem a Refusal is.
+// RefusalReason is the type of problem that a Refusal reports.
 type RefusalReason string
 
 const (
-	// RefusedInUse means that a deleted object is still linked to.
+	// RefusedInUse means that another object has a link to a deleted object.
 	RefusedInUse RefusalReason = "in_use"
-	// RefusedMayBeInUse means that the name of a deleted object appears in code
-	// or in a field that is not described. Use Draft.Reviewed after checking it.
+	// RefusedMayBeInUse means that the name of a deleted object is in code, or
+	// in a field that the catalogue does not describe. After a person examines
+	// it, call Draft.Reviewed.
 	RefusedMayBeInUse RefusalReason = "may_be_in_use"
-	// RefusedNotProved means that something that could use it was not read.
+	// RefusedNotProved means that the view does not contain all the objects
+	// that can use the deleted one.
 	RefusedNotProved RefusalReason = "not_proved"
-	// RefusedNameTaken means that two objects would have one name.
+	// RefusedNameTaken means that two objects have the same name.
 	RefusedNameTaken RefusalReason = "name_taken"
-	// RefusedValueTaken means that two objects would have a value that only one
-	// can have.
+	// RefusedValueTaken means that two objects have the same value in a field
+	// that must be unique.
 	RefusedValueTaken RefusalReason = "value_taken"
-	// RefusedNotVisible means that an object would use one in another partition.
+	// RefusedNotVisible means that an object uses one in a partition that it
+	// cannot see.
 	RefusedNotVisible RefusalReason = "not_visible"
 )
 
-// Refusal is one reason why the result of a draft would not be valid.
+// Refusal is one reason why the result of a draft is not valid.
 type Refusal struct {
 	Reason RefusalReason
 	Object ObjectRef
-	// Users are what uses the object, if that is the reason.
+	// Users are the objects that use this one, if that is the reason.
 	Users []User
-	// Other is the second object, if two are in conflict.
+	// Other is the second object of a conflict.
 	Other   *ObjectRef
 	Message string
 }
 
-// RefusedError has every reason why the result of a draft would not be valid.
+// RefusedError holds all the reasons why the result of a draft is not valid.
 type RefusedError struct{ Refusals []Refusal }
 
 func (err *RefusedError) Error() string {
@@ -73,34 +76,45 @@ func (err *RefusedError) Error() string {
 	return strings.Join(messages, "; ")
 }
 
-// BlockedError means that no safe order of steps exists.
+// BlockedError means that there is no safe order of steps.
 type BlockedError struct {
-	// Reason is still_named, not_proved, cannot_coexist, needs_temporary_name,
-	// values_in_loop or only_at_creation.
+	// Reason is one of these:
+	//
+	// - still_named: text still contains the old name of an object.
+	// - not_proved: the plan must delete an object, but the view does not
+	//   contain all its possible users.
+	// - cannot_coexist: the plan cannot make a copy of the object, thus
+	//   PlanOptions.Move must contain its kind.
+	// - needs_temporary_name: the new names form a loop. Set
+	//   PlanOptions.Temporary.
+	// - values_in_loop: each object waits for a value that another one has.
+	// - only_at_creation: a field can be set only when the object is created.
 	Reason string
-	// Objects are the ones in the way. For still_named, they have text with the
-	// old name of an object. Change it, then call Draft.Reviewed for each.
+	// Objects are the objects that block the plan. For still_named, change the
+	// text of each object, then call Draft.Reviewed for it.
 	Objects []ObjectRef
 	Message string
 }
 
 func (err *BlockedError) Error() string { return err.Message }
 
-// ChangeAction is what a ChangeStep does.
+// ChangeAction is the type of a ChangeStep.
 type ChangeAction string
 
 const (
-	// ChangeCreate creates an object, perhaps as a copy of CopyOf.
+	// ChangeCreate creates an object. If CopyOf is set, the new object is a
+	// copy.
 	ChangeCreate ChangeAction = "create"
-	// ChangeMove renames an object in place, to To.
+	// ChangeMove renames an object in place. To is its new identity.
 	ChangeMove ChangeAction = "move"
-	// ChangeFields sets or clears some fields.
+	// ChangeFields sets or clears fields.
 	ChangeFields ChangeAction = "change"
 	// ChangeDelete deletes an object and its parts.
 	ChangeDelete ChangeAction = "delete"
 )
 
-// Setting is what a field becomes. With no value and no links, it is cleared.
+// Setting is the new value of a field. If Value and Links are empty, the step
+// clears the field.
 type Setting struct {
 	// Value is a string, int64, bool, Address, Destination or nil.
 	Value any
@@ -116,31 +130,34 @@ type ChangeStep struct {
 	Settings map[string]Setting
 }
 
-// Review is code that uses a name which is about to change. Nothing rewrites it.
+// Review is code that contains a name that the plan changes. The library does
+// not rewrite code, thus a person must examine it.
 type Review struct{ User, Old, New ObjectRef }
 
-// ChangePlan has steps in a safe order, and code that a person has to look at
-// before they run.
+// ChangePlan holds steps in a safe order. A person must examine the code in
+// Review before the steps run.
 type ChangePlan struct {
 	Review []Review
 	Steps  []ChangeStep
 }
 
-// PlanOptions says what the administrator allows.
+// PlanOptions sets the limits for a plan.
 type PlanOptions struct {
-	// Move lists the kinds that can be renamed in place. Other objects are
-	// copied, their users pointed at the copy, and the original deleted.
+	// Move lists the kinds that the plan can rename in place. For other kinds,
+	// the plan copies the object, moves its users to the copy and deletes the
+	// original.
 	Move []string
-	// Temporary is added to a name when names change places.
+	// Temporary is a text that the plan adds to a name when two objects
+	// exchange names.
 	Temporary string
 }
 
-// Rename changes an object's name, for everything that uses it.
+// Rename changes the name of an object, and all links to it.
 func (draft *Draft) Rename(target Object, name string) {
 	draft.change("rename", target, map[string]any{"name": name})
 }
 
-// MoveFolder renames everything in a folder.
+// MoveFolder moves all the objects of a folder to another folder.
 func (draft *Draft) MoveFolder(from, to Folder) {
 	draft.edit(map[string]any{"edit": "move_folder", "from": from, "to": to})
 }
@@ -148,18 +165,18 @@ func (draft *Draft) MoveFolder(from, to Folder) {
 // Delete deletes an object and its parts.
 func (draft *Draft) Delete(target Object) { draft.change("delete", target, nil) }
 
-// Reviewed records that a person checked the names in an object's code.
+// Reviewed records that a person examined the names in the code of an object.
 func (draft *Draft) Reviewed(target Object) { draft.change("reviewed", target, nil) }
 
-// Check returns the first edit that was not accepted, or a RefusedError with
-// every reason why the result would not be valid.
+// Check returns the first mistake in the edits, or a RefusedError with all the
+// reasons why the result is not valid.
 func (draft *Draft) Check(ctx context.Context) error {
 	_, err := draft.run(ctx, nil)
 	return err
 }
 
-// Preview returns a view of what the draft would leave, valid or not. Objects
-// in it belong to it, and it cannot be changed.
+// Preview returns a view of the result of the draft, valid or not. You cannot
+// make a draft of this view, or use its objects in another one.
 func (draft *Draft) Preview(ctx context.Context) (*View, error) {
 	state, err := draft.run(ctx, nil)
 	if refused := (*RefusedError)(nil); err != nil && !errors.As(err, &refused) {
@@ -173,7 +190,8 @@ func (draft *Draft) Preview(ctx context.Context) (*View, error) {
 		if err != nil || at < 0 || at >= len(view.objects) {
 			return nil, fmt.Errorf("the draft has no object %s", text)
 		}
-		// Only this draft can use an object that it added.
+		// No other object can have a link to an object that only this draft
+		// contains.
 		changed.UsersKnown = at >= len(draft.view.objects) || draft.view.objects[at].UsersKnown
 		view.objects[at] = changed
 	}
@@ -186,8 +204,8 @@ func (draft *Draft) Preview(ctx context.Context) (*View, error) {
 	return &view, view.connect()
 }
 
-// Plan works out a safe order for the changes. Besides the errors of Check, it
-// returns a BlockedError if there is no safe order.
+// Plan puts the changes in a safe order. It returns the same errors as Check,
+// and a BlockedError if there is no safe order.
 func (draft *Draft) Plan(ctx context.Context, options PlanOptions) (*ChangePlan, error) {
 	allowed := map[string]any{"move": append([]string{}, options.Move...)}
 	if options.Temporary != "" {
@@ -321,7 +339,6 @@ type draftState struct {
 	} `json:"plan"`
 }
 
-// run sends the view and the edits to Rust, which checks and orders them.
 func (draft *Draft) run(ctx context.Context, plan map[string]any) (*draftState, error) {
 	if draft.err != nil {
 		return nil, draft.err
@@ -354,7 +371,8 @@ func (draft *Draft) run(ctx context.Context, plan map[string]any) (*draftState, 
 	return state, refused
 }
 
-// own gives the position of an object from this draft's view, or added to it.
+// own returns the position of an object from the view of this draft, or of one
+// that the draft added. For all other objects it records ErrOtherView.
 func (draft *Draft) own(target Object) (int, bool) {
 	if target != nil {
 		position := target.position()
@@ -389,7 +407,8 @@ func (draft *Draft) change(change string, target Object, details map[string]any)
 	draft.edit(edit)
 }
 
-// add records a new object, which takes the next position.
+// add records a new object. The bridge gives new objects the positions after
+// those of the view, in the same order.
 func (draft *Draft) add(added *record, edit map[string]any) object {
 	position := object{draft, len(draft.view.objects) + len(draft.added)}
 	if draft.err == nil {
@@ -423,7 +442,6 @@ func (draft *Draft) open(at int) Object {
 	return GenericObject{position}
 }
 
-// edit is an object that a draft opened.
 type edit struct {
 	draft *Draft
 	of    object

@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Read managed BIG-IP objects through interchangeable drivers."""
+"""Read managed BIG-IP objects through a REST, tmsh or archive driver."""
 
 from __future__ import annotations
 
@@ -14,17 +14,20 @@ from typing import TYPE_CHECKING, Generic, TypeVar, cast
 
 from . import Endpoint, drivers
 from ._native import ManagedSession, NativeDriverError
+from ._native import write_secret as _write_secret
 from .model import Folder, ObjectPath, Partition
 from .rest import RestClient
+from .secrets import SecretState, SecretToken, _encode, resolve
 
 if TYPE_CHECKING:
     from .connections import ConnectionSample
+    from .declared import Applications, ApplicationRead, Applied, Check, Plan
     from .objects import View
     from .profile import TimingSample
 
 
 class ObjectKind(str, Enum):
-    """Managed object kinds in an estate topology."""
+    """The kinds of object in an estate topology."""
 
     MONITOR = "monitor"
     POOL = "pool"
@@ -40,7 +43,7 @@ class ObjectKind(str, Enum):
 
 @dataclass(frozen=True)
 class ObjectId:
-    """An object's name within a partition and configuration authority."""
+    """The identity of an object: its authority, partition, kind and name."""
 
     authority: str
     partition: str
@@ -49,18 +52,22 @@ class ObjectId:
 
     @property
     def path(self) -> ObjectPath | None:
-        """A qualified path when the authority supplied one."""
+        """The qualified path, or None if the authority did not supply one."""
         return ObjectPath.from_identity(self.partition, self.name)
 
     @classmethod
     def from_path(cls, authority: str, kind: ObjectKind, path: str) -> ObjectId:
-        """Construct an identity using the path's partition."""
+        """Build an identity from a qualified path. The partition comes from the path."""
         qualified = ObjectPath(path)
         return cls(authority, qualified.partition, kind, qualified)
 
 
 class ObservationState(str, Enum):
-    """What the driver could establish about a managed object."""
+    """What a read established about an object.
+
+    ``UNKNOWN`` does not mean that the object is absent. ``VERSIONED_ABSENT`` is an
+    absence with a revision.
+    """
 
     ABSENT = "absent"
     VERSIONED_ABSENT = "versioned_absent"
@@ -70,7 +77,11 @@ class ObservationState(str, Enum):
 
 @dataclass(frozen=True)
 class Observation:
-    """Qualified values, with revision and ownership when known."""
+    """The result of one managed read.
+
+    ``revision`` and ``owner`` are None if the driver does not supply them.
+    ``restorable`` is True if ``value`` is sufficient to restore the object.
+    """
 
     state: ObservationState
     revision: str | None = None
@@ -80,18 +91,23 @@ class Observation:
 
     @property
     def destination(self) -> Endpoint | None:
-        """Return the requested destination as a native endpoint."""
+        """The destination as an endpoint, or None if the observation does not contain it."""
         value = self.value.get("destination") if self.value is not None else None
         return Endpoint.parse(value) if isinstance(value, str) else None
 
 
 class DriverError(RuntimeError):
-    """A failed managed read, with REST classification when available."""
+    """A read or an operation that failed.
+
+    ``code`` is an error code of the binding protocol, for example ``denied``.
+    ``classification`` and ``delivery`` are None if the REST layer does not supply them.
+    """
 
     def __init__(
-        self, message: str, classification: str | None, delivery: str | None
+        self, message: str, classification: str | None, delivery: str | None, code: str
     ) -> None:
         super().__init__(message)
+        self.code = code
         self.classification = classification
         self.delivery = delivery
 
@@ -103,6 +119,9 @@ def _connect(driver: drivers.Driver) -> ManagedSession:
         return ManagedSession.open_archive(driver.path, "ucs", driver.passphrase)
     if isinstance(driver, drivers.QKView):
         return ManagedSession.open_archive(driver.path, "qkview", None)
+
+    if isinstance(driver, drivers.RestDriver):
+        return ManagedSession.over(driver)
 
     tmsh = isinstance(driver, drivers.TMSH)
     connection = driver.connection if isinstance(driver, drivers.TMSH) else driver
@@ -124,43 +143,148 @@ def _connect(driver: drivers.Driver) -> ManagedSession:
 
 
 class Adaptor:
-    """Open a driver and expose the same managed observation API."""
+    """A connection to a device or an archive. The read calls are the same for all drivers.
+
+    The constructor opens the connection or the archive. ``authority`` is the name of
+    the configuration source in each :class:`ObjectId`.
+    """
 
     def __init__(self, *, driver: drivers.Driver, authority: str = "default") -> None:
         self._authority = authority
         self._driver = driver
-        self._is_native_rest = isinstance(driver, drivers.IControlRest)
+        self._is_native_rest = isinstance(driver, (drivers.IControlRest, drivers.RestDriver))
         try:
             self._session = _connect(driver)
         except NativeDriverError as error:
-            raise DriverError(*error.args) from error
+            raise DriverError(*error.args) from error.__cause__ or error
 
     def observe(self, object_id: ObjectId, *, fields: Iterable[str]) -> Observation:
-        """Read a projection, or return UNKNOWN when it cannot be qualified."""
+        """Read some fields of an object.
+
+        If the driver does not support the projection, the state is UNKNOWN. A read
+        that fails raises :class:`DriverError`. An identity from another authority raises
+        ValueError.
+        """
         if isinstance(fields, str):
             raise TypeError("fields must be an iterable of field names")
+        if object_id.authority != self._authority:
+            raise ValueError(f"identity does not belong to {self._authority!r}")
         try:
             response = self._session.observe(json.dumps(asdict(object_id)), list(fields))
         except NativeDriverError as error:
-            raise DriverError(*error.args) from error
+            raise DriverError(*error.args) from error.__cause__ or error
         data = json.loads(response)
         data["state"] = ObservationState(data["state"])
         return Observation(**data)
 
+    def write_secret(self, kind: str, path: str, field: str, token: SecretToken) -> SecretState:
+        """Write a secret to one field of an object that exists.
+
+        ``kind`` is the name of the component, for example ``ltm monitor http``. Only the
+        driver gets the value, from its ``secrets``. This then reads the field again, and
+        makes sure that the device encrypted the value. It does not save the configuration.
+
+        Raises :class:`.secrets.SecretError` if the value is not available or is not on the
+        device, and TypeError if the driver cannot write a secret. A connection that fails
+        raises :class:`DriverError`.
+        """
+        from ._protocol import request, result
+        from .estate import _driver
+
+        connection = self._driver.connection if isinstance(self._driver, drivers.TMSH) else self._driver
+        if not isinstance(connection, (drivers.IControlRest, drivers.SSH, drivers.RestDriver)):
+            raise TypeError("an archive cannot be changed")
+        target = {"component": kind, "object": path, "field": field}
+        with resolve(connection.secrets, token) as value:
+            if isinstance(connection, drivers.RestDriver):
+                try:
+                    answer = _write_secret(
+                        connection, json.dumps(target), json.dumps(token.to_wire()), value.reveal_bytes())
+                except NativeDriverError as error:
+                    raise DriverError(*error.args) from error.__cause__ or error
+                state = result(json.loads(answer))
+            else:
+                state = request("secret_write", {
+                    "driver": _driver(self._driver), "target": target, "token": token, "value": value.reveal(),
+                })
+        return SecretState(state["state"])
 
     def sample_connections(self, listener_port: int) -> ConnectionSample:
-        """Read both legs of connections to a listener port using native REST.
+        """Read the connections to a listener port through iControl REST.
 
-        Raises DriverError when the role does not permit the read, the driver
-        lacks the operation or the appliance identity changes during sampling.
+        Raises TypeError if the driver is not iControl REST, and ValueError if the port
+        is not from 0 to 65535. Raises :class:`DriverError` if the role of the account
+        cannot do the read, or if the appliance identity changes during it.
         """
         from .connections import _connection_sample
 
+        if not self._is_native_rest:
+            raise TypeError("connection sampling requires an iControl REST driver")
+        if not 0 <= listener_port <= 65535:
+            raise ValueError(f"{listener_port} is not a port")
         try:
             response = self._session.connection_sample(listener_port)
         except NativeDriverError as error:
             raise DriverError(*error.args) from error
         return _connection_sample(json.loads(response))
+
+    def _declarative_api(self) -> ManagedSession:
+        if not self._is_native_rest:
+            raise TypeError("the Declarative API requires an iControl REST driver")
+        return self._session
+
+    def declared_applications(self) -> Applications:
+        """Read the path of each application of the Declarative API.
+
+        This method and the other ``declared`` methods raise TypeError if the driver is
+        not iControl REST, and :class:`DriverError` if the request fails.
+        """
+        from .declared import _applications
+
+        session = self._declarative_api()
+        try:
+            return _applications(json.loads(session.declared_applications()))
+        except NativeDriverError as error:
+            raise DriverError(*error.args) from error
+
+    def declared_application(self, application: str) -> ApplicationRead:
+        """Read an application, for example ``/Common/shop``, as it is now."""
+        from .declared import _application_read
+
+        session = self._declarative_api()
+        try:
+            return _application_read(json.loads(session.declared_application(application)))
+        except NativeDriverError as error:
+            raise DriverError(*error.args) from error
+
+    def check_declared(self, plan: Plan) -> Check:
+        """Find what prevents a plan on this device. Changes nothing."""
+        from .declared import _check, _pair
+
+        session = self._declarative_api()
+        message = json.dumps(_pair(plan.previous, plan.desired), default=_encode)
+        try:
+            return _check(json.loads(session.check_declared(message)))
+        except NativeDriverError as error:
+            raise DriverError(*error.args) from error
+
+    def apply_declared(self, plan: Plan, *, only_writer: bool = False) -> Applied:
+        """Check a plan, send its request, and compare the result with the declaration.
+
+        Set ``only_writer`` to true only if nothing else changes the application or its
+        objects until this method returns. No device is qualified for a write yet. Thus a
+        plan that needs a request always raises :class:`DriverError` with the code
+        ``deployment_blocked``, and sends nothing.
+        """
+        from ._protocol import request
+        from .declared import _applied, _pair
+        from .estate import _driver
+
+        self._declarative_api()
+        return _applied(request(
+            "declared_apply",
+            {"driver": _driver(self._driver), **_pair(plan.previous, plan.desired), "only_writer": only_writer},
+        ))
 
     def load(self, kind: str, *, follow: Iterable[str] = (), whole: bool = False) -> View:
         """Read linked objects into one view. See :meth:`.objects.View.load`."""
@@ -172,7 +296,10 @@ class Adaptor:
 
     @property
     def rest(self) -> RestClient:
-        """Address raw catalogue routes through the same REST connection."""
+        """The catalogued REST routes on the same connection.
+
+        Raises TypeError if the driver is not iControl REST.
+        """
         if not self._is_native_rest:
             raise TypeError("REST routes require an iControl REST driver")
         return RestClient(self._session)
@@ -181,45 +308,48 @@ class Adaptor:
         return ObjectId.from_path(self._authority, kind, path)
 
     def resolve(self, identity: ObjectId) -> ManagedObject:
-        """Bind an identity from this authority to its managed object class."""
+        """Return the handle for an identity.
+
+        Raises ValueError if the identity is from another authority.
+        """
         target = self.reference(identity.kind, identity.name)
         if target.id != identity:
             raise ValueError(f"identity does not belong to {self._authority!r} and its path partition")
         return target
 
     def virtual_server(self, path: str) -> ManagedVirtualServer:
-        """Return a virtual-server handle. Properties read through this adaptor."""
+        """Return a handle for a virtual server. A handle reads nothing until you use a property."""
         return ManagedVirtualServer(self, self._identity(path, ObjectKind.VIRTUAL))
 
     def pool(self, path: str) -> ManagedPool:
-        """Return a pool handle bound to this adaptor."""
+        """Return a handle for an LTM pool."""
         return ManagedPool(self, self._identity(path, ObjectKind.POOL))
 
     def rule(self, path: str) -> ManagedRule:
-        """Return an iRule handle bound to this adaptor."""
+        """Return a handle for an iRule."""
         return ManagedRule(self, self._identity(path, ObjectKind.RULE))
 
     def monitor(self, path: str) -> ManagedMonitor:
-        """Return a TCP monitor handle bound to this adaptor."""
+        """Return a handle for a TCP monitor."""
         return ManagedMonitor(self, self._identity(path, ObjectKind.MONITOR))
 
 
     def dns_pool(self, path: str) -> ManagedDnsPool:
-        """Return a BIG-IP DNS pool handle."""
+        """Return a handle for a BIG-IP DNS pool."""
         return ManagedDnsPool(self, self._identity(path, ObjectKind.DNS_POOL))
 
     def wide_ip(self, path: str) -> ManagedWideIp:
-        """Return a BIG-IP DNS Wide IP handle."""
+        """Return a handle for a wide IP."""
         return ManagedWideIp(self, self._identity(path, ObjectKind.WIDE_IP))
 
     def reference(self, kind: ObjectKind, path: str) -> ManagedObject:
-        """Bind an identity to this adaptor, including kinds without qualified fields."""
+        """Return a handle for an object of any kind, also if no driver reads its fields."""
         factory = _MANAGED_OBJECTS.get(kind, ManagedObject)
         return factory(self, self._identity(path, kind))
 
 
 class ProjectionUnavailableError(LookupError):
-    """The driver could not establish the requested property."""
+    """The driver cannot establish the value of a property. ``state`` tells why."""
 
     def __init__(self, object_id: ObjectId, property_name: str, state: ObservationState):
         super().__init__(f"{object_id.name}.{property_name}: {state.value}")
@@ -230,7 +360,11 @@ class ProjectionUnavailableError(LookupError):
 
 @dataclass(frozen=True)
 class ManagedObject:
-    """An object identity bound to a read driver."""
+    """A handle: an object identity on an adaptor.
+
+    Each access to a managed property is a new read. If the driver cannot establish
+    the value, the property raises :class:`ProjectionUnavailableError`.
+    """
 
     _adaptor: Adaptor = field(repr=False)
     id: ObjectId
@@ -252,7 +386,7 @@ class ManagedObject:
         return self.path.name
 
     def observe(self, *fields: str) -> Observation:
-        """Read selected fields and retain revision and availability."""
+        """Read some fields in one observation. See :meth:`Adaptor.observe`."""
         return self._adaptor.observe(self.id, fields=fields)
 
     def _property(self, name: str) -> object:
@@ -277,27 +411,31 @@ class ManagedObject:
 
 
 @dataclass(frozen=True)
-class VirtualConfiguration:
-    """Listener and linked objects from one managed read of a virtual server."""
+class VirtualReadback:
+    """The listener and the linked objects from one read of a virtual server."""
 
-    #: Revision confirmed by the driver for the entire read.
+    #: One revision for all the fields.
     revision: str
-    #: Listener endpoint with its optional route domain and port.
+    #: Listener endpoint.
     destination: Endpoint
-    #: Default pool handle, or None when no pool is configured.
+    #: Default pool, or None if there is no configured pool.
     pool: ManagedPool | None
-    #: Attached iRule handles in configuration order.
+    #: Attached iRules in configuration order.
     rules: tuple[ManagedRule, ...]
 
 
 @dataclass(frozen=True)
 class ManagedVirtualServer(ManagedObject):
-    """A virtual server whose properties are qualified by the selected driver."""
+    """A handle for a virtual server."""
 
-    def read_configuration(self) -> VirtualConfiguration:
-        """Read the listener, default pool and ordered iRules with one revision."""
+    def read_configuration(self) -> VirtualReadback:
+        """Read the destination, the default pool and the iRules with one revision.
+
+        Raises :class:`ProjectionUnavailableError` if the driver cannot establish all
+        the fields.
+        """
         revision, fields = self._observe_fields("configuration", "destination", "pool", "rule_paths")
-        return VirtualConfiguration(
+        return VirtualReadback(
             revision=revision,
             destination=Endpoint.parse(cast(str, fields["destination"])),
             pool=self._pool_reference(cast(str | None, fields["pool"])),
@@ -317,7 +455,7 @@ class ManagedVirtualServer(ManagedObject):
 
     @property
     def pool_link(self) -> ObjectLink[ManagedPool] | None:
-        """Return the default pool and the property that references it."""
+        """The default pool with the property that refers to it, or None if there is none."""
         pool = self.pool
         return ObjectLink(self, "pool", pool) if pool is not None else None
 
@@ -338,7 +476,7 @@ _Target = TypeVar("_Target", bound=ManagedObject, covariant=True)
 
 @dataclass(frozen=True)
 class ObjectLink(Generic[_Target]):
-    """A managed object reference with its origin."""
+    """A link to an object, with the object and the property that it comes from."""
 
     parent: ManagedObject
     parent_prop: str
@@ -347,7 +485,7 @@ class ObjectLink(Generic[_Target]):
 
 @dataclass(frozen=True)
 class ManagedPoolMember:
-    """A named member whose address may be unresolved."""
+    """A pool member. ``endpoint`` is None if the address is unresolved."""
 
     parent: ManagedPool
     name: str
@@ -359,8 +497,8 @@ class ManagedPoolMember:
 
 
 @dataclass(frozen=True)
-class PoolConfiguration:
-    """Configured members and monitor policy from one read-only observation."""
+class PoolReadback:
+    """The members and the monitor policy from one read of a pool."""
 
     revision: str
     members: tuple[ManagedPoolMember, ...]
@@ -369,26 +507,31 @@ class PoolConfiguration:
 
 @dataclass(frozen=True)
 class ManagedPool(ManagedObject):
-    """An LTM pool with readable members and monitor policy."""
+    """A handle for an LTM pool."""
 
     @property
-    def members(self) -> tuple[Endpoint, ...]:
-        return tuple(Endpoint.parse(value) for value in cast(list[str], self._property("members")))
-
-    @property
-    def named_members(self) -> tuple[ManagedPoolMember, ...]:
-        """Read member names and any resolvable endpoints."""
+    def members(self) -> tuple[ManagedPoolMember, ...]:
+        """The member names, with the endpoint of each resolved member."""
         return self._members(self._property("member_endpoints"))
 
-    def read_configuration(self) -> PoolConfiguration:
-        """Read members and monitor policy together.
+    @property
+    def configured_endpoints(self) -> tuple[Endpoint, ...]:
+        """The member names, read as endpoints.
 
-        REST rechecks the policy and pool generation around the paged
-        member read. Raises ProjectionUnavailableError if either field
-        cannot be established.
+        Raises :class:`ProjectionUnavailableError` if a name is not an address or a DNS
+        name. Use :attr:`members` for a pool that has such names.
+        """
+        return tuple(Endpoint.parse(value) for value in cast(list[str], self._property("members")))
+
+    def read_configuration(self) -> PoolReadback:
+        """Read the members and the monitor policy with one revision.
+
+        The REST driver reads members in pages. Thus it reads the policy and the pool
+        generation before and after the pages, and rejects a change. Raises
+        :class:`ProjectionUnavailableError` if the driver cannot establish a field.
         """
         revision, fields = self._observe_fields("configuration", "member_endpoints", "monitor_policy")
-        return PoolConfiguration(
+        return PoolReadback(
             revision=revision,
             members=self._members(fields["member_endpoints"]),
             monitor_policy=MonitorPolicy._from_projection(cast(dict, fields["monitor_policy"])),
@@ -403,8 +546,8 @@ class ManagedPool(ManagedObject):
 
     @property
     def destinations(self) -> tuple[Endpoint, ...]:
-        """Return the resolvable member endpoints in pool order."""
-        return tuple(member.endpoint for member in self.named_members if member.endpoint is not None)
+        """The endpoints of the resolved members, in pool order."""
+        return tuple(member.endpoint for member in self.members if member.endpoint is not None)
 
     @property
     def monitors(self) -> tuple[ManagedMonitor, ...]:
@@ -417,14 +560,17 @@ class ManagedPool(ManagedObject):
 
 @dataclass(frozen=True)
 class ManagedRule(ManagedObject):
-    """An iRule reference with readable source."""
+    """A handle for an iRule."""
 
     @property
     def source(self) -> str:
         return cast(str, self._property("source"))
 
     def sample_timing(self) -> TimingSample:
-        """Read timing counters through the bound iControl REST adaptor."""
+        """Read the timing counters.
+
+        Raises TypeError if the driver is not iControl REST.
+        """
         from .profile import _timing_sample
 
         if not self._adaptor._is_native_rest:
@@ -438,7 +584,7 @@ class ManagedRule(ManagedObject):
 
 @dataclass(frozen=True)
 class MonitorTiming:
-    """Configured probe interval and failure timeout in seconds."""
+    """The interval and the timeout of a monitor in seconds, from one read."""
 
     revision: str
     interval: int
@@ -447,16 +593,16 @@ class MonitorTiming:
 
 @dataclass(frozen=True)
 class ManagedMonitor(ManagedObject):
-    """A TCP monitor with an interval and timeout in seconds."""
+    """A handle for a TCP monitor. ``interval`` and ``timeout`` are in seconds."""
 
     def read_timing(self) -> MonitorTiming:
-        """Read the interval and timeout together, with the observation revision."""
+        """Read the interval and the timeout with one revision."""
         revision, fields = self._observe_fields("timing", "interval", "timeout")
         return MonitorTiming(revision, cast(int, fields["interval"]), cast(int, fields["timeout"]))
 
     @property
     def monitor_type(self) -> str:
-        """Read the monitor type recorded by the driver."""
+        """The monitor type from the configuration."""
         return cast(str, self._property("type"))
 
     @property
@@ -470,7 +616,7 @@ class ManagedMonitor(ManagedObject):
 
 @dataclass(frozen=True)
 class ManagedDnsPool(ManagedObject):
-    """A BIG-IP DNS pool and its configured member names."""
+    """A handle for a BIG-IP DNS pool."""
 
     @property
     def record_type(self) -> str:
@@ -478,13 +624,13 @@ class ManagedDnsPool(ManagedObject):
 
     @property
     def member_names(self) -> tuple[str, ...]:
-        """Preserve server-qualified member names as returned by the snapshot."""
+        """The member names. Each name includes its server."""
         return tuple(cast(list[str], self._property("members")))
 
 
 @dataclass(frozen=True)
 class ManagedWideIp(ManagedObject):
-    """A Wide IP and its linked BIG-IP DNS pools."""
+    """A handle for a wide IP."""
 
     @property
     def record_type(self) -> str:
@@ -509,7 +655,11 @@ _MANAGED_OBJECTS: dict[ObjectKind, type[ManagedObject]] = {
 
 @dataclass(frozen=True)
 class MonitorPolicy:
-    """A portable monitor expression and its optional quorum."""
+    """A parsed monitor expression.
+
+    ``minimum`` is the number of monitors that must succeed, or None if the mode has
+    no quorum.
+    """
 
     mode: str
     monitors: tuple[str, ...]
@@ -521,7 +671,7 @@ class MonitorPolicy:
 
 
 def parse_monitor_policy(expression: str) -> MonitorPolicy:
-    """Parse an appliance monitor expression without opening a connection."""
+    """Parse a tmsh monitor expression. Opens no connection."""
     from ._protocol import request
 
     return MonitorPolicy._from_projection(request("monitor_policy", expression))

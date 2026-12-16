@@ -12,16 +12,35 @@ license = "MIT"
 repository = "https://github.com/bitwisecook/bigip-control-rs"
 authors = ["tcl-lsp contributors", "bigip-control-rs contributors"]
 
+[workspace.dependencies]
+base64 = "0.23"
+bigip-secrets = { path = "crates/bigip-secrets" }
+bigip-archive = { path = "../bigip-conf-tree-rs/crates/bigip-archive" }
+bigip-conf-tree = { path = "../bigip-conf-tree-rs/crates/bigip-conf-tree" }
+bigip-control = { path = "crates/bigip-control" }
+bigip-control-protocol = { path = "bindings/protocol" }
+bigip-device = { path = "crates/bigip-device" }
+bigip-estate = { path = "crates/bigip-estate" }
+bigip-journal = { path = "crates/bigip-journal" }
+bigip-model = { path = "crates/bigip-model" }
+bigip-object = { path = "../bigip-conf-tree-rs/crates/bigip-object" }
+bigip-orchestrator = { path = "crates/bigip-orchestrator" }
+bigip-profiler = { path = "crates/bigip-profiler" }
+hex = "0.4"
+ipnet = { version = "2", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+thiserror = "2"
+toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+zeroize = "1"
+
 [workspace.lints.rust]
+missing_debug_implementations = "warn"
 unsafe_code = "forbid"
-# The #1657 taskdump evidence hook is gated on cfgs set only by local evidence
-# builds (RUSTFLAGS="--cfg tokio_unstable --cfg tokio_taskdump"); declared so
-# ordinary builds do not warn on the gate.
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(tokio_unstable)", "cfg(tokio_taskdump)"] }
 
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -1 }
-# Not useful in this codebase:
+allow_attributes = "warn"
 module_name_repetitions = "allow"
-missing_errors_doc = "allow"
 missing_panics_doc = "allow"

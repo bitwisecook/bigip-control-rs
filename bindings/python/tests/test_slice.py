@@ -64,7 +64,7 @@ class AdaptorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "snapshot.scf"
             path.write_text(SCF)
-            client = adaptor.Adaptor(driver=drivers.SCF(path))
+            client = adaptor.Adaptor(driver=drivers.SCF(path), authority="east")
             vs = adaptor.ObjectId("east", "Common", adaptor.ObjectKind.VIRTUAL, "/Common/App/vs")
             observed = client.observe(vs, fields=("destination", "pool", "rule_paths"))
             self.assertEqual(observed.state, adaptor.ObservationState.PRESENT)
@@ -92,8 +92,8 @@ class AdaptorTests(unittest.TestCase):
             self.assertEqual(virtual.destination.address, IPv6Address("2001:db8::10"))
             self.assertEqual(virtual.pool.path, "/Common/App/shared")
             member = virtual.pool.members[1]
-            self.assertEqual(member.address, IPv6Address("2001:db8::21"))
-            self.assertEqual(member.route_domain, 7)
+            self.assertEqual(member.endpoint.address, IPv6Address("2001:db8::21"))
+            self.assertEqual(member.endpoint.route_domain, 7)
             self.assertIn("CLIENT_ACCEPTED", virtual.rules[0].source)
             self.assertIsNone(client.virtual_server("/Common/unset").pool)
             with self.assertRaises(adaptor.ProjectionUnavailableError):
@@ -119,7 +119,7 @@ class AdaptorTests(unittest.TestCase):
             self.assertEqual(virtual.pool_link.parent_prop, "pool")
             pool = virtual.pool
             self.assertEqual(virtual.pool_link.target, pool)
-            member = pool.named_members[1]
+            member = pool.members[1]
             self.assertEqual(member.parent, pool)
             self.assertEqual(member.endpoint.route_domain, 7)
             self.assertEqual(pool.destinations[1].address, IPv6Address("2001:db8::21"))
@@ -235,7 +235,7 @@ class GraphTests(unittest.TestCase):
                     driver = drivers.UCS if archive_format == "ucs" else drivers.QKView
                     client = adaptor.Adaptor(driver=driver(archive))
                     identity = adaptor.ObjectId(
-                        "fixture", "Tenant", adaptor.ObjectKind.VIRTUAL, "/Tenant/App/vs"
+                        "default", "Tenant", adaptor.ObjectKind.VIRTUAL, "/Tenant/App/vs"
                     )
                     observation = client.observe(identity, fields=("pool",))
                     self.assertEqual(observation.state, adaptor.ObservationState.PRESENT)

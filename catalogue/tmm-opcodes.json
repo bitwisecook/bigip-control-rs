@@ -1,27 +1,5 @@
 {
   "build": "21.1.0.1-0.0.26",
-  "artifacts": [
-    {
-      "path": "extract-21.1.0.1/binaries/tmm/x86_64/tmm-padc-21.1.0.1-0.0.26.x86_64/rootfs/usr/bin/tmm64.pgo_use",
-      "sha256": "6f61a3bf6421efc78d5596922fece11d671ea4f7825b9c79afc3157883e64bbe",
-      "table_file_offset": 70785312
-    },
-    {
-      "path": "extract-21.1.0.1/binaries/tmm/x86_64/tmm-padc-debug-21.1.0.1-0.0.26.x86_64/rootfs/usr/bin/tmm64.debug",
-      "sha256": "901dd08a620abf012dc3e6f945913c48d11b6102d257a71ff8746789c592449d",
-      "table_file_offset": 87560608
-    },
-    {
-      "path": "extract-21.1.0.1/binaries/tmm/x86_64/tmm-vadc-21.1.0.1-0.0.26.x86_64/rootfs/usr/bin/tmm64.pgo_use",
-      "sha256": "c512cab24c2b5430f9b9e29f74b8d051972810d937d6e83a3e129f8e3afb3ada",
-      "table_file_offset": 70787680
-    },
-    {
-      "path": "extract-21.1.0.1/binaries/tmm/x86_64/tmm-vadc-debug-21.1.0.1-0.0.26.x86_64/rootfs/usr/bin/tmm64.debug",
-      "sha256": "c55fa155941f4c5b32ec5a26046ba455ba27c03f5a6d658cf7c206b21d0148d6",
-      "table_file_offset": 83368672
-    }
-  ],
   "instructions": [
     {
       "opcode": 0,

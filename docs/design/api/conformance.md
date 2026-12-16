@@ -1,69 +1,105 @@
-# Proving that the parts can be replaced
+# Replaceable parts and conformance
 
-[Public API](README.md) · [Device equivalence](adapter.md#equivalence-cases) · [Execution conformance](../execution-contracts.md#conformance-suite) · [Audit cases](audit.md#independent-scaling-and-acceptance)
+This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-This is the proposed acceptance plan. The examples below are scenarios for future tests. No throughput or coverage figure on this page is a measured result.
+[Public API](README.md) · [Device equivalence](adapter.md#equivalence-cases) · [Execution conformance](../execution-contracts.md#conformance-suite) · [Audit scaling](audit.md#independent-scaling)
+
+You can replace the parts of the design with your own providers. This page gives examples of programs that use the public API. It also gives the behaviour that stays the same when you replace a part.
 
 ## Reference consumers
 
-Build these as separate downstream consumers using public imports only. Give each a list of permitted dependencies. Fail the build if a concrete transport, vendor SDK or application planner appears where it is unnecessary.
+Each consumer in this table is a separate program that uses only public imports. It depends only on the parts that it uses. It does not contain a concrete transport, a vendor SDK or an application planner that it does not use.
 
-| Consumer | Public calls in order | Dependency check |
+| Consumer | Public calls in order | Dependencies |
 |---|---|---|
 | Offline inventory report | `from_reader → scan → load → compare` | Archive reader and pack semantics. No network client or journal. |
-| Script on one authority | `open → load → draft → edit → prepare`, then optional `check → submit → status` | No estate or release planner. Only the mutation path needs an executor. |
-| External application renderer | `assemble → render → expand` or supply `ServiceGraph` directly | Ordinary values in and out. No watcher or store required. |
+| Script on one authority | `open → load → draft → edit → prepare`, then optional `check → submit → status` | No estate or release planner. Only the path that writes must have an executor. |
+| External application renderer | `assemble → render → expand`, or supply `ServiceGraph` directly | Ordinary values in and out. A watcher or a store is not necessary. |
 | Estate-only automation | `requirements → place → compile → validate → explain` | Explicit single stage with no application compiler, DNS or queue. |
-| Distributed service | `put → approve → submit → decide → commit`, then direct, push or polling delivery | Coordinator has no appliance sessions. Worker has no application compiler. |
-| External controller | `accept → plan → submit → reconcile → status → changes_since` for material changes | No controller SDK in library packages. See [controller lifecycle](../reconciliation.md#external-controller-integration). |
-| Independent auditor | `resolve → partition → collect → compare → merge → record` | Run detector separately with supplied evidence and no device driver. Stop the repair system entirely. |
+| Distributed service | `put → approve → submit → decide → commit`, then direct, push or polling delivery | The coordinator has no appliance sessions. The worker has no application compiler. |
+| External controller | `accept → plan → submit → reconcile → status → changes_since` for material changes | No controller SDK in library packages. See the [controller lifecycle](../reconciliation.md#external-controller-integration). |
+| Independent auditor | `resolve → partition → collect → compare → merge → record` | The detector can run separately with supplied evidence and no device driver. It also operates when the repair system is stopped. |
 
 ### One subject through three sources
 
-Use a checkout application with a managed pool ratio, a virtual, a borrowed profile and an operationally disabled member. Prepare the same logical input as an inline document, a revision fetched from a repository and a controller-rendered graph. Preserve the same owner, environment and pack semantics. Also submit a draft through the appliance API.
+In this example, a checkout application has these parts:
 
-- Compare the canonical changed path, dependency requirements, operational exclusions and expected effect across all four routes.
-- Compare exact plan digests only for identical canonical approval inputs. Different provenance, policy or placement can legitimately change a digest. Delivery mode and local trace IDs alone cannot.
-- Supply old and duplicate events, an incomplete endpoint snapshot, a proved empty set, a deletion and a new subject with the same name. Require separate outcomes and no implicit transfer of ownership.
-- Swap a reader, comparator, renderer, inventory provider and store independently. An incompatible semantics version, direction or missing capability must be visible before issuing work.
+- a managed pool ratio
+- a virtual server
+- a borrowed profile
+- a member that an operator disabled.
+
+The same logical input can come from an inline document, from a revision in a repository or from a graph that a controller rendered. The owner, the environment and the pack semantics stay the same. A draft through the appliance API is a fourth route.
+
+- All four routes give the same canonical changed path, dependency requirements, operational exclusions and expected effect.
+- The plan digests are equal only when the canonical approval inputs are identical. A difference in provenance, policy or placement can correctly change a digest. A difference only in delivery mode or local trace IDs cannot.
+- You can replace a reader, comparator, renderer, inventory provider or store independently. An incompatible semantics version, an incompatible direction or a missing capability is visible before any work is issued.
+
+Each of these inputs has a separate outcome. None of them transfers ownership implicitly:
+
+- an old event or a duplicate event
+- an incomplete snapshot of endpoints
+- a proved empty set
+- a deletion
+- a new subject with the same name.
 
 ### One release through three delivery mechanisms
 
-Run a two-site canary first with a direct dispatcher, then a Resque-style job carrying only a work reference, then an agent polling a scoped feed with no publisher. Return results directly, by reply channel and by polling a durable outbox. Use the same input snapshots, clock, worker evidence and deterministic IDs.
+In this example, a release runs a canary on two sites. It can use one of these delivery mechanisms:
 
-1. Prepare green T2 paths and both independent T1 peers. Keep static T3 out of all write sets. Hold GTM while readiness is incomplete.
-2. Start east at 500 basis points. Leave west on blue. Finish peer A and lose peer B's acknowledgement after submission. Restart the coordinator and deliver the offer again.
-3. Inspect B's original attempt. With proven commit advance only after verification. With proven refusal and late commit excluded restore A. With unknown outcome retain the affected dependencies and report blocked.
-4. Trigger an audit during the transition and again after settlement. No audit may promote traffic, reissue B's work or repair a legitimate canary to the final target.
-5. Interrupt a later stage. Verify predecessor-based revision checks and the previous split on both members. Compare final states, consumed permits, retained claims, gate decisions and recovery evidence across delivery combinations. Delivery and observation counts may differ.
+- a direct dispatcher
+- a job in the style of Resque that carries only a work reference
+- an agent that polls a scoped feed, with no publisher.
+
+A result can return directly, through a reply channel, or through a durable outbox that the host polls.
+
+1. The release prepares the green T2 paths and the two independent T1 peers. The static T3 is not in any write set. GTM holds while the readiness is incomplete.
+2. East starts at 500 basis points. West stays on blue. Peer A completes its change. The acknowledgement of peer B is lost after submission. The coordinator restarts, and the offer arrives again.
+3. The worker inspects the original attempt of peer B. If there is proof of the commit, the release continues only after verification. If there is proof of refusal, and a late commit is excluded, the release restores peer A. If the outcome is unknown, the release keeps the affected dependencies and reports that it is blocked.
+4. An audit can run during the transition and after settlement. An audit cannot promote traffic or issue the work of peer B again. It cannot repair a correct canary to the final target.
+5. If a later stage is interrupted, the revision checks use its predecessor. The two members keep the previous split.
+
+With the same input snapshots, clock, worker evidence and IDs, these items are the same for every combination of delivery mechanisms:
+
+- final states
+- consumed permits
+- retained claims
+- gate decisions
+- recovery evidence.
+
+The number of deliveries and the number of observations can differ.
 
 ### Enterprise fault cases
 
-| Inject | Required assertion |
+| Fault | Guaranteed behaviour |
 |---|---|
-| Supplied session expires during polling | New reads use a reverified session. An uncertain submission is inspected by its existing identity. |
-| Configured secret rotates between approval and execution | Pinned version or blocker. No implicit substitution. |
-| Literal sentinel in user input, native failure, secret provider error or trace baggage | No sentinel in ordinary events, public status, spans, labels, invitations or diagnostic text. |
-| Slow telemetry exporter and lost remote history acknowledgement | Device result persists. Optional telemetry drops are counted. The same durable decision is reoffered under its original ID. |
-| IPAM succeeds before the local process crashes | Inspect the existing reservation before any new request. |
-| Another deployment attaches during retirement | Either the consumer is protected or the attachment is rejected. No successful attach to a retired target. |
-| Agent reconnects with an obsolete expected projection | History accepts scoped evidence. Remediation refreshes current ownership, deployment and device identity first. |
-| Audit storm coincides with a failover | Shared pressure limits reserve inspection and recovery capacity. Unfinished coverage stays visible. |
+| A supplied session expires while a program polls | New reads use a session that was verified again. An uncertain submission is inspected by its existing identity. |
+| A configured secret rotates between approval and execution | The pinned version is used, or there is a blocker. There is no implicit substitution. |
+| User input, a native failure, an error of a secret provider or trace baggage contains a secret literal | The literal does not occur in ordinary events, public status, spans, labels, invitations or diagnostic text. |
+| A telemetry exporter is slow, and the acknowledgement of a remote history is lost | The device result persists. The lost optional telemetry is counted. The same durable decision is offered again under its original ID. |
+| IPAM succeeds before the local process crashes | The existing reservation is inspected before any new request. |
+| Another deployment attaches during retirement | The consumer is protected, or the attachment is rejected. An attachment to a retired target never succeeds. |
+| An agent reconnects with an obsolete expected projection | The history accepts scoped evidence. A repair first refreshes the current ownership, deployment and device identity. |
+| Many audits occur at the same time as a failover | Shared pressure limits reserve capacity for inspection and recovery. Unfinished coverage stays visible. |
 
-## Scale experiments
+## Checks for your own provider
 
-These are proposed workload sizes for finding bottlenecks. Run with bounded fixture authorities and a fake clock before any live qualification. Record hardware, workload distribution, page size, deadlines and limits with results.
+If you supply your own provider, do these checks:
 
-| Workload | What to measure or assert |
-|---|---|
-| A single HA pair | Dependency count, startup cost, round trips and memory with no broker, external database or telemetry SDK. |
-| 500 mixed devices, 100 simultaneous releases | Fairness across projects, lock waits, lease renewal latency and queued work age. A waiting approval must not monopolise an authority. |
-| 5,000 devices with 2,000 objects each | Compare cold inventory, steady-state incremental scans and one member edit. Count objects fetched, bytes, full scans, index updates and peak memory. A scoped edit must not require loading all ten million objects. |
-| 2,000 T2 targets and 100,000 plan steps | Compare paged scheduling, barrier invalidations, duplicate results and restart. Track writes per result, hot record conflicts and time to resume. No full graph rewrite per result. |
-| Six months of idle configuration with periodic audits | Compliance freshness, jitter, backlog, retention growth and gaps after outage. Vary collector and comparator counts independently of deployment workers. |
+1. For a reader or a driver, run the [equivalence cases](adapter.md#equivalence-cases).
+2. For an executor, a worker, a queue or a store, run the [execution conformance suite](../execution-contracts.md#conformance-suite).
+3. Do the examples on this page with your provider. Use the same inputs, clock and IDs each time, and compare the results.
+4. Cause each fault in the table of enterprise fault cases. To find a secret in the output, use a literal that you can recognise.
+5. Record each combination that your provider does not support.
 
-Use owner-defined latency and cost budgets per deployment profile. Report percentiles and maxima, including time spent waiting for evidence. A missed budget must identify the limiting provider. A performance optimisation cannot weaken coverage, authorisation or recovery.
+## Scale
 
-## Before freezing an interface
+These rules keep the cost of an operation in proportion to its scope:
 
-Publish the public Rust signatures, generated record schemas, canonical digest vectors and valid and invalid request examples for the selected version. Include a compatibility matrix for old records and outstanding attempts. Compile examples against public packages, repeat the scenarios with a third-party provider and document any unsupported combinations. Keep these design sketches separate from the current released binding protocol.
+- An installation for a single HA pair runs without a broker, an external database or a telemetry SDK.
+- A release that waits for approval must not monopolise an authority.
+- A scoped edit must not load the full estate. For example, an estate has 5,000 devices with 2,000 objects each. An edit of one member must not load all ten million objects.
+- A result must not cause a rewrite of the full graph.
+- The number of collectors and comparators is independent of the number of deployment workers.
+- The owner defines the latency and cost budgets for each deployment profile. If an operation misses a budget, the limiting provider must be identified.
+- A performance optimisation cannot weaken coverage, authorisation or recovery.

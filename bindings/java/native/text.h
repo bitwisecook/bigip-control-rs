@@ -50,6 +50,25 @@ static inline char *jni_copy_text(JNIEnv *env, jbyteArray source) {
     return input;
 }
 
+/* Makes an array of byte arrays. Returns NULL if Java has an exception. */
+static inline jobjectArray jni_text_array(JNIEnv *env, size_t count) {
+    if (count > INT_MAX) {
+        jni_throw(env, "java/lang/IllegalArgumentException", "BIG-IP result exceeds the Java array limit");
+        return NULL;
+    }
+    jclass bytes = (*env)->FindClass(env, "[B");
+    return bytes == NULL ? NULL : (*env)->NewObjectArray(env, (jsize)count, bytes, NULL);
+}
+
+/* Copies a text to an array. Does nothing if the array or the text is NULL, or if Java has an exception. */
+static inline void jni_set_text(JNIEnv *env, jobjectArray array, size_t index, const char *text) {
+    if (array == NULL || text == NULL || (*env)->ExceptionCheck(env)) return;
+    jbyteArray bytes = jni_text(env, text);
+    if (bytes == NULL) return;
+    (*env)->SetObjectArrayElement(env, array, (jsize)index, bytes);
+    (*env)->DeleteLocalRef(env, bytes);
+}
+
 static inline void jni_fail(JNIEnv *env, jclass type, char *error) {
     jmethodID method = (*env)->GetStaticMethodID(env, type, "fail", "([B)V");
     if (method != NULL) {

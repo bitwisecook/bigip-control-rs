@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check lossless counters and rule identity in an offline timing example."""
+"""Saved timing keeps all digits of a counter. A response for a different iRule causes an error."""
 
 import argparse
 import json

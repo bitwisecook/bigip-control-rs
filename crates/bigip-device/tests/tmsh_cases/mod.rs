@@ -1,24 +1,30 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+mod changes;
+mod queries;
+
 use bigip_device::{
     api::{Api, Class},
     http::Request,
     managed::{ReadDriver, ReadError, TmshDriver, TmshList, TmshTransport},
     transport::{Authentication, Client, Error, Options, Transport},
 };
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::{
+    Report,
+    lifecycle::{Kind, ObjectId, Observation},
+};
 use serde_json::json;
 
 use super::{Script, Step, answered};
 
 const TRANSCRIPT: &str = include_str!("../../../../fixtures/tmsh-virtual.txt");
-const PATH: &str = "/Common/__tcl_lsp_probe_fu21_s4f_vs";
-const COMMAND: &str = "tmsh list ltm virtual /Common/__tcl_lsp_probe_fu21_s4f_vs";
+const PATH: &str = "/Common/checkout_vs";
+const COMMAND: &str = "tmsh list ltm virtual /Common/checkout_vs";
 const BASH: &str = "/mgmt/tm/util/bash";
 
 fn list_output() -> String {
-    let start = "  ltm virtual __tcl_lsp_probe_fu21_s4f_vs {";
+    let start = "  ltm virtual checkout_vs {";
     let (_, body) = TRANSCRIPT.split_once(start).expect("captured virtual");
     let (body, _) = body
         .split_once("\n  ltm pool ")
@@ -38,7 +44,7 @@ fn id() -> ObjectId {
 struct FixtureSsh(&'static str, String);
 
 impl TmshTransport for FixtureSsh {
-    fn list(&self, request: &TmshList<'_>) -> Result<String, ReadError> {
+    fn list(&self, request: &TmshList) -> Result<String, ReadError> {
         assert_eq!(request.shell_command(), self.0);
         Ok(self.1.clone())
     }
@@ -76,7 +82,7 @@ fn ssh_and_rest_carriers_return_the_same_managed_projection() {
     assert_eq!(rest.observe("writer", &id(), &fields).unwrap(), expected);
     assert!(
         matches!(expected, Observation::Present { value, owner: None, restorable: false, .. }
-        if value["destination"] == "192.168.9.24:19954"
+        if value["destination"] == "/Common/192.0.2.24:19954"
         && value["rule_paths"].as_array().unwrap().len() == 1)
     );
     assert_eq!(script.0.borrow().len(), 0);
@@ -102,12 +108,12 @@ fn rest_transport_requires_command_success_and_preserves_api_denials() {
     let fields = json!({"destination":null});
     for (class, diagnostic) in [
         (Class::Unrecognised, "exit status is missing"),
-        (Class::Unrecognised, "tmsh list failed"),
+        (Class::Unrecognised, "tmsh refused the command"),
         (Class::Denied, "unexpected argument"),
     ] {
         let error = driver.observe("writer", &id(), &fields).unwrap_err();
         assert_eq!(error.class(), Some(class));
-        assert!(error.to_string().contains(diagnostic));
+        assert!(Report::new(&error).to_string().contains(diagnostic));
     }
     assert_eq!(script.0.borrow().len(), 0);
 }
@@ -130,7 +136,11 @@ fn native_https_accepts_the_typed_read_but_still_blocks_a_raw_post() {
     let error = driver
         .observe("writer", &id(), &json!({"destination":null}))
         .unwrap_err();
-    assert!(error.to_string().contains("REST client is closed"));
+    assert!(
+        Report::new(&error)
+            .to_string()
+            .contains("REST client is closed")
+    );
 }
 
 #[test]
@@ -152,7 +162,7 @@ fn tmsh_driver_blocks_invalid_paths_and_distrusts_partial_output() {
     for body in [
         output.trim_end().trim_end_matches('}').to_owned(),
         format!("{output}\nother object {{ }}"),
-        output.replace("__tcl_lsp_probe_fu21_s4f_vs", "another-virtual"),
+        output.replace("checkout_vs", "another-virtual"),
     ] {
         let driver = TmshDriver::new("writer".into(), FixtureSsh(COMMAND, body));
         assert!(driver.observe("writer", &id(), &fields).is_err());
@@ -218,4 +228,137 @@ fn tmsh_pool_members_distinguish_explicit_empty_and_omitted_lists() {
         Observation::Present { value, .. }
             if value == json!({"member_endpoints":[{"name":"/Common/App/unknown:80","endpoint":null}]})
     ));
+}
+
+#[test]
+fn the_source_of_a_rule_has_no_settings_of_tmsh() {
+    let rule = ObjectId {
+        partition: "Tenant".into(),
+        kind: Kind::Rule,
+        name: "/Tenant/trace".into(),
+        ..id()
+    };
+    let output = "\
+ltm rule /Tenant/trace {
+    app-service none
+    partition Tenant
+when HTTP_REQUEST {
+    set partition 1
+}
+}
+";
+    let command = "tmsh list ltm rule /Tenant/trace";
+    let driver = TmshDriver::new("writer".into(), FixtureSsh(command, output.into()));
+    let observed = driver
+        .observe("writer", &rule, &json!({"source":null}))
+        .unwrap();
+    assert!(
+        matches!(&observed, Observation::Present { value, .. } if *value == json!({
+            "source":"when HTTP_REQUEST {\n    set partition 1\n}",
+        })),
+        "{observed:?}"
+    );
+}
+
+#[test]
+fn tmsh_names_without_a_folder_are_in_common() {
+    let listener = ObjectId {
+        partition: "Tenant".into(),
+        name: "/Tenant/web".into(),
+        ..id()
+    };
+    let output = "\
+ltm virtual /Tenant/web {
+    destination 192.0.2.10:443
+    pool backend
+    rules {
+        redirect
+        /Tenant/trace
+    }
+}
+";
+    let command = "tmsh list ltm virtual /Tenant/web";
+    let driver = TmshDriver::new("writer".into(), FixtureSsh(command, output.into()));
+    let fields = json!({"destination":null,"pool":null,"rule_paths":null});
+    let observed = driver.observe("writer", &listener, &fields).unwrap();
+    assert!(
+        matches!(&observed, Observation::Present { value, .. } if *value == json!({
+            "destination":"/Common/192.0.2.10:443", "pool":"/Common/backend",
+            "rule_paths":["/Common/redirect","/Tenant/trace"],
+        })),
+        "{observed:?}"
+    );
+
+    let pool = ObjectId {
+        kind: Kind::Pool,
+        name: "/Common/backend".into(),
+        ..id()
+    };
+    let output = "\
+ltm pool backend {
+    members {
+        web1:8443 {
+            address 192.0.2.20
+        }
+    }
+    monitor min 1 of { http /Tenant/check }
+}
+";
+    let command = "tmsh list ltm pool /Common/backend";
+    let driver = TmshDriver::new("writer".into(), FixtureSsh(command, output.into()));
+    let fields = json!({"member_endpoints":null,"monitor_policy":null});
+    let observed = driver.observe("writer", &pool, &fields).unwrap();
+    assert!(
+        matches!(&observed, Observation::Present { value, .. } if *value == json!({
+            "member_endpoints":[{"name":"/Common/web1:8443","endpoint":"/Common/192.0.2.20:8443"}],
+            "monitor_policy":{"mode":"at_least","minimum":1,"monitors":["/Common/http","/Tenant/check"]},
+        })),
+        "{observed:?}"
+    );
+}
+
+#[test]
+fn tmsh_service_names_give_the_same_ports_as_the_other_sources() {
+    let output = format!("ltm virtual {PATH} {{\n    destination 192.0.2.10:https\n}}\n");
+    let driver = TmshDriver::new("writer".into(), FixtureSsh(COMMAND, output));
+    let listener = driver
+        .observe("writer", &id(), &json!({"destination":null}))
+        .unwrap();
+    assert!(matches!(listener, Observation::Present { value, .. }
+        if value == json!({"destination":"/Common/192.0.2.10:443"})));
+
+    let pool = ObjectId {
+        kind: Kind::Pool,
+        name: "/Common/site.http".into(),
+        ..id()
+    };
+    let output = "\
+ltm pool /Common/site.http {
+    members {
+        /Common/web:http {
+            address 192.0.2.20
+        }
+        /Common/2001:db8::20.https {
+            address 2001:db8::20
+        }
+        /Common/web:no-such-service {
+            address 192.0.2.20
+        }
+    }
+}
+";
+    let command = "tmsh list ltm pool /Common/site.http";
+    let driver = TmshDriver::new("writer".into(), FixtureSsh(command, output.into()));
+    let members = driver
+        .observe("writer", &pool, &json!({"member_endpoints":null}))
+        .unwrap();
+    assert!(
+        matches!(&members, Observation::Present { value, .. }
+        if *value == json!({"member_endpoints":[
+            {"name":"/Common/web:80","endpoint":"/Common/192.0.2.20:80"},
+            {"name":"/Common/2001:db8::20.443","endpoint":"/Common/[2001:db8::20]:443"},
+            {"name":"/Common/web:no-such-service","endpoint":null}
+        ]})),
+        "{members:?}"
+    );
 }

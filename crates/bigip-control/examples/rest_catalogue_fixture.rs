@@ -2,10 +2,10 @@
 
 use std::{error::Error, io};
 
-use bigip_control::routes::RouteCatalog;
+use bigip_control::routes::RouteCatalogue;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let catalogue = RouteCatalog::v21();
+    let catalogue = RouteCatalogue::v21();
     for line in io::stdin().lines() {
         let line = line?;
         let mut fields = line.split('\t');

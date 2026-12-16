@@ -5,9 +5,9 @@ SOURCE_REF ?= main
 TCL_PACKAGE ?= $(DIST)/tcl
 DOC_TARGET := $(abspath $(or $(CARGO_TARGET_DIR),target))
 RUST_API := $(DOC_TARGET)/doc/bigip_control.json
-# bigip-control re-exports the others, so the inventory reads all of them.
-# Each one comes after those that it uses.
-RUST_PACKAGES := bigip-model bigip-profiler bigip-device bigip-orchestrator bigip-journal bigip-control
+# bigip-control re-exports the other packages, thus the inventory reads all of them.
+# Each package comes after the packages that it uses, because docs-native must keep that order.
+RUST_PACKAGES := bigip-model bigip-profiler bigip-device bigip-estate bigip-orchestrator bigip-journal bigip-secrets bigip-control
 RUST_API_PACKAGES := bigip-object $(RUST_PACKAGES)
 REST_REQUESTS := $(DOC_TARGET)/rest-request-coverage.json
 REST_HTTPS_REPORTS ?=
@@ -46,8 +46,8 @@ coverage-goal: rust-api rest-request-report
 	$(PYTHON) tools/wrapper_coverage.py "$(RUST_API)" --rest-requests "$(REST_REQUESTS)" $(REST_HTTPS_ARGS) --require-rest-https-matrix --require-complete
 
 docs-native: rust-api rest-request-report
-	# Rustdoc links to another package only while its pages exist, so write
-	# these in order and do not write them again with the rest.
+	# Rustdoc links to another package only if its pages exist. Thus write these
+	# packages in order, and do not write them again with the other packages.
 	for package in $(RUST_PACKAGES); do \
 		cargo doc --locked --target-dir "$(DOC_TARGET)" --no-deps --all-features -p $$package || exit 1; \
 	done

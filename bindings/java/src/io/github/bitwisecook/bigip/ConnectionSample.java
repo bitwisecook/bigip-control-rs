@@ -16,80 +16,80 @@ import java.util.OptionalLong;
 import static io.github.bitwisecook.bigip.NativeStats.counter;
 
 /**
- * An owned connection table and the appliance verified around the read.
- * @param device local member and running software
- * @param table connections to one listener port
+ * Connections to a listener port and the device that they came from.
+ * @param device device that reported the connections
+ * @param table connections to the listener port
  */
 public record ConnectionSample(Device device, Table table) {
     /**
-     * The verified local appliance.
-     * @param member device identity
-     * @param version running software version
-     * @param build running software build
+     * Identity of a device and its software.
+     * @param member identity of the device, which a manifest uses for the writer
+     * @param version software version
+     * @param build software build
      */
     public record Device(String member, String version, String build) {}
 
     /**
-     * Connections to a listener port.
-     * @param listenerPort requested listener port
-     * @param connections immutable snapshot of the connection rows
-     * @param warning appliance warning when reported
+     * Connections to one listener port.
+     * @param listenerPort port of the listener
+     * @param connections connections that the device reported
+     * @param warning warning from the device, if there is one
      */
     public record Table(int listenerPort, List<Connection> connections, Optional<String> warning) {
-        /** Copy the rows into an immutable list. */
+        /** Keeps an immutable copy of the connections. */
         public Table { connections = List.copyOf(connections); }
     }
 
     /**
-     * An address with optional BIG-IP scope and service.
+     * IP address with an optional route domain and port.
      * @param ip IPv4 or IPv6 address
-     * @param routeDomain optional unsigned route domain
-     * @param port optional TCP or UDP port
+     * @param routeDomain route domain, if the device reported it
+     * @param port TCP or UDP port, if the device reported it
      */
     public record Socket(InetAddress ip, OptionalLong routeDomain, OptionalInt port) {}
 
     /**
-     * Traffic counters relative to the appliance on one leg.
-     * @param bytesReceived incoming bytes
-     * @param bytesSent outgoing bytes
-     * @param packetsReceived incoming packets
-     * @param packetsSent outgoing packets
+     * Traffic counters of one leg. The device is the receiver and the sender.
+     * @param bytesReceived bytes received
+     * @param bytesSent bytes sent
+     * @param packetsReceived packets received
+     * @param packetsSent packets sent
      */
     public record LegCounters(Optional<BigInteger> bytesReceived, Optional<BigInteger> bytesSent,
                               Optional<BigInteger> packetsReceived, Optional<BigInteger> packetsSent) {}
 
     /**
-     * A client-side flow and its optional origin-side endpoints.
-     * @param client external client endpoint
-     * @param listener appliance listener endpoint
-     * @param appliance appliance source endpoint on the origin leg
-     * @param origin backend endpoint
-     * @param clientLeg client-facing counters
-     * @param originLeg origin-facing counters
-     * @param ipProtocol optional IP protocol number
-     * @param idleSeconds optional idle time in seconds
-     * @param tmm optional traffic management microkernel index
-     * @param slot optional appliance slot
+     * One client flow. An empty value is one that the device did not report.
+     * @param client address and port of the client
+     * @param listener listener to which the client connected
+     * @param appliance source of the device on the server side
+     * @param origin address and port of the server
+     * @param clientLeg counters between the client and the device
+     * @param originLeg counters between the device and the server
+     * @param ipProtocol IP protocol number, such as 6 for TCP
+     * @param idleSeconds time without traffic, in seconds
+     * @param tmm index of the TMM (Traffic Management Microkernel)
+     * @param slot slot of the device
      */
     public record Connection(Socket client, Socket listener, Optional<Socket> appliance, Optional<Socket> origin,
                              LegCounters clientLeg, LegCounters originLeg, OptionalInt ipProtocol,
                              Optional<BigInteger> idleSeconds, Optional<BigInteger> tmm, Optional<String> slot) {}
 
-    /** Classifications for a failed connection-table read. */
+    /** Cause of a failed connection read. */
     public enum Failure {
-        /** The driver could not complete the read. */
+        /** The driver did not complete the read. */
         DRIVER_ERROR,
-        /** The role lacks permission to read the statistics. */
+        /** The account does not have permission to read the statistics. */
         DENIED,
-        /** The appliance could not authenticate the request. */
+        /** The password of the account has expired. */
         UNAUTHENTICATED,
-        /** The appliance identity changed during sampling. */
+        /** The device changed during the read. */
         WRONG_DEVICE
     }
 
-    /** A classified appliance or driver failure. */
+    /** Failed connection read. */
     public static final class ReadException extends IOException {
-        /** Cause retained when this exception is serialised. */
+        /** Cause of the failure. */
         private final Failure failure;
 
         ReadException(Failure failure, String message) {
@@ -98,8 +98,8 @@ public record ConnectionSample(Device device, Table table) {
         }
 
         /**
-         * Gets the classified cause of the failed read.
-         * @return the failure category
+         * Returns the cause of the failure.
+         * @return the cause
          */
         public Failure failure() { return failure; }
     }
@@ -162,8 +162,8 @@ public record ConnectionSample(Device device, Table table) {
                 case 4 -> Failure.WRONG_DEVICE;
                 default -> Failure.DRIVER_ERROR;
             };
-            throw new ReadException(failure,
-                message == null ? "Cannot sample BIG-IP connections" : NativeText.decode(message));
+            throw NativeDriver.explain(new ReadException(failure,
+                message == null ? "Cannot sample BIG-IP connections" : NativeText.decode(message)));
         }
     }
 }

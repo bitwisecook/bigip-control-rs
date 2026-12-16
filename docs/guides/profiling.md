@@ -2,63 +2,68 @@
 
 [Stack manual](README.md) · [Profiler API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/profile/index.html) · [Editor profiler](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-irule-profiler-v1.md#use-the-read-only-profiler)
 
-Choose the measurement based on the question. The profiler combines
-separate inputs. Keep the source and limits of each input visible when
-interpreting a chart.
+Select the measurement that answers your question. The profiler combines
+separate inputs. When you interpret a chart, keep the source and the limits of
+each input visible.
 
 | Source | What it supports |
 | --- | --- |
-| Rule `timing` counters | Cumulative per-event invocations, failures and cycle counters, with comparable sample deltas when device, rule revision and interval are valid. Cycle averages are noisy, and the observed minimum field is unreliable. |
-| Connection table | Client and origin tuple mapping, connection state and leg-specific counters. |
-| Captured rule-profiler log | Event/command and opcode ordering, reconstructed stacks, counts and incomplete or unattributed records. Log timestamps represent record send times. |
-| Matching captured bytecode | Instruction listing, operands, branch targets and half-open source byte ranges. A uniquely replayed path supplies instruction counts and branch percentages. |
-| Independently timed request or packet observations | Request, response and leg latency when correlation and clock uncertainty are known. Timing needs event/packet timestamps or instrumented clocks. |
+| Rule `timing` counters | Cumulative invocations, failures and cycle counters for each event. You can compare sample deltas when the device, the rule revision and the interval are valid. Cycle averages are noisy, and the field for the observed minimum is not reliable. |
+| Connection table | The map from client tuple to origin tuple, the connection state and the counters of each leg. |
+| Captured log of the rule profiler | The order of events, commands and opcodes, reconstructed stacks, counts, and incomplete or unattributed records. A log timestamp is the time when the record was sent. |
+| Captured bytecode that matches | The instruction list, operands, branch targets and half-open source byte ranges. A path that replays in only one way supplies instruction counts and branch percentages. |
+| Request or packet observations with independent times | Request, response and leg latency, when the correlation and the clock uncertainty are known. Timing must have event or packet timestamps, or instrumented clocks. |
 
 ## Read and replay
 
-All language bindings decode a saved rule stats body. Supply its original
-JSON and the qualified rule path to preserve large counters and check that
-the event rows belong to that rule.
+All language bindings decode a saved body of rule statistics. Supply its
+original JSON, which keeps large counters exact. Also supply the qualified
+rule path, so that the decoder can make sure that the event rows belong to
+that rule.
 [Saved timing examples](../../bindings/protocol/docs/profile-timing.md)
 
-Use only an authorised host for live reads. A timing series checks device
-identity around sampling. Delta calculations reject incomparable or
-reset counters. When rendering a series, show the measured interval and
-retain counters as decimal strings where they may exceed JavaScript's safe
-integer range.
+Do live reads only on an authorised host. A timing series examines the device
+identity before and after the samples. The calculation of deltas rejects
+counters that were reset or that you cannot compare. When you draw a series,
+show the measured interval. Keep counters as decimal strings where they can be
+larger than the safe integer range of JavaScript.
 
 ```sh
 f5-query profile timing /Common/example --host bigip.example.net --samples 12
 f5-query profile connections 443 --host bigip.example.net
 ```
 
-Replay a saved trace with the virtual, rule and event that produced it.
-Record ordering needs to match the capture. Add `--bytecode` for an exact
-matching handler record, or disassemble a record alone.
+Replay a saved trace with the virtual server, the rule and the event that made
+it. The order of the records must match the capture. Add `--bytecode` for a
+handler record that matches exactly, or disassemble a record alone.
 
 ```sh
 f5-query profile replay \
   --file fixtures/profiler/branch-trace.txt \
-  --virtual-path /Common/__tcl_lsp_probe_fu21_s1_vs_b \
-  --rule /Common/__tcl_lsp_probe_fu21_s1_branch --event HTTP_REQUEST
+  --virtual-path /Common/checkout_vs \
+  --rule /Common/checkout_branch --event HTTP_REQUEST
 ```
 
 ## Interpret visualisations
 
-- Flame graphs based on profiler replay show counts and stack nesting.
-  Their width represents observations aggregated by stack.
-- Branch percentages use exact-path evaluations as the denominator. Keep
-  ambiguous, incomplete and unmatched events outside that denominator and
-  report their counts. Render a zero for a known untaken arm and leave
-  branches without observations unlabelled.
-- The editor's opcode navigation selects the mapped source range from the
-  captured handler. A linked source file can highlight opcode rows on
-  selection. Edited ranges remain marked, and lost ranges open the capture.
-- Sequence diagrams can show event order and connection legs. Cross-device
-  latency needs correlation keys, calibrated clock offsets and uncertainty.
-  Connection counters and profiler send timestamps cannot supply it.
+- **Flame graphs** from a profiler replay show counts and stack nesting. Their
+  width represents the number of observations for each stack.
+- **Branch percentages** use evaluations with an exact path as the
+  denominator. Keep ambiguous, incomplete and unmatched events out of that
+  denominator, and report their counts. Show a zero for a known arm that was
+  not taken. Do not put a label on branches without observations.
+- **Opcode navigation** in the editor selects the mapped source range from the
+  captured handler. In a linked source file, a selection can highlight the
+  opcode rows. Edited ranges stay marked, and lost ranges open the capture.
+- **Sequence diagrams** can show the order of events and the connection legs.
+  Latency across devices must have correlation keys, calibrated clock offsets
+  and uncertainty. Connection counters and profiler send timestamps cannot
+  supply it.
 
-The importer uses the captured 21.1.0.1 opcode table. A matching source
-digest and comparable capture scope are required before associating counts
-with a source range. BIG-IP 21.1.0.1 supports one active profiler per appliance. Expiry is
-per TMM. Stop the profiler before deleting it if you need its records.
+The importer uses the captured opcode table of BIG-IP 21.1.0.1. Before you
+connect counts to a source range, make sure that the source digest matches.
+The capture scope must also be comparable.
+
+BIG-IP 21.1.0.1 supports one active profiler on each device. Expiry applies to
+each TMM. If you must have the records of a profiler, stop it before you
+delete it.

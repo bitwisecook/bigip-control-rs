@@ -2,28 +2,29 @@
 
 [Tcl manual](../index.md) · [Estate deployment guide](../../../../docs/guides/estate-deployment.md)
 
-![Client DNS lookup reaches the Wide IP. The selected virtual serves the HTTPS request through its LTM pool.](../../../../docs/guides/estate-topology.svg)
+![Client DNS lookup reaches the wide IP. The selected virtual serves the HTTPS request through its LTM pool.](../../../../docs/guides/estate-topology.svg)
 
 ## Define and preview the estate
 
 [Download the complete Tcl estate script](../../examples/estate.tcl).
-Edit the authority IDs, pool members, listener and Wide IP in the script
-to describe your application. Each authority selects a writer and lists its
-members. The site ties the LTM listener to its DNS member. The object's
-`requires` list names the prerequisites for that object.
+To describe your application, edit the authority IDs, pool members, listener and
+wide IP in the script. Each authority selects a writer and lists its members.
+The site connects the LTM listener to its DNS member. The `requires` list of an
+object names the objects that it depends on.
 
-Run from the checkout root with the [native Tcl package installed](../index.md).
-An SCF preview uses the [checkout snapshot](../../../../fixtures/estate/checkout.scf).
-The DNS authority has no driver in this invocation, so publication is blocked.
+[Install the native Tcl package](../index.md). Then run the script from the
+repository root. An SCF preview uses the
+[checkout snapshot](../../../../fixtures/estate/checkout.scf). In this command,
+the DNS authority has no driver, so the preview blocks the publication.
 
 ```sh
 tclsh9.0 bindings/tcl/examples/estate.tcl scf fixtures/estate/checkout.scf
 ```
 
-For live readback, set `EAST_HOST`, `EAST_USERNAME`, `EAST_PASSWORD`,
+To read live devices, set `EAST_HOST`, `EAST_USERNAME`, `EAST_PASSWORD`,
 `DNS_HOST`, `DNS_USERNAME` and `DNS_PASSWORD`. Set `EAST_WRITER` and
-`DNS_WRITER` to the verified device identities reported by the REST drivers.
-Optionally set `EAST_PEER` to record the HA peer's identity in the manifest.
+`DNS_WRITER` to the device identities that the REST drivers report. To record
+the identity of the HA peer in the manifest, set `EAST_PEER`.
 
 ```sh
 tclsh9.0 bindings/tcl/examples/estate.tcl rest
@@ -39,9 +40,9 @@ See the [complete deploy program and connected inputs](estate/deploy.md).
 
 [Download the Tcl fixture runner](../../examples/plan.tcl). Pass the
 [checkout rehearsal](../../../../fixtures/estate/checkout-rehearsal.json)
-as data. The supplied fixture reports `complete`. This command injects a
-Wide IP failure. Successful compensation reports `rolled_back` with an
-empty `pending` list.
+as data. The result of the supplied fixture is `complete`. This command causes a
+wide IP failure. If the compensation is successful, the result is `rolled_back`
+with an empty `pending` list.
 
 ```sh
 fixture=$(mktemp)
@@ -54,11 +55,12 @@ tclsh9.0 bindings/tcl/examples/plan.tcl estate_rehearse "$fixture"
 
 ## Plan a blue/green or canary release
 
-![An east canary retains 5% green if west rejects promotion. A successful promotion sets both sites to 100% green.](../../../../docs/guides/blue-green.svg)
+![An east canary keeps 5% green if west rejects promotion. A successful promotion sets both sites to 100% green.](../../../../docs/guides/blue-green.svg)
 
 ```sh
 tclsh9.0 bindings/tcl/examples/plan.tcl application_plan fixtures/estate/checkout-two-site-release.json
 ```
 
-The runner accepts a [release JSON file](../../../../fixtures/estate/checkout-two-site-release.json).
-Read `stages` for the intended traffic weights and estate steps at each stage.
+The runner reads a [release JSON file](../../../../fixtures/estate/checkout-two-site-release.json).
+In the result, `stages` gives the traffic weights and the estate steps of each
+stage.

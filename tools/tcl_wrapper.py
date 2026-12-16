@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Discover Tcl SDKs and build the native bindings for their stub ABIs."""
+"""Find the Tcl SDKs and build the native binding for each stub ABI."""
 
 from pathlib import Path
 import os
@@ -53,7 +53,7 @@ def _config_file(path):
     library = next((p for p in candidates if p.is_file()), None)
     if library is None or version not in ("8.6", "9.0"):
         return None
-    # Prefer source headers for an uninstalled or relocated Tcl build.
+    # TCL_INCLUDE_SPEC names the install folder, which is wrong for a Tcl build that is not installed or was moved.
     headers = next((p for p in (Path(src) / "generic", path.parent.parent / "generic")
                     if (p / "tcl.h").is_file()), None)
     flags = [f"-I{headers}"] if headers else shlex.split(include)
@@ -91,8 +91,8 @@ def build(root, out, env, *, release=False):
     if not configs:
         raise RuntimeError("No Tcl SDK found. Set BIGIP_TCL86_CONFIG or BIGIP_TCL90_CONFIG.")
     flags = ["--release"] if release else []
-    # The extension uses the interpreter host's libc, even in a bundle
-    # whose standalone bridge targets musl.
+    # The interpreter loads the extension into its process. Thus the extension must use the
+    # libc of the host, also if the bridge in the same bundle targets musl.
     native_env = dict(env)
     configured_target = native_env.pop("CARGO_BUILD_TARGET", None)
     host = re.search(
@@ -122,7 +122,7 @@ def build(root, out, env, *, release=False):
         shared = ["-shared", "-Wl,--gc-sections,--strip-all,--exclude-libs,ALL,-z,defs"]
     source = root / "bindings/tcl"
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("pkgIndex.tcl", "bigip.tcl", "values.tcl", "model.tcl", "bigip.man"):
+    for name in ("pkgIndex.tcl", "bigip.tcl", "values.tcl", "model.tcl", "secrets.tcl", "bigip.man"):
         shutil.copy2(source / name, out)
     for abi, (includes, stubs, suffix) in sorted(configs.items()):
         destination = out / f"libbigipnative{abi}{suffix}"

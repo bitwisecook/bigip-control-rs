@@ -2,9 +2,9 @@
 
 [Manual index](../../README.md)
 
-Send one UTF-8 JSON object with `version`, `operation`, and `input`.
-Requests with extra top-level fields are rejected. The wire dispatcher limits
-requests to 16 MiB, including the envelope.
+Send one JSON object in UTF-8 with `version`, `operation` and `input`. The
+dispatcher rejects a request that has other fields at the top level. A request
+can be 16 MiB or smaller, with its envelope.
 
 - [Monitor policy](monitor-policy.md)
 - [Estate preview](estate-preview.md)
@@ -13,31 +13,40 @@ requests to 16 MiB, including the envelope.
 - [Profile disassembly](profile-disassemble.md)
 - [Rule timing](profile-timing.md)
 - [Connection table](connection-sample.md)
+- [Declared application](declared.md)
+- [Secrets of a plan](secrets.md)
 - [Errors](#errors)
 
 ## Response
 
-The wire response is `{"version":1,"result":…}` or
-`{"version":1,"error":{"code":"…","message":"…"}}`. Rust, Python, C, C++,
-Tcl, Java and Wasm return this envelope in their language's documented form.
-Go, Ruby, JavaScript and TypeScript return the result and expose a rejected
-operation as an error.
+The response is `{"version":1,"result":…}` or
+`{"version":1,"error":{"code":"…","message":"…"}}`. Rust, Python, C, C++, Tcl, Java
+and Wasm return this envelope in the form that their manual describes. Go, Ruby,
+JavaScript and TypeScript return only the result. In those languages, a rejected
+operation is an error.
 
 ### Errors
 
 | Code | Meaning |
 | --- | --- |
-| `invalid_request` | Malformed request, invalid operation input or failed validation. |
-| `unsupported_version` | An integer protocol version other than 1. |
-| `unknown_operation` | The operation is absent from this version. |
-| `request_too_large` | Input exceeds 16 MiB when passed to the wire dispatcher. |
-| `wrong_device` | The appliance identity changed during a statistics read. |
+| `invalid_request` | The request is malformed, or the input of the operation is not valid. |
+| `unsupported_version` | The protocol version is an integer other than 1. |
+| `unknown_operation` | This version does not have the operation. |
+| `request_too_large` | The request is larger than 16 MiB. |
+| `driver_error` | The connection or the read failed. |
+| `denied` | The role of the account does not permit the request. |
+| `unauthenticated` | The password of the account has expired. |
+| `wrong_device` | The identity of the appliance changed during the read. |
+| `edit_refused` | A draft refused a change. |
+| `deployment_blocked` | A check refused the deployment. The message gives each reason. |
 
-Subprocess launch, cancellation, output decoding and transport errors belong
-to the host binding. The command-line entry point may reject an oversized
-request before the dispatcher and exit with a failure status.
+The host binding reports the errors of its own process. Examples are a bridge that
+does not start, a cancelled request, a transport error and output that it cannot
+decode.
 
 The [estate deployment guide](../../../docs/guides/estate-deployment.md) describes
-`managed_observe`, `estate_preview_drivers`, and `estate_rehearse`.
-The rehearsal operation is portable. The connected operations require a
-native host and cannot submit mutations.
+`managed_observe`, `estate_preview_drivers` and `estate_rehearse`.
+`estate_rehearse` operates on all hosts. The other two connect to a device, so
+they operate only on a native host. They cannot write to the device.
+The [coverage page](../../coverage.md#native-binding-entry-points) lists all the
+operations, with the function that each binding has for them.

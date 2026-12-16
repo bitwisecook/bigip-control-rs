@@ -1,113 +1,146 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-require "json"
 require "open3"
+require_relative "bigip/envelope"
+require_relative "bigip/error"
 require_relative "bigip/types"
 require_relative "bigip/estate"
 require_relative "bigip/application"
 require_relative "bigip/archive"
 require_relative "bigip/rest"
+require_relative "bigip/driver"
 require_relative "bigip/profile"
 require_relative "bigip/connections"
+require_relative "bigip/declared"
+require_relative "bigip/secrets"
 require_relative "bigip/ssh"
 
-# BIG-IP management operations.
+# Reads BIG-IP configurations and plans changes through bigip-control-bridge.
 module BigIP
-  # A rejection returned by the versioned request protocol.
-  class BindingError < StandardError
-    # Machine-readable rejection code. The inherited message carries the diagnostic.
-    attr_reader :code
-
-    def initialize(code, message)
-      @code = code
-      super(message)
-    end
-  end
-
-  # Calls the installed bigip-control-bridge executable.
+  # Runs each operation in a new bigip-control-bridge process.
   class Client
-    # Use an explicit executable path or bigip-control-bridge from PATH.
+    # The executable is a path, or a name on PATH.
     def initialize(executable: "bigip-control-bridge")
       @executable = executable
     end
 
-    # Parse a BIG-IP host and service into an Endpoint.
+    # Parses one BIG-IP endpoint into an Endpoint.
     def endpoint(source)
       Endpoint.new(source, invoke("endpoint_parse", source))
     end
 
-    # Parse a list of endpoints in one request, preserving the input order.
+    # Parses a list of endpoints in one bridge process. The order does not change.
     def endpoints(sources)
       sources.zip(invoke("endpoint_parse", sources)).map do |source, fields|
         Endpoint.new(source, fields)
       end
     end
 
-    # Parse a tmsh monitor expression into a MonitorPolicy.
+    # Parses a tmsh monitor expression into a MonitorPolicy.
     def monitor_policy(expression)
       MonitorPolicy.from_projection(invoke("monitor_policy", expression))
     end
 
-    # Decode the original JSON body of a saved rule stats response.
+    # Decodes the original JSON body of a saved rule stats response into a RuleTiming.
     def parse_rule_timing(rule, document)
       RuleTiming.new(invoke("profile_timing_decode", rule: rule, document: document))
     end
 
-    # Bind an on-disk fixture. Set reject_publication to exercise rollback.
-    def estate_fixture(path, reject_publication: false)
-      EstateFixture.new(self, path, reject_publication: reject_publication)
+    # Opens an EstateFixture from a JSON file. With reject_publication, the fixture
+    # refuses the publication and the transaction rolls back. The agents are a Hash from
+    # each authority to the SecretMap of its agent. With them, the fixture refuses a secret
+    # that its agent does not supply. Without them, it accepts each secret.
+    def estate_fixture(path, reject_publication: false, agents: nil)
+      EstateFixture.new(self, path, reject_publication: reject_publication, agents: agents)
     end
 
-    # Plan a release with the shared coordinator and return native stages and allocations.
+    # Reads the SecretMap of an agent from TOML text, or from a Hash with the same fields.
+    def secret_map(source)
+      SecretMap.new(self, invoke("secret_map", source))
+    end
+
+    # Returns the secrets that the agent of each authority must supply, as a Hash from the
+    # authority to an Array of SecretToken. The manifest is a Hash. Opens no connection.
+    def estate_secrets(manifest)
+      invoke("estate_secrets", manifest: manifest).transform_values do |tokens|
+        tokens.map { |token| SecretToken.from_projection(token) }
+      end
+    end
+
+    # Plans a Release and returns a ReleasePlan.
     def plan_release(release)
       ReleasePlan.from_projection(invoke("application_plan", release.to_h))
     end
 
-    # Bind read-only objects to a saved SCF, UCS or QKView.
-    def archive(path, format:, authority: "snapshot", passphrase: nil)
+    # Plans a creation (no previous Declaration), a replacement, or a deletion (no desired
+    # Declaration) and returns a DeclaredPlan. Opens no connection. The previous one must be
+    # the declaration that made the application. The two must have the same application and
+    # settings. Raises DeclarationError if they do not make a plan.
+    def plan_declared(previous: nil, desired: nil)
+      fields = invoke("declared_plan", previous: previous&.to_h, desired: desired&.to_h)
+      DeclaredPlan.new(fields, previous, desired)
+    end
+
+    # Compares a Declaration with a response for its application that you saved, and returns
+    # a ComparedApplication. The response is a Hash. Opens no connection.
+    def compare_declared(declaration, response)
+      ComparedApplication.new(invoke("declared_compare", declaration: declaration.to_h, response: response))
+    end
+
+    # Runs a DeclaredPlan on a device in memory, with the requests and checks of a real one,
+    # and returns an AppliedDeclaration. Opens no connection. The device has the current
+    # Declaration, or the previous one of the plan. It accepts every declaration, so this
+    # does not prove that a BIG-IP device does the same. With the fault :refuse the device
+    # refuses the change. With :lose_response it makes the change and its response is lost.
+    # Raises DeclaredApplyError as ReadAdaptor#apply_declared does.
+    def rehearse_declared(plan, current: nil, fault: nil)
+      AppliedDeclaration.new(
+        invoke("declared_rehearse", previous: plan.previous&.to_h, desired: plan.desired&.to_h,
+                                    current: current&.to_h, fault: fault)
+      )
+    end
+
+    # Opens a saved SCF, UCS or QKView as an ArchiveAdaptor. The passphrase is for an
+    # encrypted UCS.
+    def archive(path, format:, authority: "default", passphrase: nil)
       ArchiveAdaptor.new(self, path, format: format, authority: authority, passphrase: passphrase)
     end
 
-    # Bind a driver to read-only managed objects in a configuration authority.
+    # Returns a ReadAdaptor for a driver. The authority is the name of the configuration
+    # source in each ObjectIdentity.
     def adaptor(driver:, authority:)
       driver.adaptor(self, authority: authority)
     end
 
-    # Bind a v21 template to an encoded target without opening a connection.
+    # Encodes a v21 route template, its parameters and a query. Opens no connection.
     def rest_request_target(template, *parameters, query: {})
       invoke("rest_bind", RestInput.bind(template, parameters, query))
     end
 
-    # Bind a read-only iControl REST driver.
+    # Returns a RestClient for a RestDriver or a CustomRestDriver. It accepts only read
+    # methods.
     def rest(driver)
-      raise ArgumentError, "expected a direct REST driver" unless driver.is_a?(RestDriver)
+      unless [RestDriver, CustomRestDriver].any? { |type| driver.is_a?(type) }
+        raise ArgumentError, "expected a direct REST driver"
+      end
 
       RestClient.new(self, driver)
     end
 
-    # Returns the operation result with string keys. Raises BindingError for a
-    # rejected operation and IOError for a subprocess failure.
+    # Returns the result of an operation. Its hashes have string keys. Raises
+    # BindingError if the bridge rejects the operation, and IOError if the subprocess
+    # fails.
     #
     #   client = BigIP::Client.new
     #   policy = client.invoke("monitor_policy", "/Common/tcp")
     #   puts policy.fetch("mode")
     def invoke(operation, input)
-      payload = JSON.generate(version: 1, operation: operation, input: input)
+      payload = Envelope.request(operation, input)
       output, diagnostic, status = Open3.capture3(@executable, "binding", stdin_data: payload)
       raise IOError, diagnostic.strip unless status.success?
 
-      envelope = JSON.parse(output)
-      unless envelope.is_a?(Hash) && envelope["version"] == 1 &&
-             envelope.key?("result") != envelope.key?("error")
-        raise IOError, "invalid BIG-IP response envelope"
-      end
-
-      if (error = envelope["error"])
-        raise BindingError.new(error.fetch("code"), error.fetch("message"))
-      end
-
-      envelope.fetch("result")
+      Envelope.result(output)
     end
   end
 end

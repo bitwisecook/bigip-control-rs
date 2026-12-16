@@ -4,6 +4,7 @@
 use pyo3::prelude::*;
 
 mod adaptor;
+mod driver;
 mod graph;
 mod objects;
 mod rollout;
@@ -11,6 +12,7 @@ mod rollout;
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::write_secret, module)?)?;
     module.add_class::<adaptor::ManagedSession>()?;
     module.add(
         "NativeDriverError",
@@ -42,6 +44,5 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
 
 #[pyfunction]
 fn invoke_json(request: &str) -> PyResult<String> {
-    bigip_control_protocol::invoke(request)
-        .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+    bigip_control_protocol::invoke(request).map_err(adaptor::value_error)
 }

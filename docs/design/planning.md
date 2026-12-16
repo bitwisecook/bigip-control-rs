@@ -1,40 +1,103 @@
 # Configurable estates and application releases
 
-**Proposed design** · [Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-An estate is a collection of resources, capabilities and relationships. A deployment selects a subgraph. **Tier, environment, project, device size, HA membership and the source of configuration are independent choices.** An operator can assign multiple roles to a device, use different rules within the same network and manage only the resources they own. [Applications](application-schema.md) can combine any BIG-IP modules, and [existing names](naming.md) stay as they are.
+[Workspace](workspace.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
-The estate planner answers “where can this service run, which objects and paths does it need, and how can we change them safely?” The application planner answers “which releases should serve which traffic, in what order, under whose approval, and where should rollback stop?” Both compile to the same checked execution plan.
+An estate is a collection of resources, capabilities and relationships. A deployment selects a part of the estate, which is a subgraph. **Tier, environment, project, device size, HA membership and the source of configuration are independent choices.**
+
+An operator can do these things:
+
+- Give more than one role to a device.
+- Use different rules in the same network.
+- Manage only the resources that the operator owns.
+
+[Applications](application-schema.md) can combine any BIG-IP modules, and [existing names](naming.md) stay as they are.
+
+There are two planners:
+
+- The **estate planner** finds where a service can run and which objects and paths it must have. It also finds how to change them safely.
+- The **application planner** finds which releases serve which traffic, in what order, and with whose approval. It also finds where rollback stops.
+
+Both planners compile to the same checked execution plan.
 
 ## Inputs and ownership
 
-| Versioned input | Supplied by | Contract |
+| Versioned input | Source | Contract |
 |---|---|---|
-| Inventory snapshot | Static file, CMDB, discovery adapter or host | Stable device and group IDs, endpoint references, administrative and network scopes, labels, match keys, typed relationships, declared and observed capabilities, capacity, timestamps, completeness and source revisions |
-| Role catalogue | Operator | Named capabilities and obligations, allowed operations, selectors, configuration policy, evidence requirements and defaults. A role is reusable across fleets. |
+| Inventory snapshot | Static file, CMDB, discovery adaptor or host | Stable device and group IDs, endpoint references, administrative and network scopes, labels, match keys and typed relationships. Declared and observed capabilities, capacity, timestamps, completeness and source revisions. |
+| Role catalogue | Operator | Named capabilities and obligations, permitted operations, selectors, configuration policy, evidence requirements and defaults. More than one fleet can use the same role. |
 | Estate policy | Operator or trusted plugin | Placement, exclusions, traffic paths, shared resources, dependencies, activation conditions, rollout limits, recovery and retention |
 | Module packs | This project, vendors or operators | [Kinds, schemas, slots, policy apply and controls](application-schema.md#module-packs) for each BIG-IP module |
-| Naming and ownership policy | Operator | [Naming rules, recognition rules, label sources, ownership providers](naming.md) and folders owned by other tools |
-| Service intent | Host | An [application document](application-schema.md#application-document) or resource graph, with a stable owner, environment, constraints and desired revision |
-| Release policy | Application team within estate limits | Revision identities, eligible blue and green targets, traffic controls, stages, gates, verification windows and rollback scope |
-| Observations | Adapters and evidence providers | Resource identity, writer, current value and revision, provenance, coverage, health, role epoch, expiry and restoration evidence |
-| Previous binding | Store or imported inventory | Prior placement, native names, address and capacity reservations, ownership and retained rollback targets. Reuse these unless the plan explicitly moves them. |
+| Naming and ownership policy | Operator | [Naming rules, recognition rules, label sources, ownership providers](naming.md) and the folders that other tools own |
+| Service intent | Host | An [application document](application-schema.md#application-document) or a resource graph, with a stable owner, environment, constraints and desired revision |
+| Release policy | Application team, in the limits of the estate | Revision identities, eligible blue and green targets, traffic controls, stages, gates, verification windows and rollback scope |
+| Observations | Adaptors and evidence providers | Resource identity, writer, current value and revision, provenance, coverage, health, role epoch, expiry and restoration evidence |
+| Previous binding | Store or imported inventory | Previous placement, native names, address and capacity reservations, ownership and retained rollback targets. The planner uses these again unless the plan explicitly moves them. |
 
-Inventory joins use stable IDs within an administrative domain. Keep a separate physical-device ID, configuration authority ID, writer ID, resource identity and service ownership ID. The same VIP may occur on several devices. Two projects may share a pair. A [native key](naming.md#identity) identifies one writable object by authority, kind, folder path and parent. Route domains and environments don't separate names. Resolve aliases for the same writable resource to one key before conflict checks. Reject collisions and unresolved references.
+To join inventory records, use IDs that are stable in one administrative domain. Keep these five IDs separate:
+
+- physical device ID
+- configuration authority ID
+- writer ID
+- resource identity
+- service ownership ID
+
+The same VIP can occur on more than one device. Two projects can share a pair. A [native key](naming.md#identity) identifies one writable object by authority, kind, folder path and parent. Route domains and environments do not separate names.
+
+Before you look for conflicts, resolve all aliases of one writable resource to one key. Reject collisions and references that do not resolve.
 
 ### Configuration axes
 
-- **Roles** express functions such as DNS publisher, L4 distributor, TLS termination, WAF enforcement, iRule execution, L7 service, egress SNAT, or a customer-defined capability. Bind a role to a device, group, resource or scoped subset. Names like `t1` are operator labels. A device may host many unrelated roles and applications.
-- **Relationships** distinguish traffic forwarding, DNS answers, route advertisements, configuration replication, failover, shared capacity, ownership, environment promotion and administrative delegation. An edge carries its direction, scope, source and verification policy. An HA peer need not be a configuration peer.
-- **Management policy** is set per component. A role or target binding can impose a stricter ceiling. Modes are managed, delegated, borrowed, observe-only and static reference. Only managed and delegated resources enter the change set. Delegated resources change only through the [deployer](#bundles) that owns them. A static reference may require a health or capacity check. Its configuration stays outside apply, compensation and retirement. A shared resource has a designated owner and explicit consumers. Sharing never implies write permission.
-- **Configuration delivery** belongs to a device group and [sync domain](application-schema.md#sync-domains), optionally narrowed by folder. It is never a property of a role, so one role can span synchronised and independent pairs. Modes are individual writer, sync group with designated writer and required peer convergence, or independently programmed members with per-member writers. Compare the declared mode with the folder's observed device group and block on a mismatch. Define the required member set, ordering, concurrency and readback per group. `All` is the default for independently programmed failover peers. Sync, save and failover are [explicit steps](#step-kinds) with separate qualification.
-- **Serving policy** describes standalone active, active/standby, active/active, or a custom set of eligible traffic receivers. Supply active role and failover epoch evidence independently of configuration delivery. An unplanned role change invalidates affected qualification and traffic gates. A failover step in the plan records the role epoch it expects to produce. Re-observe the group and settle outstanding attempts before rebinding.
-- **Access profiles** map a target and operation to an ordered choice of driver, transport, adapter, credential reference, trust profile, worker route, rate limits and evidence requirements. Assignments may differ for discovery, readback, verification and mutation on the same target. Project permissions intersect with provider capabilities and estate restrictions.
-- **Environment** is a scope and a promotion graph. Lab, UAT, Staging and Production may use different topologies, device versions and policies. Carry the approved release identity and artefact digest between them. Resolve each environment's targets, references, credentials, addresses, allocations and baselines afresh.
+**Roles.** A role is a function. Examples are DNS publisher, L4 distributor, TLS termination, WAF enforcement, iRule execution, L7 service and egress SNAT. A customer can define other capabilities.
+
+- Bind a role to a device, a group, a resource or a part of one of these.
+- Names such as `t1` are labels that the operator selects.
+- A device can host many roles and applications that have no relation to each other.
+
+**Relationships.** A relationship has one of these types:
+
+- traffic forwarding
+- DNS answers
+- route advertisements
+- configuration replication
+- failover
+- shared capacity
+- ownership
+- environment promotion
+- administrative delegation
+
+Each edge carries its direction, scope, source and verification policy. An HA peer is not always a configuration peer.
+
+**Management policy.** Set the management mode for each component. A role or a target binding can set a stricter limit. The modes are managed, delegated, borrowed, observe-only and static reference.
+
+- Only managed and delegated resources go into the change set.
+- Delegated resources change only through the [deployer](#bundles) that owns them.
+- A static reference can have a mandatory health check or capacity check. Its configuration stays out of apply, compensation and retirement. Compensation is the use of an inverse to remove the effect of a change.
+- A shared resource has a designated owner and explicit consumers. Shared use never gives permission to write.
+
+**Configuration delivery.** The delivery mode belongs to a device group and a [sync domain](application-schema.md#sync-domains). You can limit it to a folder. It is never a property of a role, so one role can include synchronised pairs and independent pairs. There are three modes:
+
+- an individual writer
+- a sync group that has a designated writer and the necessary convergence of its peers
+- independently programmed members, each with its own writer
+
+Compare the declared mode with the device group that you observe for the folder. If they are different, block the plan. For each group, define the necessary member set, the order, the concurrency and the readback. For failover peers that you program independently, the default member set is `All`. Sync, save and failover are [explicit steps](#step-kinds), and each one has its own qualification.
+
+**Serving policy.** This policy describes the devices that can receive traffic. The options are standalone active, active/standby, active/active, or a custom set of receivers.
+
+- Supply evidence of the active role and the failover epoch independently of configuration delivery.
+- A role change that is not in the plan makes the affected qualification and traffic gates invalid.
+- A failover step in the plan records the role epoch that it expects to produce.
+- Before you bind the role again, observe the group again and settle all outstanding attempts.
+
+**Access profiles.** An access profile applies to a target and an operation. It gives an ordered selection of drivers, transports, adaptors, credential references, trust profiles and worker routes. It also gives rate limits and evidence requirements. The assignments for discovery, readback, verification and writes can be different on the same target. An operation is possible only if the project permissions, the provider capabilities and the estate restrictions all include it.
+
+**Environment.** The environment is a scope and a promotion graph. Lab, UAT, Staging and Production can have different topologies, device versions and policies. Carry the approved release identity and the artefact digest from one environment to the next. In each environment, resolve the targets, references, credentials, addresses, allocations and baselines again. A baseline is the state that a change must start from.
 
 ### Rules and planner extensions
 
-Both planners accept a versioned declarative policy and a registry of named, versioned extensions. The following is an illustrative fragment of an operator policy. The final schema should reject unknown operations, undeclared roles, duplicate keys and unbound references at validation time.
+Both planners accept a declarative policy that has a version. They also accept a registry of named extensions, each with a version. This example shows a part of the policy of one operator. At validation, the schema must reject unknown operations, undeclared roles, duplicate keys and references without a binding.
 
 ```yaml
 version: 1
@@ -92,41 +155,66 @@ release_rules:
     rollback: release_baseline
 ```
 
-These example labels, weights and gate sets are choices for one site. `match`, `scope` and `select` accept roles, kinds, dimensions and any label. The first matching delivery rule applies. A release rule supplies the default strategy and limits. An application's own `release` section can choose controls and stages within them. Inventory supplies the member lists and relationships. A rule declared for a required role must resolve the requested cardinality. An optional role can be omitted explicitly. A missing required role blocks that intent. A plan with no DNS role has no DNS steps.
+The labels, weights and gate sets in this example are the choices of one site.
+
+- `match`, `scope` and `select` accept roles, kinds, dimensions and any label.
+- The first delivery rule that matches applies.
+- A release rule supplies the default strategy and the limits. The `release` section of an application can select controls and stages in those limits.
+- The inventory supplies the member lists and the relationships.
+- A rule for a necessary role must resolve to the requested cardinality. If that role is missing, the intent is blocked.
+- You can explicitly omit an optional role. A plan that has no DNS role has no DNS steps.
 
 | Extension point | Input → output | Authority of the result |
 |---|---|---|
-| `InventorySource.snapshot` | Scope and revision cursor → consistent snapshot or deltas with completeness markers | Supplies candidates. Gaps trigger resnapshot or block affected work. |
-| `ModulePack` | Kind, version and field values → validated resource, slots, bridges, implicit objects, policy apply and controls | Defines what a kind means. The worker adapter proves what a device supports. |
-| `CodeAnalyser.analyse` | Source, language and version → references, requirements, computed names and diagnostics | Reports what code depends on. An incomplete result protects every object that a computed name might match. |
-| `ContentConverter` | Document or observed objects ↔ structured content, with a list of anything not understood | Used only if the rendered result matches the original. |
-| `CompositeKind.expand` | Parameters and dimensions → components and references | Produces ordinary components, which are validated like any others. |
-| `NamingPolicy.render` / `recognise` | Logical ID, dimensions and labels → native path, or observed object → labels and candidates | Proposes names and matches. Cannot grant ownership. |
-| `OwnershipProvider.read` / `claim` / `relinquish` | Native key, requested scope, observation and store records → lifecycle owner, scoped grants, evidence or a claim to commit | Decides ownership within the authority chosen by policy. |
-| `RoleResolver.resolve` | Snapshot, intent and roles → candidate bindings, exclusions and reasons | Adds constraints and labels. Actual driver evidence controls eligibility. |
-| `PlacementPolicy.place` | Constraints, eligible bindings, previous placements, capacity and reservations → ordered candidates and provisional reservations | Ranks alternatives reproducibly. The store admits reservations conditionally at execution. |
-| `EstatePlanner.plan` | Bound intent and rules → resource graph, changes, dependencies, gates and recovery obligations | Replaces or extends graph generation, including custom resource types. |
+| `InventorySource.snapshot` | Scope and revision cursor → consistent snapshot, or deltas with completeness markers | Supplies candidates. A gap causes a new snapshot or blocks the affected work. |
+| `ModulePack` | Kind, version and field values → validated resource, slots, bridges, implicit objects, policy apply and controls | Defines the meaning of a kind. The worker adaptor proves what a device supports. |
+| `CodeAnalyser.analyse` | Source, language and version → references, requirements, computed names and diagnostics | Reports the dependencies of the code. An incomplete result protects every object that a computed name can match. |
+| `ContentConverter` | Document or observed objects ↔ structured content, with a list of all content that the converter does not understand | The planner uses it only if the rendered result matches the original. |
+| `CompositeKind.expand` | Parameters and dimensions → components and references | Produces ordinary components. The planner validates them like all others. |
+| `NamingPolicy.render` / `recognise` | Logical ID, dimensions and labels → native path, or observed object → labels and candidates | Suggests names and matches. It cannot grant ownership. |
+| `OwnershipProvider.read` / `claim` / `relinquish` | Native key, requested scope, observation and store records → lifecycle owner, scoped grants, evidence or a claim to commit | Decides ownership in the limits of the authority that the policy selects. |
+| `RoleResolver.resolve` | Snapshot, intent and roles → candidate bindings, exclusions and reasons | Adds constraints and labels. Evidence from the driver controls eligibility. |
+| `PlacementPolicy.place` | Constraints, eligible bindings, previous placements, capacity and reservations → ordered candidates and provisional reservations | Ranks the alternatives in a reproducible order. The store admits reservations conditionally at execution. |
+| `EstatePlanner.plan` | Bound intent and rules → resource graph, changes, dependencies, gates and recovery obligations | Replaces or extends the generation of the graph. This includes custom resource types. |
 | `ReleasePlanner.plan` | Release, graph, previous verified allocation and permitted controls → ordered stage intents and rollback targets | Can replace the stage generator or customise one strategy. Each stage goes through estate planning and validation. |
-| `ReleaseControl.describe` | [Control](application-schema.md#controls), candidate placements and capabilities → eligible mechanisms, generated resources, dependencies, limits and selection unit | Supplies constraints before final placement. |
-| `ReleaseControl.compile` | Selected mechanism, bound resources, verified start and requested settings → ordered actions, effective settings, exposure barriers, readback, drain and inverses | Must stay within the declared resources and supported transitions. Unsupported settings block the stage. |
+| `ReleaseControl.describe` | [Control](application-schema.md#controls), candidate placements and capabilities → eligible mechanisms, generated resources, dependencies, limits and selection unit | Supplies constraints before the final placement. |
+| `ReleaseControl.compile` | Selected mechanism, bound resources, verified start and requested settings → ordered actions, effective settings, exposure barriers, readback, drain and inverses | Must stay in the declared resources and the supported transitions. A setting that is not supported blocks the stage. |
 | `GatePolicy.evaluate` | Gate definition, scoped evidence, decision history and supplied time → pass, hold with wake condition, or reject with reason | Evidence providers collect measurements. Policies evaluate immutable input. |
-| `ResourceAdapter` | Kind and schema version, desired and observed values → normalised comparison, dependencies, changes, inverse and required capabilities | Implements a pack's semantics. Must normalise both sides, so `/Common/192.0.2.10:443` and `192.0.2.10:443` compare equal in `/Common`. Worker-side qualification validates them on the selected writer. |
+| `ResourceAdapter` | Kind and schema version, desired and observed values → normalised comparison, dependencies, changes, inverse and necessary capabilities | Implements the semantics of a pack. It must normalise both sides, so `/Common/192.0.2.10:443` and `192.0.2.10:443` are equal in `/Common`. Qualification at the worker validates them on the selected writer. |
 | `Deployer` | Bundle and previous artefact → predicted effects, submission, inspection and restoration | Changes only its declared footprint. |
 
-Extensions return data and diagnostics. Planning runs without device side effects or queue access. Supply time and evidence as inputs. Pin extension versions, defaults and materialised outputs with the plan. A non-Rust host can submit the same versioned graph or stage representation through a validation API.
+Extensions return data and diagnostics. During planning, there are no side effects on a device and no access to a queue. Supply the time and the evidence as inputs. In the plan, record the exact version, the defaults and the materialised output of each extension. A host that is not written in Rust can submit the same versioned graph or stage representation through a validation API.
 
-**Resolution order.** Apply defaults, then role, then each entry in the policy's `scopes` list from least to most specific, then explicit deployment settings. Each scope is a label key, so an organisation can add a region, business unit or customer, or change the order. Skip a scope with no value for the target. Order rules within a scope by declared priority. Reject equally ranked conflicting assignments. Permission denials accumulate, allowed capabilities intersect, prerequisites combine, and ceilings take the stricter value. A role requiring all peers cannot be weakened by application policy. A static resource cannot become writable through an override. Require explicit administrative policy revision for such a change. Record the winning rule, competing rules, source revision and exclusions for every decision.
+#### Resolution order
 
-### Writing an extension
+Apply the policy settings in this order:
 
-Choose the simplest level that can express the rule.
+1. Apply the defaults.
+2. Apply the role.
+3. Apply each entry in the `scopes` list of the policy, from the least specific to the most specific.
+4. Apply the explicit deployment settings.
 
-| Level | Suits | Contract |
+Each scope is a label key. Thus an organisation can add a region, a business unit or a customer, or change the order. If a target has no value for a scope, skip that scope. In one scope, sort the rules by declared priority. Reject assignments that have the same rank and conflict.
+
+Settings from different rules combine as follows:
+
+- All denials of permission apply.
+- A capability is available only if every rule includes it.
+- All prerequisites apply.
+- The stricter value of a limit applies.
+
+An application policy cannot weaken a role that must have all its peers. An override cannot make a static resource writable. Such a change must have an explicit revision of the administrative policy. For every decision, record the rule that applied, the other rules that matched, the source revision and the exclusions.
+
+### How to write an extension
+
+Select the simplest level that can express the rule.
+
+| Level | Use | Contract |
 |---|---|---|
-| Expression | Selectors, conditions, names and label values | A documented subset of [CEL](https://cel.dev). Typed, free of side effects and limited in cost. No clock, network or file access. |
-| Template | Composite kinds, naming rules and policy bundles | Versioned YAML or JSON, checked against a published schema |
-| Process | A customer's own algorithm in any language | One JSON request on standard input and one JSON response on standard output |
-| Rust trait | Packs with code, and hosts that embed the planner | Compiled into the host. No dynamic library ABI is required. |
+| Expression | Selectors, conditions, names and label values | A documented subset of [CEL](https://cel.dev). It has types, no side effects and a limited cost. It has no access to the clock, the network or files. |
+| Template | Composite kinds, naming rules and policy bundles | Versioned YAML or JSON that agrees with a published schema |
+| Process | An algorithm of the customer in any language | One JSON request on standard input and one JSON response on standard output |
+| Rust trait | Packs with code, and hosts that contain the planner | Compiled into the host. A dynamic library ABI is not necessary. |
 
 A process extension receives the operation and its complete input. It returns `result` or `error` in the same envelope as the language bindings.
 
@@ -139,103 +227,212 @@ A process extension receives the operation and its complete input. It returns `r
 {"version": 1, "result": {"path": "/Common/VS_CHECKOUT_443", "rule": "east-legacy"}}
 ```
 
-Run the process with a deadline, size limits and only the environment variables that its registration names. It receives no device credentials. Pin the executable by digest. A non-zero exit, extra output or unknown field is an error. Store its output in the plan, so recovery never needs to run it again. Validate that output like any other untrusted input.
+These rules apply to a process extension:
+
+- Run the process with a deadline and with size limits.
+- Give it only the environment variables that its registration names.
+- Never give it device credentials.
+- Identify the exact executable by its digest.
+- A non-zero exit, more output than one response, or an unknown field is an error.
+- Store its output in the plan. Thus recovery never has to run it again.
+- Validate its output in the same way as all other input that you do not trust.
 
 ## Interchange between planners
 
-These are the minimum logical records for a customer planner. The [planning interfaces](api/intent.md#independent-planning-interfaces) define where each record becomes concrete. The host can replace a single planning pass or provide the complete graph. Persist typed records with a schema version. Resolve IDs in the enclosing tenant and administrative domain before admission.
+A customer planner must supply or accept at least these logical records. The [planning interfaces](api/intent.md#independent-planning-interfaces) define where each record becomes concrete. The host can replace one planning pass or supply the complete graph. Store typed records with a schema version. Before admission, resolve the IDs in the tenant and the administrative domain that contain them.
 
 | Record | Fields and meaning |
 |---|---|
-| `Binding` | Stable ID, role assignments, labels, inventory revision, authority, sync domain, required member IDs, delivery mode by folder, worker route, access profile, fault domains and management mode |
-| `Placement` | Deployment key, logical ID, authority and binding ID. Resolve each placement to one native key for this revision. |
-| `Resource` | Canonical native key, placements, owning component and part, kind and schema version, labels, effective owner, desired value reference, field classes, sharing policy, read projection, capability requirements and retention |
+| `Binding` | Stable ID, role assignments, labels, inventory revision, authority, sync domain and necessary member IDs. Delivery mode for each folder, worker route, access profile, fault domains and management mode. |
+| `Placement` | Deployment key, logical ID, authority and binding ID. Each placement resolves to one native key for this revision. |
+| `Resource` | Canonical native key, placements, the component and part that own it, kind and schema version, labels, effective owner and desired value reference. Field classes, sharing policy, read projection, capability requirements and retention. |
 | `NameBinding` | Placement, native key, name source and rule version, ownership evidence, adoption record and bound revision |
 | `OwnershipClaim` | Native key, deployment, logical ID, lifecycle or [content scope](naming.md#shared-writes), approval, evidence and revision |
-| `Relationship` | Source, destination, typed relation, link settings, scope, direction, verification rule and provenance. References can cross authority boundaries. |
-| `ControlPoint` | Resource ID, control type, eligible targets or modes, mechanism ID and version, generated resource IDs, selection unit and eligible population, granularity, scope, exposure conditions, convergence and drain checks |
-| `StageIntent` | Release and stage IDs, predecessor stages, selected cohorts, starting predicates and baseline references, requested and effective control settings after each change, gate IDs, failure policy, retained targets and rollback destination |
-| `PlanStep` | Stable ID, [step kind](#step-kinds), resource or bundle, exact member or group writer, action, reversibility, prerequisites, claim revisions, write footprint, conflict keys, evidence requirements, affected traffic, inverse requirements, wave and source rules |
+| `Relationship` | Source, destination, typed relation, link settings, scope, direction, verification rule and provenance. A reference can go from one authority to another. |
+| `ControlPoint` | Resource ID, control type, eligible targets or modes, mechanism ID and version, and generated resource IDs. Selection unit and eligible population, granularity, scope, exposure conditions, convergence checks and drain checks. |
+| `StageIntent` | Release and stage IDs, predecessor stages, selected cohorts, start predicates and baseline references. Requested and effective control settings after each change. Gate IDs, failure policy, retained targets and rollback destination. |
+| `PlanStep` | Stable ID, [step kind](#step-kinds), resource or bundle, exact member or group writer, action, reversibility and prerequisites. Claim revisions, write footprint, conflict keys, evidence requirements, affected traffic, inverse requirements, wave and source rules. |
 | `Bundle` | Deployer and version, artefact digest, footprint, previous artefact, predicted effects and completion evidence |
-| `Barrier` | Required step IDs and evidence, scope, freshness window, completion predicate, timeout response and dependent actions that remain closed |
+| `Barrier` | Necessary step IDs and evidence, scope, freshness window, completion predicate, timeout response and the dependent actions that stay closed |
 
-For a complete candidate assignment the estate planner supplies a validated serving graph and feasible control points using logical references. Native names are bound after the release stages pass placement checks. The application planner emits stage intents against that graph. The estate planner lowers each intent into a step DAG and checks intermediate allocations and resource reservations. The validator rejects references outside the authorised scope, unrecognised semantics, and arbitrary executable content. This round trip lets a customer choose a different staging algorithm without duplicating multi-device safety checks.
+For a complete candidate assignment, the planners exchange data in this order:
 
-For an independently programmed pair, one logical virtual produces two physical steps. Use a distinct configuration authority per peer for unsynchronised state, plus a shared group conflict key for the traffic transition. A sync group instead has a common configuration authority and a designated writer. This distinction keeps two independent before-images even when both devices have an object at the same path.
+1. The estate planner supplies a validated serving graph and feasible control points. These contain logical references. Native names are bound after the release stages pass the placement checks.
+2. The application planner sends stage intents for that graph.
+3. The estate planner converts each intent into a directed acyclic graph (DAG) of steps. It also examines the intermediate allocations and the resource reservations.
+4. The validator rejects references outside the authorised scope, semantics that it does not recognise, and arbitrary executable content.
+
+Thus a customer can select a different staging algorithm and does not have to write the safety checks for many devices again.
+
+For an independently programmed pair, one logical virtual server produces two physical steps. For state that is not synchronised, use a separate configuration authority for each peer. For the traffic transition, also use a conflict key that the group shares. A sync group is different: it has one common configuration authority and a designated writer. This distinction keeps two independent before-images, also when both devices have an object at the same path.
 
 ### Step kinds
 
 | Kind | Examples | Inverse |
 |---|---|---|
-| Object change | Create, update or delete one resource | Restore the saved fields and entries within the [approved scope](naming.md#shared-writes), including prior absence |
+| Object change | Create, update or delete one resource | Restore the saved fields and entries in the [approved scope](naming.md#shared-writes). If the object did not exist before, the inverse restores its absence. |
 | Policy apply | Apply an access or WAF policy, publish an LTM policy draft | Restore the stored value, then apply it |
-| Group operation | Sync, save, fail over | Defined for each operation, as described below |
-| Bundle | An AS3 declaration, iApp or Terraform module | Redeploy the previous artefact |
+| Group operation | Sync, save, fail over | Defined for each operation in the list below |
+| Bundle | An AS3 declaration, iApp or Terraform module | Deploy the previous artefact again |
 | External action | Change ticket, external DNS record, CMDB update, acceptance test | Declared by its provider, or none |
 
-- **Sync** names its source, destination group and sync domain. Block it if another member has changes that the sync would overwrite. Restoring configuration on a synchronised group needs another sync.
-- **Save** writes running configuration to disk. It can include changes made by others, so list unsaved changes outside the plan before approval. Any later restoration needs another save. BIG-IP also saves by itself. On a 21.1 device, creating or deleting a WAF policy saved the whole configuration within seconds, and a GTM change saved the GTM part. Never rely on a restart to discard unsaved changes.
-- **Fail over** names a traffic group, its current device and its destination. The inverse fails back. It is available only while the former active device is healthy and still holds the configuration recorded for rollback.
+**Sync** names its source, destination group and sync domain. If another member has changes that the sync will overwrite, block the sync. After you restore configuration on a synchronised group, another sync is necessary.
 
-**Irreversible steps.** A step without an inverse must be declared irreversible, explain why, and have approval from the role named in policy. Place it after every check that can run without it. The plan marks it as a point of no return, lists the rollback targets it removes and says what recovery remains. An undeclared missing inverse is still an error.
+**Save** writes the running configuration to disk.
+
+- A save can include the changes of other writers. Thus, before approval, list the unsaved changes that are not in the plan.
+- After each later restoration, another save is necessary.
+- BIG-IP also saves without a request. In version 21.1, the creation or deletion of a WAF policy saves the full configuration in a few seconds. A GTM change saves the GTM part after a delay. The delay is a setting, and its default is 15 seconds. The same setting can stop this save. After a manual sync, the devices that receive the configuration save it.
+- Never use a restart to discard unsaved changes.
+
+**Fail over** names a traffic group, its current device and its destination. The inverse fails back. The inverse is available only while the former active device is healthy and still holds the configuration that was recorded for rollback.
+
+**Irreversible steps.** If a step has no inverse, these rules apply:
+
+- The plan must declare that the step is irreversible and give the reason.
+- The role that the policy names must approve the step.
+- Put the step after every check that can run without it.
+- The plan marks the step as a point of no return. It lists the rollback targets that the step removes, and it shows which recovery is still possible.
+- If an inverse is missing and the plan does not declare this, it is an error.
 
 ### Bundles
 
-Some tools change many objects together. AS3 submits a declaration for a tenant, an iApp owns the objects it created, and a Terraform module has its own state. Treat such a change as one bundle.
+Some tools change many objects together. AS3 submits a declaration for a tenant, an iApp owns the objects that it created, and a Terraform module has its own state. The planner handles such a change as one bundle.
 
-1. Declare the footprint as exact native keys or a closed folder. Claim all of it. Block direct steps and other bundles that overlap.
-2. Ask the tool for a dry run where it supports one. Otherwise compare the artefacts and mark the prediction as incomplete.
-3. Save the previous artefact and verify its digest before submission. If there isn't one, the step is irreversible.
-4. Submit once. Keep the tool's task ID as the receipt and use it to inspect an uncertain result.
-5. Read back every object in the footprint. Require [independent evidence or isolation](api/runtime.md#worker-backend-operations) for the boundary. An attributable change outside it fails verification and raises a conflict.
+1. Declare the footprint as exact native keys or as a closed folder. Claim all of it. Block direct steps and other bundles that overlap it.
+2. If the tool supports a dry run, use it. If not, compare the artefacts and mark the prediction as incomplete.
+3. Before submission, save the previous artefact and make sure that its digest is correct. If there is no previous artefact, the step is irreversible.
+4. Submit one time. Keep the task ID of the tool as the receipt, and use it to inspect an uncertain result.
+5. Read back every object in the footprint. There must be [independent evidence or isolation](api/runtime.md#worker-backend-operations) for the boundary. If the bundle caused a change outside its footprint, verification fails and reports a conflict.
 
-A control point inside the footprint changes through the same deployer. A release can therefore ramp weights in an AS3 application without writing to its pools directly. Bundles usually cannot use the [device fence](execution-contracts.md#delivery-and-recovery). They need the exclusive footprint policy described there.
+A control point in the footprint changes through the same deployer. Thus a release can ramp weights in an AS3 application and does not write to its pools directly. Bundles usually cannot use the [device fence](execution-contracts.md#delivery-and-recovery). They must have the exclusive footprint policy that the same section describes.
 
-## Compiling a plan
+## How the planner compiles a plan
 
-1. **Expand symbolic intent.** Pin inventory, policy, pack, planner, capability and intent revisions. Run [initial validation](application-schema.md#validation). Trace required serving paths from the selected entry points, including conditional dependencies. Preserve out-of-scope consumers as protected references.
-2. **Rank candidate placements.** Filter by tenant, project, role, locality, versions, health, failure domains and known requirements. Prefer valid prior placements. Apply the placement policy and break ties with stable authority and member IDs.
-3. **Expand against candidates.** Bind placement dimensions and evaluate target-dependent branches. Add bridges, implicit objects and resources from `ReleaseControl.describe`. Recheck capabilities, references and constraints on the expanded graph. Include any new role requirements in the search.
-4. **Finalise placement and allocations.** Check complete paths, affected consumers and cross-authority relationships. Validate the release planner's stages against available mechanisms. Account for VIPs, TLS capacity, connection budgets, shared egress and retained rollback capacity in explicit units. Missing required measurements stay unknown and block qualification. Show relocation and temporary double capacity. The plan proposes reservations. Only execution admits them.
-5. **Bind names and owners.** Reuse existing name bindings. [Render names](naming.md#naming-policy) for new resources, check them for collisions and resolve ownership. Report unowned matches as adoption candidates.
-6. **Compile changes.** Run `ReleaseControl.compile` for each stage and placement. Compare normalised projections. Lower logical changes into per-authority and per-member [steps](#step-kinds) in a [safe order](object-model.md#the-order-of-steps), including policy applies and group operations, with [baseline references](api/intent.md#admission-and-future-revisions), owners, inverse requirements, dependencies and verifier identities. Retain the serving graph separately from the execution DAG. Bidirectional traffic and shared egress can create cycles in the former. Reject a cycle in the latter with the involved rule IDs.
-7. **Build barriers and waves.** Group work by affected scope, readiness, exposure, shared capacity, conflict keys and failure domain. Validate that every path newly exposed has satisfied prerequisites. Recheck the barrier immediately before a traffic change. For independent peers, a partial configuration is a recorded intermediate condition. A peer can receive live traffic while programming is incomplete. Require an admissible transition through each intermediate state or hold for a maintenance procedure.
-8. **Validate and explain.** Reject incomplete coverage, unsupported operations, ambiguous ownership, undeclared irreversible steps, missing rollback capacity, allocation totals outside policy, unsupported split points and unqualified activation. Emit a redacted explanation of selected and rejected targets, resolved names and their rules, effective policy, points of no return, change order, protected resources, failure scope and expected traffic deltas. Stable ordering and pinned inputs produce a reproducible plan digest. Execution preflight refreshes mutable evidence.
+The planner compiles a plan in eight passes:
 
-The shared validator always enforces identity, write authority, conflict exclusion, dependency order, verified activation, immutable rollback evidence and safe retirement. A custom planner can choose among valid plans. A placeholder for unknown state cannot satisfy a prerequisite.
+1. **Expand the symbolic intent.**
+   - Record the exact revisions of the inventory, policy, packs, planner, capabilities and intent.
+   - Run the [initial validation](application-schema.md#validation).
+   - Trace the necessary serving paths from the selected entry points. Include conditional dependencies.
+   - Keep consumers that are out of scope as protected references.
+2. **Rank the candidate placements.**
+   - Filter by tenant, project, role, locality, versions, health, failure domains and known requirements.
+   - Use previous placements that are still valid before new ones.
+   - Apply the placement policy. If candidates are equal, use stable authority and member IDs to set the order.
+3. **Expand against the candidates.**
+   - Bind the placement dimensions and evaluate the branches that depend on the target.
+   - Add bridges, implicit objects and resources from `ReleaseControl.describe`.
+   - Examine the capabilities, references and constraints again on the expanded graph.
+   - Add all new role requirements to the search.
+4. **Complete the placement and the allocations.**
+   - Examine complete paths, affected consumers and relationships between authorities.
+   - Validate the stages from the release planner against the available mechanisms.
+   - Count VIPs, TLS capacity, connection budgets, shared egress and retained rollback capacity in explicit units.
+   - A necessary measurement that is missing stays unknown and blocks qualification.
+   - Show each relocation and each temporary use of double capacity.
+   - The plan only suggests reservations. Only execution admits them.
+5. **Bind names and owners.**
+   - Use existing name bindings again.
+   - [Render names](naming.md#naming-policy) for new resources, look for collisions and resolve ownership.
+   - Report each match without an owner as an adoption candidate.
+6. **Compile the changes.**
+   - Run `ReleaseControl.compile` for each stage and placement.
+   - Compare the normalised projections.
+   - Convert the logical changes into [steps](#step-kinds) for each authority and each member, in a [safe order](object-model.md#the-order-of-steps). Include policy applies and group operations.
+   - Give each step its [baseline references](api/intent.md#admission-and-future-revisions), owners, inverse requirements, dependencies and verifier identities.
+   - Keep the serving graph separate from the execution DAG. The serving graph can contain cycles, because of bidirectional traffic and shared egress. If the execution DAG contains a cycle, reject the plan and report the related rule IDs.
+7. **Build barriers and waves.**
+   - Group the work by affected scope, readiness, exposure, shared capacity, conflict keys and failure domain.
+   - Make sure that the prerequisites of every path that becomes exposed are satisfied.
+   - Examine the barrier again immediately before a traffic change.
+   - For independent peers, record a partial configuration as an intermediate condition. A peer can receive live traffic while its configuration is incomplete.
+   - Each intermediate state must have a permitted transition. If it does not, hold for a maintenance procedure.
+8. **Validate and explain.**
+   - Reject incomplete coverage, unsupported operations, ambiguous ownership and irreversible steps that are not declared.
+   - Reject missing rollback capacity, allocation totals outside the policy, unsupported split points and unqualified activation.
+   - Write a redacted explanation. It shows the selected and rejected targets, the resolved names and their rules, the effective policy and the points of no return. It also shows the change order, the protected resources, the failure scope and the expected traffic changes.
+   - Stable order and recorded inputs produce a reproducible plan digest. The preflight of the execution reads mutable evidence again.
+
+The shared validator always enforces these rules:
+
+- identity
+- write authority
+- exclusion of conflicts
+- dependency order
+- verified activation
+- immutable rollback evidence
+- safe retirement
+
+A custom planner can select one of the valid plans. A placeholder for unknown state cannot satisfy a prerequisite.
 
 ### Candidate search and termination
 
-Passes 2–4 use a bounded search. Pick the next unresolved requirement in stable dependency and logical ID order. Try the highest ranked remaining candidate. If expansion adds requirements, rank candidates for those requirements with the tentative assignment in scope. Count provisional allocations once per physical resource. If a branch fails, discard its derived resources and reservations, record the failing constraint and try the next choice. Backtrack to the preceding choice when alternatives run out. Keep a previously bound implementation unless an explicit replacement is authorised.
+Passes 2 to 4 use a bounded search:
 
-Pin the search budget, expansion depth and object count limits in the policy. Count attempted assignments, independent of wall time and worker order. Within a branch reject recursive expansion. Skip previously explored identical states using the assignment, selected alternatives, outstanding constraints and provisional allocations. Exhausting the candidates means no feasible placement. Hitting a limit means the search was incomplete. Neither outcome produces executable work. Return the limiting rule, attempted bindings and rejection reasons. A host timeout cancels planning without choosing a partial result.
+1. Select the next requirement that is not resolved. Use a stable order of dependencies and logical IDs.
+2. Try the candidate with the highest rank that remains.
+3. If expansion adds requirements, rank candidates for those requirements with the tentative assignment in scope.
+4. Count each provisional allocation one time for each physical resource.
+5. If a branch fails, discard its derived resources and reservations. Record the constraint that failed and try the next candidate.
+6. If there are no more alternatives, go back to the previous choice.
 
-Later passes cannot silently change placement, expand the footprint or relax policy. A naming collision, changed claim or undeclared dependency blocks compilation with a diagnostic. Changed evidence at execution requires revalidation and a new plan if a material decision changes.
+Keep an implementation that is already bound, unless an explicit replacement is authorised.
 
-**Example.** A preferred east target supports the virtual but lacks capacity for the WAF bridge introduced by its selected composite. Discard its tentative VIP and capacity entries and evaluate the next eligible target. Reversing inventory order must give the same assignment, explanations and digest. With a one-attempt budget and a second candidate remaining, return an incomplete search with no reservations committed.
+Record the search budget, the expansion depth and the limits on object counts in the policy. Count the assignments that the search tries. This count does not depend on elapsed time or on the order of the workers. In one branch, reject recursive expansion. Skip a state that the search examined before. To compare states, use the assignment, the selected alternatives, the outstanding constraints and the provisional allocations.
+
+The search can end without a placement in two ways:
+
+- If no candidate remains, there is no feasible placement.
+- If the search reaches a limit, the search is incomplete.
+
+Neither result produces executable work. Return the rule that set the limit, the bindings that the search tried and the reasons for rejection. If the host timeout occurs, the planner stops and does not select a partial result.
+
+A later pass never silently changes the placement, expands the footprint or relaxes the policy. A name collision, a changed claim or an undeclared dependency blocks compilation with a diagnostic. If evidence changes at execution, validate the plan again. If a material decision changes, a new plan is necessary.
+
+**Example.** The preferred east target supports the virtual server. It does not have the capacity for the WAF bridge that its selected composite adds. The planner discards the tentative VIP and capacity entries of that target and evaluates the next eligible target. If you reverse the inventory order, the assignment, the explanations and the digest must be the same.
+
+If the budget is one assignment and a second candidate remains, the planner returns an incomplete search. It commits no reservations.
 
 ### Composable plan shapes
 
-The planner has one input, a general `ServiceGraph` with typed nodes, multiple entry points, relationship sets and explicit activation points. Application documents compile into it, and a host can supply it directly. It replaces the current `Manifest`, `Site`, `Ingress` and `Release` types, which require an A wide IP and exactly two pools per listener. Keep their checks for serving paths and publication as rules for graphs that publish a DNS name. A listener-only service can have a virtual as its entry point. An application stage can control an intermediate distributor. An existing resource may be an observed prerequisite shared with other deployments.
+The planner has one input, a general `ServiceGraph`. The graph contains typed nodes, one or more entry points, sets of relationships and explicit activation points. Application documents compile into it, and a host can supply it directly.
 
-Keep the opinionated application defaults small.
+- A service that has only a listener can use a virtual server as its entry point.
+- An application stage can control an intermediate distributor.
+- An existing resource can be an observed prerequisite that other deployments share.
+- If a graph publishes a DNS name, the rules for serving paths and publication apply to it.
+
+The types `Manifest`, `ServingPath`, `Ingress` and `Release` have a narrower shape than a `ServiceGraph`. They must have a wide IP of type A and exactly two pools for each listener.
+
+The set of default strategies for an application is small.
 
 | Strategy | Second cohort | Sequence | Rollback |
 |---|---|---|---|
 | Blue/green | Yes | Prepare the new cohort, then switch | Switch back while the old cohort is retained |
-| Canary | Yes | Increase the new cohort's share per scope until it has all traffic | Previous verified share, or the release baseline |
+| Canary | Yes | Increase the share of the new cohort in each scope until it has all the traffic | Previous verified share, or the release baseline |
 | In place | No | Change existing objects in dependency order, one failure domain at a time | Saved values |
-| Rolling failover | No | Change the standby, verify, fail over, observe, then change the other member | Fail back until the second member changes. After that, restore in place. |
-| Mode promotion | No | Move a security policy from staged or transparent to enforced or blocking | Previous mode, within the [approval limits](application-schema.md#controls) |
+| Rolling failover | No | Change the standby, examine the result, fail over, observe, then change the other member | Fail back until the second member changes. After that, restore in place. |
+| Mode promotion | No | Move a security policy from staged or transparent to enforced or blocking | Previous mode, in the [approval limits](application-schema.md#controls) |
 | Custom | Optional | Supplied by a `ReleasePlanner` | Declared for each stage |
 
-Rolling failover needs the two members to differ for a time. It suits independent peers, or a sync group with automatic sync turned off. Otherwise block it. A failover moves every application in the traffic group, so list them all in the plan.
+During a rolling failover, the two members are different for a time. This strategy is applicable to independent peers, or to a sync group that has automatic sync set to off. In all other cases, block it. A failover moves every application in the traffic group, so list them all in the plan.
 
-For weighted controls, use integer basis points totalling 10,000 per split, with omitted scopes retaining the previous allocation. Custom strategies may add more targets, pauses, regional sequencing and reversals. Each specified split must include every cohort, including zero shares. The compiler checks every intermediate distribution and records the actual supported values. Require exact settings by default. Allow rounding only under an explicit tolerance and deterministic rounding rule. Show requested and effective values before approval. Never round a required zero to a positive share. Use verified effective settings for rollback and separate observations for traffic gates. Nested controls require an explicit order and a path-level traffic model. Default to one changing split per path per stage.
+These rules apply to weighted controls:
+
+- Use integer basis points that have a total of 10,000 for each split. A scope that you omit keeps its previous allocation.
+- A custom strategy can add more targets, pauses, a sequence of regions and reversals.
+- Each split that you specify must include every cohort, also a cohort with a share of zero.
+- The compiler examines every intermediate distribution and records the values that the device supports.
+- By default, the settings must be exact. Rounding is possible only with an explicit tolerance and a deterministic rounding rule.
+- Show the requested and the effective values before approval.
+- Never round a required zero to a positive share.
+- Use the verified effective settings for rollback. Use separate observations for traffic gates.
+- Nested controls must have an explicit order and a traffic model for each path. By default, one split changes for each path in each stage.
 
 ## Four-layer global estate
 
-The following example distinguishes a DNS lookup from the subsequent connection. Each box represents a role with potentially many placements.
+This example shows the difference between a DNS lookup and the connection that follows it. Each box is a role that can have many placements.
 
 ```mermaid
 flowchart LR
@@ -253,34 +450,74 @@ flowchart LR
 
 | Role in this estate | Operational contract |
 |---|---|
-| T0 GTM | Standalone active devices. Track each selected writer and its answers. A DNS change requires all affected T1 groups and required route observations to pass. |
-| T1 global LTMs | HA, independently configured peers. Create one step and baseline per peer. Program both explicitly and verify both. A configuration sync is never scheduled for these device groups. Track advertised prefixes, eligible receivers and L4 distribution independently. |
-| T2 application LTMs | Thousands of standalone active targets. Install accelerated TLS, LTM, WAF and iRule configuration on a distinct green cohort. Require evidence for each selected device and the application path before sending it traffic. |
-| T3 egress | Static HA SNAT devices shared by many T2 devices. Check the configured egress path, expected source identity and available headroom. Exclude these devices from every mutation and cleanup set. |
+| T0 GTM | Standalone active devices. Record each selected writer and its answers. Before a DNS change, all affected T1 groups and all necessary route observations must pass. |
+| T1 global LTMs | HA peers with independent configuration. Create one step and one baseline for each peer. Program both peers explicitly and make sure that both are correct. Never schedule a configuration sync for these device groups. Record advertised prefixes, eligible receivers and L4 distribution independently. |
+| T2 application LTMs | Thousands of standalone active targets. Install the configuration for accelerated TLS, LTM, WAF and iRules on a separate green cohort. Before you send traffic to a device, there must be evidence for that device and for the application path. |
+| T3 egress | Static HA SNAT devices that many T2 devices share. Examine the configured egress path, the expected source identity and the available headroom. Exclude these devices from every write set and cleanup set. |
 
-The example policy uses active/standby as one possible HA mode. Actual traffic roles, programming order, health checks and failover mechanisms come from inventory and operator rules. Track HA and configuration replication separately even when both are enabled elsewhere.
+The example policy uses active/standby as one possible HA mode. The traffic roles, the order of the peers, health checks and failover mechanisms come from the inventory and the rules of the operator. Record HA and configuration replication separately, also in an estate that uses both.
 
-**New service.** Check T3 dependencies. Prepare T2 and verify each selected path. Prepare T1 peers and verify the group's configuration and serving readiness. Validate route exposure separately, including paths that an existing advertisement might already expose. Only then make an eligible T0 change. A route change itself is an activation step wherever it can admit traffic. External routing can be read-only evidence or a separately qualified provider action. Block activation if a required external transition cannot be verified.
+**New service.**
 
-**T1 failure before publication.** Freeze dependent activation. The GTM mutation count is zero. Reconcile any uncertain T1 submission, restore the changed peers to their own before-images, verify all affected forwarding paths and drain new traffic. Restore modified T2 configuration and remove newly created owned T2 resources as dependencies permit. Unresolved T1 paths retain only their protected dependency closure. Keep T3 static. This is the general reverse dependency rule applied to the recorded changes, independent of tier numbers.
+1. Examine the T3 dependencies.
+2. Prepare T2. Make sure that each selected path operates correctly.
+3. Prepare the T1 peers. Make sure that the group has the correct configuration and is ready to serve traffic.
+4. Validate route exposure separately. Include the paths that an existing advertisement can already expose.
+5. Only then, make an eligible T0 change.
 
-**L7 upgrade.** Show the [split mechanism](application-schema.md#how-a-split-becomes-device-changes) and generated resources on each T1 peer. Prepare green on different T2 devices while blue remains available. Ramp at T1, verifying both peers for every affected group at each step. Check observed traffic, TLS and application health, WAF readiness, error rate and egress headroom over the policy window. A failed stage restores the prior verified split. A full rollback walks back to the original blue allocation before retiring green. GTM and BGP remain outside this change set when the front door is unchanged.
+A route change is an activation step in each place where it can admit traffic. External routing can be read-only evidence or a provider action with its own qualification. If there is no proof of a necessary external transition, block activation.
 
-**T1 upgrade.** Prepare a second T1 cohort, both members of each HA group, against already verified T2 paths. Use T0 to shift traffic only if its answer sets distinguish the cohorts. If both cohorts advertise the same anycast VIP, a DNS weight cannot select between those receivers. Require independently steerable VIPs or an explicitly supported routing policy. Record DNS convergence, route visibility, existing connections and observed distribution separately. Keep the prior cohort available through drain and the rollback window.
+**T1 failure before publication.**
 
-### Scaling the same rules
+1. Stop all dependent activation. The number of GTM writes is zero.
+2. Reconcile each uncertain T1 submission.
+3. Restore each changed peer to its own before-image.
+4. Make sure that all affected forwarding paths operate correctly, and drain new traffic.
+5. In the order that the dependencies set, restore the changed T2 configuration and remove the new T2 resources that this deployment owns.
+
+A T1 path that is not resolved protects only its own direct and indirect dependencies. T3 stays static. This procedure is the general rule of reverse dependency order for the recorded changes. It does not depend on tier numbers.
+
+**L7 upgrade.**
+
+1. Show the [split mechanism](application-schema.md#how-a-split-becomes-device-changes) and the generated resources on each T1 peer.
+2. Prepare green on different T2 devices while blue stays available.
+3. Ramp at T1. At each step, make sure that both peers of every affected group are correct.
+4. During the policy window, examine the observed traffic, TLS and application health, WAF readiness, error rate and egress headroom.
+
+A stage that fails restores the previous verified split. A full rollback goes back to the original blue allocation, and then retires green. If the front door does not change, GTM and BGP stay out of this change set.
+
+**T1 upgrade.**
+
+1. Prepare a second T1 cohort, with both members of each HA group. Use T2 paths that are already verified.
+2. Use T0 to move traffic only if its answer sets can distinguish the cohorts.
+3. Record DNS convergence, route visibility, existing connections and observed distribution separately.
+4. Keep the previous cohort available during the drain and the rollback window.
+
+If both cohorts advertise the same anycast VIP, a DNS weight cannot select between their receivers. In that case, there must be VIPs that you can steer independently, or a routing policy with explicit support.
+
+### The same rules at different scales
 
 | Estate | Policy and expected plan |
 |---|---|
-| One HA pair | Select exactly one group. Resolve its delivery and serving policy, then plan the pool and virtual directly. No GTM, routing provider, additional tiers or external queue are required. If the pair lacks capacity for two cohorts, block blue/green and offer in-place or rolling failover for explicit selection. |
-| Hundreds of mixed-size GTM and LTM devices | Resolve project, environment and application boundaries first. Select eligible devices using capabilities, reserved and spare capacity, failure domains and locality. A project may use dedicated appliances, shared partitions or an external DNS owner. Updating one service touches its dependency closure and accounts for shared consumers. |
-| Lab → UAT → Staging → Production | Promote the same release digest through independently planned environments with environment-specific gates. Lab may use a single listener, UAT a pair and Production a multi-region estate. A failed Production stage preserves verified lower environments. |
-| Combined network | Reuse the above policies in named scopes. One project can use a separate planning extension or deployment strategy while the central estate enforces shared-device limits and ownership. Scheduling and rollback follow resource conflicts and traffic dependencies across scope boundaries. |
+| One HA pair | Select exactly one group. Resolve its delivery and serving policy, then plan the pool and the virtual server directly. GTM, a routing provider, more tiers and an external queue are not necessary. If the pair does not have capacity for two cohorts, block blue/green. Offer in-place or rolling failover for explicit selection. |
+| Hundreds of mixed-size GTM and LTM devices | Resolve the project, environment and application boundaries first. Select eligible devices by capabilities, reserved and spare capacity, failure domains and locality. A project can use dedicated devices, shared partitions or an external DNS owner. An update to one service includes its direct and indirect dependencies and takes shared consumers into account. |
+| Lab → UAT → Staging → Production | Promote the same release digest through environments that have independent plans and their own gates. Lab can use one listener, UAT a pair and Production an estate with many regions. If a Production stage fails, the lower environments stay verified. |
+| Combined network | Use the policies above again in named scopes. One project can use its own planning extension or deployment strategy. The central estate still enforces ownership and the limits of shared devices. Scheduling and rollback follow resource conflicts and traffic dependencies from one scope to another. |
 
 ### Scale and contention
 
-Index inventory by scope, role, capability and reverse resource references. Pin cohort membership at approval. A changed membership or writer triggers a targeted replan. A new inventory timestamp alone need not invalidate an unrelated deployment. Include the relevant input versions and selection evidence in the plan digest.
+**Inventory.** Index the inventory by scope, role, capability and reverse resource reference. At approval, record the exact members of each cohort. If the membership or the writer changes, plan the affected part again. A new inventory timestamp alone does not have to make an unrelated deployment invalid. Include the related input versions and the selection evidence in the plan digest.
 
-Persist the graph once and page ready work by wave. Use stable per-step IDs, a bounded ready set and incremental dependency counts. Partition large fan-outs by region and failure domain. Apply global, project, site, group and device concurrency budgets together. Permit parallel preparation of independent targets and impose explicit barriers before converging on shared distributors. Schedule fairly across projects. Gate activation on the actual required member set, with partial success permitted only by an explicit eligibility rule that excludes failed targets from traffic.
+**Work.** Store the graph one time, and read ready work in pages for each wave. Use stable step IDs, a bounded ready set and incremental dependency counts. Divide a large fan-out by region and failure domain.
 
-Use authority-wide write exclusion by default. Allow narrower conflict keys only with proof that operations, rollback and device-wide actions cannot interfere. Shared GTM, routing and SNAT dependencies often constrain otherwise independent projects. Model capacity reservations separately from write claims. A static dependency may consume capacity without granting a right to change it. Hold rollback capacity until the retention window closes. A plan waiting for human approval should release execution claims at a stable boundary while keeping reservations and protected references. Recheck before continuing.
+- Apply the global, project, site, group and device concurrency budgets together.
+- Let independent targets prepare in parallel. Put explicit barriers before they converge on shared distributors.
+- Schedule fairly between projects.
+- Gate activation on the actual set of necessary members. Partial success is permitted only if an explicit eligibility rule excludes the failed targets from traffic.
+
+**Conflicts and capacity.** By default, a write excludes all other writes on the same authority. Use narrower conflict keys only with proof that operations, rollback and actions on the full device cannot interfere.
+
+- Shared dependencies on GTM, routing and SNAT often limit projects that are otherwise independent.
+- Model capacity reservations separately from write claims. A static dependency can use capacity and does not give a right to change it.
+- Hold rollback capacity until the retention window closes.
+- A plan that waits for human approval must release its execution claims at a stable boundary. It keeps its reservations and protected references. Before it continues, it must examine them again.

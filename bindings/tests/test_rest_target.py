@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check an SDK's runnable offline REST example."""
+"""The request target example encodes a valid pool path and rejects an invalid one."""
 
 import argparse
 import subprocess

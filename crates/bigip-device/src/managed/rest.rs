@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Managed response shapes for the native iControl REST driver.
+//! Managed responses of the native iControl REST driver.
 
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
 use std::collections::BTreeSet;
@@ -12,31 +12,32 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::{
-    api::{Collection, DeviceIdentity, ObjectRequest},
-    appliance::{Appliance, Error},
+    api::{self, Collection, DeviceIdentity, ObjectRequest},
+    appliance::Appliance,
     http::{HeaderMap, Method, Response},
-    routes::{EndpointPath, RouteCatalog},
+    routes::{EndpointPath, PathError, RouteCatalogue, bind_catalogued},
     transport::Transport,
 };
 
 use super::{MonitorPolicy, ReadError};
 
-/// An explicit decoding contract for one endpoint read.
+/// The form that the response from an endpoint must have.
 #[derive(Clone, Copy, Debug)]
 pub enum ReadShape<'a> {
-    /// Verify the native kind and object identity.
+    /// One object, with this native kind and full path.
     Object {
         kind: &'a str,
         full_path: &'a str,
         projected: bool,
     },
-    /// Read all pages and verify item counts and the continuation origin.
+    /// All pages of a collection, with correct counts and links to the same
+    /// origin.
     Collection { kind: &'a str },
-    /// Read one native collection document without asserting completeness.
+    /// One page of a collection. The result can be incomplete.
     CollectionPage { kind: &'a str },
-    /// Verify the native kind and the presence of the statistics entries.
+    /// Statistics of this native kind, with entries.
     Statistics { kind: &'a str },
-    /// Verify the native kind of another JSON document.
+    /// Any other JSON document of this native kind.
     Document { kind: &'a str },
 }
 
@@ -53,13 +54,15 @@ pub enum ReadValue {
 }
 
 impl<T: Transport> Appliance<T> {
-    /// Read the configured pool monitor policy as a portable expression.
+    /// Reads the monitor policy of a pool. Returns `None` if it is not known.
     ///
-    /// An omitted monitor field is known to mean disabled on the captured v21
-    /// build. On other builds the omission leaves the policy unknown.
+    /// A response can leave out the monitor field. The catalogue says for which
+    /// builds that means a disabled policy. For other builds the policy is not
+    /// known.
     ///
     /// # Errors
-    /// Returns route, readback or monitor expression errors.
+    /// Returns an error if the route, the response or the monitor expression is
+    /// not valid.
     pub fn pool_monitor_policy(&self, name: &str) -> Result<Option<MonitorPolicy>, ReadError> {
         let (_, policy) = self.read_pool_monitor(name)?;
         Ok(policy)
@@ -71,11 +74,7 @@ impl<T: Transport> Appliance<T> {
         id: &ObjectId,
         fields: &Value,
     ) -> Result<Observation, ReadError> {
-        if self.identity().is_none_or(|device| device.member != writer)
-            || !id.qualified_in_partition()
-        {
-            return Err(Error::WrongDevice(id.name.clone()).into());
-        }
+        self.check_target(writer, id)?;
         let Some(fields) = fields.as_object().filter(|fields| {
             !fields.is_empty()
                 && fields.keys().all(|field| {
@@ -133,13 +132,7 @@ impl<T: Transport> Appliance<T> {
         name: &str,
         fields: &Map<String, Value>,
     ) -> Result<Option<PoolMemberRead>, ReadError> {
-        let endpoint = RouteCatalog::v21()
-            .endpoint("/mgmt/tm/ltm/pool/{resource-id}/members")
-            .ok_or_else(|| {
-                ReadError::Driver("pool member endpoint is missing from the catalog".into())
-            })?
-            .bind(&[name])
-            .map_err(|error| ReadError::Driver(error.to_string()))?;
+        let endpoint = bind_catalogued("/mgmt/tm/ltm/pool/{resource-id}/members", &[name])?;
         let result = self.read_endpoint(
             &endpoint,
             ReadShape::Collection {
@@ -176,18 +169,14 @@ impl<T: Transport> Appliance<T> {
             projection.insert("members".into(), json!(paths));
         }
         let digest = hex::encode(Sha256::digest(
-            serde_json::to_vec(&members).map_err(|error| ReadError::Driver(error.to_string()))?,
+            serde_json::to_vec(&members)
+                .map_err(|error| ReadError::invalid("pool members", error))?,
         ));
         if fields.contains_key("member_endpoints") {
             projection.insert("member_endpoints".into(), json!(members));
         }
-        let device = result.device;
-        let revision = format!(
-            "{}:{}:{}:{digest}",
-            device.member, device.version, device.build
-        );
         Ok(Some(PoolMemberRead {
-            revision,
+            revision: result.device.revision(digest),
             value: projection,
         }))
     }
@@ -196,12 +185,10 @@ impl<T: Transport> Appliance<T> {
         &self,
         name: &str,
     ) -> Result<(Option<String>, Option<MonitorPolicy>), ReadError> {
-        let route = RouteCatalog::v21()
+        let route = RouteCatalogue::v21()
             .endpoint("/mgmt/tm/ltm/pool/{resource-id}")
-            .ok_or_else(|| ReadError::Driver("pool endpoint is missing from the catalog".into()))?;
-        let endpoint = route
-            .bind(&[name])
-            .map_err(|error| ReadError::Driver(error.to_string()))?;
+            .ok_or(PathError::UnknownRoute)?;
+        let endpoint = route.bind(&[name])?;
         let result = self.read_endpoint(
             &endpoint,
             ReadShape::Object {
@@ -211,23 +198,16 @@ impl<T: Transport> Appliance<T> {
             },
         )?;
         let ReadValue::Document(response) = result.value else {
-            return Err(ReadError::Driver("expected a pool object".into()));
+            return Err(api::Error::response("expected a pool object").into());
         };
-        let revision = response
-            .body()
-            .get("generation")
-            .and_then(Value::as_u64)
-            .map(|generation| {
-                let device = &result.device;
-                format!(
-                    "{}:{}:{}:{generation}",
-                    device.member, device.version, device.build
-                )
-            });
+        let revision = response.body()["generation"]
+            .as_u64()
+            .map(|generation| result.device.revision(generation));
         let policy = match response.body().get("monitor") {
-            Some(Value::String(expression)) => MonitorPolicy::parse(expression)
+            Some(Value::String(expression)) => expression
+                .parse()
                 .map(Some)
-                .map_err(|error| ReadError::Driver(error.to_string())),
+                .map_err(|error| ReadError::invalid("pool monitor", error)),
             None if route.read_semantics.iter().any(|rule| {
                 rule.field == "monitor"
                     && rule.missing == "disabled"
@@ -238,7 +218,7 @@ impl<T: Transport> Appliance<T> {
                 Ok(Some(MonitorPolicy::Disabled))
             }
             None => Ok(None),
-            Some(_) => Err(ReadError::Driver("pool monitor must be a string".into())),
+            Some(_) => Err(ReadError::invalid("pool monitor", "expected a string")),
         }?;
         Ok((revision, policy))
     }
@@ -249,11 +229,7 @@ impl<T: Transport> Appliance<T> {
         id: &ObjectId,
         fields: &Value,
     ) -> Result<Observation, ReadError> {
-        if self.identity().is_none_or(|device| device.member != writer)
-            || !id.qualified_in_partition()
-        {
-            return Err(Error::WrongDevice(id.name.clone()).into());
-        }
+        self.check_target(writer, id)?;
         let (template, kind, supported): (_, _, &[_]) = match id.kind {
             Kind::Monitor => (
                 "/mgmt/tm/ltm/monitor/tcp/{resource-id}",
@@ -278,12 +254,7 @@ impl<T: Transport> Appliance<T> {
             .chain(fields.keys().map(String::as_str))
             .collect::<Vec<_>>()
             .join(",");
-        let endpoint = RouteCatalog::v21()
-            .endpoint(template)
-            .ok_or_else(|| ReadError::Driver("object endpoint is missing from the catalog".into()))?
-            .bind(&[&id.name])
-            .map_err(|error| ReadError::Driver(error.to_string()))?
-            .with_query(&[("$select", &select)]);
+        let endpoint = bind_catalogued(template, &[&id.name])?.with_query(&[("$select", &select)]);
         let result = self.read_endpoint(
             &endpoint,
             ReadShape::Object {
@@ -295,18 +266,24 @@ impl<T: Transport> Appliance<T> {
         let ReadValue::Document(response) = result.value else {
             return Ok(Observation::Unknown);
         };
+        let no_rules = json!([]);
         let value: Option<Map<_, _>> = fields
             .keys()
             .map(|field| {
-                let raw = response.body().get(field)?;
+                let raw = response.body().get(field);
+                // REST omits the pool and the iRules of a virtual server that
+                // has none.
+                let raw = match field.as_str() {
+                    "pool" => raw.unwrap_or(&Value::Null),
+                    "rules" => raw.unwrap_or(&no_rules),
+                    _ => raw?,
+                };
                 let value = match field.as_str() {
-                    "destination" => serde_json::json!(Endpoint::parse(raw.as_str()?).ok()?),
+                    "destination" => json!(Endpoint::parse(raw.as_str()?).ok()?),
                     "pool" if raw.is_null() || matches!(raw.as_str(), Some("none" | "")) => {
                         Value::Null
                     }
-                    "pool" => serde_json::json!(
-                        ObjectPath::parse_qualified(raw.as_str()?).ok()?.to_string()
-                    ),
+                    "pool" => json!(ObjectPath::parse_qualified(raw.as_str()?).ok()?.to_string()),
                     "rules"
                         if raw.as_array()?.iter().all(|rule| {
                             rule.as_str()
@@ -315,22 +292,18 @@ impl<T: Transport> Appliance<T> {
                     {
                         raw.clone()
                     }
-                    "interval" | "timeout" => serde_json::json!(raw.as_u64()?),
+                    "interval" | "timeout" => json!(raw.as_u64()?),
                     _ => return None,
                 };
                 Some((field.clone(), value))
             })
             .collect();
-        let Some(generation) = response.body().get("generation").and_then(Value::as_u64) else {
+        let Some(generation) = response.body()["generation"].as_u64() else {
             return Ok(Observation::Unknown);
         };
-        let device = result.device;
         Ok(
             value.map_or(Observation::Unknown, |value| Observation::Present {
-                revision: format!(
-                    "{}:{}:{}:{generation}",
-                    device.member, device.version, device.build
-                ),
+                revision: result.device.revision(generation),
                 owner: None,
                 value: Value::Object(value),
                 restorable: false,
@@ -338,63 +311,53 @@ impl<T: Transport> Appliance<T> {
         )
     }
 
-    /// Apply a managed response contract to a catalogued native read.
+    /// Reads a catalogued endpoint and makes sure that the response has the
+    /// given form.
     ///
     /// # Errors
-    /// Returns a typed REST error or rejects a changed appliance identity.
+    /// Returns a REST error, or an error if the appliance changed.
     pub fn read_endpoint(
         &self,
         endpoint: &EndpointPath,
         shape: ReadShape<'_>,
     ) -> Result<EndpointRead, ReadError> {
         let path = endpoint.as_str();
-        let wrong_device = || Error::WrongDevice(path.into());
-        let device = self.identity().ok_or_else(wrong_device)?;
-        if self.api().device_identity().map_err(Error::from)? != *device {
-            return Err(wrong_device().into());
-        }
         let api = self.api();
-        let value = match shape {
-            ReadShape::Object {
-                kind,
-                full_path,
-                projected,
-            } => api
-                .object(ObjectRequest {
-                    method: Method::GET,
-                    path,
-                    payload: None,
+        let (device, value) = self.on_same_device(path, || {
+            match shape {
+                ReadShape::Object {
                     kind,
-                    full_path: Some(full_path),
+                    full_path,
                     projected,
-                })
-                .map(ReadValue::Document),
-            ReadShape::Collection { kind } => api.collection(path, kind).map(ReadValue::Collection),
-            ReadShape::CollectionPage { kind }
-            | ReadShape::Statistics { kind }
-            | ReadShape::Document { kind } => api
-                .json(Method::GET, path, None, HeaderMap::new(), |value| {
-                    let shape_matches = match shape {
-                        ReadShape::CollectionPage { .. } => {
-                            value.get("items").is_some_and(Value::is_array)
-                        }
-                        ReadShape::Statistics { .. } => {
-                            value.get("entries").is_some_and(Value::is_object)
-                        }
-                        _ => true,
-                    };
-                    shape_matches && value.get("kind").and_then(Value::as_str) == Some(kind)
-                })
-                .map(ReadValue::Document),
-        }
-        .map_err(Error::from)?;
-        if self.api().device_identity().map_err(Error::from)? != *device {
-            return Err(wrong_device().into());
-        }
-        Ok(EndpointRead {
-            device: device.clone(),
-            value,
-        })
+                } => api
+                    .object(ObjectRequest {
+                        method: Method::GET,
+                        path,
+                        payload: None,
+                        kind,
+                        full_path: Some(full_path),
+                        projected,
+                    })
+                    .map(ReadValue::Document),
+                ReadShape::Collection { kind } => {
+                    api.collection(path, kind).map(ReadValue::Collection)
+                }
+                ReadShape::CollectionPage { kind }
+                | ReadShape::Statistics { kind }
+                | ReadShape::Document { kind } => api
+                    .json(Method::GET, path, None, HeaderMap::new(), |value| {
+                        let shape_matches = match shape {
+                            ReadShape::CollectionPage { .. } => value["items"].is_array(),
+                            ReadShape::Statistics { .. } => value["entries"].is_object(),
+                            _ => true,
+                        };
+                        shape_matches && value["kind"] == kind
+                    })
+                    .map(ReadValue::Document),
+            }
+            .map_err(ReadError::from)
+        })?;
+        Ok(EndpointRead { device, value })
     }
 }
 
@@ -415,7 +378,7 @@ fn member_projection(row: &Value) -> Option<MemberProjection> {
         return None;
     }
     let named = Endpoint::parse(name).ok();
-    // A member leaf can also be a node name followed by a service.
+    // The name of a member can also be a node name and a service.
     let (folder, port, route_domain) = if let Some(host) = &named {
         (host.folder.clone()?, host.port, host.route_domain.clone())
     } else {

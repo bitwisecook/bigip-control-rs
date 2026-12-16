@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Read saved iRule timing counters, replay events and decode deployed bytecode."""
+"""Read iRule timing counters, replay profiler events and decode bytecode."""
 
 from bisect import bisect_left
 from dataclasses import asdict, dataclass
@@ -30,7 +30,7 @@ class BytecodeRecord:
 
 @dataclass(frozen=True, kw_only=True)
 class Bytecode:
-    """A captured instruction stream and command map as Python bytes."""
+    """A captured instruction stream and its command map."""
 
     code: bytes
     source: bytes
@@ -94,7 +94,10 @@ def _counter(raw: str | None) -> int | None:
 
 @dataclass(frozen=True)
 class EventTiming:
-    """Optional execution counts and CPU cycles for one event and priority."""
+    """Execution counts and CPU cycles for one event and priority.
+
+    A counter is None if the response does not contain it.
+    """
 
     event: str
     priority: int | None
@@ -108,7 +111,7 @@ class EventTiming:
 
 @dataclass(frozen=True)
 class RuleTiming:
-    """Counters from one saved rule stats response."""
+    """The timing counters of one iRule."""
 
     path: str
     generation: int | None
@@ -118,7 +121,7 @@ class RuleTiming:
 
 @dataclass(frozen=True)
 class DeviceIdentity:
-    """Local appliance member and software version verified during a read."""
+    """The device member and the software version that the adaptor read."""
 
     member: str
     version: str
@@ -127,7 +130,7 @@ class DeviceIdentity:
 
 @dataclass(frozen=True)
 class TimingSample:
-    """Native timing counters and the appliance that returned them."""
+    """Timing counters and the appliance that returned them."""
 
     device: DeviceIdentity
     timing: RuleTiming
@@ -154,16 +157,16 @@ def _timing_sample(result: dict) -> TimingSample:
 
 
 def parse_timing(rule: str, document: str) -> RuleTiming:
-    """Decode saved rule stats JSON without a connection.
+    """Decode the original JSON text of a saved rule stats response.
 
-    Pass the original JSON text. Counters are native integers and missing
-    values are None. Cycle counters describe the entire event handler.
+    A counter is None if the response does not contain it. The cycle counters are
+    for the full event handler.
     """
     return _rule_timing(request("profile_timing_decode", {"rule": rule, "document": document}))
 
 
 def replay(capture: Capture) -> Replay:
-    """Reconstruct counts and event order from a profiler capture."""
+    """Build the frames and the stack counts of a profiler capture."""
     result = request("profile_replay", asdict(capture))
     return Replay(
         frames=tuple(
@@ -241,19 +244,19 @@ class Disassembly:
     control_flow: ControlFlow
 
     def instruction_at(self, pc: int) -> Instruction | None:
-        """Find the instruction at a bytecode address."""
+        """Return the instruction at ``pc``, or None if no instruction starts there."""
         index = bisect_left(self.instructions, pc, key=lambda instruction: instruction.pc)
         if index < len(self.instructions) and self.instructions[index].pc == pc:
             return self.instructions[index]
         return None
 
     def target(self, instruction: Instruction) -> Instruction | None:
-        """Follow a decoded branch to its target instruction."""
+        """Return the jump target of an instruction, or None if it has no target."""
         return None if instruction.target_pc is None else self.instruction_at(instruction.target_pc)
 
 
 def disassemble(record: Bytecode | BytecodeRecord) -> Disassembly:
-    """Decode bytecode into typed instructions, source ranges and jump edges."""
+    """Decode bytecode into instructions, source ranges and control flow."""
     wire = record._record() if isinstance(record, Bytecode) else record
     result = request("profile_disassemble", asdict(wire))
     flow = result["control_flow"]

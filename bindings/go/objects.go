@@ -12,28 +12,30 @@ import (
 )
 
 var (
-	// ErrNotConfigured means that a field is not set.
+	// ErrNotConfigured means that the field has no value.
 	ErrNotConfigured = errors.New("not configured")
-	// ErrNotFound means that everything it could have been was read, and
-	// nothing has that name.
+	// ErrNotFound means that the view contains all objects of the kind, and
+	// none has that name.
 	ErrNotFound = errors.New("not found")
-	// ErrNotLoaded means that it was not read, or that this account cannot see it.
+	// ErrNotLoaded means that the view does not contain the object. The load
+	// did not read it, or the account cannot see it.
 	ErrNotLoaded = errors.New("not loaded")
-	// ErrOtherView means that an object belongs to another view. Find it in the
-	// right one with View.Get.
+	// ErrOtherView means that an object belongs to another view. Use View.Get
+	// to find it in the correct one.
 	ErrOtherView = errors.New("the object is from another view")
 )
 
-// ObjectRef is an object's kind, name and parent. It outlives any view, and
-// works as a map key. Parent is the text of another ObjectRef, or empty.
+// ObjectRef is the kind, name and parent of an object. It does not depend on a
+// view, and you can use it as a map key. Parent is the text of another
+// ObjectRef, or empty.
 type ObjectRef struct {
 	Kind   string
 	Name   string
 	Parent string
 }
 
-// String returns a form for people, such as "ltm pool /Common/web" or
-// "ltm pool /Common/web members /Common/web1:80".
+// String returns a form for people, such as "ltm pool /Common/web" or "ltm pool
+// /Common/web members /Common/web1:80".
 func (ref ObjectRef) String() string {
 	text := ref.Kind
 	var parent ObjectRef
@@ -51,8 +53,8 @@ func (ref ObjectRef) String() string {
 	}
 }
 
-// MarshalText returns an exact form, for a key in JSON or another process. It
-// is a JSON list, because a name can contain spaces.
+// MarshalText returns an exact form, for a JSON key or another process. It is a
+// JSON list, because a name can contain spaces.
 func (ref ObjectRef) MarshalText() ([]byte, error) {
 	parts := []string{ref.Kind, ref.Name}
 	if ref.Parent != "" {
@@ -78,20 +80,21 @@ func (ref *ObjectRef) UnmarshalText(text []byte) error {
 }
 
 func (ref ObjectRef) key() string {
-	text, _ := ref.MarshalText() // Text always has a JSON form.
+	text, _ := ref.MarshalText() // A list of strings always has a JSON form.
 	return string(text)
 }
 
-// LinkError reports a link or a name that does not lead to an object. Test it
-// with errors.Is and ErrNotConfigured, ErrNotFound or ErrNotLoaded.
+// LinkError reports a link or a name that does not lead to an object. Use
+// errors.Is to compare it with ErrNotConfigured, ErrNotFound or ErrNotLoaded.
 type LinkError struct {
-	// Object holds the link. It is empty if an object was looked up by name.
+	// Object holds the link. It is empty after a search by name.
 	Object ObjectRef
-	// Field is the field's name in the catalogue, or the kind looked for.
+	// Field is the catalogue name of the field. After a search by name, it is
+	// the kind.
 	Field string
-	// Target is the name that the link gives, if it is set.
+	// Target is the name in the link, or empty if the field has no value.
 	Target string
-	// Reason is one of the errors above.
+	// Reason is ErrNotConfigured, ErrNotFound or ErrNotLoaded.
 	Reason error
 }
 
@@ -106,7 +109,7 @@ func (err *LinkError) Error() string {
 	return text + ": " + err.Reason.Error()
 }
 
-// Unwrap returns the reason.
+// Unwrap returns Reason.
 func (err *LinkError) Unwrap() error { return err.Reason }
 
 type linkRecord struct {
@@ -134,27 +137,29 @@ type record struct {
 	UsersKnown  bool                       `json:"users_known"`
 }
 
-// Object is any BIG-IP object. Use a type switch to choose by kind. A kind
-// without a type of its own is a GenericObject.
+// Object is a BIG-IP object of any kind. Use a type switch to select by kind. A
+// kind that has no type of its own is a GenericObject.
 //
-// An object is only a position in its view. Two are equal if they are the same
-// object in the same view.
+// An object is a position in its view. Two objects are equal if they are the
+// same object in the same view.
 type Object interface {
-	// Kind is what it is, such as "ltm pool".
+	// Kind is the kind of the object, such as "ltm pool".
 	Kind() string
-	// Name is the full name, or empty for an object that has none.
+	// Name is the full name. It is empty for an object that has none.
 	Name() string
-	// Ref is its kind, name and parent, for use in another view.
+	// Ref is the identity of the object, for use in another view.
 	Ref() ObjectRef
-	// Parent is the object that it is part of, if there is one.
+	// Parent is the object that contains this one. The second result is false
+	// if there is none.
 	Parent() (Object, bool)
-	// UsedBy lists everything that uses it. See UsersKnown.
+	// UsedBy lists the objects in the view that use this one. See UsersKnown.
 	UsedBy() []Use
-	// UsersKnown reports whether everything that could use it was read. If not,
-	// an empty UsedBy does not prove that it is unused.
+	// UsersKnown reports if the view contains all the objects that can use this
+	// one. If it is false, an empty UsedBy does not prove that the object is
+	// unused.
 	UsersKnown() bool
-	// IsSet reports whether a field has a value or a link. The name is the one
-	// in the catalogue, such as "default-pool".
+	// IsSet reports if a field has a value or a link. Use the catalogue name of
+	// the field, such as "default-pool".
 	IsSet(field string) bool
 	fmt.Stringer
 
@@ -163,16 +168,17 @@ type Object interface {
 
 // Use is one use of an object.
 type Use struct {
-	// Object is what uses it.
+	// Object is the object that uses the other one.
 	Object Object
-	// Field is the field that holds the link, as named in the catalogue.
+	// Field is the catalogue name of the field that holds the link.
 	Field string
-	// InText means that the name was found in code, or in a field that is not
-	// described. It can be a coincidence.
+	// InText means that the name is in code, or in a field that the catalogue
+	// does not describe. It can be there by chance.
 	InText bool
 }
 
-// holder is a view, or a draft for an object that was added to it.
+// holder finds the data for a position. A view holds its own objects, and a
+// draft holds the objects that it added.
 type holder interface {
 	record(at int) *record
 	ref(at int) ObjectRef
@@ -251,9 +257,10 @@ func (o object) follow(link linkRecord) (Object, error) {
 
 // LinkState is one link as it is configured.
 type LinkState struct {
-	// Target is the full name that it leads to.
+	// Target is the full name in the link.
 	Target string
-	// Err says why it cannot be followed, or is nil if it can.
+	// Err says why the link does not lead to an object. It is nil if the link
+	// is good.
 	Err error
 }
 
@@ -271,7 +278,6 @@ func (o object) states(field string) []LinkState {
 	return found
 }
 
-// linked follows a field that leads to one object.
 func linked[T Object](o object, field string) (T, error) {
 	var none T
 	links := o.stored(field)
@@ -285,7 +291,6 @@ func linked[T Object](o object, field string) (T, error) {
 	return typed[T](target, field)
 }
 
-// allLinked follows a field that leads to several objects.
 func allLinked[T Object](o object, field string) ([]T, error) {
 	var found []T
 	for _, link := range o.stored(field) {
@@ -310,7 +315,8 @@ func typed[T Object](target Object, field string) (T, error) {
 	return found, nil
 }
 
-// value reads a field, or gives zero if it is not set or does not fit.
+// value returns zero if the field has no value or a value of another type. The
+// check function reports the second case.
 func value[T any](o object, field string) T {
 	var read T
 	if stored, ok := o.record().Values[field]; ok && json.Unmarshal(stored, &read) != nil {
@@ -320,7 +326,7 @@ func value[T any](o object, field string) T {
 	return read
 }
 
-// check reports a field that is set but does not fit its type.
+// check reports a value that the type cannot hold.
 func check[T any](o object, field string) error {
 	stored, ok := o.record().Values[field]
 	var read T
@@ -330,11 +336,11 @@ func check[T any](o object, field string) error {
 	return fmt.Errorf("%s %s is not recognised: %s", o, field, stored)
 }
 
-// GenericObject is an object of a kind that has no type of its own here.
+// GenericObject is an object of a kind that has no type of its own.
 type GenericObject struct{ object }
 
-// View holds the objects that one load returned. It never changes, and any
-// number of goroutines can read it.
+// View holds the objects from one load. It never changes, thus many goroutines
+// can read it.
 type View struct {
 	client    Client
 	authority string
@@ -345,8 +351,9 @@ type View struct {
 	refs      []ObjectRef
 	parts     map[int][]int
 	users     map[int][]Use
-	// message is what Rust sent. It goes back with every draft. A preview of a
-	// draft has none, so it cannot be changed.
+	// message is the view as the bridge sent it. Each draft sends it back,
+	// because the bridge keeps no state between calls. A preview has no
+	// message, thus it cannot have a draft.
 	message json.RawMessage
 }
 
@@ -357,19 +364,22 @@ type viewMessage struct {
 	Objects   []*record       `json:"objects"`
 }
 
-// LoadOptions says how much to load.
+// LoadOptions sets how much to load.
 type LoadOptions struct {
-	// Follow lists links to follow, such as "default-pool.members.node". Every
-	// object of each linked kind is read.
+	// Follow lists the links to follow, such as "default-pool.members.node".
+	// The load reads all objects of each kind that it follows.
 	Follow []string
-	// Whole says that the account, or a text file, covers every partition of the
-	// whole configuration. Only then can an object be ErrNotFound, or be deleted
-	// safely. A UCS archive always covers everything. A live device never proves
-	// that an object is unused, because not every kind is read.
+	// Whole says that the source covers all partitions of the full
+	// configuration. The source is the access of the account, or a text file.
+	// Only then can an object be ErrNotFound, or can a draft delete it safely.
+	//
+	// A UCS archive always covers everything. A live device never proves that
+	// an object is unused, because the load does not read all kinds.
 	Whole bool
 }
 
-// Load reads every object of a kind and the links to follow into one view.
+// Load reads all objects of a kind, and the kinds that the options follow, into
+// one view. The adaptor must use an archive or the native REST driver.
 func (adaptor Adaptor) Load(ctx context.Context, kind string, options LoadOptions) (*View, error) {
 	input := struct {
 		Driver    ReadDriver `json:"driver"`
@@ -379,7 +389,7 @@ func (adaptor Adaptor) Load(ctx context.Context, kind string, options LoadOption
 		Whole     bool       `json:"whole"`
 	}{adaptor.driver, adaptor.authority, kind, options.Follow, options.Whole}
 	var raw json.RawMessage
-	if err := adaptor.client.Invoke(ctx, "object_view", input, &raw); err != nil {
+	if err := adaptor.invoke(ctx, "object_view", input, &raw); err != nil {
 		return nil, err
 	}
 	var message viewMessage
@@ -397,7 +407,8 @@ func (adaptor Adaptor) Load(ctx context.Context, kind string, options LoadOption
 	return view, view.connect()
 }
 
-// connect works out every reverse link once, so that reading needs no lock.
+// connect makes the reverse links once, so that readers of the view do not take
+// a lock.
 func (view *View) connect() error {
 	view.index = make(map[ObjectRef]int, len(view.objects))
 	view.refs = make([]ObjectRef, len(view.objects))
@@ -448,13 +459,13 @@ func (view *View) open(at int) Object {
 	return GenericObject{position}
 }
 
-// Authority is the device or archive that was read.
+// Authority is the name of the device or archive.
 func (view *View) Authority() string { return view.authority }
 
-// Whole reports whether the whole configuration was read.
+// Whole reports if the view covers the full configuration.
 func (view *View) Whole() bool { return view.whole }
 
-// Objects lists every object, including parts such as pool members.
+// Objects lists all objects, with parts such as pool members.
 func (view *View) Objects() []Object {
 	found := make([]Object, 0, len(view.objects))
 	for at, each := range view.objects {
@@ -465,7 +476,7 @@ func (view *View) Objects() []Object {
 	return found
 }
 
-// Get finds an object, such as one from an earlier view.
+// Get finds an object by its identity, for example one from an older view.
 func (view *View) Get(ref ObjectRef) (Object, error) {
 	if at, ok := view.index[ref]; ok {
 		return view.open(at), nil

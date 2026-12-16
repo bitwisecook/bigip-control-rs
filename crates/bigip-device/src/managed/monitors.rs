@@ -1,6 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+use std::str::FromStr;
+
 use bigip_conf_tree::value::{MonitorExpression, MonitorMode, ObjectPath};
 use serde_json::{Value, json};
 
@@ -15,12 +17,12 @@ pub enum MonitorPolicy {
     },
 }
 
-impl MonitorPolicy {
-    /// Parse the qualified monitor expression used by tmsh configuration.
-    ///
-    /// # Errors
-    /// Rejects unrecognised expressions, unqualified names and invalid thresholds.
-    pub fn parse(expression: &str) -> Result<Self, MonitorPolicyError> {
+impl FromStr for MonitorPolicy {
+    type Err = MonitorPolicyError;
+
+    /// Parses a monitor expression from a tmsh configuration. Each monitor must
+    /// have a full path.
+    fn from_str(expression: &str) -> Result<Self, Self::Err> {
         let parsed = MonitorExpression::try_parse(expression).ok_or(MonitorPolicyError)?;
         let monitors = parsed
             .monitors
@@ -41,11 +43,14 @@ impl MonitorPolicy {
             }
         }
     }
+}
 
-    /// Render a validated policy as a canonical tmsh expression.
+impl MonitorPolicy {
+    /// Returns the policy as a canonical tmsh expression.
     ///
     /// # Errors
-    /// Returns an error for an empty explicit policy or invalid threshold.
+    /// Returns an error if the list of monitors is empty or the minimum is not
+    /// valid.
     pub fn tmsh_expression(&self) -> Result<String, MonitorPolicyError> {
         let (mode, minimum, paths) = match self {
             Self::Inherit => return Ok(MonitorMode::Default.as_str().into()),
@@ -67,7 +72,7 @@ impl MonitorPolicy {
         Ok(expression.to_string())
     }
 
-    /// Portable object projection shared by read drivers.
+    /// Returns the policy in the JSON form that all drivers use.
     #[must_use]
     pub fn projection(&self) -> Value {
         let paths =

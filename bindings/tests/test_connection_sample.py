@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Verify native addresses and exact two-leg counters through loopback REST."""
+"""A connection sample has correct addresses on the two legs and loses no digits of a 64-bit counter."""
 
 from ipaddress import ip_address
 import json

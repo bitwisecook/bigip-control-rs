@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-A configured or inferred pool reference and its source in the graph.
+A configured or inferred reference to a pool, with its source in the graph.
 
 ## Example
 
@@ -31,7 +31,7 @@ for link in graph.pool_links(vs):
 target: Pool | None
 ```
 
-Resolved pool, or `None` when the referenced pool cannot be resolved.
+Resolved pool, or `None` if the snapshot does not contain the pool.
 
 Types [`Pool`](pool.md).
 
@@ -41,7 +41,7 @@ Types [`Pool`](pool.md).
 parent: GraphObject
 ```
 
-Object carrying the source property.
+Object that has the source property.
 
 Types [`GraphObject`](graph-object.md).
 
@@ -51,7 +51,7 @@ Types [`GraphObject`](graph-object.md).
 parent_prop: str
 ```
 
-Name of the property that contributed the link.
+Name of the property that holds the reference.
 
 ## reference
 
@@ -59,4 +59,4 @@ Name of the property that contributed the link.
 reference: str
 ```
 
-Reference spelling recorded by the graph.
+Text of the reference.

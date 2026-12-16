@@ -7,48 +7,48 @@
 
 namespace bigip {
 
-/** Optional counts and CPU cycles for one event and priority. */
+/** Counters of one event and priority. An empty counter is one that the device did not report. */
 struct EventTiming {
     std::string event; /**< Event name. */
     std::optional<std::uint64_t> priority; /**< Handler priority. */
-    std::optional<std::uint64_t> executions; /**< Total invocations. */
-    std::optional<std::uint64_t> failures; /**< Failure count. */
-    std::optional<std::uint64_t> aborts; /**< Abort count. */
-    std::optional<std::uint64_t> min_cycles; /**< Reported minimum CPU cycles. */
-    std::optional<std::uint64_t> avg_cycles; /**< Reported average CPU cycles. */
-    std::optional<std::uint64_t> max_cycles; /**< Reported maximum CPU cycles. */
+    std::optional<std::uint64_t> executions; /**< All runs. */
+    std::optional<std::uint64_t> failures; /**< Failed runs. */
+    std::optional<std::uint64_t> aborts; /**< Aborted runs. */
+    std::optional<std::uint64_t> min_cycles; /**< Minimum CPU cycles per run. */
+    std::optional<std::uint64_t> avg_cycles; /**< Average CPU cycles per run. */
+    std::optional<std::uint64_t> max_cycles; /**< Maximum CPU cycles per run. */
 };
 
-/** Owning counters from a rule stats response. */
+/** Timing counters of one iRule. */
 struct RuleTiming {
-    std::string path; /**< Qualified rule path. */
-    std::optional<std::uint64_t> generation; /**< Optional configuration generation. */
-    std::vector<EventTiming> events; /**< Event and priority rows. */
-    std::optional<std::string> warning = std::nullopt; /**< Appliance warning when reported. */
+    std::string path; /**< Full path of the iRule. */
+    std::optional<std::uint64_t> generation; /**< Configuration generation, if the device reported it. */
+    std::vector<EventTiming> events; /**< One entry for each event and priority. */
+    std::optional<std::string> warning = std::nullopt; /**< Warning from the device, if there is one. */
 };
 
-/** Verified local appliance and running software. */
+/** Identity of a device and its software. */
 struct DeviceIdentity {
-    std::string member; /**< Local appliance member. */
-    std::string version; /**< Running software version. */
-    std::string build; /**< Running software build. */
+    std::string member; /**< Identity of the device. A manifest uses the same text for the writer. */
+    std::string version; /**< Software version. */
+    std::string build; /**< Software build. */
 };
 
-/** Device information from a timing read. */
+/** Identity of the device of a timing sample. */
 using TimingDevice = DeviceIdentity;
 
-/** A connected timing result that owns both the counters and device identity. */
+/** Timing counters and the device that they came from. */
 struct TimingSample {
-    TimingDevice device; /**< Device verified around the stats read. */
-    RuleTiming timing; /**< Counters and optional warning. */
+    TimingDevice device; /**< Device that the counters came from. */
+    RuleTiming timing; /**< Counters of the iRule. */
 };
 
-/** A failed timing read with a classified cause. */
+/** Failed timing read. */
 class TimingReadError : public std::runtime_error {
 public:
-    /// Construct a failure with its appliance classification and message.
+    /// Makes an error from a BIGIP_TIMING_* status and a message.
     TimingReadError(bigip_timing_status code, const char *message) : std::runtime_error(message), code_(code) {}
-    /** Return the BIGIP_TIMING_* status. */
+    /** Returns the BIGIP_TIMING_* status. */
     bigip_timing_status code() const noexcept { return code_; }
 
 private:
@@ -84,9 +84,10 @@ inline RuleTiming own_rule_timing(const bigip_rule_timing *native) {
 }
 
 /**
- * Decode the original stats JSON without a connection.
- * @throws std::invalid_argument If the stats body or rule is invalid.
- * See @ref cpp_rule_timing_example for a complete program.
+ * Decodes a saved iControl REST stats reply of an iRule. Give it the original bytes, because a JSON
+ * parser can lose digits of a 64-bit count. It does not connect to a device.
+ * @throws std::invalid_argument If the rule or the document is not valid.
+ * See @ref cpp_rule_timing_example for a full program.
  */
 inline RuleTiming parse_rule_timing(std::string_view rule, std::string_view document) {
     const auto path = detail::managed_string(rule);
@@ -101,6 +102,7 @@ inline RuleTiming parse_rule_timing(std::string_view rule, std::string_view docu
 }
 
 inline TimingSample ReadSession::sample_rule_timing(std::string_view rule) const {
+    const detail::NativeCall call;
     const auto path = detail::managed_string(rule);
     char *message = nullptr;
     bigip_timing_status status = BIGIP_TIMING_DRIVER_ERROR;
@@ -108,7 +110,7 @@ inline TimingSample ReadSession::sample_rule_timing(std::string_view rule) const
         bigip_session_sample_rule_timing(session_.get(), path.c_str(), &status, &message),
         bigip_timing_sample_free);
     const std::unique_ptr<char, decltype(&bigip_parse_error_free)> error(message, bigip_parse_error_free);
-    if (!sample) throw TimingReadError(status, error ? error.get() : "Cannot sample BIG-IP rule timing");
+    if (!sample) call.fail(TimingReadError(status, error ? error.get() : "Cannot sample BIG-IP rule timing"));
     bigip_timing_device device{};
     if (!bigip_timing_sample_device(sample.get(), &device)) throw std::logic_error("Missing timing device identity");
     return {{detail::read_text(device.member), detail::read_text(device.version), detail::read_text(device.build)},

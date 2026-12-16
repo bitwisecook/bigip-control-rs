@@ -3,49 +3,65 @@
 [Stack manual](README.md) · [Archive API](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/archive/index.html) · [Python graph API](../../bindings/python/docs/graph.md)
 
 The registry describes object kinds, properties and reference roles.
-`bigip-conf-tree` owns the configuration parser, typed values and graph. Managed
-reads project the fields required by a caller. Query, report, editor and
-archive consumers can use the shared configuration model and references.
+`bigip-conf-tree` owns the configuration parser, the typed values and the
+graph. Managed reads give only the fields that a caller must have. Queries,
+reports, the editor and archive readers can use the same configuration model
+and references.
 
 ## Values and identities
 
 | Concept | Use |
 | --- | --- |
-| Qualified name | Preserve partition and folder segments. `/Common/App/vs` and `/Tenant/App/vs` name different objects. |
-| Endpoint | Address, optional route domain and optional port are separate. IPv4 can use colon ports, and IPv6 can use the native dot-port or a bracketed spelling. Preserve explicit zero, wildcard spelling and omitted fields. |
-| Reference | Keep the source object, source property and recorded spelling. A linked pool view may contain no resolved target. |
-| Identity | The managed `ObjectId` is authority, partition, kind and qualified path. It identifies plan operations. The registry design's generated rename-stable object identity is a separate concern from this API. |
-| Dialect | Object kind, field, reference type, value constraints and native mutation spelling must be interpreted for the target version and driver. Registry coverage and appliance write qualification answer different questions. |
+| Qualified name | Keep the partition and folder segments. `/Common/App/vs` and `/Tenant/App/vs` name different objects. |
+| Endpoint | The address, the optional route domain and the optional port are separate. IPv4 can use colon ports. IPv6 can use the native dot-port or a bracketed spelling. Keep an explicit zero, the wildcard spelling and omitted fields. |
+| Reference | Keep the source object, the source property and the recorded spelling. The view of a linked pool can contain no resolved target. |
+| Identity | The managed `ObjectId` is the authority, partition, kind and qualified path. It identifies plan operations. It is not a generated object identity that stays the same after a rename. |
+| Dialect | Interpret the object kind, field, reference type, value limits and native write spelling for the target version and driver. Registry coverage does not show that a write to a device is qualified. |
 
-The expanded [registry contract](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-registry-architecture.md#typed-values)
-describes kinds, versioning, relationship edges, source ranges and the graph
-identity design.
+The full
+[registry contract](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-registry-architecture.md#typed-values)
+describes kinds, versions, relationship edges, source ranges and the identity
+design of the graph.
 
 ## Archive formats and provenance
 
-SCF supplies configuration text. UCS supplies recognised configuration
-members and can require a passphrase. The QKView reader accepts supported
-gzip-tar layouts and projects configuration members, including partition
-configuration. The reader records the file digest and member names.
-Unsupported archive layouts, missing objects, duplicated identities and
-unavailable projections require a complete current projection before choosing a write.
-Archive coverage here is configuration. Logs, statistics and capture
+| Format | What the reader uses |
+| --- | --- |
+| SCF | Configuration text |
+| UCS | Recognised configuration members. A UCS can have a passphrase. |
+| QKView | Configuration members in supported gzip-tar layouts, which include the partition configuration |
+
+The reader records the file digest and the member names. An unsupported
+layout, a missing object, a duplicate identity or an unavailable projection
+makes the archive incomplete. In these cases, get a complete current
+projection before you select a write.
+
+A DNS pool or a wide IP can have the same name for two record types. An estate
+plan selects one of them with `record_type` in the desired state. A read that
+does not give the record type gives an unknown observation.
+
+Archive coverage here means configuration. Logs, statistics and capture
 durations have separate inputs.
 
 [Python example](../../bindings/python/docs/stack-examples.md#typed-model-graph-and-archives)
 
-Use `Graph.from_archive(path, format="ucs", authority="east")` to load a
-file-backed view with archive provenance. `VirtualServer.pool` raises
-`UnresolvedReferenceError` when the configured default cannot be resolved.
-Use `Graph.pool_link` to keep the unresolved relationship available for
-diagnosis. `Graph.pools` returns distinct resolved pools across supported
-relationships. [Pool links](../../bindings/python/docs/pool-link.md) · [Endpoint](../../bindings/python/docs/endpoint.md)
+Use `Graph.from_archive(path, format="ucs", authority="east")` to load a view
+from a file with its archive provenance. `VirtualServer.pool` raises
+`UnresolvedReferenceError` when the graph cannot resolve the configured
+default pool. Use `Graph.pool_link` to keep the unresolved relationship for
+diagnosis. `Graph.pools` returns the different resolved pools across the
+supported relationships. [Pool links](../../bindings/python/docs/pool-link.md)
+· [Endpoint](../../bindings/python/docs/endpoint.md)
 
-## Query, reporting and source fidelity
+## Queries, reports and source positions
 
-The CLI's query engine and report generator consume structured
-configuration and relationship data. The editor can use source-aware
-spans for object and reference navigation. The graph derived from an
-archive identifies what was captured. It does not certify a live appliance's
-state, synchronisation or certificate validity at a later time.
-[Query internals](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-engine-internals.md) · [Report renderer](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-renderer-contract.md)
+The query engine and report generator of the CLI use structured configuration
+and relationship data. The editor can use source spans to go to objects and
+references.
+
+The graph from an archive identifies the captured data. It does not prove the
+state, the synchronisation or the certificate validity of a live device at a
+later time.
+[Query internals](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-engine-internals.md)
+·
+[Report renderer](https://github.com/bitwisecook/f5q-rs/blob/main/docs/design/f5/f5-query-renderer-contract.md)

@@ -6,14 +6,15 @@ package io.github.bitwisecook.bigip;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
-/** HTTP response with owned, read-only status, headers and body bytes. */
+/** HTTP response of a device. It stays valid after the session closes. */
 public final class RestResponse {
     private final int status;
     private final List<Header> headers;
     private final byte[] body;
 
-    /** An individual HTTP header entry. */
+    /** One HTTP header. */
     public static final class Header {
         private final String name;
         private final byte[] value;
@@ -26,11 +27,36 @@ public final class RestResponse {
         /** {@return the header name} */
         public String name() { return name; }
 
-        /** {@return a copy of the exact header value bytes} */
+        /** {@return a copy of the original bytes of the value} */
         public byte[] value() { return value.clone(); }
 
-        /** {@return the header value decoded one byte per character} */
+        /** {@return the value as ISO 8859-1 text, with one character for each byte} */
         public String text() { return new String(value, StandardCharsets.ISO_8859_1); }
+    }
+
+    /**
+     * Makes the response that a {@link RestDriver} returns. The parts fit an
+     * {@code HttpResponse<byte[]>} of the JDK. This ignores a header whose name starts with a colon,
+     * because it is the status of HTTP/2.
+     * @param status HTTP status, from 100 to 999
+     * @param headers values of each header, as ISO 8859-1 text
+     * @param body original bytes of the body
+     * @return the response
+     * @throws IllegalArgumentException if a value has a character that is not in ISO 8859-1
+     */
+    public static RestResponse of(int status, Map<String, List<String>> headers, byte[] body) {
+        var entries = new ArrayList<byte[]>();
+        headers.forEach((name, values) -> {
+            if (name.startsWith(":")) return;
+            for (var value : values) {
+                if (!StandardCharsets.ISO_8859_1.newEncoder().canEncode(value)) {
+                    throw new IllegalArgumentException("The value of a header is not ISO 8859-1 text");
+                }
+                entries.add(NativeText.encode(name, "header"));
+                entries.add(value.getBytes(StandardCharsets.ISO_8859_1));
+            }
+        });
+        return new RestResponse(status, entries.toArray(byte[][]::new), body.clone());
     }
 
     RestResponse(int status, byte[][] headerEntries, byte[] body) {
@@ -43,12 +69,12 @@ public final class RestResponse {
         this.body = body;
     }
 
-    /** {@return the native HTTP status code} */
+    /** {@return the HTTP status, which can be an error status} */
     public int status() { return status; }
 
-    /** {@return an immutable list retaining repeated header entries} */
+    /** {@return the headers, where a name can occur more than once} */
     public List<Header> headers() { return headers; }
 
-    /** {@return a copy of the exact response body bytes} */
+    /** {@return a copy of the original bytes of the body} */
     public byte[] body() { return body.clone(); }
 }

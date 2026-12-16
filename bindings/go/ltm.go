@@ -17,7 +17,7 @@ const (
 	kindLtmVirtual    = "ltm virtual"
 )
 
-// kinds makes the type for each kind that has one.
+// kinds gives the constructor of each kind that has its own type.
 var kinds = map[string]func(object) Object{
 	kindLtmNode:       func(o object) Object { return LtmNode{o} },
 	kindLtmPool:       func(o object) Object { return LtmPool{o} },
@@ -37,31 +37,33 @@ func (view *View) LtmVirtual(name string) (LtmVirtual, error) {
 // LtmVirtuals lists every virtual server, by name.
 func (view *View) LtmVirtuals() []LtmVirtual { return list[LtmVirtual](view, kindLtmVirtual) }
 
-// Destination is where it listens.
+// Destination is the address and port on which the virtual server listens.
 func (vs LtmVirtual) Destination() Destination {
-	destination, _ := readDestination(vs.record().Values["destination"]) // See Err.
+	destination, _ := readDestination(vs.record().Values["destination"]) // Err reports it.
 	return destination
 }
 
 // Description is a note for people.
 func (vs LtmVirtual) Description() string { return value[string](vs.object, "description") }
 
-// Enabled reports whether it accepts traffic.
+// Enabled reports if the virtual server accepts traffic.
 func (vs LtmVirtual) Enabled() bool { return value[bool](vs.object, "enabled") }
 
-// IPProtocol is the protocol that it accepts, such as "tcp" or "any".
+// IPProtocol is the protocol that the virtual server accepts, such as "tcp" or
+// "any".
 func (vs LtmVirtual) IPProtocol() string { return value[string](vs.object, "ip-protocol") }
 
-// DefaultPool is the pool that gets traffic unless something selects another.
+// DefaultPool is the pool that gets the traffic unless something selects
+// another one.
 func (vs LtmVirtual) DefaultPool() (LtmPool, error) {
 	return linked[LtmPool](vs.object, "default-pool")
 }
 
-// Rules are its iRules, in order.
+// Rules are the attached iRules, in order.
 func (vs LtmVirtual) Rules() ([]LtmRule, error) { return allLinked[LtmRule](vs.object, "rules") }
 
-// Err reports every field that is set to something its type does not cover. The
-// methods above give zero for such a field.
+// Err reports each field with a value that its type cannot hold. The methods
+// above return zero for such a field.
 func (vs LtmVirtual) Err() error {
 	var destination error
 	if stored, ok := vs.record().Values["destination"]; ok {
@@ -71,7 +73,7 @@ func (vs LtmVirtual) Err() error {
 		check[bool](vs.object, "enabled"), check[string](vs.object, "ip-protocol"))
 }
 
-// LtmPool is servers that share traffic.
+// LtmPool is a group of servers that share traffic.
 type LtmPool struct{ object }
 
 // LtmPool finds a pool by its full name.
@@ -85,12 +87,12 @@ func (view *View) LtmPools() []LtmPool { return list[LtmPool](view, kindLtmPool)
 // Description is a note for people.
 func (pool LtmPool) Description() string { return value[string](pool.object, "description") }
 
-// LoadBalancingMode is how it chooses a member.
+// LoadBalancingMode is how the pool selects a member.
 func (pool LtmPool) LoadBalancingMode() string {
 	return value[string](pool.object, "load-balancing-mode")
 }
 
-// Members lists its members, by name.
+// Members lists the members, by name.
 func (pool LtmPool) Members() []LtmPoolMember {
 	var found []LtmPoolMember
 	if view, ok := pool.holder.(*View); ok {
@@ -114,14 +116,15 @@ func (pool LtmPool) Member(name string) (LtmPoolMember, error) {
 	return find[LtmPoolMember](view, ref)
 }
 
-// Monitors are the monitors that check its members.
+// Monitors are the monitors of the pool. If one link has no object, it returns
+// an error.
 func (pool LtmPool) Monitors() ([]Object, error) { return allLinked[Object](pool.object, "monitor") }
 
-// MonitorLinks are the links to its monitors as they are configured. Unlike
+// MonitorLinks are the links to the monitors as they are configured. Unlike
 // Monitors, it never fails.
 func (pool LtmPool) MonitorLinks() []LinkState { return pool.states("monitor") }
 
-// Err reports every field that is set to something its type does not cover.
+// Err reports each field with a value that its type cannot hold.
 func (pool LtmPool) Err() error {
 	return errors.Join(check[string](pool.object, "description"),
 		check[string](pool.object, "load-balancing-mode"))
@@ -130,35 +133,36 @@ func (pool LtmPool) Err() error {
 // LtmPoolMember is a node and port in a pool.
 type LtmPoolMember struct{ object }
 
-// Destination is where it receives traffic: its address, and the port in its name.
+// Destination is where the member receives traffic. The address comes from the
+// member and the port comes from its name.
 func (member LtmPoolMember) Destination() Destination {
-	destination, _ := readDestination(member.record().Destination) // See Err.
+	destination, _ := readDestination(member.record().Destination) // Err reports it.
 	return destination
 }
 
-// Node is the node that the member is named after.
+// Node is the node that gives the member its name.
 func (member LtmPoolMember) Node() (LtmNode, error) { return linked[LtmNode](member.object, "node") }
 
 // Description is a note for people.
 func (member LtmPoolMember) Description() string { return value[string](member.object, "description") }
 
-// Ratio is its share of traffic, compared with the other members.
+// Ratio is the share of traffic of the member, relative to the other members.
 func (member LtmPoolMember) Ratio() int64 { return value[int64](member.object, "ratio") }
 
-// PriorityGroup is its group. Higher groups get traffic first.
+// PriorityGroup is the group of the member. Higher groups get traffic first.
 func (member LtmPoolMember) PriorityGroup() int64 {
 	return value[int64](member.object, "priority-group")
 }
 
-// Err reports every field that is set to something its type does not cover. A
-// member with a hostname has no Destination.
+// Err reports each field with a value that its type cannot hold. A member with
+// a hostname has no Destination.
 func (member LtmPoolMember) Err() error {
 	_, destination := readDestination(member.record().Destination)
 	return errors.Join(destination, check[string](member.object, "description"),
 		check[int64](member.object, "ratio"), check[int64](member.object, "priority-group"))
 }
 
-// LtmNode is a server that pool members are named after.
+// LtmNode is a server that gives its name to pool members.
 type LtmNode struct{ object }
 
 // LtmNode finds a node by its full name.
@@ -169,23 +173,25 @@ func (view *View) LtmNode(name string) (LtmNode, error) {
 // LtmNodes lists every node, by name.
 func (view *View) LtmNodes() []LtmNode { return list[LtmNode](view, kindLtmNode) }
 
-// Address is its address. It can be set only when the node is created.
+// Address is the address of the node. BIG-IP accepts it only when it creates
+// the node.
 func (node LtmNode) Address() Address {
-	address, _ := readAddress(node.record().Values["address"]) // See Err.
+	address, _ := readAddress(node.record().Values["address"]) // Err reports it.
 	return address
 }
 
 // Description is a note for people.
 func (node LtmNode) Description() string { return value[string](node.object, "description") }
 
-// Err reports every field that is set to something its type does not cover. A
-// node with a hostname has no Address.
+// Err reports each field with a value that its type cannot hold. A node with a
+// hostname has no Address.
 func (node LtmNode) Err() error {
 	_, address := readAddress(node.record().Values["address"])
 	return errors.Join(address, check[string](node.object, "description"))
 }
 
-// LtmRule is an iRule. Names in its code appear in UsedBy of other objects.
+// LtmRule is an iRule. If its code contains the name of an object, the UsedBy
+// method of that object reports the iRule.
 type LtmRule struct{ object }
 
 // LtmRule finds an iRule by its full name.
@@ -196,14 +202,14 @@ func (view *View) LtmRule(name string) (LtmRule, error) {
 // LtmRules lists every iRule, by name.
 func (view *View) LtmRules() []LtmRule { return list[LtmRule](view, kindLtmRule) }
 
-// LtmVirtualEdit changes one virtual server in a draft. Each method returns it
-// again, so calls can be joined. Draft.Check reports the first mistake.
+// LtmVirtualEdit changes one virtual server in a draft. Each method returns the
+// edit, so calls can be joined. Draft.Check reports the first mistake.
 type LtmVirtualEdit struct{ edit }
 
 // Edit opens the virtual server in a draft.
 func (vs LtmVirtual) Edit(draft *Draft) LtmVirtualEdit { return LtmVirtualEdit{edit{draft, vs.object}} }
 
-// SetDestination sets where it listens.
+// SetDestination sets the address and port on which the virtual server listens.
 func (e LtmVirtualEdit) SetDestination(destination Destination) LtmVirtualEdit {
 	port := destination.Port()
 	e.set("destination", newEndpointMessage(destination.Address(), &port))
@@ -222,25 +228,27 @@ func (e LtmVirtualEdit) ClearDescription() LtmVirtualEdit {
 	return e
 }
 
-// SetEnabled sets whether it accepts traffic.
+// SetEnabled tells the virtual server to accept or refuse traffic.
 func (e LtmVirtualEdit) SetEnabled(enabled bool) LtmVirtualEdit {
 	e.set("enabled", enabled)
 	return e
 }
 
-// SetDefaultPool sets the pool that gets traffic unless something selects another.
+// SetDefaultPool sets the pool that gets the traffic unless something selects
+// another one.
 func (e LtmVirtualEdit) SetDefaultPool(pool LtmPool) LtmVirtualEdit {
 	e.link("default-pool", pool)
 	return e
 }
 
-// ClearDefaultPool leaves it without a default pool.
+// ClearDefaultPool removes the default pool.
 func (e LtmVirtualEdit) ClearDefaultPool() LtmVirtualEdit {
 	e.clear("default-pool")
 	return e
 }
 
-// SetRules sets its iRules, in order. With none, it clears them.
+// SetRules attaches iRules, in order. With no arguments, it removes all of
+// them.
 func (e LtmVirtualEdit) SetRules(rules ...LtmRule) LtmVirtualEdit {
 	if len(rules) == 0 {
 		e.clear("rules")
@@ -267,8 +275,8 @@ func (draft *Draft) AddLtmPool(name string) LtmPoolEdit {
 	return LtmPoolEdit{edit{draft, added}}
 }
 
-// Pool is the pool itself, to link to in the same draft. For a pool that the
-// draft added, it has only a name. Draft.Preview shows the rest.
+// Pool is the pool itself, for links in the same draft. A pool that the draft
+// added has only a name. Use Draft.Preview to see its other fields.
 func (e LtmPoolEdit) Pool() LtmPool { return LtmPool{e.of} }
 
 // SetDescription sets the note for people.
@@ -283,14 +291,14 @@ func (e LtmPoolEdit) ClearDescription() LtmPoolEdit {
 	return e
 }
 
-// SetLoadBalancingMode sets how it chooses a member.
+// SetLoadBalancingMode sets how the pool selects a member.
 func (e LtmPoolEdit) SetLoadBalancingMode(mode string) LtmPoolEdit {
 	e.set("load-balancing-mode", mode)
 	return e
 }
 
-// AddMember adds a node and port. It opens the new member, so add several
-// members with several calls. Remove a member with Draft.Delete.
+// AddMember adds a node and port, and opens the new member. Use one call for
+// each member. To remove a member, use Draft.Delete.
 func (e LtmPoolEdit) AddMember(node LtmNode, port uint16) LtmPoolMemberEdit {
 	owner, okOwner := e.draft.own(e.Pool())
 	source, okSource := e.draft.own(node)
@@ -324,13 +332,15 @@ func (e LtmPoolMemberEdit) ClearDescription() LtmPoolMemberEdit {
 	return e
 }
 
-// SetRatio sets its share of traffic, compared with the other members.
+// SetRatio sets the share of traffic of the member, relative to the other
+// members.
 func (e LtmPoolMemberEdit) SetRatio(ratio int64) LtmPoolMemberEdit {
 	e.set("ratio", ratio)
 	return e
 }
 
-// SetPriorityGroup sets its group. Higher groups get traffic first.
+// SetPriorityGroup sets the group of the member. Higher groups get traffic
+// first.
 func (e LtmPoolMemberEdit) SetPriorityGroup(group int64) LtmPoolMemberEdit {
 	e.set("priority-group", group)
 	return e
@@ -342,7 +352,7 @@ type LtmNodeEdit struct{ edit }
 // Edit opens the node in a draft.
 func (node LtmNode) Edit(draft *Draft) LtmNodeEdit { return LtmNodeEdit{edit{draft, node.object}} }
 
-// AddLtmNode adds a node. Its address cannot be changed later.
+// AddLtmNode adds a node. You cannot change its address after this call.
 func (draft *Draft) AddLtmNode(name string, address Address) LtmNodeEdit {
 	message := newEndpointMessage(address, nil)
 	stored, err := json.Marshal(message)
@@ -361,7 +371,7 @@ func (draft *Draft) AddLtmNode(name string, address Address) LtmNodeEdit {
 	return e
 }
 
-// Node is the node itself, to add members for in the same draft.
+// Node is the node itself, for pool members in the same draft.
 func (e LtmNodeEdit) Node() LtmNode { return LtmNode{e.of} }
 
 // SetDescription sets the note for people.

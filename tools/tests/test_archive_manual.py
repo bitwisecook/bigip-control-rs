@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Check that each archive projection has a native, runnable reference page."""
+"""Each archive projection must have a reference page with an example that runs."""
 
 from pathlib import Path
 from runpy import run_path

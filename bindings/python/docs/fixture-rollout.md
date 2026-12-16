@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-Runs an offline application release against an in-memory estate. Each call exercises the same checked Rust transition used by the planner fixtures.
+Runs an application release against an estate in memory. It opens no connection. Each call uses the checked transitions of the Rust rollout.
 
 ## Example
 
@@ -25,7 +25,7 @@ rollout.rollback()
 def from_json(manifest: str) -> FixtureRollout
 ```
 
-Validate a release manifest and start the fixture estate at all-blue. Raises `ValueError` for an invalid release.
+Validate a release manifest and start the fixture with all traffic on blue. Raises `ValueError` if the release is not valid.
 
 ## stage_count
 
@@ -41,7 +41,7 @@ Number of stages in the release plan.
 current_stage: int
 ```
 
-Number of the stage the fixture is processing.
+Number of the stage that the fixture processes. The first stage is 1.
 
 ## apply
 
@@ -49,7 +49,7 @@ Number of the stage the fixture is processing.
 def apply(self, *, reject_site: str | None=None, fail_verification_site: str | None=None) -> RolloutOutcome
 ```
 
-Advance one stage. Use `reject_site` to simulate a refused change or `fail_verification_site` to simulate failed readback. An unknown site raises `KeyError`.
+Advance one stage. `reject_site` simulates a change that the site refuses. `fail_verification_site` simulates a write that succeeds and a verification that fails. Raises `KeyError` for an unknown site.
 
 Types [`RolloutOutcome`](rollout-outcome.md).
 
@@ -59,7 +59,7 @@ Types [`RolloutOutcome`](rollout-outcome.md).
 def rollback(self) -> RolloutOutcome
 ```
 
-Compensate the current stage. Inspect the outcome for any pending objects.
+Restore the allocation from the start of the current stage. The outcome lists the objects that are pending.
 
 Types [`RolloutOutcome`](rollout-outcome.md).
 
@@ -69,7 +69,7 @@ Types [`RolloutOutcome`](rollout-outcome.md).
 def weights(self, site: str) -> TrafficWeights
 ```
 
-Read the site’s current blue and green allocation. An unknown site raises `KeyError`.
+Return the blue and green allocation of the site. Raises `KeyError` for an unknown site.
 
 Types [`TrafficWeights`](traffic-weights.md).
 
@@ -79,6 +79,6 @@ Types [`TrafficWeights`](traffic-weights.md).
 writes: list[WriteReceipt]
 ```
 
-Recorded forward and compensating write attempts, in execution order.
+Attempted writes, in order. The list includes the writes that restore an earlier allocation.
 
 Types [`WriteReceipt`](write-receipt.md).

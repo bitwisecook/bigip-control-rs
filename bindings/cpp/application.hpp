@@ -7,50 +7,50 @@
 
 namespace bigip {
 
-/** An estate reference independent of a device connection. */
+/** Identity of an object in an estate. */
 struct PlanObject {
-    std::string authority; /**< Configuration authority. */
-    std::string partition; /**< Partition reported by the authority. */
-    ObjectKind kind; /**< Managed object kind. */
-    std::string name; /**< Original object name, qualified when available. */
+    std::string authority; /**< Authority that owns the object. */
+    std::string partition; /**< Partition that the authority recorded. */
+    ObjectKind kind; /**< Object kind. */
+    std::string name; /**< Name that the authority recorded. It is usually a full path. */
 };
 
-/** An object and its traffic weight within an allocation. */
+/** Target and its share of traffic. */
 struct WeightedTarget {
-    PlanObject object; /**< Object identity. */
-    std::uint16_t basis_points; /**< Traffic share. 10,000 is 100 percent. */
+    PlanObject object; /**< Traffic target. */
+    std::uint16_t basis_points; /**< Share of traffic. 10,000 is all the traffic. */
 };
 
-/** The traffic allocations on each side of a planned stage. */
+/** Change of traffic at one site. */
 struct TrafficAllocation {
-    std::string site; /**< Site identifier. */
-    PlanObject ingress; /**< Listener whose allocation changes. */
-    std::vector<WeightedTarget> before; /**< Weights before the stage. */
-    std::vector<WeightedTarget> after; /**< Weights proposed by this stage. */
+    std::string site; /**< Site name. */
+    PlanObject ingress; /**< Listener whose traffic changes. */
+    std::vector<WeightedTarget> before; /**< Targets before the stage. */
+    std::vector<WeightedTarget> after; /**< Targets after the stage. */
 };
 
-/** A planned change with its prerequisite objects. */
+/** One step of a stage. */
 struct EstateStep {
-    PlanObject object; /**< Object identity. */
-    bool activation; /**< True when the change activates traffic. */
+    PlanObject object; /**< Object to change. */
+    bool activation; /**< True if the step sends traffic to the object. */
     std::vector<PlanObject> prerequisites; /**< Objects that must be ready first. */
 };
 
-/** A release phase with dependency-ordered estate steps and changed scopes. */
+/** One stage of a release plan. */
 struct ReleaseStage {
-    std::size_t number; /**< One-based stage number. */
-    bool promotion; /**< True when the stage completes promotion. */
-    std::string estate_revision; /**< Estate revision for this stage. */
-    std::vector<TrafficAllocation> allocations; /**< Changed scopes in site order. */
-    std::vector<EstateStep> steps; /**< Changes in dependency order. */
+    std::size_t number; /**< Number of the stage. The first is 1. */
+    bool promotion; /**< True if the stage completes the change to green. */
+    std::string estate_revision; /**< Revision of the estate after the stage. */
+    std::vector<TrafficAllocation> allocations; /**< Traffic changes, in site order. */
+    std::vector<EstateStep> steps; /**< Steps, in dependency order. */
 };
 
-/** Ordered stages of an offline release. Owns its strings and collections. */
+/** Plan of a release. */
 struct ReleasePlan {
     std::string application; /**< Application name. */
-    std::string blue_revision; /**< Original revision. */
-    std::string green_revision; /**< Candidate revision. */
-    std::vector<ReleaseStage> stages; /**< Stages in execution order. */
+    std::string blue_revision; /**< Revision that serves traffic before the release. */
+    std::string green_revision; /**< Revision that serves traffic after the release. */
+    std::vector<ReleaseStage> stages; /**< Stages, in the order to run them. */
 };
 
 namespace detail {
@@ -112,8 +112,10 @@ inline ReleaseStage release_stage(const bigip_release_plan *plan, std::size_t in
 
 /**
  * @anchor plan_release_cpp
- * Plan an offline canary or blue/green release from UTF-8. Invalid releases raise std::runtime_error.
- * See @ref cpp_rollout_example for a complete program.
+ * Plans a canary or blue/green release from a release document in JSON. It does not connect to a
+ * device.
+ * @throws std::runtime_error If the release is not valid.
+ * See @ref cpp_rollout_example for a full program.
  */
 inline ReleasePlan plan_release(std::string_view document) {
     const auto *bytes = reinterpret_cast<const std::uint8_t *>(document.data());

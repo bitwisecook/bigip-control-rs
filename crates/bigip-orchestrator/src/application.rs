@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Offline blue/green and canary release planning over estate allocations.
+//! Offline plans for blue/green and canary releases.
 
 mod rollout;
 
@@ -11,10 +11,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
-use crate::estate::{Allocation, Manifest, Plan, PlanError, WeightedTarget};
+use crate::estate::{
+    Allocation, Manifest, Plan, PlanError, WeightedTarget, allocation::BASIS_POINTS,
+};
 use bigip_model::lifecycle::ObjectId;
-
-const TOTAL: u16 = 10_000;
 
 #[derive(Clone, Debug, Deserialize)]
 pub struct Ingress {
@@ -49,6 +49,7 @@ pub struct Stage {
 }
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     #[error("invalid application release: {0}")]
     Invalid(&'static str),
@@ -57,11 +58,12 @@ pub enum Error {
 }
 
 impl Release {
-    /// Build every planned stage. Each estate journal holds the actual
-    /// before-images required to roll back that stage.
+    /// Returns all stages of the release. The estate journal of a stage holds
+    /// the observations that its rollback restores.
     ///
     /// # Errors
-    /// Rejects invalid scope, topology, revisions or rollout progression.
+    /// Returns an error if a scope, the topology, a revision or the order of
+    /// the stages is not valid.
     pub fn plan(self) -> Result<Vec<Stage>, Error> {
         if self.blue_revision.trim().is_empty()
             || self.green_revision.trim().is_empty()
@@ -92,7 +94,12 @@ impl Release {
         let topology = Plan::build(self.topology.clone())?;
         let mut current: BTreeMap<_, _> = self.ingress.keys().map(|key| (key.clone(), 0)).collect();
         let stages = match self.rollout {
-            Strategy::BlueGreen => vec![current.keys().map(|key| (key.clone(), TOTAL)).collect()],
+            Strategy::BlueGreen => vec![
+                current
+                    .keys()
+                    .map(|key| (key.clone(), BASIS_POINTS))
+                    .collect(),
+            ],
             Strategy::Canary { stages } if stages.len() >= 2 => stages,
             Strategy::Canary { .. } => {
                 return Err(Error::Invalid(
@@ -109,7 +116,7 @@ impl Release {
                 let Some(before) = current.get_mut(&scope) else {
                     return Err(Error::Invalid("stage names an unknown ingress scope"));
                 };
-                if next <= *before || next > TOTAL {
+                if next <= *before || next > BASIS_POINTS {
                     return Err(Error::Invalid(
                         "green weights must increase within 10000 basis points",
                     ));
@@ -125,7 +132,7 @@ impl Release {
                 );
                 *before = next;
             }
-            let promotion = current.values().all(|&weight| weight == TOTAL);
+            let promotion = current.values().all(|&weight| weight == BASIS_POINTS);
             if allocations.is_empty() || promotion != (number == stage_count) {
                 return Err(Error::Invalid(
                     "every stage must change allocation and only the final stage may promote",
@@ -153,7 +160,7 @@ impl Ingress {
         vec![
             WeightedTarget {
                 target: self.blue.clone(),
-                basis_points: TOTAL - green,
+                basis_points: BASIS_POINTS - green,
             },
             WeightedTarget {
                 target: self.green.clone(),

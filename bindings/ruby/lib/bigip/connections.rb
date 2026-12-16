@@ -3,7 +3,7 @@
 require "ipaddr"
 
 module BigIP
-  # An IPAddr and optional BIG-IP route domain and port.
+  # An IPAddr with an optional route domain and port.
   class ConnectionEndpoint
     attr_reader :ip, :route_domain, :port
 
@@ -15,7 +15,7 @@ module BigIP
     end
   end
 
-  # Traffic counters relative to the appliance on this leg.
+  # Traffic counters of one leg. The direction is relative to the appliance.
   class LegCounters
     attr_reader :bytes_received, :bytes_sent, :packets_received, :packets_sent
 
@@ -27,7 +27,7 @@ module BigIP
     end
   end
 
-  # A client-side connection and its optional origin-side endpoints.
+  # One connection. The appliance and origin endpoints are on the origin side and can be nil.
   class Connection
     attr_reader :client, :listener, :appliance, :origin, :client_leg, :origin_leg
     attr_reader :ip_protocol, :idle_seconds, :slot, :tmm
@@ -47,7 +47,7 @@ module BigIP
     end
   end
 
-  # Managed connection rows for a listener port, with any appliance warning.
+  # Connections to one listener port, with the warning from the appliance or nil.
   class ConnectionTable
     attr_reader :listener_port, :connections, :warning
 
@@ -59,7 +59,8 @@ module BigIP
     end
   end
 
-  # A connection table stamped with the appliance verified around the read.
+  # A connection table and the appliance that returned it. The driver compares the
+  # appliance identity before and after the read.
   class ConnectionSample
     attr_reader :device, :table
 

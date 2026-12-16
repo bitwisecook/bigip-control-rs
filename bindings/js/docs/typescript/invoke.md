@@ -2,7 +2,7 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Declarations](../../index.d.mts)
 
-The operation selects the request and result types.
+The operation name selects the types of the request and the result.
 
 ## monitor_policy
 

@@ -159,12 +159,13 @@ fn managed_archive_normalises_monitor_policy_and_irule_names() {
         ("/Common/http and /Common/icmp", "all_of"),
     ] {
         assert_eq!(
-            MonitorPolicy::parse(syntax).unwrap().projection()["mode"],
+            syntax.parse::<MonitorPolicy>().unwrap().projection()["mode"],
             mode
         );
     }
-    let quorum =
-        MonitorPolicy::parse("min 2 of { /Tenant/tcp /Tenant/App/http /Common/icmp }").unwrap();
+    let quorum = "min 2 of { /Tenant/tcp /Tenant/App/http /Common/icmp }"
+        .parse::<MonitorPolicy>()
+        .unwrap();
     assert_eq!(quorum.projection(), monitor);
     assert_eq!(
         quorum.tmsh_expression().unwrap(),
@@ -175,22 +176,20 @@ fn managed_archive_normalises_monitor_policy_and_irule_names() {
         "min 1 of { /Common/tcp } junk }",
         "tcp",
     ] {
-        assert!(MonitorPolicy::parse(syntax).is_err());
+        assert!(syntax.parse::<MonitorPolicy>().is_err());
     }
 }
 
 #[test]
 fn typed_ltm_preserves_unavailable_archive_fields() {
-    use bigip_device::managed::{
-        ArchiveFormat, ObjectPath, ReadConnection, ReadSession, ltm::LtmRead,
-    };
+    use bigip_device::managed::{ArchiveFile, ObjectPath, ReadSession, ltm::LtmRead};
 
     let source = include_str!("../../../../fixtures/archive-objects.scf");
     let file = std::env::temp_dir().join(format!("typed-ltm-{}.qkview", std::process::id()));
     fs::write(&file, tar_gzip(&[("config/bigip.conf", source)])).unwrap();
-    let session = ReadSession::open(ReadConnection::Archive {
+    let session = ReadSession::open(ArchiveFile {
         path: file.clone(),
-        format: ArchiveFormat::Qkview,
+        format: Format::Qkview,
         passphrase: None,
     });
     fs::remove_file(file).unwrap();
@@ -272,7 +271,7 @@ ltm pool /Tenant/App/duplicate {
 fn a_whole_archive_proves_what_is_missing() {
     use bigip_device::{
         load::{Load, load},
-        managed::{ArchiveFormat, ReadConnection},
+        managed::ArchiveFile,
     };
     use bigip_model::object::{Kind, ObjectRef, Reason};
 
@@ -296,15 +295,14 @@ fn a_whole_archive_proves_what_is_missing() {
         whole: false,
     };
     let open = |format| {
-        let path = file.clone();
-        let source = ReadConnection::Archive {
-            path,
+        let source = ArchiveFile {
+            path: file.clone(),
             format,
             passphrase: None,
         };
         load(source, &request).unwrap()
     };
-    let view = open(ArchiveFormat::Ucs);
+    let view = open(Format::Ucs);
     let get = |kind: &str, name: &str| view.get(&ObjectRef::new(kind, name)).unwrap();
     let server = get("ltm virtual", "/Tenant/web");
     assert_eq!(
@@ -315,15 +313,17 @@ fn a_whole_archive_proves_what_is_missing() {
         server.link("default-pool").unwrap_err().reason,
         Reason::NotFound
     );
-    // Only the script file, which is easy to leave out, names this pool.
+    // Only the script file names this pool, so this fails if the loader ignores
+    // that file.
     assert_eq!(get("ltm pool", "/Common/used").used_by().count(), 1);
     let mut draft = view.draft();
     draft.delete(get("ltm pool", "/Common/spare")).unwrap();
     assert_eq!(draft.check(), Ok(()));
     draft.delete(get("ltm pool", "/Common/used")).unwrap();
     assert!(draft.check().is_err());
-    // A support file can be cut short, so it proves nothing by itself.
-    let view = open(ArchiveFormat::Qkview);
+    // A QKView can be incomplete, so it does not prove that an object is
+    // missing.
+    let view = open(Format::Qkview);
     fs::remove_file(&file).unwrap();
     let server = view
         .get(&ObjectRef::new("ltm virtual", "/Tenant/web"))
@@ -332,4 +332,32 @@ fn a_whole_archive_proves_what_is_missing() {
         server.link("default-pool").unwrap_err().reason,
         Reason::NotLoaded
     );
+}
+
+#[test]
+fn a_dns_name_can_have_two_record_types() {
+    let source = "\
+gtm wideip a /Common/www.example.net {
+    pools {
+        /Common/ipv4 { }
+    }
+}
+gtm wideip aaaa /Common/www.example.net {
+    pools {
+        /Common/ipv6 { }
+    }
+}
+";
+    let driver = ArchiveDriver::from_bytes(source.as_bytes(), Format::Scf).unwrap();
+    let name = id(Kind::WideIp, "Common", "www.example.net");
+    for (record_type, pool) in [("A", "/Common/ipv4"), ("AAAA", "/Common/ipv6")] {
+        let fields = json!({"record_type": record_type, "pools": null});
+        assert!(
+            matches!(driver.observe(&name, &fields), Observation::Present { value, .. }
+                if value == json!({"record_type": record_type, "pools": [pool]}))
+        );
+    }
+    for fields in [json!({"pools": null}), json!({"record_type": "MX"})] {
+        assert_eq!(driver.observe(&name, &fields), Observation::Unknown);
+    }
 }

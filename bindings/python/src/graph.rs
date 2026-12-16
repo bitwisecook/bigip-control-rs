@@ -23,11 +23,13 @@ use pyo3::{
     types::PyString,
 };
 
-use bigip_archive::{PassphraseOptions, ucs::ConfigMember};
+use bigip_archive::ucs::ConfigMember;
 use bigip_control::{
-    archive::{ArchiveSnapshot, Format, Provenance},
+    archive::{ArchiveSnapshot, Provenance, without_prompt},
     managed::MonitorPolicy,
 };
+
+use crate::adaptor::value_error;
 
 create_exception!(bigip_control, UnresolvedReferenceError, PyLookupError);
 
@@ -133,8 +135,7 @@ impl Snapshot {
     }
 
     fn find(&self, kind: &str, path: &str) -> PyResult<usize> {
-        ObjectPath::parse_qualified(path)
-            .map_err(|error| PyValueError::new_err(error.to_string()))?;
+        ObjectPath::parse_qualified(path).map_err(value_error)?;
         self.by_path
             .get(&(kind.to_owned(), path.to_owned()))
             .copied()
@@ -156,36 +157,26 @@ pub(crate) struct Graph(Arc<Snapshot>);
 
 #[pymethods]
 impl Graph {
-    /// Build an immutable view of the supplied configuration text.
+    /// Return an immutable view of configuration text.
     #[staticmethod]
-    #[pyo3(signature = (source, *, authority = "offline".to_owned()))]
+    #[pyo3(signature = (source, *, authority = "default".to_owned()))]
     fn from_scf(source: &str, authority: String) -> PyResult<Self> {
         Snapshot::parse(source, authority).map(|snapshot| Self(Arc::new(snapshot)))
     }
 
-    /// Open a supported archive and project its configuration members.
+    /// Return an immutable view of a BIG-IP archive.
     #[staticmethod]
-    #[pyo3(signature = (path, *, format, authority = "offline".to_owned(), passphrase = None))]
+    #[pyo3(signature = (path, *, format, authority = "default".to_owned(), passphrase = None))]
     fn from_archive(
         path: &Bound<'_, PyAny>,
         format: &str,
         authority: String,
         passphrase: Option<String>,
     ) -> PyResult<Self> {
-        let format = match format {
-            "scf" => Format::Scf,
-            "ucs" => Format::Ucs,
-            "qkview" => Format::Qkview,
-            _ => return Err(PyValueError::new_err("expected scf, ucs or qkview")),
-        };
-        let options = PassphraseOptions {
-            explicit: passphrase,
-            allow_prompt: false,
-            ..Default::default()
-        };
+        let format = format.parse().map_err(value_error)?;
         let path: PathBuf = path.extract()?;
-        let archive = ArchiveSnapshot::open(&path, format, &options)
-            .map_err(|error| PyValueError::new_err(error.to_string()))?;
+        let archive = ArchiveSnapshot::open(&path, format, &without_prompt(passphrase))
+            .map_err(value_error)?;
         let mut snapshot = Snapshot::from_sources(archive.sources, authority)?;
         snapshot.provenance = Some(archive.provenance);
         Ok(Self(Arc::new(snapshot)))
@@ -219,13 +210,14 @@ impl Graph {
             .map(|index| Pool(self.object(index)))
     }
 
-    /// Inspect the configured default pool reference, including unresolved links.
+    /// Return the link to the default pool. The link can have no target.
     fn pool_link(&self, virtual_server: &VirtualServer) -> PyResult<Option<PoolLink>> {
         self.check_snapshot(virtual_server)?;
         Ok(virtual_server.default_pool_link())
     }
 
-    /// Follow visible pool links through the virtual and its rules or policies.
+    /// Return the pool links of the virtual server, and those of its iRules and
+    /// policies.
     fn pool_links(&self, virtual_server: &VirtualServer) -> PyResult<Vec<PoolLink>> {
         self.check_snapshot(virtual_server)?;
         let root = virtual_server.0.index;
@@ -251,7 +243,7 @@ impl Graph {
         Ok(links)
     }
 
-    /// Return distinct resolved pools, in first-link order.
+    /// Return each linked pool one time, in order of the first link.
     fn pools(&self, virtual_server: &VirtualServer) -> PyResult<Vec<Pool>> {
         let mut seen = HashSet::new();
         Ok(self
@@ -389,9 +381,8 @@ impl Pool {
         if object.monitor.is_empty() {
             return Ok(None);
         }
-        MonitorPolicy::parse(&object.monitor)
-            .map(|policy| Some(policy.into()))
-            .map_err(|error| PyValueError::new_err(error.to_string()))
+        let policy: MonitorPolicy = object.monitor.parse().map_err(value_error)?;
+        Ok(Some(policy.into()))
     }
 
     #[getter]
@@ -484,12 +475,11 @@ pub(crate) struct Endpoint(Destination);
 
 #[pymethods]
 impl Endpoint {
-    /// Parse a BIG-IP endpoint, including its optional route domain and port.
+    /// Return the endpoint for BIG-IP text. The route domain and the port are
+    /// optional.
     #[staticmethod]
     fn parse(value: &str) -> PyResult<Self> {
-        Destination::parse(value)
-            .map(Self)
-            .map_err(|error| PyValueError::new_err(error.to_string()))
+        Destination::parse(value).map(Self).map_err(value_error)
     }
 
     fn __str__(&self) -> String {
@@ -500,7 +490,8 @@ impl Endpoint {
         }
     }
 
-    /// Return the managed endpoint spelling, including an explicit route domain zero.
+    /// Return the text that BIG-IP uses. An explicit route domain zero stays in
+    /// the text.
     fn to_wire(&self) -> String {
         let mut address = self.0.address.clone();
         let scoped_domain = match &mut address {

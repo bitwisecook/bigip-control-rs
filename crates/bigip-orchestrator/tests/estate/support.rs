@@ -1,14 +1,17 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! One application on two sites, and a backend that can be told to fail.
-//! The journal's tests use this file too.
+//! One application on two sites, and a backend that fails on request. The tests
+//! of the journal package also use this file.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_model::lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult};
+use bigip_model::{
+    lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult},
+    secret::SecretToken,
+};
 use bigip_orchestrator::estate::{
-    Authority, AuthorityKind, Backend, Manifest, Object, PlanStep, Site,
+    Authority, AuthorityKind, Backend, BackendError, Manifest, Object, PlanStep, ServingPath,
 };
 use serde_json::json;
 
@@ -61,7 +64,7 @@ pub fn manifest() -> Manifest {
             &format!("/Common/{name}-member"),
             std::slice::from_ref(&listener.id),
         );
-        sites.push(Site {
+        sites.push(ServingPath {
             name: name.into(),
             listener: listener.id.clone(),
             dns_member: member.id.clone(),
@@ -114,10 +117,12 @@ pub struct Fixture {
     pub fail_at_barrier: Option<ObjectId>,
     pub verified: BTreeSet<ObjectId>,
     pub committed_fences: BTreeSet<String>,
+    /// The map from names to secrets that the user maintains in this agent.
+    pub secrets: BTreeSet<SecretToken>,
 }
 
 impl Backend for Fixture {
-    fn observe(&mut self, _: &Authority, object: &ObjectId) -> Result<Observation, String> {
+    fn observe(&mut self, _: &Authority, object: &ObjectId) -> Result<Observation, BackendError> {
         if self.unavailable.as_ref() == Some(object) {
             return Err("writer disconnected".into());
         }
@@ -128,11 +133,26 @@ impl Backend for Fixture {
             .unwrap_or_else(|| absent("0")))
     }
 
-    fn qualify(&mut self, _: &Authority, change: CheckedChange<'_>) -> Result<(), String> {
+    fn qualify(&mut self, _: &Authority, change: CheckedChange<'_>) -> Result<(), BackendError> {
         if self.denied.as_ref() == Some(change.object) {
             return Err("principal cannot perform the forward operation or its inverse".into());
         }
         Ok(())
+    }
+
+    fn check_secret(
+        &mut self,
+        _: &Authority,
+        change: CheckedChange<'_>,
+        field: &str,
+        token: &SecretToken,
+    ) -> Result<(), BackendError> {
+        assert_eq!((change.owner, field), ("checkout", "/password"));
+        if self.secrets.contains(token) {
+            Ok(())
+        } else {
+            Err(format!("the agent has no secret for {token}").into())
+        }
     }
 
     fn write(&mut self, authority: &Authority, change: CheckedChange<'_>) -> WriteResult {
@@ -189,7 +209,7 @@ impl Backend for Fixture {
         result
     }
 
-    fn verify(&mut self, _: &Authority, step: &PlanStep) -> Result<(), String> {
+    fn verify(&mut self, _: &Authority, step: &PlanStep) -> Result<(), BackendError> {
         let first = self.verified.insert(step.object.id.clone());
         if !first && self.fail_at_barrier.as_ref() == Some(&step.object.id) {
             Err("site lost health before publication".into())
@@ -203,11 +223,11 @@ impl Backend for Fixture {
         _: &Authority,
         _: &PlanStep,
         _: &Observation,
-    ) -> Result<(), String> {
+    ) -> Result<(), BackendError> {
         Ok(())
     }
 
-    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), String> {
+    fn drained(&mut self, _: &Authority, _: &PlanStep) -> Result<(), BackendError> {
         if self.fail_drain {
             Err("old answers are still cached".into())
         } else {

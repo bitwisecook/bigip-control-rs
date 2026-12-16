@@ -5,110 +5,123 @@
 [require bigip::binding 2.0]
 [description]
 Install the native package and Tcllib. Add the package directory to
-auto_path. Tcl 9.0 is the default, with Tcl 8.6 and 9.1 also supported. Create clients with [method new] and release them
-with [method destroy]. An adaptor borrows its driver. A client creates its
-own bridge unless you pass one to its constructor.
+auto_path. Tcl 9.0 is the default. The package also supports Tcl 8.6 and 9.1.
+[para]
+Create a client with [method new] and release it with [method destroy].
+An adaptor borrows its driver, so the caller must destroy the driver.
+A client creates its own bridge unless you pass one to its constructor.
 [section Drivers]
 [list_begin definitions]
-[call [cmd ::bigip::IControlRest] new [arg options]]
-Supply host, username and password. Optional fields include port,
-verify_tls and timeout_seconds.
-[call [cmd ::bigip::TMSH] new [arg options] [opt [arg transport]]]
-SSH is the default carrier. Use known_hosts with SSH. The REST carrier is
-represented by rest and requires the API utility route.
+[call [cmd ::bigip::IControlRest] new [arg options] [opt {-secrets resolver}]]
+Supply host, username and password. The optional fields include port,
+verify_tls and timeout_seconds. The timeout is in seconds. The resolver gets the
+values of secrets, as in [sectref {Use secrets}].
+[call [cmd ::bigip::TMSH] new [arg options] [opt [arg transport]] [opt {-secrets resolver}]]
+The default transport is ssh, which must have known_hosts. The other
+transport is rest. It uses the iControl REST utility route of the device, and cannot
+write a secret.
+[call [cmd ::bigip::RestDriver] new [arg command] [opt {-secrets resolver}]]
+Your command sends each request, as in [sectref {Write a driver}].
 [call [cmd ::bigip::SCF] new [arg path]]
 [call [cmd ::bigip::UCS] new [arg path] [opt [arg options]]]
 [call [cmd ::bigip::QKView] new [arg path]]
-Open a read-only archive driver. UCS options may include a passphrase.
+These drivers read a saved file. They cannot write. The UCS options can
+include a passphrase.
 [list_end]
 [section {Managed objects}]
 [list_begin definitions]
 [call [cmd ::bigip::Adaptor] new [arg driver] [opt {-bridge bridge}] [opt {-authority authority}]]
-Resolve a qualified path with [method virtual_server], [method pool],
-[method monitor], [method rule], [method dns_pool] or [method wide_ip].
-These methods return TclOO handles. Methods [method profile],
-[method dns_server_virtual], [method firewall_policy] and [method waf_policy]
-expose identities for planning and diagnostics. Pass an ObjectId to
-[method resolve] to recover its handle on the same authority.
+To get a TclOO handle from a qualified path, use [method virtual_server],
+[method pool], [method monitor], [method rule], [method dns_pool] or
+[method wide_ip]. [method profile], [method dns_server_virtual],
+[method firewall_policy] and [method waf_policy] give only identities for
+plans and diagnostics. To get the handle of an ObjectId on the same
+authority, pass the ObjectId to [method resolve].
 [def {Parse a monitor expression}]
-The adaptor's [method parse_monitor_policy] [arg expression] returns an
-owned MonitorPolicy. Read [method mode], [method minimum] and [method monitors]
-for the selection mode, quorum and qualified monitor paths.
+The adaptor method [method parse_monitor_policy] [arg expression] returns a
+MonitorPolicy that the adaptor owns. [method mode] gives the selection mode,
+[method minimum] gives the quorum, and [method monitors] gives the qualified
+monitor paths.
 [def {Identity and containment}]
 Each managed handle has [method id], [method name], [method path],
-[method partition] and [method folder]. A folder provides [method path],
+[method partition] and [method folder]. A folder has [method path],
 [method name], [method segments], [method partition] and [method parent].
-The root folder has an empty parent. A partition has [method name] and
+The parent of the root folder is empty. A partition has [method name] and
 [method path].
 [call [cmd ::bigip::ObjectPath] new [arg qualifiedPath]]
-An ObjectPath provides [method text] for the full path, [method name] for
-the leaf, and TclOO handles from [method folder] and [method partition].
+[method text] gives the full path and [method name] gives its last part.
+[method folder] and [method partition] return TclOO handles.
 [call [cmd ::bigip::ObjectId] [method from_path] [arg authority] [arg kind] [arg path]]
-Create an identity and derive its partition from the path.
-An ObjectId returns an owned ObjectPath from [method path] when its name
-is qualified in the recorded partition. An unqualified authority name
-has an empty path and remains available through [method name].
+Create an identity. The partition comes from the path.
+If the name is qualified in the recorded partition, [method path] returns
+an ObjectPath that the ObjectId owns. If the authority gives an unqualified
+name, [method path] is empty and [method name] still gives the name.
 [def {VirtualServer}]
-[method destination] returns an Endpoint. [method pool] returns a Pool,
-or an empty value for a confirmed unset pool. [method rules] returns a list
-of linked Rule handles. A Rule has [method source]. Use [method pool_link]
-for an ObjectLink that exposes [method parent], [method parent_prop] and
-[method target].
+[method destination] returns an Endpoint. [method pool] returns a Pool. If the
+device confirms that no pool is set, it returns an empty value.
+[method rules] returns a list of Rule handles in order. A Rule has
+[method source]. [method pool_link] returns an ObjectLink, which has
+[method parent], [method parent_prop] and [method target].
 [def {Pool and PoolMember}]
 [method members] returns a list of PoolMember objects. Each has
 [method name], [method parent], [method parent_prop] and [method endpoint].
-A member with an unresolved address
-still has its name. [method destinations] collects the available endpoints.
+If its address is unresolved, a member keeps its name and has an empty
+endpoint. [method destinations] returns only the available endpoints.
+[para]
 [method monitor_policy] returns a MonitorPolicy with [method mode],
-[method minimum] and [method monitors]. The pool's own [method monitors]
-method follows those references to Monitor handles. Monitor properties
-include [method interval], [method timeout] and [method type] where available.
+[method minimum] and [method monitors]. The [method monitors] method of the
+pool follows those references and returns Monitor handles. A Monitor has
+[method interval], [method timeout] and [method type] where the driver
+supplies them.
 [def {PoolReadback}]
-The pool's [method read_configuration] returns a [uri PoolReadback.html PoolReadback].
+The pool method [method read_configuration] returns a
+[uri PoolReadback.html PoolReadback].
 It has a [method revision], [method members] and [method monitor_policy].
-The pool owns the member handles. The readback owns its policy and can
-be destroyed after use. An unavailable observation raises
-BIGIP projection_unavailable.
+The pool owns the member handles. The readback owns its policy, and you can
+destroy the readback after use. An observation that is not available causes
+the error BIGIP projection_unavailable.
 [def {DNS objects}]
-A WideIp returns DnsPool handles from [method pools]. DnsPool exposes
-[method member_names]. Both expose [method record_type].
-A monitor exposes [method type], [method interval] and [method timeout].
-A pool's [method configured_endpoints] returns endpoint values from
-its configured member names.
+The [method pools] method of a WideIp returns DnsPool handles. A DnsPool has
+[method member_names]. The two classes have [method record_type].
+A monitor has [method type], [method interval] and [method timeout].
+The [method configured_endpoints] method of a pool returns endpoints from the
+member names in the configuration. Each name must be an address or a DNS name.
+If it is not, use [method members].
 [def {Observations and availability}]
-Use [method observe] [arg fields] on a handle or pass the handle to the
-adaptor's [method observe]. The result has [method writer] and
-[method observation]. Inspect the observation's [method state],
+Call [method observe] [arg fields] on a handle, or pass the handle to the
+[method observe] method of the adaptor. The result has [method writer] and
+[method observation]. An observation has [method state],
 [method revision], [method owner], [method value] and [method restorable].
-When the backend cannot establish a property, its accessor raises
+If the driver cannot establish a property, its method causes the error
 [const {BIGIP projection_unavailable STATE}]. Pool member records are
-available through SCF and through archive or tmsh reads that include them.
+available from iControl REST, and from archive or tmsh reads that include them.
 [list_end]
 [section {Endpoint values}]
 [list_begin definitions]
 [call [cmd ::bigip::Endpoint] new [arg text] [opt [arg bridge]]]
-An endpoint provides [method address], [method ip], [method family],
+An endpoint has [method address], [method ip], [method family],
 [method route_domain], [method port], [method port_spelling], [method text],
-[method folder] and [method partition]. A DNS endpoint has an address and
-an empty IP and address family. An omitted route domain or port is empty.
-An explicit zero remains zero. [method route_domain_object] returns a
-RouteDomain value with [method id] and [method text] when a scope is
-explicit. Objects returned by drivers can carry the
-appliance's normalised spelling.
+[method folder] and [method partition]. A DNS endpoint has an address, but
+its IP and address family are empty. An absent route domain or port is empty,
+and an explicit zero stays zero. If the route domain is explicit,
+[method route_domain_object] returns a RouteDomain with [method id] and
+[method text]. An endpoint from a driver can have the normalised spelling
+of the device.
 [call [cmd ::bigip::IPAddress] new [arg host] [opt [arg routeDomain]]]
-Methods [method address], [method family] and [method route_domain] expose
-the IP components. [method endpoint] [opt [arg port]] [opt [arg folder]]
-formats a BIG-IP IP endpoint. [method as_endpoint] takes the same arguments
+[method address], [method family] and [method route_domain] give the parts of
+the IP address. [method endpoint] [opt [arg port]] [opt [arg folder]]
+formats a BIG-IP endpoint. [method as_endpoint] has the same arguments
 and returns an Endpoint object.
 [call [cmd ::bigip::IPNetwork] new [arg cidr]]
-Methods [method cidr], [method family] and [method contains] [arg ip]
-expose the prefix, its address family and membership.
+[method cidr] gives the prefix and [method family] gives its address family.
+[method contains] [arg ip] shows if the address is in the network.
 [list_end]
 [section {REST inspection}]
-Create a [cmd ::bigip::RestCatalogue] with [method new] and pass a
-catalogue template, optional parameter list and query dictionary to
-[method request_target]. This encodes the request target without opening
-a connection. A bound RestRoute also exposes [method request_target].
+To encode a request target without a connection, create a
+[cmd ::bigip::RestCatalogue] with [method new]. Pass a catalogue template, an
+optional list of parameters and an optional query dictionary to
+[method request_target]. A RestRoute from an adaptor also has
+[method request_target].
 [example {
 package require bigip::binding 2.0
 
@@ -123,12 +136,12 @@ try {
     $catalogue destroy
 }
 }]
-Use the adaptor's [method route] [arg template] method to bind a catalogue
-entry. The route has [method get], [method head] and [method options].
-Each takes an optional list of path parameters and a dictionary of query
-arguments. Its RestResponse exposes [method status], [method headers],
-[method encoding] and [method body]. Use [method bytes] for the original
-response body as a Tcl byte array.
+The [method route] [arg template] method of the adaptor returns a route of
+the catalogue. The route has [method get], [method head] and [method options].
+Each method has an optional list of path parameters and an optional dictionary
+of query arguments. Each returns a RestResponse with [method status],
+[method headers], [method encoding] and [method body]. [method bytes] gives
+the original response body as a Tcl byte array.
 [example {
 package require bigip::binding 2.0
 
@@ -148,107 +161,232 @@ try {
 [section Estate]
 [list_begin definitions]
 [call [cmd ::bigip::Estate] new [opt [arg bridge]]]
-Use a [cmd ::bigip::Manifest] with [method preview],
-[method preview_with_drivers], [method check_deployment] and [method deploy].
-A manifest provides [method application], [method revision],
+Pass a [cmd ::bigip::Manifest] to [method preview],
+[method preview_with_drivers], [method check_deployment] or [method deploy].
+A manifest has [method application], [method revision],
 [method authorities], [method sites], [method publication] and
-[method objects]. Authorities and sites contain typed objects and
-publication is an ObjectId. DesiredObject exposes [method id],
+[method objects]. The authorities and sites are typed objects, and the
+publication is an ObjectId. A DesiredObject has [method id],
 [method desired], [method requires] and [method borrowed].
 [def {Preview and deployment results}]
-EstatePreview provides [method steps] and [method diagnostics].
-DeploymentCheck exposes [method ready] and [method blockers].
-DeploymentOutcome exposes [method mode], [method failure],
+An EstatePreview has [method steps] and [method diagnostics].
+A DeploymentCheck has [method ready] and [method blockers].
+A DeploymentOutcome has [method mode], [method failure],
 [method pending], [method writes] and [method observed].
 [call [cmd ::bigip::FixtureBackend] new [arg observed] [opt [arg options]]]
-Create an isolated target for deployment and compensation. Use
-[method rehearse] with a [cmd ::bigip::Rehearsal] to run a complete fixture.
-Connected targets support preflight and keep device writes disabled.
+Create an isolated target for deployment and compensation. To run a complete
+fixture, pass a [cmd ::bigip::Rehearsal] to [method rehearse].
+With connected drivers, the estate does a preflight, but it does not write
+to a device.
 [list_end]
 [section {Application and profiling}]
 [list_begin definitions]
 [call [cmd ::bigip::Application] new [opt [arg bridge]]]
-Use [method plan] with a [cmd ::bigip::Release]. Its [method topology]
-returns a Manifest. [method ingress] maps sites to Ingress objects
-and [method rollout] returns the strategy and stages.
-The plan returns a list from [method stages]. Each stage has
+Pass a [cmd ::bigip::Release] to [method plan]. The [method topology] of a
+release is a Manifest. [method ingress] maps each site to an Ingress object,
+and [method rollout] gives the strategy and stages.
+[para]
+The [method stages] method of the plan returns a list. Each stage has
 [method steps] and [method allocations]. Each allocation has
-[method ingress], [method before] and [method after], with [method target]
-and [method basis_points] on each weighted entry.
-Run [example {tclsh9.0 bindings/tcl/examples/rollout.tcl checkout.example.net 500}]
-after building the package with [cmd {make tcl}]. See the
+[method ingress], [method before] and [method after]. Each entry in
+[method before] and [method after] has [method target] and
+[method basis_points].
+Build the package with [cmd {make tcl}]. Then run
+[example {tclsh9.0 bindings/tcl/examples/rollout.tcl checkout.example.net 500}]
+See the
 [uri ../bindings/tcl/docs/reference/application/plan.html {two-site allocation diagram}].
 [comment {example rollout.tcl}]
 [call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
-Use [method replay] with a [cmd ::bigip::Capture] and [method disassemble]
-with a [cmd ::bigip::BytecodeRecord]. Replay exposes frame objects, opcode
-occurrences and stack counts. Disassembly exposes instruction objects,
-their optional source ranges, and the control flow blocks and edges.
-Use [method parse_timing] [arg rule] [arg document] with a qualified rule
-path and the original JSON body of a saved rule stats response. The
-[cmd ::bigip::RuleTiming] result contains [method events], each an
-[cmd ::bigip::EventTiming] with integer event counters. A missing value
-is the empty Tcl value and a reported zero stays zero.
+Pass a [cmd ::bigip::Capture] to [method replay]. The replay has frame
+objects, opcode occurrences and stack counts.
+Pass a [cmd ::bigip::BytecodeRecord] to [method disassemble]. The disassembly
+has instruction objects, their optional source ranges, and the blocks and
+edges of the control flow.
+[para]
+Pass a qualified iRule path and the original JSON body of a saved rule stats
+response to [method parse_timing] [arg rule] [arg document]. The
+[cmd ::bigip::RuleTiming] result has [method events]. Each event is an
+[cmd ::bigip::EventTiming] with integer counters. A counter that is not in the
+response is the empty Tcl value, and a reported zero stays zero.
 [def {Connected rule timing}]
-A managed [cmd ::bigip::Rule] connected through iControl REST has
-[method sample_timing]. The returned [cmd ::bigip::TimingSample] exposes
+If a managed [cmd ::bigip::Rule] uses an iControl REST driver, call its
+[method sample_timing] method. The [cmd ::bigip::TimingSample] result has
 [method device] and [method timing]. The device has [method member],
-[method version] and [method build]. Timing includes an appliance
-[method warning] when reported.
+[method version] and [method build]. The timing has the [method warning] of
+the device, if there is one.
 [list_end]
 [section {Read a pool's configured members}]
-Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the qualified
-pool path to the script. [method members] on a connected pool returns
-[uri PoolMember.html {member handles}] after the adaptor verifies the
-collection. An unresolved member returns the empty value from
-[method endpoint].
-Pass --with-monitor to read members and policy together. The REST adaptor
-rechecks the pool generation and policy after reading the member pages.
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the qualified
+pool path to the script. The adaptor makes sure that the collection is
+complete. Then [method members] returns [uri PoolMember.html {member handles}].
+The [method endpoint] of an unresolved member is the empty value.
+[para]
+To read members and policy together, pass --with-monitor. After it reads the
+member pages, the REST adaptor reads the pool generation and policy again. If
+one of them changed, the read fails.
 [comment {example pool_members.tcl}]
 [section {Read TCP monitor timing}]
-Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the qualified
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the qualified
 monitor path to the script. [method read_timing] returns a TclOO
-[uri MonitorTiming.html MonitorTiming] with [method interval] and
-[method timeout] in seconds, and [method revision].
+[uri MonitorTiming.html MonitorTiming]. Its [method interval] and
+[method timeout] are in seconds, and [method revision] identifies the
+observation.
 [comment {example monitor_timing.tcl}]
 [section {Read a virtual server's configuration}]
-Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the qualified
-virtual server path to the script. [method read_configuration] returns an
-owned TclOO [uri VirtualReadback.html VirtualReadback] with the [method revision]
-and the [method destination], optional [method pool] and ordered [method rules]
-handles from that observation. An incomplete projection raises an error.
-Append --tmsh to select the tmsh carrier over the HTTPS connection.
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the qualified
+virtual server path to the script. [method read_configuration] returns a
+TclOO [uri VirtualReadback.html VirtualReadback] that the virtual server owns.
+It has the [method revision], the [method destination], the optional
+[method pool] and the ordered [method rules] handles of one observation.
+If the driver cannot establish all the fields, the read causes an error.
+To read through tmsh over HTTPS, add --tmsh.
 [comment {example virtual_configuration.tcl}]
 [section {Sample a connection table}]
-Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD, then pass the listener
-port to the example. [method sample_connections] on a native REST adaptor
-returns an owned [uri ConnectionSample.html ConnectionSample]. Its [method device]
-is verified before and after the read. The [method table] has a [method query],
-a list of [uri Connection.html connections], and an optional [method warning].
+Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the listener
+port to the script. [method sample_connections] on an adaptor with an iControl
+REST driver returns a [uri ConnectionSample.html ConnectionSample] that the
+adaptor owns. The adaptor compares the [method device] before and after the
+read. The [method table] has a [method query], a list of
+[uri Connection.html connections] and an optional [method warning].
 [para]
-Each row has client and listener endpoints and optional origin-side endpoints.
-[method address_object] on a [uri ConnectionEndpoint.html ConnectionEndpoint]
-returns an IPAddress backed by Tcllib. Route domains and ports retain zero
-separately from an empty value. The [uri LegCounters.html LegCounters] for
-each leg use Tcl integers, including counts beyond signed 64-bit range.
+Each row has client and listener endpoints, and can have endpoints for the
+origin leg. [method address_object] on a
+[uri ConnectionEndpoint.html ConnectionEndpoint] returns an IPAddress, which
+must have Tcllib. A route domain or port of zero is different from an empty
+value. The [uri LegCounters.html LegCounters] for each leg are Tcl integers,
+which can be larger than a signed 64-bit integer.
 [para]
-A denied or unauthenticated read or a device change raises a BIGIP error.
+A denied read, an unauthenticated read or a device change causes a BIGIP error.
 [comment {example sample_connections.tcl}]
-[section {Ownership and compatibility}]
-A client owns the handles it returns. A record owns any children it creates
-from its input. Supply a record as a constructor argument to share that
-record; its owner must remain alive while you use it.
-A Tcl list contains ordered handles and a Tcl dictionary maps caller-chosen
-names to handles.
+[section {Plan a declared application}]
+The Declarative API of BIG-IP 21.1 holds all the objects of one application in
+one declaration. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the
+path of the application to the script.
 [para]
-Record constructors take Tcl dictionaries, where nested records can be
-supplied as object handles. [method to_dict] exposes the record data for
-interchange. [cmd ::bigip::Configuration] holds desired properties, and
-[cmd ::bigip::Value] provides TclOO class methods for tagging JSON types.
-The existing protocol methods accept dictionaries and return
-dictionary or list results for those calls. [cmd ::bigip::value] tags
-kind-specific JSON values when assembling a configuration. A protocol
-rejection raises a Tcl error with errorcode BIGIP and its error code.
+A [uri Declaration.html Declaration] has the path of the application and a list
+of [uri DeclaredResource.html DeclaredResource] handles.
+[method plan_declared] on an [uri Application.html Application] compares two
+declarations and opens no connection. It returns a
+[uri DeclaredPlan.html DeclaredPlan]. If the first declaration is empty, the plan
+creates the application. If the second one is empty, the plan deletes it.
+[para]
+[method declared_applications] and [method declared_application] on an adaptor
+with an iControl REST driver read the applications as they are now.
+[method check_declared] returns a [uri DeclaredCheck.html DeclaredCheck], which
+shows what prevents the plan. [method apply_declared] sends the plan. No driver
+has a qualified write yet. Thus it causes the error code BIGIP
+deployment_blocked, and sends nothing.
+[para]
+[method compare_declared] on an [uri Application.html Application] compares a
+declaration with a saved response. [method rehearse_declared] runs a plan on a
+device in memory. The third element of the error code is a dictionary with the
+reason or the outcome.
+[comment {example declared.tcl}]
+[section {Use secrets}]
+Give the driver a resolver with the option -secrets. The adaptor and everything above it
+have only a [uri SecretToken.html SecretToken], and the driver gets the value immediately
+before it sends the change.
+[para]
+The adaptor method [method write_secret] [arg component] [arg path] [arg field] [arg token]
+changes one field of an object that exists. Then it reads the field again, and makes sure
+that the device encrypted the value. It does not save the configuration. It returns
+encrypted, or not_shown if the device accepted the change but does not show the field.
+[para]
+Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SECRETS_DIRECTORY. Then pass the
+component, the object, the field and the name of the secret to the script.
+[comment {example write_secret.tcl}]
+A resolver is a command prefix. The driver adds a lookup, calls the command at the global
+level, and uses its result as the value. The lookup is a dictionary:
+[list_begin definitions]
+[def location] Where the secret is, such as its path in a store or its name.
+[def source] The name of the source in the token or in the map.
+[def version] The version to get. If it is empty, the store selects it.
+[def kind] The kind of the source in the map, such as vault.
+[def settings] A dictionary with the other fields of the source, such as its address.
+[def application] The application that uses the secret.
+[list_end]
+Without a map, the location is the text of the token, and the last three are empty.
+If the store does not have the secret, the command must throw the error code
+BIGIP SECRET not_found, because an empty string is a value. Any other error says that the
+store cannot answer. These commands return a resolver:
+[list_begin definitions]
+[call [cmd ::bigip::EnvSecretResolver] [opt [arg prefix]]]
+Reads the environment variables of the program. The secret checkout-probe is in
+CHECKOUT_PROBE, and kv/shop/api#key is in KV_SHOP_API_KEY. The prefix, such as BIGIP_, goes
+in front of each name. Tcl reads the environment with the encoding of the system. If a
+value has characters that are not ASCII, the program must have a UTF-8 locale.
+[call [cmd ::bigip::DotEnvSecretResolver] [opt [arg path]] [opt [arg prefix]]]
+Reads a file with one NAME=value on each line. The names are the same as for
+EnvSecretResolver. The default path is .env.
+[call [cmd ::bigip::KeyValueSecretResolver] [arg path]]
+Reads a file with one name=value on each line. The name is the exact text of the token.
+Quotes have no special meaning.
+[call [cmd ::bigip::ArgumentSecretResolver] [opt [arg varName]]]
+Reads --secret NAME=VALUE from a list of arguments. They stay in a global or namespace
+variable, which is ::argv by default. Other users of the computer can see the arguments of a
+program, so use this only for a test.
+[call [cmd ::bigip::ChainSecretResolver] [opt [arg {resolver ...}]]]
+Asks other resolvers in order. It asks the next one only if a resolver does not have the
+secret.
+[list_end]
+The commands that read a file read it for each secret. All of them except
+ChainSecretResolver refuse a token with a version.
+[para]
+An agent that serves more than one application also has a
+[uri SecretMap.html SecretMap], which says where each secret is and which applications can
+use it. It contains no secret. A [uri SecretAgent.html SecretAgent] has a dictionary with a
+resolver for each kind of source, and [method for_application] gives the resolver for a
+driver. [method check] makes sure that the agent can supply a secret. [method with] puts a
+[uri SecretValue.html SecretValue] in a variable, runs a script and destroys the value. The
+[method secrets] method of an [uri Estate.html Estate] lists the tokens for each authority.
+[para]
+A failure has the error code BIGIP SECRET and then the reason. To examine the secrets of a
+plan, pass the path of a map and the path of a manifest to this script.
+[comment {example secrets.tcl}]
+[section {Write a driver}]
+To use your own HTTP client, give a command prefix to [uri RestDriver.html RestDriver].
+The library makes each request, and decodes and checks each answer. The command adds the
+credentials, sends the request one time, and returns the answer with any status. It runs
+at the global level. The request is a dictionary:
+[list_begin definitions]
+[def method] The HTTP method.
+[def target] The path and the query, without the host.
+[def headers] A list of names and values, as for the package http.
+[def body] The bytes to send. They can contain the value of a secret, so do not log them.
+[list_end]
+The answer is a dictionary with the status, the headers and the body. The body is bytes,
+so do not decode it. Without headers or a body, you can omit the two fields.
+[para]
+If the command causes an error, the library reports that the result is not known. The text
+of that error stays out of the message and the error options, because it can repeat the
+request. The [method failure] method of the driver returns the message and the error
+options of the command. Do not log them.
+[para]
+The driver needs the native package, and does not work with a bridge program. The command
+cannot use yield. An [uri Estate.html Estate] and the adaptor method
+[method apply_declared] need a driver of the library.
+[para]
+Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SHOP_CHECKOUT_PROBE. Then pass the paths
+of a pool and of an HTTP monitor, and the name checkout-probe, to this script. It uses the
+program curl.
+[comment {example driver.tcl}]
+[section {Ownership and compatibility}]
+A client owns the handles that it returns. A record owns the children that it
+creates from its input. To share a record, pass it as a constructor argument.
+Its owner must exist for as long as you use it.
+A Tcl list contains ordered handles. A Tcl dictionary maps the names that the
+caller selects to handles.
+[para]
+The constructor of a record takes a Tcl dictionary. The dictionary can contain
+the handles of other records. [method to_dict] gives the data of a record.
+[cmd ::bigip::Configuration] contains desired properties, and
+[cmd ::bigip::Value] has class methods that add a JSON type to a value.
+[para]
+The protocol methods accept dictionaries. For those calls, they return
+dictionaries or lists. [cmd ::bigip::value] adds a JSON type to the values of a
+configuration that has a different schema for each kind. If the protocol
+rejects a request, the method causes a Tcl error with the errorcode BIGIP and
+the error code.
 [example {
 package require bigip::binding 2.0
 if {$argc != 2} {error {usage: tclsh objects.tcl SNAPSHOT.scf /PARTITION/FOLDER/VIRTUAL}}

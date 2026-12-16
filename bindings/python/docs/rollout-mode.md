@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-The current direction or terminal state of the rollout.
+The direction or the final state of a rollout.
 
 ## Example
 
@@ -24,7 +24,7 @@ assert result.mode == RolloutMode.RolledBack
 Apply: ClassVar[RolloutMode]
 ```
 
-Continue applying a planned stage.
+The rollout applies the planned stages.
 
 ## Rollback
 
@@ -32,7 +32,7 @@ Continue applying a planned stage.
 Rollback: ClassVar[RolloutMode]
 ```
 
-Compensation is in progress or needs reconciliation.
+Compensation is not complete, or an object must be reconciled.
 
 ## Complete
 
@@ -40,7 +40,7 @@ Compensation is in progress or needs reconciliation.
 Complete: ClassVar[RolloutMode]
 ```
 
-The planned release stages have completed.
+All the planned stages are complete.
 
 ## RolledBack
 
@@ -48,4 +48,4 @@ The planned release stages have completed.
 RolledBack: ClassVar[RolloutMode]
 ```
 
-The requested compensation completed.
+The compensation is complete.

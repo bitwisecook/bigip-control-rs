@@ -7,14 +7,17 @@ import (
 	"net/netip"
 )
 
-// ConnectionEndpoint holds a native IP address and optional route domain and port.
+// ConnectionEndpoint is an IP address. RouteDomain and Port are nil if the
+// device did not report them.
 type ConnectionEndpoint struct {
 	IP          netip.Addr   `json:"ip"`
 	RouteDomain *RouteDomain `json:"route_domain"`
 	Port        *uint16      `json:"port"`
 }
 
-// LegCounters are traffic counters relative to the appliance on each leg.
+// LegCounters are the traffic counters of one leg. The device is the receiver
+// of BytesReceived and the sender of BytesSent. A nil counter is one that the
+// device did not report.
 type LegCounters struct {
 	BytesReceived   *uint64 `json:"bytes_received,string"`
 	BytesSent       *uint64 `json:"bytes_sent,string"`
@@ -22,7 +25,8 @@ type LegCounters struct {
 	PacketsSent     *uint64 `json:"packets_sent,string"`
 }
 
-// Connection is one client-side flow and its optional origin-side endpoints.
+// Connection is one client flow. Appliance and Origin are nil if the flow has
+// no server side.
 type Connection struct {
 	Client      ConnectionEndpoint  `json:"client"`
 	Listener    ConnectionEndpoint  `json:"listener"`
@@ -36,22 +40,24 @@ type Connection struct {
 	TMM         *uint64             `json:"tmm,string"`
 }
 
-// ConnectionTable is the set of connections to one listener port.
+// ConnectionTable is the set of connections to one listener port. Warning is
+// the text of a warning from the device.
 type ConnectionTable struct {
 	ListenerPort uint16
 	Connections  []Connection
 	Warning      *string
 }
 
-// ConnectionSample binds a table to the appliance verified around the read.
+// ConnectionSample is a connection table and the device that it came from.
 type ConnectionSample struct {
 	Device DeviceIdentity
 	Table  ConnectionTable
 }
 
-// SampleConnections reads both legs of connections to a listener port.
-// The adaptor must use a native iControl REST driver with permission to read
-// the connection table. A change of device during the read fails the sample.
+// SampleConnections reads the two legs of the connections to a listener port.
+// The adaptor must use the native iControl REST driver, and the account must
+// have permission to read the connection table. If the device changes during
+// the read, the sample fails.
 func (adaptor Adaptor) SampleConnections(ctx context.Context, listenerPort uint16) (ConnectionSample, error) {
 	input := struct {
 		Driver       ReadDriver `json:"driver"`
@@ -64,7 +70,7 @@ func (adaptor Adaptor) SampleConnections(ctx context.Context, listenerPort uint1
 			Warning     *string      `json:"warning"`
 		} `json:"table"`
 	}
-	if err := adaptor.client.Invoke(ctx, "connection_sample", input, &result); err != nil {
+	if err := adaptor.invoke(ctx, "connection_sample", input, &result); err != nil {
 		return ConnectionSample{}, err
 	}
 	return ConnectionSample{

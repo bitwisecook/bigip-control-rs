@@ -1,10 +1,11 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Appliance-side acquisition. Archive decoding belongs to the consumer.
+//! Gets UCS archives from an appliance. The caller decodes them.
 
 use std::fmt;
 use std::io::Write;
+use std::str::FromStr;
 
 use crate::api::{self, object_path};
 use crate::transport::Transport;
@@ -13,24 +14,26 @@ use super::Appliance;
 
 const UCS_DOWNLOADS: &str = "/mgmt/shared/file-transfer/ucs-downloads";
 
-/// The stem of one UCS archive on an appliance.
+/// The name of a UCS archive, without its extension.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UcsName(String);
 
-impl UcsName {
-    /// Validate a caller-owned UCS name before any appliance request.
-    ///
-    /// # Errors
-    /// The stem must contain only ASCII letters, digits, underscores or hyphens.
-    pub fn new(stem: String) -> Result<Self, api::Error> {
-        if stem.is_empty()
-            || !stem
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
-        {
-            return Err(crate::transport::Error::Request("invalid UCS archive stem".into()).into());
+/// A name that is empty, or that has characters other than ASCII letters, digits,
+/// underscores and hyphens.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
+#[error("the name of an archive can have only letters, digits, underscores and hyphens")]
+pub struct UcsNameError;
+
+impl FromStr for UcsName {
+    type Err = UcsNameError;
+
+    /// Returns a name that is safe in a path and in a command.
+    fn from_str(stem: &str) -> Result<Self, Self::Err> {
+        let safe = |byte: u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-');
+        if stem.is_empty() || !stem.bytes().all(safe) {
+            return Err(UcsNameError);
         }
-        Ok(Self(stem))
+        Ok(Self(stem.to_owned()))
     }
 }
 
@@ -41,17 +44,20 @@ impl fmt::Display for UcsName {
 }
 
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum UcsCollectionError {
-    #[error("UCS save {name} was not acknowledged: {source}")]
+    #[error("UCS save {name} was not acknowledged")]
     Save { name: UcsName, source: api::Error },
-    #[error("UCS save {name} was acknowledged, download failed: {source}")]
+    #[error("UCS save {name} was acknowledged, download failed")]
     Download { name: UcsName, source: api::Error },
 }
 
-/// Cleanup status for an archive created by this acquisition job.
+/// The state of the archive file that stays on the appliance.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum UcsCleanup {
-    /// Capture the native delete operation and absence proof before enabling it.
+    /// The library does not delete the file, because no safe delete operation
+    /// is on record.
     AwaitingDeleteEvidence,
 }
 
@@ -63,19 +69,25 @@ pub struct UcsReceipt {
 }
 
 impl<T: Transport> Appliance<T> {
-    /// Submit one synchronous UCS save and stream the associated file.
+    /// Saves one UCS archive on the appliance, encrypted with the passphrase,
+    /// then writes the file to `writer`.
+    ///
+    /// The archive stays on the appliance. Keep the passphrase, because the copy
+    /// has the same encryption.
     ///
     /// # Errors
-    /// Carries the remote name and phase so a caller can reconcile an
-    /// uncertain save or resume downloading an acknowledged one.
+    /// The error contains the name of the archive and the phase that failed.
+    /// After a save error, read the appliance to find out if the archive
+    /// exists. After a download error, call [`Self::download_ucs`] again.
     pub fn collect_ucs(
         &self,
         name: &UcsName,
-        writer: &mut impl Write,
+        passphrase: &str,
+        writer: impl Write,
         size_limit: u64,
     ) -> Result<UcsReceipt, UcsCollectionError> {
         self.api()
-            .save_ucs(&name.0)
+            .save_ucs(&name.0, passphrase)
             .map_err(|source| UcsCollectionError::Save {
                 name: name.clone(),
                 source,
@@ -93,14 +105,16 @@ impl<T: Transport> Appliance<T> {
         })
     }
 
-    /// Retrieve a named UCS without submitting another save.
+    /// Writes a UCS archive that exists to `writer`, and does not save a new
+    /// one.
     ///
     /// # Errors
-    /// Returns REST, range-validation, size-budget or writer errors.
+    /// Returns an error if a request or the writer fails, a range is wrong, or
+    /// the file is larger than the limit.
     pub fn download_ucs(
         &self,
         name: &UcsName,
-        writer: &mut impl Write,
+        writer: impl Write,
         size_limit: u64,
     ) -> Result<u64, api::Error> {
         let path = object_path(UCS_DOWNLOADS, &format!("{name}.ucs"));

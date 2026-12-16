@@ -1,16 +1,18 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Guardrails shared by estate apply, compensation and retirement.
+//! Observations and checked changes, to apply, undo and retire objects.
 
 mod fence;
 
 pub use fence::{CooperativeFence, FenceError, QueueReceipt};
 
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-/// The sort of object that a change or an observation is about.
+/// The sort of object in a change or an observation.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
@@ -36,7 +38,33 @@ pub enum Kind {
     WideIp,
 }
 
-/// A native object ID within one configuration authority, distinct from a device ID.
+impl Kind {
+    /// Returns the name that manifests and all language bindings use.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Monitor => "monitor",
+            Self::Pool => "pool",
+            Self::Rule => "rule",
+            Self::Virtual => "virtual",
+            Self::Profile => "profile",
+            Self::FirewallPolicy => "firewall_policy",
+            Self::WafPolicy => "waf_policy",
+            Self::DnsServerVirtual => "dns_server_virtual",
+            Self::DnsPool => "dns_pool",
+            Self::WideIp => "wide_ip",
+        }
+    }
+}
+
+impl fmt::Display for Kind {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str(self.as_str())
+    }
+}
+
+/// The ID of an object in one configuration authority. It does not identify a
+/// device.
 #[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 pub struct ObjectId {
     /// The configuration authority that holds the object.
@@ -50,9 +78,9 @@ pub struct ObjectId {
 }
 
 impl ObjectId {
-    /// Whether the name is a full path inside this ID's own partition.
+    /// Returns true if the name is a full path in the partition of this ID.
     #[must_use]
-    pub fn qualified_in_partition(&self) -> bool {
+    pub fn is_qualified(&self) -> bool {
         self.name
             .strip_prefix('/')
             .and_then(|path| path.split_once('/'))
@@ -65,14 +93,27 @@ impl ObjectId {
     }
 }
 
-/// What one read established about an object.
+impl fmt::Display for ObjectId {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "{} {} on {}",
+            self.kind, self.name, self.authority
+        )
+    }
+}
+
+/// The result of one read of an object.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(tag = "state", rename_all = "snake_case")]
 pub enum Observation {
-    /// Absence independently verified by the authority's supported mechanism.
+    /// The object does not exist, and the authority proved that fact.
     Absent,
-    /// Absence with an authoritative lifecycle revision that advances on
-    /// recreation and deletion. An inventory timestamp is only freshness.
+    /// The object does not exist, and the authority gave a revision for that
+    /// fact.
+    ///
+    /// The revision must advance when the object is created and when it is
+    /// deleted. The time of an inventory is not such a revision.
     VersionedAbsent {
         /// The authority's revision at which the object was absent.
         revision: String,
@@ -81,39 +122,33 @@ pub enum Observation {
     Present {
         /// The authority's revision of the object.
         revision: String,
-        /// Who manages the object, when the authority says.
+        /// The manager of the object, when the authority gives one.
         owner: Option<String>,
-        /// The fields that were asked for.
+        /// The fields that the caller asked for.
         value: Value,
-        /// Whether `value` is enough to put the object back.
+        /// True if `value` is sufficient to put the object back.
         restorable: bool,
     },
-    /// The read did not settle whether the object exists.
+    /// The read did not show if the object exists.
     Unknown,
 }
 
 impl Observation {
-    /// Whether the read proved that the object does not exist.
+    /// Returns true if the read proved that the object does not exist.
     #[must_use]
     pub fn is_absent(&self) -> bool {
         matches!(self, Self::Absent | Self::VersionedAbsent { .. })
     }
 
-    /// Whether the object is present with exactly the desired fields.
+    /// Returns true if the object is present and `owner` manages it.
     #[must_use]
-    pub fn matches(&self, desired: &Value) -> bool {
-        matches!(self, Self::Present { value, .. } if value == desired)
-    }
-
-    /// Whether the object is present and `owner` manages it.
-    #[must_use]
-    pub fn owned_by(&self, owner: &str) -> bool {
+    pub fn is_owned_by(&self, owner: &str) -> bool {
         matches!(self, Self::Present { owner: Some(actual), .. } if actual == owner)
     }
 
-    /// Whether a change can be checked against this observation.
+    /// Returns true if a change can depend on this observation.
     #[must_use]
-    pub fn usable(&self) -> bool {
+    pub fn is_usable(&self) -> bool {
         match self {
             Self::Present { revision, .. } | Self::VersionedAbsent { revision } => {
                 !revision.trim().is_empty()
@@ -123,18 +158,20 @@ impl Observation {
         }
     }
 
-    /// Whether `owner` could undo a change made from this observation.
+    /// Returns true if `owner` can undo a change that starts from this
+    /// observation.
     #[must_use]
-    pub fn reversible(&self, owner: &str) -> bool {
-        self.usable()
+    pub fn is_reversible_by(&self, owner: &str) -> bool {
+        self.is_usable()
             && match self {
                 Self::Absent | Self::VersionedAbsent { .. } => true,
-                Self::Present { restorable, .. } => *restorable && self.owned_by(owner),
+                Self::Present { restorable, .. } => *restorable && self.is_owned_by(owner),
                 Self::Unknown => false,
             }
     }
 
-    /// Whether two reads agree on the fields and the owner. Revisions can differ.
+    /// Returns true if two reads agree on the fields and the owner. Revisions
+    /// can differ.
     #[must_use]
     pub fn same_object(&self, other: &Self) -> bool {
         match (self, other) {
@@ -152,21 +189,21 @@ impl Observation {
     }
 }
 
-/// A checked write carries the exact observation on which the operation depends.
+/// A change, with the exact observation on which it depends.
 #[derive(Clone, Copy, Debug)]
 pub struct CheckedChange<'a> {
     /// The object to change.
     pub object: &'a ObjectId,
-    /// What the object must still look like when the change runs.
+    /// The state that the object must still have when the change runs.
     pub expected: &'a Observation,
-    /// Who makes the change.
+    /// The manager that makes the change.
     pub owner: &'a str,
     /// The change itself.
     pub change: Change<'a>,
 }
 
-/// One operation on the managed fields of an object. A driver can turn an
-/// update into several field or link operations.
+/// One operation on the managed fields of an object. A driver can divide an
+/// update into field or link operations.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ObjectMutation<T> {
     /// Create the object with these fields.
@@ -187,9 +224,11 @@ pub struct ObjectTransition<T> {
 }
 
 impl CheckedChange<'_> {
-    /// Resolve the forward operation and its inverse from the observed state.
-    /// The adapter must still qualify both operations and the before-image.
-    /// Unknown state and deletion of an absent object yield no transition.
+    /// Returns the operation and its inverse, from the observed state.
+    ///
+    /// Returns `None` if the state is unknown, or if the change deletes an
+    /// absent object. The driver must still qualify the two operations and the
+    /// original fields.
     #[must_use]
     pub fn operations(&self) -> Option<ObjectTransition<&Value>> {
         use ObjectMutation::{Create, Delete, Update};
@@ -216,7 +255,7 @@ impl CheckedChange<'_> {
     }
 }
 
-/// What a checked write should achieve.
+/// The result that a checked write must give.
 #[derive(Clone, Copy, Debug)]
 pub enum Change<'a> {
     /// Create the object, or change it, so that it has these fields.
@@ -227,13 +266,36 @@ pub enum Change<'a> {
     Delete,
 }
 
-/// How a write ended.
+/// The result of a write.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum WriteResult {
     /// The change is in place.
     Applied,
-    /// The change did not happen, with the reason.
+    /// The change is not in place. The text gives the reason.
     Refused(String),
-    /// The change may have happened. Read the object before another write.
+    /// The change is possibly in place. Read the object before another write.
     Uncertain(String),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_kind_has_the_same_name_as_text_and_in_json() {
+        for kind in [
+            Kind::Monitor,
+            Kind::Pool,
+            Kind::Rule,
+            Kind::Virtual,
+            Kind::Profile,
+            Kind::FirewallPolicy,
+            Kind::WafPolicy,
+            Kind::DnsServerVirtual,
+            Kind::DnsPool,
+            Kind::WideIp,
+        ] {
+            assert_eq!(serde_json::json!(kind), kind.as_str());
+        }
+    }
 }

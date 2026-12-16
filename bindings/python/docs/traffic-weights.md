@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-The blue and green allocation of one site, expressed in basis points. 10,000 basis points equals 100 percent.
+The blue and green allocation of one site in basis points. 10,000 basis points are 100 percent of the traffic.
 
 ## Example
 
@@ -24,7 +24,7 @@ assert weight.blue + weight.green == 10_000
 blue: int
 ```
 
-Basis points allocated to the current blue release.
+Basis points of the blue release.
 
 ## green
 
@@ -32,4 +32,4 @@ Basis points allocated to the current blue release.
 green: int
 ```
 
-Basis points allocated to the candidate green release.
+Basis points of the green release.

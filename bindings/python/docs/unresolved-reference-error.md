@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-A `LookupError` raised when a configured reference cannot be resolved.
+A subclass of `LookupError`. A property raises it if the snapshot does not contain the configured object.
 
 ## Example
 
