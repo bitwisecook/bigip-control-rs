@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_RuleTiming_Native.h"
+#include "io_github_bitwisecook_bigip_profile_RuleTiming_Native.h"
 #include "statistics.h"
 
 static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
@@ -9,7 +9,7 @@ static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
         jni_throw(env, "java/lang/IllegalArgumentException", "Too many BIG-IP timing rows");
         return NULL;
     }
-    jclass result = (*env)->FindClass(env, "io/github/bitwisecook/bigip/RuleTiming$NativeTiming");
+    jclass result = (*env)->FindClass(env, "io/github/bitwisecook/bigip/profile/RuleTiming$NativeTiming");
     if (result == NULL) return NULL;
     jmethodID constructor = (*env)->GetMethodID(env, result, "<init>", "([J[[B[[J[B)V");
     if (constructor == NULL) return NULL;
@@ -48,7 +48,7 @@ static jobject timing_result(JNIEnv *env, const bigip_rule_timing *timing) {
     return (*env)->NewObject(env, result, constructor, revision, names, counters, message);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_RuleTiming_00024Native_parse(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_profile_RuleTiming_00024Native_parse(
     JNIEnv *env, jclass type, jbyteArray rule, jbyteArray document
 ) {
     char *path = jni_copy_text(env, rule);
@@ -79,10 +79,10 @@ static jobject sample_result(JNIEnv *env, const bigip_timing_sample *sample) {
         jni_throw(env, "java/lang/IllegalStateException", "Missing timing device identity");
         return NULL;
     }
-    jclass result = (*env)->FindClass(env, "io/github/bitwisecook/bigip/RuleTiming$NativeSample");
+    jclass result = (*env)->FindClass(env, "io/github/bitwisecook/bigip/profile/RuleTiming$NativeSample");
     if (result == NULL) return NULL;
     jmethodID constructor = (*env)->GetMethodID(env, result, "<init>",
-        "([B[B[BLio/github/bitwisecook/bigip/RuleTiming$NativeTiming;)V");
+        "([B[B[BLio/github/bitwisecook/bigip/profile/RuleTiming$NativeTiming;)V");
     if (constructor == NULL) return NULL;
     jbyteArray member = jni_bytes(env, identity.member.data, identity.member.length);
     if (member == NULL) return NULL;
@@ -95,7 +95,7 @@ static jobject sample_result(JNIEnv *env, const bigip_timing_sample *sample) {
     return (*env)->NewObject(env, result, constructor, member, version, build, timing);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_RuleTiming_00024Native_sample(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_profile_RuleTiming_00024Native_sample(
     JNIEnv *env, jclass type, jlong session, jbyteArray rule
 ) {
     char *path = jni_copy_text(env, rule);

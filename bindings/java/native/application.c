@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_Application_Native.h"
+#include "io_github_bitwisecook_bigip_application_Application_Native.h"
 #include "plan-object.h"
 
-#define APPLICATION "io/github/bitwisecook/bigip/Application"
+#define APPLICATION "io/github/bitwisecook/bigip/application/Application"
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_open(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_open(
     JNIEnv *env, jclass type, jbyteArray source
 ) {
     char *bytes = jni_copy_text(env, source);
@@ -18,7 +18,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native
     return (jlong)(intptr_t)plan;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_free(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_free(
     JNIEnv *env, jclass type, jlong plan
 ) {
     (void)env;
@@ -26,7 +26,7 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_
     bigip_release_plan_free((const bigip_release_plan *)(intptr_t)plan);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_info(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_info(
     JNIEnv *env, jclass type, jlong plan
 ) {
     bigip_release_info info;
@@ -41,7 +41,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Nati
     return (*env)->CallStaticObjectMethod(env, type, decode, application, blue, green, (jint)info.stage_count);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_stage(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_stage(
     JNIEnv *env, jclass type, jlong plan, jint index
 ) {
     bigip_release_stage stage;
@@ -57,7 +57,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Nati
                                          revision, (jint)stage.allocation_count, (jint)stage.step_count);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_allocation(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_allocation(
     JNIEnv *env, jclass type, jlong plan, jint stage, jint index
 ) {
     bigip_release_allocation allocation;
@@ -75,7 +75,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Nati
                                          (jint)allocation.before_count, (jint)allocation.after_count);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_target(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_target(
     JNIEnv *env, jclass type, jlong plan, jint stage, jint allocation, jboolean after, jint index
 ) {
     (void)type;
@@ -91,7 +91,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Nati
     return (*env)->NewObject(env, result, constructor, object, (jint)target.basis_points);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_step(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_step(
     JNIEnv *env, jclass type, jlong plan, jint stage, jint index
 ) {
     (void)type;
@@ -107,7 +107,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Nati
     return (*env)->NewObject(env, result, constructor, object, (jboolean)step.activation, (jint)step.requires_count);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Application_00024Native_dependency(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_application_Application_00024Native_dependency(
     JNIEnv *env, jclass type, jlong plan, jint stage, jint step, jint index
 ) {
     (void)type;

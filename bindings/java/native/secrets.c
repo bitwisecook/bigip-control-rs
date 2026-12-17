@@ -1,10 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_SecretMap_Native.h"
+#include "io_github_bitwisecook_bigip_secret_SecretMap_Native.h"
 #include "text.h"
 
-JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_SecretMap_00024Native_parse(
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_secret_SecretMap_00024Native_parse(
     JNIEnv *env, jclass type, jbyteArray source
 ) {
     char *text = jni_copy_text(env, source);
@@ -59,7 +59,7 @@ static void refuse(JNIEnv *env, jclass type, bigip_secret_reason reason, const c
     if (!(*env)->ExceptionCheck(env)) (*env)->CallStaticVoidMethod(env, type, method, name, message);
 }
 
-JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_SecretMap_00024Native_lookup(
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_secret_SecretMap_00024Native_lookup(
     JNIEnv *env, jclass type, jbyteArray source, jbyteArray application, jbyteArray secret,
     jbyteArray secret_source, jbyteArray version
 ) {

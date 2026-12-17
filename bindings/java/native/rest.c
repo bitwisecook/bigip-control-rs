@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_Archive_Native.h"
+#include "io_github_bitwisecook_bigip_adaptor_Archive_Native.h"
 #include "text.h"
 
 #include <stdint.h>
@@ -37,14 +37,14 @@ cleanup:
     return (jlong)(intptr_t)session;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_openRest(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_openRest(
     JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password,
     jint port, jboolean verify_tls
 ) {
     return open_https(env, type, host, username, password, port, verify_tls, false);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_openTmshOverRest(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_openTmshOverRest(
     JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password,
     jint port, jboolean verify_tls
 ) {
@@ -126,14 +126,14 @@ cleanup:
     return response;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_inspectRest(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_inspectRest(
     JNIEnv *env, jclass type, jlong session, jint method, jbyteArray route,
     jobjectArray parameters, jobjectArray query
 ) {
     return (jlong)rest_request(env, type, session, method, route, parameters, query, false);
 }
 
-JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_restRequestTarget(
+JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_restRequestTarget(
     JNIEnv *env, jclass type, jbyteArray route, jobjectArray parameters, jobjectArray query
 ) {
     char *target = (char *)rest_request(env, type, 0, 0, route, parameters, query, true);
@@ -143,7 +143,7 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Nativ
     return result;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_restStatus(
+JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_restStatus(
     JNIEnv *env, jclass type, jlong response
 ) {
     (void)env;
@@ -155,14 +155,14 @@ static jbyteArray bytes(JNIEnv *env, bigip_bytes value) {
     return value.length ? jni_bytes(env, value.data, value.length) : (*env)->NewByteArray(env, 0);
 }
 
-JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_restBody(
+JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_restBody(
     JNIEnv *env, jclass type, jlong response
 ) {
     (void)type;
     return bytes(env, bigip_rest_response_body(RESPONSE(response)));
 }
 
-JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_restHeaders(
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_restHeaders(
     JNIEnv *env, jclass type, jlong response
 ) {
     (void)type;
@@ -193,7 +193,7 @@ JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Nat
     return result;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_freeRest(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_freeRest(
     JNIEnv *env, jclass type, jlong response
 ) {
     (void)env;

@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_Tmsh_Native.h"
+#include "io_github_bitwisecook_bigip_driver_Tmsh_Native.h"
 #include "text.h"
 
 #include <stdint.h>
@@ -128,7 +128,7 @@ typedef struct {
 #define OUTPUT(value) ((const bigip_tmsh_output *)(intptr_t)(value))
 #define WRITER(value) ((java_writer *)(intptr_t)(value))
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_read(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_read(
     JNIEnv *env, jclass type, jlong connection, jboolean is_writer, jint action, jboolean without_defaults,
     jobjectArray source
 ) {
@@ -146,7 +146,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_read(
     return (jlong)(intptr_t)output;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_free(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_free(
     JNIEnv *env, jclass type, jlong output
 ) {
     (void)env;
@@ -166,7 +166,7 @@ static void set_bytes(JNIEnv *env, jobjectArray array, size_t index, bigip_bytes
     (*env)->DeleteLocalRef(env, text);
 }
 
-JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_text(
+JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_text(
     JNIEnv *env, jclass type, jlong output
 ) {
     (void)type;
@@ -175,7 +175,7 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_t
     return bytes(env, view.text);
 }
 
-JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_lines(
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_lines(
     JNIEnv *env, jclass type, jlong output, jboolean options
 ) {
     (void)type;
@@ -209,7 +209,7 @@ static jobjectArray copy_entry(JNIEnv *env, const bigip_tmsh_output *output, siz
     return row;
 }
 
-JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_entries(
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_entries(
     JNIEnv *env, jclass type, jlong output
 ) {
     (void)type;
@@ -316,14 +316,14 @@ done:
     return writer;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_openRest(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_openRest(
     JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password, jint port,
     jboolean verify_tls
 ) {
     return open_device(env, type, host, username, password, NULL, port, verify_tls);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_openSsh(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_openSsh(
     JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password, jbyteArray known_hosts,
     jint port
 ) {
@@ -334,7 +334,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_openSs
     return open_device(env, type, host, username, password, known_hosts, port, JNI_TRUE);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_openDriver(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_openDriver(
     JNIEnv *env, jclass type, jlong source
 ) {
     const bigip_rest_driver *driver = (const bigip_rest_driver *)(intptr_t)source;
@@ -343,7 +343,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_openDr
     return writer;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_freeWriter(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_freeWriter(
     JNIEnv *env, jclass type, jlong pointer
 ) {
     (void)env;
@@ -365,7 +365,7 @@ static void refuse(JNIEnv *env, jclass type, bigip_tmsh_delivery delivery, char 
     bigip_parse_error_free(error);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_run(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_run(
     JNIEnv *env, jclass type, jlong pointer, jint verb, jobjectArray source, jint query_action,
     jboolean without_defaults, jobjectArray query_source, jdouble limit, jobjectArray secrets
 ) {
@@ -388,7 +388,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_run(
     return (jlong)(intptr_t)output;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_transaction(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_transaction(
     JNIEnv *env, jclass type, jlong pointer, jintArray verbs, jobjectArray sources, jint mode, jdouble limit,
     jobjectArray secrets
 ) {
@@ -421,7 +421,7 @@ done:
     free_texts(&writer->secrets, true);
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Tmsh_00024Native_merge(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_driver_Tmsh_00024Native_merge(
     JNIEnv *env, jclass type, jlong pointer, jbyteArray source, jint mode, jdouble limit
 ) {
     char *text = jni_copy_text(env, source);

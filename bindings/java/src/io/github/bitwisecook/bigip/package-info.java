@@ -4,17 +4,20 @@
 /**
  * Reads BIG-IP configuration, and plans changes to it.
  *
- * <p>{@link io.github.bitwisecook.bigip.Endpoint} parses addresses,
- * {@link io.github.bitwisecook.bigip.Archive} reads saved configuration and
- * {@link io.github.bitwisecook.bigip.ReadSession} reads a device. These classes use a
+ * <p>Each layer has a package, such as {@code io.github.bitwisecook.bigip.adaptor}. This package
+ * has the client of the bridge program.
+ *
+ * <p>{@link io.github.bitwisecook.bigip.model.Endpoint} parses addresses,
+ * {@link io.github.bitwisecook.bigip.adaptor.Archive} reads saved configuration and
+ * {@link io.github.bitwisecook.bigip.adaptor.ReadSession} reads a device. These classes use a
  * native library, which must be on {@code java.library.path}.
  *
- * <p>Put a {@link io.github.bitwisecook.bigip.SecretToken} in a plan in place of a secret. Only
- * a session has a {@link io.github.bitwisecook.bigip.SecretResolver}, and
- * {@link io.github.bitwisecook.bigip.ReadSession#writeSecret} sends the value to a device.
+ * <p>Put a {@link io.github.bitwisecook.bigip.secret.SecretToken} in a plan in place of a secret. Only
+ * a session has a {@link io.github.bitwisecook.bigip.secret.SecretResolver}, and
+ * {@link io.github.bitwisecook.bigip.adaptor.ReadSession#writeSecret} sends the value to a device.
  *
- * <p>{@link io.github.bitwisecook.bigip.ReadSession#tmsh} reads any component of tmsh, and
- * {@link io.github.bitwisecook.bigip.TmshWriter} changes a device through it.
+ * <p>{@link io.github.bitwisecook.bigip.adaptor.ReadSession#tmsh} reads any component of tmsh, and
+ * {@link io.github.bitwisecook.bigip.driver.TmshWriter} changes a device through it.
  *
  * <p>{@link io.github.bitwisecook.bigip.Client} sends requests of the binding protocol
  * to the bigip-control-bridge program.

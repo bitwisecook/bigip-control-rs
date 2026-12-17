@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_Archive_Native.h"
+#include "io_github_bitwisecook_bigip_adaptor_Archive_Native.h"
 #include "../../c/bigip.h"
 #include "text.h"
 
@@ -11,7 +11,7 @@
 #define READ(value) ((const bigip_archive_read *)(intptr_t)(value))
 #define VALUE(value) ((const bigip_archive_value *)(intptr_t)(value))
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_open(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_open(
     JNIEnv *env, jclass type, jbyteArray path, jint format, jbyteArray passphrase
 ) {
     char *name = jni_copy_text(env, path);
@@ -34,7 +34,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_ope
     return (jlong)(intptr_t)archive;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_free(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_free(
     JNIEnv *env, jclass type, jlong archive
 ) {
     (void)env;
@@ -42,7 +42,7 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_free
     bigip_archive_free(ARCHIVE(archive));
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_openSsh(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_openSsh(
     JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password,
     jbyteArray known_hosts, jint port
 ) {
@@ -70,7 +70,7 @@ cleanup:
     return (jlong)(intptr_t)session;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_freeSession(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_freeSession(
     JNIEnv *env, jclass type, jlong session
 ) {
     (void)env;
@@ -120,19 +120,19 @@ static jlong read_object(
     return (jlong)(intptr_t)read;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_read(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_read(
     JNIEnv *env, jclass type, jlong archive, jint kind, jbyteArray name, jobjectArray selected
 ) {
     return read_object(env, type, archive, false, kind, name, selected);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_readSession(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_readSession(
     JNIEnv *env, jclass type, jlong session, jint kind, jbyteArray name, jobjectArray selected
 ) {
     return read_object(env, type, session, true, kind, name, selected);
 }
 
-JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_state(
+JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_state(
     JNIEnv *env, jclass type, jlong read
 ) {
     (void)env;
@@ -140,7 +140,7 @@ JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_stat
     return (jint)bigip_read_state(READ(read));
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_freeRead(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_freeRead(
     JNIEnv *env, jclass type, jlong read
 ) {
     (void)env;
@@ -148,7 +148,7 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_free
     bigip_archive_read_free(READ(read));
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_value(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_value(
     JNIEnv *env, jclass type, jlong read
 ) {
     (void)env;
@@ -156,14 +156,14 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_val
     return (jlong)(intptr_t)bigip_archive_read_value(READ(read));
 }
 
-JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_revision(
+JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_revision(
     JNIEnv *env, jclass type, jlong read
 ) {
     (void)type;
     return jni_text(env, bigip_archive_read_revision(READ(read)));
 }
 
-JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_kind(
+JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_kind(
     JNIEnv *env, jclass type, jlong value
 ) {
     (void)env;
@@ -171,14 +171,14 @@ JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_kind
     return (jint)bigip_archive_value_kind(VALUE(value));
 }
 
-JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_text(
+JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_text(
     JNIEnv *env, jclass type, jlong value
 ) {
     (void)type;
     return jni_text(env, bigip_archive_value_text(VALUE(value)));
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_unsigned(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_unsigned(
     JNIEnv *env, jclass type, jlong value
 ) {
     (void)env;
@@ -190,7 +190,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_uns
     return bits;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_size(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_size(
     JNIEnv *env, jclass type, jlong value
 ) {
     (void)env;
@@ -198,7 +198,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_siz
     return (jlong)bigip_archive_value_size(VALUE(value));
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_at(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_at(
     JNIEnv *env, jclass type, jlong value, jint index
 ) {
     (void)env;
@@ -206,14 +206,14 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_at(
     return (jlong)(intptr_t)bigip_archive_value_at(VALUE(value), (size_t)index);
 }
 
-JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_fieldName(
+JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_fieldName(
     JNIEnv *env, jclass type, jlong value, jint index
 ) {
     (void)type;
     return jni_text(env, bigip_archive_value_field_name(VALUE(value), (size_t)index));
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Archive_00024Native_fieldAt(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_fieldAt(
     JNIEnv *env, jclass type, jlong value, jint index
 ) {
     (void)env;

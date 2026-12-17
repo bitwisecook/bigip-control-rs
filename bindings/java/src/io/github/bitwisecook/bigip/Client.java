@@ -40,8 +40,15 @@ public final class Client {
         return run(request.getBytes(StandardCharsets.UTF_8));
     }
 
-    /** Runs the request that the parts make. A part can have a secret, so it does not go in a file. */
-    String run(byte[]... parts) throws IOException, InterruptedException {
+    /**
+     * Runs the request that the parts make. A part can have a secret, so it does not go in a file.
+     *
+     * @param parts parts of one JSON request, in order
+     * @return the JSON reply
+     * @throws IOException if the process fails or the reply is too large
+     * @throws InterruptedException if another thread interrupts the wait
+     */
+    public String run(byte[]... parts) throws IOException, InterruptedException {
         Path output = Files.createTempFile("bigip-response-", ".json");
         try {
             Process child = new ProcessBuilder(executable, "binding")

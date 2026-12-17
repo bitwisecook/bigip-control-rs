@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_Estate_Native.h"
+#include "io_github_bitwisecook_bigip_adaptor_Estate_Native.h"
 #include "plan-object.h"
 
-#define ESTATE "io/github/bitwisecook/bigip/Estate"
+#define ESTATE "io/github/bitwisecook/bigip/adaptor/Estate"
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_check(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_check(
     JNIEnv *env, jclass type, jbyteArray source
 ) {
     char *bytes = jni_copy_text(env, source);
@@ -18,7 +18,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_chec
     return (jlong)(intptr_t)check;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_freeCheck(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_freeCheck(
     JNIEnv *env, jclass type, jlong check
 ) {
     (void)env;
@@ -26,7 +26,7 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_freeC
     bigip_fixture_check_free((const bigip_fixture_check *)(intptr_t)check);
 }
 
-JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_blockerCount(
+JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_blockerCount(
     JNIEnv *env, jclass type, jlong check
 ) {
     (void)type;
@@ -36,7 +36,7 @@ JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_block
     return (jint)count;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_blocker(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_blocker(
     JNIEnv *env, jclass type, jlong check, jint index
 ) {
     bigip_fixture_blocker blocker;
@@ -51,7 +51,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_bl
     return (*env)->CallStaticObjectMethod(env, type, decode, object, reason);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_start(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_start(
     JNIEnv *env, jclass type, jbyteArray source
 ) {
     char *bytes = jni_copy_text(env, source);
@@ -64,7 +64,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_star
     return (jlong)(intptr_t)outcome;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_freeOutcome(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_freeOutcome(
     JNIEnv *env, jclass type, jlong outcome
 ) {
     (void)env;
@@ -72,7 +72,7 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_freeO
     bigip_fixture_outcome_free((const bigip_fixture_outcome *)(intptr_t)outcome);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_info(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_info(
     JNIEnv *env, jclass type, jlong outcome
 ) {
     bigip_fixture_info info;
@@ -87,7 +87,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_in
                                          (jint)info.write_count, (jint)info.pending_count, (jint)info.observation_count);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_write(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_write(
     JNIEnv *env, jclass type, jlong outcome, jint index
 ) {
     (void)type;
@@ -103,7 +103,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_wr
     return (*env)->NewObject(env, receipt, constructor, object, (jboolean)write.restoring, (jboolean)write.applied);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_pending(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_pending(
     JNIEnv *env, jclass type, jlong outcome, jint index
 ) {
     (void)type;
@@ -113,7 +113,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_pe
     return plan_identity(env, &object);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_observation(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_observation(
     JNIEnv *env, jclass type, jlong outcome, jint index
 ) {
     bigip_fixture_observation value;
@@ -133,7 +133,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_ob
                                          (jboolean)value.restorable, configuration);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_preview(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_preview(
     JNIEnv *env, jclass type, jbyteArray source
 ) {
     char *bytes = jni_copy_text(env, source);
@@ -146,7 +146,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_prev
     return (jlong)(intptr_t)preview;
 }
 
-JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_freePreview(
+JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_freePreview(
     JNIEnv *env, jclass type, jlong preview
 ) {
     (void)env;
@@ -154,7 +154,7 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_freeP
     bigip_fixture_preview_free((const bigip_estate_preview *)(intptr_t)preview);
 }
 
-JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_previewCount(
+JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_previewCount(
     JNIEnv *env, jclass type, jlong preview
 ) {
     (void)type;
@@ -164,7 +164,7 @@ JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_previ
     return (jint)count;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_previewStep(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_previewStep(
     JNIEnv *env, jclass type, jlong preview, jint index
 ) {
     bigip_preview_step step;
@@ -180,7 +180,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_pr
                                          (jboolean)step.activation, (jint)step.requires_count, reason);
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_previewDependency(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_previewDependency(
     JNIEnv *env, jclass type, jlong preview, jint step, jint index
 ) {
     (void)type;
@@ -190,7 +190,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_pr
     return plan_identity(env, &object);
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_previewReaders(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_previewReaders(
     JNIEnv *env, jclass type, jbyteArray source, jobjectArray names, jlongArray sessions, jlongArray archives
 ) {
     char *bytes = jni_copy_text(env, source);
@@ -236,7 +236,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_prev
     return (jlong)(intptr_t)preview;
 }
 
-JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_diagnosticCount(
+JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_diagnosticCount(
     JNIEnv *env, jclass type, jlong preview
 ) {
     (void)type;
@@ -246,7 +246,7 @@ JNIEXPORT jint JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_diagn
     return (jint)count;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_diagnostic(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_diagnostic(
     JNIEnv *env, jclass type, jlong preview, jint index
 ) {
     bigip_preview_diagnostic value;
@@ -266,7 +266,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_di
     return (*env)->CallStaticObjectMethod(env, type, decode, object, message, classification, delivery);
 }
 
-JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_Estate_00024Native_secrets(
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_adaptor_Estate_00024Native_secrets(
     JNIEnv *env, jclass type, jbyteArray source
 ) {
     char *bytes = jni_copy_text(env, source);

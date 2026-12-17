@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_NativeDriver_Native.h"
+#include "io_github_bitwisecook_bigip_transport_NativeDriver_Native.h"
 #include "text.h"
 
 #include <stdint.h>
@@ -72,7 +72,7 @@ static const bigip_rest_driver *make_driver(JNIEnv *env, jclass type, jobject ob
         jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP REST driver");
         return NULL;
     }
-    driver->send = (*env)->GetStaticMethodID(env, type, "send", "(Lio/github/bitwisecook/bigip/RestDriver;J[[B)Z");
+    driver->send = (*env)->GetStaticMethodID(env, type, "send", "(Lio/github/bitwisecook/bigip/transport/RestDriver;J[[B)Z");
     if (driver->send == NULL || (*env)->GetJavaVM(env, &driver->vm) != JNI_OK) {
         free(driver);
         return NULL;
@@ -98,7 +98,7 @@ static const bigip_rest_driver *make_driver(JNIEnv *env, jclass type, jobject ob
     return native;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_NativeDriver_00024Native_open(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_transport_NativeDriver_00024Native_open(
     JNIEnv *env, jclass type, jobject object
 ) {
     const bigip_rest_driver *driver = make_driver(env, type, object);
@@ -110,7 +110,7 @@ JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_NativeDriver_00024Nativ
     return (jlong)(intptr_t)session;
 }
 
-JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_NativeDriver_00024Native_share(
+JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_transport_NativeDriver_00024Native_share(
     JNIEnv *env, jclass type, jobject object
 ) {
     return (jlong)(intptr_t)make_driver(env, type, object);
@@ -128,7 +128,7 @@ static char *copy_header(JNIEnv *env, jobjectArray headers, jsize index) {
     return text;
 }
 
-JNIEXPORT jboolean JNICALL Java_io_github_bitwisecook_bigip_NativeDriver_00024Native_answer(
+JNIEXPORT jboolean JNICALL Java_io_github_bitwisecook_bigip_transport_NativeDriver_00024Native_answer(
     JNIEnv *env, jclass type, jlong output, jint status, jobjectArray headers, jbyteArray body
 ) {
     (void)type;
@@ -175,7 +175,7 @@ static void refuse(JNIEnv *env, jclass type, bigip_secret_reason reason, char *e
     bigip_parse_error_free(error);
 }
 
-JNIEXPORT jboolean JNICALL Java_io_github_bitwisecook_bigip_NativeDriver_00024Native_writeSecret(
+JNIEXPORT jboolean JNICALL Java_io_github_bitwisecook_bigip_transport_NativeDriver_00024Native_writeSecret(
     JNIEnv *env, jclass type, jobject object, jobjectArray request, jbyteArray secret
 ) {
     enum { COMPONENT, OBJECT, FIELD, SECRET, SOURCE, VERSION, TEXTS };

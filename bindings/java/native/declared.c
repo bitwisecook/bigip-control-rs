@@ -1,10 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-#include "io_github_bitwisecook_bigip_Declared_Native.h"
+#include "io_github_bitwisecook_bigip_driver_Declared_Native.h"
 #include "statistics.h"
 
-#define RESULT "io/github/bitwisecook/bigip/Declared$NativeResult"
+#define RESULT "io/github/bitwisecook/bigip/driver/Declared$NativeResult"
 
 /*
  * The texts and numbers of one result, in the order in which Declared.java reads them. The
@@ -226,7 +226,7 @@ static const bigip_declared_plan *make_plan(JNIEnv *env, jclass type, jobjectArr
     return plan;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_plan(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_plan(
     JNIEnv *env, jclass type, jobjectArray previous, jobjectArray desired
 ) {
     const bigip_declared_plan *plan = make_plan(env, type, previous, desired);
@@ -251,7 +251,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_
     return result;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_list(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_list(
     JNIEnv *env, jclass type, jlong session
 ) {
     bigip_read_status status;
@@ -275,7 +275,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_
     return result;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_read(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_read(
     JNIEnv *env, jclass type, jlong session, jbyteArray application
 ) {
     char *path = jni_copy_text(env, application);
@@ -300,7 +300,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_
     return result;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_check(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_check(
     JNIEnv *env, jclass type, jlong session, jobjectArray previous, jobjectArray desired
 ) {
     const bigip_declared_plan *plan = make_plan(env, type, previous, desired);
@@ -343,7 +343,7 @@ static jobject finish_change(JNIEnv *env, const bigip_declared_result *applied) 
     return result;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_rehearse(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_rehearse(
     JNIEnv *env, jclass type, jobjectArray previous, jobjectArray desired, jobjectArray current, jint fault
 ) {
     const bigip_declared_plan *plan = make_plan(env, type, previous, desired);
@@ -367,7 +367,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_
     return result;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_compare(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_compare(
     JNIEnv *env, jclass type, jobjectArray source, jbyteArray response
 ) {
     declaration input = {0};
@@ -395,7 +395,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_
     return result;
 }
 
-JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_Declared_00024Native_apply(
+JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Declared_00024Native_apply(
     JNIEnv *env, jclass type, jbyteArray host, jbyteArray username, jbyteArray password, jint port,
     jboolean verify, jobjectArray previous, jobjectArray desired, jboolean only_writer
 ) {
