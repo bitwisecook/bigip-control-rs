@@ -18,7 +18,6 @@ pub mod declared;
 #[cfg(not(target_family = "wasm"))]
 pub mod managed;
 #[cfg(not(target_family = "wasm"))]
-pub mod objects;
 pub mod routes;
 #[cfg(not(target_family = "wasm"))]
 pub mod secrets;

@@ -31,7 +31,6 @@ use crate::api::{
     self, Api, Class, DeviceIdentity, ObjectRequest, Release, Transaction, TransactionId,
     TransactionState, object_path,
 };
-use crate::objects::ObjectKind;
 use crate::transport::{Delivery, Transport};
 
 const RULES: &str = "/mgmt/tm/ltm/rule";
@@ -366,37 +365,6 @@ impl<T: Transport> Appliance<T> {
     /// Returns a transport or appliance error.
     pub fn ltm_log_since(&self, since: &str) -> Result<Option<String>, api::Error> {
         self.api.ltm_log(&format!("?options=range,{since}"))
-    }
-
-    /// Reads one object.
-    ///
-    /// # Errors
-    /// Returns a transport or appliance error.
-    pub fn pull_object(&self, kind: ObjectKind, full_path: &str) -> Result<Value, api::Error> {
-        crate::objects::pull_object(&self.api, kind, full_path)
-    }
-
-    /// Creates one object.
-    ///
-    /// The HTTPS [`Client`](crate::transport::Client) sends this request only
-    /// with [`Access::ReadWrite`](crate::transport::Access::ReadWrite).
-    ///
-    /// # Errors
-    /// Returns a transport or appliance error.
-    pub fn create_object(&self, kind: ObjectKind, payload: &Value) -> Result<Value, api::Error> {
-        crate::objects::create_object(&self.api, kind, payload)
-    }
-
-    /// Replaces one object that exists.
-    ///
-    /// The HTTPS [`Client`](crate::transport::Client) sends this request only
-    /// with [`Access::ReadWrite`](crate::transport::Access::ReadWrite).
-    ///
-    /// # Errors
-    /// Returns a transport or appliance error, or an error if the payload has no
-    /// `fullPath` and no `name`.
-    pub fn replace_object(&self, kind: ObjectKind, payload: &Value) -> Result<Value, api::Error> {
-        crate::objects::replace_object(&self.api, kind, payload)
     }
 
     /// Returns the identity that the appliance had when this session connected.

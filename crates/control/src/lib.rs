@@ -97,7 +97,7 @@ pub use bigip_device::http;
 pub use bigip_device::ssh;
 #[cfg(not(target_family = "wasm"))]
 #[doc(inline)]
-pub use bigip_device::{api, appliance, backup, objects};
+pub use bigip_device::{api, appliance, backup};
 #[doc(inline)]
 pub use bigip_device::{archive, declared, managed, routes, tls};
 /// The encrypted local journal, and the coordinator session that uses it.
