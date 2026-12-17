@@ -1039,6 +1039,15 @@ The core is asynchronous only where it does I/O. Each binding gives an async API
 - **A driver of the user** has the form of its binding. In an async binding it returns a future of the language, and the core waits for it. In a sync binding it blocks, and the core calls it on a bounded pool of threads.
 - **Until the drivers move.** The built-in drivers block now. The async API runs them on the bounded pool. A driver moves to async I/O without a change of the API.
 
+**The other repositories stay synchronous.** The async boundary is in the drivers of this repository. The packages in the [other repositories](#other-repositories) have no async API and no dependency on a runtime. Only this repository selects the executor of the facade.
+
+| Repository | Rule |
+|---|---|
+| bigip-archive-rs | `bigip-archive` works on bytes in memory. The archive driver reads the file and calls it on the bounded pool, because a large archive takes much CPU time to decompress and decrypt. In a browser, a web worker does this work. The passphrase comes from a [secret resolver](secrets.md), not from a prompt of `bigip-archive-input`. |
+| bigip-conf-tree-rs | The parser, the graph, the views and the drafts do no I/O. The driver parses a large configuration on the bounded pool. Views are `Send` and `Sync`, and a spawned task uses `Shared`. A link that is not loaded needs a read, so the adaptor follows it. `bigip-object` has no callback that loads. |
+| bigip-conf-rs | No change. This repository does not use its packet tools. |
+| f5q-rs | The command line uses the blocking facade. A query loads the kinds that it reads before it evaluates, so the evaluation is synchronous over a loaded view. Its network probes are its own, and do not use the adaptor. |
+
 | Language | Async API | Sync API | Cancellation and deadline |
 |---|---|---|---|
 | Rust | `async fn`, the `Io` future | The blocking facade | The `Call` |
