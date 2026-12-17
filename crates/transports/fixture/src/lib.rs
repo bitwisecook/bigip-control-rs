@@ -162,23 +162,45 @@ impl Device {
     /// The tmsh text of one pool, as `list ltm pool` gives it.
     #[must_use]
     pub fn tmsh_pool(&self, pool: &str) -> Option<String> {
+        let text = self.saved_pool(pool)?;
+        // After `cd /`, tmsh writes the name of the object relative to `/`.
+        Some(text.replacen(
+            &format!("ltm pool {pool}"),
+            &format!("ltm pool {}", &pool[1..]),
+            1,
+        ))
+    }
+
+    /// The pool as a saved configuration file has it: full names, and the
+    /// name of the service of a well-known port, as a device writes them.
+    #[must_use]
+    pub fn saved_pool(&self, pool: &str) -> Option<String> {
         let state = self.state();
         let p = state.pools.get(pool)?;
         let mut text = format!("ltm pool {pool} {{\n    members {{\n");
         for (name, m) in &p.members {
-            let address = name
-                .rsplit_once('/')
-                .map_or(name.as_str(), |(_, n)| n)
-                .rsplit_once(':')
-                .map_or("", |(a, _)| a);
+            let (target, port) = name.rsplit_once(':').unwrap_or((name, ""));
+            let address = target.rsplit_once('/').map_or(target, |(_, n)| n);
             let _ = write!(
                 text,
-                "        {name} {{\n            address {address}\n            ratio {}\n            session {}\n        }}\n",
-                m.ratio, m.session
+                "        {target}:{} {{\n            address {address}\n            ratio {}\n            session {}\n        }}\n",
+                service(port),
+                m.ratio,
+                m.session
             );
         }
         text.push_str("    }\n}\n");
         Some(text)
+    }
+}
+
+/// The name that a device writes for a well-known port.
+fn service(port: &str) -> &str {
+    match port {
+        "80" => "http",
+        "443" => "https",
+        "8443" => "pcsync-https",
+        other => other,
     }
 }
 

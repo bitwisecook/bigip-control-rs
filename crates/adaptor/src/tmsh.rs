@@ -15,10 +15,11 @@ use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 /// The schema of the text reader for the kinds of this slice.
 #[must_use]
 pub fn schema() -> Schema {
-    let member = KindSchema::new("ltm pool members")
+    let mut member = KindSchema::new("ltm pool members")
         .field(Field::new("address", Form::Address))
         .field(Field::new("ratio", Form::Integer))
         .field(Field::new("session", Form::Text));
+    member.named_after = Some("node".into());
     let pool = KindSchema::new("ltm pool").field(Field::new(
         "members",
         Form::Parts(Kind::new("ltm pool members")),
@@ -27,9 +28,12 @@ pub fn schema() -> Schema {
 }
 
 /// Reads the pools in configuration text. A read of text has no revision.
+///
+/// `folder` is the folder of a short name: `/Common` for a saved
+/// configuration, and `/` for tmsh output after `cd /`.
 #[must_use]
-pub fn read_text(text: &str, plan: &ReadPlan, source: &str) -> Batch {
-    let read = read_objects(text, "/Common", &schema());
+pub fn read_text(text: &str, folder: &str, plan: &ReadPlan, source: &str) -> Batch {
+    let read = read_objects(text, folder, &schema());
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],
@@ -88,8 +92,11 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         for key in &plan.names {
             match self.driver.list(call, "ltm pool", key.name.as_deref()) {
                 Ok(text) => {
+                    // The driver runs `cd /` first, so a short name is relative
+                    // to the root folder.
                     let one = read_text(
                         &text,
+                        "/",
                         &ReadPlan {
                             names: vec![key.clone()],
                         },

@@ -56,7 +56,7 @@ fn archive_rest_and_tmsh_give_the_same_view() {
     )
     .load(&call, &keys)
     .unwrap();
-    let scf = device.tmsh_pool(POOL).unwrap().into_bytes();
+    let scf = device.saved_pool(POOL).unwrap().into_bytes();
     let archive = Appliance::new(
         "east-a",
         Bound::Codec(Arc::new(ArchiveCodec::new(Arc::new(Bytes::new(

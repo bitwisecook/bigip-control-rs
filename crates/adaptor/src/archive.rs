@@ -45,6 +45,11 @@ impl Source for ArchiveCodec {
             self.bytes.as_ref(),
             bigip_driver_archive::Open::default(),
         )?;
-        Ok(crate::tmsh::read_text(&opened.set.text(), plan, "archive"))
+        Ok(crate::tmsh::read_text(
+            &opened.set.text(),
+            "/Common",
+            plan,
+            "archive",
+        ))
     }
 }

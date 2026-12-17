@@ -202,12 +202,17 @@ fn setup(shell: &Shell) {
 }
 
 fn teardown(shell: &Shell) {
-    let (_, err) = tmsh(
-        shell,
-        &format!(
-            "cd /{PARTITION}\ndelete ltm pool all\ndelete ltm data-group internal all\ndelete ltm node all\ncd /\ndelete auth partition {PARTITION}"
-        ),
-    );
+    // tmsh has no `delete ltm data-group internal all`, so each fence data
+    // group is deleted by its name.
+    let (_, err, _) = shell
+        .run(&format!(
+            "tmsh -q -c 'cd /{PARTITION}; delete ltm pool all; delete ltm node all' 2>&1\n\
+             for group in $(tmsh -q -c 'cd /{PARTITION}; list ltm data-group internal one-line' 2>/dev/null | awk '{{print $4}}'); do\n\
+             tmsh -q delete ltm data-group internal /{PARTITION}/$group 2>&1\n\
+             done\n\
+             tmsh -q delete auth partition {PARTITION} 2>&1\n"
+        ))
+        .expect("shell");
     let (left, _, _) = shell
         .run(&format!("tmsh -q list auth partition {PARTITION} 2>&1; tmsh -q -c 'cd /; list ltm data-group internal recursive one-line' 2>&1 | grep -c bigip_fence_ || true\n"))
         .expect("shell");
