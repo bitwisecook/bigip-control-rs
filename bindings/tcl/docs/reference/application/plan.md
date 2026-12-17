@@ -13,9 +13,9 @@ order. The target of each allocation is an ObjectId. Its `path` method gives the
 qualified name, folder and partition. In this example, the first stage changes
 east only. The second stage promotes the two sites.
 
-<!-- example: source bindings/tcl/examples/rollout.tcl -->
+<!-- example: source bindings/tcl/examples/orchestrator/rollout.tcl -->
 
 ```sh
 make tcl
-tclsh9.0 bindings/tcl/examples/rollout.tcl checkout.example.net 500
+tclsh9.0 bindings/tcl/examples/orchestrator/rollout.tcl checkout.example.net 500
 ```

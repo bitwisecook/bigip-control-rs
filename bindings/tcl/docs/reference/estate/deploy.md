@@ -24,11 +24,11 @@ isolated fixture. Run it with `fixture` for a successful deployment. Run it with
 
 ![Tcl fixture deployment compensates earlier DNS and LTM writes after the wide IP is refused.](../../../examples/estate.svg)
 
-<!-- example: source bindings/tcl/examples/estate.tcl -->
+<!-- example: source bindings/tcl/examples/estate/estate.tcl -->
 
 ```sh
-tclsh9.0 bindings/tcl/examples/estate.tcl fixture
-tclsh9.0 bindings/tcl/examples/estate.tcl fixture-rollback
+tclsh9.0 bindings/tcl/examples/estate/estate.tcl fixture
+tclsh9.0 bindings/tcl/examples/estate/estate.tcl fixture-rollback
 ```
 
 For connected plans, `rest-check` reads the selected writers and reports

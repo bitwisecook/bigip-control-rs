@@ -16,11 +16,11 @@ TclOO objects call the Rust library in the same process and wait for the result.
 ## Read a pool monitor policy
 
 From the repository root, run
-`tclsh bindings/tcl/examples/monitor_policy.tcl dist/tcl fixtures/checkout.scf`.
+`tclsh bindings/tcl/examples/adaptor/monitor_policy.tcl dist/tcl fixtures/checkout.scf`.
 To use your own policy, pass a quoted tmsh monitor expression as the third
 argument.
 
-<!-- example: source bindings/tcl/examples/monitor_policy.tcl -->
+<!-- example: source bindings/tcl/examples/adaptor/monitor_policy.tcl -->
 
 ```tcl
 package require bigip::binding 2.0
@@ -76,9 +76,9 @@ the standalone JSON bridge, pass the path of its executable. Many clients can
 share one `Bridge`, and the caller then owns it. A `Bridge` is not a connection:
 each read connects to the device and authenticates again.
 
-<!-- example: source bindings/tcl/examples/plan.tcl -->
+<!-- example: source bindings/tcl/examples/estate/plan.tcl -->
 
-[Download this script](../examples/plan.tcl).
+[Download this script](../examples/estate/plan.tcl).
 
 `$bridge invoke request` accepts one JSON protocol request and returns its JSON
 response. Use it if you already have a JSON protocol document. The typed clients
@@ -91,21 +91,21 @@ DNS objects from an SCF, UCS or QKView in the format that you select. The sample
 objects are in `/Tenant/App`.
 
 ```sh
-tclsh bindings/tcl/examples/archive.tcl scf fixtures/archive-objects.scf
+tclsh bindings/tcl/examples/adaptor/archive.tcl scf fixtures/archive-objects.scf
 ```
 
 Pass the format and the snapshot path. You can also pass a partition and folder.
 
-<!-- example: source bindings/tcl/examples/archive.tcl -->
+<!-- example: source bindings/tcl/examples/adaptor/archive.tcl -->
 
 ## Preview a REST request target
 
 Install the native package and add its directory to `auto_path`. To print the
 encoded target for a pool member, run
-`tclsh bindings/tcl/examples/rest_target.tcl`. You can pass a qualified pool
+`tclsh bindings/tcl/examples/driver/rest_target.tcl`. You can pass a qualified pool
 name as the first argument.
 
-<!-- example: source bindings/tcl/examples/rest_target.tcl -->
+<!-- example: source bindings/tcl/examples/driver/rest_target.tcl -->
 
 ## Sample a connection table
 
@@ -117,7 +117,7 @@ The sample has the device identity and the connection table. The adaptor
 compares the device identity before and after the read. Each row of the table
 has its endpoints and the counters for each leg.
 
-<!-- example: source bindings/tcl/examples/sample_connections.tcl -->
+<!-- example: source bindings/tcl/examples/profile/sample_connections.tcl -->
 
 [TclOO API reference](../../../tcl-api/Adaptor.html#sample_connections)
 
@@ -139,7 +139,7 @@ On each other build, `--apply` causes the error code `BIGIP deployment_blocked` 
 runs a plan on a device in memory. The third element of the error code is a
 dictionary with the `reason` or the `outcome`.
 
-<!-- example: source bindings/tcl/examples/declared.tcl -->
+<!-- example: source bindings/tcl/examples/driver/declared.tcl -->
 
 [TclOO API reference](../../../tcl-api/Adaptor.html#check_declared) · [Rules and limits](../../protocol/docs/declared.md)
 
@@ -153,7 +153,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Ad
 native package to `auto_path`. Then run
 `tclsh write_secret.tcl "ltm monitor http" /Common/probe password checkout-probe`.
 
-<!-- example: source bindings/tcl/examples/write_secret.tcl -->
+<!-- example: source bindings/tcl/examples/secret/write_secret.tcl -->
 
 A resolver is a command prefix. The driver adds a lookup, which is a dictionary, and the
 command returns the value as text. An empty string is also a value. Thus a command that
@@ -200,7 +200,7 @@ the reason for a refusal.
 
 Run `tclsh secrets.tcl agent.toml manifest.json`.
 
-<!-- example: source bindings/tcl/examples/secrets.tcl -->
+<!-- example: source bindings/tcl/examples/secret/secrets.tcl -->
 
 The `with` method puts a `SecretValue` in a variable, runs a script, and destroys the
 value. A failure has the error code `BIGIP SECRET` and then the reason. The error of a
@@ -219,7 +219,7 @@ iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
 Add the native package to `auto_path`. Then run
 `tclsh tmsh_change.tcl /Common/web "Web service"`.
 
-<!-- example: source bindings/tcl/examples/tmsh_change.tcl -->
+<!-- example: source bindings/tcl/examples/driver/tmsh_change.tcl -->
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
@@ -245,7 +245,7 @@ The example uses the program `curl`. It reads a pool and writes a password to a 
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Run
 `tclsh driver.tcl /Common/backend /Common/probe checkout-probe`.
 
-<!-- example: source bindings/tcl/examples/driver.tcl -->
+<!-- example: source bindings/tcl/examples/transport/driver.tcl -->
 
 - The request has the fields `method`, `target`, `headers` and `body`. The answer has the
   fields `status`, `headers` and `body`. The headers are a list of names and values, as for
@@ -275,7 +275,7 @@ To call `$pool read_configuration`, pass `--with-monitor`. The TclOO result has
 `revision`, `members` and `monitor_policy`. If the pool changes during the read,
 the method causes the error `BIGIP projection_unavailable`.
 
-<!-- example: source bindings/tcl/examples/pool_members.tcl -->
+<!-- example: source bindings/tcl/examples/adaptor/pool_members.tcl -->
 
 [TclOO API reference](../../../tcl-api/Pool.html#members)
 
@@ -285,7 +285,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `tclsh monitor_timing.tcl /Common/tcp-check`. The monitor returns a TclOO timing
 object with the interval and timeout in seconds, and the revision.
 
-<!-- example: source bindings/tcl/examples/monitor_timing.tcl -->
+<!-- example: source bindings/tcl/examples/adaptor/monitor_timing.tcl -->
 
 ## Read a virtual server's configuration
 
@@ -298,4 +298,4 @@ with one revision. An empty iRule list and an unset pool are valid results.
 To read through tmsh over HTTPS, run
 `tclsh virtual_configuration.tcl /Common/frontend --tmsh`.
 
-<!-- example: source bindings/tcl/examples/virtual_configuration.tcl -->
+<!-- example: source bindings/tcl/examples/adaptor/virtual_configuration.tcl -->

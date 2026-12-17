@@ -20,11 +20,11 @@ The response contains the transaction `mode`, an optional `failure`, the
 `pending` objects, the `writes` and the final `observed` states. A rehearsal
 uses only the isolated fixture.
 
-<!-- example: source bindings/tcl/examples/plan.tcl -->
+<!-- example: source bindings/tcl/examples/estate/plan.tcl -->
 
 ```sh
 fixture=$(mktemp)
 trap 'rm -f "$fixture"' EXIT
 jq '.reject = .manifest.publication' fixtures/estate/checkout-rehearsal.json > "$fixture"
-tclsh9.0 bindings/tcl/examples/plan.tcl estate_rehearse "$fixture"
+tclsh9.0 bindings/tcl/examples/estate/plan.tcl estate_rehearse "$fixture"
 ```

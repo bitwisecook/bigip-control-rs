@@ -3,7 +3,7 @@
 if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)]} {
     lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
 } else {
-    lappend auto_path [file normalize [file join [file dirname [info script]] .. .. .. dist tcl]]
+    lappend auto_path [file normalize [file join [file dirname [info script]] .. .. .. .. dist tcl]]
 }
 package require bigip::binding 2.0
 

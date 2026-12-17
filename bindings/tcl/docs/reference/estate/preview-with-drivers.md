@@ -17,8 +17,8 @@ No driver reports an owner or proves that an object does not exist. Thus an
 object that differs, or that is not there, gives `blocked` and not `update` or
 `create`.
 
-<!-- example: source bindings/tcl/examples/estate.tcl -->
+<!-- example: source bindings/tcl/examples/estate/estate.tcl -->
 
 ```sh
-tclsh9.0 bindings/tcl/examples/estate.tcl scf fixtures/estate/checkout.scf
+tclsh9.0 bindings/tcl/examples/estate/estate.tcl scf fixtures/estate/checkout.scf
 ```

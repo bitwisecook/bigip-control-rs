@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-lappend auto_path [file normalize [file join [file dirname [info script]] .. .. .. dist tcl]]
+lappend auto_path [file normalize [file join [file dirname [info script]] .. .. .. .. dist tcl]]
 package require bigip::binding 2.0
 package require json
 package require json::write

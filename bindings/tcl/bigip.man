@@ -192,10 +192,10 @@ The [method stages] method of the plan returns a list. Each stage has
 [method before] and [method after] has [method target] and
 [method basis_points].
 Build the package with [cmd {make tcl}]. Then run
-[example {tclsh9.0 bindings/tcl/examples/rollout.tcl checkout.example.net 500}]
+[example {tclsh9.0 bindings/tcl/examples/orchestrator/rollout.tcl checkout.example.net 500}]
 See the
 [uri ../bindings/tcl/docs/reference/application/plan.html {two-site allocation diagram}].
-[comment {example rollout.tcl}]
+[comment {example orchestrator/rollout.tcl}]
 [call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
 Pass a [cmd ::bigip::Capture] to [method replay]. The replay has frame
 objects, opcode occurrences and stack counts.
@@ -224,14 +224,14 @@ The [method endpoint] of an unresolved member is the empty value.
 To read members and policy together, pass --with-monitor. After it reads the
 member pages, the REST adaptor reads the pool generation and policy again. If
 one of them changed, the read fails.
-[comment {example pool_members.tcl}]
+[comment {example adaptor/pool_members.tcl}]
 [section {Read TCP monitor timing}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the qualified
 monitor path to the script. [method read_timing] returns a TclOO
 [uri MonitorTiming.html MonitorTiming]. Its [method interval] and
 [method timeout] are in seconds, and [method revision] identifies the
 observation.
-[comment {example monitor_timing.tcl}]
+[comment {example adaptor/monitor_timing.tcl}]
 [section {Read a virtual server's configuration}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the qualified
 virtual server path to the script. [method read_configuration] returns a
@@ -240,7 +240,7 @@ It has the [method revision], the [method destination], the optional
 [method pool] and the ordered [method rules] handles of one observation.
 If the driver cannot establish all the fields, the read causes an error.
 To read through tmsh over HTTPS, add --tmsh.
-[comment {example virtual_configuration.tcl}]
+[comment {example adaptor/virtual_configuration.tcl}]
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the listener
 port to the script. [method sample_connections] on an adaptor with an iControl
@@ -257,7 +257,7 @@ value. The [uri LegCounters.html LegCounters] for each leg are Tcl integers,
 which can be larger than a signed 64-bit integer.
 [para]
 A denied read, an unauthenticated read or a device change causes a BIGIP error.
-[comment {example sample_connections.tcl}]
+[comment {example profile/sample_connections.tcl}]
 [section {Plan a declared application}]
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in
 one declaration. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the
@@ -281,7 +281,7 @@ deployment_blocked, and sends nothing.
 declaration with a saved response. [method rehearse_declared] runs a plan on a
 device in memory. The third element of the error code is a dictionary with the
 reason or the outcome.
-[comment {example declared.tcl}]
+[comment {example driver/declared.tcl}]
 [section {Use secrets}]
 Give the driver a resolver with the option -secrets. The adaptor and everything above it
 have only a [uri SecretToken.html SecretToken], and the driver gets the value immediately
@@ -294,7 +294,7 @@ encrypted, or not_shown if the device accepted the change but does not show the 
 [para]
 Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SECRETS_DIRECTORY. Then pass the
 component, the object, the field and the name of the secret to the script.
-[comment {example write_secret.tcl}]
+[comment {example secret/write_secret.tcl}]
 A resolver is a command prefix. The driver adds a lookup, calls the command at the global
 level, and uses its result as the value. The lookup is a dictionary:
 [list_begin definitions]
@@ -342,7 +342,7 @@ driver. [method check] makes sure that the agent can supply a secret. [method wi
 [para]
 A failure has the error code BIGIP SECRET and then the reason. To examine the secrets of a
 plan, pass the path of a map and the path of a manifest to this script.
-[comment {example secrets.tcl}]
+[comment {example secret/secrets.tcl}]
 [section {Use any tmsh component}]
 The adaptor method [method tmsh] [arg query] reads any component. The query is a dictionary
 with component, and optionally action, name, pattern, folder, arguments and without_defaults.
@@ -369,7 +369,7 @@ TMSH and then NotSent, MaybeDelivered or Answered.
 [para]
 Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS, or
 BIGIP_TMSH_TRANSPORT=rest. Then pass the path of a pool and a description to this script.
-[comment {example tmsh_change.tcl}]
+[comment {example driver/tmsh_change.tcl}]
 [section {Write a driver}]
 To use your own HTTP client, give a command prefix to [uri RestDriver.html RestDriver].
 The library makes each request, and decodes and checks each answer. The command adds the
@@ -396,7 +396,7 @@ cannot use yield. An [uri Estate.html Estate] and the adaptor method
 Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SHOP_CHECKOUT_PROBE. Then pass the paths
 of a pool and of an HTTP monitor, and the name checkout-probe, to this script. It uses the
 program curl.
-[comment {example driver.tcl}]
+[comment {example transport/driver.tcl}]
 [section {Ownership and compatibility}]
 A client owns the handles that it returns. A record owns the children that it
 creates from its input. To share a record, pass it as a constructor argument.

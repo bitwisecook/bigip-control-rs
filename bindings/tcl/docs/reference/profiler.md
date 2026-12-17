@@ -13,22 +13,22 @@ Create a client with `::bigip::Profiler new ?bridge?`.
 ## Decode a saved timing response
 
 Add the native package to `TCLLIBPATH`. Then run
-`tclsh bindings/tcl/examples/timing.tcl /Common/checkout fixtures/profiler/rule-timing.json`.
+`tclsh bindings/tcl/examples/profile/timing.tcl /Common/checkout fixtures/profiler/rule-timing.json`.
 The output gives the event, the execution count, the minimum cycles and the abort
 count. A dash shows that the counter is not in the response.
 
-<!-- example: source bindings/tcl/examples/timing.tcl -->
+<!-- example: source bindings/tcl/examples/profile/timing.tcl -->
 
 ## Sample timing from a connected rule
 
 Add the native package to `TCLLIBPATH`. Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
-Then run `tclsh bindings/tcl/examples/sample_timing.tcl /Common/checkout`.
+Then run `tclsh bindings/tcl/examples/profile/sample_timing.tcl /Common/checkout`.
 
 The `sample_timing` method of a managed iRule returns a TclOO sample. The sample
 has the device identity, the warning from the device and the event counters. The
 adaptor compares the device identity before and after the read.
 
-<!-- example: source bindings/tcl/examples/sample_timing.tcl -->
+<!-- example: source bindings/tcl/examples/profile/sample_timing.tcl -->
 
 ## Replay a profile log
 

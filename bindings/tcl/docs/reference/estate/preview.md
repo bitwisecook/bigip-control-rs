@@ -13,8 +13,8 @@ an object `id` and an `observation`. The result is a list of steps in dependency
 order. Each step has `id`, `action`, `reason`, `requires` and `activation`. A
 missing observation blocks the changes that depend on it.
 
-<!-- example: source bindings/tcl/examples/plan.tcl -->
+<!-- example: source bindings/tcl/examples/estate/plan.tcl -->
 
 ```sh
-tclsh9.0 bindings/tcl/examples/plan.tcl estate_preview fixtures/estate/checkout-estate.json
+tclsh9.0 bindings/tcl/examples/estate/plan.tcl estate_preview fixtures/estate/checkout-estate.json
 ```

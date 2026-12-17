@@ -6,7 +6,7 @@
 
 ## Define and preview the estate
 
-[Download the complete Tcl estate script](../../examples/estate.tcl).
+[Download the complete Tcl estate script](../../examples/estate/estate.tcl).
 To describe your application, edit the authority IDs, pool members, listener and
 wide IP in the script. Each authority selects a writer and lists its members.
 The site connects the LTM listener to its DNS member. The `requires` list of an
@@ -18,7 +18,7 @@ repository root. An SCF preview uses the
 the DNS authority has no driver, so the preview blocks the publication.
 
 ```sh
-tclsh9.0 bindings/tcl/examples/estate.tcl scf fixtures/estate/checkout.scf
+tclsh9.0 bindings/tcl/examples/estate/estate.tcl scf fixtures/estate/checkout.scf
 ```
 
 To read live devices, set `EAST_HOST`, `EAST_USERNAME`, `EAST_PASSWORD`,
@@ -27,10 +27,10 @@ To read live devices, set `EAST_HOST`, `EAST_USERNAME`, `EAST_PASSWORD`,
 the identity of the HA peer in the manifest, set `EAST_PEER`.
 
 ```sh
-tclsh9.0 bindings/tcl/examples/estate.tcl rest
+tclsh9.0 bindings/tcl/examples/estate/estate.tcl rest
 ```
 
-<!-- example: source bindings/tcl/examples/estate.tcl -->
+<!-- example: source bindings/tcl/examples/estate/estate.tcl -->
 
 ## Deploy a fixture
 
@@ -38,7 +38,7 @@ See the [complete deploy program and connected inputs](estate/deploy.md).
 
 ## Rehearse apply and rollback
 
-[Download the Tcl fixture runner](../../examples/plan.tcl). Pass the
+[Download the Tcl fixture runner](../../examples/estate/plan.tcl). Pass the
 [checkout rehearsal](../../../../fixtures/estate/checkout-rehearsal.json)
 as data. The result of the supplied fixture is `complete`. This command causes a
 wide IP failure. If the compensation is successful, the result is `rolled_back`
@@ -48,17 +48,17 @@ with an empty `pending` list.
 fixture=$(mktemp)
 trap 'rm -f "$fixture"' EXIT
 jq '.reject = .manifest.publication' fixtures/estate/checkout-rehearsal.json > "$fixture"
-tclsh9.0 bindings/tcl/examples/plan.tcl estate_rehearse "$fixture"
+tclsh9.0 bindings/tcl/examples/estate/plan.tcl estate_rehearse "$fixture"
 ```
 
-<!-- example: source bindings/tcl/examples/plan.tcl -->
+<!-- example: source bindings/tcl/examples/estate/plan.tcl -->
 
 ## Plan a blue/green or canary release
 
 ![An east canary keeps 5% green if west rejects promotion. A successful promotion sets both sites to 100% green.](../../../../docs/guides/blue-green.svg)
 
 ```sh
-tclsh9.0 bindings/tcl/examples/plan.tcl application_plan fixtures/estate/checkout-two-site-release.json
+tclsh9.0 bindings/tcl/examples/estate/plan.tcl application_plan fixtures/estate/checkout-two-site-release.json
 ```
 
 The runner reads a [release JSON file](../../../../fixtures/estate/checkout-two-site-release.json).
