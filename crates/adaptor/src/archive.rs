@@ -6,6 +6,7 @@
 use std::sync::Arc;
 
 use bigip_call::{Call, Class, Problem};
+use bigip_driver_archive::{Format, PassphraseProvider};
 use bigip_transport::ByteSource;
 
 use crate::{Batch, DeviceIdentity, ReadPlan, Source};
@@ -13,12 +14,16 @@ use crate::{Batch, DeviceIdentity, ReadPlan, Source};
 /// The archive codec over one byte source.
 pub struct ArchiveCodec {
     bytes: Arc<dyn ByteSource>,
+    format: Option<Format>,
+    passphrase: Option<String>,
 }
 
 impl std::fmt::Debug for ArchiveCodec {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("ArchiveCodec")
             .field("source", &self.bytes.name())
+            .field("format", &self.format)
+            .field("passphrase", &self.passphrase.is_some())
             .finish()
     }
 }
@@ -26,7 +31,25 @@ impl std::fmt::Debug for ArchiveCodec {
 impl ArchiveCodec {
     /// A codec over the bytes of an archive.
     pub fn new(bytes: Arc<dyn ByteSource>) -> Self {
-        Self { bytes }
+        Self {
+            bytes,
+            format: None,
+            passphrase: None,
+        }
+    }
+
+    /// The format that the caller expects. Without it, the driver finds it.
+    #[must_use]
+    pub fn format(mut self, format: Format) -> Self {
+        self.format = Some(format);
+        self
+    }
+
+    /// The passphrase of an encrypted UCS.
+    #[must_use]
+    pub fn passphrase(mut self, passphrase: &str) -> Self {
+        self.passphrase = Some(passphrase.to_owned());
+        self
     }
 }
 
@@ -40,11 +63,16 @@ impl Source for ArchiveCodec {
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
-        let opened = bigip_driver_archive::open(
-            call,
-            self.bytes.as_ref(),
-            bigip_driver_archive::Open::default(),
-        )?;
+        let passphrase = self.passphrase.clone();
+        let give = move || Ok(passphrase.clone().unwrap_or_default());
+        let open = bigip_driver_archive::Open {
+            format: self.format,
+            passphrase: self
+                .passphrase
+                .is_some()
+                .then_some(&give as &PassphraseProvider<'_>),
+        };
+        let opened = bigip_driver_archive::open(call, self.bytes.as_ref(), open)?;
         Ok(crate::tmsh::read_text(
             &opened.set.text(),
             "/Common",

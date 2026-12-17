@@ -363,3 +363,28 @@ ltm virtual /Common/v {
         assert_eq!(node.targets("monitor").unwrap(), vec![]);
     }
 }
+
+#[test]
+fn an_encrypted_archive_opens_with_its_passphrase() {
+    let fixtures =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../bigip-archive-rs/fixtures");
+    let bytes = |name: &str| -> Arc<dyn bigip_transport::ByteSource> {
+        Arc::new(Bytes::new(
+            name,
+            std::fs::read(fixtures.join(name)).unwrap(),
+        ))
+    };
+    let passphrase = std::fs::read_to_string(fixtures.join("sample.passphrase")).unwrap();
+    let virtuals = Read::kind(VIRTUAL).follow("default-pool").whole();
+    let plain = read(ArchiveCodec::new(bytes("sample.ucs")), &virtuals).unwrap();
+    let encrypted = ArchiveCodec::new(bytes("sample-encrypted.ucs")).passphrase(&passphrase);
+    let encrypted = read(encrypted, &virtuals).unwrap();
+    assert!(
+        plain
+            .get(&ObjectRef::new(VIRTUAL, "/Common/vs_web"))
+            .is_some()
+    );
+    assert!(plain.same_facts(&encrypted));
+    let wrong = ArchiveCodec::new(bytes("sample-encrypted.ucs")).passphrase("wrong");
+    assert!(read(wrong, &virtuals).is_err());
+}
