@@ -676,6 +676,7 @@ The cycle part of a pack describes each cycle as data. A new module needs a new 
 - **The markers.** How each driver reads the stored revision, the active revision and pending, from a field, a statistic or a task.
 - **The apply.** The operation for each driver, and its properties: it takes every pending change; it is a task; it is idempotent or not; the device can apply by itself, and which setting turns that on.
 - **The atomic unit of a store.** For a WAF policy, one bulk task.
+- **Activation.** `copy` or `in-place`, as [virtual transactions](#each-kind-in-the-switch) say, and the effects of an attach on the virtual server, such as the profile that the device adds for a WAF policy.
 - **The effect on traffic.** An access apply acts on new sessions only. Sessions that exist keep the snapshot that they started with. A WAF apply acts on the next request.
 - **Cycles across devices.** Replication of WAF policies and policy sync of access profiles, with their markers. Not tested yet.
 
@@ -687,7 +688,7 @@ The adaptor runs each cycle without a request from the program.
 2. **Observe.** `observe` compares the desired value with the stored value, and reports pending and foreign changes separately. A stored value that is not in effect is not the desired state.
 3. **Plan.** The planner finds the owner of each changed field from the catalogue. It groups all stores for one owner, and adds one apply after them. The apply comes before any exposure, such as a link from a virtual server to the profile or the policy. A change of a field outside the cycle has no apply.
 4. **Qualify.** `qualify` refuses an owner with foreign pending changes, because the apply would put them into effect too. With an explicit approval, the preview lists them as changes of the apply. It refuses a WAF plan with more than one bulk task for one policy when the device can apply by itself. The preview tells that an access apply acts only on new sessions.
-5. **Execute.** The executor stores the change as one unit, reads it back, reads the stored revision again, starts the apply and follows it. The receipt of an apply holds the active revision from before it.
+5. **Execute.** With the activation `copy`, the adaptor stages and applies a copy, and the [switch](#the-commit-point-is-a-switch) attaches it. With `in-place`, the executor stores the change as one unit, reads it back, reads the stored revision again, starts the apply and follows it. The receipt of an apply holds the active revision from before it.
 6. **Resolve.** A lost reply of an apply never goes again. The executor reads the active revision. A higher revision than the receipt means applied. For an access profile, a second apply would make a second snapshot. For a WAF policy, it would also take the changes of other writers.
 7. **Read back.** The apply succeeded when nothing is pending, the revision in effect is newer than the receipt, and the stored values are the values of the plan.
 8. **Inverse.** The inverse restores the stored values and applies again. For a WAF policy, it imports the minimal document saved before the change, or a history revision. A restored value has no effect without that apply.
@@ -821,13 +822,147 @@ A unit holds only small steps. Content that is large or that has line breaks goe
 
 #### Across units and devices
 
-A change set with more than one unit is not atomic. The [estate transaction](execution-contracts.md#failure-trace-across-two-independently-programmed-peers) runs the units in order, and after a failure it runs the inverse units in the opposite order. Each inverse unit has its own fence. Configuration sync, save and policy apply are separate steps after the readback, never a part of a unit. A unit of a partition role saves only its partition.
+A change set with more than one unit uses a [virtual transaction](#virtual-transactions) on one device, and an [estate transaction](#estate-transactions) across devices. Configuration sync and save are separate steps after the readback, never a part of a unit. A unit of a partition role saves only its partition.
 
 #### Changes to the code
 
 - `ensure` in `appliance.rs` needs an ETag, which 21.1.0.4 does not give, so it refuses each write as unprotected. It changes to a fence, with the generation as the baseline revision.
 - `Writer::transaction` gives no receipt and has no fence. It becomes the tmsh codec of a unit, and returns an outcome.
 - The REST driver already reads the state after a possibly delivered commit, and never sends the commit again. A "not found" goes to the fence, not to "not committed".
+- The WAF driver refuses a request with a transaction ID, because the device ignores the ID and applies the request at once.
+- `VirtualTransaction` in `bigip-orchestrator` becomes the [estate transaction](#estate-transactions) in `execution`: a prepare on each device, a durable decision, then the switches.
+
+### Virtual transactions
+
+The adaptor shows one transaction for one device, across all its drivers and all its apply cycles. The program edits objects as in a draft and commits one time. It does not name a driver, a native transaction, a staging step or an apply.
+
+```rust
+let mut tx = adaptor.transaction(&device)?;          // one device, all drivers
+tx.edit(&waf_policy, |p| p.urls.push(url))?;           // WAF service
+tx.edit(&access_profile, |a| a.timeout = 600)?;        // access cycle
+tx.edit(&virtual_server, |v| v.pool = green)?;         // configuration database
+let prepared = tx.prepare()?;     // stage, apply the staged copies, lock; no effect on traffic
+prepared.preview();               // the switch, the staged objects, the guarantee
+let outcome = prepared.commit();  // one native transaction: the commit point
+// before commit: prepared.abort() removes the staged objects and the locks
+// after commit: outcome.revert() is a new transaction that switches back
+```
+
+#### The commit point is a switch
+
+A device has one atomic operation: a native transaction in its configuration database, through REST or tmsh. Both drivers write the same database. Thus the adaptor puts each change that traffic can see into one switch, and it makes the rest before the switch, under new names that no traffic uses.
+
+```text
+prepare ──────────────────────────────► switch ─────────► finish
+stage new objects by digest             one native        release locks
+apply the staged copies                 transaction:      remove old copies
+take locks, validate the switch         consume locks,    after the window
+                                        fence, references save, sync
+no effect on traffic                    commit point      no effect on traffic
+```
+
+- **Before the switch**, the transaction has no effect on traffic. An abort removes the staged objects. A failure of a stage, an apply or a validation is an abort, not a partial change.
+- **The switch** holds the lock checks, the fence and every change of a reference or a field that traffic uses. Each step of the switch is in the codec of one driver. The adaptor uses REST when it can carry every step, and tmsh when a step exists only in tmsh. A step that neither driver can carry in a transaction is staged as a new object.
+- **After the switch**, the old objects stay until the release window closes. A revert switches back to them.
+
+#### Each kind in the switch
+
+The catalogue gives, for each kind, how the adaptor changes it. A kind is in the switch, staged as a copy, or changed in place.
+
+| Kind | How the adaptor changes it | Facts from the lab |
+|---|---|---|
+| Objects of the configuration database: virtual servers, pools, profiles, data groups, `sys db` | In the switch | One transaction holds changes of several modules |
+| iRule, script and other bodies with line breaks | Staged by digest, through merge or REST; the switch changes the reference | tmsh cannot hold a body in a transaction |
+| LTM policy | Staged: create the draft, then publish, as two steps; the switch attaches it | A create and a publish in one transaction fail |
+| Advanced WAF policy | Staged as a copy by digest, then applied while not attached; the switch changes the LTM policy that refers to it | A WAF request ignores the transaction ID. The attach of a policy that was never applied makes the device apply it, with all its stored changes. |
+| Access profile and its policy | Staged as a copy by digest, applied as its own step; the switch changes the profile of the virtual server | A profile that was never applied can be attached. An apply in the transaction that creates the profile does not clear the marker. |
+| File, certificate and key | Staged by digest through [file transfer](#files-and-artefacts); the switch changes the reference | |
+
+**Copy or in place.** A WAF policy keeps learning data, and an access profile keeps its sessions. A copy has none of these. Thus the catalogue gives each cycle an activation setting, and an application can override it:
+
+- `copy`: the default when the owner is attached to traffic. The change is atomic at the switch, and a revert is a switch back.
+- `in-place`: the store and the apply are outside the switch, in an [exclusive footprint](execution-contracts.md#leases-claims-and-fences). The preview shows the weaker guarantee and the step where the change goes into effect. A revert restores the stored values and applies again.
+
+**What prepare checks for an apply cycle.** The adaptor applies each staged copy and reads back its active revision before the switch. For a WAF policy, it is active and not modified. For an access profile, the active generation is higher than the receipt. The marker "apply required" is not proof alone. `qualify` refuses a switch to an owner with stored changes that the plan did not make, because the attach would put them into effect.
+
+**What the switch adds.** The device adds a profile for each WAF policy that it attaches, and a virtual server needs a web security profile for a WAF policy. The catalogue declares these as effects of the switch, so the readback expects them and does not report them as drift.
+
+#### Locks
+
+A prepare can take minutes. A WAF copy takes about 12 s to make and some seconds to apply. A native transaction has an idle limit of 120 s, so the prepare cannot be in it. A lock keeps other cooperating writers off the footprint between prepare and switch.
+
+A lock is two data groups in the partition of the footprint, made in one transaction:
+
+- `lock-<key>`: one for each conflict key, exclusive by name. Its records are the holder and the expiry.
+- `held-<key>-<transaction>`: the identity of the holder.
+
+| Operation | Native steps | Result when another writer holds the key |
+|---|---|---|
+| Acquire | Create `lock-<key>` and `held-<key>-<tx>` | The transaction fails, and nothing changes |
+| Steal, after the expiry | Modify `lock-<key>`, delete `held-<key>-<old>`, create `held-<key>-<tx>` | Only one stealer succeeds |
+| Switch | Delete `held-<key>-<tx>` and `lock-<key>`, create the fence, then the changes | A late switch after a steal fails, and nothing changes |
+| Abort | Delete both | |
+
+- The expiry gives liveness, not safety. A holder that is late never overwrites the stealer, because its switch needs its own `held` object.
+- The switch also creates the fence of the attempt, with the attempt ID. Thus `resolve` can tell "committed" from "stolen": after a commit the fence is there, and after a steal it is not.
+- A tmsh switch can also check a record with `records delete { <tx> }` on one data group. REST has no such operation, so the adaptor uses the pair in both drivers.
+- A role that cannot create data groups has no locks. Its transaction has the guarantee `PerStep`, and the preview shows this.
+
+#### Reconnection
+
+- Each prepare step is idempotent: a stage has a digest name, and an apply has a receipt with the active revision. After a lost connection, the adaptor reads the state and continues.
+- The switch follows the [resolution order](#commit-and-resolution-in-each-driver). The fence of the attempt shows a commit. A missing `held` object without the fence shows a steal.
+- When the lock expires during a lost connection, the adaptor takes it again, then validates the switch again.
+
+### Estate transactions
+
+The estate shows one transaction across many devices, with the same interface as a virtual transaction. Each device is a participant with one virtual transaction. No device can commit together with another, so the estate gives a defined outcome, not one instant.
+
+```rust
+let mut tx = estate.transaction(&release)?;
+tx.edit_each(&placement, |device, view| ...)?;
+let prepared = tx.prepare()?;        // every participant prepared and validated
+let outcome = prepared.commit();     // the decision, then every switch
+```
+
+#### Two phases with a durable decision
+
+1. **Prepare.** Each participant prepares in parallel: stage, apply copies, lock, and validate its switch. The lease of each lock is longer than the expected commit.
+2. **Decision.** When every participant is prepared, the execution journal records the decision `commit`. This record is the commit point of the estate. Before it, any failure aborts every participant, with no effect on traffic.
+3. **Switch.** After the decision, the coordinator switches each participant in the order of the release. Each switch has a fence, so the coordinator can try it again after `resolve`. A participant in doubt is resolved, never switched again without proof.
+4. **Finish.** Readback, then save and sync on each device, then the release of old copies after the window.
+
+**A participant that refuses after the decision.** Its lock was stolen, or the device changed. The estate is then partly switched. The release policy decides:
+
+- `revert`, the default: the coordinator switches back each participant that committed. A switch back is cheap, because the old objects are still on each device.
+- `hold`: the coordinator keeps the switched participants and reports the others for a decision.
+- `retry`: the coordinator prepares the refused participant again and switches it.
+
+**A coordinator that restarts.** A new coordinator takes the run with a higher epoch, as the [execution contract](execution-contracts.md#leases-claims-and-fences) says. Without a decision record, it aborts the run. With one, it resolves each switch and continues. When the locks expired before the decision, a participant can lose its lock, and its switch then fails without an effect. The estate then aborts.
+
+#### The traffic commit point
+
+Between the first switch and the last switch, traffic can see both versions. When the estate has one place that sends traffic to the devices, the estate makes that place the commit point:
+
+- Each device prepares and switches the new version to a path that gets no traffic yet: blue and green are both ready.
+- One switch on one device moves the traffic: a wide IP of the DNS module, an upstream virtual server, or a pool of devices. This is one native transaction, so the change is atomic for traffic.
+- A revert is the same switch in the opposite direction.
+
+The estate definition knows the traffic paths. The planner uses a traffic commit point when one exists. Otherwise the preview shows the interval with mixed versions and its order.
+
+#### Sync groups
+
+A device group with configuration sync is one participant. Its switch goes to one member, and the commit of the participant is the end of the sync: each member reports the new commit of the group. A failover before the end of the sync serves the old version. The preview shows this, and the release can hold traffic changes until the sync ends.
+
+#### Guarantees in the preview
+
+| Level | Guarantee | When |
+|---|---|---|
+| Virtual, switch only | Atomic for traffic, at most one commit | Every change is in the switch or is a staged copy |
+| Virtual with an in-place cycle | Each cycle is atomic, the rest is atomic | A WAF policy or an access profile with `in-place` |
+| Per step | Each step is atomic | A role without data groups, or a module without a transaction |
+| Estate with a traffic commit point | Atomic for traffic, one outcome for all devices | The estate has one traffic switch |
+| Estate | One outcome for all devices, with an interval of mixed versions | No traffic switch |
 
 ### Operations that are not objects
 
@@ -1240,6 +1375,8 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 12a. Access | bigip-control-rs | The SSH transport uses the exec command for a tmsh login shell, with an exit status. Sessions read their roles. The roles part of the catalogue, `Grants`, `qualify` by role, partition saves, and mechanism selection by role. Shared sessions, and the resolver for supplied secrets. Lab tests for each role pass. |
 | 12b. Content and files | bigip-control-rs | Content forms in the catalogue, with evidence from a lab write of each text field. The tmsh merge from input. `FileTransfer` for REST, SFTP and the shell, source URLs served by the agent, and the artefact operations. Lab tests for an administrator and a partition role pass. |
 | 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. |
+| 12d. Virtual transactions | bigip-control-rs | `adaptor.transaction`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. |
+| 12e. Estate transactions | bigip-control-rs | `estate.transaction`: prepare on each device, the decision in the journal, the switches, and the policies `revert`, `hold` and `retry`. A traffic commit point through the DNS module. A lab test with two devices stops the coordinator before and after the decision. |
 | 12. Across drivers | bigip-control-rs | Reads join facts from more than one driver. A draft that needs tmsh and REST runs as ordered groups, with a readback after each. |
 | 13. Hosts | New repositories for the Terraform provider and the Ansible collection | The provider and the collection read, preview and import the five current kinds, on fixtures and on a lab device. A host plan gives the same preview as the binding. |
 | 14. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
@@ -1268,5 +1405,7 @@ Step 1 moves code only, so it can start now. Steps 2, 3 and 4 can run in paralle
 | A field that leaves the configuration of a host | Clear it to its default, or stop managing it and keep its value | Both, through `managed` in `converge`. Terraform clears it, because a resource manages all fields of its schema. Ansible stops managing it, because a task manages only the options that it gives. |
 | Go in the same process for the built-in drivers | The bridge for each call, the native library for every driver in the Go binding, or a Terraform provider in Rust | The native library for every driver. A provider in Rust would lose the Terraform plugin framework and its test tools. |
 | A fence for an application editor | A record in a data group that the provider made, if a record that exists makes the transaction fail | Test it. Otherwise these units have the guarantee `PerStep`. |
+| The activation of an attached WAF policy | `copy` loses learning data; `in-place` is not atomic | `copy` by default; `in-place` for policies that learn |
+| Lock lease | Long enough for the prepare of a WAF copy and the switch; a short lease frees a footprint sooner after a failure | A setting of the release, with a default of 10 minutes |
 | The name and folder of fences | A data group in the partition of the unit, with a prefix that the configuration authority sets | One setting for each authority, as the execution contract says |
 | Spelling | `adaptor` or `adapter` | `adaptor` in prose, packages and bindings. The design pages use both now. |

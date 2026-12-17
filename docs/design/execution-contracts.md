@@ -399,7 +399,7 @@ Stable work IDs support deduplication. The design does not assume that a queue d
 - Show fences in the preview. Exclude them from drift and adoption.
 - Remove a fence only when its baseline revision cannot be used again and no attempt is unresolved.
 
-In BIG-IP 21.1, one REST transaction can change a pool, a virtual server and a wide IP, and also create a fence. If a second transaction tries to create the same fence, BIG-IP refuses the transaction and changes nothing. A fence cannot protect a change to Advanced WAF, because that change [does not join the transaction](application-schema.md#policy-apply). Use the exclusive footprint policy for those changes.
+In BIG-IP 21.1, one REST transaction can change a pool, a virtual server and a wide IP, and also create a fence. If a second transaction tries to create the same fence, BIG-IP refuses the transaction and changes nothing. A fence cannot protect a change to Advanced WAF, because that change [does not join the transaction](application-schema.md#policy-apply). Stage the change as a copy of the policy, and attach the copy in a transaction with the fence, as a [virtual transaction](layers.md#virtual-transactions) does. Use the exclusive footprint policy for a change in place.
 
 **Exclusive footprint policy.** Some deployers and module interfaces have no fence and no conditional write. An administrator can permit them for a named footprint. To do this, the administrator declares that nothing else writes there.
 

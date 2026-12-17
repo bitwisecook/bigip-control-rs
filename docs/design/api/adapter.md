@@ -227,7 +227,7 @@ A program can discover each capability independently. Profiling, connection samp
 | `SshSession` | Run a prepared request with separate output streams, an exit status and completion. A separate transfer capability reads a bounded artefact stream. |
 | `TmshTransport` | Run the same typed list request through SSH or an existing REST session. The evidence of the command and of its exit must be complete. |
 | `NativeReader` | Read one object or enumerate a collection. A successful single read of a present object has exactly one match. In a scan, validate every key and the boundary of the collection. |
-| `Transaction` | Open, stage qualified operations, inspect, commit one time or abort. Save the transaction receipt before a commit that can have an effect. |
+| `Transaction` | Open, stage qualified operations, inspect, commit one time or abort. Save the transaction receipt before a commit that can have an effect. A [virtual transaction](../layers.md#virtual-transactions) uses this port for its switch, and stages the rest before it. |
 | `TaskInspection` | Resolve a receipt to pending with the time of the next check, applied, rejected, aborted or unknown. A missing response never proves rejection. |
 | `PolicyActivation` / `GroupOperation` | Apply a stored revision, or do a qualified group operation. Return the active version that was observed, or evidence of the new membership and role. |
 | `Snapshot` / `Profiler` | Collect a scoped archive or a bounded sample. Return the source, interval, identity, coverage and a protected reference. Samples can supply a gate through an evidence provider. |
