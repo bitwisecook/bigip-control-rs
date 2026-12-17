@@ -69,10 +69,17 @@ fn archive_rest_and_tmsh_give_the_same_view() {
     .unwrap();
     assert!(rest.same_facts(&tmsh), "{rest:#?}\n{tmsh:#?}");
     assert!(rest.same_facts(&archive));
-    let observed = rest.get(&pool(POOL)).unwrap();
+    let observed = rest.observation(&pool(POOL)).unwrap();
     assert_eq!(observed.provenance.source.as_ref(), "rest");
     assert!(observed.provenance.revision.is_some());
-    assert_eq!(archive.get(&pool(POOL)).unwrap().provenance.revision, None);
+    assert_eq!(
+        archive
+            .observation(&pool(POOL))
+            .unwrap()
+            .provenance
+            .revision,
+        None
+    );
 }
 
 #[test]

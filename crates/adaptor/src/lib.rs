@@ -9,15 +9,18 @@
 //! source ends in the same [`Observation`] records, through one normaliser, so
 //! a view does not know its source.
 
-use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::catalogue::Catalogue;
 use bigip_object::{
-    Field, FieldState, Form, Input, KindSchema, ObjectRef, Observation, Origin, Presence,
+    Coverage, Field, FieldState, Form, Input, KindSchema, ObjectRef, Observation, Origin, Presence,
     Provenance, Schema, UnreadReason, Value,
 };
+
+/// The objects of one load, with their links and the facts of each
+/// observation. It never changes, and access to it does no I/O.
+pub use bigip_object::View;
 
 pub mod appliance;
 pub mod archive;
@@ -323,55 +326,63 @@ fn check_fields(
     Ok(())
 }
 
-/// The observations of one load, keyed by object. A view never changes, and
-/// access to it does no I/O.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct View {
-    authority: String,
-    objects: Arc<BTreeMap<ObjectRef, Observation>>,
+/// Makes the view of one load: the objects of the native records, with their
+/// links, and the facts of each observation.
+///
+/// # Errors
+/// `invalid` when the records name the same object twice.
+pub fn view(
+    authority: &str,
+    inputs: Vec<Input>,
+    observations: Vec<Observation>,
+) -> Result<View, Problem> {
+    // Two keys of one object, such as a pool and one of its members, read it
+    // two times. A load removes the duplicates by key.
+    let mut seen = std::collections::BTreeSet::new();
+    let inputs = inputs
+        .into_iter()
+        .filter(|input| seen.insert((input.kind.clone(), input.name.clone())))
+        .collect();
+    let coverage = Coverage::Kinds(std::collections::BTreeSet::new());
+    let view = View::build(authority, schema(), coverage, inputs)
+        .map_err(|error| Problem::new(Class::Invalid, "bigip.view.build", error.to_string()))?;
+    Ok(view.observed(observations))
 }
 
-impl View {
-    /// A view of the observations.
-    #[must_use]
-    pub fn new(authority: &str, observations: Vec<Observation>) -> Self {
-        let objects = observations
-            .into_iter()
-            .map(|o| (o.key.clone(), o))
-            .collect();
-        Self {
-            authority: authority.into(),
-            objects: Arc::new(objects),
+/// Makes the view of canonical observations, such as those of a source of the
+/// customer. Each present object becomes a record, so a view from either entry
+/// has the same objects and links.
+///
+/// # Errors
+/// As [`view`].
+pub fn observed(authority: &str, observations: Vec<Observation>) -> Result<View, Problem> {
+    let inputs = observations.iter().filter_map(input_of).collect();
+    view(authority, inputs, observations)
+}
+
+/// The record of a present observation, with each value as a source writes it.
+fn input_of(observation: &Observation) -> Option<Input> {
+    if observation.presence != Presence::Present {
+        return None;
+    }
+    let key = &observation.key;
+    let name = key.name.as_deref().unwrap_or_default();
+    let mut input = Input::new(key.kind.as_str(), name);
+    for (field, state) in &observation.fields {
+        match state.value() {
+            Some(Value::Text(code)) if &**field == CODE => input.code = Some(code.clone()),
+            Some(Value::List(items)) => {
+                let items = items.iter().map(|item| item.to_string().into()).collect();
+                input.lists.insert(field.clone(), items);
+            }
+            Some(value) => {
+                input.words.insert(field.clone(), value.to_string().into());
+            }
+            None => {}
         }
     }
-
-    /// The authority.
-    #[must_use]
-    pub fn authority(&self) -> &str {
-        &self.authority
-    }
-
-    /// The observation of a key.
-    #[must_use]
-    pub fn get(&self, key: &ObjectRef) -> Option<&Observation> {
-        self.objects.get(key)
-    }
-
-    /// Every observation.
-    #[must_use]
-    pub fn observations(&self) -> &BTreeMap<ObjectRef, Observation> {
-        &self.objects
-    }
-
-    /// True when both give the same facts, whatever their sources.
-    #[must_use]
-    pub fn same_facts(&self, other: &Self) -> bool {
-        self.objects.len() == other.objects.len()
-            && self
-                .objects
-                .iter()
-                .all(|(key, o)| other.objects.get(key).is_some_and(|p| p.same_facts(o)))
-    }
+    input.parts = observation.parts.values().filter_map(input_of).collect();
+    Some(input)
 }
 
 /// The bound sources of one device.
@@ -403,25 +414,28 @@ pub fn load(
     bound: &Bound,
     keys: &[ObjectRef],
 ) -> Result<View, Problem> {
-    let observations = match bound {
-        Bound::Codec(source) => normalise(
-            authority,
-            &source.read(
-                call,
-                &ReadPlan {
-                    names: keys.to_vec(),
-                },
-            )?,
-        ),
+    match bound {
+        Bound::Codec(source) => {
+            let plan = ReadPlan {
+                names: keys.to_vec(),
+            };
+            let batch = source.read(call, &plan)?;
+            let observations = normalise(authority, &batch);
+            let inputs = batch
+                .inputs
+                .into_iter()
+                .map(|native| native.input)
+                .collect();
+            view(authority, inputs, observations)
+        }
         Bound::Observations(source) => {
             let observations = source.observe(call, keys)?;
             for observation in &observations {
                 check(observation)?;
             }
-            observations
+            observed(authority, observations)
         }
-    };
-    Ok(View::new(authority, observations))
+    }
 }
 
 /// An observation that no source could give.

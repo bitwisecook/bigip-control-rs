@@ -228,7 +228,7 @@ fn keys() -> Vec<ObjectRef> {
 fn differences(left: &View, right: &View) -> serde_json::Value {
     let mut out = serde_json::Map::new();
     for (key, one) in left.observations() {
-        let Some(other) = right.get(key) else {
+        let Some(other) = right.observation(key) else {
             out.insert(key.to_string(), json!("missing"));
             continue;
         };

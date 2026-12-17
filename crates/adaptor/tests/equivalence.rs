@@ -62,7 +62,7 @@ fn rest(monitor: &str) -> View {
 }
 
 fn field<'v>(view: &'v View, key: &ObjectRef, path: &[&str]) -> &'v FieldState {
-    let mut observation = view.get(key).unwrap();
+    let mut observation = view.observation(key).unwrap();
     let (last, parts) = path.split_last().unwrap();
     for part in parts {
         observation = &observation.parts[*part];
@@ -74,7 +74,10 @@ fn field<'v>(view: &'v View, key: &ObjectRef, path: &[&str]) -> &'v FieldState {
 fn an_archive_and_rest_give_the_same_view_of_the_five_kinds() {
     let (archive, rest) = (archive(SAVED), rest(MONITOR));
     for key in keys() {
-        let (a, r) = (archive.get(&key).unwrap(), rest.get(&key).unwrap());
+        let (a, r) = (
+            archive.observation(&key).unwrap(),
+            rest.observation(&key).unwrap(),
+        );
         assert!(a.same_facts(r), "{key}\narchive {a:#?}\nrest {r:#?}");
     }
     assert!(archive.same_facts(&rest));
@@ -87,13 +90,25 @@ fn a_ratio_as_text_or_an_integer_in_any_order_is_one_value() {
     for view in [&archive, &rest] {
         let ratio = field(view, &pool, &["/P/web2:8443", "ratio"]);
         assert_eq!(ratio.value(), Some(&Value::Integer(3)));
-        let names: Vec<_> = view.get(&pool).unwrap().parts.keys().cloned().collect();
+        let names: Vec<_> = view
+            .observation(&pool)
+            .unwrap()
+            .parts
+            .keys()
+            .cloned()
+            .collect();
         assert_eq!(names, ["/P/web1:443".into(), "/P/web2:8443".into()]);
     }
     // The provenance stays visible.
-    assert_eq!(&*archive.get(&pool).unwrap().provenance.source, "archive");
-    assert_eq!(&*rest.get(&pool).unwrap().provenance.source, "rest");
-    assert_eq!(rest.get(&pool).unwrap().provenance.revision, Some(9));
+    assert_eq!(
+        &*archive.observation(&pool).unwrap().provenance.source,
+        "archive"
+    );
+    assert_eq!(&*rest.observation(&pool).unwrap().provenance.source, "rest");
+    assert_eq!(
+        rest.observation(&pool).unwrap().provenance.revision,
+        Some(9)
+    );
 }
 
 #[test]
@@ -130,9 +145,9 @@ fn a_monitor_rule_with_another_count_is_a_difference() {
     );
     assert!(
         !archive
-            .get(&pool)
+            .observation(&pool)
             .unwrap()
-            .same_facts(rest.get(&pool).unwrap())
+            .same_facts(rest.observation(&pool).unwrap())
     );
 }
 
@@ -143,7 +158,9 @@ fn one_address_in_two_route_domains_is_two_members() {
         "        /P/10.0.0.5%1:80 {\n            address 10.0.0.5%1\n        }\n        /P/10.0.0.5%2:80 {\n            address 10.0.0.5%2\n        }\n        /P/web1:https {",
     );
     let view = archive(&text);
-    let pool = view.get(&ObjectRef::new("ltm/pool", "/P/web")).unwrap();
+    let pool = view
+        .observation(&ObjectRef::new("ltm/pool", "/P/web"))
+        .unwrap();
     let one = &pool.parts["/P/10.0.0.5%1:80"];
     let two = &pool.parts["/P/10.0.0.5%2:80"];
     assert_ne!(one.key, two.key);
@@ -163,7 +180,7 @@ fn an_object_that_is_not_there_is_absent_in_both() {
     ] {
         let view = load(&call, "east-a", &bound, std::slice::from_ref(&key)).unwrap();
         assert_eq!(
-            view.get(&key).unwrap().presence,
+            view.observation(&key).unwrap().presence,
             bigip_object::Presence::Absent
         );
     }

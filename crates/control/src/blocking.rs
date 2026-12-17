@@ -560,11 +560,16 @@ impl Transaction {
     /// read yet is a requirement.
     #[must_use]
     pub fn preview(&self) -> Preview {
-        let empty = View::default();
+        let empty = || bigip_adaptor::view(&self.device.authority, vec![], vec![]);
         match self.device.adaptor.appliance(&self.device.authority) {
-            Ok(appliance) => {
-                appliance.preview(self.baseline.as_ref().unwrap_or(&empty), &self.edits)
-            }
+            Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
+                Ok(baseline) => appliance.preview(&baseline, &self.edits),
+                Err(problem) => {
+                    let mut preview = Preview::default();
+                    preview.blockers.push(problem);
+                    preview
+                }
+            },
             Err(error) => {
                 let mut preview = Preview::default();
                 preview.blockers.push(error.problem().clone());

@@ -894,7 +894,7 @@ impl PyView {
 
     /// The observation of a key, or `None`.
     fn get(&self, key: &PyKey) -> Option<PyObservation> {
-        self.0.get(&key.0).cloned().map(PyObservation)
+        self.0.observation(&key.0).cloned().map(PyObservation)
     }
 
     /// Every key.

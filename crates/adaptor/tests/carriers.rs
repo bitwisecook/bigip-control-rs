@@ -42,7 +42,7 @@ fn every_carrier_gives_the_same_view_for_every_fixture() {
         let (tmsh, _tmsh_hosts) = serve(case.clone(), Login::Tmsh);
         let ssh_tmsh = view(&case, &Bound::Codec(Arc::new(TmshCodec::new(tmsh))));
         let absent = case.keys.last().unwrap();
-        assert_eq!(rest.get(absent).unwrap().presence, Presence::Absent);
+        assert_eq!(rest.observation(absent).unwrap().presence, Presence::Absent);
         for (carrier, other) in [
             ("archive", &archive),
             ("shell-rest", &shell_rest),
@@ -50,7 +50,10 @@ fn every_carrier_gives_the_same_view_for_every_fixture() {
             ("ssh with tmsh", &ssh_tmsh),
         ] {
             for key in &case.keys {
-                let (r, o) = (rest.get(key).unwrap(), other.get(key).unwrap());
+                let (r, o) = (
+                    rest.observation(key).unwrap(),
+                    other.observation(key).unwrap(),
+                );
                 assert!(
                     r.same_facts(o),
                     "{}: {carrier}: {key}\nrest {r:#?}\n{carrier} {o:#?}",
