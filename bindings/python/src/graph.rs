@@ -8,17 +8,16 @@ use std::{
 };
 
 use bigip_conf_tree::{
-    Range,
-    graph::{GraphContext, build_bigip_object_graph},
     model::ModelObject,
-    parser::{driver::Placed, parse_bigip_conf},
+    objects::read_view,
+    parser::parse_bigip_conf,
     value::{
         Address, Destination, Endpoint as NativeEndpoint, ListItemValue, ObjectPath, RouteDomain,
     },
 };
 use pyo3::{
     create_exception,
-    exceptions::{PyLookupError, PyValueError},
+    exceptions::{PyDeprecationWarning, PyLookupError, PyValueError},
     prelude::*,
     types::PyString,
 };
@@ -27,6 +26,7 @@ use bigip_archive::ConfigMember;
 use bigip_control::{
     archive::{ArchiveSnapshot, Provenance, without_prompt},
     managed::MonitorPolicy,
+    object::Via,
 };
 
 use crate::adaptor::value_error;
@@ -54,75 +54,66 @@ struct Snapshot {
 
 impl Snapshot {
     fn parse(source: &str, authority: String) -> PyResult<Self> {
-        Self::from_sources(
-            vec![ConfigMember {
-                path: "snapshot.scf".into(),
-                partition: "Common".into(),
-                source: source.into(),
-            }],
-            authority,
-        )
+        let member = ConfigMember {
+            path: "snapshot.scf".into(),
+            partition: "Common".into(),
+            source: source.into(),
+        };
+        Self::from_sources(&[member], authority)
     }
 
-    fn from_sources(members: Vec<ConfigMember>, authority: String) -> PyResult<Self> {
-        let (sources, configs): (Vec<_>, Vec<_>) = members
-            .into_iter()
-            .map(|member| {
-                let config = parse_bigip_conf(&member.source, &member.partition);
-                ((member.path.clone(), member.source), (member.path, config))
-            })
-            .unzip();
-        let configs_ref: Vec<_> = configs
+    fn from_sources(members: &[ConfigMember], authority: String) -> PyResult<Self> {
+        let files: Vec<(&str, &str)> = members
             .iter()
-            .map(|(uri, config)| (uri.clone(), config))
+            .map(|member| (member.path.as_str(), member.source.as_str()))
             .collect();
-        let graph = build_bigip_object_graph(&sources, &configs_ref, &GraphContext::new());
-        let mut objects: HashMap<_, HashMap<_, _>> = configs
-            .into_iter()
-            .map(|(uri, config)| {
-                let by_range = config
-                    .objects
-                    .into_iter()
-                    .filter_map(|placed| model_range(&placed).map(|range| (range, placed)))
-                    .collect();
-                (uri, by_range)
-            })
-            .collect();
+        let read = read_view(&authority, &files).map_err(value_error)?;
+        let mut objects: HashMap<(String, String), ModelObject> = HashMap::new();
+        for member in members {
+            for placed in parse_bigip_conf(&member.source, &member.partition).objects {
+                if let Some(kind) = model_kind(&placed.object) {
+                    objects.insert((kind.to_owned(), placed.full_path), placed.object);
+                }
+            }
+        }
         let mut nodes = Vec::new();
         let mut ids = HashMap::new();
         let mut by_path = BTreeMap::new();
-        for (uri, source_nodes) in graph.nodes_by_uri {
-            let mut placed_objects = objects.remove(&uri).unwrap_or_default();
-            for node in source_nodes {
-                let kind = node.kind.unwrap_or("unknown").to_owned();
-                let placed = placed_objects.remove(&node.range);
-                let path = placed
-                    .as_ref()
-                    .map_or_else(|| node.identifier, |placed| placed.full_path.clone());
-                if placed.is_some()
-                    && by_path
-                        .insert((kind.clone(), path.clone()), nodes.len())
-                        .is_some()
-                {
-                    return Err(PyValueError::new_err(format!("duplicate {kind} at {path}")));
-                }
-                ids.insert(node.node_id, nodes.len());
-                nodes.push(Node {
-                    path,
-                    kind,
-                    object: placed.map(|placed| placed.object),
-                });
+        let top = read
+            .view
+            .objects()
+            .filter(|object| object.parent().is_none());
+        for object in top {
+            let kind = object.kind().as_str().replace(' ', "_");
+            let path = object.name().unwrap_or_default().to_owned();
+            let typed = objects.remove(&(kind.clone(), path.clone()));
+            if typed.is_some() {
+                by_path.insert((kind.clone(), path.clone()), nodes.len());
             }
+            ids.insert(object.id(), nodes.len());
+            nodes.push(Node {
+                path,
+                kind,
+                object: typed,
+            });
         }
         let mut outgoing: Vec<Vec<Edge>> = (0..nodes.len()).map(|_| Vec::new()).collect();
-        for edge in graph.edges {
-            if let (Some(&source), Some(&target)) =
-                (ids.get(&edge.source_id), ids.get(&edge.target_id))
-            {
-                outgoing[source].push(Edge {
-                    target,
-                    property: edge.via_property,
-                });
+        let top = read
+            .view
+            .objects()
+            .filter(|object| object.parent().is_none());
+        for object in top {
+            for link in object.links() {
+                let Ok(target) = link.target else { continue };
+                if let (Some(&source), Some(&target)) =
+                    (ids.get(&object.id()), ids.get(&target.id()))
+                {
+                    let property = match link.via {
+                        Via::Code => format!("irule:{}", link.field),
+                        Via::Field | Via::Text => link.field.to_owned(),
+                    };
+                    outgoing[source].push(Edge { target, property });
+                }
             }
         }
         Ok(Self {
@@ -143,13 +134,20 @@ impl Snapshot {
     }
 }
 
-fn model_range(placed: &Placed) -> Option<Range> {
-    match &placed.object {
-        ModelObject::VirtualServer(object) => object.range,
-        ModelObject::Pool(object) => object.range,
-        ModelObject::Rule(object) => object.range,
+fn model_kind(object: &ModelObject) -> Option<&'static str> {
+    match object {
+        ModelObject::VirtualServer(_) => Some("ltm_virtual"),
+        ModelObject::Pool(_) => Some("ltm_pool"),
+        ModelObject::Rule(_) => Some("ltm_rule"),
         _ => None,
     }
+}
+
+/// `Graph` goes away. It stays for one minor version and warns at each use.
+fn retired(py: Python<'_>) -> PyResult<()> {
+    let message =
+        c"Graph goes away: load a view with device.load, or open an archive with Adaptor.open";
+    PyErr::warn(py, &py.get_type::<PyDeprecationWarning>(), message, 1)
 }
 
 #[pyclass(frozen, module = "bigip_control")]
@@ -160,7 +158,8 @@ impl Graph {
     /// Return an immutable view of configuration text.
     #[staticmethod]
     #[pyo3(signature = (source, *, authority = "default".to_owned()))]
-    fn from_scf(source: &str, authority: String) -> PyResult<Self> {
+    fn from_scf(py: Python<'_>, source: &str, authority: String) -> PyResult<Self> {
+        retired(py)?;
         Snapshot::parse(source, authority).map(|snapshot| Self(Arc::new(snapshot)))
     }
 
@@ -168,16 +167,18 @@ impl Graph {
     #[staticmethod]
     #[pyo3(signature = (path, *, format, authority = "default".to_owned(), passphrase = None))]
     fn from_archive(
+        py: Python<'_>,
         path: &Bound<'_, PyAny>,
         format: &str,
         authority: String,
         passphrase: Option<String>,
     ) -> PyResult<Self> {
+        retired(py)?;
         let format = format.parse().map_err(value_error)?;
         let path: PathBuf = path.extract()?;
         let archive = ArchiveSnapshot::open(&path, format, &without_prompt(passphrase))
             .map_err(value_error)?;
-        let mut snapshot = Snapshot::from_sources(archive.sources, authority)?;
+        let mut snapshot = Snapshot::from_sources(&archive.sources, authority)?;
         snapshot.provenance = Some(archive.provenance);
         Ok(Self(Arc::new(snapshot)))
     }
@@ -227,10 +228,7 @@ impl Graph {
         while let Some(parent) = queue.pop_front() {
             for edge in &self.0.outgoing[parent] {
                 match self.0.nodes[edge.target].kind.as_str() {
-                    "ltm_pool"
-                        if parent != root
-                            || !matches!(edge.property.as_str(), "pool" | "pool[]") =>
-                    {
+                    "ltm_pool" if parent != root || edge.property != "default-pool" => {
                         links.push(PoolLink::resolved(self.object(parent), edge));
                     }
                     "ltm_rule" | "ltm_policy" if visited.insert(edge.target) => {
@@ -348,7 +346,8 @@ impl VirtualServer {
         let mut targets = self.0.snapshot.outgoing[self.0.index]
             .iter()
             .filter(|edge| {
-                edge.property == "pool" && self.0.snapshot.nodes[edge.target].kind == "ltm_pool"
+                edge.property == "default-pool"
+                    && self.0.snapshot.nodes[edge.target].kind == "ltm_pool"
             });
         let target = targets
             .next()

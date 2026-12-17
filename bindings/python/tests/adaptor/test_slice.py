@@ -146,6 +146,10 @@ gtm wideip a /Common/checkout.example.net {
 
 
 class GraphTests(unittest.TestCase):
+    def test_graph_warns_that_it_goes_away(self):
+        with self.assertWarnsRegex(DeprecationWarning, "Graph goes away"):
+            Graph.from_scf(SCF)
+
     def test_native_addresses_and_pool_reference_sources(self):
         graph = Graph.from_scf(SCF, authority="east")
         vs = graph.virtual_server("/Common/App/vs")
