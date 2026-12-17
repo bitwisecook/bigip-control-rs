@@ -6,7 +6,7 @@ use bigip_control::lifecycle::{Kind, ObjectId};
 
 use crate::ffi::{Bytes, Result};
 
-/// The numbers of the object kinds in `bigip.h`. Zero means that there is no
+/// The numbers of the object kinds in `bigip/model.h`. Zero means that there is no
 /// object.
 #[derive(Clone, Copy)]
 #[repr(u32)]

@@ -44,6 +44,15 @@ int main(void) {
 Use a JSON library to read the result or the error. For C++17, see the [BIG-IP
 C++ binding](../../cpp/docs/index.md).
 
+## Headers for each layer
+
+`c/bigip.h` includes all the headers of the typed API. Each layer has its own
+header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
+`driver.h`, `adaptor.h`, `profile.h`, `application.h` and `estate.h`. `call.h`
+has the types that all the layers use. Include one layer header if your program
+uses only that layer. The examples and the tests are in folders with the same
+names as the layers.
+
 ## API reference
 
 The static library parses BIG-IP addresses. See the [complete C
@@ -113,7 +122,7 @@ a password to a monitor, and makes sure that the device encrypted it.
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Compile the
 example and run `./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
 
-<!-- example: source bindings/c/examples/write_secret.c -->
+<!-- example: source bindings/c/examples/secret/write_secret.c -->
 
 A `bigip_session` can only read, so `bigip_writer_open_rest` and `bigip_writer_open_ssh`
 open a different connection. A chain, an agent and a writer share their resolvers. You can
@@ -152,7 +161,7 @@ value, or the reason for a refusal.
 
 Compile the example and run it with the path of a map and the path of a manifest.
 
-<!-- example: source bindings/c/examples/secrets.c -->
+<!-- example: source bindings/c/examples/secret/secrets.c -->
 
 `bigip_secret_value_free` overwrites the value. A failure has a `bigip_secret_reason`. The
 message does not have the error of your function, so keep that error in the context if you
@@ -167,7 +176,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To
 iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
 Compile the example and run `./tmsh_change /Common/web "Web service"`.
 
-<!-- example: source bindings/c/examples/tmsh_change.c -->
+<!-- example: source bindings/c/examples/driver/tmsh_change.c -->
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
@@ -197,7 +206,7 @@ The example uses libcurl. It reads a pool and writes a password to a monitor. Se
 `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Compile the
 example with `-lcurl` and run `./driver /Common/backend /Common/probe checkout-probe`.
 
-<!-- example: source bindings/c/examples/driver.c -->
+<!-- example: source bindings/c/examples/transport/driver.c -->
 
 `bigip_session_open_driver` opens a session that reads, and `bigip_writer_open_driver`
 opens a writer. They share the driver, so you can free your pointer immediately.
@@ -222,7 +231,7 @@ Use `--with-monitor` to call `bigip_session_pool_configuration`. It reads the
 members, the monitor policy and the revision together. If the pool changes while
 the driver reads the pages, the state is unknown.
 
-<!-- example: source bindings/c/examples/pool_members.c -->
+<!-- example: source bindings/c/examples/adaptor/pool_members.c -->
 
 [C pool membership reference](../../../c-family-api/c_pool_members_example.html)
 
@@ -236,7 +245,7 @@ The REST and tmsh drivers read TCP monitors only.
 ./c_monitor_timing /Common/tcp-check
 ```
 
-<!-- example: source bindings/c/examples/monitor_timing.c -->
+<!-- example: source bindings/c/examples/adaptor/monitor_timing.c -->
 
 ## Read a virtual server's configuration
 
@@ -254,7 +263,7 @@ the state is unknown.
 
 To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
-<!-- example: source bindings/c/examples/virtual_configuration.c -->
+<!-- example: source bindings/c/examples/adaptor/virtual_configuration.c -->
 
 ## Rehearse an estate transaction
 
@@ -267,7 +276,7 @@ fixture. The program runs in memory and does not write to a device. Use
 prints the blockers, the writes, the final observations and the objects that the
 rollback did not put back.
 
-<!-- example: source bindings/c/examples/estate.c -->
+<!-- example: source bindings/c/examples/estate/estate.c -->
 
 ## Plan a two-site canary
 
@@ -278,7 +287,7 @@ program](../../../c-family-api/c_rollout_example.html) with the checkout release
 fixture. The planner does not use the bridge program. It returns the stages, the
 object changes in dependency order and the traffic weights.
 
-<!-- example: source bindings/c/examples/rollout.c -->
+<!-- example: source bindings/c/examples/orchestrator/rollout.c -->
 
 ## Inspect a catalogue route
 
@@ -294,4 +303,4 @@ the command for each route. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
-<!-- example: source bindings/c/examples/inspect_rest.c -->
+<!-- example: source bindings/c/examples/driver/inspect_rest.c -->

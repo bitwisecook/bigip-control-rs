@@ -25,6 +25,11 @@
  * The typed API does not use the bridge program. See @ref cpp_endpoint_example,
  * @ref cpp_archive_example and @ref cpp_tmsh_example. For iControl REST, see
  * @ref cpp_rest_example and @ref cpp_rest_target_example.
+ *
+ * cpp/bigip.hpp includes all the headers of the typed API. Each layer has its own header in
+ * the folder cpp/bigip, with the same name as the C header of the layer. Each C++ header
+ * includes the C header of its layer. The examples are in folders with the same names as
+ * the layers.
  */
 
 /**
@@ -403,7 +408,7 @@
  * Thus the preview blocks the publication and lists the reads that failed. The same
  * call accepts an open REST or tmsh session for each authority.
  * @htmlonly
- * <img src="../bindings/cpp/examples/estate-readers.svg" alt="C++ previews the east configuration from SCF, then blocks DNS publication because no DNS reader was supplied.">
+ * <img src="../bindings/cpp/examples/estate/estate-readers.svg" alt="C++ previews the east configuration from SCF, then blocks DNS publication because no DNS reader was supplied.">
  * @endhtmlonly
  * @include estate_readers.cpp
  */

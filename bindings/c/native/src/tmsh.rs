@@ -223,7 +223,7 @@ impl From<Output> for OutputHandle {
 }
 
 /// # Safety
-/// The query must be as `bigip.h` describes it.
+/// The query must be as `bigip/driver.h` describes it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_tmsh(
     session: Option<&Session>,
@@ -239,7 +239,7 @@ pub unsafe extern "C" fn bigip_session_tmsh(
 }
 
 /// # Safety
-/// The query must be as `bigip.h` describes it.
+/// The query must be as `bigip/driver.h` describes it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_writer_tmsh(
     writer: Option<&Writer>,
@@ -394,7 +394,7 @@ fn change<T>(
 }
 
 /// # Safety
-/// The command must be as `bigip.h` describes it.
+/// The command must be as `bigip/driver.h` describes it.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_tmsh_run(
     writer: Option<&Writer>,
@@ -420,7 +420,7 @@ pub unsafe extern "C" fn bigip_tmsh_run(
 }
 
 /// # Safety
-/// The commands must be as `bigip.h` describes them.
+/// The commands must be as `bigip/driver.h` describes them.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_tmsh_transaction(
     writer: Option<&Writer>,
@@ -488,7 +488,7 @@ type EditFunction = unsafe extern "C" fn(*mut c_void, Bytes, &mut NewText) -> bo
 /// Does the same as `Writer::edit`, with a function that can fail.
 ///
 /// # Safety
-/// The strings must be readable C strings. The function must obey `bigip.h`.
+/// The strings must be readable C strings. The function must obey `bigip/driver.h`.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_tmsh_edit(
     writer: Option<&Writer>,

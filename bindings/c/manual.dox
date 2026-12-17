@@ -26,6 +26,11 @@
  * The typed API does not use the bridge program. See @ref c_endpoint_example,
  * @ref c_archive_example and @ref c_tmsh_example. For iControl REST, see
  * @ref c_rest_example and @ref c_rest_target_example.
+ *
+ * bigip.h includes all the headers of the typed API. Each layer has its own header in the
+ * folder bigip: model.h, secret.h, transport.h, driver.h, adaptor.h, profile.h,
+ * application.h and estate.h. call.h has the types that all the layers use. The examples
+ * are in folders with the same names as the layers.
  */
 
 /**
@@ -411,7 +416,7 @@
  * Thus the preview blocks the publication and lists the reads that failed. The same
  * call accepts an open REST or tmsh session for each authority.
  * @htmlonly
- * <img src="../bindings/c/examples/estate-readers.svg" alt="C previews the east configuration from SCF, then blocks DNS publication because no DNS reader was supplied.">
+ * <img src="../bindings/c/examples/estate/estate-readers.svg" alt="C previews the east configuration from SCF, then blocks DNS publication because no DNS reader was supplied.">
  * @endhtmlonly
  * @include estate_readers.c
  */

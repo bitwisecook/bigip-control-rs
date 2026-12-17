@@ -16,6 +16,12 @@ Build bigip.o with a C11 compiler, as the [C manual](../../c/docs/index.md)
 shows. Include cpp/bigip.hpp and link bigip.o into your POSIX C++17 application.
 Put bigip-control-bridge on PATH, or give its path as the second argument.
 
+cpp/bigip.hpp includes all the headers of the typed API. Each layer has its own
+header in the folder [bigip](../bigip), with the same names as the
+[C headers](../../c/docs/index.md#headers-for-each-layer). Each C++ header
+includes the C header of its layer. The examples and the tests are in folders
+with the same names as the layers.
+
 ```cpp
 #include "cpp/bigip.hpp"
 #include <iostream>
@@ -103,7 +109,7 @@ encrypted it.
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Compile the
 example and run `./write_secret "ltm monitor http" /Common/probe password checkout-probe`.
 
-<!-- example: source bindings/cpp/examples/write_secret.cpp -->
+<!-- example: source bindings/cpp/examples/secret/write_secret.cpp -->
 
 A resolver is a subclass of `bigip::SecretResolver`, or a function such as a lambda. It
 returns a `bigip::SecretValue`, or `std::nullopt` if it does not have the secret. This one
@@ -141,7 +147,7 @@ for a refusal.
 
 Compile the example and run it with the path of a map and the path of a manifest.
 
-<!-- example: source bindings/cpp/examples/secrets.cpp -->
+<!-- example: source bindings/cpp/examples/secret/secrets.cpp -->
 
 You can move a `bigip::SecretValue` but not copy it. Its destructor overwrites the memory.
 A failure is a `bigip::SecretError` with a `reason`. The exception of your resolver is
@@ -156,7 +162,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To
 iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
 Compile the example and run `./tmsh_change /Common/web "Web service"`.
 
-<!-- example: source bindings/cpp/examples/tmsh_change.cpp -->
+<!-- example: source bindings/cpp/examples/driver/tmsh_change.cpp -->
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
@@ -180,7 +186,7 @@ The example uses libcurl. It reads a pool and writes a password to a monitor. Se
 `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Compile the
 example with `-lcurl` and run `./driver /Common/backend /Common/probe checkout-probe`.
 
-<!-- example: source bindings/cpp/examples/driver.cpp -->
+<!-- example: source bindings/cpp/examples/transport/driver.cpp -->
 
 A `bigip::ReadSession` and a `bigip::Writer` share the driver with your program through
 a `std::shared_ptr`.
@@ -205,7 +211,7 @@ Use `--with-monitor` to call `ReadSession::pool_configuration`. It reads the
 members, the monitor policy and the revision together. If the pool changes while
 the driver reads the pages, the state is unknown.
 
-<!-- example: source bindings/cpp/examples/pool_members.cpp -->
+<!-- example: source bindings/cpp/examples/adaptor/pool_members.cpp -->
 
 [C++ pool membership reference](../../../c-family-api/cpp_pool_members_example.html)
 
@@ -219,7 +225,7 @@ The REST and tmsh drivers read TCP monitors only.
 ./cpp_monitor_timing /Common/tcp-check
 ```
 
-<!-- example: source bindings/cpp/examples/monitor_timing.cpp -->
+<!-- example: source bindings/cpp/examples/adaptor/monitor_timing.cpp -->
 
 ## Read a virtual server's configuration
 
@@ -237,7 +243,7 @@ the state is unknown.
 
 To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
-<!-- example: source bindings/cpp/examples/virtual_configuration.cpp -->
+<!-- example: source bindings/cpp/examples/adaptor/virtual_configuration.cpp -->
 
 ## Rehearse an estate transaction
 
@@ -250,7 +256,7 @@ fixture. The program runs in memory and does not write to a device. Use
 prints the blockers, the writes, the final observations and the objects that the
 rollback did not put back.
 
-<!-- example: source bindings/cpp/examples/estate.cpp -->
+<!-- example: source bindings/cpp/examples/estate/estate.cpp -->
 
 ## Plan a two-site canary
 
@@ -261,7 +267,7 @@ program](../../../c-family-api/cpp_rollout_example.html) with the checkout
 release fixture. The planner does not use the bridge program. It returns the
 stages, the object changes in dependency order and the traffic weights.
 
-<!-- example: source bindings/cpp/examples/rollout.cpp -->
+<!-- example: source bindings/cpp/examples/orchestrator/rollout.cpp -->
 
 ## Inspect a catalogue route
 
@@ -277,4 +283,4 @@ the command for each route. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
-<!-- example: source bindings/cpp/examples/inspect_rest.cpp -->
+<!-- example: source bindings/cpp/examples/driver/inspect_rest.cpp -->

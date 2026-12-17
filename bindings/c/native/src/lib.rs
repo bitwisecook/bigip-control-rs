@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The C ABI of `bigip.h`.
+//! The C ABI of `bigip.h` and of the layer headers in `bigip/` that it includes.
 
 mod application;
 mod archive;
