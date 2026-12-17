@@ -22,7 +22,10 @@ use bigip_control::{
     routes::InspectMethod,
 };
 
-use super::{Code, Failure, deployment_check, refused_input, rest::bind_route, source::Source};
+use crate::{
+    Code, Failure, adaptor::source::Source, deployment_check, driver::rest::bind_route,
+    refused_input,
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -67,7 +70,7 @@ struct ViewInput {
     whole: bool,
 }
 
-pub(super) fn object_view(input: Value, source: impl Source) -> Result<View, Failure> {
+pub(crate) fn object_view(input: Value, source: impl Source) -> Result<View, Failure> {
     let input: ViewInput = serde_json::from_value(input)?;
     let request = Load {
         authority: input.authority,
@@ -78,7 +81,7 @@ pub(super) fn object_view(input: Value, source: impl Source) -> Result<View, Fai
     source.load(&request)
 }
 
-pub(super) fn profile_timing(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn profile_timing(input: Value, source: impl Source) -> Result<Value, Failure> {
     let input: TimingSampleInput = serde_json::from_value(input)?;
     validate_path(&input.rule).map_err(refused_input)?;
     let session = source.open_rest("rule timing")?;
@@ -92,7 +95,7 @@ struct ConnectionSampleInput {
     listener_port: u16,
 }
 
-pub(super) fn connection_sample(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn connection_sample(input: Value, source: impl Source) -> Result<Value, Failure> {
     let input: ConnectionSampleInput = serde_json::from_value(input)?;
     let session = source.open_rest("connection sampling")?;
     let sample = session.connection_sample(ConnectionQuery {
@@ -101,7 +104,7 @@ pub(super) fn connection_sample(input: Value, source: impl Source) -> Result<Val
     Ok(serde_json::to_value(sample)?)
 }
 
-pub(super) fn inspect(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn inspect(input: Value, source: impl Source) -> Result<Value, Failure> {
     let input: InspectInput = serde_json::from_value(input)?;
     let endpoint = bind_route(&input.route, &input.parameters, &input.query)?;
     let response = source
@@ -140,7 +143,7 @@ fn inspection_result(response: &bigip_control::http::Response<Vec<u8>>) -> Value
     result
 }
 
-pub(super) fn observe(input: Value, source: impl Source) -> Result<Value, Failure> {
+pub(crate) fn observe(input: Value, source: impl Source) -> Result<Value, Failure> {
     let input: ObserveInput = serde_json::from_value(input)?;
     let session = source.open()?;
     let projection = Value::Object(
@@ -154,7 +157,7 @@ pub(super) fn observe(input: Value, source: impl Source) -> Result<Value, Failur
     Ok(json!({"writer": session.writer(), "observation": observation}))
 }
 
-pub(super) fn preview(input: Value) -> Result<Value, Failure> {
+pub(crate) fn preview(input: Value) -> Result<Value, Failure> {
     let ConnectedPreview { manifest, drivers } = serde_json::from_value(input)?;
     let ConnectedEstate { plan, sessions } = connect_estate(manifest, drivers)?;
     let readers = sessions
@@ -281,11 +284,11 @@ fn deployment_blockers(input: Value) -> Result<Vec<DeployError>, Failure> {
     Ok(blockers)
 }
 
-pub(super) fn check_deployment(input: Value) -> Result<Value, Failure> {
+pub(crate) fn check_deployment(input: Value) -> Result<Value, Failure> {
     deployment_blockers(input).map(deployment_check)
 }
 
-pub(super) fn deploy(input: Value) -> Result<Value, Failure> {
+pub(crate) fn deploy(input: Value) -> Result<Value, Failure> {
     let blockers = deployment_blockers(input)?;
     let lines: Vec<_> = blockers
         .iter()
@@ -401,7 +404,7 @@ mod tests {
     #[test]
     fn a_driver_that_cannot_connect_blocks_only_its_own_authority() {
         let fixture: Value = serde_json::from_str(include_str!(
-            "../../../fixtures/estate/checkout-rehearsal.json"
+            "../../../../fixtures/estate/checkout-rehearsal.json"
         ))
         .unwrap();
         let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../fixtures/estate");

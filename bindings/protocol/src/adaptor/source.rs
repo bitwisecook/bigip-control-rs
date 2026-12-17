@@ -15,7 +15,13 @@ use bigip_control::{
 use serde::de::Error as _;
 use serde_json::Value;
 
-use super::{Failure, declared, native, objects::ViewMessage, secrets, tmsh};
+use crate::{
+    Failure,
+    adaptor::native,
+    driver::{declared, tmsh},
+    model::ViewMessage,
+    secret as secrets,
+};
 
 /// Connects one operation to its device.
 pub(crate) trait Source {

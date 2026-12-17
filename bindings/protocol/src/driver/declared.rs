@@ -10,7 +10,7 @@ use bigip_control::declared::{
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
-use super::{Failure, refused_input};
+use crate::{Failure, refused_input};
 
 #[cfg(not(target_family = "wasm"))]
 mod device;

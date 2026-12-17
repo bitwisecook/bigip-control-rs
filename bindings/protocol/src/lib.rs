@@ -33,16 +33,14 @@ use bigip_control::{
     },
 };
 
-pub mod declared;
+pub mod adaptor;
+pub mod driver;
+pub mod model;
+pub mod secret;
+
 #[cfg(not(target_family = "wasm"))]
-mod native;
-pub mod objects;
-mod rest;
-pub mod secrets;
-#[cfg(not(target_family = "wasm"))]
-mod source;
-#[cfg(not(target_family = "wasm"))]
-pub mod tmsh;
+use adaptor::{native, source};
+use driver::{declared, rest};
 
 pub const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 pub const VERSION: u32 = 1;
@@ -334,9 +332,9 @@ pub fn invoke_value(
             let input: Rehearsal = serde_json::from_value(input)?;
             Ok(deployment_check(input.check().map_err(refused_input)?))
         }
-        "secret_map" => secrets::map_message(input),
-        "secret_lookup" => secrets::lookup_message(input),
-        "estate_secrets" => secrets::estate_message(input),
+        "secret_map" => secret::map_message(input),
+        "secret_lookup" => secret::lookup_message(input),
+        "estate_secrets" => secret::estate_message(input),
         "monitor_policy" => {
             let expression: String = serde_json::from_value(input)?;
             let policy: MonitorPolicy = expression.parse().map_err(refused_input)?;
@@ -374,7 +372,7 @@ pub fn invoke_value(
         "declared_apply" => declared::apply(input),
         #[cfg(not(target_family = "wasm"))]
         "declared_rehearse" => declared::rehearse(input),
-        "object_draft" => objects::draft(input),
+        "object_draft" => model::draft(input),
         _ => Err(Failure::new(
             Code::UnknownOperation,
             format!("unknown operation {operation}"),

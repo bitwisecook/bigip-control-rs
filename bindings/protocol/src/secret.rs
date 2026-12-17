@@ -33,8 +33,8 @@ use serde_json::{Value, json};
 use bigip_control::managed::tmsh::Writer;
 
 #[cfg(not(target_family = "wasm"))]
-use super::{Code, source::Source};
-use super::{Failure, refused_input};
+use crate::{Code, adaptor::source::Source};
+use crate::{Failure, refused_input};
 
 const NOT_A_TOKEN: &str =
     "this is not a secret token. A token has a name, or a source and a location";

@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use bigip_control::routes::{EndpointPath, bind_catalogued};
 
-use super::{Failure, refused_input};
+use crate::{Failure, refused_input};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -20,7 +20,7 @@ struct RestBinding {
     query: BTreeMap<String, String>,
 }
 
-pub(super) fn bind_route(
+pub(crate) fn bind_route(
     template: &str,
     parameters: &[String],
     query: &BTreeMap<String, String>,
@@ -35,7 +35,7 @@ pub(super) fn bind_route(
         .with_query(&query))
 }
 
-pub(super) fn bind(input: Value) -> Result<Value, Failure> {
+pub(crate) fn bind(input: Value) -> Result<Value, Failure> {
     let binding: RestBinding = serde_json::from_value(input)?;
     let endpoint = bind_route(&binding.route, &binding.parameters, &binding.query)?;
     Ok(Value::String(endpoint.as_str().into()))

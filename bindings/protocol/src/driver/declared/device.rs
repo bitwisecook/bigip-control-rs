@@ -12,7 +12,7 @@ use serde_json::{Value, json};
 use super::{DeclarationInput, PlanInput, declaration};
 use crate::{
     Code, Failure,
-    source::{Source, native_rest, take_driver},
+    adaptor::source::{Source, native_rest, take_driver},
 };
 
 const DECLARED: &str = "the Declarative API";

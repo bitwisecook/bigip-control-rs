@@ -12,7 +12,7 @@ use bigip_control::{
     managed::ReadError,
     transport::{Error, Transport},
 };
-use bigip_control_protocol::{Failure, invoke_bytes_over, secrets::write_over};
+use bigip_control_protocol::{Failure, invoke_bytes_over, secret::write_over};
 use pyo3::{
     prelude::*,
     types::{PyBytes, PyDict},

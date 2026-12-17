@@ -28,7 +28,7 @@ use bigip_control::{
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use super::{Code, Failure, refused_input};
+use crate::{Code, Failure, refused_input};
 
 /// A value as JSON: text, a number, true or false, an address, or a list.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -480,11 +480,11 @@ struct DraftInput {
 /// Returns the same errors as the `object_view` operation.
 #[cfg(not(target_family = "wasm"))]
 pub fn load(mut input: serde_json::Value) -> Result<View, Failure> {
-    let driver = super::source::take_driver(&mut input)?;
-    super::native::object_view(input, driver)
+    let driver = crate::adaptor::source::take_driver(&mut input)?;
+    crate::adaptor::native::object_view(input, driver)
 }
 
-pub(super) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failure> {
+pub(crate) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failure> {
     let input: DraftInput = serde_json::from_value(input)?;
     let view = input.view.view(&ltm::schema()).map_err(refused_input)?;
     let mut draft = ObjectDraft::new(&view);

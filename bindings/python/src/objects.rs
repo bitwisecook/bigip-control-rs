@@ -10,7 +10,7 @@ use bigip_control::{
     load::{Load, load_over},
     object::{Kind, View},
 };
-use bigip_control_protocol::{Failure, objects};
+use bigip_control_protocol::{Failure, model as objects};
 use pyo3::prelude::*;
 use serde::{Serialize, de::DeserializeOwned};
 

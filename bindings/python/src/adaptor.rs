@@ -14,7 +14,7 @@ use bigip_control::{
     observe::{Class, Delivery},
     routes::{InspectMethod, bind_catalogued},
 };
-use bigip_control_protocol::{Code, declared};
+use bigip_control_protocol::{Code, driver::declared};
 use pyo3::{create_exception, exceptions::PyValueError, prelude::*, types::PyBytes};
 use serde_json::{Map, Value};
 
