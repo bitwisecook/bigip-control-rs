@@ -41,7 +41,7 @@ EXAMPLE_FOLDERS = {"JavaScript": "js", "TypeScript": "js", "C++": "cpp"}
 
 
 def example_source(root, language, name):
-    folder = root / "crates/bigip-control" if language == "Rust" else (
+    folder = root / "crates/control" if language == "Rust" else (
         root / "bindings" / EXAMPLE_FOLDERS.get(language, language.lower()))
     return (folder / "examples" / name).read_text(encoding="utf-8")
 

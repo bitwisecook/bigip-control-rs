@@ -3,7 +3,7 @@
 
 #![cfg(unix)]
 
-#[path = "../../bigip-orchestrator/tests/estate/support.rs"]
+#[path = "estate/support.rs"]
 mod support;
 
 use std::{
@@ -14,9 +14,8 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use bigip_journal::{DurableJournal, JournalError};
 use bigip_model::lifecycle::Observation;
-use bigip_orchestrator::estate::{DeployError, Mode, Plan};
+use bigip_orchestrator::estate::{DeployError, DurableJournal, JournalError, Mode, Plan};
 
 use support::{Fixture, manifest};
 

@@ -1,6 +1,6 @@
 # BIG-IP management stack
 
-[Language manuals](../../bindings/README.md) · [Runnable SDK examples](../../bindings/examples.md) · [Rust API](../../crates/bigip-control/docs/index.md) · [Offline protocol](../../bindings/protocol/docs/README.md)
+[Language manuals](../../bindings/README.md) · [Runnable SDK examples](../../bindings/examples.md) · [Rust API](../../crates/control/docs/index.md) · [Offline protocol](../../bindings/protocol/docs/README.md)
 
 Start at the highest layer that gives the output for your task:
 

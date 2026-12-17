@@ -321,7 +321,7 @@ def render_rest(root, page, language):
 
 TMSH_TOPOLOGY_PROGRAMS = {
     "Rust": (
-        "crates/bigip-control/examples/tmsh_topology.rs",
+        "crates/control/examples/tmsh_topology.rs",
         ["cargo", "run", "--locked", "-p", "bigip-control", "--features", "ssh", "--example", "tmsh_topology", "--"],
     ),
     "C": ("bindings/c/examples/tmsh.c", ["./c_tmsh"]),
@@ -584,7 +584,7 @@ def render(root, language, write):
         listing(link(path, label) for path, label in sections),
         "../../" + {
             "JavaScript": "bindings/js/README.html", "TypeScript": "bindings/js/typescript.html",
-            "Rust": "crates/bigip-control/docs/index.html",
+            "Rust": "crates/control/docs/index.html",
         }.get(language, f"bindings/{usage.reference_slug(language)}/docs/index.html"),
     )
     render_rest(root, page, language)

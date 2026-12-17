@@ -24,7 +24,7 @@ each language.
 
 | Language | Manual | Documentation source | Example |
 | --- | --- | --- | --- |
-| Rust | [Rust binding](../crates/bigip-control/docs/index.md) | [Rustdoc](../crates/bigip-control/src/lib.rs) | [Example](examples.md#rust) |
+| Rust | [Rust binding](../crates/control/docs/index.md) | [Rustdoc](../crates/control/src/lib.rs) | [Example](examples.md#rust) |
 | Python | [Python binding](python/docs/api/index.rst) | [Sphinx](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/python/docs/api/index.rst) | [Example](examples.md#python) |
 | Go | [Go binding](go/doc.go) | [Package documentation](https://github.com/bitwisecook/bigip-control-rs/blob/main/bindings/go/doc.go) | [Example](examples.md#go) |
 | C | [C binding](c/docs/index.md) | [Doxygen](c/manual.dox) | [Example](examples.md#c-c11) |

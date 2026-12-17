@@ -14,7 +14,7 @@ publish = false
 crate-type = ["cdylib"]
 
 [dependencies]
-bigip-control = { path = "../../crates/bigip-control" }
+bigip-control = { path = "../../crates/control" }
 bigip-control-protocol = { path = "../protocol" }
 wasm-bindgen = "=0.2.130"
 serde = { version = "1", features = ["derive"] }

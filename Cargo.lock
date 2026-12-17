@@ -365,12 +365,9 @@ name = "bigip-journal"
 version = "0.1.0"
 dependencies = [
  "base64",
- "bigip-model",
- "bigip-orchestrator",
  "redb",
  "ring",
  "rustix",
- "serde_json",
  "sha2",
  "thiserror",
  "zeroize",
@@ -399,6 +396,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-conf-tree",
  "bigip-estate",
+ "bigip-journal",
  "bigip-model",
  "serde",
  "serde_json",

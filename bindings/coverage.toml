@@ -640,7 +640,7 @@ language = "rust"
 items = ["rust:routes::RouteCatalogue::v21"]
 symbol = "RouteCatalogue::v21"
 manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.v21"
-example = "crates/bigip-control/examples/route_catalogue.rs"
+example = "crates/control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
@@ -648,7 +648,7 @@ language = "rust"
 items = ["rust:routes::RouteCatalogue::endpoints"]
 symbol = "RouteCatalogue::endpoints"
 manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.endpoints"
-example = "crates/bigip-control/examples/route_catalogue.rs"
+example = "crates/control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
@@ -656,7 +656,7 @@ language = "rust"
 items = ["rust:routes::RouteCatalogue::endpoint"]
 symbol = "RouteCatalogue::endpoint"
 manual = "rustdoc/bigip_control/routes/struct.RouteCatalogue.html#method.endpoint"
-example = "crates/bigip-control/examples/route_catalogue.rs"
+example = "crates/control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
@@ -664,7 +664,7 @@ language = "rust"
 items = ["rust:routes::Endpoint::bind"]
 symbol = "Endpoint::bind"
 manual = "rustdoc/bigip_control/routes/struct.Endpoint.html#method.bind"
-example = "crates/bigip-control/examples/route_catalogue.rs"
+example = "crates/control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
@@ -672,7 +672,7 @@ language = "rust"
 items = ["rust:routes::EndpointPath::with_query"]
 symbol = "EndpointPath::with_query"
 manual = "rustdoc/bigip_control/routes/struct.EndpointPath.html#method.with_query"
-example = "crates/bigip-control/examples/route_catalogue.rs"
+example = "crates/control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
@@ -680,7 +680,7 @@ language = "rust"
 items = ["rust:routes::EndpointPath::as_str"]
 symbol = "EndpointPath::as_str"
 manual = "rustdoc/bigip_control/routes/struct.EndpointPath.html#method.as_str"
-example = "crates/bigip-control/examples/route_catalogue.rs"
+example = "crates/control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
@@ -688,7 +688,7 @@ language = "rust"
 items = ["rust:api::Api::inspect_endpoint","rest:OPTIONS /mgmt/tm/gtm/wideip"]
 symbol = "Api::inspect_endpoint"
 manual = "rustdoc/bigip_control/api/struct.Api.html#method.inspect_endpoint"
-example = "crates/bigip-control/examples/route_catalogue.rs"
+example = "crates/control/examples/route_catalogue.rs"
 test = "crates/bigip-device/tests/route_cases/mod.rs"
 
 [[proof]]
@@ -696,7 +696,7 @@ language = "rust"
 items = ["rust:managed::MonitorPolicy::impl FromStr::from_str"]
 symbol = "MonitorPolicy::from_str"
 manual = "rustdoc/bigip_control/managed/enum.MonitorPolicy.html#method.from_str"
-example = "crates/bigip-control/examples/layers.rs"
+example = "crates/control/examples/layers.rs"
 test = "crates/bigip-device/tests/archive_cases/mod.rs"
 
 [[proof]]
@@ -704,7 +704,7 @@ language = "rust"
 items = ["rust:managed::MonitorPolicy::projection"]
 symbol = "MonitorPolicy::projection"
 manual = "rustdoc/bigip_control/managed/enum.MonitorPolicy.html#method.projection"
-example = "crates/bigip-control/examples/layers.rs"
+example = "crates/control/examples/layers.rs"
 test = "crates/bigip-device/tests/archive_cases/mod.rs"
 
 [[proof]]
@@ -712,7 +712,7 @@ language = "rust"
 items = ["rust:archive::ArchiveDriver::open"]
 symbol = "ArchiveDriver::open"
 manual = "rustdoc/bigip_control/archive/struct.ArchiveDriver.html#method.open"
-example = "crates/bigip-control/examples/layers.rs"
+example = "crates/control/examples/layers.rs"
 test = "crates/bigip-device/tests/archive_cases/mod.rs"
 
 [[proof]]
@@ -720,7 +720,7 @@ language = "rust"
 items = ["rust:profile::replay"]
 symbol = "profile::replay"
 manual = "rustdoc/bigip_control/profile/fn.replay.html"
-example = "crates/bigip-control/examples/layers.rs"
+example = "crates/control/examples/layers.rs"
 test = "crates/bigip-device/tests/profile_cases/mod.rs"
 
 [[proof]]
@@ -728,7 +728,7 @@ language = "rust"
 items = ["rust:profile::disassemble"]
 symbol = "profile::disassemble"
 manual = "rustdoc/bigip_control/profile/fn.disassemble.html"
-example = "crates/bigip-control/examples/layers.rs"
+example = "crates/control/examples/layers.rs"
 test = "crates/bigip-device/tests/profile_cases/mod.rs"
 
 [[proof]]
@@ -736,7 +736,7 @@ language = "rust"
 items = ["rust:profile::parse_rule_timing"]
 symbol = "profile::parse_rule_timing"
 manual = "rustdoc/bigip_control/profile/fn.parse_rule_timing.html"
-example = "crates/bigip-control/examples/rule_timing.rs"
+example = "crates/control/examples/rule_timing.rs"
 test = "bindings/tests/test_rule_timing.py"
 
 [[proof]]
@@ -744,7 +744,7 @@ language = "rust"
 items = ["rust:managed::ReadSession::profile_timing"]
 symbol = "ReadSession::profile_timing"
 manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.profile_timing"
-example = "crates/bigip-control/examples/sample_timing.rs"
+example = "crates/control/examples/sample_timing.rs"
 test = "bindings/tests/test_timing_sample.py"
 
 [[proof]]
@@ -1456,7 +1456,7 @@ language = "rust"
 items = ["operation:endpoint_parse"]
 symbol = "Destination::parse"
 manual = "rustdoc/bigip_control/managed/struct.Destination.html#method.parse"
-example = "crates/bigip-control/examples/destination.rs"
+example = "crates/control/examples/destination.rs"
 test = "bindings/protocol/src/lib.rs"
 
 [[proof]]
@@ -1679,8 +1679,8 @@ test = "bindings/tests/test_archive_fixture.py"
 language = "rust"
 group = "archive_topology"
 symbol = "ReadSession archive topology"
-manual = "crates/bigip-control/docs/index.html#read-a-topology-snapshot"
-example = "crates/bigip-control/examples/archive_topology.rs"
+manual = "crates/control/docs/index.html#read-a-topology-snapshot"
+example = "crates/control/examples/archive_topology.rs"
 test = "bindings/tests/test_archive_fixture.py"
 
 [[proof]]
@@ -1904,7 +1904,7 @@ language = "rust"
 items = ["tmsh:modules/ltm/ltm_virtual.html", "rust:managed::ltm::LtmReader::virtual_destination", "rust:managed::ltm::LtmReader::virtual_pool", "rust:managed::ltm::LtmReader::virtual_rules", "rust:managed::ReadSession::ltm"]
 symbol = "LtmReader::virtual_destination"
 manual = "reference/rust/tmsh/topics/ltm/ltm_virtual.html#rust"
-example = "crates/bigip-control/examples/tmsh_topology.rs"
+example = "crates/control/examples/tmsh_topology.rs"
 test = "bindings/tests/test_tmsh_fixture.py"
 
 [[proof]]
@@ -1912,7 +1912,7 @@ language = "rust"
 items = ["tmsh:modules/ltm/ltm_pool.html", "rust:managed::ltm::LtmReader::pool_members", "rust:managed::ltm::LtmReader::pool_monitor_policy"]
 symbol = "LtmReader::pool_members"
 manual = "reference/rust/tmsh/topics/ltm/ltm_pool.html#rust"
-example = "crates/bigip-control/examples/tmsh_topology.rs"
+example = "crates/control/examples/tmsh_topology.rs"
 test = "bindings/tests/test_tmsh_fixture.py"
 
 [[proof]]
@@ -1920,7 +1920,7 @@ language = "rust"
 items = ["tmsh:modules/ltm/ltm_rule.html", "rust:managed::ltm::LtmReader::rule_source"]
 symbol = "LtmReader::rule_source"
 manual = "reference/rust/tmsh/topics/ltm/ltm_rule.html#rust"
-example = "crates/bigip-control/examples/tmsh_topology.rs"
+example = "crates/control/examples/tmsh_topology.rs"
 test = "bindings/tests/test_tmsh_fixture.py"
 
 [[proof]]
@@ -1928,7 +1928,7 @@ language = "rust"
 items = ["tmsh:modules/ltm/ltm_monitor_tcp.html", "rust:managed::ltm::LtmReader::monitor_kind", "rust:managed::ltm::LtmReader::monitor_interval", "rust:managed::ltm::LtmReader::monitor_timeout"]
 symbol = "LtmReader::monitor_kind"
 manual = "reference/rust/tmsh/topics/ltm/ltm_monitor_tcp.html#rust"
-example = "crates/bigip-control/examples/tmsh_topology.rs"
+example = "crates/control/examples/tmsh_topology.rs"
 test = "bindings/tests/test_tmsh_fixture.py"
 
 [[proof]]
@@ -2286,7 +2286,7 @@ language = "rust"
 items = ["rust:managed::ReadSession::connection_sample"]
 symbol = "ReadSession::connection_sample"
 manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.connection_sample"
-example = "crates/bigip-control/examples/sample_connections.rs"
+example = "crates/control/examples/sample_connections.rs"
 test = "bindings/tests/test_connection_sample.py"
 
 [[proof]]
@@ -2366,7 +2366,7 @@ language = "rust"
 group = "declared_declaration"
 symbol = "Declaration"
 manual = "rustdoc/bigip_control/declared/struct.Declaration.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2374,7 +2374,7 @@ language = "rust"
 group = "declared_error"
 symbol = "DeclarationError"
 manual = "rustdoc/bigip_control/declared/enum.DeclarationError.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2383,7 +2383,7 @@ group = "declared_plan"
 items = ["operation:declared_plan"]
 symbol = "Plan"
 manual = "rustdoc/bigip_control/declared/struct.Plan.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2391,7 +2391,7 @@ language = "rust"
 group = "declared_observed"
 symbol = "ObservedApplication"
 manual = "rustdoc/bigip_control/declared/struct.ObservedApplication.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2399,7 +2399,7 @@ language = "rust"
 group = "declared_list"
 symbol = "Applications"
 manual = "rustdoc/bigip_control/declared/struct.Applications.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2407,7 +2407,7 @@ language = "rust"
 group = "declared_read"
 symbol = "ApplicationRead"
 manual = "rustdoc/bigip_control/declared/struct.ApplicationRead.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2415,7 +2415,7 @@ language = "rust"
 group = "declared_comparison"
 symbol = "Comparison"
 manual = "rustdoc/bigip_control/declared/struct.Comparison.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2423,7 +2423,7 @@ language = "rust"
 group = "declared_check"
 symbol = "Check"
 manual = "rustdoc/bigip_control/declared/struct.Check.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2431,7 +2431,7 @@ language = "rust"
 group = "declared_applied"
 symbol = "Applied"
 manual = "rustdoc/bigip_control/declared/struct.Applied.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2439,7 +2439,7 @@ language = "rust"
 group = "declared_apply_error"
 symbol = "ApplyError"
 manual = "rustdoc/bigip_control/declared/enum.ApplyError.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2448,7 +2448,7 @@ group = "declared_compare"
 items = ["operation:declared_compare"]
 symbol = "ObservedApplication::compare"
 manual = "rustdoc/bigip_control/declared/struct.ObservedApplication.html#method.compare"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2457,7 +2457,7 @@ group = "declared_rehearse"
 items = ["operation:declared_rehearse"]
 symbol = "Rehearsal"
 manual = "rustdoc/bigip_control/declared/struct.Rehearsal.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2466,7 +2466,7 @@ group = "declared_list_call"
 items = ["operation:declared_applications"]
 symbol = "ReadSession::declared_applications"
 manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.declared_applications"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
@@ -2475,7 +2475,7 @@ group = "declared_read_call"
 items = ["operation:declared_application"]
 symbol = "ReadSession::declared_application"
 manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.declared_application"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
@@ -2484,7 +2484,7 @@ group = "declared_check_call"
 items = ["operation:declared_check"]
 symbol = "ReadSession::check_declared"
 manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.check_declared"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
@@ -2493,7 +2493,7 @@ group = "declared_apply_call"
 items = ["operation:declared_apply"]
 symbol = "Appliance::apply_declared"
 manual = "rustdoc/bigip_control/appliance/struct.Appliance.html#method.apply_declared"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "bindings/tests/test_declared.py"
 
 [[proof]]
@@ -2501,7 +2501,7 @@ language = "rust"
 group = "declared_direct"
 symbol = "Api::create_declared"
 manual = "rustdoc/bigip_control/api/struct.Api.html#method.create_declared"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -2509,7 +2509,7 @@ language = "rust"
 group = "declared_traits"
 symbol = "declared"
 manual = "rustdoc/bigip_control/declared/index.html"
-example = "crates/bigip-control/examples/declared.rs"
+example = "crates/control/examples/declared.rs"
 test = "crates/bigip-device/tests/declared_cases/mod.rs"
 
 [[proof]]
@@ -4038,7 +4038,7 @@ language = "rust"
 items = ["rust:appliance::Appliance::write_secret"]
 symbol = "Appliance::write_secret"
 manual = "rustdoc/bigip_control/appliance/struct.Appliance.html#method.write_secret"
-example = "crates/bigip-control/examples/write_secret.rs"
+example = "crates/control/examples/write_secret.rs"
 test = "bindings/tests/test_write_secret.py"
 
 [[proof]]
@@ -4046,7 +4046,7 @@ language = "rust"
 items = ["rust:appliance::Appliance::with_secrets", "rust:secret::SecretResolver::resolve"]
 symbol = "Appliance::with_secrets"
 manual = "rustdoc/bigip_control/appliance/struct.Appliance.html#method.with_secrets"
-example = "crates/bigip-control/examples/write_secret.rs"
+example = "crates/control/examples/write_secret.rs"
 test = "bindings/tests/test_write_secret.py"
 
 [[proof]]
@@ -4262,7 +4262,7 @@ language = "rust"
 items = ["rust:secret::SecretAgent::get"]
 symbol = "SecretAgent::get"
 manual = "rustdoc/bigip_control/secret/struct.SecretAgent.html#method.get"
-example = "crates/bigip-control/examples/secrets.rs"
+example = "crates/control/examples/secrets.rs"
 test = "bindings/tests/test_secrets.py"
 
 [[proof]]
@@ -4270,7 +4270,7 @@ language = "rust"
 items = ["rust:secret::SecretAgent::check"]
 symbol = "SecretAgent::check"
 manual = "rustdoc/bigip_control/secret/struct.SecretAgent.html#method.check"
-example = "crates/bigip-control/examples/secrets.rs"
+example = "crates/control/examples/secrets.rs"
 test = "bindings/tests/test_secrets.py"
 
 [[proof]]
@@ -4278,7 +4278,7 @@ language = "rust"
 items = ["rust:secret::SecretMap::lookup"]
 symbol = "SecretMap::lookup"
 manual = "rustdoc/bigip_control/secret/struct.SecretMap.html#method.lookup"
-example = "crates/bigip-control/examples/secrets.rs"
+example = "crates/control/examples/secrets.rs"
 test = "bindings/tests/test_secrets.py"
 
 [[proof]]
@@ -4286,7 +4286,7 @@ language = "rust"
 items = ["rust:estate::Plan::secrets"]
 symbol = "Plan::secrets"
 manual = "rustdoc/bigip_control/estate/struct.Plan.html#method.secrets"
-example = "crates/bigip-control/examples/secrets.rs"
+example = "crates/control/examples/secrets.rs"
 test = "bindings/tests/test_secrets.py"
 
 [[proof]]
@@ -4654,7 +4654,7 @@ language = "rust"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
 symbol = "LtmReader::pool_members"
 manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.pool_members"
-example = "crates/bigip-control/examples/pool_members.rs"
+example = "crates/control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
@@ -4734,7 +4734,7 @@ language = "rust"
 items = ["rust:managed::ltm::LtmReader::pool_configuration", "rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "LtmReader::pool_configuration"
 manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.pool_configuration"
-example = "crates/bigip-control/examples/pool_members.rs"
+example = "crates/control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
@@ -4742,7 +4742,7 @@ language = "rust"
 items = ["rust:managed::ltm::PoolReadback"]
 symbol = "PoolReadback"
 manual = "rustdoc/bigip_control/managed/ltm/struct.PoolReadback.html"
-example = "crates/bigip-control/examples/pool_members.rs"
+example = "crates/control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
@@ -4750,7 +4750,7 @@ language = "rust"
 items = ["rust:managed::ltm::PoolReadback::members"]
 symbol = "PoolReadback.members"
 manual = "rustdoc/bigip_control/managed/ltm/struct.PoolReadback.html#structfield.members"
-example = "crates/bigip-control/examples/pool_members.rs"
+example = "crates/control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
@@ -4758,7 +4758,7 @@ language = "rust"
 items = ["rust:managed::ltm::PoolReadback::monitor_policy"]
 symbol = "PoolReadback.monitor_policy"
 manual = "rustdoc/bigip_control/managed/ltm/struct.PoolReadback.html#structfield.monitor_policy"
-example = "crates/bigip-control/examples/pool_members.rs"
+example = "crates/control/examples/pool_members.rs"
 test = "bindings/tests/test_rest_pool_members.py"
 
 [[proof]]
@@ -5062,7 +5062,7 @@ language = "rust"
 items = ["rust:managed::ltm::LtmReader::monitor_timing", "rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
 symbol = "LtmReader::monitor_timing"
 manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.monitor_timing"
-example = "crates/bigip-control/examples/monitor_timing.rs"
+example = "crates/control/examples/monitor_timing.rs"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
 [[proof]]
@@ -5070,7 +5070,7 @@ language = "rust"
 items = ["rust:managed::ltm::MonitorTiming"]
 symbol = "MonitorTiming"
 manual = "rustdoc/bigip_control/managed/ltm/struct.MonitorTiming.html"
-example = "crates/bigip-control/examples/monitor_timing.rs"
+example = "crates/control/examples/monitor_timing.rs"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
 [[proof]]
@@ -5078,7 +5078,7 @@ language = "rust"
 items = ["rust:managed::ltm::MonitorTiming::interval"]
 symbol = "MonitorTiming.interval"
 manual = "rustdoc/bigip_control/managed/ltm/struct.MonitorTiming.html#structfield.interval"
-example = "crates/bigip-control/examples/monitor_timing.rs"
+example = "crates/control/examples/monitor_timing.rs"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
 [[proof]]
@@ -5086,7 +5086,7 @@ language = "rust"
 items = ["rust:managed::ltm::MonitorTiming::timeout"]
 symbol = "MonitorTiming.timeout"
 manual = "rustdoc/bigip_control/managed/ltm/struct.MonitorTiming.html#structfield.timeout"
-example = "crates/bigip-control/examples/monitor_timing.rs"
+example = "crates/control/examples/monitor_timing.rs"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
 [[proof]]
@@ -5390,7 +5390,7 @@ language = "rust"
 items = ["rust:managed::ltm::LtmReader::virtual_configuration", "rest:GET /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "LtmReader::virtual_configuration"
 manual = "rustdoc/bigip_control/managed/ltm/struct.LtmReader.html#method.virtual_configuration"
-example = "crates/bigip-control/examples/virtual_configuration.rs"
+example = "crates/control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
@@ -5398,7 +5398,7 @@ language = "rust"
 items = ["rust:managed::ltm::VirtualReadback"]
 symbol = "VirtualReadback"
 manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html"
-example = "crates/bigip-control/examples/virtual_configuration.rs"
+example = "crates/control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
@@ -5406,7 +5406,7 @@ language = "rust"
 items = ["rust:managed::ltm::VirtualReadback::destination"]
 symbol = "VirtualReadback.destination"
 manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html#structfield.destination"
-example = "crates/bigip-control/examples/virtual_configuration.rs"
+example = "crates/control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
@@ -5414,7 +5414,7 @@ language = "rust"
 items = ["rust:managed::ltm::VirtualReadback::pool"]
 symbol = "VirtualReadback.pool"
 manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html#structfield.pool"
-example = "crates/bigip-control/examples/virtual_configuration.rs"
+example = "crates/control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
@@ -5422,7 +5422,7 @@ language = "rust"
 items = ["rust:managed::ltm::VirtualReadback::rules"]
 symbol = "VirtualReadback.rules"
 manual = "rustdoc/bigip_control/managed/ltm/struct.VirtualReadback.html#structfield.rules"
-example = "crates/bigip-control/examples/virtual_configuration.rs"
+example = "crates/control/examples/virtual_configuration.rs"
 test = "bindings/tests/test_rest_virtual_configuration.py"
 
 [[proof]]
@@ -5798,7 +5798,7 @@ language = "rust"
 items = ["rust:managed::RestConnection::tmsh"]
 symbol = "RestConnection::tmsh"
 manual = "rustdoc/bigip_control/managed/struct.RestConnection.html#structfield.tmsh"
-example = "crates/bigip-control/examples/tmsh_topology.rs"
+example = "crates/control/examples/tmsh_topology.rs"
 test = "bindings/tests/test_tmsh_https.py"
 
 [[proof]]
@@ -5878,7 +5878,7 @@ language = "rust"
 items = ["rest:GET /mgmt/tm/ltm/virtual", "rust:managed::ReadSession::inspect_endpoint"]
 symbol = "ReadSession::inspect_endpoint (GET)"
 manual = "reference/rust/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/get.html#rust"
-example = "crates/bigip-control/examples/inspect_rest.rs"
+example = "crates/control/examples/inspect_rest.rs"
 test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
@@ -5886,7 +5886,7 @@ language = "rust"
 items = ["rust:routes::InspectMethod::Head"]
 symbol = "InspectMethod::Head"
 manual = "rustdoc/bigip_control/routes/enum.InspectMethod.html#variant.Head"
-example = "crates/bigip-control/examples/inspect_rest.rs"
+example = "crates/control/examples/inspect_rest.rs"
 test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
@@ -5894,7 +5894,7 @@ language = "rust"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual"]
 symbol = "ReadSession::inspect_endpoint (OPTIONS)"
 manual = "reference/rust/rest/routes/mgmt-tm-ltm-virtual-fbc81f82d3/options.html#rust"
-example = "crates/bigip-control/examples/inspect_rest.rs"
+example = "crates/control/examples/inspect_rest.rs"
 test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
@@ -5902,7 +5902,7 @@ language = "rust"
 items = ["rest:OPTIONS /mgmt/tm/ltm/virtual/{resource-id}"]
 symbol = "ReadSession::inspect_endpoint (OPTIONS)"
 manual = "reference/rust/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#rust"
-example = "crates/bigip-control/examples/inspect_rest.rs"
+example = "crates/control/examples/inspect_rest.rs"
 test = "bindings/tests/test_rest_manual.py"
 
 [[proof]]
@@ -5989,7 +5989,7 @@ group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
 symbol = "ReadSession::tmsh"
 manual = "rustdoc/bigip_control/managed/struct.ReadSession.html#method.tmsh"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -5997,7 +5997,7 @@ language = "rust"
 group = "tmsh_query_parts"
 symbol = "Query"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Query.html"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6005,7 +6005,7 @@ language = "rust"
 group = "tmsh_output_parts"
 symbol = "Output"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Output.html"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6013,7 +6013,7 @@ language = "rust"
 group = "tmsh_command_parts"
 symbol = "Command"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Command.html"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6021,7 +6021,7 @@ language = "rust"
 group = "tmsh_writer_parts"
 symbol = "Writer"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6030,7 +6030,7 @@ group = "tmsh_run_call"
 items = ["operation:tmsh_change"]
 symbol = "Writer::run"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.run"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6038,7 +6038,7 @@ language = "rust"
 group = "tmsh_transaction_call"
 symbol = "Writer::transaction"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.transaction"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6046,7 +6046,7 @@ language = "rust"
 group = "tmsh_merge_call"
 symbol = "Writer::merge"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.merge"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6054,7 +6054,7 @@ language = "rust"
 group = "tmsh_edit_call"
 symbol = "Writer::edit"
 manual = "rustdoc/bigip_control/managed/tmsh/struct.Writer.html#method.edit"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]
@@ -6062,7 +6062,7 @@ language = "rust"
 group = "tmsh_delivery"
 symbol = "ChangeError::delivery"
 manual = "rustdoc/bigip_control/managed/tmsh/enum.ChangeError.html#method.delivery"
-example = "crates/bigip-control/examples/tmsh_change.rs"
+example = "crates/control/examples/tmsh_change.rs"
 test = "crates/bigip-device/src/managed/tmsh/change.rs"
 
 [[proof]]

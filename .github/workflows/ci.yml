@@ -23,6 +23,8 @@ jobs:
       - run: bash tools/sync-bigip-conf-tree-rs.sh
       - run: rustup show
       - run: cargo fmt --all --check
+      - run: python3 tools/check-layers.py
+      - run: python3 tools/check-links.py
       - run: cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
       - run: cargo test --locked --workspace --all-features
       - run: rustup target add wasm32-unknown-unknown

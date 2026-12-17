@@ -64,9 +64,14 @@ pub use bigip_device::ssh;
 pub use bigip_device::{api, appliance, backup, load, objects};
 #[doc(inline)]
 pub use bigip_device::{archive, declared, managed, routes, tls};
+/// The encrypted local journal, and the coordinator session that uses it.
 #[cfg(unix)]
-#[doc(inline)]
-pub use bigip_journal as journal;
+pub mod journal {
+    #[doc(inline)]
+    pub use bigip_journal::*;
+    #[doc(inline)]
+    pub use bigip_orchestrator::estate::DurableJournal;
+}
 #[doc(inline)]
 pub use bigip_model::{Report, lifecycle, ltm, object, observe, order};
 #[doc(inline)]

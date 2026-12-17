@@ -15,7 +15,7 @@ A row has one set of counters for each leg, from the point of view of the
 appliance. Each counter is a decimal string in the response, and a native integer
 in the language packages. A missing counter is not the same as zero.
 
-[Rust](../../../crates/bigip-control/docs/index.md#sample-a-connection-table) ·
+[Rust](../../../crates/control/docs/index.md#sample-a-connection-table) ·
 [Python](../../python/docs/index.md#sample-a-connection-table) ·
 [Go](../../go/docs/index.md#sample-a-connection-table) ·
 [Tcl](../../tcl/docs/index.md#sample-a-connection-table) ·

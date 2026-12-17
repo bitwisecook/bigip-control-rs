@@ -33,7 +33,7 @@ for iRule timing, connections and attachments give their own representations.
 Pool monitor reads normalise the single and all-of forms, and apply the
 omission rule of the build.
 
-[Rust example](../../crates/bigip-control/docs/stack-examples.md#icontrol-rest-protocol)
+[Rust example](../../crates/control/docs/stack-examples.md#icontrol-rest-protocol)
 
 An OPTIONS response lists the advertised methods only. Examine the resource
 properties, the effective permissions and the task semantics separately. By
@@ -110,7 +110,7 @@ The next example keeps the requested identity and selects only the fields that
 the caller must have. For this read, we recommend the typed `attachments`
 method of the appliance.
 
-[Rust example](../../crates/bigip-control/docs/stack-examples.md#icontrol-rest-protocol)
+[Rust example](../../crates/control/docs/stack-examples.md#icontrol-rest-protocol)
 
 ## How to classify answers
 

@@ -14,7 +14,7 @@ authors = ["tcl-lsp contributors", "bigip-control-rs contributors"]
 
 [workspace.dependencies]
 base64 = "0.23"
-bigip-secrets = { path = "crates/bigip-secrets" }
+bigip-secrets = { path = "crates/secrets" }
 bigip-archive = { path = "../bigip-archive-rs/crates/bigip-archive" }
 bigip-archive-input = { path = "../bigip-archive-rs/crates/bigip-archive-input" }
 bigip-adaptor = { path = "crates/adaptor" }
@@ -27,15 +27,15 @@ bigip-planner = { path = "crates/planner" }
 bigip-transport = { path = "crates/transports/core" }
 bigip-transport-fixture = { path = "crates/transports/fixture" }
 bigip-conf-tree = { path = "../bigip-conf-tree-rs/crates/bigip-conf-tree" }
-bigip-control = { path = "crates/bigip-control" }
+bigip-control = { path = "crates/control" }
 bigip-control-protocol = { path = "bindings/protocol" }
 bigip-device = { path = "crates/bigip-device" }
-bigip-estate = { path = "crates/bigip-estate" }
-bigip-journal = { path = "crates/bigip-journal" }
+bigip-estate = { path = "crates/estate" }
+bigip-journal = { path = "crates/journal" }
 bigip-model = { path = "crates/bigip-model" }
 bigip-object = { path = "../bigip-conf-tree-rs/crates/bigip-object" }
-bigip-orchestrator = { path = "crates/bigip-orchestrator" }
-bigip-profiler = { path = "crates/bigip-profiler" }
+bigip-orchestrator = { path = "crates/orchestrator" }
+bigip-profiler = { path = "crates/profiler" }
 hex = "0.4"
 ipnet = { version = "2", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }

@@ -12,10 +12,6 @@
 use std::{collections::BTreeMap, fmt, fs::File, io, os::unix::fs::MetadataExt, path::Path};
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use bigip_orchestrator::estate::{
-    Backend, BackendError, DeployError, Journal, JournalStore, Mode, Pending, Plan,
-    VirtualTransaction,
-};
 use redb::{
     Database, Durability, ReadableTable, ReadableTableMetadata, TableDefinition,
     backends::FileBackend,
@@ -38,32 +34,15 @@ const STORE_LABEL: &[u8] = b"BIG-IP estate journal key v1";
 const MAX_CHECKPOINT: usize = 32 * 1024 * 1024;
 const NONCE_BYTES: usize = 12;
 
-/// A coordinator session with an encrypted local database.
+/// An encrypted local store of one record, with claims on its authorities.
 ///
 /// All processes must use the same private directory on a local file system.
-/// After an interruption, the database keeps the claims of a plan until you
-/// resume the plan or roll it back.
+/// After an interruption, the database keeps the claims of a record until it
+/// reaches a terminal state.
 ///
 /// The database does not protect the appliance, so the backend must still
 /// qualify each write.
-pub struct DurableJournal<'a> {
-    plan: &'a Plan,
-    journal: Journal,
-    store: Store,
-}
-
-/// Leaves out the key and the saved configuration, which can contain secrets.
-impl fmt::Debug for DurableJournal<'_> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("DurableJournal")
-            .field("application", &self.plan.application())
-            .field("revision", &self.plan.revision())
-            .field("mode", &self.journal.mode())
-            .finish_non_exhaustive()
-    }
-}
-
-struct Store {
+pub struct Store {
     database: Database,
     cipher: LessSafeKey,
     identity: String,
@@ -71,10 +50,23 @@ struct Store {
     failed: bool,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Checkpoint {
+/// Leaves out the key and the record, which can contain secrets.
+impl fmt::Debug for Store {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Store")
+            .field("authorities", &self.authorities.keys())
+            .finish_non_exhaustive()
+    }
+}
+
+/// Why a record is written.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Checkpoint {
+    /// A new record: no authority may have a claim yet.
     OpenNew,
+    /// The record that was read again: the claims must still be there.
     Resume,
+    /// A change of the record.
     Update,
 }
 
@@ -97,6 +89,7 @@ pub enum JournalError {
     TooLarge,
     #[error("the stored checkpoint belongs to a different plan")]
     WrongPlan,
+
     #[error("authority {0} is claimed by an unresolved estate plan")]
     AuthorityClaimed(String),
     /// A decoding error has no source here, because its text can contain a value
@@ -105,89 +98,46 @@ pub enum JournalError {
     InvalidCheckpoint,
 }
 
-impl<'a> DurableJournal<'a> {
-    /// Opens or resumes a plan.
-    ///
-    /// Keep the key in a secret store, and use the same key after a restart.
+impl Store {
+    /// Opens the store in a private directory for one record and the
+    /// authorities that it claims.
     ///
     /// # Errors
-    /// Returns an error if:
-    ///
-    /// - the storage is not private, or the key is wrong
-    /// - the checkpoint is for a different plan
-    /// - a different plan has a claim on an authority.
-    pub fn open(directory: &Path, plan: &'a Plan, key: &[u8; 32]) -> Result<Self, JournalError> {
+    /// Returns an error if the storage is not private or cannot open.
+    pub fn open<'a>(
+        directory: &Path,
+        key: &[u8; 32],
+        identity: &[&str],
+        authorities: impl IntoIterator<Item = &'a str>,
+    ) -> Result<Self, JournalError> {
         let database = open_database(directory)?;
         let cipher = LessSafeKey::new(
             UnboundKey::new(&CHACHA20_POLY1305, key).map_err(|_| JournalError::Encryption)?,
         );
-        let store = Store {
+        Ok(Self {
             database,
             cipher,
-            identity: digest(&["plan", plan.application(), plan.revision()]),
-            authorities: plan
-                .steps()
-                .iter()
-                .map(|step| {
-                    let authority = &step.object.id.authority;
-                    (authority.clone(), digest(&["authority", authority]))
-                })
+            identity: digest(identity),
+            authorities: authorities
+                .into_iter()
+                .map(|authority| (authority.to_owned(), digest(&["authority", authority])))
                 .collect(),
             failed: false,
-        };
-        let (journal, checkpoint) = match store.read()? {
-            Some(journal) => (journal, Checkpoint::Resume),
-            None => (Journal::new(plan), Checkpoint::OpenNew),
-        };
-        if !journal.matches_plan(plan) {
-            return Err(JournalError::WrongPlan);
-        }
-        store.commit(&journal, checkpoint)?;
-        Ok(Self {
-            plan,
-            journal,
-            store,
         })
     }
 
+    /// True after a write failed. Open the store again to read the last record
+    /// on disk.
     #[must_use]
-    pub fn journal(&self) -> &Journal {
-        &self.journal
+    pub fn failed(&self) -> bool {
+        self.failed
     }
 
-    /// Applies or resumes the plan through the backend.
+    /// Reads the record, and checks the key.
     ///
     /// # Errors
-    /// Returns a coordinator or checkpoint error. After a storage error, open
-    /// the journal again to get the last checkpoint on disk.
-    pub fn apply(&mut self, backend: &mut impl Backend) -> Result<(), DeployError> {
-        self.store.ensure_usable()?;
-        VirtualTransaction::new(self.plan, backend, &mut self.store).apply(&mut self.journal)
-    }
-
-    /// Rolls back the plan, and returns the objects that are still pending. The
-    /// caller must reconcile those.
-    ///
-    /// # Errors
-    /// Returns a coordinator or checkpoint error.
-    pub fn rollback(&mut self, backend: &mut impl Backend) -> Result<Vec<Pending>, DeployError> {
-        self.store.ensure_usable()?;
-        VirtualTransaction::new(self.plan, backend, &mut self.store).rollback(&mut self.journal)
-    }
-}
-
-impl Store {
-    fn ensure_usable(&self) -> Result<(), DeployError> {
-        if self.failed {
-            Err(DeployError::Storage(
-                "reopen the journal after a failed checkpoint".into(),
-            ))
-        } else {
-            Ok(())
-        }
-    }
-
-    fn read(&self) -> Result<Option<Journal>, JournalError> {
+    /// Returns an error for a wrong key or a damaged store.
+    pub fn read(&self) -> Result<Option<Zeroizing<Vec<u8>>>, JournalError> {
         let transaction = self.database.begin_write().map_err(database_error)?;
         let journal;
         {
@@ -212,23 +162,42 @@ impl Store {
             journal = records
                 .get(self.identity.as_str())
                 .map_err(database_error)?
-                .map(|record| {
-                    let decoded = self.decrypt(&self.identity, record.value())?;
-                    serde_json::from_slice(&decoded).map_err(|_| JournalError::InvalidCheckpoint)
-                })
+                .map(|record| self.decrypt(&self.identity, record.value()))
                 .transpose()?;
         }
         transaction.commit().map_err(database_error)?;
         Ok(journal)
     }
 
-    fn commit(&self, journal: &Journal, checkpoint: Checkpoint) -> Result<(), JournalError> {
+    /// Writes the record and the claims in one durable transaction. A
+    /// terminal record releases the claims.
+    ///
+    /// # Errors
+    /// Returns an error if a different record claims an authority, or the
+    /// storage fails.
+    pub fn commit(
+        &mut self,
+        payload: &[u8],
+        terminal: bool,
+        checkpoint: Checkpoint,
+    ) -> Result<(), JournalError> {
+        let result = self.write(payload, terminal, checkpoint);
+        if checkpoint == Checkpoint::Update {
+            self.failed = result.is_err();
+        }
+        result
+    }
+
+    fn write(
+        &self,
+        payload: &[u8],
+        terminal: bool,
+        checkpoint: Checkpoint,
+    ) -> Result<(), JournalError> {
         let encoded = if checkpoint == Checkpoint::Resume {
             None
         } else {
-            let payload =
-                serde_json::to_vec(journal).map_err(|_| JournalError::InvalidCheckpoint)?;
-            Some(self.encrypt(&self.identity, payload)?)
+            Some(self.encrypt(&self.identity, payload.to_vec())?)
         };
         let mut transaction = self.database.begin_write().map_err(database_error)?;
         transaction
@@ -236,7 +205,6 @@ impl Store {
             .map_err(database_error)?;
         {
             let mut claims = transaction.open_table(CLAIMS).map_err(database_error)?;
-            let terminal = matches!(journal.mode(), Mode::Complete | Mode::RolledBack);
             for (authority, key) in &self.authorities {
                 let claimant = claims.get(key.as_str()).map_err(database_error)?;
                 if claimant
@@ -310,16 +278,9 @@ impl Store {
     }
 }
 
-impl JournalStore for Store {
-    fn checkpoint(&mut self, journal: &Journal) -> Result<(), BackendError> {
-        self.ensure_usable()?;
-        let result = self.commit(journal, Checkpoint::Update);
-        self.failed = result.is_err();
-        Ok(result?)
-    }
-}
-
-fn digest(parts: &[&str]) -> String {
+/// The digest that names a record or a claim.
+#[must_use]
+pub fn digest(parts: &[&str]) -> String {
     let mut hash = Sha256::new();
     for part in parts {
         hash.update(part.len().to_string());

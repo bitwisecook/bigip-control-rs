@@ -209,7 +209,7 @@ fixture does not call a resolver.
 - A deployment of an estate does not write to a device yet. Only `write_secret` does.
 - The library has no client for a store.
 
-[Rust](../../../crates/bigip-control/docs/index.md#use-secrets) ·
+[Rust](../../../crates/control/docs/index.md#use-secrets) ·
 [Python](../../python/docs/index.md#use-secrets) ·
 [Go](../../go/docs/index.md#use-secrets) ·
 [Tcl](../../tcl/docs/index.md#use-secrets) ·

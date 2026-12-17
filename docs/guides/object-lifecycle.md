@@ -41,7 +41,7 @@ full list. Qualify the operation shape for each kind, version and driver.
 This example calculates a plan only. The versioned absence in the example is
 fixture data. A managed driver must get it from the configuration authority.
 
-[Rust example](../../crates/bigip-control/docs/stack-examples.md#checked-object-lifecycle)
+[Rust example](../../crates/control/docs/stack-examples.md#checked-object-lifecycle)
 
 ## Fences and before-images
 

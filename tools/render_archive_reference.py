@@ -44,7 +44,7 @@ FIELDS = {
 FIXTURE = "fixtures/archive-objects.scf"
 BROWSER = "WebAssembly"
 PROGRAMS = {
-    "Rust": ("crates/bigip-control/examples/archive_topology.rs",
+    "Rust": ("crates/control/examples/archive_topology.rs",
              "cargo run --locked -p bigip-control --example archive_topology --"),
     "C": ("bindings/c/examples/archive.c", "./c_archive"),
     "C++": ("bindings/cpp/examples/archive.cpp", "./cpp_archive"),

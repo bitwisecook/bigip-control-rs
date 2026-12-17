@@ -1,7 +1,7 @@
 # BIG-IP API and driver coverage
 
 [Language manuals](README.md) · [Management stack](../docs/guides/README.md) ·
-[Rust API](../crates/bigip-control/docs/index.md) · [Binding protocol](protocol/docs/README.md) ·
+[Rust API](../crates/control/docs/index.md) · [Binding protocol](protocol/docs/README.md) ·
 [Estate previews and rehearsals](../docs/guides/estate-deployment.md)
 
 A route or a tmsh topic has three levels of coverage:
@@ -20,12 +20,12 @@ that you use.
 | --- | --- | --- |
 | [api](../crates/bigip-device/src/api.rs) | iControl REST operations and the contracts for responses | Python can use it through a connected managed adaptor. |
 | [appliance](../crates/bigip-device/src/appliance.rs) | Device identity, snapshot reads and checked operations | All native bindings give observations of managed objects. |
-| [application](../crates/bigip-orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. Python also supplies the fixture rollout. |
+| [application](../crates/orchestrator/src/application.rs) | Blue/green and canary stages, and the state of a rollout | All bindings can plan stages. Python also supplies the fixture rollout. |
 | [archive](../crates/bigip-device/src/archive.rs) | Read-only SCF, UCS and QKView | Python gives graph views. All bindings give observations from an archive. |
 | [backup](../crates/bigip-device/src/backup.rs) | Saves the configuration of a device as a UCS archive on this computer | Only in Rust. |
 | [declared](../crates/bigip-device/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
-| [estate](../crates/bigip-orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python, Go, Tcl, JavaScript and TypeScript can also do a preflight with connected writers. |
-| [journal](../crates/bigip-journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
+| [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | All native bindings can do a check and a rehearsal on an isolated fixture with the shared transaction. All except Ruby can do a preview with connected readers. Python, Go, Tcl, JavaScript and TypeScript can also do a preflight with connected writers. |
+| [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [lifecycle](../crates/bigip-model/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. Python has a managed observation API. |
 | [load](../crates/bigip-device/src/load.rs) | Linked objects from a device, with complete or partial coverage | Python and Go load linked objects and plan drafts. |
 | [ltm](../crates/bigip-model/src/ltm.rs) | Which LTM fields are links, and to which kinds | The linked object API of Python and Go uses it. |
@@ -34,10 +34,10 @@ that you use.
 | [objects](../crates/bigip-device/src/objects.rs) | The native create, read, update and delete route for each kind of object | Only in Rust. |
 | [observe](../crates/bigip-model/src/observe.rs) | The interface through which a planner reads any source | Estate previews read sessions and archives through it. |
 | [order](../crates/bigip-model/src/order.rs) | Changes a draft to steps that are each valid when they run | Python and Go return the ordered steps of a draft. |
-| [profile](../crates/bigip-profiler/src/lib.rs) | Timing and connection statistics, log replay and bytecode with its source lines | All native bindings read rule timing and sample the two sides of live connections. All bindings decode saved timing responses. The binding protocol also has replay and bytecode disassembly. |
+| [profile](../crates/profiler/src/lib.rs) | Timing and connection statistics, log replay and bytecode with its source lines | All native bindings read rule timing and sample the two sides of live connections. All bindings decode saved timing responses. The binding protocol also has replay and bytecode disassembly. |
 | [Report](../crates/bigip-model/src/report.rs) | An error and all its causes as one line | The error text of all bindings uses it. |
 | [routes](../crates/bigip-device/src/routes.rs) | Catalogue of endpoints for each version, route binding and inspection | All native bindings can inspect the routes in the catalogue with GET, HEAD and OPTIONS. |
-| [secret](../crates/bigip-secrets/src/lib.rs) | Tokens, resolvers, the map of an agent, and the write of a secret | All native bindings have the same resolvers in their own language, and a driver and an adaptor that use them. A browser has the tokens and the map. |
+| [secret](../crates/secrets/src/lib.rs) | Tokens, resolvers, the map of an agent, and the write of a secret | All native bindings have the same resolvers in their own language, and a driver and an adaptor that use them. A browser has the tokens and the map. |
 | [ssh](../crates/bigip-device/src/ssh.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
 | [tls](../crates/bigip-device/src/tls.rs) | Certificates, SSL profiles and ciphers, from a device or an archive | Only in Rust. |
 | [transport](../crates/bigip-device/src/transport.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |

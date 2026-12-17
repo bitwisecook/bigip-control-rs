@@ -195,7 +195,7 @@ If a change fails, the `detail` has the `application`, an `outcome` and the
   center, server or region only directly in `/Common`.
 - The device changes its running configuration. The driver does not save it.
 
-[Rust](../../../crates/bigip-control/docs/index.md#plan-a-declared-application) ·
+[Rust](../../../crates/control/docs/index.md#plan-a-declared-application) ·
 [Python](../../python/docs/index.md#plan-a-declared-application) ·
 [Go](../../go/docs/index.md#plan-a-declared-application) ·
 [Tcl](../../tcl/docs/index.md#plan-a-declared-application) ·

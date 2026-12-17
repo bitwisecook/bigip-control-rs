@@ -11,6 +11,8 @@
 
 pub(crate) mod allocation;
 mod coordinator;
+#[cfg(unix)]
+mod durable;
 pub mod fixture;
 mod placed;
 mod plan;
@@ -29,10 +31,14 @@ pub use bigip_estate::{
 };
 
 pub use allocation::{Allocation, WeightedTarget};
+#[cfg(unix)]
+pub use bigip_journal::JournalError;
 pub use coordinator::{
     Backend, BackendError, DeployError, Journal, JournalStore, Mode, Pending, StepState,
     VirtualTransaction,
 };
+#[cfg(unix)]
+pub use durable::DurableJournal;
 pub use placed::PlacementError;
 pub use plan::{
     BlockReason, Manifest, Object, Plan, PlanError, PlanStep, PreviewAction, PreviewStep,

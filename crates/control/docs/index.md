@@ -58,7 +58,7 @@ The example encodes the full path of a pool member in a route. It then reads an
 OPTIONS response from a transport in memory. The HTTP status does not change on
 its way to the caller.
 
-<!-- example: source crates/bigip-control/examples/route_catalogue.rs -->
+<!-- example: source crates/control/examples/route_catalogue.rs -->
 
 ## Inspect a REST endpoint
 
@@ -74,7 +74,7 @@ cargo run --locked -p bigip-control --example inspect_rest -- \
   GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
-<!-- example: source crates/bigip-control/examples/inspect_rest.rs -->
+<!-- example: source crates/control/examples/inspect_rest.rs -->
 
 ## Parse a destination
 
@@ -87,7 +87,7 @@ address and a DNS name are different variants of `Address`.
 cargo run --locked -p bigip-control --example destination -- '/Common/apps/[2001:db8::1%0]:any'
 ```
 
-<!-- example: source crates/bigip-control/examples/destination.rs -->
+<!-- example: source crates/control/examples/destination.rs -->
 
 [Download the Rust example](../examples/destination.rs)
 
@@ -101,7 +101,7 @@ folder of the objects. The sample objects are in `/Tenant/App`.
 cargo run --locked -p bigip-control --example archive_topology -- scf fixtures/archive-objects.scf
 ```
 
-<!-- example: source crates/bigip-control/examples/archive_topology.rs -->
+<!-- example: source crates/control/examples/archive_topology.rs -->
 
 ## Read managed objects over SSH
 
@@ -119,7 +119,7 @@ its default pool, iRules and monitors. It gets the address, route domain and
 port from typed destination values. If one property is unknown, you can still
 use the others.
 
-<!-- example: source crates/bigip-control/examples/tmsh_topology.rs -->
+<!-- example: source crates/control/examples/tmsh_topology.rs -->
 
 ## Decode a saved timing response
 
@@ -128,7 +128,7 @@ From the repository root, run
 Each line of output gives an event, its executions, its minimum cycles and its
 aborts. A dash shows that the response did not contain the counter.
 
-<!-- example: source crates/bigip-control/examples/rule_timing.rs -->
+<!-- example: source crates/control/examples/rule_timing.rs -->
 
 ## Sample timing from a connected rule
 
@@ -140,7 +140,7 @@ root, run
 and after the read. It returns the identity of that appliance, the counters and
 a warning if there is one.
 
-<!-- example: source crates/bigip-control/examples/sample_timing.rs -->
+<!-- example: source crates/control/examples/sample_timing.rs -->
 
 ## Sample a connection table
 
@@ -151,7 +151,7 @@ your listener port and run
 The read makes sure that the same appliance answers before and after. The
 result has different counters for the client leg and the origin leg.
 
-<!-- example: source crates/bigip-control/examples/sample_connections.rs -->
+<!-- example: source crates/control/examples/sample_connections.rs -->
 
 ## Plan a declared application
 
@@ -172,7 +172,7 @@ compares it with a declaration. A
 `declared::Rehearsal` runs a plan on a device in memory. `declared::DeclarationError`,
 `declared::PlanError` and `declared::ApplyError` give the cause of a failure.
 
-<!-- example: source crates/bigip-control/examples/declared.rs -->
+<!-- example: source crates/control/examples/declared.rs -->
 
 [declared](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/declared/index.html) · [Rules and limits](../../../bindings/protocol/docs/declared.md)
 
@@ -184,7 +184,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To
 iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts. Run
 `cargo run -p bigip-control --features ssh --example tmsh_change -- /Common/web "Web service"`.
 
-<!-- example: source crates/bigip-control/examples/tmsh_change.rs -->
+<!-- example: source crates/control/examples/tmsh_change.rs -->
 
 [tmsh](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/managed/tmsh/index.html) · [Use any tmsh component](../../../docs/guides/managed-appliance.md#use-any-tmsh-component) · [Rules and limits](../../../bindings/protocol/docs/tmsh.md)
 
@@ -196,7 +196,7 @@ The example writes a password to a monitor, and makes sure that the device encry
 
 Run `cargo run -p bigip-control --example write_secret -- "ltm monitor http" /Common/probe password checkout-probe`.
 
-<!-- example: source crates/bigip-control/examples/write_secret.rs -->
+<!-- example: source crates/control/examples/write_secret.rs -->
 
 Implement `SecretResolver` for your store, or use a closure. `resolve` returns
 `Ok(None)` if the store does not have the secret:
@@ -227,7 +227,7 @@ each value, or the reason for a refusal.
 
 Run `cargo run -p bigip-control --example secrets -- agent.toml manifest.json`.
 
-<!-- example: source crates/bigip-control/examples/secrets.rs -->
+<!-- example: source crates/control/examples/secrets.rs -->
 
 A `SecretValue` overwrites its memory when you drop it.
 
@@ -245,7 +245,7 @@ the driver can resolve it.
 To read the members and the monitor policy in one observation, add
 `--with-monitor`. The example then calls `LtmReader::pool_configuration`.
 
-<!-- example: source crates/bigip-control/examples/pool_members.rs -->
+<!-- example: source crates/control/examples/pool_members.rs -->
 
 ## Read TCP monitor timing
 
@@ -253,7 +253,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `cargo run -p bigip-control --example monitor_timing -- /Common/tcp-check`.
 The interval and the timeout are in seconds, and have one revision.
 
-<!-- example: source crates/bigip-control/examples/monitor_timing.rs -->
+<!-- example: source crates/control/examples/monitor_timing.rs -->
 
 ## Read a virtual server's configuration
 
@@ -264,7 +264,7 @@ The read returns the listener, the default pool and the iRules in order, with
 one revision. If the REST driver cannot give all three, the result is unknown.
 A virtual server with no pool or with an empty list of iRules is a valid result.
 
-<!-- example: source crates/bigip-control/examples/virtual_configuration.rs -->
+<!-- example: source crates/control/examples/virtual_configuration.rs -->
 
 ## Follow linked objects and plan changes
 
@@ -283,4 +283,4 @@ object that is in use, and the error lists its users. A device never proves that
 an object is unused. To plan a deletion, read a UCS archive or the text of the
 full configuration.
 
-<!-- example: source crates/bigip-control/examples/objects.rs -->
+<!-- example: source crates/control/examples/objects.rs -->

@@ -31,7 +31,7 @@ Rust callers can bind `ReadSession::ltm` to an authority and give an
 `ObjectPath` to each typed read. `LtmRead` keeps confirmed values, verified
 absence and unknown properties. The same interface takes an SSH, REST or
 archive session. Each driver sets which properties it can find.
-[Rust SSH walkthrough](../../crates/bigip-control/docs/index.md#read-managed-objects-over-ssh)
+[Rust SSH walkthrough](../../crates/control/docs/index.md#read-managed-objects-over-ssh)
 
 The managed names `source` and `rule_paths` map to `apiAnonymous` and `rules`
 in REST. The order of attachments stays the same. If the operation decoder

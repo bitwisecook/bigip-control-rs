@@ -22,7 +22,7 @@ different carrier with the same contract.
 uses a token that the caller supplies, and it gives the session ownership to
 the protocol adaptor.
 
-[Rust example](../../crates/bigip-control/docs/stack-examples.md#transport)
+[Rust example](../../crates/control/docs/stack-examples.md#transport)
 
 ## Delivery and retry
 

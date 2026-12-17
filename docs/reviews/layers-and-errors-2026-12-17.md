@@ -214,7 +214,7 @@ adapter.md says "`prepare` never writes", which is false for `tx.prepare()`. Kee
 ### L2. Names a reader would expect
 
 - **The layer is "model", the package is `bigip-object`,** and `bigip-model` is the package being deleted. A reader will look for `bigip-model`. Either rename `bigip-object` to `bigip-model` after the deletion, or call the layer "object" everywhere (`bigip_control::object`, `bigip/object`). The first is better for readers, the second for history.
-- **`profile` in `bigip_control::profile` is the profiler,** while `crates/bigip-control/src/profile` holds connection profiles, and BIG-IP has profile kinds. Name the module `profiler`.
+- **`profile` in `bigip_control::profile` is the profiler,** while `crates/control/src/profile` holds connection profiles, and BIG-IP has profile kinds. Name the module `profiler`.
 - **`Appliance` and `adaptor.transaction(&device)`.** The adaptor is "for one device", but the example calls a method on an adaptor and passes the device. Use `appliance.transaction()`.
 - **Codecs.** Every codec lives in `bigip-adaptor`, so the adaptor depends on every driver. Gate each codec behind a feature with the driver's name. This keeps the portability table true (an adaptor with only the archive source for WebAssembly).
 - **The places that are not named:** the virtual transaction, locks, fences, the audit, the apply-cycle runner, `Access`/`Grants`, `FileTransfer`, the agent's file server for source URLs, and stored previews. Give each a module in the layout, for example `adaptor/{source, codec/*, transaction, apply, access, files, audit}`.

@@ -105,7 +105,7 @@ def example_programs(path, method):
 
 INSPECTION_PROGRAMS = {
     "Rust": (
-        "crates/bigip-control/examples/inspect_rest.rs",
+        "crates/control/examples/inspect_rest.rs",
         ["cargo", "run", "--locked", "-p", "bigip-control", "--example", "inspect_rest", "--"],
     ),
     "JavaScript": ("bindings/js/examples/inspect_rest.mjs", ["node", "bindings/js/examples/inspect_rest.mjs"]),

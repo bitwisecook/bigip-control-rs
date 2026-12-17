@@ -37,13 +37,13 @@ TCL_SOURCE = ROOT / "bindings/tcl/bigip.man"
 TCL_MANUAL = "tcl-api"
 GO_SOURCE = ROOT / "bindings/go/doc.go"
 GO_MANUAL = "go-api"
-MANUAL_FOLDERS = ("bindings", "crates/bigip-control/docs", "docs/guides")
+MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
 REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
 MANUALS = {
-    "rust": ("crates/bigip-control/docs/index.html", "crates/bigip-control/docs", "reference/rust", "rustdoc"),
+    "rust": ("crates/control/docs/index.html", "crates/control/docs", "reference/rust", "rustdoc"),
     "python": ("bindings/python/docs/index.html", "bindings/python/docs", "reference/python", PYTHON_MANUAL),
     "go": ("bindings/go/docs/index.html", "bindings/go/docs", "reference/go", GO_MANUAL),
     "c": ("bindings/c/docs/index.html", "bindings/c/docs", "reference/c"),
@@ -70,17 +70,17 @@ EXAMPLE_FILES = {
             "bindings/cpp/examples/estate.cpp", "bindings/cpp/examples/estate.svg",
             "bindings/cpp/examples/rollout.cpp", "bindings/cpp/examples/canary.svg", "bindings/cpp/examples/archive.cpp", "bindings/cpp/examples/tmsh.cpp", "bindings/cpp/examples/rest.cpp", "bindings/cpp/examples/inspect_rest.cpp", "bindings/cpp/examples/rest_target.cpp", "fixtures/archive-objects.scf",
             "bindings/cpp/examples/rule_timing.cpp", "bindings/cpp/examples/sample_timing.cpp", "bindings/cpp/examples/sample_connections.cpp", "bindings/cpp/examples/declared.cpp", "bindings/cpp/examples/secrets.cpp", "bindings/cpp/examples/write_secret.cpp", "bindings/cpp/examples/tmsh_change.cpp", "bindings/cpp/examples/driver.cpp", "bindings/cpp/examples/pool_members.cpp", "bindings/cpp/examples/monitor_timing.cpp", "bindings/cpp/examples/virtual_configuration.cpp", "fixtures/profiler/rule-timing.json"),
-    "rust": ("crates/bigip-control/examples/inspect_rest.rs", "crates/bigip-control/examples/route_catalogue.rs",
-             "crates/bigip-control/examples/destination.rs", "crates/bigip-control/examples/layers.rs",
-             "crates/bigip-control/examples/archive_topology.rs", "crates/bigip-control/examples/tmsh_topology.rs",
-             "crates/bigip-control/examples/rule_timing.rs", "fixtures/profiler/rule-timing.json",
-             "crates/bigip-control/examples/sample_timing.rs",
-             "crates/bigip-control/examples/sample_connections.rs",
-             "crates/bigip-control/examples/declared.rs", "crates/bigip-control/examples/secrets.rs", "crates/bigip-control/examples/write_secret.rs", "crates/bigip-control/examples/tmsh_change.rs",
-             "crates/bigip-control/examples/pool_members.rs",
-             "crates/bigip-control/examples/monitor_timing.rs",
-             "crates/bigip-control/examples/virtual_configuration.rs",
-             "crates/bigip-control/examples/objects.rs",
+    "rust": ("crates/control/examples/inspect_rest.rs", "crates/control/examples/route_catalogue.rs",
+             "crates/control/examples/destination.rs", "crates/control/examples/layers.rs",
+             "crates/control/examples/archive_topology.rs", "crates/control/examples/tmsh_topology.rs",
+             "crates/control/examples/rule_timing.rs", "fixtures/profiler/rule-timing.json",
+             "crates/control/examples/sample_timing.rs",
+             "crates/control/examples/sample_connections.rs",
+             "crates/control/examples/declared.rs", "crates/control/examples/secrets.rs", "crates/control/examples/write_secret.rs", "crates/control/examples/tmsh_change.rs",
+             "crates/control/examples/pool_members.rs",
+             "crates/control/examples/monitor_timing.rs",
+             "crates/control/examples/virtual_configuration.rs",
+             "crates/control/examples/objects.rs",
              "fixtures/archive-objects.scf"),
     "ruby": ("bindings/ruby/examples/endpoint.rb", "bindings/ruby/examples/monitor_policy.rb",
              "bindings/ruby/examples/estate.rb", "bindings/ruby/examples/estate.svg",
@@ -327,7 +327,7 @@ def convert(path, destination, resources, ref, out):
 
 
 def check_coverage():
-    exports = (ROOT / "crates/bigip-control/src/lib.rs").read_text()
+    exports = (ROOT / "crates/control/src/lib.rs").read_text()
     modules = set(re.findall(r"^pub use \w+ as (\w+);", exports, re.M))
     for names in re.findall(r"^pub use \w+::\{?([\w, \n]+)\}?;", exports, re.M):
         modules.update(re.findall(r"\w+", names))

@@ -49,7 +49,7 @@ If a request is rejected, the envelope has `error.code` and `error.message`.
 
 ## Rust
 
-The [native example](../crates/bigip-control/examples/layers.rs) does these
+The [native example](../crates/control/examples/layers.rs) does these
 operations:
 
 - It makes an `Api` and an `Appliance` from a recorded `Transport`.
@@ -73,7 +73,7 @@ cargo run --locked --manifest-path Cargo.toml -p bigip-control --example layers
 cargo run --locked --manifest-path Cargo.toml -p bigip-control-protocol --example requests -- "$requests_dir"/*.json
 ```
 
-<!-- example: source crates/bigip-control/examples/layers.rs -->
+<!-- example: source crates/control/examples/layers.rs -->
 
 <!-- example: source bindings/protocol/examples/requests.rs -->
 
