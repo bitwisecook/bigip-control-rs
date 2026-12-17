@@ -40,7 +40,7 @@ The model is the package `bigip-object` in the [bigip-conf-tree-rs](https://gith
 | Python | `bigip_control.model.objects`, `bigip_control.model.ltm` and `Adaptor.load` |
 | Go | `Adaptor.Load`, `View`, `Draft` and the `Ltm` types |
 
-The same example runs in [Python](../../bindings/python/examples/model/objects.py), [Go](../../bindings/go/examples/objects/main.go) and [Rust](../../crates/control/examples/objects.rs).
+The same example runs in [Python](../../bindings/python/examples/model/objects.py), [Go](../../bindings/go/examples/model/objects/main.go) and [Rust](../../crates/control/examples/objects.rs).
 
 ## What an object is
 

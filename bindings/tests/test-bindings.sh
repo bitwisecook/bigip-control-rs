@@ -37,11 +37,11 @@ for language in "$@"; do
             compiler+=(-Wall -Wextra -Werror -Ibindings)
             "${compiler[@]}" "bindings/$language/examples/layers.$extension" "$scratch/bigip.o" -o "$scratch/client"
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
-            "${compiler[@]}" "bindings/$language/tests/endpoint_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-test"
+            "${compiler[@]}" "bindings/$language/tests/model/endpoint_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-test"
             "$scratch/endpoint-test"
-            "${compiler[@]}" "bindings/$language/examples/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
+            "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
-            "${compiler[@]}" "bindings/$language/examples/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
+            "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
             python3 bindings/tests/test_archive_fixture.py -- "$scratch/archive-example" >&2
             "$scratch/client" "${requests[@]}"
             ;;
@@ -54,8 +54,8 @@ for language in "$@"; do
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
             python3 tools/java_binding.py "$scratch/java" "$scratch/jni" "$library"
             javac --release 17 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
-                bindings/java/test/EstateTest.java bindings/java/test/RolloutTest.java bindings/java/test/EndpointTest.java bindings/java/test/ArchiveTest.java bindings/java/test/TmshTest.java bindings/java/test/RestTest.java bindings/java/test/RestCatalogueFixture.java bindings/java/test/RestCatalogueHttps.java bindings/java/test/DeclaredTest.java bindings/java/test/SecretsTest.java bindings/java/test/DriverTest.java bindings/java/test/TmshChangeTest.java \
-                bindings/java/examples/BigipLayers.java bindings/java/examples/BigipEndpoint.java bindings/java/examples/BigipArchive.java bindings/java/examples/BigipTmsh.java bindings/java/examples/BigipRest.java bindings/java/examples/BigipRestTarget.java bindings/java/examples/BigipRuleTiming.java bindings/java/examples/BigipSampleTiming.java bindings/java/examples/BigipSampleConnections.java bindings/java/examples/BigipDeclared.java bindings/java/examples/BigipSecrets.java bindings/java/examples/BigipWriteSecret.java bindings/java/examples/BigipTmshChange.java bindings/java/examples/BigipDriver.java bindings/java/examples/BigipPoolMembers.java bindings/java/examples/BigipMonitorTiming.java bindings/java/examples/BigipVirtualConfiguration.java bindings/java/examples/BigipInspectRest.java bindings/java/examples/BigipRollout.java bindings/java/examples/BigipEstate.java bindings/java/examples/BigipEstateReaders.java
+                bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java \
+                bindings/java/examples/BigipLayers.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"

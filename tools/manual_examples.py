@@ -2,6 +2,7 @@
 
 """Examples in one language for the generated manuals."""
 
+import re
 from functools import lru_cache
 from html import escape
 from textwrap import indent
@@ -14,6 +15,7 @@ except ImportError:
     highlight = None
 
 REST_ENV = "Set BIGIP_HOST to the management host, BIGIP_USERNAME to the account and BIGIP_PASSWORD to its password."
+GO_LAYERS = ("adaptor", "driver/rest", "model", "transport")
 
 
 def example_styles():
@@ -51,9 +53,12 @@ def go_program(body, *, connection=False, packages=()):
     if connection:
         imports.insert(0, "context")
     imports = "\n".join(f'\t"{item}"' for item in imports)
+    # Import the package of each layer that the body uses.
+    layers = "".join(f'\t"github.com/bitwisecook/bigip-control-rs/bindings/go/{layer}"\n'
+                     for layer in GO_LAYERS if re.search(rf"\b{layer.rpartition('/')[2]}\.", body))
     return (
         'package main\n\nimport (\n' + imports + '\n\n'
-        '\tbigip "github.com/bitwisecook/bigip-control-rs/bindings/go"\n)\n\n'
+        '\tbigip "github.com/bitwisecook/bigip-control-rs/bindings/go"\n' + layers + ')\n\n'
         + ('func required(key string) string {\n'
            '\tvalue := os.Getenv(key)\n\tif value == "" {\n'
            '\t\tlog.Fatalf("set %s", key)\n\t}\n\treturn value\n}\n\n' if connection else '')
@@ -67,7 +72,7 @@ def go_client(body, *, ssh=False, packages=()):
     known = ', KnownHosts: required("BIGIP_KNOWN_HOSTS")' if ssh else ''
     kind = "SSHDriver" if ssh else "RESTDriver"
     setup = (
-        'driver := bigip.ReadDriver{Kind: bigip.' + kind + ', Host: required("BIGIP_HOST"),\n'
+        'driver := transport.ReadDriver{Kind: transport.' + kind + ', Host: required("BIGIP_HOST"),\n'
         '\tUsername: required("BIGIP_USERNAME"), Password: required("BIGIP_PASSWORD")' + known + '}\n'
         'client := bigip.Client{}\n'
     )

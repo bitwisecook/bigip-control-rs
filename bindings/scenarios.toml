@@ -68,7 +68,7 @@ edges = [
   ["dns", "promote", "next planned stage"],
 ]
 [checkout_canary.examples.go]
-caption = "Go · Client.PlanApplication, ApplicationPlan.Stages and Allocation.After"
+caption = "Go · application.PlanApplication, ApplicationPlan.Stages and Allocation.After"
 image = "bindings/go/examples/canary.svg"
 [checkout_canary.examples.python]
 caption = "Python · application.plan(), ReleasePlan.stages and TrafficAllocation.after"

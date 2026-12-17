@@ -52,7 +52,7 @@ try {
 }
 set examples [file join [file dirname $source] examples]
 set substitutions {}
-foreach {marker script} [regexp -all -inline {\[comment \{example ([a-z0-9_]+\.tcl)\}\]} $content] {
+foreach {marker script} [regexp -all -inline {\[comment \{example ([a-z0-9_]+/[a-z0-9_]+\.tcl)\}\]} $content] {
     set input [open [file join $examples $script] r]
     try {
         lappend substitutions $marker [format {[example {%s}]} [read $input]]

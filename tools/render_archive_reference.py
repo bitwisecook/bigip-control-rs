@@ -46,28 +46,28 @@ BROWSER = "WebAssembly"
 PROGRAMS = {
     "Rust": ("crates/control/examples/archive_topology.rs",
              "cargo run --locked -p bigip-control --example archive_topology --"),
-    "C": ("bindings/c/examples/archive.c", "./c_archive"),
-    "C++": ("bindings/cpp/examples/archive.cpp", "./cpp_archive"),
-    "Java": ("bindings/java/examples/BigipArchive.java",
+    "C": ("bindings/c/examples/adaptor/archive.c", "./c_archive"),
+    "C++": ("bindings/cpp/examples/adaptor/archive.cpp", "./cpp_archive"),
+    "Java": ("bindings/java/examples/adaptor/BigipArchive.java",
              "java --enable-native-access=ALL-UNNAMED -Djava.library.path=target/inspect-java/jni "
-             "-cp target/inspect-java/classes bindings/java/examples/BigipArchive.java"),
-    "JavaScript": ("bindings/js/examples/archive.mjs", "node bindings/js/examples/archive.mjs"),
-    "TypeScript": ("bindings/js/examples/archive.mts", "npx tsx bindings/js/examples/archive.mts"),
-    "Ruby": ("bindings/ruby/examples/archive.rb", "ruby -I bindings/ruby/lib bindings/ruby/examples/archive.rb"),
+             "-cp target/inspect-java/classes bindings/java/examples/adaptor/BigipArchive.java"),
+    "JavaScript": ("bindings/js/examples/adaptor/archive.mjs", "node bindings/js/examples/adaptor/archive.mjs"),
+    "TypeScript": ("bindings/js/examples/adaptor/archive.mts", "npx tsx bindings/js/examples/adaptor/archive.mts"),
+    "Ruby": ("bindings/ruby/examples/adaptor/archive.rb", "ruby -I bindings/ruby/lib bindings/ruby/examples/adaptor/archive.rb"),
     "Python": ("bindings/python/examples/adaptor/archive.py", "python bindings/python/examples/adaptor/archive.py"),
-    "Go": ("bindings/go/examples/archive/main.go", "go run ./archive"),
-    "Tcl": ("bindings/tcl/examples/archive.tcl", "tclsh bindings/tcl/examples/archive.tcl"),
+    "Go": ("bindings/go/examples/adaptor/archive/main.go", "go run ./adaptor/archive"),
+    "Tcl": ("bindings/tcl/examples/adaptor/archive.tcl", "tclsh bindings/tcl/examples/adaptor/archive.tcl"),
 }
 
 API = {
     "Rust": ("Rust API for ArchiveDriver::open", "bigip_control/archive/struct.ArchiveDriver", "method.open"),
-    "C": ("C API for bigip_archive_read_object", "bigip_8h", "archive_read_c"),
+    "C": ("C API for bigip_archive_read_object", "adaptor_8h", "archive_read_c"),
     "C++": ("C++ API for Archive::read", "classbigip_1_1Archive", "archive_read_cpp"),
-    "Java": ("Java API for Archive.open", "io/github/bitwisecook/bigip/Archive", "open(java.nio.file.Path,io.github.bitwisecook.bigip.Archive.Format)"),
+    "Java": ("Java API for Archive.open", "io/github/bitwisecook/bigip/adaptor/Archive", "open(java.nio.file.Path,io.github.bitwisecook.bigip.adaptor.Archive.Format)"),
     "JavaScript": ("JavaScript API for ArchiveDriver", "ArchiveDriver", ""),
     "TypeScript": ("TypeScript API for ArchiveDriver", "classes/ArchiveDriver", ""),
     "Ruby": ("Ruby API for ArchiveAdaptor", "BigIP/ArchiveAdaptor", ""),
-    "Go": ("Go API for Client.Adaptor", "Client", "Adaptor"),
+    "Go": ("Go API for adaptor.New", "adaptor/Adaptor", "New"),
     BROWSER: ("Browser archive API", "index", "read-a-topology-snapshot"),
 }
 
@@ -88,7 +88,7 @@ def archive_api(language, format_name):
 
 def archive_example(root, language, format_name):
     if language == BROWSER:
-        directory = root / "bindings/wasm/examples"
+        directory = root / "bindings/wasm/examples/adaptor"
         program = (directory / "archive.mjs").read_text(encoding="utf-8")
         page = (directory / "archive.html").read_text(encoding="utf-8").replace(
             f'value="{format_name}"', f'value="{format_name}" selected')

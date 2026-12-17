@@ -30,6 +30,9 @@ NAME = f"bigip-control-{VERSION}"
 TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
 C_LIBRARY = TARGET / "release/libbigip_control_c.a"
 GO_MODULE = (BINDING / "go/go.mod").read_text().split()[1]
+# The folder of each layer of the JavaScript binding, as the subpath exports of its package give them.
+JS_LAYERS = tuple(key.removeprefix("./") for key in json.loads((BINDING / "js/package.json").read_text())["exports"]
+                  if key != ".")
 
 REQUIREMENTS = {
     "cargo": ("git", "cargo"),
@@ -121,14 +124,9 @@ def c_package(package, scratch, env):
     (native / "include/cpp").mkdir()
     (native / "lib").mkdir()
     shutil.copy(BINDING / "c/bigip.h", native / "include/c")
+    shutil.copytree(BINDING / "c/bigip", native / "include/c/bigip")
     shutil.copy(BINDING / "cpp/bigip.hpp", native / "include/cpp")
-    shutil.copy(BINDING / "cpp/archive.hpp", native / "include/cpp")
-    shutil.copy(BINDING / "cpp/application.hpp", native / "include/cpp")
-    shutil.copy(BINDING / "cpp/estate.hpp", native / "include/cpp")
-    shutil.copy(BINDING / "cpp/declared.hpp", native / "include/cpp")
-    shutil.copy(BINDING / "cpp/secrets.hpp", native / "include/cpp")
-    shutil.copy(BINDING / "cpp/tmsh.hpp", native / "include/cpp")
-    shutil.copy(BINDING / "cpp/profile.hpp", native / "include/cpp")
+    shutil.copytree(BINDING / "cpp/bigip", native / "include/cpp/bigip")
     shutil.copy(ROOT / "LICENSE", native)
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
@@ -142,52 +140,52 @@ def c_package(package, scratch, env):
             "-I", native / "include", example, library, "-o", binary)
         assert_response(run(binary, request_file(scratch), capture=True, env=env))
     for compiler, source, expected in (
-        ("cc", "endpoint.c", "2001:db8::1 domain=0 port=0 folder=/Common/apps"),
-        ("c++", "endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
+        ("cc", "model/endpoint.c", "2001:db8::1 domain=0 port=0 folder=/Common/apps"),
+        ("c++", "model/endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
     ):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         assert run(binary, capture=True, env=env).strip() == expected
-    for compiler, source in (("cc", "archive.c"), ("c++", "archive.cpp")):
+    for compiler, source in (("cc", "adaptor/archive.c"), ("c++", "adaptor/archive.cpp")):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", binary, env=env)
-    for compiler, source in (("cc", "tmsh.c"), ("c++", "tmsh.cpp"),
-                             ("cc", "rest.c"), ("c++", "rest.cpp")):
+    for compiler, source in (("cc", "adaptor/tmsh.c"), ("c++", "adaptor/tmsh.cpp"),
+                             ("cc", "driver/rest.c"), ("c++", "driver/rest.cpp")):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
     for compiler, source, check, *options in (
-        ("cc", "estate.c", "test_native_estate.py"),
-        ("cc", "estate_readers.c", "test_estate_readers.py"),
-        ("c++", "estate.cpp", "test_native_estate.py"),
-        ("c++", "estate_readers.cpp", "test_estate_readers.py"),
-        ("cc", "rollout.c", "test_native_rollout.py"),
-        ("c++", "rollout.cpp", "test_native_rollout.py"),
-        ("cc", "rest_target.c", "test_rest_target.py"),
-        ("c++", "rest_target.cpp", "test_rest_target.py"),
-        ("cc", "rule_timing.c", "test_rule_timing.py"),
-        ("cc", "sample_timing.c", "test_timing_sample.py", "--check-codes"),
-        ("c++", "rule_timing.cpp", "test_rule_timing.py"),
-        ("c++", "sample_timing.cpp", "test_timing_sample.py", "--check-codes"),
-        ("cc", "sample_connections.c", "test_connection_sample.py", "--check-codes"),
-        ("c++", "sample_connections.cpp", "test_connection_sample.py", "--check-codes"),
-        ("cc", "declared.c", "test_declared.py", "--check-codes"),
-        ("c++", "declared.cpp", "test_declared.py", "--check-codes"),
-        ("cc", "secrets.c", "test_secrets.py"),
-        ("cc", "write_secret.c", "test_write_secret.py"),
-        ("cc", "tmsh_change.c", "test_tmsh_change.py", "--example"),
-        ("c++", "secrets.cpp", "test_secrets.py"),
-        ("c++", "write_secret.cpp", "test_write_secret.py"),
-        ("c++", "tmsh_change.cpp", "test_tmsh_change.py", "--example"),
+        ("cc", "estate/estate.c", "test_native_estate.py"),
+        ("cc", "estate/estate_readers.c", "test_estate_readers.py"),
+        ("c++", "estate/estate.cpp", "test_native_estate.py"),
+        ("c++", "estate/estate_readers.cpp", "test_estate_readers.py"),
+        ("cc", "orchestrator/rollout.c", "test_native_rollout.py"),
+        ("c++", "orchestrator/rollout.cpp", "test_native_rollout.py"),
+        ("cc", "driver/rest_target.c", "test_rest_target.py"),
+        ("c++", "driver/rest_target.cpp", "test_rest_target.py"),
+        ("cc", "profile/rule_timing.c", "test_rule_timing.py"),
+        ("cc", "profile/sample_timing.c", "test_timing_sample.py", "--check-codes"),
+        ("c++", "profile/rule_timing.cpp", "test_rule_timing.py"),
+        ("c++", "profile/sample_timing.cpp", "test_timing_sample.py", "--check-codes"),
+        ("cc", "profile/sample_connections.c", "test_connection_sample.py", "--check-codes"),
+        ("c++", "profile/sample_connections.cpp", "test_connection_sample.py", "--check-codes"),
+        ("cc", "driver/declared.c", "test_declared.py", "--check-codes"),
+        ("c++", "driver/declared.cpp", "test_declared.py", "--check-codes"),
+        ("cc", "secret/secrets.c", "test_secrets.py"),
+        ("cc", "secret/write_secret.c", "test_write_secret.py"),
+        ("cc", "driver/tmsh_change.c", "test_tmsh_change.py", "--example"),
+        ("c++", "secret/secrets.cpp", "test_secrets.py"),
+        ("c++", "secret/write_secret.cpp", "test_write_secret.py"),
+        ("c++", "driver/tmsh_change.cpp", "test_tmsh_change.py", "--example"),
     ):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, *options, "--", binary, env=env)
-    for compiler, source in (("cc", "driver.c"), ("c++", "driver.cpp")):
+    for compiler, source in (("cc", "transport/driver.c"), ("c++", "transport/driver.cpp")):
         example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lcurl", "-lpthread", "-ldl", "-lm", "-o", binary)
@@ -219,17 +217,23 @@ def go_package(package, scratch, env):
     (versions / "list").write_text(f"{version}\n")
     with zipfile.ZipFile(versions / f"{version}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         prefix = f"{GO_MODULE}@{version}"
-        for folder in ("", "internal/library/", "native/"):
+        # The module has a folder for each package. The examples and the test programs stay out.
+        folders = sorted({path.parent.relative_to(BINDING / "go").as_posix()
+                          for path in (BINDING / "go").rglob("*.go")} - {"."})
+        for folder in ("", *(f"{folder}/" for folder in folders
+                             if not folder.startswith(("examples", "internal/test")))):
             for path in sorted((BINDING / "go" / folder).glob("*")):
                 if path.is_file() and path.suffix != ".a":
                     archive.write(path, f"{prefix}/{folder}{path.name}")
-        archive.write(BINDING / "c/bigip.h", f"{prefix}/native/bigip.h")
-        archive.write(C_LIBRARY, f"{prefix}/native/libbigip-control.a")
+        archive.write(BINDING / "c/bigip.h", f"{prefix}/transport/native/bigip.h")
+        for header in sorted((BINDING / "c/bigip").glob("*.h")):
+            archive.write(header, f"{prefix}/transport/native/bigip/{header.name}")
+        archive.write(C_LIBRARY, f"{prefix}/transport/native/libbigip-control.a")
         archive.write(ROOT / "LICENSE", f"{prefix}/LICENSE")
     consumer = scratch / "go-consumer"
     consumer.mkdir()
     shutil.copy(BINDING / "go/examples/main.go", consumer)
-    shutil.copytree(BINDING / "go/examples/driver", consumer / "driver")
+    shutil.copytree(BINDING / "go/examples/transport/driver", consumer / "driver")
     (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"))
@@ -259,21 +263,22 @@ def java_package(package, scratch, env):
     assert_response(run("java", "-cp", f"{jar}{os.pathsep}{example}",
                         "BigipLayers", request_file(scratch), env=env, capture=True))
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
-                 BINDING / "java/examples/BigipEndpoint.java", env=env, capture=True)
+                 BINDING / "java/examples/model/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
     run("javac", "--release", "17", "-encoding", "UTF-8", "-cp", jar, "-d", example,
-        BINDING / "java/examples/BigipArchive.java", BINDING / "java/test/ArchiveTest.java",
-        BINDING / "java/examples/BigipRollout.java", BINDING / "java/test/RolloutTest.java",
-        BINDING / "java/examples/BigipEstate.java", BINDING / "java/test/EstateTest.java",
-        BINDING / "java/examples/BigipEstateReaders.java",
-        BINDING / "java/examples/BigipTmsh.java", BINDING / "java/examples/BigipRest.java",
-        BINDING / "java/examples/BigipRestTarget.java", BINDING / "java/examples/BigipRuleTiming.java",
-        BINDING / "java/examples/BigipSampleTiming.java", BINDING / "java/examples/BigipSampleConnections.java",
-        BINDING / "java/examples/BigipDeclared.java", BINDING / "java/test/DeclaredTest.java",
-        BINDING / "java/examples/BigipSecrets.java", BINDING / "java/examples/BigipWriteSecret.java",
-        BINDING / "java/test/SecretsTest.java", BINDING / "java/examples/BigipDriver.java",
-        BINDING / "java/test/DriverTest.java", BINDING / "java/examples/BigipTmshChange.java",
-        BINDING / "java/test/TmshChangeTest.java")
+        BINDING / "java/examples/adaptor/BigipArchive.java", BINDING / "java/test/adaptor/ArchiveTest.java",
+        BINDING / "java/examples/orchestrator/BigipRollout.java", BINDING / "java/test/orchestrator/RolloutTest.java",
+        BINDING / "java/examples/estate/BigipEstate.java", BINDING / "java/test/estate/EstateTest.java",
+        BINDING / "java/examples/estate/BigipEstateReaders.java",
+        BINDING / "java/examples/driver/BigipTmsh.java", BINDING / "java/examples/driver/BigipRest.java",
+        BINDING / "java/examples/driver/BigipRestTarget.java", BINDING / "java/examples/profile/BigipRuleTiming.java",
+        BINDING / "java/examples/profile/BigipSampleTiming.java",
+        BINDING / "java/examples/profile/BigipSampleConnections.java",
+        BINDING / "java/examples/driver/BigipDeclared.java", BINDING / "java/test/driver/DeclaredTest.java",
+        BINDING / "java/examples/secret/BigipSecrets.java", BINDING / "java/examples/secret/BigipWriteSecret.java",
+        BINDING / "java/test/secret/SecretsTest.java", BINDING / "java/examples/transport/BigipDriver.java",
+        BINDING / "java/test/transport/DriverTest.java", BINDING / "java/examples/driver/BigipTmshChange.java",
+        BINDING / "java/test/driver/TmshChangeTest.java")
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
@@ -349,12 +354,17 @@ def npm_package(package, scratch, env, wasm=False):
                         "./browser": {"types": "./browser.d.mts", "default": "./browser.mjs"},
                     }, "license": "MIT"}
         (stage / "package.json").write_text(json.dumps(manifest))
-        for name in ("browser.mjs", "browser.d.mts", "management.mjs", "management.d.mts", "index.d.mts"):
+        for name in ("browser.mjs", "browser.d.mts", "client.mjs", "client.d.mts", "internal.mjs", "index.d.mts"):
             shutil.copy(BINDING / "js" / name, stage)
+        for layer in JS_LAYERS:
+            shutil.copytree(BINDING / "js" / layer, stage / layer)
         shutil.copy(BINDING / "wasm/README.md", stage)
     else:
-        for name in ("package.json", "index.mjs", "index.d.mts", "management.mjs", "management.d.mts", "README.md"):
+        for name in ("package.json", "index.mjs", "index.d.mts", "client.mjs", "client.d.mts", "errors.mjs",
+                     "internal.mjs", "README.md"):
             shutil.copy(BINDING / "js" / name, stage)
+        for layer in JS_LAYERS:
+            shutil.copytree(BINDING / "js" / layer, stage / layer)
         node_binding.build(C_LIBRARY, stage / "native")
     info = json.loads(run("npm", "pack", "--json", "--pack-destination", package, cwd=stage, capture=True))
     installed = scratch / ("unpacked-wasm" if wasm else "unpacked-js")
@@ -381,32 +391,32 @@ if (endpoint.routeDomain !== 0 || endpoint.port !== 0 || endpoint.folder.path !=
 console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
         archive_example = installed / "package/archive-example.mjs"
-        shutil.copy(BINDING / "wasm/examples/archive.mjs", archive_example)
+        shutil.copy(BINDING / "wasm/examples/adaptor/archive.mjs", archive_example)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
-            BINDING / "wasm/test/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
+            BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         estate_example = installed / "package/estate-example.mjs"
-        shutil.copy(BINDING / "wasm/examples/estate.mjs", estate_example)
-        estate_test = (BINDING / "wasm/test/estate.mjs", entry, browser, estate_example.as_uri(),
+        shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
+        estate_test = (BINDING / "wasm/test/estate/estate.mjs", entry, browser, estate_example.as_uri(),
                        ROOT / "fixtures/estate/checkout-rehearsal.json",
                        ROOT / "fixtures/estate/checkout-two-site-release.json")
         run("node", *estate_test, env=env)
         if minimum := env.get("BIGIP_WASM_MIN_NODE"):
             run(minimum, *estate_test, env=env)
-        run("node", BINDING / "wasm/test/rest-target.mjs", entry, browser,
+        run("node", BINDING / "wasm/test/driver/rest-target.mjs", entry, browser,
             ROOT / "catalogue/v21-routes.json", env=env)
-        run("node", BINDING / "wasm/test/declared.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/driver/declared.mjs", entry, browser, env=env)
         secrets_example = installed / "package/secrets-example.mjs"
-        shutil.copy(BINDING / "wasm/examples/secrets.mjs", secrets_example)
-        run("node", BINDING / "wasm/test/secrets.mjs", entry, browser, secrets_example.as_uri(),
+        shutil.copy(BINDING / "wasm/examples/secret/secrets.mjs", secrets_example)
+        run("node", BINDING / "wasm/test/secret/secrets.mjs", entry, browser, secrets_example.as_uri(),
             ROOT / "fixtures/estate/checkout-rehearsal.json", env=env)
         run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "node",
-            BINDING / "wasm/test/timing.mjs", entry, browser, env=env)
+            BINDING / "wasm/test/profile/timing.mjs", entry, browser, env=env)
     else:
         example = installed / "example.mjs"
         text = (BINDING / "js/examples/layers.mjs").read_text()
         example.write_text(text.replace("../index.mjs", "./package/index.mjs"))
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
-        for declaration in ("index.d.mts", "management.d.mts"):
+        for declaration in ("index.d.mts", "client.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
             if not (installed / "package" / declaration).is_file():
                 raise RuntimeError(f"The npm package is missing {declaration}")
         entry = (installed / "package/index.mjs").as_uri()
@@ -418,18 +428,18 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
 """
         run("node", "--input-type=module", "-", input=smoke, env=env, capture=True)
         for name, fixture, *options in (
-            ("timing", "test_rule_timing.py"),
-            ("sample_timing", "test_timing_sample.py", "--check-codes"),
-            ("sample_connections", "test_connection_sample.py", "--check-codes"),
-            ("declared", "test_declared.py", "--check-codes"),
-            ("secrets", "test_secrets.py"),
-            ("write_secret", "test_write_secret.py"),
-            ("tmsh_change", "test_tmsh_change.py", "--example"),
-            ("driver", "test_driver.py"),
+            ("profile/timing", "test_rule_timing.py"),
+            ("profile/sample_timing", "test_timing_sample.py", "--check-codes"),
+            ("profile/sample_connections", "test_connection_sample.py", "--check-codes"),
+            ("driver/declared", "test_declared.py", "--check-codes"),
+            ("secret/secrets", "test_secrets.py"),
+            ("secret/write_secret", "test_write_secret.py"),
+            ("driver/tmsh_change", "test_tmsh_change.py", "--example"),
+            ("transport/driver", "test_driver.py"),
         ):
-            sample = installed / f"{name}.mjs"
+            sample = installed / f"{Path(name).name}.mjs"
             text = (BINDING / f"js/examples/{name}.mjs").read_text()
-            sample.write_text(text.replace("../index.mjs", "./package/index.mjs"))
+            sample.write_text(text.replace("../../index.mjs", "./package/index.mjs"))
             run(sys.executable, ROOT / "bindings/tests" / fixture, *options, "--", "node", sample, env=env)
 
 
@@ -463,35 +473,35 @@ def ruby_package(package, scratch, env):
             'puts JSON.generate({version: 1, result: BigIP::Client.new.invoke(request["operation"], request["input"])})')
     installed = dict(env, GEM_HOME=str(home), GEM_PATH=str(home))
     assert_response(run("ruby", "-e", code, capture=True, input=REQUEST, env=installed))
-    run("ruby", BINDING / "ruby/test/types_test.rb", env=installed)
+    run("ruby", BINDING / "ruby/test/model/types_test.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "ruby",
-        BINDING / "ruby/examples/timing.rb", env=installed)
+        BINDING / "ruby/examples/profile/timing.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_timing_sample.py", "--check-codes", "--", "ruby",
-        BINDING / "ruby/examples/sample_timing.rb", env=installed)
+        BINDING / "ruby/examples/profile/sample_timing.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--check-codes", "--", "ruby",
-        source / "examples/sample_connections.rb", env=installed)
-    run("ruby", BINDING / "ruby/test/declared_test.rb", env=installed)
+        source / "examples/profile/sample_connections.rb", env=installed)
+    run("ruby", BINDING / "ruby/test/driver/declared_test.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--check-codes", "--", "ruby",
-        source / "examples/declared.rb", env=installed)
-    run("ruby", BINDING / "ruby/test/secrets_test.rb",
+        source / "examples/driver/declared.rb", env=installed)
+    run("ruby", BINDING / "ruby/test/secret/secrets_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_secrets.py", "--", "ruby",
-        source / "examples/secrets.rb", env=installed)
+        source / "examples/secret/secrets.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_write_secret.py", "--", "ruby",
-        source / "examples/write_secret.rb", env=installed)
+        source / "examples/secret/write_secret.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--example", "--", "ruby",
-        source / "examples/tmsh_change.rb", env=installed)
+        source / "examples/driver/tmsh_change.rb", env=installed)
     for ruby in ruby_binding.rubies():
-        run(ruby, "-w", BINDING / "ruby/test/driver_test.rb", env=installed)
+        run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
-            BINDING / "ruby/test/tmsh_change_test.rb", env=installed)
+            BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", ruby,
-            source / "examples/driver.rb", env=installed)
+            source / "examples/transport/driver.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "ruby",
-        BINDING / "ruby/test/archive_fixture_test.rb", env=installed)
-    run("ruby", BINDING / "ruby/test/estate_test.rb",
+        BINDING / "ruby/test/adaptor/archive_fixture_test.rb", env=installed)
+    run("ruby", BINDING / "ruby/test/estate/estate_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
-    run("ruby", BINDING / "ruby/test/application_test.rb",
+    run("ruby", BINDING / "ruby/test/application/application_test.rb",
         ROOT / "fixtures/estate/checkout-two-site-release.json", env=installed)
 
 

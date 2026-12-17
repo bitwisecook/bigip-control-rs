@@ -42,6 +42,14 @@ MANUAL_FOLDERS = ("bindings", "crates/control/docs", "docs/guides")
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
                 *(folder for folder, _ in native_binding_docs.NATIVE.values())}
 REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
+# The modules of the JavaScript binding: the front door, then the folder of each layer.
+JS_MODULES = ("index", "client", "errors", "internal", "transport/index", "transport/transport", "driver/index",
+              "driver/rest", "driver/tmsh", "driver/declared", "model/index", "adaptor/index", "adaptor/adaptor",
+              "application/index", "application/application", "estate/index", "estate/estate", "secret/index",
+              "secret/secret", "profile/index", "profile/profile")
+JS_DECLARATIONS = ("index", "client", "transport/index", "driver/index", "driver/rest", "driver/tmsh",
+                   "driver/declared", "model/index", "adaptor/index", "application/index", "estate/index",
+                   "secret/index", "profile/index")
 MANUALS = {
     "rust": ("crates/control/docs/index.html", "crates/control/docs", "reference/rust", "rustdoc"),
     "python": ("bindings/python/docs/index.html", "bindings/python/docs", "reference/python", PYTHON_MANUAL),
@@ -51,25 +59,26 @@ MANUALS = {
     "tcl": ("bindings/tcl/docs/index.html", "reference/tcl", TCL_MANUAL),
     "ruby": ("bindings/ruby/docs/index.html", "bindings/ruby/docs", "reference/ruby"),
     "java": ("bindings/java/docs/index.html", "bindings/java/docs", "reference/java"),
-    "javascript": ("bindings/js/README.html", "bindings/js/docs/javascript", "reference/javascript", "bindings/js/index.mjs",
-                   "bindings/js/management.mjs"),
-    "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript", "bindings/js/index.mjs",
-                   "bindings/js/management.mjs", "bindings/js/index.d.mts", "bindings/js/management.d.mts"),
+    "javascript": ("bindings/js/README.html", "bindings/js/docs/javascript", "reference/javascript",
+                   *(f"bindings/js/{name}.mjs" for name in JS_MODULES)),
+    "typescript": ("bindings/js/typescript.html", "bindings/js/docs/typescript", "reference/typescript",
+                   *(f"bindings/js/{name}.mjs" for name in JS_MODULES),
+                   *(f"bindings/js/{name}.d.mts" for name in JS_DECLARATIONS)),
     "wasm": ("bindings/wasm/README.html", "bindings/wasm/docs", "reference/wasm"),
 }
 EXAMPLE_FILES = {
-    "java": ("bindings/java/examples/BigipEstateReaders.java", "bindings/java/examples/estate-readers.svg",
-             "bindings/java/examples/BigipEstate.java", "bindings/java/examples/estate.svg", "bindings/java/examples/BigipRollout.java", "bindings/java/examples/canary.svg", "bindings/java/examples/BigipArchive.java", "bindings/java/examples/BigipTmsh.java", "bindings/java/examples/BigipRest.java", "bindings/java/examples/BigipInspectRest.java", "bindings/java/examples/BigipRestTarget.java",
-             "bindings/java/examples/BigipRuleTiming.java", "bindings/java/examples/BigipSampleTiming.java", "bindings/java/examples/BigipSampleConnections.java", "bindings/java/examples/BigipDeclared.java", "bindings/java/examples/BigipSecrets.java", "bindings/java/examples/BigipWriteSecret.java", "bindings/java/examples/BigipTmshChange.java", "bindings/java/examples/BigipDriver.java", "bindings/java/examples/BigipPoolMembers.java", "bindings/java/examples/BigipMonitorTiming.java", "bindings/java/examples/BigipVirtualConfiguration.java", "fixtures/profiler/rule-timing.json",
+    "java": ("bindings/java/examples/estate/BigipEstateReaders.java", "bindings/java/examples/estate-readers.svg",
+             "bindings/java/examples/estate/BigipEstate.java", "bindings/java/examples/estate.svg", "bindings/java/examples/orchestrator/BigipRollout.java", "bindings/java/examples/canary.svg", "bindings/java/examples/adaptor/BigipArchive.java", "bindings/java/examples/driver/BigipTmsh.java", "bindings/java/examples/driver/BigipRest.java", "bindings/java/examples/driver/BigipInspectRest.java", "bindings/java/examples/driver/BigipRestTarget.java",
+             "bindings/java/examples/profile/BigipRuleTiming.java", "bindings/java/examples/profile/BigipSampleTiming.java", "bindings/java/examples/profile/BigipSampleConnections.java", "bindings/java/examples/driver/BigipDeclared.java", "bindings/java/examples/secret/BigipSecrets.java", "bindings/java/examples/secret/BigipWriteSecret.java", "bindings/java/examples/driver/BigipTmshChange.java", "bindings/java/examples/transport/BigipDriver.java", "bindings/java/examples/adaptor/BigipPoolMembers.java", "bindings/java/examples/adaptor/BigipMonitorTiming.java", "bindings/java/examples/adaptor/BigipVirtualConfiguration.java", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
-    "c": ("bindings/c/examples/estate_readers.c", "bindings/c/examples/estate-readers.svg",
-            "bindings/c/examples/estate.c", "bindings/c/examples/estate.svg",
-            "bindings/c/examples/rollout.c", "bindings/c/examples/canary.svg", "bindings/c/examples/archive.c", "bindings/c/examples/tmsh.c", "bindings/c/examples/rest.c", "bindings/c/examples/inspect_rest.c", "bindings/c/examples/rest_target.c", "fixtures/archive-objects.scf",
-          "bindings/c/examples/rule_timing.c", "bindings/c/examples/sample_timing.c", "bindings/c/examples/sample_connections.c", "bindings/c/examples/declared.c", "bindings/c/examples/secrets.c", "bindings/c/examples/write_secret.c", "bindings/c/examples/tmsh_change.c", "bindings/c/examples/driver.c", "bindings/c/examples/pool_members.c", "bindings/c/examples/monitor_timing.c", "bindings/c/examples/virtual_configuration.c", "fixtures/profiler/rule-timing.json"),
-    "cpp": ("bindings/cpp/examples/estate_readers.cpp", "bindings/cpp/examples/estate-readers.svg",
-            "bindings/cpp/examples/estate.cpp", "bindings/cpp/examples/estate.svg",
-            "bindings/cpp/examples/rollout.cpp", "bindings/cpp/examples/canary.svg", "bindings/cpp/examples/archive.cpp", "bindings/cpp/examples/tmsh.cpp", "bindings/cpp/examples/rest.cpp", "bindings/cpp/examples/inspect_rest.cpp", "bindings/cpp/examples/rest_target.cpp", "fixtures/archive-objects.scf",
-            "bindings/cpp/examples/rule_timing.cpp", "bindings/cpp/examples/sample_timing.cpp", "bindings/cpp/examples/sample_connections.cpp", "bindings/cpp/examples/declared.cpp", "bindings/cpp/examples/secrets.cpp", "bindings/cpp/examples/write_secret.cpp", "bindings/cpp/examples/tmsh_change.cpp", "bindings/cpp/examples/driver.cpp", "bindings/cpp/examples/pool_members.cpp", "bindings/cpp/examples/monitor_timing.cpp", "bindings/cpp/examples/virtual_configuration.cpp", "fixtures/profiler/rule-timing.json"),
+    "c": ("bindings/c/examples/estate/estate_readers.c", "bindings/c/examples/estate/estate-readers.svg",
+            "bindings/c/examples/estate/estate.c", "bindings/c/examples/estate.svg",
+            "bindings/c/examples/orchestrator/rollout.c", "bindings/c/examples/canary.svg", "bindings/c/examples/adaptor/archive.c", "bindings/c/examples/adaptor/tmsh.c", "bindings/c/examples/driver/rest.c", "bindings/c/examples/driver/inspect_rest.c", "bindings/c/examples/driver/rest_target.c", "fixtures/archive-objects.scf",
+          "bindings/c/examples/profile/rule_timing.c", "bindings/c/examples/profile/sample_timing.c", "bindings/c/examples/profile/sample_connections.c", "bindings/c/examples/driver/declared.c", "bindings/c/examples/secret/secrets.c", "bindings/c/examples/secret/write_secret.c", "bindings/c/examples/driver/tmsh_change.c", "bindings/c/examples/transport/driver.c", "bindings/c/examples/adaptor/pool_members.c", "bindings/c/examples/adaptor/monitor_timing.c", "bindings/c/examples/adaptor/virtual_configuration.c", "fixtures/profiler/rule-timing.json"),
+    "cpp": ("bindings/cpp/examples/estate/estate_readers.cpp", "bindings/cpp/examples/estate/estate-readers.svg",
+            "bindings/cpp/examples/estate/estate.cpp", "bindings/cpp/examples/estate.svg",
+            "bindings/cpp/examples/orchestrator/rollout.cpp", "bindings/cpp/examples/canary.svg", "bindings/cpp/examples/adaptor/archive.cpp", "bindings/cpp/examples/adaptor/tmsh.cpp", "bindings/cpp/examples/driver/rest.cpp", "bindings/cpp/examples/driver/inspect_rest.cpp", "bindings/cpp/examples/driver/rest_target.cpp", "fixtures/archive-objects.scf",
+            "bindings/cpp/examples/profile/rule_timing.cpp", "bindings/cpp/examples/profile/sample_timing.cpp", "bindings/cpp/examples/profile/sample_connections.cpp", "bindings/cpp/examples/driver/declared.cpp", "bindings/cpp/examples/secret/secrets.cpp", "bindings/cpp/examples/secret/write_secret.cpp", "bindings/cpp/examples/driver/tmsh_change.cpp", "bindings/cpp/examples/transport/driver.cpp", "bindings/cpp/examples/adaptor/pool_members.cpp", "bindings/cpp/examples/adaptor/monitor_timing.cpp", "bindings/cpp/examples/adaptor/virtual_configuration.cpp", "fixtures/profiler/rule-timing.json"),
     "rust": ("crates/control/examples/inspect_rest.rs", "crates/control/examples/route_catalogue.rs",
              "crates/control/examples/destination.rs", "crates/control/examples/layers.rs",
              "crates/control/examples/archive_topology.rs", "crates/control/examples/tmsh_topology.rs",
@@ -82,74 +91,75 @@ EXAMPLE_FILES = {
              "crates/control/examples/virtual_configuration.rs",
              "crates/control/examples/objects.rs",
              "fixtures/archive-objects.scf"),
-    "ruby": ("bindings/ruby/examples/endpoint.rb", "bindings/ruby/examples/monitor_policy.rb",
-             "bindings/ruby/examples/estate.rb", "bindings/ruby/examples/estate.svg",
-             "bindings/ruby/examples/rollout.rb", "bindings/ruby/examples/canary.svg", "bindings/ruby/examples/rest.rb", "bindings/ruby/examples/inspect_rest.rb", "bindings/ruby/examples/rest_target.rb",
-             "bindings/ruby/examples/archive.rb", "bindings/ruby/examples/tmsh.rb",
-             "bindings/ruby/examples/timing.rb", "fixtures/profiler/rule-timing.json",
-             "bindings/ruby/examples/sample_timing.rb",
-             "bindings/ruby/examples/sample_connections.rb",
-             "bindings/ruby/examples/declared.rb", "bindings/ruby/examples/secrets.rb", "bindings/ruby/examples/write_secret.rb", "bindings/ruby/examples/tmsh_change.rb", "bindings/ruby/examples/driver.rb",
-             "bindings/ruby/examples/pool_members.rb",
-             "bindings/ruby/examples/monitor_timing.rb",
-             "bindings/ruby/examples/virtual_configuration.rb",
+    "ruby": ("bindings/ruby/examples/model/endpoint.rb", "bindings/ruby/examples/model/monitor_policy.rb",
+             "bindings/ruby/examples/estate/estate.rb", "bindings/ruby/examples/estate.svg",
+             "bindings/ruby/examples/orchestrator/rollout.rb", "bindings/ruby/examples/canary.svg", "bindings/ruby/examples/driver/rest.rb", "bindings/ruby/examples/driver/inspect_rest.rb", "bindings/ruby/examples/driver/rest_target.rb",
+             "bindings/ruby/examples/adaptor/archive.rb", "bindings/ruby/examples/driver/tmsh.rb",
+             "bindings/ruby/examples/profile/timing.rb", "fixtures/profiler/rule-timing.json",
+             "bindings/ruby/examples/profile/sample_timing.rb",
+             "bindings/ruby/examples/profile/sample_connections.rb",
+             "bindings/ruby/examples/driver/declared.rb", "bindings/ruby/examples/secret/secrets.rb", "bindings/ruby/examples/secret/write_secret.rb", "bindings/ruby/examples/driver/tmsh_change.rb", "bindings/ruby/examples/transport/driver.rb",
+             "bindings/ruby/examples/adaptor/pool_members.rb",
+             "bindings/ruby/examples/adaptor/monitor_timing.rb",
+             "bindings/ruby/examples/adaptor/virtual_configuration.rb",
              "fixtures/archive-objects.scf"),
-    "wasm": ("bindings/wasm/examples/estate.mjs", "bindings/wasm/examples/estate.html",
+    "wasm": ("bindings/wasm/examples/estate/estate.mjs", "bindings/wasm/examples/estate/estate.html",
              "bindings/wasm/examples/estate.svg", "bindings/wasm/examples/canary.svg",
-             "bindings/wasm/examples/endpoint.mjs", "bindings/wasm/examples/archive.mjs", "bindings/wasm/examples/archive.html",
-             "bindings/wasm/examples/declared.mjs", "bindings/wasm/examples/secrets.mjs", "bindings/wasm/examples/drivers.mjs", "bindings/wasm/examples/rest-target.mjs",
-             "bindings/wasm/examples/timing.mjs", "fixtures/profiler/rule-timing.json",
+             "bindings/wasm/examples/model/endpoint.mjs", "bindings/wasm/examples/adaptor/archive.mjs", "bindings/wasm/examples/adaptor/archive.html",
+             "bindings/wasm/examples/driver/declared.mjs", "bindings/wasm/examples/secret/secrets.mjs", "bindings/wasm/examples/transport/drivers.mjs", "bindings/wasm/examples/driver/rest-target.mjs",
+             "bindings/wasm/examples/profile/timing.mjs", "fixtures/profiler/rule-timing.json",
              "fixtures/archive-objects.scf"),
-    "javascript": ("bindings/js/examples/endpoint.mjs", "bindings/js/examples/monitor_policy.mjs",
-                   "bindings/js/examples/estate.mjs", "bindings/js/examples/javascript-estate.svg",
-                   "bindings/js/examples/rest.mjs", "bindings/js/examples/inspect_rest.mjs", "bindings/js/examples/rest_target.mjs", "bindings/js/examples/archive.mjs",
-                   "bindings/js/examples/tmsh.mjs",
-                   "bindings/js/examples/timing.mjs", "fixtures/profiler/rule-timing.json",
-                   "bindings/js/examples/sample_timing.mjs",
-                   "bindings/js/examples/sample_connections.mjs",
-                   "bindings/js/examples/declared.mjs", "bindings/js/examples/secrets.mjs", "bindings/js/examples/write_secret.mjs", "bindings/js/examples/tmsh_change.mjs", "bindings/js/examples/driver.mjs",
-                   "bindings/js/examples/pool_members.mjs",
-                   "bindings/js/examples/monitor_timing.mjs",
-                   "bindings/js/examples/virtual_configuration.mjs",
+    "javascript": ("bindings/js/examples/model/endpoint.mjs", "bindings/js/examples/adaptor/monitor_policy.mjs",
+                   "bindings/js/examples/estate/estate.mjs", "bindings/js/examples/javascript-estate.svg",
+                   "bindings/js/examples/driver/rest.mjs", "bindings/js/examples/driver/inspect_rest.mjs", "bindings/js/examples/driver/rest_target.mjs", "bindings/js/examples/adaptor/archive.mjs",
+                   "bindings/js/examples/driver/tmsh.mjs",
+                   "bindings/js/examples/profile/timing.mjs", "fixtures/profiler/rule-timing.json",
+                   "bindings/js/examples/profile/sample_timing.mjs",
+                   "bindings/js/examples/profile/sample_connections.mjs",
+                   "bindings/js/examples/driver/declared.mjs", "bindings/js/examples/secret/secrets.mjs", "bindings/js/examples/secret/write_secret.mjs", "bindings/js/examples/driver/tmsh_change.mjs", "bindings/js/examples/transport/driver.mjs",
+                   "bindings/js/examples/adaptor/pool_members.mjs",
+                   "bindings/js/examples/adaptor/monitor_timing.mjs",
+                   "bindings/js/examples/adaptor/virtual_configuration.mjs",
                    "fixtures/archive-objects.scf"),
-    "typescript": ("bindings/js/examples/endpoint.mts", "bindings/js/examples/monitor_policy.mts",
-                   "bindings/js/examples/estate.mts", "bindings/js/examples/typescript-estate.svg",
-                   "bindings/js/examples/rest.mts", "bindings/js/examples/inspect_rest.mts", "bindings/js/examples/rest_target.mts", "bindings/js/examples/archive.mts",
-                   "bindings/js/examples/tmsh.mts",
-                   "bindings/js/examples/timing.mts", "fixtures/profiler/rule-timing.json",
-                   "bindings/js/examples/sample_timing.mts",
-                   "bindings/js/examples/sample_connections.mts",
-                   "bindings/js/examples/declared.mts", "bindings/js/examples/secrets.mts", "bindings/js/examples/write_secret.mts", "bindings/js/examples/tmsh_change.mts", "bindings/js/examples/driver.mts",
-                   "bindings/js/examples/pool_members.mts",
-                   "bindings/js/examples/monitor_timing.mts",
-                   "bindings/js/examples/virtual_configuration.mts",
+    "typescript": ("bindings/js/examples/model/endpoint.mts", "bindings/js/examples/adaptor/monitor_policy.mts",
+                   "bindings/js/examples/estate/estate.mts", "bindings/js/examples/typescript-estate.svg",
+                   "bindings/js/examples/driver/rest.mts", "bindings/js/examples/driver/inspect_rest.mts", "bindings/js/examples/driver/rest_target.mts", "bindings/js/examples/adaptor/archive.mts",
+                   "bindings/js/examples/driver/tmsh.mts",
+                   "bindings/js/examples/profile/timing.mts", "fixtures/profiler/rule-timing.json",
+                   "bindings/js/examples/profile/sample_timing.mts",
+                   "bindings/js/examples/profile/sample_connections.mts",
+                   "bindings/js/examples/driver/declared.mts", "bindings/js/examples/secret/secrets.mts", "bindings/js/examples/secret/write_secret.mts", "bindings/js/examples/driver/tmsh_change.mts", "bindings/js/examples/transport/driver.mts",
+                   "bindings/js/examples/adaptor/pool_members.mts",
+                   "bindings/js/examples/adaptor/monitor_timing.mts",
+                   "bindings/js/examples/adaptor/virtual_configuration.mts",
                    "fixtures/archive-objects.scf"),
-    "tcl": ("bindings/tcl/examples/archive.tcl", "bindings/tcl/examples/rest_target.tcl", "fixtures/archive-objects.scf",
-            "bindings/tcl/examples/timing.tcl", "fixtures/profiler/rule-timing.json",
-            "bindings/tcl/examples/sample_timing.tcl",
-            "bindings/tcl/examples/sample_connections.tcl",
-            "bindings/tcl/examples/declared.tcl", "bindings/tcl/examples/secrets.tcl", "bindings/tcl/examples/write_secret.tcl", "bindings/tcl/examples/tmsh_change.tcl",
-            "bindings/tcl/examples/driver.tcl",
-            "bindings/tcl/examples/pool_members.tcl",
-            "bindings/tcl/examples/monitor_timing.tcl",
-            "bindings/tcl/examples/virtual_configuration.tcl",
-            "bindings/tcl/examples/estate.tcl", "bindings/tcl/examples/plan.tcl",
-            "bindings/tcl/examples/rollout.tcl", "bindings/tcl/examples/monitor_policy.tcl",
+    "tcl": ("bindings/tcl/examples/adaptor/archive.tcl", "bindings/tcl/examples/driver/rest_target.tcl", "fixtures/archive-objects.scf",
+            "bindings/tcl/examples/profile/timing.tcl", "fixtures/profiler/rule-timing.json",
+            "bindings/tcl/examples/profile/sample_timing.tcl",
+            "bindings/tcl/examples/profile/sample_connections.tcl",
+            "bindings/tcl/examples/driver/declared.tcl", "bindings/tcl/examples/secret/secrets.tcl", "bindings/tcl/examples/secret/write_secret.tcl", "bindings/tcl/examples/driver/tmsh_change.tcl",
+            "bindings/tcl/examples/transport/driver.tcl",
+            "bindings/tcl/examples/adaptor/pool_members.tcl",
+            "bindings/tcl/examples/adaptor/monitor_timing.tcl",
+            "bindings/tcl/examples/adaptor/virtual_configuration.tcl",
+            "bindings/tcl/examples/estate/estate.tcl", "bindings/tcl/examples/estate/plan.tcl",
+            "bindings/tcl/examples/orchestrator/rollout.tcl", "bindings/tcl/examples/adaptor/monitor_policy.tcl",
             "bindings/tcl/examples/estate.svg", "bindings/tcl/examples/canary.svg"),
-    "go": ("bindings/go/examples/archive/main.go", "bindings/go/examples/rest-target/main.go", "fixtures/archive-objects.scf",
-        "bindings/go/examples/timing/main.go", "fixtures/profiler/rule-timing.json",
-        "bindings/go/examples/sample-timing/main.go",
-        "bindings/go/examples/sample-connections/main.go",
-        "bindings/go/examples/declared/main.go", "bindings/go/examples/secrets/main.go", "bindings/go/examples/write-secret/main.go", "bindings/go/examples/tmsh-change/main.go", "bindings/go/examples/driver/main.go",
-        "bindings/go/examples/pool-members/main.go",
-        "bindings/go/examples/monitor-timing/main.go",
-        "bindings/go/examples/virtual-configuration/main.go",
-        "bindings/go/examples/objects/main.go",
-        "bindings/go/examples/estate/main.go", "bindings/go/examples/managed/main.go",
-        "bindings/go/examples/monitor/main.go", "bindings/go/examples/go.mod", "bindings/go/examples/estate.svg", "bindings/go/examples/canary.svg",
+    "go": ("bindings/go/examples/adaptor/archive/main.go", "bindings/go/examples/driver/rest-target/main.go", "fixtures/archive-objects.scf",
+        "bindings/go/examples/profile/timing/main.go", "fixtures/profiler/rule-timing.json",
+        "bindings/go/examples/profile/sample-timing/main.go",
+        "bindings/go/examples/profile/sample-connections/main.go",
+        "bindings/go/examples/driver/declared/main.go", "bindings/go/examples/secret/secrets/main.go", "bindings/go/examples/secret/write-secret/main.go", "bindings/go/examples/driver/tmsh-change/main.go", "bindings/go/examples/transport/driver/main.go",
+        "bindings/go/examples/adaptor/pool-members/main.go",
+        "bindings/go/examples/adaptor/monitor-timing/main.go",
+        "bindings/go/examples/adaptor/virtual-configuration/main.go",
+        "bindings/go/examples/model/objects/main.go",
+        "bindings/go/examples/estate/estate/main.go", "bindings/go/examples/adaptor/managed/main.go",
+        "bindings/go/examples/model/monitor/main.go", "bindings/go/examples/go.mod", "bindings/go/examples/estate.svg", "bindings/go/examples/canary.svg",
         "bindings/go/go.mod",
-        *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "bindings/go").glob("*.go"))
-          if not path.name.endswith("_test.go")),
+        *(path.relative_to(ROOT).as_posix() for path in sorted((ROOT / "bindings/go").rglob("*.go"))
+          if not path.name.endswith("_test.go")
+          and not {"examples", "internal"} & set(path.relative_to(ROOT / "bindings/go").parts)),
     ),
     "python": ("bindings/python/examples/adaptor/archive.py", "bindings/python/examples/driver/rest_target.py", "fixtures/archive-objects.scf",
         "bindings/python/examples/profile/timing.py", "fixtures/profiler/rule-timing.json",
@@ -427,26 +437,37 @@ def build_go_manual(out):
     def format_entry(entry):
         return entry["HTML"] + (highlighted_code("Go", entry["Declaration"]) if entry["Declaration"] else "")
 
+    # Each package of a layer has a folder, such as adaptor or driver/rest.
+    packages = sorted(name.removesuffix("/index") for name in symbols if name.endswith("/index"))
     for name, page in symbols.items():
         entry = page["Entry"]
         title = escape(entry["Name"])
         body = f"<h1>{title}</h1>" + format_entry(entry)
+        folder, _, symbol_name = name.rpartition("/")
+        up = "../" * (name.count("/") + 1)
         if name == "index":
-            example = (ROOT / "bindings/go/examples/managed/main.go").read_text(encoding="utf-8")
+            example = (ROOT / "bindings/go/examples/adaptor/managed/main.go").read_text(encoding="utf-8")
             body += ('<p><a href="../bindings/go/docs/index.html">Go guide and catalogues</a></p>'
                      "<h2>Read a managed snapshot</h2>"
                      "<p>The arguments are the path of the SCF and the full path of a virtual server.</p>"
                      + highlighted_code("Go", example))
+            body += "<h2>Packages</h2><ul>"
+            body += "".join(f'<li><a href="{package}/index.html">{package}</a></li>' for package in packages) + "</ul>"
+        if symbol_name == "index":
+            prefix = f"{folder}/" if folder else ""
             body += "<h2>Types</h2><ul>"
-            body += "".join(f'<li><a href="{symbol}.html">{symbol}</a></li>'
-                            for symbol in sorted(symbols) if symbol != "index") + "</ul>"
-        else:
-            body += '<p><a href="index.html">Go package index</a></p>'
+            body += "".join(f'<li><a href="{symbol.removeprefix(prefix)}.html">{symbol.removeprefix(prefix)}</a></li>'
+                            for symbol in sorted(symbols)
+                            if symbol.startswith(prefix) and "/" not in symbol.removeprefix(prefix)
+                            and symbol != name) + "</ul>"
+        if name != "index":
+            body += f'<p><a href="{up[3:]}index.html">Go package index</a></p>'
         for member in page["Members"] or ():
             label = escape(member["Name"])
             body += f'<h2 id="{label}">{label}</h2>' + format_entry(member)
+        (location / f"{name}.html").parent.mkdir(parents=True, exist_ok=True)
         (location / f"{name}.html").write_text(
-            PAGE.format(title=title, body=body, css="../style.css", home="../index.html"), encoding="utf-8",
+            PAGE.format(title=title, body=body, css=f"{up}style.css", home=f"{up}index.html"), encoding="utf-8",
         )
 
 

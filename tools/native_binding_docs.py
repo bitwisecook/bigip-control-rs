@@ -28,7 +28,7 @@ def run(args, cwd, **options):
 def node_docs(out, kind, readme):
     source = BINDING / "js"
     if kind == "javascript":
-        args = ["jsdoc", "-c", "jsdoc.json", "-R", str(readme), "-d", str(out), "index.mjs", "management.mjs"]
+        args = ["jsdoc", "-c", "jsdoc.json", "-R", str(readme), "-d", str(out)]
         packages = ["jsdoc@4.0.4"]
     else:
         config = "wasm-typedoc.json" if kind == "wasm" else "typedoc.json"

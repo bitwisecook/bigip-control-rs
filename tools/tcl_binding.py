@@ -122,8 +122,13 @@ def build(root, out, env, *, release=False):
         shared = ["-shared", "-Wl,--gc-sections,--strip-all,--exclude-libs,ALL,-z,defs"]
     source = root / "bindings/tcl"
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("pkgIndex.tcl", "bigip.tcl", "values.tcl", "model.tcl", "secrets.tcl", "tmsh.tcl", "bigip.man"):
+    for name in ("pkgIndex.tcl", "bigip.tcl", "bigip.man"):
         shutil.copy2(source / name, out)
+    # bigip.tcl sources one folder for each layer.
+    for layer in ("transport", "driver", "model", "adaptor", "application", "estate", "secret", "profile"):
+        (out / layer).mkdir(exist_ok=True)
+        for path in sorted((source / layer).glob("*.tcl")):
+            shutil.copy2(path, out / layer)
     for abi, (includes, stubs, suffix) in sorted(configs.items()):
         destination = out / f"libbigipnative{abi}{suffix}"
         subprocess.run(

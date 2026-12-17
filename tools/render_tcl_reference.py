@@ -26,23 +26,23 @@ REST_REFERENCE_LANGUAGES = (*MANAGED_REFERENCE_LANGUAGES, *usage.INSPECTION_PROG
 
 TCP_MONITOR_ROUTE = "/mgmt/tm/ltm/monitor/tcp/{resource-id}"
 MONITOR_EXAMPLES = {
-    "Go": ("monitor-timing/main.go", "go run ./monitor-timing"),
-    "Python": ("monitor_timing.py", "python monitor_timing.py"),
-    "Tcl": ("monitor_timing.tcl", "tclsh monitor_timing.tcl"),
+    "Go": ("adaptor/monitor-timing/main.go", "go run ./adaptor/monitor-timing"),
+    "Python": ("adaptor/monitor_timing.py", "python adaptor/monitor_timing.py"),
+    "Tcl": ("adaptor/monitor_timing.tcl", "tclsh adaptor/monitor_timing.tcl"),
 }
 POOL_ROUTE = "/mgmt/tm/ltm/pool/{resource-id}"
 POOL_MEMBERS_ROUTE = f"{POOL_ROUTE}/members"
 POOL_EXAMPLES = {
-    "Go": ("pool-members/main.go", "go run ./pool-members"),
-    "Python": ("pool_members.py", "python pool_members.py"),
-    "Tcl": ("pool_members.tcl", "tclsh pool_members.tcl"),
+    "Go": ("adaptor/pool-members/main.go", "go run ./adaptor/pool-members"),
+    "Python": ("adaptor/pool_members.py", "python adaptor/pool_members.py"),
+    "Tcl": ("adaptor/pool_members.tcl", "tclsh adaptor/pool_members.tcl"),
 }
 
 VIRTUAL_ROUTE = "/mgmt/tm/ltm/virtual/{resource-id}"
 VIRTUAL_EXAMPLES = {
-    "Go": ("virtual-configuration/main.go", "go run ./virtual-configuration"),
-    "Python": ("virtual_configuration.py", "python virtual_configuration.py"),
-    "Tcl": ("virtual_configuration.tcl", "tclsh virtual_configuration.tcl"),
+    "Go": ("adaptor/virtual-configuration/main.go", "go run ./adaptor/virtual-configuration"),
+    "Python": ("adaptor/virtual_configuration.py", "python adaptor/virtual_configuration.py"),
+    "Tcl": ("adaptor/virtual_configuration.tcl", "tclsh adaptor/virtual_configuration.tcl"),
 }
 
 REST_READS = {
@@ -136,7 +136,7 @@ def go_managed_reads(fields):
     for field in fields.split():
         method, value = methods[field]
         if field in {"rule_paths", "pools"}:
-            body = ('paths := make([]bigip.ObjectPath, 0, len(value))\n'
+            body = ('paths := make([]model.ObjectPath, 0, len(value))\n'
                     '\tfor _, target := range value { paths = append(paths, target.Path()) }\n'
                     f'\tresult["{field}"] = paths')
         elif field == "pool":
@@ -158,7 +158,7 @@ def read_programs(kind, fields, *, ssh):
         "Tcl": tcl_read(f"set obj [$adaptor {method} /Common/example]\n" + tcl_read_properties(fields), ssh=ssh),
         "Go": go_client(
             'ctx := context.Background()\n'
-            'appliance := client.Adaptor("east", driver)\n'
+            'appliance := adaptor.New(client, "east", driver)\n'
             f'obj, err := appliance.{go_method}("/Common/example")\n'
             'if err != nil {\n\tlog.Fatal(err)\n}\n'
             'result := map[string]any{"object": obj.ID()}\n'
@@ -290,12 +290,12 @@ def render_rest(root, page, language):
                     api = ("Rust API for ReadSession::inspect_endpoint",
                            "bigip_control/managed/struct.ReadSession", "method.inspect_endpoint")
                 elif language == "C":
-                    api = ("C API for bigip_session_inspect_rest", "bigip_8h", "inspect_rest_c")
+                    api = ("C API for bigip_session_inspect_rest", "driver_8h", "inspect_rest_c")
                 elif language == "C++":
                     api = ("C++ API for ReadSession::inspect", "classbigip_1_1ReadSession", "inspect_rest_cpp")
                 elif language == "Java":
-                    api = ("Java API for ReadSession.inspect", "io/github/bitwisecook/bigip/ReadSession",
-                           "inspect(io.github.bitwisecook.bigip.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)")
+                    api = ("Java API for ReadSession.inspect", "io/github/bitwisecook/bigip/adaptor/ReadSession",
+                           "inspect(io.github.bitwisecook.bigip.adaptor.ReadSession.RestMethod,java.lang.String,java.util.List,java.util.Map)")
                 elif language == "JavaScript":
                     api = (f"JavaScript API for Route.{method.lower()}", "Route", method.lower())
                 elif language == "TypeScript":
@@ -307,7 +307,7 @@ def render_rest(root, page, language):
                 elif language == "Tcl":
                     api = (f"TclOO API for RestRoute {method.lower()}", "RestRoute", method.lower())
                 else:
-                    api = (f"Go API for Route.{method.title()}", "Route", method.title())
+                    api = (f"Go API for Route.{method.title()}", "driver/rest/Route", method.title())
             page(f"rest/{route}/{method.lower()}.html", f"{method} {path}", body + sources, "index.html", api)
     for group, routes in sorted(groups.items()):
         page(f"rest/{group}.html", f"iControl REST {group}", listing(routes), "index.html")
@@ -324,16 +324,16 @@ TMSH_TOPOLOGY_PROGRAMS = {
         "crates/control/examples/tmsh_topology.rs",
         ["cargo", "run", "--locked", "-p", "bigip-control", "--features", "ssh", "--example", "tmsh_topology", "--"],
     ),
-    "C": ("bindings/c/examples/tmsh.c", ["./c_tmsh"]),
-    "C++": ("bindings/cpp/examples/tmsh.cpp", ["./cpp_tmsh"]),
+    "C": ("bindings/c/examples/adaptor/tmsh.c", ["./c_tmsh"]),
+    "C++": ("bindings/cpp/examples/adaptor/tmsh.cpp", ["./cpp_tmsh"]),
     "Java": (
-        "bindings/java/examples/BigipTmsh.java",
+        "bindings/java/examples/driver/BigipTmsh.java",
         ["java", "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=target/inspect-java/jni",
-         "-cp", "target/inspect-java/classes", "bindings/java/examples/BigipTmsh.java"],
+         "-cp", "target/inspect-java/classes", "bindings/java/examples/driver/BigipTmsh.java"],
     ),
-    "JavaScript": ("bindings/js/examples/tmsh.mjs", ["node", "bindings/js/examples/tmsh.mjs"]),
-    "TypeScript": ("bindings/js/examples/tmsh.mts", ["npx", "tsx", "bindings/js/examples/tmsh.mts"]),
-    "Ruby": ("bindings/ruby/examples/tmsh.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/tmsh.rb"]),
+    "JavaScript": ("bindings/js/examples/driver/tmsh.mjs", ["node", "bindings/js/examples/driver/tmsh.mjs"]),
+    "TypeScript": ("bindings/js/examples/driver/tmsh.mts", ["npx", "tsx", "bindings/js/examples/driver/tmsh.mts"]),
+    "Ruby": ("bindings/ruby/examples/driver/tmsh.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/driver/tmsh.rb"]),
 }
 
 TMSH_RUST_METHODS = {
@@ -381,12 +381,12 @@ def tmsh_topology_api(language, kind):
         method = TMSH_RUST_METHODS[kind]
         return (f"Rust API for LtmReader::{method}", "bigip_control/managed/ltm/struct.LtmReader", f"method.{method}")
     if language == "C":
-        return ("C API for bigip_session_read_object", "bigip_8h", "tmsh_read_c")
+        return ("C API for bigip_session_read_object", "adaptor_8h", "tmsh_read_c")
     if language == "C++":
         return ("C++ API for ReadSession::read", "classbigip_1_1ReadSession", "tmsh_read_cpp")
     if language == "Java":
-        return ("Java API for ReadSession.observe", "io/github/bitwisecook/bigip/ReadSession",
-                "observe(io.github.bitwisecook.bigip.Archive.Kind,java.lang.String,java.lang.String...)")
+        return ("Java API for ReadSession.observe", "io/github/bitwisecook/bigip/adaptor/ReadSession",
+                "observe(io.github.bitwisecook.bigip.adaptor.Archive.Kind,java.lang.String,java.lang.String...)")
     if language == "Ruby":
         cls, member = TMSH_RUBY_METHODS[kind]
         return (f"Ruby API for {cls}#{member}", f"BigIP/{cls}", f"method-i-{member}")
@@ -421,7 +421,7 @@ def render_tmsh(root, page, language):
                     api = (f"TclOO API for Adaptor {member}", "Adaptor", member)
                 else:
                     method = "VirtualServer" if kind == "virtual" else kind.title()
-                    api = (f"Go API for Adaptor.{method}", "Adaptor", method)
+                    api = (f"Go API for Adaptor.{method}", "adaptor/Adaptor", method)
         else:
             body += "<p>Binding availability: reference only.</p>"
         page(f"tmsh/topics/{module}/{filename}", title, body, f"../../{module}.html", api)
@@ -523,7 +523,7 @@ def render_objects(root, page, language):
             arguments = "os.Args[2]" if available else f'{json.dumps(kind)}, os.Args[2]'
             program = go_program(
                 'if len(os.Args) != 3 {\n\tlog.Fatal("usage: object SNAPSHOT.scf OBJECT_PATH")\n}\n'
-                f'appliance := (bigip.Client{{}}).Adaptor("{authority_id}", bigip.Archive(os.Args[1], bigip.SCF))\n'
+                f'appliance := adaptor.New(bigip.Client{{}}, "{authority_id}", transport.Archive(os.Args[1], transport.SCF))\n'
                 f'obj, err := appliance.{method}({arguments})\n'
                 'if err != nil {\n\tlog.Fatal(err)\n}\n'
                 'result := map[string]any{"object": obj.ID()}'
@@ -555,7 +555,7 @@ def render_objects(root, page, language):
         else:
             cls = {"virtual": "VirtualServer", "wide_ip": "WideIP", "dns_pool": "DNSPool",
                    "pool": "Pool", "rule": "Rule", "monitor": "Monitor"}.get(kind, "ManagedObject")
-            api = (f"Go API for {cls}", cls, None)
+            api = (f"Go API for {cls}", f"adaptor/{cls}", None)
         page(f"objects/{kind.replace('_', '-')}.html", name, body, "index.html", api)
     page(
         "objects/index.html", "Managed BIG-IP objects",

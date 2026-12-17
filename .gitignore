@@ -3,6 +3,6 @@ __pycache__/
 
 /dist/
 
-/bindings/go/native/libbigip-control.a
+/bindings/go/transport/native/libbigip-control.a
 /bindings/js/native/*/
 /bindings/ruby/lib/bigip/native/

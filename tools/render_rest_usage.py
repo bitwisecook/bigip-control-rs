@@ -86,7 +86,7 @@ def example_programs(path, method):
         go_query = 'url.Values{"$select": {"name,partition,destination,pool"}, "$top": {"10"}}'
         python_options += ', select=("name", "partition", "destination", "pool"), top=10'
     go = go_client(
-        'appliance := client.Adaptor("east", driver)\n'
+        'appliance := adaptor.New(client, "east", driver)\n'
         f'route, err := appliance.Route({json.dumps(path)}{route_args})\n'
         'if err != nil {\n\tlog.Fatal(err)\n}\n'
         f'reply, err := route.{method.title()}(context.Background(), {go_query})\n'
@@ -108,15 +108,15 @@ INSPECTION_PROGRAMS = {
         "crates/control/examples/inspect_rest.rs",
         ["cargo", "run", "--locked", "-p", "bigip-control", "--example", "inspect_rest", "--"],
     ),
-    "JavaScript": ("bindings/js/examples/inspect_rest.mjs", ["node", "bindings/js/examples/inspect_rest.mjs"]),
-    "TypeScript": ("bindings/js/examples/inspect_rest.mts", ["npx", "tsx", "bindings/js/examples/inspect_rest.mts"]),
-    "Ruby": ("bindings/ruby/examples/inspect_rest.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/inspect_rest.rb"]),
-    "C": ("bindings/c/examples/inspect_rest.c", ["./c_inspect_rest"]),
-    "C++": ("bindings/cpp/examples/inspect_rest.cpp", ["./cpp_inspect_rest"]),
+    "JavaScript": ("bindings/js/examples/driver/inspect_rest.mjs", ["node", "bindings/js/examples/driver/inspect_rest.mjs"]),
+    "TypeScript": ("bindings/js/examples/driver/inspect_rest.mts", ["npx", "tsx", "bindings/js/examples/driver/inspect_rest.mts"]),
+    "Ruby": ("bindings/ruby/examples/driver/inspect_rest.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/driver/inspect_rest.rb"]),
+    "C": ("bindings/c/examples/driver/inspect_rest.c", ["./c_inspect_rest"]),
+    "C++": ("bindings/cpp/examples/driver/inspect_rest.cpp", ["./cpp_inspect_rest"]),
     "Java": (
-        "bindings/java/examples/BigipInspectRest.java",
+        "bindings/java/examples/driver/BigipInspectRest.java",
         ["java", "--enable-native-access=ALL-UNNAMED", "-Djava.library.path=target/inspect-java/jni",
-         "-cp", "target/inspect-java/classes", "bindings/java/examples/BigipInspectRest.java"],
+         "-cp", "target/inspect-java/classes", "bindings/java/examples/driver/BigipInspectRest.java"],
     ),
 }
 
