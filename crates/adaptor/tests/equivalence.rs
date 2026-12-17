@@ -4,6 +4,8 @@
 //! The equivalence cases for archives and REST: one configuration of the five
 //! current kinds, as a saved configuration and as REST replies, gives one view.
 
+mod support;
+
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -13,101 +15,7 @@ use bigip_object::{FieldState, ObjectRef, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
-
-/// The saved form, as BIG-IP writes it. The members are in another order than
-/// in REST, a port is a service name, and a ratio is text.
-const SAVED: &str = r#"ltm node /P/web1 {
-    address 10.0.0.1
-}
-ltm node /P/web2 {
-    address 10.0.0.2%2
-    description "second node"
-    ratio 4
-}
-ltm pool /P/web {
-    load-balancing-mode least-connections-member
-    members {
-        /P/web2:8443 {
-            address 10.0.0.2%2
-            ratio 3
-        }
-        /P/web1:https {
-            address 10.0.0.1
-            session monitor-enabled
-        }
-    }
-    monitor min 1 of { /Common/http /Common/tcp }
-}
-ltm rule /P/r {
-when HTTP_REQUEST {
-    pool /P/web
-}
-}
-ltm virtual /P/vs {
-    description "the shop"
-    destination /P/10.0.0.10:https
-    disabled
-    ip-protocol tcp
-    pool /P/web
-    rules {
-        /P/r
-    }
-    source 0.0.0.0/0
-    vlans {
-        /Common/internal
-    }
-    vlans-enabled
-}
-"#;
-
-/// The REST replies for the same objects, with `expandSubcollections=true`.
-fn replies(monitor: &str) -> BTreeMap<String, Json> {
-    let member = |name: &str, address: &str, ratio: i64, session: &str| {
-        json!({"kind": "tm:ltm:pool:members:membersstate", "name": name,
-               "partition": "P", "fullPath": format!("/P/{name}"), "generation": 9,
-               "address": address, "monitor": "default", "priorityGroup": 0,
-               "ratio": ratio, "session": session, "state": "checking"})
-    };
-    BTreeMap::from([
-        (
-            "/mgmt/tm/ltm/node/~P~web1".into(),
-            json!({"name": "web1", "fullPath": "/P/web1", "generation": 3,
-                   "address": "10.0.0.1", "monitor": "default", "ratio": 1,
-                   "session": "user-enabled", "state": "unchecked"}),
-        ),
-        (
-            "/mgmt/tm/ltm/node/~P~web2".into(),
-            json!({"name": "web2", "fullPath": "/P/web2", "generation": 4,
-                   "address": "10.0.0.2%2", "description": "second node",
-                   "monitor": "default", "ratio": 4}),
-        ),
-        (
-            "/mgmt/tm/ltm/pool/~P~web".into(),
-            json!({"name": "web", "fullPath": "/P/web", "generation": 8,
-                   "loadBalancingMode": "least-connections-member",
-                   "monitor": monitor,
-                   "membersReference": {"link": "https://localhost/mgmt/tm/ltm/pool/~P~web/members",
-                                        "isSubcollection": true,
-                                        "items": [member("web1:443", "10.0.0.1", 1, "monitor-enabled"),
-                                                  member("web2:8443", "10.0.0.2%2", 3, "user-enabled")]}}),
-        ),
-        (
-            "/mgmt/tm/ltm/rule/~P~r".into(),
-            json!({"name": "r", "fullPath": "/P/r", "generation": 2,
-                   "apiAnonymous": "when HTTP_REQUEST {\n    pool /P/web\n}"}),
-        ),
-        (
-            "/mgmt/tm/ltm/virtual/~P~vs".into(),
-            json!({"name": "vs", "fullPath": "/P/vs", "generation": 10,
-                   "description": "the shop", "destination": "/P/10.0.0.10:443",
-                   "disabled": true, "ipProtocol": "tcp", "pool": "/P/web",
-                   "rules": ["/P/r"], "source": "0.0.0.0/0",
-                   "vlans": ["/Common/internal"], "vlansEnabled": true,
-                   "policiesReference": {"link": "https://localhost/mgmt/tm/ltm/virtual/~P~vs/policies",
-                                         "isSubcollection": true}}),
-        ),
-    ])
-}
+use support::{MONITOR, SAVED, replies};
 
 /// A device that answers GET from a table of replies.
 struct Replies(BTreeMap<String, Json>);
@@ -152,8 +60,6 @@ fn rest(monitor: &str) -> View {
     let codec = Bound::Codec(Arc::new(RestCodec::new(Replies(replies(monitor)))));
     load(&Call::new(), "east-a", &codec, &keys()).unwrap()
 }
-
-const MONITOR: &str = "min 1 of { /Common/http /Common/tcp } ";
 
 fn field<'v>(view: &'v View, key: &ObjectRef, path: &[&str]) -> &'v FieldState {
     let mut observation = view.get(key).unwrap();
