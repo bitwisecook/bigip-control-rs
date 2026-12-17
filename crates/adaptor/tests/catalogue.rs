@@ -7,11 +7,12 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, catalogue, load, rest::RestCodec, schema};
+use bigip_adaptor::{Bound, archive::ArchiveCodec, catalogue, load, rest::RestCodec, schema};
 use bigip_call::{Call, Problem};
 use bigip_object::catalogue::{Catalogue, Part};
 use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use bigip_transport_file::Bytes;
 use serde_json::{Value as Json, json};
 
 #[test]
@@ -147,7 +148,13 @@ fn load_accepts_every_catalogued_kind_and_a_generic_object_shows_its_fields() {
     )]));
     let codec = Bound::Codec(Arc::new(RestCodec::new(device)));
     let key = ObjectRef::new("net/vlan", "/Common/external");
-    let view = load(&Call::default(), "east-a", &codec, std::slice::from_ref(&key)).unwrap();
+    let view = load(
+        &Call::default(),
+        "east-a",
+        &codec,
+        std::slice::from_ref(&key),
+    )
+    .unwrap();
     let vlan = view.get(&key).unwrap();
     assert_eq!(vlan.field("mtu").value(), Some(&Value::Integer(9000)));
     assert_eq!(
@@ -168,5 +175,32 @@ fn load_accepts_every_catalogued_kind_and_a_generic_object_shows_its_fields() {
             .fields
             .iter()
             .all(|f| !matches!(f.form, Form::Parts(_)))
+    );
+}
+
+#[test]
+fn an_archive_and_rest_give_the_same_generic_object() {
+    let saved =
+        "net vlan /Common/external {\n    description uplink\n    mtu 9000\n    tag 4094\n}\n";
+    let bytes = Arc::new(Bytes::new("bigip.conf", saved.as_bytes().to_vec()));
+    let archive = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+    let reply = json!({"kind": "tm:net:vlan:vlanstate", "name": "external",
+        "partition": "Common", "fullPath": "/Common/external", "generation": 7,
+        "description": "uplink", "mtu": 9000, "tag": 4094});
+    let rest = Bound::Codec(Arc::new(RestCodec::new(Replies(BTreeMap::from([(
+        "/mgmt/tm/net/vlan/~Common~external".to_owned(),
+        reply,
+    )])))));
+    let key = ObjectRef::new("net/vlan", "/Common/external");
+    let keys = std::slice::from_ref(&key);
+    let from_archive = load(&Call::default(), "east-a", &archive, keys).unwrap();
+    let from_rest = load(&Call::default(), "east-a", &rest, keys).unwrap();
+    assert_eq!(
+        from_archive.get(&key).unwrap().field("tag").value(),
+        Some(&Value::Integer(4094))
+    );
+    assert!(
+        from_archive.same_facts(&from_rest),
+        "{from_archive:#?}\n{from_rest:#?}"
     );
 }
