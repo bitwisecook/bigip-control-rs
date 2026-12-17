@@ -347,6 +347,7 @@ dependencies = [
 name = "bigip-estate"
 version = "0.1.0"
 dependencies = [
+ "bigip-object",
  "ipnet",
  "serde",
  "serde_json",

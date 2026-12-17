@@ -13,6 +13,7 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
+bigip-object.workspace = true
 ipnet.workspace = true
 serde.workspace = true
 serde_json.workspace = true

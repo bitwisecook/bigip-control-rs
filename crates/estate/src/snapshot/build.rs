@@ -7,7 +7,7 @@ use super::{Members, Plane, Scoped, Set, Snapshot, Units, plane::Entry, space_na
 use crate::{
     Answer, Configures, Device, DnsZone, Error, Estate, Field, Folder, Group, Interface, Item,
     Labels, Limit, Link, Listener, Lookup, Nat, Network, Role, RoleBy, Route, Rule, Site, Snat,
-    Space, SyncMode, Use, Violation, Zone, address::host_bits, call::Answers, field::Known,
+    Space, SyncMode, Use, Violation, Zone, call::Answers, field::Known,
 };
 
 /// How deep the statements of the user can return other statements.
@@ -501,7 +501,7 @@ impl Builder {
             self.space(nat.inside_space.text(), &what);
             let (outside, inside) = (nat.outside.known(), nat.inside.known());
             if let (Some(outside), Some(inside)) = (outside, inside)
-                && host_bits(outside.0) != host_bits(inside.0)
+                && outside.0.host_bits() != inside.0.host_bits()
             {
                 self.wrong.push(format!(
                     "{outside} and {inside} have different sizes ({what})"
@@ -509,13 +509,13 @@ impl Builder {
             }
             let plane = self.plane(space_name(nat.outside_space.text()));
             match outside {
-                Some(prefix) => plane.add(prefix.0, Entry::Outside(index)),
+                Some(prefix) => plane.add(prefix.net(), Entry::Outside(index)),
                 None if nat.translate.is_some() => plane.unknown_outside.push(index),
                 None => {}
             }
             let plane = self.plane(space_name(nat.inside_space.text()));
             match inside {
-                Some(prefix) => plane.add(prefix.0, Entry::Inside(index)),
+                Some(prefix) => plane.add(prefix.net(), Entry::Inside(index)),
                 None if nat.publish.is_some() => plane.unknown_inside.push(index),
                 None => {}
             }
@@ -540,7 +540,7 @@ impl Builder {
             let space = listener
                 .space
                 .text()
-                .or_else(|| self.snapshot.space_of(device, address.route_domain))
+                .or_else(|| self.snapshot.space_of(device, address.address.route_domain))
                 .unwrap_or(super::DEFAULT_SPACE)
                 .to_owned();
             self.plane(&space).listen(*address, index);
@@ -596,7 +596,7 @@ impl Builder {
                 let (first, unit) = (&units.all[first].name, &units.all[unit].name);
                 let place = part.map_or_default(|part| format!(" in {part}"));
                 conflicts.push((
-                    at.address,
+                    at.ip(),
                     Violation {
                         rule: role.name.clone(),
                         message: format!(

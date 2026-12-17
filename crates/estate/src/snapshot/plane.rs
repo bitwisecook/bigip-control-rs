@@ -46,7 +46,7 @@ impl Plane {
 
     pub(super) fn listen(&mut self, address: Endpoint, listener: usize) {
         self.listeners
-            .entry((address.address, address.port))
+            .entry((address.ip(), address.port))
             .or_default()
             .push(listener);
     }
@@ -67,8 +67,8 @@ impl Plane {
     /// is no listener for the port, as on BIG-IP.
     pub(super) fn listeners(&self, at: Endpoint) -> &[usize] {
         self.listeners
-            .get(&(at.address, at.port))
-            .or_else(|| self.listeners.get(&(at.address, None)))
+            .get(&(at.ip(), at.port))
+            .or_else(|| self.listeners.get(&(at.ip(), None)))
             .map_or(&[], Vec::as_slice)
     }
 

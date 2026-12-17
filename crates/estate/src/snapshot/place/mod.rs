@@ -127,7 +127,7 @@ impl Snapshot {
                 listener
                     .address
                     .known()
-                    .is_some_and(|at| at.address == address)
+                    .is_some_and(|at| at.ip() == address)
             })
             .filter_map(|listener| self.device(&listener.device))
             .collect()

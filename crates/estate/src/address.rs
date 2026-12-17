@@ -1,22 +1,23 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::{
-    fmt,
-    net::{IpAddr, Ipv4Addr, Ipv6Addr},
-    str::FromStr,
-};
+use std::{fmt, net::IpAddr, str::FromStr};
+
+use bigip_object::Address;
 
 use ipnet::IpNet;
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
 
-/// An address, its route domain and its port, such as `10.0.0.1%2:443`.
+/// An address, its route domain and its port, such as `10.0.0.1%2:443`. The
+/// port is optional, because a flow or a target can name only an address.
+///
+/// The address is the [`Address`] value of `bigip-object`, so an endpoint in an
+/// estate compares equal to the same endpoint in a view.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct Endpoint {
-    pub address: IpAddr,
-    /// `None` if the text has no `%`. The address is then in the default route
-    /// domain of its partition, which can be different from `%0`.
-    pub route_domain: Option<u32>,
+    /// The address and its route domain. A route domain of `None` means the
+    /// default route domain of the partition, which can be different from `%0`.
+    pub address: Address,
     pub port: Option<u16>,
 }
 
@@ -24,16 +25,57 @@ impl Endpoint {
     #[must_use]
     pub const fn new(address: IpAddr, port: Option<u16>) -> Self {
         Self {
-            address,
-            route_domain: None,
+            address: Address {
+                ip: address,
+                route_domain: None,
+            },
             port,
         }
+    }
+
+    /// The IP address, without its route domain.
+    #[must_use]
+    pub const fn ip(&self) -> IpAddr {
+        self.address.ip
+    }
+
+    /// The endpoint of a view, if this endpoint has a port.
+    #[must_use]
+    pub fn endpoint(&self) -> Option<bigip_object::Endpoint> {
+        Some(bigip_object::Endpoint {
+            address: self.address,
+            port: self.port?,
+        })
     }
 }
 
 impl From<IpAddr> for Endpoint {
     fn from(address: IpAddr) -> Self {
         Self::new(address, None)
+    }
+}
+
+impl From<Address> for Endpoint {
+    fn from(address: Address) -> Self {
+        Self {
+            address,
+            port: None,
+        }
+    }
+}
+
+impl From<bigip_object::Endpoint> for Endpoint {
+    fn from(endpoint: bigip_object::Endpoint) -> Self {
+        Self {
+            address: endpoint.address,
+            port: Some(endpoint.port),
+        }
+    }
+}
+
+impl PartialEq<bigip_object::Endpoint> for Endpoint {
+    fn eq(&self, other: &bigip_object::Endpoint) -> bool {
+        self.endpoint().as_ref() == Some(other)
     }
 }
 
@@ -53,13 +95,16 @@ impl FromStr for Endpoint {
                 _ => (text, None),
             }
         };
-        let (address, domain) = match host.split_once('%') {
-            Some((address, domain)) => (address, Some(domain)),
-            None => (host, None),
-        };
+        // The estate names an address by its digits, not by `any`.
+        if host
+            .split('%')
+            .next()
+            .is_some_and(|ip| ip.parse::<IpAddr>().is_err())
+        {
+            return Err(bad());
+        }
         Ok(Self {
-            address: address.parse().map_err(|_| bad())?,
-            route_domain: domain.map(str::parse).transpose().map_err(|_| bad())?,
+            address: host.parse().map_err(|_| bad())?,
             port: port.map(str::parse).transpose().map_err(|_| bad())?,
         })
     }
@@ -67,58 +112,66 @@ impl FromStr for Endpoint {
 
 impl fmt::Display for Endpoint {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self {
-            address,
-            route_domain,
-            ..
-        } = self;
-        let host = match route_domain {
-            Some(id) => format!("{address}%{id}"),
-            None => address.to_string(),
-        };
         match self.port {
-            Some(port) if self.address.is_ipv6() => write!(formatter, "[{host}]:{port}"),
-            Some(port) => write!(formatter, "{host}:{port}"),
-            None => formatter.write_str(&host),
+            Some(port) if self.address.ip.is_ipv6() => {
+                write!(formatter, "[{}]:{port}", self.address)
+            }
+            Some(port) => write!(formatter, "{}:{port}", self.address),
+            None => self.address.fmt(formatter),
         }
     }
 }
 
-/// A range of addresses. A range of one address has no length in its text.
+/// A range of addresses: the [`bigip_object::Prefix`] value, with the text
+/// form of an estate. A range of one address has no length in its text.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct Prefix(pub IpNet);
+pub struct Prefix(pub bigip_object::Prefix);
+
+impl Prefix {
+    /// The range as the type of the routing plane.
+    pub(crate) fn net(&self) -> IpNet {
+        IpNet::new(self.0.address, self.0.length).unwrap_or_else(|_| self.0.address.into())
+    }
+
+    /// The range holds every address of `range`.
+    #[must_use]
+    pub fn covers(&self, range: IpNet) -> bool {
+        range.prefix_len() >= self.0.length && self.0.contains(range.network())
+    }
+}
 
 impl FromStr for Prefix {
     type Err = String;
 
     fn from_str(text: &str) -> Result<Self, String> {
-        let address = text.parse::<IpAddr>().map(IpNet::from);
-        address
-            .or_else(|_| text.parse())
-            .map(Self)
-            .map_err(|_| format!("{text:?} is not a prefix or an address"))
+        text.parse().map(Self)
     }
 }
 
 impl fmt::Display for Prefix {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if self.0.prefix_len() == self.0.max_prefix_len() {
-            self.0.addr().fmt(formatter)
-        } else {
-            self.0.fmt(formatter)
-        }
+        self.0.fmt(formatter)
     }
 }
 
 impl From<IpNet> for Prefix {
     fn from(prefix: IpNet) -> Self {
-        Self(prefix)
+        Self(bigip_object::Prefix {
+            address: prefix.addr(),
+            length: prefix.prefix_len(),
+        })
     }
 }
 
 impl From<IpAddr> for Prefix {
     fn from(address: IpAddr) -> Self {
-        Self(address.into())
+        Self(bigip_object::Prefix::single(address))
+    }
+}
+
+impl From<bigip_object::Prefix> for Prefix {
+    fn from(prefix: bigip_object::Prefix) -> Self {
+        Self(prefix)
     }
 }
 
@@ -140,31 +193,6 @@ macro_rules! as_text {
     )+};
 }
 as_text!(Endpoint, Prefix);
-
-/// Moves an address from one range to the same place in another range. The two
-/// ranges must have the same size.
-pub(crate) fn translate(address: IpAddr, from: IpNet, to: IpNet) -> IpAddr {
-    let offset = bits(address).wrapping_sub(bits(from.network()));
-    let moved = bits(to.network()).wrapping_add(offset);
-    match to {
-        IpNet::V4(_) => {
-            u32::try_from(moved).map_or(address, |bits| Ipv4Addr::from_bits(bits).into())
-        }
-        IpNet::V6(_) => Ipv6Addr::from_bits(moved).into(),
-    }
-}
-
-/// How many bits of an address are free in a range.
-pub(crate) fn host_bits(prefix: IpNet) -> u8 {
-    prefix.max_prefix_len() - prefix.prefix_len()
-}
-
-fn bits(address: IpAddr) -> u128 {
-    match address {
-        IpAddr::V4(address) => address.to_bits().into(),
-        IpAddr::V6(address) => address.to_bits(),
-    }
-}
 
 #[cfg(test)]
 mod tests {
@@ -194,29 +222,5 @@ mod tests {
         ] {
             assert!(text.parse::<Endpoint>().is_err(), "{text}");
         }
-    }
-
-    #[test]
-    fn a_translation_keeps_the_place_in_the_range() {
-        let moved = |address: &str, from: &str, to: &str| {
-            translate(
-                address.parse().unwrap(),
-                from.parse().unwrap(),
-                to.parse().unwrap(),
-            )
-            .to_string()
-        };
-        assert_eq!(
-            moved("203.0.113.10", "203.0.113.0/28", "10.0.0.0/28"),
-            "10.0.0.10"
-        );
-        assert_eq!(
-            moved("2001:db8::a", "2001:db8::/124", "10.0.0.16/28"),
-            "10.0.0.26"
-        );
-        assert_eq!(
-            moved("255.255.255.255", "255.255.255.0/24", "10.0.0.0/24"),
-            "10.0.0.255"
-        );
     }
 }

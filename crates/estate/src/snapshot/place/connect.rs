@@ -140,15 +140,9 @@ impl Placer<'_> {
                     }
                     let mut outside: Vec<IpAddr> = Vec::new();
                     for at in snapshot.publish(space, *address, clients)? {
-                        if !outside.contains(&at.address) {
-                            outside.push(at.address);
-                            add_answer(
-                                &mut answers,
-                                at.address,
-                                Some(*address),
-                                &unit.name,
-                                enabled,
-                            );
+                        if !outside.contains(&at.ip()) {
+                            outside.push(at.ip());
+                            add_answer(&mut answers, at.ip(), Some(*address), &unit.name, enabled);
                         }
                     }
                     if !outside.is_empty() {

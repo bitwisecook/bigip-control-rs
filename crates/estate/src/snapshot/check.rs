@@ -183,7 +183,7 @@ impl Snapshot {
 
     /// Finds an address that a role has on another unit of the same part.
     fn second_unit(&self, placement: &Placement, change: &Change) -> Option<(String, String)> {
-        let address = change.address?.address;
+        let address = change.address?.ip();
         let here = self.names.get(&change.unit)?;
         let labels = self.device_labels(here.first()?);
         for role in self.roles.values() {
@@ -244,13 +244,13 @@ impl Snapshot {
     /// The space of a server, and its smallest network.
     fn locate(&self, unit: &Unit, name: &str, endpoint: Endpoint) -> Member {
         let device = self.device(name);
-        let space = match (endpoint.route_domain, &unit.space) {
+        let space = match (endpoint.address.route_domain, &unit.space) {
             (None, Some(space)) => Some(space.as_str()),
             (id, _) => device.and_then(|device| self.space_of(device, id)),
         };
         let plane = space.and_then(|space| self.planes.get(space));
         let network = plane.and_then(|plane| {
-            plane.find(endpoint.address).find_map(|entry| match entry {
+            plane.find(endpoint.ip()).find_map(|entry| match entry {
                 Entry::Network(network) => Some(&self.networks[network]),
                 _ => None,
             })

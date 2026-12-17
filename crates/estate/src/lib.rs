@@ -42,6 +42,8 @@ mod text;
 mod traffic;
 
 pub use address::{Endpoint, Prefix};
+/// The address value of `bigip-object`, which an [`Endpoint`] holds.
+pub use bigip_object::Address;
 pub use call::{Answer, Call, Functions, Question};
 pub use change::{Action, Change, Member, Violation};
 pub use error::Error;

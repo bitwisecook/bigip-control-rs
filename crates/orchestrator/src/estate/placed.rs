@@ -148,10 +148,12 @@ fn endpoint(id: &ObjectId, value: &Value) -> Result<Endpoint, PlanError> {
         ));
     };
     Ok(Endpoint {
-        address: address.addr,
-        route_domain: route_domain
-            .map(|domain| domain.id)
-            .or(address.route_domain),
+        address: bigip_estate::Address {
+            ip: address.addr,
+            route_domain: route_domain
+                .map(|domain| domain.id)
+                .or(address.route_domain),
+        },
         port,
     })
 }

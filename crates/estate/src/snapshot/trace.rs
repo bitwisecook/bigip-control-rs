@@ -102,7 +102,7 @@ impl<'a> Tracer<'a> {
             return self.listen(&listeners, flow, after, depth);
         }
         let unknown = plane.unknown_outside.iter().map(|nat| Entry::Outside(*nat));
-        for entry in unknown.chain(plane.find(flow.destination.address)) {
+        for entry in unknown.chain(plane.find(flow.destination.ip())) {
             let done = match entry {
                 Entry::Outside(nat) => {
                     self.translate(&self.snapshot.nats[nat], flow, after, depth)?
@@ -231,8 +231,8 @@ impl<'a> Tracer<'a> {
         let device = flow.at.as_deref().and_then(|at| self.snapshot.device(at));
         for target in listener.targets.list() {
             let mut next = flow.clone();
-            let space =
-                device.and_then(|device| self.snapshot.space_of(device, target.route_domain));
+            let space = device
+                .and_then(|device| self.snapshot.space_of(device, target.address.route_domain));
             if let Some(space) = space {
                 space.clone_into(&mut next.space);
             }
@@ -301,7 +301,7 @@ impl<'a> Tracer<'a> {
         }
         let to = flow.destination;
         let one_by_one = route.advertise.known() == Some(&Advertise::Address);
-        if device.is_none() && one_by_one && plane.has_listener(to.address) {
+        if device.is_none() && one_by_one && plane.has_listener(to.ip()) {
             let reason = format!("no {} here advertises {}", via.join(", "), to.address);
             self.hop(flow, after, Step::Stops, reason);
             return Ok(true);

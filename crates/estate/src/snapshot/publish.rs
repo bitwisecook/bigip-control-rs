@@ -8,7 +8,7 @@ use std::{collections::VecDeque, net::IpAddr};
 use ipnet::IpNet;
 
 use super::{INTERNET, Snapshot, plane::Entry, space_name};
-use crate::{DnsZone, Endpoint, Error, Flow, Nat, address::translate, field::Known};
+use crate::{DnsZone, Endpoint, Error, Flow, Nat, field::Known};
 
 /// A longer chain of translations is a cycle.
 const MAX_TRANSLATIONS: usize = 8;
@@ -74,7 +74,7 @@ impl Snapshot {
             if depth == MAX_TRANSLATIONS {
                 continue;
             }
-            let known = plane.find(at.address).filter_map(|entry| match entry {
+            let known = plane.find(at.ip()).filter_map(|entry| match entry {
                 Entry::Inside(nat) => Some(nat),
                 _ => None,
             });
@@ -102,12 +102,12 @@ impl Snapshot {
         if let Some(call) = &nat.publish {
             let found = self.answers.ask_all::<Endpoint>("nat publish", call, &at)?;
             let keep_port =
-                |outside: Endpoint| Endpoint::new(outside.address, outside.port.or(at.port));
+                |outside: Endpoint| Endpoint::new(outside.ip(), outside.port.or(at.port));
             return Ok(found.into_iter().map(keep_port).collect());
         }
         let address = match (nat.inside.known(), nat.outside.known()) {
-            (Some(inside), Some(outside)) => translate(at.address, inside.0, outside.0),
-            _ => at.address,
+            (Some(inside), Some(outside)) => inside.0.translate(at.ip(), &outside.0),
+            _ => at.ip(),
         };
         let port = nat.outside_port.known().copied().or(at.port);
         Ok(vec![Endpoint::new(address, port)])
@@ -137,8 +137,8 @@ impl Snapshot {
             });
         }
         let address = match (nat.outside.known(), nat.inside.known()) {
-            (Some(outside), Some(inside)) => translate(to.address, outside.0, inside.0),
-            _ => to.address,
+            (Some(outside), Some(inside)) => outside.0.translate(to.ip(), &inside.0),
+            _ => to.ip(),
         };
         let port = nat.inside_port.known().copied().or(to.port);
         Ok(Inward::To(Endpoint::new(address, port)))
@@ -152,7 +152,7 @@ impl Snapshot {
                 break;
             };
             let known = plane
-                .find(flow.destination.address)
+                .find(flow.destination.ip())
                 .filter_map(|entry| match entry {
                     Entry::Outside(nat) => Some(nat),
                     _ => None,
@@ -169,7 +169,7 @@ impl Snapshot {
             }
             break;
         }
-        Ok(flow.destination.address)
+        Ok(flow.destination.ip())
     }
 
     /// The addresses of a host name, and the space in which clients use them.
@@ -224,12 +224,12 @@ impl Snapshot {
     /// The range that servers see for a range of sources.
     pub(super) fn source_range(&self, space: Option<&str>, sources: IpNet) -> IpNet {
         let range = |nat: &Nat| {
-            let (inside, outside) = (nat.inside.known()?.0, nat.outside.known()?.0);
+            let (inside, outside) = (nat.inside.known()?, nat.outside.known()?);
             let applies =
-                Some(space_name(nat.inside_space.text())) == space && inside.contains(&sources);
-            let network = applies.then(|| translate(sources.network(), inside, outside))?;
+                Some(space_name(nat.inside_space.text())) == space && inside.covers(sources);
+            let network = applies.then(|| inside.0.translate(sources.network(), &outside.0))?;
             let free = sources.max_prefix_len() - sources.prefix_len();
-            let length = outside.max_prefix_len().checked_sub(free)?;
+            let length = outside.0.max_length().checked_sub(free)?;
             IpNet::new(network, length).ok()
         };
         self.nats.iter().find_map(range).unwrap_or(sources)

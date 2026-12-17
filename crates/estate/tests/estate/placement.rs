@@ -422,7 +422,7 @@ fn a_translation_of_one_port_publishes_the_address() {
             "internet",
         )
         .unwrap();
-    assert_eq!(web, [at("203.0.113.1:443")]);
+    assert_eq!(web, [at::<bigip_estate::Endpoint>("203.0.113.1:443")]);
 }
 
 #[test]

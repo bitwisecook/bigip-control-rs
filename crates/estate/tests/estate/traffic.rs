@@ -144,7 +144,7 @@ fn translations_change_both_addresses() {
     let outside = snapshot
         .publish("corp", at::<Endpoint>("10.0.0.10:443"), "internet")
         .unwrap();
-    assert_eq!(outside, [at("203.0.113.10:443")]);
+    assert_eq!(outside, [at::<Endpoint>("203.0.113.10:443")]);
     assert_eq!(
         message(snapshot.resolve("shop.test")),
         "no dns-zone has records for shop.test"
@@ -240,7 +240,7 @@ fn functions_can_do_the_translation() {
     let outside = snapshot
         .publish("corp", at::<Endpoint>("10.0.0.5:8443"), "internet")
         .unwrap();
-    assert_eq!(outside, [at("203.0.113.5:443")]);
+    assert_eq!(outside, [at::<Endpoint>("203.0.113.5:443")]);
     assert_eq!(
         snapshot.lookup("services", &443).unwrap(),
         Some("https".to_owned())
