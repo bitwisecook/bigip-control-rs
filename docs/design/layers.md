@@ -1033,9 +1033,10 @@ The core is asynchronous only where it does I/O. Each binding gives an async API
 |---|---|
 | `load`, `extend`, `follow` of a link that is not loaded, `plan`, `prepare`, `commit`, `abort`, `resolve`, each driver operation, each provider of the [public API](api/README.md#signature-conventions) | Access to a loaded view, `tx.edit` and each setter, `check`, the planner, the codecs, the catalogue |
 
-- **One blocking facade, in Rust.** Each sync API of a binding calls the blocking facade of the core. The facade drives a bounded executor outside an existing runtime. No binding makes its sync API from its own async API. Thus there is one behaviour to test, one meaning of a deadline and a cancellation, and no event loop in a thread of each binding.
+- **One meaning, from the core.** No binding makes its sync API from the async API of its language, such as an event loop in a thread. Thus there is one behaviour to test, and one meaning of a deadline and a cancellation.
+- **Where a sync call waits.** In Python, Go, Ruby, Tcl, C and C++, a sync call waits in the blocking facade of the core, with the lock of the language released. The facade drives a bounded executor outside an existing runtime. In Java and Kotlin, a sync call waits on the future in Java, because a virtual thread in a native call cannot park. The [async calls](async-calls.md#java) page gives the detail.
 - **The same names.** A sync and an async API have the same operations and the same errors. Only the return type is different.
-- **Cancellation.** A cancellation before the send gives `CancelledError`. A cancellation after an effect was possibly delivered gives `InDoubtError`, as the [errors](errors.md#one-taxonomy) say.
+- **Cancellation.** A cancellation before the send is the cancellation of the language. During the switch, the library holds a cancellation until the device answers, records the outcome, and then gives the cancellation. When the deadline of the library passes after an effect was possibly delivered, the call gives `InDoubtError`. The [async calls](async-calls.md#rules-for-every-language) page gives the rules for each language.
 - **A driver of the user** has the form of its binding. In an async binding it returns a future of the language, and the core waits for it. In a sync binding it blocks, and the core calls it on a bounded pool of threads.
 - **Until the drivers move.** The built-in drivers block now. The async API runs them on the bounded pool. A driver moves to async I/O without a change of the API.
 
@@ -1051,9 +1052,10 @@ The core is asynchronous only where it does I/O. Each binding gives an async API
 | Language | Async API | Sync API | Cancellation and deadline |
 |---|---|---|---|
 | Rust | `async fn`, the `Io` future | The blocking facade | The `Call` |
-| Python | `async def`, for asyncio | A class with the same names | `asyncio` cancellation, a deadline argument |
-| JavaScript and TypeScript | Promises | Node keeps the synchronous calls of the library drivers. The browser has only promises. | `AbortSignal` |
-| Java | `CompletableFuture` | Blocking methods, which suit virtual threads | `cancel`, a deadline argument |
+| Python | `AsyncAdaptor` with `async def`, for asyncio | `Adaptor`, with the same methods. It refuses to run in a running loop. | `asyncio` cancellation, a deadline argument |
+| JavaScript and TypeScript | Promises, always | `bigip-control/sync`, for Node and the library drivers only. The browser has only promises. | `AbortSignal` |
+| Java | `AsyncAdaptor` with `CompletableFuture` | `Adaptor`, with blocking methods that wait in Java, so a virtual thread parks | `cancel`, an interrupt, a deadline argument |
+| Kotlin | `suspend fun` and `Flow`, in `bigip-control-kotlin` over the async API of Java | The blocking API of Java | The cancellation of the coroutine |
 | Go | None. Goroutines give concurrency. | Blocking calls | `context.Context` |
 | Ruby | None. A later version can use a fiber scheduler. | Blocking calls. The binding releases the interpreter lock during each call, so other Ruby threads run. | A deadline argument |
 | Tcl | None | Blocking commands | A deadline option |

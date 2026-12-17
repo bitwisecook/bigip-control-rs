@@ -177,7 +177,7 @@ except* bigip.RefusedError as group:     # a PartialError is an ExceptionGroup
 - The fields are read-only properties with type hints, over one private record. There are no `__slots__` on exceptions and no `__getattr__`.
 - The library raises with `from cause`, so the traceback shows each layer.
 - `PartialError` is a subclass of `ExceptionGroup`, so `except*` works, and it overrides `derive`.
-- In async code, an `asyncio` cancellation cancels the call and propagates as `asyncio.CancelledError`. A commit that was possibly delivered is in the journal as in doubt.
+- In async code, an `asyncio` cancellation cancels the call and propagates as `asyncio.CancelledError`. During the switch of a commit, the library holds it until the device answers, and records the outcome on `tx.outcome` and in the journal. See [async calls](async-calls.md#rules-for-every-language).
 - The current `DriverError`, `ChangeError`, `LinkError`, `EditError` and `PlanBlockedError` become types of this hierarchy, with aliases for one minor version.
 
 #### Go
@@ -218,7 +218,7 @@ try {
 
 - `BigipException` extends `RuntimeException` and is `sealed`, so a `switch` over its subtypes can be complete. The subtypes are the taxonomy. Java has single inheritance, so the base is the library type, and a JDK type comes only at a [contract](#built-in-base-types): an iterator, a stream or a future.
 - The fields are record-style accessors. `getCause()` gives the cause.
-- A `CompletableFuture` completes with the same exception. An interrupt cancels the call, keeps the interrupt flag and throws `CancelledException`.
+- A `CompletableFuture` completes with the same exception, and the blocking API removes the `CompletionException`. An interrupt cancels the call, keeps the interrupt flag and throws `CancelledException`. During the switch of a commit, the library holds the interrupt until the device answers, as [async calls](async-calls.md#rules-for-every-language) say.
 - `PartialException` gives each outcome, and adds each failure as a suppressed exception.
 
 #### TypeScript and JavaScript
@@ -236,7 +236,7 @@ try {
 - Each class extends its [built-in type](#built-in-base-types), such as `PartialError extends AggregateError` and `InvalidError extends TypeError` or `RangeError`, with `name`, `cause` and readonly fields. `BigipError` checks a brand in `Symbol.hasInstance`, so `instanceof BigipError` matches every type.
 - `kind` is a string union, so TypeScript narrows on it. `isBigipError` works when two copies of the package are loaded and `instanceof` does not.
 - A rejected promise carries the error.
-- An `AbortSignal` cancels the call, and the promise rejects with `signal.reason`. A deadline gives an error with the name `TimeoutError`.
+- An `AbortSignal` cancels the call, and the promise rejects with `signal.reason`. During the switch of a commit, the library holds the abort until the device answers, as [async calls](async-calls.md#rules-for-every-language) say. A deadline before an effect was possibly delivered gives an error with the name `TimeoutError`, and after it `InDoubtError`.
 
 #### Tcl
 
