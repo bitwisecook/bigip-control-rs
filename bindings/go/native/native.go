@@ -41,7 +41,7 @@ type call struct {
 	panicked  any
 }
 
-func invoke(ctx context.Context, request []byte, base string, transport http.RoundTripper) ([]byte, error, error) {
+func invoke(ctx context.Context, request []byte, base string, transport http.RoundTripper, verifies bool) ([]byte, error, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, nil, err
 	}
@@ -54,7 +54,7 @@ func invoke(ctx context.Context, request []byte, base string, transport http.Rou
 	copied := unsafe.Slice((*byte)(input), len(request))
 	defer clear(copied)
 	copy(copied, request)
-	reply := C.bigip_go_invoke(C.uintptr_t(handle), (*C.char)(input))
+	reply := C.bigip_go_invoke(C.uintptr_t(handle), (*C.char)(input), C.bool(verifies))
 	defer C.bigip_parse_error_free(reply)
 	if state.panicked != nil {
 		panic(state.panicked)

@@ -22,6 +22,7 @@ typedef struct {
     enum { WAITS, ANSWERED, FAILED } state;
     bool finished; /* the thread does not use this again */
     bool closed;   /* JavaScript stopped, and does not use this again */
+    bool verifies; /* the function verifies the certificate of the appliance */
     const bigip_rest_message *message;
     bigip_rest_answer *answer;
 } operation;
@@ -67,6 +68,7 @@ static bool send_request(void *context, const bigip_rest_message *message, bigip
 static void *run(void *data) {
     operation *self = data;
     const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, self, NULL, NULL);
+    bigip_rest_driver_set_verifies_tls(driver, self->verifies);
     self->reply = bigip_rest_driver_invoke(driver, self->request);
     bigip_rest_driver_free(driver);
     pthread_mutex_lock(&self->lock);
@@ -216,12 +218,13 @@ static bool start(operation *self) {
 }
 
 /*
- * invoke(request, send) runs one request of the binding protocol, and gives a Promise of the reply.
- * send(method, target, headers, body, end) must call end(status, headers, body) or end() one time.
+ * invoke(request, send, verifies) runs one request of the binding protocol, and gives a Promise of the
+ * reply. send(method, target, headers, body, end) must call end(status, headers, body) or end() one
+ * time. A secret goes only through a function that verifies the appliance.
  */
 static napi_value invoke(napi_env env, napi_callback_info info) {
-    size_t count = 2;
-    napi_value args[2], name, promise;
+    size_t count = 3;
+    napi_value args[3], name, promise;
     operation *self = calloc(1, sizeof *self);
     if (self == NULL) {
         napi_throw_error(env, NULL, "there is not sufficient memory");
@@ -229,13 +232,14 @@ static napi_value invoke(napi_env env, napi_callback_info info) {
     }
     pthread_mutex_init(&self->lock, NULL);
     pthread_cond_init(&self->changed, NULL);
-    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count != 2 ||
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count != 3 ||
+        napi_get_value_bool(env, args[2], &self->verifies) != napi_ok ||
         (self->request = utf8(env, args[0])) == NULL ||
         napi_create_string_utf8(env, "bigip-control", NAPI_AUTO_LENGTH, &name) != napi_ok ||
         napi_create_threadsafe_function(env, args[1], NULL, name, 0, 1, self, close_queue, self, receive,
                                         &self->queue) != napi_ok) {
         free_operation(self);
-        napi_throw_type_error(env, NULL, "expected a request and a function");
+        napi_throw_type_error(env, NULL, "expected a request, a function and a Boolean");
         return NULL;
     }
     if (napi_create_promise(env, &self->done, &promise) != napi_ok || !start(self)) {

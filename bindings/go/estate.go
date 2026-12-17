@@ -86,7 +86,9 @@ const (
 //
 // Transport sends the REST requests of the library in this process. Then Host
 // and Port are only for the URL, and the other connection fields have no effect.
-// See [RESTOver].
+// See [RESTOver]. Set TransportVerifiesTLS if Transport verifies the certificate
+// of the appliance. The library sends a secret only through a transport that
+// does, because another host could read it.
 type ReadDriver struct {
 	Kind           DriverKind `json:"kind"`
 	Path           string     `json:"path,omitempty"`
@@ -101,8 +103,9 @@ type ReadDriver struct {
 	Tmsh           bool       `json:"tmsh,omitempty"`
 	KnownHosts     string     `json:"known_hosts,omitempty"`
 
-	Secrets   SecretResolver    `json:"-"`
-	Transport http.RoundTripper `json:"-"`
+	Secrets              SecretResolver    `json:"-"`
+	Transport            http.RoundTripper `json:"-"`
+	TransportVerifiesTLS bool              `json:"-"`
 }
 
 // String returns the fields without the password, the passphrase, the resolver

@@ -4,6 +4,7 @@
 use std::{borrow::Cow, fmt, sync::Arc, time::Duration};
 
 use base64::Engine as _;
+use bigip_conf_tree::parser::helpers::{parse_property_occurrences, scan_blocks, tokenise_header};
 use bigip_model::secret::is_secret_field;
 use bigip_secrets::{SecretError, SecretResolver, resolve};
 use serde::{Deserialize, Serialize};
@@ -304,15 +305,27 @@ impl Command {
     /// Returns true for a command that a transaction delays until the end.
     /// On 21.1.0.4 a `publish` of an LTM policy draft that exists before the
     /// transaction commits with it, and does not run when the transaction
-    /// fails. Other verbs are not proved, so they stay out.
+    /// fails. Other verbs, and a publish of another component, are not proved,
+    /// so they stay out.
+    /// True if this creates an LTM policy that another command of the same
+    /// transaction publishes.
+    fn creates_a_draft_in<'a>(&self, mut commands: impl Iterator<Item = &'a Self>) -> bool {
+        let is = |command: &Self, verb: Verb| {
+            matches!(&command.action, Action::On(found, component)
+                if *found == verb && component.as_str() == "ltm policy")
+        };
+        is(self, Verb::Create)
+            && self.name.is_some()
+            && commands.any(|other| is(other, Verb::Publish) && other.name == self.name)
+    }
+
     fn fits_transaction(&self) -> bool {
-        matches!(
-            self.action,
-            Action::On(
-                Verb::Create | Verb::Modify | Verb::Delete | Verb::Publish,
-                _
-            )
-        ) && self.pattern.is_none()
+        let fits = match &self.action {
+            Action::On(Verb::Create | Verb::Modify | Verb::Delete, _) => true,
+            Action::On(Verb::Publish, component) => component.as_str() == "ltm policy",
+            _ => false,
+        };
+        fits && self.pattern.is_none()
     }
 }
 
@@ -716,8 +729,10 @@ impl<T: ChangeTransport> Writer<T> {
         self.send(&change, &command.secrets())
     }
 
-    /// Sends a change. A message of tmsh can repeat a part of the command, so
-    /// this removes each secret from it.
+    /// Sends a change. A message of tmsh can repeat a part of the command, also
+    /// in a form that is not the exact value, such as with other quotes or
+    /// escapes. Thus a refusal of a command with a secret gives fixed text only,
+    /// and the output loses each secret.
     fn send(&self, change: &Change, secrets: &[&str]) -> Result<String, ChangeError> {
         let without_secrets = |text: String| {
             secrets.iter().fold(text, |text, secret| {
@@ -727,6 +742,14 @@ impl<T: ChangeTransport> Writer<T> {
         };
         match self.transport.apply(change) {
             Ok(output) => Ok(without_secrets(output)),
+            Err(ChangeError::Refused { change, .. }) if !secrets.is_empty() => {
+                Err(ChangeError::Refused {
+                    change,
+                    message: "the device refused the change. Its text is not shown, \
+                              because the command has a secret."
+                        .into(),
+                })
+            }
             Err(ChangeError::Refused { change, message }) => Err(ChangeError::Refused {
                 change,
                 message: without_secrets(message),
@@ -794,10 +817,17 @@ impl<T: ChangeTransport> Writer<T> {
         query.run(&self.transport)
     }
 
-    /// Runs the commands in one transaction. Only `create`, `modify`,
-    /// `delete` and `publish` can be in it, because tmsh can run other
-    /// commands immediately. A draft that the same transaction creates cannot
-    /// be published in it.
+    /// Runs the commands in one transaction. Only `create`, `modify` and
+    /// `delete` of one object, and `publish` of an LTM policy, can be in it,
+    /// because tmsh can run other commands immediately.
+    ///
+    /// The evidence is a lab test on 21.1.0.4, through REST and tmsh: a
+    /// publish of a draft that exists joined a transaction with a fence, also
+    /// when traffic used the published policy, and a refused transaction left
+    /// the draft and the published policy as they were. A create and a publish
+    /// of one draft in one transaction failed, so this refuses it. The publish
+    /// of other kinds was not tested, so this refuses it too. Another build
+    /// needs the same test.
     ///
     /// # Errors
     /// Returns an error if a command is not valid, or if the device did not
@@ -823,7 +853,7 @@ impl<T: ChangeTransport> Writer<T> {
                     return Err(ReadError::invalid(
                         "transaction",
                         format!(
-                            "it can have only create, modify, delete and publish of one object: {command}"
+                            "it can have only create, modify and delete of one object, and publish of an LTM policy: {command}"
                         ),
                     ));
                 }
@@ -837,6 +867,14 @@ impl<T: ChangeTransport> Writer<T> {
                     .ok_or_else(|| ReadError::invalid("transaction", "a value has a line break"))?;
                 input += &line;
                 input.push('\n');
+            }
+            if let Some(command) = commands.iter().find(|command| command.creates_a_draft_in(commands.iter().map(AsRef::as_ref))) {
+                // On 21.1.0.4 the device refuses a create and a publish of one LTM
+                // policy in one transaction.
+                return Err(ReadError::invalid(
+                    "transaction",
+                    format!("it cannot create and publish one LTM policy, so create it first: {command}"),
+                ));
             }
             let has_secret = !secrets.is_empty();
             if commands.is_empty() {
@@ -869,13 +907,16 @@ impl<T: ChangeTransport> Writer<T> {
     /// limit of about 90 KB. A text with a secret that the device has not
     /// encrypted goes only to an account whose login shell is a shell, where it
     /// is only in the standard input. The other two refuse it, and an error
-    /// does not show its values.
+    /// does not show its values. Code, such as an iRule, and text that the
+    /// parser cannot read can hold a secret that no field name shows, so they
+    /// go only to a shell too.
     ///
     /// # Errors
     /// Returns an error if the text is empty, or if the device did not confirm
     /// the merge. If the device refused it, nothing changed.
     pub fn merge(&self, configuration: &str, mode: Mode) -> Result<(), ChangeError> {
-        let secrets = secret_values(configuration);
+        let found = text_secrets(configuration);
+        let secrets: Vec<&str> = found.values.iter().map(String::as_str).collect();
         let change = self.prepare("merge of configuration".into(), || {
             if configuration.trim().is_empty() || configuration.contains('\0') {
                 return Err(ReadError::invalid(
@@ -895,7 +936,7 @@ impl<T: ChangeTransport> Writer<T> {
                  s=$?; rm -f \"$f\"; exit $s)",
                 configuration.len()
             );
-            let has_secret = !secrets.is_empty();
+            let has_secret = found.has_secret();
             Ok(Parts {
                 // tmsh would put the text in the command of a shell.
                 tmsh_input: (!has_secret)
@@ -945,51 +986,79 @@ impl<T: ChangeTransport> Writer<T> {
     }
 }
 
-/// The values of secret fields in configuration text that the device has not
-/// encrypted. A value of the device starts with `$M$`, and `none` is no value.
-/// A field that opens a block has no value here.
-fn secret_values(configuration: &str) -> Vec<&str> {
-    let words = config_words(configuration);
-    words
-        .windows(2)
-        .filter(|pair| is_secret_field(pair[0]))
-        .map(|pair| pair[1])
-        .filter(|value| !matches!(*value, "{" | "}" | "none" | "") && !value.starts_with("$M$"))
-        .collect()
+/// The secrets in configuration text, as the parser of bigip-conf-tree reads
+/// it.
+#[derive(Default)]
+struct TextSecrets {
+    /// The values of secret fields that the device has not encrypted. A value
+    /// of the device starts with `$M$`, and `none` is no value.
+    values: Vec<String>,
+    /// The text has code, such as an iRule, or text that the parser cannot
+    /// read. Either can hold a secret that no field name shows.
+    opaque: bool,
 }
 
-/// The words of configuration text. A quoted word is its text without the
-/// quotes, and a brace is a word.
-fn config_words(text: &str) -> Vec<&str> {
-    let mut words = Vec::new();
-    let mut rest = text;
-    loop {
-        rest = rest.trim_start();
-        let Some(first) = rest.chars().next() else {
-            return words;
-        };
-        let end = match first {
-            '{' | '}' => 1,
-            '"' => {
-                let mut escaped = false;
-                let close = rest[1..]
-                    .char_indices()
-                    .find(|&(_, c)| {
-                        let found = c == '"' && !escaped;
-                        escaped = c == '\\' && !escaped;
-                        found
-                    })
-                    .map_or(rest.len(), |(index, _)| index + 1);
-                words.push(&rest[1..close]);
-                rest = rest.get(close + 1..).unwrap_or("");
-                continue;
+impl TextSecrets {
+    fn has_secret(&self) -> bool {
+        self.opaque || !self.values.is_empty()
+    }
+}
+
+/// Kinds whose body is code or a script, not fields.
+const CODE_KINDS: [&str; 8] = [
+    "ltm rule",
+    "gtm rule",
+    "rule",
+    "pem irule",
+    "sys icall script",
+    "cli script",
+    "sys application template",
+    "ltm message-routing",
+];
+
+fn text_secrets(configuration: &str) -> TextSecrets {
+    let (blocks, complete) = scan_blocks(configuration, |_| {});
+    let mut found = TextSecrets {
+        opaque: !complete,
+        ..TextSecrets::default()
+    };
+    for block in &blocks {
+        let header = block.header.trim_start();
+        if CODE_KINDS.iter().any(|kind| {
+            header
+                .strip_prefix(kind)
+                .is_some_and(|rest| rest.starts_with(' '))
+        }) {
+            found.opaque = true;
+        }
+        body_secrets(&block.body, &mut found.values);
+    }
+    found
+}
+
+/// Adds the secret values of one body, and of each block in it.
+fn body_secrets(body: &str, values: &mut Vec<String>) {
+    for property in parse_property_occurrences(body) {
+        let value = property.value.trim();
+        if let Some(inner) = value
+            .strip_prefix('{')
+            .and_then(|rest| rest.strip_suffix('}'))
+        {
+            body_secrets(inner, values);
+            continue;
+        }
+        // tmsh accepts more than one field on a line, such as
+        // `{ username probe password "x y" }`.
+        let words = tokenise_header(&format!("{} {value}", property.key));
+        for pair in words.windows(2) {
+            let value = pair[1].as_str();
+            if is_secret_field(&pair[0])
+                && !matches!(value, "" | "none" | "{" | "}")
+                && !value.starts_with("$M$")
+            {
+                values.push(value.to_owned());
             }
-            _ => rest
-                .find(|c: char| c.is_whitespace() || c == '{' || c == '}')
-                .unwrap_or(rest.len()),
-        };
-        words.push(&rest[..end]);
-        rest = &rest[end..];
+        }
     }
 }
 

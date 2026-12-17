@@ -16,6 +16,9 @@ public:
     std::function<void()> before_answer = [] {};
     std::string shown = "$M$ab$sealed", change;
     std::uint16_t status = 200;
+    bool verifies = true; // the device is in this process
+
+    bool verifies_tls() const override { return verifies; }
 
     bigip::RestAnswer send(const bigip::RestMessage &request) override {
         before_answer();
@@ -104,6 +107,12 @@ int main() {
         device->shown = secret;
         assert(reason(writer) == bigip::SecretReason::not_encrypted);
         assert(reason(bigip::Writer(device)) == bigip::SecretReason::no_resolver);
+        device->verifies = false;
+        device->change.clear();
+        assert(reason(bigip::Writer(device, [](const bigip::SecretLookup &) { return secret; })) ==
+               bigip::SecretReason::not_written);
+        assert(device->change.empty());
+        device->verifies = true;
         device->before_answer = [] { throw std::out_of_range(secret); };
         assert(cause<std::out_of_range>([&] {
             writer.write_secret("ltm monitor http", "/Common/probe", "password", probe);

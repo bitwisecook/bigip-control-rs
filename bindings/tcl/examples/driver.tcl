@@ -51,8 +51,9 @@ if {$host eq "127.0.0.1" && [info exists ::env(BIGIP_REST_TEST_INSECURE)] &&
     lappend settings insecure
 }
 
+# curl verifies the certificate, except for a test fixture on this host.
 set driver [::bigip::RestDriver new [list curl https://$host:$port $settings] \
-    -secrets [::bigip::EnvSecretResolver SHOP_]]
+    -secrets [::bigip::EnvSecretResolver SHOP_] -verify_tls 1]
 set adaptor [::bigip::Adaptor new $driver]
 try {
     puts "$pool has [llength [[$adaptor pool $pool] members]] members"

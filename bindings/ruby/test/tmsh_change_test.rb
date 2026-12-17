@@ -70,9 +70,9 @@ members = command(:modify, "ltm pool", name: "/Common/web",
 writer.run(members)
 writer.transaction([members], :validate)
 writer.transaction([members], :apply)
-rule = "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n"
-writer.merge(rule, :apply)
-writer.merge(rule, :validate)
+stanza = "ltm data-group internal /Common/a {\n    type string\n}\n"
+writer.merge(stanza, :apply)
+writer.merge(stanza, :validate)
 same(writer.edit("ltm pool", "/Common/web", :apply) { |text| text }, false)
 same(writer.edit("ltm pool", "/Common/web", :apply) { |text| "#{text}# edited\n" }, true)
 

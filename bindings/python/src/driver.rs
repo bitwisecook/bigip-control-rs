@@ -49,6 +49,16 @@ pub(crate) fn raised<'a>(error: &'a (dyn std::error::Error + 'static)) -> Option
 }
 
 impl Transport for PyTransport {
+    fn protects_secrets(&self) -> bool {
+        Python::attach(|py| {
+            self.0
+                .bind(py)
+                .getattr("verifies_tls")
+                .and_then(|value| value.extract::<bool>())
+                .unwrap_or(false)
+        })
+    }
+
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
         Python::attach(|py| {
             self.exchange(py, &request).map_err(|error| {
@@ -102,6 +112,10 @@ struct Recorded {
 }
 
 impl Transport for Recorded {
+    fn protects_secrets(&self) -> bool {
+        self.driver.protects_secrets()
+    }
+
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
         let answer = self.driver.send(request);
         *self.raised.lock().unwrap_or_else(PoisonError::into_inner) =

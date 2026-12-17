@@ -29,14 +29,15 @@ pub trait Transport {
     /// Returns an error if the request is not valid or the exchange fails.
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error>;
 
-    /// Returns false if a host between this one and the appliance could read a
-    /// request: the transport does not verify the certificate of the
-    /// appliance, and the appliance is not on this host. A request with a
-    /// secret is then not sent.
+    /// Returns true only if no host between this one and the appliance can
+    /// read a request, because the transport verifies the certificate of the
+    /// appliance. A request with a secret is sent only through such a
+    /// transport.
     ///
-    /// A transport of the caller decides its own TLS, so the default is true.
+    /// The library cannot see the TLS of a transport of the caller, so the
+    /// default is false. A transport that verifies the appliance says so.
     fn protects_secrets(&self) -> bool {
-        true
+        false
     }
 
     /// Sends a POST that only reads. A transport can accept this and refuse
@@ -239,8 +240,10 @@ impl Client {
             .timeout_connect(Some(options.connect_timeout))
             .timeout_resolve(Some(options.connect_timeout))
             .build();
-        // A test fixture on this host has a certificate that nobody signed.
-        let protects_secrets = options.verify_tls || is_loopback(authority.host());
+        // A test fixture on this host has a certificate that nobody signed. Its
+        // test says so with the variable that also turns verification off.
+        let protects_secrets = options.verify_tls
+            || (is_loopback(authority.host()) && std::env::var(TEST_FIXTURE).as_deref() == Ok("1"));
         Ok(Self {
             access: options.access,
             authority,
@@ -437,6 +440,10 @@ fn sensitive(value: &str) -> Result<HeaderValue, Error> {
 fn poisoned_session() -> Error {
     Error::request("REST authentication state is unavailable")
 }
+
+/// The variable that a test sets to use a fixture on this host without a
+/// verified certificate.
+pub const TEST_FIXTURE: &str = "BIGIP_REST_TEST_INSECURE";
 
 /// Returns true for a name or address of this host.
 fn is_loopback(host: &str) -> bool {

@@ -186,15 +186,15 @@ oo::class create ::bigip::Bridge {
     # The `driver` of the input, or each of its `drivers`, is a Driver object. Only this method
     # reads its settings, which hold its password. Tcl would put them in the trace and the
     # error stack of an error, so an error from here keeps only its message and its code.
-    method call {operation shape input {command {}}} {
+    method call {operation shape input {command {}} {verifies 0}} {
         try {
-            my Run $operation $shape $input $command
+            my Run $operation $shape $input $command $verifies
         } on error {message options} {
             ::bigip::_settings_error $options $message
         }
     }
 
-    method Run {operation shape input command} {
+    method Run {operation shape input command verifies} {
         if {[dict exists $input driver]} {
             dict set input driver [::bigip::_settings [dict get $input driver]]
         }
@@ -208,7 +208,7 @@ oo::class create ::bigip::Bridge {
             package require bigip::native 1.0
             set tokens {}
             ::bigip::_pack $node tokens
-            if {$command ne {}} {tailcall ::bigip::_native_call $operation $tokens $command}
+            if {$command ne {}} {tailcall ::bigip::_native_call $operation $tokens $command $verifies}
             tailcall ::bigip::_native_call $operation $tokens
         }
         if {$command ne {}} {
@@ -255,7 +255,12 @@ oo::class create ::bigip::Driver {
         }
     }
 
+    # Returns the settings without the password and the passphrase.
     method configuration {} {
+        return [dict remove $settings password passphrase]
+    }
+    # The full settings. Only ::bigip::_settings calls it, for the input of an operation.
+    method Settings {} {
         return $settings
     }
     method secrets {} {
@@ -264,6 +269,8 @@ oo::class create ::bigip::Driver {
 
     # Only a driver that you write has a command.
     method command {} {}
+    # True if the command of the driver verifies the certificate of the appliance.
+    method verify_tls {} {return 0}
 }
 
 # A driver that you write, with your own HTTP client. It is a command prefix. The library
@@ -277,6 +284,10 @@ oo::class create ::bigip::Driver {
 #   headers  A list of names and values, as for the package http.
 #   body     The bytes to send. They can contain the value of a secret, so do not log them.
 #
+# Give the option `-verify_tls 1` if the command verifies the certificate of the appliance.
+# The library sends a secret only through a driver that does, because another host could
+# read it.
+#
 # The answer is a dictionary with the `status`, the `headers` and the `body`. The body is
 # bytes, so do not decode it. Without headers or a body, you can omit the two fields.
 #
@@ -287,17 +298,33 @@ oo::class create ::bigip::Driver {
 # An estate and the method `apply_declared` of an adaptor need a driver of the library.
 oo::class create ::bigip::RestDriver {
     superclass ::bigip::Driver
-    variable sender failure
+    variable sender failure verifies
 
     constructor {command args} {
-        next {} {*}$args
+        set verifies 0
+        set options {}
+        if {[llength $args] % 2} {error "driver options require values"}
+        foreach {option value} $args {
+            if {$option eq "-verify_tls"} {
+                if {![string is boolean -strict $value]} {error "-verify_tls requires a Boolean value"}
+                set verifies [expr {$value ? 1 : 0}]
+            } else {
+                lappend options $option $value
+            }
+        }
+        next {} {*}$options
         set sender $command
         set failure {}
     }
 
+    method verify_tls {} {return $verifies}
+
     method configuration {} {
         return -code error -errorcode {BIGIP invalid_request} \
             "an estate and apply_declared need a driver of the library"
+    }
+    method Settings {} {
+        my configuration
     }
     method command {} {return [list [self] send]}
 
@@ -489,7 +516,7 @@ oo::class create ::bigip::Adaptor {
     # Runs an operation on the device of the driver.
     method device {operation shape input} {
         set command [$driver command]
-        if {$command ne {}} {tailcall my call $operation $shape $input $command}
+        if {$command ne {}} {tailcall my call $operation $shape $input $command [$driver verify_tls]}
         tailcall my call $operation $shape [dict replace $input driver $driver]
     }
     unexport device

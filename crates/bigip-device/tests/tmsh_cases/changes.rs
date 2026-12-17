@@ -116,16 +116,72 @@ fn a_transaction_is_one_input() {
             "create cli transaction\npublish ltm policy /Tenant/Drafts/route\nmodify ltm virtual /Tenant/vs policies replace-all-with { /Tenant/route }\nsubmit cli transaction\n"
         )
     );
+    // Only the publish of an LTM policy is proved in a transaction.
     let swap = Command::new(Verb::Move, "ltm pool".parse().unwrap()).named("/Tenant/a");
-    let error = writer.transaction(&[swap], Mode::Validate).unwrap_err();
-    assert_eq!(reason(&error), "invalid transaction");
+    let other =
+        Command::new(Verb::Publish, "sys application template".parse().unwrap()).named("/Tenant/t");
+    let others = ["security firewall policy", "apm policy access-policy"].map(|component| {
+        Command::new(Verb::Publish, component.parse().unwrap()).named("/Tenant/p")
+    });
+    for command in [swap, other].into_iter().chain(others) {
+        let error = writer.transaction(&[command], Mode::Validate).unwrap_err();
+        assert_eq!(reason(&error), "invalid transaction");
+    }
+    // The device refuses a create and a publish of one draft in one transaction.
+    let draft =
+        || Command::new(Verb::Create, "ltm policy".parse().unwrap()).named("/Tenant/Drafts/route");
+    let publish =
+        || Command::new(Verb::Publish, "ltm policy".parse().unwrap()).named("/Tenant/Drafts/route");
+    for commands in [[draft(), publish()], [publish(), draft()]] {
+        let error = writer.transaction(&commands, Mode::Apply).unwrap_err();
+        assert_eq!(reason(&error), "invalid transaction");
+        assert!(
+            format!("{error:?}").contains("cannot create and publish one LTM policy"),
+            "{error:?}"
+        );
+    }
+    assert_eq!(recorder.0.take(), []);
+    // In two transactions, the draft exists before the publish.
+    writer.transaction(&[draft()], Mode::Apply).unwrap();
+    writer.transaction(&[publish()], Mode::Apply).unwrap();
+    assert_eq!(recorder.0.take().len(), 2);
+}
+
+/// Refuses each change, as the device refuses a unit.
+struct Refuses;
+
+impl ChangeTransport for Refuses {
+    fn apply(&self, change: &Change) -> Result<String, ChangeError> {
+        Err(change.refused("01070734:3: Configuration error: the policy is not valid"))
+    }
+}
+
+#[test]
+fn a_refused_unit_has_no_effect_on_each_path() {
+    let publish =
+        Command::new(Verb::Publish, "ltm policy".parse().unwrap()).named("/Tenant/Drafts/route");
+    let error = Writer::new(Refuses)
+        .transaction(std::slice::from_ref(&publish), Mode::Apply)
+        .unwrap_err();
+    assert_eq!(error.delivery(), Delivery::Answered);
+    assert!(error.to_string().contains("01070734:3"), "{error}");
+
+    let refused = rest_output("01070734:3: Configuration error\n\n__tcl_lsp_tmsh_status=failed\n")
+        .sending(shell("{ printf %s 'Y3JlYXRlIGNsaSB0cmFuc2FjdGlvbgpwdWJsaXNoIGx0bSBwb2xpY3kgL1RlbmFudC9EcmFmdHMvcm91dGUKc3VibWl0IGNsaSB0cmFuc2FjdGlvbgo=' | base64 -d | ({ e=$(tmsh -q 2>&1 >&3 | grep -v '^\\\\[api-status-warning] '); } 3>&1; printf %s \\\"$e\\\" >&2; [ -z \\\"$e\\\" ]); }"));
+    let script = Script::new([refused]);
+    let error = Writer::new(Api::new(&script))
+        .transaction(&[publish], Mode::Apply)
+        .unwrap_err();
+    assert_eq!(error.delivery(), Delivery::Answered);
+    assert!(error.to_string().contains("01070734:3"), "{error}");
+    assert_eq!(script.0.borrow().len(), 0, "the unit is sent one time");
 }
 
 #[test]
 fn a_merge_checks_the_size_and_deletes_its_file() {
     let recorder = Recorder::default();
     let writer = Writer::new(&recorder);
-    let rule = "ltm rule /Tenant/r {\nwhen RULE_INIT { }\n}\n";
+    let rule = "ltm pool /Tenant/web {\n    description \"a b\"\n}\n";
     writer.merge(rule, Mode::Validate).unwrap();
     writer.merge(&"a".repeat(200_000), Mode::Apply).unwrap();
     let sent = recorder.0.take();
@@ -174,10 +230,29 @@ fn a_merge_with_a_secret_is_only_in_the_input() {
             .all(|(.., tmsh_input, _)| tmsh_input.is_some())
     );
 
+    // Code, and text that the parser cannot read, can hold a secret that no
+    // field name shows.
+    let opaque = [
+        "ltm rule /Tenant/r {\nwhen HTTP_REQUEST { HTTP::header insert X-Key hunter2 }\n}\n",
+        "ltm pool /Tenant/web {\n    members {\n",
+    ];
+    for text in opaque {
+        writer.merge(text, Mode::Apply).unwrap();
+    }
+    assert!(
+        recorder
+            .0
+            .take()
+            .iter()
+            .all(|(.., tmsh_input, _)| tmsh_input.is_none())
+    );
+
     let script = Script::new([]);
     let rest = Writer::new(Api::new(&script));
-    let error = rest.merge(stanzas[0], Mode::Apply).unwrap_err();
-    assert_eq!(error.delivery(), Delivery::NotSent);
+    for text in [stanzas[0], opaque[0]] {
+        let error = rest.merge(text, Mode::Apply).unwrap_err();
+        assert_eq!(error.delivery(), Delivery::NotSent);
+    }
 
     let error = Writer::new(Echo)
         .merge(stanzas[1], Mode::Apply)
@@ -422,7 +497,8 @@ fn an_error_does_not_repeat_a_secret() {
         let command = user().argument("password").argument(secret);
         let error = Writer::new(Echo).run(&command).unwrap_err().to_string();
         assert!(
-            error.contains("password (secret)") && !error.contains(secret),
+            error.contains("is not shown, because the command has a secret")
+                && !error.contains(secret),
             "{error}"
         );
     }

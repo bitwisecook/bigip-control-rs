@@ -171,11 +171,14 @@ function loadNative() {
  * fails, the result is not known. Its error is `cause` of the `BindingError` or the `SecretError`, and its text is not
  * in their message.
  *
+ * Give `verifiesTls: true` if your function verifies the certificate of the appliance. The library sends a secret only
+ * through a driver that does, because another host could read it.
+ *
  * An `Estate` and `Adaptor.applyDeclared` need a driver of the library.
  * @example
  * const driver = new CustomRestDriver(({ method, target, headers, body }) => fetch(new URL(target, origin), {
  *   method, body, headers: { ...headers, authorization }, redirect: "manual", signal: AbortSignal.timeout(30_000),
- * }), { secrets: new EnvSecretResolver() });
+ * }), { secrets: new EnvSecretResolver(), verifiesTls: true });
  * const adaptor = createClient().adaptor({ authority: "east", driver });
  * const members = await adaptor.pool("/Common/web").members;
  */
@@ -183,18 +186,27 @@ export class CustomRestDriver {
   #native = loadNative();
   #secrets;
   #send;
+  #verifiesTls;
 
   /**
    * @param {RestSender} send Function that sends one request.
    * @param {object} [options] Settings.
    * @param {SecretSource|null} [options.secrets] Resolver for `Adaptor.writeSecret`.
+   * @param {boolean} [options.verifiesTls] True if `send` verifies the certificate of the appliance.
    * @throws {Error} If the package has no native module for this platform.
    */
-  constructor(send, { secrets = null } = {}) {
+  constructor(send, { secrets = null, verifiesTls = false } = {}) {
     if (typeof send !== "function") throw new TypeError("expected a function that sends a request");
     this.#send = send;
     this.#secrets = secrets;
+    this.#verifiesTls = verifiesTls === true;
   }
+
+  /**
+   * True if the function verifies the certificate of the appliance. Only then does the library send a secret through it.
+   * @type {boolean}
+   */
+  get verifiesTls() { return this.#verifiesTls; }
 
   /**
    * Resolver that gets the value of a token. `console.log` does not show it.
@@ -211,7 +223,7 @@ export class CustomRestDriver {
         cause = error;
         end();
       });
-    }));
+    }), this.#verifiesTls);
     return openEnvelope(reply, cause);
   }
 }

@@ -165,9 +165,16 @@ mod tests {
     struct Device {
         changes: Arc<Mutex<Vec<Vec<u8>>>>,
         offline: bool,
+        /// The driver does not say that it verifies the appliance.
+        unverified: bool,
     }
 
     impl Transport for Device {
+        /// The device is in this process.
+        fn protects_secrets(&self) -> bool {
+            !self.unverified
+        }
+
         fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
             if self.offline {
                 return Err(Error::Other("the driver failed".into()));
@@ -221,6 +228,19 @@ mod tests {
         assert_eq!(written, json!({"state": "encrypted"}));
         let changes = device.changes.lock().unwrap();
         assert_eq!(*changes, [br#"{"password":"hunter2"}"#]);
+    }
+
+    /// A secret goes only through a driver that says that it verifies the
+    /// appliance.
+    #[test]
+    fn a_driver_that_does_not_verify_gets_no_secret() {
+        let device = Device {
+            unverified: true,
+            ..Device::default()
+        };
+        let error = invoke_value_over("secret_write", write(), device.clone()).unwrap_err();
+        assert!(!error.to_string().contains("hunter2"), "{error}");
+        assert!(device.changes.lock().unwrap().is_empty());
     }
 
     #[test]

@@ -193,6 +193,17 @@ same(refused(BigIP::BindingError) { write(unsafe, field: "description") }.code, 
 driver = BigIP::RestDriver.new(host: "test.invalid", username: "writer", password: "fixture", secrets: arguments)
 raise "the driver shows its resolver" if [driver, unsafe, chain, shop].any? { |object| /Resolver.*Resolver|sentinel|Proc/.match?(object.inspect) }
 
+# Marshal and YAML cannot write a holder of a credential.
+holders = [
+  driver, driver.tmsh, unsafe, client.archive("backup.ucs", format: :ucs, passphrase: VALUE),
+  BigIP::SshDriver.new(host: "test.invalid", username: "writer", password: VALUE, known_hosts: "hosts")
+]
+holders.each do |holder|
+  refused(TypeError) { Marshal.dump(holder) }
+  refused(TypeError) { YAML.dump(holder) }
+  raise "#{holder.class} shows a credential" if holder.inspect.include?(VALUE)
+end
+
 # A rehearsal asks the map of each agent.
 document = JSON.parse(File.read(ARGV.fetch(0)))
 virtual = document["manifest"]["objects"].find { |object| object["id"]["kind"] == "virtual" }

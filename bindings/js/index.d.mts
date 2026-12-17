@@ -286,7 +286,7 @@ export type RestSender = (request: RestRequest) => Response | RestAnswer | Promi
  * ```ts
  * const driver = new CustomRestDriver(({ method, target, headers, body }) => fetch(new URL(target, origin), {
  *   method, body, headers: { ...headers, authorization }, redirect: "manual", signal: AbortSignal.timeout(30_000),
- * }), { secrets: new EnvSecretResolver() });
+ * }), { secrets: new EnvSecretResolver(), verifiesTls: true });
  * const adaptor = createClient().adaptor({ authority: "east", driver });
  * const members = await adaptor.pool("/Common/web").members;
  * ```
@@ -295,12 +295,16 @@ export class CustomRestDriver {
   #private;
   /**
    * @param send Function that sends one request.
-   * @param options `secrets` is the resolver for `Adaptor.writeSecret`.
+   * @param options `secrets` is the resolver for `Adaptor.writeSecret`. Give `verifiesTls: true` if `send` verifies the
+   * certificate of the appliance. The library sends a secret only through a driver that does, because another host could
+   * read it.
    * @throws `Error` if the package has no native module for this platform.
    */
-  constructor(send: RestSender, options?: { secrets?: SecretSource | null });
+  constructor(send: RestSender, options?: { secrets?: SecretSource | null; verifiesTls?: boolean });
   /** Resolver that gets the value of a token. `console.log` does not show it. */
   readonly secrets: SecretSource | null;
+  /** True if the function verifies the certificate of the appliance. Only then does the library send a secret through it. */
+  readonly verifiesTls: boolean;
 }
 
 /**

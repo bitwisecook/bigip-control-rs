@@ -5,6 +5,8 @@ require_relative "managed"
 module BigIP
   # Connection options for tmsh commands on SSH.
   class SshDriver
+    include HoldsCredentials
+
     # known_hosts is the path of an OpenSSH known-hosts file. The driver records the key
     # of a new host. It refuses a host if the key is different from the recorded key. The
     # secrets are the resolver for ReadAdaptor#write_secret, as in RestDriver.

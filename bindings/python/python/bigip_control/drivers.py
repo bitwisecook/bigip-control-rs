@@ -10,7 +10,7 @@ A driver that can write also has ``secrets``, the resolver that gets the value o
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import InitVar, dataclass, field
 from os import PathLike
 from typing import TYPE_CHECKING, TypeAlias, Union
 
@@ -22,8 +22,26 @@ if TYPE_CHECKING:
 Path: TypeAlias = Union[str, "PathLike[str]"]
 
 
+class _HoldsACredential:
+    """A driver with a password or a passphrase.
+
+    The credential is not a field, so equality, ``hash``, ``repr`` and
+    :func:`dataclasses.asdict` do not use it. A driver cannot be pickled, and a copy is the
+    same object. :func:`dataclasses.replace` needs the credential again.
+    """
+
+    def __reduce__(self) -> tuple[object, ...]:
+        raise TypeError(f"{type(self).__name__} holds a credential, so it cannot be pickled")
+
+    def __copy__(self) -> _HoldsACredential:
+        return self
+
+    def __deepcopy__(self, memo: dict[int, object]) -> _HoldsACredential:
+        return self
+
+
 @dataclass(frozen=True)
-class IControlRest:
+class IControlRest(_HoldsACredential):
     """Options for iControl REST. The adaptor reads the appliance identity when it connects.
 
     ``timeout`` is in seconds and must be positive.
@@ -31,15 +49,18 @@ class IControlRest:
 
     host: str
     username: str
-    password: str = field(repr=False)
+    password: InitVar[str]
     port: int = 443
     verify_tls: bool = True
     timeout: float = 30.0
     secrets: SecretSource | None = field(default=None, repr=False, compare=False)
 
+    def __post_init__(self, password: str) -> None:
+        object.__setattr__(self, "_password", password)
+
 
 @dataclass(frozen=True)
-class SSH:
+class SSH(_HoldsACredential):
     """Options for SSH.
 
     ``known_hosts`` is the file of host keys. The driver records the key of a new
@@ -48,10 +69,13 @@ class SSH:
 
     host: str
     username: str
-    password: str = field(repr=False)
+    password: InitVar[str]
     known_hosts: Path
     port: int = 22
     secrets: SecretSource | None = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self, password: str) -> None:
+        object.__setattr__(self, "_password", password)
 
 
 @dataclass(frozen=True)
@@ -69,11 +93,29 @@ class SCF:
 
 
 @dataclass(frozen=True)
-class UCS:
+class UCS(_HoldsACredential):
     """Read the supported configuration from a UCS archive."""
 
     path: Path
-    passphrase: str | None = field(default=None, repr=False)
+    passphrase: InitVar[str | None] = None
+
+    def __post_init__(self, passphrase: str | None) -> None:
+        object.__setattr__(self, "_passphrase", passphrase)
+
+
+def _password(driver: IControlRest | SSH) -> str:
+    return driver._password  # type: ignore[attr-defined, no-any-return]
+
+
+def _passphrase(driver: UCS) -> str | None:
+    return driver._passphrase  # type: ignore[attr-defined, no-any-return]
+
+
+# The credentials are properties, not fields. A class attribute with the name of an InitVar
+# would be its default, so each property is set after the class is made.
+IControlRest.password = property(_password, doc="The password of the account.")  # type: ignore[assignment, attr-defined]
+SSH.password = property(_password, doc="The password of the account.")  # type: ignore[assignment, attr-defined]
+UCS.passphrase = property(_passphrase, doc="The passphrase of an encrypted archive, or None.")  # type: ignore[assignment, attr-defined]
 
 
 @dataclass(frozen=True)
@@ -122,6 +164,10 @@ class RestDriver(ABC):
     #: Gets the value of a token. The library calls it, and then gives ``send`` a request
     #: that contains the value.
     secrets: SecretSource | None = None
+
+    #: True if ``send`` verifies the certificate of the appliance. The library sends a request
+    #: with a secret only through a driver that does, because another host could read it.
+    verifies_tls: bool = False
 
     @abstractmethod
     def send(self, request: Request) -> Response:

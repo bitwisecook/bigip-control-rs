@@ -104,6 +104,7 @@ fn an_error_has_no_value_and_no_text_of_the_resolver() {
         let error = agent.check("checkout", &token).unwrap_err();
         assert_eq!(error.reason(), reason);
         assert!(!Report::new(&error).to_string().contains(VALUE));
+        assert!(!format!("{error:?}").contains(VALUE), "{error:?}");
         if let SecretError::Failed { cause, .. } = error {
             assert!(
                 cause.to_string().contains(VALUE),

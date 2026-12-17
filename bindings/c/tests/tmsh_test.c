@@ -156,9 +156,9 @@ static void check_changes(const bigip_writer *writer, device *lab) {
     bigip_tmsh_delivery delivery = 9;
     assert(bigip_tmsh_transaction(writer, &modify, 1, BIGIP_TMSH_VALIDATE, 0, &delivery, &error));
     assert(!error && delivery == 0 && strstr(lab->command, "base64 -d"));
-    static const char RULE[] = "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n";
-    const bigip_bytes rule = {(const uint8_t *)RULE, strlen(RULE)};
-    assert(bigip_tmsh_merge(writer, rule, BIGIP_TMSH_APPLY, 0, &delivery, &error));
+    static const char STANZA[] = "ltm data-group internal /Common/a {\n    type string\n}\n";
+    const bigip_bytes stanza = {(const uint8_t *)STANZA, strlen(STANZA)};
+    assert(bigip_tmsh_merge(writer, stanza, BIGIP_TMSH_APPLY, 0, &delivery, &error));
     assert(!error && delivery == 0 && strstr(lab->command, "load sys config merge file"));
 }
 

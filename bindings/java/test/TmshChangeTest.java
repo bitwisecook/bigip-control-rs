@@ -75,9 +75,9 @@ public class TmshChangeTest {
         writer.run(members);
         writer.transaction(List.of(members), Mode.VALIDATE);
         writer.transaction(List.of(members), Mode.APPLY);
-        var rule = "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n";
-        writer.merge(rule, Mode.APPLY);
-        writer.merge(rule, Mode.VALIDATE);
+        var stanza = "ltm data-group internal /Common/a {\n    type string\n}\n";
+        writer.merge(stanza, Mode.APPLY);
+        writer.merge(stanza, Mode.VALIDATE);
         assert !writer.edit("ltm pool", "/Common/web", Mode.APPLY, text -> text);
         assert writer.edit("ltm pool", "/Common/web", Mode.APPLY, text -> text + "# edited\n");
     }

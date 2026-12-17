@@ -432,6 +432,13 @@ if {![catch {$restClient rest_inspect POST /mgmt/tm/ltm/virtual} message options
     error "REST inspection accepted a mutation"
 }
 
+# The public settings have no password or passphrase.
+foreach driver [list $rest [::bigip::UCS new fixture {passphrase sentinel}]] {
+    set public [$driver configuration]
+    if {[dict exists $public password] || [dict exists $public passphrase]} {
+        error "the settings show a credential: $public"
+    }
+}
 set tmsh [::bigip::TMSH new {host test.invalid} rest]
 if {[dict get [$tmsh configuration] kind] ne "rest" ||
     ![dict get [$tmsh configuration] tmsh]} {
@@ -732,8 +739,12 @@ proc device::send {name request} {
     set kind {"kind":"tm:ltm:monitor:http:httpstate","name":"probe","fullPath":"/Common/probe"}
     return [dict create status 200 body "{$kind$secret}"]
 }
-set source [::bigip::RestDriver new {device::send {two words}} -secrets password]
+# The device is in this process.
+set source [::bigip::RestDriver new {device::send {two words}} -secrets password -verify_tls 1]
 set adaptor [::bigip::Adaptor new $source]
+# A driver that does not say that it verifies the appliance gets no secret.
+set unverified [::bigip::Adaptor new [::bigip::RestDriver new {device::send {two words}} -secrets password]]
+refused {BIGIP SECRET not_written} {$unverified write_secret "ltm monitor http" /Common/probe password $probe}
 proc version {} {return [$::adaptor rest_inspect GET /mgmt/tm/sys/version]}
 proc secret {{object /Common/probe}} {
     return [$::adaptor write_secret "ltm monitor http" $object password $::probe]

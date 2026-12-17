@@ -111,16 +111,18 @@ send_request(void *context, const bigip_rest_message *request, bigip_rest_answer
 
 /*
  * Runs one request of the binding protocol. The sender gets the method, the target, the headers
- * and the body, and returns the status, the pairs of the headers and the body. Returns the reply,
- * and the exception of the sender or nil. This overwrites the request.
+ * and the body, and returns the status, the pairs of the headers and the body. A secret goes only
+ * through a sender that verifies the appliance. Returns the reply, and the exception of the
+ * sender or nil. This overwrites the request.
  */
 static VALUE
-invoke(VALUE module, VALUE request, VALUE sender)
+invoke(VALUE module, VALUE request, VALUE sender, VALUE verifies)
 {
     (void) module;
     const char *source = StringValueCStr(request);
     volatile exchange self = {sender, Qnil, NULL, NULL, Qnil, 0};
     const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, (void *) &self, NULL, NULL);
+    bigip_rest_driver_set_verifies_tls(driver, RTEST(verifies));
     char *reply = bigip_rest_driver_invoke(driver, source);
     bigip_rest_driver_free(driver);
     overwrite(request);
@@ -138,6 +140,6 @@ void
 Init_bigip_native(void)
 {
     VALUE module = rb_define_module_under(rb_define_module("BigIP"), "Native");
-    rb_define_module_function(module, "invoke", invoke, 2);
+    rb_define_module_function(module, "invoke", invoke, 3);
     rb_funcall(rb_path2class("BigIP"), rb_intern("private_constant"), 1, ID2SYM(rb_intern("Native")));
 }

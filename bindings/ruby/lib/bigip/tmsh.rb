@@ -175,6 +175,8 @@ module BigIP
   # The mode :validate finds the errors and changes nothing. The mode :apply makes all the
   # changes or none.
   class TmshWriter
+    include HoldsCredentials
+
     def initialize(client, adaptor, configuration, secrets, limit) # :nodoc:
       @client = client
       @adaptor = adaptor

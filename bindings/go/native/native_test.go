@@ -81,6 +81,7 @@ func adaptor(device *device, resolver bigip.SecretResolver) bigip.Adaptor {
 	driver := bigip.RESTOver("bigip.example", device)
 	driver.Port = 8443
 	driver.Secrets = resolver
+	driver.TransportVerifiesTLS = true // the device is in this process
 	return bigip.Client{Executable: "must-not-start"}.Adaptor("site", driver)
 }
 

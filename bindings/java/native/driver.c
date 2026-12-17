@@ -85,7 +85,16 @@ static const bigip_rest_driver *make_driver(JNIEnv *env, jclass type, jobject ob
     if (native == NULL) {
         release_driver(driver);
         jni_fail(env, type, error);
+        return NULL;
     }
+    jclass kind = (*env)->GetObjectClass(env, object);
+    jmethodID verifies = kind == NULL ? NULL : (*env)->GetMethodID(env, kind, "verifiesTls", "()Z");
+    jboolean verified = verifies == NULL ? JNI_FALSE : (*env)->CallBooleanMethod(env, object, verifies);
+    if ((*env)->ExceptionCheck(env)) {
+        bigip_rest_driver_free(native); // this releases the driver
+        return NULL;
+    }
+    bigip_rest_driver_set_verifies_tls(native, verified == JNI_TRUE);
     return native;
 }
 

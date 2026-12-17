@@ -19,7 +19,7 @@ proc ::bigip::_settings_error {options message} {
 # dictionary stay as they are.
 proc ::bigip::_settings {driver} {
     if {[info object isa typeof $driver ::bigip::Driver]} {
-        return [$driver configuration]
+        return [[info object namespace $driver]::my Settings]
     }
     return $driver
 }

@@ -335,6 +335,12 @@ public:
      * std::rethrow_if_nested() to get the exception from the error of the session or the writer.
      */
     virtual RestAnswer send(const RestMessage &request) = 0;
+    /**
+     * True if send() verifies the certificate of the appliance. The library sends a request with a
+     * secret only through a driver that does, because another host could read it. The library reads
+     * this when it makes the driver.
+     */
+    virtual bool verifies_tls() const { return false; }
 };
 
 namespace detail {
@@ -372,6 +378,7 @@ inline RestDriverHandle make_driver(const std::shared_ptr<RestDriver> &driver) {
     RestDriverHandle handle(bigip_rest_driver_new(call_driver, context.get(), free_driver, nullptr), bigip_rest_driver_free);
     if (!handle) throw std::runtime_error("Cannot make the REST driver");
     static_cast<void>(context.release()); // the library frees it
+    bigip_rest_driver_set_verifies_tls(handle.get(), driver->verifies_tls());
     return handle;
 }
 

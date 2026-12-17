@@ -13,7 +13,7 @@ function fetchDriver({ origin, username, password, secrets }) {
     headers: { ...headers, authorization, "user-agent": "shop-release/1" },
     redirect: "manual",
     signal: AbortSignal.timeout(30_000),
-  }), { secrets });
+  }), { secrets, verifiesTls: true }); // fetch verifies the certificate, except for a test on this computer
 }
 
 const [pool, monitor, secret] = process.argv.slice(2);

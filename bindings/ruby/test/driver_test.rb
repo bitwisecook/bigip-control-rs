@@ -65,12 +65,14 @@ CLIENT = BigIP::Client.new
 PROBE = BigIP::SecretToken.new("checkout-probe")
 GIVES = ->(_) { SECRET }
 
-def open(sender, secrets: nil)
-  CLIENT.adaptor(driver: BigIP::CustomRestDriver.new(sender, secrets: secrets), authority: "site")
+# The device is in this process.
+def open(sender, secrets: nil, verifies_tls: true)
+  CLIENT.adaptor(driver: BigIP::CustomRestDriver.new(sender, secrets: secrets, verifies_tls: verifies_tls),
+                 authority: "site")
 end
 
-def write(sender, secrets: GIVES, object: "/Common/probe", field: "password")
-  open(sender, secrets: secrets).write_secret("ltm monitor http", object, field, PROBE)
+def write(sender, secrets: GIVES, object: "/Common/probe", field: "password", verifies_tls: true)
+  open(sender, secrets: secrets, verifies_tls: verifies_tls).write_secret("ltm monitor http", object, field, PROBE)
 end
 
 device = Device.new
@@ -150,6 +152,8 @@ same(fails(BigIP::SecretError) { write(refuses) }.reason, :refused)
 same(fails(BigIP::SecretError) { write(device, secrets: nil) }.reason, :no_resolver)
 same(fails(BigIP::SecretError) { write(device, secrets: ->(_) {}) }.reason, :not_found)
 same(fails(BigIP::SecretError) { write(device, object: "/Common/absent") }.reason, :not_written)
+# A driver that does not say that it verifies the appliance gets no secret.
+same(fails(BigIP::SecretError) { write(device, verifies_tls: false) }.reason, :not_written)
 same(fails(BigIP::BindingError) { write(device, field: "description") }.code, "invalid_request")
 same(device.changes.size, 1)
 same(write(Device.new, secrets: ->(_) { "a\0#{SECRET}" }), :encrypted)

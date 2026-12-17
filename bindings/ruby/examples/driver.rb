@@ -38,8 +38,10 @@ http = NetHttpDriver.new(
   username: ENV.fetch("BIGIP_USERNAME"), password: ENV.fetch("BIGIP_PASSWORD"),
   verify_tls: !(host == "127.0.0.1" && ENV["BIGIP_REST_TEST_INSECURE"] == "1")
 )
-# The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
-driver = BigIP::CustomRestDriver.new(http, secrets: BigIP::EnvSecretResolver.new(prefix: "SHOP_"))
+# The secret checkout-probe is in SHOP_CHECKOUT_PROBE. NetHttpDriver verifies the certificate,
+# except for a test fixture on this host.
+driver = BigIP::CustomRestDriver.new(http, secrets: BigIP::EnvSecretResolver.new(prefix: "SHOP_"),
+                                           verifies_tls: true)
 adaptor = BigIP::Client.new.adaptor(driver: driver, authority: "site")
 begin
   puts "#{pool} has #{adaptor.pool(pool).members.size} members"

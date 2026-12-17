@@ -7,7 +7,10 @@ use std::{
     ffi::{CStr, CString, NulError, c_char, c_void},
     fmt,
     panic::{AssertUnwindSafe, catch_unwind},
-    sync::Arc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use bigip_control::{
@@ -109,6 +112,9 @@ struct Callback {
     send: SendFunction,
     context: *mut c_void,
     release: Option<ReleaseFunction>,
+    /// The caller says that the function verifies the certificate of the
+    /// appliance.
+    verifies_tls: AtomicBool,
 }
 
 // SAFETY: the header tells the caller that each thread that uses the driver can
@@ -147,6 +153,10 @@ impl fmt::Display for NoAnswer {
 impl std::error::Error for NoAnswer {}
 
 impl Transport for Driver {
+    fn protects_secrets(&self) -> bool {
+        self.0.verifies_tls.load(Ordering::Relaxed)
+    }
+
     fn send(&self, request: Request<Vec<u8>>) -> std::result::Result<Response<Vec<u8>>, Error> {
         let text = |text: &str| {
             CString::new(text).map_err(|error: NulError| Error::Request(Box::new(error)))
@@ -199,8 +209,19 @@ pub unsafe extern "C" fn bigip_rest_driver_new(
             send: send.ok_or("missing function of a REST driver")?,
             context,
             release,
+            verifies_tls: AtomicBool::new(false),
         })))
     })
+}
+
+/// Records whether the function of a driver verifies the certificate of the
+/// appliance. Only then does the library send a secret through it. Null is
+/// safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_rest_driver_set_verifies_tls(driver: Option<&Driver>, verifies: bool) {
+    if let Some(driver) = driver {
+        driver.0.verifies_tls.store(verifies, Ordering::Relaxed);
+    }
 }
 
 /// Releases a driver. Null is safe.

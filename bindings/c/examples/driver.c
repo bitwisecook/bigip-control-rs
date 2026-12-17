@@ -120,6 +120,8 @@ int main(int argc, char **argv) {
         return fail("pool", error);
     }
     // The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
+    // curl_driver verifies the certificate. Only a test fixture on this host turns it off.
+    bigip_rest_driver_set_verifies_tls(driver, true);
     const bigip_secret_resolver *secrets = bigip_secret_resolver_env("SHOP_", &error);
     const bigip_writer *writer = secrets ? bigip_writer_open_driver(driver, secrets, &error) : NULL;
     bigip_secret_resolver_free(secrets);

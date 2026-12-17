@@ -60,9 +60,9 @@ const members = { verb: "modify", component: "ltm pool", name: "/Common/web",
 await writer.run(members);
 await writer.transaction([members], "validate");
 await writer.transaction([members], "apply");
-const rule = "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n";
-await writer.merge(rule, "apply");
-await writer.merge(rule, "validate");
+const stanza = "ltm data-group internal /Common/a {\n    type string\n}\n";
+await writer.merge(stanza, "apply");
+await writer.merge(stanza, "validate");
 assert.equal(await writer.edit("ltm pool", "/Common/web", "apply", text => text), false);
 assert.equal(await writer.edit("ltm pool", "/Common/web", "apply", async text => `${text}# edited\n`), true);
 

@@ -16,6 +16,8 @@ module BigIP
   # Gives handles for the objects of one device or archive. Each property access is a
   # new read.
   class ReadAdaptor
+    include HoldsCredentials
+
     attr_reader :authority
 
     def initialize(client, configuration, authority:, secrets: nil)

@@ -23,7 +23,8 @@ import (
 //
 //	import _ "github.com/bitwisecook/bigip-control-rs/bindings/go/native"
 //
-// The transport adds the credentials, and validates the certificate:
+// The transport adds the credentials, and validates the certificate. Set
+// TransportVerifiesTLS to send a secret through it:
 //
 //	type account struct {
 //		username, password string
@@ -37,6 +38,7 @@ import (
 //	}
 //
 //	driver := bigip.RESTOver("bigip.example", account{username, password, http.DefaultTransport})
+//	driver.TransportVerifiesTLS = true
 //
 // A request has the context of the call. Its body can contain the value of a
 // secret, so do not log it. The library overwrites the body when the transport
@@ -59,13 +61,16 @@ type transportError struct{ failure, cause error }
 func (err *transportError) Error() string   { return err.failure.Error() }
 func (err *transportError) Unwrap() []error { return []error{err.failure, err.cause} }
 
-// MarshalJSON refuses a driver with a transport, because the bridge is another
-// process.
+// MarshalJSON returns the public form of the driver, without the password and
+// the passphrase, so a log or a stored document never holds them. Only the
+// request to the library holds them. It refuses a driver with a Transport,
+// because the bridge is another process.
 func (driver ReadDriver) MarshalJSON() ([]byte, error) {
 	type fields ReadDriver
 	if driver.Transport != nil {
 		return nil, errors.New("this operation needs a driver without a Transport")
 	}
+	driver.Password, driver.Passphrase = "", nil
 	return json.Marshal(fields(driver))
 }
 
@@ -87,7 +92,7 @@ func (client Client) invokeOn(ctx context.Context, driver ReadDriver, operation 
 	}
 	// The request can contain the value of a secret.
 	defer clear(request)
-	reply, cause, err := library.Invoke(ctx, request, driver.baseURL(), driver.Transport)
+	reply, cause, err := library.Invoke(ctx, request, driver.baseURL(), driver.Transport, driver.TransportVerifiesTLS)
 	if err != nil {
 		return fmt.Errorf("run BIG-IP library: %w", err)
 	}

@@ -88,7 +88,7 @@ int main() {
     assert(device->got("show sys connection save-to-file connections"));
     writer.transaction({modify}, TmshMode::validate);
     assert(device->got("base64 -d"));
-    writer.merge("ltm rule /Common/a {\n}\n", TmshMode::apply);
+    writer.merge("ltm data-group internal /Common/a {\n}\n", TmshMode::apply);
     assert(device->got("load sys config merge file"));
 
     device->answer = POOL;

@@ -46,6 +46,8 @@ func run(ctx context.Context, pool, monitor, secret string) error {
 		next:     &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: insecure}},
 	})
 	driver.Port = uint16(port)
+	// The transport verifies the certificate. Only a test fixture on this host turns it off.
+	driver.TransportVerifiesTLS = true
 	// The secret checkout-probe is in SHOP_CHECKOUT_PROBE.
 	driver.Secrets = bigip.EnvSecretResolver{Prefix: "SHOP_"}
 	adaptor := bigip.Client{}.Adaptor("site", driver)

@@ -25,4 +25,14 @@ public interface RestDriver {
      * @throws Exception if there is no response
      */
     RestResponse send(RestRequest request) throws Exception;
+
+    /**
+     * Tells whether {@link #send} verifies the certificate of the appliance. The library sends a
+     * request with a secret only through a driver that does, because another host could read it. The
+     * library reads this when it opens the session or the writer.
+     * @return true if the driver verifies the certificate, or the appliance is in this process
+     */
+    default boolean verifiesTls() {
+        return false;
+    }
 }

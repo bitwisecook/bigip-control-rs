@@ -15,6 +15,9 @@ public:
         : origin_(std::move(origin)), username_(std::move(username)), password_(std::move(password)),
           verify_tls_(verify_tls) {}
 
+    // send() verifies the certificate. Only a test fixture on this host turns it off.
+    bool verifies_tls() const override { return true; }
+
     bigip::RestAnswer send(const bigip::RestMessage &request) override {
         const std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> handle(curl_easy_init(), curl_easy_cleanup);
         CURL *curl = handle.get();

@@ -7,8 +7,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os/exec"
+	"reflect"
+	"slices"
+	"strconv"
+	"strings"
 )
 
 // Client runs the bigip-control-bridge program. Each call starts one process.
@@ -63,12 +68,124 @@ func (client Client) Invoke(ctx context.Context, operation string, input any, re
 	return decodeReply(data, result)
 }
 
+// encodeRequest writes the request to the library. The public form of a
+// ReadDriver has no password or passphrase, so this function puts them back in
+// the request only.
 func encodeRequest(operation string, input any) ([]byte, error) {
-	return json.Marshal(struct {
+	encoded, err := json.Marshal(struct {
 		Version   int    `json:"version"`
 		Operation string `json:"operation"`
 		Input     any    `json:"input"`
 	}{1, operation, input})
+	if err != nil {
+		return nil, err
+	}
+	var credentials []credential
+	findCredentials(reflect.ValueOf(input), []string{"input"}, &credentials)
+	if len(credentials) == 0 {
+		return encoded, nil
+	}
+	defer clear(encoded)
+	decoder := json.NewDecoder(bytes.NewReader(encoded))
+	decoder.UseNumber()
+	var request any
+	if err := decoder.Decode(&request); err != nil {
+		return nil, err
+	}
+	for _, credential := range credentials {
+		if err := credential.put(request); err != nil {
+			return nil, err
+		}
+	}
+	return json.Marshal(request)
+}
+
+// credential is the password and the passphrase of one ReadDriver in a request,
+// and the path to its JSON object.
+type credential struct {
+	path       []string
+	password   string
+	passphrase *string
+}
+
+var readDriverType = reflect.TypeFor[ReadDriver]()
+
+// findCredentials finds each ReadDriver in value, by the JSON names of the
+// fields that hold it.
+func findCredentials(value reflect.Value, path []string, found *[]credential) {
+	switch value.Kind() {
+	case reflect.Interface, reflect.Pointer:
+		if !value.IsNil() {
+			findCredentials(value.Elem(), path, found)
+		}
+	case reflect.Struct:
+		if value.Type() == readDriverType {
+			driver := value.Interface().(ReadDriver)
+			if driver.Password != "" || driver.Passphrase != nil {
+				*found = append(*found, credential{path, driver.Password, driver.Passphrase})
+			}
+			return
+		}
+		for index := range value.NumField() {
+			field := value.Type().Field(index)
+			if !field.IsExported() {
+				continue
+			}
+			name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+			switch {
+			case name == "-":
+				continue
+			case name == "" && field.Anonymous:
+				findCredentials(value.Field(index), path, found)
+				continue
+			case name == "":
+				name = field.Name
+			}
+			findCredentials(value.Field(index), append(slices.Clip(path), name), found)
+		}
+	case reflect.Map:
+		if value.Type().Key().Kind() != reflect.String {
+			return
+		}
+		entries := value.MapRange()
+		for entries.Next() {
+			findCredentials(entries.Value(), append(slices.Clip(path), entries.Key().String()), found)
+		}
+	case reflect.Slice, reflect.Array:
+		for index := range value.Len() {
+			findCredentials(value.Index(index), append(slices.Clip(path), strconv.Itoa(index)), found)
+		}
+	}
+}
+
+// put writes the credential into the decoded request.
+func (credential credential) put(request any) error {
+	node := request
+	for _, name := range credential.path {
+		switch parent := node.(type) {
+		case map[string]any:
+			node = parent[name]
+		case []any:
+			index, err := strconv.Atoi(name)
+			if err != nil || index < 0 || index >= len(parent) {
+				return errors.New("the request has no place for the password of a driver")
+			}
+			node = parent[index]
+		default:
+			return errors.New("the request has no place for the password of a driver")
+		}
+	}
+	fields, ok := node.(map[string]any)
+	if !ok {
+		return errors.New("the request has no place for the password of a driver")
+	}
+	if credential.password != "" {
+		fields["password"] = credential.password
+	}
+	if credential.passphrase != nil {
+		fields["passphrase"] = *credential.passphrase
+	}
+	return nil
 }
 
 func decodeReply(data []byte, result any) error {

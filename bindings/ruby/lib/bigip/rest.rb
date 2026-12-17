@@ -36,6 +36,8 @@ module BigIP
   # A Proc or a Method that gets the lookup is also a resolver. The driver calls the resolver
   # one time for each token in a change. The call can block, so give it a timeout.
   class RestDriver
+    include HoldsCredentials
+
     # The timeout is in seconds.
     def initialize(host:, username:, password:, port: 443, verify_tls: true, timeout: 30, secrets: nil)
       @configuration = {
@@ -69,6 +71,8 @@ module BigIP
 
   # Reads managed objects through tmsh commands on HTTPS. RestDriver#tmsh returns it.
   class TmshRestDriver
+    include HoldsCredentials
+
     def initialize(connection)
       @configuration = connection.merge(tmsh: true).freeze
     end
@@ -126,6 +130,8 @@ module BigIP
 
   # A catalogue route with its parameters.
   class RestRoute
+    include HoldsCredentials
+
     attr_reader :template, :parameters
 
     def initialize(client, configuration, template, parameters)

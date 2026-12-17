@@ -54,9 +54,9 @@ set members {verb modify component {ltm pool} name /Common/web arguments
 $device tmsh_run $members 90
 $device tmsh_transaction [list $members] validate
 $device tmsh_transaction [list $members] apply
-set rule "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n"
-$device tmsh_merge $rule apply
-$device tmsh_merge $rule validate
+set stanza "ltm data-group internal /Common/a {\n    type string\n}\n"
+$device tmsh_merge $stanza apply
+$device tmsh_merge $stanza validate
 same [$device tmsh_edit {ltm pool} /Common/web apply {append_text {}}] 0
 same [$device tmsh_edit {ltm pool} /Common/web apply [list append_text "# edited\n"]] 1
 

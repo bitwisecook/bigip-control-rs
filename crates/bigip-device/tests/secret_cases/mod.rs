@@ -200,9 +200,8 @@ fn a_secret_needs_a_verified_connection() {
         ("bigip.example:443", true, true),
         ("bigip.example:443", false, false),
         ("192.0.2.1:443", false, false),
-        ("127.0.0.1:8443", false, true),
-        ("[::1]:8443", false, true),
-        ("localhost:8443", false, true),
+        // This host, without the variable of a test fixture.
+        ("127.0.0.1:8443", false, false),
     ] {
         let client = Client::new(authority, basic(), &options(verify_tls)).unwrap();
         assert_eq!(client.protects_secrets(), protects, "{authority}");

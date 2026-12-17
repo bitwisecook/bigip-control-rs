@@ -210,7 +210,8 @@ fn dispatch(
 }
 
 /// Returns a reply for each call, also for an error. The caller releases it with
-/// `bigip_tcl_free`. With `send`, the operation uses a driver in Tcl.
+/// `bigip_tcl_free`. With `send`, the operation uses a driver in Tcl, which gets a
+/// secret only if it `verifies` the certificate of the appliance.
 ///
 /// # Safety
 /// Each non-null buffer must be aligned, and readable for its length. This thread
@@ -223,6 +224,7 @@ unsafe extern "C" fn bigip_tcl_call(
     raw: bool,
     send: Option<SendFunction>,
     context: *mut c_void,
+    verifies: bool,
 ) -> *mut Reply {
     let result = catch_unwind(|| {
         if length > MAX_REQUEST_BYTES
@@ -241,7 +243,7 @@ unsafe extern "C" fn bigip_tcl_call(
         // SAFETY: the caller passes `size` readable bytes.
         let bytes = unsafe { borrowed(input.bytes, input.size) }?;
         // SAFETY: the operation drops the driver before this function returns.
-        let driver = send.map(|send| unsafe { Command::new(send, context) });
+        let driver = send.map(|send| unsafe { Command::new(send, context, verifies) });
         dispatch(operation, tokens, bytes, raw, driver)
     })
     .unwrap_or_else(|_| {
@@ -305,6 +307,7 @@ mod tests {
                 false,
                 None,
                 ptr::null_mut(),
+                false,
             )
         };
         // SAFETY: the call gives each reply to its caller.

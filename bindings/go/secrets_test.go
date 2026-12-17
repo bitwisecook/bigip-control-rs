@@ -224,8 +224,37 @@ func TestSecretDriverIsNotShown(t *testing.T) {
 			t.Errorf("%s: %s", format, text)
 		}
 	}
-	if data, err := json.Marshal(driver); err != nil || strings.Contains(string(data), "sentinel-prefix") {
+	if data, err := json.Marshal(driver); err != nil || strings.Contains(string(data), "sentinel") {
 		t.Errorf("%s: %v", data, err)
+	}
+	// JSON of a value that holds a driver, as a log or a store writes it.
+	passphrase := secretSentinel
+	archive := ReadDriver{Kind: "archive", Path: "x.ucs", Passphrase: &passphrase}
+	pointer := &driver
+	for _, holder := range []any{
+		ObserveInput{Driver: driver},
+		ConnectedEstateInput{Drivers: map[string]ReadDriver{"east": driver, "store": archive}},
+		declaredInput{Driver: pointer},
+		[]ReadDriver{archive},
+	} {
+		if data, err := json.Marshal(holder); err != nil || strings.Contains(string(data), "sentinel") {
+			t.Errorf("%T: %s: %v", holder, data, err)
+		}
+	}
+	// Only the request to the library holds them.
+	request, err := encodeRequest("check", ConnectedEstateInput{
+		Drivers: map[string]ReadDriver{"east": driver, "store": archive},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded struct {
+		Input ConnectedEstateInput `json:"input"`
+	}
+	if err := json.Unmarshal(request, &decoded); err != nil ||
+		decoded.Input.Drivers["east"].Password != secretSentinel ||
+		*decoded.Input.Drivers["store"].Passphrase != secretSentinel {
+		t.Errorf("the request lost a credential: %v", err)
 	}
 	// Objects stay comparable with each resolver.
 	driver.Secrets = answers("", nil)
@@ -314,6 +343,8 @@ func TestSecretWrite(t *testing.T) {
 	if bridge == "" {
 		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to write a secret")
 	}
+	// The fixture on this host has a certificate that nobody signed.
+	t.Setenv("BIGIP_REST_TEST_INSECURE", "1")
 	text := secretSentinel + ` "\ é <&>`
 	probe := SecretToken{Secret: "checkout-probe"}
 	write := func(device *secretDevice, secrets SecretResolver, path, field string) (SecretState, error) {

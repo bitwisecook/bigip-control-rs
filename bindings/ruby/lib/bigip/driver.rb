@@ -31,7 +31,7 @@ module BigIP
 
   # A driver that you write, with your own HTTP client:
   #
-  #   driver = BigIP::CustomRestDriver.new(secrets: BigIP::EnvSecretResolver.new) do |request|
+  #   driver = BigIP::CustomRestDriver.new(secrets: BigIP::EnvSecretResolver.new, verifies_tls: true) do |request|
   #     answer = http.send_request(request.method, request.target, request.body, request.headers)
   #     [answer.code, answer.to_hash, answer.body]
   #   end
@@ -41,6 +41,9 @@ module BigIP
   # credentials, sends the request one time, and returns an Array with the status, the headers
   # and the body, for each status. The headers are a Hash or an Array of pairs, and a value can
   # be an Array.
+  #
+  # Give +verifies_tls: true+ if the driver verifies the certificate of the appliance. The library
+  # sends a secret only through a driver that does, because another host could read it.
   #
   # If the driver raises an exception, the library reports that the result is not known. The
   # exception is the +cause+ of the BindingError or the SecretError, and its text is not in
@@ -52,23 +55,24 @@ module BigIP
     # The driver is an object with the method +call+, or the block. The secrets are the resolver
     # for ReadAdaptor#write_secret, as in RestDriver. Raises LoadError if the gem has no native
     # module for this Ruby.
-    def initialize(sender = nil, secrets: nil, &block)
+    def initialize(sender = nil, secrets: nil, verifies_tls: false, &block)
       raise ArgumentError, "give an object with the method call, or a block" if sender.nil? == block.nil?
 
       DriverClient.load_native
       @sender = sender || block
       @secrets = secrets
+      @verifies_tls = verifies_tls ? true : false
     end
 
     # See Client#adaptor.
     def adaptor(client, authority:)
-      ReadAdaptor.new(DriverClient.new(client, @sender), DriverClient::CONFIGURATION,
+      ReadAdaptor.new(DriverClient.new(client, @sender, @verifies_tls), DriverClient::CONFIGURATION,
                       authority: authority, secrets: @secrets)
     end
 
     # See RestClient#[].
     def route(client, template, parameters)
-      RestRoute.new(DriverClient.new(client, @sender), DriverClient::CONFIGURATION, template, parameters)
+      RestRoute.new(DriverClient.new(client, @sender, @verifies_tls), DriverClient::CONFIGURATION, template, parameters)
     end
 
     # Omits the sender and the resolver.
@@ -89,16 +93,17 @@ module BigIP
                        "#{RUBY_VERSION} on #{RUBY_PLATFORM}. See docs/build-bindings.md (#{error.message})"
     end
 
-    def initialize(client, sender)
+    def initialize(client, sender, verifies_tls)
       super(client)
       @sender = sender
+      @verifies_tls = verifies_tls
     end
 
     def invoke(operation, input)
       return super unless input.is_a?(Hash) && input.key?(:driver)
 
       fields = input.reject { |name, _| name == :driver }
-      reply, cause = Native.invoke(Envelope.request(operation, fields), method(:exchange))
+      reply, cause = Native.invoke(Envelope.request(operation, fields), method(:exchange), @verifies_tls)
       begin
         Envelope.result(reply)
       rescue BindingError, SecretError, DeclaredApplyError => error

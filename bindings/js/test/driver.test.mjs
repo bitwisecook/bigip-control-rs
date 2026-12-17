@@ -44,12 +44,13 @@ class Device {
     }
   };
 
-  adaptor(secrets) {
-    return createClient().adaptor({ authority: "site", driver: new CustomRestDriver(this.send, { secrets }) });
+  // The device is in this process.
+  adaptor(secrets, verifiesTls = true) {
+    return createClient().adaptor({ authority: "site", driver: new CustomRestDriver(this.send, { secrets, verifiesTls }) });
   }
 
-  write(secrets, object = "/Common/probe", field = "password") {
-    return this.adaptor(secrets).writeSecret("ltm monitor http", object, field, probe);
+  write(secrets, object = "/Common/probe", field = "password", verifiesTls = true) {
+    return this.adaptor(secrets, verifiesTls).writeSecret("ltm monitor http", object, field, probe);
   }
 }
 
@@ -151,6 +152,10 @@ test("a write gives the secret only to the driver", async () => {
   assert.equal((await fails(refuses.write(secrets), SecretError)).reason, "refused");
   assert.equal((await fails(device.write(), SecretError)).reason, "no_resolver");
   assert.equal((await fails(device.write(() => null), SecretError)).reason, "not_found");
+  const unverified = new Device();
+  const refused = await fails(unverified.write(secrets, "/Common/probe", "password", false), SecretError);
+  assert.equal(refused.reason, "not_written");
+  assert.equal(unverified.changes.length, 0);
   const absent = await fails(device.write(secrets, "/Common/absent"), SecretError);
   assert.deepEqual([absent.reason, absent.cause], ["not_written", undefined]);
   assert.equal((await fails(device.write(secrets, "/Common/probe", "description"), BindingError)).code, "invalid_request");

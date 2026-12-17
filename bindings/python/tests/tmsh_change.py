@@ -62,9 +62,9 @@ def check_changes(writer: Writer) -> None:
     writer.run(members)
     writer.transaction([members], Mode.VALIDATE)
     writer.transaction([members], Mode.APPLY)
-    rule = "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n"
-    writer.merge(rule, Mode.APPLY)
-    writer.merge(rule, Mode.VALIDATE)
+    stanza = "ltm data-group internal /Common/a {\n    type string\n}\n"
+    writer.merge(stanza, Mode.APPLY)
+    writer.merge(stanza, Mode.VALIDATE)
     assert not writer.edit("ltm pool", "/Common/web", Mode.APPLY, str)
     assert writer.edit("ltm pool", "/Common/web", Mode.APPLY, lambda text: text + "# edited\n")
 

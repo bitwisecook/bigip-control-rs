@@ -37,6 +37,10 @@ public class BigipDriver {
             return RestResponse.of(response.statusCode(), response.headers().map(), response.body());
         }
 
+        /** The client verifies the certificate. Only a test fixture on this host turns it off. */
+        @Override
+        public boolean verifiesTls() { return true; }
+
         /** Does not show the credentials. */
         @Override
         public String toString() { return "JdkRestDriver[" + origin + ']'; }

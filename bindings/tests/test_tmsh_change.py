@@ -18,7 +18,7 @@ from test_rest_fixture import AUTHORIZATION, Handler, serve_https
 STATUS = "__tcl_lsp_tmsh_status="
 POOL = "[api-status-warning] ltm/pool is deprecated\n" \
        "ltm pool web {\n    load-balancing-mode round-robin\n    members none\n}\n"
-RULE = "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n"
+STANZA = "ltm data-group internal /Common/a {\n    type string\n}\n"
 VERBS = ("cp", "create", "delete", "generate", "install", "load", "modify", "mv", "publish", "reset-stats", "restart",
          "revoke", "run", "save", "send-mail", "start", "stop", "uninstall")
 MEMBERS = "modify ltm pool /Common/web members add { 192.0.2.1:80 { description \"two words\" } }"
@@ -40,8 +40,8 @@ CASES = (
     MEMBERS,
     f"create cli transaction\n{MEMBERS}\nsubmit cli transaction validate-only",
     f"create cli transaction\n{MEMBERS}\nsubmit cli transaction",
-    f"merge {RULE}",
-    f"merge verify {RULE}",
+    f"merge {STANZA}",
+    f"merge verify {STANZA}",
     "list ltm pool /Common/web",
     "list ltm pool /Common/web",
     f"merge {EDITED}",

@@ -39,7 +39,7 @@ typedef struct {
 typedef struct Reply Reply;
 typedef struct Answer Answer;
 typedef void SendFunction(void *, View, Answer *);
-extern Reply *bigip_tcl_call(const char *, size_t, View, bool, SendFunction *, void *);
+extern Reply *bigip_tcl_call(const char *, size_t, View, bool, SendFunction *, void *, bool);
 extern void bigip_tcl_answer(Answer *, View, bool);
 extern Response bigip_tcl_response(const Reply *);
 extern void bigip_tcl_free(Reply *);
@@ -259,8 +259,12 @@ static int
 call(ClientData data, Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
 {
     bool raw = data != NULL;
-    if (raw ? objc != 2 : objc != 3 && objc != 4) {
-        Tcl_WrongNumArgs(interp, 1, objv, raw ? "request" : "operation values ?driver?");
+    if (raw ? objc != 2 : objc < 3 || objc > 5) {
+        Tcl_WrongNumArgs(interp, 1, objv, raw ? "request" : "operation values ?driver? ?verifies?");
+        return TCL_ERROR;
+    }
+    int verifies = 0;
+    if (objc == 5 && Tcl_GetBooleanFromObj(interp, objv[4], &verifies) != TCL_OK) {
         return TCL_ERROR;
     }
     Tcl_Encoding encoding = Tcl_GetEncoding(interp, "utf-8");
@@ -281,10 +285,10 @@ call(ClientData data, Tcl_Interp *interp, Tcl_Size objc, Tcl_Obj *const objv[])
     if (status == TCL_OK) {
         Tcl_UtfToExternalDString(encoding, name, length, &operation);
         View input = {tokens, count, Tcl_DStringValue(&storage), (size_t) Tcl_DStringLength(&storage)};
-        Driver driver = {interp, encoding, objc == 4 ? objv[3] : NULL};
+        Driver driver = {interp, encoding, objc >= 4 ? objv[3] : NULL};
         Reply *reply = bigip_tcl_call(Tcl_DStringValue(&operation),
             (size_t) Tcl_DStringLength(&operation), input, raw,
-            driver.command == NULL ? NULL : send_request, &driver);
+            driver.command == NULL ? NULL : send_request, &driver, verifies != 0);
         Response response = bigip_tcl_response(reply);
         size_t cursor = 0;
         Tcl_Obj *value = read_value(interp, encoding, response.view, &cursor, 0);

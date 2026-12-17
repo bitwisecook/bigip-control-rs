@@ -137,9 +137,9 @@ func checkTmshChanges(t *testing.T, ctx context.Context, writer TmshWriter) {
 	}
 	must(writer.Transaction(ctx, TmshValidate, members))
 	must(writer.Transaction(ctx, TmshApply, members))
-	rule := "ltm rule /Common/a {\nwhen HTTP_REQUEST { }\n}\n"
-	must(writer.Merge(ctx, TmshApply, rule))
-	must(writer.Merge(ctx, TmshValidate, rule))
+	stanza := "ltm data-group internal /Common/a {\n    type string\n}\n"
+	must(writer.Merge(ctx, TmshApply, stanza))
+	must(writer.Merge(ctx, TmshValidate, stanza))
 	for _, addition := range []string{"", "# edited\n"} {
 		changed, err := writer.Edit(ctx, TmshApply, "ltm pool", "/Common/web",
 			func(text string) (string, error) { return text + addition, nil })

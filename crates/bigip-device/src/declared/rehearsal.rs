@@ -251,6 +251,11 @@ fn refusal(status: StatusCode) -> Result<Response<Vec<u8>>, transport::Error> {
 }
 
 impl Transport for &Rehearsal {
+    /// A rehearsal sends nothing out of this process.
+    fn protects_secrets(&self) -> bool {
+        true
+    }
+
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error> {
         let path = request.uri().path();
         if *request.method() == Method::GET {

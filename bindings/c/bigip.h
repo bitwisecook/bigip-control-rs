@@ -1427,6 +1427,15 @@ const bigip_rest_driver *bigip_rest_driver_new(bigip_rest_driver_function send, 
 void bigip_rest_driver_free(const bigip_rest_driver *driver);
 
 /**
+ * Records whether your function verifies the certificate of the appliance. The library sends a
+ * request with a secret only through a driver that does, because another host could read it. A new
+ * driver does not. NULL is safe.
+ * @param driver Driver.
+ * @param verifies True if your function verifies the certificate, or the appliance is in this process.
+ */
+void bigip_rest_driver_set_verifies_tls(const bigip_rest_driver *driver, bool verifies);
+
+/**
  * Runs one request of the binding protocol over your driver, in this process. It is for a binding in
  * another language, which already has its own types for the reply.
  * @param driver Driver.

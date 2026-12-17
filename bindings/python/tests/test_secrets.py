@@ -188,6 +188,8 @@ class Device(RestDriver):
 
     PATH = "/mgmt/tm/ltm/monitor/http/~Common~probe"
 
+    verifies_tls = True  # the device is in this process
+
     def __init__(self, secrets=lambda lookup: VALUE, shown="$M$ab$sealed"):
         self.secrets = secrets
         self.shown = shown
@@ -245,6 +247,12 @@ class WriteTest(unittest.TestCase):
                 self.write(device, **options)
             self.assertIs(raised.exception.reason, reason)
             self.assertNotIn(VALUE, str(raised.exception))
+        unverified = Device()
+        unverified.verifies_tls = False
+        with self.assertRaises(SecretError) as raised:
+            self.write(unverified)
+        self.assertIs(raised.exception.reason, SecretReason.NOT_WRITTEN)
+        self.assertEqual(unverified.changes, [])
         with self.assertRaises(DriverError):
             self.write(Device(), field="description")
         with self.assertRaises(TypeError):
@@ -276,6 +284,29 @@ class WriteTest(unittest.TestCase):
         driver = IControlRest("bigip", "deploy", "password", secrets=EnvSecretResolver())
         self.assertNotIn("secrets", repr(driver))
         self.assertEqual(driver, IControlRest("bigip", "deploy", "password"))
+
+    def test_a_credential_is_not_a_field(self):
+        import copy
+        import dataclasses
+        import pickle
+
+        from bigip_control.drivers import SSH, TMSH, UCS
+
+        drivers = [
+            IControlRest("bigip", "deploy", VALUE),
+            TMSH(SSH("bigip", "deploy", VALUE, "known_hosts")),
+            UCS("backup.ucs", VALUE),
+        ]
+        for driver in drivers:
+            self.assertNotIn(VALUE, repr(driver))
+            self.assertNotIn(VALUE, repr(dataclasses.asdict(driver)))
+            self.assertEqual(copy.deepcopy(driver), driver)
+            with self.assertRaises(TypeError):
+                pickle.dumps(driver)
+        self.assertEqual(drivers[0].password, VALUE)
+        self.assertEqual(drivers[2].passphrase, VALUE)
+        self.assertEqual(drivers[0], IControlRest("bigip", "deploy", "other"))
+        self.assertEqual(hash(drivers[0]), hash(IControlRest("bigip", "deploy", "other")))
 
 
 class ThreadTest(unittest.TestCase):

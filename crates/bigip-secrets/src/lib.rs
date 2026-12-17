@@ -132,8 +132,9 @@ where
     }
 }
 
-/// A resolver cannot supply a secret. No message contains a value.
-#[derive(Debug, thiserror::Error)]
+/// A resolver cannot supply a secret. No message contains a value, and `Debug`
+/// does not show the cause of `Failed`.
+#[derive(thiserror::Error)]
 #[non_exhaustive]
 pub enum SecretError {
     /// The map of the agent does not permit the lookup.
@@ -166,6 +167,27 @@ pub enum SecretError {
     /// text as no password, and `$M$` as a value that it encrypted.
     #[error("the value for {0} is empty, is not text or starts with $M$")]
     Value(SecretToken),
+}
+
+impl fmt::Debug for SecretError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Refused(refusal) => f.debug_tuple("Refused").field(refusal).finish(),
+            Self::NoResolver { kind, token } => f
+                .debug_struct("NoResolver")
+                .field("kind", kind)
+                .field("token", token)
+                .finish(),
+            Self::NotFound(token) => f.debug_tuple("NotFound").field(token).finish(),
+            // The cause can repeat a part of the answer from the store.
+            Self::Failed { token, .. } => f
+                .debug_struct("Failed")
+                .field("token", token)
+                .field("cause", &format_args!("hidden"))
+                .finish(),
+            Self::Value(token) => f.debug_tuple("Value").field(token).finish(),
+        }
+    }
 }
 
 impl SecretError {

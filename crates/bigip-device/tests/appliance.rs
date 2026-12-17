@@ -97,6 +97,11 @@ fn identity(member: &str) -> DeviceIdentity {
 }
 
 impl Transport for &Script {
+    /// A script stays in this process.
+    fn protects_secrets(&self) -> bool {
+        true
+    }
+
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error> {
         let step = self
             .0

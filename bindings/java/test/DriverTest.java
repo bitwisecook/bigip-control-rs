@@ -37,8 +37,14 @@ public class DriverTest {
         Map<String, List<String>> headers = HEADERS;
         OptionalInt status = OptionalInt.empty();
         String shown = "$M$ab$sealed";
+        boolean verifies = true; // the device is in this process
         final List<String> changes = new ArrayList<>();
         byte[] lastBody;
+
+        @Override
+        public boolean verifiesTls() {
+            return verifies;
+        }
 
         @Override
         public RestResponse send(RestRequest request) throws Exception {
@@ -141,6 +147,12 @@ public class DriverTest {
         var device = new Device();
         assert write(device, "/Common/probe", "password", secrets) == SecretState.ENCRYPTED;
         assert device.changes.equals(List.of("{\"password\":\"" + SECRET + "\"}"));
+
+        // A driver that does not say that it verifies the appliance gets no secret.
+        var unverified = new Device();
+        unverified.verifies = false;
+        refuses(Reason.NOT_WRITTEN, unverified, secrets);
+        assert unverified.changes.isEmpty();
 
         var sent = new ArrayList<byte[]>();
         var lost = new IOException(SECRET);

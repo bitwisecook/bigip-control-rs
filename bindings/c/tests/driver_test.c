@@ -131,6 +131,10 @@ static void check_requests(void) {
     device lab = {0};
     const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &lab, release_device, NULL);
     check_reply(driver, READ, "\"status\":200");
+    // A driver that does not say that it verifies the appliance gets no secret.
+    check_reply(driver, WRITE, "does not verify the certificate of the appliance");
+    assert(!lab.changed);
+    bigip_rest_driver_set_verifies_tls(driver, true);
     check_reply(driver, WRITE, "{\"result\":{\"state\":\"encrypted\"}");
     check_reply(driver, "{\"version\":1,\"operation\":\"declared_apply\",\"input\":{}}", "invalid_request");
     check_reply(driver, "sentinel-hunter2", "invalid_request");
@@ -160,6 +164,9 @@ static void check_writer(void) {
     const bigip_writer *writer = bigip_writer_open_driver(driver, secrets, &error);
     const bigip_writer *bare = bigip_writer_open_driver(driver, NULL, &error);
     assert(writer && bare && !error);
+    write_fails(writer, "checkout-probe", BIGIP_SECRET_NOT_WRITTEN);
+    assert(!lab.changed);
+    bigip_rest_driver_set_verifies_tls(driver, true);
     bigip_rest_driver_free(driver);
     bigip_secret_resolver_free(secrets);
 

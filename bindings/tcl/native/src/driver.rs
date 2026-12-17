@@ -27,6 +27,7 @@ pub(crate) struct Command {
     send: SendFunction,
     context: *mut c_void,
     thread: thread::ThreadId,
+    verifies: bool,
 }
 
 // SAFETY: `send` uses the context only in the thread that made this value.
@@ -38,16 +39,21 @@ impl Command {
     /// # Safety
     /// This thread must be able to call the function with the context for the life
     /// of this value.
-    pub(crate) unsafe fn new(send: SendFunction, context: *mut c_void) -> Self {
+    pub(crate) unsafe fn new(send: SendFunction, context: *mut c_void, verifies: bool) -> Self {
         Self {
             send,
             context,
             thread: thread::current().id(),
+            verifies,
         }
     }
 }
 
 impl Transport for Command {
+    fn protects_secrets(&self) -> bool {
+        self.verifies
+    }
+
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
         if thread::current().id() != self.thread {
             return Err(Error::Other("a Tcl driver works only in its thread".into()));
