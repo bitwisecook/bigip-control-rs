@@ -203,13 +203,16 @@ fn observe(
         let name = field.name.as_ref();
         let state = match &field.form {
             Form::Parts(kind) => {
+                let mut names = BTreeSet::new();
+                let mut unique = true;
                 for part in &input.parts {
                     let part_name = part.name.as_deref().unwrap_or_default();
+                    unique &= names.insert(part_name);
                     let part_key = key.clone().part(kind.clone(), part_name);
                     let part = observe(authority, &part_key, part, schema, provenance);
-                    observation.parts.insert(part_name.into(), part);
+                    observation.parts.entry(part_name.into()).or_insert(part);
                 }
-                continue;
+                collection(input.collections.get(name).copied(), &names, unique)
             }
             Form::Links(_) if input.lists.contains_key(name) => {
                 let names = input.lists[name]
@@ -242,7 +245,34 @@ fn observe(
         let code = FieldState::explicit(Value::Text(code.clone()));
         observation.fields.insert(CODE.into(), code);
     }
+    // A field that the catalogue does not describe stays as the source wrote
+    // it, under its native name.
+    for (name, texts) in &input.lists {
+        if known.get(name).is_none() && !observation.fields.contains_key(name) {
+            let text = texts
+                .iter()
+                .map(AsRef::as_ref)
+                .collect::<Vec<&str>>()
+                .join("\n");
+            observation
+                .fields
+                .insert(name.clone(), FieldState::Opaque(text.into()));
+        }
+    }
     observation
+}
+
+/// The state of a collection of parts. An empty collection is a known empty
+/// list, and one that the source left out is unset. A collection that the
+/// source stated twice, or with one name twice, is opaque: no one can tell
+/// which statement BIG-IP keeps.
+fn collection(stated: Option<usize>, names: &BTreeSet<&str>, unique: bool) -> FieldState {
+    let list = || Value::List(names.iter().map(|&name| Value::Text(name.into())).collect());
+    match stated {
+        None | Some(0) => FieldState::Unset,
+        Some(1) if unique => FieldState::explicit(list()),
+        _ => FieldState::Opaque(list().to_string().into()),
+    }
 }
 
 /// The state of a field from the text that a source wrote. Text that does not
@@ -362,15 +392,29 @@ pub fn view(
     coverage: Coverage,
 ) -> Result<View, Problem> {
     // Two keys of one object, such as a pool and one of its members, read it
-    // two times. A load removes the duplicates by key.
+    // two times. A load removes the duplicates by key. A part that a source
+    // states twice keeps its first statement, and the observation of its
+    // collection is opaque.
     let mut seen = BTreeSet::new();
     let inputs = inputs
         .into_iter()
         .filter(|input| seen.insert((input.kind.clone(), input.name.clone())))
+        .map(without_repeated_parts)
         .collect();
     let view = View::build(authority, schema(), coverage, inputs)
         .map_err(|error| Problem::new(Class::Invalid, "bigip.view.build", error.to_string()))?;
     Ok(view.observed(observations))
+}
+
+fn without_repeated_parts(mut input: Input) -> Input {
+    let mut seen = BTreeSet::new();
+    let parts = std::mem::take(&mut input.parts);
+    input.parts = parts
+        .into_iter()
+        .filter(|part| seen.insert((part.kind.clone(), part.name.clone())))
+        .map(without_repeated_parts)
+        .collect();
+    input
 }
 
 /// Makes the view of canonical observations, such as those of a source of the
@@ -397,7 +441,17 @@ fn input_of(observation: &Observation) -> Option<Input> {
     let key = &observation.key;
     let name = key.name.as_deref().unwrap_or_default();
     let mut input = Input::new(key.kind.as_str(), name);
+    let known = schema().get(&key.kind);
     for (field, state) in &observation.fields {
+        let form = known
+            .and_then(|known| known.get(field))
+            .map(|field| &field.form);
+        if let Some(Form::Parts(_)) = form {
+            if state.value().is_some() {
+                input.collections.insert(field.clone(), 1);
+            }
+            continue;
+        }
         match state.value() {
             Some(Value::Text(code)) if &**field == CODE => input.code = Some(code.clone()),
             Some(Value::List(items)) => {

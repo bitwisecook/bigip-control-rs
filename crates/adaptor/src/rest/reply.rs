@@ -61,8 +61,10 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
             .get(&**key)
             .and_then(Value::as_str)
             .unwrap_or_default();
+        // Only iRules have an analyser. The view searches other code.
         let module = kind.as_str().split(' ').next().unwrap_or("ltm");
-        input.code_names = Some(bigip_conf_tree::objects::code_names(module, code));
+        input.code_names = matches!(module, "ltm" | "gtm")
+            .then(|| bigip_conf_tree::objects::code_names(module, code));
         input.code = Some(code.into());
     }
     for field in &known.fields {
@@ -72,9 +74,15 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
         }
         read_field(&mut input, field, fields, schema)?;
     }
+    // A field that the catalogue does not describe keeps its text under its
+    // native name, and the view searches it for names.
     for (key, value) in fields {
         if !ENVELOPE.contains(&key.as_str()) && !used.contains(key) {
-            keep_text(value, &mut input.unread);
+            let mut texts = vec![];
+            keep_text(value, &mut texts);
+            if !texts.is_empty() {
+                input.lists.insert(key.as_str().into(), texts);
+            }
         }
     }
     Ok(input)
@@ -92,6 +100,9 @@ fn read_field(
     match &field.form {
         Form::Parts(kind) => {
             let parts = fields.get(&format!("{}Reference", field.rest));
+            if parts.is_some() {
+                *input.collections.entry(name.into()).or_default() += 1;
+            }
             let parts = parts.and_then(|parts| parts.get("items"));
             for part in parts.and_then(Value::as_array).into_iter().flatten() {
                 input.parts.push(read_object(kind, part, schema)?);
@@ -126,6 +137,8 @@ fn read_field(
 fn keep_text(value: &Value, texts: &mut Vec<Box<str>>) {
     match value {
         Value::String(text) => texts.push(text.as_str().into()),
+        Value::Number(number) => texts.push(number.to_string().into()),
+        Value::Bool(flag) => texts.push(flag.to_string().into()),
         Value::Array(items) => items.iter().for_each(|item| keep_text(item, texts)),
         Value::Object(fields) => {
             for (key, value) in fields {
@@ -134,6 +147,6 @@ fn keep_text(value: &Value, texts: &mut Vec<Box<str>>) {
                 }
             }
         }
-        _ => {}
+        Value::Null => {}
     }
 }

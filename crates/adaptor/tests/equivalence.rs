@@ -186,3 +186,100 @@ fn an_object_that_is_not_there_is_absent_in_both() {
     }
     let _ = Class::NotFound;
 }
+
+fn pools(saved: &str, replies: Vec<(&str, Json)>) -> (View, View) {
+    let keys = ["/P/empty", "/P/omitted"].map(|name| ObjectRef::new("ltm/pool", name));
+    let bytes = Arc::new(Bytes::new("bigip.conf", saved.as_bytes().to_vec()));
+    let archive = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
+    let table = replies
+        .into_iter()
+        .map(|(path, reply)| (path.into(), reply));
+    let rest = Bound::Codec(Arc::new(RestCodec::new(Replies(table.collect()))));
+    let read = Read::keys(keys.to_vec());
+    (
+        load(&Call::new(), "east-a", &archive, &read).unwrap(),
+        load(&Call::new(), "east-a", &rest, &read).unwrap(),
+    )
+}
+
+fn pool_reply(name: &str, members: Option<Json>) -> Json {
+    let mut reply = json!({
+        "kind": "tm:ltm:pool:poolstate",
+        "name": name,
+        "partition": "P",
+        "fullPath": format!("/P/{name}"),
+        "generation": 4,
+    });
+    if let Some(members) = members {
+        reply["membersReference"] = members;
+    }
+    reply
+}
+
+#[test]
+fn an_omitted_and_an_empty_member_list_are_two_facts() {
+    // An expanded reply leaves out the items of an empty collection.
+    let empty = json!({"link": "https://localhost/mgmt/tm/ltm/pool/~P~empty/members", "isSubcollection": true});
+    let (archive, rest) = pools(
+        "ltm pool /P/empty {\n    members none\n}\nltm pool /P/omitted { }\n",
+        vec![
+            (
+                "/mgmt/tm/ltm/pool/~P~empty",
+                pool_reply("empty", Some(empty)),
+            ),
+            ("/mgmt/tm/ltm/pool/~P~omitted", pool_reply("omitted", None)),
+        ],
+    );
+    for view in [&archive, &rest] {
+        let empty = ObjectRef::new("ltm/pool", "/P/empty");
+        let omitted = ObjectRef::new("ltm/pool", "/P/omitted");
+        assert_eq!(
+            field(view, &empty, &["members"]).value(),
+            Some(&Value::List(vec![]))
+        );
+        assert_eq!(field(view, &omitted, &["members"]), &FieldState::Unset);
+    }
+}
+
+#[test]
+fn a_member_list_stated_twice_proves_nothing() {
+    let (archive, _) = pools(
+        "ltm pool /P/empty {\n    members { /P/a:80 { } }\n    members { }\n}\n\
+         ltm pool /P/omitted {\n    members { /P/a:80 { } /P/a:80 { } }\n}\n",
+        vec![],
+    );
+    for name in ["/P/empty", "/P/omitted"] {
+        let pool = ObjectRef::new("ltm/pool", name);
+        assert!(
+            matches!(field(&archive, &pool, &["members"]), FieldState::Opaque(_)),
+            "{name}"
+        );
+        assert_eq!(archive.observation(&pool).unwrap().parts.len(), 1);
+    }
+}
+
+#[test]
+fn an_unfamiliar_property_is_kept_under_its_native_name() {
+    let mut reply = pool_reply("empty", None);
+    reply["futureSetting"] = json!(7);
+    let (archive, rest) = pools(
+        "ltm pool /P/empty {\n    future-setting 7\n}\nltm pool /P/omitted { }\n",
+        vec![("/mgmt/tm/ltm/pool/~P~empty", reply)],
+    );
+    let pool = ObjectRef::new("ltm/pool", "/P/empty");
+    assert_eq!(
+        field(&archive, &pool, &["future-setting"]),
+        &FieldState::Opaque("7".into())
+    );
+    assert_eq!(
+        field(&rest, &pool, &["futureSetting"]),
+        &FieldState::Opaque("7".into())
+    );
+    // A kept field is not a fact, so the two views still agree.
+    assert!(
+        archive
+            .observation(&pool)
+            .unwrap()
+            .same_facts(rest.observation(&pool).unwrap())
+    );
+}

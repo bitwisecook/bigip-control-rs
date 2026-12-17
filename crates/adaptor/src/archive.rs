@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use bigip_call::{Call, Class, Problem};
-use bigip_driver_archive::{Format, PassphraseProvider};
+use bigip_driver_archive::{ConfigSet, Format, PassphraseProvider};
 use bigip_transport::ByteSource;
 
 use crate::{Batch, DeviceIdentity, Reach, ReadPlan, Source};
@@ -73,21 +73,59 @@ impl Source for ArchiveCodec {
                 .then_some(&give as &PassphraseProvider<'_>),
         };
         let opened = bigip_driver_archive::open(call, self.bytes.as_ref(), open)?;
-        // The text holds every object of the configuration, so a read of
-        // kinds gives all of them, and the links between them.
-        let mut plan = plan.clone();
-        if !plan.kinds.is_empty() {
-            plan.kinds = crate::schema()
-                .kinds()
-                .map(|known| known.kind.clone())
-                .collect();
-        }
-        let mut batch = crate::tmsh::read_text(&opened.set.text(), "/Common", &plan, "archive");
-        batch.reach = match opened.set.format {
-            _ if plan.kinds.is_empty() => Reach::Kinds,
-            Format::Ucs => Reach::Archive,
-            _ => Reach::Text,
-        };
-        Ok(batch)
+        Ok(read_set(&opened.set, plan))
     }
+}
+
+/// An archive that the caller has opened already.
+#[derive(Debug)]
+pub struct OpenedArchive(pub ConfigSet);
+
+impl Source for OpenedArchive {
+    fn identity(&self, _call: &Call) -> Result<DeviceIdentity, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.archive.identity",
+            "an archive has no live identity",
+        ))
+    }
+
+    fn read(&self, _call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
+        Ok(read_set(&self.0, plan))
+    }
+}
+
+fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
+    // The text holds every object of the configuration, so a read of kinds
+    // gives all of them, and the links between them.
+    let mut plan = plan.clone();
+    if !plan.kinds.is_empty() {
+        plan.kinds = crate::schema()
+            .kinds()
+            .map(|known| known.kind.clone())
+            .collect();
+    }
+    // A short name in the file of a partition is in that partition.
+    let folders: Vec<_> = set
+        .config()
+        .map(|file| format!("/{}", file.partition))
+        .collect();
+    let files: Vec<_> = set
+        .config()
+        .zip(&folders)
+        .filter_map(|(file, folder)| {
+            Some(crate::tmsh::TextFile {
+                text: file.text()?,
+                folder,
+                path: (set.format != Format::Scf).then_some(file.path.as_str()),
+            })
+        })
+        .collect();
+    let mut batch = crate::tmsh::read_files(&files, &plan, "archive");
+    batch.reach = match set.format {
+        _ if plan.kinds.is_empty() => Reach::Kinds,
+        Format::Ucs => Reach::Archive,
+        _ => Reach::Text,
+    };
+    batch
 }

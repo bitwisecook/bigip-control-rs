@@ -17,7 +17,44 @@ use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 /// configuration, and `/` for tmsh output after `cd /`.
 #[must_use]
 pub fn read_text(text: &str, folder: &str, plan: &ReadPlan, source: &str) -> Batch {
-    let read = read_objects(text, folder, crate::schema());
+    read_files(
+        &[TextFile {
+            text,
+            folder,
+            path: None,
+        }],
+        plan,
+        source,
+    )
+}
+
+/// One file of configuration text.
+#[derive(Clone, Copy, Debug)]
+pub struct TextFile<'a> {
+    pub text: &'a str,
+    /// The folder of a short name in this file, such as `/Tenant` for the
+    /// file of the partition `Tenant`.
+    pub folder: &'a str,
+    /// The path of the file, for the span of each object.
+    pub path: Option<&'a str>,
+}
+
+/// Reads the objects of the plan in several files of one configuration, in
+/// the order that BIG-IP loads them.
+#[must_use]
+pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batch {
+    let mut inputs = vec![];
+    let mut complete = true;
+    for file in files {
+        let read = read_objects(file.text, file.folder, crate::schema());
+        complete &= read.complete;
+        let read = match file.path {
+            Some(path) => read.in_file(path),
+            None => read,
+        };
+        inputs.extend(read.inputs);
+    }
+    let read = bigip_conf_tree::objects::ReadObjects { inputs, complete };
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],
