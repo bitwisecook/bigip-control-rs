@@ -302,10 +302,16 @@ impl Command {
     }
 
     /// Returns true for a command that a transaction delays until the end.
+    /// On 21.1.0.4 a `publish` of an LTM policy draft that exists before the
+    /// transaction commits with it, and does not run when the transaction
+    /// fails. Other verbs are not proved, so they stay out.
     fn fits_transaction(&self) -> bool {
         matches!(
             self.action,
-            Action::On(Verb::Create | Verb::Modify | Verb::Delete, _)
+            Action::On(
+                Verb::Create | Verb::Modify | Verb::Delete | Verb::Publish,
+                _
+            )
         ) && self.pattern.is_none()
     }
 }
@@ -788,8 +794,10 @@ impl<T: ChangeTransport> Writer<T> {
         query.run(&self.transport)
     }
 
-    /// Runs the commands in one transaction. Only `create`, `modify` and
-    /// `delete` can be in it, because tmsh runs other commands immediately.
+    /// Runs the commands in one transaction. Only `create`, `modify`,
+    /// `delete` and `publish` can be in it, because tmsh can run other
+    /// commands immediately. A draft that the same transaction creates cannot
+    /// be published in it.
     ///
     /// # Errors
     /// Returns an error if a command is not valid, or if the device did not
@@ -815,7 +823,7 @@ impl<T: ChangeTransport> Writer<T> {
                     return Err(ReadError::invalid(
                         "transaction",
                         format!(
-                            "it can have only create, modify and delete of one object: {command}"
+                            "it can have only create, modify, delete and publish of one object: {command}"
                         ),
                     ));
                 }

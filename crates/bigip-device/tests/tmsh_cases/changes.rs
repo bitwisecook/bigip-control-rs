@@ -100,6 +100,25 @@ fn a_transaction_is_one_input() {
     assert_eq!(sent[0].1, expected("submit cli transaction validate-only"));
     assert_eq!(sent[1].1, expected("submit cli transaction"));
     assert_eq!(sent[1].1, sent[1].2);
+
+    // The switch publishes a draft that exists, and points the virtual server at it.
+    let publish =
+        Command::new(Verb::Publish, "ltm policy".parse().unwrap()).named("/Tenant/Drafts/route");
+    let switch = Command::new(Verb::Modify, "ltm virtual".parse().unwrap())
+        .named("/Tenant/vs")
+        .argument("policies")
+        .argument("replace-all-with")
+        .argument(Argument::block(["/Tenant/route"]));
+    writer.transaction(&[publish, switch], Mode::Apply).unwrap();
+    assert_eq!(
+        recorder.0.take()[0].1.as_deref(),
+        Some(
+            "create cli transaction\npublish ltm policy /Tenant/Drafts/route\nmodify ltm virtual /Tenant/vs policies replace-all-with { /Tenant/route }\nsubmit cli transaction\n"
+        )
+    );
+    let swap = Command::new(Verb::Move, "ltm pool".parse().unwrap()).named("/Tenant/a");
+    let error = writer.transaction(&[swap], Mode::Validate).unwrap_err();
+    assert_eq!(reason(&error), "invalid transaction");
 }
 
 #[test]
