@@ -29,6 +29,16 @@ pub trait Transport {
     /// Returns an error if the request is not valid or the exchange fails.
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error>;
 
+    /// Returns false if a host between this one and the appliance could read a
+    /// request: the transport does not verify the certificate of the
+    /// appliance, and the appliance is not on this host. A request with a
+    /// secret is then not sent.
+    ///
+    /// A transport of the caller decides its own TLS, so the default is true.
+    fn protects_secrets(&self) -> bool {
+        true
+    }
+
     /// Sends a POST that only reads. A transport can accept this and refuse
     /// other writes.
     ///
@@ -166,6 +176,7 @@ pub struct Client {
     agent: ureq::Agent,
     session: Mutex<Session>,
     response_limit: u64,
+    protects_secrets: bool,
 }
 
 impl fmt::Debug for Client {
@@ -228,6 +239,8 @@ impl Client {
             .timeout_connect(Some(options.connect_timeout))
             .timeout_resolve(Some(options.connect_timeout))
             .build();
+        // A test fixture on this host has a certificate that nobody signed.
+        let protects_secrets = options.verify_tls || is_loopback(authority.host());
         Ok(Self {
             access: options.access,
             authority,
@@ -238,6 +251,7 @@ impl Client {
             ),
             session: Mutex::new(authentication),
             response_limit: options.response_limit,
+            protects_secrets,
         })
     }
 
@@ -424,7 +438,20 @@ fn poisoned_session() -> Error {
     Error::request("REST authentication state is unavailable")
 }
 
+/// Returns true for a name or address of this host.
+fn is_loopback(host: &str) -> bool {
+    let address = host.trim_start_matches('[').trim_end_matches(']');
+    address.eq_ignore_ascii_case("localhost")
+        || address
+            .parse::<std::net::IpAddr>()
+            .is_ok_and(|address| address.is_loopback())
+}
+
 impl Transport for Client {
+    fn protects_secrets(&self) -> bool {
+        self.protects_secrets
+    }
+
     fn page_path(&self, link: &str) -> Result<String, Error> {
         page_path(link, Some(&self.authority))
     }

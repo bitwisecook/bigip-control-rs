@@ -144,13 +144,13 @@ flowchart LR
 
 | Permitted | Not permitted |
 |---|---|
-| The body of an iControl REST request, with a verified TLS certificate | A connection with `verify_tls` off, except for a test |
+| The body of an iControl REST request, with a verified TLS certificate | A connection with `verify_tls` off to another host. A test fixture on this host can have a certificate that nobody signed. |
 | The standard input of `tmsh` through SSH | A command line, a URL, a header, `util/bash`, or tmsh through REST |
 | One request for each change that has a secret | A REST transaction |
 
-**Command lines.** The audit log of the device hides the value of a secret field. But the process list and the system journal have the full command line. Thus a tmsh command with a secret goes to tmsh only as input over SSH, and the driver refuses it over REST. A merge over SSH sends its text as input, if the account has a shell.
+**Command lines.** The audit log of the device hides the value of a secret field. But the process list and the system journal have the full command line. Thus a tmsh command with a secret goes to tmsh only as input over SSH, and the driver refuses it over REST. A merge sends its text as input over SSH, if the account has a shell. If the text has a secret that the device has not encrypted, the driver refuses the merge over REST and for a tmsh login shell, because both put the text in a command.
 
-**REST transactions.** The device gives the commands of a transaction, with their values in clear text, to its user. It does so also after the transaction is complete, until someone deletes the transaction. Thus the driver refuses a token in a transaction.
+**REST transactions.** The device gives the commands of a transaction, with their values in clear text, to its user. It does so also after the transaction is complete, until someone deletes the transaction. Thus the driver refuses a token, or a value in a secret field, in a transaction.
 
 ## Types
 

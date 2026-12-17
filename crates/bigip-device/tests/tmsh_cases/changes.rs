@@ -139,6 +139,53 @@ fn a_merge_checks_the_size_and_deletes_its_file() {
     assert_eq!(sent[1].2, None, "it does not fit in an argument");
 }
 
+/// A merge with a secret that the device has not encrypted goes only as the
+/// standard input of a shell. Over REST and to a tmsh login shell, tmsh would
+/// put it in the command of a shell, which the process list shows.
+#[test]
+fn a_merge_with_a_secret_is_only_in_the_input() {
+    let recorder = Recorder::default();
+    let writer = Writer::new(&recorder);
+    let stanzas = [
+        "ltm monitor http /Tenant/probe {\n    password hunter2\n    username probe\n}\n",
+        "ltm monitor http /Tenant/probe { username probe password \"hunter2 x\" }\n",
+        "auth radius-server /Common/r {\n    secret hunter2\n    server 192.0.2.5\n}\n",
+    ];
+    for stanza in stanzas {
+        writer.merge(stanza, Mode::Apply).unwrap();
+    }
+    for (command, input, tmsh_input, _) in recorder.0.take() {
+        assert!(!command.contains("hunter2"));
+        assert!(input.unwrap().contains("hunter2"));
+        assert_eq!(tmsh_input, None, "a tmsh login shell refuses it");
+    }
+
+    // A value of the device and `none` are not secrets.
+    let encrypted =
+        "ltm monitor http /Tenant/probe {\n    password $M$ab$sealed\n    username none\n}\n";
+    let none = "ltm monitor http /Tenant/probe { password none }\n";
+    writer.merge(encrypted, Mode::Apply).unwrap();
+    writer.merge(none, Mode::Apply).unwrap();
+    assert!(
+        recorder
+            .0
+            .take()
+            .iter()
+            .all(|(.., tmsh_input, _)| tmsh_input.is_some())
+    );
+
+    let script = Script::new([]);
+    let rest = Writer::new(Api::new(&script));
+    let error = rest.merge(stanzas[0], Mode::Apply).unwrap_err();
+    assert_eq!(error.delivery(), Delivery::NotSent);
+
+    let error = Writer::new(Echo)
+        .merge(stanzas[1], Mode::Apply)
+        .unwrap_err();
+    let message = Report::new(&error).to_string();
+    assert!(!message.contains("hunter2"), "{message}");
+}
+
 fn user() -> Command {
     Command::new(Verb::Modify, "auth user".parse().unwrap()).named("reader")
 }

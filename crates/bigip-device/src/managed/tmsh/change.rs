@@ -865,13 +865,17 @@ impl<T: ChangeTransport> Writer<T> {
     /// the connection can read. The command deletes the file.
     ///
     /// Over REST, and for an account whose login shell is tmsh, the text is also
-    /// in the process list of the device for a short time. Do not send a secret
-    /// there. These two also have a limit of about 90 KB.
+    /// in the process list of the device for a short time, and these two have a
+    /// limit of about 90 KB. A text with a secret that the device has not
+    /// encrypted goes only to an account whose login shell is a shell, where it
+    /// is only in the standard input. The other two refuse it, and an error
+    /// does not show its values.
     ///
     /// # Errors
     /// Returns an error if the text is empty, or if the device did not confirm
     /// the merge. If the device refused it, nothing changed.
     pub fn merge(&self, configuration: &str, mode: Mode) -> Result<(), ChangeError> {
+        let secrets = secret_values(configuration);
         let change = self.prepare("merge of configuration".into(), || {
             if configuration.trim().is_empty() || configuration.contains('\0') {
                 return Err(ReadError::invalid(
@@ -891,16 +895,19 @@ impl<T: ChangeTransport> Writer<T> {
                  s=$?; rm -f \"$f\"; exit $s)",
                 configuration.len()
             );
-            let script = with_input(&command, configuration);
+            let has_secret = !secrets.is_empty();
             Ok(Parts {
-                tmsh_input: in_bash(&script),
+                // tmsh would put the text in the command of a shell.
+                tmsh_input: (!has_secret)
+                    .then(|| in_bash(&with_input(&command, configuration)))
+                    .flatten(),
                 command,
                 input: Some(configuration.into()),
                 tmsh_command: None,
-                has_secret: false,
+                has_secret,
             })
         })?;
-        self.transport.apply(&change).map(|_| ())
+        self.send(&change, &secrets).map(|_| ())
     }
 
     fn prepare(
@@ -935,6 +942,54 @@ impl<T: ChangeTransport> Writer<T> {
                 reason: Box::new(reason),
             }),
         }
+    }
+}
+
+/// The values of secret fields in configuration text that the device has not
+/// encrypted. A value of the device starts with `$M$`, and `none` is no value.
+/// A field that opens a block has no value here.
+fn secret_values(configuration: &str) -> Vec<&str> {
+    let words = config_words(configuration);
+    words
+        .windows(2)
+        .filter(|pair| is_secret_field(pair[0]))
+        .map(|pair| pair[1])
+        .filter(|value| !matches!(*value, "{" | "}" | "none" | "") && !value.starts_with("$M$"))
+        .collect()
+}
+
+/// The words of configuration text. A quoted word is its text without the
+/// quotes, and a brace is a word.
+fn config_words(text: &str) -> Vec<&str> {
+    let mut words = Vec::new();
+    let mut rest = text;
+    loop {
+        rest = rest.trim_start();
+        let Some(first) = rest.chars().next() else {
+            return words;
+        };
+        let end = match first {
+            '{' | '}' => 1,
+            '"' => {
+                let mut escaped = false;
+                let close = rest[1..]
+                    .char_indices()
+                    .find(|&(_, c)| {
+                        let found = c == '"' && !escaped;
+                        escaped = c == '\\' && !escaped;
+                        found
+                    })
+                    .map_or(rest.len(), |(index, _)| index + 1);
+                words.push(&rest[1..close]);
+                rest = rest.get(close + 1..).unwrap_or("");
+                continue;
+            }
+            _ => rest
+                .find(|c: char| c.is_whitespace() || c == '{' || c == '}')
+                .unwrap_or(rest.len()),
+        };
+        words.push(&rest[..end]);
+        rest = &rest[end..];
     }
 }
 

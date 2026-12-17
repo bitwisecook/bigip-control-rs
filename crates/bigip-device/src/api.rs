@@ -66,8 +66,14 @@ pub enum Error {
     Token(#[from] TokenError),
     /// The appliance gives the commands of a transaction, with their values, to
     /// its user until the transaction is deleted.
-    #[error("{0} contains a token, but a transaction keeps its commands on the appliance")]
+    #[error("{0} has a secret, but a transaction keeps its commands on the appliance")]
     SecretInTransaction(String),
+    /// The transport does not verify the certificate of the appliance, which
+    /// is not on this host, so another host could read the secret.
+    #[error(
+        "{0} has a secret, but the connection does not verify the certificate of the appliance"
+    )]
+    SecretWithoutTls(String),
 }
 
 impl Error {
@@ -80,9 +86,11 @@ impl Error {
         match self {
             Self::Transport(error) => error.delivery(),
             Self::Appliance(error) => error.delivery,
-            Self::Read(_) | Self::Secret(_) | Self::Token(_) | Self::SecretInTransaction(_) => {
-                Delivery::NotSent
-            }
+            Self::Read(_)
+            | Self::Secret(_)
+            | Self::Token(_)
+            | Self::SecretInTransaction(_)
+            | Self::SecretWithoutTls(_) => Delivery::NotSent,
             Self::Response(_) | Self::Write(_) => Delivery::Answered,
         }
     }
@@ -201,11 +209,21 @@ impl<T: Transport> Api<T> {
         headers: &HeaderMap,
     ) -> Result<Cow<'a, Value>, Error> {
         let found = secret::find(payload)?;
-        let mut payload = Cow::Borrowed(payload);
-        for (field, token) in &found.tokens {
+        // A value that the caller wrote in place of a token is a secret too.
+        if let Some(field) = found
+            .value
+            .as_ref()
+            .or_else(|| found.tokens.first().map(|(field, _)| field))
+        {
             if headers.contains_key(TRANSACTION_HEADER) {
                 return Err(Error::SecretInTransaction(field.clone()));
             }
+            if !self.transport.protects_secrets() {
+                return Err(Error::SecretWithoutTls(field.clone()));
+            }
+        }
+        let mut payload = Cow::Borrowed(payload);
+        for (field, token) in &found.tokens {
             let value = self
                 .resolver(token)
                 .and_then(|resolver| resolve(resolver, token))

@@ -12,13 +12,14 @@ use bigip_device::{
     api::{Api, Change as RestChange, Class, Error as ApiError},
     appliance::Appliance,
     http::{HeaderMap, Method},
+    http::{Request, Response},
     managed::{
         ReadError, TmshList, TmshTransport,
         tmsh::{Argument, Change, ChangeError, ChangeTransport, Command, Query, Verb, Writer},
     },
     routes::bind_uncatalogued,
     secrets::{SecretField, SecretState, SecretWriteError},
-    transport::Delivery,
+    transport::{self, Authentication, Client, Delivery, Options, Transport},
 };
 use bigip_model::{
     Report,
@@ -137,6 +138,75 @@ fn a_transaction_gets_no_secret() {
         .unwrap_err();
     assert_eq!(error.delivery(), Delivery::NotSent);
     assert!(matches!(error, ApiError::SecretInTransaction(field) if field == "/password"));
+}
+
+/// A value written in place of a token is a secret too.
+#[test]
+fn a_transaction_gets_no_literal_secret() {
+    let script = Script::new([Step::json(
+        "POST",
+        "/mgmt/tm/transaction",
+        &json!({"kind": "tm:transactionstate", "transId": 42, "state": "STARTED"}),
+    )
+    .sending(json!({}))]);
+    let api = Api::new(&script);
+    let id = api.begin().unwrap();
+    let payload = json!({"description": "probe", "password": VALUE});
+    let error = api
+        .enqueue(id, Method::PATCH, PATH, &payload, HeaderMap::new())
+        .unwrap_err();
+    assert_eq!(error.delivery(), Delivery::NotSent);
+    assert!(!Report::new(&error).to_string().contains("hunter2"));
+    assert!(matches!(error, ApiError::SecretInTransaction(field) if field == "/password"));
+}
+
+/// A transport that does not verify the certificate of a remote appliance.
+struct Unverified<'a>(&'a Script);
+
+impl Transport for Unverified<'_> {
+    fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, transport::Error> {
+        self.0.send(request)
+    }
+
+    fn protects_secrets(&self) -> bool {
+        false
+    }
+}
+
+/// Another host could read a secret over a connection that does not verify
+/// the certificate, so a request with one is not sent. Other requests are.
+#[test]
+fn a_secret_needs_a_verified_connection() {
+    let script = Script::new([]);
+    let api = Api::new(Unverified(&script)).with_secrets(found);
+    let endpoint = bind_uncatalogued("/mgmt/tm/ltm/monitor/http/{id}", &[MONITOR]).unwrap();
+    for payload in [json!({"password": token()}), json!({"password": VALUE})] {
+        let error = api
+            .change(&endpoint, RestChange::Modify(&payload), HeaderMap::new())
+            .unwrap_err();
+        assert_eq!(error.delivery(), Delivery::NotSent);
+        assert!(matches!(error, ApiError::SecretWithoutTls(field) if field == "/password"));
+    }
+
+    let options = |verify_tls| Options {
+        verify_tls,
+        ..Options::default()
+    };
+    let basic = || Authentication::Basic {
+        user: "admin",
+        password: "x",
+    };
+    for (authority, verify_tls, protects) in [
+        ("bigip.example:443", true, true),
+        ("bigip.example:443", false, false),
+        ("192.0.2.1:443", false, false),
+        ("127.0.0.1:8443", false, true),
+        ("[::1]:8443", false, true),
+        ("localhost:8443", false, true),
+    ] {
+        let client = Client::new(authority, basic(), &options(verify_tls)).unwrap();
+        assert_eq!(client.protects_secrets(), protects, "{authority}");
+    }
 }
 
 /// The steps of one write. The last read shows these fields.
