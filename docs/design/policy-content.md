@@ -13,8 +13,102 @@ This page shows how the application schema describes real BIG-IP policies. It us
 | WAF policy | Structured, or a document with overrides | The catalogue describes each part, so the adaptor understands both forms. A document suits a policy that a security team keeps. |
 | Firewall policy | Structured | Its rules have an order and refer to shared lists. |
 | PEM policy | Structured | Its rules refer to endpoints, rate limits and filters. |
+| Protocol security profile | Structured | It is a set of settings for one protocol. |
 | iRule | Code | It is source text with references to other objects. |
 | Data group | Table | It is often shared, large or updated outside releases. |
+
+## From the catalogue to the device
+
+Each module keeps its policies in its own way, but every policy has the same five parts: a container, parts inside it, variants of each part, links to other objects, and a cycle from the stored policy to the one in effect. The catalogue describes these parts as data. The bindings and the adaptor are generated from them, so a new policy type is new records, not new code.
+
+| | LTM policy | Access policy | WAF policy | Firewall and NAT policy | Protocol security |
+|---|---|---|---|---|---|
+| Container | `ltm/policy` | Access profile, access policy | `asm/policy` | `security/firewall/policy`, `security/nat/policy` | Security profile for FTP or SMTP |
+| Parts | Rules, each with conditions and actions | Items, each with agents and branches | Entities, such as URLs, parameters and signatures | Rules | The settings of each protocol |
+| Identity and order | Name; order from `ordinal` | Name; a graph through the branches | Name or an ID that the service gives | Name; order from placement | Fixed |
+| Variants | The type of each condition and action | The type of each agent | The type of each entity | A rule that matches, or a rule that uses a rule list | The protocol |
+| Links | Pools, SNAT pools, virtual servers, data groups, WAF policies, DoS and bot defense profiles | AAA servers, customization groups, resources, the items of the next step | Its parent policy and shared sets | Address, port and rule lists, schedules, translations | Kept by the WAF service, not in the configuration |
+| Stored and in effect | A draft object, then a publish | A stored revision, then an apply | A stored revision, then an apply | A commit, then the device compiles and deploys | Stored and applied in one step |
+| Attached by | `policies` of a virtual server | A profile of a virtual server, and its per-request policy | An action of an LTM policy | The enforced and staged policies of each context | An FTP or SMTP profile of the virtual server |
+
+### What the catalogue declares
+
+- **Parts.** Each part names its identity and its order rule: a name with a position, a name with an `ordinal`, a placement, or a graph. The order rule tells the codec how to write a change of order. For a firewall rule it is a placement, and never a partial list in REST.
+- **Variants.** A variant has a discriminator and the fields of each variant. For an LTM policy action, the discriminator is the action type, such as `forward` or `asm`. For an access policy agent, it is the `type` field. The device keeps the type of an agent also in the header of the agent object, so the catalogue maps both to one value.
+- **Fields that the device derives.** An action of type `asm` adds `asm` to the `controls` of the policy. The catalogue declares this, so the planner writes the derived value too, and the readback shows no difference.
+- **Links.** Each link names its field path, at any depth inside parts and variants, and its target, as the next section says.
+- **Requirements of an attachment.** A policy that `requires` HTTP needs an HTTP profile on each virtual server that uses it. The catalogue declares the requirement, and `validate` checks it against the virtual servers.
+- **The cycle.** Each policy type has a [cycle record](layers.md#what-the-catalogue-declares) with its owner, members, markers and apply.
+
+### Links
+
+The graph work for this page found these shapes of a link. The catalogue declares each link with one of them.
+
+| Shape | Example |
+|---|---|
+| One name in a field | `access-policy` of an access profile; `fw-enforced-policy` of a virtual server |
+| A list of names | `policies` of a virtual server |
+| The keys of a block | `profiles` of a virtual server; `items` of an access policy |
+| The keys of a block, with the kind in a field of each entry | `agents` of a policy item, where `type` gives the agent kind |
+| A name inside a part | The address lists of a firewall rule, the next item of a branch |
+| A name after a keyword in a variant | `pool` of a forward action; `policy` of an `asm` action, which names a WAF policy, not an LTM policy |
+| A family | A profile of a virtual server can be an LTM, access, DoS, bot defense or protocol inspection profile |
+| Held outside the configuration | The security profile of an FTP or SMTP profile, kept by the WAF service |
+
+Each link also declares the following:
+
+- **Whether the device protects it.** The device refuses to delete an object while a protected link names it. On 21.1, every link of an LTM policy and a firewall policy that was tested is protected.
+- **Whether drafts hold it.** A draft of an LTM policy protects its pools like a published policy. Thus a delete that a plan needs must first change or delete the drafts that name the object, and `used_by` includes drafts.
+- **Whether `none` is a value.** `none` names nothing. `automap` in a NAT translation names nothing either.
+- **Where the link is read.** For a link held outside the configuration, the catalogue names the driver that reads it. When that driver is not available, `used_by` for the target is marked incomplete.
+
+The object graph of bigip-conf-tree follows the same shapes. Its rules for policies are written by hand now. When the compiled catalogue exists, they are generated from these declarations, and a test compares the two until then.
+
+### In the bindings
+
+The bindings give the parts, variants and links as types of each language.
+
+```python
+route = ltm.Policy(
+    "route",
+    requires=["http"],
+    rules=[
+        ltm.policy.Rule(
+            "api",
+            when=[ltm.policy.HttpHost(datagroup=api_hosts)],
+            then=[ltm.policy.Forward(pool=api_pool), ltm.policy.AsmEnable(policy=protection)],
+        ),
+    ],
+)
+```
+
+- **Variants are closed types.** An enum in Rust, a sealed interface in Java, a tagged union in TypeScript, a set of classes with one base in Python, and an interface with one struct for each variant in Go. Tcl uses a dict with a `type` key. A program cannot build an action with the fields of two types.
+- **Links hold objects.** `Forward(pool=api_pool)` holds the pool, so a rename of the pool reaches the policy. A link to a family has the type of its base, and `of` filters it, as [links](shared-catalogue.md#links) say.
+- **Reverse links span modules.** `api_pool.used_by` gives the LTM policies, their drafts and the virtual servers. `address_list.used_by` gives the firewall rules and, through them, the contexts that enforce them.
+- **Parts keep their order and identity.** `route.rules["api"]` gives a rule by name, and the collection keeps the order of the device.
+
+### In the adaptor
+
+The adaptor helps a program to define a correct policy before any write, and then to put it into effect in the order that the device needs.
+
+**Define and check.**
+
+- `validate` checks each variant, each link and each requirement against the catalogue. A link must resolve to an object of the right kind in the view or in the draft.
+- The planner adds the derived fields, so a draft and a readback agree.
+- The preview lists the footprint of a change. A change of a shared object, such as a data group or an address list, reaches every policy that uses it. The preview names those policies and their cycles.
+- Where a driver gives it, `validate-only` checks the plan on the device before the commit.
+
+**Deploy.** The planner orders the steps from the links and the cycle record.
+
+1. Create the objects that the policy links to, such as pools, lists and WAF policies.
+2. Store the policy: a draft of an LTM policy, the parts of an access policy, or the rules of a firewall policy.
+3. Put the stored policy into effect: publish, apply, or wait for the device to compile and deploy.
+4. Read back the version in effect.
+5. Attach the policy to its virtual server or context. This is the exposure, and [controls](application-schema.md#controls) can stage it.
+
+A removal is the reverse. The plan detaches the policy, deletes it and its drafts, and then deletes the objects that only it used. A rename of a kind that cannot be renamed becomes a copy, a change of each link to the copy, and a delete.
+
+**Verify.** The readback of each step uses the markers of its cycle. A stored change that is not in effect is not done.
 
 ## LTM policies
 
@@ -40,6 +134,8 @@ host-policy:
 The catalogue lists approximately 110 fields for one policy action. Many of these fields are flags that have a meaning only in combination. The pack shows them as choices, so you cannot write an invalid combination. For example, the stored flags `forward` and `select` with a `pool` become one `forward` action.
 
 `strategy` refers to a strategy object. You can write a built-in strategy by name. Rules are parts that the policy object contains. Edit a draft, then publish it with a [policy apply](application-schema.md#policy-apply) step.
+
+The links of the actions and conditions are protected, in a draft as in a published policy. BIG-IP refuses to delete a pool, SNAT pool, virtual server or data group that a rule names, and refuses to delete a policy that a virtual server uses.
 
 ## Access policies
 
@@ -118,6 +214,83 @@ protection:
 - Learned suggestions and signature updates belong to the device or to a security team. Reports show them separately from drift.
 - You can also export a policy that learns automatically, review it, and promote it as a new document.
 - A rule of an LTM policy attaches a WAF policy to a virtual server. Other rules and iRules can also select a WAF policy. All of these count as consumers.
+
+## Firewall policies
+
+```yaml
+edge-firewall:
+  kind: security/firewall/policy
+  role: edge
+  spec:
+    rules:
+      - id: partners-web
+        match:
+          protocol: tcp
+          source: {address-lists: [{ref: partners}]}
+          destination: {ports: [443], port-lists: [{ref: web-ports}]}
+        action: accept
+        log: true
+      - id: baseline
+        rule-list: {ref: baseline}
+      - id: default
+        match: {protocol: any}
+        action: drop
+```
+
+The same shape serves a rule list, the inline rules of the management port and a NAT policy, whose actions link to translations.
+
+**A rule is a part of its policy.**
+
+- Its name is its identity in the policy.
+- Its place in the list is its order. The model has no order number. The device's rule number is read-only.
+- BIG-IP has no rename of a rule. A new name is a deletion and an addition, and the rule loses its statistics.
+- A rule can carry a UUID, which the catalogue marks as fixed. When the application gives one, the readback and the difference use it, so the plan can still show a change of name.
+
+**A rule matches traffic, or it uses a rule list.**
+
+- The device refuses a rule with a rule list and match criteria. With a rule list, only the status and the schedule of the rule take effect.
+- Thus each binding shows a rule as one of two variants. A match rule has criteria, an action, a status, a schedule, logging and an iRule. A list rule has the rule list, a status and a schedule. An invalid mix cannot be written.
+- The rules of a rule list are match rules only, because rule lists do not nest.
+
+**Criteria are typed sets.**
+
+- The source and the destination each hold addresses, ports, FQDNs, geographic regions, address lists and port lists. The source can also hold VLANs, zones and user identities.
+- Addresses and prefixes are [native values](native-types.md) with their route domain. Ports and ranges are typed values.
+- The order inside one criterion has no meaning, so a difference compares sets.
+
+**Shared lists are objects, and a rule links to them.**
+
+- Address lists, port lists, rule lists and schedules are objects of their own. An address list can contain other address lists, and the device refuses a loop.
+- The device protects each of these links. It refuses to delete a list that a rule or another list uses, and a policy that a context uses. Thus each link is in the graph, and `check` gives the same answer before the write.
+- An address list and a port list each have three tmsh paths. The catalogue gives one kind and lists the [other paths as aliases](shared-catalogue.md#sources).
+
+**Order edits become placements.**
+
+- A draft changes the order with `insert`, `remove` and `move_entry` on `rules`.
+- tmsh: the codec writes each change as one placement relative to a neighbour, `place-before` or `place-after` with a rule name, `first` or `last`. Each rule takes at most one placement in a transaction. The device resolves the placements of a transaction at its commit.
+- REST: the codec adds a rule with a POST to the rules of the policy, with its placement. It writes the whole list only when the plan replaces it.
+- A REST PATCH of the policy with some of its rules deletes the others. The codec never sends one.
+
+**Contexts and their order.**
+
+- Enforced and staged policies attach to the global rules, a route domain, a virtual server and a self IP. One policy can be enforced and staged on the same context.
+- The device evaluates the global rules first, then the route domain, then the virtual server or the self IP. An `accept-decisively` match ends the evaluation of the later contexts.
+- A read-only view of a listener gives the rules of every context that applies to it, in this order. Thus a person can review the full chain for one application.
+
+**Releases.**
+
+- A move from staged to enforced is a [mode control](application-schema.md#controls). The release changes the attachment, not the policy, and a move to the weaker mode needs its approval.
+- A firewall policy has no native move. `copy-from` makes a native copy, so a rename is a copy, a repoint of each context and a deletion.
+- A stored change does not prove that the device enforces it. The device compiles and deploys the rules after the commit, as [apply cycles](layers.md#apply-cycles) say. A change of a shared list changes every policy that uses it, so its footprint includes those policies and their contexts.
+
+## Protocol security
+
+Two features carry this name.
+
+- **Security profiles for FTP and SMTP.** An FTP or SMTP profile of the virtual server enables protocol security. The WAF service keeps the security profile and the link to it, so they are not in the configuration and have no REST route. The WAF driver reaches them over the shell, through the local interface of the service. A store and an apply are [one step](layers.md#facts-from-the-lab). The catalogue gives these kinds in its WAF part, and the link from the LTM profile is held outside the configuration.
+- **Protocol inspection profiles.** These are configuration objects. A virtual server attaches one in its `profiles`, so the link is a member of the profile family. Its checks and signatures are built-in objects that the catalogue lists by version.
+
+The adaptor gives both features the same interface as other policies: a typed profile with its settings, a link from the virtual server, and a cycle record.
 
 ## iRules
 

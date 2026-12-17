@@ -454,6 +454,7 @@ pub struct Link {
 - `Object::link("default-pool")` keeps its meaning. A dotted path or a `FieldPath` reaches a link in a record or map.
 - `Via::Code` carries the iRules command that names the object, from the iRules analyser. The model stops searching code word by word.
 - A family target, such as `ltm profile *`, resolves to the actual kind.
+- The catalogue declares the shape of each link: one name, a list, the keys of a block, a name inside a part or after a keyword of a variant, a family, a kind chosen by a field of the entry, or a link held outside the configuration. It also declares whether the device protects the link and whether drafts hold it. [Policies](policy-content.md#links) list the shapes with examples.
 
 ### Input
 
@@ -611,7 +612,7 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 
 ### Apply cycles
 
-In some modules a write stores a change, and a second operation puts it into effect, as the [application schema](application-schema.md#policy-apply) says. Advanced WAF policies, access policies and LTM policy drafts work like this. A program never asks for the apply. It gives the desired state, and the adaptor stores the change, applies it and checks the result.
+In some modules a write stores a change, and a second operation puts it into effect, as the [application schema](application-schema.md#policy-apply) says. Advanced WAF policies, access policies and LTM policy drafts work like this. AFM firewall and NAT rules are compiled and deployed by the device after the commit, or on demand. A program never asks for the apply. It gives the desired state, and the adaptor stores the change, applies it and checks the result.
 
 The work has three parts, and no part does the work of another:
 
@@ -621,7 +622,7 @@ The work has three parts, and no part does the work of another:
 
 ```rust
 pub struct Activation {
-    pub owner: ObjectRef,              // the object that an apply acts on: the WAF policy or the access profile
+    pub owner: ObjectRef,              // the object that an apply acts on: the WAF policy, the access profile, or the device for the firewall
     pub stored: Revision,              // the version that the device keeps
     pub active: Option<Revision>,      // the version in effect; None if never applied
     pub pending: Pending,              // Yes, No or Unknown: stored changes that are not in effect
@@ -635,6 +636,7 @@ pub struct Activation {
 | Advanced WAF policy | The policy | Each entity of the policy in the WAF service, and the modified flag of the policy | The revision of the last apply, in the history of the policy | The apply task of the WAF service |
 | Access policy | The access profile | The access policy, its items and agents, and their customization objects | The active generation of the profile | The generation action `increment` on the profile |
 | LTM policy | The policy | The draft | The published policy | `publish` |
+| AFM firewall and NAT rules | The device: one compiler for every firewall and NAT object | Policies, rules, rule lists, address and port lists, and their attachments | The deployed rules: the compile and deploy times, the active compiled set, and the activation time of each context and policy | None by default: the device compiles and deploys after each commit. In on-demand mode, a `run` of the compilation, then a `run` of the deploy. |
 
 #### Facts from the lab
 
@@ -653,6 +655,12 @@ Tests on 21.1.0.4 gave these facts. The evidence is private.
 | Access | An apply with nothing pending also raised the counter and made a new snapshot | An access apply is not idempotent. The executor never sends it again, and checks the counter. |
 | Access | A change of a setting of the profile, such as the inactivity timeout, did not mark the profile as "apply required". If it takes effect without an apply was not tested. | The catalogue marks each field as inside or outside the cycle. A field without evidence is inside. |
 | Access | The generation action has a third value for policy sync across devices, which the device sets by itself. A marker of the profile says if it changed since the last sync. | Policy sync is a second cycle across devices. Not tested yet. |
+| AFM | A change of an attached policy, of one of its rules, or of a list that a rule uses starts one compile and one deploy by itself. The command returns first; the deploy ends a few seconds later. A policy that nothing uses is not compiled. | A stored change is not proof of enforcement. The readback waits for the deploy. |
+| AFM | A change of an address list that a policy uses did not change the generation of the policy, and the device enforced the new list | The owner of the cycle is the device, not the policy. A baseline of the policy alone misses the change, so the footprint of a list includes the policies and contexts that use it. |
+| AFM | Three changes in one transaction gave one compile and one deploy | Group the changes of one release in one unit |
+| AFM | With on-demand compilation, a change waits as `pending-compilation`, and a `run` compiles and deploys it. With on-demand deploy too, the compile ends at `pending-deployment`, and a second `run` deploys. A `run` with nothing pending is refused, through tmsh and REST. | A lost reply of a `run` is resolved by reading the status. A second `run` is refused, so it never doubles. A `run` puts the changes of every writer into effect, as a WAF apply does. |
+| AFM | The two modes are settings of the device | The plan never changes them. `qualify` reads them. |
+| AFM | A compile that fails was not reproduced | What stays in effect after a failed compile is not known yet. Until it is, a failed status stops the run. |
 
 #### What each driver gives
 
@@ -665,6 +673,7 @@ Each driver gives the operations of a cycle in its own protocol, as plain operat
 | Access profile | iControl REST | Each object of the access policy | The apply marker in the statistics of the profile | The active generation of the profile | A modify of the profile with the generation action `increment` | Read the active generation and the marker |
 | Access profile | tmsh | The same objects | The apply marker in `show` of the profile | The active generation, through REST | `modify` with `generation-action increment` | `show` of the profile |
 | LTM policy | iControl REST and tmsh | The draft | A draft exists | The published policy | `publish` | Read back |
+| AFM | iControl REST and tmsh | Each object | `pending-compilation` or `pending-deployment` in the current state of the firewall | The compile and deploy times, the active compiled set, and the container statistics of each context | None, or `run` of `on-demand-compilation` and then of `on-demand-rule-deploy`: a `run` command through REST | Read the current state until it is `quiescent` or failed |
 
 - The WAF driver keeps a bulk task until the adaptor resolves it, and deletes it after that. The task with its state is the receipt.
 - A carrier that cannot read a marker gives `Unknown`. The adaptor then reads the marker through another driver of the same session, or treats the cycle as pending.
@@ -680,6 +689,7 @@ The cycle part of a pack describes each cycle as data. A new module needs a new 
 - **Activation.** `copy` or `in-place`, as [virtual transactions](#each-kind-in-the-switch) say, and the effects of an attach on the virtual server, such as the profile that the device adds for a WAF policy.
 - **The effect on traffic.** An access apply acts on new sessions only. Sessions that exist keep the snapshot that they started with. A WAF apply acts on the next request.
 - **Cycles across devices.** Replication of WAF policies and policy sync of access profiles, with their markers. Not tested yet.
+- **An owner that is the device.** One cycle can cover every object of a module on the device, as the AFM compiler does. The cycle then has phases, such as compile and deploy, and a mode setting of the device for each phase says if the device or the plan starts it.
 
 #### What the adaptor does
 
@@ -695,6 +705,7 @@ The adaptor runs each cycle without a request from the program.
 8. **Inverse.** The inverse restores the stored values and applies again. For a WAF policy, it imports the minimal document saved before the change, or a history revision. A restored value has no effect without that apply.
 9. **The device as applier.** When the device can apply by itself, the plan still reads back the activation. Changes that the device applied from learning are reported as device changes, apart from drift.
 
+- **A cycle that the device owns.** For AFM, `load` gives the state of the firewall with the device, not with a policy. `qualify` refuses a plan when changes of another writer are pending. The readback of a unit waits until the state is `quiescent`, the deploy ended after the commit, and each context that the unit changed shows an activation time after the commit. A failed state is an error of the unit.
 - **Holding an apply.** A release can store a change in one step and apply it in a later step, for example in a maintenance window. The default is to apply after the stores. Between the steps, the owner shows pending, and other plans refuse it.
 - **One object in two cycles.** Some parts of a WAF policy have a second cycle, from staging to enforcement. See [staging, learning and updates](#staging-learning-and-updates).
 
@@ -782,6 +793,7 @@ A fence is a data group in the partition of the unit. Its name comes from the un
 - **At most one attempt commits.** Each attempt of a unit uses the same fence name. The device refuses each attempt after the first that commits, and changes nothing. This is true across drivers, agents and connections.
 - **A new attempt is safe without proof.** The [execution contract](execution-contracts.md#leases-claims-and-fences) permits a new attempt only when a late commit of the old one is excluded. The fence gives this: if the old attempt commits late, the new one fails, or the opposite. The record then tells which attempt won.
 - **Two writers with the same baseline** make the same fence, so only one of them commits. A writer that does not use fences is not stopped, because the device has no conditional write. The driver reads the generations of the baseline immediately before the commit. The preview shows the remaining interval as the weaker guarantee, as the exclusive footprint policy says.
+- **What the baseline covers.** A child, such as a profile, follows a change of a field that it does not set in its parent, and its own generation does not change. Thus the baseline of an object also holds the generations of its parents. A generation that moved is not a conflict alone: a change of an [operational field](application-schema.md#field-classes) by an operator, such as a member that is disabled, also raises it. The driver then compares the managed fields of the baseline, and refuses only when one of them changed.
 - **A token** is a fence that a step deletes. A stage that must follow another stage deletes the token of that stage in its transaction. Thus a stage cannot run two times, and cannot run before the stage it needs.
 - **Removal.** A later unit removes a fence when the attempt is resolved and its baseline cannot be used again. Fences are not drift and are not adopted.
 - **Roles.** A manager and an iRule manager can create data groups. An application editor and an operator cannot. For them, the provider makes a fence data group in the prepare plan, and the unit adds a record to it. Whether a record that exists makes the transaction fail is not tested yet. An operator has no fence, so its units have the guarantee `PerStep`.
@@ -1253,7 +1265,7 @@ A plan has two sets of needs: the operations to prepare a mechanism, and the ope
 
 - A lab test ran each of these in one partition: the transaction through tmsh input, and through REST for an account without a shell. The member state and statistics of green were readable by each role.
 - The fence of the [execution contract](execution-contracts.md) is a data group in the partition of the tenant. A manager or an iRule manager can make it. For other roles, the provider makes it in the prepare plan.
-- The route domain comes from the partition. The planner writes addresses without it, and the readback has it. The equivalence cases include this.
+- The route domain comes from the partition. The planner writes addresses without it. The readback has it only when it is not the current default of the partition, so the loader adds it, as [the object model](object-model.md#names-folders-and-partitions) says. The equivalence cases include this.
 - If no mechanism fits the role, `plan` fails with the operations that are missing, and the role that has them.
 
 ## Advanced WAF

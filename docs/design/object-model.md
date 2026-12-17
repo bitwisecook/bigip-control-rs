@@ -123,6 +123,8 @@ west = {o.ref.relative_to("/West"): o for o in view.within("/West")}
 
 **Route domains give a scope to addresses, not to names.** `10.0.0.1%5` and `10.0.0.1%2` can exist together, but two virtual servers in one folder must have different names. An address without `%` uses the [default route domain of its partition](https://techdocs.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/tmos-routing-administration-13-1-0/9.html), or 0 if the partition has none. Thus the text alone is ambiguous. Add the route domain when you load the object, and keep the original text in `raw`. Compare parsed addresses and not text. If you move an object to a different partition, its address can change although the text does not.
 
+BIG-IP shows an address without `%` when its route domain is the current default of its partition, through tmsh and REST. Thus a change of that default changes the text of each address in the partition, and changes no object. Unique keys, differences and identity use the parsed address with its route domain, never the text.
+
 ## Links
 
 A link records its field, its target object and how the model found it. A target can have its name in different forms, and the catalogue tells which form applies:
@@ -225,7 +227,7 @@ The check uses a snapshot, and a person can start to use the object after it. Th
 
 ### The order of steps
 
-A valid result does not make every sequence safe. For example, two pools exchange their names. A plan creates the two new names and then deletes the two old names. The names are the same, so the plan deletes the two pools. Thus each step must be valid on the device in the state that the earlier steps leave.
+A valid result does not make every sequence safe. For example, two pools exchange their names. A plan creates the two new names and then deletes the two old names. The names are the same, so the plan deletes the two pools. Thus each unit must be valid on the device in the state that the earlier units leave. A unit is a set of steps that commit in one native transaction. Most units hold one step.
 
 | Case | Rule |
 |---|---|
@@ -233,8 +235,10 @@ A valid result does not make every sequence safe. For example, two pools exchang
 | A unique value is still in use, such as the address of a node or the destination of a virtual server | Wait until its owner releases it. If two objects wait for each other, the plan is blocked. |
 | Names make a loop, as in an exchange | Move one object to a temporary name. The [naming policy](naming.md#naming-policy) supplies it. If there is no temporary name, the plan is blocked. |
 | A new object has the name of a deleted object | Change the existing object. Its users never lose it. |
-| That change includes a field that you can set only when you create the object | Block the plan, because a replacement interrupts the users |
+| That change includes a field that you can set only when you create the object | Replace the object: delete it and create it again with the same name, in one unit. BIG-IP keeps its users. The catalogue says which kinds can be replaced, and what a replacement loses, such as statistics, sessions or learning data. The preview shows the loss. For a kind that the catalogue does not mark, block the plan. |
+| A field must follow its parent again, as a field of a profile that the child set | Replace the object in the same way. No edit makes a field inherit again. In tmsh, `default` is stored as text. In REST, `null` is stored as `none`, and a PUT without the field stores the built-in default, not the value of the parent. |
 | A deletion | Wait until the last user is gone. The virtual server goes first, then its pool, then the monitor. |
+| Two objects each prevent the deletion of the other, as an LTM policy and its draft | Delete them in one unit |
 | Code that names an object is also deleted, or is not used after the change | Do that step first, because BIG-IP refuses to delete an object that code in use names. |
 | New objects link to each other | Create them first, and link them after that |
 | The name of an object comes from a different object, as for a pool member | Copy it when the other object is copied |
@@ -242,7 +246,13 @@ A valid result does not make every sequence safe. For example, two pools exchang
 
 One function in [`bigip-model`](workspace.md#directories-and-dependency-direction) calculates this order for one authority. A script and the estate planner both call it, so they cannot give different orders. The same draft always gives the same steps.
 
-BIG-IP accepts some sequences that the plan does not use. For example, one transaction can delete a pool before the virtual server that uses it. The plan does not rely on this, because each step must also be safe alone.
+BIG-IP checks the end state of a transaction, not each command in it. For example, one transaction can delete a pool before the virtual server that uses it. The plan uses this only where a unit is necessary: a replacement, or deletions that prevent each other. Elsewhere each unit holds one step, so a failure leaves a valid state. Inside a unit the plan still writes the steps in a safe order.
+
+What a unit can hold depends on the driver and the kind, so the catalogue records it from tests. In version 21.1.0.4:
+
+- tmsh holds a deletion and a creation of one name in one transaction.
+- REST does this for an object, such as a monitor or a profile, but refuses it for one record of a data group.
+- A replacement of a monitor must keep the type of its parent.
 
 ## Memory and lifetimes
 
