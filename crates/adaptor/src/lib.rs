@@ -15,8 +15,8 @@ use std::sync::{Arc, OnceLock};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::catalogue::Catalogue;
 use bigip_object::{
-    FieldState, Form, Input, KindSchema, ObjectRef, Observation, Origin, Presence, Provenance,
-    Schema, UnreadReason, Value,
+    Field, FieldState, Form, Input, KindSchema, ObjectRef, Observation, Origin, Presence,
+    Provenance, Schema, UnreadReason, Value,
 };
 
 pub mod appliance;
@@ -190,8 +190,8 @@ fn observe(
                     .map(|name| Value::Text(name.clone()));
                 FieldState::explicit(Value::List(names.collect()))
             }
-            form => match input.words.get(name) {
-                Some(text) => state_of(form, text),
+            _ => match input.words.get(name) {
+                Some(text) => state_of(field, text),
                 // A part such as a pool member is named after its node.
                 None if known.named_after.as_deref() == Some(name) => {
                     let named = input
@@ -220,9 +220,14 @@ fn observe(
 
 /// The state of a field from the text that a source wrote. Text that does not
 /// fit the form of the field stays as it was, as an opaque value.
-fn state_of(form: &Form, text: &str) -> FieldState {
-    match form {
+///
+/// tmsh writes `none` for a text field that has no value, such as
+/// `description none` in `all-properties`, where REST leaves the field out. A
+/// field whose default is `none` keeps the word, because REST writes it too.
+fn state_of(field: &Field, text: &str) -> FieldState {
+    match &field.form {
         Form::Link(_) | Form::Links(_) if matches!(text, "" | "none") => FieldState::Unset,
+        Form::Text if text == "none" && field.omitted.is_none() => FieldState::Unset,
         // The sources space a monitor rule in different ways.
         Form::Monitors(_) => {
             let words: Vec<_> = text.split_whitespace().collect();
