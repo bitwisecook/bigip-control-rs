@@ -402,7 +402,8 @@ impl TmshTransport for SshConnection {
             let session = connect(self).await?;
             let finished = exchange(&session, command, Some(command), None).await?;
             if finished.message().contains("\"tmsh\"") && has_tmsh_login(&session).await? {
-                return exchange(&session, command, None, Some(request.tmsh_input())).await;
+                let tmsh = request.tmsh_command();
+                return exchange(&session, command, Some(&tmsh), None).await;
             }
             Ok(finished)
         }))?;
@@ -437,7 +438,11 @@ impl ChangeTransport for SshConnection {
         let exchanged = run(Deadline::after(change.limit()).apply(async {
             let session = connect(self).await?;
             let is_tmsh = has_tmsh_login(&session).await?;
-            let (command, input) = if is_tmsh {
+            // tmsh gives an exit status for a command, but not for input. A
+            // transaction and a secret go as input.
+            let (command, input) = if let (true, Some(command)) = (is_tmsh, change.tmsh_command()) {
+                (Some(command), None)
+            } else if is_tmsh {
                 let input = change.tmsh_input().ok_or_else(|| SshError::Output {
                     command: name.clone(),
                     fault: "this change needs an account with a shell, not tmsh",
@@ -456,7 +461,8 @@ impl ChangeTransport for SshConnection {
             Err(error) => return Err(change.not_sent(error.into())),
         };
         match finished.status {
-            // As a login shell, tmsh gives no status for a command that fails.
+            // tmsh gives status 0 for input, and `run util bash` gives status 0
+            // for any script. The error output then shows the failure.
             Some(0) if is_tmsh && !has_only_warnings(&finished.stderr) => {
                 Err(change.refused(finished.message()))
             }

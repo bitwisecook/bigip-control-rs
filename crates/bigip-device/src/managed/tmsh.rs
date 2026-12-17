@@ -91,12 +91,23 @@ impl TmshList {
         &self.command
     }
 
-    /// Returns the same command as input for tmsh, one line for each step. Use
-    /// it for an account whose login shell is tmsh.
+    /// Returns the same command for an account whose login shell is tmsh. The
+    /// server gives it to tmsh, which runs the steps in order, stops at the
+    /// first one that fails, and then gives exit status 1.
     #[must_use]
-    pub fn tmsh_input(&self) -> &str {
-        &self.input
+    pub fn tmsh_command(&self) -> String {
+        tmsh_command(&self.input)
     }
+}
+
+/// Joins lines of tmsh input into one command for a tmsh login shell. tmsh
+/// reads `;` in a quoted value as a part of the value.
+pub(crate) fn tmsh_command(input: &str) -> String {
+    input
+        .lines()
+        .filter(|line| !line.trim().is_empty())
+        .collect::<Vec<_>>()
+        .join("; ")
 }
 
 /// A connection that can run a typed tmsh read.

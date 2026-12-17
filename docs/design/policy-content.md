@@ -10,7 +10,7 @@ This page shows how the application schema describes real BIG-IP policies. It us
 |---|---|---|
 | LTM policy | Structured | It is small, and its rules refer to pools and other policies. |
 | Access policy | Structured, or a document | It is a graph of many objects. Use the export until the pack understands each part. |
-| WAF policy | Existing, or a document with overrides | It is large, and its vendor format changes between versions. |
+| WAF policy | Structured, or a document with overrides | The catalogue describes each part, so the adaptor understands both forms. A document suits a policy that a security team keeps. |
 | Firewall policy | Structured | Its rules have an order and refer to shared lists. |
 | PEM policy | Structured | Its rules refer to endpoints, rate limits and filters. |
 | iRule | Code | It is source text with references to other objects. |
@@ -83,7 +83,23 @@ The REST catalogue gives branch rules only as a string. The saved configuration 
 
 ## Advanced WAF policies
 
-Use an existing policy, or supply the declarative document of the vendor. Do not model each signature, URL and parameter again, because that copies a large format that F5 already keeps up to date.
+The catalogue describes every part of a WAF policy, generated from the entity schema of each build, as [Advanced WAF](layers.md#advanced-waf) says. Thus a policy can be structured, a vendor document, or a document with structured overrides. The adaptor reads each form into the same parts, so a plan shows each change by field.
+
+```yaml
+protection:
+  kind: asm/policy
+  role: edge
+  for_each: [site]
+  spec:
+    template: rapid-deployment
+    enforcement: blocking
+    urls:
+      - {name: /health, protocol: https, methods: [GET]}
+    signature-sets:
+      - {set: {ref: generic-detection}, alarm: true, block: true}
+```
+
+A document with overrides:
 
 ```yaml
 protection:
@@ -97,7 +113,8 @@ protection:
       - {allow-url: {path: /health, methods: [GET]}}
 ```
 
-- Validate the document against the vendor schema for the target version. Overrides are typed choices. Thus you can make a small application change without a new copy of the policy.
+- Validate a document or a structured policy with the catalogue of the target build. Overrides are typed fields of the parts. Thus you can make a small application change without a new copy of the policy.
+- A write stores the change, and an apply puts it into effect. The plan applies each policy once, after all its edits. See [apply cycles](layers.md#apply-cycles).
 - Learned suggestions and signature updates belong to the device or to a security team. Reports show them separately from drift.
 - You can also export a policy that learns automatically, review it, and promote it as a new document.
 - A rule of an LTM policy attaches a WAF policy to a virtual server. Other rules and iRules can also select a WAF policy. All of these count as consumers.

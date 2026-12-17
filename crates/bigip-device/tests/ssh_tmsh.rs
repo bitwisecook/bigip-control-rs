@@ -79,7 +79,14 @@ impl Device {
             .lock()
             .unwrap()
             .push((command.map(str::to_owned), input.into()));
-        if self.login != Login::Shell && command.is_some() {
+        // A tmsh login shell runs a command as tmsh, which does not know the
+        // command `tmsh`.
+        let refuses = match self.login {
+            Login::Shell => false,
+            Login::Tmsh => command.is_some_and(|command| command.starts_with("tmsh ")),
+            Login::Other => command.is_some(),
+        };
+        if refuses {
             return Answer(Some(1), "", "Syntax Error: unexpected argument \"tmsh\"\n");
         }
         self.answer
@@ -284,7 +291,7 @@ fn delete() -> Command {
 }
 
 const LIST: &str = "tmsh -q -c 'cd /; list ltm pool all-properties recursive'";
-const LIST_INPUT: &str = "cd /\nlist ltm pool all-properties recursive\n";
+const LIST_TMSH: &str = "cd /; list ltm pool all-properties recursive";
 
 #[test]
 fn a_read_session_reads_any_component_with_each_login_shell() {
@@ -303,7 +310,7 @@ fn a_read_session_reads_any_component_with_each_login_shell() {
         assert_eq!(output.warnings, ["ltm/pool is deprecated"]);
         let mut expected = vec![(Some(LIST.to_owned()), String::new())];
         if login == Login::Tmsh {
-            expected.push((None, LIST_INPUT.into()));
+            expected.push((Some(LIST_TMSH.into()), String::new()));
         }
         assert_eq!(device.received(), expected);
     }
@@ -312,7 +319,7 @@ fn a_read_session_reads_any_component_with_each_login_shell() {
 #[test]
 fn a_refused_read_has_the_message_of_tmsh() {
     let missing = "01020036:3: The requested Pool (/Common/web) was not found.\n";
-    for (login, status) in [(Login::Shell, 1), (Login::Tmsh, 0)] {
+    for (login, status) in [(Login::Shell, 1), (Login::Tmsh, 1)] {
         let device = Device::new(login, Answer(Some(status), "", missing));
         let (connection, _hosts) = device.serve();
         let error = ReadSession::open(connection)
@@ -342,9 +349,14 @@ fn a_change_has_the_form_for_the_login_shell() {
             assert_eq!(received[0], (Some(command.into()), String::new()));
             assert_eq!(received[2].1, "ltm pool a { }\n");
         } else {
-            assert!(received.iter().all(|(command, _)| command.is_none()));
-            assert_eq!(received[0].1, "delete ltm pool /Common/web\n");
-            assert!(received[2].1.starts_with("run util bash -c "));
+            // tmsh gives an exit status for a command, so only the transaction
+            // goes as input.
+            let command = "delete ltm pool /Common/web";
+            assert_eq!(received[0], (Some(command.into()), String::new()));
+            assert_eq!(received[1].0, None);
+            let merge = received[2].0.as_deref().unwrap();
+            assert!(merge.starts_with("run util bash -c "), "{merge}");
+            assert_eq!(received[2].1, "");
         }
     }
 }
@@ -355,6 +367,11 @@ fn a_change_that_is_not_confirmed_has_its_delivery() {
     for (login, answer, delivery) in [
         (
             Login::Shell,
+            Answer(Some(1), "", refusal),
+            Delivery::Answered,
+        ),
+        (
+            Login::Tmsh,
             Answer(Some(1), "", refusal),
             Delivery::Answered,
         ),
@@ -439,8 +456,23 @@ fn a_secret_and_a_line_break_have_a_safe_form_for_each_login_shell() {
         assert_eq!(received[0].1, "modify auth user reader password hunter2\n");
         assert!(!received[0].0.as_deref().unwrap_or("").contains("hunter2"));
         if login == Login::Tmsh {
-            assert!(received[1].1.starts_with("run util bash -c "));
-            assert_eq!(received[1].1.lines().count(), 1);
+            assert_eq!(received[0].0, None, "a secret goes only as input");
+            let script = received[1].0.as_deref().unwrap();
+            assert!(script.starts_with("run util bash -c "), "{script}");
+            assert_eq!(script.lines().count(), 1);
         }
     }
+}
+
+#[test]
+fn a_tmsh_login_shell_runs_a_folder_pattern_as_tmsh() {
+    // tmsh stops at a folder that does not exist, so this does not need a
+    // shell, which only an administrator can have.
+    let device = Device::new(Login::Tmsh, DONE);
+    let (connection, _hosts) = device.serve();
+    let reset =
+        Command::new(Verb::ResetStats, "ltm pool".parse().unwrap()).matching("/Tenant/web*");
+    Writer::new(connection).run(&reset).unwrap();
+    let command = r#"cd /Tenant; reset-stats ltm pool "web*""#;
+    assert_eq!(device.received(), [(Some(command.into()), String::new())]);
 }

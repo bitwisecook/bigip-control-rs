@@ -411,6 +411,7 @@ pub struct Change {
     command: String,
     input: Option<String>,
     tmsh_input: Option<String>,
+    tmsh_command: Option<String>,
     has_secret: bool,
     limit: Duration,
 }
@@ -433,11 +434,23 @@ impl Change {
     /// shell is tmsh. It is `None` if tmsh cannot read the change from its
     /// input.
     ///
-    /// There, tmsh gives no status. It writes to standard error if the change
-    /// fails.
+    /// There, tmsh gives exit status 0 also after a failure. It writes the
+    /// failure to standard error. Use [`tmsh_command`](Self::tmsh_command) if
+    /// the change has one.
     #[must_use]
     pub fn tmsh_input(&self) -> Option<&str> {
         self.tmsh_input.as_deref()
+    }
+
+    /// Returns the same change as one command for an account whose login shell
+    /// is tmsh. The server gives it to tmsh, which gives exit status 1 if it
+    /// fails.
+    ///
+    /// It is `None` for a transaction, which tmsh accepts only as input, and
+    /// for a change with a secret, which goes only as input.
+    #[must_use]
+    pub fn tmsh_command(&self) -> Option<&str> {
+        self.tmsh_command.as_deref()
     }
 
     /// Returns true if the input has a secret. A transport then sends the input
@@ -648,13 +661,15 @@ impl<T: ChangeTransport> Writer<T> {
                 && let (Some(folder), _) = split_pattern(pattern)?
             {
                 // With a full path, tmsh finds nothing and reports success. If
-                // the folder does not exist, `-c` does not run the second
-                // command, but the input of tmsh does.
+                // the folder does not exist, `-c` and the command of a tmsh
+                // login shell do not run the second command, but the input of
+                // tmsh does.
                 let line = input_line(&words)
                     .ok_or_else(|| ReadError::invalid("tmsh argument", "it has a line break"))?;
                 let request = in_folder(folder, &words, &line)?;
                 return Ok(Parts {
                     tmsh_input: in_bash(request.shell_command()),
+                    tmsh_command: Some(request.tmsh_command()),
                     command: request.shell_command().into(),
                     input: None,
                     has_secret: false,
@@ -675,6 +690,7 @@ impl<T: ChangeTransport> Writer<T> {
                     command: FROM_INPUT.into(),
                     input: Some(line.clone()),
                     tmsh_input: Some(line),
+                    tmsh_command: None,
                     has_secret: true,
                 });
             }
@@ -687,6 +703,7 @@ impl<T: ChangeTransport> Writer<T> {
                     .or_else(|| in_bash(&with_input("bash", &command))),
                 command,
                 input: None,
+                tmsh_command: None,
                 has_secret: false,
             })
         })?;
@@ -825,6 +842,7 @@ impl<T: ChangeTransport> Writer<T> {
                 command: FROM_INPUT.into(),
                 input: Some(input.clone()),
                 tmsh_input: Some(input),
+                tmsh_command: None,
                 has_secret,
             })
         })?;
@@ -870,6 +888,7 @@ impl<T: ChangeTransport> Writer<T> {
                 tmsh_input: in_bash(&script),
                 command,
                 input: Some(configuration.into()),
+                tmsh_command: None,
                 has_secret: false,
             })
         })?;
@@ -886,10 +905,18 @@ impl<T: ChangeTransport> Writer<T> {
                 command,
                 input,
                 tmsh_input,
+                tmsh_command,
                 has_secret,
             }) => Ok(Change {
                 summary,
                 command,
+                // A transaction has more than one line.
+                tmsh_command: tmsh_command.or_else(|| {
+                    tmsh_input
+                        .as_deref()
+                        .filter(|input| !has_secret && input.trim_end().lines().count() == 1)
+                        .map(super::tmsh_command)
+                }),
                 input,
                 tmsh_input,
                 has_secret,
@@ -907,5 +934,8 @@ struct Parts {
     command: String,
     input: Option<String>,
     tmsh_input: Option<String>,
+    /// The command for a tmsh login shell, if it is not the one line of
+    /// `tmsh_input`.
+    tmsh_command: Option<String>,
     has_secret: bool,
 }
