@@ -1,0 +1,184 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+"""The vertical slice from Python: a pool member ratio edit through the one write path."""
+
+import tempfile
+import unittest
+from collections.abc import Sequence
+
+from bigip_control import (
+    Adaptor,
+    Device,
+    Key,
+    Transaction,
+    BigipError,
+    ConflictError,
+    FieldState,
+    InDoubtError,
+    Observation,
+    Place,
+    Profile,
+    Providers,
+    StaleError,
+    pool,
+)
+from bigip_control.transport import Request, RestDriver
+from bigip_control.driver.rest import Response
+from bigip_control.transport.fixture import FixtureDevice
+
+POOL = "/P/checkout"
+WEB1 = "/P/web1:8443"
+WEB2 = "/P/web2:8443"
+
+
+def fixture() -> FixtureDevice:
+    return FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 1)])
+
+
+class Inventory:
+    """A source of the customer. It gives the pool from the fixture as canonical observations."""
+
+    name = "inventory"
+
+    def __init__(self, device: FixtureDevice, complete: bool = True) -> None:
+        self.device = device
+        self.complete = complete
+
+    def observe(self, keys: Sequence[Key]) -> list[Observation]:
+        out = []
+        for key in keys:
+            members = self.device.members(key.name or "")
+            if not members:
+                out.append(Observation(key, source=self.name, presence="absent"))
+                continue
+            revision = max([self.device.generation(key.name or "") or 0] + [m[3] for m in members])
+            observation = Observation(key, source=self.name, revision=revision, complete=self.complete)
+            if self.complete:
+                for name, ratio, session, _ in members:
+                    part = Observation(
+                        key.part("ltm/pool/members", name), source=self.name, revision=revision
+                    )
+                    part.set("ratio", FieldState.explicit(ratio))
+                    part.set("session", FieldState.explicit(session))
+                    observation.add_part(part)
+            out.append(observation)
+        return out
+
+
+class Driver(RestDriver):
+    """A driver of the program. It sends each request to the fixture."""
+
+    def __init__(self, device: FixtureDevice) -> None:
+        self.device = device
+        self.sent = 0
+
+    def send(self, request: Request) -> Response:
+        self.sent += 1
+        return self.device.send(request)
+
+
+def edit(device: Device, request_id: str | None = None, ratio: int = 5, member: str = "web1:8443") -> Transaction:
+    tx = device.transaction(request_id=request_id)
+    tx.edit(pool(POOL)).members[member].ratio = ratio
+    return tx
+
+
+class FrontTest(unittest.TestCase):
+    def test_a_customer_source_gives_the_same_view_and_preview_and_rest_writes(self) -> None:
+        built_in = Adaptor.open({"east-a": Profile.rest(fixture())})
+        expected_view = built_in.device("east-a").load([pool(POOL)])
+        expected = edit(built_in.device("east-a"))
+        expected.load()
+
+        device = fixture()
+        adaptor = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.in_memory())
+        adaptor.add_source("east-a", Inventory(device), place=Place.ANY)
+        view = adaptor.device("east-a").load([pool(POOL)])
+        self.assertTrue(view.same_facts(expected_view))
+        observed = view.get(pool(POOL))
+        assert observed is not None
+        self.assertEqual(observed.source, "inventory")
+
+        with edit(adaptor.device("east-a")) as tx:
+            tx.load()
+            preview = tx.preview()
+            self.assertEqual(preview.as_dict(), expected.preview().as_dict())
+            self.assertEqual(preview.units[0]["writes"], [f"{POOL}.members.{WEB1}", f"{POOL}.members.{WEB2}"])
+            self.assertEqual(preview.changes[0]["path"], ["members", WEB1, "ratio"])
+            outcome = tx.commit()
+        self.assertTrue(outcome.committed)
+        self.assertEqual((device.ratio(POOL, WEB1), device.ratio(POOL, WEB2)), (5, 1))
+        self.assertEqual(device.commits, 1)
+        self.assertTrue(any(m == "PATCH" and p.startswith("/mgmt/tm/transaction/") for m, p in device.log))
+
+    def test_a_driver_of_the_program_carries_the_write(self) -> None:
+        device = fixture()
+        driver = Driver(device)
+        adaptor = Adaptor.open({"east-a": Profile.rest(driver)})
+        outcome = edit(adaptor.device("east-a"), request_id="change-1").commit()
+        self.assertTrue(outcome.committed)
+        self.assertEqual(device.ratio(POOL, WEB1), 5)
+        self.assertGreater(driver.sent, 3)
+        self.assertEqual(adaptor.run(outcome.run.id).status().state, "committed")
+
+        reverted = outcome.revert()
+        self.assertTrue(reverted.committed)
+        self.assertEqual(device.ratio(POOL, WEB1), 2)
+
+    def test_an_incomplete_baseline_is_refused_before_anything_is_sent(self) -> None:
+        device = fixture()
+        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        adaptor.add_source("east-a", Inventory(device, complete=False))
+        tx = edit(adaptor.device("east-a"))
+        tx.load()
+        self.assertEqual(tx.preview().blocker_codes, ["bigip.preview.incomplete-baseline"])
+        with self.assertRaises(StaleError) as refused:
+            tx.commit()
+        self.assertEqual(refused.exception.class_, "stale")
+        self.assertTrue(all(method == "GET" for method, _ in device.log))
+
+    def test_an_overlapping_writer_gives_stale(self) -> None:
+        device = fixture()
+        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        tx = edit(adaptor.device("east-a"))
+        tx.load()
+        device.operator_edit(POOL, WEB2, ratio=3)
+        with self.assertRaises(StaleError) as refused:
+            tx.qualify()
+        self.assertEqual(refused.exception.code, "bigip.preview.changed")
+        self.assertFalse(refused.exception.retryable())
+        self.assertIsInstance(refused.exception, BigipError)
+        self.assertEqual(device.commits, 0)
+
+    def test_a_reused_request_id_is_a_conflict(self) -> None:
+        device = fixture()
+        adaptor = Adaptor.open({"east-a": Profile.rest(device)})
+        tx = edit(adaptor.device("east-a"), request_id="same")
+        run = tx.submit()
+        self.assertEqual(tx.submit().id, run.id)
+        self.assertTrue(run.outcome().committed)
+        with self.assertRaises(ConflictError) as reused:
+            edit(adaptor.device("east-a"), request_id="same", ratio=9).submit()
+        self.assertEqual(reused.exception.code, "bigip.request.reused")
+
+    def test_a_lost_reply_of_the_commit_resumes_and_is_never_sent_again(self) -> None:
+        device = fixture()
+        with tempfile.TemporaryDirectory() as journal:
+            adaptor = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.journal(journal))
+            device.fault("PATCH", "/mgmt/tm/transaction/", True)
+            with self.assertRaises(InDoubtError) as doubt:
+                edit(adaptor.device("east-a"), request_id="lost").commit()
+            self.assertFalse(doubt.exception.retryable())
+            self.assertEqual(device.commits, 1)
+
+            later = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.journal(journal))
+            self.assertEqual(doubt.exception.last_attempt.delivery, "maybe-delivered")
+            outcome = later.run(doubt.exception.run.id).outcome()
+            self.assertTrue(outcome.committed)
+            self.assertEqual(device.commits, 1)
+            self.assertEqual(device.ratio(POOL, WEB1), 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

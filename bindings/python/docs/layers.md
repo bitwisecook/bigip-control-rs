@@ -50,10 +50,10 @@ qualified forward and inverse operations. No driver in this package has one.
 The script below can read the desired LTM values from an SCF. Its observations belong
 to the isolated fixture.
 
-<!-- example: source bindings/python/examples/typed_deploy.py -->
+<!-- example: source bindings/python/examples/estate/typed_deploy.py -->
 
 ```sh
-python3 bindings/python/examples/typed_deploy.py --scf fixtures/estate/checkout.scf
+python3 bindings/python/examples/estate/typed_deploy.py --scf fixtures/estate/checkout.scf
 ```
 
 [Estate verification and compensation](estate-deployment.md)

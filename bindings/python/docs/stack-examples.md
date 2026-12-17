@@ -30,4 +30,4 @@ for link in graph.pool_links(virtual):
 
 [Traffic allocation and application releases](../../../docs/guides/application.md)
 
-<!-- example: source bindings/python/examples/rollout.py -->
+<!-- example: source bindings/python/examples/orchestrator/rollout.py -->

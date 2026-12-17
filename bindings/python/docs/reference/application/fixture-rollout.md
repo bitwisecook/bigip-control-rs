@@ -14,8 +14,8 @@ as JSON text. `stage_count` and `current_stage` show the progress.
 - `writes` lists the attempted changes in the fixture. Each receipt shows if the
   change was a compensation and if the fixture applied it.
 
-<!-- example: source bindings/python/examples/rollout.py -->
+<!-- example: source bindings/python/examples/orchestrator/rollout.py -->
 
 ```sh
-python3 bindings/python/examples/rollout.py fixtures/estate/checkout-two-site-release.json
+python3 bindings/python/examples/orchestrator/rollout.py fixtures/estate/checkout-two-site-release.json
 ```

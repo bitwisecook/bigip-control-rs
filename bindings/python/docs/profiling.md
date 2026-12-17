@@ -5,20 +5,20 @@
 ## Decode a saved timing response
 
 Install the Python package. Then run
-`python bindings/python/examples/timing.py /Common/checkout fixtures/profiler/rule-timing.json`.
+`python bindings/python/examples/profile/timing.py /Common/checkout fixtures/profiler/rule-timing.json`.
 The output gives the event, the execution count, the minimum cycles and the abort
 count. A dash means that the response does not contain the counter.
 
-<!-- example: source bindings/python/examples/timing.py -->
+<!-- example: source bindings/python/examples/profile/timing.py -->
 
 ## Sample timing from a connected rule
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
-`python bindings/python/examples/sample_timing.py /Common/checkout`. The script
+`python bindings/python/examples/profile/sample_timing.py /Common/checkout`. The script
 prints the verified device, the warning from the appliance and the event counters. The
 read uses the iControl REST connection of the adaptor.
 
-<!-- example: source bindings/python/examples/sample_timing.py -->
+<!-- example: source bindings/python/examples/profile/sample_timing.py -->
 
 `profile.replay` reads a `Capture` with the virtual server, the iRule, the event and
 the log records. Frames, opcode occurrences and stack counts are Python objects.

@@ -3,21 +3,21 @@
 [Python manual](index.md) · [Driver coverage](../../coverage.md)
 
 `bigip_control.adaptor` has the operations and the managed values.
-`bigip_control.drivers` has the driver options.
+`bigip_control.transport` has the driver options.
 
-<!-- example: source bindings/python/examples/observe.py -->
+<!-- example: source bindings/python/examples/adaptor/observe.py -->
 
 Select the driver when you build the adaptor. The read calls are the same for all
 drivers.
 
 | Driver | Options |
 | --- | --- |
-| `drivers.SCF(path)` | An SCF file. |
-| `drivers.UCS(path, passphrase=None)` | A UCS archive and its optional passphrase. |
-| `drivers.QKView(path)` | A supported QKView archive. |
-| `drivers.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)` | HTTPS credentials and connection settings. The adaptor connects and reads the device identity at construction. |
-| `drivers.TMSH(drivers.SSH(host, username, password, known_hosts, port=22))` | Read through SSH, with the known-hosts file that you give. |
-| `drivers.TMSH(drivers.IControlRest(...))` | Read through the iControl REST utility endpoint. The account must have permission to run the tmsh command. |
+| `transport.SCF(path)` | An SCF file. |
+| `transport.UCS(path, passphrase=None)` | A UCS archive and its optional passphrase. |
+| `transport.QKView(path)` | A supported QKView archive. |
+| `transport.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)` | HTTPS credentials and connection settings. The adaptor connects and reads the device identity at construction. |
+| `transport.TMSH(transport.SSH(host, username, password, known_hosts, port=22))` | Read through SSH, with the known-hosts file that you give. |
+| `transport.TMSH(transport.IControlRest(...))` | Read through the iControl REST utility endpoint. The account must have permission to run the tmsh command. |
 
 ## Managed object handles
 
@@ -44,13 +44,13 @@ holds the object identity, the requested property and the observation state.
 
 ## Use any tmsh component
 
-`Adaptor.tmsh` reads any component, and a `bigip_control.tmsh.Writer` changes the device. The
+`Adaptor.tmsh` reads any component, and a `bigip_control.driver.tmsh.Writer` changes the device. The
 example reads a pool through tmsh, checks a change on the device, and sends it.
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`. To use
 iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
 Run `python tmsh_change.py /Common/web "Web service"`.
 
-<!-- example: source bindings/python/examples/tmsh_change.py -->
+<!-- example: source bindings/python/examples/driver/tmsh_change.py -->
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
@@ -61,7 +61,7 @@ Run `python tmsh_change.py /Common/web "Web service"`.
 - A `ChangeError` has the `delivery`, which tells how far the change came.
 - `tmsh.read` reads without an adaptor.
 
-[Python API reference](../../../python-api/api/bigip_control.tmsh.Writer.html) · [Rules and limits](../../protocol/docs/tmsh.md)
+[Python API reference](../../../python-api/api/bigip_control.driver.tmsh.Writer.html) · [Rules and limits](../../protocol/docs/tmsh.md)
 
 ## Object support
 

@@ -2,9 +2,9 @@
 
 from typing import Any, cast
 
-from . import invoke
-from .adaptor import DriverError
-from .secrets import SecretError, SecretReason
+from bigip_control import invoke
+from bigip_control.adaptor import DriverError
+from bigip_control.secret import SecretError, SecretReason
 
 
 def request(operation: str, payload: object) -> Any:
@@ -18,11 +18,11 @@ def result(response: dict[str, object]) -> Any:
         if "secret" in error.get("detail", ()):
             raise SecretError(SecretReason(error["detail"]["secret"]["reason"]), error["message"])
         if "tmsh" in error.get("detail", ()):
-            from .tmsh import ChangeError, Delivery
+            from bigip_control.driver.tmsh import ChangeError, Delivery
 
             raise ChangeError(Delivery(error["detail"]["tmsh"]["delivery"]), error["message"])
         if "detail" in error:
-            from .declared import _failure
+            from bigip_control.driver.declared import _failure
 
             raise _failure(error)
         raise DriverError(error["message"], None, None, error["code"])

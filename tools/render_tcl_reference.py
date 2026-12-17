@@ -100,7 +100,7 @@ def python_read_program(kind, fields, *, ssh):
         "rule_paths": "print([rule.path for rule in obj.rules])\n",
     }
     return (
-        "import os\nfrom bigip_control import adaptor, drivers\n\n"
+        "import os\nfrom bigip_control import adaptor, transport\n\n"
         f"appliance = adaptor.Adaptor(driver={python_driver(ssh=ssh)})\n"
         f'obj = appliance.{method}("/Common/example")\n'
         + "".join(properties.get(field, f"print(obj.{field})\n") for field in fields.split())
@@ -303,7 +303,7 @@ def render_rest(root, page, language):
                 elif language == "Ruby":
                     api = (f"Ruby API for RestRoute#{method.lower()}", "BigIP/RestRoute", f"method-i-{method.lower()}")
                 elif language == "Python":
-                    api = (f"Python API for Route.{method.lower()}", "bigip_control.rest.Route", method.lower())
+                    api = (f"Python API for Route.{method.lower()}", "bigip_control.driver.rest.Route", method.lower())
                 elif language == "Tcl":
                     api = (f"TclOO API for RestRoute {method.lower()}", "RestRoute", method.lower())
                 else:
@@ -455,7 +455,7 @@ def render_objects(root, page, language):
             )
         elif language == "Python":
             if kind == "virtual":
-                program = (root / "bindings/python/examples/observe.py").read_text()
+                program = (root / "bindings/python/examples/adaptor/observe.py").read_text()
                 inputs = (
                     "The first argument is the path of the virtual server. To read a device, set BIGIP_HOST, "
                     "BIGIP_USERNAME and BIGIP_PASSWORD. To read a snapshot, add --scf and its filename."
@@ -476,8 +476,8 @@ def render_objects(root, page, language):
                     f"obj = appliance.reference(adaptor.ObjectKind.{kind.upper()}, sys.argv[2])\n"
                     "print(obj.path, obj.id.kind.value)")
                 program = (
-                    "import sys\nfrom bigip_control import adaptor, drivers\n\n"
-                    "appliance = adaptor.Adaptor(driver=drivers.SCF(sys.argv[1]))\n"
+                    "import sys\nfrom bigip_control import adaptor, transport\n\n"
+                    "appliance = adaptor.Adaptor(driver=transport.SCF(sys.argv[1]))\n"
                     + lookup
                 )
                 inputs = "The arguments are the path of the SCF and the full path of the object."

@@ -7,10 +7,10 @@
 Call `estate.preview` with an estate manifest and the optional observations. The preview
 opens no connection.
 
-<!-- example: source bindings/python/examples/estate.py -->
+<!-- example: source bindings/python/examples/estate/estate.py -->
 
 ```sh
-python3 bindings/python/examples/estate.py plan fixtures/estate/checkout-rehearsal.json
+python3 bindings/python/examples/estate/estate.py plan fixtures/estate/checkout-rehearsal.json
 ```
 
 The result is a list of steps in dependency order. Each step has an object ID, its

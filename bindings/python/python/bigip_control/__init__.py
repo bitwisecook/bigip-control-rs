@@ -8,8 +8,8 @@ Every verb for one device is on the device, and ``device.transaction()`` is the 
 
 import json
 
-from .secrets import _encode
-from ._native import (
+from bigip_control.secret import _encode
+from bigip_control._native import (
     Endpoint,
     FixtureRollout,
     Graph,
@@ -28,7 +28,7 @@ from ._native import (
     WriteReceipt,
     invoke_json,
 )
-from ._native import (
+from bigip_control._native import (
     Adaptor,
     CommitOutcome,
     Device,
@@ -45,7 +45,7 @@ from ._native import (
     View,
     pool,
 )
-from .errors import (
+from bigip_control.errors import (
     BigipError,
     ConflictError,
     InDoubtError,

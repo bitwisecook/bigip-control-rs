@@ -386,18 +386,18 @@ jobs:
           export PYTHONPATH="$PWD/bindings/python/python"
           cargo build --locked --manifest-path bindings/python/Cargo.toml
           ln -s "$CARGO_TARGET_DIR/debug/lib_native.so" "$PYTHONPATH/bigip_control/_native.so"
-          python -m unittest discover -s bindings/python/tests
-          python bindings/tests/test_rest_fixture.py -- python -m unittest discover -s bindings/python/tests -p test_rest.py
-          python bindings/tests/test_rest_target.py -- python bindings/python/examples/rest_target.py
-          python bindings/tests/test_rest_catalogue.py -- python bindings/python/tests/rest_catalogue_fixture.py
-          python bindings/tests/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s bindings/python/tests -p test_tmsh.py
-          python bindings/tests/test_archive_fixture.py -- python bindings/python/examples/archive.py
+          python -m unittest discover -s bindings/python/tests -t bindings/python
+          python bindings/tests/test_rest_fixture.py -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_rest.py
+          python bindings/tests/test_rest_target.py -- python bindings/python/examples/driver/rest_target.py
+          python bindings/tests/test_rest_catalogue.py -- python bindings/python/tests/driver/rest_catalogue_fixture.py
+          python bindings/tests/test_tmsh_fixture.py "$CARGO_TARGET_DIR/debug/examples/tmsh_fixture" -- python -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
+          python bindings/tests/test_archive_fixture.py -- python bindings/python/examples/adaptor/archive.py
           python bindings/python/examples/layers.py --typed
           bash bindings/tests/test-bindings.sh python
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: python-min
         with:
-          python-version: "3.10"
+          python-version: "3.11"
           update-environment: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         id: python-max
@@ -411,28 +411,28 @@ jobs:
         run: |
           export PYTHONPATH="$PWD/bindings/python/python"
           for interpreter in "$PYTHON_MIN" "$PYTHON_MAX"; do
-            "$interpreter" -m unittest discover -s bindings/python/tests -p test_estate.py
-            "$interpreter" -m unittest discover -s bindings/python/tests -p test_slice.py
-            "$interpreter" -m unittest discover -s bindings/python/tests -p test_objects.py
-            "$interpreter" -m unittest discover -s bindings/python/tests -p test_declared.py
-            "$interpreter" -m unittest discover -s bindings/python/tests -p test_secrets.py
-            python bindings/tests/test_objects.py -- "$interpreter" bindings/python/examples/objects.py
-            python bindings/tests/test_rest_catalogue.py -- "$interpreter" bindings/python/tests/rest_catalogue_fixture.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_estate.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_slice.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_objects.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_declared.py
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_secrets.py
+            python bindings/tests/test_objects.py -- "$interpreter" bindings/python/examples/model/objects.py
+            python bindings/tests/test_rest_catalogue.py -- "$interpreter" bindings/python/tests/driver/rest_catalogue_fixture.py
             runtime=$("$interpreter" -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
-            python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/python-$runtime.json" -- "$interpreter" bindings/python/tests/rest_catalogue_https.py
-            python bindings/tests/test_rule_timing.py -- "$interpreter" bindings/python/examples/timing.py
-            python bindings/tests/test_timing_sample.py -- "$interpreter" bindings/python/examples/sample_timing.py
-            python bindings/tests/test_connection_sample.py -- "$interpreter" bindings/python/examples/sample_connections.py
-            python bindings/tests/test_declared.py -- "$interpreter" bindings/python/examples/declared.py
-            python bindings/tests/test_secrets.py -- "$interpreter" bindings/python/examples/agent_secrets.py
-            python bindings/tests/test_write_secret.py -- "$interpreter" bindings/python/examples/write_secret.py
-            python bindings/tests/test_tmsh_change.py --example -- "$interpreter" bindings/python/examples/tmsh_change.py
-            python bindings/tests/test_tmsh_change.py -- "$interpreter" bindings/python/tests/tmsh_change.py
-            python bindings/tests/test_rest_pool_members.py --configuration -- "$interpreter" bindings/python/examples/pool_members.py
-            python bindings/tests/test_rest_monitor_timing.py -- "$interpreter" bindings/python/examples/monitor_timing.py
-            python bindings/tests/test_rest_virtual_configuration.py -- "$interpreter" bindings/python/examples/virtual_configuration.py
-            python bindings/tests/test_tmsh_https.py --self-check -- "$interpreter" -m unittest discover -s bindings/python/tests -p test_tmsh.py
-            python bindings/tests/test_tmsh_https.py --virtual-configuration -- "$interpreter" bindings/python/examples/virtual_configuration.py /Tenant/App/checkout --tmsh
+            python bindings/tests/test_rest_catalogue_https.py --out "$RUNNER_TEMP/rest-https/python-$runtime.json" -- "$interpreter" bindings/python/tests/driver/rest_catalogue_https.py
+            python bindings/tests/test_rule_timing.py -- "$interpreter" bindings/python/examples/profile/timing.py
+            python bindings/tests/test_timing_sample.py -- "$interpreter" bindings/python/examples/profile/sample_timing.py
+            python bindings/tests/test_connection_sample.py -- "$interpreter" bindings/python/examples/profile/sample_connections.py
+            python bindings/tests/test_declared.py -- "$interpreter" bindings/python/examples/driver/declared.py
+            python bindings/tests/test_secrets.py -- "$interpreter" bindings/python/examples/secret/agent_secrets.py
+            python bindings/tests/test_write_secret.py -- "$interpreter" bindings/python/examples/secret/write_secret.py
+            python bindings/tests/test_tmsh_change.py --example -- "$interpreter" bindings/python/examples/driver/tmsh_change.py
+            python bindings/tests/test_tmsh_change.py -- "$interpreter" bindings/python/tests/driver/tmsh_change.py
+            python bindings/tests/test_rest_pool_members.py --configuration -- "$interpreter" bindings/python/examples/adaptor/pool_members.py
+            python bindings/tests/test_rest_monitor_timing.py -- "$interpreter" bindings/python/examples/adaptor/monitor_timing.py
+            python bindings/tests/test_rest_virtual_configuration.py -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py
+            python bindings/tests/test_tmsh_https.py --self-check -- "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_tmsh.py
+            python bindings/tests/test_tmsh_https.py --virtual-configuration -- "$interpreter" bindings/python/examples/adaptor/virtual_configuration.py /Tenant/App/checkout --tmsh
           done
       - name: Install Tcl SDKs and Tcllib
         run: bash tools/install-tcl-ci.sh --test-91

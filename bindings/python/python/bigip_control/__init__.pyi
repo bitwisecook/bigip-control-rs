@@ -7,8 +7,8 @@ from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
 from typing import Any, ClassVar, Literal, Protocol
 
-from .drivers import RestDriver
-from .errors import (
+from bigip_control.transport import RestDriver
+from bigip_control.errors import (
     BigipError as BigipError,
     ConflictError as ConflictError,
     InDoubtError as InDoubtError,
@@ -21,10 +21,10 @@ from .errors import (
     UnavailableError as UnavailableError,
     UnsupportedError as UnsupportedError,
 )
-from .testing import FixtureDevice
+from bigip_control.transport.fixture import FixtureDevice
 
-from .adaptor import ObjectKind
-from .model import Folder, ObjectPath, Partition
+from bigip_control.adaptor import ObjectKind
+from bigip_control.model import Folder, ObjectPath, Partition
 
 class UnresolvedReferenceError(LookupError): ...
 

@@ -85,7 +85,7 @@ impl PyTransport {
         fields.set_item("headers", pyo3::types::PyTuple::new(py, headers)?)?;
         fields.set_item("content", PyBytes::new(py, request.body()))?;
         let message = py
-            .import("bigip_control.drivers")?
+            .import("bigip_control.transport")?
             .getattr("Request")?
             .call((), Some(&fields))?;
         let answer = self.0.bind(py).call_method1("send", (message,))?;

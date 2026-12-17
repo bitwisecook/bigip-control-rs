@@ -130,7 +130,7 @@ Install the package. Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Th
 run `python sample_connections.py 19960` with your listener port. The sample
 contains native IP values and separate counters for the two legs of a connection.
 
-<!-- example: source bindings/python/examples/sample_connections.py -->
+<!-- example: source bindings/python/examples/profile/sample_connections.py -->
 
 [Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.sample_connections)
 
@@ -151,7 +151,7 @@ code `deployment_blocked` and sends nothing.
 runs a plan on a device in memory. A `DeclarationError` has the `reason`, and an
 `ApplyError` has the `outcome`.
 
-<!-- example: source bindings/python/examples/declared.py -->
+<!-- example: source bindings/python/examples/driver/declared.py -->
 
 [Python API reference](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor.check_declared) · [Rules and limits](../../protocol/docs/declared.md)
 
@@ -163,7 +163,7 @@ The example writes a password to a monitor, and makes sure that the device encry
 
 Run `python write_secret.py "ltm monitor http" /Common/probe password checkout-probe`.
 
-<!-- example: source bindings/python/examples/write_secret.py -->
+<!-- example: source bindings/python/examples/secret/write_secret.py -->
 
 A resolver is an object with a `resolve` method, or a function. It returns a `str`,
 `bytes` or a `SecretValue`, or `None` if it does not have the secret. This one reads
@@ -194,22 +194,22 @@ for a refusal.
 
 Run `python agent_secrets.py agent.toml manifest.json`.
 
-<!-- example: source bindings/python/examples/agent_secrets.py -->
+<!-- example: source bindings/python/examples/secret/agent_secrets.py -->
 
 A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns a
 `str`, and Python cannot clear that copy.
 
-[Python API reference](../../../python-api/api/bigip_control.secrets.html) · [Rules and limits](../../protocol/docs/secrets.md)
+[Python API reference](../../../python-api/api/bigip_control.secret.html) · [Rules and limits](../../protocol/docs/secrets.md)
 
 ## Use any tmsh component
 
-`Adaptor.tmsh` reads any component of tmsh, and a `bigip_control.tmsh.Writer` changes the
+`Adaptor.tmsh` reads any component of tmsh, and a `bigip_control.driver.tmsh.Writer` changes the
 device. [Example and rules](adaptor.md#use-any-tmsh-component)
 
 ## Write a driver in Python
 
 To send iControl REST requests with your own HTTP client, make a subclass of
-`drivers.RestDriver` with a `send` method. It gets a `Request` and returns a
+`transport.RestDriver` with a `send` method. It gets a `Request` and returns a
 `rest.Response`. The library makes the requests, checks the answers and puts the value
 of each secret in the request, from the `secrets` of your driver.
 
@@ -236,7 +236,7 @@ request, because it can contain a secret.
 The calls of an `Adaptor` and `View.load` accept such a driver. An estate and
 `apply_declared` need a driver of the library.
 
-[Python API reference](../../../python-api/api/bigip_control.drivers.RestDriver.html)
+[Python API reference](../../../python-api/api/bigip_control.transport.RestDriver.html)
 
 ## Read a pool's configured members
 
@@ -249,7 +249,7 @@ error.
 To read the members and the monitor policy in one typed observation, pass
 `--with-monitor`. The script then calls `ManagedPool.read_configuration`.
 
-<!-- example: source bindings/python/examples/pool_members.py -->
+<!-- example: source bindings/python/examples/adaptor/pool_members.py -->
 
 [Python API reference](../../../python-api/api/bigip_control.adaptor.ManagedPool.html#bigip_control.adaptor.ManagedPool.members)
 
@@ -259,7 +259,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `python monitor_timing.py /Common/tcp-check`. The timing object contains the
 interval, the timeout and the revision of one read.
 
-<!-- example: source bindings/python/examples/monitor_timing.py -->
+<!-- example: source bindings/python/examples/adaptor/monitor_timing.py -->
 
 ## Read a virtual server's configuration
 
@@ -271,7 +271,7 @@ iRule list and an unset pool are valid results.
 To read through tmsh on the HTTPS connection, run
 `python virtual_configuration.py /Common/frontend --tmsh`.
 
-<!-- example: source bindings/python/examples/virtual_configuration.py -->
+<!-- example: source bindings/python/examples/adaptor/virtual_configuration.py -->
 
 ## Follow linked objects and plan changes
 
@@ -288,4 +288,4 @@ A rename changes each link to the object. You cannot delete an object that is in
 The error lists its users. A read from a live device cannot prove that an object is
 unused. Thus, plan deletions from a UCS archive or from the full configuration as text.
 
-<!-- example: source bindings/python/examples/objects.py -->
+<!-- example: source bindings/python/examples/model/objects.py -->

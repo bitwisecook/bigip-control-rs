@@ -54,7 +54,7 @@ PROGRAMS = {
     "JavaScript": ("bindings/js/examples/archive.mjs", "node bindings/js/examples/archive.mjs"),
     "TypeScript": ("bindings/js/examples/archive.mts", "npx tsx bindings/js/examples/archive.mts"),
     "Ruby": ("bindings/ruby/examples/archive.rb", "ruby -I bindings/ruby/lib bindings/ruby/examples/archive.rb"),
-    "Python": ("bindings/python/examples/archive.py", "python bindings/python/examples/archive.py"),
+    "Python": ("bindings/python/examples/adaptor/archive.py", "python bindings/python/examples/adaptor/archive.py"),
     "Go": ("bindings/go/examples/archive/main.go", "go run ./archive"),
     "Tcl": ("bindings/tcl/examples/archive.tcl", "tclsh bindings/tcl/examples/archive.tcl"),
 }
@@ -79,7 +79,7 @@ def language_slug(language):
 def archive_api(language, format_name):
     if language == "Python":
         name = FORMATS[format_name][0]
-        return (f"Python API for {name}", f"bigip_control.drivers.{name}", "")
+        return (f"Python API for {name}", f"bigip_control.transport.{name}", "")
     if language == "Tcl":
         name = FORMATS[format_name][0]
         return (f"TclOO API for {name}", name, "")

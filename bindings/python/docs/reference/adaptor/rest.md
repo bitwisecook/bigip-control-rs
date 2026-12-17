@@ -3,7 +3,7 @@
 [Python adaptor](index.md) · [REST method reference](../../../../../reference/python/rest/index.html)
 
 ```python
-drivers.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)
+transport.IControlRest(host, username, password, port=443, verify_tls=True, timeout=30.0)
 ```
 
 The adaptor connects through HTTPS and reads the device identity at construction.

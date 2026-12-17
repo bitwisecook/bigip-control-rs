@@ -18,10 +18,10 @@ and an observation.
 - `block_drain` simulates traffic that does not drain after the rollback of the
   publication. The protected dependencies stay pending.
 
-<!-- example: source bindings/python/examples/estate.py -->
+<!-- example: source bindings/python/examples/estate/estate.py -->
 
 ```sh
-python3 bindings/python/examples/estate.py rollback fixtures/estate/checkout-rehearsal.json
+python3 bindings/python/examples/estate/estate.py rollback fixtures/estate/checkout-rehearsal.json
 ```
 
 The result contains the transaction phase, the failure, the pending IDs, the write

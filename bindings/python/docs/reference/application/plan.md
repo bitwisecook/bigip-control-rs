@@ -9,10 +9,10 @@ Pass a typed `application.Release` or a [release dictionary](release.md) to
 are Python objects.
 [Complete typed planning script](../../layers.md#estate-to-application).
 
-<!-- example: source bindings/python/examples/estate.py -->
+<!-- example: source bindings/python/examples/estate/estate.py -->
 
 ```sh
-python3 bindings/python/examples/estate.py release fixtures/estate/checkout-two-site-release.json
+python3 bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
 ```
 
 Each stage has the estate revision, the promotion flag, the traffic allocations and

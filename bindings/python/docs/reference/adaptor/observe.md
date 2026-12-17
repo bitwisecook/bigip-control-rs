@@ -15,10 +15,10 @@ If the read fails, the call raises `DriverError`. The error has a diagnostic and
 It also has the REST classification and delivery, if they are available. If the
 `ObjectId` is from another authority, the call raises `ValueError`.
 
-<!-- example: source bindings/python/examples/observe.py -->
+<!-- example: source bindings/python/examples/adaptor/observe.py -->
 
 ```sh
-python3 bindings/python/examples/observe.py /Common/checkout --scf fixtures/checkout.scf
+python3 bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtures/checkout.scf
 ```
 
 An `Endpoint` uses the `ipaddress` types of Python for IP values. It keeps the route

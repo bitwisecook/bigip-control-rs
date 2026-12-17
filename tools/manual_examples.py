@@ -92,5 +92,5 @@ def tcl_read(body, *, ssh=False):
 def python_driver(*, ssh=False):
     options = 'os.environ["BIGIP_HOST"], os.environ["BIGIP_USERNAME"], os.environ["BIGIP_PASSWORD"]'
     if ssh:
-        return f'drivers.TMSH(drivers.SSH({options}, known_hosts=os.environ["BIGIP_KNOWN_HOSTS"]))'
-    return f'drivers.IControlRest({options})'
+        return f'transport.TMSH(transport.SSH({options}, known_hosts=os.environ["BIGIP_KNOWN_HOSTS"]))'
+    return f'transport.IControlRest({options})'

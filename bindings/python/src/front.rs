@@ -510,7 +510,7 @@ impl ObservationSource for PySource {
 // Drivers.
 
 /// A driver of iControl REST, written in Python: `send(request)` with the
-/// `Request` and `Response` of `bigip_control.drivers`.
+/// `Request` and `Response` of `bigip_control.transport`.
 struct PyExchange(Py<PyAny>);
 
 impl HttpExchange for PyExchange {
@@ -531,7 +531,7 @@ impl HttpExchange for PyExchange {
                 .set_item("content", PyBytes::new(py, &request.body))
                 .map_err(raised)?;
             let message = py
-                .import("bigip_control.drivers")
+                .import("bigip_control.transport")
                 .and_then(|m| m.getattr("Request"))
                 .and_then(|c| c.call((), Some(&fields)))
                 .map_err(raised)?;
@@ -661,7 +661,7 @@ impl PyFixture {
         let device = self.0.clone();
         let reply = py.detach(move || device.exchange(&Call::new(), &request));
         let reply = reply.map_err(|p| raise(py, &CoreError::from(p)))?;
-        py.import("bigip_control.drivers")?
+        py.import("bigip_control.transport")?
             .getattr("Response")?
             .call1((
                 reply.status,
@@ -704,9 +704,9 @@ impl PyProfile {
     /// An archive (UCS or SCF) from bytes, read-only.
     #[staticmethod]
     fn archive(name: &str, content: Vec<u8>) -> Self {
-        Self(CoreProfile::archive(bigip_control::transport::file::Bytes::new(
-            name, content,
-        )))
+        Self(CoreProfile::archive(
+            bigip_control::transport::file::Bytes::new(name, content),
+        ))
     }
 }
 

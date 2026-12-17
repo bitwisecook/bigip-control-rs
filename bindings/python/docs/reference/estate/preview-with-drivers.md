@@ -16,8 +16,8 @@ that depend on it.
 No driver reports an owner or proves that an object does not exist. Thus an object that
 differs, or that is not there, gives `blocked` and not `update` or `create`.
 
-<!-- example: source bindings/python/examples/estate.py -->
+<!-- example: source bindings/python/examples/estate/estate.py -->
 
 ```sh
-python3 bindings/python/examples/estate.py preview fixtures/estate/checkout-rehearsal.json --scf fixtures/estate/checkout.scf
+python3 bindings/python/examples/estate/estate.py preview fixtures/estate/checkout-rehearsal.json --scf fixtures/estate/checkout.scf
 ```

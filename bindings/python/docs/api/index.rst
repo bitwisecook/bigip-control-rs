@@ -17,7 +17,7 @@ Run this example with the path of an SCF and the full path of a virtual server:
 
    import sys
    from bigip_control.adaptor import Adaptor
-   from bigip_control.drivers import SCF
+   from bigip_control.transport import SCF
 
    appliance = Adaptor(driver=SCF(sys.argv[1]), authority="east")
    virtual = appliance.virtual_server(sys.argv[2])
@@ -79,12 +79,12 @@ Drivers
    :toctree: api
    :nosignatures:
 
-   bigip_control.drivers.IControlRest
-   bigip_control.drivers.SSH
-   bigip_control.drivers.TMSH
-   bigip_control.drivers.SCF
-   bigip_control.drivers.UCS
-   bigip_control.drivers.QKView
+   bigip_control.transport.IControlRest
+   bigip_control.transport.SSH
+   bigip_control.transport.TMSH
+   bigip_control.transport.SCF
+   bigip_control.transport.UCS
+   bigip_control.transport.QKView
 
 Read a topology snapshot
 ~~~~~~~~~~~~~~~~~~~~~~~~
@@ -95,7 +95,7 @@ reads the fields that the snapshot contains. It opens no connection.
 
 .. code-block:: sh
 
-   python bindings/python/examples/archive.py scf fixtures/archive-objects.scf
+   python bindings/python/examples/adaptor/archive.py scf fixtures/archive-objects.scf
 
 For another format, pass ``ucs`` or ``qkview`` and the path of your snapshot. The
 optional third argument is the partition and folder. The default is
@@ -107,13 +107,13 @@ optional third argument is the partition and folder. The default is
 Preview a REST request target
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-:func:`bigip_control.rest.request_target` encodes a v21 route template, the path
+:func:`bigip_control.driver.rest.request_target` encodes a v21 route template, the path
 parameters and a query mapping. Do not escape the parameters. The function opens
 no connection. The example prints the encoded target of a pool member.
 
 .. code-block:: sh
 
-   python bindings/python/examples/rest_target.py
+   python bindings/python/examples/driver/rest_target.py
 
 .. literalinclude:: examples/rest_target.py
    :language: python
@@ -154,7 +154,7 @@ Parse a pool monitor policy
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Install the Python package. Then run
-``python bindings/python/examples/monitor_policy.py``. To parse your own policy,
+``python bindings/python/examples/adaptor/monitor_policy.py``. To parse your own policy,
 pass a quoted tmsh monitor expression as the first argument.
 
 .. literalinclude:: examples/monitor_policy.py
@@ -167,10 +167,10 @@ iControl REST client
    :toctree: api
    :nosignatures:
 
-   bigip_control.rest.request_target
-   bigip_control.rest.RestClient
-   bigip_control.rest.Route
-   bigip_control.rest.Response
+   bigip_control.driver.rest.request_target
+   bigip_control.driver.rest.RestClient
+   bigip_control.driver.rest.Route
+   bigip_control.driver.rest.Response
 
 Estate preview and deployment
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -213,7 +213,7 @@ Rehearse a failed DNS publication
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Install the Python package. Then run
-``python bindings/python/examples/estate.py rollback fixtures/estate/checkout-rehearsal.json``
+``python bindings/python/examples/estate/estate.py rollback fixtures/estate/checkout-rehearsal.json``
 from the repository root. The fixture refuses the publication at the DNS
 authority after the LTM changes. The script makes sure that the compensation is
 complete. Each :class:`bigip_control.estate.FixtureWrite` holds the
@@ -250,7 +250,7 @@ Plan a two-site canary
 ^^^^^^^^^^^^^^^^^^^^^^
 
 From the repository root, run
-``python bindings/python/examples/estate.py release fixtures/estate/checkout-two-site-release.json``.
+``python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json``.
 The example prints each stage, with its allocations before and after the change.
 
 .. image:: examples/canary.svg
@@ -319,17 +319,17 @@ counter is relative to the appliance.
    :toctree: api
    :nosignatures:
 
-   bigip_control.connections.ConnectionEndpoint
-   bigip_control.connections.LegCounters
-   bigip_control.connections.Connection
-   bigip_control.connections.ConnectionTable
-   bigip_control.connections.ConnectionSample
+   bigip_control.profile.connections.ConnectionEndpoint
+   bigip_control.profile.connections.LegCounters
+   bigip_control.profile.connections.Connection
+   bigip_control.profile.connections.ConnectionTable
+   bigip_control.profile.connections.ConnectionSample
 
 Plan a declared application
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in
-one declaration. :func:`bigip_control.declared.plan` compares two declarations
+one declaration. :func:`bigip_control.driver.declared.plan` compares two declarations
 and opens no connection. :meth:`~bigip_control.adaptor.Adaptor.check_declared`
 shows what prevents the plan on a device.
 
@@ -345,39 +345,39 @@ of the application to this example. No driver has a qualified write yet. Thus
    :toctree: api
    :nosignatures:
 
-   bigip_control.declared.Resource
-   bigip_control.declared.Declaration
-   bigip_control.declared.plan
-   bigip_control.declared.Plan
-   bigip_control.declared.Action
-   bigip_control.declared.Change
-   bigip_control.declared.ResourceAction
-   bigip_control.declared.Member
-   bigip_control.declared.Applications
-   bigip_control.declared.ApplicationRead
-   bigip_control.declared.ObservedApplication
-   bigip_control.declared.ObservedResource
-   bigip_control.declared.Check
-   bigip_control.declared.Blocker
-   bigip_control.declared.BlockerReason
-   bigip_control.declared.Comparison
-   bigip_control.declared.Unconfirmed
-   bigip_control.declared.Doubt
-   bigip_control.declared.Applied
-   bigip_control.declared.ApplyError
-   bigip_control.declared.Outcome
-   bigip_control.declared.DeclarationError
-   bigip_control.declared.DeclarationReason
-   bigip_control.declared.compare
-   bigip_control.declared.ComparedApplication
-   bigip_control.declared.rehearse
-   bigip_control.declared.Fault
+   bigip_control.driver.declared.Resource
+   bigip_control.driver.declared.Declaration
+   bigip_control.driver.declared.plan
+   bigip_control.driver.declared.Plan
+   bigip_control.driver.declared.Action
+   bigip_control.driver.declared.Change
+   bigip_control.driver.declared.ResourceAction
+   bigip_control.driver.declared.Member
+   bigip_control.driver.declared.Applications
+   bigip_control.driver.declared.ApplicationRead
+   bigip_control.driver.declared.ObservedApplication
+   bigip_control.driver.declared.ObservedResource
+   bigip_control.driver.declared.Check
+   bigip_control.driver.declared.Blocker
+   bigip_control.driver.declared.BlockerReason
+   bigip_control.driver.declared.Comparison
+   bigip_control.driver.declared.Unconfirmed
+   bigip_control.driver.declared.Doubt
+   bigip_control.driver.declared.Applied
+   bigip_control.driver.declared.ApplyError
+   bigip_control.driver.declared.Outcome
+   bigip_control.driver.declared.DeclarationError
+   bigip_control.driver.declared.DeclarationReason
+   bigip_control.driver.declared.compare
+   bigip_control.driver.declared.ComparedApplication
+   bigip_control.driver.declared.rehearse
+   bigip_control.driver.declared.Fault
 
 Use any tmsh component
 ~~~~~~~~~~~~~~~~~~~~~~
 
 :meth:`Adaptor.tmsh <bigip_control.adaptor.Adaptor.tmsh>` reads any component, and a
-:class:`~bigip_control.tmsh.Writer` changes the device. Set ``BIGIP_HOST``,
+:class:`~bigip_control.driver.tmsh.Writer` changes the device. Set ``BIGIP_HOST``,
 ``BIGIP_USERNAME``, ``BIGIP_PASSWORD`` and ``BIGIP_KNOWN_HOSTS``. Then pass the path of a
 pool and a description to this example. To use iControl REST, set
 ``BIGIP_TMSH_TRANSPORT=rest``.
@@ -389,27 +389,27 @@ pool and a description to this example. To use iControl REST, set
    :toctree: api
    :nosignatures:
 
-   bigip_control.tmsh.Query
-   bigip_control.tmsh.Action
-   bigip_control.tmsh.Output
-   bigip_control.tmsh.Entry
-   bigip_control.tmsh.read
-   bigip_control.tmsh.Writer
-   bigip_control.tmsh.Command
-   bigip_control.tmsh.Verb
-   bigip_control.tmsh.Mode
-   bigip_control.tmsh.Delivery
-   bigip_control.tmsh.ChangeError
+   bigip_control.driver.tmsh.Query
+   bigip_control.driver.tmsh.Action
+   bigip_control.driver.tmsh.Output
+   bigip_control.driver.tmsh.Entry
+   bigip_control.driver.tmsh.read
+   bigip_control.driver.tmsh.Writer
+   bigip_control.driver.tmsh.Command
+   bigip_control.driver.tmsh.Verb
+   bigip_control.driver.tmsh.Mode
+   bigip_control.driver.tmsh.Delivery
+   bigip_control.driver.tmsh.ChangeError
 
 Supply the secrets of a plan
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-A plan has a :class:`~bigip_control.secrets.SecretToken` in place of each secret.
+A plan has a :class:`~bigip_control.secret.SecretToken` in place of each secret.
 :func:`bigip_control.estate.secrets` lists the tokens for each authority. A
-:class:`~bigip_control.secrets.SecretMap` says where each secret is and which
+:class:`~bigip_control.secret.SecretMap` says where each secret is and which
 applications can use it. It contains no secret.
 
-A :class:`~bigip_control.secrets.SecretAgent` has a function for each kind of
+A :class:`~bigip_control.secret.SecretAgent` has a function for each kind of
 source. Pass the path of a map and the path of a manifest to this example.
 
 .. literalinclude:: examples/agent_secrets.py
@@ -419,14 +419,14 @@ source. Pass the path of a map and the path of a manifest to this example.
    :toctree: api
    :nosignatures:
 
-   bigip_control.secrets.SecretToken
-   bigip_control.secrets.SecretMap
-   bigip_control.secrets.SecretLookup
-   bigip_control.secrets.SecretAgent
-   bigip_control.secrets.SecretSource
-   bigip_control.secrets.SecretValue
-   bigip_control.secrets.SecretError
-   bigip_control.secrets.SecretReason
+   bigip_control.secret.SecretToken
+   bigip_control.secret.SecretMap
+   bigip_control.secret.SecretLookup
+   bigip_control.secret.SecretAgent
+   bigip_control.secret.SecretSource
+   bigip_control.secret.SecretValue
+   bigip_control.secret.SecretError
+   bigip_control.secret.SecretReason
    bigip_control.estate.secrets
 
 Read a pool's configured members
@@ -479,7 +479,7 @@ Follow linked objects and plan changes
 :meth:`~bigip_control.adaptor.Adaptor.load` reads linked objects into an
 immutable view. Each object has links to the objects that it uses, and
 ``used_by`` gives the objects that use it. A draft holds changes to a view, and
-:meth:`~bigip_control.objects.Draft.plan` puts the changes in a safe order. These
+:meth:`~bigip_control.model.objects.Draft.plan` puts the changes in a safe order. These
 functions do not write to a device.
 
 A rename changes each link to the object. You cannot delete an object that is in
@@ -494,19 +494,19 @@ configuration as text.
    :toctree: api
    :nosignatures:
 
-   bigip_control.objects.View
-   bigip_control.objects.Draft
-   bigip_control.objects.BigipObject
-   bigip_control.objects.ObjectRef
-   bigip_control.objects.LinkError
-   bigip_control.objects.LinkState
-   bigip_control.objects.Uses
-   bigip_control.objects.Refusal
-   bigip_control.objects.Plan
-   bigip_control.ltm.Virtual
-   bigip_control.ltm.Pool
-   bigip_control.ltm.PoolMember
-   bigip_control.ltm.Node
-   bigip_control.ltm.Rule
-   bigip_control.addresses.IPv4Destination
-   bigip_control.addresses.IPv6Destination
+   bigip_control.model.objects.View
+   bigip_control.model.objects.Draft
+   bigip_control.model.objects.BigipObject
+   bigip_control.model.objects.ObjectRef
+   bigip_control.model.objects.LinkError
+   bigip_control.model.objects.LinkState
+   bigip_control.model.objects.Uses
+   bigip_control.model.objects.Refusal
+   bigip_control.model.objects.Plan
+   bigip_control.model.ltm.Virtual
+   bigip_control.model.ltm.Pool
+   bigip_control.model.ltm.PoolMember
+   bigip_control.model.ltm.Node
+   bigip_control.model.ltm.Rule
+   bigip_control.model.addresses.IPv4Destination
+   bigip_control.model.addresses.IPv6Destination

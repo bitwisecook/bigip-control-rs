@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: MIT
+
+import os
+import unittest
+
+from bigip_control.driver.rest import RestClient
+
+
+class Session:
+    def __init__(self):
+        self.requests = []
+
+    def inspect(self, method, template, parameters, query):
+        self.requests.append((method, template, parameters, dict(query)))
+        return 200, [("set-cookie", "one"), ("set-cookie", "two")], b'{"ok":true}'
+
+
+class RestTests(unittest.TestCase):
+    def test_bound_route_uses_native_values(self):
+        session = Session()
+        client = RestClient(session)
+        path = "/mgmt/tm/ltm/virtual/{resource-id}"
+        route = client[path]
+        response = route.get("/Common/example", select=("name", "destination"), top=5)
+        self.assertEqual(session.requests[0], (
+            "GET", path, ["/Common/example"], {"$select": "name,destination", "$top": "5"},
+        ))
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.headers, (("set-cookie", "one"), ("set-cookie", "two")))
+        self.assertEqual(response.json(), {"ok": True})
+        route.head("/Common/example")
+        route.options("/Common/example")
+        self.assertEqual([method for method, *_ in session.requests], ["GET", "HEAD", "OPTIONS"])
+
+    def test_invalid_queries_fail_before_io(self):
+        session = Session()
+        route = RestClient(session)["/mgmt/tm/ltm/virtual"]
+        for options in ({"select": "name"}, {"top": 0}, {"top": 3, "query": {"$top": "2"}}):
+            with self.assertRaises((TypeError, ValueError)):
+                route.get(**options)
+        self.assertEqual(session.requests, [])
+
+
+class LoopbackFixtureTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("BIGIP_REST_FIXTURE_PORT"), "run with the loopback HTTPS fixture")
+    def test_virtual_routes(self):
+        from bigip_control import adaptor, transport
+
+        appliance = adaptor.Adaptor(driver=transport.IControlRest(
+            "127.0.0.1", "reader", "fixture", port=int(os.environ["BIGIP_REST_FIXTURE_PORT"]), verify_tls=False,
+        ))
+        collection = appliance.rest["/mgmt/tm/ltm/virtual"]
+        response = collection.get(select=("name", "partition", "destination", "pool"), top=10)
+        self.assertEqual(response.status, 200)
+        self.assertEqual([value for key, value in response.headers if key.lower() == "set-cookie"], ["a=1", "b=2"])
+        self.assertEqual(response.json()["items"][0]["name"], "checkout")
+
+        key = "/Tenant/Apps/checkout"
+        instance = appliance.rest["/mgmt/tm/ltm/virtual/{resource-id}"]
+        response = instance.get(key)
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.json()["fullPath"], key)
+        self.assertTrue(response.content.startswith(b'  {"name": "checkout",'))
+        self.assertTrue(response.content.endswith(b"}  "))
+        for response in (collection.options(), instance.options(key)):
+            self.assertEqual(response.status, 204)
+            self.assertIn(("allow", "GET, OPTIONS"), response.headers)
+            self.assertEqual(response.content, b"")
