@@ -16,17 +16,20 @@ import (
 	"strings"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/adaptor"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/driver/rest"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/transport"
 )
 
-func inspect(adaptor bigip.Adaptor, fields []string) error {
+func inspect(site adaptor.Adaptor, fields []string) error {
 	probe, method, template := fields[0], fields[1], fields[2]
-	route, err := adaptor.Route(template, fields[3:]...)
+	route, err := site.Route(template, fields[3:]...)
 	if err != nil {
 		return err
 	}
 	query := url.Values{"$select": {"fullPath,generation"}, "name": {"a & b"}, "probe": {probe}}
 	ctx := context.Background()
-	var response bigip.Response
+	var response rest.Response
 	status, body := http.StatusOK, []byte{' ', 0, 255, '\n'}
 	switch method {
 	case http.MethodGet:
@@ -55,10 +58,10 @@ func main() {
 	if err != nil || port == 0 {
 		log.Fatal("invalid fixture port")
 	}
-	driver := bigip.REST("127.0.0.1", "reader", "fixture")
+	driver := transport.REST("127.0.0.1", "reader", "fixture")
 	verify := false
 	driver.Port, driver.VerifyTLS = uint16(port), &verify
-	adaptor := (bigip.Client{}).Adaptor("fixture", driver)
+	site := adaptor.New(bigip.Client{}, "fixture", driver)
 
 	input := bufio.NewScanner(os.Stdin)
 	output := bufio.NewWriter(os.Stdout)
@@ -67,7 +70,7 @@ func main() {
 		if len(fields) < 3 {
 			log.Fatal("incomplete fixture row")
 		}
-		if err := inspect(adaptor, fields); err != nil {
+		if err := inspect(site, fields); err != nil {
 			log.Fatalf("%s %s: %v", fields[1], fields[2], err)
 		}
 		fmt.Fprintln(output, fields[0])

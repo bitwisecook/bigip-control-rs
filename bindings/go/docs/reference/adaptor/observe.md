@@ -1,9 +1,9 @@
-# Client.Observe
+# adaptor.Observe
 
 [Go adaptor](index.md)
 
 ```go
-func (client Client) Observe(ctx context.Context, input ObserveInput) (ObserveResult, error)
+func Observe(ctx context.Context, client bigip.Client, input ObserveInput) (ObserveResult, error)
 ```
 
 Set `ObserveInput.Driver`, `ID` and `Fields` to select a driver, an object and
@@ -19,4 +19,4 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`.
 
 <!-- example: observe Go -->
 
-[ReadDriver source](../../../estate.go) · [ObjectID and Observation source](../../../planning.go)
+[Observe source](../../../adaptor/adaptor.go) · [ReadDriver source](../../../transport/transport.go) · [ObjectID and Observation source](../../../model/identity.go)

@@ -6,27 +6,28 @@
 // Put bigip-control-bridge on PATH, or set [Client.Executable]. Each call takes
 // a context. If the context ends, the bridge process stops.
 //
-// Connect an [Adaptor] to an archive or a device to follow virtual servers,
-// pools, monitors and DNS objects. Use [Adaptor.Load] to read linked objects
-// into a [View], and [Draft] to plan changes to them. Use [Estate] to preview
-// changes to many authorities, or to rehearse a deployment on a fixture.
+// This package is the front door. It has the [Client], the [APIError] and
+// [Client.Invoke]. Each layer has a package of its own, below this folder:
 //
-// Put a [SecretToken] in a plan in place of a secret. Only the driver has a
-// [SecretResolver], and [Adaptor.WriteSecret] sends the value to a device. The
-// package has [EnvSecretResolver], [DotEnvSecretResolver],
-// [KeyValueSecretResolver], [ArgumentSecretResolver] and [ChainSecretResolver].
-//
-// Use [Adaptor.Tmsh] to read any component of tmsh, and [Adaptor.TmshWriter] to
-// change a device through it.
-//
-// To send the requests to a device with your own [net/http.RoundTripper], use
-// [RESTOver] and import the package native, which needs cgo.
-//
-// [Client.PlanApplication] plans the stages of a release. [Client.PlanDeclared]
-// plans a change to an application of the Declarative API.
-// [Client.ReplayProfile] and [Client.DisassembleProfile] decode profiler
-// captures.
+//   - transport: the settings of a driver, such as REST, TMSHOverSSH and
+//     Archive, and RESTOver for your own [net/http.RoundTripper]. To use your
+//     transport, import the package transport/native, which needs cgo.
+//   - secret: SecretToken in place of a secret, the SecretResolver of a
+//     driver, the resolvers of the package, and the SecretAgent.
+//   - driver/rest, driver/tmsh and driver/declared: raw REST routes, tmsh, and
+//     the Declarative API. driver/declared plans a change to an application.
+//   - model: paths, addresses, endpoints, object identities, the views of a
+//     load, the typed LTM objects and the drafts of a change.
+//   - adaptor: the Adaptor of a device or an archive. Connect it to follow
+//     virtual servers, pools, monitors and DNS objects. Use Adaptor.Load to read
+//     linked objects into a model.View. Adaptor.WriteSecret sends the value of a
+//     secret to a device, and Adaptor.TmshWriter changes a device through tmsh.
+//   - estate: the manifest of an estate. Preview changes to many authorities,
+//     or rehearse a deployment on a fixture.
+//   - application: the stages of a release.
+//   - profile: timing and connection samples, and the decoders of profiler
+//     captures.
 //
 // Use [Client.Invoke] for an operation of the binding protocol that has no
-// typed method.
+// typed function.
 package bigip

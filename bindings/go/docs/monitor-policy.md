@@ -10,7 +10,8 @@ type MonitorPolicy struct {
 }
 ```
 
-MonitorPolicy tells BIG-IP which monitors of a pool must succeed. `Monitors`
-contains the full paths of the monitors.
+MonitorPolicy is in the package `model`. It tells BIG-IP which monitors of a
+pool must succeed. `Monitors` contains the full paths of the monitors.
+`model.ParseMonitorPolicy` reads a policy from a tmsh expression.
 
 See [monitor_policy](../../protocol/docs/monitor-policy.md#output) for each mode.

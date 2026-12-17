@@ -2,9 +2,9 @@
 
 [Go manual](../../index.md)
 
-- [Client.Observe](observe.md)
+- [adaptor.Observe](observe.md)
 - [iControl REST driver](rest.md)
-- [Client.InspectREST](rest.md#inspect-a-catalogued-route)
+- [rest.InspectREST](rest.md#inspect-a-catalogued-route)
 - [tmsh over SSH](ssh.md)
 - [Adaptor.Tmsh and Adaptor.TmshWriter](../../index.md#use-any-tmsh-component)
 - [Adaptor.WriteSecret](../../index.md#use-secrets)

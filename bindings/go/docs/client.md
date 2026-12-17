@@ -20,16 +20,17 @@ func (client Client) Invoke(ctx context.Context, operation string, input any, re
 
 Invoke runs one operation and decodes its result into the pointer `result`. If
 `ctx` ends, the bridge process stops. A rejected operation returns an
-`APIError`, which can be in a `DeclarationError`, a `DeclaredApplyError` or a
-`SecretError`. Failures of the process and of JSON return other errors.
+`APIError`, which can be in a `declared.DeclarationError`, a
+`declared.DeclaredApplyError`, a `secret.SecretError` or a `tmsh.TmshError`. Failures of the process and of JSON return other errors.
 
-## ParseMonitorPolicy
+## Functions of the layer packages
+
+The functions of the other packages take a client after the context. For
+example, `model.ParseMonitorPolicy` reads a monitor expression in tmsh syntax:
 
 ```go
-func (client Client) ParseMonitorPolicy(ctx context.Context, expression string) (MonitorPolicy, error)
+func ParseMonitorPolicy(ctx context.Context, client bigip.Client, expression string) (MonitorPolicy, error)
 ```
-
-ParseMonitorPolicy reads a monitor expression in tmsh syntax.
 
 ## Example
 
@@ -43,10 +44,11 @@ import (
 	"os"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 func main() {
-	policy, err := (bigip.Client{}).ParseMonitorPolicy(context.Background(), "/Common/tcp")
+	policy, err := model.ParseMonitorPolicy(context.Background(), bigip.Client{}, "/Common/tcp")
 	if err != nil {
 	    log.Fatal(err)
 	}

@@ -34,10 +34,11 @@ import (
     "log"
 
     bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
+    "github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
 
 func main() {
-    _, err := (bigip.Client{}).ParseMonitorPolicy(context.Background(), "min 2 of { /Common/tcp }")
+    _, err := model.ParseMonitorPolicy(context.Background(), bigip.Client{}, "min 2 of { /Common/tcp }")
     var rejection *bigip.APIError
     if errors.As(err, &rejection) {
         log.Print(rejection.Code, rejection.Message)

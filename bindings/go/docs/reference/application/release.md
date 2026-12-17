@@ -1,6 +1,6 @@
 # Go release and stage types
 
-[Go applications](index.md) · [Go planning types](../../../planning.go)
+[Go applications](index.md) · [Go application types](../../../application/application.go)
 
 ![Promote both sites directly or start with an east canary. Failed promotion restores the earlier allocation.](../../../../../docs/guides/blue-green.svg)
 

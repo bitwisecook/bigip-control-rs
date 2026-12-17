@@ -14,6 +14,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+
+	"github.com/bitwisecook/bigip-control-rs/bindings/go/internal/wire"
 )
 
 // Client runs the bigip-control-bridge program. Each call starts one process.
@@ -22,16 +24,6 @@ type Client struct {
 	// Executable is a path or a program name. If it is empty, the client runs
 	// bigip-control-bridge from PATH.
 	Executable string
-}
-
-// MonitorPolicy tells BIG-IP which monitors of a pool must succeed.
-type MonitorPolicy struct {
-	// Mode is inherit, disabled, all_of or at_least.
-	Mode string `json:"mode"`
-	// Minimum is the number of monitors that must succeed in mode at_least.
-	Minimum int `json:"minimum,omitempty"`
-	// Monitors are the full paths of the monitors.
-	Monitors []string `json:"monitors,omitempty"`
 }
 
 // APIError is a request that the bridge rejected. Code is for programs and
@@ -46,8 +38,9 @@ func (err *APIError) Error() string { return err.Code + ": " + err.Message }
 
 // Invoke runs one operation and decodes its result into the pointer result. If
 // ctx ends, the bridge process stops. A rejected operation returns an APIError,
-// which can be in a [DeclarationError], a [DeclaredApplyError], a
-// [SecretError] or a [TmshError]. Failures of the process and of JSON return other errors.
+// which can be in a declared.DeclarationError, a declared.DeclaredApplyError, a
+// secret.SecretError or a tmsh.TmshError. Failures of the process and of JSON
+// return other errors.
 func (client Client) Invoke(ctx context.Context, operation string, input any, result any) error {
 	executable := client.Executable
 	if executable == "" {
@@ -69,8 +62,8 @@ func (client Client) Invoke(ctx context.Context, operation string, input any, re
 }
 
 // encodeRequest writes the request to the library. The public form of a
-// ReadDriver has no password or passphrase, so this function puts them back in
-// the request only.
+// transport.ReadDriver has no password or passphrase, so this function puts them
+// back in the request only.
 func encodeRequest(operation string, input any) ([]byte, error) {
 	encoded, err := json.Marshal(struct {
 		Version   int    `json:"version"`
@@ -100,18 +93,16 @@ func encodeRequest(operation string, input any) ([]byte, error) {
 	return json.Marshal(request)
 }
 
-// credential is the password and the passphrase of one ReadDriver in a request,
-// and the path to its JSON object.
+// credential is the password and the passphrase of one driver in a request, and
+// the path to its JSON object.
 type credential struct {
 	path       []string
 	password   string
 	passphrase *string
 }
 
-var readDriverType = reflect.TypeFor[ReadDriver]()
-
-// findCredentials finds each ReadDriver in value, by the JSON names of the
-// fields that hold it.
+// findCredentials finds each driver in value, by the JSON names of the fields
+// that hold it. Package transport tells which values are drivers.
 func findCredentials(value reflect.Value, path []string, found *[]credential) {
 	switch value.Kind() {
 	case reflect.Interface, reflect.Pointer:
@@ -119,12 +110,13 @@ func findCredentials(value reflect.Value, path []string, found *[]credential) {
 			findCredentials(value.Elem(), path, found)
 		}
 	case reflect.Struct:
-		if value.Type() == readDriverType {
-			driver := value.Interface().(ReadDriver)
-			if driver.Password != "" || driver.Passphrase != nil {
-				*found = append(*found, credential{path, driver.Password, driver.Passphrase})
+		if wire.Credentials != nil {
+			if password, passphrase, isDriver := wire.Credentials(value); isDriver {
+				if password != "" || passphrase != nil {
+					*found = append(*found, credential{path, password, passphrase})
+				}
+				return
 			}
-			return
 		}
 		for index := range value.NumField() {
 			field := value.Type().Field(index)
@@ -188,6 +180,11 @@ func (credential credential) put(request any) error {
 	return nil
 }
 
+// init gives the request and the reply to the packages of the layers.
+func init() {
+	wire.Encode, wire.Decode = encodeRequest, decodeReply
+}
+
 func decodeReply(data []byte, result any) error {
 	var response struct {
 		Version int             `json:"version"`
@@ -204,20 +201,24 @@ func decodeReply(data []byte, result any) error {
 		return fmt.Errorf("invalid BIG-IP response envelope")
 	}
 	if response.Error != nil {
-		if err := secretWriteError(&response.Error.APIError, response.Error.Detail); err != nil {
-			return err
-		}
-		if err := tmshChangeError(&response.Error.APIError, response.Error.Detail); err != nil {
-			return err
-		}
-		return declaredError(&response.Error.APIError, response.Error.Detail)
+		return failure(&response.Error.APIError, response.Error.Detail)
 	}
 	return json.Unmarshal(response.Result, result)
 }
 
-// ParseMonitorPolicy reads a monitor expression in tmsh syntax.
-func (client Client) ParseMonitorPolicy(ctx context.Context, expression string) (MonitorPolicy, error) {
-	var policy MonitorPolicy
-	err := client.Invoke(ctx, "monitor_policy", expression, &policy)
-	return policy, err
+// failure returns the error for a rejected operation. The package of a layer
+// that sends a detail turns it into its own error type.
+func failure(rejected *APIError, detail json.RawMessage) error {
+	for _, typed := range []func(error, json.RawMessage) error{wire.SecretFailure, wire.TmshFailure} {
+		if typed == nil {
+			continue
+		}
+		if err := typed(rejected, detail); err != nil {
+			return err
+		}
+	}
+	if len(detail) == 0 || wire.DeclaredFailure == nil {
+		return rejected
+	}
+	return wire.DeclaredFailure(rejected, detail)
 }

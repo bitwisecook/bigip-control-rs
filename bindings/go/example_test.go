@@ -4,22 +4,11 @@
 package bigip_test
 
 import (
-	"context"
 	"errors"
 	"fmt"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go"
 )
-
-func ExampleClient_ParseMonitorPolicy() {
-	client := bigip.Client{}
-	policy, err := client.ParseMonitorPolicy(context.Background(), "/Common/tcp")
-	if err != nil {
-		fmt.Println(err)
-		return
-	}
-	fmt.Println(policy.Mode, policy.Monitors)
-}
 
 func ExampleAPIError() {
 	var err error = &bigip.APIError{

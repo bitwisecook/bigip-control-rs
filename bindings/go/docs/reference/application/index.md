@@ -4,5 +4,5 @@
 
 [Go manual](../../index.md) · [Application layer](../../../../../docs/guides/application.md)
 
-- [Client.PlanApplication](plan.md)
+- [application.PlanApplication](plan.md)
 - [Release and stage types](release.md)

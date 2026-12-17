@@ -2,7 +2,7 @@
 
 [Go adaptor](index.md) · [tmsh command pages](../../../../../reference/go/tmsh/index.html)
 
-Use `bigip.ReadDriver{Kind: bigip.SSHDriver}` with `Host`, `Username`,
+Use `transport.ReadDriver{Kind: transport.SSHDriver}` with `Host`, `Username`,
 `Password` and `KnownHosts`. The default `Port` is 22.
 
 The driver compares the host key with the key in the known-hosts file. If the
@@ -14,7 +14,7 @@ The driver sends the value on the standard input of tmsh, and never in a command
 
 To read or change any component, [use a `TmshQuery` or a `TmshWriter`](../../index.md#use-any-tmsh-component).
 
-To run tmsh over HTTPS, use `bigip.TMSHOverREST` with a [REST driver](rest.md). That
+To run tmsh over HTTPS, use `transport.TMSHOverREST` with a [REST driver](rest.md). That
 driver cannot write a secret.
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `BIGIP_KNOWN_HOSTS`.

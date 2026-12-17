@@ -1,7 +1,8 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Package library connects the package bigip to the optional package native.
+// Package library connects the package transport to the optional package
+// transport/native.
 package library
 
 import (

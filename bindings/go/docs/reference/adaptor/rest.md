@@ -2,13 +2,13 @@
 
 [Go adaptor](index.md) · [REST method reference](../../../../../reference/go/rest/index.html)
 
-Use `bigip.ReadDriver{Kind: bigip.RESTDriver}` with `Host`, `Username` and
+Use `transport.ReadDriver{Kind: transport.RESTDriver}` with `Host`, `Username` and
 `Password`. The default port is 443 and the default timeout is 30 seconds. To
 change them, set `Port` or `TimeoutSeconds`. If `VerifyTLS` is nil, the driver
 validates the server certificate. The client sends the credentials to the bridge
 on standard input.
 
-To run tmsh through iControl REST, give this driver to `bigip.TMSHOverREST`.
+To run tmsh through iControl REST, give this driver to `transport.TMSHOverREST`.
 
 To [write a secret](../../index.md#use-secrets), set `Secrets` to a `SecretResolver`.
 The text of a driver does not show its password or its resolver.
