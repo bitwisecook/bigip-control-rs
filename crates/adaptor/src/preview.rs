@@ -27,7 +27,7 @@ pub struct UnitPreview {
 }
 
 /// A preview. It does not change after it is made.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Preview {
     /// The differences.
     pub differences: Vec<Difference>,

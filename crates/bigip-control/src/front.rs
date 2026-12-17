@@ -10,7 +10,7 @@ use bigip_adaptor::{Preview, View};
 use bigip_call::{Call, Class, Error, Problem};
 use bigip_object::{ObjectRef, Value};
 
-use crate::blocking::{self, PoolEdit, Profile, Providers, RunStatus};
+use crate::blocking::{self, Entry, Place, PoolEdit, Profile, Providers, RunStatus};
 use crate::pool;
 
 fn poisoned() -> Error {
@@ -28,6 +28,11 @@ impl Adaptor {
     /// As [`blocking::Adaptor::open`].
     pub async fn open(profiles: Vec<(String, Profile)>, providers: Providers) -> Result<Self, Error> {
         pool::run(move || blocking::Adaptor::open(profiles.iter().map(|(a, p)| (a.as_str(), p.clone())), providers)).await.map(Self)
+    }
+
+    /// Registers a source of the customer. No I/O.
+    pub fn add_source(&self, authority: &str, entry: Entry, place: Place) {
+        self.0.add_source(authority, entry, place);
     }
 
     /// The device of an authority. No I/O.
@@ -67,6 +72,9 @@ impl Device {
     /// # Errors
     /// As [`blocking::Device::load`].
     pub async fn load(&self, call: &Call, keys: &[ObjectRef]) -> Result<View, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.load(call, keys);
+        }
         let (device, call, keys) = (self.0.clone(), call.clone(), keys.to_vec());
         pool::run(move || device.load(&call, &keys)).await
     }
@@ -125,6 +133,10 @@ impl Transaction {
 
     async fn with<T: Send + 'static>(&self, call: &Call, work: impl FnOnce(&mut blocking::Transaction, &Call) -> Result<T, Error> + Send + 'static) -> Result<T, Error> {
         let (tx, call) = (Arc::clone(&self.0), call.clone());
+        let caller = tx.lock().map_err(|_| poisoned())?.device().place() == Place::Caller;
+        if caller {
+            return work(&mut *tx.lock().map_err(|_| poisoned())?, &call);
+        }
         pool::run(move || work(&mut *tx.lock().map_err(|_| poisoned())?, &call)).await
     }
 

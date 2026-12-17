@@ -201,3 +201,65 @@ fn a_failed_participant_gives_a_partial_outcome() -> Result<(), Error> {
     assert_eq!((a.ratio(POOL, WEB1), b.state().commits), (Some(4), 0));
     Ok(())
 }
+
+/// A source of the customer that gives the pool from the fixture.
+struct Inventory(Device);
+
+impl bigip_control::ObservationSource for Inventory {
+    fn name(&self) -> &'static str {
+        "inventory"
+    }
+
+    fn observe(&self, _: &Call, keys: &[bigip_control::ObjectRef]) -> Result<Vec<bigip_control::Observation>, bigip_control::Problem> {
+        use bigip_control::{FieldState, Observation, Provenance, Value};
+        let state = self.0.state();
+        Ok(keys
+            .iter()
+            .map(|key| {
+                let found = key.name.as_deref().and_then(|name| state.pools.get(name));
+                let revision = found.map(|p| p.members.values().map(|m| m.generation).fold(p.generation, u64::max));
+                let provenance = Provenance { source: "inventory".into(), revision, complete: true };
+                let mut pool = Observation::present("east-a", key.clone(), provenance.clone());
+                for (name, member) in found.map(|p| &p.members).into_iter().flatten() {
+                    let mut part = Observation::present("east-a", key.clone().part("ltm/pool/members", name), provenance.clone());
+                    part.fields.insert("ratio".into(), FieldState::explicit(Value::Integer(member.ratio)));
+                    part.fields.insert("session".into(), FieldState::explicit(Value::Text(member.session.as_str().into())));
+                    pool.parts.insert(name.as_str().into(), part);
+                }
+                if found.is_none() {
+                    pool.presence = bigip_control::Presence::Absent;
+                }
+                pool
+            })
+            .collect())
+    }
+}
+
+#[test]
+fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_rest() -> Result<(), Error> {
+    let device = fixture();
+    let call = Call::new();
+    let built_in = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+    let expected_view = built_in.device("east-a")?.load(&call, &[pool(POOL)])?;
+    let mut tx = built_in.device("east-a")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(5);
+    });
+    tx.load(&call)?;
+    let expected_preview = tx.preview().to_json();
+
+    let adaptor = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+    adaptor.add_source("east-a", blocking::Entry::Observations(Arc::new(Inventory(device.clone()))), blocking::Place::Any);
+    let view = adaptor.device("east-a")?.load(&call, &[pool(POOL)])?;
+    assert!(view.same_facts(&expected_view), "{view:#?}\n{expected_view:#?}");
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(5);
+    });
+    tx.load(&call)?;
+    assert_eq!(tx.preview().to_json(), expected_preview);
+    assert!(tx.commit(&call)?.is_committed());
+    assert_eq!(device.ratio(POOL, WEB1), Some(5));
+    assert!(device.state().log.iter().any(|(method, path)| method == "PATCH" && path.contains("transaction")));
+    Ok(())
+}

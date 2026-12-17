@@ -81,7 +81,14 @@ impl Appliance {
         &self.authority
     }
 
-    /// The route for writes.
+    /// The same appliance, with reads from another source. Writes keep their
+    /// route.
+    #[must_use]
+    pub fn with_reads(&self, reads: Bound) -> Self {
+        Self { reads, ..self.clone() }
+    }
+
+    /// The route of writes, if the device has one.
     #[must_use]
     pub fn writes(&self) -> Option<&Writes> {
         self.writes.as_ref()

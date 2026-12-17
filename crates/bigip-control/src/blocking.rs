@@ -24,12 +24,12 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use bigip_adaptor::port::Unit;
 use bigip_adaptor::rest::RestCodec;
 use bigip_adaptor::tmsh::TmshCodec;
-use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, View, Writes, archive::ArchiveCodec};
+use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, Source, View, Writes, archive::ArchiveCodec};
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{Executor, FileStore, MemoryStore, RunRecord, RunState, Store, problem_of};
 use bigip_object::{ObjectRef, Value};
@@ -70,17 +70,44 @@ impl std::fmt::Debug for Profile {
     }
 }
 
-/// The providers of an adaptor: the journal and the sources of the customer.
+/// The providers of an adaptor: for now, the journal.
 #[derive(Clone)]
 pub struct Providers {
     store: Arc<dyn Store>,
-    sources: BTreeMap<String, Arc<dyn ObservationSource>>,
 }
 
 impl std::fmt::Debug for Providers {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Providers").field("sources", &self.sources.keys()).finish_non_exhaustive()
+        f.debug_struct("Providers").finish_non_exhaustive()
     }
+}
+
+/// One of the two entries for a provider of the customer.
+#[derive(Clone)]
+pub enum Entry {
+    /// Canonical observations, such as from a cache, a collector or an
+    /// inventory.
+    Observations(Arc<dyn ObservationSource>),
+    /// A user driver: native records that a codec reads.
+    Driver(Arc<dyn Source>),
+}
+
+impl std::fmt::Debug for Entry {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Observations(source) => write!(f, "Entry::Observations({})", source.name()),
+            Self::Driver(_) => f.write_str("Entry::Driver"),
+        }
+    }
+}
+
+/// Where the core can call a function of the program.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Place {
+    /// Only on the thread of the caller. The async form calls it inline.
+    Caller,
+    /// On any thread, such as the bounded pool of the async form.
+    Any,
 }
 
 impl Providers {
@@ -89,31 +116,29 @@ impl Providers {
     /// # Errors
     /// The problem of the file system.
     pub fn journal(directory: impl Into<PathBuf>) -> Result<Self, Error> {
-        Ok(Self { store: Arc::new(FileStore::open(&directory.into())?), sources: BTreeMap::new() })
+        Ok(Self { store: Arc::new(FileStore::open(&directory.into())?) })
     }
 
     /// A journal in memory, for previews, tests and examples.
     #[must_use]
     pub fn in_memory() -> Self {
-        Self { store: Arc::new(MemoryStore::default()), sources: BTreeMap::new() }
+        Self { store: Arc::new(MemoryStore::default()) }
     }
 
     /// A store that the host gives.
     #[must_use]
     pub fn store(store: Arc<dyn Store>) -> Self {
-        Self { store, sources: BTreeMap::new() }
-    }
-
-    /// A source of the customer for reads of an authority.
-    #[must_use]
-    pub fn source(mut self, authority: &str, source: Arc<dyn ObservationSource>) -> Self {
-        self.sources.insert(authority.into(), source);
-        self
+        Self { store }
     }
 }
 
+struct Registered {
+    appliance: Arc<Appliance>,
+    place: Place,
+}
+
 struct Shared {
-    devices: BTreeMap<String, Appliance>,
+    devices: RwLock<BTreeMap<String, Registered>>,
     store: Arc<dyn Store>,
 }
 
@@ -123,7 +148,8 @@ pub struct Adaptor(Arc<Shared>);
 
 impl std::fmt::Debug for Adaptor {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Adaptor").field("devices", &self.0.devices.keys()).finish_non_exhaustive()
+        let devices: Vec<String> = self.0.devices.read().unwrap_or_else(PoisonError::into_inner).keys().cloned().collect();
+        f.debug_struct("Adaptor").field("devices", &devices).finish_non_exhaustive()
     }
 }
 
@@ -131,14 +157,13 @@ impl Adaptor {
     /// Opens an adaptor for profiles keyed by authority.
     ///
     /// # Errors
-    /// `invalid` for an authority with no profile and no source.
+    /// `invalid` for an authority with two profiles.
     pub fn open<'a>(profiles: impl IntoIterator<Item = (&'a str, Profile)>, providers: Providers) -> Result<Self, Error> {
         let mut devices = BTreeMap::new();
-        let mut profiles: BTreeMap<String, Profile> = profiles.into_iter().map(|(a, p)| (a.to_owned(), p)).collect();
-        for authority in providers.sources.keys() {
-            profiles.entry(authority.clone()).or_insert_with(|| Profile::Archive(Arc::new(bigip_transport::Bytes::new("none", vec![]))));
-        }
         for (authority, profile) in profiles {
+            if devices.contains_key(authority) {
+                return Err(Problem::new(Class::Invalid, "bigip.adaptor.profile", format!("two profiles for {authority}")).into());
+            }
             let (reads, writes): (Bound, Option<Writes>) = match profile {
                 Profile::Rest(exchange) => {
                     let codec = RestCodec::new(exchange);
@@ -148,10 +173,32 @@ impl Adaptor {
                 Profile::Tmsh(carrier) => (Bound::Codec(Arc::new(TmshCodec::new(carrier))), None),
                 Profile::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
             };
-            let reads = providers.sources.get(&authority).map_or(reads, |s| Bound::Observations(Arc::clone(s)));
-            devices.insert(authority.clone(), Appliance::new(&authority, reads, writes));
+            let appliance = Arc::new(Appliance::new(authority, reads, writes));
+            devices.insert(authority.to_owned(), Registered { appliance, place: Place::Any });
         }
-        Ok(Self(Arc::new(Shared { devices, store: providers.store })))
+        Ok(Self(Arc::new(Shared { devices: RwLock::new(devices), store: providers.store })))
+    }
+
+    /// Registers a source of the customer for the reads of an authority, with
+    /// the place where the core can call it. Writes keep the route of the
+    /// profile; an authority with only a source is read-only.
+    pub fn add_source(&self, authority: &str, entry: Entry, place: Place) {
+        let reads = match entry {
+            Entry::Observations(source) => Bound::Observations(source),
+            Entry::Driver(source) => Bound::Codec(source),
+        };
+        let mut devices = self.0.devices.write().unwrap_or_else(PoisonError::into_inner);
+        let appliance = devices.get(authority).map_or_else(
+            || Appliance::new(authority, reads.clone(), None),
+            |r| r.appliance.with_reads(reads.clone()),
+        );
+        devices.insert(authority.into(), Registered { appliance: Arc::new(appliance), place });
+    }
+
+    /// The place where the core can call the reads of an authority.
+    #[must_use]
+    pub fn place(&self, authority: &str) -> Place {
+        self.0.devices.read().unwrap_or_else(PoisonError::into_inner).get(authority).map_or(Place::Any, |r| r.place)
     }
 
     /// The device of an authority. No I/O.
@@ -159,7 +206,7 @@ impl Adaptor {
     /// # Errors
     /// `not-found` for an authority that the adaptor does not have.
     pub fn device(&self, authority: &str) -> Result<Device, Error> {
-        if !self.0.devices.contains_key(authority) {
+        if !self.0.devices.read().unwrap_or_else(PoisonError::into_inner).contains_key(authority) {
             return Err(Problem::new(Class::NotFound, "bigip.adaptor.authority", format!("no profile for {authority}")).into());
         }
         Ok(Device { adaptor: self.clone(), authority: authority.into() })
@@ -181,19 +228,24 @@ impl Adaptor {
     /// The problem of the journal.
     pub fn recover(&self, call: &Call) -> Result<Vec<RunStatus>, Error> {
         let mut out = Vec::new();
-        for appliance in self.0.devices.values().filter(|a| a.writes().is_some()) {
+        let appliances: Vec<Arc<Appliance>> = self.0.devices.read().unwrap_or_else(PoisonError::into_inner).values().map(|r| Arc::clone(&r.appliance)).collect();
+        for appliance in appliances.iter().filter(|a| a.writes().is_some()) {
             let executor = Executor::new(self.0.store.as_ref(), appliance);
             out.extend(executor.recover(call, bigip_execution::LATE_COMMIT)?.into_iter().map(RunStatus::from));
         }
         Ok(out)
     }
 
-    fn appliance(&self, authority: &str) -> &Appliance {
-        &self.0.devices[authority]
+    fn appliance(&self, authority: &str) -> Result<Arc<Appliance>, Error> {
+        let devices = self.0.devices.read().unwrap_or_else(PoisonError::into_inner);
+        devices.get(authority).map(|r| Arc::clone(&r.appliance)).ok_or_else(|| {
+            Problem::new(Class::NotFound, "bigip.adaptor.authority", format!("no profile for {authority}")).into()
+        })
     }
 
-    fn executor(&self, authority: &str) -> Executor<'_> {
-        Executor::new(self.0.store.as_ref(), self.appliance(authority))
+    fn with_executor<T>(&self, authority: &str, work: impl FnOnce(&Executor<'_>) -> Result<T, Error>) -> Result<T, Error> {
+        let appliance = self.appliance(authority)?;
+        work(&Executor::new(self.0.store.as_ref(), &appliance))
     }
 }
 
@@ -209,6 +261,12 @@ impl Device {
     #[must_use]
     pub fn authority(&self) -> &str {
         &self.authority
+    }
+
+    /// The place where the core can call the reads of this device.
+    #[must_use]
+    pub fn place(&self) -> Place {
+        self.adaptor.place(&self.authority)
     }
 
     /// The key of an object of a kind that the program does not know. A known
@@ -230,7 +288,7 @@ impl Device {
     /// # Errors
     /// The problem of the source.
     pub fn load(&self, call: &Call, keys: &[ObjectRef]) -> Result<View, Error> {
-        Ok(self.adaptor.appliance(&self.authority).load(call, keys)?)
+        Ok(self.adaptor.appliance(&self.authority)?.load(call, keys)?)
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
@@ -302,6 +360,12 @@ impl Transaction {
         self.run.as_ref()
     }
 
+    /// The device of the transaction.
+    #[must_use]
+    pub fn device(&self) -> &Device {
+        &self.device
+    }
+
     /// Edits a pool through its typed handle.
     pub fn edit(&mut self, pool: &ObjectRef, change: impl FnOnce(&mut PoolEdit)) {
         let mut handle = PoolEdit { key: pool.clone(), edits: vec![] };
@@ -342,7 +406,14 @@ impl Transaction {
     #[must_use]
     pub fn preview(&self) -> Preview {
         let empty = View::default();
-        self.device.adaptor.appliance(&self.device.authority).preview(self.baseline.as_ref().unwrap_or(&empty), &self.edits)
+        match self.device.adaptor.appliance(&self.device.authority) {
+            Ok(appliance) => appliance.preview(self.baseline.as_ref().unwrap_or(&empty), &self.edits),
+            Err(error) => {
+                let mut preview = Preview::default();
+                preview.blockers.push(error.problem().clone());
+                preview
+            }
+        }
     }
 
     /// Reads the footprint again, and checks the capability, the baseline and
@@ -356,7 +427,7 @@ impl Transaction {
             self.load(call)?;
         }
         let preview = self.preview();
-        Ok(self.device.adaptor.appliance(&self.device.authority).qualify(call, &preview, &self.edits)?)
+        Ok(self.device.adaptor.appliance(&self.device.authority)?.qualify(call, &preview, &self.edits)?)
     }
 
     /// Qualifies the preview, admits it with the request ID, and returns the
@@ -370,7 +441,7 @@ impl Transaction {
             return Ok(run.clone());
         }
         let preview = self.qualify(call)?;
-        let id = self.device.adaptor.executor(&self.device.authority).admit(&self.request_id, &preview, &self.edits)?;
+        let id = self.device.adaptor.with_executor(&self.device.authority, |e| Ok(e.admit(&self.request_id, &preview, &self.edits)?))?;
         let run = Run { adaptor: self.device.adaptor.clone(), id, authority: self.device.authority.clone() };
         self.run = Some(run.clone());
         Ok(run)
@@ -432,7 +503,7 @@ impl Run {
     /// # Errors
     /// The problem of the journal.
     pub fn status(&self) -> Result<RunStatus, Error> {
-        Ok(self.adaptor.executor(&self.authority).status(&self.id)?.into())
+        self.adaptor.with_executor(&self.authority, |e| Ok(e.status(&self.id)?.into()))
     }
 
     /// Continues the run until it has an outcome or is in doubt.
@@ -440,7 +511,7 @@ impl Run {
     /// # Errors
     /// As [`Transaction::commit`].
     pub fn outcome(&self, call: &Call) -> Result<CommitOutcome, Error> {
-        let record = self.adaptor.executor(&self.authority).drive(call, &self.id)?;
+        let record = self.adaptor.with_executor(&self.authority, |e| Ok(e.drive(call, &self.id)?))?;
         outcome_of(&self.adaptor, &self.authority, &record)
     }
 
@@ -450,7 +521,7 @@ impl Run {
     /// # Errors
     /// The problem of the journal.
     pub fn stop(&self) -> Result<RunStatus, Error> {
-        Ok(self.adaptor.executor(&self.authority).stop(&self.id)?.into())
+        self.adaptor.with_executor(&self.authority, |e| Ok(e.stop(&self.id)?.into()))
     }
 }
 
@@ -510,7 +581,7 @@ impl CommitOutcome {
         if !self.committed {
             return Err(Problem::new(Class::Invalid, "bigip.revert.not-owned", "this run did not commit, so it owns nothing to revert").into());
         }
-        let record = self.run.adaptor.executor(&self.run.authority).status(&self.run.id)?;
+        let record = self.run.adaptor.with_executor(&self.run.authority, |e| Ok(e.status(&self.run.id)?))?;
         let unit = record.attempts.iter().rev().find(|a| Some(&a.id) == record.winner.as_ref())
             .map(|a| Unit::from_json(&a.unit)).transpose()?
             .ok_or_else(|| Problem::new(Class::Integrity, "bigip.revert.unit", "the journal has no unit for the winner"))?;
