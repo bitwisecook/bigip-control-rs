@@ -46,6 +46,7 @@ flowchart BT
   tmctl["tmctl driver"]
   tmstat["tmstat driver"]
   archived["Archive driver"]
+  gui["GUI driver"]
   adaptor["Adaptor"]
   planner["Planner · one authority"]
   application["Applications"]
@@ -64,6 +65,7 @@ flowchart BT
   tmctl --> shellrest
   waf --> rest
   waf --> wafshell
+  gui --> https
   wafshell --> ssh
   wafshell --> shellrest
   tmstat --> files
@@ -80,6 +82,7 @@ flowchart BT
   adaptor --> tmctl
   adaptor --> tmstat
   adaptor --> archived
+  adaptor --> gui
   adaptor --> tree
   adaptor --> planner
   planner --> object
@@ -105,7 +108,7 @@ The arrows show dependencies, and the dotted arrows are optional features. Secre
 | Text reader | Changes configuration text into model input, with the position of each field | Decide which fields are links. The catalogue does that. |
 | Render and validate | Changes objects and steps into tmsh text, validates it and removes secrets | Read a device |
 | Transport | Carries the requests of one driver, with trust, limits and deadlines. Each driver sits on a transport. | Know the meaning of the requests that it carries |
-| Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API, the WAF service or an archive. Returns native replies. Gives the native operations of each [apply cycle](#what-each-driver-gives) as plain operations. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. It never decides when to apply, and never applies as a side effect. |
+| Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API, the WAF service, the GUI or an archive. Returns native replies. Gives the native operations of each [apply cycle](#what-each-driver-gives) as plain operations. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. It never decides when to apply, and never applies as a side effect. |
 | Adaptor | Binds drivers and archives to the model. `load`, `observe`, `scan`, facets, `describe`, `compare`, `preview` and `qualify` for one device. `units`, and the [`Transactions`](#the-parts) of each device: stage, validate, submit, resolve and release, through the codecs. | Own a plan for more than one device. Admit, journal or decide on a lock. |
 | Planner | Pure functions for one authority: differences, the [order of steps](object-model.md#the-order-of-steps), previews and inverses | I/O |
 | Applications | Application documents, packs, expansion, naming and ownership | Placement |
@@ -131,6 +134,7 @@ The interface of each transport is in `bigip-transport`, which holds interfaces,
 | tmstat | `ByteSource` | A segment file through SFTP. The snapshots that the device keeps. A segment in an archive, through `bigip-archive`. |
 | Declarative API | The authenticated session of the iControl REST driver | iControl REST over HTTPS |
 | WAF | `WafExchange`: send one prepared request of the WAF service (method, path, body and options), get the status and the body | iControl REST over HTTPS, which passes the request to the service. WAF over shell: any `ShellCarrier` runs a short script on the device, which sends a batch of requests to the local interface of the service. |
+| GUI | `HttpExchange` | HTTPS. The GUI has its own login form and session cookie, so the driver does not use the token of the iControl REST driver. |
 | Archive | `ByteSource`: give the bytes of one file, with a limit | A local file or bytes in memory. SFTP through the SSH transport. A file download, which the iControl REST driver supplies. |
 
 - **Shell over REST** is a transport package of its own. It was the tmsh over REST transport, and the code now already runs tmsh through the shell. It depends on the iControl REST driver, which runs on the HTTPS transport. The tmsh and tmctl drivers do not know which transport they have. Thus SSH and REST give the same replies, as the [workspace](workspace.md#driver-and-transport-contracts) requires.
@@ -177,6 +181,7 @@ crates/
     tmstat/      bigip-driver-tmstat statistics segments read as files
     declared/    bigip-driver-declared   the Declarative API
     waf/         bigip-driver-waf    the WAF service: entities, tasks, policy documents
+    gui/         bigip-driver-gui    the forms of the Configuration utility
     archive/     bigip-driver-archive    a thin package over bigip-archive, and the fields
                                          that only the files of an archive hold
   adaptor/       bigip-adaptor       Appliance, sources, load, views, facets, describe,
@@ -203,7 +208,7 @@ catalogue/       REST, Declarative API, adaptor, capability and binding parts
 
 A package for each layer changes the rule in the [workspace](workspace.md#directories-and-dependency-direction), which permits a package only for a large dependency, a portable part or an interface that other people implement. Each layer here has at least one of these reasons, and the names make the layers visible.
 
-`bigip-control` exports one module for each layer: `transport::{https, ssh, shell_rest, waf_shell, file}`, `driver::{rest, tmsh, tmctl, tmstat, declared, waf, archive}`, `model`, `adaptor`, `planner`, `application`, `estate`, `orchestrator`, `execution`, `secret` and `profile`.
+`bigip-control` exports one module for each layer: `transport::{https, ssh, shell_rest, waf_shell, file}`, `driver::{rest, tmsh, tmctl, tmstat, declared, waf, gui, archive}`, `model`, `adaptor`, `planner`, `application`, `estate`, `orchestrator`, `execution`, `secret` and `profile`.
 
 **A home for each concern.**
 
@@ -377,13 +382,14 @@ Every entry has one [ID](shared-catalogue.md#sources), such as `ltm/virtual#defa
 
 | Part | Facts | Who reads them |
 |---|---|---|
-| Model | Kinds, families, aliases, fields, shapes, value types, units, keywords, enumerations, defaults, links and their settings, parts, unique fields, the [content form](#content-forms) of each text field. The fields that only a replacement of the object can change, the fields that the device sets, and the schema version of each kind. | `bigip-object`, the text reader, `bigip-conf`, the planner |
+| Model | Kinds, families, aliases, fields, shapes, value types, units, keywords, enumerations, defaults, links and their settings, parts, unique fields, the [content form](#content-forms) of each text field. The fields that only a replacement of the object can change, the fields that the device sets, and the schema version of each kind. Composite fields, which keep a flag and a value as one item. Presets, which are named sets of values over real fields. The display name of each field. | `bigip-object`, the text reader, `bigip-conf`, the planner |
 | tmsh | The component path of each kind, the native name and syntax of each field, list operators, the commands and their arguments, the effect of each verb, the way to send each content form, and the path rules of each command that reads a file | The tmsh driver over each transport, the archive driver, `bigip-conf` |
 | REST | Routes and methods, the collection of each kind, the `tm:` kind string, the REST name and JSON form of each field, query options, `selfLink` rules, tasks and transactions, the file transfer routes and the folder of each | The REST driver, the shell over REST transport |
 | Declarative API | Classes, their properties, and the kinds and fields that each class makes | The Declarative API driver |
 | WAF | The entities of the WAF service and their routes. For each field: the REST name and JSON form, the name in the policy document, the enumeration, the validation, the conditions, and the inheritance from a parent policy. The tasks and their effects. See [Advanced WAF](#the-waf-part-of-the-catalogue). | The WAF driver, the adaptor, `qualify` |
 | tmstat | Tables, columns, sizes, types and merge rules. The key columns of each table and the kind and fields that they identify. The statistic that each column gives, with its unit. | The tmctl and tmstat drivers |
 | Adaptor | The operations: inputs, results, errors and effects. Facets and their sources. The equivalence of a field across drivers, with the known differences. | The adaptor, `qualify`, `describe` |
+| Cycle | The [apply cycles](#what-the-catalogue-declares): the owner and members of each cycle, the markers that each driver reads, the apply and its properties, the atomic unit of a store, the activation, the effects of the switch, and the effect on traffic | The planner, the adaptor, `qualify`, `describe` |
 | Capabilities | Evidence for each operation, kind or family, driver, schema range and build range | `qualify`, `describe`, the manuals |
 | Errors | Each [error code](errors.md#structured-fields) with its class, retry advice and message template. The native message IDs and statuses of each driver that map to it. The retry class of each operation of each driver. | Each driver, the adaptor, the binding generators, the manuals |
 | Bindings | The name of each item in each language, its native type, its member page, examples, scenarios and fixture tests. The name, type and documentation of each item in each [host](#host-integrations): Terraform attributes and blocks, and Ansible options. | The binding generators, the host generators, the manuals, the coverage check |
@@ -425,7 +431,7 @@ The results of these methods are private, as the [licence rule](shared-catalogue
 
 ### Where the parts live
 
-The format, the compiler and the model part are in `bigip-catalogue` in bigip-conf-tree-rs, because `bigip-object` and `bigip-conf` read them. The tmsh part is also there, because the text reader and `bigip-conf` use it. The REST, Declarative API, adaptor, capability and binding parts are in `catalogue/` in this repository. They extend the IDs of the model part, and the same compiler builds them. A part never changes a fact from a part below it.
+The format, the compiler and the model part are in `bigip-catalogue` in bigip-conf-tree-rs, because `bigip-object` and `bigip-conf` read them. The tmsh part is also there, because the text reader and `bigip-conf` use it. The REST, Declarative API, WAF, cycle, adaptor, capability and binding parts are in `catalogue/` in this repository. The cycle part is here because the planner and the adaptor read it, and it names kinds and fields only by the IDs of the model part. They extend the IDs of the model part, and the same compiler builds them. A part never changes a fact from a part below it.
 
 | Now | In the catalogue |
 |---|---|
@@ -723,6 +729,7 @@ Tests on 21.1.0.4 gave these facts. The evidence is private.
 | WAF | The Configuration utility saves one form as one bulk task with a request for each part of the policy, and then deletes the task | The bulk task is a normal path, not a special one |
 | WAF | With real-time automatic apply, which some templates turn on, the device applied the policy by itself after a change | A change in several requests could go into effect half done. The activation shows the device as an applier, and pending can clear without the plan. |
 | WAF | The audit log of the policy kept the entry of a change that the bulk task rolled back. It names the Configuration utility as the component also for a REST change. | The readback is the evidence. The audit log is a hint, and cannot tell who made a change. |
+| Protocol security | The security profiles for FTP and SMTP have a stored and an active copy, like a WAF policy. The Configuration utility puts a new profile into effect in the same action that stores it. | A cycle record for these profiles, with the apply in the same step as the store. The apply through the service alone is not tested yet. |
 | Access | A change of a policy item marks the access profile as "apply required". The statistics of the profile give this marker. The configuration of the profile does not change. | Pending comes from the statistics facet of the owner, not from its fields |
 | Access | The generation action `increment` on the profile, through REST or tmsh, is the apply. The active generation of the profile goes up by one, and the device makes a new snapshot of the policy for new sessions. | The active revision is that counter |
 | Access | An apply with nothing pending also raised the counter and made a new snapshot | An access apply is not idempotent. The executor never sends it again, and checks the counter. |
@@ -756,6 +763,7 @@ Each driver gives the operations of a cycle in its own protocol, as plain operat
 The cycle part of a pack describes each cycle as data. A new module needs a new cycle record, not new code.
 
 - **The owner and its members.** The kind that an apply acts on, and each kind and field that the apply covers. For an access profile, these are its access policy, the items, the agents and their customization objects. For a WAF policy, these are all its parts. Each field is inside the cycle, outside it, or without evidence. A field without evidence is inside.
+- **The form of the stored version.** A revision of the owner, as for a WAF policy and an access profile, or a separate object, as for an LTM policy, whose draft is an object of its own until a publish.
 - **The markers.** How each driver reads the stored revision, the active revision and pending, from a field, a statistic or a task.
 - **The apply.** The operation for each driver, and its properties: it takes every pending change; it is a task; it is idempotent or not; the device can apply by itself, and which setting turns that on.
 - **The atomic unit of a store.** For a WAF policy, one bulk task.
@@ -764,6 +772,9 @@ The cycle part of a pack describes each cycle as data. A new module needs a new 
 - **The effect on traffic.** An access apply acts on new sessions only. Sessions that exist keep the snapshot that they started with. A WAF apply acts on the next request.
 - **Cycles across devices.** Replication of WAF policies and policy sync of access profiles, with their markers. Not tested yet.
 - **An owner that is the device.** One cycle can cover every object of a module on the device, as the AFM compiler does. The cycle then has phases, such as compile and deploy, and a mode setting of the device for each phase says if the device or the plan starts it.
+- **A cycle without an apply.** The format allows the apply `none` with a marker, for a module that puts a change into effect later without a command. The readback then waits for the marker. AFM in its default mode is such a cycle.
+
+The format of the catalogue holds all of these from the first build, before a pack gives a record. Thus a new cycle is a new record, and the format does not change.
 
 #### What the adaptor does
 
@@ -1632,6 +1643,11 @@ The schema also gives the fields that no page shows, so the catalogue has them t
 - A first pass on 21.1.0.4 read each policy page of the newer pages and saved sample forms, including one older page. Each route that the pages read was a route of the schema. Each audit entry of the sample saves resolved to a field, after composite fields were added.
 - A page sends fields that did not change with the fields that did. A difference compares values, not the fields that a request carried.
 - The older pages post forms to the device, which then calls the WAF service. The browser sees no request of the service, so for these pages the audit step is the evidence.
+- A second pass read the code of each older page and saved a sample of them, with a read of the device before and after each save. Each write of an older page names an entity of the schema, except one. That one sets a field of a device group in the device configuration, which turns WAF replication on.
+- Some entities that the older pages write have no REST route, and are not in the device configuration either. These are device-wide settings of the WAF service, the protocol security profiles for FTP and SMTP, and the link from an LTM profile to its security profile. The WAF driver reaches them only over the shell, through the local interface of the service. The catalogue gives each such entity the drivers that can carry it, and `qualify` refuses a change to one when none of these drivers is available.
+- An older page sends its requests one at a time. When the service refused a request, the requests before it stayed in effect. The adaptor never uses this path. A partial change that a person makes through it is drift in the next readback.
+- A create can make other objects. A login page on a new URL also made the URL, its default content profiles and a file type. The WAF part declares these as effects of the operation, so the readback expects them and does not report them as drift.
+- The audit log names a list field in a different form from a single field. The audit codec reads both forms.
 
 ### Policy documents
 
@@ -1659,6 +1675,63 @@ The vendor document of a policy is a second form of the same fields. The export 
 
 - The WAF roles of the device, such as the web application security editor, are not tested yet. The roles part gets them from a lab run, as for the other roles.
 - **Replication.** A device group has a separate setting for the replication of WAF policies. After an apply, the adaptor reads the activation on each member of the sync domain. Not tested yet.
+
+## Configuration outside tmsh and REST
+
+A study of the GUI code of 21.1.0.4 compared each configuration item that the GUI writes with the kinds of tmsh and iControl REST. Lab tests then checked each item that seemed to be missing. Two groups remain:
+
+- **ZoneRunner.** The zones, views and resource records of the DNS module, and the options of its name server. The tmsh driver carries them through the shell. See [ZoneRunner through the tmsh driver](#zonerunner-through-the-tmsh-driver).
+- **Items that only the GUI writes.** A short list of fields and settings. The GUI driver carries them. See [the GUI driver](#the-gui-driver).
+
+Every other item that the GUI writes is a kind or a field of tmsh and REST, a status that the device derives, or a legacy item that the GUI only reads or deletes.
+
+**No iControl SOAP driver.** SOAP is frozen. It has no access policies, no newer protocols and no bot defense, and its Advanced WAF calls are an old subset. It gives ZoneRunner, but the shell gives that too. It gives none of the items that only the GUI writes. Its other unique calls are a notification of changes, which the drivers replace by reads, and the export of a private key, which the library does not want. A SOAP driver would add a protocol and a service to the attack surface, and close no gap.
+
+### ZoneRunner through the tmsh driver
+
+**Facts from the lab.** These were found on 21.1.0.4 with the DNS module provisioned.
+
+- ZoneRunner keeps nothing in the device configuration files. Its state is the configuration file of the name server and the zone files in its folder. The UCS archive saves that folder, and configuration sync watches it.
+- The ZoneRunner daemon owns the configuration file of the name server. It writes the file again in its own layout when it starts. It keeps the views and zones that were added while it was stopped.
+- The daemon gives each view an access list with one loopback address, and puts that list first in the clients that the view matches. A request reaches a view only from the address of the view. From another address, an update gets the wrong view and fails.
+- A dynamic update from the device itself adds and deletes records. The name server keeps the change in a journal, and the change stays after the daemon restarts.
+- A transfer of the whole zone from the address of a view gives every record of the zone in that view.
+- A change to a journal makes configuration sync restart the ZoneRunner daemon. One record change can restart it more than once.
+
+**The kinds.** The ZoneRunner part of the catalogue declares `zonerunner/options`, `zonerunner/view`, `zonerunner/zone` and `zonerunner/record`. A record is a set of records with the same owner name and type in one zone and view, so one compare covers each set. The serial in the SOA record, and the signature records of a signed zone, are made by the device. They are state, not input.
+
+**The carrier.** The tmsh driver runs the commands of the name server through `run util bash -c`, or any `ShellCarrier`, and gives each command as a plain operation with its native output. The commands are the standard tools of the name server, which the software image contains: `dig`, `nsupdate`, `named-checkconf` and `rndc`, and the start and stop of the daemon. The ZoneRunner codec in the adaptor builds each command, reads its output, and puts the commands of a change in order. Only an administrator has a shell, so the capability record of a partition role shows no ZoneRunner kinds.
+
+| Operation | Commands | Fence and resolution |
+|---|---|---|
+| Read | The configuration file of the name server, in canonical form, gives the options, views and zones, and the address of each view. A transfer of each zone from the address of its view gives the records. | None |
+| Change records | One dynamic update for each zone and view, sent from the address of the view. The name server applies one update completely or not at all. | Prerequisites in the update: each changed set must still have the values that the preview read. If it has other values, the update fails and changes nothing. |
+| Change views, zones and options | Stop the daemon. Write the zone files of new zones. Write the configuration file, check it, and tell the name server to read it again. Start the daemon, and read back. | The digest of the configuration file, read before the change, as in [staging by digest](#staging-by-digest) |
+| Move zone files | The native file calls of the shell, through `FileTransfer` | The digest of each file |
+
+- **Delivery.** Each command is one tmsh request, so the transport reports `NotSent`, `MaybeDelivered` or `Answered` for it, as for a tmsh change. A record change after `MaybeDelivered` resolves by a read of each set. A change of views, zones or options after `MaybeDelivered` resolves by the digest of the configuration file and the state of the daemon. If the daemon is stopped, the adaptor starts it, then reads back.
+- **No device transaction.** A ZoneRunner change is a unit of its own. It is never in a REST or tmsh transaction. In a [draft across drivers](#one-object-across-drivers), it runs as its own group, with a readback after it.
+- **Sync groups.** Configuration sync copies the folder of the name server to the other members. The adaptor writes on one member and reads the others after the sync, as for other synced configuration.
+- **Not tested yet.** Secondary, stub, forward and hint zones. A transfer from another server. Signed zones. That the GUI lists the views, zones and records that the shell made. A change through the GUI while the driver edits the configuration file. The driver stops the daemon for each such edit, so the daemon cannot write the file at the same time.
+
+### The GUI driver
+
+The GUI driver speaks the forms of the Configuration utility over HTTPS. It carries only the items that no other driver writes. The catalogue gives each such item the GUI as its only carrier, and `qualify` refuses a change to it when the session has no GUI driver.
+
+| Item | Module | What the GUI does |
+|---|---|---|
+| Destination users, user groups and user lists in the rules of a firewall policy and of a rule list | AFM | The older rule page writes them. tmsh refuses them under the destination, and REST and the newer rule page have only source users. |
+| The metadata formats of service chains | PEM | The GUI writes them. tmsh and REST have chains, hops and service functions, but no formats. |
+| The sFlow setting for FastHTTP | LTM | The global sFlow page writes it. tmsh and REST have only the HTTP, interface, system and VLAN settings. |
+| The ACME HTTP-01 profile of a virtual server | LTM | A checkbox on the virtual server page creates the profile if it is missing, and attaches it. tmsh and REST have no such profile kind. |
+
+- **Session.** The driver logs in through the login form, with a secret from the [resolver](secrets.md#the-resolver), and keeps the session cookie. Its operations mirror the GUI: get a page, and post a form with the token that the page gave. It returns the page and its form fields as they are.
+- **Forms.** For each item, the GUI part of the catalogue gives the page, the form, the name of each field and the button. The part is generated from the GUI code of the build, and a lab save proves each entry. A page sends all its fields, so the GUI codec in the adaptor reads the page first and changes only the fields of the item.
+- **Reads.** Where tmsh or REST shows the item, the adaptor reads it there. Where nothing shows it, the GUI codec reads the page. Whether tmsh lists a destination user that the GUI wrote is not tested yet.
+- **Delivery and resolution.** Each save is one request, with `NotSent`, `MaybeDelivered` or `Answered`. After `MaybeDelivered`, the adaptor reads the item back and never sends the form again before the read. A save is never in a device transaction. In a draft across drivers, it runs as its own group.
+- **Limits.** The GUI is the least stable interface. The GUI part is for one build, and `qualify` refuses a build that the part does not name. The driver follows no redirect to another host. The adaptor sends only the forms of the GUI part. A program that posts other forms through the driver makes a raw write, as the [rule for drivers](#layers) says.
+- **Tests.** For each build, the static study runs again, and CI fails if the GUI writes an item that no part of the catalogue carries. A lab save of each item, with a read before and after, proves its entry.
+- The WAF pages are not in the GUI driver. The [WAF driver](#advanced-waf) carries everything that they write.
 
 ## Host integrations
 
@@ -1737,7 +1810,7 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 1. Layout | bigip-control-rs | The packages and the binding folders have the layer names. Each driver takes its transport through an interface in `bigip-transport`, and shell over REST is a transport package. The CI check of dependencies passes. No behaviour changes. |
 | 2. Archive | bigip-archive-rs, bigip-control-rs | One function in `bigip-archive` opens every format. The archive driver is a thin package over it, with one transport interface. Each file keeps its scope. |
 | 3. Values, state and links | bigip-conf-tree-rs, bigip-control-rs | The five current kinds use the new values. The estate uses the address and endpoint values of `bigip-object`. The tmsh quotes have one implementation. The equivalence cases pass for archives and REST. |
-| 4. Catalogue | bigip-conf-tree-rs, bigip-control-rs | The compiler builds every part into one file. The current catalogue files, the LTM schema and the list of approved writes are in it. `load` accepts every catalogued kind, and a generic object shows its fields. The codecs for the five current kinds come from the maps. The model part gives the replacement and device facts, and the schema version of each kind. |
+| 4. Catalogue | bigip-conf-tree-rs, bigip-control-rs | The compiler builds every part into one file. The current catalogue files, the LTM schema and the list of approved writes are in it. `load` accepts every catalogued kind, and a generic object shows its fields. The codecs for the five current kinds come from the maps. The model part gives the replacement and device facts, and the schema version of each kind. The format holds every part of the table above from the first build, before a pack fills it: the cycle part, composite fields, presets, display names and the effects of a switch. |
 | 5. tmsh | bigip-control-rs | SSH and shell over REST make the same view as REST and archives, for every fixture. |
 | 6. Queries and order | bigip-conf-tree-rs, bigip-conf-rs | The indexes and the operations above. The order from links is in `bigip-object`, and `bigip-conf` and the planner use it. The text reader has a public interface for tmsh output. The older graph goes when bigip-conf no longer uses it. |
 | 7. One model | bigip-control-rs | The parallel readers and kind lists are gone, and so is the TLS text reader. `object_to_scf_stanza` is gone. The TLS findings read views, and an archive gives the same certificate fields as REST. The planner reads through the adaptor. |
@@ -1747,16 +1820,18 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 11. Statistics | bigip-control-rs | The tmctl and tmstat drivers, and the tmstat part of the catalogue. Samples from REST, tmsh, tmctl and tmstat join to the same objects, and the equivalence cases pass for each. The typed readers for timing and connections read samples. |
 | 12a. Access | bigip-control-rs | The SSH transport uses the exec command for a tmsh login shell, with an exit status. Sessions read their roles. The roles part of the catalogue, `Grants`, `qualify` by role, partition saves, and mechanism selection by role. Shared sessions, and the resolver for supplied secrets. Lab tests for each role pass. |
 | 12b. Content and files | bigip-control-rs | Content forms in the catalogue, with evidence from a lab write of each text field. The tmsh merge from input. `FileTransfer` in the adaptor, over the native file calls of REST, SFTP and the shell, source URLs served by the agent, and the artefact operations. Lab tests for an administrator and a partition role pass. |
-| 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. |
-| 12d. Virtual transactions | bigip-control-rs | `adaptor.transaction`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. |
-| 12e. Estate transactions | bigip-control-rs | `estate.transaction`: prepare on each device, the decision in the journal, the switches, and the policies `revert`, `hold` and `retry`. A traffic commit point through the DNS module. A lab test with two devices stops the coordinator before and after the decision. |
-| 12f. Retries and errors | bigip-control-rs | The retry classes in the catalogue, a `RetryPolicy` in each `Call`, and second tries in each driver. One public `Error` with the taxonomy, and its native form in each binding from the error part of the catalogue. The current protocol codes, `Class` and the Python exceptions map to it. Fault tests of the transport and one table of error fixtures for every binding. |
-| 12. Across drivers | bigip-control-rs | Reads join facts from more than one driver. A draft that needs tmsh and REST runs as ordered groups, with a readback after each. |
-| 13. Hosts | New repositories for the Terraform provider and the Ansible collection | The provider and the collection read, preview and import the five current kinds, on fixtures and on a lab device. A host plan gives the same preview as the binding. |
-| 14. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
-| 15. Apply cycles | bigip-conf-tree-rs, bigip-control-rs | The cycle part of the catalogue, with records for the WAF policy, the access profile and LTM policy drafts. The drivers give the cycle operations of the table above. The planner adds the apply steps, and the executor resolves each apply by its revision. The access kinds load with their activation. The tests of apply cycles pass on a lab device. |
+| 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. The tests include a WAF bulk task and an access apply, sent as plain REST requests. A bulk task that the device finished after the connection dropped resolves as committed. An access apply resolves by its task or its attempt mark, never by its active generation alone, and is never sent again. |
+| 12d. Apply cycles | bigip-control-rs | The cycle part of the catalogue, with records for the access profile and LTM policy drafts. The drivers give the cycle operations of the table above. The planner adds the apply steps, and the executor resolves each apply by its receipt. A revision proves only progress. The access kinds load with their activation. The tests of apply cycles pass on a lab device. |
+| 12e. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The WAF record of the cycle part, and the apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
+| 12f. Virtual transactions | bigip-control-rs | `adaptor.transaction`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. |
+| 12g. Estate transactions | bigip-control-rs | `estate.transaction`: prepare on each device, the decision in the journal, the switches, and the policies `revert`, `hold` and `retry`. A traffic commit point through the DNS module. A lab test with two devices stops the coordinator before and after the decision. |
+| 12h. Retries and errors | bigip-control-rs | The retry classes in the catalogue, a `RetryPolicy` in each `Call`, and second tries in each driver. One public `Error` with the taxonomy, and its native form in each binding from the error part of the catalogue. The current protocol codes, `Class` and the Python exceptions map to it. Fault tests of the transport and one table of error fixtures for every binding. |
+| 12i. Across drivers | bigip-control-rs | Reads join facts from more than one driver. A draft that needs tmsh and REST runs as ordered groups, with a readback after each. |
+| 12j. ZoneRunner | bigip-control-rs | The ZoneRunner part of the catalogue, and its codec over the tmsh driver. Options, views, zones and records load and compare. Record changes go as dynamic updates with prerequisites, and changes of views, zones and options with the digest of the configuration file. Lab tests by an administrator pass, with the DNS module provisioned, including a dropped connection during each kind of change. |
+| 12k. The GUI driver | bigip-control-rs | The GUI driver and its codec, and the GUI part of the catalogue for 21.1.0.4, with a lab save of each item. The static study runs in CI. A lab test drops the connection during a save, and the next run reads back and sends nothing again. |
+| 13. Hosts | New repositories for the Terraform provider and the Ansible collection | The provider and the collection read, preview and import the five current kinds, on fixtures and on a lab device. A host plan gives the same preview as the binding. Writes follow steps 12c to 12h: a lab test drops the connection during a Terraform apply and an Ansible task, and the next run resolves the receipt and sends nothing again. |
 
-The vertical slice comes before step 1, and step 1 then moves code to the boundaries that it proved. Steps 2, 3 and 4 can run in parallel. Transactions across drivers, in steps 12c, 12d and 12, need the contracts of the unit, recovery and lifecycle first, and the codecs of each policy before a plan can cross policies. Step 8 needs the fences of step 12c. Until then, a typed write keeps the refusal of an unprotected write, as `ensure` does now.
+The vertical slice comes before step 1, and step 1 then moves code to the boundaries that it proved. Steps 2, 3 and 4 can run in parallel. Transactions across drivers, in steps 12c, 12f and 12i, need the contracts of the unit, recovery and lifecycle first, and the codecs of each policy before a plan can cross policies. Steps 12d and 12e need step 12c, and the virtual transactions of step 12f need both, because they stage and apply copies of WAF policies and access profiles. Steps 12j and 12k need steps 5, 12a and 12c, and the ordered groups of step 12i. Step 8 needs the fences of step 12c. Until then, a typed write keeps the refusal of an unprotected write, as `ensure` does now.
 
 ### The owner of each contract
 
