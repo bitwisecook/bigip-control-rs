@@ -30,7 +30,7 @@ use bigip_adaptor::port::Unit;
 use bigip_adaptor::rest::RestCodec;
 use bigip_adaptor::tmsh::TmshCodec;
 use bigip_adaptor::{
-    Appliance, Bound, ObservationSource, Preview, Source, View, Writes, archive::ArchiveCodec,
+    Appliance, Bound, ObservationSource, Preview, Read, Source, View, Writes, archive::ArchiveCodec,
 };
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{Executor, FileStore, MemoryStore, RunRecord, RunState, Store, problem_of};
@@ -383,7 +383,7 @@ impl Device {
     /// full path.
     pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
         let kind = bigip_object::Kind::new(kind);
-        if kind.path() != bigip_adaptor::POOL || !path.starts_with('/') {
+        if bigip_adaptor::schema().get(&kind).is_none() || !path.starts_with('/') {
             return Err(Problem::new(
                 Class::Invalid,
                 "bigip.key.invalid",
@@ -398,8 +398,8 @@ impl Device {
     ///
     /// # Errors
     /// The problem of the source.
-    pub fn load(&self, call: &Call, keys: &[ObjectRef]) -> Result<View, Error> {
-        Ok(self.adaptor.appliance(&self.authority)?.load(call, keys)?)
+    pub fn load(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        Ok(self.adaptor.appliance(&self.authority)?.load(call, read)?)
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.

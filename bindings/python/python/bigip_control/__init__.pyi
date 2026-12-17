@@ -361,7 +361,15 @@ class Device:
     @property
     def authority(self) -> str: ...
     def key(self, kind: str, path: str) -> Key: ...
-    def load(self, keys: Sequence[Key]) -> View: ...
+    def load(
+        self,
+        kind: str | None = None,
+        name: str | None = None,
+        *,
+        keys: Sequence[Key] | None = None,
+        follow: Sequence[str] = (),
+        whole: bool = False,
+    ) -> View: ...
     def transaction(self, request_id: str | None = None) -> Transaction: ...
 
 class Adaptor:

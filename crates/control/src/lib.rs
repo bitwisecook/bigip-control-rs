@@ -30,10 +30,10 @@ pub mod blocking;
 mod front;
 mod pool;
 
-pub use bigip_adaptor::{ObservationSource, Preview, UnitPreview, View};
+pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 pub use bigip_call::{Advice, Call, Class, Delivery, Error, Problem, Result};
 pub use bigip_object::{
-    FieldState, ObjectRef, Observation, Origin, Presence, Provenance, UnreadReason, Value,
+    FieldState, Kind, ObjectRef, Observation, Origin, Presence, Provenance, UnreadReason, Value,
 };
 pub use bigip_planner::{Edit, FieldPath, Requirement};
 pub use front::{Adaptor, Device, Run, Transaction};

@@ -6,7 +6,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use bigip_adaptor::{Preview, View};
+use bigip_adaptor::{Preview, Read, View};
 use bigip_call::{Call, Class, Error, Problem};
 use bigip_object::{ObjectRef, Value};
 
@@ -86,12 +86,13 @@ impl Device {
     ///
     /// # Errors
     /// As [`blocking::Device::load`].
-    pub async fn load(&self, call: &Call, keys: &[ObjectRef]) -> Result<View, Error> {
+    pub async fn load(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        let read = read.into();
         if self.0.place() == Place::Caller {
-            return self.0.load(call, keys);
+            return self.0.load(call, read);
         }
-        let (device, call, keys) = (self.0.clone(), call.clone(), keys.to_vec());
-        pool::run(move || device.load(&call, &keys)).await
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.load(&call, read)).await
     }
 
     /// The key of a kind that the program does not know. No I/O.

@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use bigip_adaptor::archive::ArchiveCodec;
 use bigip_adaptor::rest::RestCodec;
 use bigip_adaptor::tmsh::TmshCodec;
-use bigip_adaptor::{Load, Source, View, kinds, load_kinds};
+use bigip_adaptor::{Bound, Read, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
@@ -106,16 +106,21 @@ impl TmshCarrier for Shell {
     }
 }
 
-fn request(follow: &[&str], whole: bool) -> Load {
-    Load {
-        kind: Kind::new(VIRTUAL),
+fn request(follow: &[&str], whole: bool) -> Read {
+    Read {
+        kind: Some(Kind::new(VIRTUAL)),
         follow: follow.iter().map(ToString::to_string).collect(),
         whole,
+        ..Read::default()
     }
 }
 
-fn load(source: &dyn Source, follow: &[&str], whole: bool) -> Result<View, Problem> {
-    load_kinds(&Call::new(), "east", source, &request(follow, whole))
+fn read(source: impl Source + 'static, read: &Read) -> Result<View, Problem> {
+    bigip_adaptor::load(&Call::new(), "east", &Bound::Codec(Arc::new(source)), read)
+}
+
+fn load(source: impl Source + 'static, follow: &[&str], whole: bool) -> Result<View, Problem> {
+    read(source, &request(follow, whole))
 }
 
 fn archive(text: &str) -> ArchiveCodec {
@@ -173,8 +178,8 @@ fn show(object: Object<'_>) -> Vec<String> {
 
 #[test]
 fn an_archive_and_rest_give_the_same_objects_and_links() {
-    let text = load(&archive(TEXT), &FOLLOW, true).unwrap();
-    let rest = load(&rest(Device::new(0)), &FOLLOW, true).unwrap();
+    let text = load(archive(TEXT), &FOLLOW, true).unwrap();
+    let rest = load(rest(Device::new(0)), &FOLLOW, true).unwrap();
     for kind in [VIRTUAL, POOL, MEMBER, NODE, RULE] {
         let kind = Kind::new(kind);
         let lines = |view: &View| -> Vec<_> { view.of_kind(&kind).flat_map(show).collect() };
@@ -194,7 +199,7 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
         assert_eq!(text, rest);
     }
     // tmsh `list` reads the same objects as the saved text.
-    let tmsh = load(&TmshCodec::new(Shell), &FOLLOW, true).unwrap();
+    let tmsh = load(TmshCodec::new(Shell), &FOLLOW, true).unwrap();
     for kind in [VIRTUAL, POOL, MEMBER, NODE, RULE] {
         let kind = Kind::new(kind);
         let lines = |view: &View| -> Vec<_> { view.of_kind(&kind).flat_map(show).collect() };
@@ -230,8 +235,8 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
 #[test]
 fn a_link_chain_reaches_an_address() {
     for view in [
-        load(&archive(TEXT), &FOLLOW, true).unwrap(),
-        load(&rest(Device::new(0)), &FOLLOW, true).unwrap(),
+        load(archive(TEXT), &FOLLOW, true).unwrap(),
+        load(rest(Device::new(0)), &FOLLOW, true).unwrap(),
     ] {
         let server = find(&view, VIRTUAL, "/Shop/checkout");
         let pool = server.link("default-pool").unwrap();
@@ -265,8 +270,8 @@ fn a_link_chain_reaches_an_address() {
 #[test]
 fn nothing_is_proved_unless_the_source_is_whole() {
     for view in [
-        load(&archive(TEXT), &FOLLOW, false).unwrap(),
-        load(&rest(Device::new(0)), &FOLLOW, false).unwrap(),
+        load(archive(TEXT), &FOLLOW, false).unwrap(),
+        load(rest(Device::new(0)), &FOLLOW, false).unwrap(),
     ] {
         let broken = find(&view, VIRTUAL, "/Shop/checkout_v6");
         let error = broken.link("default-pool").unwrap_err();
@@ -276,8 +281,8 @@ fn nothing_is_proved_unless_the_source_is_whole() {
     // An LTM policy uses this pool, but the load does not read policies. Thus
     // even a full account cannot prove that the pool has no users.
     for view in [
-        load(&archive(TEXT), &FOLLOW, true).unwrap(),
-        load(&rest(Device::new(0)), &FOLLOW, true).unwrap(),
+        load(archive(TEXT), &FOLLOW, true).unwrap(),
+        load(rest(Device::new(0)), &FOLLOW, true).unwrap(),
     ] {
         let images = find(&view, POOL, "/Shop/images");
         assert_eq!(images.used_by().count(), 0);
@@ -288,15 +293,15 @@ fn nothing_is_proved_unless_the_source_is_whole() {
 #[test]
 fn a_device_that_changes_is_read_again() {
     let device = rest(Device::new(2));
-    assert!(load(&device, &FOLLOW, true).is_ok());
+    assert!(load(device.clone(), &FOLLOW, true).is_ok());
     assert_eq!(*device.driver().exchange().changes.lock().unwrap(), 0);
-    let error = load(&rest(Device::new(100)), &FOLLOW, true).unwrap_err();
+    let error = load(rest(Device::new(100)), &FOLLOW, true).unwrap_err();
     assert_eq!(
         (error.class, &*error.code),
         (Class::Stale, "bigip.load.unstable")
     );
     // An archive has no revisions, so one read is enough.
-    assert!(load(&archive(TEXT), &FOLLOW, true).is_ok());
+    assert!(load(archive(TEXT), &FOLLOW, true).is_ok());
 }
 
 #[test]
@@ -349,14 +354,9 @@ ltm virtual /Common/v {
         ]),
         changes: Mutex::new(0),
     };
-    let follow = Load {
-        kind: Kind::new(NODE),
-        follow: vec![],
-        whole: true,
-    };
-    let call = Call::new();
-    let text = load_kinds(&call, "east", &archive(text), &follow).unwrap();
-    let rest = load_kinds(&call, "east", &rest(device), &follow).unwrap();
+    let nodes = Read::kind(NODE).whole();
+    let text = read(archive(text), &nodes).unwrap();
+    let rest = read(rest(device), &nodes).unwrap();
     for name in ["/Common/off", "/Common/standard"] {
         let node = find(&rest, NODE, name);
         assert_eq!(show(node), show(find(&text, NODE, name)));

@@ -95,16 +95,28 @@ def edit(device: Device, request_id: str | None = None, ratio: int = 5, member: 
 
 
 class FrontTest(unittest.TestCase):
+    def test_a_load_names_a_kind_or_keys(self) -> None:
+        device = Adaptor.open({"east-a": Profile.rest(fixture())}).device("east-a")
+        with self.assertRaises(ValueError):
+            device.load()
+        with self.assertRaises(ValueError):
+            device.load(name="/P/checkout")
+        with self.assertRaises(BigipError) as raised:
+            device.load("ltm/pool", follow=["no-such-link"])
+        self.assertEqual(raised.exception.code, "bigip.load.unknown")
+        with self.assertRaises(BigipError):
+            device.key("ltm/no-such-kind", "/Common/x")
+
     def test_a_customer_source_gives_the_same_view_and_preview_and_rest_writes(self) -> None:
         built_in = Adaptor.open({"east-a": Profile.rest(fixture())})
-        expected_view = built_in.device("east-a").load([pool(POOL)])
+        expected_view = built_in.device("east-a").load(keys=[pool(POOL)])
         expected = edit(built_in.device("east-a"))
         expected.load()
 
         device = fixture()
         adaptor = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.in_memory())
         adaptor.add_source("east-a", Inventory(device), place=Place.ANY)
-        view = adaptor.device("east-a").load([pool(POOL)])
+        view = adaptor.device("east-a").load(keys=[pool(POOL)])
         self.assertTrue(view.same_facts(expected_view))
         observed = view.get(pool(POOL))
         assert observed is not None

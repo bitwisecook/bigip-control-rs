@@ -11,7 +11,7 @@ use bigip_object::{ObjectRef, Observation};
 use bigip_planner::{Edit, plan};
 
 use crate::port::{ChangeSet, Transactions, Unit};
-use crate::{Bound, Preview, Source, View, load};
+use crate::{Bound, Preview, Read, Source, View, load};
 
 /// Evidence that a route can carry an operation on a build.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -110,12 +110,12 @@ impl Appliance {
         self.writes.as_ref()
     }
 
-    /// Loads keys into an immutable view.
+    /// Loads a read into an immutable view.
     ///
     /// # Errors
-    /// The problem of the source.
-    pub fn load(&self, call: &Call, keys: &[ObjectRef]) -> Result<View, Problem> {
-        load(call, &self.authority, &self.reads, keys)
+    /// As [`crate::load`].
+    pub fn load(&self, call: &Call, read: impl Into<Read>) -> Result<View, Problem> {
+        load(call, &self.authority, &self.reads, &read.into())
     }
 
     /// The pure preview of edits against the baselines in a view. No I/O.
@@ -215,7 +215,7 @@ impl Appliance {
             call,
             &self.authority,
             &Bound::Codec(Arc::clone(&writes.source)),
-            &keys,
+            &Read::keys(keys),
         )?;
         Ok(preview_with(
             fresh.observations(),

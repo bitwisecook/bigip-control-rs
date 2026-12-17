@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, View, load, rest::RestCodec, tmsh::TmshCodec};
+use bigip_adaptor::{Bound, Read, View, load, rest::RestCodec, tmsh::TmshCodec};
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::RestDriver;
 use bigip_object::ObjectRef;
@@ -363,7 +363,7 @@ fn main() {
     let call = Call::default();
     let mut views = Vec::new();
     for (name, bound) in &carriers {
-        match load(&call, "lab1", bound, &keys()) {
+        match load(&call, "lab1", bound, &Read::keys(keys())) {
             Ok(view) => {
                 std::fs::write(dir.join(format!("view-{name}.txt")), format!("{view:#?}"))
                     .expect("write the view");

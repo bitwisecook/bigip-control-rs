@@ -8,7 +8,9 @@ mod support;
 
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, View, archive::ArchiveCodec, load, rest::RestCodec, tmsh::TmshCodec};
+use bigip_adaptor::{
+    Bound, Read, View, archive::ArchiveCodec, load, rest::RestCodec, tmsh::TmshCodec,
+};
 use bigip_call::Call;
 use bigip_driver_rest::RestDriver;
 use bigip_object::Presence;
@@ -18,7 +20,7 @@ use support::ssh::{Login, serve};
 use support::{Case, Device, cases};
 
 fn view(case: &Case, bound: &Bound) -> View {
-    load(&Call::new(), "east-a", bound, &case.keys).unwrap()
+    load(&Call::new(), "east-a", bound, &Read::from(&case.keys)).unwrap()
 }
 
 #[test]

@@ -416,39 +416,25 @@ impl std::fmt::Debug for Bound {
     }
 }
 
-/// Loads keys through a bound source.
+/// Loads a read through a bound source.
 ///
 /// # Errors
-/// The problem of the source, or `invalid` for an observation that the
-/// catalogue refuses.
-pub fn load(
-    call: &Call,
-    authority: &str,
-    bound: &Bound,
-    keys: &[ObjectRef],
-) -> Result<View, Problem> {
+/// The problem of the source; `invalid` for an unknown kind or link, or for
+/// an observation that the catalogue refuses; `stale` with the code
+/// `bigip.load.unstable` when the reads never agree; `unsupported` for whole
+/// kinds from a source of the customer, which observes keys only.
+pub fn load(call: &Call, authority: &str, bound: &Bound, read: &Read) -> Result<View, Problem> {
     match bound {
-        Bound::Codec(source) => {
-            let plan = ReadPlan {
-                names: keys.to_vec(),
-                ..ReadPlan::default()
-            };
-            let batch = source.read(call, &plan)?;
-            let observations = normalise(authority, &batch);
-            let inputs = batch
-                .inputs
-                .into_iter()
-                .map(|native| native.input)
-                .collect();
-            view(
-                authority,
-                inputs,
-                observations,
-                Coverage::Kinds(BTreeSet::new()),
-            )
-        }
+        Bound::Codec(source) => read_codec(call, authority, source.as_ref(), read),
         Bound::Observations(source) => {
-            let observations = source.observe(call, keys)?;
+            if !kinds(read)?.is_empty() {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.load.observations",
+                    "a source of the customer observes keys, not whole kinds",
+                ));
+            }
+            let observations = source.observe(call, &read.names)?;
             for observation in &observations {
                 check(observation)?;
             }
@@ -457,26 +443,92 @@ pub fn load(
     }
 }
 
-/// What to load: every object of a kind, and every object of each kind that a
-/// `follow` path reaches from it, such as `default-pool.members.node`.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Load {
-    /// The kind whose objects to read.
-    pub kind: Kind,
-    /// The links to follow from that kind. Each path reads every kind that it
-    /// reaches, not only the first.
+/// What a load reads: keys, every object of a kind, and every object of each
+/// kind that a `follow` path reaches, such as `default-pool.members.node`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Read {
+    /// The kind whose objects to read in full.
+    pub kind: Option<Kind>,
+    /// The keys to read.
+    pub names: Vec<ObjectRef>,
+    /// The links to follow from the kind, or from the kind of each key. Each
+    /// path reads every kind that it reaches, not only the first.
     pub follow: Vec<String>,
     /// True if the source covers every partition, such as an account with
     /// access to all of them, or a UCS archive. Only a whole read proves that
-    /// an object of a kind that it read is not there.
+    /// an object of a kind that it read in full is not there.
     pub whole: bool,
 }
 
-/// The kinds that a load reads.
+impl Read {
+    /// Every object of a kind, such as `ltm/virtual`.
+    #[must_use]
+    pub fn kind(kind: &str) -> Self {
+        Self {
+            kind: Some(Kind::new(kind)),
+            ..Self::default()
+        }
+    }
+
+    /// One object.
+    #[must_use]
+    pub fn key(key: ObjectRef) -> Self {
+        Self::keys([key])
+    }
+
+    /// Some objects.
+    #[must_use]
+    pub fn keys(keys: impl IntoIterator<Item = ObjectRef>) -> Self {
+        Self {
+            names: keys.into_iter().collect(),
+            ..Self::default()
+        }
+    }
+
+    /// Follows a path of links, and reads every kind that it reaches.
+    #[must_use]
+    pub fn follow(mut self, path: &str) -> Self {
+        self.follow.push(path.to_owned());
+        self
+    }
+
+    /// Marks the source as one that covers every partition.
+    #[must_use]
+    pub fn whole(mut self) -> Self {
+        self.whole = true;
+        self
+    }
+}
+
+impl From<&[ObjectRef]> for Read {
+    fn from(keys: &[ObjectRef]) -> Self {
+        Self::keys(keys.iter().cloned())
+    }
+}
+
+impl<const N: usize> From<&[ObjectRef; N]> for Read {
+    fn from(keys: &[ObjectRef; N]) -> Self {
+        Self::keys(keys.iter().cloned())
+    }
+}
+
+impl From<Vec<ObjectRef>> for Read {
+    fn from(keys: Vec<ObjectRef>) -> Self {
+        Self::keys(keys)
+    }
+}
+
+impl From<&Vec<ObjectRef>> for Read {
+    fn from(keys: &Vec<ObjectRef>) -> Self {
+        Self::keys(keys.iter().cloned())
+    }
+}
+
+/// The kinds that a read reads in full.
 ///
 /// # Errors
 /// `invalid` for a kind or a link that the catalogue does not know.
-pub fn kinds(load: &Load) -> Result<BTreeSet<Kind>, Problem> {
+pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
     let schema = schema();
     let unknown = |what: String| {
         Problem::new(
@@ -485,25 +537,29 @@ pub fn kinds(load: &Load) -> Result<BTreeSet<Kind>, Problem> {
             format!("{what} is not known"),
         )
     };
-    if schema.get(&load.kind).is_none() {
-        return Err(unknown(load.kind.to_string()));
-    }
-    let mut kinds = BTreeSet::from([load.kind.clone()]);
-    for path in &load.follow {
-        let mut at = load.kind.clone();
-        for step in path.split('.') {
-            let form = schema
-                .get(&at)
-                .and_then(|known| known.get(step))
-                .map(|f| &f.form);
-            at = match form {
-                Some(Form::Parts(part)) => part.clone(),
-                Some(form) if !form.targets().is_empty() => {
-                    kinds.extend(form.targets().iter().cloned());
-                    form.targets()[0].clone()
-                }
-                _ => return Err(unknown(format!("the link {step} of {at}"))),
-            };
+    let mut from: BTreeSet<Kind> = read.names.iter().map(|key| key.kind.clone()).collect();
+    from.extend(read.kind.clone());
+    let mut kinds: BTreeSet<Kind> = read.kind.iter().cloned().collect();
+    for start in &from {
+        if schema.get(start).is_none() {
+            return Err(unknown(start.to_string()));
+        }
+        for path in &read.follow {
+            let mut at = start.clone();
+            for step in path.split('.') {
+                let form = schema
+                    .get(&at)
+                    .and_then(|known| known.get(step))
+                    .map(|f| &f.form);
+                at = match form {
+                    Some(Form::Parts(part)) => part.clone(),
+                    Some(form) if !form.targets().is_empty() => {
+                        kinds.extend(form.targets().iter().cloned());
+                        form.targets()[0].clone()
+                    }
+                    _ => return Err(unknown(format!("the link {step} of {at}"))),
+                };
+            }
         }
     }
     Ok(kinds)
@@ -512,24 +568,19 @@ pub fn kinds(load: &Load) -> Result<BTreeSet<Kind>, Problem> {
 /// The limit of reads for a device that changes during each read.
 const ATTEMPTS: usize = 4;
 
-/// Loads every object of the kinds of `load` through a codec. A source with
-/// revisions is read until two reads in a row agree, because the
-/// configuration can change during a read.
-///
-/// # Errors
-/// The problem of the source; `invalid` for an unknown kind or link; `stale`
-/// with the code `bigip.load.unstable` when the reads never agree.
-pub fn load_kinds(
+/// Reads through a codec. A source with revisions is read until two reads in
+/// a row agree, because the configuration can change during a read.
+fn read_codec(
     call: &Call,
     authority: &str,
     source: &dyn Source,
-    load: &Load,
+    read: &Read,
 ) -> Result<View, Problem> {
     type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
-    let kinds = kinds(load)?;
+    let kinds = kinds(read)?;
     let plan = ReadPlan {
+        names: read.names.clone(),
         kinds: kinds.clone(),
-        ..ReadPlan::default()
     };
     let revisions = |batch: &Batch| -> Revisions {
         let each = batch.inputs.iter();
@@ -553,7 +604,7 @@ pub fn load_kinds(
         }
         batch = again;
     }
-    let coverage = if load.whole && batch.complete {
+    let coverage = if read.whole && batch.complete {
         let supplied: BTreeSet<Kind> = schema().supplied.iter().cloned().collect();
         let proved = |kind: &Kind| batch.supplied || !in_kinds(&supplied, kind);
         Coverage::Kinds(kinds.into_iter().filter(proved).collect())

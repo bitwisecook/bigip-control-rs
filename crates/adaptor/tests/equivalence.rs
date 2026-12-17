@@ -9,7 +9,7 @@ mod support;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, View, archive::ArchiveCodec, load, rest::RestCodec};
+use bigip_adaptor::{Bound, Read, View, archive::ArchiveCodec, load, rest::RestCodec};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{FieldState, ObjectRef, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
@@ -53,12 +53,12 @@ fn keys() -> Vec<ObjectRef> {
 fn archive(text: &str) -> View {
     let bytes = Arc::new(Bytes::new("bigip.conf", text.as_bytes().to_vec()));
     let codec = Bound::Codec(Arc::new(ArchiveCodec::new(bytes)));
-    load(&Call::new(), "east-a", &codec, &keys()).unwrap()
+    load(&Call::new(), "east-a", &codec, &Read::keys(keys())).unwrap()
 }
 
 fn rest(monitor: &str) -> View {
     let codec = Bound::Codec(Arc::new(RestCodec::new(Replies(replies(monitor)))));
-    load(&Call::new(), "east-a", &codec, &keys()).unwrap()
+    load(&Call::new(), "east-a", &codec, &Read::keys(keys())).unwrap()
 }
 
 fn field<'v>(view: &'v View, key: &ObjectRef, path: &[&str]) -> &'v FieldState {
@@ -178,7 +178,7 @@ fn an_object_that_is_not_there_is_absent_in_both() {
         ))))),
         Bound::Codec(Arc::new(RestCodec::new(Replies(replies(MONITOR))))),
     ] {
-        let view = load(&call, "east-a", &bound, std::slice::from_ref(&key)).unwrap();
+        let view = load(&call, "east-a", &bound, &Read::key(key.clone())).unwrap();
         assert_eq!(
             view.observation(&key).unwrap().presence,
             bigip_object::Presence::Absent

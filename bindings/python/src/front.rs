@@ -12,8 +12,8 @@ use bigip_control::blocking::{
 };
 use bigip_control::transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_control::{
-    Call, Class, Error as CoreError, FieldState as CoreState, ObjectRef,
-    Observation as CoreObservation, ObservationSource, Origin, Presence, Problem, Provenance,
+    Call, Class, Error as CoreError, FieldState as CoreState, Kind, ObjectRef,
+    Observation as CoreObservation, ObservationSource, Origin, Presence, Problem, Provenance, Read,
     UnreadReason, Value,
 };
 use pyo3::exceptions::{PyTypeError, PyValueError};
@@ -862,14 +862,42 @@ impl PyDevice {
         core(py, self.0.key(kind, path)).map(PyKey)
     }
 
-    /// Loads objects into an immutable view.
-    fn load(&self, py: Python<'_>, keys: Vec<PyKey>) -> PyResult<PyView> {
-        let keys: Vec<ObjectRef> = keys.into_iter().map(|k| k.0).collect();
+    /// Loads objects into an immutable view: every object of `kind`, or the
+    /// one named `name`, or the `keys`, and every object of each kind that a
+    /// `follow` path reaches. `whole` says that the account sees every
+    /// partition, so a missing object of a kind read in full is not there.
+    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false))]
+    fn load(
+        &self,
+        py: Python<'_>,
+        kind: Option<&str>,
+        name: Option<&str>,
+        keys: Option<Vec<PyKey>>,
+        follow: Vec<String>,
+        whole: bool,
+    ) -> PyResult<PyView> {
+        let mut read = Read {
+            names: keys.unwrap_or_default().into_iter().map(|k| k.0).collect(),
+            follow,
+            whole,
+            ..Read::default()
+        };
+        match (kind, name) {
+            (Some(kind), Some(name)) => read.names.push(core(py, self.0.key(kind, name))?),
+            (Some(kind), None) => read.kind = Some(Kind::new(kind)),
+            (None, Some(_)) => {
+                return Err(PyValueError::new_err("a name needs its kind"));
+            }
+            (None, None) if read.names.is_empty() => {
+                return Err(PyValueError::new_err("give a kind or keys"));
+            }
+            (None, None) => {}
+        }
         let device = self.0.clone();
         let result = if device.place() == CorePlace::Caller {
-            device.load(&Call::new(), &keys)
+            device.load(&Call::new(), read)
         } else {
-            py.detach(move || device.load(&Call::new(), &keys))
+            py.detach(move || device.load(&Call::new(), read))
         };
         core(py, result).map(PyView)
     }

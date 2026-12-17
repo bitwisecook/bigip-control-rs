@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use bigip_adaptor::{Bound, archive::ArchiveCodec, catalogue, load, rest::RestCodec, schema};
+use bigip_adaptor::{Bound, Read, archive::ArchiveCodec, catalogue, load, rest::RestCodec, schema};
 use bigip_call::{Call, Problem};
 use bigip_object::catalogue::{Catalogue, Part};
 use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, Value};
@@ -148,13 +148,7 @@ fn load_accepts_every_catalogued_kind_and_a_generic_object_shows_its_fields() {
     )]));
     let codec = Bound::Codec(Arc::new(RestCodec::new(device)));
     let key = ObjectRef::new("net/vlan", "/Common/external");
-    let view = load(
-        &Call::default(),
-        "east-a",
-        &codec,
-        std::slice::from_ref(&key),
-    )
-    .unwrap();
+    let view = load(&Call::default(), "east-a", &codec, &Read::key(key.clone())).unwrap();
     let vlan = view.get(&key).unwrap();
     assert_eq!(vlan.field("mtu").value(), Some(&Value::Integer(9000)));
     assert_eq!(
@@ -193,8 +187,8 @@ fn an_archive_and_rest_give_the_same_generic_object() {
     )])))));
     let key = ObjectRef::new("net/vlan", "/Common/external");
     let keys = std::slice::from_ref(&key);
-    let from_archive = load(&Call::default(), "east-a", &archive, keys).unwrap();
-    let from_rest = load(&Call::default(), "east-a", &rest, keys).unwrap();
+    let from_archive = load(&Call::default(), "east-a", &archive, &Read::from(keys)).unwrap();
+    let from_rest = load(&Call::default(), "east-a", &rest, &Read::from(keys)).unwrap();
     assert_eq!(
         from_archive.get(&key).unwrap().field("tag").value(),
         Some(&Value::Integer(4094))
