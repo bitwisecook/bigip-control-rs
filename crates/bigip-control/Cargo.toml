@@ -35,6 +35,7 @@ bigip-secrets.workspace = true
 bigip-journal.workspace = true
 
 [dev-dependencies]
+base64.workspace = true
 bigip-archive-input.workspace = true
 bigip-transport-fixture.workspace = true
 serde.workspace = true

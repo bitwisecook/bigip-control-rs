@@ -223,6 +223,7 @@ dependencies = [
 name = "bigip-control"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-adaptor",
  "bigip-archive-input",
  "bigip-call",
