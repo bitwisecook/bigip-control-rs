@@ -180,7 +180,7 @@ The labels, weights and gate sets in this example are the choices of one site.
 | `ReleaseControl.describe` | [Control](application-schema.md#controls), candidate placements and capabilities → eligible mechanisms, generated resources, dependencies, limits and selection unit | Supplies constraints before the final placement. |
 | `ReleaseControl.compile` | Selected mechanism, bound resources, verified start and requested settings → ordered actions, effective settings, exposure barriers, readback, drain and inverses | Must stay in the declared resources and the supported transitions. A setting that is not supported blocks the stage. |
 | `GatePolicy.evaluate` | Gate definition, scoped evidence, decision history and supplied time → pass, hold with wake condition, or reject with reason | Evidence providers collect measurements. Policies evaluate immutable input. |
-| `ResourceAdapter` | Kind and schema version, desired and observed values → normalised comparison, dependencies, changes, inverse and necessary capabilities | Implements the semantics of a pack. It must normalise both sides, so `/Common/192.0.2.10:443` and `192.0.2.10:443` are equal in `/Common`. Qualification at the worker validates them on the selected writer. |
+| `ResourceAdaptor` | Kind and schema version, desired and observed values → normalised comparison, dependencies, changes, inverse and necessary capabilities | Implements the resource semantics of a pack. It does not bind a worker, validate a plan or give authority to submit: these are three other interfaces. It must normalise both sides, so `/Common/192.0.2.10:443` and `192.0.2.10:443` are equal in `/Common`. Qualification at the worker validates them on the selected writer. |
 | `Deployer` | Bundle and previous artefact → predicted effects, submission, inspection and restoration | Changes only its declared footprint. |
 
 Extensions return data and diagnostics. During planning, there are no side effects on a device and no access to a queue. Supply the time and the evidence as inputs. In the plan, record the exact version, the defaults and the materialised output of each extension. A host that is not written in Rust can submit the same versioned graph or stage representation through a validation API.
@@ -271,9 +271,9 @@ For an independently programmed pair, one logical virtual server produces two ph
 | Kind | Examples | Inverse |
 |---|---|---|
 | Object change | Create, update or delete one resource | Restore the saved fields and entries in the [approved scope](naming.md#shared-writes). If the object did not exist before, the inverse restores its absence. |
-| Policy apply | Apply an access or WAF policy, publish an LTM policy draft | Restore the stored value, then apply it |
+| Policy apply | Apply an access or WAF policy, publish an LTM policy draft | A candidate: restore the stored value, then apply it. It is an inverse only after a restore of that content is proved. |
 | Group operation | Sync, save, fail over | Defined for each operation in the list below |
-| Bundle | An AS3 declaration, iApp or Terraform module | Deploy the previous artefact again |
+| Bundle | An AS3 declaration, iApp or Terraform module | A candidate: deploy the previous artefact again. It needs a qualified replay, and a check of the earlier effects and of the content outside the bundle that stays. |
 | External action | Change ticket, external DNS record, CMDB update, acceptance test | Declared by its provider, or none |
 
 **Sync** names its source, destination group and sync domain. If another member has changes that the sync will overwrite, block the sync. After you restore configuration on a synchronised group, another sync is necessary.
@@ -429,6 +429,52 @@ These rules apply to weighted controls:
 - Never round a required zero to a positive share.
 - Use the verified effective settings for rollback. Use separate observations for traffic gates.
 - Nested controls must have an explicit order and a traffic model for each path. By default, one split changes for each path in each stage.
+
+## The application, the estate and the adaptor
+
+The application owns the service and the release intent. The estate makes a plan for the topology that serves, under the policy of the operator. The adaptor tells the estate what each operation means on an authority and what it can prove. Shared execution alone does not give the two handoffs below.
+
+The release path now uses estate allocation and the estate transaction runner for each stage. Its input has physical IDs and a fixed manifest, and it calls `Plan::build` and `allocate`, not `Plan::for_placement`, which checks the change rules. Its backend gives success or an error for one object. The existing rollout and fixture behaviour stays through compatibility entry points while the general path takes over.
+
+### Application and estate
+
+| Direction | Contract |
+|---|---|
+| Application to estate | A versioned logical service graph: entry points, typed dependencies and imports, requested roles or capabilities, purposes of allocations, management intents, acceptable alternatives and release limits. An explicit physical binding can stand for an adopted resource, with the same ownership and capability checks. |
+| Estate to application | A scoped candidate view: logical placements, the serving graph and the feasible control points. It includes the populations and selection units, granularity, distinctness, readiness and drain needs, shared dependencies, rollback limits, verified controls, and typed reasons why a candidate was excluded. A release strategy works on stable logical references. |
+| Application to estate | Stage intents with checkpoints, transitions, tolerances, gates and rollback targets. A stage can ask for one or more settings, a hold, a change of mode or a scoped reversal. The verified settings before it are the baseline, and a setting that a stage omits keeps its value. |
+| Estate to application | A validated plan, or a typed request for refinement, with the requested and effective settings, alternatives, obligations and reasons. Execution publishes outcomes by the same logical references. |
+
+A release rule can ask for a canary of five percent, a place to steer and an observation window. The estate binds that control to a mechanism that can serve that population, includes each writer and serving member, and checks that the observations and the inverse are possible. A typed exclusion, such as cohorts that DNS cannot tell apart or too little capacity, lets the planner try another candidate within the same request. The application decides if another control position, another granularity, an in-place release or maintenance is acceptable. The selection is frozen for approval, and a changed choice is a new candidate.
+
+**The place and plan loop.** On a pinned inventory and capability snapshot, the planner explores placements and mechanisms together. A stage or a mechanism can give typed new requirements to the bounded search. Rejections and search limits stay on their candidate. Then the choice, the outputs of extensions and the baselines are frozen before admission. Workers continue approved stages from verified checkpoints, also a brownfield deployment that is already at a split that is not zero.
+
+**Replacement points.** Composites, naming, release strategy, control mechanisms and gates are each replaceable. A strategy gets the same candidate and checkpoint data as the built-in one. A mechanism describes its resources, capabilities, settings and exposure before the selection, and its compiler gives semantic operations and barriers with a pack version and an explanation. An evidence provider gives scoped observations to a pure gate. Native-language code uses the same contracts as Rust and external planners. The defaults are ordinary packs, so an adopted listener, an imported policy of a security team or a delegated bundle keeps its names and ownership.
+
+### Estate and adaptor
+
+| Direction | Contract |
+|---|---|
+| Estate to adaptor planner | Logical operations bound to candidate authorities, native identities, allowed routes and requested guarantees, with topology, ownership, writer and member limits, earlier evidence and the expected scope. The adaptor alone accepts the same inputs for one authority, without an estate. |
+| Adaptor to estate planner | Observations and capability evidence, and a pure preview of effects: footprints, coverage gaps, possible implicit effects, verification and inverse needs, eligible atomic units, and obligations outside the authority. It asks for new observations when the evidence is not sufficient. The result is provisional until the live path qualifies. |
+| Estate to execution | Work with operation IDs, pinned versions, member or writer policy, allowed bindings, proofs and claims, approved bounds of effect, and the dependencies to verify before submission. The worker resolves its own session and secret grants. |
+| Worker to estate and application | A qualification for the authority, route and principal, or a typed refusal, then receipts and scoped evidence. Running, active, serving, peer and saved outcomes are separate. A verified device effect can pass one gate while the estate waits for the serving population. |
+
+- **The estate sees the expanded footprint while it plans.** An edit of one entry that replaces a shared table shows its full footprint before the estate reserves work or approves an edit of another tenant. With incomplete visibility, it asks for bounded observations or selects another candidate. A wider footprint or a route that was not approved goes back through validation and approval.
+- **Independent peers** have separate baselines. A sync domain has its own writer and member evidence. Routes for discovery, verification and writes are separate from the authority and from the transport of the worker.
+- **One reading of desired state.** The placement rule bridge now maps a closed kind enum to tmsh names, scans text for paths, and treats an unknown observation as a modify. Rules instead get the canonical key and action, or an unresolved action, typed reference edges, semantic deltas, coverage, ownership, and the logical and physical scopes. A rule that depends on create or modify gets evidence, explicitly allows both, or holds. The policy check and execution use the same qualified reading.
+
+### Prove both boundaries with one service
+
+A brownfield checkout service whose listener and names must stay:
+
+- Adopt only the approved fields of the listener, borrow the policy of a security team and an egress path, and use a control mechanism of the customer for a shared table.
+- On independent edge peers, separate baselines and a verified readback of the control on both before readiness.
+- In a second estate, a delegated bundle can change only its own folder. In a third, DNS cannot tell the two cohorts apart, because they use the same address.
+
+The same service graph runs in all three, with the built-in release strategy, a typed strategy of the customer in an installed binding, and an external planner that gives stage intents. A direct adaptor call makes the same table change. With equal inputs, the direct and estate paths agree on the differences, the widened footprint, the eligibility and the recovery needs. An unknown create or modify holds where the policy separates them. A read permission does not qualify a write. A narrower capability of the worker stops the exposure. A change of only the dispatcher exercises replacement. A restarted worker inspects the first attempt and resumes from the verified checkpoint with the recorded outputs of the extensions.
+
+**A customer extension, end to end.** A `VipPool` kind, a placement rule, a fixture allocator and a brownfield naming policy, from Rust and one binding: a snapshot round trip with the custom kind, a preview with no write, two allocations in a race, a lost reply to a reservation, an adopted name that stays, an allocation selected at execution, a release after a verified drain, and a provider of a different version. The [allocation steps](api/intent.md#allocations-outside-the-journal) apply. A pack that adds an external operation gives its effects, the resources that it affects, an authorised executor, evidence of completion and its inverse obligations. It cannot grant itself access or add executable content to a plan.
 
 ## Four-layer global estate
 

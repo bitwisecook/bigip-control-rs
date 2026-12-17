@@ -109,14 +109,14 @@ tools/                  packaging and manual builders
 
 Each package in `crates/` has the name of its folder. Rust users import `bigip_control`, which exports the other packages again. Each language folder holds the source, tests, examples and manual of one binding. Files that more than one language uses are in `fixtures/` or `bindings/tests/`.
 
-The object model, the configuration parser and the archive reader are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives), `bigip-conf-tree` and `bigip-archive`. No other repository is necessary.
+The object model and the configuration parser are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives) and `bigip-conf-tree`. The archive reader, `bigip-archive`, is in `bigip-archive-rs`.
 
 A package exists only for one of these reasons: it isolates a large dependency, it is a portability boundary, or other people implement its interface. Modules and features are sufficient for everything else.
 
 | Package | Owns | Depends on |
 |---|---|---|
 | `bigip-model` | The [object model](object-model.md) from `bigip-object`, which it exports again. The rules for a change to one authority, logical IDs, native keys, labels, the application document and the interface for module packs. Observations, checked forward and inverse changes, the [order of steps](object-model.md#the-order-of-steps) in one authority, fences, and the records for plans and work. | `bigip-object` |
-| `bigip-adapter` | The public `Appliance`, the interfaces that bind a driver, the registry and the optional checked worker backend. It does not depend on a specific driver. | model, optional execution |
+| `bigip-adaptor` | The public `Appliance`, the interfaces that bind a driver, the registry and the optional checked worker backend. It does not depend on a specific driver. | model, optional execution |
 | `bigip-packs` | The LTM, GTM, APM, AFM, Advanced WAF and PEM packs, and the generic catalogue pack. Each pack is a feature. The `worker` feature adds the device adaptors. The `irule-analysis` feature adds the analyser for Tcl code. | model, optional adaptor and device |
 | `bigip-audit` | Read-only interfaces to schedule, partition, compare and aggregate, and for drift policy and compliance. It uses the shared records for observations and projections. | model |
 | `bigip-estate` | The [estate definition](estate-definition.md): its items, the snapshot, placement, publication, trace, rules and the Tcl text. It starts no connection and has no other package of the project below it, so a report can use it alone. | none |
@@ -129,7 +129,7 @@ A package exists only for one of these reasons: it isolates a large dependency, 
 | `bigip-control` | Public exports, sets of features, and examples | The packages above that the user selects |
 | `bindings/protocol` | Requests and replies that do not depend on a language. The bridge and each in-process binding use them. | `bigip-control` |
 
-The repository contains the packages in the directory list. It does not contain `bigip-packs`, `bigip-adapter`, `bigip-execution` and `bigip-audit`, so these rules apply to it:
+The repository contains the packages in the directory list. It does not contain `bigip-packs`, `bigip-adaptor`, `bigip-execution` and `bigip-audit`, so these rules apply to it:
 
 - `bigip-orchestrator` holds the transaction, the journal interface and the fixture backend. Thus `bigip-journal` depends on `bigip-orchestrator`.
 - `bigip-device` always includes `bigip-profiler`, and `bigip-control` always includes every package. SSH is the only optional feature.
@@ -148,16 +148,16 @@ flowchart BT
   orchestrator --> execution
   profiler --> model
   device --> model
-  adapter --> model
-  adapter -.-> execution
+  adaptor --> model
+  adaptor -.-> execution
   device -.-> profiler
   packs --> model
   packs -. worker .-> device
-  packs -. worker .-> adapter
+  packs -. worker .-> adaptor
   journal --> execution
   agent --> model
   control -.-> orchestrator
-  control -.-> adapter
+  control -.-> adaptor
   control -.-> audit
   control --> packs
   control -.-> device
@@ -171,10 +171,10 @@ The dotted arrows are optional features.
 - The compiled output of the catalogue is in `bigip-packs`, and `describe` reads it there.
 - The orchestrator gets packs from a registry and does not depend on `bigip-packs`. Thus the supplied packs and the packs of a customer use one interface.
 - A host that only plans can omit every transport, the Tcl compiler, the journal engine and the bindings.
-- A remote device worker depends on `bigip-execution`, `bigip-adapter`, its drivers and its packs.
+- A remote device worker depends on `bigip-execution`, `bigip-adaptor`, its drivers and its packs.
 - A build for one appliance omits `bigip-orchestrator`, `bigip-execution` and `bigip-journal`.
 
-The outcome of a worker does not depend on a protocol. The optional worker backend in `bigip-adapter` maps normalised operations and classified diagnostics to that outcome.
+The outcome of a worker does not depend on a protocol. The optional worker backend in `bigip-adaptor` maps normalised operations and classified diagnostics to that outcome.
 
 The dependency rules also apply to tests and features. A trait implementation is in the package of the trait or in the package of the concrete type.
 
@@ -251,7 +251,7 @@ Duplicate registrations and unknown settings are errors. Resolve each profile to
 |---|---|
 | `TransportFactory` | Opens a bounded exchange for a named endpoint and trust profile. It declares the carrier interface, such as HTTP exchange or SSH session. |
 | `DriverFactory` | Accepts a compatible carrier or an offline source. It declares typed operations and device dialects. A tmsh carrier can use a registered REST session. Reject recursive provider references. |
-| `ResourceAdapter` | Maps a versioned resource kind and its fields to driver operations. For planning, it supplies normalisation, identity rules, coverage rules, comparison and the list of prerequisites. At the worker, it supplies the actual readback and the qualification of the operation. |
+| `ResourceAdaptor` | Maps a versioned resource kind and its fields to driver operations. For planning, it supplies normalisation, identity rules, coverage rules, comparison and the list of prerequisites. At the worker, it supplies the actual readback and the qualification of the operation. |
 | `SessionFactory` | Resolves the approved binding to a scoped managed session. The binding includes the explicit policy for a second transport, the connection lifetime, cancellation and credential rotation. |
 
 For example, one device group can use three sources:

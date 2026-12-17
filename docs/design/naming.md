@@ -76,12 +76,17 @@ Placeholders use the [expression language](planning.md#how-to-write-an-extension
 - If a rule that renders names and a rule that recognises names share an ID, validation renders sample names. It then makes sure that recognition of these names gives the same labels.
 - `temporary` names an object for part of a plan, for example while [two objects swap names](object-model.md#the-order-of-steps). It must not match an existing name. Without this rule, a plan that must have a temporary name is blocked.
 - A policy can make its rules mandatory, give a warning when names differ, or ignore the difference. It can never rename an existing object as a side effect.
+- **`render` and `recognise` are two operations.** `render` is a typed function of the logical ID, the component and kind, the owner, the deployment, the authority and the folder that it permits, the dimensions, and declared dependencies such as an allocated address. It gives a proposed native key, with the rule ID, the version and an explanation. `recognise` gives evidence and possible brownfield matches. A match gives no ownership.
+- **An explicit name that differs** from an existing binding is a naming conflict, or an explicit rename proposal.
+- **Generations.** A versioned rule for generation names stages a physical copy, while the logical identity and the published users stay visible.
+- **Internal names.** The names of locks, fences and temporary files are a setting of the authority, with defaults. They are not part of the convention of the customer, but the preview shows their scope.
+- **Dependencies are data.** With `VS_<site>_<vip>_<port>`, and an IPAM that needs a description at reservation, the reservation uses the stable allocation ID, and the BIG-IP name is rendered after the address is verified. An update of the name in the IPAM is a separate operation. Validation finds cycles when names also go to DNS, certificates or published labels.
 
 ### How to change names
 
 A new policy version applies to new name bindings. Existing resources keep their names. `explain` lists the names that are different from the current rule.
 
-A rename is a separate request. Make it as one change to a [draft](object-model.md#rename). The plan then does these steps:
+A rename is a separate request. Make it as one change to a [draft](object-model.md#rename). The preview chooses a [qualified strategy](object-model.md#rename). With the staged strategy, which is eligible only when each stage qualifies, the plan does these steps:
 
 1. Create the object with its new name.
 2. Move the references.
@@ -178,6 +183,8 @@ During rollback, apply the inverse only to the entries of the run that still mat
 Use this rule in [recovery](reconciliation.md#step-and-rollout-semantics), also if the device must have a write of the full object.
 
 ## Adoption
+
+The normal brownfield path is discover, propose bindings, review, claim the selected fields, and manage. Explicit names, shared objects, the ownership of a third party, unknown fields and implementations that were selected before all stay. A resource can be borrowed, delegated or managed, with a checked handover between them. For greenfield work, a versioned starter pack expands a listener, a pool, members, a monitor and optional TLS on one device or an HA pair. Its naming and release defaults can be overridden, and it shows the expanded graph. The starter can be opinionated. The estate and the adaptor give the qualified options and the facts.
 
 Adoption lets the planner manage an existing resource and does not change the configuration of the resource.
 

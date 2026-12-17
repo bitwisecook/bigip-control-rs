@@ -60,6 +60,19 @@ Every item has one ID, such as `ltm/virtual#default-pool`. Errors, manuals, test
 
 If you add a field to a pack, the generators change the schema, the library, the bindings and the manuals. You make no other change by hand. But new device behaviour must have driver code.
 
+### Four responsibilities
+
+The catalogue has four parts. Each has its own version.
+
+| Part | Content and limit |
+|---|---|
+| Canonical semantics | Stable IDs of kinds, fields, parts, actions and facets. Identity, aliases, defaults, inheritance, order and keys of collections, forms of content, comparison and edit semantics. Two projections can share evidence, but two objects that are written separately keep separate identities. A part that has an address can be in the collection of its owner and have its own facet. |
+| Native mapping and codecs | Reads, writes, forms and native side effects for each driver and build. A change of behaviour that a field map cannot express is reviewed code, with a versioned codec ID. Mapping and verification keep the loss and the provenance. |
+| Capability and evidence | For each operation and field: principal, authority and scope, driver and carrier, feature or provisioning, build and platform, atomic unit, verification, inverse and the limits of the evidence. A dimension that varies is a predicate. |
+| Interchange and binding metadata | One interface schema for the shared IDs of operations and records, with handwritten overlays for each language. The semantic, execution and pack compatibility each have their own pin, separate from generated manuals and compiler builds. Private captures and packs stay in their approved scope. |
+
+One field name is not sufficient. A pool member is a nested tmsh block, a REST subcollection, and a part of a declaration whose write affects the whole application. The Declarative API gave different results for create, replace, delete and readback. Route discovery and schema extraction qualify only discovery and candidate mappings. Coverage of a live write needs evidence for that operation. The Declarative API driver of BIG-IP is not an external AS3 deployer.
+
 ### Coverage by operation
 
 `describe` and the generated reference show three measures separately. The evidence for a measure has a key that contains the catalogue ID, the pack version and the BIG-IP build. If the driver and the operation apply, the key also contains them. The evidence includes its source, its limits and the checks that are missing. A measure counts only the scope that the evidence proves.

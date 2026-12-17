@@ -125,6 +125,14 @@ west = {o.ref.relative_to("/West"): o for o in view.within("/West")}
 
 BIG-IP shows an address without `%` when its route domain is the current default of its partition, through tmsh and REST. Thus a change of that default changes the text of each address in the partition, and changes no object. Unique keys, differences and identity use the parsed address with its route domain, never the text.
 
+**A write pins the address in effect.** An approved address must not change its meaning before the submit, for example because the target partition is different or its default changed.
+
+- The plan records the address in effect, with its route domain, and keeps the text that the program gave.
+- A codec writes the route domain explicitly where the path accepts it. An explicit `%0` stays explicit.
+- A codec that writes the address without the route domain relies on the default of the target partition. Then the baseline holds that default, and the driver reads it again immediately before the commit. If it changed, the unit qualifies again.
+- An explicit route domain and one that comes from the default are different values in an edit, also when they are equal now.
+- Tests: an explicit and an inherited route domain, a default that changes between the preview and the submit, and a move between partitions.
+
 ## Links
 
 A link records its field, its target object and how the model found it. A target can have its name in different forms, and the catalogue tells which form applies:
@@ -198,7 +206,23 @@ The new name is the full edit. Links stay correct because they hold the object. 
 
 If the [administrator lets you use it](naming.md#how-to-change-names), one native move replaces these steps. In the two cases, the plan obeys the [rename rules](naming.md#how-to-change-names).
 
-A copy includes a deletion, so it must have the same proof as [each other deletion](#delete). A live device cannot give that proof. Thus a rename on a live device must use the native move. You cannot rename a kind that has no native move on a live device. Examples are an LTM policy, a data group and a wide IP.
+**One request, a qualified strategy.** The caller gives the object and its new name one time. The pure preview gives a strategy, its steps and the evidence that qualifies it, or the users, capabilities and decisions that block it. A rename in the same folder is not a move to another folder or partition. The preview shows each change of address, allowed references, ownership and serving or sync domain, also when only the name changes. A move across authorities is an estate migration. A rename of a bound resource is an explicit lifecycle request, not a result of a new naming policy.
+
+| Strategy | When it is eligible |
+|---|---|
+| Native move | The kind, build, principal, change of namespace, the setting that enables the move, and the real effects of the move on each user are qualified. The administrator already enabled the setting. A checked atomic move needs the move and its fence in the same native path. The preview lists the implicit rewrites, the effects on policy and at run time, and the conditions of the inverse. The move is a distinct strategy with its own proof: F5 calls it experimental and warns about statistics and GTM. In the lab it rewrote some references, and it refused a pool that an attached iRule names. Support stays within the effects that each operation showed. |
+| Stage, repoint, verify, retire | Coexistence, a full copy, ownership, readiness at run time and an eligible switch for the users are each qualified. Unknown or unowned content stays, or the copy is blocked. A switch that needs more than one native unit shows its intermediate exposure and needs approval. The plan can reach a verified switch while the retirement waits. The old object stays while it has active, uncertain, external or kept users. Its delete needs a separate retirement check with the same proof as [each other deletion](#delete). |
+| Blocked, or a maintenance plan | The destination is in use, the two names cannot exist together, a reference cannot be resolved, or no inverse qualifies. A swap can use a temporary name that was approved and checked for collisions. That intermediate state needs coverage, claims and a path to resume or compensate, like each other step. |
+
+A kind with no native move, such as an LTM policy, a data group or a wide IP, can use only the staged strategy, and only when each stage qualifies.
+
+**Find the users.** Qualification needs a bounded **read of reverse dependencies**. A load of a pool that follows its member and monitor links goes in the wrong direction. The read plan comes from the potential users that the catalogue lists, with kind, field path, facet, authority, partition visibility, and each other source that the coverage needs. A native reverse index is used only where it is qualified. Otherwise the adaptor loads the forward projections and builds the reverse index. A read of the old object, or no match in one projection, does not prove that there are no users. A target in `/Common` can have users in partitions that the writer cannot read. Where the policy permits, a reader with the rights gives fresh evidence for that scope, separately from the principal that writes. The schema now covers five LTM kinds, and the live loader follows only outgoing paths. A reverse closure across the catalogue, and coverage that knows the principal, are work of the new design.
+
+**The transition can recover.** The logical ID of the application stays. The plan reserves the destination against collisions, and keeps claims on the old key, the new key, the dependants that change, and each temporary key. Execution records the pending change of identity before the submission. The old key is closed to new managed attachments at the right step, and the limits on external writers are proved or qualified. The new name binding is published after the effect is verified. If a worker stops after the device changed and before the binding record moved, the next worker inspects the recorded attempt, both names and the dependent references. A match at the destination alone does not identify the effect. A compensation qualifies its own footprint now, and switches back to the kept object or does a separately qualified inverse move. The claims and the rollback dependencies stay until the outcome is resolved.
+
+**Example.** A rename of `/Shop/blue` to `/Shop/azure`. The preview gives the old and new keys, the parts of the pool, the default pool edge of each virtual server that it found, each LTM policy action that selects the pool, and each code or external selector that names it. With a native move, the plan shows the implicit rewrites that the move makes, and the executor sends one move. With the staged strategy, the plan creates and verifies the new pool, prepares the draft of each dependent policy, and repoints the virtual server and publishes the policy in one native transaction only if that combination qualifies. Then it verifies the references and the traffic, moves the binding, and retires the old pool after the checks of coverage and drain. An iRule name that the code computes without enough analysis, or a known external writer that the plan cannot coordinate, blocks the plan where it can change behaviour.
+
+**Acceptance.** The same rename against an archive preview and a qualified live path: a native move, a staged replacement, a member whose name follows its node, a swap with a temporary name that is in use, a short name that a new target shadows, a user in `/Common` that the writer cannot see, the publish or apply of a dependent policy, and a lost reply after the move but before the update of the name binding. The fixture proves the work and the refusals. A test on the device proves the real implicit rewrites and the effect on traffic.
 
 | What refers to the object | Result |
 |---|---|
@@ -235,8 +259,8 @@ A valid result does not make every sequence safe. For example, two pools exchang
 | A unique value is still in use, such as the address of a node or the destination of a virtual server | Wait until its owner releases it. If two objects wait for each other, the plan is blocked. |
 | Names make a loop, as in an exchange | Move one object to a temporary name. The [naming policy](naming.md#naming-policy) supplies it. If there is no temporary name, the plan is blocked. |
 | A new object has the name of a deleted object | Change the existing object. Its users never lose it. |
-| That change includes a field that you can set only when you create the object | Replace the object: delete it and create it again with the same name, in one unit. BIG-IP keeps its users. The catalogue says which kinds can be replaced, and what a replacement loses, such as statistics, sessions or learning data. The preview shows the loss. For a kind that the catalogue does not mark, block the plan. |
-| A field must follow its parent again, as a field of a profile that the child set | Replace the object in the same way. No edit makes a field inherit again. In tmsh, `default` is stored as text. In REST, `null` is stored as `none`, and a PUT without the field stores the built-in default, not the value of the parent. |
+| That change includes a field that you can set only when you create the object | Replace the object: delete it and create it again with the same name, in one unit. This is an option, with costs, never the default. The catalogue marks each kind, driver and sequence that the lab qualified, and what a replacement loses, such as statistics, sessions, learning data or process state. A link that stays is not continuity of these. The preview shows each loss, and the plan needs an explicit permission for a loss, and for content that the program does not own or cannot read. For a kind, driver or sequence that the catalogue does not mark, block the plan. |
+| A field must go back to a value that is not set | Three different operations, each in the model: **clear** the value, **reset** it to the built-in default, and **inherit** it from the parent again. No edit makes a field inherit again. In tmsh, `default` is stored as text. In REST, `null` is stored as `none`, and a PUT without the field stores the built-in default, not the value of the parent. Thus to inherit again, the plan replaces the object in the same way. It needs the full value of the child, the parent in effect, each other dependency, the before-image, and a fresh read. When the end state is not certain, the outcome keeps the before-image. |
 | A deletion | Wait until the last user is gone. The virtual server goes first, then its pool, then the monitor. |
 | Two objects each prevent the deletion of the other, as an LTM policy and its draft | Delete them in one unit |
 | Code that names an object is also deleted, or is not used after the change | Do that step first, because BIG-IP refuses to delete an object that code in use names. |
@@ -246,13 +270,14 @@ A valid result does not make every sequence safe. For example, two pools exchang
 
 One function in [`bigip-model`](workspace.md#directories-and-dependency-direction) calculates this order for one authority. A script and the estate planner both call it, so they cannot give different orders. The same draft always gives the same steps.
 
-BIG-IP checks the end state of a transaction, not each command in it. For example, one transaction can delete a pool before the virtual server that uses it. The plan uses this only where a unit is necessary: a replacement, or deletions that prevent each other. Elsewhere each unit holds one step, so a failure leaves a valid state. Inside a unit the plan still writes the steps in a safe order.
+BIG-IP checks the end state of a transaction, not each command in it. This is true of the driver and the sequence that the lab tested, not of every path. For example, one transaction can delete a pool before the virtual server that uses it. The plan uses this only where a unit is necessary: a replacement, or deletions that prevent each other. Elsewhere each unit holds one step, so a failure leaves a valid state. Inside a unit the plan still writes the steps in a safe order.
 
 What a unit can hold depends on the driver and the kind, so the catalogue records it from tests. In version 21.1.0.4:
 
 - tmsh holds a deletion and a creation of one name in one transaction.
 - REST does this for an object, such as a monitor or a profile, but refuses it for one record of a data group.
 - A replacement of a monitor must keep the type of its parent.
+- Before the code claims that a replacement keeps something, a lab test reads it back and checks it at run time: the links, the statistics, the sessions and the learning data.
 
 ## Memory and lifetimes
 
@@ -290,7 +315,7 @@ The parts are the same in every language. The form is usual for that language.
 | Rust | `Object<'v>` | `LtmPool::try_from(o)` | `Eq + Hash + Ord` |
 | C++ | Class `bigip::object` | `o.as<ltm::pool>()`, an `optional` | `std::hash` |
 | C | Struct `bigip_object` | `bigip_as_ltm_pool(o, &pool)` | Compare with `bigip_same` |
-| Ruby | Class `Bigip::BigipObject` | `case o when Ltm::Pool` | Frozen value with `eql?` |
+| Ruby | Class `BigIP::BigipObject` | `case o when Ltm::Pool` | Frozen value with `eql?` |
 | Tcl | TclOO class `::bigip::Object` | `$o is ltm::Pool` | The list itself |
 
 ### C
@@ -389,7 +414,7 @@ flowchart BT
   model --> object
   device["device drivers"] --> model
   packs["modules"] --> model
-  adapter --> model
+  adaptor --> model
   planner["orchestrator"] --> model
   audit --> model
   execution --> model

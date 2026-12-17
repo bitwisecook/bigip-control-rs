@@ -176,6 +176,22 @@ same = Estate.loads(text, functions=[management, ring, headroom, shop])
 
 **Errors.** The reader gives the line, the problem and the permitted options. It reports all missing functions together.
 
+## Kinds of the customer
+
+`Item::Use` expands a statement of the customer into built-in items, and it stays. A kind or a relationship of the customer that must stay in the snapshot also has its own registration. One box that serves L4, TLS, WAF and DNS has one device identity with four assignments. A placement resolves the serving group, the authority and its sync domain, the writer and the principal, the traffic role, the address space and the scope of ownership separately. Return paths, the use of `/Common`, reachability of tenants and naming conventions are configured policy. Structural integrity, authority and the prerequisites of evidence stay in the core.
+
+| Extension | Example | Semantics |
+|---|---|---|
+| Definition helper | `shop leeds` | It expands into ordinary items |
+| Typed extension of a kind | A lifecycle record on a device | It adds facts to an identity that exists. The pack declares the type, units, version, provenance and visibility. |
+| Kind or relationship of the customer | `acme/vip-pool`, `acme/failure-domain`, `acme/served-by` | It has its own identity, schema, typed references and stored form. The pack declares which standard meaning it exposes for indexes, and which handler reads it. A relationship gets no forwarding or replication semantics until it is registered. |
+| External resource or action | An IPAM reservation, a firewall change, a DNS publication | It has a provider, a qualified footprint, a durable receipt, verification and recovery. The plan admits it as explicit work. |
+
+- IDs of kinds, relationships and operations have a namespace and a version.
+- A saved snapshot keeps and shows custom data without the code of its provider. A decision that needs a schema or handler that is not available reports that dependency and its scope. Other decisions continue with their own complete inputs.
+- Each conclusion keeps its provenance and the versions that it depends on, so a change of inventory makes only the affected plans invalid.
+- A customer estate needs a new adaptor binding only for new device behaviour or a new route of observation. External deployers stay authoritative for their closed scope, and use the same attempt and inspection contract.
+
 ## How the core stores the graph
 
 The snapshot gives each device a number. It then holds these indexes:

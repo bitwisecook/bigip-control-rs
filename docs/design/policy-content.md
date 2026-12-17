@@ -39,6 +39,7 @@ Each module keeps its policies in its own way, but every policy has the same fiv
 - **Links.** Each link names its field path, at any depth inside parts and variants, and its target, as the next section says.
 - **Requirements of an attachment.** A policy that `requires` HTTP needs an HTTP profile on each virtual server that uses it. The catalogue declares the requirement, and `validate` checks it against the virtual servers.
 - **The cycle.** Each policy type has a [cycle record](layers.md#what-the-catalogue-declares) with its owner, members, markers and apply.
+- **Each phase of the cycle.** A cycle has one or more phases: a store, a publish, an apply, a compile, a deploy. Each phase has its own record: who can run it, what it reads, what it writes, what it puts in effect and where, whether a second run is safe, and an optional verifier with a version. Thus one schema holds the shapes that the lab showed: a compile and a deploy for the whole device, a publish of a draft that is a separate object, and an apply that takes every pending change. A future type that fits none of them extends the schema. The lab results prove these shapes, not that every future cycle fits them.
 
 ### Links
 
@@ -63,6 +64,8 @@ Each link also declares the following:
 - **Where the link is read.** For a link held outside the configuration, the catalogue names the driver that reads it. When that driver is not available, `used_by` for the target is marked incomplete.
 
 The object graph of bigip-conf-tree follows the same shapes. Its rules for policies are written by hand now. When the compiled catalogue exists, they are generated from these declarations, and a test compares the two until then.
+
+**What the graph can prove.** The graph reads the text of the configuration. It keeps the boundaries of each token, so a quoted value is one token, and a quoted path with a space is one name. It finds the variant of an action or a condition before it reads its arguments, so the word `pool` in the text of a header value is not a link. Even so, the graph cannot show every user of an object: a node can be missing, a name can be built at run time, a source can be partial, and a name can match more than one object. Each link thus has a coverage: certain, ambiguous or incomplete. Before a delete or a rename uses the reverse links, tests cover quoted names and literal text, two candidates for one name, the branches of an access policy, links that only a draft holds, address lists that policies share, and partitions that the account cannot see.
 
 ### In the bindings
 
@@ -282,12 +285,16 @@ The same shape serves a rule list, the inline rules of the management port and a
 - A move from staged to enforced is a [mode control](application-schema.md#controls). The release changes the attachment, not the policy, and a move to the weaker mode needs its approval.
 - A firewall policy has no native move. `copy-from` makes a native copy, so a rename is a copy, a repoint of each context and a deletion.
 - A stored change does not prove that the device enforces it. The device compiles and deploys the rules after the commit, as [apply cycles](layers.md#apply-cycles) say. A change of a shared list changes every policy that uses it, so its footprint includes those policies and their contexts.
+- An enforced and a staged attachment are two different dependencies, each with its own rules of exposure. A policy that is not attached can have no compiled result yet.
+
+**What the lab proved.** The lab tested the automatic and the on-demand compile and deploy on the LTM contexts that it used, and the effect of a change to a shared list. These stay unproven: the global and route domain contexts, the effects of a NAT policy, principals with fewer rights, recovery from a failed compile, and synchronisation. The capability records say so until a lab test proves each one.
 
 ## Protocol security
 
 Two features carry this name.
 
-- **Security profiles for FTP and SMTP.** An FTP or SMTP profile of the virtual server enables protocol security. The WAF service keeps the security profile and the link to it, so they are not in the configuration and have no REST route. The WAF driver reaches them over the shell, through the local interface of the service. A store and an apply are [one step](layers.md#facts-from-the-lab). The catalogue gives these kinds in its WAF part, and the link from the LTM profile is held outside the configuration.
+- **Security profiles for FTP and SMTP.** An FTP or SMTP profile of the virtual server enables protocol security. The WAF service keeps the security profile and the link to it, so they are not in the configuration and have no REST route. The WAF driver reaches them over the shell, through the local interface of the service. The catalogue gives these kinds in its WAF part, and the link from the LTM profile is held outside the configuration.
+  - In the Configuration utility, one action of the user stored and applied the change. The lab has not proved where the local interface of the service puts a change in effect, or which transport can carry it. Until it does, the capability record of the operation says that its activation boundary is not known.
 - **Protocol inspection profiles.** These are configuration objects. A virtual server attaches one in its `profiles`, so the link is a member of the profile family. Its checks and signatures are built-in objects that the catalogue lists by version.
 
 The adaptor gives both features the same interface as other policies: a typed profile with its settings, a link from the virtual server, and a cycle record.

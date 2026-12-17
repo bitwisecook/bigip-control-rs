@@ -79,6 +79,17 @@ The host can connect renderers in a chain with typed contracts for input and out
 
 ## Independent planning interfaces
 
+A customer has four kinds of port, and each is separate:
+
+| Port | The customer gives | Boundary |
+|---|---|---|
+| Carrier or native driver | An HTTP sender, a shell carrier, a byte source or a protocol | A scoped exchange callback, or request and answer. It reports limits, delivery and the native problem. |
+| Observation source or resource binding | Typed observations from a tool, or a codec with a qualified write | Bounded projections and observations with coverage and provenance. A write registers apart from a read-only source. |
+| Inventory, naming, placement, expansion, release policy | A typed function, a protocol, a trait or a command prefix | Rust calls a compiled trait, or yields typed questions that the binding or a process plugin answers. Validated answers and the revisions of their inputs are stored. |
+| Allocator, deployer, evidence, credentials, store | A durable worker or service port | It registers on a scoped worker, and submits and inspects against immutable work and attempt IDs. Its capabilities decide which guarantees the planner can offer. |
+
+**A hosted question** has an ID, the version of the handler and the schema, a typed subject and arguments, a digest of its inputs, a deadline and the scope of the answer. The contract says how a suspended query or plan resumes, how questions over more than one round are batched, and how async answers and cancellation work. An absent answer, incomplete coverage, a denial and a failed provider are different. A rule of the estate gives typed violations, with the rule ID, the subject, the path and the origin. Answers are inputs to a snapshot, with a scoped freshness. Recovery uses the recorded outputs, and never needs the first interpreter to be alive.
+
 All the transformations in this section are pure. If inputs are missing, the planner returns a `NeedsInputs` list. The caller gets those inputs outside the planner, then calls again with pinned observations. Each pass returns diagnostics and a trace. The trace maps each decision to its source paths, rule IDs and rejected alternatives. The [bounded search](../planning.md#candidate-search-and-termination) controls repeated passes over candidates.
 
 Before names are assigned, a `PlacedServiceGraph` contains logical placements. A change to an object that is already bound can also carry a proven native binding.
@@ -178,6 +189,17 @@ Each call that changes an allocation carries a stable operation ID and the expec
 - Release an allocation only with proof that no active, uncertain or retained path must have it.
 
 An external allocation does not have to share a distributed transaction with the execution store.
+
+**Four steps of an allocation.**
+
+1. **Discover.** Code of the user reads prefixes, availability, tenancy and routing. The planner asks in bounded batches and searches with pinned answers. Availability is a candidate with a freshness and a coverage.
+2. **Propose.** Select a pool and, where possible, an address. The requirement has a stable allocation ID from the deployment, the slot, and the scope and family of the address. A shared or anycast identity is explicit: one address can serve more than one user, and an HA listener can have steps on more than one device with one claim. Existing, borrowed and new managed addresses have different dispositions.
+3. **Reserve.** The worker records an admitted operation ID before it calls the provider. The provider gives the record identity, the address, evidence of the owner and the expiry. The provider qualifies what it can do: reserve a value, give the next value, hold for a time, find an earlier intent, and release on a condition. After a lost reply, the worker inspects the same operation. An outcome that cannot be proved blocks the dependent work and protects the possible reservation.
+4. **Bind and keep.** The result is checked against the approved requirement before a dependent device step can start. The reservation stays through doubt, drain and the rollback window. Its release is separate checked work.
+
+For a preview with an exact address, reserve that address or make a new plan. For an allocator that gives the value only when it creates it, admit a narrow allocation first, then use its verified result in the device and naming preview. An approval cannot change to another address, name, route or footprint without a new preview.
+
+**One allocator for each scope.** NetBox gives prefix availability and IP creation. Infoblox gives the next available address and reservations in its network views. A provider maps the records of its vendor into this contract and qualifies its own concurrency and recovery. The NetBox prefix and VRF, the Infoblox network view and record, and the BIG-IP route domain are different, and each binds explicitly to an address space of the estate. One allocator is authoritative for each scope, or shared exclusion is proved. Doubt in one provider never causes a fallback to another allocator for the same scope.
 
 ## Admission and future revisions
 

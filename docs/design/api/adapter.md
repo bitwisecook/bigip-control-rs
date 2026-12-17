@@ -4,7 +4,7 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 [Public API conventions](README.md) · [Device contracts](../workspace.md#driver-and-transport-contracts) · [Packs](../application-schema.md#module-packs)
 
-The `bigip-adapter` package has one bound `Appliance`. You can use it in a script, an inventory collector, a controller or a worker. It can read, compare and prepare a change without a deployment key, role, topology, release, queue or journal.
+The `bigip-adaptor` package has one bound `Appliance`. You can use it in a script, an inventory collector, a controller or a worker. It can read, compare and prepare a change without a deployment key, role, topology, release, queue or journal.
 
 The caller supplies an authority identity and a reader. A convenience constructor in the facade makes a reader from a connection profile and the installed packs. An archive can use an offline authority that the caller assigns. The provenance must then be explicit.
 
@@ -21,13 +21,13 @@ with Appliance.open(profile, authority="east-a") as device:
 
     draft = view.draft()
     draft.edit(pool).members["web1:8443"].ratio = 5
-    preview = device.prepare(draft)
+    preview = device.preview(draft)
     print(preview.changes, preview.blockers)
 ```
 
 `load` does one logical read and returns an immutable [view](../object-model.md). When you look up an object in the view, the result shows absent, incomplete and unsupported separately. Access to a loaded member does no I/O. To get links, call `follow`.
 
-A [draft](../object-model.md#changes-to-objects) records its baseline, the paths that you touched and the clears that you requested. `prepare` uses the supplied observations and the evidence of capabilities. If an input is missing, the preview shows it as a requirement. `prepare` never writes, and it never adopts an object implicitly. If you want ownership and rollout management later, the same draft can become a [listed application component](../application-schema.md#fields-left-out).
+A [draft](../object-model.md#changes-to-objects) records its baseline, the paths that you touched and the clears that you requested. `preview` uses the supplied observations and the evidence of capabilities. If an input is missing, the preview shows it as a requirement. `preview` never reads or writes the device, and it never adopts an object implicitly. If you want ownership and rollout management later, the same draft can become a [listed application component](../application-schema.md#fields-left-out).
 
 A generic client can do the same for a kind that was unknown when you compiled the client.
 
@@ -37,7 +37,7 @@ let read = Read::new(key.clone()).select(["members", "monitor"])?;
 let view = device.load(&call, [read]).await?;
 let mut draft = view.draft();
 draft.edit(view.get(&key)?)?.set_entry("members", "web1:8443", "ratio", 5)?;
-let preview = device.prepare(&draft)?;
+let preview = device.preview(&draft)?;
 ```
 
 The two examples must have a complete projection of the requested member. The member keys in the examples are short forms. The pack resolves them in the partition of the pool, and an ambiguous key is rejected.
@@ -56,13 +56,13 @@ An archive and a live session have the same read API. A difference in provenance
 | `scan` | Scope, projection, filters, order, limit, cursor → page of observations | I/O. Shows which filters were evaluated locally. To discover objects, use a projection of keys only. |
 | `load` / `extend` | Reads, requested links, budgets for depth and size → immutable view. `extend` also takes an earlier view. | I/O. Reads in batches, removes duplicates by key and facet, and finds cycles. Keeps the reason for each missing link. `extend` returns a new view and does not change the earlier view. |
 | `compare` | Draft, or an observed value and a desired specification, plus a comparison policy → difference set | Pure. Classifies drift, kept values and unknown values by field. |
-| `prepare` | Draft or difference set, optional other evidence → change preview | Pure. Runs `compare` on a draft first. Returns the prerequisites, the effects in a [safe order](../object-model.md#the-order-of-steps) and the protection. Also returns the affected paths, the requirements of the inverse and the blockers. |
+| `preview` | Draft or difference set, optional other evidence → change preview | Pure. The one name of this step in every layer: a `prepare` stages and locks, so it is an effect. Runs `compare` on a draft first. Returns the prerequisites, the effects in a [safe order](../object-model.md#the-order-of-steps) and the protection. Also returns the affected paths, the requirements of the inverse and the blockers. |
 | `qualify` | Preview, current binding and operation scope → qualification | I/O. Examines the writer, permissions, support, baseline, inverse and expiry again. A qualification gives no authority to write. |
 | `close` | Drain deadline → closed, or outstanding attempt IDs and diagnostics | Stops new calls and releases the sessions that the appliance owns. Does not change resources that the caller owns. |
 
 A customer can implement only `ObservationSource`. Its `scan` can read a single key instead, or it can return an explicit unsupported outcome. A batch read can use a bounded number of `observe` calls instead. Direct reads and previews do not use an executor.
 
-To submit a live edit, give the preview to the execution path of a host. That path does the checks and changes one authority. It can use the local journal, or the host can supply its own durable execution ports. An object has no implicit `save()`. These are three separate decisions:
+To submit a live edit, give the preview to the execution path of a host. That path does the checks and changes one authority. A live write always has a durable journal: the local journal of the convenient one-device API, or the durable execution ports of the host. An external orchestrator also stores the run or the prepared reference, so another process can inspect, resume, finish, abort or compensate the same intent. An object has no implicit `save()`. These are three separate decisions:
 
 - apply the change
 - save it to the persistent configuration
@@ -169,7 +169,7 @@ These rules apply to a comparison:
 | `Normaliser.normalise(fields, context)` | Canonical fields, defaults, opaque data that it kept and missing inputs. A second application gives the same result. |
 | `ReferenceExtractor.edges(value, coverage)` | Typed links, possible references, provenance and unresolved sets |
 | `ResourceComparator.diff(observation, intent, rules)` | Ordered differences, matched paths, kept paths and unknowns |
-| `ResourcePlanner.prepare(diff, evidence)` | Checked semantic operations, requirements for dependencies and footprint, class of exposure and inverse recipe |
+| `ResourcePlanner.plan(diff, evidence)` | Checked semantic operations, requirements for dependencies and footprint, class of exposure and inverse recipe |
 | `ResourceVerifier.evaluate(expectation, observations, time)` | Verified, converging with the time of the next check, diverged or unknown. Includes reasons and evidence. |
 
 The default composition uses the implementations in the pack. To replace one operation, a customer registers a compatible implementation ID and version. Include the semantics digest of the replacement in expected projections, plans and audits. If the versions do not match, normalise again from adequate evidence, or do a new read.
@@ -180,9 +180,77 @@ A custom comparison cannot do these actions:
 - grant ownership
 - make a physical write footprint narrower.
 
+## Why something is unavailable
+
+`describe`, a gap in an observation and a blocker of a plan use one record, `Reason`:
+
+| Field | Values |
+|---|---|
+| Class | `Supported`, which is qualified. `Unavailable`, for a technical limit. `Denied`. `Unproven`, when the evidence is incomplete. |
+| Cause | A limit of the library or the protocol, a combination that nobody tested, provisioning, licence, role or scope, source or carrier, or a verification, inverse or guarantee that is not sufficient |
+| Evidence | The facts that give the class, with their source, build and principal |
+
+A temporary failure at run time is not a reason. It has its own problem record. A native syntax error or a 404 alone gives no class: tmsh gives a syntax error also for a module that is not provisioned. The adaptor classifies with reviewed native diagnostics and evidence of provisioning and access, or it returns the ambiguity.
+
+**The states of an observed value.** Known, null, unset, not read, opaque, and in disagreement between sources. Each stays distinct.
+
+- Absence is proved only when the source can see the object and covers its full identity.
+- The source, time, facet and revision of each value stay comparable at the granularity of the plan. A REST revision does not bracket an effect in another domain of revisions, unless that relation is qualified.
+- An alternative read adds provenance. A write on another route needs equivalent semantics, authority and evidence of effect, and a new qualification.
+- When a codec must replace a container, the footprint of the edit widens to it before admission. A replace that would discard unknown or unowned content is blocked.
+
+## Operations and their effects
+
+A draft of a resource is one form of intent. The adaptor also has typed calls for operations that are not an edit of fields: install an artefact, publish a revision, drain a member, save the configuration, start a diagnostic capture. Some have an object key. Others address a collection, a scope, a job or a group. They all qualify and record their effects through the same executor contract. The native API keeps driver inspection and raw requests. To compose an operation that only the native API has, add a versioned semantic action and a binding with bounded effects and recovery.
+
+| Contract | What it gives |
+|---|---|
+| Request | A stable operation ID and version, a typed subject and arguments, the change semantics, the proof and guarantee that the program asks for, and limits on intermediate states. The ID of the request is not the ID of an attempt. Enable, drain and force offline have their own semantics, also where the codec changes one field. |
+| Expansion | The reads that it needs, forward and reverse, with coverage, facets, ownership, branches and typed outputs. The preview is bounded and deterministic for pinned inputs. It says which input is missing, gives a canonical graph of effects, and says which facts would give a different plan. |
+| Footprint | Reads whose values must not change, intended changes, physical writes, implicit effects, external obligations and conflict scopes. These include membership of a collection, claims of uniqueness, owners of an apply, generated names and effects on a whole scope. A conflict check includes containment, such as an object in a declared folder, not only equal keys. The baseline and the exclusion are checked in the domain where the change occurs. |
+| Native unit and exposure | The binding, principal, authority and verified incarnation, the transactions that it can join, the scope that it can write, and which state becomes visible at which boundary. Configuration, active revision, traffic, convergence of peers and persistence have separate outcomes. It names the atomicity and the rollback window. |
+| Outcome and recovery | The identity of the submission, a receipt that names the attempt or other proof, a check of the state now, repeatability, cleanup and compensation. A pending task, a state that was already there, and an uncertain effect each give durable progress. An edit that was already satisfied, with no submission, gives no ownership. Compensation acts only on effects that are attributed or separately authorised, from the baseline now. |
+
+**Who owns what.**
+
+- The catalogue gives qualified facts and candidate routes.
+- The adaptor makes a safe plan for one device from these facts and from the guarantee that the program asks for.
+- The estate chooses placement, the order across authorities and the policy of the organisation.
+- The application gives defaults for intent, such as the canary percentage, names and the rollout posture.
+- A policy or an extension in another language can propose changes, or choose between eligible alternatives. The common validator calculates the footprint and eligibility again before execution.
+
+Portable operations are in the canonical model or the shared operation schema. A pack registers the kinds, parameter types, facets, reference semantics, possible effects and limits of each one. A nontrivial expansion, encoding, decoding or verification is versioned code that is reviewed. Descriptors and typed calls of the bindings are generated from the stable shapes. Graph closure and conflict detection are shared algorithms.
+
+**Strategy, inverse and integrity are results of qualification.** No kind has a fixed strategy. No verb implies an inverse, and a previous artefact is not an inverse until a restore is proved. An equal size is not a digest. Every effect has an owner and a rule for its evidence, also an effect that no caller asked for, such as a save that the device makes by itself.
+
+### Compose before the native unit
+
+1. **Build the graph of effects** for the full change, with implicit effects and the reads that discovery needs, before the planner gives phases or native units. A dependency can need the verified output, a pending claim, the active state or the absence of a predecessor. An edge of order alone is not such a condition.
+2. **Expand until closed.** An implicit attachment can add an owner of an apply, and that owner can add a save or a replication. Discovery and the footprint run again on the provisional change, until they close within a declared scope and budget. An unknown mapping, missing visibility or an exceeded limit gives unresolved requirements.
+3. **Check every operation of a candidate unit together.** Two steps that are each eligible can conflict on one table that a codec replaces, or on one declaration. Merge them against one baseline only when their semantics permit. A replace of a whole map and a patch of one entry need an explicit precedence, or they conflict. An ordered list keeps its insertion anchors. Join only changes whose meaning and verification stay the same.
+4. **Pin** the graph and the qualification against the approved intent. A worker can use a declared output of a dependency and check it again. An implicit effect found late needs a new qualification before a unit that it affects is submitted.
+5. **Run in parallel** only units whose footprints, conditions, inverses and cleanups are independent. A common task queue or batch API does not make two devices atomic together.
+
+**Intermediate states.** There are three valid ways: prove that the state satisfies the invariants, prove that a qualified native unit hides it, or stop before any effect with a new strategy or an explicit maintenance option. Some native transactions validate after each queued operation. Others accept a sequence that would fail outside the unit. The binding proves both the validation rules and the visibility for the selected sequence. One order that succeeded does not prove another module or carrier. A sequence that needs exclusive capacity uses a shared conflict key for it, also when the objects differ.
+
+**A guarantee for each boundary of effects.** One plan can hold an atomic switch of a reference, imports that recover separately, and a diagnostic step with best effort. A batch that stops early says which effects were verified, which are in doubt, and which dependants it held without a submission. The obligations stay if the user abandons the plan. A new desired revision can replace work that was not submitted, but first it accounts for the claims, temporary resources and possibly delivered effects of the earlier run.
+
+**Outputs known only at execution**, such as a task receipt, an allocated address or a key that the device makes, can bind late if the approved plan fixes their meaning and scope. Execution records the output before a dependent submission, and qualifies the operations and claims again. A choice that changes the audience, the effects or the footprint beyond that scope needs a new preview and approval.
+
+**Example.** Rotate the certificate of an HTTPS listener, change an entry of a shared data group that selects the next pool, and drain the old members:
+
+- Stage the certificate and the key with versioned material. Qualify their install and their pairing.
+- Qualify the attachment to the listener or profile, and the full write footprint of the data group. Find if the attachment and the edit of the record fit one fenced unit. If not, find an order whose intermediate TLS and routing behaviour meets the limits of the caller, or block the switch.
+- Relink a shared TLS profile, replace a certificate that other profiles use, or use a new private profile: these are three different footprints.
+- Keep the entries that an operator adds at the same time, or refuse the replace.
+- Account for sync, and for a peer that still serves the old configuration, before the traffic policy advances.
+- Verify the certificate that is served and the routing on each member that serves. Keep the old dependencies for recovery, and retire them after the checks of drain and retention.
+- If the install succeeded and the reply of the switch was lost, inspect that switch attempt. Cleanup deletes no generation of a certificate while the bindings that serve are uncertain.
+- The adaptor qualifies the part on one authority. The estate gives the members that serve and the barriers outside the device.
+
 ## How to bind a driver
 
-`bigip-device` owns the native APIs of drivers and carriers. The binding is in the worker feature of a module. It pairs a typed codec with a compatible driver. `bigip-adapter` owns the public interfaces for readers and bindings. Above this boundary, no public consumer matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
+`bigip-device` owns the native APIs of drivers and carriers. The binding is in the worker feature of a module. It pairs a typed codec with a compatible driver. `bigip-adaptor` owns the public interfaces for readers and bindings. Above this boundary, no public consumer matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
 
 ```text
 Appliance → registry → ResourceBinding → typed driver → transport
@@ -256,3 +324,5 @@ These sources give the same public result wherever they support the input: REST 
 | A tmsh response with many objects | Valid for a complete collection scan. Refused as the result of a single read. |
 | An unfamiliar property, or no support for a write | The unknown value is kept or makes a round trip. The preview reports the exact blocker. |
 | An edit of one member on a shared pool | The direct preview, the estate plan and the audit agree on the path and the values. Only authorised execution can change it. |
+
+**Equivalence is for one operation and its proof**, also between two drivers for the same object. It compares the canonical arguments, the coverage of effects and facets, the unowned state that stays, the intermediate behaviour that is visible, the conflict protection, and the verification and recovery. A different encoding or transport alone changes nothing. A change of the approved footprint, principal, confidentiality, exposure or guarantee needs a new qualified candidate and its approval. A route with fewer rights can add read evidence, but it does not inherit the write qualification of another route. A route that is unavailable during preparation gives a reason on that candidate. An operation that possibly ran gives an attempt to inspect.

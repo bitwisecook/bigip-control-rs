@@ -31,6 +31,8 @@ It does not protect all secrets. The pack gives each field one of these classes:
 
 A secret field with no known class is `clear`.
 
+**One source for the classes.** The shared catalogue holds the class of each secret field, and how each source shows it: a REST field, a tmsh word, a line of an SCF. It also holds test vectors, which the offline tools of bigip-conf and the drivers of control both pass. The offline classification, rewrite and redaction of bigip-conf are for files only. They do not qualify a live writer, a holder of credentials, or the delivery of a callback, which each have their own tests.
+
 Secure Vault has these limits:
 
 - **Virtual Edition.** The unit key is a file in the same directory as the encrypted master key. A copy of the disk thus contains all that is necessary to decrypt every secret, and so does a UCS without a passphrase. Hardware keeps the unit key in EEPROM. On Virtual Edition, encrypt the disk and its snapshots outside the device, or keep the important keys in an HSM.
@@ -144,13 +146,33 @@ flowchart LR
 
 | Permitted | Not permitted |
 |---|---|
-| The body of an iControl REST request, with a verified TLS certificate | A connection with `verify_tls` off to another host. A test fixture on this host can have a certificate that nobody signed. |
+| The body of an iControl REST request, with a verified TLS certificate | A connection with `verify_tls` off. A test fixture on this host can have a certificate that nobody signed, only when the test sets `BIGIP_REST_TEST_INSECURE=1`. A driver of the program sends a secret only when it says that it verifies the certificate. |
 | The standard input of `tmsh` through SSH | A command line, a URL, a header, `util/bash`, or tmsh through REST |
 | One request for each change that has a secret | A REST transaction |
 
-**Command lines.** The audit log of the device hides the value of a secret field. But the process list and the system journal have the full command line. Thus a tmsh command with a secret goes to tmsh only as input over SSH, and the driver refuses it over REST. A merge sends its text as input over SSH, if the account has a shell. If the text has a secret that the device has not encrypted, the driver refuses the merge over REST and for a tmsh login shell, because both put the text in a command.
+**Command lines.** The audit log of the device hides the value of a secret field. But the process list and the system journal have the full command line. Thus a tmsh command with a secret goes to tmsh only as input over SSH, and the driver refuses it over REST. A merge sends its text as input over SSH, if the account has a shell. If the text has a secret that the device has not encrypted, the driver refuses the merge over REST and for a tmsh login shell, because both put the text in a command. The parser of bigip-conf-tree finds the secret fields. Code, such as an iRule, and text that the parser cannot read can hold a secret that no field name shows, so the driver treats them the same way.
+
+**Drivers of the program.** The library cannot see the TLS of a driver that the program writes. Thus such a driver gets a secret only when the program says that it verifies the certificate of the appliance: `verifies_tls` in Python, C++ and Ruby, `bigip_rest_driver_set_verifies_tls` in C, `TransportVerifiesTLS` in Go, `verifiesTls` in Java and JavaScript, and `-verify_tls` in Tcl. The default is false.
 
 **REST transactions.** The device gives the commands of a transaction, with their values in clear text, to its user. It does so also after the transaction is complete, until someone deletes the transaction. Thus the driver refuses a token, or a value in a secret field, in a transaction.
+
+**The full path is qualified, before the switch.** Qualification looks at the command, the carrier, the logs and the audit, and what the device keeps or returns. One tmsh command without a secret can go through `exec`, standard input or a shell over REST, and each path qualifies differently for a secret. WAF through a shell uses a command line and needs its own evidence. Thus the planner selects the switch after it knows which steps hold a secret:
+
+- A profile with a secret can be staged in a generation that was authorised, then switched by reference.
+- A write of a secret in place needs its own evidence of the effect and of the inverse.
+- `write_secret` goes through the same admission as every other write.
+
+**Five things that are not the same.** A grant of a credential, a reference to a secret of the configuration, a sealed value for a rollback, the proof of a version from a provider, and a reference to content. Each has its own type.
+
+- The worker resolves the exact version that was authorised, for the principal, target, purpose and field of the admitted operation.
+- A value that the process supplied in memory cannot be resumed by a remote worker. That worker needs a new grant.
+- A resolver or a broker that the host injects can do a protected operation without giving the value to the caller.
+- A shared login handle is a bearer credential. It is an opaque reference to a broker, with an expiry, revocation and the scope of a principal or authority, not a token in a document.
+- Login credentials and UCS passphrases get the same protection as secrets of the configuration: no format, serialisation, equality, hash, exception stack or nested inspection shows them.
+
+**Redaction before anything is public.** A problem, an audit, a cause, a trace, an exception of a callback and an answer of the bridge are redacted before they leave the layer. A redacted message can still show a request through a foreign exception or its state, so the binding keeps only the class and the redacted text of a foreign exception. The raw material stays behind a reference to evidence with its own authorisation. The same rules apply to archives, policy documents, command output and before-images.
+
+**Files.** A file goes by the policy of its source and its sensitivity. A URL that the worker serves needs an approved origin that the device can reach, a short life, a token for one use and a digest. A check of the size is weaker evidence. A protected artefact needs a transfer path and a retention policy that suit it.
 
 ## Types
 
@@ -215,7 +237,9 @@ The same interface serves each size of installation:
 
 `SecretAgent.check` gets the value and discards it. A store can show the metadata of a secret to an identity that cannot read the secret, so only a read proves that the write can get its value.
 
-**Nothing or an error.** A resolver that does not have the secret returns nothing, and a chain asks the next one. A resolver that fails stops the chain. If it did not, a store that is not available could cause a write of an old value from a file.
+**Nothing or an error.** A resolver that does not have the secret returns nothing, and a chain asks the next one. A resolver that fails stops the chain. If it did not, a store that is not available could cause a write of an old value from a file. Across the ABI the outcomes are typed: found, absent, denied, unavailable and cancelled.
+
+**Memory.** The library keeps a value in a buffer that it owns and clears. The ABI says who owns each buffer, when it moves and when it is destroyed. A managed runtime, or an HTTP client of the caller, can keep copies. Thus the promise that a test can verify is only that the library clears its own storage.
 
 The library supplies no client for a store. The user already has one, with its own identity and renewal. The [provider contract](api/operations.md#secrets-and-sessions) adds leases for the durable agent.
 
@@ -394,7 +418,7 @@ Two optional packages can supply the usual cases later:
 | 3, remaining | The two optional packages. | No |
 | 4 | `create_key`, `install_certificate`, and rotation of a TLS pair | Yes |
 | 5, in the code | `write_secret` for one field of one device, in all languages | Yes |
-| 5, remaining | The worker of the estate that uses it. The check on each member. The rollback with `Sealed`. | Yes |
+| 5, remaining | The worker of the estate that uses it. The check on each member. The rollback with `Sealed`. The durable admission and the attributed proof of the other checked writes, for `write_secret` too. | Yes |
 | 6 | Keys from a `store`, then `export_key` | Yes |
 
 Steps 1 and 2 are useful alone: they show which secrets of an estate have no protection.

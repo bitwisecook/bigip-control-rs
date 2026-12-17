@@ -384,11 +384,13 @@ Issue a write again only when all these conditions are true:
 - A late commit from the former attempt is excluded.
 - After that proof, there was a new qualification.
 
-If one condition is not true, hold for reconciliation. A backend that cannot enforce this exclusion is eligible only for reads and rehearsal, unless the exclusive footprint policy covers it.
+One exception: a new attempt with the same device fence, which is the same conflict key and the same baseline. The fence excludes a second commit, so the new attempt can start before the proof. The store keeps both attempts as unresolved until the record of the fence shows the winner. Then the loser is revoked.
+
+If one condition is not true, and the exception does not apply, hold for reconciliation. A backend that cannot enforce this exclusion is eligible only for reads and rehearsal, unless the exclusive footprint policy covers it.
 
 **Conflict keys.** Derive conflict keys from the [physical write footprint](naming.md#shared-writes). An operation on a full object conflicts with all entry operations on that key, for all adaptors and queues. Use common exclusion for the full object, unless every writer that takes part supports compatible fences at a finer level. Examine the ownership revisions at admission and at submission. When a run releases its claim, ownership does not change.
 
-**Cooperative fences.** The conflict identity is the current object, its state, and its authoritative revision or absence epoch. Owners that compete and use the same baseline must derive the same fence. The backend proves that the fence and the protected change commit atomically, in the necessary order. An equivalent native conditional operation must have its own qualification.
+**Cooperative fences.** The conflict identity is the canonical physical scope of the write, its state, and its authoritative revision or absence epoch. A write of a part and a write of the whole object have the same scope. Owners that compete and use the same baseline must derive the same fence. A changed baseline gives a new fence, so a new attempt with it first revokes each older attempt of the scope: the native transaction is deleted or proved closed, and the store records the revocation. The backend proves that the fence and the protected change commit atomically, in the necessary order. An equivalent native conditional operation must have its own qualification.
 
 Stable work IDs support deduplication. The design does not assume that a queue delivers exactly one time.
 
@@ -397,7 +399,7 @@ Stable work IDs support deduplication. The design does not assume that a queue d
 - Every writer to an authority must use the same settings. If not, two writers create different fences and the device stops neither of them.
 - Change the settings only when no run is active or unresolved on that authority.
 - Show fences in the preview. Exclude them from drift and adoption.
-- Remove a fence only when its baseline revision cannot be used again and no attempt is unresolved.
+- Remove a fence only when its baseline revision cannot be used again, no attempt is unresolved, and no attempt that could submit with it remains unrevoked.
 
 In BIG-IP 21.1, one REST transaction can change a pool, a virtual server and a wide IP, and also create a fence. If a second transaction tries to create the same fence, BIG-IP refuses the transaction and changes nothing. A fence cannot protect a change to Advanced WAF, because that change [does not join the transaction](application-schema.md#policy-apply). Stage the change as a copy of the policy, and attach the copy in a transaction with the fence, as a [virtual transaction](layers.md#virtual-transactions) does. Use the exclusive footprint policy for a change in place.
 

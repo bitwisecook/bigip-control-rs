@@ -16,8 +16,10 @@ One layer owns each kind of second try. Two layers never try the same exchange a
 |---|---|---|
 | Transport | Opens the connection again, does the TLS or SSH handshake again, and reports the delivery of each exchange: `NotSent`, `MaybeDelivered` or `Answered` | Sends an exchange again |
 | Driver | Sends an exchange again, by the retry class of its operation. Logs in again after an expired token, then continues. | Sends an effect again after `MaybeDelivered` |
-| Adaptor | Runs a prepare step again: a stage, an apply with its receipt, a lock. Reads again after a change of revision. | Switches again without `resolve` |
-| Execution | Starts a new attempt after proof, as the [execution contract](execution-contracts.md#leases-claims-and-fences) says | Starts an attempt while one is in doubt |
+| Adaptor | Runs a stage by digest again, follows an apply by its receipt, and takes a lock again with a new token. Reads again after a change of revision. | Switches again without `resolve`. Starts an apply again. |
+| Execution | Starts a new attempt after proof, as the [execution contract](execution-contracts.md#leases-claims-and-fences) says | Starts an attempt while one is in doubt, except with the same device fence |
+
+An HTTP status alone does not prove that a change had no effect. A queued REST transaction that was not committed continues only when the driver finds it by its ID, or after proof that the device discarded it. A new login and a new connection change only the session, never the state of an attempt.
 
 ### Retry classes
 
@@ -26,9 +28,10 @@ The catalogue gives each operation of each driver a retry class. The driver acts
 | Class | Examples | After `NotSent` | After `MaybeDelivered` |
 |---|---|---|---|
 | `read` | GET, `list`, `show`, tmctl, tmstat, a file download | Again | Again |
-| `idempotent` | A stage by digest, a PUT of a full value, an upload with a digest, a delete in a transaction with a fence | Again | Again, then a readback |
-| `create` | POST of a new object, `create`, the first step of a lock | Again | Again. "Already exists" then goes to a readback: equal to the request is success, different is a conflict. |
-| `once` | A commit, a tmsh `submit`, an apply, an access `generation-action increment`, a task start, a save, a capture | Again | Never. The driver returns `InDoubt` with the receipt. |
+| `idempotent` | A stage by digest, an upload with a digest, a step in a transaction with a fence | Again | Again, then a readback. The digest or the fence makes a second delivery equal to the first. |
+| `replace` | A PUT or PATCH of a full value without a fence | Again | Never as a replay: a late delivery of the first request could write over a later change of another writer. The driver returns `InDoubt`. A new attempt needs proof that the first had no effect and cannot commit late, or a qualified deduplication of the path. |
+| `create` | POST of a new object, `create`, the first step of a lock | Again | Again. "Already exists" then goes to a readback. Equal to the request is not proof that this attempt made it, so it gives no ownership and no inverse delete. The attempt is `Committed` only with a fence record or a receipt that names it. Different is a conflict. |
+| `once` | A commit, a tmsh `submit`, an apply, an access `generation-action increment`, a task start, a save, a capture | Again | Never. The driver returns `InDoubt` with the receipt. A lost reply can leave no receipt, such as the ID of a task. Then the driver finds the task by a mark of the attempt in it, where the path has one, and otherwise keeps the attempt unresolved. |
 | `session` | The lines of a tmsh transaction before `submit` | The full session again, on a new connection | The full session again, if `submit` was not sent. Else `once`. |
 
 ### What starts a second try
@@ -48,7 +51,7 @@ A REST transaction that the device no longer knows is a special case: "not found
 ### Limits
 
 - **The call budget.** Each `Call` carries a deadline and a cancellation. A second try never goes past the deadline. The driver gives the remaining budget to each exchange.
-- **The policy.** A `RetryPolicy` sets the maximum attempts, the first delay, the factor, the maximum delay and the jitter. It also sets the classes that the driver can try again: by default, all except `once`. A caller can make the policy stricter, never looser than the class.
+- **The policy.** A `RetryPolicy` sets the maximum attempts, the first delay, the factor, the maximum delay and the jitter. It also sets the classes that the driver can try again: by default, all except `once` and `replace`. A caller can make the policy stricter, never looser than the class.
 - **The device.** The [rate limiter](api/operations.md) gives one budget for each device, tenant and site. After a number of failures in sequence, the driver marks the session `unavailable` for a time, and calls fail at once with that problem.
 - **Reconnection.** The transport opens a new connection and the driver logs in with the same account, so a REST transaction stays reachable. A tmsh session loses its folder and its open transaction. The driver sends its first lines again, such as `cd`, and starts the transaction again only if `submit` was not sent.
 - **A new incarnation.** When the device restarted, its revision incarnation changes. The adaptor reads the views again before a write.
@@ -63,14 +66,14 @@ Every layer has its own Rust error type, and each converts to one public error. 
 | Type | Class | Meaning | What the program does |
 |---|---|---|---|
 | `InvalidError` | `invalid` | The request is not correct: a field, a value, a path, a plan | Fix the input |
-| `UnsupportedError` | `unsupported` | The build, the driver, the role or the module cannot do this | Use another profile, or do not do it |
+| `UnsupportedError` | `unsupported` | The build, the driver, the carrier or the module cannot do this. A role that does not permit it is `denied`. | Use another profile, or do not do it |
 | `MissingInputError` | `missing-input` | A secret, a file or a value is not available | Supply it |
 | `UnauthenticatedError` | `unauthenticated` | The device refused the credentials, also after one new login | Fix the credentials |
 | `DeniedError` | `denied` | The role or the partition does not permit the operation | Use another account |
 | `NotFoundError` | `not-found` | The object, the file or the task does not exist | Create it, or read again |
 | `ConflictError` | `conflict` | The object exists, a lock is held, or a fence exists | Read again and plan again |
 | `LostRaceError` | `conflict` | A different attempt committed the same fence. A subtype of `ConflictError`. | Read the winner |
-| `StaleError` | `stale` | The baseline changed after the plan | Plan again |
+| `StaleError` | `stale` | The baseline changed after the plan. A stored preview that changed has the code `bigip.preview.changed`. | Read again and plan again |
 | `RefusedError` | `refused` | The device examined the change and refused it. It carries the step and the message ID. | Fix the change |
 | `UnavailableError` | `unavailable` | The device or a service did not answer, after the retries | Try later |
 | `ExhaustedError` | `exhausted` | A limit of the device or of the caller, after the retries | Try later, or less |
@@ -114,6 +117,10 @@ Every error has the same fields in every language, with the names in the style o
 
 - **Redaction.** No field holds a secret, a token or a password. A tmsh line that held a secret is replaced by its kind and field.
 - **Stable values.** `code`, `class`, `retry` and `delivery` are part of the API. A new code can come in a minor version. A program that does not know a code handles its class.
+- **Open values.** The classes and the outcomes are open sets. A binding that gets a class or an outcome that it does not know gives it as `Unknown`, with the text, and never as a retryable class.
+- **Two properties, not one.** `delivery` is a property of one exchange. `InDoubtError` is a property of an effect, and it can wrap a failed exchange of any class.
+- **Advice from the phase.** `retry` comes from the phase, the operation and the proof, not from the class alone. A held lock gives `after-delay`. A changed baseline gives `refresh`: read and plan again. A possible effect gives `inspect-attempt`. A retry helper reads the advice of the outcome now.
+- **Native types where the meaning is the same.** A missing key in a local collection is `KeyError` in Python and `NoSuchElementException` in Java, not a class of this library. The classes are for the device, the plan and the run.
 - **The catalogue.** An error part of the catalogue lists each code with its class, its retry advice, its message template, and the native message IDs and statuses of each driver that map to it. The bindings, the manuals and the tests are generated from it.
 
 ### Native form in each language
@@ -177,7 +184,7 @@ except* bigip.RefusedError as group:     # a PartialError is an ExceptionGroup
 - The fields are read-only properties with type hints, over one private record. There are no `__slots__` on exceptions and no `__getattr__`.
 - The library raises with `from cause`, so the traceback shows each layer.
 - `PartialError` is a subclass of `ExceptionGroup`, so `except*` works, and it overrides `derive`.
-- In async code, an `asyncio` cancellation cancels the call and propagates as `asyncio.CancelledError`. During the switch of a commit, the library holds it until the device answers, and records the outcome on `tx.outcome` and in the journal. See [async calls](async-calls.md#rules-for-every-language).
+- In async code, an `asyncio` cancellation stops the wait at once and propagates as `asyncio.CancelledError`. After a submit, the run continues in the core, and `tx.run` finds its outcome. See [async calls](async-calls.md#rules-for-every-language).
 - The current `DriverError`, `ChangeError`, `LinkError`, `EditError` and `PlanBlockedError` become types of this hierarchy, with aliases for one minor version.
 
 #### Go
@@ -218,7 +225,7 @@ try {
 
 - `BigipException` extends `RuntimeException` and is `sealed`, so a `switch` over its subtypes can be complete. The subtypes are the taxonomy. Java has single inheritance, so the base is the library type, and a JDK type comes only at a [contract](#built-in-base-types): an iterator, a stream or a future.
 - The fields are record-style accessors. `getCause()` gives the cause.
-- A `CompletableFuture` completes with the same exception, and the blocking API removes the `CompletionException`. An interrupt cancels the call, keeps the interrupt flag and throws `CancelledException`. During the switch of a commit, the library holds the interrupt until the device answers, as [async calls](async-calls.md#rules-for-every-language) say.
+- A `CompletableFuture` completes with the same exception, and the blocking API removes the `CompletionException`. An interrupt stops the wait, keeps the interrupt flag and throws `CancelledException`, with the handle of the run. The run continues, as [async calls](async-calls.md#rules-for-every-language) say.
 - `PartialException` gives each outcome, and adds each failure as a suppressed exception.
 
 #### TypeScript and JavaScript
@@ -236,7 +243,7 @@ try {
 - Each class extends its [built-in type](#built-in-base-types), such as `PartialError extends AggregateError` and `InvalidError extends TypeError` or `RangeError`, with `name`, `cause` and readonly fields. `BigipError` checks a brand in `Symbol.hasInstance`, so `instanceof BigipError` matches every type.
 - `kind` is a string union, so TypeScript narrows on it. `isBigipError` works when two copies of the package are loaded and `instanceof` does not.
 - A rejected promise carries the error.
-- An `AbortSignal` cancels the call, and the promise rejects with `signal.reason`. During the switch of a commit, the library holds the abort until the device answers, as [async calls](async-calls.md#rules-for-every-language) say. A deadline before an effect was possibly delivered gives an error with the name `TimeoutError`, and after it `InDoubtError`.
+- An `AbortSignal` stops the wait, and the promise rejects with `signal.reason`. The run continues, as [async calls](async-calls.md#rules-for-every-language) say. A deadline before an effect was possibly delivered gives an error with the name `TimeoutError`, and after it `InDoubtError`.
 
 #### Tcl
 
@@ -252,13 +259,13 @@ try {
 
 - `-errorcode` is `{BIGIP <TYPE> <code> <fields>}`. `<TYPE>` is the class in capitals, or `IN-DOUBT` or `PARTIAL`. `<fields>` is a dictionary, with the class in it, in a native object type that keeps its typed values behind its string form.
 - `trap` matches on a prefix, so a program can match a class or one code.
-- `-errorinfo` shows the stack of each layer. `interp cancel` cancels the call.
+- `-errorinfo` shows the stack of each layer. `interp cancel` stops the wait of a blocking call at its next check, with the error code `{BIGIP CANCELLED}` and the handle of the run. The run continues. A test proves this for Tcl, the JVM and Python before the bindings claim it.
 
 #### Ruby
 
-- `Bigip::Error` is a module. Each class extends its [built-in class](#built-in-base-types) and includes the module: `class Bigip::NotFoundError < KeyError; include Bigip::Error; end`. `rescue Bigip::Error` catches every type, and `rescue KeyError` catches this one.
+- `BigIP::Error` is a module. Each class extends its [built-in class](#built-in-base-types) and includes the module: `class BigIP::NotFoundError < KeyError; include BigIP::Error; end`. `rescue BigIP::Error` catches every type, and `rescue KeyError` catches this one.
 - The fields are `attr_reader`. Ruby sets `cause` when the library raises in a `rescue`.
-- `Bigip::InDoubtError#resolve` reads the fence and returns the outcome.
+- `BigIP::InDoubtError#resolve` reads the fence and returns the outcome.
 
 #### C
 
@@ -278,8 +285,15 @@ if (bigip_commit(prepared, &err) != BIGIP_OK) {
 #### C++
 
 - `bigip::error` is a mixin with the fields and `code()`, which gives a `std::error_code` in the category `bigip::category()`. Each class derives from its [standard type](#built-in-base-types) and the mixin, such as `class not_found_error : public std::out_of_range, public bigip::error`.
-- Each call has a form that throws and a form that returns `std::expected<T, bigip::error_info>`, for code that does not use exceptions.
+- Each call has a form that throws and a form that returns `bigip::result<T>`, for code that does not use exceptions. The floor of the binding is C++17, so `bigip::result<T>` is a type of the binding with `has_value()`, `value()` and `error()`. With C++23, it is an alias of `std::expected<T, bigip::error_info>`.
 - `std::throw_with_nested` keeps the cause, and `std::rethrow_if_nested` gives it.
+
+#### Swift
+
+- Each error class is a case of `BigipError`, an `enum` that conforms to `Error`, with the [structured fields](#structured-fields) as associated values. A `do`/`catch` with a pattern matches a class: `catch BigipError.inDoubt(let detail)`.
+- An async call is `async throws`. A cancelled `Task` stops the wait and throws `CancellationError`, the error of the language, with the handle of the run in the error of the library that it wraps. The run continues, as [async calls](async-calls.md#rules-for-every-language) say.
+- `retryable` is a property of `BigipError`. An error in doubt is never a `URLError`.
+- The Swift binding is a proposal. Its contract is written now so that the C ABI gives what it needs: typed outcomes and a handle of each run.
 
 ### Built-in base types
 
@@ -309,7 +323,7 @@ Where a language has built-in error types, each type of the taxonomy also extend
 - **Same meaning only.** A binding extends a built-in type only when the meaning is the same, and only when the default catch of the language catches it. It never extends Python `NotImplementedError` or a `BaseException` such as `asyncio.CancelledError`, Ruby `NotImplementedError`, `ScriptError` or `SecurityError`, or Java `Error`.
 - **One catch for all.** Each language keeps one type that catches every error, by its own means:
   - Python: multiple inheritance from `BigipError` and the built-in type.
-  - Ruby: each class extends the built-in class and includes the module `Bigip::Error`. `rescue Bigip::Error` matches a module.
+  - Ruby: each class extends the built-in class and includes the module `BigIP::Error`. `rescue BigIP::Error` matches a module.
   - TypeScript: each class extends the built-in class and has a brand. `BigipError` has a static `Symbol.hasInstance` that checks the brand, so `instanceof BigipError` is true for a `PartialError` that extends `AggregateError`, and across two copies of the package.
   - C++: `bigip::error` is a mixin that holds the fields and does not derive from `std::exception`. Each class derives from one standard type and the mixin, so `catch (const std::exception&)` has one path and `catch (const bigip::error&)` also works.
   - Java has single inheritance and catches only classes. Thus `BigipException extends RuntimeException` is the base of every type, and a JDK type comes only at a contract of the JDK.
@@ -343,5 +357,7 @@ The protocol carries the full error, not only a code and a message:
 
 - **Driver.** Recorded replies give each status, message ID, closed connection and lost reply. Each gives the correct class, delivery and second try.
 - **Transport faults.** A fixture transport closes, delays or loses each exchange at each point. A `once` operation is never sent two times. A `read` succeeds after a fault in its budget.
+- **Replays.** After a lost reply, a `replace` is not sent again, and a `create` that finds an equal object gives no ownership and no inverse delete.
+- **Cancellation.** In each binding, a cancelled wait gives the native cancellation of the language at once, with the handle of the run. The run continues, and `run.wait()` gives its outcome.
 - **Lab.** The tests of [transactions](layers.md#transactions) drop the connection in each phase, and restart the REST service during a commit. Each gives a known outcome or `InDoubtError` with a receipt that resolves.
 - **Bindings.** One table of error fixtures goes through every binding. Each binding gives the same type, the same fields and the same cause chain. A binding test also checks each built-in type and native contract in the table of [built-in base types](#built-in-base-types), such as `LookupError` and `context.DeadlineExceeded`.
