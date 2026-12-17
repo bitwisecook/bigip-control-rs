@@ -60,4 +60,4 @@ try {
 
 ## Related reference
 
-[`MonitorPolicy`](monitor-policy.md) · [`PreviewStep`](preview-step.md) · [`ApplicationPlan`](application-plan.md) · [`ReplayInput`](replay-input.md) · [`Replay`](replay.md) · [`Options`](options.md)
+[`MonitorPolicy`](adaptor/monitor-policy.md) · [`PreviewStep`](estate/preview-step.md) · [`ApplicationPlan`](application/application-plan.md) · [`ReplayInput`](profile/replay-input.md) · [`Replay`](profile/replay.md) · [`Options`](options.md)

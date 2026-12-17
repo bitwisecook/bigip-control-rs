@@ -1,1 +1,44 @@
-{"name":"bigip-control","version":"0.1.0","type":"module","private":true,"exports":{"types":"./index.d.mts","default":"./index.mjs"}}
+{
+  "name": "bigip-control",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": {
+      "types": "./index.d.mts",
+      "default": "./index.mjs"
+    },
+    "./transport": {
+      "types": "./transport/index.d.mts",
+      "default": "./transport/index.mjs"
+    },
+    "./driver": {
+      "types": "./driver/index.d.mts",
+      "default": "./driver/index.mjs"
+    },
+    "./model": {
+      "types": "./model/index.d.mts",
+      "default": "./model/index.mjs"
+    },
+    "./adaptor": {
+      "types": "./adaptor/index.d.mts",
+      "default": "./adaptor/index.mjs"
+    },
+    "./application": {
+      "types": "./application/index.d.mts",
+      "default": "./application/index.mjs"
+    },
+    "./estate": {
+      "types": "./estate/index.d.mts",
+      "default": "./estate/index.mjs"
+    },
+    "./secret": {
+      "types": "./secret/index.d.mts",
+      "default": "./secret/index.mjs"
+    },
+    "./profile": {
+      "types": "./profile/index.d.mts",
+      "default": "./profile/index.mjs"
+    }
+  }
+}

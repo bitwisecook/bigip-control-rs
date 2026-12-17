@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.docs.json",
-  "files": ["test/management.types.mts", "browser.d.mts", "test/rest.fixture.mts", "examples/archive.mts", "examples/rest.mts", "examples/tmsh.mts", "examples/tmsh_change.mts", "examples/rest_target.mts"]
+  "files": ["test/index.types.mts", "browser.d.mts", "test/driver/rest.fixture.mts", "examples/adaptor/archive.mts", "examples/driver/rest.mts", "examples/driver/tmsh.mts", "examples/driver/tmsh_change.mts", "examples/driver/rest_target.mts"]
 }

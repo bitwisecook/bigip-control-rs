@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-import { ManagementClient } from "./management.mjs";
+import { ManagementClient } from "./client.mjs";
 
-export { Declaration, SecretError, SecretMap, SecretToken } from "./management.mjs";
+export { Declaration } from "./driver/declared.mjs";
+export { SecretError, SecretMap, SecretToken } from "./secret/secret.mjs";
 
 const driverCapabilities = Object.freeze({
   archive: "read-only",
@@ -15,7 +16,7 @@ export class BrowserBindingError extends Error {
   /**
    * @param {string} code Protocol error code.
    * @param {string} message Reason for the rejection.
-   * @param {import("./management.mjs").DeclarationFailure|null} [detail] Fields of the error of a declaration.
+   * @param {import("./driver/index.mjs").DeclarationFailure|null} [detail] Fields of the error of a declaration.
    */
   constructor(code, message, detail = null) {
     super(message);

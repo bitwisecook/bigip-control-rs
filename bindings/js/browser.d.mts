@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: MIT
 
-import type { Manifest, Release } from "./index.mjs";
-import type {
-  Adaptor, DeclarationFailure, DesiredManifest, Endpoint, Estate, EstateTarget, ManagementClient, NativeRelease, ReleasePlan,
-} from "./management.mjs";
+import type { Adaptor } from "./adaptor/index.mjs";
+import type { NativeRelease, Release, ReleasePlan } from "./application/index.mjs";
+import type { ManagementClient } from "./client.mjs";
+import type { DeclarationFailure } from "./driver/index.mjs";
+import type { DesiredManifest, Estate, EstateTarget, Manifest } from "./estate/index.mjs";
+import type { Endpoint } from "./model/index.mjs";
 
-export { Declaration, SecretError, SecretMap, SecretToken } from "./management.mjs";
+export { Declaration } from "./driver/index.mjs";
+export { SecretError, SecretMap, SecretToken } from "./secret/index.mjs";
 
 /** The WebAssembly module rejected an operation. */
 export class BrowserBindingError extends Error {

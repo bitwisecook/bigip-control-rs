@@ -1,5 +1,9 @@
 {
   "source": {
+    "include": [
+      "index.mjs", "errors.mjs", "client.mjs", "internal.mjs",
+      "transport", "driver", "model", "adaptor", "application", "estate", "secret", "profile"
+    ],
     "includePattern": ".+\\.mjs$"
   },
   "opts": {

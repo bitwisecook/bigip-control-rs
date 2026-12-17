@@ -25,6 +25,15 @@ ordinary JavaScript errors.
 See the [operations](../README.md#requests-and-responses). For browsers, see
 the [Wasm guide](../wasm/README.md).
 
+## Modules by layer
+
+`index.mjs` exports all of the binding. Each layer also has a module in a
+folder with the name of the layer. In the package, import a layer by its
+subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
+`driver`, `model`, `adaptor`, `application`, `estate`, `secret` and
+`profile`. The examples and the tests are in folders with the same names.
+The [layers guide](../../docs/design/layers.md) tells what each layer does.
+
 ## API reference
 
 - [invoke](docs/javascript/invoke.md)
@@ -41,12 +50,12 @@ compensation.
 make setup
 cargo build --locked --bin bigip-control-bridge
 export PATH="${CARGO_TARGET_DIR:-target}/debug:$PATH"
-node bindings/js/examples/estate.mjs fixtures/estate/checkout-rehearsal.json rollback
+node bindings/js/examples/estate/estate.mjs fixtures/estate/checkout-rehearsal.json rollback
 ```
 
 To deploy the fixture without a publication failure, pass `deploy`.
 
-<!-- example: source bindings/js/examples/estate.mjs -->
+<!-- example: source bindings/js/examples/estate/estate.mjs -->
 
 ![The JavaScript estate checks, applies and compensates the LTM and DNS authorities.](examples/javascript-estate.svg)
 
@@ -65,24 +74,24 @@ qualified address, its endpoint is null. The counters of a profile replay are
 ## Parse a destination
 
 Put `bigip-control-bridge` on PATH. Then run
-`node bindings/js/examples/endpoint.mjs`. To use an address from your
+`node bindings/js/examples/model/endpoint.mjs`. To use an address from your
 configuration, pass a BIG-IP endpoint as the first argument.
 
-<!-- example: source bindings/js/examples/endpoint.mjs -->
+<!-- example: source bindings/js/examples/model/endpoint.mjs -->
 
 ## Read a pool monitor policy
 
 Put `bigip-control-bridge` on PATH. Then run
-`node bindings/js/examples/monitor_policy.mjs`. To use your own policy, pass a
+`node bindings/js/examples/adaptor/monitor_policy.mjs`. To use your own policy, pass a
 quoted tmsh monitor expression.
 
-<!-- example: source bindings/js/examples/monitor_policy.mjs -->
+<!-- example: source bindings/js/examples/adaptor/monitor_policy.mjs -->
 
 ## Inspect virtual-server routes
 
 Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/rest.mjs /Common/checkout`.
+`node bindings/js/examples/driver/rest.mjs /Common/checkout`.
 
 The example reads one page of a collection and one qualified object. Then it
 prints the methods that the device advertises for each of the two routes. A
@@ -90,7 +99,7 @@ prints the methods that the device advertises for each of the two routes. A
 and the original body as a `Uint8Array`. To decode the body, use `text()` or
 `json()`.
 
-<!-- example: source bindings/js/examples/rest.mjs -->
+<!-- example: source bindings/js/examples/driver/rest.mjs -->
 
 ## Read a topology snapshot
 
@@ -98,14 +107,14 @@ Put `bigip-control-bridge` on PATH. The script reads LTM and BIG-IP DNS objects
 from an SCF, UCS or QKView. Run it from the repository root.
 
 ```sh
-node bindings/js/examples/archive.mjs scf fixtures/archive-objects.scf
+node bindings/js/examples/adaptor/archive.mjs scf fixtures/archive-objects.scf
 ```
 
 Pass a format, a snapshot path and an optional object folder. The sample
 objects are in `/Tenant/App`. The last line of the output shows the state of
 iRule attachments that the snapshot omits.
 
-<!-- example: source bindings/js/examples/archive.mjs -->
+<!-- example: source bindings/js/examples/adaptor/archive.mjs -->
 
 <a id="tmsh-ssh"></a>
 
@@ -121,7 +130,7 @@ connects. If the keys are different, the driver refuses the connection. Each SSH
 read has a time limit of 30 seconds.
 
 ```sh
-node bindings/js/examples/tmsh.mjs /Common/checkout
+node bindings/js/examples/driver/tmsh.mjs /Common/checkout
 ```
 
 The example reads an LTM virtual server and follows the links to its pool,
@@ -134,10 +143,10 @@ transport uses the same credentials with HTTPS on port 443. To use a different
 port, set `BIGIP_REST_PORT`.
 
 ```sh
-BIGIP_TMSH_TRANSPORT=rest node bindings/js/examples/tmsh.mjs /Common/checkout
+BIGIP_TMSH_TRANSPORT=rest node bindings/js/examples/driver/tmsh.mjs /Common/checkout
 ```
 
-<!-- example: source bindings/js/examples/tmsh.mjs -->
+<!-- example: source bindings/js/examples/driver/tmsh.mjs -->
 
 <a id="rest-request-target"></a>
 
@@ -148,47 +157,47 @@ nested pool-member route. It does not open a connection. You can pass a
 qualified pool path.
 
 ```sh
-node bindings/js/examples/rest_target.mjs
+node bindings/js/examples/driver/rest_target.mjs
 ```
 
-<!-- example: source bindings/js/examples/rest_target.mjs -->
+<!-- example: source bindings/js/examples/driver/rest_target.mjs -->
 
 ## Decode a saved timing response
 
 Put `bigip-control-bridge` on PATH. Then run
-`node bindings/js/examples/timing.mjs /Common/checkout fixtures/profiler/rule-timing.json`.
+`node bindings/js/examples/profile/timing.mjs /Common/checkout fixtures/profiler/rule-timing.json`.
 
 Pass the original JSON text to `parseRuleTiming`, because `JSON.parse` loses
 digits of large counters. Event counters are `bigint` values. A counter that is
 not in the response is `null`. The script prints the event, the execution count,
 the minimum cycles and the abort count.
 
-<!-- example: source bindings/js/examples/timing.mjs -->
+<!-- example: source bindings/js/examples/profile/timing.mjs -->
 
 ## Sample timing from a connected rule
 
 Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/sample_timing.mjs /Common/checkout`.
+`node bindings/js/examples/profile/sample_timing.mjs /Common/checkout`.
 
 `Rule.sampleTiming()` returns the device identity, the software version, the
 event counters and the warning from the device. The driver compares the device
 identity before and after the read. If the device changes, the method throws a
 `BindingError` with the code `wrong_device`.
 
-<!-- example: source bindings/js/examples/sample_timing.mjs -->
+<!-- example: source bindings/js/examples/profile/sample_timing.mjs -->
 
 ## Sample a connection table
 
 Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/sample_connections.mjs 19960` with your listener port.
+`node bindings/js/examples/profile/sample_connections.mjs 19960` with your listener port.
 
 The sample has the device identity, the two legs of each connection and exact
 `bigint` counters. The driver compares the device identity before and after the
 read. If the device does not report a counter, its value is `null`.
 
-<!-- example: source bindings/js/examples/sample_connections.mjs -->
+<!-- example: source bindings/js/examples/profile/sample_connections.mjs -->
 
 ## Plan a declared application
 
@@ -198,7 +207,7 @@ applications on the device, and shows what prevents the plan.
 
 Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/declared.mjs /Common/shop`.
+`node bindings/js/examples/driver/declared.mjs /Common/shop`.
 
 `ManagementClient.planDeclared` opens no connection. For the plan that goes back,
 exchange the two declarations. A write is possible only on BIG-IP 21.1.0.4, build 0.0.3.
@@ -208,7 +217,7 @@ On each other build, `--apply` causes a `BindingError` with the code `deployment
 runs a plan on a device in memory. The `detail` of a `BindingError` has the `reason`
 or the `outcome`.
 
-<!-- example: source bindings/js/examples/declared.mjs -->
+<!-- example: source bindings/js/examples/driver/declared.mjs -->
 
 [Rules and limits](../protocol/docs/declared.md)
 
@@ -224,10 +233,10 @@ Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
 `SHOP_CHECKOUT_PROBE`, or in the file `checkout-probe` in that directory.
 
 ```sh
-node bindings/js/examples/write_secret.mjs "ltm monitor http" /Common/probe password checkout-probe
+node bindings/js/examples/secret/write_secret.mjs "ltm monitor http" /Common/probe password checkout-probe
 ```
 
-<!-- example: source bindings/js/examples/write_secret.mjs -->
+<!-- example: source bindings/js/examples/secret/write_secret.mjs -->
 
 A resolver is an object with a `resolve` method, or a function. It returns a string,
 a `Uint8Array` or a `SecretValue`, or a promise of one of these. If it does not have
@@ -262,9 +271,9 @@ permissions. `SecretAgent` takes a resolver for each kind of source in the map, 
 agent can supply the secrets of a plan. It shows the size of each value, or the
 reason for a refusal.
 
-Run `node bindings/js/examples/secrets.mjs agent.toml manifest.json`.
+Run `node bindings/js/examples/secret/secrets.mjs agent.toml manifest.json`.
 
-<!-- example: source bindings/js/examples/secrets.mjs -->
+<!-- example: source bindings/js/examples/secret/secrets.mjs -->
 
 A failure is a `SecretError` with a `reason`. `console.error` also prints its
 `cause`, which can have a part of the answer from the store. Thus write only
@@ -281,10 +290,10 @@ iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
 Put `bigip-control-bridge` on PATH.
 
 ```sh
-node bindings/js/examples/tmsh_change.mjs /Common/web "Web service"
+node bindings/js/examples/driver/tmsh_change.mjs /Common/web "Web service"
 ```
 
-<!-- example: source bindings/js/examples/tmsh_change.mjs -->
+<!-- example: source bindings/js/examples/driver/tmsh_change.mjs -->
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
@@ -307,9 +316,9 @@ requests, checks the answers and puts the value of each secret in the request.
 
 The example uses `fetch`. It reads a pool and writes a password to a monitor. Set
 `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Run
-`node bindings/js/examples/driver.mjs /Common/backend /Common/probe checkout-probe`.
+`node bindings/js/examples/transport/driver.mjs /Common/backend /Common/probe checkout-probe`.
 
-<!-- example: source bindings/js/examples/driver.mjs -->
+<!-- example: source bindings/js/examples/transport/driver.mjs -->
 
 - **Each read gives a promise**, for example `await pool.members`, because your function
   can be `async`. With a driver of the library, a read gives the value.
@@ -329,7 +338,7 @@ The example uses `fetch`. It reads a pool and writes a password to a monitor. Se
 
 Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/pool_members.mjs /Tenant/Apps/backend`.
+`node bindings/js/examples/adaptor/pool_members.mjs /Tenant/Apps/backend`.
 
 `Pool.members` reads each page of the collection and returns named members with
 typed endpoints. An unresolved address is `null`. If the page data does not show
@@ -339,31 +348,31 @@ To use `Pool.readConfiguration()`, pass `--with-monitor`. It returns a
 `PoolReadback` with the observation revision, the members and the monitor
 policy. If the pool changes during the read, it throws a `ProjectionError`.
 
-<!-- example: source bindings/js/examples/pool_members.mjs -->
+<!-- example: source bindings/js/examples/adaptor/pool_members.mjs -->
 
 ## Read TCP monitor timing
 
 Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/monitor_timing.mjs /Common/tcp-check`.
+`node bindings/js/examples/adaptor/monitor_timing.mjs /Common/tcp-check`.
 
 `Monitor.readTiming()` returns the interval and timeout in seconds, with their
 observation revision. If a duration is larger than the exact integer range of
 JavaScript, the method throws a `ProjectionError`.
 
-<!-- example: source bindings/js/examples/monitor_timing.mjs -->
+<!-- example: source bindings/js/examples/adaptor/monitor_timing.mjs -->
 
 ## Read a virtual server's configuration
 
 Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 `BIGIP_PASSWORD`. Then run
-`node bindings/js/examples/virtual_configuration.mjs /Common/frontend`.
+`node bindings/js/examples/adaptor/virtual_configuration.mjs /Common/frontend`.
 
 `readConfiguration()` returns the typed listener, the optional pool and the
 ordered iRules with one revision. To use tmsh over HTTPS, add `--tmsh`. If the
 driver cannot establish all the fields, the read throws a `ProjectionError`.
 
-<!-- example: source bindings/js/examples/virtual_configuration.mjs -->
+<!-- example: source bindings/js/examples/adaptor/virtual_configuration.mjs -->
 
 ## Inspect a catalogue route
 
@@ -375,10 +384,10 @@ From the repository root, run the script with a method, a route template and the
 resource keys. Do not escape the keys.
 
 ```sh
-node bindings/js/examples/inspect_rest.mjs GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+node bindings/js/examples/driver/inspect_rest.mjs GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
 To add query arguments, put `NAME=VALUE` pairs after `--`. The program prints
 the HTTP status, the repeated headers and the exact bytes of the response.
 
-<!-- example: source bindings/js/examples/inspect_rest.mjs -->
+<!-- example: source bindings/js/examples/driver/inspect_rest.mjs -->
