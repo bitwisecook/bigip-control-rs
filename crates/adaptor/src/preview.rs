@@ -1,0 +1,112 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The pure preview: the planner and the codecs, with no I/O.
+
+use bigip_call::Problem;
+use bigip_planner::{Difference, Plan, Requirement};
+use serde_json::{Value as Json, json};
+use sha2::{Digest, Sha256};
+
+use crate::port::{Unit, value_json};
+
+/// One unit as the preview shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnitPreview {
+    /// The conflict footprint: the object that the device stores.
+    pub footprint: String,
+    /// Each physical write of the codec, wider than the edit where the codec
+    /// writes a whole object.
+    pub writes: Vec<String>,
+    /// The guarantee.
+    pub guarantee: String,
+    /// The opaque route.
+    pub route: String,
+    /// The native form, for display only. A program never matches on it.
+    pub native: String,
+}
+
+/// A preview. It does not change after it is made.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Preview {
+    /// The differences.
+    pub differences: Vec<Difference>,
+    /// The units.
+    pub units: Vec<UnitPreview>,
+    /// Inputs that `tx.load()` must read.
+    pub requirements: Vec<Requirement>,
+    /// Reasons that the change cannot go on.
+    pub blockers: Vec<Problem>,
+    /// The internal units, for qualification and execution.
+    pub(crate) raw: Vec<Unit>,
+}
+
+impl Preview {
+    /// Makes the preview of a plan and its units.
+    #[must_use]
+    pub fn new(plan: Plan, units: Vec<Unit>) -> Self {
+        let shown = units.iter().map(|unit| UnitPreview {
+            footprint: unit.key.to_string(),
+            writes: unit.after.iter().map(|m| format!("{}.members.{}", unit.key.name.as_deref().unwrap_or_default(), m.name)).collect(),
+            guarantee: unit.guarantee.as_str().into(),
+            route: unit.route.clone(),
+            native: format!(
+                "create fence {}; PATCH /mgmt/tm/ltm/pool/{} {}; commit",
+                unit.fence,
+                bigip_driver_rest::rest_name(unit.key.name.as_deref().unwrap_or_default()),
+                crate::rest::RestCodec::<NoExchange>::body(unit)
+            ),
+        }).collect();
+        Self { differences: plan.differences, units: shown, requirements: plan.requirements, blockers: plan.blockers, raw: units }
+    }
+
+    /// A preview of stored units, for a fresh qualification.
+    #[must_use]
+    pub fn from_units(units: Vec<Unit>) -> Self {
+        Self::new(Plan::default(), units)
+    }
+
+    /// The internal units.
+    #[must_use]
+    pub fn units_for_execution(&self) -> &[Unit] {
+        &self.raw
+    }
+
+    /// True when the preview has no blocker and no requirement.
+    #[must_use]
+    pub fn is_ready(&self) -> bool {
+        self.blockers.is_empty() && self.requirements.is_empty()
+    }
+
+    /// The stored form. It holds no secret and no endpoint.
+    #[must_use]
+    pub fn to_json(&self) -> Json {
+        json!({
+            "differences": self.differences.iter().map(|d| json!({
+                "key": {"kind": d.key.kind.path(), "name": d.key.name.as_deref()},
+                "path": d.path.0.iter().map(AsRef::as_ref).collect::<Vec<&str>>(),
+                "before": d.before.value().map(value_json),
+                "edit": {"op": "set", "value": value_json(&d.desired)},
+                "classification": match d.classification { bigip_planner::Classification::ManagedChange => "managed_change", bigip_planner::Classification::NoChange => "no_change" },
+                "baseline": d.baseline,
+            })).collect::<Vec<_>>(),
+            "units": self.raw.iter().map(Unit::to_json).collect::<Vec<_>>(),
+            "blockers": self.blockers.iter().map(|b| b.code.clone()).collect::<Vec<_>>(),
+        })
+    }
+
+    /// The digest of the stored form.
+    #[must_use]
+    pub fn digest(&self) -> String {
+        hex::encode(Sha256::digest(self.to_json().to_string()))
+    }
+}
+
+/// A type that only names the codec for its pure body function.
+pub(crate) struct NoExchange;
+
+impl bigip_transport::HttpExchange for NoExchange {
+    fn exchange(&self, _: &bigip_call::Call, _: &bigip_transport::HttpRequest) -> Result<bigip_transport::HttpReply, Problem> {
+        Err(bigip_transport::not_sent("no exchange"))
+    }
+}

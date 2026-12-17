@@ -164,6 +164,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-adaptor"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-conf-tree",
+ "bigip-driver-archive",
+ "bigip-driver-rest",
+ "bigip-driver-tmsh",
+ "bigip-object",
+ "bigip-planner",
+ "bigip-transport",
+ "hex",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "bigip-archive"
 version = "0.1.1"
 dependencies = [
@@ -320,6 +337,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-execution"
+version = "0.1.0"
+dependencies = [
+ "bigip-adaptor",
+ "bigip-call",
+ "bigip-object",
+ "bigip-planner",
+ "bigip-transport",
+ "bigip-transport-fixture",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "bigip-journal"
 version = "0.1.0"
 dependencies = [
@@ -362,6 +395,14 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+]
+
+[[package]]
+name = "bigip-planner"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-object",
 ]
 
 [[package]]

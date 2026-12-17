@@ -1,0 +1,29 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-adaptor"
+publish.workspace = true
+description = "Binds drivers to the model: sources, codecs, views, previews, qualification and the transactions of a device"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-call.workspace = true
+bigip-conf-tree.workspace = true
+bigip-driver-archive.workspace = true
+bigip-driver-rest.workspace = true
+bigip-driver-tmsh.workspace = true
+bigip-object.workspace = true
+bigip-planner.workspace = true
+bigip-transport.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[lints]
+workspace = true

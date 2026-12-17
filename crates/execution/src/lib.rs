@@ -1,0 +1,447 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Admission, the durable store, attempts and runs.
+//!
+//! A run is admitted with its request ID before any effect. Each attempt is
+//! recorded before the codec sends anything, and each receipt as soon as the
+//! codec has it. Execution runs each attempt through the
+//! [`Transactions`](bigip_adaptor::port::Transactions) of the adaptor, so it
+//! never names a driver.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use bigip_adaptor::port::{Outcome, Receipt, Recorder, Unit};
+use bigip_adaptor::{Appliance, Preview};
+use bigip_call::{Call, Class, Delivery, Problem, RunRef};
+use bigip_planner::{Edit, FieldPath};
+use serde::{Deserialize, Serialize};
+use serde_json::Value as Json;
+use sha2::{Digest, Sha256};
+
+/// How long a native transaction can still commit after it was built: the
+/// execution limit of a REST transaction.
+pub const LATE_COMMIT: Duration = Duration::from_secs(300);
+
+/// One attempt, as the store keeps it.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct AttemptRecord {
+    /// Its ID.
+    pub id: String,
+    /// The unit, in its stored form.
+    pub unit: Json,
+    /// The receipt, once the codec has one.
+    pub receipt: Option<Json>,
+    /// True once execution revoked it.
+    pub revoked: bool,
+}
+
+/// The state of a run.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum RunState {
+    /// Admitted; no attempt has a final result.
+    Admitted,
+    /// An effect was possibly applied.
+    InDoubt,
+    /// An attempt of this run committed.
+    Committed,
+    /// The desired state is there, but this run did not make it.
+    Satisfied,
+    /// Nothing took effect.
+    NotCommitted,
+    /// The device refused the change.
+    Refused,
+    /// An attempt of a different run won.
+    LostRace,
+    /// The program stopped it before an effect.
+    Stopped,
+}
+
+impl RunState {
+    /// True for a state that does not change again.
+    #[must_use]
+    pub fn is_final(self) -> bool {
+        !matches!(self, Self::Admitted | Self::InDoubt)
+    }
+}
+
+/// One run, as the store keeps it.
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct RunRecord {
+    /// The run ID.
+    pub id: String,
+    /// The request ID of the program.
+    pub request_id: String,
+    /// The authority.
+    pub authority: String,
+    /// The digest of the approved preview.
+    pub digest: String,
+    /// The approved edits: key, path and value.
+    pub edits: Vec<Json>,
+    /// The approved units.
+    pub units: Vec<Json>,
+    /// The attempts, in order.
+    pub attempts: Vec<AttemptRecord>,
+    /// The state.
+    pub state: RunState,
+    /// The code and message of the cause of a final state that is not a
+    /// commit.
+    pub cause: Option<(String, String)>,
+    /// The winning attempt.
+    pub winner: Option<String>,
+    /// Seconds since 1970 of the commit, for the release of fences.
+    pub committed_at: Option<u64>,
+    /// True once the fences of the run were removed.
+    pub released: bool,
+}
+
+/// The durable store of runs. A host gives one; the journal is one
+/// implementation.
+pub trait Store: Send + Sync {
+    /// Writes a run durably.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn put(&self, run: &RunRecord) -> Result<(), Problem>;
+    /// Reads a run.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem>;
+    /// Every run.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn all(&self) -> Result<Vec<RunRecord>, Problem>;
+}
+
+fn store_problem(error: impl std::fmt::Display) -> Problem {
+    Problem::new(Class::Unavailable, "bigip.journal.io", format!("the journal failed: {error}"))
+}
+
+/// A local journal: one file for each run, written to a new file and then
+/// renamed, so a stop of the process leaves the old or the new record.
+#[derive(Debug)]
+pub struct FileStore {
+    directory: PathBuf,
+}
+
+impl FileStore {
+    /// A journal in a directory.
+    ///
+    /// # Errors
+    /// The problem of the file system.
+    pub fn open(directory: &Path) -> Result<Self, Problem> {
+        fs::create_dir_all(directory).map_err(store_problem)?;
+        Ok(Self { directory: directory.into() })
+    }
+}
+
+impl Store for FileStore {
+    fn put(&self, run: &RunRecord) -> Result<(), Problem> {
+        let path = self.directory.join(format!("{}.json", run.id));
+        let temporary = self.directory.join(format!(".{}.json.new", run.id));
+        let text = serde_json::to_vec_pretty(run).map_err(store_problem)?;
+        let file = fs::File::create(&temporary).map_err(store_problem)?;
+        std::io::Write::write_all(&mut &file, &text).map_err(store_problem)?;
+        file.sync_all().map_err(store_problem)?;
+        fs::rename(&temporary, &path).map_err(store_problem)
+    }
+
+    fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
+        match fs::read(self.directory.join(format!("{id}.json"))) {
+            Ok(bytes) => serde_json::from_slice(&bytes).map(Some).map_err(store_problem),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(store_problem(e)),
+        }
+    }
+
+    fn all(&self) -> Result<Vec<RunRecord>, Problem> {
+        let mut runs = Vec::new();
+        for entry in fs::read_dir(&self.directory).map_err(store_problem)? {
+            let path = entry.map_err(store_problem)?.path();
+            if path.extension().is_some_and(|e| e == "json") && !path.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.')) {
+                runs.push(serde_json::from_slice(&fs::read(&path).map_err(store_problem)?).map_err(store_problem)?);
+            }
+        }
+        Ok(runs)
+    }
+}
+
+/// A store in memory, for tests and previews.
+#[derive(Debug, Default)]
+pub struct MemoryStore(Mutex<BTreeMap<String, RunRecord>>);
+
+impl Store for MemoryStore {
+    fn put(&self, run: &RunRecord) -> Result<(), Problem> {
+        self.0.lock().map_err(store_problem)?.insert(run.id.clone(), run.clone());
+        Ok(())
+    }
+
+    fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
+        Ok(self.0.lock().map_err(store_problem)?.get(id).cloned())
+    }
+
+    fn all(&self) -> Result<Vec<RunRecord>, Problem> {
+        Ok(self.0.lock().map_err(store_problem)?.values().cloned().collect())
+    }
+}
+
+/// The run ID of a request ID.
+#[must_use]
+pub fn run_id(request_id: &str) -> String {
+    format!("run-{}", &hex::encode(Sha256::digest(request_id))[..16])
+}
+
+/// The stored form of an edit.
+#[must_use]
+pub fn edit_json(edit: &Edit) -> Json {
+    let Edit::Set { key, path, value } = edit;
+    serde_json::json!({"kind": key.kind.path(), "name": key.name.as_deref(), "path": path.0.iter().map(AsRef::as_ref).collect::<Vec<&str>>(), "value": bigip_adaptor::port::value_json(value)})
+}
+
+/// An edit from its stored form.
+#[must_use]
+pub fn json_edit(value: &Json) -> Option<Edit> {
+    Some(Edit::Set {
+        key: bigip_object_ref(value["kind"].as_str()?, value["name"].as_str()?),
+        path: FieldPath::new(value["path"].as_array()?.iter().filter_map(Json::as_str)),
+        value: bigip_adaptor::port::json_value(&value["value"]),
+    })
+}
+
+fn bigip_object_ref(kind: &str, name: &str) -> bigip_object::ObjectRef {
+    bigip_object::ObjectRef::new(kind, name)
+}
+
+fn now() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
+}
+
+struct StoreRecorder<'a> {
+    store: &'a dyn Store,
+    run: &'a Mutex<RunRecord>,
+}
+
+impl Recorder for StoreRecorder<'_> {
+    fn receipt(&self, attempt: &str, receipt: &Receipt) -> Result<(), Problem> {
+        let mut run = self.run.lock().map_err(store_problem)?;
+        if let Some(record) = run.attempts.iter_mut().find(|a| a.id == attempt) {
+            record.receipt = Some(receipt.to_json());
+        }
+        self.store.put(&run)
+    }
+}
+
+/// The local executor of one device.
+pub struct Executor<'a> {
+    store: &'a dyn Store,
+    appliance: &'a Appliance,
+}
+
+impl std::fmt::Debug for Executor<'_> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Executor").field("appliance", self.appliance).finish_non_exhaustive()
+    }
+}
+
+impl<'a> Executor<'a> {
+    /// An executor over a store and a device.
+    #[must_use]
+    pub fn new(store: &'a dyn Store, appliance: &'a Appliance) -> Self {
+        Self { store, appliance }
+    }
+
+    /// Admits a qualified preview. The same request ID and the same preview
+    /// give the same run, and send nothing again.
+    ///
+    /// # Errors
+    /// `conflict` for the same request ID with a different preview, or the
+    /// problem of the store.
+    pub fn admit(&self, request_id: &str, preview: &Preview, edits: &[Edit]) -> Result<RunRef, Problem> {
+        let id = run_id(request_id);
+        let digest = preview.digest();
+        if let Some(existing) = self.store.get(&id)? {
+            if existing.digest != digest {
+                return Err(Problem::new(Class::Conflict, "bigip.request.reused", "the request ID was used for a different preview")
+                    .operation("execution.admit"));
+            }
+            return Ok(RunRef(id));
+        }
+        self.store.put(&RunRecord {
+            id: id.clone(),
+            request_id: request_id.into(),
+            authority: self.appliance.authority().into(),
+            digest,
+            edits: edits.iter().map(edit_json).collect(),
+            units: preview.units_for_execution().iter().map(Unit::to_json).collect(),
+            attempts: vec![],
+            state: RunState::Admitted,
+            cause: None,
+            winner: None,
+            committed_at: None,
+            released: false,
+        })?;
+        Ok(RunRef(id))
+    }
+
+    /// The record of a run.
+    ///
+    /// # Errors
+    /// `not-found` for a run that the store does not have.
+    pub fn status(&self, run: &RunRef) -> Result<RunRecord, Problem> {
+        self.store.get(&run.0)?.ok_or_else(|| Problem::new(Class::NotFound, "bigip.run.not-found", format!("no run {run}")))
+    }
+
+    /// Stops a run before an effect. After a possible submission it records
+    /// nothing new: the core cannot undo it.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    pub fn stop(&self, run: &RunRef) -> Result<RunRecord, Problem> {
+        let mut record = self.status(run)?;
+        if record.state == RunState::Admitted && record.attempts.iter().all(|a| a.receipt.is_none()) {
+            record.state = RunState::Stopped;
+            self.store.put(&record)?;
+        }
+        Ok(record)
+    }
+
+    /// Drives a run until it has a final state or is in doubt.
+    ///
+    /// # Errors
+    /// The problem of the store. Outcomes of the device are states of the run.
+    pub fn drive(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
+        let record = self.status(run)?;
+        if record.state.is_final() {
+            return Ok(record);
+        }
+        let shared = Mutex::new(record);
+        let transactions = &self.appliance.writes().ok_or_else(|| Problem::new(Class::Unsupported, "bigip.qualify.read-only", "no route for writes"))?.transactions;
+        // 1. An attempt with a possible effect is resolved first, never sent again.
+        let last = shared.lock().map_err(store_problem)?.attempts.last().cloned();
+        if let Some(last) = last.filter(|a| !a.revoked) {
+            let unit = Unit::from_json(&last.unit)?;
+            let receipt = last.receipt.as_ref().and_then(Receipt::from_json);
+            let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
+            if !matches!(outcome, Outcome::NotCommitted { .. }) {
+                return self.finish(&shared, &outcome);
+            }
+            transactions.revoke(call, &unit, receipt.as_ref())?;
+            let mut record = shared.lock().map_err(store_problem)?;
+            if let Some(a) = record.attempts.last_mut() { a.revoked = true; }
+            self.store.put(&record)?;
+        }
+        // 2. A fresh qualification against the approved edits.
+        let (edits, approved): (Vec<Edit>, Vec<Unit>) = {
+            let record = shared.lock().map_err(store_problem)?;
+            (record.edits.iter().filter_map(json_edit).collect(), record.units.iter().map(Unit::from_json).collect::<Result<_, _>>()?)
+        };
+        let approved_preview = Preview::from_units(approved.clone());
+        let fresh = match self.appliance.refresh(call, &approved_preview, &edits) {
+            Ok(fresh) => fresh,
+            Err(cause) => return self.finish(&shared, &Outcome::NotCommitted { cause }),
+        };
+        let units = fresh.units_for_execution();
+        if units.is_empty() && fresh.blockers.is_empty() {
+            return self.finish(&shared, &Outcome::Satisfied { readback: bigip_adaptor::port::Evidence { revision: None, drift: vec![] } });
+        }
+        let Some(unit) = units.first().cloned() else {
+            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| Problem::new(Class::Stale, "bigip.preview.changed", "the baseline changed"));
+            return self.finish(&shared, &Outcome::NotCommitted { cause });
+        };
+        if approved.first().is_some_and(|old| material(old, &unit)) {
+            let cause = Problem::new(Class::Stale, "bigip.preview.changed", "a managed field, the footprint or the guarantee changed after admission");
+            return self.finish(&shared, &Outcome::NotCommitted { cause });
+        }
+        // 3. Record the attempt before anything is sent, then submit one time.
+        let attempt = {
+            let mut record = shared.lock().map_err(store_problem)?;
+            let attempt = format!("{}.{}", record.id, record.attempts.len() + 1);
+            record.attempts.push(AttemptRecord { id: attempt.clone(), unit: unit.to_json(), receipt: None, revoked: false });
+            self.store.put(&record)?;
+            attempt
+        };
+        transactions.stage(call, &unit)?;
+        let outcome = transactions.submit(call, &unit, &run.0, &attempt, &StoreRecorder { store: self.store, run: &shared });
+        self.finish(&shared, &outcome)
+    }
+
+    fn finish(&self, shared: &Mutex<RunRecord>, outcome: &Outcome) -> Result<RunRecord, Problem> {
+        let mut record = shared.lock().map_err(store_problem)?.clone();
+        let cause = |p: &Problem| Some((p.code.clone(), p.message.clone()));
+        match outcome {
+            Outcome::Committed { attempt, .. } => {
+                record.state = RunState::Committed;
+                record.winner = Some(attempt.clone());
+                record.committed_at = Some(now());
+            }
+            Outcome::Satisfied { .. } => record.state = RunState::Satisfied,
+            Outcome::NotCommitted { cause: c } => { record.state = RunState::NotCommitted; record.cause = cause(c); }
+            Outcome::Refused { problem } => { record.state = RunState::Refused; record.cause = cause(problem); }
+            Outcome::LostRace { winner } => { record.state = RunState::LostRace; record.winner = Some(winner.clone()); }
+            Outcome::InDoubt { cause: c, .. } => { record.state = RunState::InDoubt; record.cause = cause(c); }
+        }
+        self.store.put(&record)?;
+        Ok(record)
+    }
+
+    /// Continues every run without a final state, and removes the fences of
+    /// committed runs that no late commit can still use.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    pub fn recover(&self, call: &Call, late_commit: Duration) -> Result<Vec<RunRecord>, Problem> {
+        let mut out = Vec::new();
+        for run in self.store.all()? {
+            if run.authority != self.appliance.authority() {
+                continue;
+            }
+            if !run.state.is_final() {
+                out.push(self.drive(call, &RunRef(run.id.clone()))?);
+            } else if run.state == RunState::Committed && !run.released
+                && run.committed_at.is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
+            {
+                let transactions = &self.appliance.writes().ok_or_else(|| Problem::new(Class::Unsupported, "bigip.qualify.read-only", "no route for writes"))?.transactions;
+                for attempt in &run.attempts {
+                    transactions.release(call, &Unit::from_json(&attempt.unit)?)?;
+                }
+                let mut run = run;
+                run.released = true;
+                self.store.put(&run)?;
+                out.push(run);
+            }
+        }
+        Ok(out)
+    }
+}
+
+/// True when a new baseline changes a managed field, the footprint, the
+/// guarantee or the route. A field that the program does not manage, such as
+/// the session of a member that an operator disabled, is not material.
+#[must_use]
+pub fn material(old: &Unit, new: &Unit) -> bool {
+    let names = |u: &Unit| u.after.iter().map(|m| m.name.clone()).collect::<Vec<_>>();
+    old.key != new.key || old.route != new.route || old.guarantee != new.guarantee || old.managed != new.managed || old.before != new.before || names(old) != names(new)
+}
+
+/// The problem that a final state gives to `commit`, or `None` for a commit.
+#[must_use]
+pub fn problem_of(run: &RunRecord) -> Option<Problem> {
+    let (code, message) = run.cause.clone().unwrap_or_else(|| ("bigip.run.failed".into(), "the run did not commit".into()));
+    let class = match run.state {
+        RunState::Committed | RunState::Satisfied => return None,
+        RunState::Refused => Class::Refused,
+        RunState::LostRace => Class::Conflict,
+        RunState::Stopped => Class::Cancelled,
+        RunState::NotCommitted if code == "bigip.preview.changed" || code.starts_with("bigip.preview") => Class::Stale,
+        RunState::InDoubt | RunState::Admitted | RunState::NotCommitted => Class::Unavailable,
+    };
+    let delivery = if run.state == RunState::InDoubt { Delivery::MaybeDelivered } else { Delivery::Answered };
+    Some(Problem::new(class, &code, message).delivered(delivery).operation("adaptor.commit"))
+}

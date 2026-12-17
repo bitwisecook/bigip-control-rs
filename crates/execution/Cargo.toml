@@ -1,0 +1,30 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-execution"
+publish.workspace = true
+description = "Admission, the durable store, attempts, runs and their recovery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-adaptor.workspace = true
+bigip-call.workspace = true
+bigip-object.workspace = true
+bigip-planner.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+bigip-transport.workspace = true
+bigip-transport-fixture.workspace = true

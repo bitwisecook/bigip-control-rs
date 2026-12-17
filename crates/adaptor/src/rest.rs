@@ -1,0 +1,285 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The codec of the iControl REST driver.
+//!
+//! It encodes a change of a pool member as a write of the whole pool, so the
+//! physical footprint is the pool. Each unit has a fence: a data group whose
+//! name comes from the pool and the digest of its baseline, created in the
+//! same transaction as the change.
+
+use std::sync::Arc;
+
+use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_driver_rest::{RestDriver, rest_name};
+use bigip_object::{Input, ObjectRef, Value};
+use bigip_transport::HttpExchange;
+use serde_json::{Value as Json, json};
+use sha2::{Digest, Sha256};
+
+use crate::port::{ChangeSet, Evidence, Guarantee, MemberImage, Outcome, Receipt, Recorder, Transactions, Unit, baseline_digest};
+use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
+
+/// The route of a whole-pool write through a fenced REST transaction.
+pub const ROUTE: &str = "route:ltm-pool-replace:1";
+/// The message ID of "already exists".
+const EXISTS: &str = "01020066";
+
+/// The REST codec over one exchange.
+#[derive(Debug)]
+pub struct RestCodec<E> {
+    driver: Arc<RestDriver<E>>,
+}
+
+impl<E> Clone for RestCodec<E> {
+    fn clone(&self) -> Self {
+        Self { driver: Arc::clone(&self.driver) }
+    }
+}
+
+impl<E: HttpExchange> RestCodec<E> {
+    /// A codec over the exchange.
+    pub fn new(exchange: E) -> Self {
+        Self { driver: Arc::new(RestDriver::new(exchange)) }
+    }
+
+    /// The driver.
+    #[must_use]
+    pub fn driver(&self) -> &RestDriver<E> {
+        &self.driver
+    }
+
+    fn pool_path(name: &str) -> String {
+        format!("/mgmt/tm/ltm/pool/{}", rest_name(name))
+    }
+
+    fn fence_path(unit: &Unit) -> String {
+        format!("/mgmt/tm/ltm/data-group/internal/{}", rest_name(&format!("/{}/{}", unit.partition(), unit.fence)))
+    }
+
+    /// The native body of the whole-pool write, for display and for the
+    /// transaction.
+    #[must_use]
+    pub fn body(unit: &Unit) -> Json {
+        json!({"members": unit.after.iter().map(|m| json!({"name": m.name, "ratio": m.ratio, "session": m.session})).collect::<Vec<_>>()})
+    }
+
+    /// Reads the fence: the attempt and the run in its record.
+    fn read_fence(&self, call: &Call, unit: &Unit) -> Result<Option<(String, String)>, Problem> {
+        match self.driver.get(call, &Self::fence_path(unit)) {
+            Ok(reply) => Ok(reply["records"].as_array().and_then(|r| r.first()).map(|r| {
+                (r["name"].as_str().unwrap_or_default().to_owned(), r["data"].as_str().unwrap_or_default().to_owned())
+            })),
+            Err(problem) if problem.class == Class::NotFound => Ok(None),
+            Err(problem) => Err(problem),
+        }
+    }
+
+    /// Reads the pool again and compares it with the after-image.
+    fn verify(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+        let reply = match self.driver.get(call, &format!("{}?expandSubcollections=true", Self::pool_path(unit.key.name.as_deref().unwrap_or_default()))) {
+            Ok(reply) => reply,
+            Err(cause) => return Outcome::InDoubt { receipt: None, cause },
+        };
+        let native = pool_input(&reply);
+        let mut drift = Vec::new();
+        for (member, field, value) in &unit.managed {
+            let now = native.input.parts.iter().find(|p| p.name.as_deref() == Some(member)).and_then(|p| p.words.get(field.as_str()));
+            if now.map(AsRef::as_ref) != Some(value.to_string().as_str()) {
+                drift.push(format!("{member}.{field}"));
+            }
+        }
+        Outcome::Committed { attempt: attempt.into(), readback: Evidence { revision: native.revision, drift } }
+    }
+
+    /// The outcome from the fence, after a commit whose result is not known.
+    fn by_fence(&self, call: &Call, unit: &Unit, run: &str, attempt: &str, receipt: Option<Receipt>, cause: Problem) -> Outcome {
+        match self.read_fence(call, unit) {
+            Ok(Some((winner, winner_run))) if winner == attempt || winner_run == run => self.verify(call, unit, &winner),
+            Ok(Some((winner, _))) => Outcome::LostRace { winner },
+            Ok(None) => Outcome::InDoubt { receipt, cause },
+            Err(problem) => Outcome::InDoubt { receipt, cause: problem },
+        }
+    }
+}
+
+/// The record of a pool reply, with model field names.
+fn pool_input(reply: &Json) -> Native {
+    let mut input = Input::new(POOL, reply["fullPath"].as_str().unwrap_or_default());
+    let mut revision = reply["generation"].as_u64();
+    for item in reply["membersReference"]["items"].as_array().into_iter().flatten() {
+        let mut part = Input::new(crate::MEMBER, item["fullPath"].as_str().unwrap_or_default());
+        if let Some(ratio) = item["ratio"].as_i64() {
+            part = part.word("ratio", &ratio.to_string());
+        }
+        if let Some(session) = item["session"].as_str() {
+            part = part.word("session", session);
+        }
+        revision = revision.max(item["generation"].as_u64());
+        input = input.part(part);
+    }
+    Native { input, revision }
+}
+
+impl<E: HttpExchange> Source for RestCodec<E> {
+    fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        let reply = self.driver.get(call, "/mgmt/tm/sys/version")?;
+        let entries = reply["entries"].as_object().and_then(|e| e.values().next()).map(|e| &e["nestedStats"]["entries"]);
+        let field = |name: &str| entries.and_then(|e| e[name]["description"].as_str()).unwrap_or_default().to_owned();
+        Ok(DeviceIdentity { version: field("Version"), build: field("Build") })
+    }
+
+    fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
+        let mut batch = Batch { inputs: vec![], absent: vec![], source: "rest".into(), complete: true };
+        for key in &plan.names {
+            let name = key.name.as_deref().unwrap_or_default();
+            match self.driver.get(call, &format!("{}?expandSubcollections=true", Self::pool_path(name))) {
+                Ok(reply) => batch.inputs.push(pool_input(&reply)),
+                Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
+                Err(problem) => return Err(problem.operation("adaptor.load")),
+            }
+        }
+        Ok(batch)
+    }
+}
+
+/// Makes the units of a change: one for each pool, with a fence.
+///
+/// # Errors
+/// `invalid` for an operation on an object without a baseline.
+pub fn units(change: &ChangeSet, route: &str) -> Result<Vec<Unit>, Problem> {
+    let mut out = Vec::new();
+    for pool in &change.baselines {
+        let mut after: Vec<MemberImage> = pool.parts.iter().map(|(name, member)| MemberImage {
+            name: name.to_string(),
+            ratio: match member.field("ratio").value() { Some(Value::Integer(n)) => *n, _ => 1 },
+            session: member.field("session").value().map_or_else(|| "user-enabled".into(), ToString::to_string),
+        }).collect();
+        let mut managed = Vec::new();
+        let mut before = Vec::new();
+        for op in change.operations.iter().filter(|op| op.target.parent.as_deref() == Some(&pool.key)) {
+            let member = op.target.name.as_deref().unwrap_or_default();
+            let image = after.iter_mut().find(|m| m.name == member).ok_or_else(|| {
+                Problem::new(Class::Invalid, "bigip.units.member", format!("{member} is not in the baseline")).target(pool.key.to_string())
+            })?;
+            match (op.field.as_ref(), &op.value) {
+                ("ratio", Value::Integer(n)) => image.ratio = *n,
+                ("session", value) => image.session = value.to_string(),
+                (field, _) => return Err(Problem::new(Class::Unsupported, "bigip.units.field", format!("no codec writes {field}"))),
+            }
+            managed.push((member.to_owned(), op.field.to_string(), op.value.clone()));
+            before.push(op.inverse.clone());
+        }
+        if managed.is_empty() {
+            continue;
+        }
+        let digest = baseline_digest(pool);
+        let fence = format!("bigip_fence_{}", &hex::encode(Sha256::digest(format!("{}|{digest}", pool.key))) [..16]);
+        out.push(Unit {
+            key: pool.key.clone(),
+            route: route.into(),
+            guarantee: Guarantee::AtomicFenced,
+            baseline: pool.provenance.revision,
+            baseline_digest: digest,
+            fence,
+            after,
+            managed,
+            before,
+        });
+    }
+    Ok(out)
+}
+
+impl<E: HttpExchange> Transactions for RestCodec<E> {
+    fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        units(change, ROUTE)
+    }
+
+    fn submit(&self, call: &Call, unit: &Unit, run: &str, attempt: &str, recorder: &dyn Recorder) -> Outcome {
+        let not_committed = |cause: Problem| Outcome::NotCommitted { cause };
+        let transaction = match self.driver.begin(call) {
+            Ok(id) => id,
+            Err(cause) => return not_committed(cause.operation("adaptor.submit")),
+        };
+        let mut receipt = Receipt::Rest { transaction, commit_sent: false };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            let _ = self.driver.discard(call, transaction);
+            return not_committed(cause);
+        }
+        let fence = json!({"name": unit.fence, "partition": unit.partition(), "type": "string",
+                           "records": [{"name": attempt, "data": run}]});
+        let pool = Self::pool_path(unit.key.name.as_deref().unwrap_or_default());
+        for (method, path, body) in [("POST", "/mgmt/tm/ltm/data-group/internal".to_owned(), fence), ("PATCH", pool, Self::body(unit))] {
+            if let Err(cause) = self.driver.queue(call, transaction, method, &path, &body) {
+                // Nothing commits without the commit, so the transaction is abandoned.
+                let _ = self.driver.discard(call, transaction);
+                return not_committed(cause.operation("adaptor.submit"));
+            }
+        }
+        receipt = Receipt::Rest { transaction, commit_sent: true };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            let _ = self.driver.discard(call, transaction);
+            return not_committed(cause);
+        }
+        match self.driver.commit(call, transaction) {
+            Ok(state) if state.state == "COMPLETED" => self.verify(call, unit, attempt),
+            Ok(state) => Outcome::InDoubt {
+                receipt: Some(receipt),
+                cause: Problem::new(Class::Unavailable, "bigip.commit.pending", format!("the transaction is {}", state.state)).delivered(Delivery::Answered),
+            },
+            Err(cause) if cause.delivery == Delivery::NotSent => not_committed(cause),
+            Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt { receipt: Some(receipt), cause },
+            Err(cause) if cause.native.message_id.as_deref() == Some(EXISTS)
+                && cause.native.text.as_deref().is_some_and(|t| t.contains(&unit.fence)) =>
+            {
+                self.by_fence(call, unit, run, attempt, Some(receipt), cause)
+            }
+            Err(problem) => Outcome::Refused { problem },
+        }
+    }
+
+    fn resolve(&self, call: &Call, unit: &Unit, run: &str, attempt: &str, receipt: Option<&Receipt>) -> Outcome {
+        let Some(&Receipt::Rest { transaction, commit_sent }) = receipt else {
+            return Outcome::NotCommitted { cause: Problem::new(Class::Unavailable, "bigip.attempt.not-sent", "the attempt has no receipt") };
+        };
+        if !commit_sent {
+            let _ = self.driver.discard(call, transaction);
+            return Outcome::NotCommitted { cause: Problem::new(Class::Unavailable, "bigip.attempt.not-sent", "the commit was not sent") };
+        }
+        let lost = Problem::new(Class::Unavailable, "bigip.commit.unknown", "the commit was possibly delivered").delivered(Delivery::MaybeDelivered);
+        match self.driver.transaction(call, transaction) {
+            Ok(state) if state.state == "COMPLETED" => self.verify(call, unit, attempt),
+            Ok(state) if state.state == "FAILED" => match self.read_fence(call, unit) {
+                Ok(Some((winner, winner_run))) if winner_run != run => Outcome::LostRace { winner },
+                _ => Outcome::Refused { problem: Problem::new(Class::Refused, "bigip.commit.failed", state.failure.unwrap_or_default()) },
+            },
+            Ok(_) => Outcome::InDoubt { receipt: receipt.cloned(), cause: lost },
+            Err(problem) if problem.class == Class::NotFound => self.by_fence(call, unit, run, attempt, receipt.cloned(), lost),
+            Err(cause) => Outcome::InDoubt { receipt: receipt.cloned(), cause },
+        }
+    }
+
+    fn revoke(&self, call: &Call, _unit: &Unit, receipt: Option<&Receipt>) -> Result<(), Problem> {
+        match receipt {
+            Some(Receipt::Rest { transaction, .. }) => match self.driver.discard(call, *transaction) {
+                Err(problem) if problem.class != Class::NotFound => Err(problem),
+                _ => Ok(()),
+            },
+            None => Ok(()),
+        }
+    }
+
+    fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        let request = bigip_transport::HttpRequest::new("DELETE", Self::fence_path(unit));
+        match self.driver.send(call, &request, bigip_call::RetryClass::Idempotent) {
+            Err(problem) if problem.class != Class::NotFound => Err(problem),
+            _ => Ok(()),
+        }
+    }
+}
+
+/// The key of a pool.
+#[must_use]
+pub fn pool(name: &str) -> ObjectRef {
+    ObjectRef::new(POOL, name)
+}
