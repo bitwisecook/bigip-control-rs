@@ -166,7 +166,7 @@ An empty list does not prove that the object is not in use. `used_by` also tells
 
 ## Changes to objects
 
-A view never changes. Make every change in a draft, which holds only the differences.
+A view never changes. Make every change in a draft, which holds only the differences. A [transaction](layers.md#edit-through-the-transaction) is a draft that is bound to one device. Use a draft alone for an archive, or for a plan without a device.
 
 ```python
 draft = view.draft()
@@ -178,7 +178,7 @@ draft.check()
 
 | Operation | What it does |
 |---|---|
-| `edit(object)` | Opens an object so that you can [change its fields and links](shared-catalogue.md#how-to-make-changes). A read gives the value that the draft will leave. |
+| `edit(object)` | Opens an object so that you can [change its fields and links](shared-catalogue.md#how-to-make-changes). A read gives the value that the draft will leave. `update` sets more than one field, and the catalogue checks them together. |
 | `rename(object, name)` | Changes the name |
 | `move_folder(from, to)` | Changes the name of everything in a folder. Links to `/Common` do not change. |
 | `delete(object)` | Removes the object and its parts |

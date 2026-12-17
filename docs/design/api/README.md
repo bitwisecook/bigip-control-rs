@@ -65,7 +65,7 @@ trait ObservationSource: Send + Sync {
 - A request and a result own their data. They can share immutable buffers.
 - A future can borrow the provider and the call until the future completes.
 - An executor that is local to a browser can use a separate binding to the same records. That binding is not `Send`.
-- The blocking facade drives a bounded executor outside an existing runtime.
+- The blocking facade drives a bounded executor outside an existing runtime. The sync API of each binding calls it, as [sync and async calls](../layers.md#sync-and-async-calls) says.
 - Pure logic has no global runtime and no singleton registry. It does not read the environment.
 
 **The `Call` value** supplies these items:

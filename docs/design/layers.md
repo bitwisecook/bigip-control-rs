@@ -895,6 +895,69 @@ let outcome = prepared.commit();  // one native transaction: the commit point
 // after commit: outcome.revert() is a new transaction that switches back
 ```
 
+#### Edit through the transaction
+
+A transaction is a [draft](#drafts) that is bound to one device. `view.draft()` stays for an archive, and for a plan without a device.
+
+```python
+from bigip_control.security import firewall as fw
+
+async with adaptor.transaction(device) as tx:    # an exception in the block aborts; nothing is sent
+    clients = tx.add(fw.AddressList("/Common/dns-clients", addresses=[ip_network("10.1.0.0/16")]))
+    rule = tx.edit(view.security.firewall.policies["/Common/edge"].rules["allow-dns"])
+    rule.update(source=fw.Source(address_lists=[clients]))
+    vs = tx.edit(view.ltm.virtuals["/Common/dns"])
+    vs.destination = ltm.Destination(ip_address("1.1.1.1"), port=53, route_domain=0,
+                                     folder=adaptor.partitions["/Common"])
+    for edit in tx:              # the edits, with the value before each; no I/O
+        print(edit)
+    plan = await tx.plan()       # reads and plans; writes nothing
+    for step in plan:
+        print(step.phase, step.driver, step.native)
+    outcome = await tx.commit()  # commits this plan
+```
+
+- **The handle comes from the transaction.** `tx.edit(object)` gives a handle with a setter for each field and link. The object in the view does not change. `update(**fields)` sets more than one field, and the catalogue checks them together. Each binding gives the setters in its own style, as the [object model](object-model.md#in-each-language) says. In Rust, `edit` takes a closure, as in the example above.
+- **No current transaction.** A setter on an object of the view does not find an open transaction by itself. With two transactions, such as one for each device, the object cannot know which one to use. Async tasks share threads, so a value for each thread is not correct. Go, Rust and C have no natural form for it. And a view that changes is not a snapshot.
+- **An edit does no I/O.** Thus a setter is synchronous also in an async API. An edit that the catalogue refuses fails on its line: a field that the kind does not have, a value of the wrong type, or an observe-only kind. `tx.check()` gives every reason why the end result is not valid.
+- **The block does not commit.** A commit is an operation that is never sent again, and it can end in doubt. Thus the program calls `commit` and handles its errors. A block that ends without a commit aborts, and `abort` removes what `prepare` staged.
+
+#### What the planner adds
+
+The program says what the result is. The planner adds each step that the device needs for it. These two examples are a proposal. Test each rule in the lab before the code uses it.
+
+| Edit | What the planner and the preview add |
+|---|---|
+| The source of a firewall rule names a new address list | Create the list before the rule. The preview names each context that enforces the policy. The codec writes the rule in one request or one tmsh command. The readback waits until the firewall has compiled the change. `qualify` refuses when another writer has changes that are not compiled. |
+| The destination of a virtual server | Find the virtual address in the folder and the route domain, or record that the device makes it, as an [effect of the switch](#each-kind-in-the-switch). `check` reports another virtual server with the same address, port and protocol, and a route domain that the partition cannot use. The preview gives the traffic group of the address, and the old virtual address if nothing else uses it. A delete of the old address is a separate edit. |
+
+A destination has a folder because it is a link to a virtual address, with a port.
+
+#### See the plan
+
+- `for edit in tx` gives the edits as the program made them: the object, the path, the value before and the value after. It does no I/O.
+- `tx.plan()` reads the baseline of the footprint, then calls the planner and the codec. It writes nothing. The plan is the [preview](#writes), with its stored form and its digest.
+- Each step of the plan gives:
+  - its phase: prepare, switch or finish
+  - the semantic operation of the planner
+  - the driver and the native form from the codec: the REST method, path and body, or the tmsh command. A secret shows as its token.
+  - the footprint, the apply cycle and the guarantee.
+- `tx.commit()` commits the plan that `plan` gave. If a baseline changed, it gives `StaleError` and sends nothing. Without a `plan`, `commit` plans first.
+- `tx.prepare()` stays for a program that holds the switch, as in the first example.
+- The outcome gives each step that the driver sent, with its receipt and its readback.
+
+#### Errors of a commit
+
+| When | Error | State of the device |
+|---|---|---|
+| `check` or `qualify` refuses | `InvalidError`, `UnsupportedError`, `DeniedError` | Nothing sent |
+| The baseline changed after the plan | `StaleError` | Nothing sent |
+| A stage, an apply or a validation fails | The error of the step | The adaptor removed what it staged |
+| The device refuses the switch | `RefusedError`, with the step | Not applied. The adaptor removed what it staged. |
+| The switch was possibly applied | `InDoubtError`, with the receipt | Unknown. The journal holds the receipt, and `resolve` reads the fence. |
+
+The [errors](errors.md#one-taxonomy) page gives each class, and its form in each language.
+
 #### The commit point is a switch
 
 A device has one atomic operation: a native transaction in its configuration database, through REST or tmsh. Both drivers write the same database. Thus the adaptor puts each change that traffic can see into one switch, and it makes the rest before the switch, under new names that no traffic uses.
@@ -961,6 +1024,31 @@ A lock is two data groups in the partition of the footprint, made in one transac
 - The switch follows the [resolution order](#commit-and-resolution-in-each-driver). The fence of the attempt shows a commit. A missing `held` object without the fence shows a steal.
 - When the lock expires during a lost connection, the adaptor takes it again, then validates the switch again.
 - After each recovery, the adaptor [audits](#audit-after-recovery) the prepare steps and the switch with a readback.
+
+### Sync and async calls
+
+The core is asynchronous only where it does I/O. Each binding gives an async API, a sync API or both, in the form of its language. This is decided now, because it sets the interface of a [driver that the user writes](#bindings) and the meaning of a cancellation. The drivers can move to async I/O later.
+
+| Asynchronous: does I/O | Synchronous: no I/O |
+|---|---|
+| `load`, `extend`, `follow` of a link that is not loaded, `plan`, `prepare`, `commit`, `abort`, `resolve`, each driver operation, each provider of the [public API](api/README.md#signature-conventions) | Access to a loaded view, `tx.edit` and each setter, `check`, the planner, the codecs, the catalogue |
+
+- **One blocking facade, in Rust.** Each sync API of a binding calls the blocking facade of the core. The facade drives a bounded executor outside an existing runtime. No binding makes its sync API from its own async API. Thus there is one behaviour to test, one meaning of a deadline and a cancellation, and no event loop in a thread of each binding.
+- **The same names.** A sync and an async API have the same operations and the same errors. Only the return type is different.
+- **Cancellation.** A cancellation before the send gives `CancelledError`. A cancellation after an effect was possibly delivered gives `InDoubtError`, as the [errors](errors.md#one-taxonomy) say.
+- **A driver of the user** has the form of its binding. In an async binding it returns a future of the language, and the core waits for it. In a sync binding it blocks, and the core calls it on a bounded pool of threads.
+- **Until the drivers move.** The built-in drivers block now. The async API runs them on the bounded pool. A driver moves to async I/O without a change of the API.
+
+| Language | Async API | Sync API | Cancellation and deadline |
+|---|---|---|---|
+| Rust | `async fn`, the `Io` future | The blocking facade | The `Call` |
+| Python | `async def`, for asyncio | A class with the same names | `asyncio` cancellation, a deadline argument |
+| JavaScript and TypeScript | Promises | Node keeps the synchronous calls of the library drivers. The browser has only promises. | `AbortSignal` |
+| Java | `CompletableFuture` | Blocking methods, which suit virtual threads | `cancel`, a deadline argument |
+| Go | None. Goroutines give concurrency. | Blocking calls | `context.Context` |
+| Ruby | None. A later version can use a fiber scheduler. | Blocking calls. The binding releases the interpreter lock during each call, so other Ruby threads run. | A deadline argument |
+| Tcl | None | Blocking commands | A deadline option |
+| C and C++ | None | Blocking functions | A deadline in the options of the call |
 
 ### Estate transactions
 
@@ -1442,7 +1530,6 @@ Step 1 moves code only, so it can start now. Steps 2, 3 and 4 can run in paralle
 | How much of each codec is generated | All of it, or the maps only with code for each difference | The maps, with a catalogue entry for each difference that needs code |
 | Facts for the public packs | Public F5 tables and reviewed packs only, or also data from the iRules registry under a licence that permits it | Public tables and reviews. Data from the registry would need a licence change from its contributors. |
 | `Raw::Json` in `bigip-object` | A `serde_json` feature, or conversion to `Block` in the REST source | Conversion in the source, so the model stays on the standard library |
-| Sync or async `Source` | The `Io` future of the [public API](api/README.md#signature-conventions), or the blocking calls of the drivers now | The `Io` future, with a blocking facade |
 | A package for each layer | As shown, or modules in fewer packages | A package for each layer |
 | Saving a partition through REST | Find a scoped form, or use tmsh for the save, or do not save from a REST session of a tenant | Use tmsh where the session has it. Otherwise report that the change is not saved. |
 | Remote roles from LDAP, RADIUS or TACACS+ | The same `Access` from the role that the device gives, or a separate model | The same `Access`. Not tested yet. |
