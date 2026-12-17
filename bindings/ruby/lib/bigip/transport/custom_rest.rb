@@ -4,8 +4,9 @@
 require "delegate"
 require "json"
 require "rbconfig"
-require_relative "error"
+require_relative "../error"
 require_relative "rest"
+require_relative "../driver/rest"
 
 module BigIP
   # One iControl REST request for a CustomRestDriver.
@@ -87,7 +88,7 @@ module BigIP
 
     # The folder has the version of the Ruby interface for extensions.
     def self.load_native
-      require_relative "native/#{RbConfig::CONFIG.fetch('ruby_version')}/bigip_native"
+      require_relative "../native/#{RbConfig::CONFIG.fetch('ruby_version')}/bigip_native"
     rescue LoadError => error
       raise LoadError, "a CustomRestDriver needs the native module of bigip-control for Ruby " \
                        "#{RUBY_VERSION} on #{RUBY_PLATFORM}. See docs/build-bindings.md (#{error.message})"

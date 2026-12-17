@@ -75,13 +75,13 @@ reject_publication and call BigIP::EstateFixture#deploy.
 
 Install the gem and the bridge. Then run this command from the repository root:
 
-  ruby bindings/ruby/examples/rollout.rb fixtures/estate/checkout-two-site-release.json
+  ruby bindings/ruby/examples/orchestrator/rollout.rb fixtures/estate/checkout-two-site-release.json
 
 BigIP::Client#plan_release returns a BigIP::ReleasePlan. Each stage contains the
 traffic allocations before and after the change, and the planned estate changes.
 The {Ruby canary diagram}[../bindings/ruby/examples/canary.svg] shows the stages.
 
-  :include: rollout.rb
+  :include: orchestrator/rollout.rb
 
 
 == Inspect virtual-server routes
@@ -119,7 +119,7 @@ body with BigIP::RestResponse#json.
 == Decode a saved timing response
 
 Put bigip-control-bridge on PATH. Then run
-<tt>ruby bindings/ruby/examples/timing.rb /Common/checkout fixtures/profiler/rule-timing.json</tt>.
+<tt>ruby bindings/ruby/examples/profile/timing.rb /Common/checkout fixtures/profiler/rule-timing.json</tt>.
 BigIP::Client#parse_rule_timing decodes the original JSON body. The
 BigIP::RuleTiming result has a list of BigIP::EventTiming objects. A counter is an
 Integer, or nil if the response does not contain it.
@@ -139,7 +139,7 @@ Integer, or nil if the response does not contain it.
 
 Put bigip-control-bridge on PATH. Set BIGIP_HOST, BIGIP_USERNAME and
 BIGIP_PASSWORD. Then run
-<tt>ruby bindings/ruby/examples/sample_timing.rb /Common/checkout</tt>.
+<tt>ruby bindings/ruby/examples/profile/sample_timing.rb /Common/checkout</tt>.
 BigIP::ManagedRule#sample_timing returns the verified device and the event
 counters. If the device changes during the read, the call raises
 BigIP::BindingError with the code wrong_device.
@@ -173,7 +173,7 @@ Install the gem and put bigip-control-bridge on PATH. The program opens a saved
 snapshot. It reads the virtual server and its linked LTM and BIG-IP DNS objects.
 It also shows the state of a virtual server without iRules.
 
-Run <tt>ruby bindings/ruby/examples/archive.rb scf fixtures/archive-objects.scf</tt>
+Run <tt>ruby bindings/ruby/examples/adaptor/archive.rb scf fixtures/archive-objects.scf</tt>
 from the repository root. For another format, pass <tt>ucs</tt> or
 <tt>qkview</tt>. The optional third argument is the folder of the objects.
 
@@ -217,7 +217,7 @@ Install the gem and put bigip-control-bridge on PATH. Set BIGIP_HOST,
 BIGIP_USERNAME and BIGIP_PASSWORD. Set BIGIP_KNOWN_HOSTS to the path of your
 OpenSSH known-hosts file. If the port is not 22, set BIGIP_SSH_PORT.
 
-Run <tt>ruby bindings/ruby/examples/tmsh.rb /Common/checkout</tt>. The script
+Run <tt>ruby bindings/ruby/examples/driver/tmsh.rb /Common/checkout</tt>. The script
 reads a virtual server and follows its iRules, default pool, pool members and TCP
 monitors. An endpoint has an IPAddr or a hostname, an optional route domain and an
 optional port. A member with an unresolved address keeps its name.
@@ -226,9 +226,9 @@ To read through BigIP::RestDriver#tmsh, set BIGIP_TMSH_TRANSPORT=rest. This driv
 sends the tmsh commands through HTTPS with the same credentials. If the port is not
 443, set BIGIP_REST_PORT.
 
-  BIGIP_TMSH_TRANSPORT=rest ruby bindings/ruby/examples/tmsh.rb /Common/checkout
+  BIGIP_TMSH_TRANSPORT=rest ruby bindings/ruby/examples/driver/tmsh.rb /Common/checkout
 
-  :include: tmsh.rb
+  :include: driver/tmsh.rb
 
 BigIP::Client#adaptor returns a BigIP::ReadAdaptor for a driver. A driver is not a
 connection: each read connects to the device and authenticates again.
@@ -239,7 +239,7 @@ BigIP::ProjectionUnavailable.
 == Preview a REST request target
 
 Install the gem and put bigip-control-bridge on PATH. Then run
-<tt>ruby bindings/ruby/examples/rest_target.rb</tt>. The example prints the encoded
+<tt>ruby bindings/ruby/examples/driver/rest_target.rb</tt>. The example prints the encoded
 target of a pool member and opens no connection. The optional argument is a
 qualified pool path.
 
@@ -264,7 +264,7 @@ endpoints have IPAddr values and optional route domains and ports. A counter is 
 Integer, or nil if the device does not supply it. If the device denies the read, or
 if the device changes during the read, the call raises BigIP::BindingError.
 
-  :include: sample_connections.rb
+  :include: profile/sample_connections.rb
 
 == Plan a declared application
 
@@ -282,7 +282,7 @@ BigIP::Client#rehearse_declared runs a plan on a device in memory. A
 BigIP::DeclarationError has the reason, and a BigIP::DeclaredApplyError has the
 outcome.
 
-  :include: declared.rb
+  :include: driver/declared.rb
 
 == Use secrets
 
@@ -295,7 +295,7 @@ Install the gem and put the bridge on PATH. Set BIGIP_HOST, BIGIP_USERNAME,
 BIGIP_PASSWORD and SECRETS_DIRECTORY. Then run
 <tt>ruby write_secret.rb "ltm monitor http" /Common/probe password checkout-probe</tt>.
 
-  :include: write_secret.rb
+  :include: secret/write_secret.rb
 
 The library has BigIP::EnvSecretResolver, BigIP::DotEnvSecretResolver,
 BigIP::KeyValueSecretResolver, BigIP::ArgumentSecretResolver and
@@ -309,7 +309,7 @@ resolver for each kind of source in the map, and BigIP::SecretAgent#for_applicat
 gives the resolver for a driver. To make sure that an agent can supply the secrets of a
 plan, run <tt>ruby secrets.rb agent.toml manifest.json</tt>.
 
-  :include: secrets.rb
+  :include: secret/secrets.rb
 
 == Use any tmsh component
 
@@ -320,7 +320,7 @@ Set BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and BIGIP_KNOWN_HOSTS. To use iCo
 REST, set BIGIP_TMSH_TRANSPORT=rest instead of the known hosts. Then run
 <tt>ruby tmsh_change.rb /Common/web "Web service"</tt>.
 
-  :include: tmsh_change.rb
+  :include: driver/tmsh_change.rb
 
 == Write a driver in Ruby
 
@@ -332,7 +332,7 @@ The example uses Net::HTTP. It reads a pool and writes a password to a monitor. 
 BIGIP_HOST, BIGIP_USERNAME, BIGIP_PASSWORD and SHOP_CHECKOUT_PROBE. Run
 <tt>ruby driver.rb /Common/backend /Common/probe checkout-probe</tt>.
 
-  :include: driver.rb
+  :include: transport/driver.rb
 
 Send each request one time, with a time limit. Do not log its body, which can contain a
 secret. The driver needs the native module of this gem, which is for one platform and
@@ -353,7 +353,7 @@ BigIP::ManagedPool#read_configuration. The BigIP::PoolReadback result has the
 revision, the members and the monitor policy. If the pool changes between the
 pages, the method raises BigIP::ProjectionUnavailable.
 
-  :include: pool_members.rb
+  :include: adaptor/pool_members.rb
 
 == Read TCP monitor timing
 
@@ -362,7 +362,7 @@ BIGIP_PASSWORD. Then run <tt>ruby monitor_timing.rb /Common/tcp-check</tt>.
 BigIP::ManagedMonitor#read_timing returns a BigIP::MonitorTiming. It has the
 revision, and the interval and timeout as integers in seconds.
 
-  :include: monitor_timing.rb
+  :include: adaptor/monitor_timing.rb
 
 To render this guide and the API reference, run
 <tt>rdoc -i examples README.rdoc lib</tt> in the folder of the Ruby binding.
@@ -376,7 +376,7 @@ BigIP::ManagedVirtualServer#read_configuration returns an immutable
 BigIP::VirtualReadback. It has a typed listener, an optional pool, the ordered
 iRule handles and one revision. To read through tmsh on HTTPS, add --tmsh.
 
-  :include: virtual_configuration.rb
+  :include: adaptor/virtual_configuration.rb
 
 == Inspect a catalogue route
 
@@ -390,4 +390,4 @@ The arguments after the route are the resource keys. After --, give query argume
 as NAME=VALUE. The script prints the native status, all the headers and the bytes of
 the response.
 
-  :include: inspect_rest.rb
+  :include: driver/inspect_rest.rb

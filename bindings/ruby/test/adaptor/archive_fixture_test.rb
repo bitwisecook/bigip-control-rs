@@ -22,4 +22,4 @@ rescue BigIP::ProjectionUnavailable => error
   raise unless error.state == :unknown && error.property == "destination"
 end
 
-load File.expand_path("../examples/archive.rb", __dir__)
+load File.expand_path("../../examples/adaptor/archive.rb", __dir__)

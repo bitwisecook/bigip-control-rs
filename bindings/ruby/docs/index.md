@@ -41,10 +41,10 @@ Install the gem and put the bridge on PATH. Then run this command from the repos
 root.
 
 ```sh
-ruby bindings/ruby/examples/estate.rb fixtures/estate/checkout-rehearsal.json rollback
+ruby bindings/ruby/examples/estate/estate.rb fixtures/estate/checkout-rehearsal.json rollback
 ```
 
-<!-- example: source bindings/ruby/examples/estate.rb -->
+<!-- example: source bindings/ruby/examples/estate/estate.rb -->
 
 ## Plan a two-site canary
 
@@ -53,10 +53,10 @@ ruby bindings/ruby/examples/estate.rb fixtures/estate/checkout-rehearsal.json ro
 Install the gem and the bridge. Then run this command from the repository root.
 
 ```sh
-ruby bindings/ruby/examples/rollout.rb fixtures/estate/checkout-two-site-release.json
+ruby bindings/ruby/examples/orchestrator/rollout.rb fixtures/estate/checkout-two-site-release.json
 ```
 
-<!-- example: source bindings/ruby/examples/rollout.rb -->
+<!-- example: source bindings/ruby/examples/orchestrator/rollout.rb -->
 
 ## Sample a connection table
 
@@ -65,7 +65,7 @@ Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` a
 The sample has native `IPAddr` endpoints, and separate counters for the client leg and
 the origin leg.
 
-<!-- example: source bindings/ruby/examples/sample_connections.rb -->
+<!-- example: source bindings/ruby/examples/profile/sample_connections.rb -->
 
 [Ruby API reference](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-sample_connections)
 
@@ -87,7 +87,7 @@ other build, `--apply` raises a
 `Client#rehearse_declared` runs a plan on a device in memory. A `DeclarationError` has
 the `reason`, and a `DeclaredApplyError` has the `outcome`.
 
-<!-- example: source bindings/ruby/examples/declared.rb -->
+<!-- example: source bindings/ruby/examples/driver/declared.rb -->
 
 [Ruby API reference](../../../ruby-api/BigIP/ReadAdaptor.html#method-i-check_declared) · [Rules and limits](../../protocol/docs/declared.md)
 
@@ -101,7 +101,7 @@ Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME`,
 `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Then run
 `ruby write_secret.rb "ltm monitor http" /Common/probe password checkout-probe`.
 
-<!-- example: source bindings/ruby/examples/write_secret.rb -->
+<!-- example: source bindings/ruby/examples/secret/write_secret.rb -->
 
 A resolver is an object with the method `resolve`, or a `Proc` or `Method`. It returns a
 `String` or a `SecretValue`, or `nil` if it does not have the secret. This one reads
@@ -132,7 +132,7 @@ for a refusal.
 
 Run `ruby secrets.rb agent.toml manifest.json`.
 
-<!-- example: source bindings/ruby/examples/secrets.rb -->
+<!-- example: source bindings/ruby/examples/secret/secrets.rb -->
 
 With a block, `get` clears the `SecretValue` at the end of the block. `reveal` returns a
 copy, which stays in memory until Ruby uses that memory again. The driver gives the value
@@ -151,7 +151,7 @@ iControl REST, set `BIGIP_TMSH_TRANSPORT=rest` instead of the known hosts.
 Install the gem and put the bridge on PATH. Then run
 `ruby tmsh_change.rb /Common/web "Web service"`.
 
-<!-- example: source bindings/ruby/examples/tmsh_change.rb -->
+<!-- example: source bindings/ruby/examples/driver/tmsh_change.rb -->
 
 - **Only the role of the account limits a change**, and nothing is saved until you run
   `save` with the component `sys config`.
@@ -175,7 +175,7 @@ The example uses `Net::HTTP`. It reads a pool and writes a password to a monitor
 `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SHOP_CHECKOUT_PROBE`. Run
 `ruby driver.rb /Common/backend /Common/probe checkout-probe`.
 
-<!-- example: source bindings/ruby/examples/driver.rb -->
+<!-- example: source bindings/ruby/examples/transport/driver.rb -->
 
 - Send each request one time, with a time limit, and do not follow a redirect.
 - If the driver raises an exception, the library reports that the result is not known.
@@ -203,7 +203,7 @@ With `--with-monitor`, the script calls `ManagedPool#read_configuration`. The
 `PoolReadback` has the revision, the members and the monitor policy. If the pool changes
 between the pages, the read raises `BigIP::ProjectionUnavailable`.
 
-<!-- example: source bindings/ruby/examples/pool_members.rb -->
+<!-- example: source bindings/ruby/examples/adaptor/pool_members.rb -->
 
 [Ruby API reference](../../../ruby-api/BigIP/ManagedPool.html#method-i-members)
 
@@ -215,7 +215,7 @@ Install the gem and put the bridge on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` a
 seconds, with their revision. If a field is absent, it raises
 `BigIP::ProjectionUnavailable`.
 
-<!-- example: source bindings/ruby/examples/monitor_timing.rb -->
+<!-- example: source bindings/ruby/examples/adaptor/monitor_timing.rb -->
 
 ## Read a virtual server's configuration
 
@@ -223,7 +223,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Then run
 `ruby virtual_configuration.rb /Common/frontend`. The result has the typed listener, the
 optional default pool, the ordered iRule links and one revision.
 
-<!-- example: source bindings/ruby/examples/virtual_configuration.rb -->
+<!-- example: source bindings/ruby/examples/adaptor/virtual_configuration.rb -->
 
 ## Inspect a catalogue route
 
@@ -234,10 +234,10 @@ Put `bigip-control-bridge` on PATH. Set `BIGIP_HOST`, `BIGIP_USERNAME` and
 route template and the resource keys. Do not escape the keys.
 
 ```sh
-ruby -I bindings/ruby/lib bindings/ruby/examples/inspect_rest.rb GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
+ruby -I bindings/ruby/lib bindings/ruby/examples/driver/inspect_rest.rb GET '/mgmt/tm/ltm/virtual/{resource-id}' /Common/frontend
 ```
 
 After `--`, give query arguments as `NAME=VALUE` pairs. The script prints the native
 HTTP status, all the headers and the exact bytes of the response.
 
-<!-- example: source bindings/ruby/examples/inspect_rest.rb -->
+<!-- example: source bindings/ruby/examples/driver/inspect_rest.rb -->

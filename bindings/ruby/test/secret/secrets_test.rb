@@ -5,7 +5,7 @@ require "tempfile"
 require "yaml"
 
 VALUE = "sentinel-hunter2"
-FIXTURES = File.expand_path("../../../fixtures", __dir__)
+FIXTURES = File.expand_path("../../../../fixtures", __dir__)
 EXPECTED = JSON.parse(File.read("#{FIXTURES}/secrets/expected.json"))
 MAP = <<~TOML
   [sources.vault-prod]

@@ -21,7 +21,7 @@ if two rows have the same event and priority.
 [Sample stats body](../../../fixtures/profiler/rule-timing.json) · [Python example](../../python/docs/profiling.md)
 · [Go example](../../go/docs/index.md#decode-a-saved-timing-response) · [Tcl example](../../tcl/docs/reference/profiler.md#decode-a-saved-timing-response)
 · [JavaScript example](../../js/README.md#decode-a-saved-timing-response) · [TypeScript example](../../js/typescript.md#decode-a-saved-timing-response)
-· [Ruby example](../../ruby/examples/timing.rb) · [Browser example](../../wasm/README.md#decode-a-saved-timing-response)
+· [Ruby example](../../ruby/examples/profile/timing.rb) · [Browser example](../../wasm/README.md#decode-a-saved-timing-response)
 · [C example](../../c/docs/index.md#decode-a-saved-timing-response) · [C++ example](../../cpp/docs/index.md#decode-a-saved-timing-response)
 · [Java example](../../java/docs/index.md#decode-a-saved-timing-response)
 
@@ -42,7 +42,7 @@ that failure. This operation only reads, and operates only on a native host.
 [Tcl](../../tcl/docs/reference/profiler.md#sample-timing-from-a-connected-rule) ·
 [JavaScript](../../js/README.md#sample-timing-from-a-connected-rule) ·
 [TypeScript](../../js/typescript.md#sample-timing-from-a-connected-rule) ·
-[Ruby](../../ruby/examples/sample_timing.rb) ·
+[Ruby](../../ruby/examples/profile/sample_timing.rb) ·
 [C](../../c/docs/index.md#sample-timing-from-a-connected-rule) ·
 [C++](../../cpp/docs/index.md#sample-timing-from-a-connected-rule) ·
 [Java](../../java/docs/index.md#sample-timing-from-a-connected-rule)

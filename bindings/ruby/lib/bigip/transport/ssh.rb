@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-require_relative "managed"
+require_relative "../adaptor/managed"
 
 module BigIP
   # Connection options for tmsh commands on SSH.
