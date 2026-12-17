@@ -19,13 +19,14 @@ name = "_native"
 crate-type = ["cdylib"]
 
 [dependencies]
-pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py311"] }
 serde = "1"
 serde_json = "1"
 bigip-conf-tree = { path = "../../../bigip-conf-tree-rs/crates/bigip-conf-tree" }
 bigip-archive = { path = "../../../bigip-archive-rs/crates/bigip-archive" }
 bigip-control = { path = "../../crates/bigip-control", features = ["ssh"] }
 bigip-control-protocol = { path = "../protocol", features = ["ssh"] }
+bigip-transport-fixture = { path = "../../crates/transports/fixture" }
 
 [lints.rust]
 missing_debug_implementations = "warn"

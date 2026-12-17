@@ -164,6 +164,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-adaptor"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-conf-tree",
+ "bigip-driver-archive",
+ "bigip-driver-rest",
+ "bigip-driver-tmsh",
+ "bigip-object",
+ "bigip-planner",
+ "bigip-transport",
+ "hex",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "bigip-archive"
 version = "0.1.1"
 dependencies = [
@@ -184,6 +201,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-call"
+version = "0.1.0"
+
+[[package]]
 name = "bigip-conf-tree"
 version = "0.1.0"
 dependencies = [
@@ -202,12 +223,19 @@ dependencies = [
 name = "bigip-control"
 version = "0.1.0"
 dependencies = [
+ "bigip-adaptor",
+ "bigip-call",
  "bigip-device",
+ "bigip-execution",
  "bigip-journal",
  "bigip-model",
+ "bigip-object",
  "bigip-orchestrator",
+ "bigip-planner",
  "bigip-profiler",
  "bigip-secrets",
+ "bigip-transport",
+ "serde_json",
 ]
 
 [[package]]
@@ -229,6 +257,7 @@ dependencies = [
  "bigip-conf-tree",
  "bigip-control",
  "bigip-control-protocol",
+ "bigip-transport-fixture",
  "pyo3",
  "serde",
  "serde_json",
@@ -261,6 +290,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-driver-archive"
+version = "0.1.0"
+dependencies = [
+ "bigip-archive",
+ "bigip-call",
+ "bigip-transport",
+ "hex",
+ "sha2",
+]
+
+[[package]]
+name = "bigip-driver-rest"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
+]
+
+[[package]]
+name = "bigip-driver-tmsh"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+]
+
+[[package]]
 name = "bigip-estate"
 version = "0.1.0"
 dependencies = [
@@ -269,6 +326,20 @@ dependencies = [
  "serde_json",
  "sha2",
  "thiserror",
+]
+
+[[package]]
+name = "bigip-execution"
+version = "0.1.0"
+dependencies = [
+ "bigip-adaptor",
+ "bigip-call",
+ "bigip-object",
+ "bigip-planner",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -317,6 +388,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-planner"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-object",
+]
+
+[[package]]
 name = "bigip-profiler"
 version = "0.1.0"
 dependencies = [
@@ -336,6 +415,22 @@ dependencies = [
  "bigip-model",
  "thiserror",
  "zeroize",
+]
+
+[[package]]
+name = "bigip-transport"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+]
+
+[[package]]
+name = "bigip-transport-fixture"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
 ]
 
 [[package]]

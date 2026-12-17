@@ -1,7 +1,10 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Read-only graph views of BIG-IP snapshots, and a rollout fixture in memory."""
+"""The control of BIG-IP devices: ``Adaptor.open``, then ``adaptor.device(authority)``.
+
+Every verb for one device is on the device, and ``device.transaction()`` is the one write path.
+"""
 
 import json
 
@@ -25,6 +28,36 @@ from ._native import (
     WriteReceipt,
     invoke_json,
 )
+from ._native import (
+    Adaptor,
+    CommitOutcome,
+    Device,
+    FieldState,
+    Key,
+    Observation,
+    Place,
+    Preview,
+    Profile,
+    Providers,
+    Run,
+    RunStatus,
+    Transaction,
+    View,
+    pool,
+)
+from .errors import (
+    BigipError,
+    ConflictError,
+    InDoubtError,
+    InvalidError,
+    LostRaceError,
+    NotFoundError,
+    PartialError,
+    RefusedError,
+    StaleError,
+    UnavailableError,
+    UnsupportedError,
+)
 
 
 def invoke(operation: str, input_data: object) -> dict[str, object]:
@@ -37,6 +70,32 @@ def invoke(operation: str, input_data: object) -> dict[str, object]:
 
 
 __all__ = [
+    "Adaptor",
+    "CommitOutcome",
+    "BigipError",
+    "ConflictError",
+    "Device",
+    "FieldState",
+    "InDoubtError",
+    "InvalidError",
+    "Key",
+    "LostRaceError",
+    "NotFoundError",
+    "Observation",
+    "PartialError",
+    "Place",
+    "Preview",
+    "Profile",
+    "Providers",
+    "RefusedError",
+    "Run",
+    "RunStatus",
+    "StaleError",
+    "Transaction",
+    "UnavailableError",
+    "UnsupportedError",
+    "View",
+    "pool",
     "Endpoint",
     "FixtureRollout",
     "Graph",
