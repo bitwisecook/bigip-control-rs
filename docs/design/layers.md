@@ -19,6 +19,7 @@ The designs give one adaptor, one object model and one catalogue. The code does 
 | Nine [shapes](application-schema.md#shapes), and [link settings](application-schema.md#links-with-settings) | Five scalar values. No record, list, map, choice or table. A link has no settings. Fields that the schema does not describe become text, which a program cannot read. |
 | Every source gives the [same result](api/adapter.md#equivalence-cases) | Only native REST and archives make a view. tmsh over SSH or REST makes none. One `load` gives a different set of objects for each source. |
 | Absent, empty and unread are [three observations](api/adapter.md#equivalence-cases) | A view cannot tell them apart. |
+| Statistics are a facet of each object, from [every driver that has them](#statistics) | A typed reader for each case: iRule timing, connections, the version and the log. Other statistics are plain JSON or text. No catalogue of statistics, no units, no counters with rates, and no tmctl or tmstat driver. |
 | Each layer has one place | The `bigip-device` package holds transports, four drivers, the appliance client, sessions, typed readers, TLS analysis, backups and Declarative API plans. Each language package has one flat folder. |
 
 ## Layers
@@ -34,10 +35,12 @@ flowchart BT
   https["HTTPS transport"]
   ssh["SSH transport"]
   files["File transport"]
-  tmshrest["tmsh over REST transport"]
+  shellrest["Shell over REST transport"]
   rest["iControl REST driver"]
   tmsh["tmsh driver"]
   declared["Declarative API driver"]
+  tmctl["tmctl driver"]
+  tmstat["tmstat driver"]
   archived["Archive driver"]
   adaptor["Adaptor"]
   planner["Planner · one authority"]
@@ -50,9 +53,14 @@ flowchart BT
   conf --> tree
   rest --> https
   declared --> rest
-  tmshrest --> rest
+  shellrest --> rest
   tmsh --> ssh
-  tmsh --> tmshrest
+  tmsh --> shellrest
+  tmctl --> ssh
+  tmctl --> shellrest
+  tmstat --> files
+  tmstat -.-> ssh
+  tmstat -.-> archive
   archived --> archive
   archived --> files
   archived -.-> ssh
@@ -60,6 +68,8 @@ flowchart BT
   adaptor --> rest
   adaptor --> tmsh
   adaptor --> declared
+  adaptor --> tmctl
+  adaptor --> tmstat
   adaptor --> archived
   adaptor --> tree
   adaptor --> planner
@@ -101,14 +111,18 @@ The interface of each transport is in `bigip-transport`, which holds interfaces,
 | Driver | Transport interface | Transports |
 |---|---|---|
 | iControl REST | `HttpExchange`: send one prepared request, get the status, the headers and a bounded body | HTTPS |
-| tmsh | `TmshCarrier`: run one tmsh request that the driver prepared, get the complete output and the exit evidence | SSH, which runs the request in an exec channel or as input to a tmsh login shell. tmsh over REST, which sends the request through the utility endpoint of the iControl REST driver and reads the status trailer. |
+| tmsh | `TmshCarrier`: run one tmsh request that the driver prepared, get the complete output and the exit evidence | SSH with a tmsh login shell. Any `ShellCarrier`, which runs `tmsh -q -c` with the request. |
+| tmctl | `ShellCarrier`: run one command line in the shell of the device, get the output, the error output and the exit status | SSH with a bash login. Shell over REST, which sends the command through the utility endpoint of the iControl REST driver and reads the status trailer. |
+| tmstat | `ByteSource` | A segment file through SFTP. The snapshots that the device keeps. A segment in an archive, through `bigip-archive`. |
 | Declarative API | The authenticated session of the iControl REST driver | iControl REST over HTTPS |
 | Archive | `ByteSource`: give the bytes of one file, with a limit | A local file or bytes in memory. SFTP through the SSH transport. A file download, which the iControl REST driver supplies. |
 
-- **tmsh over REST** is a transport package of its own. It depends on the iControl REST driver, which runs on the HTTPS transport. The tmsh driver does not know which transport it has. Thus SSH and REST give the same tmsh replies, as the [workspace](workspace.md#driver-and-transport-contracts) requires.
+- **Shell over REST** is a transport package of its own. It was the tmsh over REST transport, and the code now already runs tmsh through the shell. It depends on the iControl REST driver, which runs on the HTTPS transport. The tmsh and tmctl drivers do not know which transport they have. Thus SSH and REST give the same replies, as the [workspace](workspace.md#driver-and-transport-contracts) requires.
+- **tmctl** has no tmsh or REST command, so it needs a shell. An account with only a tmsh shell cannot use the tmctl driver. The capability record of the account shows this.
+- **The tmstat driver** reads the statistics segments as files, without a process on the device. Thus it can also read a segment that was saved earlier.
 - **The archive driver** is a thin package over `bigip-archive`. It gets bytes from its transport, gives them to `bigip-archive`, and returns the configuration files with their scope and provenance. All format, decryption and limit logic is in `bigip-archive`.
 - **The Declarative API** uses the login, the refresh and the classification of errors of the iControl REST driver. It has its own requests and replies.
-- The packages make no loop. Drivers and transports depend on `bigip-transport`, not on each other. The exceptions are a package that uses a driver of another protocol: the tmsh over REST transport and the Declarative API driver depend on the iControl REST driver. In the figure, an arrow from a driver to a transport shows the transport that the driver uses at run time.
+- The packages make no loop. Drivers and transports depend on `bigip-transport`, not on each other. The exceptions are a package that uses a driver of another protocol: the shell over REST transport and the Declarative API driver depend on the iControl REST driver. In the figure, an arrow from a driver to a transport shows the transport that the driver uses at run time.
 
 ## Where each part lives
 
@@ -132,12 +146,14 @@ crates/
     core/        bigip-transport     the interface of each transport, limits, deadlines, trust
     https/       bigip-transport-https      HTTPS exchange
     ssh/         bigip-transport-ssh        SSH exec, tmsh login shell, SFTP
-    tmsh-rest/   bigip-transport-tmsh-rest  tmsh through the iControl REST driver
+    shell-rest/  bigip-transport-shell-rest the device shell through the iControl REST driver
     file/        bigip-transport-file       a local file, or bytes in memory
   drivers/
     rest/        bigip-driver-rest   iControl REST: login, routes, objects, collections,
                                      statistics, transactions, tasks, files
     tmsh/        bigip-driver-tmsh   tmsh list, show and change
+    tmctl/       bigip-driver-tmctl  tmctl tables, columns and rows
+    tmstat/      bigip-driver-tmstat statistics segments read as files
     declared/    bigip-driver-declared   the Declarative API
     archive/     bigip-driver-archive    a thin package over bigip-archive, and the fields
                                          that only the files of an archive hold
@@ -162,7 +178,7 @@ catalogue/       REST, Declarative API, adaptor, capability and binding parts
 
 A package for each layer changes the rule in the [workspace](workspace.md#directories-and-dependency-direction), which permits a package only for a large dependency, a portable part or an interface that other people implement. Each layer here has at least one of these reasons, and the names make the layers visible.
 
-`bigip-control` exports one module for each layer: `transport::{https, ssh, tmsh_rest, file}`, `driver::{rest, tmsh, declared, archive}`, `model`, `adaptor`, `planner`, `application`, `estate`, `orchestrator`, `execution`, `secret` and `profile`.
+`bigip-control` exports one module for each layer: `transport::{https, ssh, shell_rest, file}`, `driver::{rest, tmsh, tmctl, tmstat, declared, archive}`, `model`, `adaptor`, `planner`, `application`, `estate`, `orchestrator`, `execution`, `secret` and `profile`.
 
 ### How the code moves
 
@@ -171,8 +187,9 @@ A package for each layer changes the rule in the [workspace](workspace.md#direct
 | The `Transport` interface in `bigip-device/transport.rs` | `transports/core`, as `HttpExchange` |
 | The HTTPS implementation in `transport.rs` | `transports/https` |
 | The session, exec, shell and SFTP code in `ssh.rs` | `transports/ssh` |
-| `managed/tmsh/rest.rs` | `transports/tmsh-rest` |
-| The `TmshTransport` and `ChangeTransport` interfaces | `transports/core`, as one `TmshCarrier` |
+| `managed/tmsh/rest.rs` | `transports/shell-rest` |
+| The `TmshTransport` and `ChangeTransport` interfaces | `transports/core`, as `TmshCarrier` and `ShellCarrier` |
+| `api.rs` `rule_timing`, `connections` and the statistics shape in `managed/rest.rs` | `drivers/rest` for the requests. The adaptor reads them as [statistics](#statistics). |
 | `api.rs`, `api/*`, `routes*`, `response.rs`, `managed/native.rs`, the REST parts of `appliance.rs`, `appliance/artefacts.rs` and `secrets.rs` | `drivers/rest` |
 | The rest of `managed/tmsh*`, the tmsh parts of `secrets.rs` | `drivers/tmsh` |
 | `declared.rs`, `declared/session.rs` | `drivers/declared` |
@@ -268,7 +285,7 @@ Each language package has the same layers, with the names of that language. Gene
 | Tcl, Ruby | Namespaces `::bigip::adaptor`, `Bigip::Adaptor` |
 | C, C++ | One header for each layer, and one generated header for each module of the model |
 
-The protocol names each request with its layer, as in `adaptor.load` or `driver.tmsh.query`. A request to a driver names its transport, as in `{"transport": "tmsh-rest"}`. Tests, examples and manual pages are in the folder of their layer. A [driver that the user writes](#sources) is a class, function or procedure in the driver layer of the binding, which Rust calls in the same process.
+The protocol names each request with its layer, as in `adaptor.load` or `driver.tmsh.query`. A request to a driver names its transport, as in `{"transport": "shell-rest"}`. Tests, examples and manual pages are in the folder of their layer. A [driver that the user writes](#sources) is a class, function or procedure in the driver layer of the binding, which Rust calls in the same process.
 
 ### How the layers stay separate
 
@@ -282,7 +299,7 @@ The protocol names each request with its layer, as in `adaptor.load` or `driver.
 
 | Builds for WebAssembly | Needs a network or a process |
 |---|---|
-| `bigip-object`, the catalogue, `bigip-archive`, the archive driver with the file transport for bytes in memory, the adaptor with only the archive source, the planner, applications and the estate | The HTTPS, SSH and tmsh over REST transports, the REST and Declarative API drivers, the journal |
+| `bigip-object`, the catalogue, `bigip-archive`, the archive and tmstat drivers with the file transport for bytes in memory, the adaptor with only the archive source, the planner, applications and the estate | The HTTPS, SSH and shell over REST transports, the REST, tmctl and Declarative API drivers, the journal |
 
 ## The catalogue
 
@@ -294,14 +311,15 @@ Every entry has one [ID](shared-catalogue.md#sources), such as `ltm/virtual#defa
 |---|---|---|
 | Model | Kinds, families, aliases, fields, shapes, value types, units, keywords, enumerations, defaults, links and their settings, parts, unique fields | `bigip-object`, the text reader, `bigip-conf`, the planner |
 | tmsh | The component path of each kind, the native name and syntax of each field, list operators, the commands and their arguments, and the effect of each verb | The tmsh driver over each transport, the archive driver, `bigip-conf` |
-| REST | Routes and methods, the collection of each kind, the `tm:` kind string, the REST name and JSON form of each field, query options, `selfLink` rules, tasks and transactions | The REST driver, the tmsh over REST transport |
+| REST | Routes and methods, the collection of each kind, the `tm:` kind string, the REST name and JSON form of each field, query options, `selfLink` rules, tasks and transactions | The REST driver, the shell over REST transport |
 | Declarative API | Classes, their properties, and the kinds and fields that each class makes | The Declarative API driver |
+| tmstat | Tables, columns, sizes, types and merge rules. The key columns of each table and the kind and fields that they identify. The statistic that each column gives, with its unit. | The tmctl and tmstat drivers |
 | Adaptor | The operations: inputs, results, errors and effects. Facets and their sources. The equivalence of a field across drivers, with the known differences. | The adaptor, `qualify`, `describe` |
 | Capabilities | Evidence for each operation, kind or family, driver, schema range and build range | `qualify`, `describe`, the manuals |
 | Bindings | The name of each item in each language, its native type, its member page, examples, scenarios and fixture tests | The binding generators, the manuals, the coverage check |
 
 - **One map from native to model.** The tmsh, REST and Declarative API parts each map a native name to a field ID. Each codec is generated from its map. A codec written by hand is necessary only for a difference that the map cannot express, and the catalogue records that difference.
-- **tmsh text is one syntax.** SSH, tmsh over REST and the text in an archive use the tmsh part. Thus the archive and tmsh drivers cannot disagree about a field.
+- **tmsh text is one syntax.** SSH, shell over REST and the text in an archive use the tmsh part. Thus the archive and tmsh drivers cannot disagree about a field.
 - **Operations are data.** An operation entry gives the generators of the bindings their signatures, errors and doc text. Coverage then becomes a check that each binding has a member for each operation entry, not a list that people write by hand.
 - **Capabilities are data.** The list of approved writes in `appliance.rs` becomes entries in this part. A lab run adds evidence, and a review accepts it.
 
@@ -316,6 +334,19 @@ The [shared catalogue](shared-catalogue.md#sources) has three layers: captured, 
 - **Private packs** add facts from private data, and the [rules](shared-catalogue.md#public-and-private-packs) for them do not change.
 
 The text reader keeps the iRules registry for syntax, such as the headers and blocks of a stanza. The fields and links come from the catalogue. The [licence rule](shared-catalogue.md#licences-of-the-sources) means that the public catalogue contains no data from that registry.
+
+### Gathering native facts
+
+The captured layer of each part comes from a method that gives the same result each time. Each run records the image and build, the provisioned modules, the account and the digest of each input and output. Two runs on the same image and profile must give the same bytes.
+
+| Part | Method |
+|---|---|
+| Model and tmsh | Decode the schema data that the software image contains. No device is necessary. |
+| REST | Make the list of routes from the image. Then send a fixed list of reads, with fixed names, to a lab device with a known provisioning profile. Remove the fields that change, such as generations and times, and sort the result. |
+| Declarative API | The REST part for the resources. The request and reply of the application from the image and from fixed lab requests. |
+| tmstat | Each segment describes its own tables and columns. Read that description from every segment of a lab device with a known provisioning profile. A table can be present only when its module is provisioned, so the union of more than one profile is necessary. To join tables to kinds, make a fixed set of objects in a test partition, and record which rows have their keys. |
+
+The results of these methods are private, as the [licence rule](shared-catalogue.md#licences-of-the-sources) says. They are evidence for the reviewed packs, not a part of the public catalogue.
 
 ### Where the parts live
 
@@ -500,9 +531,11 @@ pub struct Batch { pub inputs: Vec<Input>, pub coverage: Coverage, pub provenanc
 | Source | Uses | How it reads a kind |
 |---|---|---|
 | REST | `bigip-driver-rest` | One pager for every collection, with the subcollections expanded. Statistics for the statistics facet. |
-| tmsh | `bigip-driver-tmsh` over the SSH or the tmsh over REST transport | `list` for configuration and `show` for state. The text reader reads the stanzas. |
+| tmsh | `bigip-driver-tmsh` over the SSH or the shell over REST transport | `list` for configuration and `show` for state. The text reader reads the stanzas. |
 | Archive | `bigip-driver-archive` over a file, SFTP or a REST download, and the text reader | Each file with its scope and positions |
 | Declarative API | `bigip-driver-declared` | Declared resources, as objects of their kinds |
+| tmctl | `bigip-driver-tmctl` over SSH or shell over REST | Statistics only. Rows of the tables that the catalogue joins to the kind. |
+| tmstat | `bigip-driver-tmstat` over a file, SFTP or an archive | Statistics only, from segment files, with the merge rule of each column |
 | A user driver | The driver layer of a binding | It gives `Input` records |
 
 The [equivalence cases](api/adapter.md#equivalence-cases) are one test suite. Each source must pass it for each fixture.
@@ -549,7 +582,7 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 
 | Driver operation | In the adaptor |
 |---|---|
-| Statistics, tmsh `show`, the state of members and nodes | Facets of objects. See [statistics through tmsh](#statistics-through-tmsh). |
+| Statistics, tmsh `show`, the state of members and nodes | Facets of objects. See [statistics through tmsh](#through-tmsh). |
 | Identity, version, build and provisioned modules | `describe`, and the provenance of each view |
 | iRule timing, profile timing and the connection table | Samples, through the profiler. A sample links to the rule, the virtual server and the members in a view. |
 | Certificates, SSL profiles and cipher groups | Objects of their kinds. The TLS findings of the adaptor read the view. |
@@ -561,7 +594,46 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 | Endpoint inspection and raw REST requests | The REST driver only. The REST part of the catalogue describes each route. |
 | Declarative applications | Each declared application is an object, and links to the objects of the kinds that it declares |
 
-### Statistics through tmsh
+### Statistics
+
+Statistics are a facet of the objects in a view, as configuration is. Four drivers give them, in different forms:
+
+| Driver | Form | Names, as in the counter of packets in |
+|---|---|---|
+| iControl REST | `/stats` of a collection or an object. Each entry has a `value` or a `description`. | `counters.pktsIn` |
+| tmsh | `show` with `raw` and `field-fmt`. See [through tmsh](#through-tmsh). | `counters.pkts-in` |
+| tmctl | Rows of a table, in CSV. A row has key columns and value columns. | `counters.pkts_in` |
+| tmstat | The same tables, read from the segment files. Each process and each TMM has its own segment. | `counters.pkts_in` |
+
+Some statistics are only in tmctl and tmstat. Some are in all four. The units can be different: tmsh gives bits for an interface, and tmctl gives bytes.
+
+**One catalogue entry for each statistic.** The entry has an ID beside the fields of the kind, such as `ltm/pool-member#serverside.bytes-in`, and:
+
+- its sort: `Counter`, which only increases until a reset; `Gauge`, a current value; `Maximum`; `Text`; or `Key`
+- its unit, and the unit and scale of each driver form
+- the name in each driver, and the table and column for tmctl and tmstat
+- the merge rule for more than one segment, such as a sum for a counter
+
+**Identity of a row.** A tmctl or tmstat row does not use the name of the object. For example, a pool member row has the pool, the address and the port, and the configuration names the member by its node. The tmstat part of the catalogue tells which key columns identify which kind and which fields. The adaptor joins the row to the object through the view, for example from the address to the node and then to the member. A row that agrees with no object, or with more than one, is reported with its keys, and is never joined by a guess.
+
+**Samples.**
+
+```rust
+pub struct Sample {
+    pub object: ObjectRef,
+    pub time: SystemTime,            // the time that the device gave, not the time of the read
+    pub epoch: Epoch,                // changes when the counters restart, such as a TMM restart
+    pub source: SourceId,
+    pub values: BTreeMap<StatId, Value>,
+}
+```
+
+- A rate needs two samples of a counter with the same epoch. A lower value or a new epoch is a reset, and gives no rate.
+- The tmstat driver merges the segments of all TMMs with the merge rule of each column, as tmctl does. The equivalence cases prove that tmctl and tmstat give the same sample.
+- A segment changes while the driver reads it. The driver reads the label of the segment before and after, and reads again if the label changed.
+- Each value keeps its source and its time, so a view can hold configuration from REST and statistics from tmctl together.
+
+#### Through tmsh
 
 The tmsh driver reads state and statistics with `show`, and always adds two options:
 
@@ -575,6 +647,16 @@ Some facts about this output:
 - Some fields of a statistic are text, such as a status or a media type. They use the values of the catalogue, as other fields do.
 - The table output of `show` without `field-fmt` is for people. The driver gives it only as text, and the adaptor does not read it.
 
+### One object across drivers
+
+No driver can do everything. Some kinds can be made or changed only with tmsh. Some statistics are only in tmctl and tmstat. Some fields are only in REST. The adaptor joins all of them into one object, and the program does not choose the driver for each fact.
+
+- **One identity.** Each driver gives `Input` records that the adaptor joins to one `ObjectRef`: by full path for configuration, by key columns for statistics, and by digest for [certificates and keys](#certificates-and-keys). The rules are in the catalogue.
+- **Facts route to drivers.** The capability part of the catalogue tells, for each field, statistic and operation, which drivers can give or do it on which builds and with which account. For a read, the adaptor makes one plan, sends one batch to each driver that it needs, and joins the results. The [profile](#capabilities) gives the order when more than one driver can give a fact.
+- **Values keep their origin.** Each value records its source, its time and its revision. If two drivers give different values for one field, the view keeps both and reports the difference. It does not choose one in silence.
+- **Revisions.** Drivers can read at different times. The adaptor records the revision of each batch. If the revision changed between batches, the adaptor reads again, or marks the view as made from more than one revision.
+- **Writes.** The planner gives semantic operations. For each operation, the adaptor selects a codec from the capability records, for example tmsh for a kind that only tmsh can make. A draft that needs more than one driver is split into groups. Each group is atomic in its own driver. The groups are in the order of the links. The preview shows each group and says that the whole change is not atomic. The adaptor reads back after each group.
+
 ### Errors, calls and sessions
 
 - Each layer has its own error type, and each type converts to the `Problem` of the [public API](api/README.md#common-records). A `Problem` has a stable code, a class, the certainty of delivery and the source path.
@@ -583,7 +665,7 @@ Some facts about this output:
 - The adaptor adds the key, the field path and the operation.
 - No layer reads the text of an error to make a decision.
 - A `Call` goes down through every layer with its deadline, its cancellation and its limits. A transport applies the remaining budget to each exchange.
-- A transport owns its connections and their pool. The REST driver owns the login, the refresh and the revocation. The tmsh over REST transport and the Declarative API driver use that REST session, so an appliance has one login for each account.
+- A transport owns its connections and their pool. The REST driver owns the login, the refresh and the revocation. The shell over REST transport and the Declarative API driver use that REST session, so an appliance has one login for each account.
 - An `Appliance` closes the sessions that it opened. A session from the caller stays open.
 
 ### Capabilities
@@ -591,7 +673,7 @@ Some facts about this output:
 - The codec of each source registers what it can do: the operation, the kind or family, the facet, the schema range, the build range and the evidence.
 - `describe` gives the coverage of a kind for each operation: observable, understood and manageable, as the [shared catalogue](shared-catalogue.md#coverage-by-operation) specifies.
 - If an appliance has more than one source, its profile gives the order. The adaptor uses the next source only after a failure with `NotSent`. Each observation keeps its own source.
-- SSH and tmsh over REST are two transports of one driver. They must pass the same tests.
+- SSH and shell over REST are two transports of the tmsh and tmctl drivers. They must pass the same tests.
 
 ### What goes away
 
@@ -632,17 +714,18 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 
 | Step | Repositories | Done when |
 |---|---|---|
-| 1. Layout | bigip-control-rs | The packages and the binding folders have the layer names. Each driver takes its transport through an interface in `bigip-transport`, and tmsh over REST is a transport package. The CI check of dependencies passes. No behaviour changes. |
+| 1. Layout | bigip-control-rs | The packages and the binding folders have the layer names. Each driver takes its transport through an interface in `bigip-transport`, and shell over REST is a transport package. The CI check of dependencies passes. No behaviour changes. |
 | 2. Archive | bigip-archive-rs, bigip-control-rs | One function in `bigip-archive` opens every format. The archive driver is a thin package over it, with one transport interface. Each file keeps its scope. |
 | 3. Values, state and links | bigip-conf-tree-rs, bigip-control-rs | The five current kinds use the new values. The estate uses the address and endpoint values of `bigip-object`. The tmsh quotes have one implementation. The equivalence cases pass for archives and REST. |
 | 4. Catalogue | bigip-conf-tree-rs, bigip-control-rs | The compiler builds every part into one file. The current catalogue files, the LTM schema and the list of approved writes are in it. `load` accepts every catalogued kind, and a generic object shows its fields. The codecs for the five current kinds come from the maps. |
-| 5. tmsh | bigip-control-rs | SSH and tmsh over REST make the same view as REST and archives, for every fixture. |
+| 5. tmsh | bigip-control-rs | SSH and shell over REST make the same view as REST and archives, for every fixture. |
 | 6. Queries and order | bigip-conf-tree-rs, bigip-conf-rs | The indexes and the operations above. The order from links is in `bigip-object`, and `bigip-conf` and the planner use it. The text reader has a public interface for tmsh output. The older graph goes when bigip-conf no longer uses it. |
 | 7. One model | bigip-control-rs | The parallel readers and kind lists are gone, and so is the TLS text reader. `object_to_scf_stanza` is gone. The TLS findings read views, and an archive gives the same certificate fields as REST. The planner reads through the adaptor. |
 | 8. Writes | bigip-control-rs | The planner gives semantic operations, and the REST, tmsh and Declarative API codecs encode them. Capability records replace the list of approved writes. The typed writes go through this path. |
 | 9. Bindings | bigip-control-rs | Generated classes in every language. The protocol carries the catalogue digest and full values. Go uses the native library when it is loaded. |
 | 10. f5q-rs | f5q-rs | f5q-rs reads views from the adaptor. Its tests pass on archives, REST and tmsh. |
-| 11. Facets | bigip-control-rs | State and statistics through each source |
+| 11. Statistics | bigip-control-rs | The tmctl and tmstat drivers, and the tmstat part of the catalogue. Samples from REST, tmsh, tmctl and tmstat join to the same objects, and the equivalence cases pass for each. The typed readers for timing and connections read samples. |
+| 12. Across drivers | bigip-control-rs | Reads join facts from more than one driver. A draft that needs tmsh and REST runs as ordered groups, with a readback after each. |
 
 Step 1 moves code only, so it can start now. Steps 2, 3 and 4 can run in parallel.
 
