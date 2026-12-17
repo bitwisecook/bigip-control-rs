@@ -79,7 +79,7 @@ A remote agent uses only the public worker protocol. It never has to have direct
 
 - A service on the side of the coordinator serialises the claims against the ledger.
 - Use an authenticated control channel for protected operation data. Keep credentials at the agent.
-- Correlate each reply by its request ID and the process incarnation that sent the request.
+- Correlate each reply by its message ID and the process incarnation that sent the message. A message ID is of one exchange on the channel. It is not the request ID, which is the key of a submission.
 - A duplicate grant cannot create another permit.
 - If an agent restarts or loses its submit decision, it must ask for an inspection before any other write.
 
@@ -288,6 +288,19 @@ Return a claim token with a scope of this work and this worker. The single-use a
 | Verify / verify restored | Matches and ready, converging with retry time, diverged, or unknown. Include member, path and revision evidence. |
 | Drain / measure | Complete, still active, unknown or failed, with sample scope and observation window |
 
+### One outcome
+
+The results above use the words of each operation. For a submission and its inspection, each maps to one [`Outcome`](layers.md#the-parts). The wire form uses these words, and `delivery` uses the words of the [errors](errors.md#structured-fields): `not-sent`, `maybe-delivered` or `answered`.
+
+| Result of the worker | `outcome` on the wire | `Outcome` |
+|---|---|---|
+| Refused before effect, or proven rejected by the device | `refused` | `Refused` |
+| Provably unsent, aborted before the commit, revoked, or stale | `not-committed` | `NotCommitted`, with its cause |
+| Proven committed by this attempt, or by an earlier attempt of the same run | `committed` | `Committed`, with the attempt |
+| Proven committed by an attempt of a different run | `lost-race` | `LostRace` |
+| Not committed by this run, and the desired state is there | `satisfied` | `Satisfied` |
+| Submitted with a receipt, still pending, uncertain or unresolved | `in-doubt` | `InDoubt`, with the receipt |
+
 The ledger stores a result against the work record. An optional notification of the result carries its ID and version. If a customer uses a reply queue, its consumer writes through `finish` and deduplicates before it acknowledges the reply. A worker must durably hand off the result before it acknowledges the original delivery. This is a minimal stored result of a submission:
 
 ```json
@@ -303,8 +316,8 @@ The ledger stores a result against the work record. An optional notification of 
   "writer_id": "edge-west-b",
   "binding_revision": "binding-14",
   "claim_epoch": "38",
-  "delivery": "maybe_delivered",
-  "outcome": "uncertain",
+  "delivery": "maybe-delivered",
+  "outcome": "in-doubt",
   "evidence_ref": "evidence-48",
   "reason_code": "response_lost"
 }

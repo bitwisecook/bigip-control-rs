@@ -164,19 +164,21 @@ flowchart LR
 
 **Five things that are not the same.** A grant of a credential, a reference to a secret of the configuration, a sealed value for a rollback, the proof of a version from a provider, and a reference to content. Each has its own type.
 
-- The worker resolves the exact version that was authorised, for the principal, target, purpose and field of the admitted operation.
+- The resolver of the driver, in the worker, resolves the exact version that was authorised, for the principal, target, purpose and field of the admitted operation.
 - A value that the process supplied in memory cannot be resumed by a remote worker. That worker needs a new grant.
 - A resolver or a broker that the host injects can do a protected operation without giving the value to the caller.
 - A shared login handle is a bearer credential. It is an opaque reference to a broker, with an expiry, revocation and the scope of a principal or authority, not a token in a document.
 - Login credentials and UCS passphrases get the same protection as secrets of the configuration: no format, serialisation, equality, hash, exception stack or nested inspection shows them.
 
-**Redaction before anything is public.** A problem, an audit, a cause, a trace, an exception of a callback and an answer of the bridge are redacted before they leave the layer. A redacted message can still show a request through a foreign exception or its state, so the binding keeps only the class and the redacted text of a foreign exception. The raw material stays behind a reference to evidence with its own authorisation. The same rules apply to archives, policy documents, command output and before-images.
+**Redaction before anything is public.** A problem, an audit, a cause, a trace, an exception of a callback and an answer of the bridge are redacted before they leave the layer. A redacted message can still show a request through a foreign exception or its state. Thus a foreign exception of a driver or a resolver is the native cause only in the same process, for the handler of the program. Its text never goes into `message`, a log, the journal, an audit or an answer of the bridge: these keep only its class and its redacted text. The raw material stays behind a reference to evidence with its own authorisation. The same rules apply to archives, policy documents, command output and before-images.
+
+**The bridge.** A value crosses a process boundary only in a protected path, never in a document. The target is a native callback of the binding, in the same process. Until the bindings have [native sessions](async-calls.md#what-changes-in-the-bindings-now), the bindings that use the bridge, as [the bindings](../../bindings/README.md) list them, send the value of `write_secret` in the request on the standard input of the bridge. It is never in an argument, an environment variable, a file or a log, and each process has one request. This is a known gap. A compatibility process for Go without cgo keeps these limits.
 
 **Files.** A file goes by the policy of its source and its sensitivity. A URL that the worker serves needs an approved origin that the device can reach, a short life, a token for one use and a digest. A check of the size is weaker evidence. A protected artefact needs a transfer path and a retention policy that suit it.
 
 ## Types
 
-`bigip-model` has the types that are safe in a document. `secret::tokens` finds each token in the fields of an object, and refuses a value that is not a token:
+The types that are safe in a document are in `bigip-model` now, and move to `bigip-call`, as the [layers](layers.md#how-the-code-moves) say. The planner, a rehearsal and the browser can use them. `secret::tokens` finds each token in the fields of an object, and refuses a value that is not a token:
 
 ```rust
 /// Serialises as `{"secret": "checkout-probe"}`, with an optional `source` and `version`.

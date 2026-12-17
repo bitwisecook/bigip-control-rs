@@ -4,7 +4,7 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 [API conventions](README.md) · [Observations](adapter.md) · [Intent and planning](intent.md) · [Recovery](../reconciliation.md#step-and-rollout-semantics)
 
-An agent can audit a device for months without a deployment. The `bigip-audit` package depends only on `bigip-model`. A read-only process can compare supplied projections with supplied observations. It does not use a broker, a controller, device credentials, a store of desired state or an execution journal.
+An agent can audit a device for months without a deployment. The `bigip-audit` package depends only on `bigip-object`, as the [layers](../layers.md#this-repository) say. A read-only process can compare supplied projections with supplied observations. It does not use a broker, a controller, device credentials, a store of desired state or an execution journal.
 
 Collection can run near the appliance. Comparison can run there too, or on a separate group of workers. An installation that only reports does not contain components that write.
 

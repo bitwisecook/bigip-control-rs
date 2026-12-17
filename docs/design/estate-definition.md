@@ -199,7 +199,7 @@ The snapshot gives each device a number. It then holds these indexes:
 | Index | Contents | Reason |
 |---|---|---|
 | Sets | One bit for each device, for each label value, group and role | The planner finds "application devices in site east" with one AND operation. |
-| Units | Each group, and each device that has no group | A unit is the smallest thing that the planner can select. It is a [binding](planning.md#interchange-between-planners). |
+| Units | Each group, and each device that has no group | On this page, a unit is the smallest thing that the planner can select, not the commit group of a [transaction](layers.md#the-parts). It is a [binding](planning.md#interchange-between-planners). |
 | Links | One rule for each link, and never a list of pairs | 100 sites with 8 edge devices and 100 application devices have 80,000 pairs, but one rule. |
 | Address planes | For each space: networks, routes, translations and listeners, by prefix | The longest prefix applies, as in a router. The same address in two spaces cannot become confused. |
 | Authorities | The writer, the members and the folders of each unit, for LTM and for DNS | One device can be in two groups that have different writers. |

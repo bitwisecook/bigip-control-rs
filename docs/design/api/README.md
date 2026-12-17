@@ -99,7 +99,7 @@ Supply the time, the generated IDs and the materialised results of extensions as
 
 These words have a fixed meaning in these pages:
 
-- A **facet** is one state of the configuration, such as running, active or persisted.
+- A **facet** is one state of an object: running, active, persisted, state or statistics, as the [model](../layers.md#coverage-and-facets) gives them.
 - A **baseline** is the evidence that a change starts from.
 - An **inverse** is the change that restores the state before an operation.
 - To **admit** a plan is to register it as a run after the necessary checks.
@@ -109,7 +109,7 @@ These words have a fixed meaning in these pages:
 | Adaptor | The canonical surface of one appliance. One spelling in packages, guides and examples. |
 | Device, authority, writer, principal | The physical or virtual equipment; the scope of one writable configuration; the endpoint or member that is selected; the actor that authenticated. A role is a job in the estate. An access role and a failover state have their own names. |
 | Object key, logical ID, placement, name binding | The canonical writable identity; the stable identity of the application intent; the assignment to an authority; the versioned link from that placement to its native name. A staged copy has its own physical generation. |
-| Unit, placement target, run, attempt | One native commit group; a candidate serving assignment; a durable execution; one submission identity. |
+| Unit, placement target, run, attempt | One native commit group of a transaction (the [estate definition](../estate-definition.md) calls a group or a device that the planner selects a unit too, and says so); a candidate serving assignment; a durable execution; one submission identity. |
 | Store, apply, publish, exposure | Write pending content; put a version into use; promote a draft; select a serving population. Save, sync and staged enforcement have their own meanings. |
 | Preview, qualify, admit, compensate | A pure description; a check of capability and proof now; durable authority to start; a new checked change that restores a verified objective. |
 | Profiler, connection profile | Timing and samples; the settings of a connection. |

@@ -35,7 +35,7 @@ The model is the package `bigip-object` in the [bigip-conf-tree-rs](https://gith
 |---|---|
 | Views, drafts, references and links | `bigip-object` |
 | Configuration text to a view | `bigip_conf_tree::objects` |
-| LTM link rules, REST replies and the order of steps | `crates/bigip-model` |
+| LTM link rules, REST replies and the order of steps | `crates/bigip-model` now. The order from links goes to `bigip-object`, and the device rules to the planner, as the [layers](layers.md#how-the-code-moves) say. |
 | A device or an archive to a view | `bigip_control::load` |
 | Python | `bigip_control.objects`, `bigip_control.ltm` and `Adaptor.load` |
 | Go | `Adaptor.Load`, `View`, `Draft` and the `Ltm` types |
@@ -268,7 +268,7 @@ A valid result does not make every sequence safe. For example, two pools exchang
 | The name of an object comes from a different object, as for a pool member | Copy it when the other object is copied |
 | Two copies cannot exist, because of such a value | Use a native move, or block the plan until there is a maintenance step. This applies to every virtual server and node. |
 
-One function in [`bigip-model`](workspace.md#directories-and-dependency-direction) calculates this order for one authority. A script and the estate planner both call it, so they cannot give different orders. The same draft always gives the same steps.
+One function calculates this order for one authority: the order from links in `bigip-object`, with the device rules of the planner, as the [layers](layers.md#how-the-code-moves) say. A script and the estate planner both call it, so they cannot give different orders. The same draft always gives the same steps.
 
 BIG-IP checks the end state of a transaction, not each command in it. This is true of the driver and the sequence that the lab tested, not of every path. For example, one transaction can delete a pool before the virtual server that uses it. The plan uses this only where a unit is necessary: a replacement, or deletions that prevent each other. Elsewhere each unit holds one step, so a failure leaves a valid state. Inside a unit the plan still writes the steps in a safe order.
 

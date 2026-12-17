@@ -89,7 +89,9 @@ flowchart BT
   orchestrator --> estate
   orchestrator --> execution
   execution --> object
+  execution --> adaptor
   facade --> adaptor
+  facade --> execution
   facade --> orchestrator
   facade --> conf
 ```
@@ -104,12 +106,14 @@ The arrows show dependencies, and the dotted arrows are optional features. Secre
 | Render and validate | Changes objects and steps into tmsh text, validates it and removes secrets | Read a device |
 | Transport | Carries the requests of one driver, with trust, limits and deadlines. Each driver sits on a transport. | Know the meaning of the requests that it carries |
 | Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API, the WAF service or an archive. Returns native replies. Gives the native operations of each [apply cycle](#what-each-driver-gives) as plain operations. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. It never decides when to apply, and never applies as a side effect. |
-| Adaptor | Binds drivers and archives to the model. `load`, `observe`, `scan`, facets, `describe`, `compare`, `preview` and `qualify` for one device. | Own a plan for more than one device |
+| Adaptor | Binds drivers and archives to the model. `load`, `observe`, `scan`, facets, `describe`, `compare`, `preview` and `qualify` for one device. `units`, and the [`Transactions`](#the-parts) of each device: stage, validate, submit, resolve and release, through the codecs. | Own a plan for more than one device. Admit, journal or decide on a lock. |
 | Planner | Pure functions for one authority: differences, the [order of steps](object-model.md#the-order-of-steps), previews and inverses | I/O |
 | Applications | Application documents, packs, expansion, naming and ownership | Placement |
 | Estate | The [estate definition](estate-definition.md): devices, traffic, placement and rules | Start a connection |
 | Orchestrator | Estate and release plans, rollouts, retirement and the decision function | Speak to a device. It uses the adaptor through its interfaces. |
-| Execution | The checked executor, the store, workers, the journal and the fixture backend | Plan |
+| Execution | Admission, the checked executor, the store, workers, the journal, attempts, and the decisions on locks and fences. It runs each attempt through the `Transactions` of the adaptor. The fixture backend. | Plan, or encode a native step |
+
+**One device and execution.** `adaptor.transaction` is in the facade. It joins the adaptor, which previews and runs each unit, and execution, which admits, records and resolves each attempt. The `bigip-adaptor` package has no journal and no admission, so a script that only reads or previews needs neither.
 
 **Rule for drivers.** No public type above the adaptor names REST, tmsh, SSH, HTTP status or a native transaction ([adaptor](api/adapter.md#how-to-bind-a-driver)). A driver is still a public layer. A program that wants raw tmsh or a REST route uses the driver directly.
 
@@ -156,7 +160,8 @@ The interface of each transport is in `bigip-transport`, which holds interfaces,
 ```text
 crates/
   call/          bigip-call          Call, Problem, Delivery, the portable codes, SecretToken,
-                                     and the port that records an attempt
+                                     SecretMap, SecretLookup, and the port that
+                                     records an attempt
   transports/
     core/        bigip-transport     the interface of each transport, limits, deadlines, trust
     https/       bigip-transport-https      HTTPS exchange
@@ -175,13 +180,16 @@ crates/
     archive/     bigip-driver-archive    a thin package over bigip-archive, and the fields
                                          that only the files of an archive hold
   adaptor/       bigip-adaptor       Appliance, sources, load, views, facets, describe,
-                                     compare, preview, backup, TLS findings
-  planner/       bigip-planner       differences, order of steps, previews, inverses,
-                                     Declarative API plans
+                                     compare, preview, units, the transactions of a device,
+                                     backup, TLS findings
+  planner/       bigip-planner       differences, order of steps, previews, inverses
   application/   bigip-application   application documents, packs, naming, ownership
   estate/        bigip-estate        estate definition, placement and traffic
   orchestrator/  bigip-orchestrator  estate and release plans, rollouts, decision function
-  execution/     bigip-execution     checked executor, store, worker, fixture backend
+  audit/         bigip-audit         independent configuration audit: compare supplied
+                                     projections with observations; no writes
+  execution/     bigip-execution     admission, checked executor, store, worker, attempts,
+                                     locks and fences, fixture backend
   journal/       bigip-journal       encrypted local store
   secrets/       bigip-secrets       secret values and resolvers
   profiler/      bigip-profiler      timing and connection samples, replay, disassembly
@@ -201,17 +209,18 @@ A package for each layer changes the rule in the [workspace](workspace.md#direct
 
 | Concern | Home |
 |---|---|
-| `Call`, `Problem`, `Delivery`, the portable codes, `SecretToken` | `bigip-call`, below the transports, so a driver uses them without the model |
+| `Call`, `Problem`, `Delivery`, the portable codes, `SecretToken`, `SecretMap`, `SecretLookup` | `bigip-call`, below the transports, so a driver uses them without the model |
 | The port that records an attempt | `bigip-call`. The adaptor and the worker share it, and neither depends on the journal. |
 | The durable store | A port of `execution`. `bigip-journal` is one implementation. |
-| Semantic operations and their order, units, previews | `planner` |
-| The encoding of a lifecycle, native declarations, wire commands, the commit paths | The codec of each driver |
-| Locks, fences, tokens, admission, claims, recovery | `execution`, through its ports |
+| Semantic operations, their order, inverses, and the semantic part of a preview | `planner` |
+| Units: the native steps, the path, the guarantee and the fence of each. The `Transactions` of each device. | `adaptor`, through the codecs. `units` is pure. |
+| The encoding of a lifecycle, native declarations, wire commands, the commit paths | The codec of each driver, in `adaptor` |
+| Admission, claims and recovery. The decisions on locks, fences and tokens: when to take, renew, steal and release them, and what proves a steal. | `execution`, through its ports. The native steps of a lock, a fence and a token are in the codecs of the adaptor. |
 | Files and artefacts | The `FileTransfer` operation of the drivers, and its qualification in the adaptor |
 | Grants and secrets at the point of use | `secrets`, on the worker |
 | The audit after a recovery | `adaptor`, with the verifier that a rehearsal also uses |
 | Stored previews and plans | `planner` for the format, `execution` for the store |
-| The compact catalogue at run time | `bigip-object` loads it, with few dependencies. The compiler and the source importers are in `bigip-catalogue`, with their own dependencies and distribution rules. |
+| The compact catalogue at run time | `bigip-object` loads it, with only the Rust standard library. The compiler and the source importers are in `bigip-catalogue`, with their own dependencies and distribution rules. |
 
 `bigip-conf` stays the offline package for rendering, validation, transformation and redaction. A move of the archive or the model is checked against its consumers. `f5q-rs` moves after the new design is complete, as a separate migration.
 
@@ -228,7 +237,7 @@ A package for each layer changes the rule in the [workspace](workspace.md#direct
 | `api.rs`, `api/*`, `routes*`, `response.rs`, `managed/native.rs`, the REST parts of `appliance.rs`, `appliance/artefacts.rs` and `secrets.rs` | `drivers/rest` |
 | The rest of `managed/tmsh*`, the tmsh parts of `secrets.rs` | `drivers/tmsh` |
 | `declared.rs`, `declared/session.rs` | `drivers/declared` |
-| `declared/plan.rs`, `declared/compare.rs` | `planner` |
+| `declared/plan.rs`, `declared/compare.rs` | `adaptor`, as the codec of the Declarative API. The planner gives only semantic operations. |
 | `declared/rehearsal.rs` | `execution`, as a fixture |
 | Format detection, limits, decryption and the digest in `archive.rs` | `bigip-archive` |
 | The rest of `archive.rs` | `drivers/archive` for opening, `adaptor` for the source |
@@ -245,7 +254,7 @@ A package for each layer changes the rule in the [workspace](workspace.md#direct
 | `bigip-model/order.rs` | The order from links goes to `bigip-object`. The device rules go to `planner`. |
 | `bigip-model/lifecycle*` | `planner`. The kind list in it is generated from the catalogue. |
 | `bigip-model/observe.rs` | `adaptor` |
-| `bigip-model/secret*` | `SecretToken` goes to `bigip-call`. Which fields are secret, and their names, go to the catalogue. The rest goes to `secrets`. |
+| `bigip-model/secret*` | `SecretToken`, `SecretMap` and `SecretLookup` hold no value, so they go to `bigip-call`, where the planner, a rehearsal and the browser can use them. Which fields are secret, and their names, go to the catalogue. `SecretValue` and the resolvers go to `secrets`. |
 | `bigip-estate/address.rs` | Removed. The estate uses the address and endpoint values of `bigip-object`. |
 | `bigip-orchestrator/application*` | `application` for the document, `orchestrator` for the rollout |
 | The journal interface, transaction and fixture backend in `bigip-orchestrator` | `execution` |
@@ -305,7 +314,7 @@ Some code here does the same work as code in bigip-conf-tree-rs or bigip-conf-rs
 | Which fields are secret, in `bigip-model/secret/map.rs` | The REST, tmsh and binding names of each field | The catalogue | It is a fact about a field. |
 | Calls to `bigip_conf_tree::parser::helpers` from `managed/tmsh/output.rs` and `tls/text.rs` | | A public interface of the text reader for tmsh output | The helpers are internal. The tmsh driver needs one stable call that gives model input. |
 
-`bigip-object` and `bigip-catalogue` use only the Rust standard library, and `bigip-conf-tree` and `bigip-conf` read no network. The code that moves to them must keep these rules.
+`bigip-object` uses only the Rust standard library. It holds the format of the compact catalogue and loads it. `bigip-catalogue` holds the compiler and the source importers, depends on `bigip-object` for the format, and has its own dependencies. Thus the order is: `bigip-object`, then `bigip-catalogue`. Both are in bigip-conf-tree-rs, and `bigip-conf-tree` and `bigip-conf` read no network. The code that moves to them must keep these rules.
 
 ### Bindings
 
@@ -315,7 +324,7 @@ Each language package has the same layers, with the names of that language. Gene
 |---|---|
 | Python | `bigip_control.transport.ssh`, `.driver.tmsh`, `.adaptor`, `.model.ltm`, `.planner`, `.estate`, `.orchestrator` |
 | Go | One package for each layer: `bigip/transport/ssh`, `bigip/driver/tmsh`, `bigip/adaptor`, `bigip/model`. The model is one package, because kinds link to each other in cycles. |
-| Java | `com.bitwisecook.bigip.adaptor` and so on |
+| Java | `io.github.bitwisecook.bigip.adaptor` and so on |
 | TypeScript | Subpath exports: `bigip-control/adaptor`, `bigip-control/model/ltm` |
 | Tcl, Ruby | Namespaces `::bigip::adaptor`, `BigIP::Adaptor` |
 | C, C++ | One header for each layer, and one generated header for each module of the model |
@@ -338,12 +347,12 @@ The protocol names each request with its layer, as in `adaptor.load` or `driver.
 | C | Headers for each layer, a status with an error out parameter, tagged values, and explicit rules for retain, free and borrowed buffers. Versioned provider tables with user data, so a caller writes a source, rule, allocator or deployer without JSON. Tests for a failed registration, a close during a call, and a duplicate or late completion. |
 | C++ | RAII for local handles, views of bytes and strings, ranges, and variants with typed errors. Adapters for a subclass and for a callable. A remote abort and a close that can fail stay explicit. The error state of a callback belongs to its call. `bigip::result<T>` for C++17. |
 | Go | Interfaces that the consumer owns, `Func` adapters, `context` for I/O, `errors.Is` and `errors.As`, and `runtime/cgo.Handle` with the lifetime of the registration. Extension ports are open on purpose: `DeploymentTarget` now has an unexported method, so no other package can implement it. Model types in a package with no cycles. Generic package functions for typed lookup of fields and slots. `iter.Seq2` needs Go 1.23, and the module declares 1.22, so this is a floor decision. The manual says which provider capabilities work through the bridge and without cgo. |
-| Python | `Protocol` interfaces, typed mappings and edit proxies, context managers, explicit sync and async provider contracts, and packaged type information. Async functions run on the loop that owns them. The 3.10 floor needs an aggregate result that it can catch, or a deliberate move to 3.11 for `ExceptionGroup`. The attribution of an exception is never in mutable state of the last call. |
+| Python | `Protocol` interfaces, typed mappings and edit proxies, context managers, explicit sync and async provider contracts, and packaged type information. Async functions run on the loop that owns them. `PartialError` is an `ExceptionGroup`, from the `exceptiongroup` backport on 3.10, as the [errors](errors.md#python) say. The attribution of an exception is never in mutable state of the last call. |
 | Ruby | Callables and blocks for providers, `Enumerable`, keyword arguments, immutable value records, and published RBS signatures. References to providers stay marked for the GC. Exceptions and runtime affinity are handled at the native boundary. Work without the GVL only when foreign callbacks return through a context that Ruby owns. |
 | Tcl | TclOO handles and command prefixes, typed dicts and lists, byte arrays and channels, and a short `-errorcode` prefix with structured details. Callbacks run on the thread of the interpreter. Completions queue back to that interpreter, and pending requests settle when the command or the interpreter is deleted. Tests on Tcl 8.6 and 9. |
-| Java | Records, typed collections, functional interfaces, `AutoCloseable`, and `CompletionStage` for I/O. JNI needs an attached JVM thread for callbacks and the deletion of global references, so a scoped executor or a deliberate attach, detach and teardown. A failure goes back by call ID. The manual states the floor, and the examples compile against it. |
+| Java | Records, typed collections, functional interfaces and `AutoCloseable`. Blocking I/O, which suits virtual threads, is the main form, and `AsyncAdaptor` gives `CompletableFuture`, as [async calls](async-calls.md#java) say. JNI needs an attached JVM thread for callbacks and the deletion of global references, so a scoped executor or a deliberate attach, detach and teardown. A failure goes back by call ID. The manual states the floor, and the examples compile against it. |
 | Kotlin | A typed facade over the JVM library with `suspend`, `Flow`, `fun interface`, nullability annotations or explicit wrappers, and sealed outcomes. The durable handle stays available across a cancellation of a coroutine. An installed consumer compiles before the API is promised. |
-| JavaScript and TypeScript | Connected I/O always returns a Promise and takes an `AbortSignal`. Navigation of a loaded view is sync. The built-in bridge stays off the event loop: the read types now change with the transport, and the bridge uses `spawnSync`. Discriminated unions, branded keys with a check at run time, and exact `bigint` counters. Tests cover `AsyncLocalStorage`, the shutdown of a Worker and bounded callbacks. |
+| JavaScript and TypeScript | In the main entry, connected I/O always returns a Promise and takes an `AbortSignal`. The [sync entry](async-calls.md#javascript-and-typescript) is for Node scripts. Navigation of a loaded view is sync. The built-in bridge stays off the event loop: the read types now change with the transport, and the bridge uses `spawnSync`. Discriminated unions, branded keys with a check at run time, and exact `bigint` counters. Tests cover `AsyncLocalStorage`, the shutdown of a Worker and bounded callbacks. |
 | Browser WebAssembly | Offline archives, fixture execution, planning and pure rules, with an API that suits its capabilities. Live execution can use an authorised service. It accepts `File` and `Uint8Array`, runs large work in a Worker, and says who owns a reader and its children. The reader declares `free()` in its types, or gives owned decoded results. |
 
 ### How the layers stay separate
@@ -452,7 +461,7 @@ pub enum Scalar {
     Duration(Duration), Time(SystemTime),
     Address(Address), Interface(Interface), Endpoint(Endpoint), Host(Host),
     Port(u16), PortRange(RangeInclusive<u16>), Mac([u8; 6]),
-    Path(ObjectPath), Secret(SecretRef),
+    Path(ObjectPath), Secret(SecretToken),
     Serial(Box<[u8]>), Digest(Digest), DistinguishedName(DistinguishedName),
 }
 ```
@@ -474,7 +483,8 @@ pub enum FieldState {
     Unread(UnreadReason),           // the source did not give it
     Opaque(Raw),                    // a value that the pack does not understand, kept as it was
 }
-pub enum Origin { Explicit, Default { version: Version }, Inherited(ObjectRef), Calculated }
+pub enum Origin { Explicit, Default { version: Version }, Inherited { from: ObjectRef, revision: Option<Revision> }, Calculated }
+pub enum UnreadReason { NotRequested, NotVisible, Truncated, Unsupported, Failed(Problem) }
 ```
 
 - The text reader stops writing defaults in as words. A default is `Known` with `Origin::Default`.
@@ -493,6 +503,11 @@ pub struct Link {
     pub settings: Option<Fields>,   // context, ratio, order
     pub via: Via,                   // Field, Code { command }, Text
 }
+pub enum Target<N> {
+    Node(N),                        // the object is in the view
+    Missing { name: ObjectPath, reason: MissingReason }, // the name stays
+}
+pub enum MissingReason { Absent, NotRead(UnreadReason), OutsideView }
 ```
 
 - `Object::link("default-pool")` keeps its meaning. A dotted path or a `FieldPath` reaches a link in a record or map.
@@ -548,15 +563,17 @@ Several configuration files of one device make one view. Several devices make a 
 ### Coverage and facets
 
 ```rust
-pub struct Coverage {
-    pub read: BTreeMap<Kind, Scope>,        // what was read in full, for each kind
-    pub visible: Scope,                     // the partitions that the account can see
+pub struct ReadCoverage {
+    pub read: BTreeMap<Kind, PartitionScope>, // what was read in full, for each kind
+    pub visible: PartitionScope,          // the partitions that the account can see
     pub facets: BTreeSet<Facet>,
 }
-pub enum Scope { All, Partitions(BTreeSet<Box<str>>), None }
-pub enum Facet { Running, Persisted, State, Statistics }
+pub enum PartitionScope { All, Partitions(BTreeSet<Box<str>>), None }
+pub enum Facet { Running, Active, Persisted, State, Statistics }
 ```
 
+- `ReadCoverage` and `PartitionScope` are the part of the public [`Coverage` and `Scope`](api/README.md#common-records) that one read of one device proves. The public records add the authority, the times and the consistency.
+- `Active` is the version in effect of an owner with an [apply cycle](#apply-cycles). For other kinds it is equal to `Running`.
 - *Not found* needs `read` and `visible` to cover the scope of the name.
 - The adaptor finds `visible` from the role of the account, or from the source. A UCS archive is `All`. The caller can no longer say `whole` without evidence.
 - State and statistics are facets of the same object, such as `member.facet(Facet::State)`. They use the same values as configuration. Each facet has its own revision.
@@ -596,7 +613,7 @@ pub trait Source: Send + Sync {
 }
 
 pub struct ReadPlan { pub kinds: BTreeSet<Kind>, pub names: Vec<ObjectRef>, pub facets: BTreeSet<Facet> }
-pub struct Batch { pub inputs: Vec<Input>, pub coverage: Coverage, pub provenance: Provenance }
+pub struct Batch { pub inputs: Vec<Input>, pub coverage: ReadCoverage, pub provenance: Provenance }
 ```
 
 | Source | Uses | How it reads a kind |
@@ -610,6 +627,18 @@ pub struct Batch { pub inputs: Vec<Input>, pub coverage: Coverage, pub provenanc
 | tmstat | `bigip-driver-tmstat` over a file, SFTP or an archive | Statistics only, from segment files, with the merge rule of each column |
 | A user driver | The driver layer of a binding | It gives `Input` records |
 
+**Two entries for a provider of the customer.** Both end in the same observations, so a view does not know its source.
+
+| Entry | Gives | For |
+|---|---|---|
+| A user driver, through `Source` | Native `Input` records, which its codec reads | A native protocol or format that the program reads itself |
+| An [`ObservationSource`](api/README.md#signature-conventions) | Canonical `Observation` records, in the form of the catalogue | Data that is already canonical, such as a cache, a collector or an inventory |
+
+- The adaptor changes each `Batch` of a `Source` into observations through the codec. An `ObservationSource` enters after the codec, at the same point.
+- The adaptor checks each observation against the catalogue: the kind, the key, each field and its value type, the coverage and the provenance. A view from either entry is equal to a view from a built-in source for the same data, and the [equivalence cases](api/adapter.md#equivalence-cases) test this.
+- An `ObservationSource` only reads. A write needs a driver.
+- **Registration.** `adaptor.add_source(source, place)` registers either entry for an authority, with the place where the core can call it, as [async calls](async-calls.md#rules-for-every-language) say. Its results are typed. An `Observation` is present, absent, or unread with a reason. A failure is a `Problem` with its class. A class that the adaptor does not know is `Unknown`, and it is never retryable.
+
 The [equivalence cases](api/adapter.md#equivalence-cases) are one test suite. Each source must pass it for each fixture.
 
 ### Load
@@ -618,7 +647,7 @@ The [equivalence cases](api/adapter.md#equivalence-cases) are one test suite. Ea
 - It reads two times and compares revisions, as now, for every source that has revisions.
 - `observe` is a `load` of one key with a projection. It gives the `Observation` that the planner uses, so the planner keeps its interface.
 - `extend` reads only the kinds that are missing.
-- `preview` calls the planner, and does no I/O. `qualify` calls the driver, and can read, but gives no authority to write. Admission in the durable journal comes before the first effect, and a `prepare` that stages or locks is an effect.
+- `preview` calls the planner and the codecs, and does no I/O. It uses the baseline that the view or the transaction already holds, and gives each input that it does not have as a requirement. `load` reads. `qualify` reads again and checks, but gives no authority to write. Admission in the durable journal comes before the first effect, and a `prepare` that stages or locks is an effect.
 
 ### Writes
 
@@ -647,9 +676,9 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 - Apply, save and activate are three separate operations. `save sys config` and policy apply are never a side effect of another operation. The [apply cycle](#apply-cycles) of a kind is a step of the plan.
 - The device saves its configuration by itself shortly after a WAF change, with the unsaved changes of all sessions. The adaptor cannot prevent this, so `qualify` treats each WAF change as a save.
 - A write that was possibly delivered is never sent again on a different transport.
-- A secret field accepts only a secret reference. The worker resolves it and the driver writes it. No other layer holds the value.
-- **Secrets from a host.** A host can give a secret value in memory, such as a Terraform ephemeral value or an Ansible Vault value. A resolver for supplied values holds it for one call and gives a reference to the draft. The value never goes into a preview, a view, a journal or a stored preview. The device does not return a secret, so the planner cannot compare it. Each secret field has a version that the host sets, or the digest of the encrypted value where the device gives one. The planner writes the secret again only when that changes.
-- **Stored previews.** A preview has a stored form and a digest. It records the baseline revision of each object in its footprint, and it holds no secret. Another process, such as `terraform apply` after `terraform plan`, loads it and qualifies it again against a fresh read. If a baseline changed, `qualify` refuses with `PlanChanged` and gives the new preview.
+- A secret field accepts only a secret reference. The resolver of the driver, in the worker, resolves it just before the write, and the driver writes it. No other layer holds the value.
+- **Secrets from a host.** A host can give a secret value in memory, such as a Terraform ephemeral value or an Ansible Vault value. A resolver for supplied values holds it for one call and gives a reference to the draft. The value never goes into a preview, a view, a journal or a stored preview. The device does not return a secret, so the planner cannot compare it. Each secret field has a version that the host sets. The planner writes the secret again when that version changes, or when the evidence is `unknown`, as [which version is on the device](secrets.md#adaptor) says. The `$M$` text is different after each write, so its digest is never a version.
+- **Stored previews.** A preview has a stored form and a digest. It records the baseline revision of each object in its footprint, and it holds no secret. Another process, such as `terraform apply` after `terraform plan`, loads it and qualifies it again against a fresh read. If a baseline changed, `qualify` refuses with `StaleError`, code `bigip.preview.changed`, and gives the new preview.
 - **Writes in parallel.** One process can write from more than one thread, such as Terraform, which applies up to ten resources at a time. The threads share the sessions of the appliance. Execution admits one write at a time for each object, and writes to different objects in parallel, up to a limit for each appliance. The order of the links still applies: a write waits for the writes to the objects that it links to.
 - **The journal is an interface.** Execution writes to a store that the host gives, such as a file, a database or the private state of a Terraform resource. Every live write has a durable journal, also a write to one object: the convenient one-device API uses a local journal. Thus a run can always [resume](api/adapter.md#a-checked-change-without-an-estate) after a timeout or a stop of the process.
 - The typed writes now in the code stay as they are during the move. These are `ensure_rule_source`, `ensure_attachments`, `edit_attachments`, `Writer::run`, `merge`, `edit` and `apply_declared`. Then each one becomes a driver operation or a step of this path.
@@ -741,7 +770,7 @@ The cycle part of a pack describes each cycle as data. A new module needs a new 
 The adaptor runs each cycle without a request from the program.
 
 1. **Load.** `load` gives the activation of each owner with the object. A pending change that no plan of this session made is a foreign change.
-2. **Observe.** `observe` compares the desired value with the stored value, and reports pending and foreign changes separately. A stored value that is not in effect is not the desired state.
+2. **Observe.** `observe` reads the stored and the active facets. `compare` compares the desired value with the stored value, and reports pending and foreign changes separately. A stored value that is not in effect is not the desired state.
 3. **Plan.** The planner finds the owner of each changed field from the catalogue. It groups all stores for one owner, and adds one apply after them. The apply comes before any exposure, such as a link from a virtual server to the profile or the policy. A change of a field outside the cycle has no apply.
 4. **Qualify.** `qualify` refuses an owner with foreign pending changes, because the apply would put them into effect too. With an explicit approval, the preview lists them as changes of the apply. It refuses a WAF plan with more than one bulk task for one policy when the device can apply by itself. The preview tells that an access apply acts only on new sessions.
 5. **Execute.** With the activation `copy`, the adaptor stages and applies a copy, and the [switch](#the-commit-point-is-a-switch) attaches it. With `in-place`, the executor stores the change as one unit, reads it back, reads the stored revision again, starts the apply and follows it. The receipt of an apply holds the active revision from before it.
@@ -782,7 +811,7 @@ Tests on 21.1.0.4 gave these facts. The evidence is private.
 | REST | A commit completes when the client goes away | A lost reply means "possibly committed" |
 | REST | No ETag, and `If-Match` has no effect | There is no conditional write. The fence is the protection. |
 | REST | `generation` is one counter for the device. Each object has the value of its last change. | The revision of an object is its generation |
-| REST | A validation, and then a commit of the same transaction, works | The preview and the commit use one transaction |
+| REST | A validation, and then a commit of the same transaction, works | The switch validates its transaction just before it commits it. A preview and a prepare open no REST transaction. |
 | tmsh | A `cli transaction` through input has no ID and always exits 0. A failure is in the error output. | The driver reads the error output. The fence identifies the result. |
 | tmsh | Before the `submit` line reaches tmsh, a lost connection removes the transaction. After that, tmsh commits, also when the client is stopped or gone. | After a lost connection, the result is in doubt until the fence is read |
 | tmsh | `load sys config merge` is atomic, but it modifies an object that exists, a fence too | A merge cannot be a fence |
@@ -817,17 +846,20 @@ pub enum Receipt {
     Declaration { task: String },
     WafBulk { task: String, sent: bool },
     Apply { owner: ObjectRef, task: Option<String>, active_before: Option<Revision>, sent: bool },
+    Merge { objects: Vec<ObjectRef>, sent: bool },
+    Single { step: usize, sent: bool },
 }
 
 pub enum Outcome {
-    Committed { attempt: AttemptId, readback: Evidence },
-    NotCommitted { proof: Proof },          // the commit never left, or the device refused it
-    Refused { step: Option<usize>, problem: Problem },
-    LostRace { winner: AttemptId },          // the fence has a different attempt
-    InDoubt { receipt: Receipt, next_check: Instant },
+    Committed { attempt: AttemptId, readback: Evidence }, // by this run, maybe by an earlier attempt
+    Satisfied { readback: Evidence },       // the desired state is there, but this run did not make it
+    NotCommitted { proof: Proof, cause: Problem }, // nothing took effect: not sent, revoked or stale
+    Refused { step: Option<usize>, problem: Problem }, // the device examined the change and refused it
+    LostRace { winner: AttemptId },          // the fence has an attempt of a different run
+    InDoubt { receipt: Receipt, next_check: SystemTime }, // a wall clock, so the journal keeps it
 }
 
-pub trait Transactions {
+pub trait Transactions {                  // in the adaptor; execution calls it for each attempt
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem>; // pure
     fn stage(&self, unit: &Unit) -> Result<(), Problem>;              // idempotent
     fn validate(&self, unit: &Unit) -> Result<Evidence, Problem>;     // no effect
@@ -840,7 +872,8 @@ pub trait Transactions {
 - **A unit** is the atomic group of one device, one path and one principal. The planner makes a change set. `units` divides it into units in the order of the links, as [one object across drivers](#one-object-across-drivers) says, and gives each unit its guarantee. The preview shows each unit, its guarantee and its fence.
 - **An attempt** is one try to commit one unit. The [execution journal](execution-contracts.md#delivery-and-recovery) records the attempt before the driver sends anything, and records each receipt immediately.
 - **A receipt** is what the driver knows. For REST, it is the transaction ID and the receipt of each queued step. For tmsh, it is only if the `submit` line was sent.
-- **An outcome** is the result of a submission or of a resolution. `InDoubt` is a normal outcome, not an error.
+- **An outcome** is the result of a submission or of a resolution. `InDoubt` is a normal outcome, not an error. This is the one outcome model: each result of a worker and each wire form maps to it, as the [execution contract](execution-contracts.md#one-outcome) says.
+- **The winner of the same run.** Two attempts of one run with the same fence can both be in the store, as the [execution contract](execution-contracts.md#delivery-and-recovery) permits. When the fence names an earlier attempt of the same run, the outcome is `Committed` with that attempt, and the later attempt is revoked. `LostRace` is only for a winner of a different run.
 
 #### Fences
 
@@ -849,8 +882,11 @@ A fence is a data group in the partition of the unit. It has one record: the att
 - **The name comes from the physical scope.** The conflict key of a write is the canonical object that the device stores, not the edit. A write of one pool member and a write of the whole pool have the same key: the pool. A rule of a firewall policy has the key of the policy. The fence name comes from the key and the digest of the baseline of the whole scope, with each subcollection. Thus two writers whose operations overlap make the same fence, also when one edits a part and the other the whole object. Before the keys are made, the footprint includes each alias, each object that a codec writes whole, each field that changes with another, the owner of each apply cycle, and each side effect. Where a path cannot protect a narrower footprint, the key is the whole authority. An object that does not exist yet has a key too, with its own epoch of absence.
 - **At most one attempt commits.** Each attempt with the same key and baseline uses the same fence name. The device refuses each attempt after the first that commits, and changes nothing. This is true across drivers, agents and connections.
 - **A new attempt is safe without proof.** The [execution contract](execution-contracts.md#leases-claims-and-fences) permits a new attempt only when a late commit of the old one is excluded. The fence gives this for the same baseline: if the old attempt commits late, the new one fails, or the opposite. The record then tells which attempt won.
-- **A new baseline is a new attempt, never a rebase.** When the baseline changed after admission, for example because an operator disabled a member, the name of the fence changes too. Thus the fence no longer stops the old attempt. Before the new attempt, the worker revokes the old one: it deletes the REST transaction of the old attempt, or confirms that its tmsh session closed before `submit`, and records the revocation in the store. Only then does a new qualification start. It reads the whole physical projection again, keeps the fields that the program does not manage, and checks the native route and the effect bounds again. A material change of the preview needs a new approval.
-- **The driver compares the whole projection that the codec writes.** A generation that moved is not a conflict alone: a change of an [operational field](application-schema.md#field-classes) also raises it. The driver refuses when a field that the codec writes changed, not only a managed field. A field that the codec does not write stays as the device has it.
+- **A new baseline is a new attempt, never a rebase.** When the baseline changed after admission, for example because an operator disabled a member, the name of the fence changes too. Thus the fence no longer stops the old attempt. Before the new attempt, the worker revokes the old one: it deletes the REST transaction of the old attempt, or confirms that its tmsh session closed before `submit`, and records the revocation in the store. Only then does a new qualification start. It reads the whole physical projection again, keeps the fields that the program does not manage, and checks the native route and the effect bounds again.
+  - A change is material when the managed fields, the footprint, the guarantee or the inverse of the preview change. A field that the program does not manage, such as the state of a member that an operator disabled, is not material: the new attempt keeps it.
+  - A material change needs a new approval. The run ends with `NotCommitted` and the cause `StaleError`, with the new preview. Nothing of the unit took effect. The program submits the new preview.
+  - A change that is not material continues the run with the new attempt. The journal records the revocation and the new baseline, and no new approval is necessary.
+- **The driver compares the whole projection that the codec writes.** A generation that moved is not a conflict alone: a change of an [operational field](application-schema.md#field-classes) also raises it. The driver refuses when a field that the codec writes changed, not only a managed field. Such a refusal sends nothing, and the run continues as for a new baseline. A field that the codec does not write stays as the device has it.
 - **Reads that qualification needs.** A child, such as a profile, follows a change of a field that it does not set in its parent, and its own generation does not change. A destination depends on its route domain and the default of its partition. The baseline holds the generations of these dependencies. They are not in the footprint, so no fence protects them. The driver reads them again immediately before the commit, and the preview shows the remaining interval as the weaker guarantee.
 - **A writer that does not use fences** is not stopped, because the device has no conditional write. The driver reads the baseline immediately before the commit. The preview shows the remaining interval, as the exclusive footprint policy says.
 - **A token** is a fence that a step deletes. A stage that must follow another stage deletes the token of that stage in its transaction. Thus a stage cannot run two times, and cannot run before the stage it needs.
@@ -921,8 +957,9 @@ A commit that was verified can drift later. A state that converged can have an a
 | Committed by this attempt | Some fields changed later, at a higher generation | `Committed`, audited, with the later changes reported as drift |
 | Committed by this attempt | A field of the unit is not the after-image at the generation of the fence | `IntegrityError`, with the audit. The run stops. |
 | Not committed, with proof | The baseline | `NotCommitted`, audited. A new attempt is safe. |
-| Not committed, with proof | The after-image | `NotCommitted`, and the desired state is already there. The plan has nothing more to do. |
-| A different attempt | Any | `LostRace`, with an audit of the winner |
+| Not committed, with proof | The after-image | `Satisfied`: the desired state is there, but this run did not make it. It is not an error. The run owns nothing, so an inverse does not delete it. |
+| An earlier attempt of the same run | Any | `Committed` with that attempt, audited as above |
+| An attempt of a different run | Any | `LostRace`, with an audit of the winner |
 | No fence on this path | The after-image | `Committed` by readback only. The audit records the weaker evidence. |
 | No fence on this path | Any other value | `InDoubtError`, with the audit |
 
@@ -955,9 +992,9 @@ The adaptor shows one transaction for one device, across all its drivers and all
 
 ```rust
 let mut tx = adaptor.transaction(&device)?;          // one device, all drivers
-tx.edit(&waf_policy, |p| p.urls.push(url))?;           // WAF service
-tx.edit(&access_profile, |a| a.timeout = 600)?;        // access cycle
-tx.edit(&virtual_server, |v| v.pool = green)?;         // configuration database
+tx.edit(&waf_policy, |p| p.urls().push(url))?;         // WAF service
+tx.edit(&access_profile, |a| a.set_timeout(600))?;     // access cycle
+tx.edit(&virtual_server, |v| v.set_pool(green))?;      // configuration database
 let prepared = tx.prepare()?;     // stage, apply the staged copies, lock; no effect on traffic
 prepared.preview();               // the switch, the staged objects, the guarantee
 let outcome = prepared.commit();  // one native transaction: the commit point
@@ -981,13 +1018,14 @@ async with adaptor.transaction(device) as tx:    # an exception discards the dra
                                      folder=adaptor.partitions["/Common"])
     for edit in tx:              # the edits, with the value before each; no I/O
         print(edit)
-    preview = await tx.preview() # reads and plans; writes nothing
+    await tx.load()              # reads the baseline of the footprint
+    preview = tx.preview()       # pure: plans and encodes; no I/O
     for step in preview:
         print(step.phase, step.driver, step.native)
     outcome = await tx.commit()  # submits this preview, then waits for the run
 ```
 
-- **The handle comes from the transaction.** `tx.edit(object)` gives a handle with a setter for each field and link. `tx.edit` also accepts a typed key, such as `ltm.Virtual.key("/Common/dns")`, without a loaded view. Then `preview` reads the baseline of each field that the edits name, and a read of a value before that needs `load`. The object in the view does not change. `update(**fields)` sets more than one field, and the catalogue checks them together. Each binding gives the setters in its own style, as the [object model](object-model.md#in-each-language) says. In Rust, `edit` takes a closure, as in the example above.
+- **The handle comes from the transaction.** `tx.edit(object)` gives a handle with a setter for each field and link. `tx.edit` also accepts a typed key, such as `ltm.Virtual.key("/Common/dns")`, without a loaded view. Then `tx.load()` reads the baseline of each object that the edits name, and `preview` gives a requirement for each one that is not read yet. The object in the view does not change. `update(**fields)` sets more than one field, and the catalogue checks them together. Each binding gives the setters in its own style, as the [object model](object-model.md#in-each-language) says. In Rust, `edit` takes a closure that gets the typed handle, with a setter for each field, as in the example above. For a kind that was not known when the program was compiled, the generic form is the draft edit `set(object, path, value)`.
 - **No current transaction.** A setter on an object of the view does not find an open transaction by itself. With two transactions, such as one for each device, the object cannot know which one to use. Async tasks share threads, so a value for each thread is not correct. Go, Rust and C have no natural form for it. And a view that changes is not a snapshot.
 - **An edit does no I/O.** Thus a setter is synchronous also in an async API. An edit that the catalogue refuses fails on its line: a field that the kind does not have, a value of the wrong type, or an observe-only kind. `tx.check()` gives every reason why the end result is not valid.
 - **The block does not commit.** A commit is an operation that is never sent again, and it can end in doubt. Thus the program calls `commit` and handles its errors. A block that ends before a submit discards the draft. After a submit, the end of the block only stops the wait, and the run continues, as [sync and async calls](#sync-and-async-calls) say.
@@ -1006,7 +1044,8 @@ A destination has a folder because it is a link to a virtual address, with a por
 #### See the preview
 
 - `for edit in tx` gives the edits as the program made them: the object, the path, the value before and the value after. It does no I/O.
-- `tx.preview()` reads the baseline of the footprint, then calls the planner and the codec. It writes nothing. It is the [preview](#writes), with its stored form and its digest. `preview` is the one name of this pure step in every layer and binding.
+- `tx.load()` reads the baseline of the footprint: each object that the edits name, and each object that a codec widens the write to. It is `load`, bound to the transaction.
+- `tx.preview()` calls the planner and the codecs, and does no I/O. It is the [preview](#writes), with its stored form and its digest. An input that is not read yet is a requirement in the preview, and `tx.load()` reads it. `preview` is the one name of this pure step in every layer and binding.
 - Each step of the preview gives:
   - its phase: prepare, switch or finish
   - the semantic operation of the planner
@@ -1015,7 +1054,11 @@ A destination has a folder because it is a link to a virtual address, with a por
   - its purpose: read evidence, validate, stage, submit, poll or verify. An effect of the device without a command of its own, such as an automatic AFM deploy, is a step too.
   - the steps that it depends on. Steps without a dependency between them can run at the same time.
 - Before the route is selected, a step shows the routes that are possible, or the capability or evidence that is missing. Qualification selects the route and fixes the native forms.
-- `tx.submit()` qualifies the preview, admits it, and returns the handle of the run without a wait. If a baseline changed, it gives `StaleError` and sends nothing. Without a `preview`, `submit` makes one first.
+- `tx.qualify()` reads the footprint again, and checks the capability, the baseline, the route and the expiry. If a baseline changed, it gives `StaleError` with the new preview, and nothing is sent.
+- `tx.submit(approval)` qualifies the preview, admits it with the request ID of the transaction, and returns the handle of the run without a wait. Without a preview, `submit` first loads and previews.
+- **The request ID.** `adaptor.transaction(device, request_id=…)` takes the request ID, or makes one. `tx.request_id` gives it before the submit, so the program can store it first. A second submit with the same ID and the same preview gives the same run and sends nothing again. With a different preview, it gives `ConflictError`.
+- **The approval.** `submit` takes an approval when the policy of the executor needs one. The local executor of the convenient API needs none: the call to `submit` approves the preview. A host can bind an executor whose policy needs an approval, and a `submit` without it gives `DeniedError`.
+- **One surface.** The transaction is the surface for a program. The [`ChangeExecutor`](api/adapter.md#a-checked-change-without-an-estate) is the port of execution behind it, and the form that a host uses across processes. The convenient API binds a local executor with the local journal.
 - `tx.commit()` is `submit`, then `run.wait()`.
 - `tx.prepare()` is a submit that stops before the switch, for a program that holds the switch, as in the first example. It stages and locks, so it needs admission as a submit does.
 - `run.history()` gives each step that the driver sent, with the same step IDs as the preview: its delivery, its receipt, its readback and its state now. A run that continues after a restart shows which steps it did and which it holds.
@@ -1025,8 +1068,10 @@ A destination has a folder because it is a link to a virtual address, with a por
 | When | Error | State of the device |
 |---|---|---|
 | `check` or `qualify` refuses | `InvalidError`, `UnsupportedError`, `DeniedError` | Nothing sent |
-| The baseline changed after the preview | `StaleError` | Nothing sent |
-| The program cancels the wait | The cancellation of the language, with the handle of the run | The run continues. `run.status()` gives its outcome. |
+| The baseline changed after the preview, before admission | `StaleError`, with the new preview | Nothing sent |
+| The baseline changed after admission, with a [material change](#fences) | `StaleError`, with the new preview. The outcome is `NotCommitted`. | Nothing of the unit took effect. The run ended. |
+| The baseline changed after admission, without a material change | None | The run continues with a new attempt |
+| The program cancels the wait, or the wait times out | The cancellation or timeout of the language, or `CancelledError` with the field `run` where the language has none. `tx.run` has the handle. | The run continues. `run.status()` gives its outcome. Before admission, nothing was sent. |
 | A stage, an apply or a validation fails | The error of the step | The adaptor removed what it staged |
 | The device refuses the switch | `RefusedError`, with the step | Not applied. The adaptor removed what it staged. |
 | The switch was possibly applied | `InDoubtError`, with the receipt | Unknown. The journal holds the receipt, and `resolve` reads the fence. |
@@ -1039,14 +1084,16 @@ A device has one atomic operation: a native transaction in its configuration dat
 
 ```text
 prepare ──────────────────────────────► switch ─────────► finish
-stage new objects by digest             one native        release locks
-apply the staged copies                 transaction:      remove old copies
-take locks, validate the switch         consume locks,    after the window
-                                        fence, references save, sync
+take locks                              one native        release locks
+stage new objects by digest             transaction:      remove old copies
+apply the staged copies                 validate, consume after the window
+                                        locks, fence,     save, sync
+                                        references
 no effect on traffic                    commit point      no effect on traffic
 ```
 
-- **Before the switch**, the transaction has no effect on traffic. An abort removes the staged objects. A failure of a stage, an apply or a validation is an abort, not a partial change.
+- **Before the switch**, the transaction has no effect on traffic, except an `in-place` cycle, which has its own phase. Execution takes the locks first. An abort removes the staged objects. A failure of a stage or an apply is an abort, not a partial change.
+- **The validation** is in the switch transaction, just before its commit, because a REST transaction has an idle limit. A validation that fails is a refusal of the switch, with no effect.
 - **The switch** holds the lock checks, the fence and every change of a reference or a field that traffic uses. Each step of the switch is in the codec of one driver. The adaptor uses REST when it can carry every step, and tmsh when a step exists only in tmsh. A step that neither driver can carry in a transaction is staged as a new object.
 - **After the switch**, the old objects stay until the release window closes. A revert switches back to them.
 
@@ -1067,6 +1114,8 @@ The catalogue gives, for each kind, how the adaptor changes it. A kind is in the
 
 - `copy`: the default when the owner is attached to traffic. The change is atomic at the switch, and a revert is a switch back.
 - `in-place`: the store and the apply are outside the switch, in an [exclusive footprint](execution-contracts.md#leases-claims-and-fences). The preview shows the weaker guarantee and the step where the change goes into effect. A revert restores the stored values and applies again.
+  - The store and the apply run after admission, in the phase `in place` before the switch, and they have an effect on traffic.
+  - An abort or a `stop` after the store started cannot remove the change. The run records what took effect. Only the inverse, a new store and apply of the old values, undoes it, and that inverse is a candidate until the lab proves it.
 
 Neither is always right, so the choice is a qualified strategy, with its costs in the preview. A copy changes the native name that the users see. Thus a copy needs:
 
@@ -1102,7 +1151,7 @@ The receipt of an attempt, the fence of a conflict key and the token of an acqui
 | Abort | Delete both, only with the token of this acquisition | An abort of an old acquisition fails, and nothing changes |
 
 - The expiry gives liveness, not safety. A holder that is late never overwrites the stealer, because its switch needs its own `held` object.
-- **Renewal.** While a prepare runs, a task of the core renews each lock before its expiry, with a modify of `lock-<key>` that checks its own `held` object. The renewal stops when the prepare stops, so a holder that fails loses the lock at the expiry. Thus the expiry can be short, and a long prepare keeps its lock.
+- **Renewal.** From the first lock to the switch or the abort, execution renews each lock before its expiry, with a modify of `lock-<key>` that checks its own `held` object. This includes the time when a prepared transaction waits for the program, or for the decision of an estate. The renewal stops at the switch, at the abort, or at the hold limit of the prepared transaction, which the program sets, with the lease as the default. At the hold limit, execution aborts. A holder that fails loses the lock at the expiry. Thus the expiry can be short, and a long prepare keeps its lock.
 - The switch also creates the fence of the attempt, with the attempt ID. Thus `resolve` can tell "committed" from "stolen": after a commit the fence is there, and after a steal it is not.
 - A tmsh switch can also check a record with `records delete { <tx> }` on one data group. REST has no such operation, so the adaptor uses the pair in both drivers.
 - A role that cannot create data groups has no locks. Its transaction has the guarantee `PerStep`, and the preview shows this.
@@ -1111,9 +1160,9 @@ The receipt of an attempt, the fence of a conflict key and the token of an acqui
 
 #### Reconnection
 
-- Each prepare step is idempotent: a stage has a digest name, and an apply has a receipt with the active revision. After a lost connection, the adaptor reads the state and continues.
-- The switch follows the [resolution order](#commit-and-resolution-in-each-driver). The fence of the attempt shows a commit. A missing `held` object without the fence shows a steal.
-- When the lock expires during a lost connection, the adaptor takes it again, then validates the switch again.
+- Each prepare step is idempotent: a stage has a digest name, and an apply has a receipt with its task ID, or a mark that names the attempt. After a lost connection, the adaptor resolves each apply by that receipt, as the [resolution](#commit-and-resolution-in-each-driver) of an apply says, and then continues. A higher active revision alone shows only that some apply ran.
+- The switch follows the [resolution order](#commit-and-resolution-in-each-driver). The fence of the attempt shows a commit. A missing `held` object without the fence can show a steal, but it is not proof, as [a token that is missing](#locks) says.
+- When the lock expires during a lost connection, execution first resolves a switch that was possibly sent. Then it takes the lock again, with a new acquisition token, and validates the switch again.
 - After each recovery, the adaptor [audits](#audit-after-recovery) the prepare steps and the switch with a readback.
 
 #### Long waits, deadlines and cancellation
@@ -1139,7 +1188,7 @@ The core is asynchronous only where it does I/O. Each binding gives an async API
 
 | Asynchronous: does I/O | Synchronous: no I/O |
 |---|---|
-| `load`, `extend`, `follow` of a link that is not loaded, `preview`, `submit`, `prepare`, `commit`, `abort`, `resolve`, each wait and `stop` of a run, each driver operation, each provider of the [public API](api/README.md#signature-conventions) | Access to a loaded view, `tx.edit` and each setter, `check`, the planner, the codecs, the catalogue |
+| `load` and `tx.load`, `extend`, `follow` of a link that is not loaded, `qualify`, `submit`, `prepare`, `commit`, `abort`, `resolve`, each wait and `stop` of a run, each driver operation, each provider of the [public API](api/README.md#signature-conventions) | Access to a loaded view, `tx.edit` and each setter, `adaptor.transaction`, `check`, `preview`, `units`, the planner, the codecs, the catalogue |
 
 - **One meaning, from the core.** No binding makes its sync API from the async API of its language, such as an event loop in a thread. Thus there is one behaviour to test, and one meaning of a deadline and a cancellation.
 - **Where a sync call waits.** In Python, Go, Ruby, Tcl, C and C++, a sync call waits in the blocking facade of the core, with the lock of the language released. The facade drives a bounded executor outside an existing runtime. In Java and Kotlin, a sync call waits on the future in Java, because a virtual thread in a native call cannot park. The [async calls](async-calls.md#java) page gives the detail.
@@ -1196,7 +1245,7 @@ let outcome = prepared.commit();     // the decision, then every switch
 
 **What the run records.** The epoch of the decision, the phase of each participant, the first failure and the disposition that was qualified. A `revert` is a compensation, not an undo: it checks again the ownership, the effect that was verified, the graph that serves now and the security posture. It keeps each dependency that a path that is not resolved, or that stays, can still use.
 
-**A coordinator that restarts.** A new coordinator takes the run with a higher epoch, as the [execution contract](execution-contracts.md#leases-claims-and-fences) says. Without a decision record, it aborts the run. With one, it resolves and [audits](#audit-after-recovery) each switch, and continues. The policies `revert`, `hold` and `retry` act on the audits, not on the replies, and the estate outcome holds the audit of each participant. When the locks expired before the decision, a participant can lose its lock, and its switch then fails without an effect. The estate then aborts.
+**A coordinator that restarts.** A new coordinator takes the run with a higher epoch, as the [execution contract](execution-contracts.md#leases-claims-and-fences) says. Without a decision record, it aborts the run. With one, it resolves and [audits](#audit-after-recovery) each switch, and continues. The policies `revert`, `hold` and `retry` act on the audits, not on the replies, and the estate outcome holds the audit of each participant. Before a coordinator records the decision, it checks that each lock is still held, with its token. A lock that is lost after the decision is the case of a [participant that refuses after the decision](#estate-transactions): the release policy decides.
 
 #### The traffic commit point
 
@@ -1251,7 +1300,7 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 | UCS save, collection and download, backup, SCF fetch | Snapshot operations. Each returns a new archive source. See [artefacts](#artefacts). |
 | qkview and packet captures | [Artefacts](#artefacts), with their retrieval |
 | File upload and download | The `FileTransfer` operations of each driver. The adaptor uses them for file content, snapshots and policy documents. See [files and artefacts](#files-and-artefacts). |
-| REST tasks and transactions | Parts of the REST codec of the executor. A program can also use them through the driver. |
+| REST tasks and transactions | Native operations of the REST driver. The REST codec in the adaptor encodes the units with them, and execution runs the units. A program can also use them through the driver. |
 | WAF tasks: apply, import, export, difference, merge, bulk requests, signature and threat campaign updates, learning | Apply is the step of the [apply cycle](#apply-cycles). The bulk task is the commit path of a WAF unit. Import and export move [policy documents](#policy-documents). The difference task gives evidence for the preview. Updates and learning are device operations, outside releases. |
 | The generation action of an access profile, and its apply marker | The apply step and the pending marker of the [access cycle](#apply-cycles) |
 | tmsh `asm policy`: create, activate, delete, save and load a whole policy | The lifecycle of a policy and its documents, when the session has no WAF carrier |
@@ -1394,10 +1443,10 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 - The driver adds the native class, such as `NotFound` or `Denied`, the HTTP status and the message ID of the device, and tries an exchange again by its retry class.
 - The adaptor adds the key, the field path and the operation.
 - No layer reads the text of an error to make a decision. The driver uses the message ID.
-- A `Call` goes down through every layer with its deadline, its cancellation and its limits. A transport applies the remaining budget to each exchange.
+- A `Call` goes down through every layer with its deadline, its cancellation and its limits. A transport applies the remaining budget to each exchange. The `Call` of a wait ends at the wait. A run has its own `Call`, with the deadlines of its phases, so a cancelled wait never reaches the drivers of the run.
 - A transport owns its connections and their pool. The REST driver owns the login, the refresh and the revocation. The shell over REST transport and the Declarative API driver use that REST session, so an appliance has one login for each account.
 - An `Appliance` closes the sessions that it opened. A session from the caller stays open.
-- **Shared sessions.** A caller can export a session of the REST driver as a handle: the account, the token and its expiry, never the password. Another process imports the handle and uses the same login. Only the process that opened the session revokes it. BIG-IP limits the number of tokens for each user, so a host that starts a process for each task, such as Ansible, must share one session.
+- **Shared sessions.** A caller can export a session of the REST driver as a handle: an opaque reference to a broker, with its expiry, its revocation and the scope of its principal, as [secrets](secrets.md#the-path-of-a-value) say. The token and the password stay in the broker. Another process imports the handle and uses the same login through the broker. Only the process that opened the session revokes it. BIG-IP limits the number of tokens for each user, so a host that starts a process for each task, such as Ansible, must share one session.
 
 ### Capabilities
 
@@ -1408,7 +1457,7 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 
 ### What goes away
 
-`lifecycle::Kind`, `ObjectKind`, `LtmReader` and its readback types, the archive projections, `object_to_scf_stanza` and the Python `Graph` all go away. Typed classes for each kind are generated from the catalogue, in Rust and in each binding, as the [shared catalogue](shared-catalogue.md#what-is-generated) specifies. `ObjectId` holds an `ObjectRef` and an authority.
+`lifecycle::Kind`, `ObjectKind`, `LtmReader` and its readback types, the archive projections, `object_to_scf_stanza` and the Python `Graph` all go away. Typed classes for each kind are generated from the catalogue, in Rust and in each binding, as the [shared catalogue](shared-catalogue.md#what-is-generated) specifies. `ObjectId` holds an `ObjectRef` and an authority. It is the [native key](naming.md#identity) in Rust, and the public record [`Key`](api/README.md#common-records) on the wire.
 
 ## Accounts, roles and partitions
 
@@ -1465,7 +1514,7 @@ pub struct Access {
 - The adaptor reads the partitions and roles of the account from the device when a session opens. Every role can read its own user.
 - A new **roles** part of the catalogue gives, for each built-in role and build, the kinds and operations, and where tested the fields, that the role can read and change. It also gives the facets, the utilities and the device operations. A lab run adds evidence, and a review accepts it, as for other capabilities.
 - `Grants` is the result for one session. `describe` gives the coverage of each kind for this session: observable, understood and manageable.
-- `Coverage.visible` is the partitions of the account and `/Common`. A read of a partition that the account cannot see never gives "absent".
+- `ReadCoverage.visible` is the partitions of the account and `/Common`. A read of a partition that the account cannot see never gives "absent".
 - `qualify` refuses an operation that the grants do not include. The reason names the role and the partition.
 - The capability of a driver depends on the account. For example, tmctl and the connection table are not available to a partition role. Statistics then come from REST or tmsh only.
 
@@ -1593,7 +1642,7 @@ A Terraform provider, an Ansible collection and other hosts are in their own rep
 | Layer | Terraform | Ansible |
 |---|---|---|
 | Driver | Data sources for a REST route and a tmsh read. A resource for a tmsh change, which a person must turn on. | Modules for a REST route and a tmsh command. `changed` comes from a read before and a read after. |
-| Adaptor and model | A generated resource and data source for each manageable kind. Read is `observe`. Plan is `converge` and the preview. Apply qualifies the [stored preview](#writes) again. Import is `adopt`. Offline operations, such as parse, render and compare, are provider functions. | A facts module from `load`. A generic object module, and a generated module for each kind. Check mode gives the preview, and diff mode gives the redacted difference. |
+| Adaptor and model | A generated resource and data source for each manageable kind. Read is `observe`. Plan is `converge` and the preview. Apply qualifies the [stored preview](#writes) again. Import is the [`adopt`](reconciliation.md) of an existing object: a name binding and an ownership claim, with no change to its fields. Offline operations, such as parse, render and compare, are provider functions. | A facts module from `load`. A generic object module, and a generated module for each kind. Check mode gives the preview, and diff mode gives the redacted difference. |
 | Planner and applications | A resource for an application document. Apply runs the whole plan as one bundle, with its order of steps and its inverse. | A module for an application document, with the same plan |
 | Estate | Data sources that read the estate definition | An inventory plugin that makes hosts and groups from the estate definition |
 | Orchestrator and execution | A rollout resource that keeps the run ID. After a timeout, it resumes the run. | A rollout module. With `async`, it gives the ID of the run that is not complete. |
@@ -1648,9 +1697,9 @@ The first complete path is a change of a pool member. It settles the packages, t
 
 - Load the same pool from an archive, REST and tmsh into canonical observations.
 - Carry a typed edit of the member ratio through the pure preview, a live qualification, durable admission, a protected submission and the verification.
-- Include a binding whose encoding widens the write to the whole pool. The preview shows that to the direct caller and to the estate planner, and the worker enforces the approved scope.
+- Include a codec whose encoding widens the write to the whole pool. The preview shows that to the direct caller and to the estate planner, and the worker enforces the approved scope.
 - Prove a safe refusal for an incomplete baseline and for an overlapping writer. Resume the first attempt after a lost reply.
-- Run it from Rust and from one installed binding, with an observation provider of the customer.
+- Run it from Rust and from one installed binding. In the binding, an [`ObservationSource`](#sources) of the customer gives the pool from a fixture, and its view and preview are equal to those of the built-in sources. The write goes through the REST driver.
 
 Fixes for exposure of credentials, an unsafe retry class and a changed error path do not wait for the new design. The installed APIs are verified before their code is replaced. A native path that is qualified now stays for its callers during the move. A new checked route for a family of resources opens when its operation and guarantees qualify. Compatibility entry points stay until the callers that this design covers pass on the new path.
 
@@ -1682,7 +1731,7 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 14. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
 | 15. Apply cycles | bigip-conf-tree-rs, bigip-control-rs | The cycle part of the catalogue, with records for the WAF policy, the access profile and LTM policy drafts. The drivers give the cycle operations of the table above. The planner adds the apply steps, and the executor resolves each apply by its revision. The access kinds load with their activation. The tests of apply cycles pass on a lab device. |
 
-The vertical slice comes before step 1, and step 1 then moves code to the boundaries that it proved. Steps 2, 3 and 4 can run in parallel. Transactions across drivers, in steps 12c, 12d and 12, need the contracts of the unit, recovery and lifecycle first, and the codecs of each policy before a plan can cross policies.
+The vertical slice comes before step 1, and step 1 then moves code to the boundaries that it proved. Steps 2, 3 and 4 can run in parallel. Transactions across drivers, in steps 12c, 12d and 12, need the contracts of the unit, recovery and lifecycle first, and the codecs of each policy before a plan can cross policies. Step 8 needs the fences of step 12c. Until then, a typed write keeps the refusal of an unprotected write, as `ensure` does now.
 
 ### The owner of each contract
 

@@ -84,7 +84,7 @@ A customer has four kinds of port, and each is separate:
 | Port | The customer gives | Boundary |
 |---|---|---|
 | Carrier or native driver | An HTTP sender, a shell carrier, a byte source or a protocol | A scoped exchange callback, or request and answer. It reports limits, delivery and the native problem. |
-| Observation source or resource binding | Typed observations from a tool, or a codec with a qualified write | Bounded projections and observations with coverage and provenance. A write registers apart from a read-only source. |
+| Observation source or resource route | Typed observations from a tool, or a codec with a qualified write | Bounded projections and observations with coverage and provenance. A write registers apart from a read-only source. |
 | Inventory, naming, placement, expansion, release policy | A typed function, a protocol, a trait or a command prefix | Rust calls a compiled trait, or yields typed questions that the binding or a process plugin answers. Validated answers and the revisions of their inputs are stored. |
 | Allocator, deployer, evidence, credentials, store | A durable worker or service port | It registers on a scoped worker, and submits and inspects against immutable work and attempt IDs. Its capabilities decide which guarantees the planner can offer. |
 

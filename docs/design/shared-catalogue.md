@@ -258,7 +258,7 @@ del pool.members["/Common/web2:8443"]          # remove one, leave the rest alon
 plan = estate.plan(draft)
 ```
 
-The same draft can also [rename, delete and add objects](object-model.md#changes-to-objects), so one plan covers all the changes. A draft covers one device. For more than one device, give `estate.plan` a list of drafts. A script that has no estate gives the draft to [`device.prepare`](api/adapter.md#one-pool-without-an-estate) instead.
+The same draft can also [rename, delete and add objects](object-model.md#changes-to-objects), so one plan covers all the changes. A draft covers one device. For more than one device, give `estate.plan` a list of drafts. A script that has no estate gives the draft to [`device.preview`](api/adapter.md#one-pool-without-an-estate) instead, and submits it through a [transaction](layers.md#see-the-preview).
 
 A spec or a draft never writes to a device. Both become an [application document](application-schema.md#application-document), so code and YAML share one validator and one planner. Each edit becomes a component that [covers only the fields that it lists](application-schema.md#fields-left-out). The same content gives the same digest. Nothing changes on a device until the plan is [approved and run](planning.md#how-the-planner-compiles-a-plan).
 
@@ -278,7 +278,7 @@ A spec or a draft never writes to a device. Both become an [application document
 | Tcl | `$edit configure -default_pool $green; $edit clear -description` |
 | Go | `vs.Edit(draft).SetDefaultPool(green).ClearDescription()` |
 | Java | `draft.edit(vs).defaultPool(green).clearDescription()` |
-| Rust | `draft.edit(vs)?.default_pool(green)?.clear_description()` |
+| Rust | `draft.edit(&vs, \|v\| { v.set_default_pool(green); v.clear_description(); })?` |
 | C++ | `draft.edit(vs).default_pool(green).clear_description()` |
 | C | `bigip_ltm_virtual_set_default_pool(draft, vs, green)`, then `bigip_ltm_virtual_clear_description(draft, vs)` |
 

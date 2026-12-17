@@ -87,6 +87,8 @@ A host can change one column at a time if the coordination guarantees of the sto
 
 ## Directories and dependency direction
 
+**This section gives the code now.** The [layers](layers.md#this-repository) page gives the target, and where the two differ about the target, the layers page is correct. In the target, `bigip-model` and `bigip-device` go away, `bigip-object` loads the compiled catalogue, `bigip-audit` depends on `bigip-object`, and the codecs are in `bigip-adaptor`.
+
 ```text
 crates/
   bigip-model/          field meanings and the safe order of steps
@@ -168,8 +170,8 @@ flowchart BT
 
 The dotted arrows are optional features.
 
-- The compiled output of the catalogue is in `bigip-packs`, and `describe` reads it there.
-- The orchestrator gets packs from a registry and does not depend on `bigip-packs`. Thus the supplied packs and the packs of a customer use one interface.
+- The compiled output of the catalogue is a file that `bigip-object` loads, and `describe` reads it there.
+- The orchestrator gets packs from a registry and does not depend on a pack. Thus the supplied packs and the packs of a customer use one interface.
 - A host that only plans can omit every transport, the Tcl compiler, the journal engine and the bindings.
 - A remote device worker depends on `bigip-execution`, `bigip-adaptor`, its drivers and its packs.
 - A build for one appliance omits `bigip-orchestrator`, `bigip-execution` and `bigip-journal`.
@@ -183,14 +185,14 @@ The dependency rules also apply to tests and features. A trait implementation is
 - The package graph has no cycles. A minimal build of the orchestrator has no network client, broker, Kubernetes SDK, Tcl compiler or database engine.
 - A program that uses only REST builds without SSH. Browser code uses only portable dependencies.
 - One application document can describe a service that uses LTM, GTM, APM, AFM and Advanced WAF. The document stays valid if you remove the components of one module.
-- A new module must have a pack. It does not change `bigip-model` or `bigip-orchestrator`.
+- A new module must have a pack. It does not change `bigip-object` or `bigip-orchestrator`.
 - A policy, an iRule and a data group keep all their content through a read, a conversion and a render. Unknown content is reported and kept.
 - A pack keeps the fields, profile types and policy actions that it does not know. It reports [observable, understood and manageable coverage](shared-catalogue.md#coverage-by-operation) separately.
 - You can adopt an estate and then change it, and no object gets a new name.
 - You can supply a naming rule, a composite kind, a process extension or a module pack from a different repository.
 - The REST and SSH carriers give the same projection for every tmsh component that a pack declares.
 - A live change that uses a disposable store fails before it is sent.
-- An auditor can compare records offline with only `bigip-model` and `bigip-audit`. An audit cannot send work, and a repair proposal must have a new validation.
+- An auditor can compare records offline with only `bigip-object` and `bigip-audit`. An audit cannot send work, and a repair proposal must have a new validation.
 - A store, dispatcher or worker in a different project uses only public interfaces. The result of a release is the same with direct delivery and with a queue.
 - Every binding gives the same objects, links and drafts. An object of the wrong kind or from a different view is rejected.
 - A new field in a pack changes the JSON Schema, the Rust types, the bindings and the manuals through the generators.
@@ -198,6 +200,8 @@ The dependency rules also apply to tests and features. A trait implementation is
 The wire version, the checkpoint schema, the binding protocol, the module packs and the Cargo packages each have their own version.
 
 ## Driver and transport contracts
+
+The names in this section are of the code now. The [layers](layers.md#transports-under-each-driver) page renames `TmshTransport` and `ChangeTransport` to `TmshCarrier` and `ShellCarrier`.
 
 The signatures below describe behaviour and the ownership of data. Each transport call has a deadline, byte limits and a context for cancellation.
 
@@ -221,7 +225,7 @@ The HTTPS implementation uses this interface with only the exchange feature. It 
 
 **tmsh over REST or SSH.** For a managed read, a list constructor accepts only canonical paths and the kinds for which a pack declares a tmsh component. A `Query` accepts any component, and gives text and entries, not a managed observation. The two adaptors use the same validated requests. A change goes through a different interface, `ChangeTransport`, which only a `Writer` uses.
 
-- SSH runs the request through an exec channel. If the login shell is tmsh, it sends the request as input. It examines the complete output, stderr and exit status.
+- SSH runs the request through an exec channel. If the login shell is tmsh, it sends the request as the exec command, not as input, as the [login shells](layers.md#login-shells) say. It examines the complete output, stderr and exit status.
 - REST uses the iControl REST driver, its authenticated HTTPS session, the typed utility POST and the trailer that gives the exit status.
 
 For one object, a present result must have exactly one stanza that matches and parses fully. For a collection, the tmsh driver examines every stanza, the scope and the proof of completion before it reports coverage. It uses the shared projection code, which includes pool membership and monitor rules. The host selects the transport explicitly. A policy can select a second transport only after a confirmed connection failure before the request was sent. A denied request and an uncertain delivery keep their first failure.
@@ -251,7 +255,7 @@ Duplicate registrations and unknown settings are errors. Resolve each profile to
 |---|---|
 | `TransportFactory` | Opens a bounded exchange for a named endpoint and trust profile. It declares the carrier interface, such as HTTP exchange or SSH session. |
 | `DriverFactory` | Accepts a compatible carrier or an offline source. It declares typed operations and device dialects. A tmsh carrier can use a registered REST session. Reject recursive provider references. |
-| `ResourceAdaptor` | Maps a versioned resource kind and its fields to driver operations. For planning, it supplies normalisation, identity rules, coverage rules, comparison and the list of prerequisites. At the worker, it supplies the actual readback and the qualification of the operation. |
+| Resource semantics and `ResourceRoute` | The [roles of the adaptor](api/adapter.md#one-meaning-for-each-field) map a versioned resource kind and its fields to semantic operations: normalisation, identity rules, coverage rules, comparison and the list of prerequisites. A [route](api/adapter.md#how-to-bind-a-driver) maps them to driver operations, and at the worker it supplies the actual readback and the qualification of the operation. |
 | `SessionFactory` | Resolves the approved binding to a scoped managed session. The binding includes the explicit policy for a second transport, the connection lifetime, cancellation and credential rotation. |
 
 For example, one device group can use three sources:
