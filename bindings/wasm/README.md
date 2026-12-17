@@ -21,7 +21,7 @@ with `npm install /path/to/wasm-package.tgz`. Initialise the generated module
 and pass its `invoke` export to the browser client. Use this module as the entry
 point of your browser bundler.
 
-<!-- example: source bindings/wasm/examples/endpoint.mjs -->
+<!-- example: source bindings/wasm/examples/model/endpoint.mjs -->
 
 The browser client parses endpoints and monitor policies, runs estate fixtures,
 plans rollouts and decodes profiling data. It uses only data in memory, so it
@@ -50,7 +50,7 @@ on fixtures that you supply.
 Use this module as the entry point of your browser bundler. It shows the driver
 availability on the page.
 
-<!-- example: source bindings/wasm/examples/drivers.mjs -->
+<!-- example: source bindings/wasm/examples/transport/drivers.mjs -->
 
 ## Preview a REST request target
 
@@ -61,7 +61,7 @@ templates.
 Use this module as the entry point of your browser bundler. It shows the encoded
 request target and does not open a connection.
 
-<!-- example: source bindings/wasm/examples/rest-target.mjs -->
+<!-- example: source bindings/wasm/examples/driver/rest-target.mjs -->
 
 ## Plan a declared application
 
@@ -75,7 +75,7 @@ the page.
 `client.compareDeclared` compares a declaration with a saved response. The `detail` of
 an error has the `reason`. This package cannot connect to a device or rehearse a plan.
 
-<!-- example: source bindings/wasm/examples/declared.mjs -->
+<!-- example: source bindings/wasm/examples/driver/declared.mjs -->
 
 [Rules and limits](../protocol/docs/declared.md)
 
@@ -89,7 +89,7 @@ safe place for one. Only the driver of a native language does that.
 Use this module as the entry point of your browser bundler. Call
 `explainSecrets` with a manifest and the TOML text of the map for each authority.
 
-<!-- example: source bindings/wasm/examples/secrets.mjs -->
+<!-- example: source bindings/wasm/examples/secret/secrets.mjs -->
 
 [Rules and limits](../protocol/docs/secrets.md)
 
@@ -103,7 +103,7 @@ saved stats body for the rule path in the script.
 large counters. Event counters are `bigint` values. A counter that is not in the
 response is `null`. The browser decodes the file locally.
 
-<!-- example: source bindings/wasm/examples/timing.mjs -->
+<!-- example: source bindings/wasm/examples/profile/timing.mjs -->
 
 ## Read a topology snapshot
 
@@ -145,12 +145,12 @@ timeout in seconds, and the snapshot revision. If a field is not available, or
 is larger than the exact integer range of JavaScript, the read throws a
 `ProjectionError`.
 
-<!-- example: source bindings/wasm/examples/archive.mjs -->
+<!-- example: source bindings/wasm/examples/adaptor/archive.mjs -->
 
 Save the module as `archive.mjs`. Use this page as the entry point of the
 bundler. The `archive-objects.scf` example has `/Tenant/App/checkout`.
 
-<!-- example: source bindings/wasm/examples/archive.html -->
+<!-- example: source bindings/wasm/examples/adaptor/archive.html -->
 
 ## Preview and rehearse an estate or plan a canary
 
@@ -172,9 +172,9 @@ east traffic to green. The next stage promotes the two sites.
 
 ![The browser plans an east canary followed by promotion at both sites.](examples/canary.svg)
 
-<!-- example: source bindings/wasm/examples/estate.mjs -->
+<!-- example: source bindings/wasm/examples/estate/estate.mjs -->
 
-<!-- example: source bindings/wasm/examples/estate.html -->
+<!-- example: source bindings/wasm/examples/estate/estate.html -->
 
 ## API reference
 
