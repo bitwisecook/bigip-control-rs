@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Reads REST replies into the records that make a view.
+//! Reads REST replies into native records, by the fields of the schema.
 
 use bigip_object::{Field, Form, Input, Kind, KindSchema, Schema, unescape};
 use serde_json::{Map, Value};

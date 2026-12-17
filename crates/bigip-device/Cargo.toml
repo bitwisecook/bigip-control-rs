@@ -17,6 +17,7 @@ ssh = ["dep:bigip-transport-ssh"]
 
 [dependencies]
 base64.workspace = true
+bigip-adaptor.workspace = true
 bigip-archive.workspace = true
 bigip-archive-input.workspace = true
 bigip-conf-tree.workspace = true

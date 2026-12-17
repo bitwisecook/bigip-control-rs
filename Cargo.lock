@@ -175,9 +175,11 @@ dependencies = [
  "bigip-object",
  "bigip-planner",
  "bigip-transport",
+ "bigip-transport-file",
  "hex",
  "serde_json",
  "sha2",
+ "thiserror",
 ]
 
 [[package]]
@@ -289,6 +291,7 @@ name = "bigip-device"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bigip-adaptor",
  "bigip-archive",
  "bigip-archive-input",
  "bigip-call",
@@ -390,6 +393,7 @@ name = "bigip-model"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bigip-conf-tree",
  "bigip-object",
  "serde",
  "serde_json",

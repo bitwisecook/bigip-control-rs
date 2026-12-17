@@ -7,33 +7,17 @@
 use bigip_call::{Call, Class, Problem};
 use bigip_conf_tree::objects::{quote, read_objects};
 use bigip_driver_tmsh::TmshDriver;
-use bigip_object::{Field, Form, Kind, KindSchema, Schema};
 use bigip_transport::TmshCarrier;
 
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
-/// The schema of the text reader for the kinds of this slice.
-#[must_use]
-pub fn schema() -> Schema {
-    let mut member = KindSchema::new("ltm pool members")
-        .field(Field::new("address", Form::Address))
-        .field(Field::new("ratio", Form::Integer))
-        .field(Field::new("session", Form::Text));
-    member.named_after = Some("node".into());
-    let pool = KindSchema::new("ltm pool").field(Field::new(
-        "members",
-        Form::Parts(Kind::new("ltm pool members")),
-    ));
-    Schema::new([pool, member])
-}
-
-/// Reads the pools in configuration text. A read of text has no revision.
+/// Reads the objects of the plan in configuration text. A read of text has no revision.
 ///
 /// `folder` is the folder of a short name: `/Common` for a saved
 /// configuration, and `/` for tmsh output after `cd /`.
 #[must_use]
 pub fn read_text(text: &str, folder: &str, plan: &ReadPlan, source: &str) -> Batch {
-    let read = read_objects(text, folder, &schema());
+    let read = read_objects(text, folder, &crate::schema());
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],
@@ -45,7 +29,7 @@ pub fn read_text(text: &str, folder: &str, plan: &ReadPlan, source: &str) -> Bat
         match read
             .inputs
             .iter()
-            .find(|i| i.kind == Kind::new("ltm pool") && i.name.as_deref() == name)
+            .find(|i| i.kind == key.kind && i.name.as_deref() == name)
         {
             Some(input) => batch.inputs.push(Native {
                 input: input.clone(),
@@ -91,7 +75,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         };
         for key in &plan.names {
             let name = key.name.as_deref().map(quote);
-            match self.driver.list(call, "ltm pool", name.as_deref()) {
+            match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
                 Ok(text) => {
                     // The driver runs `cd /` first, so a short name is relative
                     // to the root folder.

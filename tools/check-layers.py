@@ -73,6 +73,7 @@ LEGACY = {"bigip-device", "bigip-model"}
 LEGACY_EDGES = {
     ("bigip-control", "bigip-device"),
     ("bigip-control", "bigip-model"),
+    ("bigip-device", "bigip-adaptor"),
     ("bigip-device", "bigip-archive"),
     ("bigip-device", "bigip-archive-input"),
     ("bigip-device", "bigip-conf-tree"),
@@ -81,6 +82,7 @@ LEGACY_EDGES = {
     ("bigip-device", "bigip-secrets"),
     ("bigip-device", "bigip-transport-https"),
     ("bigip-device", "bigip-transport-ssh"),
+    ("bigip-model", "bigip-conf-tree"),
     ("bigip-model", "bigip-object"),
     ("bigip-orchestrator", "bigip-model"),
     ("bigip-profiler", "bigip-model"),

@@ -30,13 +30,14 @@ use serde_json::json;
 
 use super::{Code, Failure, refused_input};
 
-/// A value as JSON: text, a number, true or false, or an address.
+/// A value as JSON: text, a number, true or false, an address, or a list.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 enum Plain {
     Flag(bool),
     Integer(i64),
     Text(Box<str>),
+    List(Vec<Plain>),
     Address {
         ip: IpAddr,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -59,6 +60,7 @@ impl From<&Value> for Plain {
             Value::Flag(flag) => Self::Flag(*flag),
             Value::Address(a) => address(a, None),
             Value::Endpoint(end) => address(&end.address, Some(end.port)),
+            Value::List(items) => Self::List(items.iter().map(Into::into).collect()),
         }
     }
 }
@@ -69,6 +71,7 @@ impl From<Plain> for Value {
             Plain::Flag(flag) => Self::Flag(flag),
             Plain::Integer(number) => Self::Integer(number),
             Plain::Text(text) => Self::Text(text),
+            Plain::List(items) => Self::List(items.into_iter().map(Into::into).collect()),
             Plain::Address {
                 ip,
                 route_domain,

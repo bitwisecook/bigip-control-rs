@@ -160,6 +160,10 @@ fn py_value<'py>(py: Python<'py>, value: &Value) -> PyResult<Bound<'py, PyAny>> 
     Ok(match value {
         Value::Integer(n) => n.into_pyobject(py)?.into_any(),
         Value::Flag(f) => pyo3::types::PyBool::new(py, *f).to_owned().into_any(),
+        Value::List(items) => {
+            let items = items.iter().map(|item| py_value(py, item));
+            pyo3::types::PyList::new(py, items.collect::<PyResult<Vec<_>>>()?)?.into_any()
+        }
         other => other.to_string().into_pyobject(py)?.into_any(),
     })
 }

@@ -5,11 +5,11 @@
 
 use std::{collections::BTreeSet, fmt::Display};
 
+use bigip_adaptor::rest::read_object;
 use bigip_conf_tree::objects::read_objects;
 use bigip_model::{
     ltm,
     object::{Coverage, Form, Input, Kind, Schema, View},
-    rest::read_object,
 };
 use serde_json::Value;
 

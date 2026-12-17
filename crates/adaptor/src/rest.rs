@@ -12,10 +12,14 @@ use std::sync::Arc;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
-use bigip_object::{Input, ObjectRef, Value};
+use bigip_object::{ObjectRef, Value};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 use sha2::{Digest, Sha256};
+
+mod reply;
+
+pub use reply::{ReplyError, read_object};
 
 use crate::port::{
     ChangeSet, Evidence, Guarantee, MemberImage, Outcome, Receipt, Recorder, Transactions, Unit,
@@ -57,7 +61,13 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 
     fn pool_path(name: &str) -> String {
-        format!("/mgmt/tm/ltm/pool/{}", rest_name(name))
+        Self::object_path(&pool(name))
+    }
+
+    /// The path of an object, with its subcollections.
+    fn object_path(key: &ObjectRef) -> String {
+        let name = key.name.as_deref().unwrap_or_default();
+        format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
     }
 
     fn fence_path(unit: &Unit) -> String {
@@ -108,7 +118,15 @@ impl<E: HttpExchange> RestCodec<E> {
                 };
             }
         };
-        let native = pool_input(&reply);
+        let native = match native(&key_kind(unit), &reply) {
+            Ok(native) => native,
+            Err(cause) => {
+                return Outcome::InDoubt {
+                    receipt: None,
+                    cause,
+                };
+            }
+        };
         let mut drift = Vec::new();
         for (member, field, value) in &unit.managed {
             let now = native
@@ -154,26 +172,25 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 }
 
-/// The record of a pool reply, with model field names.
-fn pool_input(reply: &Json) -> Native {
-    let mut input = Input::new(POOL, reply["fullPath"].as_str().unwrap_or_default());
-    let mut revision = reply["generation"].as_u64();
-    for item in reply["membersReference"]["items"]
-        .as_array()
-        .into_iter()
-        .flatten()
-    {
-        let mut part = Input::new(crate::MEMBER, item["fullPath"].as_str().unwrap_or_default());
-        if let Some(ratio) = item["ratio"].as_i64() {
-            part = part.word("ratio", &ratio.to_string());
-        }
-        if let Some(session) = item["session"].as_str() {
-            part = part.word("session", session);
-        }
-        revision = revision.max(item["generation"].as_u64());
-        input = input.part(part);
-    }
-    Native { input, revision }
+fn key_kind(unit: &Unit) -> bigip_object::Kind {
+    unit.key.kind.clone()
+}
+
+/// The record of a reply, with model field names. The revision is the
+/// highest generation of the object and of its parts.
+fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem> {
+    let input = read_object(kind, reply, &crate::schema())
+        .map_err(|error| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string()))?;
+    let parts = reply.as_object().into_iter().flatten();
+    let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
+    let parts = parts
+        .filter_map(|(_, value)| value["items"].as_array())
+        .flatten();
+    let revision = parts
+        .filter_map(|part| part["generation"].as_u64())
+        .chain(reply["generation"].as_u64())
+        .max();
+    Ok(Native { input, revision })
 }
 
 impl<E: HttpExchange> Source for RestCodec<E> {
@@ -203,12 +220,11 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             complete: true,
         };
         for key in &plan.names {
-            let name = key.name.as_deref().unwrap_or_default();
             match self.driver.get(
                 call,
-                &format!("{}?expandSubcollections=true", Self::pool_path(name)),
+                &format!("{}?expandSubcollections=true", Self::object_path(key)),
             ) {
-                Ok(reply) => batch.inputs.push(pool_input(&reply)),
+                Ok(reply) => batch.inputs.push(native(&key.kind, &reply)?),
                 Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }

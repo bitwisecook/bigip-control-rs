@@ -286,21 +286,32 @@ impl bigip_control::ObservationSource for Inventory {
                     revision,
                     complete: true,
                 };
+                // The inventory keeps every field of the catalogue, as the
+                // device has it.
+                let text = |text: &str| FieldState::explicit(Value::Text(text.into()));
                 let mut pool = Observation::present("east-a", key.clone(), provenance.clone());
+                pool.fields.extend([
+                    ("description".into(), FieldState::Unset),
+                    ("load-balancing-mode".into(), text("round-robin")),
+                    ("monitor".into(), FieldState::Unset),
+                ]);
                 for (name, member) in found.map(|p| &p.members).into_iter().flatten() {
                     let mut part = Observation::present(
                         "east-a",
                         key.clone().part("ltm/pool/members", name),
                         provenance.clone(),
                     );
-                    part.fields.insert(
-                        "ratio".into(),
-                        FieldState::explicit(Value::Integer(member.ratio)),
-                    );
-                    part.fields.insert(
-                        "session".into(),
-                        FieldState::explicit(Value::Text(member.session.as_str().into())),
-                    );
+                    let (node, _) = name.rsplit_once(':').unwrap_or_default();
+                    let address = node.rsplit('/').next().unwrap_or_default();
+                    part.fields.extend([
+                        ("address".into(), FieldState::Opaque(address.into())),
+                        ("description".into(), FieldState::Unset),
+                        ("monitor".into(), text("default")),
+                        ("node".into(), text(node)),
+                        ("priority-group".into(), FieldState::explicit(0)),
+                        ("ratio".into(), FieldState::explicit(member.ratio)),
+                        ("session".into(), text(&member.session)),
+                    ]);
                     pool.parts.insert(name.as_str().into(), part);
                 }
                 if found.is_none() {

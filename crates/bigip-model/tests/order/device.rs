@@ -20,7 +20,7 @@ use bigip_model::{
     order::{Setting, Settings, Step},
 };
 use bigip_object::{
-    ObjectRef, Schema, Value,
+    Form, ObjectRef, Schema, Value,
     graph::{Graph, NodeId, Target, Via},
     name::partition,
 };
@@ -146,7 +146,23 @@ impl Device {
         if let Some(parent) = &object.parent {
             self.needs(parent)?;
         }
-        let mut new = vec![(object.clone(), Settings::new())];
+        // BIG-IP gives a new object the defaults of its kind.
+        let defaults = self.schema.get(&object.kind).into_iter();
+        let defaults = defaults
+            .flat_map(|known| &known.fields)
+            .filter_map(|field| {
+                let value = match &field.form {
+                    Form::Monitors(_) => Value::Text(field.omitted.clone()?),
+                    form if form.targets().is_empty() => form.read(field.omitted.as_deref()?),
+                    _ => return None,
+                };
+                let setting = Setting {
+                    value: Some(value),
+                    links: vec![],
+                };
+                Some((field.name.clone(), setting))
+            });
+        let mut new = vec![(object.clone(), defaults.collect::<Settings>())];
         if let Some(source) = copy_of {
             self.needs(source)?;
             let copied = |other: &ObjectRef| {

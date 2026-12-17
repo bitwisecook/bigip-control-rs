@@ -23,7 +23,6 @@ pub mod ltm;
 pub mod observe;
 pub mod order;
 mod report;
-pub mod rest;
 pub mod secret;
 
 pub use report::Report;

@@ -722,7 +722,17 @@ impl<'d, 'r> Planner<'d, 'r> {
             Target::Missing { .. } => true,
         });
         self.now.insert(id, held.clone());
+        // A create leaves out a value that is the default of its field.
+        let known = self.now.schema.get(&held.kind);
+        let is_default = |name: &Arc<str>| {
+            let field = known.and_then(|known| known.get(name));
+            let default = field.and_then(|field| Some(field.form.read(field.omitted.as_deref()?)));
+            default.is_some() && held.values.get(name) == default.as_ref()
+        };
         let fields = held.fields_of_either(&held).into_iter();
+        let fields = fields.filter(|field| {
+            !is_default(field) || held.links.iter().any(|link| link.field == **field)
+        });
         let settings = fields.map(|field| (field.clone(), self.now.setting(&held, field)));
         let step = Step::Create {
             object: self.now.at(id),

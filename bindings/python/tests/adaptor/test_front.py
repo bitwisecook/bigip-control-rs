@@ -55,10 +55,20 @@ class Inventory:
             revision = max([self.device.generation(key.name or "") or 0] + [m[3] for m in members])
             observation = Observation(key, source=self.name, revision=revision, complete=self.complete)
             if self.complete:
+                # The inventory keeps every field of the catalogue, as the device has it.
+                observation.set("description", FieldState.unset())
+                observation.set("load-balancing-mode", FieldState.explicit("round-robin"))
+                observation.set("monitor", FieldState.unset())
                 for name, ratio, session, _ in members:
                     part = Observation(
                         key.part("ltm/pool/members", name), source=self.name, revision=revision
                     )
+                    node = name.rsplit(":", 1)[0]
+                    part.set("address", FieldState.opaque(node.rsplit("/", 1)[-1]))
+                    part.set("description", FieldState.unset())
+                    part.set("monitor", FieldState.explicit("default"))
+                    part.set("node", FieldState.explicit(node))
+                    part.set("priority-group", FieldState.explicit(0))
                     part.set("ratio", FieldState.explicit(ratio))
                     part.set("session", FieldState.explicit(session))
                     observation.add_part(part)
