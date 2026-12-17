@@ -37,11 +37,21 @@ pub fn open(call: &Call, source: &dyn ByteSource) -> Result<Opened, Problem> {
             .map_err(|e| Problem::new(Class::Invalid, "bigip.archive.ucs", e.0))?;
         (text, "ucs")
     } else {
-        let text = String::from_utf8(bytes)
-            .map_err(|_| Problem::new(Class::Invalid, "bigip.archive.text", "the archive is not text or UCS"))?;
+        let text = String::from_utf8(bytes).map_err(|_| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.archive.text",
+                "the archive is not text or UCS",
+            )
+        })?;
         (text, "scf")
     };
-    Ok(Opened { text, format, digest, name: source.name().into() })
+    Ok(Opened {
+        text,
+        format,
+        digest,
+        name: source.name().into(),
+    })
 }
 
 #[cfg(test)]
@@ -52,7 +62,11 @@ mod tests {
 
     #[test]
     fn a_saved_configuration_opens_as_text() {
-        let opened = open(&Call::new(), &Bytes::new("a.scf", b"ltm pool /Common/p { }\n".to_vec())).unwrap();
+        let opened = open(
+            &Call::new(),
+            &Bytes::new("a.scf", b"ltm pool /Common/p { }\n".to_vec()),
+        )
+        .unwrap();
         assert_eq!(opened.format, "scf");
         assert_eq!(opened.digest.len(), 64);
     }

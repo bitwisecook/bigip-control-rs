@@ -28,12 +28,19 @@ fn device() -> Device {
 
 fn appliance(device: &Device) -> Appliance {
     let codec = RestCodec::new(device.clone());
-    let writes = Writes { transactions: Arc::new(codec.clone()), source: Arc::new(codec.clone()) };
+    let writes = Writes {
+        transactions: Arc::new(codec.clone()),
+        source: Arc::new(codec.clone()),
+    };
     Appliance::new("east-a", Bound::Codec(Arc::new(codec)), Some(writes))
 }
 
 fn ratio(value: i64) -> Edit {
-    Edit::Set { key: pool(POOL), path: FieldPath::new(["members", WEB1, "ratio"]), value: Value::Integer(value) }
+    Edit::Set {
+        key: pool(POOL),
+        path: FieldPath::new(["members", WEB1, "ratio"]),
+        value: Value::Integer(value),
+    }
 }
 
 #[test]
@@ -42,10 +49,24 @@ fn archive_rest_and_tmsh_give_the_same_view() {
     let call = Call::new();
     let keys = [pool(POOL)];
     let rest = appliance(&device).load(&call, &keys).unwrap();
-    let tmsh = Appliance::new("east-a", Bound::Codec(Arc::new(TmshCodec::new(device.clone()))), None).load(&call, &keys).unwrap();
+    let tmsh = Appliance::new(
+        "east-a",
+        Bound::Codec(Arc::new(TmshCodec::new(device.clone()))),
+        None,
+    )
+    .load(&call, &keys)
+    .unwrap();
     let scf = device.tmsh_pool(POOL).unwrap().into_bytes();
-    let archive = Appliance::new("east-a", Bound::Codec(Arc::new(ArchiveCodec::new(Arc::new(Bytes::new("east-a.scf", scf))))), None)
-        .load(&call, &keys).unwrap();
+    let archive = Appliance::new(
+        "east-a",
+        Bound::Codec(Arc::new(ArchiveCodec::new(Arc::new(Bytes::new(
+            "east-a.scf",
+            scf,
+        ))))),
+        None,
+    )
+    .load(&call, &keys)
+    .unwrap();
     assert!(rest.same_facts(&tmsh), "{rest:#?}\n{tmsh:#?}");
     assert!(rest.same_facts(&archive));
     let observed = rest.get(&pool(POOL)).unwrap();
@@ -67,10 +88,17 @@ fn the_preview_is_pure_and_shows_the_whole_pool_footprint() {
     assert_eq!(difference.before, FieldState::explicit(2));
     let unit = &preview.units[0];
     assert_eq!(unit.footprint, pool(POOL).to_string());
-    assert_eq!(unit.writes.len(), 2, "the codec widens the write to every member");
+    assert_eq!(
+        unit.writes.len(),
+        2,
+        "the codec widens the write to every member"
+    );
     assert_eq!(unit.guarantee, "atomic-fenced");
     assert!(unit.route.starts_with("route:"));
-    assert_eq!(preview.digest(), appliance.preview(&view, &[ratio(5)]).digest());
+    assert_eq!(
+        preview.digest(),
+        appliance.preview(&view, &[ratio(5)]).digest()
+    );
 }
 
 #[test]
@@ -79,7 +107,9 @@ fn a_qualified_edit_commits_once_and_keeps_the_other_members() {
     let appliance = appliance(&device);
     let call = Call::new();
     let view = appliance.load(&call, &[pool(POOL)]).unwrap();
-    let preview = appliance.qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)])
+        .unwrap();
     let store = MemoryStore::default();
     let executor = Executor::new(&store, &appliance);
     let run = executor.admit("req-1", &preview, &[ratio(5)]).unwrap();
@@ -90,20 +120,38 @@ fn a_qualified_edit_commits_once_and_keeps_the_other_members() {
     assert_eq!(device.state().commits, 1);
     // The same request ID finds the same run and sends nothing again.
     assert_eq!(executor.admit("req-1", &preview, &[ratio(5)]).unwrap(), run);
-    assert_eq!(executor.drive(&call, &run).unwrap().state, RunState::Committed);
+    assert_eq!(
+        executor.drive(&call, &run).unwrap().state,
+        RunState::Committed
+    );
     assert_eq!(device.state().commits, 1);
     // A different preview with the same request ID is a conflict.
     let other = appliance.preview(&appliance.load(&call, &[pool(POOL)]).unwrap(), &[ratio(9)]);
-    assert_eq!(executor.admit("req-1", &other, &[ratio(9)]).unwrap_err().class, Class::Conflict);
+    assert_eq!(
+        executor
+            .admit("req-1", &other, &[ratio(9)])
+            .unwrap_err()
+            .class,
+        Class::Conflict
+    );
 }
 
 struct Partial;
 
 impl ObservationSource for Partial {
-    fn name(&self) -> &'static str { "inventory" }
+    fn name(&self) -> &'static str {
+        "inventory"
+    }
     fn observe(&self, _: &Call, keys: &[ObjectRef]) -> Result<Vec<Observation>, Problem> {
-        let provenance = Provenance { source: "inventory".into(), revision: Some(4), complete: false };
-        Ok(keys.iter().map(|k| Observation::present("east-a", k.clone(), provenance.clone())).collect())
+        let provenance = Provenance {
+            source: "inventory".into(),
+            revision: Some(4),
+            complete: false,
+        };
+        Ok(keys
+            .iter()
+            .map(|k| Observation::present("east-a", k.clone(), provenance.clone()))
+            .collect())
     }
 }
 
@@ -111,12 +159,22 @@ impl ObservationSource for Partial {
 fn an_incomplete_baseline_is_refused_before_anything_is_sent() {
     let device = device();
     let codec = RestCodec::new(device.clone());
-    let writes = Writes { transactions: Arc::new(codec.clone()), source: Arc::new(codec) };
-    let appliance = Appliance::new("east-a", Bound::Observations(Arc::new(Partial)), Some(writes));
+    let writes = Writes {
+        transactions: Arc::new(codec.clone()),
+        source: Arc::new(codec),
+    };
+    let appliance = Appliance::new(
+        "east-a",
+        Bound::Observations(Arc::new(Partial)),
+        Some(writes),
+    );
     let call = Call::new();
     let view = appliance.load(&call, &[pool(POOL)]).unwrap();
     let preview = appliance.preview(&view, &[ratio(5)]);
-    assert_eq!(preview.blockers[0].code, "bigip.preview.incomplete-baseline");
+    assert_eq!(
+        preview.blockers[0].code,
+        "bigip.preview.incomplete-baseline"
+    );
     let refused = appliance.qualify(&call, &preview, &[ratio(5)]).unwrap_err();
     assert_eq!(refused.class, Class::Stale);
     assert!(device.state().log.iter().all(|(method, _)| method == "GET"));
@@ -141,14 +199,19 @@ fn a_change_after_admission_of_a_managed_field_ends_the_run_with_nothing_sent() 
     let appliance = appliance(&device);
     let call = Call::new();
     let view = appliance.load(&call, &[pool(POOL)]).unwrap();
-    let preview = appliance.qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)])
+        .unwrap();
     let store = MemoryStore::default();
     let executor = Executor::new(&store, &appliance);
     let run = executor.admit("req-m", &preview, &[ratio(5)]).unwrap();
     device.operator_edit(POOL, WEB1, Some(3), None);
     let record = executor.drive(&call, &run).unwrap();
     assert_eq!(record.state, RunState::NotCommitted);
-    assert_eq!(bigip_execution::problem_of(&record).unwrap().class, Class::Stale);
+    assert_eq!(
+        bigip_execution::problem_of(&record).unwrap().class,
+        Class::Stale
+    );
     assert_eq!(device.ratio(POOL, WEB1), Some(3));
 }
 
@@ -158,7 +221,9 @@ fn an_operator_disable_after_admission_is_kept_by_a_new_attempt() {
     let appliance = appliance(&device);
     let call = Call::new();
     let view = appliance.load(&call, &[pool(POOL)]).unwrap();
-    let preview = appliance.qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)])
+        .unwrap();
     let store = MemoryStore::default();
     let executor = Executor::new(&store, &appliance);
     let run = executor.admit("req-d", &preview, &[ratio(5)]).unwrap();
@@ -166,7 +231,10 @@ fn an_operator_disable_after_admission_is_kept_by_a_new_attempt() {
     let record = executor.drive(&call, &run).unwrap();
     assert_eq!(record.state, RunState::Committed);
     assert_eq!(device.ratio(POOL, WEB1), Some(5));
-    assert_eq!(device.state().pools[POOL].members[WEB2].session, "user-disabled");
+    assert_eq!(
+        device.state().pools[POOL].members[WEB2].session,
+        "user-disabled"
+    );
 }
 
 #[test]
@@ -175,7 +243,9 @@ fn a_lost_reply_of_the_commit_resumes_and_is_never_sent_again() {
     let appliance = appliance(&device);
     let call = Call::new();
     let view = appliance.load(&call, &[pool(POOL)]).unwrap();
-    let preview = appliance.qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)]).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)])
+        .unwrap();
     let directory = std::env::temp_dir().join(format!("bigip-slice-{}", std::process::id()));
     let store = bigip_execution::FileStore::open(&directory).unwrap();
     let run = {
@@ -184,17 +254,33 @@ fn a_lost_reply_of_the_commit_resumes_and_is_never_sent_again() {
         device.fault("PATCH", "/mgmt/tm/transaction/", true);
         let record = executor.drive(&call, &run).unwrap();
         assert_eq!(record.state, RunState::InDoubt);
-        assert!(record.attempts[0].receipt.is_some(), "the receipt is in the journal before the commit");
+        assert!(
+            record.attempts[0].receipt.is_some(),
+            "the receipt is in the journal before the commit"
+        );
         run
     };
     // A new process: a new executor over the same journal.
     let store = bigip_execution::FileStore::open(&directory).unwrap();
     let executor = Executor::new(&store, &appliance);
-    let commits = device.state().log.iter().filter(|(m, p)| m == "PATCH" && p.starts_with("/mgmt/tm/transaction/")).count();
+    let commits = device
+        .state()
+        .log
+        .iter()
+        .filter(|(m, p)| m == "PATCH" && p.starts_with("/mgmt/tm/transaction/"))
+        .count();
     let record = executor.drive(&call, &run).unwrap();
     assert_eq!(record.state, RunState::Committed);
-    assert_eq!(record.winner.as_deref(), Some(format!("{}.1", run.0).as_str()));
-    let after = device.state().log.iter().filter(|(m, p)| m == "PATCH" && p.starts_with("/mgmt/tm/transaction/")).count();
+    assert_eq!(
+        record.winner.as_deref(),
+        Some(format!("{}.1", run.0).as_str())
+    );
+    let after = device
+        .state()
+        .log
+        .iter()
+        .filter(|(m, p)| m == "PATCH" && p.starts_with("/mgmt/tm/transaction/"))
+        .count();
     assert_eq!(commits, after, "the commit was sent again");
     assert_eq!(device.state().commits, 1);
     // Recovery removes the fence once no late commit can use it.
@@ -206,7 +292,9 @@ fn a_lost_reply_of_the_commit_resumes_and_is_never_sent_again() {
 
 struct NoStore;
 impl Recorder for NoStore {
-    fn receipt(&self, _: &str, _: &Receipt) -> Result<(), Problem> { Ok(()) }
+    fn receipt(&self, _: &str, _: &Receipt) -> Result<(), Problem> {
+        Ok(())
+    }
 }
 
 #[test]
@@ -220,8 +308,14 @@ fn a_second_run_with_the_same_baseline_loses_the_race() {
     let codec = RestCodec::new(device.clone());
     let unit_a = &a.units_for_execution()[0];
     let unit_b = &b.units_for_execution()[0];
-    assert_eq!(unit_a.fence, unit_b.fence, "two writers of one pool from one baseline share a fence");
-    assert!(matches!(codec.submit(&call, unit_a, "run-a", "run-a.1", &NoStore), Outcome::Committed { .. }));
+    assert_eq!(
+        unit_a.fence, unit_b.fence,
+        "two writers of one pool from one baseline share a fence"
+    );
+    assert!(matches!(
+        codec.submit(&call, unit_a, "run-a", "run-a.1", &NoStore),
+        Outcome::Committed { .. }
+    ));
     match codec.submit(&call, unit_b, "run-b", "run-b.1", &NoStore) {
         Outcome::LostRace { winner } => assert_eq!(winner, "run-a.1"),
         other => panic!("{other:?}"),
@@ -239,9 +333,17 @@ fn a_restart_of_the_rest_service_resolves_by_the_fence() {
     let unit = &preview.units_for_execution()[0];
     let codec = RestCodec::new(device.clone());
     device.fault("PATCH", "/mgmt/tm/transaction/", true);
-    let Outcome::InDoubt { receipt, .. } = codec.submit(&call, unit, "run-r", "run-r.1", &NoStore) else { panic!() };
+    let Outcome::InDoubt { receipt, .. } = codec.submit(&call, unit, "run-r", "run-r.1", &NoStore)
+    else {
+        panic!()
+    };
     // The restart removes every transaction; "not found" is not proof.
-    let Some(Receipt::Rest { transaction, .. }) = receipt else { panic!() };
+    let Some(Receipt::Rest { transaction, .. }) = receipt else {
+        panic!()
+    };
     codec.driver().discard(&call, transaction).unwrap();
-    assert!(matches!(codec.resolve(&call, unit, "run-r", "run-r.1", receipt.as_ref()), Outcome::Committed { .. }));
+    assert!(matches!(
+        codec.resolve(&call, unit, "run-r", "run-r.1", receipt.as_ref()),
+        Outcome::Committed { .. }
+    ));
 }

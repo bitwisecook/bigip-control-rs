@@ -24,14 +24,16 @@ fn sender() -> &'static Mutex<Sender<Job>> {
             let receive = Arc::clone(&receive);
             std::thread::Builder::new()
                 .name(format!("bigip-pool-{index}"))
-                .spawn(move || loop {
-                    let job = match receive.lock() {
-                        Ok(guard) => guard.recv(),
-                        Err(_) => return,
-                    };
-                    match job {
-                        Ok(job) => job(),
-                        Err(_) => return,
+                .spawn(move || {
+                    loop {
+                        let job = match receive.lock() {
+                            Ok(guard) => guard.recv(),
+                            Err(_) => return,
+                        };
+                        match job {
+                            Ok(job) => job(),
+                            Err(_) => return,
+                        }
                     }
                 })
                 .ok();
@@ -58,7 +60,9 @@ impl<T> Future for Work<T> {
     type Output = T;
 
     fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<T> {
-        let Ok(mut slot) = self.0.lock() else { return Poll::Pending };
+        let Ok(mut slot) = self.0.lock() else {
+            return Poll::Pending;
+        };
         if let Some(value) = slot.value.take() {
             return Poll::Ready(value);
         }
@@ -69,7 +73,10 @@ impl<T> Future for Work<T> {
 
 /// Runs blocking work on the pool.
 pub fn run<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Work<T> {
-    let slot = Arc::new(Mutex::new(Slot { value: None, waker: None }));
+    let slot = Arc::new(Mutex::new(Slot {
+        value: None,
+        waker: None,
+    }));
     let done = Arc::clone(&slot);
     let job: Job = Box::new(move || {
         let value = work();

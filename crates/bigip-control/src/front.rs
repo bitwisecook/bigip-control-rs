@@ -14,7 +14,12 @@ use crate::blocking::{self, Entry, Place, PoolEdit, Profile, Providers, RunStatu
 use crate::pool;
 
 fn poisoned() -> Error {
-    Problem::new(Class::Internal, "bigip.transaction.owner", "the transaction has one owner").into()
+    Problem::new(
+        Class::Internal,
+        "bigip.transaction.owner",
+        "the transaction has one owner",
+    )
+    .into()
 }
 
 /// The async front door.
@@ -26,8 +31,18 @@ impl Adaptor {
     ///
     /// # Errors
     /// As [`blocking::Adaptor::open`].
-    pub async fn open(profiles: Vec<(String, Profile)>, providers: Providers) -> Result<Self, Error> {
-        pool::run(move || blocking::Adaptor::open(profiles.iter().map(|(a, p)| (a.as_str(), p.clone())), providers)).await.map(Self)
+    pub async fn open(
+        profiles: Vec<(String, Profile)>,
+        providers: Providers,
+    ) -> Result<Self, Error> {
+        pool::run(move || {
+            blocking::Adaptor::open(
+                profiles.iter().map(|(a, p)| (a.as_str(), p.clone())),
+                providers,
+            )
+        })
+        .await
+        .map(Self)
     }
 
     /// Registers a source of the customer. No I/O.
@@ -102,7 +117,9 @@ impl Transaction {
     /// The request ID.
     #[must_use]
     pub fn request_id(&self) -> String {
-        self.0.lock().map_or_else(|_| String::new(), |tx| tx.request_id().to_owned())
+        self.0
+            .lock()
+            .map_or_else(|_| String::new(), |tx| tx.request_id().to_owned())
     }
 
     /// The run, from admission.
@@ -131,7 +148,11 @@ impl Transaction {
         self.0.lock().ok().map(|tx| tx.preview())
     }
 
-    async fn with<T: Send + 'static>(&self, call: &Call, work: impl FnOnce(&mut blocking::Transaction, &Call) -> Result<T, Error> + Send + 'static) -> Result<T, Error> {
+    async fn with<T: Send + 'static>(
+        &self,
+        call: &Call,
+        work: impl FnOnce(&mut blocking::Transaction, &Call) -> Result<T, Error> + Send + 'static,
+    ) -> Result<T, Error> {
         let (tx, call) = (Arc::clone(&self.0), call.clone());
         let caller = tx.lock().map_err(|_| poisoned())?.device().place() == Place::Caller;
         if caller {
@@ -161,7 +182,9 @@ impl Transaction {
     /// # Errors
     /// As [`blocking::Transaction::submit`].
     pub async fn submit(&self, call: &Call) -> Result<Run, Error> {
-        self.with(call, blocking::Transaction::submit).await.map(Run)
+        self.with(call, blocking::Transaction::submit)
+            .await
+            .map(Run)
     }
 
     /// Submits, then waits. A cancelled wait drops this future; the run

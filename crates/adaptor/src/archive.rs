@@ -17,7 +17,9 @@ pub struct ArchiveCodec {
 
 impl std::fmt::Debug for ArchiveCodec {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("ArchiveCodec").field("source", &self.bytes.name()).finish()
+        f.debug_struct("ArchiveCodec")
+            .field("source", &self.bytes.name())
+            .finish()
     }
 }
 
@@ -30,7 +32,11 @@ impl ArchiveCodec {
 
 impl Source for ArchiveCodec {
     fn identity(&self, _call: &Call) -> Result<DeviceIdentity, Problem> {
-        Err(Problem::new(Class::Unsupported, "bigip.archive.identity", "an archive has no live identity"))
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.archive.identity",
+            "an archive has no live identity",
+        ))
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {

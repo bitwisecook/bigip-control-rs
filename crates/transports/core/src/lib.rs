@@ -26,7 +26,12 @@ impl HttpRequest {
     /// A request without a body.
     #[must_use]
     pub fn new(method: &str, path: impl Into<String>) -> Self {
-        Self { method: method.into(), path: path.into(), headers: vec![], body: vec![] }
+        Self {
+            method: method.into(),
+            path: path.into(),
+            headers: vec![],
+            body: vec![],
+        }
     }
 
     /// Adds a header.
@@ -39,7 +44,8 @@ impl HttpRequest {
     /// Sets a JSON body.
     #[must_use]
     pub fn json(mut self, body: &str) -> Self {
-        self.headers.push(("Content-Type".into(), "application/json".into()));
+        self.headers
+            .push(("Content-Type".into(), "application/json".into()));
         self.body = body.as_bytes().to_vec();
         self
     }
@@ -152,7 +158,10 @@ impl Bytes {
     /// Bytes with a name for provenance.
     #[must_use]
     pub fn new(name: &str, bytes: Vec<u8>) -> Self {
-        Self { name: name.into(), bytes }
+        Self {
+            name: name.into(),
+            bytes,
+        }
     }
 }
 
@@ -160,7 +169,11 @@ impl ByteSource for Bytes {
     fn read_all(&self, call: &Call, limit: u64) -> Result<Vec<u8>, Problem> {
         call.check()?;
         if self.bytes.len() as u64 > limit {
-            return Err(Problem::new(Class::Exhausted, "bigip.transport.too-large", "the file is larger than the limit"));
+            return Err(Problem::new(
+                Class::Exhausted,
+                "bigip.transport.too-large",
+                "the file is larger than the limit",
+            ));
         }
         Ok(self.bytes.clone())
     }

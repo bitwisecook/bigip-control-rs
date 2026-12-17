@@ -13,7 +13,9 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, Input, ObjectRef, Observation, Presence, Provenance, UnreadReason, Value};
+use bigip_object::{
+    FieldState, Input, ObjectRef, Observation, Presence, Provenance, UnreadReason, Value,
+};
 
 pub mod appliance;
 pub mod archive;
@@ -104,26 +106,46 @@ pub trait ObservationSource: Send + Sync {
 pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
     let mut out = Vec::new();
     for native in &batch.inputs {
-        let provenance = Provenance { source: batch.source.as_str().into(), revision: native.revision, complete: batch.complete };
+        let provenance = Provenance {
+            source: batch.source.as_str().into(),
+            revision: native.revision,
+            complete: batch.complete,
+        };
         let key = ObjectRef::new(POOL, native.input.name.as_deref().unwrap_or_default());
         let mut pool = Observation::present(authority, key.clone(), provenance.clone());
         for part in &native.input.parts {
             let name = part.name.as_deref().unwrap_or_default();
-            let mut member = Observation::present(authority, key.clone().part(MEMBER, name), provenance.clone());
-            member.fields.insert("ratio".into(), match part.words.get("ratio") {
-                Some(text) => text.parse::<i64>().map_or_else(|_| FieldState::Opaque(text.clone()), FieldState::explicit),
-                None => FieldState::default_value(1, PACK),
-            });
-            member.fields.insert("session".into(), match part.words.get("session") {
-                Some(text) => FieldState::explicit(Value::Text(text.clone())),
-                None => FieldState::default_value(Value::Text("user-enabled".into()), PACK),
-            });
+            let mut member = Observation::present(
+                authority,
+                key.clone().part(MEMBER, name),
+                provenance.clone(),
+            );
+            member.fields.insert(
+                "ratio".into(),
+                match part.words.get("ratio") {
+                    Some(text) => text
+                        .parse::<i64>()
+                        .map_or_else(|_| FieldState::Opaque(text.clone()), FieldState::explicit),
+                    None => FieldState::default_value(1, PACK),
+                },
+            );
+            member.fields.insert(
+                "session".into(),
+                match part.words.get("session") {
+                    Some(text) => FieldState::explicit(Value::Text(text.clone())),
+                    None => FieldState::default_value(Value::Text("user-enabled".into()), PACK),
+                },
+            );
             pool.parts.insert(name.into(), member);
         }
         out.push(pool);
     }
     for key in &batch.absent {
-        let provenance = Provenance { source: batch.source.as_str().into(), revision: None, complete: batch.complete };
+        let provenance = Provenance {
+            source: batch.source.as_str().into(),
+            revision: None,
+            complete: batch.complete,
+        };
         let mut absent = Observation::present(authority, key.clone(), provenance);
         absent.presence = Presence::Absent;
         out.push(absent);
@@ -137,9 +159,17 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
 /// # Errors
 /// `invalid` with the field path.
 pub fn check(observation: &Observation) -> Result<(), Problem> {
-    let bad = |what: String| Err(Problem::new(Class::Invalid, "bigip.observation.invalid", what).target(observation.key.to_string()));
+    let bad = |what: String| {
+        Err(
+            Problem::new(Class::Invalid, "bigip.observation.invalid", what)
+                .target(observation.key.to_string()),
+        )
+    };
     if observation.key.kind.path() != POOL {
-        return bad(format!("{} is not a catalogued kind of this slice", observation.key.kind.path()));
+        return bad(format!(
+            "{} is not a catalogued kind of this slice",
+            observation.key.kind.path()
+        ));
     }
     for (name, member) in &observation.parts {
         if member.key.kind.path() != MEMBER || member.key.name.as_deref() != Some(name.as_ref()) {
@@ -147,8 +177,11 @@ pub fn check(observation: &Observation) -> Result<(), Problem> {
         }
         for (field, state) in &member.fields {
             match (field.as_ref(), state.value()) {
-                ("ratio", Some(Value::Integer(_)) | None) | ("session", Some(Value::Text(_)) | None) => {}
-                ("ratio" | "session", Some(other)) => return bad(format!("{name}.{field} has the wrong type: {other}")),
+                ("ratio", Some(Value::Integer(_)) | None)
+                | ("session", Some(Value::Text(_)) | None) => {}
+                ("ratio" | "session", Some(other)) => {
+                    return bad(format!("{name}.{field} has the wrong type: {other}"));
+                }
                 (other, _) => return bad(format!("{other} is not a field of {MEMBER}")),
             }
         }
@@ -168,8 +201,14 @@ impl View {
     /// A view of the observations.
     #[must_use]
     pub fn new(authority: &str, observations: Vec<Observation>) -> Self {
-        let objects = observations.into_iter().map(|o| (o.key.clone(), o)).collect();
-        Self { authority: authority.into(), objects: Arc::new(objects) }
+        let objects = observations
+            .into_iter()
+            .map(|o| (o.key.clone(), o))
+            .collect();
+        Self {
+            authority: authority.into(),
+            objects: Arc::new(objects),
+        }
     }
 
     /// The authority.
@@ -194,7 +233,10 @@ impl View {
     #[must_use]
     pub fn same_facts(&self, other: &Self) -> bool {
         self.objects.len() == other.objects.len()
-            && self.objects.iter().all(|(key, o)| other.objects.get(key).is_some_and(|p| p.same_facts(o)))
+            && self
+                .objects
+                .iter()
+                .all(|(key, o)| other.objects.get(key).is_some_and(|p| p.same_facts(o)))
     }
 }
 
@@ -221,9 +263,22 @@ impl std::fmt::Debug for Bound {
 /// # Errors
 /// The problem of the source, or `invalid` for an observation that the
 /// catalogue refuses.
-pub fn load(call: &Call, authority: &str, bound: &Bound, keys: &[ObjectRef]) -> Result<View, Problem> {
+pub fn load(
+    call: &Call,
+    authority: &str,
+    bound: &Bound,
+    keys: &[ObjectRef],
+) -> Result<View, Problem> {
     let observations = match bound {
-        Bound::Codec(source) => normalise(authority, &source.read(call, &ReadPlan { names: keys.to_vec() })?),
+        Bound::Codec(source) => normalise(
+            authority,
+            &source.read(
+                call,
+                &ReadPlan {
+                    names: keys.to_vec(),
+                },
+            )?,
+        ),
         Bound::Observations(source) => {
             let observations = source.observe(call, keys)?;
             for observation in &observations {
@@ -238,7 +293,15 @@ pub fn load(call: &Call, authority: &str, bound: &Bound, keys: &[ObjectRef]) -> 
 /// An observation that no source could give.
 #[must_use]
 pub fn unknown(authority: &str, key: ObjectRef, source: &str, reason: UnreadReason) -> Observation {
-    let mut observation = Observation::present(authority, key, Provenance { source: source.into(), revision: None, complete: false });
+    let mut observation = Observation::present(
+        authority,
+        key,
+        Provenance {
+            source: source.into(),
+            revision: None,
+            complete: false,
+        },
+    );
     observation.presence = Presence::Unknown(reason);
     observation
 }

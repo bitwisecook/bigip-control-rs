@@ -45,19 +45,38 @@ impl Preview {
     /// Makes the preview of a plan and its units.
     #[must_use]
     pub fn new(plan: Plan, units: Vec<Unit>) -> Self {
-        let shown = units.iter().map(|unit| UnitPreview {
-            footprint: unit.key.to_string(),
-            writes: unit.after.iter().map(|m| format!("{}.members.{}", unit.key.name.as_deref().unwrap_or_default(), m.name)).collect(),
-            guarantee: unit.guarantee.as_str().into(),
-            route: unit.route.clone(),
-            native: format!(
-                "create fence {}; PATCH /mgmt/tm/ltm/pool/{} {}; commit",
-                unit.fence,
-                bigip_driver_rest::rest_name(unit.key.name.as_deref().unwrap_or_default()),
-                crate::rest::RestCodec::<NoExchange>::body(unit)
-            ),
-        }).collect();
-        Self { differences: plan.differences, units: shown, requirements: plan.requirements, blockers: plan.blockers, raw: units }
+        let shown = units
+            .iter()
+            .map(|unit| UnitPreview {
+                footprint: unit.key.to_string(),
+                writes: unit
+                    .after
+                    .iter()
+                    .map(|m| {
+                        format!(
+                            "{}.members.{}",
+                            unit.key.name.as_deref().unwrap_or_default(),
+                            m.name
+                        )
+                    })
+                    .collect(),
+                guarantee: unit.guarantee.as_str().into(),
+                route: unit.route.clone(),
+                native: format!(
+                    "create fence {}; PATCH /mgmt/tm/ltm/pool/{} {}; commit",
+                    unit.fence,
+                    bigip_driver_rest::rest_name(unit.key.name.as_deref().unwrap_or_default()),
+                    crate::rest::RestCodec::<NoExchange>::body(unit)
+                ),
+            })
+            .collect();
+        Self {
+            differences: plan.differences,
+            units: shown,
+            requirements: plan.requirements,
+            blockers: plan.blockers,
+            raw: units,
+        }
     }
 
     /// A preview of stored units, for a fresh qualification.
@@ -106,7 +125,11 @@ impl Preview {
 pub(crate) struct NoExchange;
 
 impl bigip_transport::HttpExchange for NoExchange {
-    fn exchange(&self, _: &bigip_call::Call, _: &bigip_transport::HttpRequest) -> Result<bigip_transport::HttpReply, Problem> {
+    fn exchange(
+        &self,
+        _: &bigip_call::Call,
+        _: &bigip_transport::HttpRequest,
+    ) -> Result<bigip_transport::HttpReply, Problem> {
         Err(bigip_transport::not_sent("no exchange"))
     }
 }

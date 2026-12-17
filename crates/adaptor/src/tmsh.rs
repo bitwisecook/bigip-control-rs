@@ -19,7 +19,10 @@ pub fn schema() -> Schema {
         .field(Field::new("address", Form::Address))
         .field(Field::new("ratio", Form::Integer))
         .field(Field::new("session", Form::Text));
-    let pool = KindSchema::new("ltm pool").field(Field::new("members", Form::Parts(Kind::new("ltm pool members"))));
+    let pool = KindSchema::new("ltm pool").field(Field::new(
+        "members",
+        Form::Parts(Kind::new("ltm pool members")),
+    ));
     Schema::new([pool, member])
 }
 
@@ -27,11 +30,23 @@ pub fn schema() -> Schema {
 #[must_use]
 pub fn read_text(text: &str, plan: &ReadPlan, source: &str) -> Batch {
     let read = read_objects(text, "/Common", &schema());
-    let mut batch = Batch { inputs: vec![], absent: vec![], source: source.into(), complete: read.complete };
+    let mut batch = Batch {
+        inputs: vec![],
+        absent: vec![],
+        source: source.into(),
+        complete: read.complete,
+    };
     for key in &plan.names {
         let name = key.name.as_deref();
-        match read.inputs.iter().find(|i| i.kind == Kind::new("ltm pool") && i.name.as_deref() == name) {
-            Some(input) => batch.inputs.push(Native { input: input.clone(), revision: None }),
+        match read
+            .inputs
+            .iter()
+            .find(|i| i.kind == Kind::new("ltm pool") && i.name.as_deref() == name)
+        {
+            Some(input) => batch.inputs.push(Native {
+                input: input.clone(),
+                revision: None,
+            }),
             None if read.complete => batch.absent.push(key.clone()),
             None => {}
         }
@@ -48,21 +63,38 @@ pub struct TmshCodec<C> {
 impl<C: TmshCarrier> TmshCodec<C> {
     /// A codec over the carrier.
     pub fn new(carrier: C) -> Self {
-        Self { driver: TmshDriver::new(carrier) }
+        Self {
+            driver: TmshDriver::new(carrier),
+        }
     }
 }
 
 impl<C: TmshCarrier> Source for TmshCodec<C> {
     fn identity(&self, _call: &Call) -> Result<DeviceIdentity, Problem> {
-        Err(Problem::new(Class::Unsupported, "bigip.tmsh.identity", "the tmsh codec does not read the identity yet"))
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.tmsh.identity",
+            "the tmsh codec does not read the identity yet",
+        ))
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
-        let mut batch = Batch { inputs: vec![], absent: vec![], source: "tmsh".into(), complete: true };
+        let mut batch = Batch {
+            inputs: vec![],
+            absent: vec![],
+            source: "tmsh".into(),
+            complete: true,
+        };
         for key in &plan.names {
             match self.driver.list(call, "ltm pool", key.name.as_deref()) {
                 Ok(text) => {
-                    let one = read_text(&text, &ReadPlan { names: vec![key.clone()] }, "tmsh");
+                    let one = read_text(
+                        &text,
+                        &ReadPlan {
+                            names: vec![key.clone()],
+                        },
+                        "tmsh",
+                    );
                     batch.complete &= one.complete;
                     batch.inputs.extend(one.inputs);
                     batch.absent.extend(one.absent);

@@ -19,7 +19,10 @@ pub struct TmshDriver<C> {
 impl<C: TmshCarrier> TmshDriver<C> {
     /// A driver over the carrier.
     pub fn new(carrier: C) -> Self {
-        Self { carrier, attempts: 3 }
+        Self {
+            carrier,
+            attempts: 3,
+        }
     }
 
     /// The carrier.
@@ -31,15 +34,27 @@ impl<C: TmshCarrier> TmshDriver<C> {
     ///
     /// # Errors
     /// The problem of the carrier, or the native error output.
-    pub fn list(&self, call: &Call, component: &str, name: Option<&str>) -> Result<String, Problem> {
+    pub fn list(
+        &self,
+        call: &Call,
+        component: &str,
+        name: Option<&str>,
+    ) -> Result<String, Problem> {
         let mut command = format!("cd / ; list {component}");
         if let Some(name) = name {
             command.push(' ');
             command.push_str(&quote(name));
         }
         command.push_str(" all-properties");
-        self.run(call, &TmshRequest { command: Some(command), input: None }, RetryClass::Read)
-            .map(|reply| reply.stdout)
+        self.run(
+            call,
+            &TmshRequest {
+                command: Some(command),
+                input: None,
+            },
+            RetryClass::Read,
+        )
+        .map(|reply| reply.stdout)
     }
 
     /// Runs commands as one `cli transaction`, sent as input. The lines before
@@ -56,20 +71,35 @@ impl<C: TmshCarrier> TmshDriver<C> {
             input.push('\n');
         }
         input.push_str("submit cli transaction\n");
-        self.run(call, &TmshRequest { command: None, input: Some(input) }, RetryClass::Once)
+        self.run(
+            call,
+            &TmshRequest {
+                command: None,
+                input: Some(input),
+            },
+            RetryClass::Once,
+        )
     }
 
     /// Runs one request with the retry class of its operation.
     ///
     /// # Errors
     /// As [`Self::list`].
-    pub fn run(&self, call: &Call, request: &TmshRequest, class: RetryClass) -> Result<TmshReply, Problem> {
+    pub fn run(
+        &self,
+        call: &Call,
+        request: &TmshRequest,
+        class: RetryClass,
+    ) -> Result<TmshReply, Problem> {
         let mut tries = 0;
         loop {
             tries += 1;
             call.check()?;
             match self.carrier.run(call, request) {
-                Ok(reply) if reply.exit.is_some_and(|code| code != 0) || !reply.stderr.trim().is_empty() => {
+                Ok(reply)
+                    if reply.exit.is_some_and(|code| code != 0)
+                        || !reply.stderr.trim().is_empty() =>
+                {
                     return Err(native_error(&reply, class));
                 }
                 Ok(reply) => return Ok(reply),
@@ -89,19 +119,34 @@ impl<C: TmshCarrier> TmshDriver<C> {
 /// adaptor reclassifies it by role and provisioning.
 #[must_use]
 pub fn native_error(reply: &TmshReply, step: RetryClass) -> Problem {
-    let text = if reply.stderr.trim().is_empty() { &reply.stdout } else { &reply.stderr };
+    let text = if reply.stderr.trim().is_empty() {
+        &reply.stdout
+    } else {
+        &reply.stderr
+    };
     let id = Native::message_id_in(text);
-    let class = if text.contains("was not found") && id.is_some() { Class::NotFound } else { Class::Refused };
+    let class = if text.contains("was not found") && id.is_some() {
+        Class::NotFound
+    } else {
+        Class::Refused
+    };
     Problem::new(class, "bigip.tmsh.error", "tmsh refused the request")
         .step(step)
         .delivered(Delivery::Answered)
-        .native(Native { status: None, message_id: id, text: Some(text.trim().into()) })
+        .native(Native {
+            status: None,
+            message_id: id,
+            text: Some(text.trim().into()),
+        })
 }
 
 /// Quotes a word for tmsh when it needs quotes.
 #[must_use]
 pub fn quote(word: &str) -> String {
-    if word.chars().any(|c| c.is_whitespace() || "{}\";".contains(c)) {
+    if word
+        .chars()
+        .any(|c| c.is_whitespace() || "{}\";".contains(c))
+    {
         format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\""))
     } else {
         word.into()
@@ -121,7 +166,8 @@ mod tests {
     #[test]
     fn error_output_is_a_refusal_with_its_id() {
         let reply = TmshReply {
-            stderr: "01020066:3: The requested value list (/P/x) already exists in partition P.".into(),
+            stderr: "01020066:3: The requested value list (/P/x) already exists in partition P."
+                .into(),
             ..TmshReply::default()
         };
         let problem = native_error(&reply, RetryClass::Once);

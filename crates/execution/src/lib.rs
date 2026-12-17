@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use bigip_adaptor::port::{Outcome, Receipt, Recorder, Unit};
+use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
 use bigip_planner::{Edit, FieldPath};
@@ -121,7 +121,11 @@ pub trait Store: Send + Sync {
 }
 
 fn store_problem(error: impl std::fmt::Display) -> Problem {
-    Problem::new(Class::Unavailable, "bigip.journal.io", format!("the journal failed: {error}"))
+    Problem::new(
+        Class::Unavailable,
+        "bigip.journal.io",
+        format!("the journal failed: {error}"),
+    )
 }
 
 /// A local journal: one file for each run, written to a new file and then
@@ -138,7 +142,9 @@ impl FileStore {
     /// The problem of the file system.
     pub fn open(directory: &Path) -> Result<Self, Problem> {
         fs::create_dir_all(directory).map_err(store_problem)?;
-        Ok(Self { directory: directory.into() })
+        Ok(Self {
+            directory: directory.into(),
+        })
     }
 }
 
@@ -155,7 +161,9 @@ impl Store for FileStore {
 
     fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
         match fs::read(self.directory.join(format!("{id}.json"))) {
-            Ok(bytes) => serde_json::from_slice(&bytes).map(Some).map_err(store_problem),
+            Ok(bytes) => serde_json::from_slice(&bytes)
+                .map(Some)
+                .map_err(store_problem),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(store_problem(e)),
         }
@@ -165,8 +173,15 @@ impl Store for FileStore {
         let mut runs = Vec::new();
         for entry in fs::read_dir(&self.directory).map_err(store_problem)? {
             let path = entry.map_err(store_problem)?.path();
-            if path.extension().is_some_and(|e| e == "json") && !path.file_name().is_some_and(|n| n.to_string_lossy().starts_with('.')) {
-                runs.push(serde_json::from_slice(&fs::read(&path).map_err(store_problem)?).map_err(store_problem)?);
+            if path.extension().is_some_and(|e| e == "json")
+                && !path
+                    .file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with('.'))
+            {
+                runs.push(
+                    serde_json::from_slice(&fs::read(&path).map_err(store_problem)?)
+                        .map_err(store_problem)?,
+                );
             }
         }
         Ok(runs)
@@ -179,7 +194,10 @@ pub struct MemoryStore(Mutex<BTreeMap<String, RunRecord>>);
 
 impl Store for MemoryStore {
     fn put(&self, run: &RunRecord) -> Result<(), Problem> {
-        self.0.lock().map_err(store_problem)?.insert(run.id.clone(), run.clone());
+        self.0
+            .lock()
+            .map_err(store_problem)?
+            .insert(run.id.clone(), run.clone());
         Ok(())
     }
 
@@ -188,7 +206,13 @@ impl Store for MemoryStore {
     }
 
     fn all(&self) -> Result<Vec<RunRecord>, Problem> {
-        Ok(self.0.lock().map_err(store_problem)?.values().cloned().collect())
+        Ok(self
+            .0
+            .lock()
+            .map_err(store_problem)?
+            .values()
+            .cloned()
+            .collect())
     }
 }
 
@@ -220,7 +244,9 @@ fn bigip_object_ref(kind: &str, name: &str) -> bigip_object::ObjectRef {
 }
 
 fn now() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
 }
 
 struct StoreRecorder<'a> {
@@ -246,7 +272,9 @@ pub struct Executor<'a> {
 
 impl std::fmt::Debug for Executor<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Executor").field("appliance", self.appliance).finish_non_exhaustive()
+        f.debug_struct("Executor")
+            .field("appliance", self.appliance)
+            .finish_non_exhaustive()
     }
 }
 
@@ -263,13 +291,22 @@ impl<'a> Executor<'a> {
     /// # Errors
     /// `conflict` for the same request ID with a different preview, or the
     /// problem of the store.
-    pub fn admit(&self, request_id: &str, preview: &Preview, edits: &[Edit]) -> Result<RunRef, Problem> {
+    pub fn admit(
+        &self,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<RunRef, Problem> {
         let id = run_id(request_id);
         let digest = preview.digest();
         if let Some(existing) = self.store.get(&id)? {
             if existing.digest != digest {
-                return Err(Problem::new(Class::Conflict, "bigip.request.reused", "the request ID was used for a different preview")
-                    .operation("execution.admit"));
+                return Err(Problem::new(
+                    Class::Conflict,
+                    "bigip.request.reused",
+                    "the request ID was used for a different preview",
+                )
+                .operation("execution.admit"));
             }
             return Ok(RunRef(id));
         }
@@ -279,7 +316,11 @@ impl<'a> Executor<'a> {
             authority: self.appliance.authority().into(),
             digest,
             edits: edits.iter().map(edit_json).collect(),
-            units: preview.units_for_execution().iter().map(Unit::to_json).collect(),
+            units: preview
+                .units_for_execution()
+                .iter()
+                .map(Unit::to_json)
+                .collect(),
             attempts: vec![],
             state: RunState::Admitted,
             cause: None,
@@ -295,7 +336,13 @@ impl<'a> Executor<'a> {
     /// # Errors
     /// `not-found` for a run that the store does not have.
     pub fn status(&self, run: &RunRef) -> Result<RunRecord, Problem> {
-        self.store.get(&run.0)?.ok_or_else(|| Problem::new(Class::NotFound, "bigip.run.not-found", format!("no run {run}")))
+        self.store.get(&run.0)?.ok_or_else(|| {
+            Problem::new(
+                Class::NotFound,
+                "bigip.run.not-found",
+                format!("no run {run}"),
+            )
+        })
     }
 
     /// Stops a run before an effect. After a possible submission it records
@@ -305,11 +352,45 @@ impl<'a> Executor<'a> {
     /// The problem of the store.
     pub fn stop(&self, run: &RunRef) -> Result<RunRecord, Problem> {
         let mut record = self.status(run)?;
-        if record.state == RunState::Admitted && record.attempts.iter().all(|a| a.receipt.is_none()) {
+        if record.state == RunState::Admitted && record.attempts.iter().all(|a| a.receipt.is_none())
+        {
             record.state = RunState::Stopped;
             self.store.put(&record)?;
         }
         Ok(record)
+    }
+
+    /// Resolves the last attempt that is not revoked. Gives the record when
+    /// that attempt settles the run, and revokes it when nothing committed.
+    fn resolve_last(
+        &self,
+        call: &Call,
+        run: &RunRef,
+        shared: &Mutex<RunRecord>,
+        transactions: &dyn Transactions,
+    ) -> Result<Option<RunRecord>, Problem> {
+        let last = shared
+            .lock()
+            .map_err(store_problem)?
+            .attempts
+            .last()
+            .cloned();
+        let Some(last) = last.filter(|a| !a.revoked) else {
+            return Ok(None);
+        };
+        let unit = Unit::from_json(&last.unit)?;
+        let receipt = last.receipt.as_ref().and_then(Receipt::from_json);
+        let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
+        if !matches!(outcome, Outcome::NotCommitted { .. }) {
+            return self.finish(shared, &outcome).map(Some);
+        }
+        transactions.revoke(call, &unit, receipt.as_ref())?;
+        let mut record = shared.lock().map_err(store_problem)?;
+        if let Some(a) = record.attempts.last_mut() {
+            a.revoked = true;
+        }
+        self.store.put(&record)?;
+        Ok(None)
     }
 
     /// Drives a run until it has a final state or is in doubt.
@@ -322,25 +403,32 @@ impl<'a> Executor<'a> {
             return Ok(record);
         }
         let shared = Mutex::new(record);
-        let transactions = &self.appliance.writes().ok_or_else(|| Problem::new(Class::Unsupported, "bigip.qualify.read-only", "no route for writes"))?.transactions;
+        let transactions = &self
+            .appliance
+            .writes()
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.read-only",
+                    "no route for writes",
+                )
+            })?
+            .transactions;
         // 1. An attempt with a possible effect is resolved first, never sent again.
-        let last = shared.lock().map_err(store_problem)?.attempts.last().cloned();
-        if let Some(last) = last.filter(|a| !a.revoked) {
-            let unit = Unit::from_json(&last.unit)?;
-            let receipt = last.receipt.as_ref().and_then(Receipt::from_json);
-            let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
-            if !matches!(outcome, Outcome::NotCommitted { .. }) {
-                return self.finish(&shared, &outcome);
-            }
-            transactions.revoke(call, &unit, receipt.as_ref())?;
-            let mut record = shared.lock().map_err(store_problem)?;
-            if let Some(a) = record.attempts.last_mut() { a.revoked = true; }
-            self.store.put(&record)?;
+        if let Some(done) = self.resolve_last(call, run, &shared, transactions.as_ref())? {
+            return Ok(done);
         }
         // 2. A fresh qualification against the approved edits.
         let (edits, approved): (Vec<Edit>, Vec<Unit>) = {
             let record = shared.lock().map_err(store_problem)?;
-            (record.edits.iter().filter_map(json_edit).collect(), record.units.iter().map(Unit::from_json).collect::<Result<_, _>>()?)
+            (
+                record.edits.iter().filter_map(json_edit).collect(),
+                record
+                    .units
+                    .iter()
+                    .map(Unit::from_json)
+                    .collect::<Result<_, _>>()?,
+            )
         };
         let approved_preview = Preview::from_units(approved.clone());
         let fresh = match self.appliance.refresh(call, &approved_preview, &edits) {
@@ -349,26 +437,58 @@ impl<'a> Executor<'a> {
         };
         let units = fresh.units_for_execution();
         if units.is_empty() && fresh.blockers.is_empty() {
-            return self.finish(&shared, &Outcome::Satisfied { readback: bigip_adaptor::port::Evidence { revision: None, drift: vec![] } });
+            return self.finish(
+                &shared,
+                &Outcome::Satisfied {
+                    readback: bigip_adaptor::port::Evidence {
+                        revision: None,
+                        drift: vec![],
+                    },
+                },
+            );
         }
         let Some(unit) = units.first().cloned() else {
-            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| Problem::new(Class::Stale, "bigip.preview.changed", "the baseline changed"));
+            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| {
+                Problem::new(
+                    Class::Stale,
+                    "bigip.preview.changed",
+                    "the baseline changed",
+                )
+            });
             return self.finish(&shared, &Outcome::NotCommitted { cause });
         };
         if approved.first().is_some_and(|old| material(old, &unit)) {
-            let cause = Problem::new(Class::Stale, "bigip.preview.changed", "a managed field, the footprint or the guarantee changed after admission");
+            let cause = Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "a managed field, the footprint or the guarantee changed after admission",
+            );
             return self.finish(&shared, &Outcome::NotCommitted { cause });
         }
         // 3. Record the attempt before anything is sent, then submit one time.
         let attempt = {
             let mut record = shared.lock().map_err(store_problem)?;
             let attempt = format!("{}.{}", record.id, record.attempts.len() + 1);
-            record.attempts.push(AttemptRecord { id: attempt.clone(), unit: unit.to_json(), receipt: None, revoked: false });
+            record.attempts.push(AttemptRecord {
+                id: attempt.clone(),
+                unit: unit.to_json(),
+                receipt: None,
+                revoked: false,
+            });
             self.store.put(&record)?;
             attempt
         };
         transactions.stage(call, &unit)?;
-        let outcome = transactions.submit(call, &unit, &run.0, &attempt, &StoreRecorder { store: self.store, run: &shared });
+        let outcome = transactions.submit(
+            call,
+            &unit,
+            &run.0,
+            &attempt,
+            &StoreRecorder {
+                store: self.store,
+                run: &shared,
+            },
+        );
         self.finish(&shared, &outcome)
     }
 
@@ -382,10 +502,22 @@ impl<'a> Executor<'a> {
                 record.committed_at = Some(now());
             }
             Outcome::Satisfied { .. } => record.state = RunState::Satisfied,
-            Outcome::NotCommitted { cause: c } => { record.state = RunState::NotCommitted; record.cause = cause(c); }
-            Outcome::Refused { problem } => { record.state = RunState::Refused; record.cause = cause(problem); }
-            Outcome::LostRace { winner } => { record.state = RunState::LostRace; record.winner = Some(winner.clone()); }
-            Outcome::InDoubt { cause: c, .. } => { record.state = RunState::InDoubt; record.cause = cause(c); }
+            Outcome::NotCommitted { cause: c } => {
+                record.state = RunState::NotCommitted;
+                record.cause = cause(c);
+            }
+            Outcome::Refused { problem } => {
+                record.state = RunState::Refused;
+                record.cause = cause(problem);
+            }
+            Outcome::LostRace { winner } => {
+                record.state = RunState::LostRace;
+                record.winner = Some(winner.clone());
+            }
+            Outcome::InDoubt { cause: c, .. } => {
+                record.state = RunState::InDoubt;
+                record.cause = cause(c);
+            }
         }
         self.store.put(&record)?;
         Ok(record)
@@ -404,10 +536,23 @@ impl<'a> Executor<'a> {
             }
             if !run.state.is_final() {
                 out.push(self.drive(call, &RunRef(run.id.clone()))?);
-            } else if run.state == RunState::Committed && !run.released
-                && run.committed_at.is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
+            } else if run.state == RunState::Committed
+                && !run.released
+                && run
+                    .committed_at
+                    .is_some_and(|t| now().saturating_sub(t) >= late_commit.as_secs())
             {
-                let transactions = &self.appliance.writes().ok_or_else(|| Problem::new(Class::Unsupported, "bigip.qualify.read-only", "no route for writes"))?.transactions;
+                let transactions = &self
+                    .appliance
+                    .writes()
+                    .ok_or_else(|| {
+                        Problem::new(
+                            Class::Unsupported,
+                            "bigip.qualify.read-only",
+                            "no route for writes",
+                        )
+                    })?
+                    .transactions;
                 for attempt in &run.attempts {
                     transactions.release(call, &Unit::from_json(&attempt.unit)?)?;
                 }
@@ -427,21 +572,41 @@ impl<'a> Executor<'a> {
 #[must_use]
 pub fn material(old: &Unit, new: &Unit) -> bool {
     let names = |u: &Unit| u.after.iter().map(|m| m.name.clone()).collect::<Vec<_>>();
-    old.key != new.key || old.route != new.route || old.guarantee != new.guarantee || old.managed != new.managed || old.before != new.before || names(old) != names(new)
+    old.key != new.key
+        || old.route != new.route
+        || old.guarantee != new.guarantee
+        || old.managed != new.managed
+        || old.before != new.before
+        || names(old) != names(new)
 }
 
 /// The problem that a final state gives to `commit`, or `None` for a commit.
 #[must_use]
 pub fn problem_of(run: &RunRecord) -> Option<Problem> {
-    let (code, message) = run.cause.clone().unwrap_or_else(|| ("bigip.run.failed".into(), "the run did not commit".into()));
+    let (code, message) = run
+        .cause
+        .clone()
+        .unwrap_or_else(|| ("bigip.run.failed".into(), "the run did not commit".into()));
     let class = match run.state {
         RunState::Committed | RunState::Satisfied => return None,
         RunState::Refused => Class::Refused,
         RunState::LostRace => Class::Conflict,
         RunState::Stopped => Class::Cancelled,
-        RunState::NotCommitted if code == "bigip.preview.changed" || code.starts_with("bigip.preview") => Class::Stale,
+        RunState::NotCommitted
+            if code == "bigip.preview.changed" || code.starts_with("bigip.preview") =>
+        {
+            Class::Stale
+        }
         RunState::InDoubt | RunState::Admitted | RunState::NotCommitted => Class::Unavailable,
     };
-    let delivery = if run.state == RunState::InDoubt { Delivery::MaybeDelivered } else { Delivery::Answered };
-    Some(Problem::new(class, &code, message).delivered(delivery).operation("adaptor.commit"))
+    let delivery = if run.state == RunState::InDoubt {
+        Delivery::MaybeDelivered
+    } else {
+        Delivery::Answered
+    };
+    Some(
+        Problem::new(class, &code, message)
+            .delivered(delivery)
+            .operation("adaptor.commit"),
+    )
 }

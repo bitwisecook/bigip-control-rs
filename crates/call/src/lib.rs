@@ -54,10 +54,18 @@ impl Call {
     /// `cancelled` or `deadline`, with the delivery `not-sent`.
     pub fn check(&self) -> Result<(), Problem> {
         if self.cancelled.load(Ordering::SeqCst) {
-            return Err(Problem::new(Class::Cancelled, "bigip.call.cancelled", "the call was cancelled"));
+            return Err(Problem::new(
+                Class::Cancelled,
+                "bigip.call.cancelled",
+                "the call was cancelled",
+            ));
         }
         if self.remaining() == Some(Duration::ZERO) {
-            return Err(Problem::new(Class::Deadline, "bigip.call.deadline", "the deadline of the call passed"));
+            return Err(Problem::new(
+                Class::Deadline,
+                "bigip.call.deadline",
+                "the deadline of the call passed",
+            ));
         }
         Ok(())
     }
@@ -152,10 +160,21 @@ impl Class {
     #[must_use]
     pub fn parse(text: &str) -> Self {
         [
-            Self::Invalid, Self::Unsupported, Self::MissingInput, Self::Unauthenticated,
-            Self::Denied, Self::NotFound, Self::Conflict, Self::Stale, Self::Refused,
-            Self::Unavailable, Self::Exhausted, Self::Deadline, Self::Cancelled,
-            Self::Integrity, Self::Internal,
+            Self::Invalid,
+            Self::Unsupported,
+            Self::MissingInput,
+            Self::Unauthenticated,
+            Self::Denied,
+            Self::NotFound,
+            Self::Conflict,
+            Self::Stale,
+            Self::Refused,
+            Self::Unavailable,
+            Self::Exhausted,
+            Self::Deadline,
+            Self::Cancelled,
+            Self::Integrity,
+            Self::Internal,
         ]
         .into_iter()
         .find(|class| class.as_str() == text)
@@ -346,7 +365,10 @@ impl Problem {
         match self.delivery {
             Delivery::NotSent => true,
             Delivery::MaybeDelivered => {
-                matches!(self.retry_class, Some(RetryClass::Read | RetryClass::Idempotent))
+                matches!(
+                    self.retry_class,
+                    Some(RetryClass::Read | RetryClass::Idempotent)
+                )
             }
             Delivery::Answered => self.class.is_transient(),
         }
@@ -361,7 +383,9 @@ impl fmt::Display for Problem {
 
 impl std::error::Error for Problem {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        self.cause.as_deref().map(|cause| cause as &(dyn std::error::Error + 'static))
+        self.cause
+            .as_deref()
+            .map(|cause| cause as &(dyn std::error::Error + 'static))
     }
 }
 
@@ -441,10 +465,20 @@ impl Error {
     #[must_use]
     pub fn problem(&self) -> &Problem {
         match self {
-            Self::Invalid(p) | Self::Unsupported(p) | Self::MissingInput(p)
-            | Self::Unauthenticated(p) | Self::Denied(p) | Self::NotFound(p) | Self::Stale(p)
-            | Self::Refused(p) | Self::Unavailable(p) | Self::Exhausted(p) | Self::Deadline(p)
-            | Self::Cancelled(p) | Self::Integrity(p) | Self::Internal(p) => p,
+            Self::Invalid(p)
+            | Self::Unsupported(p)
+            | Self::MissingInput(p)
+            | Self::Unauthenticated(p)
+            | Self::Denied(p)
+            | Self::NotFound(p)
+            | Self::Stale(p)
+            | Self::Refused(p)
+            | Self::Unavailable(p)
+            | Self::Exhausted(p)
+            | Self::Deadline(p)
+            | Self::Cancelled(p)
+            | Self::Integrity(p)
+            | Self::Internal(p) => p,
             Self::Conflict(c) => &c.problem,
             Self::InDoubt(d) => &d.last_attempt,
             Self::Partial(p) => &p.problem,
@@ -473,7 +507,11 @@ impl Error {
     /// An error in doubt.
     #[must_use]
     pub fn in_doubt(run: RunRef, attempt: impl Into<String>, last: Problem) -> Self {
-        Self::InDoubt(Box::new(InDoubt { run, attempt: attempt.into(), last_attempt: last }))
+        Self::InDoubt(Box::new(InDoubt {
+            run,
+            attempt: attempt.into(),
+            last_attempt: last,
+        }))
     }
 }
 
@@ -487,7 +525,10 @@ impl From<Problem> for Error {
             Class::Unauthenticated => Self::Unauthenticated(p),
             Class::Denied => Self::Denied(p),
             Class::NotFound => Self::NotFound(p),
-            Class::Conflict => Self::Conflict(Box::new(Conflict { problem: *p, winner: None })),
+            Class::Conflict => Self::Conflict(Box::new(Conflict {
+                problem: *p,
+                winner: None,
+            })),
             Class::Stale => Self::Stale(p),
             Class::Refused => Self::Refused(p),
             Class::Unavailable => Self::Unavailable(p),
@@ -503,7 +544,9 @@ impl From<Problem> for Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InDoubt(doubt) => write!(f, "in doubt, run {}: {}", doubt.run, doubt.last_attempt),
+            Self::InDoubt(doubt) => {
+                write!(f, "in doubt, run {}: {}", doubt.run, doubt.last_attempt)
+            }
             other => write!(f, "{}", other.problem()),
         }
     }
@@ -511,7 +554,10 @@ impl fmt::Display for Error {
 
 impl std::error::Error for Error {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        self.problem().cause.as_deref().map(|cause| cause as &(dyn std::error::Error + 'static))
+        self.problem()
+            .cause
+            .as_deref()
+            .map(|cause| cause as &(dyn std::error::Error + 'static))
     }
 }
 
@@ -573,7 +619,10 @@ mod tests {
         assert!(!lost.retryable());
         let error = Error::in_doubt(RunRef("r-1".into()), "a-1", lost);
         assert!(!error.retryable());
-        assert_eq!(std::io::Error::from(error).kind(), std::io::ErrorKind::Other);
+        assert_eq!(
+            std::io::Error::from(error).kind(),
+            std::io::ErrorKind::Other
+        );
     }
 
     #[test]

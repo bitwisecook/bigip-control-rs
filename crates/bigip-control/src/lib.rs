@@ -31,8 +31,11 @@ mod front;
 mod pool;
 
 pub use bigip_adaptor::{ObservationSource, Preview, UnitPreview, View};
-pub use bigip_call::{Call, Class, Error, Problem, Result};
-pub use bigip_object::{FieldState, ObjectRef, Observation, Presence, Provenance, Value};
+pub use bigip_call::{Advice, Call, Class, Delivery, Error, Problem, Result};
+pub use bigip_object::{
+    FieldState, ObjectRef, Observation, Origin, Presence, Provenance, UnreadReason, Value,
+};
+pub use bigip_planner::{Edit, FieldPath, Requirement};
 pub use front::{Adaptor, Device, Run, Transaction};
 
 /// The key of a pool, such as `/Payments/checkout`.

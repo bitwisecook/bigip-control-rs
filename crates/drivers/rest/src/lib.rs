@@ -44,7 +44,10 @@ pub struct Queued {
 impl<E: HttpExchange> RestDriver<E> {
     /// A driver over the exchange, with three tries for a read.
     pub fn new(exchange: E) -> Self {
-        Self { exchange, attempts: 3 }
+        Self {
+            exchange,
+            attempts: 3,
+        }
     }
 
     /// The exchange.
@@ -58,7 +61,12 @@ impl<E: HttpExchange> RestDriver<E> {
     /// # Errors
     /// The problem of the transport with its delivery, or the native error of
     /// the device with its status and message ID.
-    pub fn send(&self, call: &Call, request: &HttpRequest, class: RetryClass) -> Result<Value, Problem> {
+    pub fn send(
+        &self,
+        call: &Call,
+        request: &HttpRequest,
+        class: RetryClass,
+    ) -> Result<Value, Problem> {
         let mut tries = 0;
         loop {
             tries += 1;
@@ -69,8 +77,12 @@ impl<E: HttpExchange> RestDriver<E> {
                         Ok(Value::Null)
                     } else {
                         serde_json::from_slice(&reply.body).map_err(|e| {
-                            Problem::new(Class::Integrity, "bigip.rest.reply", format!("the reply is not JSON: {e}"))
-                                .delivered(Delivery::Answered)
+                            Problem::new(
+                                Class::Integrity,
+                                "bigip.rest.reply",
+                                format!("the reply is not JSON: {e}"),
+                            )
+                            .delivered(Delivery::Answered)
                         })
                     };
                 }
@@ -100,10 +112,18 @@ impl<E: HttpExchange> RestDriver<E> {
     /// As [`Self::send`]. The create of a transaction is not sent again after a
     /// possible delivery: an orphan transaction expires on the device.
     pub fn begin(&self, call: &Call) -> Result<u64, Problem> {
-        let reply = self.send(call, &HttpRequest::new("POST", "/mgmt/tm/transaction").json("{}"), RetryClass::Create)?;
+        let reply = self.send(
+            call,
+            &HttpRequest::new("POST", "/mgmt/tm/transaction").json("{}"),
+            RetryClass::Create,
+        )?;
         reply["transId"].as_u64().ok_or_else(|| {
-            Problem::new(Class::Integrity, "bigip.rest.reply", "the transaction has no ID")
-                .delivered(Delivery::Answered)
+            Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                "the transaction has no ID",
+            )
+            .delivered(Delivery::Answered)
         })
     }
 
@@ -111,7 +131,14 @@ impl<E: HttpExchange> RestDriver<E> {
     ///
     /// # Errors
     /// As [`Self::send`], with the retry class `session`.
-    pub fn queue(&self, call: &Call, transaction: u64, method: &str, path: &str, body: &Value) -> Result<Queued, Problem> {
+    pub fn queue(
+        &self,
+        call: &Call,
+        transaction: u64,
+        method: &str,
+        path: &str,
+        body: &Value,
+    ) -> Result<Queued, Problem> {
         let request = HttpRequest::new(method, path)
             .header(COORDINATION, transaction.to_string())
             .json(&body.to_string());
@@ -124,7 +151,10 @@ impl<E: HttpExchange> RestDriver<E> {
     /// # Errors
     /// As [`Self::send`].
     pub fn commands(&self, call: &Call, transaction: u64) -> Result<Vec<Value>, Problem> {
-        let reply = self.get(call, &format!("/mgmt/tm/transaction/{transaction}/commands"))?;
+        let reply = self.get(
+            call,
+            &format!("/mgmt/tm/transaction/{transaction}/commands"),
+        )?;
         Ok(reply["items"].as_array().cloned().unwrap_or_default())
     }
 
@@ -155,8 +185,12 @@ impl<E: HttpExchange> RestDriver<E> {
     /// # Errors
     /// As [`Self::send`].
     pub fn discard(&self, call: &Call, transaction: u64) -> Result<(), Problem> {
-        self.send(call, &HttpRequest::new("DELETE", format!("/mgmt/tm/transaction/{transaction}")), RetryClass::Idempotent)
-            .map(drop)
+        self.send(
+            call,
+            &HttpRequest::new("DELETE", format!("/mgmt/tm/transaction/{transaction}")),
+            RetryClass::Idempotent,
+        )
+        .map(drop)
     }
 }
 
@@ -185,10 +219,18 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         500..=599 => Class::Unavailable,
         _ => Class::Refused,
     };
-    Problem::new(class, &format!("bigip.rest.{status}"), format!("the device replied {status}"))
-        .step(step)
-        .delivered(Delivery::Answered)
-        .native(Native { status: Some(status), message_id: Native::message_id_in(&text), text: Some(text) })
+    Problem::new(
+        class,
+        &format!("bigip.rest.{status}"),
+        format!("the device replied {status}"),
+    )
+    .step(step)
+    .delivered(Delivery::Answered)
+    .native(Native {
+        status: Some(status),
+        message_id: Native::message_id_in(&text),
+        text: Some(text),
+    })
 }
 
 /// The REST form of a full path: `/Common/web` is `~Common~web`.
@@ -215,19 +257,29 @@ mod tests {
     }
 
     fn ok() -> HttpReply {
-        HttpReply { status: 200, headers: vec![], body: br#"{"state":"COMPLETED"}"#.to_vec() }
+        HttpReply {
+            status: 200,
+            headers: vec![],
+            body: br#"{"state":"COMPLETED"}"#.to_vec(),
+        }
     }
 
     #[test]
     fn a_read_goes_again_after_a_lost_reply() {
-        let driver = RestDriver::new(Faults(Mutex::new(vec![Err(lost_reply("reset")), Ok(ok())]), Mutex::new(0)));
+        let driver = RestDriver::new(Faults(
+            Mutex::new(vec![Err(lost_reply("reset")), Ok(ok())]),
+            Mutex::new(0),
+        ));
         assert!(driver.get(&Call::new(), "/mgmt/tm/ltm/pool").is_ok());
         assert_eq!(*driver.exchange().1.lock().unwrap(), 2);
     }
 
     #[test]
     fn a_commit_is_never_sent_again_after_a_possible_delivery() {
-        let driver = RestDriver::new(Faults(Mutex::new(vec![Err(lost_reply("reset")), Ok(ok())]), Mutex::new(0)));
+        let driver = RestDriver::new(Faults(
+            Mutex::new(vec![Err(lost_reply("reset")), Ok(ok())]),
+            Mutex::new(0),
+        ));
         let problem = driver.commit(&Call::new(), 7).unwrap_err();
         assert_eq!(problem.delivery, Delivery::MaybeDelivered);
         assert_eq!(*driver.exchange().1.lock().unwrap(), 1);
@@ -235,7 +287,10 @@ mod tests {
 
     #[test]
     fn a_commit_goes_again_when_it_was_not_sent() {
-        let driver = RestDriver::new(Faults(Mutex::new(vec![Err(not_sent("refused")), Ok(ok())]), Mutex::new(0)));
+        let driver = RestDriver::new(Faults(
+            Mutex::new(vec![Err(not_sent("refused")), Ok(ok())]),
+            Mutex::new(0),
+        ));
         assert_eq!(driver.commit(&Call::new(), 7).unwrap().state, "COMPLETED");
     }
 

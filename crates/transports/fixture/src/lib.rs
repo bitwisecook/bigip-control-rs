@@ -14,7 +14,9 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use bigip_call::{Call, Problem};
-use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest, lost_reply, not_sent};
+use bigip_transport::{
+    HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest, lost_reply, not_sent,
+};
 use serde_json::{Value, json};
 
 /// One pool member.
@@ -83,9 +85,24 @@ impl Device {
             state.generation = 100;
             let members = members
                 .iter()
-                .map(|(name, ratio)| ((*name).to_owned(), Member { ratio: *ratio, session: "user-enabled".into(), generation: 100 }))
+                .map(|(name, ratio)| {
+                    (
+                        (*name).to_owned(),
+                        Member {
+                            ratio: *ratio,
+                            session: "user-enabled".into(),
+                            generation: 100,
+                        },
+                    )
+                })
                 .collect();
-            state.pools.insert(pool.into(), Pool { members, generation: 100 });
+            state.pools.insert(
+                pool.into(),
+                Pool {
+                    members,
+                    generation: 100,
+                },
+            );
             state.next_transaction = 1_700_000_000;
         }
         device
@@ -101,17 +118,32 @@ impl Device {
 
     /// Adds a fault.
     pub fn fault(&self, method: &str, path: &str, lose_reply: bool) {
-        self.state().faults.push(Fault { method: method.into(), path: path.into(), lose_reply });
+        self.state().faults.push(Fault {
+            method: method.into(),
+            path: path.into(),
+            lose_reply,
+        });
     }
 
     /// The ratio of a member.
     #[must_use]
     pub fn ratio(&self, pool: &str, member: &str) -> Option<i64> {
-        self.state().pools.get(pool)?.members.get(member).map(|m| m.ratio)
+        self.state()
+            .pools
+            .get(pool)?
+            .members
+            .get(member)
+            .map(|m| m.ratio)
     }
 
     /// Changes a member as another writer would, outside any fence.
-    pub fn operator_edit(&self, pool: &str, member: &str, ratio: Option<i64>, session: Option<&str>) {
+    pub fn operator_edit(
+        &self,
+        pool: &str,
+        member: &str,
+        ratio: Option<i64>,
+        session: Option<&str>,
+    ) {
         let mut state = self.state();
         state.generation += 1;
         let generation = state.generation;
@@ -134,7 +166,11 @@ impl Device {
         let p = state.pools.get(pool)?;
         let mut text = format!("ltm pool {pool} {{\n    members {{\n");
         for (name, m) in &p.members {
-            let address = name.rsplit_once('/').map_or(name.as_str(), |(_, n)| n).rsplit_once(':').map_or("", |(a, _)| a);
+            let address = name
+                .rsplit_once('/')
+                .map_or(name.as_str(), |(_, n)| n)
+                .rsplit_once(':')
+                .map_or("", |(a, _)| a);
             let _ = write!(
                 text,
                 "        {name} {{\n            address {address}\n            ratio {}\n            session {}\n        }}\n",
@@ -147,11 +183,18 @@ impl Device {
 }
 
 fn reply(status: u16, body: &Value) -> HttpReply {
-    HttpReply { status, headers: vec![], body: body.to_string().into_bytes() }
+    HttpReply {
+        status,
+        headers: vec![],
+        body: body.to_string().into_bytes(),
+    }
 }
 
 fn error(status: u16, message: &str) -> HttpReply {
-    reply(status, &json!({"code": status, "message": message, "errorStack": []}))
+    reply(
+        status,
+        &json!({"code": status, "message": message, "errorStack": []}),
+    )
 }
 
 fn path_name(segment: &str) -> String {
@@ -172,57 +215,130 @@ impl State {
             })
             .collect();
         let (partition, short) = name.trim_start_matches('/').split_once('/').unwrap();
-        Some(json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
+        Some(
+            json!({"kind": "tm:ltm:pool:poolstate", "name": short, "partition": partition, "fullPath": name,
                     "generation": pool.generation, "loadBalancingMode": "round-robin",
-                    "membersReference": {"isSubcollection": true, "items": items}}))
+                    "membersReference": {"isSubcollection": true, "items": items}}),
+        )
+    }
+
+    fn apply_data_group(
+        &mut self,
+        method: &str,
+        route: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Option<Result<Value, (u16, String)>> {
+        if method == "POST" && route == "/mgmt/tm/ltm/data-group/internal" {
+            let name = body["name"].as_str().unwrap_or_default();
+            let partition = body["partition"].as_str().unwrap_or("Common");
+            let full = format!("/{partition}/{name}");
+            if self.data_groups.contains_key(&full) {
+                return Some(Err((
+                    409,
+                    format!(
+                        "01020066:3: The requested value list ({full}) already exists in partition {partition}."
+                    ),
+                )));
+            }
+            let records = body["records"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|r| {
+                    (
+                        r["name"].as_str().unwrap_or_default().to_owned(),
+                        r["data"].as_str().unwrap_or_default().to_owned(),
+                    )
+                })
+                .collect();
+            self.data_groups.insert(full, (records, generation));
+            self.generation = generation;
+            return Some(Ok(json!({"fullPath": name, "generation": generation})));
+        }
+        if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/data-group/internal/") {
+            let full = path_name(rest);
+            if method == "DELETE" {
+                return Some(
+                    self.data_groups
+                        .remove(&full)
+                        .map(|_| {
+                            self.generation = generation;
+                            json!({})
+                        })
+                        .ok_or((
+                            404,
+                            format!("01020036:3: The requested value list ({full}) was not found."),
+                        )),
+                );
+            }
+        }
+        None
     }
 
     /// Applies one write. Returns an error text for a refusal.
     fn apply(&mut self, method: &str, path: &str, body: &Value) -> Result<Value, (u16, String)> {
         let generation = self.generation + 1;
         let route = path.split('?').next().unwrap_or(path);
-        if method == "POST" && route == "/mgmt/tm/ltm/data-group/internal" {
-            let name = body["name"].as_str().unwrap_or_default();
-            let partition = body["partition"].as_str().unwrap_or("Common");
-            let full = format!("/{partition}/{name}");
-            if self.data_groups.contains_key(&full) {
-                return Err((409, format!("01020066:3: The requested value list ({full}) already exists in partition {partition}.")));
-            }
-            let records = body["records"].as_array().into_iter().flatten()
-                .map(|r| (r["name"].as_str().unwrap_or_default().to_owned(), r["data"].as_str().unwrap_or_default().to_owned()))
-                .collect();
-            self.data_groups.insert(full, (records, generation));
-            self.generation = generation;
-            return Ok(json!({"fullPath": name, "generation": generation}));
-        }
-        if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/data-group/internal/") {
-            let full = path_name(rest);
-            if method == "DELETE" {
-                return self.data_groups.remove(&full).map(|_| { self.generation = generation; json!({}) })
-                    .ok_or((404, format!("01020036:3: The requested value list ({full}) was not found.")));
-            }
+        if route.starts_with("/mgmt/tm/ltm/data-group/internal")
+            && let Some(answer) = self.apply_data_group(method, route, body, generation)
+        {
+            return answer;
         }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/pool/") {
             let (pool_name, member) = match rest.split_once("/members") {
-                Some((pool, member)) => (path_name(pool), Some(path_name(member.trim_start_matches('/')))),
+                Some((pool, member)) => (
+                    path_name(pool),
+                    Some(path_name(member.trim_start_matches('/'))),
+                ),
                 None => (path_name(rest), None),
             };
-            let pool = self.pools.get_mut(&pool_name).ok_or((404, format!("01020036:3: The requested pool ({pool_name}) was not found.")))?;
+            let pool = self.pools.get_mut(&pool_name).ok_or((
+                404,
+                format!("01020036:3: The requested pool ({pool_name}) was not found."),
+            ))?;
             match (method, member) {
                 ("PATCH", Some(member)) if !member.is_empty() => {
-                    let m = pool.members.get_mut(&member).ok_or((404, format!("01020036:3: The requested pool member ({member}) was not found.")))?;
-                    if let Some(ratio) = body["ratio"].as_i64() { m.ratio = ratio; }
-                    if let Some(session) = body["session"].as_str() { m.session = session.into(); }
+                    let m = pool.members.get_mut(&member).ok_or((
+                        404,
+                        format!("01020036:3: The requested pool member ({member}) was not found."),
+                    ))?;
+                    if let Some(ratio) = body["ratio"].as_i64() {
+                        m.ratio = ratio;
+                    }
+                    if let Some(session) = body["session"].as_str() {
+                        m.session = session.into();
+                    }
                     m.generation = generation;
                 }
                 ("PATCH" | "PUT", None) => {
-                    let items = body["members"].as_array().ok_or((400, "members must be a list".to_owned()))?;
+                    let items = body["members"]
+                        .as_array()
+                        .ok_or((400, "members must be a list".to_owned()))?;
                     let mut members = BTreeMap::new();
                     for item in items {
                         let name = item["name"].as_str().unwrap_or_default();
-                        let full = if name.starts_with('/') { name.to_owned() } else { format!("{}/{name}", pool_name.rsplit_once('/').unwrap().0) };
-                        let session = item["session"].as_str().map_or_else(|| pool.members.get(&full).map_or("user-enabled".into(), |m| m.session.clone()), str::to_owned);
-                        members.insert(full, Member { ratio: item["ratio"].as_i64().unwrap_or(1), session, generation });
+                        let full = if name.starts_with('/') {
+                            name.to_owned()
+                        } else {
+                            format!("{}/{name}", pool_name.rsplit_once('/').unwrap().0)
+                        };
+                        let session = item["session"].as_str().map_or_else(
+                            || {
+                                pool.members
+                                    .get(&full)
+                                    .map_or("user-enabled".into(), |m| m.session.clone())
+                            },
+                            str::to_owned,
+                        );
+                        members.insert(
+                            full,
+                            Member {
+                                ratio: item["ratio"].as_i64().unwrap_or(1),
+                                session,
+                                generation,
+                            },
+                        );
                     }
                     pool.members = members;
                 }
@@ -235,9 +351,50 @@ impl State {
         Err((400, format!("unsupported {method} {path}")))
     }
 
+    /// Commits a transaction: every command or none.
+    fn commit(&mut self, r: &str) -> HttpReply {
+        let id: u64 = r
+            .trim_start_matches("/mgmt/tm/transaction/")
+            .parse()
+            .unwrap_or_default();
+        let Some((_, commands)) = self.transactions.get(&id).cloned() else {
+            return error(404, &format!("Transaction {id} not found"));
+        };
+        let saved = (
+            self.generation,
+            self.pools.clone(),
+            self.data_groups.clone(),
+        );
+        for (method, path, body) in &commands {
+            if let Err((status, text)) = self.apply(method, path, body) {
+                (self.generation, self.pools, self.data_groups) = saved;
+                self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
+                return error(status, &format!("transaction failed:{text}"));
+            }
+        }
+        // One generation for every object of the commit.
+        let generation = self.generation;
+        for (_, path, _) in &commands {
+            if let Some(rest) = path.strip_prefix("/mgmt/tm/ltm/pool/") {
+                let name = path_name(rest.split("/members").next().unwrap());
+                if let Some(pool) = self.pools.get_mut(&name) {
+                    pool.generation = generation;
+                }
+            }
+        }
+        self.commits += 1;
+        self.transactions.get_mut(&id).unwrap().0 = "COMPLETED".into();
+        reply(200, &json!({"transId": id, "state": "COMPLETED"}))
+    }
+
     fn handle(&mut self, request: &HttpRequest) -> HttpReply {
         let body: Value = serde_json::from_slice(&request.body).unwrap_or(Value::Null);
-        let route = request.path.split('?').next().unwrap_or(&request.path).to_owned();
+        let route = request
+            .path
+            .split('?')
+            .next()
+            .unwrap_or(&request.path)
+            .to_owned();
         if let Some(id) = request.header_value("X-F5-REST-Coordination-Id") {
             let id: u64 = id.parse().unwrap_or_default();
             let Some((state, commands)) = self.transactions.get_mut(&id) else {
@@ -248,70 +405,81 @@ impl State {
             }
             commands.push((request.method.clone(), request.path.clone(), body.clone()));
             let order = commands.len();
-            return reply(200, &json!({"transId": id, "evaluationOrder": order, "commandId": order}));
+            return reply(
+                200,
+                &json!({"transId": id, "evaluationOrder": order, "commandId": order}),
+            );
         }
         match (request.method.as_str(), route.as_str()) {
-            ("GET", "/mgmt/tm/sys/version") => reply(200, &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
-                "Build": {"description": "0.0.3"}, "Product": {"description": "BIG-IP"}, "Version": {"description": "21.1.0.4"}}}}}})),
+            ("GET", "/mgmt/tm/sys/version") => reply(
+                200,
+                &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
+                "Build": {"description": "0.0.3"}, "Product": {"description": "BIG-IP"}, "Version": {"description": "21.1.0.4"}}}}}}),
+            ),
             ("POST", "/mgmt/tm/transaction") => {
                 self.next_transaction += 1;
                 let id = self.next_transaction;
                 self.transactions.insert(id, ("STARTED".into(), vec![]));
-                reply(200, &json!({"transId": id, "state": "STARTED", "timeoutSeconds": 120}))
+                reply(
+                    200,
+                    &json!({"transId": id, "state": "STARTED", "timeoutSeconds": 120}),
+                )
             }
             ("GET", r) if r.starts_with("/mgmt/tm/transaction/") => {
-                let id: u64 = r.trim_start_matches("/mgmt/tm/transaction/").split('/').next().unwrap_or_default().parse().unwrap_or_default();
+                let id: u64 = r
+                    .trim_start_matches("/mgmt/tm/transaction/")
+                    .split('/')
+                    .next()
+                    .unwrap_or_default()
+                    .parse()
+                    .unwrap_or_default();
                 match self.transactions.get(&id) {
                     Some((state, _)) => reply(200, &json!({"transId": id, "state": state})),
                     None => error(404, &format!("Transaction {id} not found")),
                 }
             }
             ("DELETE", r) if r.starts_with("/mgmt/tm/transaction/") => {
-                let id: u64 = r.trim_start_matches("/mgmt/tm/transaction/").parse().unwrap_or_default();
+                let id: u64 = r
+                    .trim_start_matches("/mgmt/tm/transaction/")
+                    .parse()
+                    .unwrap_or_default();
                 self.transactions.remove(&id);
                 reply(200, &json!({}))
             }
-            ("PATCH", r) if r.starts_with("/mgmt/tm/transaction/") => {
-                let id: u64 = r.trim_start_matches("/mgmt/tm/transaction/").parse().unwrap_or_default();
-                let Some((_, commands)) = self.transactions.get(&id).cloned() else {
-                    return error(404, &format!("Transaction {id} not found"));
-                };
-                let saved = (self.generation, self.pools.clone(), self.data_groups.clone());
-                for (method, path, body) in &commands {
-                    if let Err((status, text)) = self.apply(method, path, body) {
-                        (self.generation, self.pools, self.data_groups) = saved;
-                        self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
-                        return error(status, &format!("transaction failed:{text}"));
-                    }
-                }
-                // One generation for every object of the commit.
-                let generation = self.generation;
-                for (_, path, _) in &commands {
-                    if let Some(rest) = path.strip_prefix("/mgmt/tm/ltm/pool/") {
-                        let name = path_name(rest.split("/members").next().unwrap());
-                        if let Some(pool) = self.pools.get_mut(&name) { pool.generation = generation; }
-                    }
-                }
-                self.commits += 1;
-                self.transactions.get_mut(&id).unwrap().0 = "COMPLETED".into();
-                reply(200, &json!({"transId": id, "state": "COMPLETED"}))
-            }
+            ("PATCH", r) if r.starts_with("/mgmt/tm/transaction/") => self.commit(r),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/pool/") => {
                 let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/pool/"));
-                self.pool_json(&name).map_or_else(|| error(404, &format!("01020036:3: The requested pool ({name}) was not found.")), |v| reply(200, &v))
+                self.pool_json(&name).map_or_else(
+                    || {
+                        error(
+                            404,
+                            &format!("01020036:3: The requested pool ({name}) was not found."),
+                        )
+                    },
+                    |v| reply(200, &v),
+                )
             }
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/data-group/internal/") => {
                 let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/data-group/internal/"));
                 match self.data_groups.get(&name) {
-                    Some((records, generation)) => reply(200, &json!({"fullPath": name, "generation": generation,
-                        "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()})),
-                    None => error(404, &format!("01020036:3: The requested value list ({name}) was not found.")),
+                    Some((records, generation)) => reply(
+                        200,
+                        &json!({"fullPath": name, "generation": generation,
+                        "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
+                    ),
+                    None => error(
+                        404,
+                        &format!("01020036:3: The requested value list ({name}) was not found."),
+                    ),
                 }
             }
             (method, _) => {
                 let path = request.path.clone();
                 match self.apply(method, &path, &body) {
-                    Ok(value) => { self.commits += 1; reply(200, &value) }
+                    Ok(value) => {
+                        self.commits += 1;
+                        reply(200, &value)
+                    }
                     Err((status, text)) => error(status, &text),
                 }
             }
@@ -323,10 +491,18 @@ impl HttpExchange for Device {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         call.check()?;
         let mut state = self.state();
-        state.log.push((request.method.clone(), request.path.clone()));
-        let fault = state.faults.iter().position(|f| f.method == request.method && request.path.contains(&f.path));
+        state
+            .log
+            .push((request.method.clone(), request.path.clone()));
+        let fault = state
+            .faults
+            .iter()
+            .position(|f| f.method == request.method && request.path.contains(&f.path));
         let fault = fault.map(|index| state.faults.remove(index));
-        if let Some(Fault { lose_reply: false, .. }) = fault {
+        if let Some(Fault {
+            lose_reply: false, ..
+        }) = fault
+        {
             return Err(not_sent("connection refused"));
         }
         let reply = state.handle(request);
@@ -342,13 +518,30 @@ impl TmshCarrier for Device {
         call.check()?;
         let command = request.command.clone().unwrap_or_default();
         self.state().log.push(("TMSH".into(), command.clone()));
-        let name = command.split_whitespace().skip_while(|w| *w != "pool").nth(1).unwrap_or_default().to_owned();
+        let name = command
+            .split_whitespace()
+            .skip_while(|w| *w != "pool")
+            .nth(1)
+            .unwrap_or_default()
+            .to_owned();
         if command.contains("list ltm pool") {
             return Ok(match self.tmsh_pool(&name) {
-                Some(text) => TmshReply { stdout: text, stderr: String::new(), exit: Some(0) },
-                None => TmshReply { stdout: String::new(), stderr: format!("01020036:3: The requested pool ({name}) was not found."), exit: Some(1) },
+                Some(text) => TmshReply {
+                    stdout: text,
+                    stderr: String::new(),
+                    exit: Some(0),
+                },
+                None => TmshReply {
+                    stdout: String::new(),
+                    stderr: format!("01020036:3: The requested pool ({name}) was not found."),
+                    exit: Some(1),
+                },
             });
         }
-        Ok(TmshReply { stdout: String::new(), stderr: "Syntax Error: unexpected argument".into(), exit: Some(1) })
+        Ok(TmshReply {
+            stdout: String::new(),
+            stderr: "Syntax Error: unexpected argument".into(),
+            exit: Some(1),
+        })
     }
 }

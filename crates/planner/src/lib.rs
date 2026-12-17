@@ -115,7 +115,12 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
             continue;
         };
         if baseline.presence != Presence::Present {
-            result.blockers.push(blocker(Class::NotFound, "bigip.preview.absent", format!("{key} is not present"), key));
+            result.blockers.push(blocker(
+                Class::NotFound,
+                "bigip.preview.absent",
+                format!("{key} is not present"),
+                key,
+            ));
             continue;
         }
         let (object, field) = match path.0.as_slice() {
@@ -123,25 +128,49 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
             [parts, part, field] if parts.as_ref() == "members" => match baseline.parts.get(part) {
                 Some(member) => (member, field.clone()),
                 None if baseline.provenance.complete => {
-                    result.blockers.push(blocker(Class::NotFound, "bigip.preview.absent", format!("{key} has no member {part}"), key));
+                    result.blockers.push(blocker(
+                        Class::NotFound,
+                        "bigip.preview.absent",
+                        format!("{key} has no member {part}"),
+                        key,
+                    ));
                     continue;
                 }
                 None => {
-                    result.blockers.push(blocker(Class::Stale, "bigip.preview.incomplete-baseline", format!("the read of {key} did not cover member {part}"), key));
+                    result.blockers.push(blocker(
+                        Class::Stale,
+                        "bigip.preview.incomplete-baseline",
+                        format!("the read of {key} did not cover member {part}"),
+                        key,
+                    ));
                     continue;
                 }
             },
             _ => {
-                result.blockers.push(blocker(Class::Invalid, "bigip.preview.path", format!("{path} is not a field of {}", key.kind.path()), key));
+                result.blockers.push(blocker(
+                    Class::Invalid,
+                    "bigip.preview.path",
+                    format!("{path} is not a field of {}", key.kind.path()),
+                    key,
+                ));
                 continue;
             }
         };
         let before = object.field(&field);
         if !before.is_read() {
-            result.blockers.push(blocker(Class::Stale, "bigip.preview.incomplete-baseline", format!("{key} {path} was not read"), key));
+            result.blockers.push(blocker(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                format!("{key} {path} was not read"),
+                key,
+            ));
             continue;
         }
-        let classification = if before.value() == Some(value) { Classification::NoChange } else { Classification::ManagedChange };
+        let classification = if before.value() == Some(value) {
+            Classification::NoChange
+        } else {
+            Classification::ManagedChange
+        };
         if classification == Classification::ManagedChange {
             result.operations.push(Operation {
                 target: object.key.clone(),
@@ -174,7 +203,11 @@ mod tests {
 
     fn pool(complete: bool, ratio: FieldState) -> (ObjectRef, Observation) {
         let key = ObjectRef::new("ltm/pool", "/P/checkout");
-        let provenance = Provenance { source: "rest".into(), revision: Some(7), complete };
+        let provenance = Provenance {
+            source: "rest".into(),
+            revision: Some(7),
+            complete,
+        };
         let mut pool = Observation::present("east-a", key.clone(), provenance.clone());
         let member_key = key.clone().part("ltm/pool/members", "/P/web1:8443");
         let mut member = Observation::present("east-a", member_key, provenance);
@@ -184,13 +217,20 @@ mod tests {
     }
 
     fn set(key: &ObjectRef, member: &str, ratio: i64) -> Edit {
-        Edit::Set { key: key.clone(), path: FieldPath::new(["members", member, "ratio"]), value: Value::Integer(ratio) }
+        Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(["members", member, "ratio"]),
+            value: Value::Integer(ratio),
+        }
     }
 
     #[test]
     fn a_ratio_edit_gives_one_operation_with_its_inverse() {
         let (key, pool) = pool(true, FieldState::explicit(2));
-        let plan = plan(&BTreeMap::from([(key.clone(), pool)]), &[set(&key, "/P/web1:8443", 5)]);
+        let plan = plan(
+            &BTreeMap::from([(key.clone(), pool)]),
+            &[set(&key, "/P/web1:8443", 5)],
+        );
         assert_eq!(plan.blockers, vec![]);
         assert_eq!(plan.operations[0].inverse, Value::Integer(2));
         assert_eq!(plan.differences[0].baseline, Some(7));
@@ -199,10 +239,19 @@ mod tests {
     #[test]
     fn an_incomplete_baseline_blocks() {
         let (key, partial) = pool(false, FieldState::explicit(2));
-        let result = plan(&BTreeMap::from([(key.clone(), partial)]), &[set(&key, "/P/web9:8443", 5)]);
+        let result = plan(
+            &BTreeMap::from([(key.clone(), partial)]),
+            &[set(&key, "/P/web9:8443", 5)],
+        );
         assert_eq!(result.blockers[0].code, "bigip.preview.incomplete-baseline");
-        let (key, unread) = pool(true, FieldState::Unread(bigip_object::UnreadReason::Truncated));
-        let result = plan(&BTreeMap::from([(key.clone(), unread)]), &[set(&key, "/P/web1:8443", 5)]);
+        let (key, unread) = pool(
+            true,
+            FieldState::Unread(bigip_object::UnreadReason::Truncated),
+        );
+        let result = plan(
+            &BTreeMap::from([(key.clone(), unread)]),
+            &[set(&key, "/P/web1:8443", 5)],
+        );
         assert_eq!(result.blockers[0].class, Class::Stale);
     }
 

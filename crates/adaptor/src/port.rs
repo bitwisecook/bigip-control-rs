@@ -84,7 +84,10 @@ impl Unit {
     #[must_use]
     pub fn partition(&self) -> &str {
         let name = self.key.name.as_deref().unwrap_or("/Common/x");
-        name.trim_start_matches('/').split('/').next().unwrap_or("Common")
+        name.trim_start_matches('/')
+            .split('/')
+            .next()
+            .unwrap_or("Common")
     }
 
     /// The stored form, for the journal.
@@ -104,7 +107,13 @@ impl Unit {
     /// # Errors
     /// `integrity` for a record that does not parse.
     pub fn from_json(value: &Json) -> Result<Self, Problem> {
-        let bad = || Problem::new(Class::Integrity, "bigip.journal.unit", "the stored unit does not parse");
+        let bad = || {
+            Problem::new(
+                Class::Integrity,
+                "bigip.journal.unit",
+                "the stored unit does not parse",
+            )
+        };
         let text = |v: &Json| v.as_str().map(str::to_owned).ok_or_else(bad);
         Ok(Self {
             key: ObjectRef::new(crate::POOL, &text(&value["key"])?),
@@ -117,13 +126,30 @@ impl Unit {
             baseline: value["baseline"].as_u64(),
             baseline_digest: text(&value["baseline_digest"])?,
             fence: text(&value["fence"])?,
-            after: value["after"].as_array().ok_or_else(bad)?.iter()
-                .map(|m| Ok(MemberImage { name: text(&m[0])?, ratio: m[1].as_i64().ok_or_else(bad)?, session: text(&m[2])? }))
+            after: value["after"]
+                .as_array()
+                .ok_or_else(bad)?
+                .iter()
+                .map(|m| {
+                    Ok(MemberImage {
+                        name: text(&m[0])?,
+                        ratio: m[1].as_i64().ok_or_else(bad)?,
+                        session: text(&m[2])?,
+                    })
+                })
                 .collect::<Result<_, Problem>>()?,
-            managed: value["managed"].as_array().ok_or_else(bad)?.iter()
+            managed: value["managed"]
+                .as_array()
+                .ok_or_else(bad)?
+                .iter()
                 .map(|m| Ok((text(&m[0])?, text(&m[1])?, json_value(&m[2]))))
                 .collect::<Result<_, Problem>>()?,
-            before: value["before"].as_array().ok_or_else(bad)?.iter().map(json_value).collect(),
+            before: value["before"]
+                .as_array()
+                .ok_or_else(bad)?
+                .iter()
+                .map(json_value)
+                .collect(),
         })
     }
 }
@@ -142,7 +168,9 @@ pub fn value_json(value: &Value) -> Json {
 #[must_use]
 pub fn json_value(value: &Json) -> Value {
     match value {
-        Json::Number(n) => n.as_i64().map_or_else(|| Value::Text(n.to_string().into()), Value::Integer),
+        Json::Number(n) => n
+            .as_i64()
+            .map_or_else(|| Value::Text(n.to_string().into()), Value::Integer),
         Json::Bool(b) => Value::Flag(*b),
         Json::String(s) => Value::Text(s.as_str().into()),
         other => Value::Text(other.to_string().into()),
@@ -181,7 +209,10 @@ impl Receipt {
     #[must_use]
     pub fn to_json(&self) -> Json {
         match self {
-            Self::Rest { transaction, commit_sent } => json!({"rest": {"transaction": transaction, "commit_sent": commit_sent}}),
+            Self::Rest {
+                transaction,
+                commit_sent,
+            } => json!({"rest": {"transaction": transaction, "commit_sent": commit_sent}}),
         }
     }
 
@@ -189,7 +220,10 @@ impl Receipt {
     #[must_use]
     pub fn from_json(value: &Json) -> Option<Self> {
         let rest = value.get("rest")?;
-        Some(Self::Rest { transaction: rest["transaction"].as_u64()?, commit_sent: rest["commit_sent"].as_bool()? })
+        Some(Self::Rest {
+            transaction: rest["transaction"].as_u64()?,
+            commit_sent: rest["commit_sent"].as_bool()?,
+        })
     }
 }
 
@@ -265,7 +299,11 @@ pub trait Transactions: Send + Sync {
     /// # Errors
     /// `unsupported` until locks are built.
     fn lock(&self, _call: &Call, _key: &ObjectRef, _token: &str) -> Result<(), Problem> {
-        Err(Problem::new(Class::Unsupported, "bigip.lock.unsupported", "locks are not built yet"))
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.lock.unsupported",
+            "locks are not built yet",
+        ))
     }
 
     /// Renews a lock.
@@ -294,10 +332,24 @@ pub trait Transactions: Send + Sync {
 
     /// Validates and commits the unit one time. It records each receipt
     /// before the next step.
-    fn submit(&self, call: &Call, unit: &Unit, run: &str, attempt: &str, recorder: &dyn Recorder) -> Outcome;
+    fn submit(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome;
 
     /// Finds the outcome of an attempt. It never sends a change.
-    fn resolve(&self, call: &Call, unit: &Unit, run: &str, attempt: &str, receipt: Option<&Receipt>) -> Outcome;
+    fn resolve(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome;
 
     /// Makes sure that the old attempt cannot commit.
     ///

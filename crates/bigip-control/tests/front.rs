@@ -43,7 +43,10 @@ fn block_on<F: Future>(future: F) -> F::Output {
 #[test]
 fn the_sync_form_commits_and_the_revert_restores_the_value() -> Result<(), Error> {
     let device = fixture();
-    let adaptor = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )?;
     let call = Call::new();
     let mut tx = adaptor.device("east-a")?.transaction(Some("change-1"));
     tx.edit(&pool(POOL), |p| {
@@ -53,7 +56,10 @@ fn the_sync_form_commits_and_the_revert_restores_the_value() -> Result<(), Error
     assert!(outcome.is_committed());
     assert_eq!(device.ratio(POOL, WEB1), Some(5));
     assert_eq!(device.ratio(POOL, WEB2), Some(1));
-    assert_eq!(adaptor.run(outcome.run().id())?.status()?.state, "committed");
+    assert_eq!(
+        adaptor.run(outcome.run().id())?.status()?.state,
+        "committed"
+    );
 
     let reverted = outcome.revert(&call)?;
     assert!(reverted.is_committed());
@@ -64,7 +70,10 @@ fn the_sync_form_commits_and_the_revert_restores_the_value() -> Result<(), Error
 #[test]
 fn an_edit_that_is_already_there_is_satisfied_and_has_no_revert() -> Result<(), Error> {
     let device = fixture();
-    let adaptor = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )?;
     let call = Call::new();
     let mut tx = adaptor.device("east-a")?.transaction(None);
     tx.edit(&pool(POOL), |p| {
@@ -80,7 +89,10 @@ fn an_edit_that_is_already_there_is_satisfied_and_has_no_revert() -> Result<(), 
 #[test]
 fn the_async_form_gives_the_same_preview_and_outcome() -> Result<(), Error> {
     let sync_device = fixture();
-    let sync = blocking::Adaptor::open([("east-a", Profile::rest(sync_device.clone()))], Providers::in_memory())?;
+    let sync = blocking::Adaptor::open(
+        [("east-a", Profile::rest(sync_device.clone()))],
+        Providers::in_memory(),
+    )?;
     let call = Call::new();
     let mut tx = sync.device("east-a")?.transaction(Some("same"));
     tx.edit(&pool(POOL), |p| {
@@ -91,7 +103,11 @@ fn the_async_form_gives_the_same_preview_and_outcome() -> Result<(), Error> {
 
     let device = fixture();
     block_on(async {
-        let adaptor = bigip_control::Adaptor::open(vec![("east-a".into(), Profile::rest(device.clone()))], Providers::in_memory()).await?;
+        let adaptor = bigip_control::Adaptor::open(
+            vec![("east-a".into(), Profile::rest(device.clone()))],
+            Providers::in_memory(),
+        )
+        .await?;
         let tx = adaptor.device("east-a")?.transaction(Some("same"));
         tx.edit(&pool(POOL), |p| {
             p.member(WEB1).set_ratio(7);
@@ -102,7 +118,10 @@ fn the_async_form_gives_the_same_preview_and_outcome() -> Result<(), Error> {
         assert_eq!(run.status().await?.state, "admitted");
         let outcome = run.outcome(&call).await?;
         assert!(outcome.is_committed());
-        assert_eq!(adaptor.run(run.id()).await?.status().await?.state, "committed");
+        assert_eq!(
+            adaptor.run(run.id()).await?.status().await?.state,
+            "committed"
+        );
         Ok::<(), Error>(())
     })?;
     assert_eq!(device.ratio(POOL, WEB1), Some(7));
@@ -112,9 +131,14 @@ fn the_async_form_gives_the_same_preview_and_outcome() -> Result<(), Error> {
 fn ratio_at_most(limit: i64) -> Rule {
     Arc::new(move |_, preview| {
         let too_high = preview.differences.iter().any(|d| {
-            d.path.0.last().map(AsRef::as_ref) == Some("ratio") && matches!(d.desired, bigip_control::Value::Integer(n) if n > limit)
+            d.path.0.last().map(AsRef::as_ref) == Some("ratio")
+                && matches!(d.desired, bigip_control::Value::Integer(n) if n > limit)
         });
-        if too_high { Err(format!("a ratio is above {limit}")) } else { Ok(()) }
+        if too_high {
+            Err(format!("a ratio is above {limit}"))
+        } else {
+            Ok(())
+        }
     })
 }
 
@@ -122,12 +146,21 @@ fn ratio_at_most(limit: i64) -> Rule {
 fn an_estate_stage_runs_the_same_edit_on_each_device_with_the_same_preview() -> Result<(), Error> {
     let (a, b) = (fixture(), fixture());
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(a.clone())), ("east-b", Profile::rest(b.clone()))],
+        [
+            ("east-a", Profile::rest(a.clone())),
+            ("east-b", Profile::rest(b.clone())),
+        ],
         Providers::in_memory(),
     )?;
     let call = Call::new();
-    let stage = Stage { name: "canary".into(), devices: vec!["east-a".into(), "east-b".into()] };
-    let estate = Estate::new(adaptor.clone(), vec![("ratio-limit".into(), ratio_at_most(10))]);
+    let stage = Stage {
+        name: "canary".into(),
+        devices: vec!["east-a".into(), "east-b".into()],
+    };
+    let estate = Estate::new(
+        adaptor.clone(),
+        vec![("ratio-limit".into(), ratio_at_most(10))],
+    );
 
     let mut direct = adaptor.device("east-a")?.transaction(None);
     direct.edit(&pool(POOL), |p| {
@@ -149,7 +182,10 @@ fn an_estate_stage_runs_the_same_edit_on_each_device_with_the_same_preview() -> 
     }
     let outcomes = tx.commit(&call)?;
     assert!(outcomes.iter().all(|(_, o)| o.is_committed()));
-    assert_eq!((a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)), (Some(5), Some(5)));
+    assert_eq!(
+        (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+        (Some(5), Some(5))
+    );
     Ok(())
 }
 
@@ -157,11 +193,17 @@ fn an_estate_stage_runs_the_same_edit_on_each_device_with_the_same_preview() -> 
 fn an_estate_rule_stops_the_stage_before_anything_is_sent() -> Result<(), Error> {
     let (a, b) = (fixture(), fixture());
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(a.clone())), ("east-b", Profile::rest(b.clone()))],
+        [
+            ("east-a", Profile::rest(a.clone())),
+            ("east-b", Profile::rest(b.clone())),
+        ],
         Providers::in_memory(),
     )?;
     let call = Call::new();
-    let stage = Stage { name: "canary".into(), devices: vec!["east-a".into(), "east-b".into()] };
+    let stage = Stage {
+        name: "canary".into(),
+        devices: vec!["east-a".into(), "east-b".into()],
+    };
     let estate = Estate::new(adaptor, vec![("ratio-limit".into(), ratio_at_most(10))]);
     let mut tx = estate.transaction("release-8", &stage);
     tx.edit_each(|_, t| {
@@ -169,8 +211,14 @@ fn an_estate_rule_stops_the_stage_before_anything_is_sent() -> Result<(), Error>
             p.member(WEB1).set_ratio(50);
         });
     })?;
-    let error = tx.commit(&call).err().map(|e| (e.problem().class, e.problem().code.clone()));
-    assert_eq!(error, Some((Class::Invalid, "bigip.estate.violations".into())));
+    let error = tx
+        .commit(&call)
+        .err()
+        .map(|e| (e.problem().class, e.problem().code.clone()));
+    assert_eq!(
+        error,
+        Some((Class::Invalid, "bigip.estate.violations".into()))
+    );
     assert_eq!((a.state().commits, b.state().commits), (0, 0));
     Ok(())
 }
@@ -179,11 +227,17 @@ fn an_estate_rule_stops_the_stage_before_anything_is_sent() -> Result<(), Error>
 fn a_failed_participant_gives_a_partial_outcome() -> Result<(), Error> {
     let (a, b) = (fixture(), Device::with_pool(POOL, &[(WEB2, 1)]));
     let adaptor = blocking::Adaptor::open(
-        [("east-a", Profile::rest(a.clone())), ("east-b", Profile::rest(b.clone()))],
+        [
+            ("east-a", Profile::rest(a.clone())),
+            ("east-b", Profile::rest(b.clone())),
+        ],
         Providers::in_memory(),
     )?;
     let call = Call::new();
-    let stage = Stage { name: "all".into(), devices: vec!["east-a".into(), "east-b".into()] };
+    let stage = Stage {
+        name: "all".into(),
+        devices: vec!["east-a".into(), "east-b".into()],
+    };
     let mut tx = Estate::new(adaptor, vec![]).transaction("release-9", &stage);
     tx.edit_each(|_, t| {
         t.edit(&pool(POOL), |p| {
@@ -210,20 +264,43 @@ impl bigip_control::ObservationSource for Inventory {
         "inventory"
     }
 
-    fn observe(&self, _: &Call, keys: &[bigip_control::ObjectRef]) -> Result<Vec<bigip_control::Observation>, bigip_control::Problem> {
+    fn observe(
+        &self,
+        _: &Call,
+        keys: &[bigip_control::ObjectRef],
+    ) -> Result<Vec<bigip_control::Observation>, bigip_control::Problem> {
         use bigip_control::{FieldState, Observation, Provenance, Value};
         let state = self.0.state();
         Ok(keys
             .iter()
             .map(|key| {
                 let found = key.name.as_deref().and_then(|name| state.pools.get(name));
-                let revision = found.map(|p| p.members.values().map(|m| m.generation).fold(p.generation, u64::max));
-                let provenance = Provenance { source: "inventory".into(), revision, complete: true };
+                let revision = found.map(|p| {
+                    p.members
+                        .values()
+                        .map(|m| m.generation)
+                        .fold(p.generation, u64::max)
+                });
+                let provenance = Provenance {
+                    source: "inventory".into(),
+                    revision,
+                    complete: true,
+                };
                 let mut pool = Observation::present("east-a", key.clone(), provenance.clone());
                 for (name, member) in found.map(|p| &p.members).into_iter().flatten() {
-                    let mut part = Observation::present("east-a", key.clone().part("ltm/pool/members", name), provenance.clone());
-                    part.fields.insert("ratio".into(), FieldState::explicit(Value::Integer(member.ratio)));
-                    part.fields.insert("session".into(), FieldState::explicit(Value::Text(member.session.as_str().into())));
+                    let mut part = Observation::present(
+                        "east-a",
+                        key.clone().part("ltm/pool/members", name),
+                        provenance.clone(),
+                    );
+                    part.fields.insert(
+                        "ratio".into(),
+                        FieldState::explicit(Value::Integer(member.ratio)),
+                    );
+                    part.fields.insert(
+                        "session".into(),
+                        FieldState::explicit(Value::Text(member.session.as_str().into())),
+                    );
                     pool.parts.insert(name.as_str().into(), part);
                 }
                 if found.is_none() {
@@ -236,10 +313,14 @@ impl bigip_control::ObservationSource for Inventory {
 }
 
 #[test]
-fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_rest() -> Result<(), Error> {
+fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_rest()
+-> Result<(), Error> {
     let device = fixture();
     let call = Call::new();
-    let built_in = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+    let built_in = blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )?;
     let expected_view = built_in.device("east-a")?.load(&call, &[pool(POOL)])?;
     let mut tx = built_in.device("east-a")?.transaction(None);
     tx.edit(&pool(POOL), |p| {
@@ -248,10 +329,20 @@ fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_
     tx.load(&call)?;
     let expected_preview = tx.preview().to_json();
 
-    let adaptor = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
-    adaptor.add_source("east-a", blocking::Entry::Observations(Arc::new(Inventory(device.clone()))), blocking::Place::Any);
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )?;
+    adaptor.add_source(
+        "east-a",
+        blocking::Entry::Observations(Arc::new(Inventory(device.clone()))),
+        blocking::Place::Any,
+    );
     let view = adaptor.device("east-a")?.load(&call, &[pool(POOL)])?;
-    assert!(view.same_facts(&expected_view), "{view:#?}\n{expected_view:#?}");
+    assert!(
+        view.same_facts(&expected_view),
+        "{view:#?}\n{expected_view:#?}"
+    );
     let mut tx = adaptor.device("east-a")?.transaction(None);
     tx.edit(&pool(POOL), |p| {
         p.member(WEB1).set_ratio(5);
@@ -260,6 +351,12 @@ fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_
     assert_eq!(tx.preview().to_json(), expected_preview);
     assert!(tx.commit(&call)?.is_committed());
     assert_eq!(device.ratio(POOL, WEB1), Some(5));
-    assert!(device.state().log.iter().any(|(method, path)| method == "PATCH" && path.contains("transaction")));
+    assert!(
+        device
+            .state()
+            .log
+            .iter()
+            .any(|(method, path)| method == "PATCH" && path.contains("transaction"))
+    );
     Ok(())
 }

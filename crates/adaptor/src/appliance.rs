@@ -64,7 +64,9 @@ pub struct Appliance {
 
 impl std::fmt::Debug for Appliance {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Appliance").field("authority", &self.authority).finish_non_exhaustive()
+        f.debug_struct("Appliance")
+            .field("authority", &self.authority)
+            .finish_non_exhaustive()
     }
 }
 
@@ -72,7 +74,12 @@ impl Appliance {
     /// A device with a source for reads, and optionally a route for writes.
     #[must_use]
     pub fn new(authority: &str, reads: Bound, writes: Option<Writes>) -> Self {
-        Self { authority: authority.into(), reads, writes, capabilities: capabilities() }
+        Self {
+            authority: authority.into(),
+            reads,
+            writes,
+            capabilities: capabilities(),
+        }
     }
 
     /// The authority.
@@ -85,7 +92,10 @@ impl Appliance {
     /// route.
     #[must_use]
     pub fn with_reads(&self, reads: Bound) -> Self {
-        Self { reads, ..self.clone() }
+        Self {
+            reads,
+            ..self.clone()
+        }
     }
 
     /// The route of writes, if the device has one.
@@ -105,7 +115,11 @@ impl Appliance {
     /// The pure preview of edits against the baselines in a view. No I/O.
     #[must_use]
     pub fn preview(&self, baseline: &View, edits: &[Edit]) -> Preview {
-        preview(baseline.observations(), edits, self.writes.as_ref().map(|w| w.transactions.as_ref()))
+        preview(
+            baseline.observations(),
+            edits,
+            self.writes.as_ref().map(|w| w.transactions.as_ref()),
+        )
     }
 
     /// Reads the footprint again through the route of the write, and checks
@@ -114,27 +128,56 @@ impl Appliance {
     /// # Errors
     /// `unsupported` without a capability record, `stale` when a baseline
     /// changed, with the new preview in the result of [`Self::refresh`].
-    pub fn qualify(&self, call: &Call, preview: &Preview, edits: &[Edit]) -> Result<Preview, Problem> {
+    pub fn qualify(
+        &self,
+        call: &Call,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<Preview, Problem> {
         let writes = self.writes.as_ref().ok_or_else(|| {
-            Problem::new(Class::Unsupported, "bigip.qualify.read-only", "this device has no route for writes").operation("adaptor.qualify")
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "this device has no route for writes",
+            )
+            .operation("adaptor.qualify")
         })?;
         if !preview.is_ready() {
             return Err(preview.blockers.first().cloned().unwrap_or_else(|| {
-                Problem::new(Class::Invalid, "bigip.preview.requirements", "the preview needs inputs that tx.load() reads")
+                Problem::new(
+                    Class::Invalid,
+                    "bigip.preview.requirements",
+                    "the preview needs inputs that tx.load() reads",
+                )
             }));
         }
         let identity = writes.source.identity(call)?;
         for unit in preview.units_for_execution() {
-            let known = self.capabilities.iter().any(|c| c.route == unit.route && c.version == identity.version && c.kind == unit.key.kind.path());
+            let known = self.capabilities.iter().any(|c| {
+                c.route == unit.route
+                    && c.version == identity.version
+                    && c.kind == unit.key.kind.path()
+            });
             if !known {
-                return Err(Problem::new(Class::Unsupported, "bigip.qualify.capability",
-                    format!("no capability record for {} on {} {}", unit.route, identity.version, identity.build)).operation("adaptor.qualify"));
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    format!(
+                        "no capability record for {} on {} {}",
+                        unit.route, identity.version, identity.build
+                    ),
+                )
+                .operation("adaptor.qualify"));
             }
         }
         let fresh = self.refresh(call, preview, edits)?;
         if fresh.units_for_execution() != preview.units_for_execution() || !fresh.is_ready() {
-            return Err(Problem::new(Class::Stale, "bigip.preview.changed", "the baseline changed after the preview")
-                .operation("adaptor.qualify"));
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the baseline changed after the preview",
+            )
+            .operation("adaptor.qualify"));
         }
         Ok(fresh)
     }
@@ -143,28 +186,61 @@ impl Appliance {
     ///
     /// # Errors
     /// The problem of the source.
-    pub fn refresh(&self, call: &Call, preview: &Preview, edits: &[Edit]) -> Result<Preview, Problem> {
-        let writes = self.writes.as_ref().ok_or_else(|| Problem::new(Class::Unsupported, "bigip.qualify.read-only", "no route for writes"))?;
-        let keys: Vec<ObjectRef> = preview.units_for_execution().iter().map(|u| u.key.clone())
-            .chain(preview.differences.iter().map(|d| d.key.clone())).collect();
-        let fresh = load(call, &self.authority, &Bound::Codec(Arc::clone(&writes.source)), &keys)?;
-        Ok(preview_with(fresh.observations(), edits, writes.transactions.as_ref()))
+    pub fn refresh(
+        &self,
+        call: &Call,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<Preview, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "no route for writes",
+            )
+        })?;
+        let keys: Vec<ObjectRef> = preview
+            .units_for_execution()
+            .iter()
+            .map(|u| u.key.clone())
+            .chain(preview.differences.iter().map(|d| d.key.clone()))
+            .collect();
+        let fresh = load(
+            call,
+            &self.authority,
+            &Bound::Codec(Arc::clone(&writes.source)),
+            &keys,
+        )?;
+        Ok(preview_with(
+            fresh.observations(),
+            edits,
+            writes.transactions.as_ref(),
+        ))
     }
 }
 
 /// The pure preview: the planner, then the units of the codec.
 #[must_use]
-pub fn preview(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], codec: Option<&dyn Transactions>) -> Preview {
+pub fn preview(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+    codec: Option<&dyn Transactions>,
+) -> Preview {
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
         let plan = plan(baselines, edits);
-        let units = crate::rest::units(&change(baselines, &plan), crate::rest::ROUTE).unwrap_or_default();
+        let units =
+            crate::rest::units(&change(baselines, &plan), crate::rest::ROUTE).unwrap_or_default();
         Preview::new(plan, units)
     }
 }
 
-fn preview_with(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], codec: &dyn Transactions) -> Preview {
+fn preview_with(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    edits: &[Edit],
+    codec: &dyn Transactions,
+) -> Preview {
     let mut plan = plan(baselines, edits);
     let units: Vec<Unit> = match codec.units(&change(baselines, &plan)) {
         Ok(units) => units,
@@ -177,9 +253,17 @@ fn preview_with(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit], co
 }
 
 fn change(baselines: &BTreeMap<ObjectRef, Observation>, plan: &bigip_planner::Plan) -> ChangeSet {
-    let keys: Vec<&ObjectRef> = plan.operations.iter().filter_map(|op| op.target.parent.as_deref()).collect();
+    let keys: Vec<&ObjectRef> = plan
+        .operations
+        .iter()
+        .filter_map(|op| op.target.parent.as_deref())
+        .collect();
     ChangeSet {
-        baselines: baselines.values().filter(|o| keys.contains(&&o.key)).cloned().collect(),
+        baselines: baselines
+            .values()
+            .filter(|o| keys.contains(&&o.key))
+            .cloned()
+            .collect(),
         operations: plan.operations.clone(),
     }
 }
