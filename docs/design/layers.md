@@ -686,6 +686,7 @@ The cycle part of a pack describes each cycle as data. A new module needs a new 
 - **The markers.** How each driver reads the stored revision, the active revision and pending, from a field, a statistic or a task.
 - **The apply.** The operation for each driver, and its properties: it takes every pending change; it is a task; it is idempotent or not; the device can apply by itself, and which setting turns that on.
 - **The atomic unit of a store.** For a WAF policy, one bulk task.
+- **Concurrency and duration.** How many stores and applies of the cycle the device can run at the same time, and for which scope: the device, the module or the owner. Also the expected duration of each step, from the lab. See [long waits](#long-waits-deadlines-and-cancellation).
 - **Activation.** `copy` or `in-place`, as [virtual transactions](#each-kind-in-the-switch) say, and the effects of an attach on the virtual server, such as the profile that the device adds for a WAF policy.
 - **The effect on traffic.** An access apply acts on new sessions only. Sessions that exist keep the snapshot that they started with. A WAF apply acts on the next request.
 - **Cycles across devices.** Replication of WAF policies and policy sync of access profiles, with their markers. Not tested yet.
@@ -1014,6 +1015,7 @@ A lock is two data groups in the partition of the footprint, made in one transac
 | Abort | Delete both | |
 
 - The expiry gives liveness, not safety. A holder that is late never overwrites the stealer, because its switch needs its own `held` object.
+- **Renewal.** While a prepare runs, a task of the core renews each lock before its expiry, with a modify of `lock-<key>` that checks its own `held` object. The renewal stops when the prepare stops, so a holder that fails loses the lock at the expiry. Thus the expiry can be short, and a long prepare keeps its lock.
 - The switch also creates the fence of the attempt, with the attempt ID. Thus `resolve` can tell "committed" from "stolen": after a commit the fence is there, and after a steal it is not.
 - A tmsh switch can also check a record with `records delete { <tx> }` on one data group. REST has no such operation, so the adaptor uses the pair in both drivers.
 - A role that cannot create data groups has no locks. Its transaction has the guarantee `PerStep`, and the preview shows this.
@@ -1024,6 +1026,22 @@ A lock is two data groups in the partition of the footprint, made in one transac
 - The switch follows the [resolution order](#commit-and-resolution-in-each-driver). The fence of the attempt shows a commit. A missing `held` object without the fence shows a steal.
 - When the lock expires during a lost connection, the adaptor takes it again, then validates the switch again.
 - After each recovery, the adaptor [audits](#audit-after-recovery) the prepare steps and the switch with a readback.
+
+#### Long waits, deadlines and cancellation
+
+Most of the time of a transaction is a wait for the device: a WAF copy and its apply, an access apply, the AFM compile, a draft and a publish. These rules apply to the sync and the async API.
+
+- **A deadline for each phase.** The prepare, the switch and the finish each have a deadline. A single deadline for the whole commit can stop a WAF apply in the middle of the prepare. The plan gives the expected duration of each step from the [catalogue](#what-the-catalogue-declares), so the program can set the deadlines. The deadline of the switch is also the limit of a cancellation that waits for the switch.
+- **Prepare in parallel.** The steps of the prepare that the planner finds independent run at the same time, such as a WAF copy for one policy, a copy of an access profile, and the upload of a file. They have no effect on traffic.
+- **A cancellation during an apply is not held.** An apply is an operation that is never sent again. After the request, the device completes it, and the wait only reads its state. Thus a cancellation stops the wait at once, and the journal keeps the receipt: the task ID or the active revision. The apply acts on a staged copy that no traffic uses, so nothing is in doubt. A later `resolve`, or a new prepare of the same change, continues from the receipt. Only the [switch](#the-commit-point-is-a-switch) holds a cancellation.
+- **Clean up after a cancellation.** A cancelled prepare leaves staged objects. `abort` removes them. It runs with its own deadline, and a second cancellation does not stop it: `asyncio.shield` in Python, `NonCancellable` in Kotlin. If the abort fails, or the process stops first, the staged objects have digest names, the locks expire, and the journal lists them. `adaptor.recover()`, or the next prepare of the same change, removes them. A stage with the same digest is idempotent, so this is safe.
+- **Limits for each cycle.** The core admits the steps of each cycle up to its [limit](#what-the-catalogue-declares) on each device, and the steps after the limit wait. It does this for all callers of one process, so a program that starts ten commits at the same time does not overload the device.
+  - mcpd writes the configuration one change at a time.
+  - The AFM compile is for the whole device. Thus a second transaction of the same process that changes AFM waits for the first. Without this, `qualify` sees the pending compile of the first as a foreign change and refuses the second.
+  - The WAF service has one bulk task for each policy. The limit of applies on one device is not tested yet.
+  - An access apply has one owner, the profile.
+  - Reads run in parallel.
+- **One session for a tmsh transaction.** A `cli transaction` is in one tmsh shell. The tmsh driver gives a transaction its own session for the switch, or waits for the session. Two tasks never send commands to one shell at the same time. A REST transaction is an ID in a header, so other REST requests can run during it. It opens at the switch, not at the prepare, so its idle limit of 120 s applies only to the switch.
 
 ### Sync and async calls
 

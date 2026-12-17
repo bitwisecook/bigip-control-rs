@@ -13,6 +13,7 @@ This page is part of the [design](workspace.md). It is a proposal. [Sync and asy
 5. **Cancellation:**
    - Before the library sends anything, a cancellation is the usual cancellation of the language.
    - During the switch of a [virtual transaction](layers.md#the-commit-point-is-a-switch), the library holds a cancellation until the device answers, up to the deadline. It records the outcome on `tx.outcome` and in the journal, and then gives the cancellation of the language. Thus a cancelled commit is almost never in doubt.
+   - During an apply, a cancellation stops the wait at once. The device completes the apply on a staged copy, and the journal keeps the receipt. After a cancellation, `abort` removes what the prepare staged, and a second cancellation does not stop it. See [long waits](layers.md#long-waits-deadlines-and-cancellation).
    - When the deadline of the library passes after an effect was possibly delivered, the call gives `InDoubtError`.
    - Python and Kotlin need their cancellation to propagate, so the library never changes it into another error.
 6. **Close.** The adaptor and the transaction have an async close, and a transaction that ends without a commit aborts. If the program does not close them, a finaliser releases the native memory, the session on the device expires, and the library gives a warning. A finaliser never does I/O.
