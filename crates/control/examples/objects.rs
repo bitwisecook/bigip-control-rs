@@ -90,7 +90,7 @@ fn show(view: &View) -> Outcome {
             if on { "on" } else { "off" },
         );
         println!("  pool {}", named(server.link("default-pool")));
-        for rule in server.links("rules")? {
+        for rule in server.targets("rules")? {
             println!("  rule {}", rule.name().unwrap_or_default());
         }
     }

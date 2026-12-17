@@ -324,7 +324,7 @@ fn a_whole_archive_proves_what_is_missing() {
     let get = |kind: &str, name: &str| view.get(&ObjectRef::new(kind, name)).unwrap();
     let server = get("ltm virtual", "/Tenant/web");
     assert_eq!(
-        server.links("vlans").unwrap(),
+        server.targets("vlans").unwrap(),
         [get("net vlan", "/Common/external")]
     );
     assert_eq!(

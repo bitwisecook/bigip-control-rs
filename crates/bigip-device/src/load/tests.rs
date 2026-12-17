@@ -106,7 +106,7 @@ fn show(object: Object<'_>) -> Vec<String> {
         .collect();
     let known = object.view().schema().get(object.kind());
     for field in known.into_iter().flat_map(|known| &known.fields) {
-        match object.links(&field.name) {
+        match object.targets(&field.name) {
             Ok(targets) => {
                 lines.extend(
                     targets
@@ -148,7 +148,7 @@ fn text_and_rest_give_the_same_objects_and_links() {
         let pool = find(view, ltm::POOL, "/Shop/blue");
         (
             pool.value("monitor").cloned(),
-            pool.links("monitor").map(|m| m.len()),
+            pool.targets("monitor").map(|m| m.len()),
         )
     };
     assert_eq!(pool(&rest), (Some(1.into()), Ok(2)));
@@ -279,7 +279,7 @@ fn a_node_without_a_monitor_is_the_same_in_text_and_rest() {
     for name in ["/Common/off", "/Common/standard"] {
         let node = find(&rest, ltm::NODE, name);
         assert_eq!(show(node), show(find(&text, ltm::NODE, name)));
-        assert_eq!(node.links("monitor").unwrap(), vec![]);
+        assert_eq!(node.targets("monitor").unwrap(), vec![]);
     }
 }
 
