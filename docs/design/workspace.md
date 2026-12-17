@@ -2,7 +2,7 @@
 
 This page is the entry to the design. The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Layers](layers.md) · [Public API](api/README.md) · [Object model](object-model.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Naming and ownership](naming.md) · [Estate definition](estate-definition.md) · [Secrets](secrets.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
+[Layers](layers.md) · [Public API](api/README.md) · [Object model](object-model.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Naming and ownership](naming.md) · [Estate definition](estate-definition.md) · [Secrets](secrets.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md) · [Retries and errors](errors.md)
 
 A platform team can use the project in three ways:
 

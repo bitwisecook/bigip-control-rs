@@ -332,6 +332,7 @@ Every entry has one [ID](shared-catalogue.md#sources), such as `ltm/virtual#defa
 | tmstat | Tables, columns, sizes, types and merge rules. The key columns of each table and the kind and fields that they identify. The statistic that each column gives, with its unit. | The tmctl and tmstat drivers |
 | Adaptor | The operations: inputs, results, errors and effects. Facets and their sources. The equivalence of a field across drivers, with the known differences. | The adaptor, `qualify`, `describe` |
 | Capabilities | Evidence for each operation, kind or family, driver, schema range and build range | `qualify`, `describe`, the manuals |
+| Errors | Each [error code](errors.md#structured-fields) with its class, retry advice and message template. The native message IDs and statuses of each driver that map to it. The retry class of each operation of each driver. | Each driver, the adaptor, the binding generators, the manuals |
 | Bindings | The name of each item in each language, its native type, its member page, examples, scenarios and fixture tests. The name, type and documentation of each item in each [host](#host-integrations): Terraform attributes and blocks, and Ansible options. | The binding generators, the host generators, the manuals, the coverage check |
 
 - **One map from native to model.** The tmsh, REST and Declarative API parts each map a native name to a field ID. Each codec is generated from its map. A codec written by hand is necessary only for a difference that the map cannot express, and the catalogue records that difference.
@@ -820,6 +821,40 @@ A unit holds only small steps. Content that is large or that has line breaks goe
 - A tmsh transaction whose connection closed before `submit` is gone. The driver starts a new attempt in a new session.
 - A commit or a `submit` that was possibly delivered never goes again. It goes to `resolve`.
 
+#### Audit after recovery
+
+After a recovery, the adaptor audits the change with a readback. A recovery is a new connection, a `resolve`, a second try of a prepare step, or a new coordinator. The audit shows that the commit did what the plan said, and nothing more or less. The fence tells who committed. The audit tells what the device now holds.
+
+**The generation of the commit.** A transaction gives one generation to each object that it changes, the fence included, through REST and tmsh. Thus the generation of the fence identifies the commit:
+
+- An object of the unit with the generation of the fence was changed by this commit.
+- An object with a higher generation was changed later, by this or another writer.
+- An object of the unit with a lower generation was not changed by this commit.
+
+**Three images.** For each field in the footprint of the unit, the audit compares the baseline, the after-image of the plan, and the current value. It reads on a new connection, through a driver that can read every field, and it does not use a cache.
+
+| Receipt and fence | Current values | Verdict |
+|---|---|---|
+| Committed by this attempt | The after-image, at the generation of the fence | `Committed`, audited |
+| Committed by this attempt | Some fields changed later, at a higher generation | `Committed`, audited, with the later changes reported as drift |
+| Committed by this attempt | A field of the unit is not the after-image at the generation of the fence | `IntegrityError`, with the audit. The run stops. |
+| Not committed, with proof | The baseline | `NotCommitted`, audited. A new attempt is safe. |
+| Not committed, with proof | The after-image | `NotCommitted`, and the desired state is already there. The plan has nothing more to do. |
+| A different attempt | Any | `LostRace`, with an audit of the winner |
+| No fence on this path | The after-image | `Committed` by readback only. The audit records the weaker evidence. |
+| No fence on this path | Any other value | `InDoubtError`, with the audit |
+
+**What else a virtual transaction audits.**
+
+- Each staged object exists, with the digest of its content.
+- Each apply: the active revision is at least the receipt; a WAF copy is active and not modified.
+- The effects of the switch, such as the profile that the device adds for a WAF policy.
+- The `held` objects of the unit and its lock are gone, and the fence is there.
+
+**The record.** An `Audit` holds the unit, the attempt, the verdict, the driver and revision of the read, and for each field the three values and the generation. The journal keeps it as evidence. The outcome gives it to the program, and `InDoubtError` and `IntegrityError` carry it.
+
+**The policy.** `audit: on-recovery` is the default and the minimum: every recovery gives an audit. `audit: always` also audits a commit with no failure. A release can ask for `always` for a change with an effect that it must prove, such as a security policy.
+
 #### Across units and devices
 
 A change set with more than one unit uses a [virtual transaction](#virtual-transactions) on one device, and an [estate transaction](#estate-transactions) across devices. Configuration sync and save are separate steps after the readback, never a part of a unit. A unit of a partition role saves only its partition.
@@ -913,6 +948,7 @@ A lock is two data groups in the partition of the footprint, made in one transac
 - Each prepare step is idempotent: a stage has a digest name, and an apply has a receipt with the active revision. After a lost connection, the adaptor reads the state and continues.
 - The switch follows the [resolution order](#commit-and-resolution-in-each-driver). The fence of the attempt shows a commit. A missing `held` object without the fence shows a steal.
 - When the lock expires during a lost connection, the adaptor takes it again, then validates the switch again.
+- After each recovery, the adaptor [audits](#audit-after-recovery) the prepare steps and the switch with a readback.
 
 ### Estate transactions
 
@@ -938,7 +974,7 @@ let outcome = prepared.commit();     // the decision, then every switch
 - `hold`: the coordinator keeps the switched participants and reports the others for a decision.
 - `retry`: the coordinator prepares the refused participant again and switches it.
 
-**A coordinator that restarts.** A new coordinator takes the run with a higher epoch, as the [execution contract](execution-contracts.md#leases-claims-and-fences) says. Without a decision record, it aborts the run. With one, it resolves each switch and continues. When the locks expired before the decision, a participant can lose its lock, and its switch then fails without an effect. The estate then aborts.
+**A coordinator that restarts.** A new coordinator takes the run with a higher epoch, as the [execution contract](execution-contracts.md#leases-claims-and-fences) says. Without a decision record, it aborts the run. With one, it resolves and [audits](#audit-after-recovery) each switch, and continues. The policies `revert`, `hold` and `retry` act on the audits, not on the replies, and the estate outcome holds the audit of each participant. When the locks expired before the decision, a participant can lose its lock, and its switch then fails without an effect. The estate then aborts.
 
 #### The traffic commit point
 
@@ -1106,15 +1142,16 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 - **Facts route to drivers.** The capability part of the catalogue tells, for each field, statistic and operation, which drivers can give or do it on which builds and with which account. For a read, the adaptor makes one plan, sends one batch to each driver that it needs, and joins the results. The [profile](#capabilities) gives the order when more than one driver can give a fact.
 - **Values keep their origin.** Each value records its source, its time and its revision. If two drivers give different values for one field, the view keeps both and reports the difference. It does not choose one in silence.
 - **Revisions.** Drivers can read at different times. The adaptor records the revision of each batch. If the revision changed between batches, the adaptor reads again, or marks the view as made from more than one revision.
-- **Writes.** The planner gives semantic operations. For each operation, the adaptor selects a codec from the capability records, for example tmsh for a kind that only tmsh can make. A draft that needs more than one driver is split into groups. Each group is atomic in its own driver. The groups are in the order of the links. The preview shows each group and says that the whole change is not atomic. The adaptor reads back after each group.
+- **Writes.** The planner gives semantic operations. For each operation, the adaptor selects a codec from the capability records, for example tmsh for a kind that only tmsh can make. A draft that needs more than one driver is one [virtual transaction](#virtual-transactions): the adaptor stages what it can before one switch, and the switch holds the rest. The preview shows the guarantee. The adaptor reads back after the switch.
 
 ### Errors, calls and sessions
 
+- [Retries and errors](errors.md) give the full rules: which layer tries again, the retry class of each operation, one taxonomy of errors, and its native form in Rust and each binding.
 - Each layer has its own error type, and each type converts to the `Problem` of the [public API](api/README.md#common-records). A `Problem` has a stable code, a class, the certainty of delivery and the source path.
 - The transport sets the delivery: `NotSent`, `MaybeDelivered` or `Answered`. No layer above it changes the delivery.
-- The driver adds the native class, such as `NotFound` or `Denied`, and the first status of the API.
+- The driver adds the native class, such as `NotFound` or `Denied`, the HTTP status and the message ID of the device, and tries an exchange again by its retry class.
 - The adaptor adds the key, the field path and the operation.
-- No layer reads the text of an error to make a decision.
+- No layer reads the text of an error to make a decision. The driver uses the message ID.
 - A `Call` goes down through every layer with its deadline, its cancellation and its limits. A transport applies the remaining budget to each exchange.
 - A transport owns its connections and their pool. The REST driver owns the login, the refresh and the revocation. The shell over REST transport and the Declarative API driver use that REST session, so an appliance has one login for each account.
 - An `Appliance` closes the sessions that it opened. A session from the caller stays open.
@@ -1348,7 +1385,7 @@ Its own kind table and the projection function for each kind go away. f5q-rs als
 | Driver | Requests are correct. Replies, errors and delivery have the correct class. | Recorded REST replies, tmsh output and archives |
 | Model | Normalisation gives the same result a second time. Queries, drafts and the order of steps. | Cases generated from the catalogue |
 | Adaptor | The equivalence cases, for each source and each fixture | One configuration in every form: SCF, UCS, REST replies and tmsh output |
-| Bindings | The same request gives the same result in every language | `bindings/tests` and the shared expected results |
+| Bindings | The same request gives the same result in every language. The same failure gives the same error type, fields and cause chain. | `bindings/tests` and the shared expected results and error fixtures |
 | Live | Reads, and the qualified writes, on lab devices | Results stay in a private location |
 | Advanced WAF | Coverage of the GUI. Entity reads, the policy document and each carrier give the same view. | Lab captures, which stay in a private location |
 | Apply cycles | For each cycle: store, apply, a lost reply at each point, foreign pending changes, an apply by the device, and the inverse. Each gives one apply and a known activation. | Lab runs for the WAF policy and the access profile |
@@ -1377,6 +1414,7 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. |
 | 12d. Virtual transactions | bigip-control-rs | `adaptor.transaction`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. |
 | 12e. Estate transactions | bigip-control-rs | `estate.transaction`: prepare on each device, the decision in the journal, the switches, and the policies `revert`, `hold` and `retry`. A traffic commit point through the DNS module. A lab test with two devices stops the coordinator before and after the decision. |
+| 12f. Retries and errors | bigip-control-rs | The retry classes in the catalogue, a `RetryPolicy` in each `Call`, and second tries in each driver. One public `Error` with the taxonomy, and its native form in each binding from the error part of the catalogue. The current protocol codes, `Class` and the Python exceptions map to it. Fault tests of the transport and one table of error fixtures for every binding. |
 | 12. Across drivers | bigip-control-rs | Reads join facts from more than one driver. A draft that needs tmsh and REST runs as ordered groups, with a readback after each. |
 | 13. Hosts | New repositories for the Terraform provider and the Ansible collection | The provider and the collection read, preview and import the five current kinds, on fixtures and on a lab device. A host plan gives the same preview as the binding. |
 | 14. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |

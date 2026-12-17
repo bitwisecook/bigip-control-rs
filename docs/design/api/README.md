@@ -114,7 +114,7 @@ These words have a fixed meaning in these pages:
 | `Coverage` | The requested and proved scopes, the observed facets, the gaps with reasons, the start and end times, the consistency level and the expiry. A complete page proves only its range. A complete scan must have every range and a valid final snapshot. |
 | `Problem` | A stable code with a namespace, the class, a redacted message and the source path. It also has the scoped IDs of the target and the operation, the delivery certainty, the retry advice and an optional evidence reference. Never use the text to make a decision. |
 
-`Problem.class` is one of these values: invalid, denied, unsupported, missing input, stale, conflict, unavailable, exhausted, cancelled, deadline, integrity or internal. Retry advice is one of these values: never, refresh, after a delay, inspect attempt or operator action. Record the certainty of the transport independently.
+`Problem.class` is one of these values: invalid, unsupported, missing input, unauthenticated, denied, not found, conflict, stale, refused, unavailable, exhausted, deadline, cancelled, integrity or internal. [Retries and errors](../errors.md) give the native type of each class in each language. Retry advice is one of these values: never, refresh, after a delay, inspect attempt or operator action. Record the certainty of the transport independently.
 
 If a request succeeds but gives no proof, the observation is `Unknown` and has a reason. A failed call carries a problem. Neither result proves absence. In a batch, each failed item keeps its key. If the outcome of an effect is unknown, you must inspect it, even if a transport recommends a retry.
 
