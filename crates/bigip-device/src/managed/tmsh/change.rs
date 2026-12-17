@@ -4,7 +4,7 @@
 use std::{borrow::Cow, fmt, sync::Arc, time::Duration};
 
 use base64::Engine as _;
-use bigip_conf_tree::parser::helpers::{parse_property_occurrences, scan_blocks, tokenise_header};
+use bigip_conf_tree::tmsh::{settings, stanzas, words};
 use bigip_model::secret::is_secret_field;
 use bigip_secrets::{SecretError, SecretResolver, resolve};
 use serde::{Deserialize, Serialize};
@@ -1017,7 +1017,7 @@ const CODE_KINDS: [&str; 8] = [
 ];
 
 fn text_secrets(configuration: &str) -> TextSecrets {
-    let (blocks, complete) = scan_blocks(configuration, |_| {});
+    let (blocks, complete) = stanzas(configuration);
     let mut found = TextSecrets {
         opaque: !complete,
         ..TextSecrets::default()
@@ -1038,7 +1038,7 @@ fn text_secrets(configuration: &str) -> TextSecrets {
 
 /// Adds the secret values of one body, and of each block in it.
 fn body_secrets(body: &str, values: &mut Vec<String>) {
-    for property in parse_property_occurrences(body) {
+    for property in settings(body) {
         let value = property.value.trim();
         if let Some(inner) = value
             .strip_prefix('{')
@@ -1049,7 +1049,7 @@ fn body_secrets(body: &str, values: &mut Vec<String>) {
         }
         // tmsh accepts more than one field on a line, such as
         // `{ username probe password "x y" }`.
-        let words = tokenise_header(&format!("{} {value}", property.key));
+        let words = words(&format!("{} {value}", property.key));
         for pair in words.windows(2) {
             let value = pair[1].as_str();
             if is_secret_field(&pair[0])

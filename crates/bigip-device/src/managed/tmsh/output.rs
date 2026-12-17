@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use bigip_conf_tree::parser::helpers::{parse_property_occurrences, scan_blocks, unquote};
+use bigip_conf_tree::tmsh::{settings, stanzas, unquote};
 use serde::Serialize;
 
 use super::{Answer, component::Component};
@@ -67,9 +67,9 @@ impl Entry {
     ///
     /// The body of an iRule or a script has no settings.
     pub fn settings(&self) -> impl Iterator<Item = (String, String)> {
-        parse_property_occurrences(&self.body)
+        settings(&self.body)
             .into_iter()
-            .map(|property| (property.key, property.value))
+            .map(|setting| (setting.key, setting.value))
     }
 }
 
@@ -142,7 +142,7 @@ fn entries(text: &str, component: &Component, folder: Option<&str>) -> Option<Ve
     if text.trim().is_empty() {
         return Some(Vec::new());
     }
-    let (blocks, complete) = scan_blocks(text, |_| {});
+    let (blocks, complete) = stanzas(text);
     let prefix = if component.is_root() {
         ""
     } else {

@@ -3,9 +3,9 @@
 
 //! Reads configuration text, which tmsh and the archives both give.
 
-use bigip_conf_tree::parser::{
-    helpers::{parse_property_occurrences, unquote},
-    parse_bigip_conf,
+use bigip_conf_tree::{
+    parser::parse_bigip_conf,
+    tmsh::{settings, unquote},
 };
 
 use super::{
@@ -57,7 +57,7 @@ impl Object {
     /// Returns the names in a block such as `{ /Common/one { } two }`.
     fn names(&self, key: &str, names: Names) -> Vec<String> {
         let block = self.get(key).and_then(block);
-        parse_property_occurrences(block.unwrap_or_default())
+        settings(block.unwrap_or_default())
             .iter()
             .map(|property| names.full(&property.key))
             .collect()
@@ -84,9 +84,9 @@ fn objects<'a>(source: &str, kinds: &[&'a str], names: Names) -> Vec<(&'a str, O
             kind,
             Object {
                 name: names.full(name),
-                settings: parse_property_occurrences(&row.body)
+                settings: settings(&row.body)
                     .into_iter()
-                    .map(|property| (property.key, property.value))
+                    .map(|setting| (setting.key, setting.value))
                     .collect(),
             },
         ));

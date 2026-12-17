@@ -7,7 +7,8 @@
 The layers and the exceptions come from docs/design/layers.md. An arrow that
 points up or sideways fails. A driver must not depend on the model. The two
 packages that go away, bigip-device and bigip-model, are allowed only on the
-edges listed here, so their use can only shrink.
+edges listed here, so their use can only shrink. The parser of the text reader
+is internal: code here reads tmsh text through `bigip_conf_tree::tmsh` only.
 
 Usage: python3 tools/check-layers.py
 """
@@ -15,8 +16,27 @@ Usage: python3 tools/check-layers.py
 from __future__ import annotations
 
 import json
+import pathlib
+import re
 import subprocess
 import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+INTERNAL = re.compile(r"bigip_conf_tree::parser::(helpers|header)")
+
+
+def internal_uses() -> list[str]:
+    """Each use of the internal parser of the text reader."""
+    found = []
+    for folder in ("crates", "bindings"):
+        for path in sorted((ROOT / folder).rglob("*.rs")):
+            if "target" in path.parts:
+                continue
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                if INTERNAL.search(line):
+                    relative = path.relative_to(ROOT)
+                    found.append(f"{relative}:{number}: use bigip_conf_tree::tmsh, not the parser")
+    return found
 
 # The rank of each layer. A package may depend on a package of a lower rank.
 RANKS: dict[str, int] = {
@@ -129,7 +149,7 @@ def main() -> int:
                 continue
             edges.append((package["name"], dependency["name"]))
     stale = sorted(LEGACY_EDGES - set(edges))
-    errors = check(edges)
+    errors = check(edges) + internal_uses()
     for error in errors:
         print(f"error: {error}")
     for source, target in stale:
