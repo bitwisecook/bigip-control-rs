@@ -90,6 +90,7 @@ flowchart BT
   orchestrator --> planner
   orchestrator --> application
   orchestrator --> estate
+  estate --> object
   orchestrator --> execution
   execution --> object
   execution --> adaptor
@@ -99,7 +100,7 @@ flowchart BT
   facade --> conf
 ```
 
-The arrows show dependencies, and the dotted arrows are optional features. Secrets and the profiler are services that more than one layer uses. They are not in the figure.
+The arrows show dependencies, and the dotted arrows are optional features. Secrets and the profiler are services that more than one layer uses. They are not in the figure. The estate uses the values of the model, so the figure has an arrow from the estate to the model. `bigip-call` is below the transports, and every layer can use it. The figure does not show it.
 
 | Layer | Does | Does not |
 |---|---|---|
@@ -358,13 +359,13 @@ The protocol names each request with its layer, as in `adaptor.load` or `driver.
 | Java | Records, typed collections, functional interfaces and `AutoCloseable`. Blocking I/O, which suits virtual threads, is the main form, and `AsyncAdaptor` gives `CompletableFuture`, as [async calls](async-calls.md#java) say. JNI needs an attached JVM thread for callbacks and the deletion of global references, so a scoped executor or a deliberate attach, detach and teardown. A failure goes back by call ID. The manual states the floor, and the examples compile against it. |
 | Kotlin | A typed facade over the JVM library with `suspend`, `Flow`, `fun interface`, nullability annotations or explicit wrappers, and sealed outcomes. It is the one async form of Kotlin, and does not export the Java `AsyncAdaptor`. The durable handle stays available across a cancellation of a coroutine. An installed consumer compiles before the API is promised. |
 | JavaScript and TypeScript | In the main entry, connected I/O always returns a Promise and takes an `AbortSignal`. The [sync entry](async-calls.md#javascript-and-typescript) is for Node scripts. Navigation of a loaded view is sync. The built-in bridge stays off the event loop: the read types now change with the transport, and the bridge uses `spawnSync`. Discriminated unions, branded keys with a check at run time, and exact `bigint` counters. Tests cover `AsyncLocalStorage`, the shutdown of a Worker and bounded callbacks. |
-| Browser WebAssembly | Offline archives, fixture execution, planning and pure rules, with an API that suits its capabilities. Live execution can use an authorised service. It accepts `File` and `Uint8Array`, runs large work in a Worker, and says who owns a reader and its children. The reader declares `free()` in its types, or gives owned decoded results. |
+| Browser WebAssembly | Offline archives, fixture execution, planning and pure rules, with an API that suits its capabilities. An archive reader in the browser is an observation source. It needs no driver settings and no device transport. Live execution can use an authorised service. It accepts `File` and `Uint8Array`, runs large work in a Worker, and says who owns a reader and its children. The reader declares `free()` in its types, or gives owned decoded results. |
 
 ### How the layers stay separate
 
 - A CI check compares the dependencies of each package with the figure. It fails on an arrow that points up or sideways.
 - A public signature names only types of its own layer or of a lower layer.
-- Drivers do not depend on `bigip-object`. They return native replies.
+- Drivers do not depend on `bigip-object`. They return native replies. A driver reads only its native part of the catalogue, such as its routes or tables, and loads that part without the model types.
 - A driver depends on `bigip-transport`, not on a transport package. A test gives each driver a fixture transport.
 - Above the adaptor, only the interfaces of the adaptor give access to a device.
 
@@ -790,6 +791,7 @@ The adaptor runs each cycle without a request from the program.
 8. **Inverse.** The inverse restores the stored values and applies again. For a WAF policy, it imports the minimal document saved before the change, or a history revision. A restored value has no effect without that apply.
 9. **The device as applier.** When the device can apply by itself, the plan still reads back the activation. Changes that the device applied from learning are reported as device changes, apart from drift.
 
+- **Automatic mode.** The device compiles and deploys after the commit, so the commit of a change to an attached policy is an effect on traffic. The plan checks the exposure prerequisites before that commit. When the program asks for a verified active rule, a path that only stores the change gives a blocker.
 - **A cycle that the device owns.** For AFM, the compile and the deploy are a lifecycle of the device, separate from the commit of the configuration. `load` gives its state with the device, not with a policy.
   - **Pin each phase.** The plan records the mode of each phase, automatic or on demand, and the inputs that it qualified: the pending changes and the contexts. `qualify` refuses a plan when changes of another writer are pending. Before a compile or a deploy on demand, the executor reads the pending changes again. If another writer added a change, the phase would take it too, so the executor stops and qualifies again.
   - **Record before the effect.** The executor records the request of each phase in the journal before it sends it.
@@ -844,7 +846,7 @@ pub struct Unit {
     pub principal: PrincipalRef,        // the account; resolution needs the same one
     pub path: CommitPath,               // RestTransaction, TmshTransaction, Merge, Declaration, WafBulk, Apply, Single
     pub guarantee: Guarantee,           // AtomicFenced, Atomic, PerStep
-    pub fence: Option<Fence>,           // name from the unit and its baseline
+    pub fences: Vec<Fence>,             // one for each conflict key, from the key and its baseline
     pub staged: Vec<StagedContent>,     // content by digest, made before the unit
     pub baseline: Vec<(ObjectRef, Revision)>,
     pub steps: Vec<Step>,               // native steps in order, from the codec
@@ -893,7 +895,7 @@ pub trait Transactions {                  // in the adaptor; execution calls it 
 
 #### Fences
 
-A fence is a data group in the partition of the unit. It has one record: the attempt ID. The unit creates the fence as its first step, in the same transaction as its change.
+A fence is a data group in the partition of the unit. It has one record: the attempt ID. A unit has one fence for each conflict key in its footprint. It creates each fence as its first step, in the same native transaction as its change.
 
 - **The name comes from the physical scope.** The conflict key of a write is the canonical object that the device stores, not the edit. A write of one pool member and a write of the whole pool have the same key: the pool. A rule of a firewall policy has the key of the policy. The fence name comes from the key and the digest of the baseline of the whole scope, with each subcollection. Thus two writers whose operations overlap make the same fence, also when one edits a part and the other the whole object. Before the keys are made, the footprint includes each alias, each object that a codec writes whole, each field that changes with another, the owner of each apply cycle, and each side effect. Where a path cannot protect a narrower footprint, the key is the whole authority. An object that does not exist yet has a key too, with its own epoch of absence.
 - **At most one attempt commits.** Each attempt with the same key and baseline uses the same fence name. The device refuses each attempt after the first that commits, and changes nothing. This is true across drivers, agents and connections.
@@ -930,6 +932,8 @@ A unit holds only small steps. Content that is large or that has line breaks goe
 | Declarative API | One declaration, with its task | In doubt | Read the task, then read back. Not tested yet. |
 | WAF bulk task | Read the stored revision of the policy, then send every request for the policy in one bulk task | In doubt | Read the task by its ID: completed means committed, failure means refused. Then read back. The driver deletes the task after this. |
 | Apply | Record the request and the active revision, then start the apply | In doubt. Never sent again. | The task of the apply, or another record that names the attempt, means applied. A higher active revision alone means only that some apply ran: the attempt stays unresolved. Then read back. |
+
+**A validation is not proof of no effect.** A tmsh unit that validates and does not submit has no effect only when each command in it waits for `submit`. Without that proof, `qualify` treats the validation as an effect.
 
 **Resolution order.** `resolve` never sends a change. It uses the evidence in this order:
 
@@ -1061,6 +1065,8 @@ A destination has a folder because it is a link to a virtual address, with a por
 
 #### See the preview
 
+- A preview does not change. An edit after `tx.preview()` does not change it. Call `preview` again to see the edit.
+- A value that comes from an earlier step, or a secret, shows as a typed placeholder. The placeholder names its source and its permitted bounds.
 - `for edit in tx` gives the edits as the program made them: the object, the path, the value before and the value after. It does no I/O.
 - `tx.load()` reads the baseline of the footprint: each object that the edits name, and each object that a codec widens the write to. It is `load`, bound to the transaction.
 - `tx.preview()` calls the planner and the codecs, and does no I/O. It is the [preview](#writes), with its stored form and its digest. An input that is not read yet is a requirement in the preview, and `tx.load()` reads it. `preview` is the one name of this pure step in every layer and binding.
@@ -1237,7 +1243,7 @@ One rule for every language: the deadlines of a run are set only on `device.tran
 | Ruby | None: Ruby is sync only. | Blocking calls. The binding releases the interpreter lock during each wait, so other Ruby threads run. A Ruby callback runs in a context that Ruby owns. | `timeout:` on a wait |
 | Tcl | None | Blocking commands. A callback runs only on the interpreter that owns it, while its command waits. A registration that the command cannot serve is refused. | `-timeout` on a wait, and `interp cancel` |
 | C and C++ | None: C and C++ are sync only. The completion of the ABI is internal to the other bindings. | Blocking functions, with submit, status and wait on a durable run | `timeout` in the options of a wait |
-| Swift | When its binding ships: `async throws`, `AsyncSequence`, and a documented actor or executor for callbacks. It uses the same completion of the ABI. Values and loaded views stay synchronous. | None: Swift is async only | The cancellation of the task stops its wait |
+| Swift | A planned binding: the support matrix shows it as planned until an installed consumer compiles. When it ships: `async throws`, `AsyncSequence`, and a documented actor or executor for callbacks. It uses the same completion of the ABI. Values and loaded views stay synchronous. | None: Swift is async only | The cancellation of the task stops its wait |
 
 ### Estate transactions
 
@@ -1533,7 +1539,7 @@ The tmsh driver and the transports use these rules:
 - Only an administrator can use a device shell, read the connection table, save or download a UCS archive, save an SCF to a file, make a qkview or a packet capture, run tmctl, or upload and download files. A partition role has no way to put a file on the device. It can only give a URL from which the device gets the content.
 - tmsh and REST remove the commands that a role cannot use. The error is a syntax error, `"virtual" unexpected argument`. Other refusals say "Authorization Error" or "Access Denied".
 
-**Errors.** A syntax error for a command or field that the catalogue has on this build is a refusal by role. The driver gives the native error as it is. The adaptor classifies it as `Denied { reason: NotInRole }`, not `Invalid`, and the class is permanent for that session. Text is not the decision: the adaptor compares the command with the catalogue and the access of the session.
+**Errors.** A syntax error for a command or field that the catalogue has on this build, on a module that is provisioned, is a refusal by role. The driver gives the native error as it is. The adaptor classifies it as `Denied { reason: NotInRole }`, not `Invalid`, and the class is permanent for that session. A module that is not provisioned gives the same error, so the adaptor reads the provisioning first, and then the class is `Unsupported`. A REST refusal from such a module can look like a generic HTTP error, and the same check applies. Text is not the decision: the adaptor compares the command with the catalogue and the access of the session.
 
 ### Access in the adaptor
 
@@ -1797,6 +1803,7 @@ The first complete path is a change of a pool member. It settles the packages, t
 - Carry a typed edit of the member ratio through the pure preview, a live qualification, durable admission, a protected submission and the verification.
 - Include a codec whose encoding widens the write to the whole pool. The preview shows that to the direct caller and to the estate planner, and the worker enforces the approved scope.
 - Prove a safe refusal for an incomplete baseline and for an overlapping writer. Resume the first attempt after a lost reply.
+- Run the same member edit from an estate stage too. The application asks the estate for a candidate, the estate checks its rules on the adaptor preview, and the worker gets the approved work with the same inputs.
 - Run it from Rust and from one installed binding. In the binding, an [`ObservationSource`](#sources) of the customer gives the pool from a fixture, and its view and preview are equal to those of the built-in sources. The write goes through the REST driver.
 
 Fixes for exposure of credentials, an unsafe retry class and a changed error path do not wait for the new design. The installed APIs are verified before their code is replaced. A native path that is qualified now stays for its callers during the move. A new checked route for a family of resources opens when its operation and guarantees qualify. Compatibility entry points stay until the callers that this design covers pass on the new path.
@@ -1816,14 +1823,14 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 7. One model | bigip-control-rs | The parallel readers and kind lists are gone, and so is the TLS text reader. `object_to_scf_stanza` is gone. The TLS findings read views, and an archive gives the same certificate fields as REST. The planner reads through the adaptor. |
 | 8. Writes | bigip-control-rs | The planner gives semantic operations, and the REST, tmsh and Declarative API codecs encode them. Capability records replace the list of approved writes. The typed writes go through this path. `converge` and `Pending`, stored previews, writes in parallel, the journal interface and secret versions. |
 | 9. Bindings | bigip-control-rs | Generated classes in every language. The protocol carries the catalogue digest and full values. Go uses the native library when it is loaded. The host generators make the Terraform schema and the Ansible options from the catalogue. |
-| 10. f5q-rs | f5q-rs | f5q-rs reads views from the adaptor. Its tests pass on archives, REST and tmsh. |
+| 10. f5q-rs | f5q-rs | This step comes after the other steps, as a separate migration. f5q-rs reads views from the adaptor, and takes its archive from bigip-archive-rs. Its tests pass on archives, REST and tmsh. |
 | 11. Statistics | bigip-control-rs | The tmctl and tmstat drivers, and the tmstat part of the catalogue. Samples from REST, tmsh, tmctl and tmstat join to the same objects, and the equivalence cases pass for each. The typed readers for timing and connections read samples. |
 | 12a. Access | bigip-control-rs | The SSH transport uses the exec command for a tmsh login shell, with an exit status. Sessions read their roles. The roles part of the catalogue, `Grants`, `qualify` by role, partition saves, and mechanism selection by role. Shared sessions, and the resolver for supplied secrets. Lab tests for each role pass. |
 | 12b. Content and files | bigip-control-rs | Content forms in the catalogue, with evidence from a lab write of each text field. The tmsh merge from input. `FileTransfer` in the adaptor, over the native file calls of REST, SFTP and the shell, source URLs served by the agent, and the artefact operations. Lab tests for an administrator and a partition role pass. |
 | 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. The tests include a WAF bulk task and an access apply, sent as plain REST requests. A bulk task that the device finished after the connection dropped resolves as committed. An access apply resolves by its task or its attempt mark, never by its active generation alone, and is never sent again. |
 | 12d. Apply cycles | bigip-control-rs | The cycle part of the catalogue, with records for the access profile and LTM policy drafts. The drivers give the cycle operations of the table above. The planner adds the apply steps, and the executor resolves each apply by its receipt. A revision proves only progress. The access kinds load with their activation. The tests of apply cycles pass on a lab device. |
 | 12e. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The WAF record of the cycle part, and the apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
-| 12f. Virtual transactions | bigip-control-rs | `adaptor.transaction`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. |
+| 12f. Virtual transactions | bigip-control-rs | `device.transaction()`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. A fenced switch that publishes an existing LTM policy draft, and fails on its fence, leaves the published policy and the draft unchanged. |
 | 12g. Estate transactions | bigip-control-rs | `estate.transaction`: prepare on each device, the decision in the journal, the switches, and the policies `revert`, `hold` and `retry`. A traffic commit point through the DNS module. A lab test with two devices stops the coordinator before and after the decision. |
 | 12h. Retries and errors | bigip-control-rs | The retry classes in the catalogue, a `RetryPolicy` in each `Call`, and second tries in each driver. One public `Error` with the taxonomy, and its native form in each binding from the error part of the catalogue. The current protocol codes, `Class` and the Python exceptions map to it. Fault tests of the transport and one table of error fixtures for every binding. |
 | 12i. Across drivers | bigip-control-rs | Reads join facts from more than one driver. A draft that needs tmsh and REST runs as ordered groups, with a readback after each. |
@@ -1851,7 +1858,7 @@ The vertical slice comes before step 1, and step 1 then moves code to the bounda
 |---|---|
 | A pure preview, an effectful prepare | `preview` is the pure verb in every layer. `qualify` can read. A stage, a lock and a submission need admission and a durable handle. |
 | A copy, atomic traffic, one estate outcome | The application or the operator chooses between qualified strategies. An atomic claim needs one native switch path, and serving and convergence have their own proof. An estate decision can leave effects of a participant unresolved. |
-| Missing proof, an implicit apply or a fallback | Unknown coverage, revision semantics or support of a carrier or principal stay blockers. Implicit effects are expanded before approval. A write that was possibly delivered is inspected on its first attempt. |
+| Missing proof, an implicit apply or a fallback | Unknown coverage, revision semantics or support of a carrier or principal stay blockers. Implicit effects are expanded before approval. A write that was possibly delivered is inspected on its first attempt. A field of an access profile without evidence is inside the cycle: the adaptor applies after a change of it, and reports its activation as not verified until a lab test proves it. |
 | An equal state, ownership or a retry | An equal state can satisfy the request. It does not prove a create by this run, or a right to delete. Protection is taken again with new tokens, never only because a lease expired while an earlier submission can still arrive. |
 | Artefacts and protected input | The transfer and the operation that uses it qualify together. An equal size is not proof. |
 | A journal for each live write | Every live write has a durable journal. The one-device API uses a local journal. |
@@ -1866,13 +1873,15 @@ Decisions about package names, the source format, generation of codecs, runtime 
 
 ### Milestones
 
+Each milestone gives its contract change, its code, tests that repeat, and an evidence record for each new live guarantee. A lab capture proves only the combination that it recorded.
+
 1. **Freeze the contracts.** One lifecycle and vocabulary across the layers, errors, adaptor API, application schema, naming and execution pages. Portable operation and effect records, footprints, negative capabilities, durable submission, policy evidence, and registration and lifetime of providers. The connected session path, ABI negotiation and the protected resolver callback, before the broad live API is generated.
 2. **One vertical read and write**, as [above](#first-one-vertical-slice). Partial reads, aliases, a wider native footprint, overlapping units, a lock taken again after it went old, a late submission after cleanup, lost replies, cancellation, and recovery in a new process.
 3. **The operation contract across shapes of effect**, by the [breadth matrix](api/conformance.md#breadth-of-operations): edits of a shared table, a checked install of an artefact with a switch of its reference, a task outside the configuration, and a save or sync of a scope. A declaration that overlaps a direct edit, one mixed-driver path that qualifies and one that is refused. Rename as the case of reverse dependencies.
-4. **One mixed-driver policy release.** Stage an LTM draft, stage and apply a WAF copy or an access profile, publish and switch through one qualified path, and verify the population that serves. Foreign edits, an apply by the device, no common switch path, operations with secrets, a lost start of a task, an incomplete readback and a qualified revert. A publish of a prepared draft in the switch, so the name stays.
+4. **One mixed-driver policy release.** Stage an LTM draft, stage and apply a WAF copy or an access profile, publish and switch through one qualified path, and verify the population that serves. Foreign edits, an apply by the device, no common switch path, operations with secrets, a lost start of a task, an incomplete readback and a qualified revert. A publish of a prepared draft in the switch, so the name stays. One edit of the source of a firewall rule goes from Rust, from one installed binding and from an estate stage. Test it in automatic and on-demand mode, with a shared context that the read did not cover, and on a route that qualifies and one that does not. Each path gives the same edit, footprint, compiled effects, blockers and run states.
 5. **One customer estate extension.** A `VipPool` kind, a placement rule, a fixture allocator and a brownfield naming policy, from Rust and one binding. See [the application and the estate](planning.md#the-application-the-estate-and-the-adaptor).
 6. **The installed language packages.** In each one: a native source or transport, a rule, and a deployer or secret provider. Static refusal of wrong links where the language can, and at run time elsewhere. Navigation with no I/O, teardown and reentrancy of callbacks, redaction, cancellation with a run that resumes, and unknown states. Equality and hash of endpoints across layers, retry classes of a partial batch, a sentinel credential through formatting, serialisation, stacks and error chains, and an ABI that does not match.
-7. **Both layer boundaries at estate scale.** The [same-service fixture](planning.md#prove-both-boundaries-with-one-service), with a replaceable release strategy and operation provider. Independent peers, a group that needs evidence of sync, and a delegated DNS or allocation. A new coordinator before and after the durable decision.
+7. **Both layer boundaries at estate scale.** The [same-service fixture](planning.md#prove-both-boundaries-with-one-service), with a replaceable release strategy and operation provider. Independent peers, a group that needs evidence of sync, and a delegated DNS or allocation. A new coordinator before and after the durable decision. Verify the cohorts that serve, bounded dispatch of work, and a compensation that keeps unresolved dependencies.
 
 ## Decisions that are open
 

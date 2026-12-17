@@ -188,7 +188,9 @@ Each call that changes an allocation carries a stable operation ID and the expec
 - A committed allocation stays after the run ends. Keep the allocations of the two cohorts while a rollback is possible.
 - Release an allocation only with proof that no active, uncertain or retained path must have it.
 
-An external allocation does not have to share a distributed transaction with the execution store.
+An external allocation does not have to share a distributed transaction with the execution store. The run history records the receipt and the expected epoch of each allocation. A partial allocation gets a checked compensation.
+
+**By purpose.** The application asks for a purpose. Estate policy resolves it to pools by tenant, site, environment, address family and address space. A candidate is excluded with a typed reason: for example, its target cannot receive traffic for the prefix, its quota is full, or it has no verified route to the required firewall. A user rule can add a score, a constraint, an evidence requirement or a candidate. The core still validates scope, placement, authority, claims, order and retirement.
 
 **Four steps of an allocation.**
 

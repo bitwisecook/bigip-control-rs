@@ -140,7 +140,7 @@ These signatures specify responsibilities and outcomes. They do not depend on an
 - Implementations must support explicit deadlines, cancellation and bounded pages.
 - A native asynchronous adaptor can return futures.
 - Use owned, versioned values at process boundaries.
-- The worker builds borrowed Rust values, such as `CheckedChange<'_>`, again in its own process.
+- The worker builds borrowed Rust values, such as the views of a draft, again in its own process.
 
 | Interface | Operation | Semantics |
 |---|---|---|

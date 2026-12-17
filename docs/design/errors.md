@@ -203,7 +203,7 @@ except* bigip.RefusedError as group:     # a PartialError is an ExceptionGroup
 - The fields are read-only properties with type hints, over one private record. There are no `__slots__` on exceptions and no `__getattr__`.
 - The library raises with `from cause`, so the traceback shows each layer.
 - `PartialError` is a subclass of `ExceptionGroup`, so `except*` works, and it overrides `derive`. The floor is Python 3.11.
-- `except*` matches the items of a `PartialError`, not the group. An `UnavailableError` item tells only about that item. A retry of the whole request after it is safe only with the same request ID, which finds the same run.
+- `except*` matches the items of a `PartialError`, not the group. An `UnavailableError` item tells only about that item. A retry of the whole request after it is safe only with the same request ID, which finds the same run. A handler can retry one item when `retryable` permits it. It does not send the batch again.
 - In async code, an `asyncio` cancellation stops the wait at once and propagates as `asyncio.CancelledError`. After a submit, the run continues in the core, and `tx.run` finds its outcome. See [async calls](async-calls.md#rules-for-every-language).
 - The current `DriverError`, `ChangeError`, `LinkError`, `EditError`, `PlanBlockedError`, `SecretError`, `DeclarationError`, `ApplyError`, `ObjectNotFoundError`, `NotRecognisedError` and `ProjectionUnavailableError` become types of this hierarchy, and `SecretError` maps by its reason, as [errors of a secret](#errors-of-a-secret) say, with aliases for one minor version.
 

@@ -105,7 +105,7 @@ Some reference data belongs to F5. This repository never contains that data, or 
 
 The public build must pass without a private pack, and it never reads one. Error messages and test results never include the contents of a private pack.
 
-If a field has no known link, it returns its value as an object path. Its reference page says that there is no documentation for the target. If you add a private pack, the path becomes a link. That changes the type of the field. Thus typed languages treat the result as a different build of the binding.
+If a field has no known link, it returns its value as an object path. Its reference page says that there is no documentation for the target. If you add a private pack, the path becomes a link. That changes the type of the field. Thus typed languages treat the result as a different build of the binding. A private pack changes the compiled digest. It does not change the version of a public kind that it does not extend. Only the fields that the pack changes have a different type.
 
 ### Licences of the sources
 

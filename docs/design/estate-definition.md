@@ -343,7 +343,7 @@ A change contains the action, the unit, and the type and path of the object. It 
 
 ### The error
 
-A rule returns a message for each fault. The library collects the messages of all rules and raises one error of the [taxonomy](errors.md#one-taxonomy): `InvalidError`, with the code `bigip.estate.rule-violated` and the structured field `violations`. Each violation has the rule, the message, the application, the unit and the object. The estate has no error type of its own.
+A rule returns a message for each fault. The library collects the messages of all rules and raises one error of the [taxonomy](errors.md#one-taxonomy): `InvalidError`, with the code `bigip.estate.rule-violated` and the structured field `violations`. Each violation has the rule ID, the message, the subject (an application, a unit or an object), the path and the origin in the source. The estate has no error type of its own.
 
 | Language | Error | How to get the violations |
 |---|---|---|

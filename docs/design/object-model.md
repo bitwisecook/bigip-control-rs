@@ -202,7 +202,8 @@ The new name is the full edit. Links stay correct because they hold the object. 
 
 1. Create the object with its new name.
 2. Point each user to it.
-3. Delete the old object.
+3. Verify.
+4. Retire the old object, after a separate retirement check.
 
 If the [administrator lets you use it](naming.md#how-to-change-names), one native move replaces these steps. In the two cases, the plan obeys the [rename rules](naming.md#how-to-change-names).
 
@@ -222,16 +223,20 @@ A kind with no native move, such as an LTM policy, a data group or a wide IP, ca
 
 **Example.** A rename of `/Shop/blue` to `/Shop/azure`. The preview gives the old and new keys, the parts of the pool, the default pool edge of each virtual server that it found, each LTM policy action that selects the pool, and each code or external selector that names it. With a native move, the plan shows the implicit rewrites that the move makes, and the executor sends one move. With the staged strategy, the plan creates and verifies the new pool, prepares the draft of each dependent policy, and repoints the virtual server and publishes the policy in one native transaction only if that combination qualifies. Then it verifies the references and the traffic, moves the binding, and retires the old pool after the checks of coverage and drain. An iRule name that the code computes without enough analysis, or a known external writer that the plan cannot coordinate, blocks the plan where it can change behaviour.
 
+**Each user in the preview.** For each user, the preview gives its owner and path, its source and coverage, how the target is found, and the handling. The catalogue gives evidence of how each native operation treats each class of reference.
+
 **Acceptance.** The same rename against an archive preview and a qualified live path: a native move, a staged replacement, a member whose name follows its node, a swap with a temporary name that is in use, a short name that a new target shadows, a user in `/Common` that the writer cannot see, the publish or apply of a dependent policy, and a lost reply after the move but before the update of the name binding. The fixture proves the work and the refusals. A test on the device proves the real implicit rewrites and the effect on traffic.
 
 | What refers to the object | Result |
 |---|---|
 | A configuration field | It gets the new name |
-| A name that comes from it, such as the name of a pool member | It gets the new name |
-| A managed iRule that [binds the name](policy-content.md#irules) | The iRule is rendered again |
-| Any other name in code | It blocks the plan until a person changes the code and calls `reviewed`. BIG-IP refuses to move or delete a pool that an iRule in use names, unless a short name also finds a different pool. The model never replaces the name as text. |
+| A link with settings, such as a pool member or a profile with its context | It gets the new target. Its settings, keys and order stay. The footprint includes each whole object that the codec writes. |
+| A name that comes from it, such as the name of a pool member | It gets the new name. Its key and links are calculated again. A node move changes the member keys in each pool that uses the node. The derived keys are checked for collisions, and they are in the readback and the footprint. |
+| A published or applied policy | The plan changes the editable form and the active revision. A draft, a publish or an apply is an explicit step with its own evidence. |
+| A managed iRule that [binds the name](policy-content.md#irules) | The iRule is rendered again. The check resolves the short names of each attachment context again, before and after the edit. A name that the new object can shadow blocks the plan. |
+| Any other name in code | It blocks the plan until a person changes the code and calls `reviewed`. BIG-IP refuses to move or delete a pool that an iRule in use names, unless a short name also finds a different pool. The model never replaces the name as text, also with the locations from a parser: code that a person wrote stays theirs. |
 | A name in a field that the catalogue does not describe, such as the pool of a policy | A native move changes it. After a copy, the field still uses the old object. Thus it blocks the plan in the same way. |
-| Something outside BIG-IP | The graph does not know it. Mark the name as [published](naming.md#published-names). |
+| Something outside BIG-IP | The graph does not know it. Mark the name as [published](naming.md#published-names). A known external user is part of the migration: a blocker or a named obligation, with the evidence that clears it. A review by a person records what it found. It does not replace the rewrite, the check or the authority to make it. |
 
 `check` refuses a name that a different object also has. This rule also applies to a name that comes from a changed name. `check` also refuses a link that is not valid in the new partition.
 

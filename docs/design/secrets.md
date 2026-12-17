@@ -154,6 +154,8 @@ flowchart LR
 
 **Drivers of the program.** The library cannot see the TLS of a driver that the program writes. Thus such a driver gets a secret only when the program says that it verifies the certificate of the appliance: `verifies_tls` in Python, C++ and Ruby, `bigip_rest_driver_set_verifies_tls` in C, `TransportVerifiesTLS` in Go, `verifiesTls` in Java and JavaScript, and `-verify_tls` in Tcl. The default is false.
 
+**Login is not protection.** A session that authenticated does not prove that its carrier protects a payload. Qualification checks the login and the protection of the secret payload as two separate facts.
+
 **REST transactions.** The device gives the commands of a transaction, with their values in clear text, to its user. It does so also after the transaction is complete, until someone deletes the transaction. Thus qualification refuses a token, or a value in a secret field, in a REST transaction.
 
 **The full path is qualified, before the switch.** Qualification looks at the command, the carrier, the logs and the audit, and what the device keeps or returns. One tmsh command without a secret can go through `exec`, standard input or a shell over REST, and each path qualifies differently for a secret. WAF through a shell uses a command line and needs its own evidence. Thus the planner selects the switch after it knows which steps hold a secret:
@@ -172,7 +174,7 @@ flowchart LR
 
 **Redaction before anything is public.** A problem, an audit, a cause, a trace, an exception of a callback and an answer of the bridge are redacted before they leave the layer. A redacted message can still show a request through a foreign exception or its state. Thus a foreign exception of a driver or a resolver is the native cause only in the same process, for the handler of the program. Its text never goes into `message`, a log, the journal, an audit or an answer of the bridge: these keep only its class and its redacted text. The raw material stays behind a reference to evidence with its own authorisation. The same rules apply to archives, policy documents, command output and before-images.
 
-**The bridge.** A value crosses a process boundary only in a protected path, never in a document. The target is a native callback of the binding, in the same process. Until the bindings have [native sessions](async-calls.md#what-changes-in-the-bindings-now), the bindings that use the bridge, as [the bindings](../../bindings/README.md) list them, send the value of `write_secret` in the request on the standard input of the bridge. It is never in an argument, an environment variable, a file or a log, and each process has one request. This is a known gap. A compatibility process for Go without cgo keeps these limits.
+**The bridge.** A value crosses a process boundary only in a protected path, never in a document. The target is a native callback of the binding, in the same process. Until the bindings have [native sessions](async-calls.md#what-changes-in-the-bindings-now), the bindings that use the bridge, as [the bindings](../../bindings/README.md) list them, send the value of a secret in the request on the standard input of the bridge. It is never in an argument, an environment variable, a file or a log, and each process has one request. This is a known gap. A compatibility process for Go without cgo keeps these limits.
 
 **Files.** A file goes by the policy of its source and its sensitivity. A URL that the worker serves needs an approved origin that the device can reach, a short life, a token for one use and a digest. A check of the size is weaker evidence. A protected artefact needs a transfer path and a retention policy that suit it.
 
@@ -423,7 +425,7 @@ Two optional packages can supply the usual cases later:
 | 3, remaining | The two optional packages. | No |
 | 4 | `create_key`, `install_certificate`, and rotation of a TLS pair | Yes |
 | 5, in the code | `write_secret` for one field of one device, in all languages. It becomes a secret field of a transaction. | Yes |
-| 5, remaining | The worker of the estate that uses it. The check on each member. The rollback with `Sealed`. The durable admission and the attributed proof of the other checked writes, for a secret field too. | Yes |
+| 5, remaining | The worker of the estate that uses it. The check on each member. The rollback with `Sealed`. The durable admission and the attributed proof of the other checked writes, for a secret field too. Tests with a dummy secret and a fixture transport show that qualification refuses an unprotected path before any send, and that a device error that repeats the value is redacted. | Yes |
 | 6 | Keys from a `store`, then `export_key` | Yes |
 
 Steps 1 and 2 are useful alone: they show which secrets of an estate have no protection.
@@ -463,7 +465,7 @@ Each test used an account with one role and permission for all partitions.
 | Operation | Roles that can do it |
 |---|---|
 | Write a sealed field of a monitor that exists | Administrator, Resource Administrator, Manager, Application Editor |
-| Confirm that it is encrypted | Administrator, Resource Administrator. The other roles see `****`, thus `write_secret` gives `not_shown`. |
+| Confirm that it is encrypted | Administrator, Resource Administrator. The other roles see `****`, thus `outcome.secrets` gives `not_shown` for the field. |
 | Install a key | Administrator, Resource Administrator, Certificate Manager. But only Administrator can upload the file, thus the test with the other two roles stopped at the absent file. |
 | Read `encrypted-attributes` | Administrator, Resource Administrator |
 | Read the hash of the master key | Administrator, Resource Administrator, Certificate Manager, Auditor |

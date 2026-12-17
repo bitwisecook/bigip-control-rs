@@ -265,6 +265,7 @@ The same shape serves a rule list, the inline rules of the management port and a
 
 - Address lists, port lists, rule lists and schedules are objects of their own. An address list can contain other address lists, and the device refuses a loop.
 - The device protects each of these links. It refuses to delete a list that a rule or another list uses, and a policy that a context uses. Thus each link is in the graph, and `check` gives the same answer before the write.
+- A rule that names a different list changes only the link of that rule. It never changes the content of the shared list. A change of the list is a separate edit of the list, and its footprint holds each policy and context that uses it. A set of the full source replaces each criterion; an edit of one criterion keeps the others.
 - An address list and a port list each have three tmsh paths. The catalogue gives one kind and lists the [other paths as aliases](shared-catalogue.md#sources).
 
 **Order edits become placements.**
