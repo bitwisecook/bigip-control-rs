@@ -23,7 +23,16 @@ pub fn read_text(text: &str, folder: &str, plan: &ReadPlan, source: &str) -> Bat
         absent: vec![],
         source: source.into(),
         complete: read.complete,
+        supplied: false,
     };
+    for input in &read.inputs {
+        if crate::in_kinds(&plan.kinds, &input.kind) {
+            batch.inputs.push(Native {
+                input: input.clone(),
+                revision: None,
+            });
+        }
+    }
     for key in &plan.names {
         let name = key.name.as_deref();
         match read
@@ -72,6 +81,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             absent: vec![],
             source: "tmsh".into(),
             complete: true,
+            // `list` gives the objects that BIG-IP supplies too.
+            supplied: true,
         };
         for key in &plan.names {
             let name = key.name.as_deref().map(quote);
@@ -84,6 +95,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                         "/",
                         &ReadPlan {
                             names: vec![key.clone()],
+                            ..ReadPlan::default()
                         },
                         "tmsh",
                     );
@@ -94,6 +106,21 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
+        }
+        for kind in &plan.kinds {
+            // A family is one component of tmsh, such as `ltm monitor`.
+            let component = kind.as_str().strip_suffix(" *").unwrap_or(kind.as_str());
+            let text = self
+                .driver
+                .list(call, component, None)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
+            let plan = ReadPlan {
+                kinds: std::collections::BTreeSet::from([kind.clone()]),
+                ..ReadPlan::default()
+            };
+            let all = read_text(&text, "/", &plan, "tmsh");
+            batch.complete &= all.complete;
+            batch.inputs.extend(all.inputs);
         }
         Ok(batch)
     }

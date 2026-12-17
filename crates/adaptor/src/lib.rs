@@ -9,13 +9,14 @@
 //! source ends in the same [`Observation`] records, through one normaliser, so
 //! a view does not know its source.
 
+use std::collections::BTreeSet;
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::catalogue::Catalogue;
 use bigip_object::{
-    Coverage, Field, FieldState, Form, Input, KindSchema, ObjectRef, Observation, Origin, Presence,
-    Provenance, Schema, UnreadReason, Value,
+    Coverage, Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Origin,
+    Presence, Provenance, Schema, UnreadReason, Value,
 };
 
 /// The objects of one load, with their links and the facts of each
@@ -49,10 +50,13 @@ pub struct DeviceIdentity {
 }
 
 /// What a read asks for.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReadPlan {
     /// The keys to read.
     pub names: Vec<ObjectRef>,
+    /// The kinds to read in full. A family, such as `ltm monitor *`, is every
+    /// kind in it.
+    pub kinds: BTreeSet<Kind>,
 }
 
 /// One native object that a codec read, before normalisation.
@@ -75,6 +79,10 @@ pub struct Batch {
     pub source: String,
     /// True when each object was read with every part.
     pub complete: bool,
+    /// True when the read gives the objects that BIG-IP supplies itself, such
+    /// as the monitor `/Common/http`. Configuration text leaves them out, so
+    /// only such a read proves that an object of a supplied kind is absent.
+    pub supplied: bool,
 }
 
 /// Reads native data for the adaptor. A codec implements it over a driver.
@@ -335,15 +343,15 @@ pub fn view(
     authority: &str,
     inputs: Vec<Input>,
     observations: Vec<Observation>,
+    coverage: Coverage,
 ) -> Result<View, Problem> {
     // Two keys of one object, such as a pool and one of its members, read it
     // two times. A load removes the duplicates by key.
-    let mut seen = std::collections::BTreeSet::new();
+    let mut seen = BTreeSet::new();
     let inputs = inputs
         .into_iter()
         .filter(|input| seen.insert((input.kind.clone(), input.name.clone())))
         .collect();
-    let coverage = Coverage::Kinds(std::collections::BTreeSet::new());
     let view = View::build(authority, schema(), coverage, inputs)
         .map_err(|error| Problem::new(Class::Invalid, "bigip.view.build", error.to_string()))?;
     Ok(view.observed(observations))
@@ -357,7 +365,12 @@ pub fn view(
 /// As [`view`].
 pub fn observed(authority: &str, observations: Vec<Observation>) -> Result<View, Problem> {
     let inputs = observations.iter().filter_map(input_of).collect();
-    view(authority, inputs, observations)
+    view(
+        authority,
+        inputs,
+        observations,
+        Coverage::Kinds(BTreeSet::new()),
+    )
 }
 
 /// The record of a present observation, with each value as a source writes it.
@@ -418,6 +431,7 @@ pub fn load(
         Bound::Codec(source) => {
             let plan = ReadPlan {
                 names: keys.to_vec(),
+                ..ReadPlan::default()
             };
             let batch = source.read(call, &plan)?;
             let observations = normalise(authority, &batch);
@@ -426,7 +440,12 @@ pub fn load(
                 .into_iter()
                 .map(|native| native.input)
                 .collect();
-            view(authority, inputs, observations)
+            view(
+                authority,
+                inputs,
+                observations,
+                Coverage::Kinds(BTreeSet::new()),
+            )
         }
         Bound::Observations(source) => {
             let observations = source.observe(call, keys)?;
@@ -436,6 +455,130 @@ pub fn load(
             observed(authority, observations)
         }
     }
+}
+
+/// What to load: every object of a kind, and every object of each kind that a
+/// `follow` path reaches from it, such as `default-pool.members.node`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Load {
+    /// The kind whose objects to read.
+    pub kind: Kind,
+    /// The links to follow from that kind. Each path reads every kind that it
+    /// reaches, not only the first.
+    pub follow: Vec<String>,
+    /// True if the source covers every partition, such as an account with
+    /// access to all of them, or a UCS archive. Only a whole read proves that
+    /// an object of a kind that it read is not there.
+    pub whole: bool,
+}
+
+/// The kinds that a load reads.
+///
+/// # Errors
+/// `invalid` for a kind or a link that the catalogue does not know.
+pub fn kinds(load: &Load) -> Result<BTreeSet<Kind>, Problem> {
+    let schema = schema();
+    let unknown = |what: String| {
+        Problem::new(
+            Class::Invalid,
+            "bigip.load.unknown",
+            format!("{what} is not known"),
+        )
+    };
+    if schema.get(&load.kind).is_none() {
+        return Err(unknown(load.kind.to_string()));
+    }
+    let mut kinds = BTreeSet::from([load.kind.clone()]);
+    for path in &load.follow {
+        let mut at = load.kind.clone();
+        for step in path.split('.') {
+            let form = schema
+                .get(&at)
+                .and_then(|known| known.get(step))
+                .map(|f| &f.form);
+            at = match form {
+                Some(Form::Parts(part)) => part.clone(),
+                Some(form) if !form.targets().is_empty() => {
+                    kinds.extend(form.targets().iter().cloned());
+                    form.targets()[0].clone()
+                }
+                _ => return Err(unknown(format!("the link {step} of {at}"))),
+            };
+        }
+    }
+    Ok(kinds)
+}
+
+/// The limit of reads for a device that changes during each read.
+const ATTEMPTS: usize = 4;
+
+/// Loads every object of the kinds of `load` through a codec. A source with
+/// revisions is read until two reads in a row agree, because the
+/// configuration can change during a read.
+///
+/// # Errors
+/// The problem of the source; `invalid` for an unknown kind or link; `stale`
+/// with the code `bigip.load.unstable` when the reads never agree.
+pub fn load_kinds(
+    call: &Call,
+    authority: &str,
+    source: &dyn Source,
+    load: &Load,
+) -> Result<View, Problem> {
+    type Revisions = BTreeSet<(Kind, Option<Box<str>>, Option<u64>)>;
+    let kinds = kinds(load)?;
+    let plan = ReadPlan {
+        kinds: kinds.clone(),
+        ..ReadPlan::default()
+    };
+    let revisions = |batch: &Batch| -> Revisions {
+        let each = batch.inputs.iter();
+        each.map(|n| (n.input.kind.clone(), n.input.name.clone(), n.revision))
+            .collect()
+    };
+    let mut batch = source.read(call, &plan)?;
+    let mut attempts = 1;
+    while batch.inputs.iter().any(|native| native.revision.is_some()) {
+        let again = source.read(call, &plan)?;
+        attempts += 1;
+        if revisions(&again) == revisions(&batch) {
+            break;
+        }
+        if attempts >= ATTEMPTS {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.load.unstable",
+                "the configuration changed during each read",
+            ));
+        }
+        batch = again;
+    }
+    let coverage = if load.whole && batch.complete {
+        let supplied: BTreeSet<Kind> = schema().supplied.iter().cloned().collect();
+        let proved = |kind: &Kind| batch.supplied || !in_kinds(&supplied, kind);
+        Coverage::Kinds(kinds.into_iter().filter(proved).collect())
+    } else {
+        Coverage::Kinds(BTreeSet::new())
+    };
+    let observations = normalise(authority, &batch);
+    let inputs = batch
+        .inputs
+        .into_iter()
+        .map(|native| native.input)
+        .collect();
+    view(authority, inputs, observations, coverage)
+}
+
+/// True when a plan reads a kind in full: the kind itself, or a kind in a
+/// family of the plan.
+#[must_use]
+pub fn in_kinds(kinds: &BTreeSet<Kind>, kind: &Kind) -> bool {
+    kinds.contains(kind)
+        || kinds.iter().any(|family| {
+            let stem = family.as_str().strip_suffix(" *");
+            let rest = stem.and_then(|stem| kind.as_str().strip_prefix(stem));
+            rest.is_some_and(|rest| rest.starts_with(' '))
+        })
 }
 
 /// An observation that no source could give.

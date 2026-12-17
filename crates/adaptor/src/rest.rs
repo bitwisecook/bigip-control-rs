@@ -12,7 +12,7 @@ use std::sync::Arc;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
-use bigip_object::{ObjectRef, Value};
+use bigip_object::{Kind, ObjectRef, Value};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 use sha2::{Digest, Sha256};
@@ -234,6 +234,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             absent: vec![],
             source: "rest".into(),
             complete: true,
+            supplied: true,
         };
         for key in &plan.names {
             match self.driver.get(
@@ -245,7 +246,87 @@ impl<E: HttpExchange> Source for RestCodec<E> {
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
         }
+        for kind in &plan.kinds {
+            let kinds = match kind.as_str().strip_suffix(" *") {
+                Some(family) => self.family(call, family)?,
+                None => vec![kind.clone()],
+            };
+            for kind in kinds {
+                for item in self.collection(call, &kind)? {
+                    batch.inputs.push(native(&kind, &item)?);
+                }
+            }
+        }
         Ok(batch)
+    }
+}
+
+/// The size of a page of a collection.
+const PAGE: usize = 500;
+
+fn unreadable(what: String) -> Problem {
+    Problem::new(Class::Invalid, "bigip.rest.reply", what).operation("adaptor.load")
+}
+
+impl<E: HttpExchange> RestCodec<E> {
+    /// The kinds in a family, such as each type of monitor.
+    fn family(&self, call: &Call, family: &str) -> Result<Vec<Kind>, Problem> {
+        let path = format!("/mgmt/tm/{}", family.replace(' ', "/"));
+        let reply = self.driver.get(call, &path)?;
+        let mut kinds = vec![];
+        for item in reply["items"].as_array().into_iter().flatten() {
+            let link = item.pointer("/reference/link").and_then(Json::as_str);
+            let last = link
+                .and_then(|link| link.split('?').next()?.rsplit_once(&format!("{path}/")))
+                .map(|(_, last)| last)
+                .filter(|last| {
+                    let plain = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
+                    !last.is_empty() && last.chars().all(plain)
+                });
+            let last =
+                last.ok_or_else(|| unreadable(format!("{path} lists an unexpected address")))?;
+            kinds.push(Kind::new(&format!("{family} {last}")));
+        }
+        Ok(kinds)
+    }
+
+    /// Every item of a collection. Each page is asked for by number, so each
+    /// request expands the subcollections: a page without them looks the same
+    /// as pools that have no members.
+    fn collection(&self, call: &Call, kind: &Kind) -> Result<Vec<Json>, Problem> {
+        let words: Vec<_> = kind.as_str().split(' ').collect();
+        let last = words.last().copied().unwrap_or_default();
+        let state = format!("tm:{}:{last}collectionstate", words.join(":"));
+        let mut items: Vec<Json> = vec![];
+        loop {
+            let path = format!(
+                "/mgmt/tm/{}?expandSubcollections=true&%24top={PAGE}&%24skip={}",
+                kind.path(),
+                items.len()
+            );
+            let mut reply = self.driver.get(call, &path)?;
+            if reply["kind"] != state.as_str() {
+                return Err(unreadable(format!("{kind}: the reply is not a page")));
+            }
+            let page = match reply.get_mut("items").map(Json::take) {
+                Some(Json::Array(page)) => page,
+                None => vec![],
+                Some(_) => return Err(unreadable(format!("{kind}: a page has no list of items"))),
+            };
+            // Without this test, a device that ignores `$skip` never stops.
+            if page.first().is_some_and(|first| items.contains(first)) {
+                return Err(unreadable(format!("{kind}: the same page came again")));
+            }
+            let count = page.len();
+            items.extend(page);
+            match reply["totalItems"].as_u64() {
+                Some(total) if items.len() as u64 == total => return Ok(items),
+                Some(total) if count > 0 && (items.len() as u64) < total => {}
+                None if count < PAGE => return Ok(items),
+                None => {}
+                _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
+            }
+        }
     }
 }
 

@@ -560,7 +560,7 @@ impl Transaction {
     /// read yet is a requirement.
     #[must_use]
     pub fn preview(&self) -> Preview {
-        let empty = || bigip_adaptor::view(&self.device.authority, vec![], vec![]);
+        let empty = || bigip_adaptor::observed(&self.device.authority, vec![]);
         match self.device.adaptor.appliance(&self.device.authority) {
             Ok(appliance) => match self.baseline.clone().map_or_else(empty, Ok) {
                 Ok(baseline) => appliance.preview(&baseline, &self.edits),

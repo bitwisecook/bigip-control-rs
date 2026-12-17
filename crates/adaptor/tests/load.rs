@@ -1,0 +1,365 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! A load of whole kinds through the codecs, with the links that it follows.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, Mutex};
+
+use bigip_adaptor::archive::ArchiveCodec;
+use bigip_adaptor::rest::RestCodec;
+use bigip_adaptor::tmsh::TmshCodec;
+use bigip_adaptor::{Load, Source, View, kinds, load_kinds};
+use bigip_call::{Call, Class, Problem};
+use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest};
+use bigip_transport_file::Bytes;
+use serde_json::{Value as Json, json};
+
+const TEXT: &str = include_str!("../../../fixtures/objects/checkout.conf");
+const REST: &str = include_str!("../../../fixtures/objects/checkout.json");
+const FOLLOW: [&str; 4] = [
+    "default-pool.members.node",
+    "default-pool.monitor",
+    "rules",
+    "default-pool.members.node.monitor",
+];
+const VIRTUAL: &str = "ltm virtual";
+const POOL: &str = "ltm pool";
+const MEMBER: &str = "ltm pool members";
+const NODE: &str = "ltm node";
+const RULE: &str = "ltm rule";
+
+/// Answers from the fixture, with two objects on each page.
+struct Device {
+    collections: BTreeMap<String, Vec<Json>>,
+    /// Change a pool before this many reads of the pools.
+    changes: Mutex<u64>,
+}
+
+impl Device {
+    fn new(changes: u64) -> Self {
+        Self {
+            collections: serde_json::from_str(REST).unwrap(),
+            changes: Mutex::new(changes),
+        }
+    }
+
+    fn answer(&self, uri: &str) -> Json {
+        let (path, query) = uri.split_once('?').unwrap_or((uri, ""));
+        let path = path.strip_prefix("/mgmt/tm/").unwrap();
+        if path == "ltm/monitor" {
+            let monitors = self.collections.keys().filter(|k| k.starts_with("ltm/mon"));
+            let link = |path| format!("https://localhost/mgmt/tm/{path}?ver=21.1.0");
+            let items = monitors.map(|k| json!({"reference": {"link": link(k)}}));
+            return json!({"kind": "index", "items": items.collect::<Vec<_>>()});
+        }
+        assert!(query.starts_with("expandSubcollections=true&"), "{uri}");
+        let skip: usize = query.rsplit_once("%24skip=").unwrap().1.parse().unwrap();
+        let mut items = self.collections[path].clone();
+        let mut changes = self.changes.lock().unwrap();
+        if path == "ltm/pool" && skip == 0 && *changes > 0 {
+            *changes -= 1;
+            items[0]["membersReference"]["items"][0]["generation"] = json!(100 + *changes);
+        }
+        let total = items.len();
+        let page: Vec<_> = items.into_iter().skip(skip).take(2).collect();
+        let last = path.rsplit('/').next().unwrap();
+        let kind = format!("tm:{}:{last}collectionstate", path.replace('/', ":"));
+        json!({"kind": kind, "totalItems": total, "items": page})
+    }
+}
+
+impl HttpExchange for Device {
+    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: self.answer(&request.path).to_string().into_bytes(),
+        })
+    }
+}
+
+/// Answers `list` with the stanzas of the saved text for the component.
+struct Shell;
+
+impl TmshCarrier for Shell {
+    fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let command = request.command.as_deref().unwrap_or_default();
+        let component = command
+            .strip_prefix("cd / ; list ")
+            .and_then(|rest| rest.strip_suffix(" all-properties"))
+            .unwrap();
+        let (stanzas, _) = bigip_conf_tree::tmsh::stanzas(TEXT);
+        let header = format!("{component} ");
+        let stdout = stanzas
+            .iter()
+            .filter(|stanza| stanza.header.starts_with(&header))
+            .map(|stanza| &TEXT[stanza.start..stanza.end])
+            .collect::<Vec<_>>()
+            .join("\n");
+        Ok(TmshReply {
+            stdout,
+            stderr: String::new(),
+            exit: Some(0),
+        })
+    }
+}
+
+fn request(follow: &[&str], whole: bool) -> Load {
+    Load {
+        kind: Kind::new(VIRTUAL),
+        follow: follow.iter().map(ToString::to_string).collect(),
+        whole,
+    }
+}
+
+fn load(source: &dyn Source, follow: &[&str], whole: bool) -> Result<View, Problem> {
+    load_kinds(&Call::new(), "east", source, &request(follow, whole))
+}
+
+fn archive(text: &str) -> ArchiveCodec {
+    ArchiveCodec::new(Arc::new(Bytes::new("bigip.conf", text.as_bytes().to_vec())))
+}
+
+fn rest(device: Device) -> RestCodec<Device> {
+    RestCodec::new(device)
+}
+
+fn find<'v>(view: &'v View, kind: &str, name: &str) -> Object<'v> {
+    view.get(&ObjectRef::new(kind, name)).unwrap()
+}
+
+/// The address and port of a pool member: its own address, or that of its node.
+fn destination(member: Object<'_>) -> Option<Endpoint> {
+    let address = member
+        .value("address")
+        .cloned()
+        .or_else(|| member.link("node").ok()?.value("address").cloned());
+    let Some(Value::Address(address)) = address else {
+        return None;
+    };
+    let (_, port) = name::split_port(member.name()?)?;
+    Some(Endpoint {
+        address,
+        port: port.parse().ok()?,
+    })
+}
+
+/// All the facts about an object, except the names in its text.
+fn show(object: Object<'_>) -> Vec<String> {
+    let mut lines: Vec<_> = object
+        .values()
+        .map(|(field, value)| format!("{object} {field} = {value:?}"))
+        .collect();
+    let known = object.view().schema().get(object.kind());
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        match object.targets(&field.name) {
+            Ok(targets) => {
+                lines.extend(
+                    targets
+                        .iter()
+                        .map(|t| format!("{object} {} -> {t}", field.name)),
+                );
+            }
+            // The reason for a missing target can be different for text and
+            // REST.
+            Err(error) => lines.push(format!("{object} {} !> {:?}", field.name, error.target)),
+        }
+    }
+    lines.push(object.to_string());
+    lines
+}
+
+#[test]
+fn an_archive_and_rest_give_the_same_objects_and_links() {
+    let text = load(&archive(TEXT), &FOLLOW, true).unwrap();
+    let rest = load(&rest(Device::new(0)), &FOLLOW, true).unwrap();
+    for kind in [VIRTUAL, POOL, MEMBER, NODE, RULE] {
+        let kind = Kind::new(kind);
+        let lines = |view: &View| -> Vec<_> { view.of_kind(&kind).flat_map(show).collect() };
+        // REST also returns the monitors that BIG-IP supplies. REST gives the
+        // session of a member with a monitor as `monitor-enabled`, and the
+        // saved text leaves it out, so the default applies.
+        let (text, rest) = (lines(&text), lines(&rest));
+        let stated = |line: &&String| {
+            let skipped = [" monitor -> ", " monitor !> ", " session = "];
+            !skipped.iter().any(|link| line.contains(link))
+        };
+        let (text, rest): (Vec<_>, Vec<_>) = (
+            text.iter().filter(stated).collect(),
+            rest.iter().filter(stated).collect(),
+        );
+        assert_ne!(text.len(), 0);
+        assert_eq!(text, rest);
+    }
+    // tmsh `list` reads the same objects as the saved text.
+    let tmsh = load(&TmshCodec::new(Shell), &FOLLOW, true).unwrap();
+    for kind in [VIRTUAL, POOL, MEMBER, NODE, RULE] {
+        let kind = Kind::new(kind);
+        let lines = |view: &View| -> Vec<_> { view.of_kind(&kind).flat_map(show).collect() };
+        assert_eq!(lines(&tmsh), lines(&text));
+    }
+    let pool = |view: &View| {
+        let pool = find(view, POOL, "/Shop/blue");
+        (
+            pool.value("monitor").cloned(),
+            pool.targets("monitor").map(|m| m.len()),
+        )
+    };
+    assert_eq!(pool(&rest), (Some(1.into()), Ok(2)));
+    let (least, monitors) = pool(&text);
+    assert_eq!(least, Some(1.into()));
+    assert_eq!(monitors.unwrap_err().reason, Reason::NotLoaded);
+    // Each object keeps the facts of its load, with the source.
+    let observed = |view: &View| {
+        let checkout = find(view, VIRTUAL, "/Shop/checkout");
+        checkout
+            .observation()
+            .unwrap()
+            .provenance
+            .source
+            .to_string()
+    };
+    assert_eq!(
+        (observed(&text), observed(&rest)),
+        ("archive".into(), "rest".into())
+    );
+}
+
+#[test]
+fn a_link_chain_reaches_an_address() {
+    for view in [
+        load(&archive(TEXT), &FOLLOW, true).unwrap(),
+        load(&rest(Device::new(0)), &FOLLOW, true).unwrap(),
+    ] {
+        let server = find(&view, VIRTUAL, "/Shop/checkout");
+        let pool = server.link("default-pool").unwrap();
+        let ends: Vec<_> = pool.parts().map(destination).map(Option::unwrap).collect();
+        let ends: Vec<_> = ends.iter().map(ToString::to_string).collect();
+        assert_eq!(
+            ends,
+            ["10.3.29.10:8443", "10.3.29.11:8443", "2001:db8::99%5.8443"]
+        );
+        let stray = pool.parts().last().unwrap().link("node").unwrap_err();
+        assert_eq!(stray.reason, Reason::NotFound);
+        let broken = find(&view, VIRTUAL, "/Shop/checkout_v6");
+        assert_eq!(
+            broken.link("default-pool").unwrap_err().to_string(),
+            "ltm virtual /Shop/checkout_v6 default-pool -> /Shop/gone: not found"
+        );
+        // The iRule uses a short name, and BIG-IP resolves it from the folder
+        // of the virtual server.
+        let green = find(&view, POOL, "/Shop/green");
+        let uses: Vec<_> = green
+            .used_by()
+            .map(|u| (u.object.to_string(), u.field, u.via))
+            .collect();
+        assert_eq!(
+            uses,
+            [("ltm rule /Shop/route".to_owned(), "pool", Via::Code)]
+        );
+    }
+}
+
+#[test]
+fn nothing_is_proved_unless_the_source_is_whole() {
+    for view in [
+        load(&archive(TEXT), &FOLLOW, false).unwrap(),
+        load(&rest(Device::new(0)), &FOLLOW, false).unwrap(),
+    ] {
+        let broken = find(&view, VIRTUAL, "/Shop/checkout_v6");
+        let error = broken.link("default-pool").unwrap_err();
+        assert_eq!(error.reason, Reason::NotLoaded);
+        assert!(!find(&view, POOL, "/Shop/images").users_known());
+    }
+    // An LTM policy uses this pool, but the load does not read policies. Thus
+    // even a full account cannot prove that the pool has no users.
+    for view in [
+        load(&archive(TEXT), &FOLLOW, true).unwrap(),
+        load(&rest(Device::new(0)), &FOLLOW, true).unwrap(),
+    ] {
+        let images = find(&view, POOL, "/Shop/images");
+        assert_eq!(images.used_by().count(), 0);
+        assert!(!images.users_known());
+    }
+}
+
+#[test]
+fn a_device_that_changes_is_read_again() {
+    let device = rest(Device::new(2));
+    assert!(load(&device, &FOLLOW, true).is_ok());
+    assert_eq!(*device.driver().exchange().changes.lock().unwrap(), 0);
+    let error = load(&rest(Device::new(100)), &FOLLOW, true).unwrap_err();
+    assert_eq!(
+        (error.class, &*error.code),
+        (Class::Stale, "bigip.load.unstable")
+    );
+    // An archive has no revisions, so one read is enough.
+    assert!(load(&archive(TEXT), &FOLLOW, true).is_ok());
+}
+
+#[test]
+fn only_known_links_can_be_followed() {
+    let read = kinds(&request(&FOLLOW, true)).unwrap();
+    let names: Vec<_> = read.iter().map(Kind::as_str).collect();
+    assert_eq!(
+        names,
+        [
+            "ltm monitor *",
+            "ltm node",
+            "ltm pool",
+            "ltm rule",
+            "ltm virtual"
+        ]
+    );
+    for path in ["pool", "default-pool.member", "destination", "rules.x"] {
+        let error = kinds(&request(&[path], true)).unwrap_err();
+        assert_eq!(error.class, Class::Invalid, "{path}");
+    }
+}
+
+#[test]
+fn a_node_without_a_monitor_is_the_same_in_an_archive_and_rest() {
+    let text = "\
+ltm node /Common/off {
+    address 192.0.2.1
+    monitor none
+}
+ltm node /Common/standard {
+    address 192.0.2.2
+}
+ltm virtual /Common/v {
+    destination /Common/192.0.2.9:80
+}
+";
+    let device = Device {
+        collections: BTreeMap::from([
+            (
+                "ltm/virtual".to_owned(),
+                vec![json!({"fullPath": "/Common/v", "destination": "/Common/192.0.2.9:80"})],
+            ),
+            (
+                "ltm/node".to_owned(),
+                vec![
+                    json!({"fullPath": "/Common/off", "address": "192.0.2.1", "monitor": "/Common/none", "ratio": 1}),
+                    json!({"fullPath": "/Common/standard", "address": "192.0.2.2", "monitor": "default", "ratio": 1}),
+                ],
+            ),
+        ]),
+        changes: Mutex::new(0),
+    };
+    let follow = Load {
+        kind: Kind::new(NODE),
+        follow: vec![],
+        whole: true,
+    };
+    let call = Call::new();
+    let text = load_kinds(&call, "east", &archive(text), &follow).unwrap();
+    let rest = load_kinds(&call, "east", &rest(device), &follow).unwrap();
+    for name in ["/Common/off", "/Common/standard"] {
+        let node = find(&rest, NODE, name);
+        assert_eq!(show(node), show(find(&text, NODE, name)));
+        assert_eq!(node.targets("monitor").unwrap(), vec![]);
+    }
+}
