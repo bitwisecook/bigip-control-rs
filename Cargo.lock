@@ -223,13 +223,20 @@ dependencies = [
 name = "bigip-control"
 version = "0.1.0"
 dependencies = [
+ "bigip-adaptor",
  "bigip-archive-input",
+ "bigip-call",
  "bigip-device",
+ "bigip-execution",
  "bigip-journal",
  "bigip-model",
+ "bigip-object",
  "bigip-orchestrator",
+ "bigip-planner",
  "bigip-profiler",
  "bigip-secrets",
+ "bigip-transport",
+ "bigip-transport-fixture",
  "serde",
  "serde_json",
 ]

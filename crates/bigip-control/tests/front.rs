@@ -1,0 +1,203 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The front door of the slice: the sync and async forms, an estate stage and
+//! a revert, over the fixture device.
+
+use std::future::Future;
+use std::sync::Arc;
+use std::task::{Context, Poll, Wake, Waker};
+
+use bigip_control::blocking::{self, Estate, Profile, Providers, Rule, Stage};
+use bigip_control::{Call, Class, Error, pool};
+use bigip_transport_fixture::Device;
+
+const POOL: &str = "/P/checkout";
+const WEB1: &str = "/P/web1:8443";
+const WEB2: &str = "/P/web2:8443";
+
+fn fixture() -> Device {
+    Device::with_pool(POOL, &[(WEB1, 2), (WEB2, 1)])
+}
+
+struct Thread(std::thread::Thread);
+
+impl Wake for Thread {
+    fn wake(self: Arc<Self>) {
+        self.0.unpark();
+    }
+}
+
+fn block_on<F: Future>(future: F) -> F::Output {
+    let waker = Waker::from(Arc::new(Thread(std::thread::current())));
+    let mut context = Context::from_waker(&waker);
+    let mut future = std::pin::pin!(future);
+    loop {
+        if let Poll::Ready(value) = future.as_mut().poll(&mut context) {
+            return value;
+        }
+        std::thread::park();
+    }
+}
+
+#[test]
+fn the_sync_form_commits_and_the_revert_restores_the_value() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+    let call = Call::new();
+    let mut tx = adaptor.device("east-a")?.transaction(Some("change-1"));
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(5);
+    });
+    let outcome = tx.commit(&call)?;
+    assert!(outcome.is_committed());
+    assert_eq!(device.ratio(POOL, WEB1), Some(5));
+    assert_eq!(device.ratio(POOL, WEB2), Some(1));
+    assert_eq!(adaptor.run(outcome.run().id())?.status()?.state, "committed");
+
+    let reverted = outcome.revert(&call)?;
+    assert!(reverted.is_committed());
+    assert_eq!(device.ratio(POOL, WEB1), Some(2));
+    Ok(())
+}
+
+#[test]
+fn an_edit_that_is_already_there_is_satisfied_and_has_no_revert() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+    let call = Call::new();
+    let mut tx = adaptor.device("east-a")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(2);
+    });
+    let outcome = tx.commit(&call)?;
+    assert!(!outcome.is_committed());
+    let error = outcome.revert(&call).err().map(|e| e.problem().class);
+    assert_eq!(error, Some(Class::Invalid));
+    Ok(())
+}
+
+#[test]
+fn the_async_form_gives_the_same_preview_and_outcome() -> Result<(), Error> {
+    let sync_device = fixture();
+    let sync = blocking::Adaptor::open([("east-a", Profile::rest(sync_device.clone()))], Providers::in_memory())?;
+    let call = Call::new();
+    let mut tx = sync.device("east-a")?.transaction(Some("same"));
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    tx.load(&call)?;
+    let expected = tx.preview().to_json();
+
+    let device = fixture();
+    block_on(async {
+        let adaptor = bigip_control::Adaptor::open(vec![("east-a".into(), Profile::rest(device.clone()))], Providers::in_memory()).await?;
+        let tx = adaptor.device("east-a")?.transaction(Some("same"));
+        tx.edit(&pool(POOL), |p| {
+            p.member(WEB1).set_ratio(7);
+        });
+        tx.load(&call).await?;
+        assert_eq!(tx.preview().map(|p| p.to_json()), Some(expected));
+        let run = tx.submit(&call).await?;
+        assert_eq!(run.status().await?.state, "admitted");
+        let outcome = run.outcome(&call).await?;
+        assert!(outcome.is_committed());
+        assert_eq!(adaptor.run(run.id()).await?.status().await?.state, "committed");
+        Ok::<(), Error>(())
+    })?;
+    assert_eq!(device.ratio(POOL, WEB1), Some(7));
+    Ok(())
+}
+
+fn ratio_at_most(limit: i64) -> Rule {
+    Arc::new(move |_, preview| {
+        let too_high = preview.differences.iter().any(|d| {
+            d.path.0.last().map(AsRef::as_ref) == Some("ratio") && matches!(d.desired, bigip_control::Value::Integer(n) if n > limit)
+        });
+        if too_high { Err(format!("a ratio is above {limit}")) } else { Ok(()) }
+    })
+}
+
+#[test]
+fn an_estate_stage_runs_the_same_edit_on_each_device_with_the_same_preview() -> Result<(), Error> {
+    let (a, b) = (fixture(), fixture());
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(a.clone())), ("east-b", Profile::rest(b.clone()))],
+        Providers::in_memory(),
+    )?;
+    let call = Call::new();
+    let stage = Stage { name: "canary".into(), devices: vec!["east-a".into(), "east-b".into()] };
+    let estate = Estate::new(adaptor.clone(), vec![("ratio-limit".into(), ratio_at_most(10))]);
+
+    let mut direct = adaptor.device("east-a")?.transaction(None);
+    direct.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(5);
+    });
+    direct.load(&call)?;
+    let direct = direct.preview().to_json();
+
+    let mut tx = estate.transaction("release-7", &stage);
+    tx.edit_each(|_, t| {
+        t.edit(&pool(POOL), |p| {
+            p.member(WEB1).set_ratio(5);
+        });
+    })?;
+    let previews = tx.preview(&call)?;
+    assert_eq!(previews.len(), 2);
+    for (_, preview) in &previews {
+        assert_eq!(preview.to_json(), direct);
+    }
+    let outcomes = tx.commit(&call)?;
+    assert!(outcomes.iter().all(|(_, o)| o.is_committed()));
+    assert_eq!((a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)), (Some(5), Some(5)));
+    Ok(())
+}
+
+#[test]
+fn an_estate_rule_stops_the_stage_before_anything_is_sent() -> Result<(), Error> {
+    let (a, b) = (fixture(), fixture());
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(a.clone())), ("east-b", Profile::rest(b.clone()))],
+        Providers::in_memory(),
+    )?;
+    let call = Call::new();
+    let stage = Stage { name: "canary".into(), devices: vec!["east-a".into(), "east-b".into()] };
+    let estate = Estate::new(adaptor, vec![("ratio-limit".into(), ratio_at_most(10))]);
+    let mut tx = estate.transaction("release-8", &stage);
+    tx.edit_each(|_, t| {
+        t.edit(&pool(POOL), |p| {
+            p.member(WEB1).set_ratio(50);
+        });
+    })?;
+    let error = tx.commit(&call).err().map(|e| (e.problem().class, e.problem().code.clone()));
+    assert_eq!(error, Some((Class::Invalid, "bigip.estate.violations".into())));
+    assert_eq!((a.state().commits, b.state().commits), (0, 0));
+    Ok(())
+}
+
+#[test]
+fn a_failed_participant_gives_a_partial_outcome() -> Result<(), Error> {
+    let (a, b) = (fixture(), Device::with_pool(POOL, &[(WEB2, 1)]));
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(a.clone())), ("east-b", Profile::rest(b.clone()))],
+        Providers::in_memory(),
+    )?;
+    let call = Call::new();
+    let stage = Stage { name: "all".into(), devices: vec!["east-a".into(), "east-b".into()] };
+    let mut tx = Estate::new(adaptor, vec![]).transaction("release-9", &stage);
+    tx.edit_each(|_, t| {
+        t.edit(&pool(POOL), |p| {
+            p.member(WEB1).set_ratio(4);
+        });
+    })?;
+    match tx.commit(&call) {
+        Err(Error::Partial(partial)) => {
+            assert_eq!(partial.outcomes.len(), 2);
+            assert!(partial.outcomes[0].1.is_none());
+            assert!(partial.outcomes[1].1.is_some());
+        }
+        other => panic!("expected a partial outcome, not {other:?}"),
+    }
+    assert_eq!((a.ratio(POOL, WEB1), b.state().commits), (Some(4), 0));
+    Ok(())
+}

@@ -1,0 +1,641 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The sync form, with the same names as the async form at the root.
+//!
+//! ```
+//! use bigip_control::blocking::{Adaptor, Profile, Providers};
+//! use bigip_control::{Call, pool};
+//! # let device = bigip_transport_fixture::Device::with_pool("/P/checkout", &[("/P/web1:8443", 2)]);
+//! let adaptor = Adaptor::open([("east-a", Profile::rest(device.clone()))], Providers::in_memory())?;
+//! let device = adaptor.device("east-a")?;
+//! let call = Call::new();
+//! let mut tx = device.transaction(None);
+//! tx.edit(&pool("/P/checkout"), |p| {
+//!     p.member("/P/web1:8443").set_ratio(5);
+//! });
+//! tx.load(&call)?;
+//! let preview = tx.preview();
+//! assert_eq!(preview.units[0].writes.len(), 1);
+//! let outcome = tx.commit(&call)?;
+//! assert!(outcome.is_committed());
+//! # Ok::<(), bigip_control::Error>(())
+//! ```
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+
+use bigip_adaptor::port::Unit;
+use bigip_adaptor::rest::RestCodec;
+use bigip_adaptor::tmsh::TmshCodec;
+use bigip_adaptor::{Appliance, Bound, ObservationSource, Preview, View, Writes, archive::ArchiveCodec};
+use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
+use bigip_execution::{Executor, FileStore, MemoryStore, RunRecord, RunState, Store, problem_of};
+use bigip_object::{ObjectRef, Value};
+use bigip_planner::{Edit, FieldPath};
+use bigip_transport::{ByteSource, HttpExchange, TmshCarrier};
+
+/// How to reach one device.
+#[derive(Clone)]
+pub enum Profile {
+    /// iControl REST, for reads and writes.
+    Rest(Arc<dyn HttpExchange>),
+    /// tmsh, for reads.
+    Tmsh(Arc<dyn TmshCarrier>),
+    /// An archive, read-only, with an offline authority.
+    Archive(Arc<dyn ByteSource>),
+}
+
+impl Profile {
+    /// A REST profile over an exchange.
+    pub fn rest(exchange: impl HttpExchange + 'static) -> Self {
+        Self::Rest(Arc::new(exchange))
+    }
+
+    /// A tmsh profile over a carrier.
+    pub fn tmsh(carrier: impl TmshCarrier + 'static) -> Self {
+        Self::Tmsh(Arc::new(carrier))
+    }
+
+    /// An archive profile.
+    pub fn archive(bytes: impl ByteSource + 'static) -> Self {
+        Self::Archive(Arc::new(bytes))
+    }
+}
+
+impl std::fmt::Debug for Profile {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self { Self::Rest(_) => "Profile::Rest", Self::Tmsh(_) => "Profile::Tmsh", Self::Archive(_) => "Profile::Archive" })
+    }
+}
+
+/// The providers of an adaptor: the journal and the sources of the customer.
+#[derive(Clone)]
+pub struct Providers {
+    store: Arc<dyn Store>,
+    sources: BTreeMap<String, Arc<dyn ObservationSource>>,
+}
+
+impl std::fmt::Debug for Providers {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Providers").field("sources", &self.sources.keys()).finish_non_exhaustive()
+    }
+}
+
+impl Providers {
+    /// A local journal in a directory. Every live write has a durable journal.
+    ///
+    /// # Errors
+    /// The problem of the file system.
+    pub fn journal(directory: impl Into<PathBuf>) -> Result<Self, Error> {
+        Ok(Self { store: Arc::new(FileStore::open(&directory.into())?), sources: BTreeMap::new() })
+    }
+
+    /// A journal in memory, for previews, tests and examples.
+    #[must_use]
+    pub fn in_memory() -> Self {
+        Self { store: Arc::new(MemoryStore::default()), sources: BTreeMap::new() }
+    }
+
+    /// A store that the host gives.
+    #[must_use]
+    pub fn store(store: Arc<dyn Store>) -> Self {
+        Self { store, sources: BTreeMap::new() }
+    }
+
+    /// A source of the customer for reads of an authority.
+    #[must_use]
+    pub fn source(mut self, authority: &str, source: Arc<dyn ObservationSource>) -> Self {
+        self.sources.insert(authority.into(), source);
+        self
+    }
+}
+
+struct Shared {
+    devices: BTreeMap<String, Appliance>,
+    store: Arc<dyn Store>,
+}
+
+/// The one front door. It holds the devices, the providers and the journal.
+#[derive(Clone)]
+pub struct Adaptor(Arc<Shared>);
+
+impl std::fmt::Debug for Adaptor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Adaptor").field("devices", &self.0.devices.keys()).finish_non_exhaustive()
+    }
+}
+
+impl Adaptor {
+    /// Opens an adaptor for profiles keyed by authority.
+    ///
+    /// # Errors
+    /// `invalid` for an authority with no profile and no source.
+    pub fn open<'a>(profiles: impl IntoIterator<Item = (&'a str, Profile)>, providers: Providers) -> Result<Self, Error> {
+        let mut devices = BTreeMap::new();
+        let mut profiles: BTreeMap<String, Profile> = profiles.into_iter().map(|(a, p)| (a.to_owned(), p)).collect();
+        for authority in providers.sources.keys() {
+            profiles.entry(authority.clone()).or_insert_with(|| Profile::Archive(Arc::new(bigip_transport::Bytes::new("none", vec![]))));
+        }
+        for (authority, profile) in profiles {
+            let (reads, writes): (Bound, Option<Writes>) = match profile {
+                Profile::Rest(exchange) => {
+                    let codec = RestCodec::new(exchange);
+                    let writes = Writes { transactions: Arc::new(codec.clone()), source: Arc::new(codec.clone()) };
+                    (Bound::Codec(Arc::new(codec)), Some(writes))
+                }
+                Profile::Tmsh(carrier) => (Bound::Codec(Arc::new(TmshCodec::new(carrier))), None),
+                Profile::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
+            };
+            let reads = providers.sources.get(&authority).map_or(reads, |s| Bound::Observations(Arc::clone(s)));
+            devices.insert(authority.clone(), Appliance::new(&authority, reads, writes));
+        }
+        Ok(Self(Arc::new(Shared { devices, store: providers.store })))
+    }
+
+    /// The device of an authority. No I/O.
+    ///
+    /// # Errors
+    /// `not-found` for an authority that the adaptor does not have.
+    pub fn device(&self, authority: &str) -> Result<Device, Error> {
+        if !self.0.devices.contains_key(authority) {
+            return Err(Problem::new(Class::NotFound, "bigip.adaptor.authority", format!("no profile for {authority}")).into());
+        }
+        Ok(Device { adaptor: self.clone(), authority: authority.into() })
+    }
+
+    /// Finds a run by its ID, from this or another process.
+    ///
+    /// # Errors
+    /// `not-found` for a run that the journal does not have.
+    pub fn run(&self, id: &str) -> Result<Run, Error> {
+        let record = self.0.store.get(id)?.ok_or_else(|| Problem::new(Class::NotFound, "bigip.run.not-found", format!("no run {id}")))?;
+        Ok(Run { adaptor: self.clone(), id: RunRef(record.id), authority: record.authority })
+    }
+
+    /// Continues each run of the journal that has no final outcome, and
+    /// removes what committed runs left once no late commit can use it.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn recover(&self, call: &Call) -> Result<Vec<RunStatus>, Error> {
+        let mut out = Vec::new();
+        for appliance in self.0.devices.values().filter(|a| a.writes().is_some()) {
+            let executor = Executor::new(self.0.store.as_ref(), appliance);
+            out.extend(executor.recover(call, bigip_execution::LATE_COMMIT)?.into_iter().map(RunStatus::from));
+        }
+        Ok(out)
+    }
+
+    fn appliance(&self, authority: &str) -> &Appliance {
+        &self.0.devices[authority]
+    }
+
+    fn executor(&self, authority: &str) -> Executor<'_> {
+        Executor::new(self.0.store.as_ref(), self.appliance(authority))
+    }
+}
+
+/// One device. Every verb for one device is on it.
+#[derive(Clone, Debug)]
+pub struct Device {
+    adaptor: Adaptor,
+    authority: String,
+}
+
+impl Device {
+    /// The authority.
+    #[must_use]
+    pub fn authority(&self) -> &str {
+        &self.authority
+    }
+
+    /// The key of an object of a kind that the program does not know. A known
+    /// kind uses its own key function, such as [`crate::pool`].
+    ///
+    /// # Errors
+    /// `invalid` for a kind that is not catalogued or a name that is not a
+    /// full path.
+    pub fn key(&self, kind: &str, path: &str) -> Result<ObjectRef, Error> {
+        let kind = bigip_object::Kind::new(kind);
+        if kind.path() != bigip_adaptor::POOL || !path.starts_with('/') {
+            return Err(Problem::new(Class::Invalid, "bigip.key.invalid", format!("{} {path} is not a key of a catalogued kind", kind.path())).into());
+        }
+        Ok(ObjectRef::new(kind, path))
+    }
+
+    /// Loads objects into an immutable view.
+    ///
+    /// # Errors
+    /// The problem of the source.
+    pub fn load(&self, call: &Call, keys: &[ObjectRef]) -> Result<View, Error> {
+        Ok(self.adaptor.appliance(&self.authority).load(call, keys)?)
+    }
+
+    /// A transaction: a draft bound to this device and its journal. No I/O.
+    /// It makes a request ID when the program gives none.
+    #[must_use]
+    pub fn transaction(&self, request_id: Option<&str>) -> Transaction {
+        let request_id = request_id.map_or_else(new_request_id, str::to_owned);
+        Transaction { device: self.clone(), request_id, edits: vec![], baseline: None, run: None }
+    }
+}
+
+fn new_request_id() -> String {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+    format!("req-{nanos:x}-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed))
+}
+
+/// The typed edit handle of a pool.
+#[derive(Debug)]
+pub struct PoolEdit {
+    key: ObjectRef,
+    edits: Vec<Edit>,
+}
+
+/// The typed edit handle of one member of a pool.
+#[derive(Debug)]
+pub struct MemberEdit<'a> {
+    pool: &'a mut PoolEdit,
+    member: String,
+}
+
+impl PoolEdit {
+    /// The handle of one member, by its full name.
+    pub fn member(&mut self, name: &str) -> MemberEdit<'_> {
+        MemberEdit { pool: self, member: name.into() }
+    }
+}
+
+impl MemberEdit<'_> {
+    /// Sets the ratio.
+    pub fn set_ratio(&mut self, ratio: i64) -> &mut Self {
+        let path = FieldPath::new(["members", self.member.as_str(), "ratio"]);
+        self.pool.edits.push(Edit::Set { key: self.pool.key.clone(), path, value: Value::Integer(ratio) });
+        self
+    }
+}
+
+/// A draft bound to one device. One owner; an edit does no I/O.
+#[derive(Debug)]
+pub struct Transaction {
+    device: Device,
+    request_id: String,
+    edits: Vec<Edit>,
+    baseline: Option<View>,
+    run: Option<Run>,
+}
+
+impl Transaction {
+    /// The request ID. Store it before the submit.
+    #[must_use]
+    pub fn request_id(&self) -> &str {
+        &self.request_id
+    }
+
+    /// The run, from admission.
+    #[must_use]
+    pub fn run(&self) -> Option<&Run> {
+        self.run.as_ref()
+    }
+
+    /// Edits a pool through its typed handle.
+    pub fn edit(&mut self, pool: &ObjectRef, change: impl FnOnce(&mut PoolEdit)) {
+        let mut handle = PoolEdit { key: pool.clone(), edits: vec![] };
+        change(&mut handle);
+        self.edits.extend(handle.edits);
+    }
+
+    /// The generic edit, for a kind that was not known when the program was
+    /// compiled.
+    pub fn set(&mut self, key: &ObjectRef, path: &[&str], value: Value) {
+        self.edits.push(Edit::Set { key: key.clone(), path: FieldPath::new(path.iter().copied()), value });
+    }
+
+    /// The edits, as the program made them.
+    pub fn edits(&self) -> impl Iterator<Item = &Edit> {
+        self.edits.iter()
+    }
+
+    /// Reads the baseline of each object that the edits name.
+    ///
+    /// # Errors
+    /// The problem of the source.
+    pub fn load(&mut self, call: &Call) -> Result<(), Error> {
+        let mut keys: Vec<ObjectRef> = self.edits.iter().map(|Edit::Set { key, .. }| key.clone()).collect();
+        keys.dedup();
+        self.baseline = Some(self.device.load(call, &keys)?);
+        Ok(())
+    }
+
+    /// Every reason why the end result of the edits is not valid. Pure.
+    #[must_use]
+    pub fn check(&self) -> Vec<Problem> {
+        self.preview().blockers
+    }
+
+    /// The pure preview: plans and encodes, with no I/O. An input that is not
+    /// read yet is a requirement.
+    #[must_use]
+    pub fn preview(&self) -> Preview {
+        let empty = View::default();
+        self.device.adaptor.appliance(&self.device.authority).preview(self.baseline.as_ref().unwrap_or(&empty), &self.edits)
+    }
+
+    /// Reads the footprint again, and checks the capability, the baseline and
+    /// the route. No effect.
+    ///
+    /// # Errors
+    /// `stale` with the code `bigip.preview.changed` when a baseline changed;
+    /// `unsupported` without a capability record.
+    pub fn qualify(&mut self, call: &Call) -> Result<Preview, Error> {
+        if self.baseline.is_none() {
+            self.load(call)?;
+        }
+        let preview = self.preview();
+        Ok(self.device.adaptor.appliance(&self.device.authority).qualify(call, &preview, &self.edits)?)
+    }
+
+    /// Qualifies the preview, admits it with the request ID, and returns the
+    /// run without a wait. A second submit with the same ID and preview gives
+    /// the same run.
+    ///
+    /// # Errors
+    /// As [`Self::qualify`], or `conflict` for a reused request ID.
+    pub fn submit(&mut self, call: &Call) -> Result<Run, Error> {
+        if let Some(run) = &self.run {
+            return Ok(run.clone());
+        }
+        let preview = self.qualify(call)?;
+        let id = self.device.adaptor.executor(&self.device.authority).admit(&self.request_id, &preview, &self.edits)?;
+        let run = Run { adaptor: self.device.adaptor.clone(), id, authority: self.device.authority.clone() };
+        self.run = Some(run.clone());
+        Ok(run)
+    }
+
+    /// Submits, then waits for the outcome of the run.
+    ///
+    /// # Errors
+    /// The error of the outcome: `InDoubt` with the run, `Conflict` for a lost
+    /// race, `Stale`, `Refused`, or the problem of the submit.
+    pub fn commit(&mut self, call: &Call) -> Result<CommitOutcome, Error> {
+        self.submit(call)?.outcome(call)
+    }
+
+    /// Stages and locks, and stops before the switch.
+    ///
+    /// # Errors
+    /// `unsupported`: locks and staged copies are not built yet.
+    pub fn prepare(&mut self, _call: &Call) -> Result<Run, Error> {
+        Err(Problem::new(Class::Unsupported, "bigip.prepare.unsupported", "prepare needs locks, which are not built yet").into())
+    }
+}
+
+/// The status of a run, from the journal.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunStatus {
+    /// The run ID.
+    pub id: String,
+    /// The state, such as `committed` or `in-doubt`.
+    pub state: String,
+    /// The number of attempts.
+    pub attempts: usize,
+}
+
+impl From<RunRecord> for RunStatus {
+    fn from(record: RunRecord) -> Self {
+        let state = serde_json::to_value(record.state).ok().and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default();
+        Self { id: record.id, state, attempts: record.attempts.len() }
+    }
+}
+
+/// The handle of a durable run.
+#[derive(Clone, Debug)]
+pub struct Run {
+    adaptor: Adaptor,
+    id: RunRef,
+    authority: String,
+}
+
+impl Run {
+    /// The run ID.
+    #[must_use]
+    pub fn id(&self) -> &str {
+        &self.id.0
+    }
+
+    /// The status. It reads only the journal.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn status(&self) -> Result<RunStatus, Error> {
+        Ok(self.adaptor.executor(&self.authority).status(&self.id)?.into())
+    }
+
+    /// Continues the run until it has an outcome or is in doubt.
+    ///
+    /// # Errors
+    /// As [`Transaction::commit`].
+    pub fn outcome(&self, call: &Call) -> Result<CommitOutcome, Error> {
+        let record = self.adaptor.executor(&self.authority).drive(call, &self.id)?;
+        outcome_of(&self.adaptor, &self.authority, &record)
+    }
+
+    /// Asks the core to stop at the next safe point. Before an effect it
+    /// stops; after a possible submission it records only.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn stop(&self) -> Result<RunStatus, Error> {
+        Ok(self.adaptor.executor(&self.authority).stop(&self.id)?.into())
+    }
+}
+
+fn outcome_of(adaptor: &Adaptor, authority: &str, record: &RunRecord) -> Result<CommitOutcome, Error> {
+    let run = Run { adaptor: adaptor.clone(), id: RunRef(record.id.clone()), authority: authority.into() };
+    match record.state {
+        RunState::Committed => Ok(CommitOutcome { run, committed: true, attempt: record.winner.clone() }),
+        RunState::Satisfied => Ok(CommitOutcome { run, committed: false, attempt: None }),
+        RunState::InDoubt | RunState::Admitted => {
+            let attempt = record.attempts.last().map_or_else(String::new, |a| a.id.clone());
+            let last = problem_of(record).unwrap_or_else(|| Problem::new(Class::Unavailable, "bigip.run.in-doubt", "in doubt"));
+            Err(Error::in_doubt(RunRef(record.id.clone()), attempt, last))
+        }
+        RunState::LostRace => Err(Error::Conflict(Box::new(Conflict {
+            problem: Problem::new(Class::Conflict, "bigip.fence.lost-race", "an attempt of a different run committed the fence"),
+            winner: record.winner.clone(),
+        }))),
+        _ => Err(problem_of(record).map_or_else(|| Problem::new(Class::Internal, "bigip.run.state", "no outcome").into(), Error::from)),
+    }
+}
+
+/// The outcome of a commit: `Committed` or `Satisfied`.
+#[derive(Clone, Debug)]
+pub struct CommitOutcome {
+    run: Run,
+    committed: bool,
+    attempt: Option<String>,
+}
+
+impl CommitOutcome {
+    /// True when an attempt of this run committed. False for `Satisfied`: the
+    /// state is there, but this run did not make it, and owns nothing.
+    #[must_use]
+    pub fn is_committed(&self) -> bool {
+        self.committed
+    }
+
+    /// The attempt that committed.
+    #[must_use]
+    pub fn attempt(&self) -> Option<&str> {
+        self.attempt.as_deref()
+    }
+
+    /// The run.
+    #[must_use]
+    pub fn run(&self) -> &Run {
+        &self.run
+    }
+
+    /// A new transaction that restores the values before the run, with its own
+    /// request ID. A `Satisfied` run owns nothing, so it has no revert.
+    ///
+    /// # Errors
+    /// `invalid` for a run that did not commit, or the error of the new
+    /// commit.
+    pub fn revert(&self, call: &Call) -> Result<CommitOutcome, Error> {
+        if !self.committed {
+            return Err(Problem::new(Class::Invalid, "bigip.revert.not-owned", "this run did not commit, so it owns nothing to revert").into());
+        }
+        let record = self.run.adaptor.executor(&self.run.authority).status(&self.run.id)?;
+        let unit = record.attempts.iter().rev().find(|a| Some(&a.id) == record.winner.as_ref())
+            .map(|a| Unit::from_json(&a.unit)).transpose()?
+            .ok_or_else(|| Problem::new(Class::Integrity, "bigip.revert.unit", "the journal has no unit for the winner"))?;
+        let device = self.run.adaptor.device(&self.run.authority)?;
+        let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
+        for ((member, field, _), before) in unit.managed.iter().zip(&unit.before) {
+            tx.set(&unit.key, &["members", member, field], before.clone());
+        }
+        tx.commit(call)
+    }
+}
+
+/// One stage of an estate release.
+#[derive(Clone, Debug)]
+pub struct Stage {
+    /// The name.
+    pub name: String,
+    /// The authorities of the stage, in order.
+    pub devices: Vec<String>,
+}
+
+/// A rule of the estate, checked on the preview of each device.
+pub type Rule = Arc<dyn Fn(&str, &Preview) -> Result<(), String> + Send + Sync>;
+
+/// Many devices with one transaction surface.
+#[derive(Clone)]
+pub struct Estate {
+    adaptor: Adaptor,
+    rules: Vec<(String, Rule)>,
+}
+
+impl std::fmt::Debug for Estate {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Estate").field("rules", &self.rules.iter().map(|(n, _)| n).collect::<Vec<_>>()).finish_non_exhaustive()
+    }
+}
+
+impl Estate {
+    /// An estate over an adaptor, with its rules.
+    #[must_use]
+    pub fn new(adaptor: Adaptor, rules: Vec<(String, Rule)>) -> Self {
+        Self { adaptor, rules }
+    }
+
+    /// The transaction of one stage of a release.
+    #[must_use]
+    pub fn transaction(&self, release: &str, stage: &Stage) -> EstateTransaction {
+        EstateTransaction { estate: self.clone(), release: release.into(), stage: stage.clone(), transactions: vec![] }
+    }
+}
+
+/// One transaction across the devices of a stage.
+#[derive(Debug)]
+pub struct EstateTransaction {
+    estate: Estate,
+    release: String,
+    stage: Stage,
+    transactions: Vec<Transaction>,
+}
+
+impl EstateTransaction {
+    /// Applies the same edits to each device of the stage.
+    ///
+    /// # Errors
+    /// `not-found` for a device that the adaptor does not have.
+    pub fn edit_each(&mut self, edit: impl Fn(&str, &mut Transaction)) -> Result<(), Error> {
+        let mut transactions = Vec::new();
+        for authority in &self.stage.devices {
+            let device = self.estate.adaptor.device(authority)?;
+            let mut tx = device.transaction(Some(&format!("{}/{}/{authority}", self.release, self.stage.name)));
+            edit(authority, &mut tx);
+            transactions.push(tx);
+        }
+        self.transactions = transactions;
+        Ok(())
+    }
+
+    /// Loads each baseline, previews each device and checks the rules of the
+    /// estate on each adaptor preview.
+    ///
+    /// # Errors
+    /// `invalid` with each violation, or the problem of a load.
+    pub fn preview(&mut self, call: &Call) -> Result<Vec<(String, Preview)>, Error> {
+        let mut out = Vec::new();
+        let mut violations = Vec::new();
+        for tx in &mut self.transactions {
+            tx.load(call)?;
+            let preview = tx.preview();
+            for (name, rule) in &self.estate.rules {
+                if let Err(reason) = rule(&tx.device.authority, &preview) {
+                    violations.push(format!("{name} on {}: {reason}", tx.device.authority));
+                }
+            }
+            out.push((tx.device.authority.clone(), preview));
+        }
+        if !violations.is_empty() {
+            return Err(Problem::new(Class::Invalid, "bigip.estate.violations", violations.join("; ")).into());
+        }
+        Ok(out)
+    }
+
+    /// Commits each device in the order of the stage. A participant that fails
+    /// stops the stage; the outcomes so far are in the error.
+    ///
+    /// # Errors
+    /// `Partial` with the outcome of each participant.
+    pub fn commit(&mut self, call: &Call) -> Result<Vec<(String, CommitOutcome)>, Error> {
+        self.preview(call)?;
+        let mut done = Vec::new();
+        let mut outcomes = Vec::new();
+        for tx in &mut self.transactions {
+            match tx.commit(call) {
+                Ok(outcome) => {
+                    outcomes.push((tx.device.authority.clone(), None));
+                    done.push((tx.device.authority.clone(), outcome));
+                }
+                Err(error) => {
+                    outcomes.push((tx.device.authority.clone(), Some(error.clone())));
+                    return Err(Error::Partial(Box::new(bigip_call::Partial {
+                        problem: Problem::new(error.problem().class, "bigip.estate.partial", "a participant did not commit"),
+                        outcomes,
+                    })));
+                }
+            }
+        }
+        Ok(done)
+    }
+}

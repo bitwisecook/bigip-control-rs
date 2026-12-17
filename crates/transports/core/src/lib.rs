@@ -82,6 +82,16 @@ pub trait HttpExchange: Send + Sync {
     }
 }
 
+impl<T: HttpExchange + ?Sized> HttpExchange for std::sync::Arc<T> {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        (**self).exchange(call, request)
+    }
+
+    fn protects_secrets(&self) -> bool {
+        (**self).protects_secrets()
+    }
+}
+
 /// One tmsh request that the tmsh driver prepared.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TmshRequest {
@@ -111,6 +121,12 @@ pub trait TmshCarrier: Send + Sync {
     /// # Errors
     /// A problem with the delivery of the request.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem>;
+}
+
+impl<T: TmshCarrier + ?Sized> TmshCarrier for std::sync::Arc<T> {
+    fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        (**self).run(call, request)
+    }
 }
 
 /// Gives the bytes of one file, with a limit.

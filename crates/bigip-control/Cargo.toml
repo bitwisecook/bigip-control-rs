@@ -16,7 +16,14 @@ authors.workspace = true
 ssh = ["bigip-device/ssh"]
 
 [dependencies]
+bigip-adaptor.workspace = true
+bigip-call.workspace = true
 bigip-device.workspace = true
+bigip-execution.workspace = true
+bigip-object.workspace = true
+bigip-planner.workspace = true
+bigip-transport.workspace = true
+serde_json.workspace = true
 bigip-model.workspace = true
 bigip-orchestrator.workspace = true
 bigip-profiler.workspace = true
@@ -29,6 +36,7 @@ bigip-journal.workspace = true
 
 [dev-dependencies]
 bigip-archive-input.workspace = true
+bigip-transport-fixture.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

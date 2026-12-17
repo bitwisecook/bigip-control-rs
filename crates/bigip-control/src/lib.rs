@@ -17,9 +17,39 @@
 //!
 //! [`Report`] gives an error and all its causes as one line.
 //!
+//! **The new front door.** [`Adaptor::open`], then [`Adaptor::device`], then
+//! [`Device::transaction`]. The async form is at the root, and the sync form is
+//! [`blocking`], with the same names. [`Error`] is the one taxonomy, and
+//! [`Error::retryable`] is the one retry question.
+//!
 //! A browser build contains only the modules that are links in this table. The
 //! `ssh` module is present only with the `ssh` feature, and `journal` only on
 //! Unix.
+
+pub mod blocking;
+mod front;
+mod pool;
+
+pub use bigip_adaptor::{ObservationSource, Preview, UnitPreview, View};
+pub use bigip_call::{Call, Class, Error, Problem, Result};
+pub use bigip_object::{FieldState, ObjectRef, Observation, Presence, Provenance, Value};
+pub use front::{Adaptor, Device, Run, Transaction};
+
+/// The key of a pool, such as `/Payments/checkout`.
+#[must_use]
+pub fn pool(path: &str) -> ObjectRef {
+    bigip_adaptor::rest::pool(path)
+}
+
+/// The transports: the interfaces of the new layer, and the HTTPS client that
+/// moves to its own package in the layout step.
+pub mod transport {
+    #[cfg(not(target_family = "wasm"))]
+    #[doc(inline)]
+    pub use bigip_device::transport::*;
+    #[doc(inline)]
+    pub use bigip_transport::*;
+}
 
 #[cfg(not(target_family = "wasm"))]
 pub use bigip_device::http;
@@ -28,7 +58,7 @@ pub use bigip_device::http;
 pub use bigip_device::ssh;
 #[cfg(not(target_family = "wasm"))]
 #[doc(inline)]
-pub use bigip_device::{api, appliance, backup, load, objects, transport};
+pub use bigip_device::{api, appliance, backup, load, objects};
 #[doc(inline)]
 pub use bigip_device::{archive, declared, managed, routes, tls};
 #[cfg(unix)]
