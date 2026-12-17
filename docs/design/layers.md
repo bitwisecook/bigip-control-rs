@@ -79,7 +79,7 @@ The arrows show dependencies, and the dotted arrows are optional features. Secre
 
 | Layer | Does | Does not |
 |---|---|---|
-| Model | Kinds, names, values, links, views, drafts, queries, the compiled catalogue | I/O. It uses only the Rust standard library. |
+| Model | Kinds, names, values, links, views, drafts, queries, the order from links, the compiled catalogue | I/O. It uses only the Rust standard library. |
 | Archive | Opens UCS, QKView and SCF files, decrypts them, and gives each configuration file with its scope | Parse configuration |
 | Text reader | Changes configuration text into model input, with the position of each field | Decide which fields are links. The catalogue does that. |
 | Render and validate | Changes objects and steps into tmsh text, validates it and removes secrets | Read a device |
@@ -139,9 +139,10 @@ crates/
                                      statistics, transactions, tasks, files
     tmsh/        bigip-driver-tmsh   tmsh list, show and change
     declared/    bigip-driver-declared   the Declarative API
-    archive/     bigip-driver-archive    a thin package over bigip-archive
+    archive/     bigip-driver-archive    a thin package over bigip-archive, and the fields
+                                         that only the files of an archive hold
   adaptor/       bigip-adaptor       Appliance, sources, load, views, facets, describe,
-                                     compare, prepare, backup, TLS and timing analyses
+                                     compare, prepare, backup, TLS findings
   planner/       bigip-planner       differences, order of steps, previews, inverses,
                                      Declarative API plans
   application/   bigip-application   application documents, packs, naming, ownership
@@ -179,18 +180,80 @@ A package for each layer changes the rule in the [workspace](workspace.md#direct
 | `declared/rehearsal.rs` | `execution`, as a fixture |
 | Format detection, limits, decryption and the digest in `archive.rs` | `bigip-archive` |
 | The rest of `archive.rs` | `drivers/archive` for opening, `adaptor` for the source |
-| `load.rs`, `managed.rs`, `managed/session.rs`, `backup.rs`, `tls*` | `adaptor` |
+| `load.rs`, `managed.rs`, `managed/session.rs`, `backup.rs` | `adaptor` |
+| `certificate_files` in `tls/files.rs` | `bigip-archive`. It opens the archive a second time with its own limits now. |
+| The rest of `tls/files.rs` | `drivers/archive`, as the codec of the certificate fields. See [certificates and keys](#certificates-and-keys). |
+| The findings in `tls.rs` and `tls/profiles.rs` | `adaptor`, as an analysis that reads a view |
+| `tls/text.rs`, `tls/rest.rs`, the readers in `tls/profiles.rs` | Removed. Certificates, SSL profiles and cipher groups are catalogue kinds. |
+| `managed/tmsh/words.rs` | The tmsh quotes go to the text reader in bigip-conf-tree-rs. The shell quotes go to `transports/ssh`. |
 | `managed/ltm.rs`, `managed/monitors.rs`, `objects.rs`, the projections in `archive.rs` | Removed. Generated typed objects replace the readers. `bigip-conf` renders text. |
 | `managed/connections.rs` | `adaptor`, as a facet that uses `profiler` |
 | `bigip-model/ltm.rs` | The LTM pack in the catalogue |
 | `bigip-model/rest.rs` | `adaptor`, as the REST source |
-| `bigip-model/order.rs`, `lifecycle*` | `planner` |
+| `bigip-model/order.rs` | The order from links goes to `bigip-object`. The device rules go to `planner`. |
+| `bigip-model/lifecycle*` | `planner`. The kind list in it is generated from the catalogue. |
 | `bigip-model/observe.rs` | `adaptor` |
-| `bigip-model/secret*` | The secret value type goes to `bigip-object`. The rest goes to `secrets`. |
+| `bigip-model/secret*` | The secret value type goes to `bigip-object`. Which fields are secret, and their names, go to the catalogue. The rest goes to `secrets`. |
+| `bigip-estate/address.rs` | Removed. The estate uses the address and endpoint values of `bigip-object`. |
 | `bigip-orchestrator/application*` | `application` for the document, `orchestrator` for the rollout |
 | The journal interface, transaction and fixture backend in `bigip-orchestrator` | `execution` |
 
 `bigip-model` and `bigip-device` then have no contents and go away.
+
+### Certificates and keys
+
+A device does not give the bytes of a certificate or a key. REST and tmsh give text that the device parsed from the file. An archive gives the certificate files, but a key file can be encrypted or can be a handle to a hardware module. Each source writes the same facts in different forms, and no source gives a fact that pairs a key with its certificate. The adaptor makes one form, and keeps the evidence for each match.
+
+**What each source gives.** A lab device gave the same text through REST and tmsh.
+
+| Fact | Forms | Value |
+|---|---|---|
+| Serial number | Decimal when it is small, hexadecimal pairs with colons when it is large, as OpenSSL writes them | `Serial`, the bytes of the integer |
+| Expiry | Seconds from 1970, and a text date in GMT | `Time` |
+| Fingerprint | The name of the algorithm, `/`, then hexadecimal pairs with colons | `Digest { algorithm, bytes }` |
+| Subject and issuer | The parts in reverse order, as RFC 4514 writes them, with commas in values not escaped. tmsh puts quotes around a name that has spaces. | `DistinguishedName`: the text, and the parts when the text is not ambiguous |
+| Key type, size and curve | A word for the algorithm and the half, such as `rsa-public` or `ec-private`. The BIG-IP name of the curve. | An algorithm, a half, a size and an `OpenEnum` curve |
+| File | The size and a SHA-1 digest of the bytes of the file. This is on certificates and on keys. | `Digest` and `Unsigned` |
+
+- `sys file ssl-cert` and `sys crypto cert` are two kinds for the same file, with different fields. For example, only the file kind has the serial number, and only the crypto kind has the parts of the subject as separate fields. The catalogue makes them one object. The second kind is a view of the same object, and its fields join the fields of the first.
+- A bundle object gives the facts of its first certificate. The REST subcollection of the bundle gives each certificate. Each certificate of a bundle is a part of the bundle object.
+- A key gives only its algorithm, size, curve, security type and the digest of its file. It has no digest of its public key.
+
+**How the adaptor matches.**
+
+| Match | Proof | Evidence that is not proof |
+|---|---|---|
+| One file in two sources | The same path and the same file digest. An archive calculates the digest from the bytes of the file. | The same path and the same facts |
+| One certificate in two files or on two devices | The same fingerprint. An archive calculates it from the DER bytes. | The same issuer and serial number |
+| A key and its certificate | A pair in an SSL profile that a device accepted, in its `cert-key-chain` or its `cert` and `key`. The digest of the public key of each, which only the secrets worker can give. | A pair in text that no device has loaded. The same algorithm, size and curve. The same name without the extension. |
+
+- A device refuses an SSL profile with a key that does not agree with its certificate. A lab test showed this for each way to make the pair: create and modify, client and server profiles, REST, `load sys config merge`, and the replacement of a key or certificate file that a profile uses. Thus a pair that a device gives through REST or tmsh, or that is in an archive that the device made, is proven. A pair in text that the adaptor reads from a different place is evidence only. Keys in a hardware module were not tested.
+- The link from a key to its certificate has a setting that tells how it was found: `Proven`, `Consistent` with the evidence that agrees, or `Conflict` with the fact that does not agree. A different algorithm or size is a conflict.
+- The planner uses only a `Proven` link for a change that replaces a certificate or a key, such as a renewal. A `Consistent` link gives a warning in the preview.
+- The adaptor never reads the private part of a key. The worker gives only the digest of the public key, and only when the configuration permits it.
+
+**From an archive.** An archive has the certificate files, so the archive driver fills the same fields that REST and tmsh give. This is a codec of the archive driver, not an analysis, and it needs no package of its own.
+
+- The third-party `x509-parser` package reads PEM and DER. The archive driver writes its result in the forms above: names in reverse order, the BIG-IP names and sizes of curves, the size of a DSA key from its prime, and the BIG-IP word for the algorithm.
+- The parser is a feature of the archive driver, so a build that does not need certificates does not include it.
+- `bigip-archive` gives the certificate and key files with the other files, with their scope. A configuration and its archive can use different folders for one file, so the driver matches the last two parts of the path.
+- The equivalence cases include certificates and keys. An archive, REST and tmsh give the same values for the same file. tmsh and REST describe only the first certificate of a bundle in the file object.
+
+### Code that belongs in the other repositories
+
+Some code here does the same work as code in bigip-conf-tree-rs or bigip-conf-rs, or is model code that does no I/O. It moves, so that each fact and each syntax has one implementation.
+
+| Here now | Also in | One implementation in | Reason |
+|---|---|---|---|
+| `bigip-estate/address.rs`: `Endpoint` and `Prefix` | `bigip-conf-tree` values for addresses, route domains and destinations, and `bigip-object` values | `bigip-object` | Three types for one value. An endpoint in an estate must compare equal to the same endpoint in a view. |
+| The tmsh quotes in `managed/tmsh/words.rs` | The quotes in the tmsh renderer of `bigip-conf` | The text reader in bigip-conf-tree-rs, beside the code that removes them | A word that one quotes and the other reads must give the same value. The shell quotes are not tmsh syntax, so they stay with the SSH transport. |
+| The order of steps in `bigip-model/order.rs` | The dependency order of the tmsh renderer in `bigip-conf` | `bigip-object`, from the links in the catalogue | Two orders from the same links can disagree. The planner adds the rules of the device, such as the steps that a transaction cannot hold. |
+| Configuration text in `tls/text.rs` and `tls/profiles.rs` | The text reader | The text reader and the catalogue | The TLS kinds are objects like other kinds. The analysis reads a view, not text. |
+| `object_to_scf_stanza` in `objects.rs` | The tmsh renderer of `bigip-conf` | `bigip-conf` | The copy here loses fields. |
+| Which fields are secret, in `bigip-model/secret/map.rs` | The REST, tmsh and binding names of each field | The catalogue | It is a fact about a field. |
+| Calls to `bigip_conf_tree::parser::helpers` from `managed/tmsh/output.rs` and `tls/text.rs` | | A public interface of the text reader for tmsh output | The helpers are internal. The tmsh driver needs one stable call that gives model input. |
+
+`bigip-object` and `bigip-catalogue` use only the Rust standard library, and `bigip-conf-tree` and `bigip-conf` read no network. The code that moves to them must keep these rules.
 
 ### Bindings
 
@@ -293,12 +356,14 @@ pub enum Scalar {
     Address(Address), Interface(Interface), Endpoint(Endpoint), Host(Host),
     Port(u16), PortRange(RangeInclusive<u16>), Mac([u8; 6]),
     Path(ObjectPath), Secret(SecretRef),
+    Serial(Box<[u8]>), Digest(Digest), DistinguishedName(DistinguishedName),
 }
 ```
 
 - `OpenEnum` keeps a word that the pack does not know.
 - A numeric field that also accepts a word holds `Keyword` for the word.
 - `Decimal` is an exact scaled number, as [interchange](api/README.md#interchange-and-versions) requires.
+- `Serial`, `Digest` and `DistinguishedName` hold the facts of [certificates](#certificates-and-keys) in one form, whatever form the source wrote.
 
 ### State and origin
 
@@ -484,10 +549,10 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 
 | Driver operation | In the adaptor |
 |---|---|
-| Statistics, tmsh `show`, the state of members and nodes | Facets of objects |
+| Statistics, tmsh `show`, the state of members and nodes | Facets of objects. See [statistics through tmsh](#statistics-through-tmsh). |
 | Identity, version, build and provisioned modules | `describe`, and the provenance of each view |
 | iRule timing, profile timing and the connection table | Samples, through the profiler. A sample links to the rule, the virtual server and the members in a view. |
-| Certificates, SSL profiles and cipher groups | Objects of their kinds. The X.509 contents of a certificate file are a facet. The TLS analyses use the view. |
+| Certificates, SSL profiles and cipher groups | Objects of their kinds. The TLS findings of the adaptor read the view. |
 | UCS save, collection and download, backup, SCF fetch | Snapshot operations. Each returns a new archive source. |
 | File upload and download | Driver operations. The adaptor uses them for snapshots and policy documents. |
 | REST tasks and transactions | Parts of the REST codec of the executor. A program can also use them through the driver. |
@@ -495,6 +560,20 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 | Logs | A read with a time range, outside the graph |
 | Endpoint inspection and raw REST requests | The REST driver only. The REST part of the catalogue describes each route. |
 | Declarative applications | Each declared application is an object, and links to the objects of the kinds that it declares |
+
+### Statistics through tmsh
+
+The tmsh driver reads state and statistics with `show`, and always adds two options:
+
+- **`raw`.** Without it, tmsh rounds large numbers, as in `77.0K` for 77040. A rounded number is not a value, so the adaptor refuses a statistic from tmsh output without `raw`.
+- **`field-fmt`.** It gives the result in the syntax of a configuration: one block for each object, with a header of kind and name, and a line for each field. The names of the fields are paths with dots, such as `counters.bits-in`. REST `/stats` uses the same paths, with each part in camel case, such as `counters.bitsIn`. Thus one entry in the catalogue describes a statistic for both drivers.
+
+Some facts about this output:
+
+- Some components read an option as the name of an object. The driver then sends the command again without that option, as the code does now. The tmsh part of the catalogue records the options that each component accepts, so the driver sends the correct command the first time.
+- A header in `field-fmt` does not put quotes around a name that has spaces. The reader uses the form of the header from the catalogue, and the `name` field in the block when the block has one.
+- Some fields of a statistic are text, such as a status or a media type. They use the values of the catalogue, as other fields do.
+- The table output of `show` without `field-fmt` is for people. The driver gives it only as text, and the adaptor does not read it.
 
 ### Errors, calls and sessions
 
@@ -555,11 +634,11 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 |---|---|---|
 | 1. Layout | bigip-control-rs | The packages and the binding folders have the layer names. Each driver takes its transport through an interface in `bigip-transport`, and tmsh over REST is a transport package. The CI check of dependencies passes. No behaviour changes. |
 | 2. Archive | bigip-archive-rs, bigip-control-rs | One function in `bigip-archive` opens every format. The archive driver is a thin package over it, with one transport interface. Each file keeps its scope. |
-| 3. Values, state and links | bigip-conf-tree-rs, bigip-control-rs | The five current kinds use the new values. The equivalence cases pass for archives and REST. |
+| 3. Values, state and links | bigip-conf-tree-rs, bigip-control-rs | The five current kinds use the new values. The estate uses the address and endpoint values of `bigip-object`. The tmsh quotes have one implementation. The equivalence cases pass for archives and REST. |
 | 4. Catalogue | bigip-conf-tree-rs, bigip-control-rs | The compiler builds every part into one file. The current catalogue files, the LTM schema and the list of approved writes are in it. `load` accepts every catalogued kind, and a generic object shows its fields. The codecs for the five current kinds come from the maps. |
 | 5. tmsh | bigip-control-rs | SSH and tmsh over REST make the same view as REST and archives, for every fixture. |
-| 6. Queries | bigip-conf-tree-rs | The indexes and the operations above. The older graph goes when bigip-conf no longer uses it. |
-| 7. One model | bigip-control-rs | The parallel readers and kind lists are gone. The planner reads through the adaptor. |
+| 6. Queries and order | bigip-conf-tree-rs, bigip-conf-rs | The indexes and the operations above. The order from links is in `bigip-object`, and `bigip-conf` and the planner use it. The text reader has a public interface for tmsh output. The older graph goes when bigip-conf no longer uses it. |
+| 7. One model | bigip-control-rs | The parallel readers and kind lists are gone, and so is the TLS text reader. `object_to_scf_stanza` is gone. The TLS findings read views, and an archive gives the same certificate fields as REST. The planner reads through the adaptor. |
 | 8. Writes | bigip-control-rs | The planner gives semantic operations, and the REST, tmsh and Declarative API codecs encode them. Capability records replace the list of approved writes. The typed writes go through this path. |
 | 9. Bindings | bigip-control-rs | Generated classes in every language. The protocol carries the catalogue digest and full values. Go uses the native library when it is loaded. |
 | 10. f5q-rs | f5q-rs | f5q-rs reads views from the adaptor. Its tests pass on archives, REST and tmsh. |
