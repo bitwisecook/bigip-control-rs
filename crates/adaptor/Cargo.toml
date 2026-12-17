@@ -34,6 +34,8 @@ workspace = true
 
 [dev-dependencies]
 base64.workspace = true
+flate2 = "1"
+tar = "0.4"
 bigip-transport-file.workspace = true
 bigip-transport-shell-rest.workspace = true
 bigip-transport-ssh.workspace = true

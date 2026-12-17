@@ -464,7 +464,12 @@ impl<T: Transport> Appliance<T> {
         Ok((device.clone(), result))
     }
 
-    pub(crate) fn verify_device(&self, subject: &str) -> Result<&DeviceIdentity, Error> {
+    /// Makes sure that the appliance is still the one that the session first
+    /// connected to.
+    ///
+    /// # Errors
+    /// `WrongDevice` when the identity changed, or the error of the read.
+    pub fn verify_device(&self, subject: &str) -> Result<&DeviceIdentity, Error> {
         let wrong_device = || Error::WrongDevice(subject.into());
         let device = self.identity.as_ref().ok_or_else(wrong_device)?;
         if self.api.device_identity()? != *device {

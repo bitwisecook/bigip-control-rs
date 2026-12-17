@@ -4,7 +4,10 @@
 use std::collections::BTreeMap;
 
 use base64::Engine as _;
-use bigip_control::object::{Kind, View};
+use bigip_control::{
+    Read,
+    object::{Kind, View},
+};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -16,7 +19,6 @@ use bigip_control::{
         VirtualTransaction, fixture::FixtureCheckpoint,
     },
     lifecycle::{CheckedChange, ObjectId, Observation, WriteResult},
-    load::Load,
     managed::{ConnectionQuery, ReadConnection, ReadSession},
     observe::{ObservationSource, ReadFailure},
     routes::InspectMethod,
@@ -72,13 +74,13 @@ struct ViewInput {
 
 pub(crate) fn object_view(input: Value, source: impl Source) -> Result<View, Failure> {
     let input: ViewInput = serde_json::from_value(input)?;
-    let request = Load {
-        authority: input.authority,
-        kind: Kind::new(&input.kind),
+    let read = Read {
+        kind: Some(Kind::new(&input.kind)),
         follow: input.follow,
         whole: input.whole,
+        ..Read::default()
     };
-    source.load(&request)
+    source.load(&input.authority, &read)
 }
 
 pub(crate) fn profile_timing(input: Value, source: impl Source) -> Result<Value, Failure> {

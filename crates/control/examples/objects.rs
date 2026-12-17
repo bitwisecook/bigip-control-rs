@@ -7,10 +7,9 @@
 use std::{env, error::Error, process::ExitCode};
 
 use bigip_control::{
-    archive::Format,
-    load::{Load, load},
+    Call, Credentials, Read,
+    blocking::{Adaptor, Profile, Providers},
     ltm,
-    managed::{ArchiveFile, ReadConnection, RestConnection},
     object::{
         Kind, LinkError, Object, ObjectRef, Reason, Refusal, User, Value, Via, View, graph::Target,
     },
@@ -19,39 +18,37 @@ use bigip_control::{
 
 type Outcome<T = ()> = Result<T, Box<dyn Error>>;
 
-fn source(path: Option<&str>) -> Outcome<ReadConnection> {
+fn profile(path: Option<&str>) -> Outcome<Profile> {
     if let Some(path) = path {
-        return Ok(ArchiveFile {
-            path: path.into(),
-            format: Format::Scf,
-            passphrase: None,
-        }
-        .into());
+        return Ok(Profile::archive(bigip_control::transport::file::File::new(
+            path,
+        )));
     }
     let host = env::var("BIGIP_HOST")?;
-    let verify_tls =
-        host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    Ok(RestConnection {
-        port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
-        verify_tls,
-        ..RestConnection::new(
-            host,
-            env::var("BIGIP_USERNAME")?,
-            env::var("BIGIP_PASSWORD")?,
-        )
-    }
-    .into())
+    let port: u16 = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
+    let options = bigip_control::transport::https::Options {
+        verify_tls: host != "127.0.0.1"
+            || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
+        ..Default::default()
+    };
+    let credentials = Credentials::Basic {
+        user: env::var("BIGIP_USERNAME")?,
+        password: env::var("BIGIP_PASSWORD")?,
+    };
+    Ok(Profile::https(
+        &format!("{host}:{port}"),
+        credentials,
+        &options,
+    )?)
 }
 
 fn read(path: Option<&str>) -> Outcome<View> {
-    let follow = ["default-pool.members.node", "default-pool.monitor", "rules"];
-    let request = Load {
-        authority: "site".into(),
-        kind: "ltm/virtual".into(),
-        follow: follow.map(String::from).to_vec(),
-        whole: true,
-    };
-    Ok(load(source(path)?, &request)?)
+    let adaptor = Adaptor::open([("site", profile(path)?)], Providers::in_memory())?;
+    let mut read = Read::kind("ltm virtual").whole();
+    for path in ["default-pool.members.node", "default-pool.monitor", "rules"] {
+        read = read.follow(path);
+    }
+    Ok(adaptor.device("site")?.load(&Call::new(), read)?)
 }
 
 fn find<'v>(view: &'v View, kind: &str, name: &str) -> Outcome<Object<'v>> {

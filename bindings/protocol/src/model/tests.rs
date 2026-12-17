@@ -4,14 +4,20 @@
 use serde_json::{Value as Json, json};
 
 use super::*;
-use bigip_control::load::from_text;
+use std::sync::Arc;
+
+use bigip_adaptor::{Bound, Read, archive::ArchiveCodec};
+use bigip_control::{Call, transport::file::Bytes};
 
 const TEXT: &str = include_str!("../../../../fixtures/objects/checkout.conf");
 /// The result that every binding must give for [`changes`].
 const EXPECTED: &str = include_str!("../../../../fixtures/objects/changes.json");
 
 fn view() -> View {
-    from_text("east", TEXT, true).unwrap()
+    let bytes = Bytes::new("bigip.conf", TEXT.as_bytes().to_vec());
+    let codec = Bound::Codec(Arc::new(ArchiveCodec::new(Arc::new(bytes))));
+    let read = Read::kind("ltm virtual").whole();
+    bigip_adaptor::load(&Call::new(), "east", &codec, &read).unwrap()
 }
 
 fn at(view: &View, kind: &str, name: &str) -> usize {
@@ -59,11 +65,12 @@ fn a_view_survives_the_journey() {
     let text = serde_json::to_string(&message).unwrap();
     let back: ViewMessage = serde_json::from_str(&text).unwrap();
     assert_eq!(back, message);
-    let again = back.view(&ltm::schema()).unwrap();
+    let again = back.view(bigip_adaptor::schema()).unwrap();
     assert_eq!(ViewMessage::new(&again), message);
     // The message must not contain code or the text of unknown fields, but only
-    // the names in them.
-    assert!(!text.contains("HTTP_REQUEST") && !text.contains("first-match"));
+    // the names in them, such as the strategy that a policy links to.
+    assert!(!text.contains("HTTP_REQUEST"));
+    assert!(!text.contains("strategy /Common/first-match"));
 }
 
 #[test]
@@ -172,7 +179,10 @@ fn a_view_carries_the_digest_of_its_catalogue_and_a_draft_must_match_it() {
     let view = view();
     let message = serde_json::to_value(ViewMessage::new(&view)).unwrap();
     let digest = message["catalogue"].as_str().unwrap().to_owned();
-    assert_eq!(Some(digest.as_str()), ltm::schema().digest.as_deref());
+    assert_eq!(
+        Some(digest.as_str()),
+        bigip_adaptor::schema().digest.as_deref()
+    );
     assert!(digest.starts_with("sha256:"), "{digest}");
     let mut other = message.clone();
     other["catalogue"] = json!("sha256:0");

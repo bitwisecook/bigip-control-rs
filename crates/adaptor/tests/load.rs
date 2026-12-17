@@ -183,12 +183,20 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
     for kind in [VIRTUAL, POOL, MEMBER, NODE, RULE] {
         let kind = Kind::new(kind);
         let lines = |view: &View| -> Vec<_> { view.of_kind(&kind).flat_map(show).collect() };
-        // REST also returns the monitors that BIG-IP supplies. REST gives the
-        // session of a member with a monitor as `monitor-enabled`, and the
-        // saved text leaves it out, so the default applies.
+        // REST also returns the monitors that BIG-IP supplies. It does not
+        // return the VLAN, because the read does not follow that link; an
+        // archive gives every object. REST gives the session of a member with
+        // a monitor as `monitor-enabled`, and the saved text leaves it out,
+        // so the default applies.
         let (text, rest) = (lines(&text), lines(&rest));
         let stated = |line: &&String| {
-            let skipped = [" monitor -> ", " monitor !> ", " session = "];
+            let skipped = [
+                " monitor -> ",
+                " monitor !> ",
+                " vlans -> ",
+                " vlans !> ",
+                " session = ",
+            ];
             !skipped.iter().any(|link| line.contains(link))
         };
         let (text, rest): (Vec<_>, Vec<_>) = (
@@ -198,11 +206,15 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
         assert_ne!(text.len(), 0);
         assert_eq!(text, rest);
     }
-    // tmsh `list` reads the same objects as the saved text.
+    // tmsh `list` reads the same objects as the saved text, but only of the
+    // kinds that the read names.
     let tmsh = load(TmshCodec::new(Shell), &FOLLOW, true).unwrap();
     for kind in [VIRTUAL, POOL, MEMBER, NODE, RULE] {
         let kind = Kind::new(kind);
-        let lines = |view: &View| -> Vec<_> { view.of_kind(&kind).flat_map(show).collect() };
+        let lines = |view: &View| -> Vec<_> {
+            let lines = view.of_kind(&kind).flat_map(show);
+            lines.filter(|line| !line.contains(" vlans ")).collect()
+        };
         assert_eq!(lines(&tmsh), lines(&text));
     }
     let pool = |view: &View| {
@@ -278,16 +290,17 @@ fn nothing_is_proved_unless_the_source_is_whole() {
         assert_eq!(error.reason, Reason::NotLoaded);
         assert!(!find(&view, POOL, "/Shop/images").users_known());
     }
-    // An LTM policy uses this pool, but the load does not read policies. Thus
-    // even a full account cannot prove that the pool has no users.
-    for view in [
-        load(archive(TEXT), &FOLLOW, true).unwrap(),
-        load(rest(Device::new(0)), &FOLLOW, true).unwrap(),
-    ] {
-        let images = find(&view, POOL, "/Shop/images");
-        assert_eq!(images.used_by().count(), 0);
-        assert!(!images.users_known());
-    }
+    // An LTM policy uses this pool, but a REST read of these kinds does not
+    // include policies. Thus even a full account cannot prove that the pool
+    // has no users. An archive gives every object, so it finds the policy.
+    let view = load(rest(Device::new(0)), &FOLLOW, true).unwrap();
+    let images = find(&view, POOL, "/Shop/images");
+    assert_eq!(images.used_by().count(), 0);
+    assert!(!images.users_known());
+    let view = load(archive(TEXT), &FOLLOW, true).unwrap();
+    let images = find(&view, POOL, "/Shop/images");
+    let user = images.used_by().next().unwrap();
+    assert_eq!(user.object.to_string(), "ltm policy /Shop/paths");
 }
 
 #[test]
@@ -365,6 +378,52 @@ ltm virtual /Common/v {
 }
 
 #[test]
+fn a_host_name_has_no_address_in_an_archive_and_rest() {
+    let text = "\
+ltm node /Common/web {
+    fqdn {
+        name web.example
+    }
+}
+ltm pool /Common/web {
+    members {
+        /Common/web:80 {
+            fqdn {
+                name web.example
+            }
+        }
+    }
+}
+";
+    let member = json!({"fullPath": "/Common/web:80", "address": "any6"});
+    let device = Device {
+        collections: BTreeMap::from([
+            (
+                "ltm/node".to_owned(),
+                vec![json!({"fullPath": "/Common/web", "address": "any6"})],
+            ),
+            (
+                "ltm/pool".to_owned(),
+                vec![json!({"fullPath": "/Common/web", "membersReference": {"items": [member]}})],
+            ),
+        ]),
+        changes: Mutex::new(0),
+    };
+    let both = Read::kind(POOL).follow("members.node").whole();
+    for view in [
+        read(archive(text), &both).unwrap(),
+        read(rest(device), &both).unwrap(),
+    ] {
+        let node = find(&view, NODE, "/Common/web");
+        let pool = find(&view, POOL, "/Common/web");
+        let member = pool.parts().next().unwrap();
+        assert_eq!(node.value("address"), None);
+        assert_eq!(member.value("address"), None);
+        assert_eq!(destination(member), None);
+    }
+}
+
+#[test]
 fn an_encrypted_archive_opens_with_its_passphrase() {
     let fixtures =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../bigip-archive-rs/fixtures");
@@ -387,4 +446,68 @@ fn an_encrypted_archive_opens_with_its_passphrase() {
     assert!(plain.same_facts(&encrypted));
     let wrong = ArchiveCodec::new(bytes("sample-encrypted.ucs")).passphrase("wrong");
     assert!(read(wrong, &virtuals).is_err());
+}
+
+fn tar_gzip(members: &[(&str, &str)]) -> Vec<u8> {
+    use flate2::{Compression, write::GzEncoder};
+    let mut tar = tar::Builder::new(GzEncoder::new(Vec::new(), Compression::default()));
+    for (path, source) in members {
+        let mut header = tar::Header::new_gnu();
+        header.set_mode(0o600);
+        header.set_size(source.len() as u64);
+        header.set_cksum();
+        tar.append_data(&mut header, path, source.as_bytes())
+            .unwrap();
+    }
+    tar.into_inner().unwrap().finish().unwrap()
+}
+
+#[test]
+fn a_whole_archive_proves_what_is_missing() {
+    use bigip_driver_archive::Format;
+
+    let base = "net vlan /Common/external { }\n";
+    let common = "ltm pool /Common/spare { }\nltm pool /Common/used { }\n";
+    let tenant =
+        "ltm virtual /Tenant/web {\n    pool /Tenant/gone\n    vlans { /Common/external }\n}\n";
+    let script = "cli script /Common/drain {\nproc script::run {} { tmsh::modify ltm pool /Common/used }\n}\n";
+    let bytes = tar_gzip(&[
+        ("config/bigip_base.conf", base),
+        ("config/bigip.conf", common),
+        ("config/partitions/Tenant/bigip.conf", tenant),
+        ("config/bigip_script.conf", script),
+    ]);
+    // The read is not whole, and it names only virtual servers. A UCS still
+    // gives every object of every partition.
+    let open = |format| {
+        let codec = ArchiveCodec::new(Arc::new(Bytes::new("archive", bytes.clone())));
+        load(codec.format(format), &[], false).unwrap()
+    };
+    let view = open(Format::Ucs);
+    let get = |kind: &str, name: &str| view.get(&ObjectRef::new(kind, name)).unwrap();
+    let server = get(VIRTUAL, "/Tenant/web");
+    assert_eq!(
+        server.targets("vlans").unwrap(),
+        [get("net vlan", "/Common/external")]
+    );
+    assert_eq!(
+        server.link("default-pool").unwrap_err().reason,
+        Reason::NotFound
+    );
+    // Only the script file names this pool, so this fails if the codec
+    // ignores that file.
+    assert_eq!(get(POOL, "/Common/used").used_by().count(), 1);
+    let mut draft = view.draft();
+    draft.delete(get(POOL, "/Common/spare")).unwrap();
+    assert_eq!(draft.check(), Ok(()));
+    draft.delete(get(POOL, "/Common/used")).unwrap();
+    assert!(draft.check().is_err());
+    // A QKView can be incomplete, so it does not prove that an object is
+    // missing.
+    let view = open(Format::Qkview);
+    let server = view.get(&ObjectRef::new(VIRTUAL, "/Tenant/web")).unwrap();
+    assert_eq!(
+        server.link("default-pool").unwrap_err().reason,
+        Reason::NotLoaded
+    );
 }

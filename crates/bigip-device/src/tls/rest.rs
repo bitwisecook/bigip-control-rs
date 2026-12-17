@@ -4,8 +4,14 @@
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
 
+use bigip_model::object::Kind;
+
 use crate::{
-    appliance::Appliance, load::read_collection, managed::ReadError, transport::Transport,
+    api::Api,
+    appliance::Appliance,
+    http::{HeaderMap, Method},
+    managed::ReadError,
+    transport::Transport,
 };
 
 use super::{
@@ -193,4 +199,45 @@ fn items<I: DeserializeOwned, T: Transport>(
 
 fn decode<I: DeserializeOwned>(item: Value) -> Result<I, ReadError> {
     serde_json::from_value(item).map_err(|error| ReadError::invalid("configuration", error))
+}
+
+const PAGE: usize = 500;
+
+/// Asks for each page by number, so that each request expands the
+/// subcollections. A page without them looks the same as pools that have no
+/// members.
+fn read_collection<T: Transport>(api: &Api<T>, kind: &Kind) -> Result<Vec<Value>, ReadError> {
+    let unreadable = |reason: String| ReadError::invalid("configuration", reason);
+    let words: Vec<_> = kind.as_str().split(' ').collect();
+    let last = words.last().copied().unwrap_or_default();
+    let state = format!("tm:{}:{last}collectionstate", words.join(":"));
+    let mut items: Vec<Value> = vec![];
+    loop {
+        let path = format!(
+            "/mgmt/tm/{}?expandSubcollections=true&%24top={PAGE}&%24skip={}",
+            kind.as_str().replace(' ', "/"),
+            items.len()
+        );
+        let is_page = |value: &Value| value["kind"] == state;
+        let reply = api.json(Method::GET, &path, None, HeaderMap::new(), is_page)?;
+        let mut reply = reply.into_body();
+        let page = match reply.get_mut("items").map(Value::take) {
+            Some(Value::Array(page)) => page,
+            None => vec![],
+            Some(_) => return Err(unreadable(format!("{kind}: a page has no list of items"))),
+        };
+        // Without this test, a device that ignores `$skip` never stops.
+        if page.first().is_some_and(|first| items.contains(first)) {
+            return Err(unreadable(format!("{kind}: the same page came again")));
+        }
+        let count = page.len();
+        items.extend(page);
+        match reply["totalItems"].as_u64() {
+            Some(total) if items.len() as u64 == total => return Ok(items),
+            Some(total) if count > 0 && (items.len() as u64) < total => {}
+            None if count < PAGE => return Ok(items),
+            None => {}
+            _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
+        }
+    }
 }

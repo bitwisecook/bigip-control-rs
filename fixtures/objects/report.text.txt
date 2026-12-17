@@ -21,7 +21,7 @@ pool /Shop/green round-robin
     node /Shop/v6
   monitor /Common/checkout_http
   monitor /Common/tcp (not_loaded)
-  used by ltm rule /Shop/route in text
+  used by ltm rule /Shop/route in code, by pool
 pool /Shop/images round-robin
   used by ltm policy /Shop/paths in text
 refused in_use ltm pool /Shop/blue, ltm virtual /Shop/checkout
@@ -39,7 +39,6 @@ delete ltm pool /Shop/green
 create ltm pool /Shop/canary
 create ltm pool /Shop/canary members /Shop/v6:8443
   set node ltm node /Shop/v6
-  set ratio 1
 change ltm pool /Shop/blue-old
   clear description
 change ltm pool /Shop/blue-old members /Common/web2:8443

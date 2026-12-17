@@ -179,7 +179,7 @@ class ViewTest(unittest.TestCase):
     def test_a_driver_that_cannot_load_says_so(self):
         with self.assertRaises(DriverError) as raised:
             Adaptor(driver=SCF(CONFIGURATION)).load("ltm/nothing")
-        self.assertEqual(raised.exception.code, "driver_error")
+        self.assertEqual(raised.exception.code, "invalid_request")
         self.assertIsNone(raised.exception.classification)
         with self.assertRaises(DriverError):
             Adaptor(driver=SCF(CONFIGURATION)).load("ltm/virtual", follow=["poool"])

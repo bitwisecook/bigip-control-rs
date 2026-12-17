@@ -180,10 +180,12 @@ dependencies = [
  "bigip-transport-file",
  "bigip-transport-shell-rest",
  "bigip-transport-ssh",
+ "flate2",
  "hex",
  "russh",
  "serde_json",
  "sha2",
+ "tar",
  "thiserror",
  "tokio",
 ]
@@ -290,7 +292,10 @@ name = "bigip-control-protocol"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bigip-adaptor",
  "bigip-control",
+ "bigip-driver-rest",
+ "bigip-transport",
  "serde",
  "serde_json",
  "thiserror",

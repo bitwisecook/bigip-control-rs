@@ -517,7 +517,7 @@ pub fn load(mut input: serde_json::Value) -> Result<View, Failure> {
 
 pub(crate) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failure> {
     let input: DraftInput = serde_json::from_value(input)?;
-    let schema = ltm::schema();
+    let schema = bigip_adaptor::schema();
     if let (Some(sent), Some(own)) = (input.view.catalogue(), schema.digest.as_deref())
         && sent != own
     {
@@ -525,7 +525,7 @@ pub(crate) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failu
             format!("the view was made with catalogue {sent}, and this library has {own}");
         return Err(Failure::invalid(message));
     }
-    let view = input.view.view(&schema).map_err(refused_input)?;
+    let view = input.view.view(schema).map_err(refused_input)?;
     let mut draft = ObjectDraft::new(&view);
     for edit in input.edits {
         draft.apply(edit)?;

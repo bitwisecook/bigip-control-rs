@@ -83,6 +83,22 @@ pub struct Batch {
     /// as the monitor `/Common/http`. Configuration text leaves them out, so
     /// only such a read proves that an object of a supplied kind is absent.
     pub supplied: bool,
+    /// How much of the configuration the read gives.
+    pub reach: Reach,
+}
+
+/// How much of the configuration one read gives.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Reach {
+    /// The kinds that the plan named.
+    #[default]
+    Kinds,
+    /// Every object of the configuration text, whatever kinds the plan named.
+    /// It is whole only if the caller says so, because a `QKView` can leave
+    /// files out.
+    Text,
+    /// Every object of every partition, whatever the account: a UCS archive.
+    Archive,
 }
 
 /// Reads native data for the adaptor. A codec implements it over a driver.
@@ -604,7 +620,10 @@ fn read_codec(
         }
         batch = again;
     }
-    let coverage = if read.whole && batch.complete {
+    let whole = read.whole || batch.reach == Reach::Archive;
+    let coverage = if whole && batch.complete && batch.reach != Reach::Kinds {
+        Coverage::Everything
+    } else if whole && batch.complete {
         let supplied: BTreeSet<Kind> = schema().supplied.iter().cloned().collect();
         let proved = |kind: &Kind| batch.supplied || !in_kinds(&supplied, kind);
         Coverage::Kinds(kinds.into_iter().filter(proved).collect())

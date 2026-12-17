@@ -7,7 +7,7 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use bigip_control::{
-    load::{Load, load_over},
+    Read,
     object::{Kind, View},
 };
 use bigip_control_protocol::{Failure, model as objects};
@@ -15,7 +15,7 @@ use pyo3::prelude::*;
 use serde::{Serialize, de::DeserializeOwned};
 
 use crate::{
-    adaptor::{NativeDriverError, read_error, value_error},
+    adaptor::{NativeDriverError, value_error},
     driver,
 };
 
@@ -59,20 +59,21 @@ impl ObjectView {
     fn load_over(
         py: Python<'_>,
         driver: Py<PyAny>,
-        authority: String,
+        authority: &str,
         kind: &str,
         follow: Vec<String>,
         whole: bool,
     ) -> PyResult<Self> {
-        let request = Load {
-            authority,
-            kind: Kind::new(kind),
+        let read = Read {
+            kind: Some(Kind::new(kind)),
             follow,
             whole,
+            ..Read::default()
         };
-        py.detach(|| load_over(&driver::connect(driver)?, &request))
+        let transport = driver::PyTransport(driver);
+        py.detach(|| bigip_control_protocol::view_over(transport, authority, &read))
             .map(Self)
-            .map_err(|error| read_error(py, &error))
+            .map_err(|error| failure(&error))
     }
 
     fn describe(&self) -> PyResult<String> {

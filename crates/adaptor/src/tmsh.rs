@@ -24,6 +24,7 @@ pub fn read_text(text: &str, folder: &str, plan: &ReadPlan, source: &str) -> Bat
         source: source.into(),
         complete: read.complete,
         supplied: false,
+        reach: crate::Reach::Kinds,
     };
     for input in &read.inputs {
         if crate::in_kinds(&plan.kinds, &input.kind) {
@@ -83,6 +84,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             complete: true,
             // `list` gives the objects that BIG-IP supplies too.
             supplied: true,
+            reach: crate::Reach::Kinds,
         };
         for key in &plan.names {
             let name = key.name.as_deref().map(quote);

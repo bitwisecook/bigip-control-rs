@@ -9,7 +9,7 @@ use bigip_call::{Call, Class, Problem};
 use bigip_driver_archive::{Format, PassphraseProvider};
 use bigip_transport::ByteSource;
 
-use crate::{Batch, DeviceIdentity, ReadPlan, Source};
+use crate::{Batch, DeviceIdentity, Reach, ReadPlan, Source};
 
 /// The archive codec over one byte source.
 pub struct ArchiveCodec {
@@ -73,11 +73,21 @@ impl Source for ArchiveCodec {
                 .then_some(&give as &PassphraseProvider<'_>),
         };
         let opened = bigip_driver_archive::open(call, self.bytes.as_ref(), open)?;
-        Ok(crate::tmsh::read_text(
-            &opened.set.text(),
-            "/Common",
-            plan,
-            "archive",
-        ))
+        // The text holds every object of the configuration, so a read of
+        // kinds gives all of them, and the links between them.
+        let mut plan = plan.clone();
+        if !plan.kinds.is_empty() {
+            plan.kinds = crate::schema()
+                .kinds()
+                .map(|known| known.kind.clone())
+                .collect();
+        }
+        let mut batch = crate::tmsh::read_text(&opened.set.text(), "/Common", &plan, "archive");
+        batch.reach = match opened.set.format {
+            _ if plan.kinds.is_empty() => Reach::Kinds,
+            Format::Ucs => Reach::Archive,
+            _ => Reach::Text,
+        };
+        Ok(batch)
     }
 }

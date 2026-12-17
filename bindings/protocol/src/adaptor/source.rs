@@ -3,15 +3,19 @@
 
 //! The operations on one device, and the two ways to connect them to it.
 
+use std::sync::Arc;
+
+use bigip_adaptor::{Bound, Read, Source as Codec, archive::ArchiveCodec, rest::RestCodec};
 use bigip_control::{
+    Call, Class, Credentials, Delivery, Problem,
     api::Api,
     appliance::Appliance,
-    load::{Load, load, load_over},
     managed::{ReadConnection, ReadError, ReadSession, RestConnection},
     object::View,
     secret::{SecretField, SecretState, SecretToken, SecretValue},
     transport::Transport,
 };
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde::de::Error as _;
 use serde_json::Value;
 
@@ -30,7 +34,8 @@ pub(crate) trait Source {
     /// As `open`, for an operation that has no form in tmsh or in an archive.
     fn open_rest(self, operation: &str) -> Result<ReadSession, Failure>;
 
-    fn load(self, request: &Load) -> Result<View, Failure>;
+    /// Loads a read into a view, through the codec of the driver.
+    fn load(self, authority: &str, read: &Read) -> Result<View, Failure>;
 
     fn write(
         self,
@@ -52,8 +57,27 @@ impl Source for ReadConnection {
         Ok(ReadSession::open(native_rest(self, operation)?)?)
     }
 
-    fn load(self, request: &Load) -> Result<View, Failure> {
-        Ok(load(self, request)?)
+    fn load(self, authority: &str, read: &Read) -> Result<View, Failure> {
+        let codec: Arc<dyn Codec> = match self {
+            ReadConnection::Archive(file) => {
+                let bytes = bigip_control::transport::file::File::new(&file.path);
+                let codec = ArchiveCodec::new(Arc::new(bytes)).format(file.format.into());
+                Arc::new(match &file.passphrase {
+                    Some(passphrase) => codec.passphrase(passphrase),
+                    None => codec,
+                })
+            }
+            ReadConnection::Rest(connection @ RestConnection { tmsh: false, .. }) => {
+                Arc::new(RestCodec::new(https(&connection)?))
+            }
+            _ => {
+                return Err(Failure::invalid(
+                    "a load of objects needs the native REST driver or an archive",
+                ));
+            }
+        };
+        let bound = Bound::Codec(codec);
+        Ok(bigip_adaptor::load(&Call::new(), authority, &bound, read)?)
     }
 
     fn write(
@@ -88,8 +112,17 @@ impl<T: Transport + Send + Sync + 'static> Source for Caller<T> {
         self.open()
     }
 
-    fn load(self, request: &Load) -> Result<View, Failure> {
-        Ok(load_over(&self.connect()?, request)?)
+    fn load(self, authority: &str, read: &Read) -> Result<View, Failure> {
+        // The identity of the device must be the same before and after the
+        // read, because an address can move to another device.
+        let shared = Exchange(Arc::new(self.0));
+        let appliance = Appliance::connect(Api::new(shared.clone())).map_err(ReadError::from)?;
+        let codec = Arc::new(RestCodec::new(shared));
+        let view = bigip_adaptor::load(&Call::new(), authority, &Bound::Codec(codec), read);
+        appliance
+            .verify_device(authority)
+            .map_err(ReadError::from)?;
+        Ok(view?)
     }
 
     fn write(
@@ -103,6 +136,108 @@ impl<T: Transport + Send + Sync + 'static> Source for Caller<T> {
 
     fn change(self, request: tmsh::Request) -> Result<Value, Failure> {
         request.over(self.0)
+    }
+}
+
+/// The HTTPS exchange of a REST connection, with its login.
+fn https(connection: &RestConnection) -> Result<impl HttpExchange + 'static, Failure> {
+    let RestConnection { host, port, .. } = connection;
+    let authority = if host.contains(':') && !host.starts_with('[') {
+        format!("[{host}]:{port}")
+    } else {
+        format!("{host}:{port}")
+    };
+    let options = bigip_control::transport::https::Options {
+        verify_tls: connection.verify_tls,
+        timeout: Some(connection.timeout),
+        ..Default::default()
+    };
+    let https = bigip_control::transport::https::Https::new(&authority, &options)
+        .map_err(|error| Failure::invalid(error.to_string()))?;
+    let credentials = Credentials::Basic {
+        user: connection.username.clone(),
+        password: connection.password.clone(),
+    };
+    Ok(bigip_driver_rest::Session::new(https, credentials))
+}
+
+/// A driver of the caller, shared by the legacy appliance and the REST codec.
+struct Exchange<T>(Arc<T>);
+
+impl<T> Clone for Exchange<T> {
+    fn clone(&self) -> Self {
+        Self(Arc::clone(&self.0))
+    }
+}
+
+impl<T: Transport> Transport for Exchange<T> {
+    fn send(
+        &self,
+        request: bigip_control::http::Request<Vec<u8>>,
+    ) -> Result<bigip_control::http::Response<Vec<u8>>, bigip_control::transport::Error> {
+        self.0.send(request)
+    }
+
+    fn protects_secrets(&self) -> bool {
+        self.0.protects_secrets()
+    }
+
+    fn send_read_only_post(
+        &self,
+        request: bigip_control::api::ReadOnlyPost,
+    ) -> Result<bigip_control::http::Response<Vec<u8>>, bigip_control::transport::Error> {
+        self.0.send_read_only_post(request)
+    }
+
+    fn refresh_rejected_token(&self) -> Result<bool, bigip_control::transport::Error> {
+        self.0.refresh_rejected_token()
+    }
+
+    fn page_path(&self, link: &str) -> Result<String, bigip_control::transport::Error> {
+        self.0.page_path(link)
+    }
+}
+
+impl<T: Transport + Send + Sync> HttpExchange for Exchange<T> {
+    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let failed = |error: &dyn std::fmt::Display| {
+            Problem::new(Class::Invalid, "bigip.transport.request", error.to_string())
+                .delivered(Delivery::NotSent)
+        };
+        let mut builder = bigip_control::http::Request::builder()
+            .method(request.method.as_str())
+            .uri(&request.path);
+        for (name, value) in &request.headers {
+            builder = builder.header(name, value);
+        }
+        let sent = builder.body(request.body.clone()).map_err(|e| failed(&e))?;
+        let reply = self.0.send(sent).map_err(|error| {
+            let delivery = match error.delivery() {
+                bigip_control::observe::Delivery::NotSent => Delivery::NotSent,
+                bigip_control::observe::Delivery::MaybeDelivered => Delivery::MaybeDelivered,
+                bigip_control::observe::Delivery::Answered => Delivery::Answered,
+            };
+            Problem::new(
+                Class::Unavailable,
+                "bigip.transport.failed",
+                error.to_string(),
+            )
+            .delivered(delivery)
+        })?;
+        let headers = reply
+            .headers()
+            .iter()
+            .filter_map(|(name, value)| Some((name.to_string(), value.to_str().ok()?.to_owned())))
+            .collect();
+        Ok(HttpReply {
+            status: reply.status().as_u16(),
+            headers,
+            body: reply.into_body(),
+        })
+    }
+
+    fn protects_secrets(&self) -> bool {
+        self.0.protects_secrets()
     }
 }
 

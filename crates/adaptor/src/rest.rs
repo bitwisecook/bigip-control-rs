@@ -235,6 +235,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             source: "rest".into(),
             complete: true,
             supplied: true,
+            reach: crate::Reach::Kinds,
         };
         for key in &plan.names {
             match self.driver.get(

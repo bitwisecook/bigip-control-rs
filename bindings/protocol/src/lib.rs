@@ -170,6 +170,20 @@ impl Failure {
     }
 }
 
+impl From<bigip_control::Problem> for Failure {
+    fn from(problem: bigip_control::Problem) -> Self {
+        use bigip_control::Class as Kind;
+        let code = match problem.class {
+            Kind::Invalid => Code::InvalidRequest,
+            Kind::Denied => Code::Denied,
+            Kind::Unauthenticated => Code::Unauthenticated,
+            Kind::Internal => Code::InternalError,
+            _ => Code::DriverError,
+        };
+        Self::new(code, format!("{}: {}", problem.code, problem.message))
+    }
+}
+
 impl From<serde_json::Error> for Failure {
     fn from(error: serde_json::Error) -> Self {
         Self::invalid(error.to_string())
@@ -265,6 +279,22 @@ pub fn invoke_value_over(
     transport: impl Transport + Send + Sync + 'static,
 ) -> Result<Value, Failure> {
     source::invoke(operation, input, source::Caller(transport))
+}
+
+/// Loads a read into a view over a transport of the caller, through the REST
+/// codec of the adaptor.
+///
+/// # Errors
+/// Returns a failure if the read is not valid, the driver fails, or the device
+/// changes its identity during the read.
+#[cfg(not(target_family = "wasm"))]
+pub fn view_over(
+    transport: impl Transport + Send + Sync + 'static,
+    authority: &str,
+    read: &bigip_control::Read,
+) -> Result<bigip_control::View, Failure> {
+    use adaptor::source::Source as _;
+    source::Caller(transport).load(authority, read)
 }
 
 /// Runs one operation in this process, without the JSON envelope.

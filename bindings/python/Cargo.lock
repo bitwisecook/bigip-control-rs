@@ -240,6 +240,7 @@ dependencies = [
  "bigip-adaptor",
  "bigip-call",
  "bigip-device",
+ "bigip-driver-rest",
  "bigip-execution",
  "bigip-journal",
  "bigip-model",
@@ -262,7 +263,10 @@ name = "bigip-control-protocol"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bigip-adaptor",
  "bigip-control",
+ "bigip-driver-rest",
+ "bigip-transport",
  "serde",
  "serde_json",
  "thiserror",
@@ -321,6 +325,7 @@ dependencies = [
 name = "bigip-driver-rest"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-call",
  "bigip-transport",
  "serde_json",

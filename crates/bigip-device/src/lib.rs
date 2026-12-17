@@ -16,7 +16,6 @@ pub mod archive;
 pub mod backup;
 pub mod declared;
 #[cfg(not(target_family = "wasm"))]
-pub mod load;
 pub mod managed;
 #[cfg(not(target_family = "wasm"))]
 pub mod objects;

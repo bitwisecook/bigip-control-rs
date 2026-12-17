@@ -17,7 +17,10 @@ ssh = ["bigip-control/ssh"]
 
 [dependencies]
 base64.workspace = true
+bigip-adaptor.workspace = true
 bigip-control.workspace = true
+bigip-driver-rest.workspace = true
+bigip-transport.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
