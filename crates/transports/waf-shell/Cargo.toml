@@ -1,0 +1,22 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-transport-waf-shell"
+publish.workspace = true
+description = "Requests of the WAF service through any device shell"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+base64.workspace = true
+bigip-call.workspace = true
+bigip-transport.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

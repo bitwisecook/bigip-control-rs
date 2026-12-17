@@ -1,0 +1,25 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-transport-ssh"
+publish.workspace = true
+description = "SSH exec, the tmsh login shell and SFTP for one device"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-call.workspace = true
+bigip-transport.workspace = true
+russh = "0.66.1"
+russh-sftp = "4"
+serde.workspace = true
+thiserror.workspace = true
+tokio = { version = "1", features = ["rt", "net", "io-util", "time"] }
+
+[lints]
+workspace = true

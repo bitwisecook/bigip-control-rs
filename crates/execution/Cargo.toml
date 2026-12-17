@@ -26,5 +26,6 @@ hex.workspace = true
 workspace = true
 
 [dev-dependencies]
+bigip-transport-file.workspace = true
 bigip-transport.workspace = true
 bigip-transport-fixture.workspace = true

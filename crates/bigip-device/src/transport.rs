@@ -12,11 +12,9 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use base64::Engine as _;
-use ureq::http::header::{AUTHORIZATION, HOST, HeaderName, HeaderValue};
-use ureq::http::uri::Authority;
-use ureq::http::{Method, Request, Response, Uri};
-use ureq::unversioned::resolver::DefaultResolver;
-use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector};
+use bigip_transport_https::Https;
+use ureq::http::header::{AUTHORIZATION, HeaderName, HeaderValue};
+use ureq::http::{Method, Request, Response};
 
 use crate::{api::ReadOnlyPost, response::ApplianceError};
 
@@ -66,7 +64,7 @@ pub trait Transport {
     /// # Errors
     /// Returns an error if the link names a different origin.
     fn page_path(&self, link: &str) -> Result<String, Error> {
-        page_path(link, None)
+        Ok(bigip_transport_https::page_path(link, None)?)
     }
 }
 
@@ -90,6 +88,19 @@ pub enum Error {
     /// error, because it can have a secret.
     #[error("REST transport failed")]
     Other(#[source] Box<dyn std::error::Error + Send + Sync>),
+}
+
+impl From<bigip_transport_https::Error> for Error {
+    fn from(error: bigip_transport_https::Error) -> Self {
+        use bigip_transport_https::Error as Https;
+        match error {
+            Https::Request(reason) => Self::Request(reason),
+            Https::Connect(error) => Self::Connect(error),
+            Https::Exchange(error) => Self::Exchange(error),
+            Https::Body(error) => Self::Body(error),
+            error => Self::Other(Box::new(error)),
+        }
+    }
 }
 
 impl Error {
@@ -173,18 +184,15 @@ impl Default for Options {
 /// [`Access::ReadWrite`].
 pub struct Client {
     access: Access,
-    authority: Authority,
-    agent: ureq::Agent,
+    https: Https,
     session: Mutex<Session>,
-    response_limit: u64,
-    protects_secrets: bool,
 }
 
 impl fmt::Debug for Client {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
             .debug_struct("Client")
-            .field("authority", &self.authority)
+            .field("authority", self.https.authority())
             .field("access", &self.access)
             .finish_non_exhaustive()
     }
@@ -202,12 +210,6 @@ impl Client {
         authentication: Authentication<'_>,
         options: &Options,
     ) -> Result<Self, Error> {
-        if authority.contains('@') {
-            return Err(Error::request("credentials are not part of the authority"));
-        }
-        let authority: Authority = authority
-            .parse()
-            .map_err(|_| Error::request(format!("invalid management authority {authority:?}")))?;
         let authentication = match authentication {
             Authentication::Anonymous => Session::Fixed(None),
             Authentication::Basic { user, password } => {
@@ -228,48 +230,20 @@ impl Client {
                 token: None,
             }),
         };
-        let tls = ureq::tls::TlsConfig::builder()
-            .disable_verification(!options.verify_tls)
-            .build();
-        let config = ureq::config::Config::builder()
-            .tls_config(tls)
-            .http_status_as_error(false)
-            .max_redirects(0)
-            .max_redirects_will_error(false)
-            .timeout_global(options.timeout)
-            .timeout_connect(Some(options.connect_timeout))
-            .timeout_resolve(Some(options.connect_timeout))
-            .build();
-        // A test fixture on this host has a certificate that nobody signed. Its
-        // test says so with the variable that also turns verification off.
-        let protects_secrets = options.verify_tls
-            || (is_loopback(authority.host()) && std::env::var(TEST_FIXTURE).as_deref() == Ok("1"));
+        let https = Https::new(
+            authority,
+            &bigip_transport_https::Options {
+                verify_tls: options.verify_tls,
+                timeout: options.timeout,
+                connect_timeout: options.connect_timeout,
+                response_limit: options.response_limit,
+            },
+        )?;
         Ok(Self {
             access: options.access,
-            authority,
-            agent: ureq::Agent::with_parts(
-                config,
-                ConnectionSetup::default(),
-                DefaultResolver::default(),
-            ),
+            https,
             session: Mutex::new(authentication),
-            response_limit: options.response_limit,
-            protects_secrets,
         })
-    }
-
-    fn origin_uri(&self, relative: &Uri) -> Result<Uri, Error> {
-        let target = relative
-            .path_and_query()
-            .filter(|target| target.as_str().starts_with('/') && !target.as_str().starts_with("//"))
-            .filter(|_| relative.authority().is_none() && relative.scheme().is_none())
-            .ok_or_else(|| Error::request("an origin-relative request path is required"))?;
-        Uri::builder()
-            .scheme("https")
-            .authority(self.authority.clone())
-            .path_and_query(target.clone())
-            .build()
-            .map_err(Error::request)
     }
 
     /// Revokes the managed token. Call this before you drop the client, because
@@ -364,26 +338,12 @@ impl Client {
         mut request: Request<Vec<u8>>,
         authentication: Option<(&HeaderName, &HeaderValue)>,
     ) -> Result<Response<Vec<u8>>, Error> {
-        *request.uri_mut() = self.origin_uri(request.uri())?;
-        request.headers_mut().remove(HOST);
         request.headers_mut().remove(AUTHORIZATION);
         request.headers_mut().remove(TOKEN_HEADER);
         if let Some((name, value)) = authentication {
             request.headers_mut().insert(name.clone(), value.clone());
         }
-        let limit = if request.headers().contains_key("content-range") {
-            self.response_limit.min(1024 * 1024)
-        } else {
-            self.response_limit
-        };
-        let response = self.agent.run(request).map_err(exchange_error)?;
-        let (parts, mut body) = response.into_parts();
-        let bytes = body
-            .with_config()
-            .limit(limit)
-            .read_to_vec()
-            .map_err(Error::Body)?;
-        Ok(Response::from_parts(parts, bytes))
+        Ok(self.https.send(request)?)
     }
 
     fn send_authenticated(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
@@ -441,26 +401,15 @@ fn poisoned_session() -> Error {
     Error::request("REST authentication state is unavailable")
 }
 
-/// The variable that a test sets to use a fixture on this host without a
-/// verified certificate.
-pub const TEST_FIXTURE: &str = "BIGIP_REST_TEST_INSECURE";
-
-/// Returns true for a name or address of this host.
-fn is_loopback(host: &str) -> bool {
-    let address = host.trim_start_matches('[').trim_end_matches(']');
-    address.eq_ignore_ascii_case("localhost")
-        || address
-            .parse::<std::net::IpAddr>()
-            .is_ok_and(|address| address.is_loopback())
-}
+pub use bigip_transport_https::TEST_FIXTURE;
 
 impl Transport for Client {
     fn protects_secrets(&self) -> bool {
-        self.protects_secrets
+        self.https.protects_secrets()
     }
 
     fn page_path(&self, link: &str) -> Result<String, Error> {
-        page_path(link, Some(&self.authority))
+        Ok(self.https.page_path(link)?)
     }
 
     fn refresh_rejected_token(&self) -> Result<bool, Error> {
@@ -474,7 +423,7 @@ impl Transport for Client {
     }
 
     fn send(&self, request: Request<Vec<u8>>) -> Result<Response<Vec<u8>>, Error> {
-        self.origin_uri(request.uri())?;
+        self.https.origin_uri(request.uri())?;
         let reads = matches!(
             *request.method(),
             Method::GET | Method::HEAD | Method::OPTIONS
@@ -487,60 +436,5 @@ impl Transport for Client {
 
     fn send_read_only_post(&self, request: ReadOnlyPost) -> Result<Response<Vec<u8>>, Error> {
         self.send_authenticated(request.into_request())
-    }
-}
-
-fn page_path(link: &str, management: Option<&Authority>) -> Result<String, Error> {
-    let bad_link = || Error::request("paging link did not name the management origin");
-    let uri: Uri = link.parse().map_err(|_| bad_link())?;
-    if let Some(authority) = uri.authority() {
-        let local = authority.as_str() == "localhost";
-        if uri.scheme_str() != Some("https") || !(local || management == Some(authority)) {
-            return Err(bad_link());
-        }
-    } else if uri.scheme().is_some() {
-        return Err(bad_link());
-    }
-    uri.path_and_query()
-        .map(ureq::http::uri::PathAndQuery::as_str)
-        .filter(|path| path.starts_with('/') && !path.starts_with("//"))
-        .map(str::to_owned)
-        .ok_or_else(bad_link)
-}
-
-#[derive(Debug, Default)]
-struct ConnectionSetup(DefaultConnector);
-
-impl Connector for ConnectionSetup {
-    type Out = <DefaultConnector as Connector>::Out;
-
-    fn connect(
-        &self,
-        details: &ConnectionDetails,
-        chained: Option<()>,
-    ) -> Result<Option<Self::Out>, ureq::Error> {
-        self.0
-            .connect(details, chained)
-            .map_err(|error| ureq::Error::Io(std::io::Error::other(BeforeSend(error))))
-    }
-}
-
-#[derive(Debug, thiserror::Error)]
-#[error(transparent)]
-struct BeforeSend(ureq::Error);
-
-fn exchange_error(error: ureq::Error) -> Error {
-    let before_send = match &error {
-        ureq::Error::HostNotFound
-        | ureq::Error::Timeout(ureq::Timeout::Connect | ureq::Timeout::Resolve) => true,
-        ureq::Error::Io(io) => io
-            .get_ref()
-            .is_some_and(<dyn std::error::Error + Send + Sync>::is::<BeforeSend>),
-        _ => false,
-    };
-    if before_send {
-        Error::Connect(error)
-    } else {
-        Error::Exchange(error)
     }
 }

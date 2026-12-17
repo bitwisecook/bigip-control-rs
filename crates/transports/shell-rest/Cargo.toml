@@ -1,0 +1,25 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-transport-shell-rest"
+publish.workspace = true
+description = "The device shell, and tmsh in it, through the iControl REST driver"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+base64.workspace = true
+bigip-call.workspace = true
+bigip-driver-rest.workspace = true
+bigip-transport.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

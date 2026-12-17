@@ -19,5 +19,8 @@ bigip-transport.workspace = true
 sha2.workspace = true
 hex.workspace = true
 
+[dev-dependencies]
+bigip-transport-file.workspace = true
+
 [lints]
 workspace = true

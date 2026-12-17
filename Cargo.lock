@@ -237,7 +237,12 @@ dependencies = [
  "bigip-profiler",
  "bigip-secrets",
  "bigip-transport",
+ "bigip-transport-file",
  "bigip-transport-fixture",
+ "bigip-transport-https",
+ "bigip-transport-shell-rest",
+ "bigip-transport-ssh",
+ "bigip-transport-waf-shell",
  "serde",
  "serde_json",
 ]
@@ -286,10 +291,14 @@ dependencies = [
  "base64",
  "bigip-archive",
  "bigip-archive-input",
+ "bigip-call",
  "bigip-conf-tree",
  "bigip-model",
  "bigip-profiler",
  "bigip-secrets",
+ "bigip-transport",
+ "bigip-transport-https",
+ "bigip-transport-ssh",
  "flate2",
  "hex",
  "httpdate",
@@ -312,6 +321,7 @@ dependencies = [
  "bigip-archive",
  "bigip-call",
  "bigip-transport",
+ "bigip-transport-file",
  "hex",
  "sha2",
 ]
@@ -353,6 +363,7 @@ dependencies = [
  "bigip-object",
  "bigip-planner",
  "bigip-transport",
+ "bigip-transport-file",
  "bigip-transport-fixture",
  "hex",
  "serde",
@@ -443,9 +454,61 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-transport-file"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+]
+
+[[package]]
 name = "bigip-transport-fixture"
 version = "0.1.0"
 dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
+]
+
+[[package]]
+name = "bigip-transport-https"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "thiserror",
+ "ureq",
+]
+
+[[package]]
+name = "bigip-transport-shell-rest"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "bigip-call",
+ "bigip-driver-rest",
+ "bigip-transport",
+ "serde_json",
+]
+
+[[package]]
+name = "bigip-transport-ssh"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "russh",
+ "russh-sftp",
+ "serde",
+ "thiserror",
+ "tokio",
+]
+
+[[package]]
+name = "bigip-transport-waf-shell"
+version = "0.1.0"
+dependencies = [
+ "base64",
  "bigip-call",
  "bigip-transport",
  "serde_json",

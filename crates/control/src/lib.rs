@@ -44,14 +44,49 @@ pub fn pool(path: &str) -> ObjectRef {
     bigip_adaptor::rest::pool(path)
 }
 
-/// The transports: the interfaces of the new layer, and the HTTPS client that
-/// moves to its own package in the layout step.
+/// The transports: the interface of each one, and a module for each
+/// implementation. The HTTPS client of the older REST layer is here until that
+/// layer moves to the REST driver.
 pub mod transport {
     #[cfg(not(target_family = "wasm"))]
     #[doc(inline)]
     pub use bigip_device::transport::*;
     #[doc(inline)]
     pub use bigip_transport::*;
+
+    /// A local file, or bytes in memory.
+    pub mod file {
+        #[doc(inline)]
+        pub use bigip_transport_file::*;
+    }
+
+    /// The HTTPS exchange to one management origin.
+    #[cfg(not(target_family = "wasm"))]
+    pub mod https {
+        #[doc(inline)]
+        pub use bigip_transport_https::*;
+    }
+
+    /// SSH exec, the tmsh login shell and SFTP.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    pub mod ssh {
+        #[doc(inline)]
+        pub use bigip_transport_ssh::*;
+    }
+
+    /// The device shell through the iControl REST driver.
+    #[cfg(not(target_family = "wasm"))]
+    pub mod shell_rest {
+        #[doc(inline)]
+        pub use bigip_transport_shell_rest::*;
+    }
+
+    /// WAF requests through any device shell.
+    #[cfg(not(target_family = "wasm"))]
+    pub mod waf_shell {
+        #[doc(inline)]
+        pub use bigip_transport_waf_shell::*;
+    }
 }
 
 #[cfg(not(target_family = "wasm"))]

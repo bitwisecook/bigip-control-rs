@@ -51,6 +51,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
             &TmshRequest {
                 command: Some(command),
                 input: None,
+                secret: false,
             },
             RetryClass::Read,
         )
@@ -76,6 +77,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
             &TmshRequest {
                 command: None,
                 input: Some(input),
+                secret: false,
             },
             RetryClass::Once,
         )

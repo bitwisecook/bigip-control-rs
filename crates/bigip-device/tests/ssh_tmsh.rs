@@ -240,7 +240,7 @@ impl server::Handler for Connection {
         let command = std::str::from_utf8(command).unwrap();
         session.channel_success(channel)?;
         // These commands of the library read their input.
-        if self.device.login == Login::Shell && command.starts_with('(') {
+        if self.device.login == Login::Shell && (command.starts_with('(') || command == "tmsh -q") {
             self.waiting
                 .insert(channel, (Some(command.into()), Vec::new()));
             return Ok(());
@@ -475,4 +475,81 @@ fn a_tmsh_login_shell_runs_a_folder_pattern_as_tmsh() {
     Writer::new(connection).run(&reset).unwrap();
     let command = r#"cd /Tenant; reset-stats ltm pool "web*""#;
     assert_eq!(device.received(), [(Some(command.into()), String::new())]);
+}
+
+/// The carriers of the transport layer send each request in the form of the
+/// login shell, and give the output and the exit status as they are.
+#[test]
+fn the_carriers_use_the_form_of_each_login_shell() {
+    use bigip_call::Call;
+    use bigip_transport::{ShellCarrier, ShellRequest, TmshCarrier, TmshRequest};
+
+    let call = Call::within(Duration::from_secs(10));
+    let list = TmshRequest {
+        command: Some("list ltm pool".into()),
+        input: None,
+        secret: false,
+    };
+    let lines = TmshRequest {
+        command: None,
+        input: Some("create cli transaction\nsubmit cli transaction\n".into()),
+        secret: false,
+    };
+
+    let shell = Device::new(Login::Shell, Answer(Some(0), "ltm pool p { }\n", WARNING));
+    let (connection, _hosts) = shell.serve();
+    let reply = TmshCarrier::run(&connection, &call, &list).unwrap();
+    assert_eq!(
+        (reply.stdout.as_str(), reply.exit),
+        ("ltm pool p { }\n", Some(0))
+    );
+    assert_eq!(reply.stderr, WARNING);
+    TmshCarrier::run(&connection, &call, &lines).unwrap();
+    let reply = ShellCarrier::run(&connection, &call, &ShellRequest::new("tmctl -a")).unwrap();
+    assert_eq!(reply.exit, Some(0));
+    assert_eq!(
+        shell.received(),
+        [
+            (Some("tmsh -q -c 'list ltm pool'".into()), String::new()),
+            (
+                Some("tmsh -q".into()),
+                "create cli transaction\nsubmit cli transaction\n".into()
+            ),
+            (Some("tmctl -a".into()), String::new()),
+        ]
+    );
+
+    let tmsh = Device::new(Login::Tmsh, Answer(Some(0), "ltm pool p { }\n", ""));
+    let (connection, _hosts) = tmsh.serve();
+    TmshCarrier::run(&connection, &call, &list).unwrap();
+    TmshCarrier::run(&connection, &call, &lines).unwrap();
+    assert_eq!(
+        tmsh.received(),
+        [
+            (Some("list ltm pool".into()), String::new()),
+            (
+                None,
+                "create cli transaction\nsubmit cli transaction\n".into()
+            ),
+        ]
+    );
+
+    // `run util bash` gives status 0, so the status is the last line.
+    let wrapped = Device::new(
+        Login::Tmsh,
+        Answer(Some(0), "rows\n\n__bigip_shell_status=3\n", ""),
+    );
+    let (connection, _hosts) = wrapped.serve();
+    let reply = ShellCarrier::run(&connection, &call, &ShellRequest::new("tmctl -a")).unwrap();
+    assert_eq!(
+        (reply.stdout.as_slice(), reply.exit),
+        (&b"rows\n"[..], Some(3))
+    );
+    let [(Some(command), _)] = &wrapped.received()[..] else {
+        panic!("one command");
+    };
+    assert!(
+        command.starts_with("run util bash -c 'tmctl -a; printf"),
+        "{command}"
+    );
 }

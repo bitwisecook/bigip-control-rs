@@ -56,7 +56,7 @@ pub fn open(call: &Call, source: &dyn ByteSource) -> Result<Opened, Problem> {
 
 #[cfg(test)]
 mod tests {
-    use bigip_transport::Bytes;
+    use bigip_transport_file::Bytes;
 
     use super::*;
 

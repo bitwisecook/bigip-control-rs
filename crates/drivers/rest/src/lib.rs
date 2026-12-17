@@ -180,6 +180,30 @@ impl<E: HttpExchange> RestDriver<E> {
         Ok(transaction_of(transaction, &reply))
     }
 
+    /// Runs `bash` through the utility endpoint, with the arguments as the
+    /// device takes them, such as `-c "date"`, and gives the command result.
+    /// The device gives no exit status, and omits an empty result.
+    ///
+    /// # Errors
+    /// As [`Self::send`], with the retry class of the command.
+    pub fn bash(&self, call: &Call, arguments: &str, class: RetryClass) -> Result<String, Problem> {
+        let request = HttpRequest::new("POST", "/mgmt/tm/util/bash")
+            .json(&json!({"command": "run", "utilCmdArgs": arguments}).to_string());
+        let reply = self.send(call, &request, class)?;
+        if reply["kind"] != "tm:util:bash:runstate" {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                "the reply is not the state of a bash run",
+            )
+            .delivered(Delivery::Answered));
+        }
+        Ok(reply["commandResult"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned())
+    }
+
     /// Deletes a transaction that was not committed.
     ///
     /// # Errors

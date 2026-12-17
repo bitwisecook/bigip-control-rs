@@ -1,0 +1,22 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-transport-https"
+publish.workspace = true
+description = "The HTTPS exchange to one management origin"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-call.workspace = true
+bigip-transport.workspace = true
+thiserror.workspace = true
+ureq = "3"
+
+[lints]
+workspace = true

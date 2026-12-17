@@ -10,18 +10,13 @@
 //! [`fetch`] is synchronous. It uses a private Tokio runtime with one thread.
 
 use std::cell::Cell;
-use std::fmt;
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use russh::client::{self, AuthResult, KeyboardInteractiveAuthResponse};
-use russh::keys::{PublicKeyOrCertificate, known_hosts, ssh_key};
-use russh::{ChannelMsg, Disconnect, MethodKind, Preferred, kex};
-use russh_sftp::client::SftpSession;
-use russh_sftp::protocol::{OpenFlags, StatusCode};
-use serde::Deserialize;
-use tokio::io::AsyncReadExt as _;
+use bigip_transport_ssh::{
+    Deadline, Disconnect, Session, connect, delete_files, exchange, has_tmsh_login, run,
+    run_command, sftp_download,
+};
+pub use bigip_transport_ssh::{SshConnection, SshError};
 
 use crate::appliance::UcsName;
 use crate::managed::tmsh::{Change, ChangeError, ChangeTransport, has_only_warnings};
@@ -32,88 +27,6 @@ const TMSH_TIMEOUT: Duration = Duration::from_secs(30);
 /// The limit to delete files. It is separate from the limit of the caller,
 /// because a slow copy must not leave private keys on the appliance.
 const DELETE_TIMEOUT: Duration = Duration::from_secs(30);
-
-/// Settings for password authentication to one appliance.
-///
-/// If the host is not in `known_hosts`, the first connection records its key.
-/// If the key of a known host changes, the connection fails.
-#[derive(Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SshConnection {
-    pub host: String,
-    pub username: String,
-    pub password: String,
-    pub known_hosts: PathBuf,
-    #[serde(default = "default_port")]
-    pub port: u16,
-}
-
-impl fmt::Debug for SshConnection {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter
-            .debug_struct("SshConnection")
-            .field("host", &self.host)
-            .field("port", &self.port)
-            .field("username", &self.username)
-            .field("known_hosts", &self.known_hosts)
-            .finish_non_exhaustive()
-    }
-}
-
-const fn default_port() -> u16 {
-    22
-}
-
-#[derive(Debug, thiserror::Error)]
-#[non_exhaustive]
-pub enum SshError {
-    /// An attack is possible, or the device has a new image or a new key. If the
-    /// new key is correct, remove the old line from the file.
-    #[error("the key of host {host} is different from {}:{line}", path.display())]
-    HostKeyChanged {
-        host: String,
-        path: PathBuf,
-        line: usize,
-    },
-    /// The file has an unreadable line, or it cannot record the key of a new
-    /// host.
-    #[error("cannot check or record the key of host {host} in {}", path.display())]
-    KnownHosts {
-        host: String,
-        path: PathBuf,
-        source: Box<russh::keys::Error>,
-    },
-    #[error("host {0} sent a certificate, which is not supported")]
-    HostCertificate(String),
-    #[error("host {host} refused the password of user {username}")]
-    Password { host: String, username: String },
-    #[error("SSH failed")]
-    Protocol(#[from] russh::Error),
-    #[error("the file transfer failed")]
-    Transfer(#[from] russh_sftp::client::error::Error),
-    #[error("cannot start SSH or read a file")]
-    Io(#[from] std::io::Error),
-    #[error("{command}: exit status {status}: {output}")]
-    Command {
-        command: String,
-        status: u32,
-        output: String,
-    },
-    /// An incomplete output can look like a configuration without an object.
-    #[error("{command}: {fault}")]
-    Output {
-        command: String,
-        fault: &'static str,
-    },
-    #[error("cannot read the configuration in the archive")]
-    Archive(#[from] bigip_archive::UcsError),
-    #[error("the SSH exchange did not finish in {0:?}")]
-    Timeout(Duration),
-    /// The library could not delete a file that it saved. If the save did not
-    /// finish, the file is possibly not there.
-    #[error("{path} can still be on the appliance, and it can contain private keys. Delete it")]
-    Kept { path: String, source: Box<SshError> },
-}
 
 struct Save {
     command: String,
@@ -139,259 +52,6 @@ fn ucs_save(name: &UcsName) -> Save {
         command: format!("tmsh save sys ucs {name}"),
         written_to: format!("/var/local/ucs/{name}.ucs"),
         also_written: Vec::new(),
-    }
-}
-
-/// Accepts the key of a known host, and records the key of a new host, as
-/// `StrictHostKeyChecking=accept-new` does.
-///
-/// If the file cannot record a new key, this refuses the connection. Otherwise
-/// the host looks new each time, and a changed key is never found.
-fn check_host_key(
-    host: &str,
-    port: u16,
-    key: &ssh_key::PublicKey,
-    path: &Path,
-) -> Result<(), SshError> {
-    let recorded = match known_hosts::check_known_hosts_path(host, port, key, path) {
-        Ok(false) => known_hosts::learn_known_hosts_path(host, port, key, path),
-        result => result.map(|_| ()),
-    };
-    recorded.map_err(|source| match source {
-        russh::keys::Error::KeyChanged { line } => SshError::HostKeyChanged {
-            host: host.into(),
-            path: path.into(),
-            line,
-        },
-        source => SshError::KnownHosts {
-            host: host.into(),
-            path: path.into(),
-            source: Box::new(source),
-        },
-    })
-}
-
-struct HostKeyPolicy {
-    host: String,
-    port: u16,
-    known_hosts: PathBuf,
-}
-
-impl client::Handler for HostKeyPolicy {
-    type Error = SshError;
-
-    fn check_server_key(
-        &mut self,
-        presented: &PublicKeyOrCertificate,
-    ) -> impl Future<Output = Result<bool, Self::Error>> {
-        std::future::ready(match presented {
-            PublicKeyOrCertificate::PublicKey { key, .. } => {
-                check_host_key(&self.host, self.port, key, &self.known_hosts).map(|()| true)
-            }
-            PublicKeyOrCertificate::Certificate(_) => {
-                Err(SshError::HostCertificate(self.host.clone()))
-            }
-        })
-    }
-}
-
-type Session = client::Handle<HostKeyPolicy>;
-
-/// Adds the key exchanges with a NIST curve at the end of the list. Some BIG-IP
-/// systems accept no other, and `russh` does not offer them by default.
-fn config() -> client::Config {
-    let mut preferred = Preferred::DEFAULT;
-    preferred
-        .kex
-        .to_mut()
-        .extend([kex::ECDH_SHA2_NISTP256, kex::ECDH_SHA2_NISTP384]);
-    client::Config {
-        preferred,
-        ..client::Config::default()
-    }
-}
-
-async fn connect(to: &SshConnection) -> Result<Session, SshError> {
-    let policy = HostKeyPolicy {
-        host: to.host.clone(),
-        port: to.port,
-        known_hosts: to.known_hosts.clone(),
-    };
-    let address = (to.host.as_str(), to.port);
-    let mut session = client::connect(Arc::new(config()), address, policy).await?;
-    if log_in(&mut session, to).await? {
-        Ok(session)
-    } else {
-        Err(SshError::Password {
-            host: to.host.clone(),
-            username: to.username.clone(),
-        })
-    }
-}
-
-/// Sends the password with the method that the appliance accepts. Some BIG-IP
-/// systems accept it only as the answer to a question.
-async fn log_in(session: &mut Session, to: &SshConnection) -> Result<bool, SshError> {
-    let remaining = match session
-        .authenticate_password(&to.username, &to.password)
-        .await?
-    {
-        AuthResult::Success => return Ok(true),
-        AuthResult::Failure {
-            remaining_methods, ..
-        } => remaining_methods,
-    };
-    if !remaining.contains(&MethodKind::KeyboardInteractive) {
-        return Ok(false);
-    }
-    let mut reply = session
-        .authenticate_keyboard_interactive_start(&to.username, None)
-        .await?;
-    let mut sent = false;
-    loop {
-        let answers = match reply {
-            KeyboardInteractiveAuthResponse::Success => return Ok(true),
-            KeyboardInteractiveAuthResponse::Failure { .. } => return Ok(false),
-            KeyboardInteractiveAuthResponse::InfoRequest { prompts, .. } => match &prompts[..] {
-                [] => Vec::new(),
-                // A second question, for example for a new password, has no answer.
-                [prompt] if !prompt.echo && !sent => {
-                    sent = true;
-                    vec![to.password.clone()]
-                }
-                _ => return Ok(false),
-            },
-        };
-        reply = session
-            .authenticate_keyboard_interactive_respond(answers)
-            .await?;
-    }
-}
-
-struct Finished {
-    stdout: Vec<u8>,
-    stderr: Vec<u8>,
-    status: Option<u32>,
-}
-
-impl Finished {
-    /// Returns the text that explains a failure.
-    fn message(&self) -> String {
-        [&self.stderr, &self.stdout]
-            .map(|output| String::from_utf8_lossy(output).trim().to_owned())
-            .into_iter()
-            .find(|output| !output.is_empty())
-            .unwrap_or_default()
-    }
-}
-
-/// Starts a command, or the login shell if there is none, and waits for its
-/// end. `name` identifies it in an error.
-async fn exchange(
-    session: &Session,
-    name: &str,
-    command: Option<&str>,
-    input: Option<&str>,
-) -> Result<Finished, SshError> {
-    const LIMIT: usize = 8 * 1024 * 1024;
-    let mut channel = session.channel_open_session().await?;
-    match command {
-        Some(command) => channel.exec(true, command).await?,
-        None => channel.request_shell(true).await?,
-    }
-    if let Some(input) = input {
-        channel.data(input.as_bytes()).await?;
-        channel.eof().await?;
-    }
-
-    let mut finished = Finished {
-        stdout: Vec::new(),
-        stderr: Vec::new(),
-        status: None,
-    };
-    while let Some(message) = channel.wait().await {
-        match message {
-            ChannelMsg::Data { data } => finished.stdout.extend_from_slice(&data),
-            ChannelMsg::ExtendedData { data, .. } => finished.stderr.extend_from_slice(&data),
-            ChannelMsg::ExitStatus { exit_status } => finished.status = Some(exit_status),
-            _ => {}
-        }
-        if finished.stdout.len() + finished.stderr.len() > LIMIT {
-            return Err(SshError::Output {
-                command: name.into(),
-                fault: "the output is larger than 8 MiB",
-            });
-        }
-    }
-    Ok(finished)
-}
-
-async fn run_command(session: &Session, command: &str) -> Result<(), SshError> {
-    let finished = exchange(session, command, Some(command), None).await?;
-    match finished.status {
-        Some(status) if status != 0 => Err(SshError::Command {
-            command: command.into(),
-            status,
-            output: finished.message(),
-        }),
-        _ => Ok(()),
-    }
-}
-
-/// Returns true if the login shell of the account is tmsh. Then the server
-/// gives each command to tmsh, which does not know the command `tmsh`.
-///
-/// The probe does nothing in a shell, and tmsh refuses it.
-async fn has_tmsh_login(session: &Session) -> Result<bool, SshError> {
-    const PROBE: &str = "true";
-    let finished = exchange(session, PROBE, Some(PROBE), None).await?;
-    if finished.status == Some(0) && finished.stderr.is_empty() {
-        return Ok(false);
-    }
-    let message = finished.message();
-    if message.contains("unexpected argument") && message.contains("\"true\"") {
-        return Ok(true);
-    }
-    Err(SshError::Output {
-        command: PROBE.into(),
-        fault: "the login shell is not a shell or tmsh",
-    })
-}
-
-/// Runs one exchange on a runtime of its own, because the callers are not
-/// asynchronous.
-fn run<T>(work: impl Future<Output = Result<T, SshError>>) -> Result<T, SshError> {
-    tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()?
-        .block_on(work)
-}
-
-/// One limit for all the parts of an exchange.
-#[derive(Clone, Copy)]
-struct Deadline {
-    start: Instant,
-    limit: Option<Duration>,
-}
-
-impl Deadline {
-    fn after(limit: impl Into<Option<Duration>>) -> Self {
-        Self {
-            start: Instant::now(),
-            limit: limit.into(),
-        }
-    }
-
-    async fn apply<T>(
-        self,
-        work: impl Future<Output = Result<T, SshError>>,
-    ) -> Result<T, SshError> {
-        let Some(limit) = self.limit else {
-            return work.await;
-        };
-        tokio::time::timeout(limit.saturating_sub(self.start.elapsed()), work)
-            .await
-            .map_err(|_| SshError::Timeout(limit))?
     }
 }
 
@@ -483,12 +143,6 @@ impl ChangeTransport for SshConnection {
     }
 }
 
-async fn sftp(session: &Session) -> Result<SftpSession, SshError> {
-    let channel = session.channel_open_session().await?;
-    channel.request_subsystem(true, "sftp").await?;
-    Ok(SftpSession::new(channel.into_stream()).await?)
-}
-
 /// Saves a file on the appliance, copies it, and deletes it from the appliance.
 async fn collect_file(
     session: &Session,
@@ -509,34 +163,17 @@ async fn collect_file(
     let copied = deadline
         .apply(sftp_download(session, &save.written_to))
         .await;
+    let paths: Vec<&str> = [save.written_to.as_str()]
+        .into_iter()
+        .chain(save.also_written.iter().map(String::as_str))
+        .collect();
     let deleted = Deadline::after(DELETE_TIMEOUT)
-        .apply(delete_files(session, save))
+        .apply(delete_files(session, &paths))
         .await;
     match (copied, deleted) {
         (copied, Ok(())) => copied,
         (Err(source), Err(_)) | (Ok(_), Err(source)) => Err(kept(source)),
     }
-}
-
-async fn delete_files(session: &Session, save: &Save) -> Result<(), SshError> {
-    use russh_sftp::client::error::Error::Status;
-
-    let sftp = sftp(session).await?;
-    for path in [&save.written_to].into_iter().chain(&save.also_written) {
-        match sftp.remove_file(path.as_str()).await {
-            Err(Status(status)) if status.status_code == StatusCode::NoSuchFile => {}
-            result => result?,
-        }
-    }
-    Ok(())
-}
-
-async fn sftp_download(session: &Session, remote_path: &str) -> Result<Vec<u8>, SshError> {
-    let sftp = sftp(session).await?;
-    let mut file = sftp.open_with_flags(remote_path, OpenFlags::READ).await?;
-    let mut bytes = Vec::new();
-    file.read_to_end(&mut bytes).await?;
-    Ok(bytes)
 }
 
 /// The files to save on the appliance and copy from it.
@@ -586,7 +223,8 @@ pub fn fetch(
             Collect::Scf => None,
         };
         let scf = match (scf, &ucs) {
-            (None, Some(archive)) => bigip_archive::ucs_to_scf(archive, false)?,
+            (None, Some(archive)) => bigip_archive::ucs_to_scf(archive, false)
+                .map_err(|error| SshError::Archive(Box::new(error)))?,
             (scf, _) => String::from_utf8_lossy(&scf.unwrap_or_default()).into_owned(),
         };
         // The files are here, so a failure to close the session has no effect.
@@ -612,8 +250,6 @@ pub(crate) fn fetch_ucs(from: &SshConnection, name: &UcsName) -> Result<Vec<u8>,
 
 #[cfg(test)]
 mod tests {
-    use std::sync::atomic::{AtomicUsize, Ordering};
-
     use super::*;
 
     #[test]
@@ -638,110 +274,5 @@ mod tests {
         let save = ucs_save(&"f5_fetch_1".parse().unwrap());
         assert_eq!(save.command, "tmsh save sys ucs f5_fetch_1");
         assert_eq!(save.written_to, "/var/local/ucs/f5_fetch_1.ucs");
-    }
-
-    // Public keys from the test data of `russh`. They are not secrets.
-    const KEY_A: &str = "AAAAC3NzaC1lZDI1NTE5AAAAIJdD7y3aLq454yWBdwLWbieU1ebz9/cu7/QEXn9OIeZJ";
-    const KEY_B: &str = "AAAAC3NzaC1lZDI1NTE5AAAAIA6rWI3G1sz07DnfFlrouTcysQlj2P+jpNSOEWD9OJ3X";
-
-    fn key(base64: &str) -> ssh_key::PublicKey {
-        russh::keys::parse_public_key_base64(base64).expect("parse test public key")
-    }
-
-    static COUNTER: AtomicUsize = AtomicUsize::new(0);
-
-    struct TempDir {
-        path: PathBuf,
-    }
-
-    impl TempDir {
-        fn new() -> Self {
-            let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let mut path = std::env::temp_dir();
-            path.push(format!("f5-cli-ssh-known-hosts-{}-{n}", std::process::id()));
-            std::fs::create_dir_all(&path).expect("create temp dir");
-            Self { path }
-        }
-
-        fn known_hosts(&self) -> PathBuf {
-            self.path.join("known_hosts")
-        }
-    }
-
-    impl Drop for TempDir {
-        fn drop(&mut self) {
-            let _ = std::fs::remove_dir_all(&self.path);
-        }
-    }
-
-    fn check(dir: &TempDir, host: &str, port: u16, base64: &str) -> Result<(), SshError> {
-        check_host_key(host, port, &key(base64), &dir.known_hosts())
-    }
-
-    #[test]
-    fn a_new_host_is_recorded_and_then_known() {
-        let dir = TempDir::new();
-        check(&dir, "bigip.example.com", 22, KEY_A).expect("a new host");
-        let recorded = std::fs::read(dir.known_hosts()).expect("read the file");
-        check(&dir, "bigip.example.com", 22, KEY_A).expect("a known host");
-        assert_eq!(std::fs::read(dir.known_hosts()).unwrap(), recorded);
-    }
-
-    #[test]
-    fn a_new_installation_has_no_directory_and_no_file() {
-        let dir = TempDir::new();
-        let path = dir.path.join("does-not-exist").join("known_hosts");
-        check_host_key("bigip.example.com", 22, &key(KEY_A), &path).expect("a new host");
-        assert!(path.is_file());
-    }
-
-    #[test]
-    fn a_changed_key_is_refused_with_its_line() {
-        let dir = TempDir::new();
-        check(&dir, "other.example.com", 22, KEY_A).expect("a new host");
-        check(&dir, "bigip.example.com", 22, KEY_A).expect("a new host");
-        let error = check(&dir, "bigip.example.com", 22, KEY_B).expect_err("a changed key");
-        let SshError::HostKeyChanged { path, line, .. } = error else {
-            panic!("{error:?}");
-        };
-        let recorded = std::fs::read_to_string(path).expect("read the file");
-        let line = recorded.lines().nth(line - 1).expect("the line");
-        assert!(line.starts_with("bigip.example.com "), "{line}");
-    }
-
-    #[test]
-    fn the_key_of_one_host_or_port_has_no_effect_on_another() {
-        let dir = TempDir::new();
-        check(&dir, "bigip-a.example.com", 2222, KEY_A).expect("a new host");
-        check(&dir, "bigip-b.example.com", 2222, KEY_B).expect("a different host");
-        check(&dir, "bigip-a.example.com", 22, KEY_B).expect("a different port");
-        check(&dir, "bigip-a.example.com", 2222, KEY_A).expect("a known host");
-    }
-
-    #[test]
-    fn a_key_that_cannot_be_recorded_is_refused() {
-        let dir = TempDir::new();
-        // The parent is a file, so no user can create the directory. A
-        // permission bit does not stop root.
-        let blocked = dir.path.join("blocked");
-        std::fs::write(&blocked, b"not a directory").expect("create blocking file");
-        let path = blocked.join("known_hosts");
-        assert!(matches!(
-            check_host_key("bigip.example.com", 22, &key(KEY_A), &path),
-            Err(SshError::KnownHosts { .. })
-        ));
-    }
-
-    #[test]
-    fn debug_output_has_no_password() {
-        let connection = SshConnection {
-            host: "bigip.example.com".into(),
-            username: "reader".into(),
-            password: "not-for-a-log".into(),
-            known_hosts: "known_hosts".into(),
-            port: 22,
-        };
-        let text = format!("{connection:?}");
-        assert!(text.contains("reader") && !text.contains("not-for-a-log"));
     }
 }

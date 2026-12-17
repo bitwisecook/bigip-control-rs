@@ -704,7 +704,7 @@ impl PyProfile {
     /// An archive (UCS or SCF) from bytes, read-only.
     #[staticmethod]
     fn archive(name: &str, content: Vec<u8>) -> Self {
-        Self(CoreProfile::archive(bigip_control::transport::Bytes::new(
+        Self(CoreProfile::archive(bigip_control::transport::file::Bytes::new(
             name, content,
         )))
     }

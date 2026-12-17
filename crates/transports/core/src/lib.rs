@@ -106,6 +106,10 @@ pub struct TmshRequest {
     /// Lines for the input form, which a transaction needs. Its exit status is
     /// always 0, so the driver reads the error output.
     pub input: Option<String>,
+    /// The input holds a secret. A carrier that would put the input in a
+    /// command line, which the process list of the device shows, refuses the
+    /// request before it sends it.
+    pub secret: bool,
 }
 
 /// The complete output of one tmsh request.
@@ -135,6 +139,148 @@ impl<T: TmshCarrier + ?Sized> TmshCarrier for std::sync::Arc<T> {
     }
 }
 
+/// One command line for the shell of the device.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ShellRequest {
+    /// The command line, for `bash -c`.
+    pub command: String,
+    /// The standard input, if any. A secret goes only here, never in the
+    /// command line, which the process list of the device shows.
+    pub input: Option<Vec<u8>>,
+    /// The input holds a secret. A carrier that would put the input in a
+    /// command line refuses the request before it sends it.
+    pub secret: bool,
+}
+
+impl ShellRequest {
+    /// A command without input.
+    #[must_use]
+    pub fn new(command: impl Into<String>) -> Self {
+        Self {
+            command: command.into(),
+            input: None,
+            secret: false,
+        }
+    }
+
+    /// Adds the standard input.
+    #[must_use]
+    pub fn input(mut self, input: impl Into<Vec<u8>>) -> Self {
+        self.input = Some(input.into());
+        self
+    }
+
+    /// Marks the input as a secret.
+    #[must_use]
+    pub fn secret(mut self) -> Self {
+        self.secret = true;
+        self
+    }
+}
+
+/// The complete output of one shell command.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ShellReply {
+    /// The output.
+    pub stdout: Vec<u8>,
+    /// The error output. A carrier that joins the two streams leaves this
+    /// empty.
+    pub stderr: Vec<u8>,
+    /// The exit status, where the carrier gives one.
+    pub exit: Option<i32>,
+}
+
+/// Runs one command line in the shell of the device: SSH with a bash login,
+/// SSH with a tmsh login through `run util bash -c`, or shell over REST.
+pub trait ShellCarrier: Send + Sync {
+    /// Runs the command one time.
+    ///
+    /// # Errors
+    /// A problem with the delivery of the command.
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem>;
+}
+
+impl<T: ShellCarrier + ?Sized> ShellCarrier for std::sync::Arc<T> {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        (**self).run(call, request)
+    }
+}
+
+/// One request of the WAF service, as the WAF driver prepared it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WafRequest {
+    /// The method, such as `GET`.
+    pub method: String,
+    /// The path of the service, such as `/mgmt/tm/asm/policies`.
+    pub path: String,
+    /// The JSON body, if any.
+    pub body: Option<String>,
+    /// The options of the service, as pairs.
+    pub options: Vec<(String, String)>,
+}
+
+impl WafRequest {
+    /// A request without a body or options.
+    #[must_use]
+    pub fn new(method: &str, path: impl Into<String>) -> Self {
+        Self {
+            method: method.into(),
+            path: path.into(),
+            body: None,
+            options: vec![],
+        }
+    }
+
+    /// Sets the JSON body.
+    #[must_use]
+    pub fn body(mut self, body: impl Into<String>) -> Self {
+        self.body = Some(body.into());
+        self
+    }
+}
+
+/// The reply of the WAF service to one request.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WafReply {
+    /// The status.
+    pub status: u16,
+    /// The body.
+    pub body: Vec<u8>,
+}
+
+/// Sends prepared requests to the WAF service: through iControl REST over
+/// HTTPS, or through a device shell.
+pub trait WafExchange: Send + Sync {
+    /// Sends the request one time.
+    ///
+    /// # Errors
+    /// A problem with the delivery of the request.
+    fn exchange(&self, call: &Call, request: &WafRequest) -> Result<WafReply, Problem>;
+
+    /// Sends the requests in order, one time each. A carrier that can send a
+    /// batch in one exchange does so. The replies are in the order of the
+    /// requests, and stop at the first problem.
+    ///
+    /// # Errors
+    /// The problem of the first request that failed, with its delivery.
+    fn batch(&self, call: &Call, requests: &[WafRequest]) -> Result<Vec<WafReply>, Problem> {
+        requests
+            .iter()
+            .map(|request| self.exchange(call, request))
+            .collect()
+    }
+}
+
+impl<T: WafExchange + ?Sized> WafExchange for std::sync::Arc<T> {
+    fn exchange(&self, call: &Call, request: &WafRequest) -> Result<WafReply, Problem> {
+        (**self).exchange(call, request)
+    }
+
+    fn batch(&self, call: &Call, requests: &[WafRequest]) -> Result<Vec<WafReply>, Problem> {
+        (**self).batch(call, requests)
+    }
+}
+
 /// Gives the bytes of one file, with a limit.
 pub trait ByteSource: Send + Sync {
     /// Reads the whole file.
@@ -145,42 +291,6 @@ pub trait ByteSource: Send + Sync {
 
     /// A name for provenance, such as the file name.
     fn name(&self) -> &str;
-}
-
-/// Bytes in memory.
-#[derive(Clone, Debug)]
-pub struct Bytes {
-    name: String,
-    bytes: Vec<u8>,
-}
-
-impl Bytes {
-    /// Bytes with a name for provenance.
-    #[must_use]
-    pub fn new(name: &str, bytes: Vec<u8>) -> Self {
-        Self {
-            name: name.into(),
-            bytes,
-        }
-    }
-}
-
-impl ByteSource for Bytes {
-    fn read_all(&self, call: &Call, limit: u64) -> Result<Vec<u8>, Problem> {
-        call.check()?;
-        if self.bytes.len() as u64 > limit {
-            return Err(Problem::new(
-                Class::Exhausted,
-                "bigip.transport.too-large",
-                "the file is larger than the limit",
-            ));
-        }
-        Ok(self.bytes.clone())
-    }
-
-    fn name(&self) -> &str {
-        &self.name
-    }
 }
 
 /// A problem of an exchange that the device possibly got.

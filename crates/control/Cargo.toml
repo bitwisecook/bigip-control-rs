@@ -13,7 +13,7 @@ repository.workspace = true
 authors.workspace = true
 
 [features]
-ssh = ["bigip-device/ssh"]
+ssh = ["bigip-device/ssh", "dep:bigip-transport-ssh"]
 
 [dependencies]
 bigip-adaptor.workspace = true
@@ -23,6 +23,7 @@ bigip-execution.workspace = true
 bigip-object.workspace = true
 bigip-planner.workspace = true
 bigip-transport.workspace = true
+bigip-transport-file.workspace = true
 serde_json.workspace = true
 bigip-model.workspace = true
 bigip-orchestrator.workspace = true
@@ -30,6 +31,10 @@ bigip-profiler.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 bigip-secrets.workspace = true
+bigip-transport-https.workspace = true
+bigip-transport-shell-rest.workspace = true
+bigip-transport-ssh = { workspace = true, optional = true }
+bigip-transport-waf-shell.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 bigip-journal.workspace = true

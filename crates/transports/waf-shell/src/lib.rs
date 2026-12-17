@@ -1,0 +1,279 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Requests of the WAF service through any device shell.
+//!
+//! A short Perl script goes with each command, so nothing is installed on the
+//! device. It uses the client library of the WAF config server, which the
+//! device has, and sends each request straight to the config server on this
+//! device. The requests do not go through the web server, so its rate limits
+//! do not apply. Only an administrator has a device shell.
+//!
+//! One shell command sends a batch. The script writes one reply for each
+//! request, and stops at the first failure, so the replies show how far the
+//! batch went.
+
+use base64::Engine as _;
+use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_transport::{ShellCarrier, ShellRequest, WafExchange, WafReply, WafRequest};
+use serde_json::{Value, json};
+
+const CLIENT: &str = include_str!("client.pl");
+
+/// The WAF service through a device shell.
+#[derive(Debug)]
+pub struct WafShell<S> {
+    shell: S,
+    user: String,
+}
+
+impl<S: ShellCarrier> WafShell<S> {
+    /// A carrier over the shell, for the account of the shell.
+    pub fn new(shell: S, user: impl Into<String>) -> Self {
+        Self {
+            shell,
+            user: user.into(),
+        }
+    }
+
+    /// The shell carrier.
+    pub fn shell(&self) -> &S {
+        &self.shell
+    }
+}
+
+/// The command line: the script goes as base64, so it needs no quotes of its
+/// own.
+fn command(user: &str) -> String {
+    let script = base64::engine::general_purpose::STANDARD.encode(CLIENT);
+    let user = format!("'{}'", user.replace('\'', r"'\''"));
+    format!("perl -MMIME::Base64 -e 'eval decode_base64($ARGV[0]); die $@ if $@' {script} {user}")
+}
+
+fn incomplete(message: &str) -> Problem {
+    Problem::new(Class::Unavailable, "bigip.transport.waf-shell", message)
+        .delivered(Delivery::MaybeDelivered)
+}
+
+/// Reads the replies. The request after the last reply possibly reached the
+/// service, and the requests after it did not.
+fn replies(output: &[u8], sent: usize) -> Result<Vec<WafReply>, Problem> {
+    let mut replies = Vec::new();
+    for line in output
+        .split(|byte| *byte == b'\n')
+        .filter(|line| !line.is_empty())
+    {
+        let value: Value = serde_json::from_slice(line)
+            .map_err(|_| incomplete("a reply of the WAF script is not JSON"))?;
+        if let Some(error) = value["error"].as_str() {
+            return Err(incomplete(&format!(
+                "request {} of the batch failed in the WAF client: {error}",
+                replies.len() + 1
+            )));
+        }
+        let status = value["status"]
+            .as_u64()
+            .and_then(|status| u16::try_from(status).ok())
+            .ok_or_else(|| incomplete("a reply of the WAF script has no status"))?;
+        let body = base64::engine::general_purpose::STANDARD
+            .decode(value["body"].as_str().unwrap_or_default())
+            .map_err(|_| incomplete("a reply of the WAF script has a damaged body"))?;
+        replies.push(WafReply { status, body });
+    }
+    if replies.len() < sent {
+        return Err(incomplete(&format!(
+            "the WAF script stopped after {} of {sent} requests",
+            replies.len()
+        )));
+    }
+    Ok(replies)
+}
+
+impl<S: ShellCarrier> WafExchange for WafShell<S> {
+    fn exchange(&self, call: &Call, request: &WafRequest) -> Result<WafReply, Problem> {
+        let mut replies = self.batch(call, std::slice::from_ref(request))?;
+        Ok(replies.remove(0))
+    }
+
+    fn batch(&self, call: &Call, requests: &[WafRequest]) -> Result<Vec<WafReply>, Problem> {
+        if requests.is_empty() {
+            return Ok(Vec::new());
+        }
+        let mut input = String::new();
+        for request in requests {
+            let line = json!({
+                "method": request.method,
+                "path": request.path,
+                "body": request.body,
+                "options": request.options,
+            });
+            input.push_str(&line.to_string());
+            input.push('\n');
+        }
+        let reply = self
+            .shell
+            .run(call, &ShellRequest::new(command(&self.user)).input(input))?;
+        if reply.exit != Some(0) && reply.stdout.is_empty() {
+            let text = String::from_utf8_lossy(if reply.stderr.is_empty() {
+                &reply.stdout
+            } else {
+                &reply.stderr
+            });
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.waf-shell",
+                format!(
+                    "the WAF script did not start: {}",
+                    text.trim().chars().take(512).collect::<String>()
+                ),
+            )
+            .delivered(Delivery::Answered));
+        }
+        replies(&reply.stdout, requests.len())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::sync::Mutex;
+
+    use bigip_transport::ShellReply;
+
+    use super::*;
+
+    /// A stand-in for the client library of the device. It answers each
+    /// request with its method and path, and fails on a path that ends in
+    /// `/fail`.
+    const STUB: &str = r#"
+package F5::ASMConfig::EasyClient;
+sub new { my ($class, %args) = @_; die "no user" unless $args{username}; bless { session => 1 }, $class }
+sub rest_request {
+    my ($self, $session, $flags, $request) = @_;
+    die "the config server is down\n" if $request->{rest_path} =~ m{/fail$};
+    return { response_code => 201, response_body => "$request->{rest_method} $request->{rest_path} " . ($request->{rest_body} // "") };
+}
+package F5::ASMConfig::CallFlags;
+sub new { bless {}, shift }
+package F5::ASMConfig::RestRequest;
+sub new { my ($class, $fields) = @_; bless { %$fields }, $class }
+1;
+"#;
+
+    /// Runs the command with the local shell and Perl, and the stand-in
+    /// library.
+    struct LocalShell {
+        library: PathBuf,
+        commands: Mutex<Vec<String>>,
+    }
+
+    impl LocalShell {
+        fn new() -> Self {
+            let library =
+                std::env::temp_dir().join(format!("bigip-waf-shell-{}", std::process::id()));
+            std::fs::create_dir_all(library.join("F5/ASMConfig")).unwrap();
+            std::fs::write(library.join("F5/ASMConfig/EasyClient.pm"), STUB).unwrap();
+            Self {
+                library,
+                commands: Mutex::default(),
+            }
+        }
+    }
+
+    impl Drop for LocalShell {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.library);
+        }
+    }
+
+    impl ShellCarrier for LocalShell {
+        fn run(&self, _: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+            use std::io::Write as _;
+            self.commands.lock().unwrap().push(request.command.clone());
+            let mut child = std::process::Command::new("bash")
+                .args(["-c", &request.command])
+                .env("PERL5LIB", &self.library)
+                .stdin(std::process::Stdio::piped())
+                .stdout(std::process::Stdio::piped())
+                .stderr(std::process::Stdio::piped())
+                .spawn()
+                .unwrap();
+            child
+                .stdin
+                .take()
+                .unwrap()
+                .write_all(request.input.as_deref().unwrap_or_default())
+                .unwrap();
+            let output = child.wait_with_output().unwrap();
+            Ok(ShellReply {
+                stdout: output.stdout,
+                stderr: output.stderr,
+                exit: output.status.code(),
+            })
+        }
+    }
+
+    #[test]
+    fn a_batch_goes_in_one_command_and_each_request_has_its_reply() {
+        let waf = WafShell::new(LocalShell::new(), "admin");
+        let call = Call::new();
+        let replies = waf
+            .batch(
+                &call,
+                &[
+                    WafRequest::new("GET", "/mgmt/tm/asm/policies"),
+                    WafRequest::new("POST", "/mgmt/tm/asm/policies/abc/urls")
+                        .body(r#"{"name":"/it's","protocol":"http"}"#),
+                ],
+            )
+            .unwrap();
+        assert_eq!(replies.len(), 2);
+        assert_eq!(replies[0].status, 201);
+        assert_eq!(replies[0].body, b"GET /mgmt/tm/asm/policies ");
+        assert_eq!(
+            String::from_utf8_lossy(&replies[1].body),
+            r#"POST /mgmt/tm/asm/policies/abc/urls {"name":"/it's","protocol":"http"}"#
+        );
+        assert_eq!(waf.shell().commands.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_failure_in_the_batch_is_in_doubt_and_names_the_request() {
+        let waf = WafShell::new(LocalShell::new(), "admin");
+        let problem = waf
+            .batch(
+                &Call::new(),
+                &[
+                    WafRequest::new("GET", "/mgmt/tm/asm/policies"),
+                    WafRequest::new("POST", "/mgmt/tm/asm/tasks/fail"),
+                    WafRequest::new("GET", "/mgmt/tm/asm/policies"),
+                ],
+            )
+            .unwrap_err();
+        assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+        assert!(problem.message.contains("request 2"), "{}", problem.message);
+    }
+
+    #[test]
+    fn a_script_that_does_not_start_is_answered() {
+        // Without the library, Perl stops before it reads a request.
+        struct NoLibrary;
+        impl ShellCarrier for NoLibrary {
+            fn run(&self, _: &Call, _: &ShellRequest) -> Result<ShellReply, Problem> {
+                Ok(ShellReply {
+                    stdout: vec![],
+                    stderr: b"Can't locate F5/ASMConfig/EasyClient.pm in @INC".to_vec(),
+                    exit: Some(2),
+                })
+            }
+        }
+        let problem = WafShell::new(NoLibrary, "admin")
+            .exchange(
+                &Call::new(),
+                &WafRequest::new("GET", "/mgmt/tm/asm/policies"),
+            )
+            .unwrap_err();
+        assert_eq!(problem.delivery, Delivery::Answered);
+        assert!(problem.message.contains("did not start"));
+    }
+}
