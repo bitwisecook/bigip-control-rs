@@ -103,11 +103,11 @@ fn users_go_before_what_they_use() {
     assert_eq!(
         lines(&draft, &COPY),
         [
-            "delete ltm pool /A/green",
             "delete ltm virtual /A/checkout",
+            "delete ltm pool /A/green",
             "delete ltm pool /A/blue",
-            "delete ltm monitor http /A/up",
             "delete ltm node /A/web1",
+            "delete ltm monitor http /A/up",
         ]
     );
 }

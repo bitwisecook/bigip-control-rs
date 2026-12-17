@@ -18,6 +18,7 @@ use bigip_object::{
     Draft, Kind, ObjectRef, Refusal, Schema, Value, View,
     graph::{Graph, Link, Name, Node, NodeId, Target, UniqueKey, Via},
     name::with_port,
+    order,
 };
 
 /// The limits that the administrator and the naming policy set.
@@ -506,6 +507,10 @@ struct Planner<'d, 'r> {
     want: BTreeMap<NodeId, Held>,
     now: Now<'d>,
     todo: BTreeSet<Task>,
+    /// The place of each object in the order of the links of the draft.
+    forward: HashMap<NodeId, usize>,
+    /// The place of each object in the order of the links of the view.
+    backward: HashMap<NodeId, usize>,
 }
 
 impl<'d, 'r> Planner<'d, 'r> {
@@ -528,12 +533,20 @@ impl<'d, 'r> Planner<'d, 'r> {
             let node = draft.node(id).expect("every position has a node");
             want.insert(known(id), Held::new(draft, id, node, known));
         }
+        let forward = order::objects(draft).ranks();
+        let forward = forward
+            .into_iter()
+            .map(|(id, rank)| (known(id), rank))
+            .collect();
+        let backward = order::objects(view).ranks();
         let mut planner = Self {
             view,
             rules,
             want,
             now,
             todo: BTreeSet::new(),
+            forward,
+            backward,
         };
         planner.find_tasks()?;
         Ok(planner)
@@ -598,8 +611,9 @@ impl<'d, 'r> Planner<'d, 'r> {
                     .copied()
                     .filter(|task| self.is_ready(*task))
             };
-            let mut best = ready().filter(|task| !self.is_still_named(*task));
-            let (safe, any) = (best.next(), ready().next());
+            let best = ready().filter(|task| !self.is_still_named(*task));
+            let safe = best.min_by_key(|task| self.priority(*task));
+            let any = ready().min_by_key(|task| self.priority(*task));
             // Text still names each object that is ready. Clear a link so that
             // the owner of the text can go first.
             if safe.is_none() && any.is_some() && self.clear_a_link() {
@@ -610,6 +624,22 @@ impl<'d, 'r> Planner<'d, 'r> {
                 self.perform(task);
             } else if !self.break_loop(&mut given_temporary)? {
                 return Err(self.values_in_loop());
+            }
+        }
+    }
+
+    /// Renames first, then creations and changes in the order of the links,
+    /// then deletions in the reverse order. The device rules in `is_ready`
+    /// decide what can go; this decides only which of those goes first.
+    fn priority(&self, task: Task) -> (u8, usize) {
+        let ahead = |id: NodeId| self.forward.get(&id).copied().unwrap_or(usize::MAX);
+        match task {
+            Task::Rename(id) => (0, ahead(id)),
+            Task::Create(id) => (1, ahead(id)),
+            Task::Update(id) => (2, ahead(id)),
+            Task::Delete(id) => {
+                let behind = self.backward.get(&id).copied().unwrap_or(0);
+                (3, usize::MAX - behind)
             }
         }
     }
