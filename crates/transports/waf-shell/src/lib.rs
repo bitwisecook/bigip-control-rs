@@ -169,8 +169,11 @@ sub new { my ($class, $fields) = @_; bless { %$fields }, $class }
 
     impl LocalShell {
         fn new() -> Self {
-            let library =
-                std::env::temp_dir().join(format!("bigip-waf-shell-{}", std::process::id()));
+            // Tests run in parallel, and each shell deletes its own library.
+            static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+            let next = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let name = format!("bigip-waf-shell-{}-{next}", std::process::id());
+            let library = std::env::temp_dir().join(name);
             std::fs::create_dir_all(library.join("F5/ASMConfig")).unwrap();
             std::fs::write(library.join("F5/ASMConfig/EasyClient.pm"), STUB).unwrap();
             Self {
