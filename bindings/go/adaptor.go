@@ -28,8 +28,10 @@ func Archive(path string, format ArchiveFormat) ReadDriver {
 // Adaptor connects an authority to the driver that reads it. It holds no open
 // connection. Only a method that takes a context reads the source.
 type Adaptor struct {
-	client    Client
-	driver    ReadDriver
+	client Client
+	// fmt cannot call ReadDriver.String through a field that is not exported,
+	// and would show the password. It shows only the address of a function.
+	driver    *sealed[ReadDriver]
 	authority string
 	// These are pointers, because a resolver and a transport are not always
 	// comparable, and fmt can show their fields.
@@ -39,14 +41,35 @@ type Adaptor struct {
 
 // Adaptor returns an adaptor for an authority. It does not open a connection.
 func (client Client) Adaptor(authority string, driver ReadDriver) Adaptor {
-	adaptor := Adaptor{client: client, authority: authority, driver: driver}
-	if driver.Secrets != nil {
-		adaptor.secrets, adaptor.driver.Secrets = &driver.Secrets, nil
+	adaptor := Adaptor{client: client, authority: authority}
+	if secrets := driver.Secrets; secrets != nil {
+		adaptor.secrets = &secrets
 	}
-	if driver.Transport != nil {
-		adaptor.transport, adaptor.driver.Transport = &driver.Transport, nil
+	if transport := driver.Transport; transport != nil {
+		adaptor.transport = &transport
 	}
+	driver.Secrets, driver.Transport = nil, nil
+	adaptor.driver = seal(driver)
 	return adaptor
+}
+
+// settings returns a copy of the driver settings, without the resolver and the
+// transport.
+func (adaptor Adaptor) settings() ReadDriver { return adaptor.driver.get() }
+
+// sealed holds a value that fmt must not show, such as settings with a
+// password. fmt shows a function only as its address. A pointer to it is
+// comparable, so the values that hold it stay comparable.
+type sealed[T any] struct{ value func() T }
+
+func seal[T any](value T) *sealed[T] { return &sealed[T]{func() T { return value }} }
+
+// get returns the value, or the zero value if there is none.
+func (s *sealed[T]) get() (value T) {
+	if s != nil {
+		value = s.value()
+	}
+	return value
 }
 
 // ProjectionError reports a property that the driver did not establish. State

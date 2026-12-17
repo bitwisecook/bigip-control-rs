@@ -237,6 +237,39 @@ func TestSecretDriverIsNotShown(t *testing.T) {
 	}
 }
 
+// Any value that holds an adaptor or an estate keeps the password out of fmt,
+// although fmt cannot call ReadDriver.String through a field that is not
+// exported.
+func TestHoldersOfADriverDoNotShowThePassword(t *testing.T) {
+	driver := REST("bigip", "deploy", secretSentinel)
+	adaptor := (Client{}).Adaptor("east", driver)
+	virtual, _ := adaptor.VirtualServer("/Common/web")
+	pool, _ := adaptor.Pool("/Common/pool")
+	rule, _ := adaptor.Rule("/Common/rule")
+	monitor, _ := adaptor.Monitor("/Common/tcp")
+	dnsPool, _ := adaptor.DNSPool("/Common/dns")
+	wideIP, _ := adaptor.WideIP("/Common/www.example")
+	route, _ := adaptor.Route("/mgmt/tm/ltm/pool")
+	connected := ConnectedEstateInput{Drivers: map[string]ReadDriver{"east": driver}}
+	writer := adaptor.TmshWriter()
+	estate, pointerEstate := (Client{}).Estate(connected), (Client{}).Estate(&connected)
+	holders := []any{
+		adaptor, virtual, pool, rule, monitor, dnsPool, wideIP, route, writer, estate, pointerEstate,
+		&adaptor, &virtual, &pool, &rule, &monitor, &dnsPool, &wideIP, &route, &writer, &estate,
+	}
+	for _, holder := range holders {
+		for _, format := range []string{"%v", "%+v", "%#v", "%s"} {
+			if text := fmt.Sprintf(format, holder); strings.Contains(text, "sentinel") {
+				t.Errorf("%T %s: %s", holder, format, text)
+			}
+		}
+	}
+	// The same adaptor gives equal objects.
+	if again, _ := adaptor.Pool("/Common/pool"); again != pool {
+		t.Error("the same pool is different")
+	}
+}
+
 // secretDevice is a device with one monitor. If a request changes the monitor,
 // the device shows the password as shown, or refuses the change if status is
 // not zero.

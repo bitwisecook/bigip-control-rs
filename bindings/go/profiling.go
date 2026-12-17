@@ -52,7 +52,7 @@ func (rule Rule) SampleTiming(ctx context.Context) (TimingSample, error) {
 	input := struct {
 		Driver ReadDriver `json:"driver"`
 		Rule   string     `json:"rule"`
-	}{rule.adaptor.driver, rule.id.Name}
+	}{rule.adaptor.settings(), rule.id.Name}
 	var result TimingSample
 	err := rule.adaptor.invoke(ctx, "profile_timing_sample", input, &result)
 	return result, err

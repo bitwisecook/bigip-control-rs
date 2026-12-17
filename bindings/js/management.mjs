@@ -77,13 +77,35 @@ export class Endpoint {
   toJSON() { return this.source; }
 }
 
+// The settings of each driver of the library, which hold its password or passphrase. A property would let
+// `console.log` and `JSON.stringify` show them, also through each object that holds the driver.
+const driverSettings = new WeakMap();
+const inspectSymbol = Symbol.for("nodejs.util.inspect.custom");
+
+/** The settings that the bridge gets for a driver of the library. */
+function settingsOf(driver) {
+  const settings = driverSettings.get(driver);
+  if (settings === undefined) throw new TypeError("expected a driver of the library");
+  return settings;
+}
+
+/** What a driver shows in `console.log` and `JSON.stringify`: never a password or a passphrase. */
+function shownSettings(driver) {
+  const { kind, host, port, path, format, tmsh } = settingsOf(driver);
+  return Object.fromEntries(Object.entries({ kind, host, port, path, format, tmsh })
+    .filter(([, value]) => value !== undefined));
+}
+
 /** Read-only driver for a saved SCF, UCS or QKView file. The passphrase decrypts a UCS. */
 export class ArchiveDriver {
   constructor(path, { format = "scf", passphrase } = {}) {
-    this.configuration = Object.freeze({
+    driverSettings.set(this, Object.freeze({
       kind: "archive", path, format, ...(passphrase === undefined ? {} : { passphrase }),
-    });
+    }));
   }
+
+  toJSON() { return shownSettings(this); }
+  [inspectSymbol](depth, options, inspect) { return `ArchiveDriver ${inspect(shownSettings(this), options)}`; }
 }
 
 /**
@@ -94,11 +116,14 @@ export class RestDriver {
   #secrets;
 
   constructor({ host, username, password, port, verifyTLS = true, timeoutSeconds, secrets = null }) {
-    this.configuration = Object.freeze({
+    driverSettings.set(this, Object.freeze({
       kind: "rest", host, username, password, port, verify_tls: verifyTLS, timeout_seconds: timeoutSeconds,
-    });
+    }));
     this.#secrets = secrets;
   }
+
+  toJSON() { return shownSettings(this); }
+  [inspectSymbol](depth, options, inspect) { return `RestDriver ${inspect(shownSettings(this), options)}`; }
 
   /**
    * Resolver that gets the value of a token. `console.log` does not show it.
@@ -122,13 +147,16 @@ export class TmshDriver {
    */
   static overREST(driver) {
     if (!(driver instanceof RestDriver)) throw new TypeError("expected a direct REST driver");
-    return new TmshDriver({ ...driver.configuration, tmsh: true }, driver.secrets);
+    return new TmshDriver({ ...settingsOf(driver), tmsh: true }, driver.secrets);
   }
 
   constructor(configuration, secrets = null) {
-    this.configuration = Object.freeze(configuration);
+    driverSettings.set(this, Object.freeze({ ...configuration }));
     this.#secrets = secrets;
   }
+
+  toJSON() { return shownSettings(this); }
+  [inspectSymbol](depth, options, inspect) { return `TmshDriver ${inspect(shownSettings(this), options)}`; }
 
   /**
    * Resolver that gets the value of a token. `console.log` does not show it.
@@ -1240,7 +1268,7 @@ export class Adaptor {
   _request(operation, input) {
     const { client, driver } = this;
     return typeof driver._invoke === "function" ? driver._invoke(operation, input)
-      : client._request(operation, { driver: driver.configuration, ...input });
+      : client._request(operation, { driver: settingsOf(driver), ...input });
   }
 
   /**
@@ -1760,7 +1788,7 @@ export class Estate {
       rollback_after_apply: rollbackAfterApply, block_drain: blockDrain, agents,
     } : {
       manifest: manifestInput(this.manifest), drivers: Object.fromEntries(
-        Object.entries(drivers).map(([authority, driver]) => [authority, driver.configuration]),
+        Object.entries(drivers).map(([authority, driver]) => [authority, settingsOf(driver)]),
       ),
     };
   }

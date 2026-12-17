@@ -7,6 +7,23 @@ proc ::bigip::_secret_error {reason message} {
     return -level 2 -code error -errorcode [list BIGIP SECRET $reason] -errorstack {} $message
 }
 
+# Causes an error in the caller of the calling procedure, with the message and the code of an
+# error. Its error stack and its trace are not kept, because they can show the arguments of
+# each procedure that the error passed through, such as the settings of a driver.
+proc ::bigip::_settings_error {options message} {
+    return -level 2 -code error -errorcode [dict get $options -errorcode] -errorstack {} \
+        -errorinfo $message $message
+}
+
+# The settings of a Driver object, for the input of an operation. Settings that are already a
+# dictionary stay as they are.
+proc ::bigip::_settings {driver} {
+    if {[info object isa typeof $driver ::bigip::Driver]} {
+        return [$driver configuration]
+    }
+    return $driver
+}
+
 proc ::bigip::_check_token {token} {
     if {![info object isa typeof $token ::bigip::SecretToken]} {
         return -level 2 -code error "expected a SecretToken object"

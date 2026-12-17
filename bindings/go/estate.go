@@ -279,18 +279,23 @@ func (client Client) InspectREST(ctx context.Context, input RESTInspection) (RES
 // Estate is a deployment target together with the client that runs it.
 type Estate struct {
 	client Client
-	target DeploymentTarget
+	// fmt cannot call ReadDriver.String through a field that is not exported,
+	// and would show the passwords of the drivers. See sealed.
+	target *sealed[DeploymentTarget]
 }
 
 // Estate returns an estate for a target. It does not open a connection.
 func (client Client) Estate(target DeploymentTarget) Estate {
-	return Estate{client: client, target: target}
+	return Estate{client: client, target: seal(target)}
 }
+
+// deployment returns the target of the estate.
+func (estate Estate) deployment() DeploymentTarget { return estate.target.get() }
 
 // Preview compares the manifest with the connected authorities, or with the
 // observations of the fixture.
 func (estate Estate) Preview(ctx context.Context) (ConnectedPreview, error) {
-	switch target := estate.target.(type) {
+	switch target := estate.deployment().(type) {
 	case ConnectedEstateInput:
 		return estate.client.PreviewEstateWithDrivers(ctx, target)
 	case *ConnectedEstateInput:
@@ -311,7 +316,7 @@ func (estate Estate) Preview(ctx context.Context) (ConnectedPreview, error) {
 // Secrets returns the secrets that the agent of each authority must supply. See
 // Client.EstateSecrets.
 func (estate Estate) Secrets(ctx context.Context) (map[string][]SecretToken, error) {
-	switch target := estate.target.(type) {
+	switch target := estate.deployment().(type) {
 	case ConnectedEstateInput:
 		return estate.client.EstateSecrets(ctx, target.Manifest)
 	case FixtureBackend:
@@ -330,10 +335,10 @@ func (estate Estate) Secrets(ctx context.Context) (map[string][]SecretToken, err
 
 // Check examines each change and its inverse. It does not apply them.
 func (estate Estate) Check(ctx context.Context) (DeploymentCheck, error) {
-	return estate.client.CheckDeployment(ctx, estate.target)
+	return estate.client.CheckDeployment(ctx, estate.deployment())
 }
 
 // Deploy runs the transaction on the target. See Client.Deploy for the limits.
 func (estate Estate) Deploy(ctx context.Context) (RehearsalResult, error) {
-	return estate.client.Deploy(ctx, estate.target)
+	return estate.client.Deploy(ctx, estate.deployment())
 }

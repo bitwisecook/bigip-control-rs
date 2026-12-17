@@ -686,6 +686,22 @@ if {[string first sentinel [list $options $::errorInfo [info errorstack]]] >= 0}
 }
 foreach object [list $adaptor $archive $unsafe $driver] {$object destroy}
 
+# A failed read keeps the password of the driver out of the error, its trace and its stack.
+# The settings of a driver are not arguments of a call that Tcl records.
+set driver [::bigip::IControlRest new {host test.invalid port 9 username u password sentinel-hunter2 timeout_seconds 1}]
+set reader [::bigip::Adaptor new $driver]
+foreach script {
+    {[$reader pool /C/p] members}
+    {$reader observe {kind pool name /C/p} x}
+    {$reader tmsh {component {ltm pool}}}
+} {
+    if {![catch $script message options]} {error "expected an error: $script"}
+    if {[string first sentinel [list $message $options $::errorInfo [info errorstack]]] >= 0} {
+        error "the error of $script has the password"
+    }
+}
+foreach object [list $reader $driver] {$object destroy}
+
 # A driver that is a Tcl command, which is also the device.
 namespace eval device {
     variable identity [dict create \

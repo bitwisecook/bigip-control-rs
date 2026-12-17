@@ -43,7 +43,7 @@ type Route struct {
 // Route returns a route. The parameters replace the template segments, in
 // order. The adaptor must use the native REST driver.
 func (adaptor Adaptor) Route(template string, parameters ...string) (Route, error) {
-	if adaptor.driver.Kind != RESTDriver || adaptor.driver.Tmsh {
+	if adaptor.settings().Kind != RESTDriver || adaptor.settings().Tmsh {
 		return Route{}, fmt.Errorf("route inspection requires the native REST driver")
 	}
 	return Route{adaptor: adaptor, template: template, parameters: append([]string(nil), parameters...)}, nil

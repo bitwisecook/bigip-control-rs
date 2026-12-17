@@ -426,7 +426,7 @@ func (adaptor Adaptor) DeclaredApplications(ctx context.Context) (DeclaredApplic
 	var result DeclaredApplications
 	input := struct {
 		Driver ReadDriver `json:"driver"`
-	}{adaptor.driver}
+	}{adaptor.settings()}
 	err := adaptor.invoke(ctx, "declared_applications", input, &result)
 	return result, err
 }
@@ -437,7 +437,7 @@ func (adaptor Adaptor) DeclaredApplication(ctx context.Context, application Obje
 	input := struct {
 		Driver      ReadDriver `json:"driver"`
 		Application ObjectPath `json:"application"`
-	}{adaptor.driver, application}
+	}{adaptor.settings(), application}
 	err := adaptor.invoke(ctx, "declared_application", input, &result)
 	return result, err
 }
@@ -445,7 +445,8 @@ func (adaptor Adaptor) DeclaredApplication(ctx context.Context, application Obje
 // CheckDeclared finds what prevents a plan on this device. It changes nothing.
 func (adaptor Adaptor) CheckDeclared(ctx context.Context, plan DeclaredPlan) (DeclaredCheck, error) {
 	var result DeclaredCheck
-	input := declaredInput{&adaptor.driver, plan.Previous, plan.Desired}
+	settings := adaptor.settings()
+	input := declaredInput{&settings, plan.Previous, plan.Desired}
 	err := adaptor.invoke(ctx, "declared_check", input, &result)
 	return result, err
 }
@@ -467,10 +468,11 @@ func (adaptor Adaptor) ApplyDeclared(
 	ctx context.Context, plan DeclaredPlan, options DeclaredApplyOptions,
 ) (AppliedDeclaration, error) {
 	var result AppliedDeclaration
+	settings := adaptor.settings()
 	input := struct {
 		declaredInput
 		DeclaredApplyOptions
-	}{declaredInput{&adaptor.driver, plan.Previous, plan.Desired}, options}
+	}{declaredInput{&settings, plan.Previous, plan.Desired}, options}
 	err := adaptor.invoke(ctx, "declared_apply", input, &result)
 	return result, err
 }

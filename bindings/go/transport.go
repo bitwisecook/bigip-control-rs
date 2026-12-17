@@ -130,7 +130,7 @@ func (driver ReadDriver) baseURL() string {
 
 // connected returns the driver with its transport.
 func (adaptor Adaptor) connected() ReadDriver {
-	driver := adaptor.driver
+	driver := adaptor.settings()
 	if adaptor.transport != nil {
 		driver.Transport = *adaptor.transport
 	}

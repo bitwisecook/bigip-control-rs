@@ -387,7 +387,7 @@ func (adaptor Adaptor) Load(ctx context.Context, kind string, options LoadOption
 		Kind      string     `json:"kind"`
 		Follow    []string   `json:"follow,omitempty"`
 		Whole     bool       `json:"whole"`
-	}{adaptor.driver, adaptor.authority, kind, options.Follow, options.Whole}
+	}{adaptor.settings(), adaptor.authority, kind, options.Follow, options.Whole}
 	var raw json.RawMessage
 	if err := adaptor.invoke(ctx, "object_view", input, &raw); err != nil {
 		return nil, err

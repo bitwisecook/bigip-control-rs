@@ -462,12 +462,17 @@ test("only the driver gets the value of a secret, and it clears the value", asyn
     stub.adaptor({ authority: "site", driver }).writeSecret("ltm monitor http", "/Common/probe", "password", token);
 
   const rest = new RestDriver({ ...connection, secrets });
-  for (const driver of [rest, TmshDriver.overSSH({ ...connection, knownHosts: "known", secrets }), TmshDriver.overREST(rest)]) {
+  const restSettings = { kind: "rest", ...connection, verify_tls: true };
+  for (const [driver, settings] of [
+    [rest, restSettings],
+    [TmshDriver.overSSH({ ...connection, knownHosts: "known", secrets }), { kind: "ssh", ...connection, known_hosts: "known" }],
+    [TmshDriver.overREST(rest), { ...restSettings, tmsh: true }],
+  ]) {
     assert.equal(driver.secrets, secrets);
     assert.ok(!inspect(driver).includes("secrets") && !JSON.stringify(driver).includes("secrets"));
     assert.equal(await write(driver), "encrypted");
     assert.deepEqual(requests.pop(), { operation: "secret_write", input: {
-      driver: JSON.parse(JSON.stringify(driver.configuration)), token: { secret: "checkout-probe" }, value: secret,
+      driver: settings, token: { secret: "checkout-probe" }, value: secret,
       target: { component: "ltm monitor http", object: "/Common/probe", field: "password" },
     } });
   }
@@ -563,4 +568,26 @@ test("the native REST carrier preserves route and response fields",
     assert.equal(reply.headers.get("allow"), "GET, OPTIONS");
     assert.equal(reply.body.length, 0);
   }
+});
+
+test("no driver or object that holds one shows a password or a passphrase", () => {
+  const password = "sentinel-hunter2", passphrase = "sentinel-passphrase";
+  const connection = { host: "bigip", username: "deploy", password };
+  const rest = new RestDriver(connection);
+  const drivers = [
+    rest, TmshDriver.overSSH({ ...connection, knownHosts: "known" }), TmshDriver.overREST(rest),
+    new ArchiveDriver("backup.ucs", { format: "ucs", passphrase }),
+  ];
+  const adaptor = client.adaptor({ authority: "east", driver: rest });
+  const holders = [
+    ...drivers, adaptor, adaptor.virtualServer("/Common/web"), adaptor.pool("/Common/pool"),
+    adaptor.tmshWriter(), { drivers },
+  ];
+  for (const holder of holders) {
+    for (const text of [inspect(holder, { depth: Infinity, showHidden: true }), JSON.stringify(holder), String(holder)]) {
+      assert.ok(!text.includes("sentinel"), text);
+    }
+  }
+  assert.match(inspect(rest), /RestDriver \{ kind: 'rest', host: 'bigip' \}/);
+  assert.deepEqual(JSON.parse(JSON.stringify(drivers[3])), { kind: "archive", path: "backup.ucs", format: "ucs" });
 });

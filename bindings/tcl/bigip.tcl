@@ -182,7 +182,27 @@ oo::class create ::bigip::Bridge {
     }
 
     # With a command, the operation uses a driver that you write, and not one in the input.
+    #
+    # The `driver` of the input, or each of its `drivers`, is a Driver object. Only this method
+    # reads its settings, which hold its password. Tcl would put them in the trace and the
+    # error stack of an error, so an error from here keeps only its message and its code.
     method call {operation shape input {command {}}} {
+        try {
+            my Run $operation $shape $input $command
+        } on error {message options} {
+            ::bigip::_settings_error $options $message
+        }
+    }
+
+    method Run {operation shape input command} {
+        if {[dict exists $input driver]} {
+            dict set input driver [::bigip::_settings [dict get $input driver]]
+        }
+        if {[dict exists $input drivers]} {
+            dict set input drivers [dict map {authority driver} [dict get $input drivers] {
+                ::bigip::_settings $driver
+            }]
+        }
         set node [::bigip::_typed $shape $input]
         if {$executable eq {}} {
             package require bigip::native 1.0
@@ -470,7 +490,7 @@ oo::class create ::bigip::Adaptor {
     method device {operation shape input} {
         set command [$driver command]
         if {$command ne {}} {tailcall my call $operation $shape $input $command}
-        tailcall my call $operation $shape [dict replace $input driver [$driver configuration]]
+        tailcall my call $operation $shape [dict replace $input driver $driver]
     }
     unexport device
 
@@ -551,7 +571,7 @@ oo::class create ::bigip::Adaptor {
     # request always causes the error deployment_blocked, and sends nothing.
     method apply_declared {plan {only_writer false}} {
         my own ::bigip::AppliedDeclaration [my call declared_apply declared_apply \
-            [dict create driver [$driver configuration] {*}[$plan declarations] only_writer $only_writer]]
+            [dict create driver $driver {*}[$plan declarations] only_writer $only_writer]]
     }
 
     method sample_timing {rule} {
@@ -585,8 +605,7 @@ oo::class create ::bigip::Estate {
     }
 
     method preview_with_drivers {manifest drivers} {
-        set settings [dict map {authority driver} $drivers {$driver configuration}]
-        set data [my call estate_preview_drivers connected_estate [dict create manifest $manifest drivers $settings]]
+        set data [my call estate_preview_drivers connected_estate [dict create manifest $manifest drivers $drivers]]
         return [my result $manifest EstatePreview $data]
     }
 
@@ -605,8 +624,7 @@ oo::class create ::bigip::Estate {
         if {[info object isa typeof $target ::bigip::FixtureBackend]} {
             set data [my call estate_check_fixture rehearsal [$target deployment_input $manifest]]
         } else {
-            set settings [dict map {authority driver} $target {$driver configuration}]
-            set data [my call estate_check_deployment connected_estate [dict create manifest $manifest drivers $settings]]
+            set data [my call estate_check_deployment connected_estate [dict create manifest $manifest drivers $target]]
         }
         return [my result $manifest DeploymentCheck $data]
     }
@@ -615,8 +633,7 @@ oo::class create ::bigip::Estate {
         if {[info object isa typeof $target ::bigip::FixtureBackend]} {
             set data [my call estate_deploy_fixture rehearsal [$target deployment_input $manifest]]
         } else {
-            set settings [dict map {authority driver} $target {$driver configuration}]
-            set data [my call estate_deploy connected_estate [dict create manifest $manifest drivers $settings]]
+            set data [my call estate_deploy connected_estate [dict create manifest $manifest drivers $target]]
         }
         return [my result $manifest DeploymentOutcome $data]
     }

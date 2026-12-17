@@ -62,7 +62,7 @@ func (adaptor Adaptor) SampleConnections(ctx context.Context, listenerPort uint1
 	input := struct {
 		Driver       ReadDriver `json:"driver"`
 		ListenerPort uint16     `json:"listener_port"`
-	}{adaptor.driver, listenerPort}
+	}{adaptor.settings(), listenerPort}
 	var result struct {
 		Device DeviceIdentity `json:"device"`
 		Table  struct {

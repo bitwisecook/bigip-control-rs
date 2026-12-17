@@ -343,7 +343,7 @@ func askResolver(ctx context.Context, resolver SecretResolver, lookup SecretLook
 // SecretError. If ctx ends before the result, the device possibly has the value.
 // Read the object before you write again.
 func (adaptor Adaptor) WriteSecret(ctx context.Context, component, path, field string, token SecretToken) (SecretState, error) {
-	if adaptor.driver.Kind == ArchiveDriver {
+	if adaptor.settings().Kind == ArchiveDriver {
 		return "", errors.New("an archive cannot be changed")
 	}
 	if adaptor.secrets == nil {
@@ -366,7 +366,7 @@ func (adaptor Adaptor) WriteSecret(ctx context.Context, component, path, field s
 		Target target      `json:"target"`
 		Token  SecretToken `json:"token"`
 		Value  secretText  `json:"value"`
-	}{adaptor.driver, target{component, path, field}, token, value.Bytes()}
+	}{adaptor.settings(), target{component, path, field}, token, value.Bytes()}
 	var result struct {
 		State SecretState `json:"state"`
 	}

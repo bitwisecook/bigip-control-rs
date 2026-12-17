@@ -241,7 +241,7 @@ func (adaptor Adaptor) Tmsh(ctx context.Context, query TmshQuery) (TmshOutput, e
 	input := struct {
 		Driver ReadDriver `json:"driver"`
 		Query  TmshQuery  `json:"query"`
-	}{adaptor.driver, query}
+	}{adaptor.settings(), query}
 	var output TmshOutput
 	err := adaptor.invoke(ctx, "tmsh_read", input, &output)
 	return output, err
@@ -353,7 +353,7 @@ func (writer TmshWriter) change(ctx context.Context, change any, commands ...Tms
 		Change  any          `json:"change"`
 		Limit   float64      `json:"limit_seconds,omitempty"`
 		Secrets []tmshSecret `json:"secrets,omitempty"`
-	}{writer.adaptor.driver, change, writer.Limit.Seconds(), secrets}
+	}{writer.adaptor.settings(), change, writer.Limit.Seconds(), secrets}
 	var result struct {
 		Output string `json:"output"`
 	}
