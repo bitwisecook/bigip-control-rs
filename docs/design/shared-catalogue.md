@@ -170,19 +170,21 @@ vs.default_pool.members["/Common/web1:8443"].destination.ip    # an address, or 
 pool = vs.links.default_pool.optional()    # ltm.Pool or None
 ```
 
-| Language | A chain | When a link fails |
-|---|---|---|
-| Python | `vs.default_pool.members[name].destination.ip` | Raises a `LookupError`, as a missing key does |
-| Tcl | `[[[[$vs default_pool] member $name] destination] ip]` | Error code `BIGIP LINK` and the reason, for `try` and `trap` |
-| Ruby | `vs.default_pool.members.fetch(name).destination.ip` | Raises a `KeyError` |
-| Java | `vs.defaultPool().members().get(name).destination().address()` | Throws a `NoSuchElementException` |
-| TypeScript | `vs.defaultPool.members.at(name).destination.ip` | Throws a `LinkError` with a `reason` |
-| C++ | `vs.default_pool().members().at(name).destination().ip()` | Throws a `std::out_of_range` |
-| Go | `pool, err := vs.DefaultPool()`, then `member, err := pool.Member(name)` | Each step returns an error |
-| Rust | `vs.default_pool()?.members().at(name)?.destination().ip()?` | Each step returns a `Result` |
-| C | `bigip_ltm_virtual_default_pool(vs, &pool)` | Returns a status |
+| Language | A chain |
+|---|---|
+| Python | `vs.default_pool.members[name].destination.ip` |
+| Tcl | `[[[[$vs default_pool] member $name] destination] ip]` |
+| Ruby | `vs.default_pool.members.fetch(name).destination.ip` |
+| Java | `vs.defaultPool().members().get(name).destination().address()` |
+| TypeScript | `vs.defaultPool.members.at(name).destination.ip` |
+| C++ | `vs.default_pool().members().at(name).destination().ip()` |
+| Go | `pool, err := vs.DefaultPool()`, then `member, err := pool.Member(name)` |
+| Rust | `vs.default_pool()?.members().at(name)?.destination().ip()?` |
+| C | `bigip_ltm_virtual_default_pool(vs, &pool)` |
 
-- **Go** examines each step, as other Go code does. A link returns the object and an error. Fields of an object return plain values. To test the reason, use `errors.Is(err, bigip.ErrNotConfigured)`.
+When a link fails, every language gives one of two errors of the [taxonomy](errors.md#one-taxonomy), in its [native form](errors.md#built-in-base-types): `NotLoadedError` when the view did not load the link, and `NotFoundError`, with the reason of `Target::Missing`, when its target is absent. Go returns them from each step, Rust as a `Result`, and C as a status.
+
+- **Go** examines each step, as other Go code does. A link returns the object and an error. Fields of an object return plain values. To test the reason, use `errors.Is(err, bigip.ErrNotFound)` or `errors.Is(err, bigip.ErrNotLoaded)`.
 - **Lookups** by name obey the same rule. Each language also keeps its usual form for an entry that can be absent. Examples are `members.get(name)` in Python and Rust, and `find` in Java.
 - **Loops** over more than one link fail before the first item if a link cannot be followed. `vs.links.profiles` lists every link with its path and state, and never fails.
 - **Ordinary fields** that are not set return the empty value of the language. In Go that value can look like a real zero, so `IsSet` shows the difference.
@@ -228,10 +230,10 @@ Every kind that the library can manage has a **spec** class, which is generated 
 
 ```python
 backend = ltm.PoolSpec(members={
-    "web1": ltm.PoolMemberSpec(destination=(ip_address("10.3.29.10"), 8443)),
+    "web1": ltm.PoolMemberSpec(destination=ltm.Destination(ip_address("10.3.29.10"), port=8443)),
 })
 entry = ltm.VirtualSpec(
-    destination=(ip_address("10.2.0.10"), 443),
+    destination=ltm.Destination(ip_address("10.2.0.10"), port=443),
     default_pool=backend,
     profiles=[view.ltm.profiles["/Common/http"]],
 )
@@ -242,29 +244,30 @@ app.add("entry", entry, role="edge")
 plan = estate.plan(app)
 ```
 
-To change objects that exist, start a draft from the view that you read:
+To change objects that exist on a device, open a [transaction](layers.md#edit-through-the-transaction) of the device:
 
 ```python
-draft = view.draft()
+with device.transaction() as tx:
+    edit = tx.edit(vs)
+    edit.default_pool = view.ltm.pools["/Common/green"]
+    edit.clear_description()                       # clear it
 
-edit = draft.edit(vs)
-edit.default_pool = view.ltm.pools["/Common/green"]
-edit.description = None                    # clear it
+    pool = tx.edit(view.ltm.pools["/Common/blue"])
+    pool.members["/Common/web1:8443"].ratio = 5    # change one member
+    del pool.members["/Common/web2:8443"]          # remove one, leave the rest alone
 
-pool = draft.edit(view.ltm.pools["/Common/blue"])
-pool.members["/Common/web1:8443"].ratio = 5    # change one member
-del pool.members["/Common/web2:8443"]          # remove one, leave the rest alone
-
-plan = estate.plan(draft)
+    tx.load()
+    preview = tx.preview()
+    outcome = tx.commit()
 ```
 
-The same draft can also [rename, delete and add objects](object-model.md#changes-to-objects), so one plan covers all the changes. A draft covers one device. For more than one device, give `estate.plan` a list of drafts. A script that has no estate gives the draft to [`device.preview`](api/adapter.md#one-pool-without-an-estate) instead, and submits it through a [transaction](layers.md#see-the-preview).
+The same transaction can also [rename, delete and add objects](object-model.md#changes-to-objects), so one preview covers all the changes. A transaction covers one device. For more than one device, an [estate transaction](layers.md#estate-transactions) edits each one. Offline, `view.draft()` of an archive takes the same edits, and `draft.preview()` gives the same preview without a write.
 
-A spec or a draft never writes to a device. Both become an [application document](application-schema.md#application-document), so code and YAML share one validator and one planner. Each edit becomes a component that [covers only the fields that it lists](application-schema.md#fields-left-out). The same content gives the same digest. Nothing changes on a device until the plan is [approved and run](planning.md#how-the-planner-compiles-a-plan).
+A spec never writes to a device. It becomes an [application document](application-schema.md#application-document), so code and YAML share one validator and one planner, and `estate.plan` compiles documents, never drafts. A component [covers only the fields that it lists](application-schema.md#fields-left-out). The same content gives the same digest. Nothing changes on a device until the plan is [approved and run](planning.md#how-the-planner-compiles-a-plan). A transaction writes only when the program calls `commit`.
 
 - **Only the fields that you set.** An edit holds only the fields and entries that you changed. It [does not change](application-schema.md#fields-left-out) the other parts of the object. The object that you read stays the same.
-- **Set, cleared or untouched.** These are three different states in every language. C, Go, Rust, Java and C++ have a clear method for each field. Thus zero and empty text are ordinary values.
-- **Old edits.** A draft keeps the values that it started from. If one of those fields is different when you plan, the plan reports a conflict and shows both values.
+- **Set, cleared or untouched.** These are three different states in every language. Every binding has a generated clear method for each field, and a field that the kind permits to be null takes the sentinel `ExplicitNull`. An assignment of `None`, `nil` or `null` is refused, so it cannot mean two things. Thus zero and empty text are ordinary values.
+- **Old edits.** A draft keeps the values that it started from. If one of those fields is different when you preview, the preview reports a conflict and shows both values.
 - **Ownership.** A draft does not give [ownership](naming.md#ownership). If an application already manages the object, the plan names that application. Then you can change its document instead.
 - **Links in a draft** accept objects from the view of the draft and objects that you added to the draft. An object from [another view](object-model.md#identifiers) is an error.
 - **Links in a spec** accept another spec in the same application, or an object that you read. The spec keeps the [native key](naming.md#identity) of that object, so the object can come from any view. The application borrows the object, so the plan does not change it.
@@ -272,17 +275,17 @@ A spec or a draft never writes to a device. Both become an [application document
 
 | Language | Change a pool and clear a description |
 |---|---|
-| Python | `edit.default_pool = green; edit.description = None` |
-| Ruby | `edit.default_pool = green; edit.description = nil` |
-| TypeScript | `edit.defaultPool = green; edit.description = null` |
+| Python | `edit.default_pool = green; edit.clear_description()` |
+| Ruby | `edit.default_pool = green; edit.clear_description` |
+| TypeScript | `edit.defaultPool = green; edit.clearDescription()` |
 | Tcl | `$edit configure -default_pool $green; $edit clear -description` |
-| Go | `vs.Edit(draft).SetDefaultPool(green).ClearDescription()` |
-| Java | `draft.edit(vs).defaultPool(green).clearDescription()` |
-| Rust | `draft.edit(&vs, \|v\| { v.set_default_pool(green); v.clear_description(); })?` |
-| C++ | `draft.edit(vs).default_pool(green).clear_description()` |
-| C | `bigip_ltm_virtual_set_default_pool(draft, vs, green)`, then `bigip_ltm_virtual_clear_description(draft, vs)` |
+| Go | `vs.Edit(tx).SetDefaultPool(green).ClearDescription()` |
+| Java | `var e = tx.edit(vs); e.setDefaultPool(green); e.clearDescription();` |
+| Rust | `tx.edit(&vs, \|v\| { v.set_default_pool(green); v.clear_description(); })?` |
+| C++ | `auto e = tx.edit(vs); e.set_default_pool(green); e.clear_description();` |
+| C | `bigip_ltm_virtual_set_default_pool(tx, vs, green)`, then `bigip_ltm_virtual_clear_description(tx, vs)` |
 
-The first four rows start with `edit = draft.edit(vs)`, or `set edit [$draft edit $vs]` in Tcl. In Go, you give the draft to the object, because Go methods cannot be generic. The draft keeps the first error, and `draft.Check()` returns it.
+The first four rows start with `edit = tx.edit(vs)`, or `set edit [$tx edit $vs]` in Tcl. In Go, you give the transaction to the object, because Go methods cannot be generic. The transaction keeps the first error, and `tx.Check()` returns it. Each language has one form: setters and clears, as above. An offline draft has the same edit calls.
 
 An object of the wrong kind is an error from the compiler or type checker. An example is a virtual server in the place of a pool. Ruby, Tcl and plain JavaScript report this error when you set the field. An incorrect field name is also an error in every language.
 

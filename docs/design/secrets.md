@@ -1,13 +1,13 @@
 # Secrets on BIG-IP
 
-This page is part of the [design](workspace.md). The code has the tokens, the resolvers, the map of the agent and `write_secret`, in all languages: see [Secrets](../../bindings/protocol/docs/secrets.md). The other parts are a proposal, and [the table of steps](#order-of-the-work) shows which. [What a device does](#what-a-device-does) has the results of tests on BIG-IP 21.1, and the questions that are open.
+This page is part of the [design](workspace.md). The code has the tokens, the resolvers, the map of the agent and `write_secret`, in all languages. In the target, a secret is a field of a [transaction](layers.md#edit-through-the-transaction), and `write_secret` goes away: see [Secrets](../../bindings/protocol/docs/secrets.md). The other parts are a proposal, and [the table of steps](#order-of-the-work) shows which. [What a device does](#what-a-device-does) has the results of tests on BIG-IP 21.1, and the questions that are open.
 
 [Host providers](api/operations.md#secrets-and-sessions) · [Appliance adaptor](api/adapter.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Execution contracts](execution-contracts.md)
 
 ## Decisions
 
 1. An intent, a plan, a snapshot, a digest and a journal contain a **token**. It says which secret to use, and never what its value is.
-2. Only the **driver** has a **secret resolver**. It gets the value for one write, immediately before that write. The adaptor, the agent, the orchestrator and the planner give it a token.
+2. Only the **driver** calls a **secret resolver**. It gets the value for one write, immediately before that write. The program registers the resolver one time, in the providers of the adaptor, and the adaptor gives it to each driver that it opens. The adaptor, the agent, the orchestrator and the planner give the driver a token.
 3. The resolver is code of the user, in the language of the program. The library supplies resolvers for environment variables, `.env` files, key and value files, and arguments.
 4. **BIG-IP does the encryption.** The library never runs `f5mku`, never changes the master key, and never decrypts a value that the device encrypted.
 5. The library refuses to write a secret to a field that BIG-IP keeps as clear text.
@@ -150,17 +150,17 @@ flowchart LR
 | The standard input of `tmsh` through SSH | A command line, a URL, a header, `util/bash`, or tmsh through REST |
 | One request for each change that has a secret | A REST transaction |
 
-**Command lines.** The audit log of the device hides the value of a secret field. But the process list and the system journal have the full command line. Thus a tmsh command with a secret goes to tmsh only as input over SSH, and the driver refuses it over REST. A merge sends its text as input over SSH, if the account has a shell. If the text has a secret that the device has not encrypted, the driver refuses the merge over REST and for a tmsh login shell, because both put the text in a command. The parser of bigip-conf-tree finds the secret fields. Code, such as an iRule, and text that the parser cannot read can hold a secret that no field name shows, so the driver treats them the same way.
+**Command lines.** The audit log of the device hides the value of a secret field. But the process list and the system journal have the full command line. Thus a tmsh command with a secret goes to tmsh only as input over SSH, and qualification refuses it over REST. A merge sends its text as input over SSH, if the account has a shell. If the text has a secret that the device has not encrypted, qualification refuses the merge over REST and for a tmsh login shell, because both put the text in a command. The codec marks each step that holds a secret, from the catalogue. Code, such as an iRule, and text that the parser cannot read can hold a secret that no field name shows, so the codec marks them the same way. The driver sends what it gets, and knows nothing of secret fields.
 
 **Drivers of the program.** The library cannot see the TLS of a driver that the program writes. Thus such a driver gets a secret only when the program says that it verifies the certificate of the appliance: `verifies_tls` in Python, C++ and Ruby, `bigip_rest_driver_set_verifies_tls` in C, `TransportVerifiesTLS` in Go, `verifiesTls` in Java and JavaScript, and `-verify_tls` in Tcl. The default is false.
 
-**REST transactions.** The device gives the commands of a transaction, with their values in clear text, to its user. It does so also after the transaction is complete, until someone deletes the transaction. Thus the driver refuses a token, or a value in a secret field, in a transaction.
+**REST transactions.** The device gives the commands of a transaction, with their values in clear text, to its user. It does so also after the transaction is complete, until someone deletes the transaction. Thus qualification refuses a token, or a value in a secret field, in a REST transaction.
 
 **The full path is qualified, before the switch.** Qualification looks at the command, the carrier, the logs and the audit, and what the device keeps or returns. One tmsh command without a secret can go through `exec`, standard input or a shell over REST, and each path qualifies differently for a secret. WAF through a shell uses a command line and needs its own evidence. Thus the planner selects the switch after it knows which steps hold a secret:
 
 - A profile with a secret can be staged in a generation that was authorised, then switched by reference.
 - A write of a secret in place needs its own evidence of the effect and of the inverse.
-- `write_secret` goes through the same admission as every other write.
+- A secret field goes through the same admission as every other field.
 
 **Five things that are not the same.** A grant of a credential, a reference to a secret of the configuration, a sealed value for a rollback, the proof of a version from a provider, and a reference to content. Each has its own type.
 
@@ -217,21 +217,25 @@ Three rules apply to these types:
 
 ### The resolver
 
-The user gives the resolver to the driver, and nothing above the driver has one:
+The program gives the resolver to the adaptor, one time. Only a driver calls it:
 
 ```python
 class VaultSecretResolver:                          # a class of the user
     def resolve(self, lookup):
         return read_vault(lookup.location, lookup.version)
 
-driver = IControlRest(host, user, password, secrets=VaultSecretResolver())
-Adaptor(driver=driver).write_secret(
-    "ltm monitor http", "/Common/probe", "password", SecretToken("kv/shop/probe#password", source="vault"))
+with Adaptor.open(profile, providers=Providers(secrets=VaultSecretResolver())) as adaptor:
+    device = adaptor.device("east-a")
+    with device.transaction() as tx:
+        probe = tx.edit(ltm.MonitorHttp.key("/Common/probe"))
+        probe.password = SecretToken("kv/shop/probe#password", source="vault")
+        outcome = tx.commit()
+    print(outcome.secrets)                          # encrypted or not_shown, for each field
 ```
 
 The same interface serves each size of installation:
 
-| Program | Resolver of the driver |
+| Program | Resolver in the providers |
 |---|---|
 | A script for one device | `EnvSecretResolver`, or a class of the user |
 | An agent for one application | The same. The tokens of the plan go to it. |
@@ -249,7 +253,7 @@ An error has a [reason code](../../bindings/protocol/docs/secrets.md#reasons) an
 
 **Languages.** Each language calls the resolver in its own process. The map, the rules for a value, the write and the check after it are in Rust only, so all languages give the same answer. A value crosses to Rust only in the request that writes it, and never comes back. A browser has the map and the lookup, but no resolver.
 
-**A driver of the user.** The user can write a driver with another HTTP client. It is the transport in Rust, a class with a `send` method in Python, C++ and Java, a function in C, JavaScript and TypeScript, a command in Tcl, a block in Ruby, and an `http.RoundTripper` in Go. The library calls it in the same process. Ruby, JavaScript, TypeScript and Go use a native module for this, and the bridge for all other drivers. Each of them has the same option for a resolver, and the library puts the value in the request. The text of an error in the driver stays out of the message, because it can contain the request.
+**A driver of the user.** The user can write a driver with another HTTP client. It is the transport in Rust, a class with a `send` method in Python, C++ and Java, a function in C, JavaScript and TypeScript, a command in Tcl, a block in Ruby, and an `http.RoundTripper` in Go. The library calls it in the same process. Ruby, JavaScript, TypeScript and Go use a native module for this, and the bridge for all other drivers. The resolver comes from the providers of the adaptor, and the library puts the value in the request. The text of an error in the driver stays out of the message, because it can contain the request.
 
 ## Adaptor
 
@@ -260,14 +264,13 @@ These functions are for one device. The first three only read.
 | `key_store()` | Where the unit key is (`hardware`, `host`, `file`), an identity of the master key to compare with the peers, whether export of keys is on, and the fields that the device cannot decrypt |
 | `secrets()` | Each secret on the device: object, field, class, source, users, and `sealed`, `clear` or `broken`. Never a value. |
 | `check_secret(token, field)` | The class of the field, the limits of the connection, the state of the peers, and each blocker |
-| `write_secret(component, object, field, token)` | Makes sure that the object exists and that the field is for a secret. The driver gets the value and sends it one time. Then reads the field again. Returns `encrypted` or `not_shown`. |
 | `create_key(request)` | A key that the device or the HSM made, and its signing request |
 | `install_certificate(key, chain)` | Refuses a certificate that does not match the key |
-| `retire_secret(field)` | Deletes a key or clears a field that has no users |
 | `export_key(key, sink, grant)` | Gives a private key to a `SecretSink`. See [off the device](#off-the-device). |
 
 ```python
-with Appliance.open(profile, authority="east-a", providers=providers) as device:
+with Adaptor.open(profile, providers=providers) as adaptor:
+    device = adaptor.device("east-a")
     store = device.key_store()
     print(store.unit_key)                       # UnitKey.FILE on Virtual Edition
     for held in device.secrets():
@@ -275,7 +278,7 @@ with Appliance.open(profile, authority="east-a", providers=providers) as device:
             print(held.object, held.field, held.state)
 ```
 
-`write_secret` takes a token and not the value. The value thus exists only in the driver, and the caller cannot print it by accident.
+**A secret is a field.** A program sets a secret field of a transaction to a token, never to the value, and retires a secret by a clear or a delete in a transaction. The value thus exists only in the driver, and the caller cannot print it by accident. The outcome gives `encrypted` or `not_shown` for each secret field.
 
 **Confirmation.** After each write, the adaptor reads the field again. A field that shows `$M$` text is `encrypted`, and clear text is an error. Some fields are not shown. For these, a later step uses `sys crypto encrypted-attributes`, which lists each encrypted field and says if the current master key can decrypt it. The adaptor will read this list on every member.
 
@@ -419,8 +422,8 @@ Two optional packages can supply the usual cases later:
 | 3, in the code | The resolvers, the option of the driver and the map of the agent, in all languages. The tokens of a plan for each authority. The maps in a rehearsal. Drivers of the user in all languages that connect to a device. | No |
 | 3, remaining | The two optional packages. | No |
 | 4 | `create_key`, `install_certificate`, and rotation of a TLS pair | Yes |
-| 5, in the code | `write_secret` for one field of one device, in all languages | Yes |
-| 5, remaining | The worker of the estate that uses it. The check on each member. The rollback with `Sealed`. The durable admission and the attributed proof of the other checked writes, for `write_secret` too. | Yes |
+| 5, in the code | `write_secret` for one field of one device, in all languages. It becomes a secret field of a transaction. | Yes |
+| 5, remaining | The worker of the estate that uses it. The check on each member. The rollback with `Sealed`. The durable admission and the attributed proof of the other checked writes, for a secret field too. | Yes |
 | 6 | Keys from a `store`, then `export_key` | Yes |
 
 Steps 1 and 2 are useful alone: they show which secrets of an estate have no protection.

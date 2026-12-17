@@ -38,6 +38,8 @@ The runner can continue to the first wait, return immediately to the host, or wa
 
 Fixture mode uses a disposable store and refuses live writes. A host that can do live writes uses the [durable journal](../execution-contracts.md#local-restart-and-recovery) or an equivalent store. This applies even to an edit of a single pool.
 
+This is the code of a host, not of a program. A program uses the [estate transaction](../layers.md#estate-transactions).
+
 ```python
 plan = planner.compile(inputs)
 preview = planner.preview(plan, observations)
@@ -104,10 +106,10 @@ A host can replace one direction independently. Adapt the retries of the broker 
 |---|---|---|
 | `claim` | Work ID, agent incarnation, request ID, expiry and requested lease | Grant with operation, claim epoch, scoped token and expiry, or busy until a time, finished disposition or stale |
 | `renew` | Token, request ID and requested expiry | Renewed expiry, stale or revoked |
-| `begin_submit` | Token, attempt ID, expected binding and role epoch, qualification, baseline and footprint evidence | One recorded permit, or refusal with reason. If the decision is lost, an inspection is necessary. |
+| `begin_submit` | Token, attempt ID, expected target and role epoch, qualification, baseline and footprint evidence | One recorded permit, or refusal with reason. If the decision is lost, an inspection is necessary. |
 | `record_receipt` | Token, attempt ID, native receipt reference, sequence | Stored, identical duplicate, conflict or stale evidence |
 | `finish` | Token or authenticated correlated grant reference, result ID, terminal operation outcome and evidence refs | Stored, duplicate, stale or conflict |
-| `inspect` | New read work ID, original attempt, approved binding and receipt if available | Applied, proved rejected, pending or unresolved, with evidence |
+| `inspect` | New read work ID, original attempt, approved target and receipt if available | Applied, proved rejected, pending or unresolved, with evidence |
 
 If an agent operates only through messages, use a protected envelope for each request and reply. The envelope contains these items:
 
@@ -129,17 +131,17 @@ For the behaviour after a disconnection, see [agent feedback](../execution-contr
 
 ## Worker backend operations
 
-All methods take a bound target. The target has an authority, member, writer identity, role epoch, pack version, adaptor version, capability requirements and a deadline. Commands carry references to immutable values. A method that has a live effect must also have the consumed attempt permit, the verified scope and the current protection. A poll for status is a separate read operation.
+These methods are the wire form of the [`Source` and `Transactions`](../layers.md#the-parts) ports of the adaptor, for a remote worker, with the checks of a group of devices. They add no other route to a device. All methods take a bound target. The target has an authority, member, writer identity, role epoch, pack version, adaptor version, capability requirements and a deadline. Commands carry references to immutable values. A method that has a live effect must also have the consumed attempt permit, the verified scope and the current protection. A poll for status is a separate read operation.
 
 | Method | Other input | Output |
 |---|---|---|
 | `discover` | Scope, projection and cursor | Native keys, references, coverage and continuation |
 | `observe` | Key, facet and projection | Canonical observation |
 | `qualify` | Operation, baseline, inverse, required evidence and conflict scope | Qualification with expiry, effective footprint, protection and inverse support, or named blockers |
-| `submit` | Qualified change and direction (forward, inverse or retirement) | Refused, proved unsent, submitted with receipt, or uncertain |
-| `apply_policy` | Stored revision, required active revision and session policy | Active evidence, pending task, refusal or uncertainty |
+| `submit` | Qualified change and direction (forward, inverse or retirement) | Refused, proved unsent, submitted with receipt, or uncertain. An apply is a step of the change, as the [apply cycles](../layers.md#apply-cycles) say. |
+| `revoke` | Original attempt ID and receipt references | Proof that the attempt cannot commit, or unresolved |
 | `operate` | Sync, save or failover, expected members, approved impact and epochs | Resulting group state, pending task, refusal or uncertainty |
-| `inspect_attempt` | Original attempt ID and receipt references | Effect classification and evidence, as for `inspect` |
+| `resolve` | Original attempt ID and receipt references | Effect classification and evidence, as for `inspect`. It never sends a change. |
 | `verify` | Required after-image, members, path and active version | Ready, converging with next check, divergent or unknown |
 | `verify_restored` | Saved projection, ownership, member set and permitted revision change | Restoration verdict and the actual revision |
 | `drained` | Protected path, old cohort, thresholds, required interval | Drained, active, unknown or failed, with sample scope |

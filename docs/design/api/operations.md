@@ -40,7 +40,8 @@ providers = Providers(
     events=structured_log_callback,
     telemetry=host_telemetry,
 )
-with Appliance.open(profile, authority="east-a", providers=providers) as device:
+with Adaptor.open(profile, providers=providers) as adaptor:
+    device = adaptor.device("east-a")
     view = device.load("ltm/pool", name="/Payments/checkout")
 ```
 

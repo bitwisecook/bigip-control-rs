@@ -213,7 +213,7 @@ The core has no fixed list of tiers. The order of the tiers comes from the links
 | Question | Answer | Used by |
 |---|---|---|
 | `place` | The units for each role of an application, with their addresses, folders and DNS answers | `RoleResolver`, `PlacementPolicy` |
-| `check` | The faults in the changes of a plan | Estate planner, before the first write |
+| `check_rules` | The faults in the changes of a plan | Estate planner, before the first write |
 | `trace` | Each translation, listener, route and network on the way to an address or a host name | Estate planner, bigip-report |
 | `publish` | The outside addresses of an inside address, through all translations | DNS answers and GTM server addresses |
 | `resolve` | The addresses of a host name, from the function of its DNS zone | `place`, `trace` |
@@ -337,29 +337,29 @@ estate.add(Rule("common", change=shared))
 |---|---|---|
 | `-device` | Each device | The program makes the snapshot |
 | `-placement` | Each placement | `place` |
-| `-change` | Each change to an object | `check` |
+| `-change` | Each change to an object | `check_rules` |
 
 A change contains the action, the unit, and the type and path of the object. It also contains the objects that it uses, its address and its pool members. The rule also gets the application, the role, the space and the folder. Each pool member contains its space and its smallest network. A rule can thus refuse a management address or a private address.
 
 ### The error
 
-A rule returns a message for each fault. The library collects the messages of all rules and raises one native error. Each violation in the error has the rule, the message, the application, the unit and the object.
+A rule returns a message for each fault. The library collects the messages of all rules and raises one error of the [taxonomy](errors.md#one-taxonomy): `InvalidError`, with the code `bigip.estate.rule-violated` and the structured field `violations`. Each violation has the rule, the message, the application, the unit and the object. The estate has no error type of its own.
 
 | Language | Error | How to get the violations |
 |---|---|---|
-| Python, Ruby, TypeScript, C++ | `RuleError` | `error.violations` |
-| Java, Kotlin | `RuleException` | `violations()` in Java, `violations` in Kotlin |
-| Go | `*estate.RuleError` | `errors.As`, then `Violations` |
-| Rust | `Error::Rules` | The value of the variant |
-| Swift | `EstateError.rules` | The value of the case |
-| C | `bigip_estate_error` | `violations` and `violation_count` |
-| Tcl | `BIGIP ESTATE RULE` | `-violations` in the options of `try` |
+| Python, Ruby, TypeScript, Swift | `InvalidError` | `error.violations` |
+| Java, Kotlin | `InvalidException` | `violations()` in Java, `violations` in Kotlin |
+| Go | `*bigip.InvalidError` | `errors.As`, then `Violations` |
+| Rust | `Error::Invalid` | `problem.violations()` |
+| C++ | `bigip::invalid_error` | `violations()` |
+| C | `bigip_error` | `bigip_error_violation_count` and `bigip_error_violation_message` |
+| Tcl | `{BIGIP INVALID bigip.estate.rule-violated …}` | `violations` in the fields of `-errorcode` |
 
 A function of the user can also raise its own exception. It stops the operation immediately and arrives at the caller without a change.
 
 `Plan::for_placement` makes a plan on the units of a placement. It takes the authorities from the placement, so a manifest cannot send a change to a different device. It gives each change that it manages to `check`, and returns no plan if a rule finds a fault. The paths that an object uses come from its requirements and from its fields, such as `profiles`. A pool member that is a host name is an error, because a rule must have its address.
 
-The user can also call `check` directly, for example in a test of the rules.
+The user can also call `check_rules` directly, for example in a test of the rules. It can call functions of the user, so it is async in the async form. `check` stays the pure check of a draft.
 
 ## bigip-report
 

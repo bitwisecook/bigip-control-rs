@@ -113,9 +113,9 @@ The arrows show dependencies, and the dotted arrows are optional features. Secre
 | Orchestrator | Estate and release plans, rollouts, retirement and the decision function | Speak to a device. It uses the adaptor through its interfaces. |
 | Execution | Admission, the checked executor, the store, workers, the journal, attempts, and the decisions on locks and fences. It runs each attempt through the `Transactions` of the adaptor. The fixture backend. | Plan, or encode a native step |
 
-**One device and execution.** `adaptor.transaction` is in the facade. It joins the adaptor, which previews and runs each unit, and execution, which admits, records and resolves each attempt. The `bigip-adaptor` package has no journal and no admission, so a script that only reads or previews needs neither.
+**One device and execution.** `device.transaction()` is in the facade. It joins the adaptor, which previews and runs each unit, and execution, which admits, records and resolves each attempt. The `bigip-adaptor` package has no journal and no admission, so a script that only reads or previews needs neither.
 
-**Rule for drivers.** No public type above the adaptor names REST, tmsh, SSH, HTTP status or a native transaction ([adaptor](api/adapter.md#how-to-bind-a-driver)). A driver is still a public layer. A program that wants raw tmsh or a REST route uses the driver directly.
+**Rule for drivers.** No public type above the adaptor names REST, tmsh, SSH, HTTP status or a native transaction ([adaptor](api/adapter.md#how-to-bind-a-driver)). A driver is still a public layer, and it mirrors its native API, writes included. A write through a driver is a raw write: it has no fence, journal, preview or outcome. Nothing above the adaptor offers it as a second route: no adaptor call, protocol operation or host resource sends a native write. A native write that the adaptor lacks becomes a semantic operation of the catalogue. A driver holds no semantic logic: it does not plan, compare, classify by the catalogue, choose a strategy, start an attempt or decide a second try after a possible delivery.
 
 **Hosts.** The CLI, a Terraform provider, an Ansible collection and a Kubernetes controller are above `bigip-control`. They use the bindings and are not layers of the library. The CI check of dependencies does not apply to them. See [host integrations](#host-integrations).
 
@@ -216,7 +216,7 @@ A package for each layer changes the rule in the [workspace](workspace.md#direct
 | Units: the native steps, the path, the guarantee and the fence of each. The `Transactions` of each device. | `adaptor`, through the codecs. `units` is pure. |
 | The encoding of a lifecycle, native declarations, wire commands, the commit paths | The codec of each driver, in `adaptor` |
 | Admission, claims and recovery. The decisions on locks, fences and tokens: when to take, renew, steal and release them, and what proves a steal. | `execution`, through its ports. The native steps of a lock, a fence and a token are in the codecs of the adaptor. |
-| Files and artefacts | The `FileTransfer` operation of the drivers, and its qualification in the adaptor |
+| Files and artefacts | The native file calls of each driver. The `FileTransfer` interface over them, and its qualification, in `adaptor` |
 | Grants and secrets at the point of use | `secrets`, on the worker |
 | The audit after a recovery | `adaptor`, with the verifier that a rehearsal also uses |
 | Stored previews and plans | `planner` for the format, `execution` for the store |
@@ -243,7 +243,7 @@ A package for each layer changes the rule in the [workspace](workspace.md#direct
 | The rest of `archive.rs` | `drivers/archive` for opening, `adaptor` for the source |
 | `load.rs`, `managed.rs`, `managed/session.rs`, `backup.rs` | `adaptor` |
 | `certificate_files` in `tls/files.rs` | `bigip-archive`. It opens the archive a second time with its own limits now. |
-| The rest of `tls/files.rs` | `drivers/archive`, as the codec of the certificate fields. See [certificates and keys](#certificates-and-keys). |
+| The rest of `tls/files.rs` | `drivers/archive` gives the parsed X.509 facts as they are. The archive codec in `adaptor` maps them to the certificate fields. See [certificates and keys](#certificates-and-keys). |
 | The findings in `tls.rs` and `tls/profiles.rs` | `adaptor`, as an analysis that reads a view |
 | `tls/text.rs`, `tls/rest.rs`, the readers in `tls/profiles.rs` | Removed. Certificates, SSL profiles and cipher groups are catalogue kinds. |
 | `managed/tmsh/words.rs` | The tmsh quotes go to the text reader in bigip-conf-tree-rs. The shell quotes go to `transports/ssh`. |
@@ -293,7 +293,7 @@ A device does not give the bytes of a certificate or a key. REST and tmsh give t
 - The planner uses only a `Proven` link for a change that replaces a certificate or a key, such as a renewal. A `Consistent` link gives a warning in the preview.
 - The adaptor never reads the private part of a key. The worker gives only the digest of the public key, and only when the configuration permits it.
 
-**From an archive.** An archive has the certificate files, so the archive driver fills the same fields that REST and tmsh give. This is a codec of the archive driver, not an analysis, and it needs no package of its own.
+**From an archive.** An archive has the certificate files, so the archive driver reads them, and the archive codec in the adaptor fills the same fields that REST and tmsh give. This is a codec, not an analysis, and it needs no package of its own.
 
 - The third-party `x509-parser` package reads PEM and DER. The archive driver writes its result in the forms above: names in reverse order, the BIG-IP names and sizes of curves, the size of a DSA key from its prime, and the BIG-IP word for the algorithm.
 - The parser is a feature of the archive driver, so a build that does not need certificates does not include it.
@@ -345,13 +345,13 @@ The protocol names each request with its layer, as in `adaptor.load` or `driver.
 | Rust | Small typed traits, owned interchange, borrowed views for local traversal, and `#[non_exhaustive]` result enums. A boundary for async providers of different types, and the blocking facade for scripts. `Send` only where the registration promises concurrency. The layout of traits stays private. |
 | Swift | A SwiftPM target. Value types, enums with associated values, `async throws`, `AsyncSequence`, actor isolation and `Sendable` providers where they are needed. Ordinary initialisers beside result builders. A strict Swift 6 fixture already ran the sync C trampoline, with retain and release of its context. |
 | C | Headers for each layer, a status with an error out parameter, tagged values, and explicit rules for retain, free and borrowed buffers. Versioned provider tables with user data, so a caller writes a source, rule, allocator or deployer without JSON. Tests for a failed registration, a close during a call, and a duplicate or late completion. |
-| C++ | RAII for local handles, views of bytes and strings, ranges, and variants with typed errors. Adapters for a subclass and for a callable. A remote abort and a close that can fail stay explicit. The error state of a callback belongs to its call. `bigip::result<T>` for C++17. |
+| C++ | RAII for local handles, views of bytes and strings, ranges, and variants with typed errors. Adapters for a subclass and for a callable. A remote abort and a close that can fail stay explicit. The error state of a callback belongs to its call. Errors are exceptions only. |
 | Go | Interfaces that the consumer owns, `Func` adapters, `context` for I/O, `errors.Is` and `errors.As`, and `runtime/cgo.Handle` with the lifetime of the registration. Extension ports are open on purpose: `DeploymentTarget` now has an unexported method, so no other package can implement it. Model types in a package with no cycles. Generic package functions for typed lookup of fields and slots. `iter.Seq2` needs Go 1.23, and the module declares 1.22, so this is a floor decision. The manual says which provider capabilities work through the bridge and without cgo. |
-| Python | `Protocol` interfaces, typed mappings and edit proxies, context managers, explicit sync and async provider contracts, and packaged type information. Async functions run on the loop that owns them. `PartialError` is an `ExceptionGroup`, from the `exceptiongroup` backport on 3.10, as the [errors](errors.md#python) say. The attribution of an exception is never in mutable state of the last call. |
+| Python | `Protocol` interfaces, typed mappings and edit proxies, context managers, explicit sync and async provider contracts, and packaged type information. Async functions run on the loop that owns them. The floor is Python 3.11, for `ExceptionGroup`, `TaskGroup` and `asyncio.timeout`. The attribution of an exception is never in mutable state of the last call. |
 | Ruby | Callables and blocks for providers, `Enumerable`, keyword arguments, immutable value records, and published RBS signatures. References to providers stay marked for the GC. Exceptions and runtime affinity are handled at the native boundary. Work without the GVL only when foreign callbacks return through a context that Ruby owns. |
-| Tcl | TclOO handles and command prefixes, typed dicts and lists, byte arrays and channels, and a short `-errorcode` prefix with structured details. Callbacks run on the thread of the interpreter. Completions queue back to that interpreter, and pending requests settle when the command or the interpreter is deleted. Tests on Tcl 8.6 and 9. |
+| Tcl | TclOO objects for every handle with state, such as an adaptor, a transaction or a snapshot; a command only for a pure function on values. Command prefixes, typed dicts and lists, byte arrays and channels, and a short `-errorcode` prefix with structured details. Callbacks run on the thread of the interpreter. Completions queue back to that interpreter, and pending requests settle when the command or the interpreter is deleted. Tests on Tcl 8.6 and 9. |
 | Java | Records, typed collections, functional interfaces and `AutoCloseable`. Blocking I/O, which suits virtual threads, is the main form, and `AsyncAdaptor` gives `CompletableFuture`, as [async calls](async-calls.md#java) say. JNI needs an attached JVM thread for callbacks and the deletion of global references, so a scoped executor or a deliberate attach, detach and teardown. A failure goes back by call ID. The manual states the floor, and the examples compile against it. |
-| Kotlin | A typed facade over the JVM library with `suspend`, `Flow`, `fun interface`, nullability annotations or explicit wrappers, and sealed outcomes. The durable handle stays available across a cancellation of a coroutine. An installed consumer compiles before the API is promised. |
+| Kotlin | A typed facade over the JVM library with `suspend`, `Flow`, `fun interface`, nullability annotations or explicit wrappers, and sealed outcomes. It is the one async form of Kotlin, and does not export the Java `AsyncAdaptor`. The durable handle stays available across a cancellation of a coroutine. An installed consumer compiles before the API is promised. |
 | JavaScript and TypeScript | In the main entry, connected I/O always returns a Promise and takes an `AbortSignal`. The [sync entry](async-calls.md#javascript-and-typescript) is for Node scripts. Navigation of a loaded view is sync. The built-in bridge stays off the event loop: the read types now change with the transport, and the bridge uses `spawnSync`. Discriminated unions, branded keys with a check at run time, and exact `bigint` counters. Tests cover `AsyncLocalStorage`, the shutdown of a Worker and bounded callbacks. |
 | Browser WebAssembly | Offline archives, fixture execution, planning and pure rules, with an API that suits its capabilities. Live execution can use an authorised service. It accepts `File` and `Uint8Array`, runs large work in a Worker, and says who owns a reader and its children. The reader declares `free()` in its types, or gives owned decoded results. |
 
@@ -550,7 +550,7 @@ pub enum Raw {
 | `view.select(query)` | Objects that match a kind or family, a folder, a field predicate and a link predicate |
 | `ObjectRef::relative_to(folder)` | The name without the folder, to compare two tenants |
 | `object.field(path)` | The `FieldState` at a path |
-| `object.follow("default-pool.members.node")` | Each target, or the `LinkError` of each step |
+| `object.follow("default-pool.members.node")` | Each target, or the `NotLoadedError` or `NotFoundError` of each step |
 | `object.links()`, `object.links_at(path)` | Every link with its path, settings, state and source |
 | `object.used_by()`, `object.used_by_field(field)` | Reverse links from the index |
 | `object.walk(direction, filter, limit)` | Each reachable object one time, with the path to it. The visited set and the limit are part of the walk. |
@@ -604,7 +604,7 @@ A draft records its baseline, the paths that you changed and the clears that you
 
 ### Sources
 
-One interface reads native data for the adaptor. The code that joins one driver to this interface is the **codec** of that driver, as `ResourceCodec` in the [adaptor](api/adapter.md#how-to-bind-a-driver). Each codec is in the adaptor package, beside the interface. On this page, a *binding* is always a language package.
+One interface reads native data for the adaptor. The code that joins one driver to this interface is the **codec** of that driver, as the [adaptor](api/adapter.md#how-to-bind-a-driver) says. Each codec is in the adaptor package, beside the interface. On this page, a *binding* is always a language package.
 
 ```rust
 pub trait Source: Send + Sync {
@@ -680,8 +680,8 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 - **Secrets from a host.** A host can give a secret value in memory, such as a Terraform ephemeral value or an Ansible Vault value. A resolver for supplied values holds it for one call and gives a reference to the draft. The value never goes into a preview, a view, a journal or a stored preview. The device does not return a secret, so the planner cannot compare it. Each secret field has a version that the host sets. The planner writes the secret again when that version changes, or when the evidence is `unknown`, as [which version is on the device](secrets.md#adaptor) says. The `$M$` text is different after each write, so its digest is never a version.
 - **Stored previews.** A preview has a stored form and a digest. It records the baseline revision of each object in its footprint, and it holds no secret. Another process, such as `terraform apply` after `terraform plan`, loads it and qualifies it again against a fresh read. If a baseline changed, `qualify` refuses with `StaleError`, code `bigip.preview.changed`, and gives the new preview.
 - **Writes in parallel.** One process can write from more than one thread, such as Terraform, which applies up to ten resources at a time. The threads share the sessions of the appliance. Execution admits one write at a time for each object, and writes to different objects in parallel, up to a limit for each appliance. The order of the links still applies: a write waits for the writes to the objects that it links to.
-- **The journal is an interface.** Execution writes to a store that the host gives, such as a file, a database or the private state of a Terraform resource. Every live write has a durable journal, also a write to one object: the convenient one-device API uses a local journal. Thus a run can always [resume](api/adapter.md#a-checked-change-without-an-estate) after a timeout or a stop of the process.
-- The typed writes now in the code stay as they are during the move. These are `ensure_rule_source`, `ensure_attachments`, `edit_attachments`, `Writer::run`, `merge`, `edit` and `apply_declared`. Then each one becomes a driver operation or a step of this path.
+- **The journal is an interface.** Execution writes to a store that the host gives, such as a file, a database or the private state of a Terraform resource. Every live write has a durable journal, also a write to one object: the convenient one-device API uses a local journal. Thus a run can always [resume](api/adapter.md#the-executor-port-of-a-host) after a timeout or a stop of the process.
+- The typed writes now in the code stay as they are during the move. These are `ensure_rule_source`, `ensure_attachments`, `edit_attachments`, `Writer::run`, `merge`, `edit` and `apply_declared`. Then each one becomes a step of this path, which a codec encodes from the native operations of a driver.
 
 ### Apply cycles
 
@@ -748,7 +748,7 @@ Each driver gives the operations of a cycle in its own protocol, as plain operat
 | LTM policy | iControl REST and tmsh | The draft | A draft exists | The published policy | `publish` | Read back |
 | AFM | iControl REST and tmsh | Each object | `pending-compilation` or `pending-deployment` in the current state of the firewall | The compile and deploy times, the active compiled set, and the container statistics of each context | None, or `run` of `on-demand-compilation` and then of `on-demand-rule-deploy`: a `run` command through REST | Read the current state until it is `quiescent` or failed |
 
-- The WAF driver keeps a bulk task until the adaptor resolves it, and deletes it after that. The task with its state is the receipt.
+- The WAF driver gives the native calls of a bulk task: create, read and delete. The adaptor keeps a bulk task until it resolves it, and deletes it through the driver in `release`. The task with its state is the receipt.
 - A carrier that cannot read a marker gives `Unknown`. The adaptor then reads the marker through another driver of the same session, or treats the cycle as pending.
 
 #### What the catalogue declares
@@ -805,7 +805,7 @@ Tests on 21.1.0.4 gave these facts. The evidence is private.
 | Path | Fact | Effect on the design |
 |---|---|---|
 | REST | A transaction has an ID, a state, an idle limit of 120 s and an execution limit of 300 s | Stage content before the transaction starts. Queue and commit in less than the idle limit. |
-| REST | Each token of the same user can read and commit the transaction. A different user cannot see it. | After a new login, the driver resolves the transaction with the same account. Another account resolves only through the fence. |
+| REST | Each token of the same user can read and commit the transaction. A different user cannot see it. | After a new login, the adaptor resolves the transaction with the same account, through the driver. Another account resolves only through the fence. |
 | REST | A second commit of a completed transaction applies it again, also over a later change of another writer | The driver never sends a commit again. It reads the state. |
 | REST | A restart of the REST service removes open and completed transactions. A commit sent during the restart was applied, and then the transaction was not found. | "Not found" is not proof that nothing changed |
 | REST | A commit completes when the client goes away | A lost reply means "possibly committed" |
@@ -861,10 +861,13 @@ pub enum Outcome {
 
 pub trait Transactions {                  // in the adaptor; execution calls it for each attempt
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem>; // pure
+    fn lock(&self, key: &LockKey, token: Token) -> Result<(), Problem>;   // lock-<key> and held-<key>-…
+    fn renew(&self, key: &LockKey, token: Token) -> Result<(), Problem>;  // checks its own held object
+    fn unlock(&self, key: &LockKey, token: Token) -> Result<(), Problem>;
     fn stage(&self, unit: &Unit) -> Result<(), Problem>;              // idempotent
-    fn validate(&self, unit: &Unit) -> Result<Evidence, Problem>;     // no effect
-    fn submit(&self, unit: &Unit, attempt: AttemptId) -> Outcome;     // one time for each attempt
+    fn submit(&self, unit: &Unit, attempt: AttemptId) -> Outcome;     // validates, then commits, one time
     fn resolve(&self, unit: &Unit, attempt: &Attempt) -> Outcome;     // never sends a change
+    fn revoke(&self, unit: &Unit, attempt: &Attempt) -> Result<(), Problem>; // the old attempt cannot commit
     fn release(&self, unit: &Unit) -> Result<(), Problem>;            // fence and staged content
 }
 ```
@@ -872,6 +875,8 @@ pub trait Transactions {                  // in the adaptor; execution calls it 
 - **A unit** is the atomic group of one device, one path and one principal. The planner makes a change set. `units` divides it into units in the order of the links, as [one object across drivers](#one-object-across-drivers) says, and gives each unit its guarantee. The preview shows each unit, its guarantee and its fence.
 - **An attempt** is one try to commit one unit. The [execution journal](execution-contracts.md#delivery-and-recovery) records the attempt before the driver sends anything, and records each receipt immediately.
 - **A receipt** is what the driver knows. For REST, it is the transaction ID and the receipt of each queued step. For tmsh, it is only if the `submit` line was sent.
+- **One port.** `Transactions` is the one port between execution and the adaptor. Each native step of a lock, a stage, a validation, a commit, a revocation and a release is in a codec, so execution never names a driver. Its wire form, for a remote worker, is the [authority backend](execution-contracts.md#public-ports).
+- **Private.** `Unit`, `CommitPath` and `Receipt` are private to the adaptor, execution and the journal. The public `Outcome` has the same variants, but its `InDoubt` carries the run and an opaque attempt reference, not the receipt.
 - **An outcome** is the result of a submission or of a resolution. `InDoubt` is a normal outcome, not an error. This is the one outcome model: each result of a worker and each wire form maps to it, as the [execution contract](execution-contracts.md#one-outcome) says.
 - **The winner of the same run.** Two attempts of one run with the same fence can both be in the store, as the [execution contract](execution-contracts.md#delivery-and-recovery) permits. When the fence names an earlier attempt of the same run, the outcome is `Committed` with that attempt, and the later attempt is revoked. `LostRace` is only for a winner of a different run.
 
@@ -882,13 +887,13 @@ A fence is a data group in the partition of the unit. It has one record: the att
 - **The name comes from the physical scope.** The conflict key of a write is the canonical object that the device stores, not the edit. A write of one pool member and a write of the whole pool have the same key: the pool. A rule of a firewall policy has the key of the policy. The fence name comes from the key and the digest of the baseline of the whole scope, with each subcollection. Thus two writers whose operations overlap make the same fence, also when one edits a part and the other the whole object. Before the keys are made, the footprint includes each alias, each object that a codec writes whole, each field that changes with another, the owner of each apply cycle, and each side effect. Where a path cannot protect a narrower footprint, the key is the whole authority. An object that does not exist yet has a key too, with its own epoch of absence.
 - **At most one attempt commits.** Each attempt with the same key and baseline uses the same fence name. The device refuses each attempt after the first that commits, and changes nothing. This is true across drivers, agents and connections.
 - **A new attempt is safe without proof.** The [execution contract](execution-contracts.md#leases-claims-and-fences) permits a new attempt only when a late commit of the old one is excluded. The fence gives this for the same baseline: if the old attempt commits late, the new one fails, or the opposite. The record then tells which attempt won.
-- **A new baseline is a new attempt, never a rebase.** When the baseline changed after admission, for example because an operator disabled a member, the name of the fence changes too. Thus the fence no longer stops the old attempt. Before the new attempt, the worker revokes the old one: it deletes the REST transaction of the old attempt, or confirms that its tmsh session closed before `submit`, and records the revocation in the store. Only then does a new qualification start. It reads the whole physical projection again, keeps the fields that the program does not manage, and checks the native route and the effect bounds again.
+- **A new baseline is a new attempt, never a rebase.** When the baseline changed after admission, for example because an operator disabled a member, the name of the fence changes too. Thus the fence no longer stops the old attempt. Before the new attempt, execution revokes the old one with `Transactions::revoke`: the codec deletes the REST transaction of the old attempt, or confirms that its tmsh session closed before `submit`. Execution records the revocation in the store. Only then does a new qualification start. It reads the whole physical projection again, keeps the fields that the program does not manage, and checks the native route and the effect bounds again.
   - A change is material when the managed fields, the footprint, the guarantee or the inverse of the preview change. A field that the program does not manage, such as the state of a member that an operator disabled, is not material: the new attempt keeps it.
   - A material change needs a new approval. The run ends with `NotCommitted` and the cause `StaleError`, with the new preview. Nothing of the unit took effect. The program submits the new preview.
   - A change that is not material continues the run with the new attempt. The journal records the revocation and the new baseline, and no new approval is necessary.
-- **The driver compares the whole projection that the codec writes.** A generation that moved is not a conflict alone: a change of an [operational field](application-schema.md#field-classes) also raises it. The driver refuses when a field that the codec writes changed, not only a managed field. Such a refusal sends nothing, and the run continues as for a new baseline. A field that the codec does not write stays as the device has it.
-- **Reads that qualification needs.** A child, such as a profile, follows a change of a field that it does not set in its parent, and its own generation does not change. A destination depends on its route domain and the default of its partition. The baseline holds the generations of these dependencies. They are not in the footprint, so no fence protects them. The driver reads them again immediately before the commit, and the preview shows the remaining interval as the weaker guarantee.
-- **A writer that does not use fences** is not stopped, because the device has no conditional write. The driver reads the baseline immediately before the commit. The preview shows the remaining interval, as the exclusive footprint policy says.
+- **Qualification compares the whole projection that the codec writes.** A generation that moved is not a conflict alone: a change of an [operational field](application-schema.md#field-classes) also raises it. Qualification refuses when a field that the codec writes changed, not only a managed field. Such a refusal sends nothing, and the run continues as for a new baseline. A field that the codec does not write stays as the device has it.
+- **Reads that qualification needs.** A child, such as a profile, follows a change of a field that it does not set in its parent, and its own generation does not change. A destination depends on its route domain and the default of its partition. The baseline holds the generations of these dependencies. They are not in the footprint, so no fence protects them. The adaptor reads them again immediately before the commit, and the preview shows the remaining interval as the weaker guarantee.
+- **A writer that does not use fences** is not stopped, because the device has no conditional write. The adaptor reads the baseline immediately before the commit. The preview shows the remaining interval, as the exclusive footprint policy says.
 - **A token** is a fence that a step deletes. A stage that must follow another stage deletes the token of that stage in its transaction. Thus a stage cannot run two times, and cannot run before the stage it needs.
 - **Removal.** A later unit removes a fence only after it revoked every attempt that could submit with it, and when its baseline cannot be used again. Fences are not drift and are not adopted.
 - **Roles.** A manager and an iRule manager can create data groups. An application editor and an operator cannot. For them, the provider makes a fence data group in the prepare plan, and the unit adds a record to it. Whether a record that exists makes the transaction fail is not tested yet. An operator has no fence, so its units have the guarantee `PerStep`.
@@ -922,11 +927,11 @@ A unit holds only small steps. Content that is large or that has line breaks goe
 3. If the fence is absent: a new attempt with the same fence is safe. Until then, the outcome stays `InDoubt`, with the next check after the execution limit of the path.
 4. The readback of the after-image. `Committed` always needs it.
 
-**Reconnection.** The transport gives the delivery of each exchange, and the driver acts on it:
+**Reconnection.** The transport gives the delivery of each exchange. The driver sends a read again, and an exchange that was not sent. Every other decision is in the adaptor and execution:
 
 - A read that failed goes again on the new connection.
-- A REST transaction that was not committed continues with a new token, if it is in its idle limit. Otherwise the driver starts a new attempt.
-- A tmsh transaction whose connection closed before `submit` is gone. The driver starts a new attempt in a new session.
+- A REST transaction that was not committed continues with a new token, if it is in its idle limit. Otherwise execution starts a new attempt.
+- A tmsh transaction whose connection closed before `submit` is gone. Execution starts a new attempt, in a new session.
 - A commit or a `submit` that was possibly delivered never goes again. It goes to `resolve`.
 
 #### Audit after recovery
@@ -991,14 +996,16 @@ A change set with more than one unit uses a [virtual transaction](#virtual-trans
 The adaptor shows one transaction for one device, across all its drivers and all its apply cycles. The program edits objects as in a draft and commits one time. It does not name a driver, a native transaction, a staging step or an apply.
 
 ```rust
-let mut tx = adaptor.transaction(&device)?;          // one device, all drivers
+use bigip_control::blocking::Adaptor;                 // the sync form; the async form is at the root
+let device = adaptor.device("east-a")?;
+let mut tx = device.transaction();                     // one device, all drivers; no I/O
 tx.edit(&waf_policy, |p| p.urls().push(url))?;         // WAF service
 tx.edit(&access_profile, |a| a.set_timeout(600))?;     // access cycle
 tx.edit(&virtual_server, |v| v.set_pool(green))?;      // configuration database
-let prepared = tx.prepare()?;     // stage, apply the staged copies, lock; no effect on traffic
-prepared.preview();               // the switch, the staged objects, the guarantee
-let outcome = prepared.commit();  // one native transaction: the commit point
-// before commit: prepared.abort() removes the staged objects and the locks
+let prepared = tx.prepare()?;      // stage, apply the staged copies, lock; no effect on traffic
+prepared.preview();                // the switch, the staged objects, the guarantee
+let outcome = prepared.commit()?;  // one native transaction: the commit point
+// before commit: prepared.stop() removes the staged objects and the locks
 // after commit: outcome.revert() is a new transaction that switches back
 ```
 
@@ -1009,19 +1016,19 @@ A transaction is a [draft](#drafts) that is bound to one device. `view.draft()` 
 ```python
 from bigip_control.security import firewall as fw
 
-async with adaptor.transaction(device) as tx:    # an exception discards the draft; nothing is sent
-    clients = tx.add(fw.AddressList("/Common/dns-clients", addresses=[ip_network("10.1.0.0/16")]))
+async with device.transaction() as tx:          # an exception discards the draft; nothing is sent
+    clients = tx.add(fw.AddressListSpec("/Common/dns-clients", addresses=[ip_network("10.1.0.0/16")]))
     rule = tx.edit(view.security.firewall.policies["/Common/edge"].rules["allow-dns"])
     rule.update(source=fw.Source(address_lists=[clients]))
     vs = tx.edit(view.ltm.virtuals["/Common/dns"])
     vs.destination = ltm.Destination(ip_address("1.1.1.1"), port=53, route_domain=0,
-                                     folder=adaptor.partitions["/Common"])
+                                     folder=view.partitions["/Common"])
     for edit in tx:              # the edits, with the value before each; no I/O
         print(edit)
     await tx.load()              # reads the baseline of the footprint
     preview = tx.preview()       # pure: plans and encodes; no I/O
     for step in preview:
-        print(step.phase, step.driver, step.native)
+        print(step.phase, step.route, step.native)
     outcome = await tx.commit()  # submits this preview, then waits for the run
 ```
 
@@ -1049,17 +1056,17 @@ A destination has a folder because it is a link to a virtual address, with a por
 - Each step of the preview gives:
   - its phase: prepare, switch or finish
   - the semantic operation of the planner
-  - the driver and the native form from the codec: the REST method, path and body, or the tmsh command. A secret shows as its token.
+  - the route, as an opaque ID, and the native form from the codec, for display only: the REST method, path and body, or the tmsh command. It is redacted, a secret shows as its token, and a program never matches on it.
   - the footprint, the apply cycle and the guarantee.
   - its purpose: read evidence, validate, stage, submit, poll or verify. An effect of the device without a command of its own, such as an automatic AFM deploy, is a step too.
   - the steps that it depends on. Steps without a dependency between them can run at the same time.
 - Before the route is selected, a step shows the routes that are possible, or the capability or evidence that is missing. Qualification selects the route and fixes the native forms.
 - `tx.qualify()` reads the footprint again, and checks the capability, the baseline, the route and the expiry. If a baseline changed, it gives `StaleError` with the new preview, and nothing is sent.
 - `tx.submit(approval)` qualifies the preview, admits it with the request ID of the transaction, and returns the handle of the run without a wait. Without a preview, `submit` first loads and previews.
-- **The request ID.** `adaptor.transaction(device, request_id=…)` takes the request ID, or makes one. `tx.request_id` gives it before the submit, so the program can store it first. A second submit with the same ID and the same preview gives the same run and sends nothing again. With a different preview, it gives `ConflictError`.
+- **The request ID.** `device.transaction(request_id=…)` takes the request ID, or makes one. `tx.request_id` gives it before the submit, so the program can store it first. A second submit with the same ID and the same preview gives the same run and sends nothing again. With a different preview, it gives `ConflictError`.
 - **The approval.** `submit` takes an approval when the policy of the executor needs one. The local executor of the convenient API needs none: the call to `submit` approves the preview. A host can bind an executor whose policy needs an approval, and a `submit` without it gives `DeniedError`.
-- **One surface.** The transaction is the surface for a program. The [`ChangeExecutor`](api/adapter.md#a-checked-change-without-an-estate) is the port of execution behind it, and the form that a host uses across processes. The convenient API binds a local executor with the local journal.
-- `tx.commit()` is `submit`, then `run.wait()`.
+- **One surface.** The transaction is the surface for a program. The [`ChangeExecutor`](api/adapter.md#the-executor-port-of-a-host) is the port of execution behind it, and the form that a host uses across processes. The convenient API binds a local executor with the local journal.
+- `tx.commit()` is `submit`, then `run.outcome()`.
 - `tx.prepare()` is a submit that stops before the switch, for a program that holds the switch, as in the first example. It stages and locks, so it needs admission as a submit does.
 - `run.history()` gives each step that the driver sent, with the same step IDs as the preview: its delivery, its receipt, its readback and its state now. A run that continues after a restart shows which steps it did and which it holds.
 
@@ -1074,7 +1081,7 @@ A destination has a folder because it is a link to a virtual address, with a por
 | The program cancels the wait, or the wait times out | The cancellation or timeout of the language, or `CancelledError` with the field `run` where the language has none. `tx.run` has the handle. | The run continues. `run.status()` gives its outcome. Before admission, nothing was sent. |
 | A stage, an apply or a validation fails | The error of the step | The adaptor removed what it staged |
 | The device refuses the switch | `RefusedError`, with the step | Not applied. The adaptor removed what it staged. |
-| The switch was possibly applied | `InDoubtError`, with the receipt | Unknown. The journal holds the receipt, and `resolve` reads the fence. |
+| The switch was possibly applied | `InDoubtError`, with the field `run` | Unknown. The journal holds the receipt, and `run.outcome()` resolves it later from the fence. |
 
 The [errors](errors.md#one-taxonomy) page gives each class, and its form in each language.
 
@@ -1151,7 +1158,7 @@ The receipt of an attempt, the fence of a conflict key and the token of an acqui
 | Abort | Delete both, only with the token of this acquisition | An abort of an old acquisition fails, and nothing changes |
 
 - The expiry gives liveness, not safety. A holder that is late never overwrites the stealer, because its switch needs its own `held` object.
-- **Renewal.** From the first lock to the switch or the abort, execution renews each lock before its expiry, with a modify of `lock-<key>` that checks its own `held` object. This includes the time when a prepared transaction waits for the program, or for the decision of an estate. The renewal stops at the switch, at the abort, or at the hold limit of the prepared transaction, which the program sets, with the lease as the default. At the hold limit, execution aborts. A holder that fails loses the lock at the expiry. Thus the expiry can be short, and a long prepare keeps its lock.
+- **Renewal.** From the first lock to the switch or the abort, execution renews each lock before its expiry, with `Transactions::renew`, which the codec encodes as a modify of `lock-<key>` that checks its own `held` object. This includes the time when a prepared transaction waits for the program, or for the decision of an estate. The renewal stops at the switch, at the abort, or at the hold limit of the prepared transaction, which the program sets, with the lease as the default. At the hold limit, execution aborts. A holder that fails loses the lock at the expiry. Thus the expiry can be short, and a long prepare keeps its lock.
 - The switch also creates the fence of the attempt, with the attempt ID. Thus `resolve` can tell "committed" from "stolen": after a commit the fence is there, and after a steal it is not.
 - A tmsh switch can also check a record with `records delete { <tx> }` on one data group. REST has no such operation, so the adaptor uses the pair in both drivers.
 - A role that cannot create data groups has no locks. Its transaction has the guarantee `PerStep`, and the preview shows this.
@@ -1171,7 +1178,7 @@ Most of the time of a transaction is a wait for the device: a WAF copy and its a
 
 - **A deadline for each phase.** The prepare, the switch and the finish each have a deadline. A single deadline for the whole commit can stop a WAF apply in the middle of the prepare. The preview gives the expected duration of each step from the [catalogue](#what-the-catalogue-declares), so the program can set the deadlines. These deadlines belong to the run, not to a wait.
 - **Prepare in parallel.** The steps of the prepare that the planner finds independent run at the same time, such as a WAF copy for one policy, a copy of an access profile, and the upload of a file. They have no effect on traffic.
-- **A cancellation stops a wait, not the run.** The run is in the core, so a cancelled wait does not stop an upload, a stage, an apply, a switch or a save. The journal keeps each receipt: the transaction ID, the task ID or the active revision. `run.wait()` continues later, from this process or another.
+- **A cancellation stops a wait, not the run.** The run is in the core, so a cancelled wait does not stop an upload, a stage, an apply, a switch or a save. The journal keeps each receipt. `run.outcome()` continues the wait later, and another process finds the run with `adaptor.run(id)`.
 - **Stop a run.** `run.stop()` asks the core to stop at the next safe point. Before the switch, it aborts: it removes what it staged and releases the locks. An apply that started completes on the device, on a staged copy that no traffic uses. After a possible submission, the core cannot undo it, and it records the outcome. The abort runs in the core, with its own deadline, so no cancellation of a language can stop it in the middle.
 - **Clean up after a failure.** If the abort fails, or the process stops first, the staged objects have digest names, the locks expire, and the journal lists them. `adaptor.recover()`, or the next prepare of the same change, removes them. A stage with the same digest is idempotent, so this is safe.
 - **Limits for each cycle.** The core admits the steps of each cycle up to its [limit](#what-the-catalogue-declares) on each device, and the steps after the limit wait. It does this for all callers of one process, so a program that starts ten commits at the same time does not overload the device.
@@ -1188,7 +1195,7 @@ The core is asynchronous only where it does I/O. Each binding gives an async API
 
 | Asynchronous: does I/O | Synchronous: no I/O |
 |---|---|
-| `load` and `tx.load`, `extend`, `follow` of a link that is not loaded, `qualify`, `submit`, `prepare`, `commit`, `abort`, `resolve`, each wait and `stop` of a run, each driver operation, each provider of the [public API](api/README.md#signature-conventions) | Access to a loaded view, `tx.edit` and each setter, `adaptor.transaction`, `check`, `preview`, `units`, the planner, the codecs, the catalogue |
+| `Adaptor.open`, `load` and `tx.load`, `extend`, `scan`, `observe`, `qualify`, `submit`, `prepare`, `commit`, `run.outcome`, `run.status`, `run.stop`, `adaptor.run`, `adaptor.recover`, `outcome.revert`, the estate `snapshot` and `place`, `close`, each driver operation, each provider of the [public API](api/README.md#signature-conventions) | Access to a loaded view and `follow` within it, `adaptor.device`, `device.transaction`, `tx.edit` and each setter, `check`, `preview`, `units`, the planner, the codecs, the catalogue |
 
 - **One meaning, from the core.** No binding makes its sync API from the async API of its language, such as an event loop in a thread. Thus there is one behaviour to test, and one meaning of a deadline and a cancellation.
 - **Where a sync call waits.** In Python, Go, Ruby, Tcl, C and C++, a sync call waits in the blocking facade of the core, with the lock of the language released. The facade drives a bounded executor outside an existing runtime. In Java and Kotlin, a sync call waits on the future in Java, because a virtual thread in a native call cannot park. The [async calls](async-calls.md#java) page gives the detail.
@@ -1206,28 +1213,30 @@ The core is asynchronous only where it does I/O. Each binding gives an async API
 | bigip-conf-rs | No change. This repository does not use its packet tools. |
 | f5q-rs | The command line uses the blocking facade. A query loads the kinds that it reads before it evaluates, so the evaluation is synchronous over a loaded view. Its network probes are its own, and do not use the adaptor. |
 
+One rule for every language: the deadlines of a run are set only on `device.transaction(…, deadlines=…)`. Each wait takes the native limit of its language, or one `timeout` argument where the language has none. A limit of a wait never ends the run.
+
 | Language | Async API | Sync API | Cancellation and deadline |
 |---|---|---|---|
-| Rust | `async fn`, the `Io` future | The blocking facade | The `Call` |
-| Python | `AsyncAdaptor` with `async def`, for asyncio | `Adaptor`, with the same methods. It refuses to run in a running loop. | `asyncio` cancellation of the wait, a deadline argument for the run |
-| JavaScript and TypeScript | Promises, always | `bigip-control/sync`, for Node, with no callback of the program. The browser has only promises. | `AbortSignal` for the wait |
-| Java | `AsyncAdaptor` with `CompletableFuture` | `Adaptor`, with blocking methods that wait with `get` in Java, so a virtual thread parks and an interrupt stops the wait | `cancel` of a wait, an interrupt, a deadline argument for the run |
-| Kotlin | `suspend fun` and `Flow`, in `bigip-control-kotlin` over the async API of Java | The blocking API of Java | The cancellation of the coroutine stops its wait |
-| Go | None. Goroutines give concurrency. | Blocking calls | `context.Context` |
-| Ruby | None. A fiber scheduler is a separate integration for a newer Ruby. | Blocking calls. The binding releases the interpreter lock during each wait, so other Ruby threads run. A Ruby callback runs in a context that Ruby owns. | A deadline argument |
-| Tcl | None | Blocking commands. A callback runs only on the interpreter that owns it, while its command waits. A registration that the command cannot serve is refused. | A deadline option, and `interp cancel` for the wait |
-| C and C++ | None now. Under the ABI, a versioned completion that the call owns serves the other bindings. A C++20 awaiter can come later as an additional header, so C++ stays C++17 with RAII. | Blocking functions, with submit, status and wait on a durable run | A deadline in the options of the call |
-| Swift | When its binding ships: `async throws`, `AsyncSequence`, and a documented actor or executor for callbacks. It uses the same completion of the ABI. Values and loaded views stay synchronous. | A blocking call needs its own contract with the caller | The cancellation of the task stops its wait |
+| Rust | `async fn`, at the root of `bigip_control` | `bigip_control::blocking`, with the same names | The `Call` limits a wait in both forms |
+| Python | `AsyncAdaptor` with `async def`, for asyncio | `Adaptor`, with the same methods. It refuses to run in a running loop. | `asyncio` cancellation and `asyncio.timeout` for a wait; `timeout=` on a sync wait |
+| JavaScript and TypeScript | `Adaptor`, with Promises always | `bigip-control/sync`, for Node, with the same names. It accepts only sync callbacks. The browser has only promises. | `AbortSignal` for a wait; `timeout` on a sync wait |
+| Java | `AsyncAdaptor` with `CompletableFuture` | `Adaptor`, with blocking methods that wait with `get` in Java, so a virtual thread parks and an interrupt stops the wait | `cancel` and `orTimeout` of a future; an interrupt of a blocking wait |
+| Kotlin | `suspend fun` and `Flow`, in `bigip-control-kotlin` over the async API of Java. It does not export `AsyncAdaptor`. | The blocking API of Java | The cancellation of the coroutine, and `withTimeout` |
+| Go | None. Goroutines give concurrency. | Blocking calls | The `context.Context` of a wait |
+| Ruby | None: Ruby is sync only. | Blocking calls. The binding releases the interpreter lock during each wait, so other Ruby threads run. A Ruby callback runs in a context that Ruby owns. | `timeout:` on a wait |
+| Tcl | None | Blocking commands. A callback runs only on the interpreter that owns it, while its command waits. A registration that the command cannot serve is refused. | `-timeout` on a wait, and `interp cancel` |
+| C and C++ | None: C and C++ are sync only. The completion of the ABI is internal to the other bindings. | Blocking functions, with submit, status and wait on a durable run | `timeout` in the options of a wait |
+| Swift | When its binding ships: `async throws`, `AsyncSequence`, and a documented actor or executor for callbacks. It uses the same completion of the ABI. Values and loaded views stay synchronous. | None: Swift is async only | The cancellation of the task stops its wait |
 
 ### Estate transactions
 
-The estate shows one transaction across many devices, with the same interface as a virtual transaction. Each device is a participant with one virtual transaction. No device can commit together with another, so the estate gives a defined outcome, not one instant.
+The estate shows one transaction across many devices, with the same interface as a virtual transaction. `estate.transaction(release)` is the one program surface for more than one device. The plans, the orchestrator and the ports of [reconciliation](reconciliation.md) are for hosts. Each device is a participant with one virtual transaction. No device can commit together with another, so the estate gives a defined outcome, not one instant.
 
 ```rust
 let mut tx = estate.transaction(&release)?;
 tx.edit_each(&placement, |device, view| ...)?;
 let prepared = tx.prepare()?;        // every participant prepared and validated
-let outcome = prepared.commit();     // the decision, then every switch
+let outcome = prepared.commit()?;    // the decision, then every switch
 ```
 
 #### Two phases with a durable decision
@@ -1299,8 +1308,8 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 | Certificates, SSL profiles and cipher groups | Objects of their kinds. The TLS findings of the adaptor read the view. |
 | UCS save, collection and download, backup, SCF fetch | Snapshot operations. Each returns a new archive source. See [artefacts](#artefacts). |
 | qkview and packet captures | [Artefacts](#artefacts), with their retrieval |
-| File upload and download | The `FileTransfer` operations of each driver. The adaptor uses them for file content, snapshots and policy documents. See [files and artefacts](#files-and-artefacts). |
-| REST tasks and transactions | Native operations of the REST driver. The REST codec in the adaptor encodes the units with them, and execution runs the units. A program can also use them through the driver. |
+| File upload and download | The native file calls of each driver. The `FileTransfer` interface of the adaptor uses them for file content, snapshots and policy documents. See [files and artefacts](#files-and-artefacts). |
+| REST tasks and transactions | Native operations of the REST driver. The REST codec in the adaptor encodes the units with them, and execution runs the units. A program that calls them on the driver makes a raw write, as the [rule for drivers](#layers) says. |
 | WAF tasks: apply, import, export, difference, merge, bulk requests, signature and threat campaign updates, learning | Apply is the step of the [apply cycle](#apply-cycles). The bulk task is the commit path of a WAF unit. Import and export move [policy documents](#policy-documents). The difference task gives evidence for the preview. Updates and learning are device operations, outside releases. |
 | The generation action of an access profile, and its apply marker | The apply step and the pending marker of the [access cycle](#apply-cycles) |
 | tmsh `asm policy`: create, activate, delete, save and load a whole policy | The lifecycle of a policy and its documents, when the session has no WAF carrier |
@@ -1327,7 +1336,7 @@ A text field can have line breaks. The way to send it depends on the driver, and
 
 ### Files and artefacts
 
-Each driver that can move files has a `FileTransfer` interface. The adaptor selects one path for each operation from the capabilities of the session.
+Each driver gives its own native file calls: REST uploads and downloads, SFTP, and base64 over a shell. `FileTransfer` is an interface of the adaptor over them. It selects one path for each operation from the capabilities of the session.
 
 ```rust
 pub trait FileTransfer {
@@ -1459,6 +1468,22 @@ No driver can do everything. Some kinds can be made or changed only with tmsh. S
 
 `lifecycle::Kind`, `ObjectKind`, `LtmReader` and its readback types, the archive projections, `object_to_scf_stanza` and the Python `Graph` all go away. Typed classes for each kind are generated from the catalogue, in Rust and in each binding, as the [shared catalogue](shared-catalogue.md#what-is-generated) specifies. `ObjectId` holds an `ObjectRef` and an authority. It is the [native key](naming.md#identity) in Rust, and the public record [`Key`](api/README.md#common-records) on the wire.
 
+**Public names that go away.** Each has the one replacement in the table, in every binding that has it. A binding keeps an alias for one minor version, with a warning.
+
+| Now | The one way |
+|---|---|
+| Rust `Appliance::connect`, `ReadSession::open`, `ReadDriver::observe`, `ArchiveDriver::open` | `Adaptor.open`, `adaptor.device`, `device.load` |
+| Python `Adaptor(driver=…, authority=…)` and its handles for each object, such as `Adaptor.pool()` and `virtual_server().read_configuration()` | `Adaptor.open(profile)`, `adaptor.device`, `device.load` |
+| `Adaptor.tmsh` and other raw calls on the adaptor | The driver, as a raw layer, as the [rule for drivers](#layers) says |
+| JavaScript `createClient().adaptor({…})`, Go `Client{}.Adaptor(…)`, Ruby `client.adaptor(driver:, authority:)` | `Adaptor.open(profile)` |
+| Java `ReadSession` with `openSsh`, `openRest` and `openTmshOverRest`, and its checked exceptions | `Adaptor.open(profile)`, and the unchecked taxonomy |
+| Properties that read the device for each access, in Python, Ruby, Go and JavaScript | A property of a loaded view, and `device.load` |
+| `draft.plan`, Go `Draft.Plan(ctx)`, `Plan::preview` and `Plan::preview_readers` | `tx.preview()`, or `draft.preview()` offline |
+| `CheckedChange`, `ensure`, `Writer`, `apply_declared` | The transaction |
+| `write_secret`, `retire_secret` | A secret field of a transaction |
+| `FixtureRollout` and its `apply` and `rollback` | `estate.transaction` with the fixture backend, and `outcome.revert()` |
+| The browser `invoke` and `free()` | The promise API, and `Symbol.dispose` |
+
 ## Accounts, roles and partitions
 
 An account on a device has a login shell, and one role in each partition that it can use. These limit the drivers, the kinds, the operations and the statistics that a session can use. A lab test with each built-in role in one partition gave the facts below. The adaptor, the estate and the applications use them, so a plan fails before a change, not during it.
@@ -1497,7 +1522,7 @@ The tmsh driver and the transports use these rules:
 - Only an administrator can use a device shell, read the connection table, save or download a UCS archive, save an SCF to a file, make a qkview or a packet capture, run tmctl, or upload and download files. A partition role has no way to put a file on the device. It can only give a URL from which the device gets the content.
 - tmsh and REST remove the commands that a role cannot use. The error is a syntax error, `"virtual" unexpected argument`. Other refusals say "Authorization Error" or "Access Denied".
 
-**Errors.** A syntax error for a command or field that the catalogue has on this build is a refusal by role. The driver gives `Denied { reason: NotInRole }`, not `Invalid`, and the class is permanent for that session. Text is not the decision: the driver compares the command with the catalogue and the access of the session.
+**Errors.** A syntax error for a command or field that the catalogue has on this build is a refusal by role. The driver gives the native error as it is. The adaptor classifies it as `Denied { reason: NotInRole }`, not `Invalid`, and the class is permanent for that session. Text is not the decision: the adaptor compares the command with the catalogue and the access of the session.
 
 ### Access in the adaptor
 
@@ -1641,7 +1666,7 @@ A Terraform provider, an Ansible collection and other hosts are in their own rep
 
 | Layer | Terraform | Ansible |
 |---|---|---|
-| Driver | Data sources for a REST route and a tmsh read. A resource for a tmsh change, which a person must turn on. | Modules for a REST route and a tmsh command. `changed` comes from a read before and a read after. |
+| Driver | Data sources for a REST route and a tmsh read. No resource writes through a driver: a native write that a host needs becomes a semantic operation of the catalogue. | Modules for a REST read and a tmsh read. No module writes through a driver. |
 | Adaptor and model | A generated resource and data source for each manageable kind. Read is `observe`. Plan is `converge` and the preview. Apply qualifies the [stored preview](#writes) again. Import is the [`adopt`](reconciliation.md) of an existing object: a name binding and an ownership claim, with no change to its fields. Offline operations, such as parse, render and compare, are provider functions. | A facts module from `load`. A generic object module, and a generated module for each kind. Check mode gives the preview, and diff mode gives the redacted difference. |
 | Planner and applications | A resource for an application document. Apply runs the whole plan as one bundle, with its order of steps and its inverse. | A module for an application document, with the same plan |
 | Estate | Data sources that read the estate definition | An inventory plugin that makes hosts and groups from the estate definition |
@@ -1721,7 +1746,7 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 10. f5q-rs | f5q-rs | f5q-rs reads views from the adaptor. Its tests pass on archives, REST and tmsh. |
 | 11. Statistics | bigip-control-rs | The tmctl and tmstat drivers, and the tmstat part of the catalogue. Samples from REST, tmsh, tmctl and tmstat join to the same objects, and the equivalence cases pass for each. The typed readers for timing and connections read samples. |
 | 12a. Access | bigip-control-rs | The SSH transport uses the exec command for a tmsh login shell, with an exit status. Sessions read their roles. The roles part of the catalogue, `Grants`, `qualify` by role, partition saves, and mechanism selection by role. Shared sessions, and the resolver for supplied secrets. Lab tests for each role pass. |
-| 12b. Content and files | bigip-control-rs | Content forms in the catalogue, with evidence from a lab write of each text field. The tmsh merge from input. `FileTransfer` for REST, SFTP and the shell, source URLs served by the agent, and the artefact operations. Lab tests for an administrator and a partition role pass. |
+| 12b. Content and files | bigip-control-rs | Content forms in the catalogue, with evidence from a lab write of each text field. The tmsh merge from input. `FileTransfer` in the adaptor, over the native file calls of REST, SFTP and the shell, source URLs served by the agent, and the artefact operations. Lab tests for an administrator and a partition role pass. |
 | 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. |
 | 12d. Virtual transactions | bigip-control-rs | `adaptor.transaction`: prepare, switch, finish. Locks, staged copies of WAF policies and access profiles, LTM policies in two steps, and the effects of the switch in the catalogue. A lab test changes a WAF policy, an access profile and a virtual server in one transaction, and drops the connection in each phase. |
 | 12e. Estate transactions | bigip-control-rs | `estate.transaction`: prepare on each device, the decision in the journal, the switches, and the policies `revert`, `hold` and `retry`. A traffic commit point through the DNS module. A lab test with two devices stops the coordinator before and after the decision. |

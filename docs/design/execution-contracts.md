@@ -35,7 +35,7 @@ sequenceDiagram
     O->>Q: Publish work reference
     Q->>A: Deliver work reference
     A->>L: Claim and resolve the scoped request
-    L-->>A: Grant, target binding and operation
+    L-->>A: Grant, bound target and operation
     A-->>F: Progress or readiness evidence
     opt Qualified mutation
         A->>L: Record attempt and consume submit permit
@@ -155,12 +155,12 @@ These signatures specify responsibilities and outcomes. They do not depend on an
 | `WorkLedger` | `renew(token)`, `begin_submit(token, attempt_id, evidence)`, `record_receipt(token, receipt)` | Keep ownership and record the single-use submission boundary. Record the identity of a device transaction immediately after it is known. |
 | `WorkLedger` | `finish(token, result_id, result) → Stored / Duplicate / Stale / Conflict` | Durably record the result and a wake-up in one commit. The commit is conditional on the exact work and attempt. The ledger can keep a stale report as evidence for recovery. |
 | `Worker` | `handle(envelope, ledger, providers, deadline) → DeliveryDisposition` | Claim the work, resolve the protected inputs, do the admitted work and record its result. Return acknowledge, retry later or quarantine. |
-| [`AuthorityBackend`](api/runtime.md#worker-backend-operations) | `discover / observe / qualify / submit / apply_policy / operate / inspect_attempt / verify / verify_restored / drained` | Run one operation on the verified binding. `operate` includes sync, save and failover. Return typed evidence and the certainty of delivery. |
+| [`AuthorityBackend`](api/runtime.md#worker-backend-operations) | `discover / observe / qualify / submit / revoke / resolve / operate / verify / verify_restored / drained` | The wire form of the `Source` and `Transactions` ports. Run one operation on the verified target. `operate` includes sync, save and failover. Return typed evidence and the certainty of delivery. |
 | `Deployer` | `predict / submit / inspect / verify / restore` | Change the declared footprint of one [bundle](planning.md#bundles) through an external tool. Return the task ID of the tool as the receipt. |
 | `ActionProvider` | `run / inspect / undo` | Do an external action one time for each attempt ID. Declare if `undo` is supported. |
 | `OwnershipProvider` | `read / claim / relinquish` | Return [ownership evidence](naming.md#ownership), or a claim to commit with the related transition. |
 | `EvidenceProvider` | `sample(query, window, scope) → Evidence` | Report the subject, scope, source, value and units, sample window, freshness, completeness and provenance. Missing mandatory data holds the gate. |
-| [`CredentialProvider`](api/operations.md#secrets-and-sessions) | `resolve(binding, purpose, deadline) → ScopedSession or CredentialGrant` | Resolve credentials that are local to the worker, for the admitted target and operation. Limit their life to the authorised exchange or session. |
+| [`CredentialProvider`](api/operations.md#secrets-and-sessions) | `resolve(target, purpose, deadline) → ScopedSession or CredentialGrant` | Resolve credentials that are local to the worker, for the admitted target and operation. Limit their life to the authorised exchange or session. |
 
 A provider can supply one transactional implementation of all the store ports. A remote worker can use an authenticated ledger service with access only to its own route. The interfaces are independent integration points, **with one consistency boundary for authorisation and progress**. Separate databases must have an equivalent atomic protocol. A queue alone cannot satisfy that contract.
 
@@ -173,7 +173,7 @@ A provider can supply one transactional implementation of all the store ports. A
 | Release | Stage sequence, current stage and last verified stage, actual allocations for each scope, gate generations and consumed decisions, rollback target and protected cohorts |
 | Name binding | Deployment, logical ID, authority, native key, name source, rule version, adoption actor and approval, observed revision |
 | Ownership claim | Native key, owner deployment and logical ID, lifecycle or content scope, approval, evidence and revision. It persists independently of execution claims. |
-| Step | Stable step ID, step kind, reversibility, prerequisites, target binding, authority and writer, operation and inverse. References to the before-image and the observed after-image. State, evidence and issue times. |
+| Step | Stable step ID, step kind, reversibility, prerequisites, bound target, authority and writer, operation and inverse. References to the before-image and the observed after-image. State, evidence and issue times. |
 | Work | Immutable request, outbox metadata, claim, attempt state, device receipt, terminal result and consumed marker |
 | Run resource claims | Write footprint, ownership claim revisions, canonical conflict keys, logical owner, run, epoch, capacity reservations, protected resource references and release conditions |
 
@@ -236,7 +236,7 @@ An opaque work ID is allocated one time, in the transition that creates the work
 
 A repeated broker delivery carries the same work ID. A new measurement, verification poll, recovery inspection or inverse is different work. A physical submission has a separate attempt ID. Redelivery cannot create a new submission permit.
 
-The v1 delivery envelope is a UTF-8 JSON object. The example uses opaque IDs. The route comes from the committed binding.
+The v1 delivery envelope is a UTF-8 JSON object. The example uses opaque IDs. The route comes from the committed target.
 
 ```json
 {
@@ -255,7 +255,7 @@ All fields except `trace_id` are mandatory. The trace value in the example is an
 The envelope is only a hint for a lookup:
 
 - Authorise the caller. Compare its tenant, route and run with the ledger.
-- Resolve device endpoints, operations and credentials from trusted bindings.
+- Resolve device endpoints, operations and credentials from trusted targets.
 - Do not depend on the order of the broker for correct operation.
 - Keep secrets, shell commands, before-images and writable destinations out of the payload.
 
@@ -314,7 +314,7 @@ The ledger stores a result against the work record. An optional notification of 
   "operation": "submit",
   "attempt_id": "attempt-7",
   "writer_id": "edge-west-b",
-  "binding_revision": "binding-14",
+  "target_revision": "target-14",
   "claim_epoch": "38",
   "delivery": "maybe-delivered",
   "outcome": "in-doubt",
@@ -328,7 +328,7 @@ These rules apply to results:
 - Use a tagged outcome with fields for the specific operation.
 - Attempt IDs are mandatory for writes and for their inspections.
 - Return safe reason codes and retry hints. For large or sensitive evidence, return references.
-- Compare the returned writer, operation, binding, claim and attempt with the ledger.
+- Compare the returned writer, operation, target, claim and attempt with the ledger.
 - Store an identical repeated result one time.
 - Results that conflict put the operation in quarantine and start reconciliation.
 - Late reports from retired epochs cannot advance progress.
@@ -434,7 +434,7 @@ In BIG-IP 21.1, one REST transaction can change a pool, a virtual server and a w
 | Alternatively, B conclusively refused and cannot commit later. | Record the original cause. Restore A and examine the original state of B. Verify the restoration of traffic and drain, then clean up the eligible T2 changes. |
 | The state of B stays unknown. | Hold the affected resources in recovery. Report the pending IDs. Independent recovery can continue. In each of these cases, T3 stays static. |
 
-## How to write an adaptor
+## How to implement the ports
 
 ### Queue
 

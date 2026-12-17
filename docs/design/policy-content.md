@@ -99,7 +99,7 @@ The adaptor helps a program to define a correct policy before any write, and the
 - `check` checks each variant, each link and each requirement against the catalogue, as [`tx.check()`](api/adapter.md#public-operations) does. A link must resolve to an object of the right kind in the view or in the draft.
 - The planner adds the derived fields, so a draft and a readback agree.
 - The preview lists the footprint of a change. A change of a shared object, such as a data group or an address list, reaches every policy that uses it. The preview names those policies and their cycles.
-- Where a driver gives it, `validate-only` checks the plan on the device before the commit.
+- The switch validates the change on the device just before its commit, as the [transactions](layers.md#the-commit-point-is-a-switch) say.
 
 **Deploy.** The planner orders the steps from the links and the cycle record.
 

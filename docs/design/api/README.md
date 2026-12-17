@@ -9,7 +9,7 @@ These pages specify the behaviour at the boundary of each package. The examples 
 These items have independent versions:
 
 - packages
-- host bindings
+- language bindings
 - work messages
 - checkpoints
 - schemas of domain records.
@@ -19,7 +19,7 @@ These items have independent versions:
 | I want to | Entry point | What I supply |
 |---|---|---|
 | Inspect one object or compare two configurations | [Appliance](adapter.md) | Open reader or connection profile, authority, pack |
-| Implement another device dialect | [Driver binding](adapter.md#how-to-bind-a-driver) | Typed driver, mapping and equivalence cases |
+| Implement another device dialect | [Driver and codec](adapter.md#how-to-bind-a-driver) | Typed driver, mapping and equivalence cases |
 | Add resource semantics | [Resource semantics](adapter.md#one-meaning-for-each-field) | Pack and pure rules |
 | Render my own intent | [Intent sources and renderers](intent.md) | Customer records, components or a service graph |
 | Manage reservations or approve a plan outside the runtime | [Allocation and admission](intent.md#allocations-outside-the-journal) | Allocator, plan references and review evidence |

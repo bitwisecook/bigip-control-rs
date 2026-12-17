@@ -34,7 +34,7 @@ Select the smallest extension that does the work.
 | A protocol, a command carrier or the access method of one device | [Driver or transport registration](#registration-and-capability-selection) |
 | Periodic, offline or event-driven compliance | [Independent audit](api/audit.md) with optional repair proposals |
 | Supplied secrets, access policies, structured logging, OpenTelemetry or history | [Host providers for each instance](api/operations.md) |
-| Local execution, queue or database | [Execution adaptor](execution-contracts.md#how-to-write-an-adaptor) |
+| Local execution, queue or database | [Execution adaptor](execution-contracts.md#how-to-implement-the-ports) |
 | Separate orchestrator and site agents, with Kafka, RabbitMQ, Resque or ZeroMQ | [Agent protocol and feedback](execution-contracts.md#separate-orchestrator-and-agent-processes) |
 | Kubernetes, OpenTofu, Terraform, Ansible or a portal | [External host](reconciliation.md#external-controller-integration) |
 
@@ -255,7 +255,7 @@ Duplicate registrations and unknown settings are errors. Resolve each profile to
 |---|---|
 | `TransportFactory` | Opens a bounded exchange for a named endpoint and trust profile. It declares the carrier interface, such as HTTP exchange or SSH session. |
 | `DriverFactory` | Accepts a compatible carrier or an offline source. It declares typed operations and device dialects. A tmsh carrier can use a registered REST session. Reject recursive provider references. |
-| Resource semantics and `ResourceRoute` | The [roles of the adaptor](api/adapter.md#one-meaning-for-each-field) map a versioned resource kind and its fields to semantic operations: normalisation, identity rules, coverage rules, comparison and the list of prerequisites. A [route](api/adapter.md#how-to-bind-a-driver) maps them to driver operations, and at the worker it supplies the actual readback and the qualification of the operation. |
+| Resource semantics and codecs | The [roles of the adaptor](api/adapter.md#one-meaning-for-each-field) map a versioned resource kind and its fields to semantic operations: normalisation, identity rules, coverage rules, comparison and the list of prerequisites. A [codec](api/adapter.md#how-to-bind-a-driver) maps them to driver operations, and at the worker it supplies the actual readback and the qualification of the operation. |
 | `SessionFactory` | Resolves the approved binding to a scoped managed session. The binding includes the explicit policy for a second transport, the connection lifetime, cancellation and credential rotation. |
 
 For example, one device group can use three sources:

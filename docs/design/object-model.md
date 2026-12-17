@@ -9,7 +9,7 @@ Every BIG-IP object has one common form: a kind, usually a name, and links to ot
 ```python
 pool = view.ltm.virtuals["/Common/checkout"].default_pool
 
-pool.kind          # "ltm pool"
+pool.kind          # "ltm/pool"
 pool.name          # "/Common/web"
 for use in pool.used_by:
     print(use.object, use.field)    # ltm virtual /Common/checkout default_pool
@@ -46,7 +46,7 @@ The same example runs in [Python](../../bindings/python/examples/objects.py), [G
 
 | Part | Rule |
 |---|---|
-| `kind` | What the object is, such as `ltm virtual` or `ltm profile http2`. It has the same form as in tmsh. Files and catalogue IDs use the form `ltm/virtual`, which means the same. |
+| `kind` | What the object is, such as `ltm/virtual` or `ltm/profile/http2`. This catalogue form is the one form in every API, file and catalogue ID. The tmsh form `ltm virtual` is only in the tmsh driver and its codec. |
 | `name` | The full name. It can be absent. |
 | `ref` | The kind, the name and the parent as one small value |
 | `parent` | The object that contains this object, such as the pool of a pool member |
@@ -190,7 +190,7 @@ draft.check()
 | `rename(object, name)` | Changes the name |
 | `move_folder(from, to)` | Changes the name of everything in a folder. Links to `/Common` do not change. |
 | `delete(object)` | Removes the object and its parts |
-| `add(kind, name)` | Adds a new object. You can set its fields in the same call. |
+| `add(spec)` | Adds a new object from a [spec](shared-catalogue.md#how-to-make-changes) of its kind, such as `ltm.PoolSpec(name, …)`, and returns its handle. This is the one way to add an object. |
 | `reviewed(object)` | Records that a person examined the names in the code or text of an object, and that the object does not use them |
 | `check()` | Returns every reason why the result is not valid |
 
@@ -309,7 +309,7 @@ The parts are the same in every language. The form is usual for that language.
 | Language | Base | How to select by kind | `ref` as a map key |
 |---|---|---|---|
 | Python | Class `BigipObject` | `match` with `case ltm.Pool(name)` | Frozen dataclass |
-| TypeScript | Union of classes | `o.is("ltm pool")` or `instanceof` | A string with its own type |
+| TypeScript | Union of classes | `o.is("ltm/pool")` or `instanceof` | A string with its own type |
 | Java | Interface `BigipObject` | `switch` with `case LtmPool p` | Record |
 | Go | Interface `Object` | `switch o := o.(type)` | Comparable struct |
 | Rust | `Object<'v>` | `LtmPool::try_from(o)` | `Eq + Hash + Ord` |
@@ -382,14 +382,14 @@ bigip::with_view view $source {
 }
 ```
 
-- A reference is a usual list, such as `{ltm pool /Common/web}` or `{sys global-settings}`. You can use it as an array key and with `eq`. Make it with `list`, because names can contain spaces.
+- A reference is a usual list, such as `{ltm/pool /Common/web}` or `{sys/global-settings}`. You can use it as an array key and with `eq`. Make it with `list`, because names can contain spaces.
 - Each object is a command in its view. The view makes the command when you ask for the object for the first time. The same pool always gives the same command, so `$a eq $b` is correct.
 - Tcl never collects objects. Loops do not add commands, because there is a maximum of one for each BIG-IP object. `with_view` destroys the view when its body ends, also after an error. Keep the `ref` if you use the object after that.
-- A failed link gives the error code `BIGIP LINK NOT_FOUND`, for `try` and `trap`.
+- A failed link gives the error code `{BIGIP INVALID bigip.view.not-loaded …}` or `{BIGIP NOT-FOUND …}`, for `try` and `trap`, as the [errors](errors.md#tcl) say.
 
 ### Other languages
 
-- **TypeScript.** The test `o.kind === "ltm pool"` does not narrow the type, because the kind of a generic object can be any string. Use `is` or `instanceof`. JavaScript compares objects by identity, so the view keeps one binding for each object that it gives out. Thus `===` is correct.
+- **TypeScript.** The test `o.kind === "ltm/pool"` does not narrow the type, because the kind of a generic object can be any string. Use `is` or `instanceof`. JavaScript compares objects by identity, so the view keeps one binding for each object that it gives out. Thus `===` is correct.
 - **Java.** Objects and references implement `equals` and `hashCode`. The `switch` must always have a default case, because kinds are open.
 - **Rust.** `Object<'v>` is `Copy`, and its lifetime ends with its view. Use `Shared` in async code and between threads.
 - **C++.** Objects are values. They stay valid after the view variable goes out of scope.
@@ -401,7 +401,7 @@ bigip::with_view view $source {
 Rust builds the view one time and gives it to the binding as one message. The message holds every object with its values, links and positions. After that, the binding follows links without Rust. The message includes the names that the model found in code, but not the code.
 
 - **Python** keeps the view and the draft in Rust, and sends each edit immediately. Thus Python reports an error on the line that made it.
-- **Go** starts a new process for each call, so it sends the view back with all the edits. `Check` and `Plan` report the first error.
+- **Go** starts a new process for each call now, so it sends the view back with all the edits. `Check` and `Preview` report the first error. With [native sessions](async-calls.md#what-changes-in-the-bindings-now), Go keeps the view in Rust as Python does.
 
 This message is private to one version of a binding and its library. Never store it, and never send it to a different program.
 

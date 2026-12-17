@@ -6,22 +6,23 @@ This page is part of the [design](workspace.md). It is a proposal. [Sync and asy
 
 ## Rules for every language
 
-1. **A property never does I/O.** A loaded view answers at once. A link that is not loaded raises [`NotLoadedError`](errors.md#one-taxonomy), with the call that loads it: `follow` for the link, or `extend` for its kind. Both are async.
-2. **Two forms only for the objects that do I/O.** `adaptor.transaction(device)` does no I/O, so it is sync in both forms, and gives the transaction of its form. The objects with two forms are the adaptor, the transaction, the prepared transaction, the run and the outcome, which can `revert`. Views, objects, edit handles, previews and errors are the same in the sync and the async API.
+1. **A property never does I/O.** A loaded view answers at once. `follow` walks a loaded view and does no I/O. A link that is not loaded raises [`NotLoadedError`](errors.md#one-taxonomy), with the one call that loads it: `device.extend(view, follow=[…])`, which is async.
+2. **Two forms only for the objects that do I/O.** `adaptor.device(authority)` and `device.transaction()` do no I/O, so they are sync in both forms, and give the object of their form. The objects with two forms are the adaptor, the appliance, the transaction, the prepared transaction, the run, the outcome, which can `revert`, and the estate snapshot. Views, objects, edit handles, previews and errors are the same in the sync and the async API.
 3. **Strict results, lenient inputs.** An async call always returns the one future type of its language. A function of the program that the library calls can be sync or async: a driver, an observation source, a secret resolver, an [estate function](estate-languages.md).
 4. **The scheduler of the caller.** A result arrives on the scheduler of the caller: the asyncio loop, the main thread of Node, an `Executor` in Java, or the dispatcher of the coroutine. Code of the program runs on a thread of the core only where its registration permits any thread, as rule 5 says.
 5. **Each callback has a declared place.** A registration of a driver, an observation source, a resolver, an evidence provider or an estate function says where the core can call it: on the thread of the caller, on the loop or dispatcher of the language, or on any thread. A pool of threads in the core cannot call a Tcl interpreter, a Ruby thread, an asyncio loop or the JVM unless the registration permits it. The core calls a callback outside its own locks, settles each call one time, and refuses a late answer after close.
+   - **One rule for callbacks.** A sync form accepts only sync callbacks, and runs them on the thread that waits. An async form accepts sync and async callbacks.
    - A sync call waits on the thread of its caller. While it waits, it runs the callbacks that must run on that thread, and only those. It does not run other events of the language.
    - A sync call that needs a callback which only a running loop can call, and that loop is the thread that waits, is refused before it starts.
 6. **A request, a run and a wait.** The program has the ID of a request before it submits. `submit` returns the handle of a durable run after admission. `commit` is `submit` and then a wait on the run. If the answer to an admission is lost, the request ID finds the same run, so the program never submits again.
 7. **A cancellation stops the wait, never the run.**
    - The waiter sees the usual cancellation of its language at once. The library never holds it and never changes it into another error, because Python, Kotlin and JavaScript need it as it is.
-   - The core keeps the run, with its own deadline, and records its outcome in the journal. The handle is on the transaction: `tx.run`, from admission. A native cancellation does not carry it, because JavaScript rejects with the `signal.reason` of the caller and the Swift `CancellationError` has no fields. Where the binding gives its own `CancelledError`, the field `run` has it too. `run.status()` and `run.wait()` find the outcome later, also from another process.
+   - The core keeps the run, with its own deadline, and records its outcome in the journal. The handle is on the transaction: `tx.run`, from admission. A native cancellation does not carry it, because JavaScript rejects with the `signal.reason` of the caller and the Swift `CancellationError` has no fields. Where the binding gives its own `CancelledError`, the field `run` has it too. `run.status()` and `run.outcome()` find the outcome later, and `adaptor.run(id)` finds the run from another process.
    - A timeout of a wait, such as `asyncio.timeout` or `AbortSignal.timeout`, is a cancellation of the wait, with the native timeout error of the language. It says nothing about the run. A retry helper that catches it and submits again is safe, because the second submit has the same request ID and finds the same run.
    - Before admission, nothing was sent, and `tx.run` is absent. A cancellation then also ends the request.
    - To stop a run, the program calls `run.stop()`. Before the switch, the core aborts and removes what it staged. After a possible submission, the core cannot undo it. It records the request and the outcome, and the program can revert.
    - When the deadline of a run passes after an effect was possibly delivered, the run is in doubt, and its wait gives `InDoubtError`.
-8. **Close.** The adaptor and the transaction have an async close. A close before a submit discards the draft. A close after a submit only stops the wait: the run continues, and `run.stop()` is the way to stop it. If the program does not close them, a finaliser releases the native memory, the session on the device expires, and the library gives a warning. A finaliser never does I/O.
+8. **Close.** Each object with two forms has one close in each form, which returns nothing. A close before a submit discards the draft. A close of a prepared transaction before its commit stops it: the core aborts and releases its locks. A close after a submit only stops the wait: the run continues, and `run.stop()` is the way to stop it. If the program does not close them, a finaliser releases the native memory, the session on the device expires, and the library gives a warning. A finaliser never does I/O.
 9. **Concurrency.** A view is safe in more than one task and thread. A transaction has one owner, and a second concurrent user gets an error. Calls in parallel to one device wait at the limit of the core for each device. They are not refused.
 10. **Streams.** A scan in pages, a watch and the progress of a commit use the async iteration of the language.
 
@@ -30,8 +31,9 @@ This page is part of the [design](workspace.md). It is a proposal. [Sync and asy
 ```python
 async with AsyncAdaptor.open(profile) as adaptor:
     async with asyncio.TaskGroup() as group:                 # all devices in parallel
-        loads = [group.create_task(adaptor.load(d, "ltm/virtual")) for d in devices]
-    async with adaptor.transaction(device) as tx:            # an exception discards the draft
+        loads = [group.create_task(adaptor.device(a).load("ltm/virtual")) for a in authorities]
+    device = adaptor.device("east-a")                        # sync: no I/O
+    async with device.transaction() as tx:                   # an exception discards the draft
         vs = tx.edit(view.ltm.virtuals["/Common/dns"])       # sync: no I/O
         vs.destination = ltm.Destination(ip_address("1.1.1.1"), port=53)
         try:
@@ -40,8 +42,8 @@ async with AsyncAdaptor.open(profile) as adaptor:
         except TimeoutError:
             if tx.run is None:                     # before admission: nothing was sent
                 raise
-            outcome = await tx.run.wait()          # the run continued
-    async for page in adaptor.scan(device, "ltm/pool"):
+            outcome = await tx.run.outcome()       # the run continued
+    async for page in device.scan("ltm/pool"):
         ...
 ```
 
@@ -52,19 +54,19 @@ async with AsyncAdaptor.open(profile) as adaptor:
 - **Callbacks.** A driver is a `Protocol` with `async def` or `def` methods. The core runs each coroutine of a callback on the loop of the call that needs it, which that call got when it started. A late answer to a closed loop is dropped. The async API runs a sync callback with `asyncio.to_thread`, so it does not stop the loop. The sync API cannot use an async callback, and refuses one when the adaptor opens.
 - **Cancellation.** The library never catches `asyncio.CancelledError` without raising it again, because `TaskGroup` and `asyncio.timeout` need it. The run is in the core, not in a task of the loop, so it continues without `asyncio.shield`.
 - **Types.** The stubs give `async def`, `AsyncIterator` and `Self`, so a type checker tells the two forms apart.
-- **Version.** The proposed minimum is Python 3.11, for `TaskGroup`, `asyncio.timeout` and `except*`. The [errors](errors.md#python) use `except*` for `PartialError`.
+- **Version.** The minimum is Python 3.11, for `TaskGroup`, `asyncio.timeout` and `except*`. The [errors](errors.md#python) use `except*` for `PartialError`.
 
 ## Java
 
 ```java
 try (var adaptor = Adaptor.open(profile);                    // blocking: suits virtual threads
-     var tx = adaptor.transaction(device)) {                 // close() discards a draft without a submit
+     var tx = adaptor.device("east-a").transaction()) {      // close() discards a draft without a submit
     var vs = tx.edit(view.ltm().virtuals().get("/Common/dns"));
     vs.setDestination(new Destination(InetAddress.getByName("1.1.1.1"), 53));
     var outcome = tx.commit();
 }
 
-var tx = asyncAdaptor.transaction(device);               // no I/O, so no future
+var tx = asyncAdaptor.device("east-a").transaction();   // no I/O, so no future
 CompletableFuture<Outcome> outcome = tx.load()
     .thenCompose(v -> { /* edits */ return tx.commit(); });
 ```
@@ -75,7 +77,7 @@ CompletableFuture<Outcome> outcome = tx.load()
 - **The future.** The binding returns a subclass of `CompletableFuture`:
   - Each wait has its own future, a view of the run. `cancel` cancels that wait only. `run.stop()` stops the run.
   - It completes on an `Executor` that the program can set. The default makes a virtual thread for each task. Thus a `thenApply` of the program never runs on a thread of the core.
-- **Interrupts.** An interrupt stops a blocking wait, as rule 7 says, keeps the interrupt flag, and throws `CancelledException` with the handle of the run.
+- **Interrupts.** An interrupt stops a blocking wait, as rule 7 says, keeps the interrupt flag, and throws the JDK `CancellationException`, as a cancelled future does. `tx.run` has the handle of the run. A program that needs a limit on a wait uses `orTimeout` on the future of the async form.
 - **Streams.** A sync scan gives a `Stream<T>` that the program closes with try-with-resources. An async scan gives a `Flow.Publisher<T>`, which Reactor, RxJava and Mutiny can use.
 - **Callbacks.** A driver can block, or return a `CompletionStage`. The core calls it on the `Executor` of its registration, by default a new virtual thread, never on a thread of the core. The native thread that asks for it is attached to the JVM only for the call.
 - **Null.** The API has JSpecify `@NullMarked`, so Kotlin knows which values can be null.
@@ -84,18 +86,19 @@ CompletableFuture<Outcome> outcome = tx.load()
 
 ```kotlin
 coroutineScope {
-    val views = devices.map { async { adaptor.load(it, "ltm/virtual") } }.awaitAll()
+    val views = authorities.map { async { adaptor.device(it).load("ltm/virtual") } }.awaitAll()
 }
-adaptor.transaction(device) {                    // a suspend block; an exception discards the draft
+val device = adaptor.device("east-a")
+device.transaction {                             // a suspend block; an exception discards the draft
     edit(virtual).destination = Destination(InetAddress.getByName("1.1.1.1"), 53)
     load()                                        // suspend: reads the baseline
     preview().forEach(::println)                  // no I/O
     commit()
 }
-adaptor.scan(device, "ltm/pool").collect { page -> /* ... */ }   // Flow<Page>
+device.scan("ltm/pool").collect { page -> /* ... */ }            // Flow<Page>
 ```
 
-- **A small module.** `bigip-control-kotlin` uses the async API of Java. A `suspend fun` calls `await()` on the future of one wait, so the cancellation of the coroutine stops that wait and not the run. A scan is a `Flow`. A short cleanup of local resources can run in `withContext(NonCancellable)`, and no I/O does.
+- **A small module.** `bigip-control-kotlin` uses the async API of Java. A `suspend fun` calls `await()` on the future of one wait, so the cancellation of the coroutine stops that wait and not the run. A scan is a `Flow`. A short cleanup of local resources can run in `withContext(NonCancellable)`, and no I/O does. It is the one async form of Kotlin, and does not export the Java `AsyncAdaptor`.
 - **Properties.** Java has record-style accessors such as `destination()`, which are not Kotlin properties. The catalogue generates a `var` extension property for each field of an edit handle, and a `val` for each field of an object. Thus `vs.destination = …` is usual Kotlin, and Java keeps its style.
 - **Callbacks.** A driver, a resolver and an estate function can be `suspend`. The module changes each into a `CompletionStage` in the scope of the adaptor, on the dispatcher of its registration.
 - **Structured concurrency.** Parallel loads use `coroutineScope` and `async`. A failure cancels the other loads of the scope.
@@ -104,14 +107,15 @@ adaptor.scan(device, "ltm/pool").collect { page -> /* ... */ }   // Flow<Page>
 
 ```ts
 await using adaptor = await Adaptor.open(profile);
-await using tx = adaptor.transaction(device);        // Symbol.asyncDispose discards a draft without a submit
+const device = adaptor.device("east-a");             // no I/O
+await using tx = device.transaction();               // Symbol.asyncDispose discards a draft without a submit
 tx.edit(view.ltm.virtuals.get("/Common/dns")).destination = new Destination("1.1.1.1", 53);
 const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
-for await (const page of adaptor.scan(device, "ltm/pool")) { /* ... */ }
+for await (const page of device.scan("ltm/pool")) { /* ... */ }
 ```
 
 - **Always a Promise.** Each I/O method returns `Promise<T>`, never `T | Promise<T>`. Only inputs accept `Awaitable<T>`.
-- **A separate sync entry.** `bigip-control/sync` is for Node only. It accepts no callback of the program: no driver, secret resolver, evidence provider or estate function. A callback runs on the main thread, or on the thread of its Worker. A sync call that waits on that thread for it can never complete, so the types of the sync entry do not accept one. Thus it writes a secret only through a resolver of the library, such as the environment or a file, which runs in the core.
+- **A separate sync entry.** `bigip-control/sync` is for Node only, with the same names. As rule 5 says, it accepts only sync callbacks, and runs them on the thread that waits, inside the native call. An async callback needs the event loop, which the sync call holds, so the types of the sync entry refuse it.
 - **Cancellation.** Each I/O call accepts `{ signal }`. An abort stops the wait, and the promise rejects with `signal.reason`, as `fetch` does. The run continues, as rule 7 says, and `tx.run` gives its handle.
 - **Close.** `Symbol.asyncDispose` gives `await using`. TypeScript 5.2 and later compiles it for an older Node. Plain JavaScript without it uses `try` and `finally` with `await tx.close()`.
 - **Node.** The native module uses async work of Node-API and thread-safe functions. Results and callbacks arrive on the thread of their environment, the main thread or a Worker, and the event loop never blocks. A thread-safe function has a limit, and the module releases it when its environment closes.
@@ -135,7 +139,7 @@ The C callbacks now prove that the design is possible. The REST hook returns a B
 
 | Now | Change |
 |---|---|
-| JavaScript: a read gives a value with a library driver and a Promise with a `CustomRestDriver` | The async API always gives a Promise. The sync entry accepts only library drivers. |
+| JavaScript: a read gives a value with a library driver and a Promise with a `CustomRestDriver` | The async API always gives a Promise. The sync entry accepts only sync callbacks, as rule 5 says. |
 | JavaScript: each access to a field of a `ManagedObject`, such as `Pool.members`, is a new read | A property reads the loaded view. A read is an explicit async call. |
 | Python: `requires-python >=3.10`, built for `abi3-py310` | Python 3.11 |
 | Java: no async API | `AsyncAdaptor` with `CompletableFuture`, and the blocking API waits in Java |
@@ -146,9 +150,14 @@ The C callbacks now prove that the design is possible. The REST hook returns a B
 | Go: a request with a body has `GetBody`, so a `RoundTripper` can send it again | `GetBody` only where the retry class of the operation permits a second send |
 | Node: the native callback holds an OS thread for each operation | Bounded async completions |
 | Go, Ruby, JavaScript, TypeScript, the raw clients of C, C++ and Java, and `writeSecret` in Java use the one-request bridge, as the [bindings](../../bindings/README.md) say | Native sessions; the bridge only as a compatibility process |
+| Python, Ruby, Go and JavaScript: some properties read the device | A property reads the loaded view only |
+| Java: `ReadSession` with `openSsh`, `openRest` and `openTmshOverRest`, and four checked exceptions | `Adaptor.open(profile)`, and the unchecked taxonomy |
+| Each binding has its own constructor: `Adaptor(driver=)`, `createClient().adaptor`, `Client{}.Adaptor`, `client.adaptor` | `Adaptor.open(profile)` and `adaptor.device(authority)`, as the [layers](layers.md#what-goes-away) list |
+| Browser: a sync `invoke` with `free()` | Promises, and `Symbol.dispose` |
+| Ruby: no async form | Sync only. Ruby gets no async form. |
 
 ## Open questions
 
 - **Trio and anyio.** Support them directly only if users ask. The sync API in a thread works now.
 - **`StructuredTaskScope` in Java.** Use it in the examples when it is final.
-- **Language floors.** Python 3.11 and Java 21 are proposals. Each is a release decision, with tests of the installed package. Until then, `PartialError` uses the `exceptiongroup` backport on Python 3.10.
+- **Language floors.** Python 3.11 is decided. Java 21 is a proposal and a release decision, with tests of the installed package.

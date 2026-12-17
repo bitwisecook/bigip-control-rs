@@ -194,13 +194,13 @@ def check_portal():
     snapshot = msp().snapshot()
     portal = snapshot.place("portal", "acme", address="10.1.0.5")
     changes = [
-        Change("create", "shared", "ltm pool", "/acme/portal", members=["10.2.0.9%1:8443", "10.2.0.9%2:8443"]),
-        Change("create", "shared", "ltm virtual", "/acme/portal", uses=["/Common/tls-modern", "/Common/tls-old"]),
-        Change("modify", "shared", "ltm profile http", "/Common/http-xff"),
+        Change("create", "shared", "ltm/pool", "/acme/portal", members=["10.2.0.9%1:8443", "10.2.0.9%2:8443"]),
+        Change("create", "shared", "ltm/virtual", "/acme/portal", uses=["/Common/tls-modern", "/Common/tls-old"]),
+        Change("modify", "shared", "ltm/profile/http", "/Common/http-xff"),
     ]
     try:
-        snapshot.check(portal, changes)  # a plan does this before it writes
-    except RuleError as error:
+        snapshot.check_rules(portal, changes)  # a plan does this before it writes
+    except bigip.InvalidError as error:     # code bigip.estate.rule-violated
         return [violation.message for violation in error.violations]
 ```
 
@@ -316,12 +316,12 @@ def check_portal
   snapshot = msp.snapshot
   portal = snapshot.place("portal", "acme", address: "10.1.0.5")
   changes = [
-    Change.new("create", "shared", "ltm pool", "/acme/portal", members: %w[10.2.0.9%1:8443 10.2.0.9%2:8443]),
-    Change.new("create", "shared", "ltm virtual", "/acme/portal", uses: %w[/Common/tls-modern /Common/tls-old]),
-    Change.new("modify", "shared", "ltm profile http", "/Common/http-xff")
+    Change.new("create", "shared", "ltm/pool", "/acme/portal", members: %w[10.2.0.9%1:8443 10.2.0.9%2:8443]),
+    Change.new("create", "shared", "ltm/virtual", "/acme/portal", uses: %w[/Common/tls-modern /Common/tls-old]),
+    Change.new("modify", "shared", "ltm/profile/http", "/Common/http-xff")
   ]
-  snapshot.check(portal, changes) # a plan does this before it writes
-rescue RuleError => error
+  snapshot.check_rules(portal, changes) # a plan does this before it writes
+rescue BigIP::InvalidError => error
   error.violations.map(&:message)
 end
 ```
@@ -422,18 +422,18 @@ export async function checkPortal() {
   await using snapshot = await (await msp()).snapshot();
   const portal = await snapshot.place("portal", ["acme"], { address: "10.1.0.5" });
   const changes = [
-    new Change("create", "shared", "ltm pool", "/acme/portal", {
+    new Change("create", "shared", "ltm/pool", "/acme/portal", {
       members: ["10.2.0.9%1:8443", "10.2.0.9%2:8443"],
     }),
-    new Change("create", "shared", "ltm virtual", "/acme/portal", {
+    new Change("create", "shared", "ltm/virtual", "/acme/portal", {
       uses: ["/Common/tls-modern", "/Common/tls-old"],
     }),
-    new Change("modify", "shared", "ltm profile http", "/Common/http-xff"),
+    new Change("modify", "shared", "ltm/profile/http", "/Common/http-xff"),
   ];
   try {
-    await snapshot.check(portal, changes); // a plan does this before it writes
+    await snapshot.checkRules(portal, changes); // a plan does this before it writes
   } catch (error) {
-    if (error instanceof RuleError) return error.violations.map(violation => violation.message);
+    if (error instanceof InvalidError) return error.violations.map(violation => violation.message);
     throw error;
   }
 }
@@ -566,15 +566,15 @@ pub fn check_portal() -> Result<Vec<String>> {
     let portal = snapshot.place(&Demand::new("portal", ["acme"]).addresses(["10.1.0.5".parse()?]))?;
     let members = ["10.2.0.9%1:8443".parse()?, "10.2.0.9%2:8443".parse()?];
     let changes = [
-        Change::new(Action::Create, "shared", "ltm pool", "/acme/portal").members(members),
-        Change::new(Action::Create, "shared", "ltm virtual", "/acme/portal")
+        Change::new(Action::Create, "shared", "ltm/pool", "/acme/portal").members(members),
+        Change::new(Action::Create, "shared", "ltm/virtual", "/acme/portal")
             .uses(["/Common/tls-modern", "/Common/tls-old"]),
-        Change::new(Action::Modify, "shared", "ltm profile http", "/Common/http-xff"),
+        Change::new(Action::Modify, "shared", "ltm/profile/http", "/Common/http-xff"),
     ];
-    match snapshot.check(&portal, &changes) { // a plan does this before it writes
+    match snapshot.check_rules(&portal, &changes) { // a plan does this before it writes
         Ok(()) => Ok(Vec::new()),
-        Err(bigip_control::estate::Error::Rules(violations)) => {
-            Ok(violations.into_iter().map(|violation| violation.message).collect())
+        Err(bigip_control::Error::Invalid(problem)) if problem.code() == "bigip.estate.rule-violated" => {
+            Ok(problem.violations().iter().map(|violation| violation.message).collect())
         }
         Err(error) => Err(error.into()),
     }
@@ -769,14 +769,14 @@ func checkPortal(ctx context.Context) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	err = snapshot.Check(ctx, portal, // a plan does this before it writes
-		estate.Change{Action: "create", Unit: "shared", Kind: "ltm pool", Path: "/acme/portal",
+	err = snapshot.CheckRules(ctx, portal, // a plan does this before it writes
+		estate.Change{Action: "create", Unit: "shared", Kind: "ltm/pool", Path: "/acme/portal",
 			Members: estate.Members("10.2.0.9%1:8443", "10.2.0.9%2:8443")},
-		estate.Change{Action: "create", Unit: "shared", Kind: "ltm virtual", Path: "/acme/portal",
+		estate.Change{Action: "create", Unit: "shared", Kind: "ltm/virtual", Path: "/acme/portal",
 			Uses: []string{"/Common/tls-modern", "/Common/tls-old"}},
-		estate.Change{Action: "modify", Unit: "shared", Kind: "ltm profile http", Path: "/Common/http-xff"},
+		estate.Change{Action: "modify", Unit: "shared", Kind: "ltm/profile/http", Path: "/Common/http-xff"},
 	)
-	var refused *estate.RuleError
+	var refused *bigip.InvalidError
 	if !errors.As(err, &refused) {
 		return nil, err
 	}
@@ -890,14 +890,14 @@ static List<String> checkPortal() throws IOException, InterruptedException {
     var snapshot = msp().snapshot();
     var portal = snapshot.place(Demand.of("portal", "acme").addresses("10.1.0.5"));
     try {
-        snapshot.check(portal, // a plan does this before it writes
-            new Change("create", "shared", "ltm pool", "/acme/portal")
+        snapshot.checkRules(portal, // a plan does this before it writes
+            new Change("create", "shared", "ltm/pool", "/acme/portal")
                 .members("10.2.0.9%1:8443", "10.2.0.9%2:8443"),
-            new Change("create", "shared", "ltm virtual", "/acme/portal")
+            new Change("create", "shared", "ltm/virtual", "/acme/portal")
                 .uses("/Common/tls-modern", "/Common/tls-old"),
-            new Change("modify", "shared", "ltm profile http", "/Common/http-xff"));
+            new Change("modify", "shared", "ltm/profile/http", "/Common/http-xff"));
         return List.of();
-    } catch (RuleException error) {
+    } catch (InvalidException error) {
         return error.violations().stream().map(Violation::message).toList();
     }
 }
@@ -984,18 +984,18 @@ fun exits(placement: Placement) = placement["t3"].filter { "anycast" in it.label
 ```kotlin
 fun checkPortal(): List<String> {
     val snapshot = msp().snapshot()
-    val portal = snapshot.place("portal", "acme", addresses = listOf("10.1.0.5"))
+    val portal = snapshot.place(Demand("portal", listOf("acme"), addresses = listOf("10.1.0.5")))
     val changes = listOf(
-        Change("create", "shared", "ltm pool", "/acme/portal",
+        Change("create", "shared", "ltm/pool", "/acme/portal",
             members = listOf("10.2.0.9%1:8443", "10.2.0.9%2:8443")),
-        Change("create", "shared", "ltm virtual", "/acme/portal",
+        Change("create", "shared", "ltm/virtual", "/acme/portal",
             uses = listOf("/Common/tls-modern", "/Common/tls-old")),
-        Change("modify", "shared", "ltm profile http", "/Common/http-xff"),
+        Change("modify", "shared", "ltm/profile/http", "/Common/http-xff"),
     )
     return try {
-        snapshot.check(portal, changes) // a plan does this before it writes
+        snapshot.checkRules(portal, changes) // a plan does this before it writes
         emptyList()
-    } catch (error: RuleException) {
+    } catch (error: InvalidException) {
         error.violations.map { it.message }
     }
 }
@@ -1095,17 +1095,17 @@ func checkPortal() async throws -> [String] {
     let snapshot = try await msp().snapshot()
     let portal = try await snapshot.place(Demand("portal", on: ["acme"], addresses: ["10.1.0.5"]))
     let changes = [
-        Change(.create, unit: "shared", kind: "ltm pool", path: "/acme/portal",
+        Change(.create, unit: "shared", kind: "ltm/pool", path: "/acme/portal",
                members: ["10.2.0.9%1:8443", "10.2.0.9%2:8443"]),
-        Change(.create, unit: "shared", kind: "ltm virtual", path: "/acme/portal",
+        Change(.create, unit: "shared", kind: "ltm/virtual", path: "/acme/portal",
                uses: ["/Common/tls-modern", "/Common/tls-old"]),
-        Change(.modify, unit: "shared", kind: "ltm profile http", path: "/Common/http-xff"),
+        Change(.modify, unit: "shared", kind: "ltm/profile/http", path: "/Common/http-xff"),
     ]
     do {
-        try await snapshot.check(portal, changes)  // a plan does this before it writes
+        try await snapshot.checkRules(portal, changes)  // a plan does this before it writes
         return []
-    } catch EstateError.rules(let violations) {
-        return violations.map(\.message)
+    } catch let error as InvalidError {
+        return error.violations.map(\.message)
     }
 }
 ```
@@ -1251,16 +1251,16 @@ Names check_portal() {
     const auto snapshot = msp().snapshot();
     const auto portal = snapshot.place({.application = "portal", .roles = {"acme"}, .addresses = {"10.1.0.5"}});
     const std::vector<Change> changes{
-        {.action = "create", .unit = "shared", .kind = "ltm pool", .path = "/acme/portal",
+        {.action = "create", .unit = "shared", .kind = "ltm/pool", .path = "/acme/portal",
          .members = {"10.2.0.9%1:8443", "10.2.0.9%2:8443"}},
-        {.action = "create", .unit = "shared", .kind = "ltm virtual", .path = "/acme/portal",
+        {.action = "create", .unit = "shared", .kind = "ltm/virtual", .path = "/acme/portal",
          .uses = {"/Common/tls-modern", "/Common/tls-old"}},
-        {.action = "modify", .unit = "shared", .kind = "ltm profile http", .path = "/Common/http-xff"},
+        {.action = "modify", .unit = "shared", .kind = "ltm/profile/http", .path = "/Common/http-xff"},
     };
     Names messages;
     try {
-        snapshot.check(portal, changes);  // a plan does this before it writes
-    } catch (const RuleError &error) {
+        snapshot.check_rules(portal, changes);  // a plan does this before it writes
+    } catch (const bigip::invalid_error &error) {
         for (const auto &violation : error.violations) messages.push_back(violation.message);
     }
     return messages;
@@ -1343,7 +1343,7 @@ bigip_estate *lookups(void) {
 }
 
 // DNS gives 203.0.113.10, and the firewall changes it to 10.0.0.10.
-bigip_placement *place_by_name(bigip_estate_error **error) {
+bigip_placement *place_by_name(bigip_error **error) {
     return place(lookups(), &(bigip_demand){.application = "shop", .roles = BIGIP_NAMES("lb"),
                                             .hosts = BIGIP_NAMES("shop.example")}, error);
 }
@@ -1437,20 +1437,20 @@ static const bigip_function exits = {.name = "exits", .ask = check_exits};
 
 ```c
 // Gives the violations in the error. Returns true if the changes obey the rules.
-bool check_portal(bigip_estate_error **error) {
+bool check_portal(bigip_error **error) {
     const bigip_change changes[] = {
-        {.action = BIGIP_CREATE, .unit = "shared", .kind = "ltm pool", .path = "/acme/portal",
+        {.action = BIGIP_CREATE, .unit = "shared", .kind = "ltm/pool", .path = "/acme/portal",
          .members = BIGIP_MEMBERS({.endpoint = "10.2.0.9%1:8443"}, {.endpoint = "10.2.0.9%2:8443"})},
-        {.action = BIGIP_CREATE, .unit = "shared", .kind = "ltm virtual", .path = "/acme/portal",
+        {.action = BIGIP_CREATE, .unit = "shared", .kind = "ltm/virtual", .path = "/acme/portal",
          .uses = BIGIP_NAMES("/Common/tls-modern", "/Common/tls-old")},
-        {.action = BIGIP_MODIFY, .unit = "shared", .kind = "ltm profile http", .path = "/Common/http-xff"},
+        {.action = BIGIP_MODIFY, .unit = "shared", .kind = "ltm/profile/http", .path = "/Common/http-xff"},
     };
     bigip_estate *estate = msp();
     bigip_snapshot *snapshot = estate ? bigip_estate_snapshot(estate, error) : NULL;
     bigip_placement *portal = snapshot ? bigip_snapshot_place(snapshot, &(bigip_demand){
         .application = "portal", .roles = BIGIP_NAMES("acme"), .addresses = BIGIP_NAMES("10.1.0.5")}, error) : NULL;
     // A plan does this before it writes.
-    const bool obeyed = portal && bigip_snapshot_check(snapshot, portal, changes, 3, error);
+    const bool obeyed = portal && bigip_snapshot_check_rules(snapshot, portal, changes, 3, error);
     bigip_placement_free(portal);
     bigip_snapshot_free(snapshot);
     bigip_estate_free(estate);
@@ -1458,19 +1458,19 @@ bool check_portal(bigip_estate_error **error) {
 }
 
 void print_refusals(void) {
-    bigip_estate_error *error = NULL;
+    bigip_error *error = NULL;
     if (check_portal(&error)) return;
-    for (size_t index = 0; error && index < error->violation_count; index++) {
-        fprintf(stderr, "%s\n", error->violations[index].message);
+    for (size_t index = 0; error && index < bigip_error_violation_count(error); index++) {
+        fprintf(stderr, "%s\n", bigip_error_violation_message(error, index));
     }
-    bigip_estate_error_free(error);
+    bigip_error_free(error);
 }
 ```
 
 **Save and load**
 
 ```c
-bool save(const bigip_estate *estate, const char *path, bigip_estate_error **error) {
+bool save(const bigip_estate *estate, const char *path, bigip_error **error) {
     char *definition = bigip_estate_write(estate, error);
     FILE *file = definition ? fopen(path, "w") : NULL;
     bool written = file && fputs(definition, file) >= 0;
@@ -1479,7 +1479,7 @@ bool save(const bigip_estate *estate, const char *path, bigip_estate_error **err
     return written;
 }
 
-bigip_estate *load(const char *definition, bigip_estate_error **error) {
+bigip_estate *load(const char *definition, bigip_error **error) {
     return bigip_estate_read(definition, BIGIP_FUNCTIONS(&pair, &ring, &size, &headroom, &free_addresses, &elastic,
                                                          &servers, &exits), error);
 }
@@ -1527,9 +1527,9 @@ proc lookups {} {
 }
 
 proc place-by-name {} {
-    set shop [bigip::estate::place [bigip::estate::snapshot [lookups]] shop lb -hosts shop.example]
+    set shop [[[lookups] snapshot] place shop lb -hosts shop.example]
     # DNS gives 203.0.113.10, and the firewall changes it to 10.0.0.10.
-    dict get [lindex [bigip::estate::units $shop lb] 0] addresses
+    dict get [lindex [$shop units lb] 0] addresses
 }
 ```
 
@@ -1579,7 +1579,7 @@ proc servers {change} {
 # If one T3 pair fails, an anycast site must have another.
 proc exits {placement} {
     set pairs {}
-    foreach unit [bigip::estate::units $placement t3] {
+    foreach unit [$placement units t3] {
         if {[dict exists $unit labels anycast]} { dict incr pairs [dict get $unit labels site] }
     }
     lmap {site count} $pairs {
@@ -1593,17 +1593,17 @@ proc exits {placement} {
 
 ```tcl
 proc check-portal {} {
-    set snapshot [bigip::estate::snapshot [msp]]
-    set portal [bigip::estate::place $snapshot portal acme -addresses 10.1.0.5]
+    set snapshot [[msp] snapshot]
+    set portal [$snapshot place portal acme -addresses 10.1.0.5]
     set changes {
-        {create shared "ltm pool" /acme/portal -members {10.2.0.9%1:8443 10.2.0.9%2:8443}}
-        {create shared "ltm virtual" /acme/portal -uses {/Common/tls-modern /Common/tls-old}}
-        {modify shared "ltm profile http" /Common/http-xff}
+        {create shared "ltm/pool" /acme/portal -members {10.2.0.9%1:8443 10.2.0.9%2:8443}}
+        {create shared "ltm/virtual" /acme/portal -uses {/Common/tls-modern /Common/tls-old}}
+        {modify shared "ltm/profile/http" /Common/http-xff}
     }
     try {
-        bigip::estate::check $snapshot $portal $changes ;# a plan does this before it writes
-    } trap {BIGIP ESTATE RULE} {- options} {
-        lmap violation [dict get $options -violations] { dict get $violation message }
+        $snapshot check_rules $portal $changes ;# a plan does this before it writes
+    } trap {BIGIP INVALID bigip.estate.rule-violated} {- options} {
+        lmap violation [dict get [lindex [dict get $options -errorcode] 3] violations] { dict get $violation message }
     }
 }
 ```

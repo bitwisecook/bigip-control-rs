@@ -13,7 +13,7 @@ Each part has one responsibility:
 
 ## Public operations
 
-These signatures do not depend on a language. Rust uses typed equivalents. A host can run one transition, run until a wait condition, or inspect a plan fully offline.
+These are the operations of a host controller, such as an orchestrator or an operator. A program uses the [estate transaction](layers.md#estate-transactions) for more than one device, and the [device transaction](layers.md#virtual-transactions) for one. These signatures do not depend on a language. Rust uses typed equivalents. A host can run one transition, run until a wait condition, or inspect a plan fully offline.
 
 | Operation | Inputs | Result |
 |---|---|---|
@@ -23,7 +23,7 @@ These signatures do not depend on a language. Rust uses typed equivalents. A hos
 | `validate` | Application document or resource graph, inventory, packs, policy bundle, extension registry | Diagnostics with a stable code, severity, source path, rule ID and affected bindings |
 | `plan` | Validated inputs, previous binding, explicit evidence snapshot | Immutable graph, selected bindings, stage plans, prerequisites, digest and explanation |
 | `preview` | Plan and observations | Resources in these groups: already satisfied, create, update, adoption candidate, blocked, and retirement candidates with a separate review. Redacted changes with reasons and missing evidence. |
-| `check` | Plan and a provider for reads and qualification | Reads the observations again. Qualifies all the forward and inverse actions in the plan. Returns every blocker. It makes no execution checkpoint and no configuration change. |
+| `qualify` | Plan and a provider for reads and qualification | Reads the observations again. Qualifies all the forward and inverse actions in the plan. Returns every blocker. It makes no execution checkpoint and no configuration change. |
 | `submit` | Deployment key, expected desired-state version, intent revision and plan reference with digest. Approval references, idempotency key and operation mode. The plan reference must resolve. | Durable run reference, an identical submission that exists, a supersession record, or a conflict |
 | `decide` | Immutable run snapshot, available events, supplied time and transition budget | A candidate transition, with work intents, consumed event IDs, next wake condition and public status. The function is pure and commits nothing. |
 | `reconcile` | Deployment key, store, clock, bounded work budget and cancellation | Loads, decides and conditionally commits one bounded batch. Returns the committed status and the wake condition. Dispatch reads only committed work. |

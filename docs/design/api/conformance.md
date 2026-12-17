@@ -12,7 +12,7 @@ Each consumer in this table is a separate program that uses only public imports.
 
 | Consumer | Public calls in order | Dependencies |
 |---|---|---|
-| Offline inventory report | `from_reader → scan → load → compare` | Archive reader and pack semantics. No network client or journal. |
+| Offline inventory report | `open (archive) → device → scan → load → compare` | Archive reader and pack semantics. No network client or journal. |
 | Script on one authority | `open → load → draft → edit → preview`, then optional `qualify → submit → status` | No estate or release planner. Only the path that writes must have an executor. |
 | External application renderer | `assemble → render → expand`, or supply `ServiceGraph` directly | Ordinary values in and out. A watcher or a store is not necessary. |
 | Estate-only automation | `requirements → place → compile → validate → explain` | Explicit single stage with no application compiler, DNS or queue. |

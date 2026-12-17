@@ -4,40 +4,53 @@ This page is part of the [design](../workspace.md). The [language manuals](../..
 
 [Public API conventions](README.md) · [Device contracts](../workspace.md#driver-and-transport-contracts) · [Packs](../application-schema.md#module-packs)
 
-The `bigip-adaptor` package has one bound `Appliance` for each device. In the facade and the bindings, an `Adaptor` holds the sessions and the journal of a program and gives an `Appliance` for each device: `adaptor.load(device, …)` and `device.load(…)` are one call. A transaction needs the journal, so it is `adaptor.transaction(device)`. You can use it in a script, an inventory collector, a controller or a worker. It can read, compare and preview a change without a deployment key, role, topology, release, queue or journal.
+**One front door.** A program opens one `Adaptor`. It holds the sessions, the providers and the journal of the program. `adaptor.device(authority)` gives the `Appliance` of one device, and every verb for one device is on it: `load`, `extend`, `scan`, `describe`, `key` and `transaction`. There is no second constructor and no device argument on the adaptor.
 
-The caller supplies an authority identity and a reader. A convenience constructor in the facade makes a reader from a connection profile and the installed packs. An archive can use an offline authority that the caller assigns. The provenance must then be explicit.
+| Step | The one way |
+|---|---|
+| Open | `Adaptor.open(profiles, providers=…)`, or `AsyncAdaptor.open` in the async form. `profiles` is one connection profile, an archive, or a map from authority to profile. |
+| One device | `device = adaptor.device("east-a")` |
+| Read | `view = device.load(kind, name=…, follow=[…])`, then `device.extend(view, follow=[…])` |
+| Write | `with device.transaction() as tx:`, then `tx.edit`, `tx.load`, `tx.preview` and `tx.commit` |
+| Wait and recover | `tx.run`, `run.outcome()`, `run.status()`, `run.stop()`, `adaptor.run(id)`, `adaptor.recover()`, `outcome.revert()` |
+| Offline | `view.draft()` of an archive, then `draft.preview()`. It writes nothing. |
+
+You can use it in a script, an inventory collector, a controller or a worker. It can read, compare and preview a change without a deployment key, role, topology, release or queue. A secret resolver, a session factory and the sources of the customer are providers of the adaptor, as [operations](operations.md#secrets-and-sessions) say. An archive uses an offline authority that the caller assigns, and its provenance is explicit.
 
 ## One pool without an estate
 
 In this Python example, the host supplies the connection profile.
 
 ```python
-with Appliance.open(profile, authority="east-a") as device:
+with Adaptor.open(profile) as adaptor:
+    device = adaptor.device("east-a")
     view = device.load("ltm/pool", name="/Payments/checkout")
     pool = view.ltm.pools["/Payments/checkout"]
     for member in pool.members.values():
         print(member.name, member.ratio)
 
-    draft = view.draft()
-    draft.edit(pool).members["web1:8443"].ratio = 5
-    preview = device.preview(draft)
-    print(preview.changes, preview.blockers)
+    with device.transaction() as tx:
+        tx.edit(pool).members["web1:8443"].ratio = 5
+        tx.load()
+        preview = tx.preview()
+        print(preview.changes, preview.blockers)
 ```
 
-`load` does one logical read and returns an immutable [view](../object-model.md). When you look up an object in the view, the result shows absent, incomplete and unsupported separately. Access to a loaded member does no I/O. To get links, call `follow`.
+`load` does one logical read and returns an immutable [view](../object-model.md). When you look up an object in the view, the result shows absent, incomplete and unsupported separately. Access to a loaded member does no I/O. To read more links, call `device.extend(view, follow=[…])`.
 
-A [draft](../object-model.md#changes-to-objects) records its baseline, the paths that you touched and the clears that you requested. `preview` uses the supplied observations and the evidence of capabilities. If an input is missing, the preview shows it as a requirement. `preview` never reads or writes the device, and it never adopts an object implicitly. If you want ownership and rollout management later, the same draft can become a [listed application component](../application-schema.md#fields-left-out).
+A [transaction](../layers.md#edit-through-the-transaction) is a [draft](../object-model.md#changes-to-objects) bound to one device. It records its baseline, the paths that you touched and the clears that you requested. `preview` uses the observations that `tx.load()` read and the evidence of capabilities. If an input is missing, the preview shows it as a requirement. `preview` never reads or writes the device, and it never adopts an object implicitly. If you want ownership and rollout management later, the same edits can become a [listed application component](../application-schema.md#fields-left-out).
 
-A generic client can do the same for a kind that was unknown when you compiled the client.
+A generic client can do the same for a kind that was unknown when you compiled the client. A known kind makes its key with its class, such as `ltm.Pool.key(path)`. `device.key(kind, path)` is only for a kind that the program does not know.
 
 ```rust
+let device = adaptor.device("east-a")?;
 let key = device.key("ltm/pool", "/Payments/checkout")?;
 let read = Read::new(key.clone()).select(["members", "monitor"])?;
 let view = device.load(&call, [read]).await?;
-let mut draft = view.draft();
-draft.set(view.get(&key)?, path!["members", "web1:8443", "ratio"], 5)?; // the generic edit
-let preview = device.preview(&draft)?;
+let mut tx = device.transaction();
+tx.set(view.get(&key)?, path!["members", "web1:8443", "ratio"], 5)?; // the generic edit
+tx.load(&call).await?;
+let preview = tx.preview()?;
 ```
 
 The two examples must have a complete projection of the requested member. The member keys in the examples are short forms. The pack resolves them in the partition of the pool, and an ambiguous key is rejected.
@@ -48,39 +61,31 @@ An archive and a live session have the same read API. A difference in provenance
 
 | Operation | Inputs → result | Behaviour |
 |---|---|---|
-| `open` / `from_reader` | Profile and authority, or bound reader and semantics registry → appliance | `open` makes sure that the live identity is correct. A reader that the caller owns stays open after a detach. |
+| `Adaptor.open` | Profiles and providers → adaptor | The one constructor. A source of the customer registers with `adaptor.add_source`. |
+| `adaptor.device` | Authority → appliance | Makes sure that the live identity is correct when it first connects. |
 | `describe` | Kind, optional paths and operation → schema, semantics version, coverage and capabilities | Local lookup. Reports unsupported and unknown separately. |
 | `key` | Kind, full path, optional parent → key | Validates the namespace, makes aliases canonical and keeps a stable identity. |
 | `observe` | Key, projection, facet and consistency requirement → observation | I/O. The default facet is the running configuration. Returns evidence for one key, for a collector or an auditor. A program that follows links or makes changes uses `load`. |
 | `observe_many` | Bounded list of reads, each with a unique tag → tagged outcomes | I/O. Each tag gets a result or a problem. Compatible reads can be grouped, but the operation does not promise an atomic snapshot. |
 | `scan` | Scope, projection, filters, order, limit, cursor → page of observations | I/O. Shows which filters were evaluated locally. To discover objects, use a projection of keys only. |
 | `load` / `extend` | Reads, requested links, budgets for depth and size → immutable view. `extend` also takes an earlier view. | I/O. Reads in batches, removes duplicates by key and facet, and finds cycles. Keeps the reason for each missing link. `extend` returns a new view and does not change the earlier view. |
-| `check` | Draft → the list of reasons why it cannot be previewed: each variant, link and requirement against the catalogue. Pure. | The same as `tx.check()`. A link must resolve to an object of the right kind in the view or in the draft. |
 | `compare` | Draft, or an observed value and a desired specification, plus a comparison policy → difference set | Pure. Classifies drift, kept values and unknown values by field. |
-| `preview` | Draft or difference set, optional other evidence → change preview | Pure. The one name of this step in every layer: a `prepare` stages and locks, so it is an effect. Runs `compare` on a draft first. Returns the prerequisites, the effects in a [safe order](../object-model.md#the-order-of-steps) and the protection. Also returns the affected paths, the requirements of the inverse and the blockers. |
-| `qualify` | Preview, current route and operation scope → qualification | I/O. Examines the writer, permissions, support, baseline, inverse and expiry again. A qualification gives no authority to write. |
+| `check`, `preview`, `qualify`, `submit`, `commit` | On the [transaction](../layers.md#see-the-preview), never on the appliance | `check` and `preview` are pure. `preview` is the one name of this step in every layer: a `prepare` stages and locks, so it is an effect. It runs `compare` first, and returns the prerequisites, the effects in a [safe order](../object-model.md#the-order-of-steps), the protection, the affected paths, the requirements of the inverse and the blockers. `qualify` reads again. |
 | `adopt` | Reviewed mapping, managed fields and evidence → name bindings and ownership claims of existing objects, with no change to their fields | As [reconciliation](../reconciliation.md) says. A host import uses it. |
-| `transaction` | In the facade: an appliance and an optional request ID → a transaction | Binds a draft to one device and to the journal of the adaptor. Its calls are in [one surface](#a-checked-change-without-an-estate). |
-| `close` | Drain deadline → closed, or outstanding attempt IDs and diagnostics | Stops new calls and releases the sessions that the appliance owns. Does not change resources that the caller owns. |
+| `transaction` | Optional request ID and run deadlines → a transaction | No I/O. Binds a draft to the device and to the journal of the adaptor. |
+| `close` | Drain deadline → nothing | Stops new calls and releases the sessions that the appliance owns. A run that is not complete stays in the journal, and `adaptor.recover()` continues it. Does not change resources that the caller owns. |
 
 A customer can implement only `ObservationSource`, or a user driver, as the [two entries](../layers.md#sources) say. Its `scan` can read a single key instead, or it can return an explicit unsupported outcome. A batch read can use a bounded number of `observe` calls instead. Direct reads and previews do not use an executor.
 
-To submit a live edit, give the preview to the execution path of a host. That path does the checks and changes one authority. A live write always has a durable journal: the local journal of the convenient one-device API, or the durable execution ports of the host. An external orchestrator also stores the run or the prepared reference, so another process can inspect, resume, finish, abort or compensate the same intent. An object has no implicit `save()`. These are three separate decisions:
+A live write goes through a transaction, and always has a durable journal: the journal of the adaptor, or the durable execution ports of a host behind it. Another process finds the same run with `adaptor.run(id)`. An object has no implicit `save()`. These are three separate decisions:
 
-- apply the change
+- commit the change
 - save it to the persistent configuration
-- activate the traffic.
+- expose it to traffic.
 
-### A checked change without an estate
+### The executor port of a host
 
-You can bind an optional `ChangeExecutor` to the appliance client. The host supplies an ownership scope, a policy, approvals and a durable store. A caller that has only a reader can give a preview to another process. In the two cases, the executor receives the same canonical change.
-
-```python
-checked = executor.qualify(preview, scope)
-if checked.ready:
-    handle = executor.submit(checked.ref, approval, request_id)
-    status = executor.status(handle)
-```
+A program never calls this port. It uses the transaction. A host binds a `ChangeExecutor` to the adaptor, and the convenient API binds a local one with the local journal. The host supplies an ownership scope, a policy, approvals and a durable store. A caller that has only a reader can give a preview to another process. In the two cases, the executor receives the same canonical change.
 
 | Operation | Contract |
 |---|---|
@@ -89,14 +94,16 @@ if checked.ready:
 | `status(handle)` / `resume(handle, budget)` | Inspect the recorded outcome, or continue bounded work with the [worker contract](runtime.md#worker-backend-operations). After a timeout, you can still use the handle. |
 | `restore(handle, approval)` | Examine the ownership and the verified effect again. Then request a compensation operation that has its own attempt identity. |
 
-A program uses the executor through a [transaction](../layers.md#see-the-preview). Each call of the transaction is one call of the executor:
+Each call of the [transaction](../layers.md#see-the-preview) is one call of the executor:
 
 | Transaction | `ChangeExecutor` |
 |---|---|
 | `tx.qualify()` | `qualify(preview, scope)` |
 | `tx.submit(approval)` | `submit(ref, approval, requestId)`, with `tx.request_id` |
 | `run.status()` | `status(handle)` |
-| `run.wait()` | `status(handle)`, then `resume(handle, budget)` until an outcome or the deadline of the run |
+| `run.outcome()` | `status(handle)`, then `resume(handle, budget)` until an outcome or the deadline of the run |
+| `adaptor.run(id)` | `status(handle)` of the run with that request ID |
+| `run.stop()` | `resume` with a stop: an abort before the switch |
 | `adaptor.recover()` | `resume` of each run in the journal that has no final outcome, and removal of what it left |
 | `outcome.revert()` | `restore(handle, approval)` |
 
@@ -142,7 +149,7 @@ A source can prove the value but not have an adequate revision. That source can 
 
 ## One meaning for each field
 
-The model owns the portable values and the semantic interfaces. The pack supplies the rules. A native binding can parse its own representation. But for one semantics version, every source uses the same canonical comparison.
+The model owns the portable values and the semantic interfaces. The pack supplies the rules. A codec can parse its own native representation. But for one semantics version, every source uses the same canonical comparison.
 
 ```text
 Observation = key, facet, presence, projected fields, edges, coverage, provenance
@@ -268,32 +275,29 @@ Portable operations are in the canonical model or the shared operation schema. A
 
 ## How to bind a driver
 
-The driver packages, `bigip-driver-*`, own the native APIs of the drivers, and the transport packages own the carriers. A **route** pairs a typed codec with a compatible driver. `bigip-adaptor` owns the codecs and the public interfaces for readers and routes, as the [layers](../layers.md#sources) say. Above this boundary, no public consumer matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
+The driver packages, `bigip-driver-*`, own the native APIs of the drivers, and the transport packages own the carriers. A **codec** joins one driver to the adaptor. `bigip-adaptor` owns the codecs and their two interfaces, as the [layers](../layers.md#sources) say: [`Source`](../layers.md#sources) for reads and [`Transactions`](../layers.md#the-parts) for writes. A **route** is the codec, the driver and the principal that the registry selects for one step. Above this boundary, no public consumer matches on REST, tmsh, SSH, HTTP statuses or native transaction types.
 
 ```text
-Appliance → registry → ResourceRoute → typed driver → transport
+Appliance → registry → codec (Source, Transactions) → driver → transport
                            ↓
                     decoded fields → pack semantics → Observation
 ```
 
 | Boundary | Contract |
 |---|---|
-| `DriverFactory.open` | Profile, trust and session settings → bound session, verified identity, build, dialect and handles for the supported capabilities |
-| `RouteFactory.bind` | Driver handle, pack, supported versions and authority constraints → resource route or incompatibility |
-| `ResourceCodec.request / decode` | Projection → typed native read. Native reply → fields, missing paths, identity evidence and coverage. Internal to a route. |
-| `ResourceRoute.read / scan` | Canonical request → decoded record or page, with provenance and classified problems |
-| `ResourceRoute.encode / qualify` | Semantic operation and fresh evidence → protected native operation, actual footprint, inverse capability, expiry and proof, or refusal |
-| `ResourceExecutor.submit / inspect` | Admitted attempt and protected operation → receipt or delivery outcome. Attempt and receipt → effect evidence. |
-| `ResourceRoute.readback` | Operation and evidence requirements → observations. The verifier that evaluates them is the same one that a rehearsal uses. |
+| `DriverFactory.open` | Profile, trust and session settings → bound session, verified identity, build, dialect and the native operations of the driver |
+| The registry | Driver, pack, supported versions and authority constraints → a codec for each kind and operation, or incompatibility |
+| `Source.read` | The codec encodes a projection as a native read, and decodes the reply → fields, missing paths, identity evidence and coverage, with provenance. A readback is a read. The verifier is the same one that a rehearsal uses. |
+| `Transactions` | The codec encodes semantic operations as units, and each lock, stage, submit, resolution, revocation and release as native steps. Qualification gives the footprint, the inverse capability, the expiry and the proof, or a refusal. |
 
-A route factory can be a typed constructor that captures its driver. Erase the type at the boundary of the resource route.
+There is no other port at this seam.
 
 - A new dialect supplies its own factory and codecs.
 - An SSH carrier for the same tmsh driver changes no pack semantics.
 - A site that has a canonical reader can implement `ObservationSource` directly.
 - A custom backend for writes must separately obey the [execution contract](../execution-contracts.md#public-ports).
 
-Register a route by kind or family, operation, facet, schema range, supported build, dialect and semantics version. Intersect the capabilities, then resolve the route in the explicit order of the profile. Reject equal priorities that are ambiguous, and reject recursive dependencies.
+Register a codec by kind or family, operation, facet, schema range, supported build, dialect and semantics version. Intersect the capabilities, then select the route in the explicit order of the profile. Reject equal priorities that are ambiguous, and reject recursive dependencies.
 
 An alternative route is eligible only if all these conditions are true:
 
@@ -311,11 +315,8 @@ A program can discover each capability independently. Profiling, connection samp
 |---|---|
 | `HttpExchange` | Send a prepared exchange one time. Return the status, the repeated headers and a bounded byte stream. The REST driver owns the pages, the envelope errors and the refresh of its own session. |
 | `TmshCarrier` / `ShellCarrier` | Run a prepared request with separate output streams, an exit status and completion, as the [transports](../layers.md#transports-under-each-driver) say. SSH and shell over REST each implement them, and the evidence of the command and of its exit must be complete. A `ByteSource` reads a bounded artefact stream. |
-| `NativeReader` | Read one object or enumerate a collection. A successful single read of a present object has exactly one match. In a scan, validate every key and the boundary of the collection. |
-| `Transaction` | Open, stage qualified operations, inspect, commit one time or abort. Save the transaction receipt before a commit that can have an effect. A [virtual transaction](../layers.md#virtual-transactions) uses this port for its switch, and stages the rest before it. |
-| `TaskInspection` | Resolve a receipt to pending with the time of the next check, applied, rejected, aborted or unknown. A missing response never proves rejection. |
-| `PolicyActivation` / `GroupOperation` | Apply a stored revision, or do a qualified group operation. Return the active version that was observed, or evidence of the new membership and role. |
-| `Snapshot` / `Profiler` | Collect a scoped archive or a bounded sample. Return the source, interval, identity, coverage and a protected reference. Samples can supply a gate through an evidence provider. |
+| Native operations of each driver | Each driver gives the operations of its own API, with their native names and options: REST requests, transactions and tasks; tmsh commands and `cli transaction`; WAF requests and bulk tasks; Declarative API declarations; archive reads. No port merges them. The codecs use them. A single read of a present object has exactly one match, and a scan validates every key and the boundary of the collection. A missing response never proves a rejection. |
+| `Snapshot` / `Profiler` | Optional extensions of a driver, with its native calls. Collect a scoped archive or a bounded sample. Return the source, interval, identity, coverage and a protected reference. Samples can supply a gate through an evidence provider. |
 
 Pool connections by trusted endpoint, authority, identity, credential version and trust policy. Set a limit for each of these items:
 

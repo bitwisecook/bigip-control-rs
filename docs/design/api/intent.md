@@ -92,17 +92,17 @@ A customer has four kinds of port, and each is separate:
 
 All the transformations in this section are pure. If inputs are missing, the planner returns a `NeedsInputs` list. The caller gets those inputs outside the planner, then calls again with pinned observations. Each pass returns diagnostics and a trace. The trace maps each decision to its source paths, rule IDs and rejected alternatives. The [bounded search](../planning.md#candidate-search-and-termination) controls repeated passes over candidates.
 
-Before names are assigned, a `PlacedServiceGraph` contains logical placements. A change to an object that is already bound can also carry a proven native binding.
+Before names are assigned, a `PlacedServiceGraph` contains logical placements. A change to an object that is already bound can also carry a proven name binding.
 
 | Operation | Input | Output |
 |---|---|---|
 | `ApplicationCompiler.expand` | Application document, pack registry, imports and parameters | `ServiceGraph` with logical nodes, typed links, exposed entry points, unresolved constraints and optional release preferences |
-| `EstatePlanner.requirements` | Graph, previous bindings, policy and scope | Inventory queries, evidence requests, and constraints on capability and allocation |
+| `EstatePlanner.requirements` | Graph, previous name bindings, policy and scope | Inventory queries, evidence requests, and constraints on capability and allocation |
 | `EstatePlanner.place` | Graph, supplied inventory slice, previous assignments, constraints and budget | Candidate `PlacedServiceGraph` with placements, feasible control points, protected consumers and provisional reservations |
 | `ReleasePlanner.stages` | Placed graph, current verified allocations, release policy and requested goal | `StageIntent` records with a full or partial order, and rollback targets |
 | `EstatePlanner.compile` | Placed graph, selected stages, naming and ownership evidence, observations and pack semantics | `CandidatePlan` with native resources, steps, dependencies, barriers, prerequisites and inverses |
 | `PlanValidator.validate` | Candidate, original intent, input proofs, scope and policy | Immutable validated plan with digest, a request for inputs, or a rejection with diagnostics |
-| `ExpectedState.project` | Validated plan, selected checkpoint, current bindings and ownership | Expected managed projections for each authority, dependencies, permitted intermediate values and coverage requirements |
+| `ExpectedState.project` | Validated plan, selected checkpoint, current name bindings and ownership | Expected managed projections for each authority, dependencies, permitted intermediate values and coverage requirements |
 
 A customer can use these interfaces in parts:
 
@@ -175,7 +175,7 @@ If the evidence of the two sources differs, the transfer enters `TransferConflic
 - `reserve(proposal, expectedRevision, operationId)`
 - `inspect(operationId)`
 - `renew(reservation, expiry)`
-- `commit(reservation, binding)`
+- `commit(reservation, name_binding)`
 - `release(reservation, proof)`
 
 Each call that changes an allocation carries a stable operation ID and the expected epoch of the reservation. The result is tentative, committed, released, expired, refused or unknown. Where applicable, it includes the authoritative allocation, the units and the expiry.
