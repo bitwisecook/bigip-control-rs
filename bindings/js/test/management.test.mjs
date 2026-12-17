@@ -591,3 +591,19 @@ test("no driver or object that holds one shows a password or a passphrase", () =
   assert.match(inspect(rest), /RestDriver \{ kind: 'rest', host: 'bigip' \}/);
   assert.deepEqual(JSON.parse(JSON.stringify(drivers[3])), { kind: "archive", path: "backup.ucs", format: "ucs" });
 });
+
+test("the browser client reads an archive through its reader", async () => {
+  const { createBrowserClient } = await import("../browser.mjs");
+  const requests = [];
+  const reader = {
+    observe(text) {
+      requests.push(JSON.parse(text));
+      return JSON.stringify({ observation: { state: "unknown" } });
+    },
+  };
+  const invoke = () => JSON.stringify({ version: 1, error: { code: "unsupported", message: "no bridge here" } });
+  const snapshot = createBrowserClient(invoke).archive(reader);
+  const pool = snapshot.pool("/Tenant/App/web");
+  assert.deepEqual(pool.observe("members"), { observation: { state: "unknown" } });
+  assert.deepEqual(requests[0].fields, ["members"]);
+});

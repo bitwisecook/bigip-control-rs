@@ -1266,9 +1266,11 @@ export class Adaptor {
   observe(id, fields) { return this._request("managed_observe", { id, fields }); }
 
   _request(operation, input) {
+    // A driver that the library did not make, such as the archive reader of the browser package, has no settings:
+    // its own client answers the request.
     const { client, driver } = this;
     return typeof driver._invoke === "function" ? driver._invoke(operation, input)
-      : client._request(operation, { driver: settingsOf(driver), ...input });
+      : client._request(operation, { driver: driverSettings.get(driver), ...input });
   }
 
   /**
