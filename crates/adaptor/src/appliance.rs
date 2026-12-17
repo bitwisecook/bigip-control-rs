@@ -26,16 +26,22 @@ pub struct Capability {
     pub version: String,
 }
 
-/// The capability records of this slice. A lab run adds evidence, and a
-/// review accepts it.
+/// The capability records of the routes of the adaptor, from the capability
+/// part of the catalogue. A lab run adds evidence, and a review accepts it.
 #[must_use]
 pub fn capabilities() -> Vec<Capability> {
-    vec![Capability {
-        kind: crate::POOL.into(),
-        operation: "set-member-field".into(),
-        route: crate::rest::ROUTE.into(),
-        version: "21.1.0.4".into(),
-    }]
+    crate::catalogue()
+        .capabilities()
+        .into_iter()
+        .filter_map(|record| {
+            Some(Capability {
+                kind: record.kind.into(),
+                operation: record.operation.into(),
+                route: record.route?.into(),
+                version: record.version.into(),
+            })
+        })
+        .collect()
 }
 
 /// A route for writes: the codec, and the source that proves the identity.

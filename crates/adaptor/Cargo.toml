@@ -26,6 +26,9 @@ thiserror.workspace = true
 sha2.workspace = true
 hex.workspace = true
 
+[build-dependencies]
+bigip-catalogue.workspace = true
+
 [lints]
 workspace = true
 

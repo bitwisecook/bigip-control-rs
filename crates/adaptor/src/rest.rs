@@ -81,7 +81,23 @@ impl<E: HttpExchange> RestCodec<E> {
     /// transaction.
     #[must_use]
     pub fn body(unit: &Unit) -> Json {
-        json!({"members": unit.after.iter().map(|m| json!({"name": m.name, "ratio": m.ratio, "session": m.session})).collect::<Vec<_>>()})
+        // The native names come from the REST part of the catalogue.
+        let schema = crate::schema();
+        let rest = |kind: &str, field: &str| {
+            schema
+                .get(&bigip_object::Kind::new(kind))
+                .and_then(|known| known.get(field))
+                .map_or_else(|| field.to_owned(), |field| field.rest.to_string())
+        };
+        let (ratio, session) = (rest(crate::MEMBER, "ratio"), rest(crate::MEMBER, "session"));
+        let members = unit.after.iter().map(|m| {
+            let mut member = serde_json::Map::new();
+            member.insert("name".into(), json!(m.name));
+            member.insert(ratio.clone(), json!(m.ratio));
+            member.insert(session.clone(), json!(m.session));
+            Json::Object(member)
+        });
+        json!({ rest(crate::POOL, "members"): members.collect::<Vec<_>>() })
     }
 
     /// Reads the fence: the attempt and the run in its record.
@@ -179,7 +195,7 @@ fn key_kind(unit: &Unit) -> bigip_object::Kind {
 /// The record of a reply, with model field names. The revision is the
 /// highest generation of the object and of its parts.
 fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem> {
-    let input = read_object(kind, reply, &crate::schema())
+    let input = read_object(kind, reply, crate::schema())
         .map_err(|error| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string()))?;
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));

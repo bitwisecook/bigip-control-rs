@@ -17,7 +17,7 @@ use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 /// configuration, and `/` for tmsh output after `cd /`.
 #[must_use]
 pub fn read_text(text: &str, folder: &str, plan: &ReadPlan, source: &str) -> Batch {
-    let read = read_objects(text, folder, &crate::schema());
+    let read = read_objects(text, folder, crate::schema());
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],

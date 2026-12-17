@@ -96,6 +96,7 @@ name = "bigip-adaptor"
 version = "0.1.0"
 dependencies = [
  "bigip-call",
+ "bigip-catalogue",
  "bigip-conf-tree",
  "bigip-driver-archive",
  "bigip-driver-rest",
@@ -134,9 +135,21 @@ name = "bigip-call"
 version = "0.1.0"
 
 [[package]]
+name = "bigip-catalogue"
+version = "0.1.0"
+dependencies = [
+ "bigip-object",
+ "flate2",
+ "serde",
+ "serde_json",
+ "toml",
+]
+
+[[package]]
 name = "bigip-conf-tree"
 version = "0.1.0"
 dependencies = [
+ "bigip-catalogue",
  "bigip-object",
  "serde",
  "serde_json",

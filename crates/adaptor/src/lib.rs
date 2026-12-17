@@ -10,12 +10,13 @@
 //! a view does not know its source.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
+use bigip_object::catalogue::Catalogue;
 use bigip_object::{
-    Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Origin, Presence,
-    Provenance, Schema, UnreadReason, Value,
+    FieldState, Form, Input, KindSchema, ObjectRef, Observation, Origin, Presence, Provenance,
+    Schema, UnreadReason, Value,
 };
 
 pub mod appliance;
@@ -101,22 +102,26 @@ pub trait ObservationSource: Send + Sync {
     fn observe(&self, call: &Call, keys: &[ObjectRef]) -> Result<Vec<Observation>, Problem>;
 }
 
-/// The schema of the adaptor: the five current LTM kinds of the text reader,
-/// and the session of a member with the default of the pack.
+/// The compiled catalogue: every part, from the packs of bigip-catalogue and
+/// the inputs in `catalogue/` of this repository.
+///
+/// # Panics
+/// Never: the build compiles and checks it.
 #[must_use]
-pub fn schema() -> Schema {
-    let ltm = bigip_conf_tree::ltm::schema();
-    let member = Kind::new(MEMBER);
-    let kinds = ltm.kinds().cloned().map(|kind| {
-        if kind.kind == member {
-            kind.field(Field::new("session", Form::Text).omitted("user-enabled"))
-        } else {
-            kind
-        }
-    });
-    let mut schema = Schema::new(kinds);
-    schema.supplied.clone_from(&ltm.supplied);
-    schema
+pub fn catalogue() -> &'static Catalogue {
+    static CATALOGUE: OnceLock<Catalogue> = OnceLock::new();
+    CATALOGUE.get_or_init(|| {
+        let text = include_str!(concat!(env!("OUT_DIR"), "/bigip.catalogue"));
+        Catalogue::parse(text).expect("the build compiles the catalogue")
+    })
+}
+
+/// The schema of the adaptor, from the catalogue: the reviewed fields of the
+/// reviewed kinds, and the captured fields of every other catalogued kind.
+#[must_use]
+pub fn schema() -> &'static Schema {
+    static SCHEMA: OnceLock<Schema> = OnceLock::new();
+    SCHEMA.get_or_init(|| catalogue().schema())
 }
 
 /// The field that holds the code of a kind with code, such as an iRule.
@@ -143,7 +148,7 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             authority,
             &key,
             input,
-            &schema,
+            schema,
             &provenance(native.revision),
         ));
     }
@@ -261,7 +266,7 @@ pub fn check(observation: &Observation) -> Result<(), Problem> {
             format!("{} is not a catalogued kind", observation.key.kind.path()),
         ));
     };
-    check_fields(observation, known, &schema, "")
+    check_fields(observation, known, schema, "")
 }
 
 fn refuse(observation: &Observation, what: String) -> Problem {

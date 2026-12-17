@@ -39,6 +39,7 @@ bigip-estate = { path = "crates/estate" }
 bigip-journal = { path = "crates/journal" }
 bigip-model = { path = "crates/bigip-model" }
 bigip-object = { path = "../bigip-conf-tree-rs/crates/bigip-object" }
+bigip-catalogue = { path = "../bigip-conf-tree-rs/crates/bigip-catalogue" }
 bigip-orchestrator = { path = "crates/orchestrator" }
 bigip-profiler = { path = "crates/profiler" }
 hex = "0.4"

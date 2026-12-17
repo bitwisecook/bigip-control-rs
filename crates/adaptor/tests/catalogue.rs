@@ -1,0 +1,172 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The compiled catalogue: every part in one file, and `load` for every
+//! catalogued kind.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use bigip_adaptor::{Bound, catalogue, load, rest::RestCodec, schema};
+use bigip_call::{Call, Problem};
+use bigip_object::catalogue::{Catalogue, Part};
+use bigip_object::{FieldState, Form, Kind, ObjectRef, Origin, Value};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
+use serde_json::{Value as Json, json};
+
+#[test]
+fn every_input_is_in_one_file_with_its_origin_and_scope() {
+    let compiled = catalogue();
+    let text = compiled.to_text();
+    assert_eq!(Catalogue::parse(&text).unwrap().digest(), compiled.digest());
+    let sources: Vec<_> = compiled.sources().into_iter().map(|s| s.name).collect();
+    for input in [
+        "ltm.toml",
+        "tmsh-v17-topics.tsv",
+        "v21-routes.json",
+        "rest-property-metadata.json.gz",
+        "ltm-virtual-fields.toml",
+        "capabilities.toml",
+        "ltm-adaptor.toml",
+    ] {
+        assert!(sources.iter().any(|s| &**s == input), "{input}");
+    }
+    assert!(compiled.sources().iter().all(|s| &*s.scope == "public"));
+    // The REST routes and the tmsh topics are in it.
+    assert!(compiled.records_of(Part::Rest, "route").count() > 5000);
+    assert!(compiled.records_of(Part::Tmsh, "kind").count() > 2000);
+    // So is the summary of each field of the virtual server.
+    let server = compiled.kind("ltm/virtual").unwrap();
+    let limit = server
+        .fields
+        .iter()
+        .find(|f| &*f.name == "connection-limit");
+    assert!(limit.is_some_and(|f| f.summary.is_some()));
+    let pool = server
+        .fields
+        .iter()
+        .find(|f| &*f.name == "default-pool")
+        .unwrap();
+    assert!(
+        pool.summary.is_some(),
+        "the summary of `pool` joins `default-pool`"
+    );
+}
+
+#[test]
+fn the_approved_writes_are_capability_records() {
+    let records = catalogue().capabilities();
+    let declared = records.iter().find(|c| &*c.driver == "declared").unwrap();
+    assert_eq!(
+        (&*declared.version, declared.build.as_deref()),
+        ("21.1.0.4", Some("0.0.3"))
+    );
+    let slice = bigip_adaptor::appliance::capabilities();
+    assert_eq!(slice.len(), 1);
+    assert_eq!(slice[0].route, bigip_adaptor::rest::ROUTE);
+}
+
+#[test]
+fn the_model_part_gives_replacement_device_and_version_facts() {
+    let compiled = catalogue();
+    let member = compiled.kind("ltm/pool/members").unwrap();
+    assert_eq!(member.version, 1);
+    assert_eq!(member.part_of.as_deref(), Some("ltm/pool"));
+    let address = member
+        .fields
+        .iter()
+        .find(|f| &*f.name == "address")
+        .unwrap();
+    assert!(address.replace_only);
+    // A field that the device sets, from the REST tables. It is captured, so
+    // the schema of the reviewed kind leaves it out.
+    let server = compiled.kind("ltm/virtual").unwrap();
+    let active = server
+        .fields
+        .iter()
+        .find(|f| &*f.name == "fw-active")
+        .unwrap();
+    assert!(active.device && !active.reviewed);
+    assert!(!compiled.kind("net/vlan").unwrap().reviewed);
+}
+
+#[test]
+fn the_codecs_of_the_five_kinds_take_their_names_from_the_maps() {
+    let schema = schema();
+    let server = schema.get(&Kind::new("ltm/virtual")).unwrap();
+    let pool = server.get("default-pool").unwrap();
+    assert_eq!((&*pool.tmsh, &*pool.rest), ("pool", "pool"));
+    assert_eq!(&*server.get("vlans-enabled").unwrap().rest, "vlansEnabled");
+    let member = schema.get(&Kind::new("ltm/pool/members")).unwrap();
+    assert_eq!(
+        member.get("session").unwrap().omitted.as_deref(),
+        Some("user-enabled")
+    );
+    assert_eq!(
+        schema.get(&Kind::new("ltm/rule")).unwrap().code.as_deref(),
+        Some("apiAnonymous")
+    );
+    // A reviewed kind has only its reviewed fields.
+    assert!(server.get("connection-limit").is_none());
+}
+
+/// A device that answers GET from a table of replies.
+struct Replies(BTreeMap<String, Json>);
+
+impl HttpExchange for Replies {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        let path = request.path.split('?').next().unwrap_or_default();
+        let (status, body) = match self.0.get(path) {
+            Some(reply) => (200, reply.clone()),
+            None => (404, json!({"code": 404, "message": "not found"})),
+        };
+        Ok(HttpReply {
+            status,
+            headers: vec![],
+            body: body.to_string().into_bytes(),
+        })
+    }
+}
+
+#[test]
+fn load_accepts_every_catalogued_kind_and_a_generic_object_shows_its_fields() {
+    // Every kind of object in the catalogue has a schema, so `load` reads it.
+    let schema = schema();
+    let kinds = catalogue().kinds();
+    let objects = kinds.iter().filter(|k| !k.id.ends_with('*'));
+    for kind in objects {
+        assert!(schema.get(&Kind::new(&kind.id)).is_some(), "{}", kind.id);
+    }
+    let vlan = json!({"kind": "tm:net:vlan:vlanstate", "name": "external",
+        "partition": "Common", "fullPath": "/Common/external", "generation": 7,
+        "mtu": 9000, "tag": 4094, "sourceChecking": "disabled",
+        "description": "uplink"});
+    let device = Replies(BTreeMap::from([(
+        "/mgmt/tm/net/vlan/~Common~external".to_owned(),
+        vlan,
+    )]));
+    let codec = Bound::Codec(Arc::new(RestCodec::new(device)));
+    let key = ObjectRef::new("net/vlan", "/Common/external");
+    let view = load(&Call::default(), "east-a", &codec, std::slice::from_ref(&key)).unwrap();
+    let vlan = view.get(&key).unwrap();
+    assert_eq!(vlan.field("mtu").value(), Some(&Value::Integer(9000)));
+    assert_eq!(
+        vlan.field("description").value(),
+        Some(&Value::Text("uplink".into()))
+    );
+    // A field that the reply leaves out has the default of the REST tables.
+    assert!(matches!(
+        vlan.field("failsafe-timeout"),
+        FieldState::Known {
+            value: Value::Integer(90),
+            origin: Origin::Default { .. }
+        }
+    ));
+    let known = schema.get(&Kind::new("net/vlan")).unwrap();
+    assert!(
+        known
+            .fields
+            .iter()
+            .all(|f| !matches!(f.form, Form::Parts(_)))
+    );
+}

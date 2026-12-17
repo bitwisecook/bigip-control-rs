@@ -1,0 +1,20 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Reviewed facts that the adaptor adds to the LTM pack of bigip-catalogue.
+
+[source]
+name = "ltm-adaptor"
+origin = "Lab reads of 21.1.0.4: a saved configuration leaves out the session of a member that is user-enabled"
+scope = "public"
+layer = "reviewed"
+
+[[kind]]
+id = "ltm/pool/members"
+
+[[kind.field]]
+name = "session"
+form = "text"
+default = "user-enabled"
+display = "Session"
+order = 100

@@ -58,23 +58,6 @@ const ATTACHMENTS: Resource = Resource {
     list: true,
 };
 
-struct WriteCapability {
-    /// `None` qualifies each device with this version and build.
-    member: Option<&'static str>,
-    version: &'static str,
-    build: &'static str,
-    kind: &'static str,
-    operation: &'static str,
-}
-
-const WRITE_CAPABILITIES: &[WriteCapability] = &[WriteCapability {
-    member: None,
-    version: "21.1.0.4",
-    build: "0.0.3",
-    kind: crate::declared::KIND,
-    operation: crate::declared::OPERATION,
-}];
-
 #[derive(Clone, Debug)]
 pub struct TransactionWait {
     pub timeout: Duration,
@@ -880,13 +863,21 @@ impl<T: Transport> Appliance<T> {
         if self.tests_writes {
             return true;
         }
-        WRITE_CAPABILITIES.iter().any(|entry| {
-            entry.member.is_none_or(|member| member == identity.member)
-                && entry.version == identity.version
-                && entry.build == identity.build
-                && entry.kind == kind
-                && entry.operation == operation
-        })
+        // The approved writes are the capability records of the catalogue.
+        // A record without a member qualifies each device of its build.
+        bigip_adaptor::catalogue()
+            .capabilities()
+            .iter()
+            .any(|entry| {
+                entry
+                    .member
+                    .as_deref()
+                    .is_none_or(|member| member == identity.member)
+                    && *entry.version == *identity.version
+                    && entry.build.as_deref() == Some(identity.build.as_str())
+                    && *entry.kind == *kind
+                    && *entry.operation == *operation
+            })
     }
 
     fn wait_for_commit(

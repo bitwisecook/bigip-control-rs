@@ -1,0 +1,29 @@
+# The inputs of the REST, capability and other parts in this repository. The
+# adaptor build compiles them together with the model and tmsh packs of
+# bigip-catalogue. A pack gives its own origin and scope.
+
+[[input]]
+path = "v21-routes.json"
+form = "rest-routes"
+origin = "The iControl REST routes that BIG-IP 21.1 advertises, documents and answers, with the public vendor route list"
+scope = "public"
+
+[[input]]
+path = "rest-property-metadata.json.gz"
+form = "rest-properties"
+origin = "The public F5 iControl REST property tables"
+scope = "public"
+
+[[input]]
+path = "ltm-virtual-fields.toml"
+form = "field-summaries"
+origin = "Original summaries of the public property table of the virtual server"
+scope = "public"
+
+[[input]]
+path = "capabilities.toml"
+form = "pack"
+
+[[input]]
+path = "ltm-adaptor.toml"
+form = "pack"

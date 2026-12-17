@@ -24,8 +24,6 @@ pub use plan::{Action, Change, Plan, PlanError, ResourceAction};
 pub use rehearsal::{Fault, Rehearsal};
 #[cfg(not(target_family = "wasm"))]
 pub use session::{ApplicationRead, Applications, Applied, ApplyError, Blocker, Check};
-#[cfg(not(target_family = "wasm"))]
-pub(crate) use session::{KIND, OPERATION};
 
 use std::{collections::BTreeSet, fmt, str::FromStr};
 

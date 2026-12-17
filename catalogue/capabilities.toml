@@ -1,0 +1,29 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The capability part: the operations that have evidence of a live write. A
+# write that has no record here stays refused.
+
+[source]
+name = "capabilities"
+origin = "Lab writes on BIG-IP 21.1.0.4; the evidence is in the private evidence store"
+scope = "public"
+layer = "reviewed"
+
+[[capability]]
+id = "declared/app-service#declare"
+operation = "declare"
+kind = "tm:sys:app-service"
+driver = "declared"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# The member edit of the vertical slice: one fenced REST transaction that
+# writes the whole pool.
+[[capability]]
+id = "ltm/pool#set-member-field"
+operation = "set-member-field"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:ltm-pool-replace:1"
+version = "21.1.0.4"
