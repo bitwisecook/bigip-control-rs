@@ -21,7 +21,7 @@ The designs give one adaptor, one object model and one catalogue. The code does 
 | Absent, empty and unread are [three observations](api/adapter.md#equivalence-cases) | A view cannot tell them apart. |
 | Statistics are a facet of each object, from [every driver that has them](#statistics) | A typed reader for each case: iRule timing, connections, the version and the log. Other statistics are plain JSON or text. No catalogue of statistics, no units, no counters with rates, and no tmctl or tmstat driver. |
 | An account with a tmsh login shell, a role or one partition [works through the same model](#accounts-roles-and-partitions) | The SSH transport sends a command to a tmsh login shell as the exec command, with its exit status. Only a transaction or a secret goes as input. Roles are not known: a refusal arrives during a change. |
-| An Advanced WAF policy is an object with parts and an [apply cycle](#apply-cycles) | A WAF policy is only a name with its own authority. No driver reads or changes its contents, and the stored and active versions are not known. |
+| An Advanced WAF policy and an access policy are objects with parts and an [apply cycle](#apply-cycles), which the adaptor runs by itself | A WAF policy is only a name with its own authority. No driver reads or changes its contents. The stored and active versions of a WAF policy or an access policy are not known, and no driver can apply either one. |
 | Each layer has one place | The `bigip-device` package holds transports, four drivers, the appliance client, sessions, typed readers, TLS analysis, backups and Declarative API plans. Each language package has one flat folder. |
 
 ## Layers
@@ -103,7 +103,7 @@ The arrows show dependencies, and the dotted arrows are optional features. Secre
 | Text reader | Changes configuration text into model input, with the position of each field | Decide which fields are links. The catalogue does that. |
 | Render and validate | Changes objects and steps into tmsh text, validates it and removes secrets | Read a device |
 | Transport | Carries the requests of one driver, with trust, limits and deadlines. Each driver sits on a transport. | Know the meaning of the requests that it carries |
-| Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API, the WAF service or an archive. Returns native replies. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. |
+| Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API, the WAF service or an archive. Returns native replies. Gives the native operations of each [apply cycle](#what-each-driver-gives) as plain operations. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. It never decides when to apply, and never applies as a side effect. |
 | Adaptor | Binds drivers and archives to the model. `load`, `observe`, `scan`, facets, `describe`, `compare`, `prepare` and `qualify` for one device. | Own a plan for more than one device |
 | Planner | Pure functions for one authority: differences, the [order of steps](object-model.md#the-order-of-steps), previews and inverses | I/O |
 | Applications | Application documents, packs, expansion, naming and ownership | Placement |
@@ -555,7 +555,7 @@ pub struct Batch { pub inputs: Vec<Input>, pub coverage: Coverage, pub provenanc
 
 | Source | Uses | How it reads a kind |
 |---|---|---|
-| REST | `bigip-driver-rest` | One pager for every collection, with the subcollections expanded. Statistics for the statistics facet. |
+| REST | `bigip-driver-rest` | One pager for every collection, with the subcollections expanded. Statistics for the statistics facet. The [activation](#apply-cycles) of each access profile, from its active generation and its apply marker. |
 | tmsh | `bigip-driver-tmsh` over the SSH or the shell over REST transport | `list` for configuration and `show` for state. The text reader reads the stanzas. |
 | Archive | `bigip-driver-archive` over a file, SFTP or a REST download, and the text reader | Each file with its scope and positions |
 | Declarative API | `bigip-driver-declared` | Declared resources, as objects of their kinds |
@@ -593,7 +593,7 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 | iControl REST | Create, modify, replace or delete of one object | A REST transaction | A [fence](#fences) in the same transaction. 21.1.0.4 gives no ETag and ignores `If-Match`. |
 | tmsh | One tmsh command | A `cli transaction`, or `load sys config merge` | A fence in the `cli transaction`. A merge cannot hold a fence. |
 | Declarative API | The declaration of one application | One declaration | The version of the declaration |
-| WAF | A create, modify or delete of one entity, an import of a whole policy, or an apply | None. The WAF service is outside BIG-IP transactions. | A check of the stored revision of the policy before each group and before the apply |
+| WAF | A create, modify or delete of one entity, an import of a whole policy, or an apply | One bulk task of the WAF service, for one policy. The service rolls back the whole task when one request fails. The WAF service is outside BIG-IP transactions. | A check of the stored revision of the policy before the bulk task and before the apply |
 | Archive | None. An archive is read-only. | | |
 
 - A codec can make the footprint wider than the step, for example a write of the whole pool. The preview shows the actual footprint, as the [canonical change example](api/adapter.md#canonical-change-example) says.
@@ -610,30 +610,91 @@ The planner gives semantic operations, such as "set the ratio of this member". I
 
 ### Apply cycles
 
-In some modules a write stores a change, and a second operation puts it into effect, as the [application schema](application-schema.md#policy-apply) says. The pack of the kind declares the cycle. The adaptor gives the activation of each object of such a kind, and the planner adds the apply step. The core has no rule for one module.
+In some modules a write stores a change, and a second operation puts it into effect, as the [application schema](application-schema.md#policy-apply) says. Advanced WAF policies, access policies and LTM policy drafts work like this. A program never asks for the apply. It gives the desired state, and the adaptor stores the change, applies it and checks the result.
+
+The work has three parts, and no part does the work of another:
+
+- **The drivers** give the native operations of the cycle: store, read the markers, start the apply and follow it. See [what each driver gives](#what-each-driver-gives).
+- **The catalogue** says how each cycle works: which kinds and fields it covers, how to read its markers through each driver, and how its apply behaves. See [what the catalogue declares](#what-the-catalogue-declares).
+- **The adaptor** runs the cycle from these facts. The core has no rule for one module. See [what the adaptor does](#what-the-adaptor-does).
 
 ```rust
 pub struct Activation {
+    pub owner: ObjectRef,              // the object that an apply acts on: the WAF policy or the access profile
     pub stored: Revision,              // the version that the device keeps
     pub active: Option<Revision>,      // the version in effect; None if never applied
     pub pending: Pending,              // Yes, No or Unknown: stored changes that are not in effect
+    pub applier: Applier,              // Plan, Device or Both: who can put a change into effect
     pub source: SourceId,
 }
 ```
 
-| Kind | Stored | In effect | Apply |
-|---|---|---|---|
-| Advanced WAF policy | The policy in the WAF service, with its modified flag | The revision of the last apply, in the history of the policy | The apply task of the WAF service |
-| LTM policy | The draft | The published policy | `publish` |
-| Access policy | The items of the policy | The version of the last apply | The apply of the access profile. Not tested yet. |
+| Kind | Owner of the apply | Stored | In effect | Apply |
+|---|---|---|---|---|
+| Advanced WAF policy | The policy | Each entity of the policy in the WAF service, and the modified flag of the policy | The revision of the last apply, in the history of the policy | The apply task of the WAF service |
+| Access policy | The access profile | The access policy, its items and agents, and their customization objects | The active generation of the profile | The generation action `increment` on the profile |
+| LTM policy | The policy | The draft | The published policy | `publish` |
 
-- `load` gives the activation with each object. `observe` compares the desired value with the stored value, and reports a pending change separately. A stored value that is not in effect is not the desired state.
-- **An apply takes every stored change.** A lab test showed that a change through REST, the device shell or a tmsh document load only sets the modified flag of a WAF policy, and the next apply puts all of them into effect. If the policy has pending changes that the plan did not make, `qualify` refuses. With an explicit approval, the preview lists them as changes that the apply also puts into effect.
-- The planner groups all edits to one policy and adds one apply after them, before any exposure.
-- An apply can run after its reply, as a task. The executor follows the task to its end. A task that does not end before the deadline is `MaybeDelivered`, and the adaptor reads the activation again before any retry.
-- The readback succeeds when nothing is pending and the revision in effect is the revision that the plan stored.
-- The inverse restores the saved values and applies again. A restored value has no effect without that apply.
-- Some parts of a WAF policy have a second cycle, from staging to enforcement. See [staging, learning and updates](#staging-learning-and-updates).
+#### Facts from the lab
+
+Tests on 21.1.0.4 gave these facts. The evidence is private.
+
+| Cycle | Fact | Effect on the design |
+|---|---|---|
+| WAF | A change through REST, the device shell or a tmsh document load only sets the modified flag. The next apply puts every stored change into effect. | An apply also takes the changes of other writers. `qualify` checks for them. |
+| WAF | The apply is a task. The Configuration utility starts it, then reads the task by its ID until it ends. | The executor follows the task |
+| WAF | A bulk task carries several requests. When one request failed validation, the service rolled back the others, and the task state said that it is a transaction. | The atomic unit of a WAF change is one bulk task for each policy |
+| WAF | The Configuration utility saves one form as one bulk task with a request for each part of the policy, and then deletes the task | The bulk task is a normal path, not a special one |
+| WAF | With real-time automatic apply, which some templates turn on, the device applied the policy by itself after a change | A change in several requests could go into effect half done. The activation shows the device as an applier, and pending can clear without the plan. |
+| WAF | The audit log of the policy kept the entry of a change that the bulk task rolled back. It names the Configuration utility as the component also for a REST change. | The readback is the evidence. The audit log is a hint, and cannot tell who made a change. |
+| Access | A change of a policy item marks the access profile as "apply required". The statistics of the profile give this marker. The configuration of the profile does not change. | Pending comes from the statistics facet of the owner, not from its fields |
+| Access | The generation action `increment` on the profile, through REST or tmsh, is the apply. The active generation of the profile goes up by one, and the device makes a new snapshot of the policy for new sessions. | The active revision is that counter |
+| Access | An apply with nothing pending also raised the counter and made a new snapshot | An access apply is not idempotent. The executor never sends it again, and checks the counter. |
+| Access | A change of a setting of the profile, such as the inactivity timeout, did not mark the profile as "apply required". If it takes effect without an apply was not tested. | The catalogue marks each field as inside or outside the cycle. A field without evidence is inside. |
+| Access | The generation action has a third value for policy sync across devices, which the device sets by itself. A marker of the profile says if it changed since the last sync. | Policy sync is a second cycle across devices. Not tested yet. |
+
+#### What each driver gives
+
+Each driver gives the operations of a cycle in its own protocol, as plain operations with native replies. A driver does not know that the operations form a cycle.
+
+| Cycle | Driver | Store | Pending | In effect | Apply | Follow |
+|---|---|---|---|---|---|---|
+| WAF policy | WAF, over HTTPS or the shell | Entity requests, and a bulk task that carries them | The modified flag of the policy | The history revisions, and the apply tasks that are open for the policy | Start the apply task | Read the task by its ID |
+| WAF policy | tmsh | A load of a policy document | Not tested yet | Not tested yet | Not tested yet | |
+| Access profile | iControl REST | Each object of the access policy | The apply marker in the statistics of the profile | The active generation of the profile | A modify of the profile with the generation action `increment` | Read the active generation and the marker |
+| Access profile | tmsh | The same objects | The apply marker in `show` of the profile | The active generation, through REST | `modify` with `generation-action increment` | `show` of the profile |
+| LTM policy | iControl REST and tmsh | The draft | A draft exists | The published policy | `publish` | Read back |
+
+- The WAF driver keeps a bulk task until the adaptor resolves it, and deletes it after that. The task with its state is the receipt.
+- A carrier that cannot read a marker gives `Unknown`. The adaptor then reads the marker through another driver of the same session, or treats the cycle as pending.
+
+#### What the catalogue declares
+
+The cycle part of a pack describes each cycle as data. A new module needs a new cycle record, not new code.
+
+- **The owner and its members.** The kind that an apply acts on, and each kind and field that the apply covers. For an access profile, these are its access policy, the items, the agents and their customization objects. For a WAF policy, these are all its parts. Each field is inside the cycle, outside it, or without evidence. A field without evidence is inside.
+- **The markers.** How each driver reads the stored revision, the active revision and pending, from a field, a statistic or a task.
+- **The apply.** The operation for each driver, and its properties: it takes every pending change; it is a task; it is idempotent or not; the device can apply by itself, and which setting turns that on.
+- **The atomic unit of a store.** For a WAF policy, one bulk task.
+- **The effect on traffic.** An access apply acts on new sessions only. Sessions that exist keep the snapshot that they started with. A WAF apply acts on the next request.
+- **Cycles across devices.** Replication of WAF policies and policy sync of access profiles, with their markers. Not tested yet.
+
+#### What the adaptor does
+
+The adaptor runs each cycle without a request from the program.
+
+1. **Load.** `load` gives the activation of each owner with the object. A pending change that no plan of this session made is a foreign change.
+2. **Observe.** `observe` compares the desired value with the stored value, and reports pending and foreign changes separately. A stored value that is not in effect is not the desired state.
+3. **Plan.** The planner finds the owner of each changed field from the catalogue. It groups all stores for one owner, and adds one apply after them. The apply comes before any exposure, such as a link from a virtual server to the profile or the policy. A change of a field outside the cycle has no apply.
+4. **Qualify.** `qualify` refuses an owner with foreign pending changes, because the apply would put them into effect too. With an explicit approval, the preview lists them as changes of the apply. It refuses a WAF plan with more than one bulk task for one policy when the device can apply by itself. The preview tells that an access apply acts only on new sessions.
+5. **Execute.** The executor stores the change as one unit, reads it back, reads the stored revision again, starts the apply and follows it. The receipt of an apply holds the active revision from before it.
+6. **Resolve.** A lost reply of an apply never goes again. The executor reads the active revision. A higher revision than the receipt means applied. For an access profile, a second apply would make a second snapshot. For a WAF policy, it would also take the changes of other writers.
+7. **Read back.** The apply succeeded when nothing is pending, the revision in effect is newer than the receipt, and the stored values are the values of the plan.
+8. **Inverse.** The inverse restores the stored values and applies again. For a WAF policy, it imports the minimal document saved before the change, or a history revision. A restored value has no effect without that apply.
+9. **The device as applier.** When the device can apply by itself, the plan still reads back the activation. Changes that the device applied from learning are reported as device changes, apart from drift.
+
+- **Holding an apply.** A release can store a change in one step and apply it in a later step, for example in a maintenance window. The default is to apply after the stores. Between the steps, the owner shows pending, and other plans refuse it.
+- **One object in two cycles.** Some parts of a WAF policy have a second cycle, from staging to enforcement. See [staging, learning and updates](#staging-learning-and-updates).
 
 ### Transactions
 
@@ -672,7 +733,7 @@ pub struct Unit {
     pub id: UnitId,
     pub device: DeviceRef,
     pub principal: PrincipalRef,        // the account; resolution needs the same one
-    pub path: CommitPath,               // RestTransaction, TmshTransaction, Merge, Declaration, Single
+    pub path: CommitPath,               // RestTransaction, TmshTransaction, Merge, Declaration, WafBulk, Apply, Single
     pub guarantee: Guarantee,           // AtomicFenced, Atomic, PerStep
     pub fence: Option<Fence>,           // name from the unit and its baseline
     pub staged: Vec<StagedContent>,     // content by digest, made before the unit
@@ -685,6 +746,8 @@ pub enum Receipt {
     Rest { transaction: u64, queue: Vec<QueueReceipt>, commit_sent: bool },
     Tmsh { submit_sent: bool },
     Declaration { task: String },
+    WafBulk { task: String, sent: bool },
+    Apply { owner: ObjectRef, task: Option<String>, active_before: Option<Revision>, sent: bool },
 }
 
 pub enum Outcome {
@@ -739,6 +802,8 @@ A unit holds only small steps. Content that is large or that has line breaks goe
 | Merge | Content staged by digest, or the merge of an administrator in an exclusive footprint | In doubt | Read back the objects of the merge. With the guarantee `Atomic`, there is no fence. |
 | Single command | Only for steps outside transactions, such as save or an artefact | In doubt | Read back |
 | Declarative API | One declaration, with its task | In doubt | Read the task, then read back. Not tested yet. |
+| WAF bulk task | Read the stored revision of the policy, then send every request for the policy in one bulk task | In doubt | Read the task by its ID: completed means committed, failure means refused. Then read back. The driver deletes the task after this. |
+| Apply | Record the active revision, then start the apply | In doubt. Never sent again. | A higher active revision means applied. For a WAF policy, also read the apply task. Then read back. |
 
 **Resolution order.** `resolve` never sends a change. It uses the evidence in this order:
 
@@ -778,7 +843,8 @@ Each operation of a driver has one place in the adaptor, or stays an operation o
 | qkview and packet captures | [Artefacts](#artefacts), with their retrieval |
 | File upload and download | The `FileTransfer` operations of each driver. The adaptor uses them for file content, snapshots and policy documents. See [files and artefacts](#files-and-artefacts). |
 | REST tasks and transactions | Parts of the REST codec of the executor. A program can also use them through the driver. |
-| WAF tasks: apply, import, export, difference, merge, bulk requests, signature and threat campaign updates, learning | Apply is the step of the [apply cycle](#apply-cycles). Import and export move [policy documents](#policy-documents). The difference task gives evidence for the preview. Updates and learning are device operations, outside releases. |
+| WAF tasks: apply, import, export, difference, merge, bulk requests, signature and threat campaign updates, learning | Apply is the step of the [apply cycle](#apply-cycles). The bulk task is the commit path of a WAF unit. Import and export move [policy documents](#policy-documents). The difference task gives evidence for the preview. Updates and learning are device operations, outside releases. |
+| The generation action of an access profile, and its apply marker | The apply step and the pending marker of the [access cycle](#apply-cycles) |
 | tmsh `asm policy`: create, activate, delete, save and load a whole policy | The lifecycle of a policy and its documents, when the session has no WAF carrier |
 | tmsh verbs, such as install, load, save, reset-stats and reboot | Typed commands. The catalogue lists each command and its effect, so `qualify` can control it. |
 | Logs | A read with a time range, outside the graph |
@@ -1055,7 +1121,9 @@ The captured layer of the WAF part is generated from the entity schema of each b
 | The build where a field became deprecated, and the field that replaces it | The status of the field for each build, and an alias to the new field |
 | The name of a field in the policy document and in the XML export | The document form of the field. See [policy documents](#policy-documents). |
 | A field that the service copies into the device configuration | The tmsh part of the same field ID |
-| Display names | Labels for `describe`, the bindings and the manuals |
+| A composite field: a check flag and a value, which the Configuration utility shows as one control, such as "Any" or a length | One item of the model with two stored parts. A draft sets both, so a value never goes without its flag. |
+| Display names | Labels for `describe`, the bindings and the manuals. The audit codec also uses them, because an audit entry names a field by its display name. The entity of the entry chooses between fields with the same name. |
+| A control of the Configuration utility that writes several fields from one choice, such as the learning speed | A preset: a named set of values over real fields. The fields are the state. `describe` shows the preset when the values match it. |
 
 - Signatures and threat campaigns come from updates of the device. They are observe-only objects, which the update owns. A policy links to them with settings, such as enabled and staged. A user-defined signature is a normal object.
 - Fields that the service keeps only for itself, and that no route gives, are not in the model. The catalogue lists them, so that the coverage check accounts for each one.
@@ -1071,6 +1139,10 @@ The captured layer of the WAF part is generated from the entity schema of each b
 4. **Round trip.** For each template, make a policy, change each field through the adaptor, and read it back through each carrier and in the policy document. The values must agree.
 
 The schema also gives the fields that no page shows, so the catalogue has them too. The test proves the other direction: the GUI makes nothing that the catalogue does not know.
+
+- A first pass on 21.1.0.4 read each policy page of the newer pages and saved sample forms, including one older page. Each route that the pages read was a route of the schema. Each audit entry of the sample saves resolved to a field, after composite fields were added.
+- A page sends fields that did not change with the fields that did. A difference compares values, not the fields that a request carried.
+- The older pages post forms to the device, which then calls the WAF service. The browser sees no request of the service, so for these pages the audit step is the evidence.
 
 ### Policy documents
 
@@ -1144,6 +1216,7 @@ Its own kind table and the projection function for each kind go away. f5q-rs als
 | Bindings | The same request gives the same result in every language | `bindings/tests` and the shared expected results |
 | Live | Reads, and the qualified writes, on lab devices | Results stay in a private location |
 | Advanced WAF | Coverage of the GUI. Entity reads, the policy document and each carrier give the same view. | Lab captures, which stay in a private location |
+| Apply cycles | For each cycle: store, apply, a lost reply at each point, foreign pending changes, an apply by the device, and the inverse. Each gives one apply and a known activation. | Lab runs for the WAF policy and the access profile |
 | Layers | The CI check of dependencies | The figure on this page |
 | Hosts | A host plan gives the same preview as the binding for the same draft | The fixtures of the adaptor |
 
@@ -1169,7 +1242,8 @@ Each step ends with a test that proves it. Push in the order bigip-archive-rs, b
 | 12c. Transactions | bigip-control-rs | Units, attempts, receipts and outcomes. Fences and tokens in REST and tmsh transactions, staging by digest, and `resolve`. Lab tests drop the connection at each point, restart the REST service and run two attempts at the same time; each gives one commit and a known outcome. |
 | 12. Across drivers | bigip-control-rs | Reads join facts from more than one driver. A draft that needs tmsh and REST runs as ordered groups, with a readback after each. |
 | 13. Hosts | New repositories for the Terraform provider and the Ansible collection | The provider and the collection read, preview and import the five current kinds, on fixtures and on a lab device. A host plan gives the same preview as the binding. |
-| 14. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
+| 14. Advanced WAF | bigip-control-rs | The WAF driver over HTTPS and over the shell. The WAF part of the catalogue, generated from the entity schema of 21.1.0.4, with reviewed links, keys and rules. `asm/policy`, its parts and the WAF kinds load and compare from each carrier and from the policy document. The bulk task as the unit of a WAF change. The apply cycle with its readback and inverse. The coverage test of the GUI passes. Lab writes by an administrator pass. |
+| 15. Apply cycles | bigip-conf-tree-rs, bigip-control-rs | The cycle part of the catalogue, with records for the WAF policy, the access profile and LTM policy drafts. The drivers give the cycle operations of the table above. The planner adds the apply steps, and the executor resolves each apply by its revision. The access kinds load with their activation. The tests of apply cycles pass on a lab device. |
 
 Step 1 moves code only, so it can start now. Steps 2, 3 and 4 can run in parallel.
 
@@ -1186,7 +1260,9 @@ Step 1 moves code only, so it can start now. Steps 2, 3 and 4 can run in paralle
 | Saving a partition through REST | Find a scoped form, or use tmsh for the save, or do not save from a REST session of a tenant | Use tmsh where the session has it. Otherwise report that the change is not saved. |
 | Remote roles from LDAP, RADIUS or TACACS+ | The same `Access` from the role that the device gives, or a separate model | The same `Access`. Not tested yet. |
 | A driver for the Configuration utility | A driver that reads the WAF pages, or none | None. The pages are a client of the WAF service. See [Advanced WAF](#advanced-waf). |
-| Atomic WAF changes | Separate requests, the bulk task of the WAF service, or the transaction calls of its local interface | Separate requests in one group for each policy, then one apply. Qualify the bulk task and the local transactions in the lab before a codec uses them. |
+| Atomic WAF changes | Separate requests, the bulk task of the WAF service, or the transaction calls of its local interface | The bulk task, one for each policy, then one apply. A lab test showed that the service rolls back the whole task. |
+| Fields of an access profile outside the cycle | Apply after each change of the profile, or test each field | A field without evidence is inside the cycle, so the adaptor applies. Test each field in the lab to remove applies that are not needed. |
+| Per-request policies and policy sync | Model them as parts of the access cycle, or as cycles of their own | Not tested yet. Test them before the access pack writes them. |
 | Rules that the WAF service checks in code | Review each rule as data, or rehearse each plan on a lab device | Review each rule that the GUI exposes. Until a rule has a review, `qualify` says that the device checks it. |
 | WAF policies in archives | Read the policies from a UCS archive, or only from the device | Find in the lab what a UCS archive holds for WAF. Until then, WAF reads need a device. |
 | A field that leaves the configuration of a host | Clear it to its default, or stop managing it and keep its value | Both, through `managed` in `converge`. Terraform clears it, because a resource manages all fields of its schema. Ansible stops managing it, because a task manages only the options that it gives. |
