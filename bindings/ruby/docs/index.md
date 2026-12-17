@@ -24,7 +24,7 @@ operation, the call raises `BigIP::BindingError`. If the subprocess fails, the c
 raises `IOError`.
 
 To render the README and the API reference, run `rdoc -i examples README.rdoc lib` in
-the folder of the Ruby wrapper.
+the folder of the Ruby binding.
 
 ## API reference
 
@@ -184,7 +184,7 @@ The example uses `Net::HTTP`. It reads a pool and writes a password to a monitor
   overwrites the body after the call.
 - The driver needs the native module of the gem, which is for one platform and one
   version of Ruby. Without it, `CustomRestDriver.new` raises `LoadError`. [Build the
-  module](../../../docs/build-wrappers.md#native-modules-for-your-own-driver) for other
+  module](../../../docs/build-bindings.md#native-modules-for-your-own-driver) for other
   ones.
 - The library calls the driver in the thread that uses the adaptor. Operations that do
   not use a device continue to use the bridge.

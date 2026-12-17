@@ -2,7 +2,7 @@
 
 This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Object model](object-model.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+[Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Object model](object-model.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 Users keep their names. The planner tracks each resource by a logical ID and treats its BIG-IP name as data. An estate can have inconsistent names, more than one deployment tool and years of history. You can manage such an estate and rename nothing.
 

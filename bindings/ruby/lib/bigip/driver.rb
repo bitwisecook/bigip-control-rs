@@ -86,7 +86,7 @@ module BigIP
       require_relative "native/#{RbConfig::CONFIG.fetch('ruby_version')}/bigip_native"
     rescue LoadError => error
       raise LoadError, "a CustomRestDriver needs the native module of bigip-control for Ruby " \
-                       "#{RUBY_VERSION} on #{RUBY_PLATFORM}. See docs/build-wrappers.md (#{error.message})"
+                       "#{RUBY_VERSION} on #{RUBY_PLATFORM}. See docs/build-bindings.md (#{error.message})"
     end
 
     def initialize(client, sender)

@@ -9,7 +9,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPER = ROOT / "bindings"
+BINDING = ROOT / "bindings"
 NATIVE = {
     "c": ("c-family-api", "index.html"),
     "cpp": ("c-family-api", "cpp_binding.html"),
@@ -26,7 +26,7 @@ def run(args, cwd, **options):
 
 
 def node_docs(out, kind, readme):
-    source = WRAPPER / "js"
+    source = BINDING / "js"
     if kind == "javascript":
         args = ["jsdoc", "-c", "jsdoc.json", "-R", str(readme), "-d", str(out), "index.mjs", "management.mjs"]
         packages = ["jsdoc@4.0.4"]
@@ -47,14 +47,14 @@ def build(out, node_readmes):
     with TemporaryDirectory(prefix="bigip-doxygen-") as directory:
         config = Path(directory) / "Doxyfile"
         config.write_text(
-            (WRAPPER / "c/Doxyfile").read_text() + f'\nOUTPUT_DIRECTORY = "{target("c")}"\nHTML_OUTPUT = .\n',
+            (BINDING / "c/Doxyfile").read_text() + f'\nOUTPUT_DIRECTORY = "{target("c")}"\nHTML_OUTPUT = .\n',
             encoding="utf-8",
         )
-        run(["doxygen", str(config)], WRAPPER)
+        run(["doxygen", str(config)], BINDING)
 
     run(["rdoc", "--quiet", "-i", "examples", "--main", "README.rdoc", "--op", str(target("ruby")), "README.rdoc", "lib"],
-        WRAPPER / "ruby")
-    java = WRAPPER / "java"
+        BINDING / "ruby")
+    java = BINDING / "java"
     sources = sorted(str(path) for path in (java / "src").rglob("*.java"))
     run(["javadoc", "-quiet", "--snippet-path", str(java / "examples"),
          "-d", str(target("java")), *sources], java)

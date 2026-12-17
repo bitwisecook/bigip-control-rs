@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Inventory the public management contract and audit explicit wrapper coverage."""
+"""Inventory the public management contract and audit explicit binding coverage."""
 
 import argparse
 from collections import Counter
@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 import tomllib
 
-from wrapper_catalogue import ROOT, TMSH_READS, rest_routes, route_methods, tmsh_topics
+from binding_catalogue import ROOT, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
 EVIDENCE = ROOT / "bindings/coverage.toml"
 PROTOCOL = ROOT / "bindings/protocol/src/lib.rs"

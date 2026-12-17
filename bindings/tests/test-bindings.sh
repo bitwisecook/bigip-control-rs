@@ -52,7 +52,7 @@ for language in "$@"; do
             ;;
         java)
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
-            python3 tools/java_wrapper.py "$scratch/java" "$scratch/jni" "$library"
+            python3 tools/java_binding.py "$scratch/java" "$scratch/jni" "$library"
             javac --release 17 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
                 bindings/java/test/EstateTest.java bindings/java/test/RolloutTest.java bindings/java/test/EndpointTest.java bindings/java/test/ArchiveTest.java bindings/java/test/TmshTest.java bindings/java/test/RestTest.java bindings/java/test/RestCatalogueFixture.java bindings/java/test/RestCatalogueHttps.java bindings/java/test/DeclaredTest.java bindings/java/test/SecretsTest.java bindings/java/test/DriverTest.java bindings/java/test/TmshChangeTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/BigipEndpoint.java bindings/java/examples/BigipArchive.java bindings/java/examples/BigipTmsh.java bindings/java/examples/BigipRest.java bindings/java/examples/BigipRestTarget.java bindings/java/examples/BigipRuleTiming.java bindings/java/examples/BigipSampleTiming.java bindings/java/examples/BigipSampleConnections.java bindings/java/examples/BigipDeclared.java bindings/java/examples/BigipSecrets.java bindings/java/examples/BigipWriteSecret.java bindings/java/examples/BigipTmshChange.java bindings/java/examples/BigipDriver.java bindings/java/examples/BigipPoolMembers.java bindings/java/examples/BigipMonitorTiming.java bindings/java/examples/BigipVirtualConfiguration.java bindings/java/examples/BigipInspectRest.java bindings/java/examples/BigipRollout.java bindings/java/examples/BigipEstate.java bindings/java/examples/BigipEstateReaders.java
@@ -129,7 +129,7 @@ for language in "$@"; do
         js) node bindings/js/examples/layers.mjs "${requests[@]}" ;;
         ts) node bindings/js/examples/layers.mts "${requests[@]}" ;;
         tcl)
-            shell=$(python3 tools/package-wrappers.py --tcl-shell)
+            shell=$(python3 tools/package-bindings.py --tcl-shell)
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"
             ;;
         ruby) ruby bindings/ruby/examples/layers.rb "${requests[@]}" ;;

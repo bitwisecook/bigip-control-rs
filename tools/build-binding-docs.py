@@ -21,10 +21,10 @@ import zipfile
 from urllib.parse import quote, unquote, urlsplit
 
 from manual_examples import example_styles, highlighted_code
-import native_wrapper_docs
+import native_binding_docs
 import render_rest_usage
-import wrapper_coverage
-import wrapper_scenarios
+import binding_coverage
+import binding_scenarios
 import render_archive_reference
 import render_tcl_reference
 
@@ -40,7 +40,7 @@ GO_MANUAL = "go-api"
 MANUAL_FOLDERS = ("bindings", "crates/bigip-control/docs", "docs/guides")
 # The site has these generated folders but the repository does not. The pages link to them with repository paths.
 SITE_FOLDERS = {"coverage", "reference", "rustdoc", PYTHON_MANUAL, TCL_MANUAL, GO_MANUAL,
-                *(folder for folder, _ in native_wrapper_docs.NATIVE.values())}
+                *(folder for folder, _ in native_binding_docs.NATIVE.values())}
 REFERENCE_LANGUAGES = render_tcl_reference.MANAGED_REFERENCE_LANGUAGES
 MANUALS = {
     "rust": ("crates/bigip-control/docs/index.html", "crates/bigip-control/docs", "reference/rust", "rustdoc"),
@@ -269,10 +269,10 @@ def build_extra_native_manuals(out, resources, ref):
             language: stage_readme(guide, Path(directory) / f"{language}.md")
             for language, guide in guides.items()
         }
-        native_wrapper_docs.build(out, readmes)
+        native_binding_docs.build(out, readmes)
 
     for language in guides:
-        directory, _ = native_wrapper_docs.NATIVE[language]
+        directory, _ = native_binding_docs.NATIVE[language]
         for document in (out / directory).rglob("*.html"):
             def local_link(match):
                 attr, raw = match.groups()
@@ -453,10 +453,10 @@ def build_go_manual(out):
 def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, api_inventory=None):
     check_coverage()
     if not shutil.which("pandoc"):
-        raise SystemExit("Install Pandoc to render the wrapper manuals (make docs)")
+        raise SystemExit("Install Pandoc to render the binding manuals (make docs)")
     out.mkdir(parents=True, exist_ok=True)
     sources = sorted(path for folder in MANUAL_FOLDERS for path in (ROOT / folder).rglob("*.md"))
-    sources += [ROOT / "docs/build-wrappers.md", ROOT / "docs/native-tools.md"]
+    sources += [ROOT / "docs/build-bindings.md", ROOT / "docs/native-tools.md"]
     pages = {p: out / p.relative_to(ROOT).with_suffix(".html") for p in sources}
     pages[ROOT / "bindings/README.md"] = out / "index.html"
     assets = {path: out / path.relative_to(ROOT)
@@ -467,7 +467,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     for path, dest in assets.items():
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
-    resources = pages | assets | wrapper_scenarios.render(out)
+    resources = pages | assets | binding_scenarios.render(out)
     if python_docs:
         build_python_manual(out)
         resources[PYTHON_SOURCE / "index.rst"] = out / PYTHON_MANUAL / "index.html"
@@ -493,7 +493,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
             html = html.replace("</h1>", f'</h1><p><a href="{relative(out / PYTHON_MANUAL / "index.html", dest.parent)}">'
                                 'Python API reference and search (Sphinx)</a></p>', 1)
         if extra_docs:
-            for language, (directory, entry) in native_wrapper_docs.NATIVE.items():
+            for language, (directory, entry) in native_binding_docs.NATIVE.items():
                 if dest == out / MANUALS[language][0]:
                     href = relative(out / directory / entry, dest.parent)
                     html = html.replace("</h1>", f'</h1><p><a href="{href}">Native API reference</a></p>', 1)
@@ -507,7 +507,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
                     "typescript": "TypeScript (TypeDoc)", "wasm": "WebAssembly browser binding (TypeDoc)",
                 }
                 html += "<h2>Native API references</h2><ul>"
-                for language, (directory, entry) in native_wrapper_docs.NATIVE.items():
+                for language, (directory, entry) in native_binding_docs.NATIVE.items():
                     html += f'<li><a href="{directory}/{entry}">{labels[language]}</a></li>'
                 html += "</ul>"
         if api_inventory and path == ROOT / "bindings/coverage.md":
@@ -531,11 +531,11 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
     native_references = {
         "Rust": ("rustdoc", rustdoc), "Python": (PYTHON_MANUAL, python_docs),
         "Tcl": (TCL_MANUAL, tcl_docs), "Go": (GO_MANUAL, go_docs),
-        **{language: (native_wrapper_docs.NATIVE[render_rest_usage.reference_slug(language)][0], extra_docs)
+        **{language: (native_binding_docs.NATIVE[render_rest_usage.reference_slug(language)][0], extra_docs)
            for language in ("Ruby", "JavaScript", "TypeScript", "C", "C++", "Java")},
     }
 
-    native_references[render_archive_reference.BROWSER] = (native_wrapper_docs.NATIVE["wasm"][0], extra_docs)
+    native_references[render_archive_reference.BROWSER] = (native_binding_docs.NATIVE["wasm"][0], extra_docs)
     verify_native_target = cache(check_reference_target)
 
     def render_reference(language):
@@ -578,7 +578,7 @@ def build(out, ref, rustdoc, python_docs, tcl_docs, go_docs, extra_docs=False, a
 
 
 def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(), *, ref="main"):
-    data = wrapper_coverage.load_inventory(rustdoc_json, out, rest_requests, rest_https_requests)
+    data = binding_coverage.load_inventory(rustdoc_json, out, rest_requests, rest_https_requests)
     directory = out / "coverage"
     directory.mkdir(exist_ok=True)
     (directory / "inventory.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
@@ -586,7 +586,7 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
     for value in data["items"].values():
         family = value["family"]
         totals[family] = totals.get(family, 0) + 1
-    body = ('<h1>Native wrapper coverage</h1>'
+    body = ('<h1>Native binding coverage</h1>'
             '<p>This page shows the size of the Rust API and of the catalogues, the drivers that can read '
             'each group of items, and the native reference of each language.</p>'
             '<p><a href="inventory.json">Download the complete inventory</a></p>'
@@ -638,12 +638,12 @@ def build_inventory(out, rustdoc_json, rest_requests=None, rest_https_requests=(
             )
     body += "</tbody></table>"
     (directory / "index.html").write_text(
-        PAGE.format(title="Native wrapper coverage", body=body, css="../style.css", home="../index.html"),
+        PAGE.format(title="Native binding coverage", body=body, css="../style.css", home="../index.html"),
         encoding="utf-8",
     )
     index = out / "index.html"
     index.write_text(index.read_text().replace("</main>",
-        '<p><a href="coverage/index.html">Native wrapper coverage</a></p></main>'))
+        '<p><a href="coverage/index.html">Native binding coverage</a></p></main>'))
 
 
 def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
@@ -657,8 +657,8 @@ def pack_manuals(site, out, python_docs, tcl_docs, go_docs, extra_docs=False):
         if directory and not enabled:
             entries = tuple(entry for entry in entries if entry != directory)
         first = f"{directory}/index.html" if enabled else entries[0]
-        if extra_docs and language in native_wrapper_docs.NATIVE:
-            directory, index = native_wrapper_docs.NATIVE[language]
+        if extra_docs and language in native_binding_docs.NATIVE:
+            directory, index = native_binding_docs.NATIVE[language]
             entries = (*entries, directory)
             first = f"{directory}/{index}"
         paths = {site / "style.css"}

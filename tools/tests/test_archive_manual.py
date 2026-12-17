@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class ArchiveManualTest(unittest.TestCase):
     def test_native_readmes_link_to_generated_archive_indexes(self):
-        build = run_path(str(ROOT / "tools/build-wrapper-docs.py"))
+        build = run_path(str(ROOT / "tools/build-binding-docs.py"))
         with TemporaryDirectory() as work:
             out = Path(work)
 
@@ -29,7 +29,7 @@ class ArchiveManualTest(unittest.TestCase):
                     self.assertIn(build["SITE"] + index, readmes[language].read_text())
                     self.assertFalse((out / index).exists())
 
-            with patch("native_wrapper_docs.build", side_effect=check_staged_readmes):
+            with patch("native_binding_docs.build", side_effect=check_staged_readmes):
                 targets = build["build_extra_native_manuals"](out, {}, "main")
             self.assertEqual(len(targets), 7)
 

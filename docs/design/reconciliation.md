@@ -2,7 +2,7 @@
 
 This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Execution contracts](execution-contracts.md)
+[Workspace](workspace.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Execution contracts](execution-contracts.md)
 
 Each part has one responsibility:
 

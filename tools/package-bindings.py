@@ -2,7 +2,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Build the management bridge and installable wrapper packages."""
+"""Build the management bridge and installable binding packages."""
 
 import argparse
 import json
@@ -18,18 +18,18 @@ import tempfile
 import tomllib
 import zipfile
 
-import java_wrapper
-import node_wrapper
-import ruby_wrapper
-import tcl_wrapper
+import java_binding
+import node_binding
+import ruby_binding
+import tcl_binding
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPER = ROOT / "bindings"
+BINDING = ROOT / "bindings"
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
 NAME = f"bigip-control-{VERSION}"
 TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
 C_LIBRARY = TARGET / "release/libbigip_control_c.a"
-GO_MODULE = (WRAPPER / "go/go.mod").read_text().split()[1]
+GO_MODULE = (BINDING / "go/go.mod").read_text().split()[1]
 
 REQUIREMENTS = {
     "cargo": ("git", "cargo"),
@@ -38,7 +38,7 @@ REQUIREMENTS = {
     "java": ("cargo", "cc", "javac", "jar", "java"),
     "javascript": ("cargo", "cc", "node", "npm"),
     "python": ("cargo", "maturin"),
-    "ruby": ("cargo", "cc", "make", "gem", *ruby_wrapper.rubies()),
+    "ruby": ("cargo", "cc", "make", "gem", *ruby_binding.rubies()),
     "tcl": ("cargo", "cc"),
     "wasm": ("cargo", "rustup", "wasm-bindgen", "node", "npm"),
 }
@@ -55,7 +55,7 @@ def run(*args, cwd=ROOT, env=None, capture=False, input=None):
 
 
 def tcl_shell():
-    return next((shell for shell, _ in tcl_wrapper.shells()), None)
+    return next((shell for shell, _ in tcl_binding.shells()), None)
 
 
 def requirements():
@@ -63,9 +63,9 @@ def requirements():
         name: [tool for tool in tools if not shutil.which(tool)]
         for name, tools in REQUIREMENTS.items()
     }
-    configs = tcl_wrapper.sdks()
-    if not any(family in configs and tcl_wrapper.has_tcllib(shell)
-               for shell, family in tcl_wrapper.shells()):
+    configs = tcl_binding.sdks()
+    if not any(family in configs and tcl_binding.has_tcllib(shell)
+               for shell, family in tcl_binding.shells()):
         result["tcl"].append("a Tcl 8.6 or 9.0 SDK and runtime with Tcllib")
     if not result["go"]:
         version = subprocess.run(["go", "version"], capture_output=True, text=True, check=False)
@@ -79,7 +79,7 @@ def requirements():
         targets = run("rustup", "target", "list", "--installed", capture=True)
         if "wasm32-unknown-unknown" not in targets.splitlines():
             result["wasm"].append("wasm32-unknown-unknown Rust target")
-        lock = tomllib.loads((WRAPPER / "wasm/Cargo.lock").read_text())
+        lock = tomllib.loads((BINDING / "wasm/Cargo.lock").read_text())
         version = next(p["version"] for p in lock["package"] if p["name"] == "wasm-bindgen")
         if run("wasm-bindgen", "--version", capture=True).strip() != f"wasm-bindgen {version}":
             result["wasm"].append(f"wasm-bindgen {version}")
@@ -120,24 +120,24 @@ def c_package(package, scratch, env):
     (native / "include/c").mkdir(parents=True)
     (native / "include/cpp").mkdir()
     (native / "lib").mkdir()
-    shutil.copy(WRAPPER / "c/bigip.h", native / "include/c")
-    shutil.copy(WRAPPER / "cpp/bigip.hpp", native / "include/cpp")
-    shutil.copy(WRAPPER / "cpp/archive.hpp", native / "include/cpp")
-    shutil.copy(WRAPPER / "cpp/application.hpp", native / "include/cpp")
-    shutil.copy(WRAPPER / "cpp/estate.hpp", native / "include/cpp")
-    shutil.copy(WRAPPER / "cpp/declared.hpp", native / "include/cpp")
-    shutil.copy(WRAPPER / "cpp/secrets.hpp", native / "include/cpp")
-    shutil.copy(WRAPPER / "cpp/tmsh.hpp", native / "include/cpp")
-    shutil.copy(WRAPPER / "cpp/profile.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "c/bigip.h", native / "include/c")
+    shutil.copy(BINDING / "cpp/bigip.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "cpp/archive.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "cpp/application.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "cpp/estate.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "cpp/declared.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "cpp/secrets.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "cpp/tmsh.hpp", native / "include/cpp")
+    shutil.copy(BINDING / "cpp/profile.hpp", native / "include/cpp")
     shutil.copy(ROOT / "LICENSE", native)
     obj = scratch / "bigip.o"
     library = native / "lib/libbigip-control.a"
-    run("cc", "-std=c11", "-O2", "-fPIC", "-c", WRAPPER / "c/bigip.c", "-o", obj)
+    run("cc", "-std=c11", "-O2", "-fPIC", "-c", BINDING / "c/bigip.c", "-o", obj)
     shutil.copyfile(C_LIBRARY, library)
     run("ar", "rcs", library, obj)
     binary = scratch / "c-sdk-smoke"
     for compiler, source in (("cc", "layers.c"), ("c++", "layers.cpp")):
-        example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-o", binary)
         assert_response(run(binary, request_file(scratch), capture=True, env=env))
@@ -145,18 +145,18 @@ def c_package(package, scratch, env):
         ("cc", "endpoint.c", "2001:db8::1 domain=0 port=0 folder=/Common/apps"),
         ("c++", "endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
     ):
-        example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         assert run(binary, capture=True, env=env).strip() == expected
     for compiler, source in (("cc", "archive.c"), ("c++", "archive.cpp")):
-        example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", binary, env=env)
     for compiler, source in (("cc", "tmsh.c"), ("c++", "tmsh.cpp"),
                              ("cc", "rest.c"), ("c++", "rest.cpp")):
-        example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
     for compiler, source, check, *options in (
@@ -183,12 +183,12 @@ def c_package(package, scratch, env):
         ("c++", "write_secret.cpp", "test_write_secret.py"),
         ("c++", "tmsh_change.cpp", "test_tmsh_change.py", "--example"),
     ):
-        example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, *options, "--", binary, env=env)
     for compiler, source in (("cc", "driver.c"), ("c++", "driver.cpp")):
-        example = WRAPPER / ("c" if compiler == "cc" else "cpp") / "examples" / source
+        example = BINDING / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
             "-I", native / "include", example, library, "-lcurl", "-lpthread", "-ldl", "-lm", "-o", binary)
         run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", binary, env=env)
@@ -213,30 +213,30 @@ def go_package(package, scratch, env):
     proxy = scratch / "go-proxy"
     versions = proxy / GO_MODULE / "@v"
     versions.mkdir(parents=True)
-    shutil.copy(WRAPPER / "go/go.mod", versions / f"{version}.mod")
+    shutil.copy(BINDING / "go/go.mod", versions / f"{version}.mod")
     timestamp = run("git", "show", "-s", "--format=%cI", "HEAD", capture=True).strip()
     (versions / f"{version}.info").write_text(json.dumps({"Version": version, "Time": timestamp}))
     (versions / "list").write_text(f"{version}\n")
     with zipfile.ZipFile(versions / f"{version}.zip", "w", zipfile.ZIP_DEFLATED) as archive:
         prefix = f"{GO_MODULE}@{version}"
         for folder in ("", "internal/library/", "native/"):
-            for path in sorted((WRAPPER / "go" / folder).glob("*")):
+            for path in sorted((BINDING / "go" / folder).glob("*")):
                 if path.is_file() and path.suffix != ".a":
                     archive.write(path, f"{prefix}/{folder}{path.name}")
-        archive.write(WRAPPER / "c/bigip.h", f"{prefix}/native/bigip.h")
+        archive.write(BINDING / "c/bigip.h", f"{prefix}/native/bigip.h")
         archive.write(C_LIBRARY, f"{prefix}/native/libbigip-control.a")
         archive.write(ROOT / "LICENSE", f"{prefix}/LICENSE")
     consumer = scratch / "go-consumer"
     consumer.mkdir()
-    shutil.copy(WRAPPER / "go/examples/main.go", consumer)
-    shutil.copytree(WRAPPER / "go/examples/driver", consumer / "driver")
+    shutil.copy(BINDING / "go/examples/main.go", consumer)
+    shutil.copytree(BINDING / "go/examples/driver", consumer / "driver")
     (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"))
     libraries = scratch / "go-library"
     libraries.mkdir()
     (libraries / "libbigip-control.a").symlink_to(C_LIBRARY)
-    run("go", "test", "./...", cwd=WRAPPER / "go",
+    run("go", "test", "./...", cwd=BINDING / "go",
         env=dict(go_env, CGO_LDFLAGS=f"-L{libraries}",
                  BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"])))
     run("go", "mod", "download", GO_MODULE, cwd=consumer, env=go_env)
@@ -249,31 +249,31 @@ def go_package(package, scratch, env):
 def java_package(package, scratch, env):
     classes = scratch / "classes"
     jar = package / f"{NAME}.jar"
-    library = java_wrapper.build(classes, scratch / "jni", C_LIBRARY)
+    library = java_binding.build(classes, scratch / "jni", C_LIBRARY)
     shutil.copy(library, package)
     shutil.copy(ROOT / "LICENSE", classes)
     run("jar", "--create", "--file", jar, "-C", classes, ".")
     example = scratch / "java-example"
     example.mkdir()
-    run("javac", "-cp", jar, "-d", example, WRAPPER / "java/examples/BigipLayers.java")
+    run("javac", "-cp", jar, "-d", example, BINDING / "java/examples/BigipLayers.java")
     assert_response(run("java", "-cp", f"{jar}{os.pathsep}{example}",
                         "BigipLayers", request_file(scratch), env=env, capture=True))
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
-                 WRAPPER / "java/examples/BigipEndpoint.java", env=env, capture=True)
+                 BINDING / "java/examples/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
     run("javac", "--release", "17", "-encoding", "UTF-8", "-cp", jar, "-d", example,
-        WRAPPER / "java/examples/BigipArchive.java", WRAPPER / "java/test/ArchiveTest.java",
-        WRAPPER / "java/examples/BigipRollout.java", WRAPPER / "java/test/RolloutTest.java",
-        WRAPPER / "java/examples/BigipEstate.java", WRAPPER / "java/test/EstateTest.java",
-        WRAPPER / "java/examples/BigipEstateReaders.java",
-        WRAPPER / "java/examples/BigipTmsh.java", WRAPPER / "java/examples/BigipRest.java",
-        WRAPPER / "java/examples/BigipRestTarget.java", WRAPPER / "java/examples/BigipRuleTiming.java",
-        WRAPPER / "java/examples/BigipSampleTiming.java", WRAPPER / "java/examples/BigipSampleConnections.java",
-        WRAPPER / "java/examples/BigipDeclared.java", WRAPPER / "java/test/DeclaredTest.java",
-        WRAPPER / "java/examples/BigipSecrets.java", WRAPPER / "java/examples/BigipWriteSecret.java",
-        WRAPPER / "java/test/SecretsTest.java", WRAPPER / "java/examples/BigipDriver.java",
-        WRAPPER / "java/test/DriverTest.java", WRAPPER / "java/examples/BigipTmshChange.java",
-        WRAPPER / "java/test/TmshChangeTest.java")
+        BINDING / "java/examples/BigipArchive.java", BINDING / "java/test/ArchiveTest.java",
+        BINDING / "java/examples/BigipRollout.java", BINDING / "java/test/RolloutTest.java",
+        BINDING / "java/examples/BigipEstate.java", BINDING / "java/test/EstateTest.java",
+        BINDING / "java/examples/BigipEstateReaders.java",
+        BINDING / "java/examples/BigipTmsh.java", BINDING / "java/examples/BigipRest.java",
+        BINDING / "java/examples/BigipRestTarget.java", BINDING / "java/examples/BigipRuleTiming.java",
+        BINDING / "java/examples/BigipSampleTiming.java", BINDING / "java/examples/BigipSampleConnections.java",
+        BINDING / "java/examples/BigipDeclared.java", BINDING / "java/test/DeclaredTest.java",
+        BINDING / "java/examples/BigipSecrets.java", BINDING / "java/examples/BigipWriteSecret.java",
+        BINDING / "java/test/SecretsTest.java", BINDING / "java/examples/BigipDriver.java",
+        BINDING / "java/test/DriverTest.java", BINDING / "java/examples/BigipTmshChange.java",
+        BINDING / "java/test/TmshChangeTest.java")
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "java",
         "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
         "-cp", f"{jar}{os.pathsep}{example}", "ArchiveTest", env=env)
@@ -340,7 +340,7 @@ def npm_package(package, scratch, env, wasm=False):
         wasm_env = dict(env)
         wasm_env.setdefault("CC_wasm32_unknown_unknown", "clang")
         run("cargo", "build", "--release", "--locked", "--target", "wasm32-unknown-unknown",
-            "--manifest-path", WRAPPER / "wasm/Cargo.toml", env=wasm_env)
+            "--manifest-path", BINDING / "wasm/Cargo.toml", env=wasm_env)
         module = TARGET / "wasm32-unknown-unknown/release/bigip_control_wasm.wasm"
         run("wasm-bindgen", module, "--target", "web", "--out-name", "index", "--out-dir", stage)
         manifest = {"name": "bigip-control-wasm", "version": VERSION, "type": "module",
@@ -350,12 +350,12 @@ def npm_package(package, scratch, env, wasm=False):
                     }, "license": "MIT"}
         (stage / "package.json").write_text(json.dumps(manifest))
         for name in ("browser.mjs", "browser.d.mts", "management.mjs", "management.d.mts", "index.d.mts"):
-            shutil.copy(WRAPPER / "js" / name, stage)
-        shutil.copy(WRAPPER / "wasm/README.md", stage)
+            shutil.copy(BINDING / "js" / name, stage)
+        shutil.copy(BINDING / "wasm/README.md", stage)
     else:
         for name in ("package.json", "index.mjs", "index.d.mts", "management.mjs", "management.d.mts", "README.md"):
-            shutil.copy(WRAPPER / "js" / name, stage)
-        node_wrapper.build(C_LIBRARY, stage / "native")
+            shutil.copy(BINDING / "js" / name, stage)
+        node_binding.build(C_LIBRARY, stage / "native")
     info = json.loads(run("npm", "pack", "--json", "--pack-destination", package, cwd=stage, capture=True))
     installed = scratch / ("unpacked-wasm" if wasm else "unpacked-js")
     installed.mkdir()
@@ -381,29 +381,29 @@ if (endpoint.routeDomain !== 0 || endpoint.port !== 0 || endpoint.folder.path !=
 console.log(invoke({json.dumps(REQUEST)}));"""
         assert_response(run("node", "--input-type=module", "-", input=smoke, env=env, capture=True))
         archive_example = installed / "package/archive-example.mjs"
-        shutil.copy(WRAPPER / "wasm/examples/archive.mjs", archive_example)
+        shutil.copy(BINDING / "wasm/examples/archive.mjs", archive_example)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
-            WRAPPER / "wasm/test/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
+            BINDING / "wasm/test/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         estate_example = installed / "package/estate-example.mjs"
-        shutil.copy(WRAPPER / "wasm/examples/estate.mjs", estate_example)
-        estate_test = (WRAPPER / "wasm/test/estate.mjs", entry, browser, estate_example.as_uri(),
+        shutil.copy(BINDING / "wasm/examples/estate.mjs", estate_example)
+        estate_test = (BINDING / "wasm/test/estate.mjs", entry, browser, estate_example.as_uri(),
                        ROOT / "fixtures/estate/checkout-rehearsal.json",
                        ROOT / "fixtures/estate/checkout-two-site-release.json")
         run("node", *estate_test, env=env)
         if minimum := env.get("BIGIP_WASM_MIN_NODE"):
             run(minimum, *estate_test, env=env)
-        run("node", WRAPPER / "wasm/test/rest-target.mjs", entry, browser,
+        run("node", BINDING / "wasm/test/rest-target.mjs", entry, browser,
             ROOT / "catalogue/v21-routes.json", env=env)
-        run("node", WRAPPER / "wasm/test/declared.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/declared.mjs", entry, browser, env=env)
         secrets_example = installed / "package/secrets-example.mjs"
-        shutil.copy(WRAPPER / "wasm/examples/secrets.mjs", secrets_example)
-        run("node", WRAPPER / "wasm/test/secrets.mjs", entry, browser, secrets_example.as_uri(),
+        shutil.copy(BINDING / "wasm/examples/secrets.mjs", secrets_example)
+        run("node", BINDING / "wasm/test/secrets.mjs", entry, browser, secrets_example.as_uri(),
             ROOT / "fixtures/estate/checkout-rehearsal.json", env=env)
         run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "node",
-            WRAPPER / "wasm/test/timing.mjs", entry, browser, env=env)
+            BINDING / "wasm/test/timing.mjs", entry, browser, env=env)
     else:
         example = installed / "example.mjs"
-        text = (WRAPPER / "js/examples/layers.mjs").read_text()
+        text = (BINDING / "js/examples/layers.mjs").read_text()
         example.write_text(text.replace("../index.mjs", "./package/index.mjs"))
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
         for declaration in ("index.d.mts", "management.d.mts"):
@@ -428,7 +428,7 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
             ("driver", "test_driver.py"),
         ):
             sample = installed / f"{name}.mjs"
-            text = (WRAPPER / f"js/examples/{name}.mjs").read_text()
+            text = (BINDING / f"js/examples/{name}.mjs").read_text()
             sample.write_text(text.replace("../index.mjs", "./package/index.mjs"))
             run(sys.executable, ROOT / "bindings/tests" / fixture, *options, "--", "node", sample, env=env)
 
@@ -436,22 +436,22 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
 def python_package(package, scratch, env):
     compatibility = ("--compatibility", "linux") if sys.platform == "linux" else ()
     run("maturin", "build", "--release", "--locked", *compatibility,
-        "--manifest-path", WRAPPER / "python/Cargo.toml", "--out", package,
+        "--manifest-path", BINDING / "python/Cargo.toml", "--out", package,
         "--interpreter", sys.executable, env=env)
     venv = scratch / "wheel-test"
     run(sys.executable, "-m", "venv", venv)
     python = venv / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     run(python, "-m", "pip", "--disable-pip-version-check", "install", "--no-deps",
         *package.glob("*.whl"), env=env)
-    assert_response(run(python, WRAPPER / "python/examples/layers.py", request_file(scratch),
+    assert_response(run(python, BINDING / "python/examples/layers.py", request_file(scratch),
                         env=env, capture=True))
-    run(python, WRAPPER / "python/examples/layers.py", "--typed", env=env)
+    run(python, BINDING / "python/examples/layers.py", "--typed", env=env)
 
 
 def ruby_package(package, scratch, env):
     source = scratch / "gem-source"
-    shutil.copytree(WRAPPER / "ruby", source, ignore=shutil.ignore_patterns("native"))
-    ruby_wrapper.build(C_LIBRARY, source / "lib/bigip/native")
+    shutil.copytree(BINDING / "ruby", source, ignore=shutil.ignore_patterns("native"))
+    ruby_binding.build(C_LIBRARY, source / "lib/bigip/native")
     shutil.copy(ROOT / "LICENSE", source)
     for path in (source / "LICENSE", source / "README.rdoc", *source.rglob("*.rb")):
         path.chmod(0o644)
@@ -463,17 +463,17 @@ def ruby_package(package, scratch, env):
             'puts JSON.generate({version: 1, result: BigIP::Client.new.invoke(request["operation"], request["input"])})')
     installed = dict(env, GEM_HOME=str(home), GEM_PATH=str(home))
     assert_response(run("ruby", "-e", code, capture=True, input=REQUEST, env=installed))
-    run("ruby", WRAPPER / "ruby/test/types_test.rb", env=installed)
+    run("ruby", BINDING / "ruby/test/types_test.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_rule_timing.py", "--", "ruby",
-        WRAPPER / "ruby/examples/timing.rb", env=installed)
+        BINDING / "ruby/examples/timing.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_timing_sample.py", "--check-codes", "--", "ruby",
-        WRAPPER / "ruby/examples/sample_timing.rb", env=installed)
+        BINDING / "ruby/examples/sample_timing.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_connection_sample.py", "--check-codes", "--", "ruby",
         source / "examples/sample_connections.rb", env=installed)
-    run("ruby", WRAPPER / "ruby/test/declared_test.rb", env=installed)
+    run("ruby", BINDING / "ruby/test/declared_test.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_declared.py", "--check-codes", "--", "ruby",
         source / "examples/declared.rb", env=installed)
-    run("ruby", WRAPPER / "ruby/test/secrets_test.rb",
+    run("ruby", BINDING / "ruby/test/secrets_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_secrets.py", "--", "ruby",
         source / "examples/secrets.rb", env=installed)
@@ -481,31 +481,31 @@ def ruby_package(package, scratch, env):
         source / "examples/write_secret.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--example", "--", "ruby",
         source / "examples/tmsh_change.rb", env=installed)
-    for ruby in ruby_wrapper.rubies():
-        run(ruby, "-w", WRAPPER / "ruby/test/driver_test.rb", env=installed)
+    for ruby in ruby_binding.rubies():
+        run(ruby, "-w", BINDING / "ruby/test/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
-            WRAPPER / "ruby/test/tmsh_change_test.rb", env=installed)
+            BINDING / "ruby/test/tmsh_change_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", ruby,
             source / "examples/driver.rb", env=installed)
     run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "ruby",
-        WRAPPER / "ruby/test/archive_fixture_test.rb", env=installed)
-    run("ruby", WRAPPER / "ruby/test/estate_test.rb",
+        BINDING / "ruby/test/archive_fixture_test.rb", env=installed)
+    run("ruby", BINDING / "ruby/test/estate_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
-    run("ruby", WRAPPER / "ruby/test/application_test.rb",
+    run("ruby", BINDING / "ruby/test/application_test.rb",
         ROOT / "fixtures/estate/checkout-two-site-release.json", env=installed)
 
 
 def tcl_package(package, scratch, env):
     archive = package / f"{NAME}-tcl.tar.gz"
     staged = scratch / "tcl-stage/bigip-binding"
-    abi = tcl_wrapper.build(ROOT, staged, env, release=True)
+    abi = tcl_binding.build(ROOT, staged, env, release=True)
     shutil.copy(ROOT / "LICENSE", staged)
     pack_tar(archive, [(staged, "bigip-binding")])
     installed = scratch / "tcl-packages"
     installed.mkdir()
     with tarfile.open(archive) as packed:
         packed.extractall(installed, filter="data")
-    tcl_wrapper.test(ROOT, installed, env, abi)
+    tcl_binding.test(ROOT, installed, env, abi)
 
 
 def bundle(out, strict):
@@ -513,18 +513,18 @@ def bundle(out, strict):
     for name, tools in missing.items():
         if tools:
             print(f"{name}: missing {', '.join(tools)}", file=sys.stderr)
-    if strict and (any(missing.values()) or tcl_wrapper.sdks().keys() != {"86", "90"}):
+    if strict and (any(missing.values()) or tcl_binding.sdks().keys() != {"86", "90"}):
         raise RuntimeError("The complete bundle requires both Tcl stub SDKs and all package tools")
     available = [name for name, tools in missing.items() if not tools]
     if not available:
         raise RuntimeError("No packages can be built with the available tools")
     for name in ("bridge", "python", "wasm"):
-        manifest = WRAPPER / name / "Cargo.toml"
+        manifest = BINDING / name / "Cargo.toml"
         if tomllib.loads(manifest.read_text())["package"]["version"] != VERSION:
             raise RuntimeError(f"{manifest.relative_to(ROOT)} does not match the SDK version {VERSION}")
-    if tomllib.loads((WRAPPER / "python/pyproject.toml").read_text())["project"]["version"] != VERSION:
+    if tomllib.loads((BINDING / "python/pyproject.toml").read_text())["project"]["version"] != VERSION:
         raise RuntimeError("The Python project version does not match the SDK version")
-    if json.loads((WRAPPER / "js/package.json").read_text())["version"] != VERSION:
+    if json.loads((BINDING / "js/package.json").read_text())["version"] != VERSION:
         raise RuntimeError("The npm package version does not match the SDK version")
     run("bash", ROOT / "tools/sync-bigip-conf-tree-rs.sh")
     env = dict(os.environ, CARGO_TARGET_DIR=str(TARGET))
@@ -558,7 +558,7 @@ def bundle(out, strict):
         for name in available:
             print(f"Packaging {name}", flush=True)
             builders[name]()
-        shutil.copy(ROOT / "docs/build-wrappers.md", stage / "examples.md")
+        shutil.copy(ROOT / "docs/build-bindings.md", stage / "examples.md")
         (stage / "manifest.json").write_text(json.dumps(
             {"version": VERSION, "platform": triplet, "packages": available,
              "skipped": {name: tools for name, tools in missing.items() if tools}}, indent=2) + "\n")
@@ -578,8 +578,8 @@ def main():
     args = parser.parse_args()
     if args.tcl_build:
         env = dict(os.environ, CARGO_TARGET_DIR=str(TARGET))
-        abi = tcl_wrapper.build(ROOT, args.tcl_build.resolve(), env)
-        tcl_wrapper.test(ROOT, args.tcl_build.resolve(), env, abi)
+        abi = tcl_binding.build(ROOT, args.tcl_build.resolve(), env)
+        tcl_binding.test(ROOT, args.tcl_build.resolve(), env, abi)
     elif args.tcl_shell:
         if shell := tcl_shell():
             print(shell)

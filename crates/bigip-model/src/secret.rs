@@ -295,7 +295,7 @@ fn field(name: &str, value: &Value, path: String, found: &mut Secrets) -> Result
     Ok(())
 }
 
-/// The native, tmsh and wrapper names of a field have the same letters.
+/// The native, tmsh and binding names of a field have the same letters.
 fn letters(name: &str) -> String {
     name.chars()
         .filter(|character| !matches!(character, '-' | '_'))
@@ -306,7 +306,7 @@ fn letters(name: &str) -> String {
 /// Returns true if a field or an option with this name is for a secret.
 ///
 /// Do not put its value on a command line, in an error or in a log. The name can
-/// be in the style of REST, tmsh or a wrapper.
+/// be in the style of REST, tmsh or a binding.
 #[must_use]
 pub fn is_secret_field(name: &str) -> bool {
     const ENDINGS: [&str; 7] = [

@@ -281,7 +281,7 @@ a password to a monitor. Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` an
 
 - **Import the package `native`.** It has the library for one platform, and needs cgo and
   a C compiler. Without the import or without cgo, each call returns an error that says
-  this. [Build the library](../../../docs/build-wrappers.md#native-modules-for-your-own-driver)
+  this. [Build the library](../../../docs/build-bindings.md#native-modules-for-your-own-driver)
   for other platforms.
 - The request has the context of the call. Send it one time, and do not follow a
   redirect.

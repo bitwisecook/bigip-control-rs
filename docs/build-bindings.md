@@ -1,4 +1,4 @@
-# Build and install the BIG-IP wrappers
+# Build and install the BIG-IP bindings
 
 ## Build from source
 
@@ -62,8 +62,8 @@ the module:
 
 ```sh
 cargo build --locked --release -p bigip-control-c
-python3 tools/ruby_wrapper.py target/release/libbigip_control_c.a
-python3 tools/node_wrapper.py target/release/libbigip_control_c.a
+python3 tools/ruby_binding.py target/release/libbigip_control_c.a
+python3 tools/node_binding.py target/release/libbigip_control_c.a
 cp target/release/libbigip_control_c.a bindings/go/native/libbigip-control.a
 ```
 
@@ -114,11 +114,11 @@ subprocess JSON protocol instead, give an executable to `::bigip::Bridge new`.
 Download the tarball for your system from an applicable
 [GitHub release](https://github.com/bitwisecook/bigip-control-rs/releases).
 You can also use a successful
-[wrapper build](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
+[binding build](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
 that contains packages. Some of those builds contain only the manuals.
 
 Extract the tarball and use the packages in `packages/`. For the process
-wrappers, put the `bin` directory of the tarball on `PATH`.
+bindings, put the `bin` directory of the tarball on `PATH`.
 
 | Language | Package and installation |
 | --- | --- |
@@ -132,7 +132,7 @@ wrappers, put the `bin` directory of the tarball on `PATH`.
 | JavaScript and TypeScript | Run `npm install /path/to/packages/bigip-control-0.1.0.tgz` with the version of your bundle. Import `bigip-control`. It includes TypeScript declarations. |
 | WebAssembly | Install the `bigip-control-wasm-*.tgz` package and import `bigip-control-wasm`. Serve its Wasm file beside the ES module. |
 
-The bundle contains one shared native bridge. The wrappers use the Rust code
+The bundle contains one shared native bridge. The bindings use the Rust code
 in three ways:
 
 - **Bridge process.** C, C++, Go, Java, JavaScript, TypeScript and Ruby use

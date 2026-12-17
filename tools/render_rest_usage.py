@@ -126,7 +126,7 @@ def native_example_setup(language, source, executable):
         compiler = "cc -std=c11" if language == "C" else "c++ -std=c++17"
         build = f"{compiler} -Ibindings {source} {library} -lpthread -ldl -lm -o {executable}"
     elif language == "Java":
-        build = f"python3 tools/java_wrapper.py target/inspect-java/classes target/inspect-java/jni {library}"
+        build = f"python3 tools/java_binding.py target/inspect-java/classes target/inspect-java/jni {library}"
     else:
         return ""
     return f"make setup\ncargo build --locked -p bigip-control-c\n{build}\n"

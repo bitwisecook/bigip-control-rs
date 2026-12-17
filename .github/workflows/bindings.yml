@@ -1,4 +1,4 @@
-name: Management wrappers
+name: Management bindings
 
 on:
   push:
@@ -12,20 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: wrappers
+        working-directory: bigip-control-rs
     env:
-      CARGO_TARGET_DIR: ${{ github.workspace }}/wrappers/target
-      BIGIP_TMSH_FIXTURE: ${{ github.workspace }}/wrappers/target/debug/examples/tmsh_fixture
+      CARGO_TARGET_DIR: ${{ github.workspace }}/bigip-control-rs/target
+      BIGIP_TMSH_FIXTURE: ${{ github.workspace }}/bigip-control-rs/target/debug/examples/tmsh_fixture
       CARGO_INCREMENTAL: "0"
       CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - name: Check out source and dependencies
         working-directory: .
         run: |
-          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" wrappers
-          git -C wrappers fetch --no-tags origin "$GITHUB_REF"
-          git -C wrappers checkout --detach "$GITHUB_SHA"
-          bash wrappers/tools/sync-bigip-conf-tree-rs.sh
+          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" bigip-control-rs
+          git -C bigip-control-rs fetch --no-tags origin "$GITHUB_REF"
+          git -C bigip-control-rs checkout --detach "$GITHUB_SHA"
+          bash bigip-control-rs/tools/sync-bigip-conf-tree-rs.sh
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           toolchain: stable
@@ -36,8 +36,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Check wrapper coverage accounting
-        run: python tools/tests/test_wrapper_coverage.py
+      - name: Check binding coverage accounting
+        run: python tools/tests/test_binding_coverage.py
       - name: Check Rust builds
         run: |
           cargo fmt --all --check
@@ -253,7 +253,7 @@ jobs:
           python bindings/tests/test_estate_readers.py -- "$RUNNER_TEMP/cpp-estate-readers"
       - name: Check JavaScript and TypeScript management
         env:
-          BIGIP_TEST_BRIDGE: ${{ github.workspace }}/wrappers/target/debug/bigip-control-bridge
+          BIGIP_TEST_BRIDGE: ${{ github.workspace }}/bigip-control-rs/target/debug/bigip-control-bridge
         run: |
           node --test bindings/js/test/management.test.mjs
           npm exec --yes --package=node@18.20.8 -- node --test bindings/js/test/management.test.mjs
@@ -304,7 +304,7 @@ jobs:
             --target ES2022 --module NodeNext --strict --rootDir bindings/js --outDir "$transpiled" \
             bindings/js/examples/estate.mts bindings/js/examples/timing.mts bindings/js/examples/sample_timing.mts bindings/js/examples/sample_connections.mts bindings/js/examples/declared.mts bindings/js/examples/secrets.mts bindings/js/examples/write_secret.mts bindings/js/examples/tmsh_change.mts bindings/js/examples/driver.mts bindings/js/test/rest-catalogue-https.fixture.mts bindings/js/examples/pool_members.mts bindings/js/examples/monitor_timing.mts bindings/js/examples/virtual_configuration.mts bindings/js/examples/inspect_rest.mts
           cp bindings/js/{index,management}.mjs "$transpiled/"
-          python tools/node_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          python tools/node_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           cp -R bindings/js/native "$transpiled/"
           fixture=fixtures/estate/checkout-rehearsal.json
           for mode in deploy rollback; do
@@ -556,7 +556,7 @@ jobs:
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secrets.rb
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/tmsh_change.rb
-          python tools/ruby_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -w -I bindings/ruby/lib bindings/ruby/test/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver.rb
@@ -591,7 +591,7 @@ jobs:
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secrets.rb
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/tmsh_change.rb
-          python tools/ruby_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -w -I bindings/ruby/lib bindings/ruby/test/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver.rb
@@ -623,7 +623,7 @@ jobs:
           python bindings/tests/test_secrets.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/secrets.rb
           python bindings/tests/test_write_secret.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/write_secret.rb
           python bindings/tests/test_tmsh_change.py --example -- ruby -I bindings/ruby/lib bindings/ruby/examples/tmsh_change.rb
-          python tools/ruby_wrapper.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
+          python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -w -I bindings/ruby/lib bindings/ruby/test/driver_test.rb
           python bindings/tests/test_tmsh_change.py -- ruby -w -I bindings/ruby/lib bindings/ruby/test/tmsh_change_test.rb
           python bindings/tests/test_driver.py -- ruby -I bindings/ruby/lib bindings/ruby/examples/driver.rb
@@ -647,7 +647,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '27'
-      - name: Check wrapper protocol parity
+      - name: Check binding protocol parity
         env:
           BIGIP_REST_HTTPS_REPORT: ${{ runner.temp }}/rest-https/java-27.json
         run: bash bindings/tests/test-bindings.sh
@@ -657,7 +657,7 @@ jobs:
           for report in "$RUNNER_TEMP"/rest-https/*.json; do
             reports+=(--rest-https-requests "$report")
           done
-          python tools/wrapper_coverage.py --require-rest-https-matrix "${reports[@]}"
+          python tools/binding_coverage.py --require-rest-https-matrix "${reports[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: rest-https-coverage

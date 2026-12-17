@@ -2,7 +2,7 @@
 
 This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Workspace](workspace.md) · [Application schema](application-schema.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+[Workspace](workspace.md) · [Application schema](application-schema.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 This page shows how the application schema describes real BIG-IP policies. It uses the [shapes](application-schema.md#shapes), [parts](application-schema.md#parts) and [content forms](application-schema.md#content-forms) of the schema. The core has no special rules for these policies.
 

@@ -21,7 +21,7 @@ from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
-from wrapper_catalogue import rest_routes, route_methods  # noqa: E402
+from binding_catalogue import rest_routes, route_methods  # noqa: E402
 
 
 READ_METHODS = ("GET", "HEAD", "OPTIONS")

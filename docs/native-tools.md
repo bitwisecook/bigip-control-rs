@@ -52,7 +52,7 @@ manual destroy
 
 This command builds the full Pages manual. It includes Rustdoc, the Python
 Sphinx reference and a ZIP file for each language. First, install the
-[build prerequisites](build-wrappers.md#build-the-manuals).
+[build prerequisites](build-bindings.md#build-the-manuals).
 
 ```sh
 make docs-native

@@ -152,7 +152,7 @@ A value can be one of these types:
 - a tagged alternative
 - a typed link.
 
-A conversion to a plain address can discard the route domain or the port only through an explicit projection. The wrappers return these values as [native types](../native-types.md). A typed getter cannot silently change an unfamiliar value to zero. A secret carries a reference and a proof of its version or fingerprint. It never carries its contents.
+A conversion to a plain address can discard the route domain or the port only through an explicit projection. The bindings return these values as [native types](../native-types.md). A typed getter cannot silently change an unfamiliar value to zero. A secret carries a reference and a proof of its version or fingerprint. It never carries its contents.
 
 These rules apply to a comparison:
 

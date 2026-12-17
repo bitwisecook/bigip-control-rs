@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
-import wrapper_coverage as coverage  # noqa: E402
+import binding_coverage as coverage  # noqa: E402
 
 
 OPERATION = "rust:managed::ReadSession"
@@ -26,7 +26,7 @@ INVENTORY = {
     OTHER_REST: {"family": "iControl REST"},
     TMSH: {"family": "tmsh"},
 }
-SOURCE = "tools/tests/test_wrapper_coverage.py"
+SOURCE = "tools/tests/test_binding_coverage.py"
 MANUAL = "api.html#availability"
 PROOF = {
     "language": "wasm", "items": [OPERATION], "symbol": "ReadSession",
@@ -113,7 +113,7 @@ class CoverageTest(unittest.TestCase):
                          {"covered": 0, "unavailable": 2, "unrecorded": 0})
         self.assertEqual(report["summary"]["wasm"]["tmsh"]["unrecorded"], 1)
         with patch.object(coverage, "load_inventory", return_value=report), patch(
-            "sys.argv", ["wrapper_coverage.py", "rustdoc.json", "--require-complete"]
+            "sys.argv", ["binding_coverage.py", "rustdoc.json", "--require-complete"]
         ), redirect_stdout(StringIO()), self.assertRaises(SystemExit) as failure:
             coverage.main()
         self.assertEqual(failure.exception.code, 1)
@@ -122,7 +122,7 @@ class CoverageTest(unittest.TestCase):
         report = self.audit([UNAVAILABLE, dict(UNAVAILABLE, family="tmsh", items=[TMSH])])
         self.assertEqual(report["unavailable"][1]["item_keys"], [TMSH])
         with patch.object(coverage, "load_inventory", return_value=report), patch(
-            "sys.argv", ["wrapper_coverage.py", "rustdoc.json", "--require-complete"]
+            "sys.argv", ["binding_coverage.py", "rustdoc.json", "--require-complete"]
         ), redirect_stdout(StringIO()):
             coverage.main()
 
@@ -168,7 +168,7 @@ class HttpsMatrixTest(unittest.TestCase):
 
     def check_cli(self, names, expected_exit):
         with tempfile.TemporaryDirectory() as work:
-            args = ["wrapper_coverage.py", "--require-rest-https-matrix"]
+            args = ["binding_coverage.py", "--require-rest-https-matrix"]
             for name in names:
                 path = Path(work) / f"{name}.json"
                 path.write_text(json.dumps([REST]))

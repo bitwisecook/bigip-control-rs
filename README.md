@@ -15,7 +15,7 @@ The `ssh` feature adds an SSH and SFTP carrier.
 | Folder | Contents |
 | --- | --- |
 | [`crates`](crates) | Rust packages. Import `bigip-control`, or one of the [smaller packages](docs/design/workspace.md#directories-and-dependency-direction) that it exports. |
-| [`bindings`](bindings/README.md) | Wrappers for C, C++, Go, Java, JavaScript, TypeScript, Python, Ruby, Tcl and WebAssembly. Each wrapper has its own source, tests, examples and manual. |
+| [`bindings`](bindings/README.md) | Bindings for C, C++, Go, Java, JavaScript, TypeScript, Python, Ruby, Tcl and WebAssembly. Each binding has its own source, tests, examples and manual. |
 | [`catalogue`](catalogue/README.md) | Endpoint and field data that generates code and manuals |
 | [`fixtures`](fixtures/README.md) | Test data that every language uses |
 | [`docs`](docs/guides/README.md) | Guides and [design](docs/design/workspace.md) |
@@ -55,7 +55,7 @@ BIGIP_TMSH_TRANSPORT=ssh cargo run -p bigip-control --features ssh --example tms
 BIGIP_TMSH_TRANSPORT=rest cargo run -p bigip-control --example tmsh_topology -- /Common/checkout
 ```
 
-## Get the language wrappers
+## Get the language bindings
 
 | Command | Result |
 | --- | --- |
@@ -64,8 +64,8 @@ BIGIP_TMSH_TRANSPORT=rest cargo run -p bigip-control --example tmsh_topology -- 
 | `make bundle-all` | Builds every package, and stops if a builder is missing |
 | `make docs` | Renders the manuals |
 
-[Build and install packages](docs/build-wrappers.md) ·
-[Language wrappers and manuals](bindings/README.md) ·
+[Build and install packages](docs/build-bindings.md) ·
+[Language bindings and manuals](bindings/README.md) ·
 [Package downloads](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
 
 ## Design

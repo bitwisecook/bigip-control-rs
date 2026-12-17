@@ -1427,7 +1427,7 @@ const bigip_rest_driver *bigip_rest_driver_new(bigip_rest_driver_function send, 
 void bigip_rest_driver_free(const bigip_rest_driver *driver);
 
 /**
- * Runs one request of the binding protocol over your driver, in this process. It is for a wrapper in
+ * Runs one request of the binding protocol over your driver, in this process. It is for a binding in
  * another language, which already has its own types for the reply.
  * @param driver Driver.
  * @param request JSON request, as for bigip_invoke(), but the `input` has no `driver`. The operation

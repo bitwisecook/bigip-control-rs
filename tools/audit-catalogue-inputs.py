@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
-from wrapper_catalogue import rest_routes, route_methods
+from binding_catalogue import rest_routes, route_methods
 
 INPUTS = {
     "advertised-links.tsv": ("path", ()),

@@ -945,7 +945,7 @@ items = ["operation:endpoint_parse"]
 symbol = "BrowserClient.endpoint"
 manual = "wasm-api/interfaces/BrowserClient.html#endpoint"
 example = "bindings/wasm/examples/endpoint.mjs"
-test = "tools/package-wrappers.py"
+test = "tools/package-bindings.py"
 
 [[proof]]
 language = "javascript"
@@ -969,7 +969,7 @@ items = ["operation:monitor_policy"]
 symbol = "BrowserClient.monitorPolicy"
 manual = "wasm-api/interfaces/BrowserClient.html#monitorpolicy"
 example = "bindings/wasm/examples/endpoint.mjs"
-test = "tools/package-wrappers.py"
+test = "tools/package-bindings.py"
 
 [[proof]]
 language = "javascript"

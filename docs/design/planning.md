@@ -2,7 +2,7 @@
 
 This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Workspace](workspace.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+[Workspace](workspace.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Naming and ownership](naming.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 An estate is a collection of resources, capabilities and relationships. A deployment selects a part of the estate, which is a subgraph. **Tier, environment, project, device size, HA membership and the source of configuration are independent choices.**
 

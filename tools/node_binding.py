@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPER = ROOT / "bindings/js"
+BINDING = ROOT / "bindings/js"
 
 
 def build(library, output):
@@ -36,7 +36,7 @@ def build(library, output):
         strip = ["strip", "--strip-unneeded"]
     subprocess.run([
         os.environ.get("CC", "cc"), "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-fvisibility=hidden",
-        *flags, "-isystem", headers, "-I", ROOT / "bindings/c", WRAPPER / "native/bigip.c", library,
+        *flags, "-isystem", headers, "-I", ROOT / "bindings/c", BINDING / "native/bigip.c", library,
         "-lpthread", "-ldl", "-lm", "-o", module,
     ], check=True)
     subprocess.run([*strip, module], check=True)
@@ -46,6 +46,6 @@ def build(library, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="libbigip_control_c.a")
-    parser.add_argument("output", type=Path, nargs="?", default=WRAPPER / "native")
+    parser.add_argument("output", type=Path, nargs="?", default=BINDING / "native")
     args = parser.parse_args()
     build(args.library, args.output)

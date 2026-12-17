@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Versioned requests for the language wrappers and Wasm hosts.
+//! Versioned requests for the language bindings and Wasm hosts.
 //!
 //! ```
 //! use bigip_control_protocol::invoke;

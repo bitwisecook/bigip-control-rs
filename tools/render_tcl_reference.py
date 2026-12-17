@@ -19,7 +19,7 @@ import render_archive_reference as archive
 import render_rest_usage as usage
 from manual_examples import REST_ENV, example_block, example_source, go_client, go_program, python_driver, tcl_read
 
-from wrapper_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
+from binding_catalogue import TMSH, TMSH_READS, rest_routes, route_methods, tmsh_topics
 
 MANAGED_REFERENCE_LANGUAGES = ("Tcl", "Go", "Python")
 REST_REFERENCE_LANGUAGES = (*MANAGED_REFERENCE_LANGUAGES, *usage.INSPECTION_PROGRAMS)

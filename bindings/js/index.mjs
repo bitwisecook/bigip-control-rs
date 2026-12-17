@@ -159,7 +159,7 @@ function loadNative() {
     return createRequire(import.meta.url)(`./native/${platform}/bigip.node`);
   } catch (cause) {
     throw new Error(`a CustomRestDriver needs the native module of bigip-control for ${platform}. `
-      + "See docs/build-wrappers.md", { cause });
+      + "See docs/build-bindings.md", { cause });
   }
 }
 

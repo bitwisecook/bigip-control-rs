@@ -4,7 +4,7 @@
 [package]
 name = "bigip-control-protocol"
 publish.workspace = true
-description = "Requests and replies shared by the BIG-IP language wrappers"
+description = "Requests and replies shared by the BIG-IP language bindings"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

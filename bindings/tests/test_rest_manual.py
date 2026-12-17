@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
 from render_rest_usage import INSPECTION_PROGRAMS, READ_METHODS, VIRTUAL as ROUTE, inspect_arguments, reference_slug  # noqa: E402
 from render_tcl_reference import render_rest  # noqa: E402
-from wrapper_catalogue import ROOT, rest_routes, route_methods  # noqa: E402
+from binding_catalogue import ROOT, rest_routes, route_methods  # noqa: E402
 
 
 def verify_pages(language):

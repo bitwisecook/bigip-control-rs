@@ -11,7 +11,7 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
-from wrapper_catalogue import rest_routes  # noqa: E402
+from binding_catalogue import rest_routes  # noqa: E402
 
 
 def fixture(template):

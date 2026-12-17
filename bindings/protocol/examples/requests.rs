@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Sends saved requests through the protocol that the wrappers share.
+//! Sends saved requests through the protocol that the bindings share.
 
 use std::{env, error::Error, fs};
 

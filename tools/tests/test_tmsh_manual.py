@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
 from render_rest_usage import reference_slug  # noqa: E402
 from render_tcl_reference import REST_REFERENCE_LANGUAGES, TMSH_READS, TMSH_TOPOLOGY_PROGRAMS, render_tmsh  # noqa: E402
-from wrapper_catalogue import tmsh_topics  # noqa: E402
+from binding_catalogue import tmsh_topics  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,7 +1,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# Makes the extension for BigIP::CustomRestDriver. tools/ruby_wrapper.py runs this with the
+# Makes the extension for BigIP::CustomRestDriver. tools/ruby_binding.py runs this with the
 # header and the static library of the C package.
 
 require "mkmf"

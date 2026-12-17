@@ -365,7 +365,7 @@ revision, and the interval and timeout as integers in seconds.
   :include: monitor_timing.rb
 
 To render this guide and the API reference, run
-<tt>rdoc -i examples README.rdoc lib</tt> in the folder of the Ruby wrapper.
+<tt>rdoc -i examples README.rdoc lib</tt> in the folder of the Ruby binding.
 
 == Read a virtual server's configuration
 

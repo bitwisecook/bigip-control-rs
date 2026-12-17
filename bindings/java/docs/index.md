@@ -14,7 +14,7 @@ The Java binding has two parts. `Endpoint`, `Archive`, `ReadSession`,
 bigip-control-bridge program.
 
 For these two, put bigip-control-bridge on PATH. To make the manual, use JDK 21
-or newer. From the wrapper folder, run
+or newer. From the binding folder, run
 `javadoc --snippet-path examples -d api java/src/io/github/bitwisecook/bigip/*.java`.
 
 ```java

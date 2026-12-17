@@ -7,7 +7,7 @@ use super::*;
 use bigip_control::load::from_text;
 
 const TEXT: &str = include_str!("../../../../fixtures/objects/checkout.conf");
-/// The result that every wrapper must give for [`changes`].
+/// The result that every binding must give for [`changes`].
 const EXPECTED: &str = include_str!("../../../../fixtures/objects/changes.json");
 
 fn view() -> View {
@@ -21,7 +21,7 @@ fn at(view: &View, kind: &str, name: &str) -> usize {
     objects.find(is_it).unwrap().id().index()
 }
 
-/// The tests of each wrapper make the same changes.
+/// The tests of each binding make the same changes.
 fn changes(view: &View) -> Vec<Json> {
     let pool = |name| at(view, "ltm pool", name);
     let [blue, green] = ["/Shop/blue", "/Shop/green"].map(pool);

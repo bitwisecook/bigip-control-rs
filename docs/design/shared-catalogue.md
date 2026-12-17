@@ -1,10 +1,10 @@
-# Shared catalogue and native wrappers
+# Shared catalogue and native bindings
 
 This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
 [Object model](object-model.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
-A person writes each fact about BIG-IP one time, in one place. Generators make the application schema, the library, the wrappers and the manuals from that fact. Thus every wrapper gives the same objects, with the types of its own language. You can follow links from any object to the next object. You write changes with the same types.
+A person writes each fact about BIG-IP one time, in one place. Generators make the application schema, the library, the bindings and the manuals from that fact. Thus every binding gives the same objects, with the types of its own language. You can follow links from any object to the next object. You write changes with the same types.
 
 ```python
 vs = estate.device("east-ltm").ltm.virtuals["/Common/checkout"]
@@ -16,15 +16,15 @@ cert.expiration_date - datetime.now(UTC)                       # timedelta
 
 ## Why share it
 
-If people write the same fact in many files, the copies become different. Then two wrappers can give different results for the same field, and a manual can omit a field or an operation. One source prevents this.
+If people write the same fact in many files, the copies become different. Then two bindings can give different results for the same field, and a manual can omit a field or an operation. One source prevents this.
 
 ## Sources
 
 | Fact | Written in | Generated from it |
 |---|---|---|
-| Kinds, fields, types, links, versions | Data files of the [pack](application-schema.md#module-packs) | JSON Schema, Rust types, wrapper classes, reference pages |
+| Kinds, fields, types, links, versions | Data files of the [pack](application-schema.md#module-packs) | JSON Schema, Rust types, binding classes, reference pages |
 | Field descriptions | Beside the field in the pack | Manuals, docstrings, editor help |
-| Operations, inputs, results and errors | Rust types and their doc comments | Protocol reference, wrapper request and result types |
+| Operations, inputs, results and errors | Rust types and their doc comments | Protocol reference, binding request and result types |
 | Guides and examples | By hand, linked by ID | Links and coverage |
 
 The sources of a pack have three layers.
@@ -56,9 +56,9 @@ fields:
 
 One object can have more than one tmsh path. For example, `net vlan` and `net fdb vlan` show the same VLAN, and an address list has three paths. The catalogue gives one primary kind and lists the others as aliases. Thus a link never leads to two objects.
 
-Every item has one ID, such as `ltm/virtual#default-pool`. Errors, manuals, tests and coverage all use this ID. Application documents and wrappers use the same field name. Each language changes only the case of the name, as in `default_pool`, `defaultPool` or `DefaultPool`.
+Every item has one ID, such as `ltm/virtual#default-pool`. Errors, manuals, tests and coverage all use this ID. Application documents and bindings use the same field name. Each language changes only the case of the name, as in `default_pool`, `defaultPool` or `DefaultPool`.
 
-If you add a field to a pack, the generators change the schema, the library, the wrappers and the manuals. You make no other change by hand. But new device behaviour must have driver code.
+If you add a field to a pack, the generators change the schema, the library, the bindings and the manuals. You make no other change by hand. But new device behaviour must have driver code.
 
 ### Coverage by operation
 
@@ -88,11 +88,11 @@ Some reference data belongs to F5. This repository never contains that data, or 
 | Contents | Facts from public documentation | Links and details that only private reference data gives |
 | Format | The pack format | The same format. A private pack adds to the public packs. |
 | Necessary for the build | Yes | No. The location is an option of the build. |
-| Generated wrappers | In this repository | Built and stored with the private packs |
+| Generated bindings | In this repository | Built and stored with the private packs |
 
 The public build must pass without a private pack, and it never reads one. Error messages and test results never include the contents of a private pack.
 
-If a field has no known link, it returns its value as an object path. Its reference page says that there is no documentation for the target. If you add a private pack, the path becomes a link. That changes the type of the field. Thus typed languages treat the result as a different build of the wrapper.
+If a field has no known link, it returns its value as an object path. Its reference page says that there is no documentation for the target. If you add a private pack, the path becomes a link. That changes the type of the field. Thus typed languages treat the result as a different build of the binding.
 
 ### Licences of the sources
 
@@ -275,14 +275,14 @@ An object of the wrong kind is an error from the compiler or type checker. An ex
 
 ### Slots from another pack
 
-A pack can [add a slot](application-schema.md#references-and-slots) to a kind of another pack. The wrapper for that kind can exist without the new slot, so these slots use typed keys:
+A pack can [add a slot](application-schema.md#references-and-slots) to a kind of another pack. The binding for that kind can exist without the new slot, so these slots use typed keys:
 
 ```python
 vs.slots[apm.access]                  # apm.AccessProfile
 edit.slots[apm.access] = login        # only an access profile is accepted
 ```
 
-The key carries both types, so the wrapper examines the value as it does for any other field. In a compiled language, a supplied class cannot get new methods. Typed keys also work there, for the pack of a customer.
+The key carries both types, so the binding examines the value as it does for any other field. In a compiled language, a supplied class cannot get new methods. Typed keys also work there, for the pack of a customer.
 
 ## What is generated
 
@@ -298,18 +298,18 @@ The key carries both types, so the wrapper examines the value as it does for any
 
 The generators make classes for every kind, which includes kinds that the library can only observe. A link is useful only if it leads to a typed object. Each class says if you can read the kind, manage it or only refer to it. A module can have observe-only classes before a person reviews all its links. The reference shows the links without a review.
 
-- **Packages.** There is one namespace for each module, and the wrapper loads it on first use. This keeps the load time short. Dynamic languages build classes from the compiled catalogue and include generated type stubs. Compiled languages include generated source.
+- **Packages.** There is one namespace for each module, and the binding loads it on first use. This keeps the load time short. Dynamic languages build classes from the compiled catalogue and include generated type stubs. Compiled languages include generated source.
 - **Go package.** Go uses one package for every module, with names such as `LtmPool`. The reason is that modules link to each other in cycles, and Go packages cannot. Kinds that a program does not use add nothing to the program.
-- **Names.** The names of the runtime types are reserved. BIG-IP has kinds with the names `link` and `device`, which conflict with them. If a BIG-IP field has the name of a wrapper member, such as `name` or `parent`, it gets the suffix `_value`. Reserved words obey the convention of each language, such as `class_` in Python.
+- **Names.** The names of the runtime types are reserved. BIG-IP has kinds with the names `link` and `device`, which conflict with them. If a BIG-IP field has the name of a binding member, such as `name` or `parent`, it gets the suffix `_value`. Reserved words obey the convention of each language, such as `class_` in Python.
 - **Name conflicts.** The generators compare names without case or underscores, and include the internal names of the runtime. If a conflict remains, the build fails.
 - **Compatibility.** A public name changes only in a major release. The old name stays as a deprecated alias for one major version.
-- **Customer packs.** Dynamic wrappers load them at run time. For compiled languages, the generator is a command that takes a pack and writes source. Every wrapper also has a generic object and a `describe` operation, for kinds that it was not built with.
-- **Generated files.** This repository contains the wrapper source that is built from the public packs. The reason is that Go modules are installed from the repository.
+- **Customer packs.** Dynamic bindings load them at run time. For compiled languages, the generator is a command that takes a pack and writes source. Every binding also has a generic object and a `describe` operation, for kinds that it was not built with.
+- **Generated files.** This repository contains the binding source that is built from the public packs. The reason is that Go modules are installed from the repository.
 
 ## Guarantees
 
-- **Same values.** Every wrapper returns the same value for the same path, with its own types.
-- **Native types.** The standard library of each language accepts every sort of value from its wrapper. [No type loses a part](native-types.md#what-a-type-of-our-own-must-do) when you copy, compare or save it.
+- **Same values.** Every binding returns the same value for the same path, with its own types.
+- **Native types.** The standard library of each language accepts every sort of value from its binding. [No type loses a part](native-types.md#what-a-type-of-our-own-must-do) when you copy, compare or save it.
 - **Type checks.** The type check rejects a link to the wrong kind and an incorrect field name. In Go, it also rejects an ignored error.
-- **Failed links.** Each reason gives the same error details in every wrapper. No wrapper reports a broken link as empty.
+- **Failed links.** Each reason gives the same error details in every binding. No binding reports a broken link as empty.
 - **Same document.** The same edit gives the same application document in every language. This applies when you set or clear a field, or do not change it. It also applies when you add, change or remove a map entry.

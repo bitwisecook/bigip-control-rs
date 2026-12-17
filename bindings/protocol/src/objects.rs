@@ -1,15 +1,15 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Views and drafts for the language wrappers.
+//! Views and drafts for the language bindings.
 //!
-//! A wrapper in the same process keeps a [`View`] and an [`ObjectDraft`]. A
-//! wrapper in a different process gets the full view as a [`ViewMessage`], and
+//! A binding in the same process keeps a [`View`] and an [`ObjectDraft`]. A
+//! binding in a different process gets the full view as a [`ViewMessage`], and
 //! sends it back with its edits. The two use the same code, so every language
 //! gets the same answers.
 //!
 //! A position in these messages is valid only with the view that it came with.
-//! A wrapper never shows a position to its user.
+//! A binding never shows a position to its user.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -117,7 +117,7 @@ struct Record {
     links: Vec<LinkRecord>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     repeated: bool,
-    /// The address and port of a pool member. This is calculated, so a wrapper
+    /// The address and port of a pool member. This is calculated, so a binding
     /// cannot change it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     destination: Option<Plain>,
@@ -460,7 +460,7 @@ fn refused(error: impl std::error::Error) -> Failure {
     Failure::new(Code::EditRefused, Report::new(&error).to_string())
 }
 
-/// A wrapper in a different process has no [`ObjectDraft`], so it sends the
+/// A binding in a different process has no [`ObjectDraft`], so it sends the
 /// view and all its edits each time.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -471,7 +471,7 @@ struct DraftInput {
     plan: Option<Allowed>,
 }
 
-/// Loads a view for a wrapper that keeps it in this process.
+/// Loads a view for a binding that keeps it in this process.
 ///
 /// # Errors
 /// Returns the same errors as the `object_view` operation.

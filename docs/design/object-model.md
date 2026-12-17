@@ -4,7 +4,7 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 [Shared catalogue](shared-catalogue.md) · [Native types](native-types.md) · [Naming and ownership](naming.md) · [Public API](api/README.md) · [Limits of the library](#limits-of-the-library)
 
-Every BIG-IP object has one common form: a kind, usually a name, and links to other objects. The parsers, the drivers, the planner and every wrapper use the same model. A link points to the object and not to its name. Thus a new name reaches every user of the object.
+Every BIG-IP object has one common form: a kind, usually a name, and links to other objects. The parsers, the drivers, the planner and every binding use the same model. A link points to the object and not to its name. Thus a new name reaches every user of the object.
 
 ```python
 pool = view.ltm.virtuals["/Common/checkout"].default_pool
@@ -55,7 +55,7 @@ The same example runs in [Python](../../bindings/python/examples/objects.py), [G
 
 **The word is `kind` because BIG-IP uses `type`.** Many kinds have a BIG-IP field with the name `type`, such as a data group. No kind has a field with the name `kind`.
 
-**Kinds are open.** If a wrapper does not know a kind, it gives a generic object with the same parts. Aliases such as `net fdb vlan` and `net vlan` are one kind, and the catalogue selects it. Equal names never prove that two objects are the same.
+**Kinds are open.** If a binding does not know a kind, it gives a generic object with the same parts. Aliases such as `net fdb vlan` and `net vlan` are one kind, and the catalogue selects it. Equal names never prove that two objects are the same.
 
 **Names have three forms.**
 
@@ -82,7 +82,7 @@ An object without a name gives the empty value of the language. Never invent a n
 
 `NodeId` makes a rename simple. Links hold it, so they do not change when a name changes. It has no meaning outside its graph. In a different view, the same number is a different object, and the number does not show this.
 
-Thus no function of a wrapper takes or returns a `NodeId`. Programs pass objects, and an object knows its view. In Rust, positions are only in the `graph` module, for packages that extend the model. A wrapper also exchanges them with its own copy of the Rust library, in [one private message](#how-a-wrapper-calls-the-model).
+Thus no function of a binding takes or returns a `NodeId`. Programs pass objects, and an object knows its view. In Rust, positions are only in the `graph` module, for packages that extend the model. A binding also exchanges them with its own copy of the Rust library, in [one private message](#how-a-binding-calls-the-model).
 
 A view or a draft refuses an object from a different view, and the error gives this reason. To use an object with a newer view, find it there with `view.get(pool.ref)`. An object that you add to a draft is valid only in that draft.
 
@@ -250,7 +250,7 @@ BIG-IP accepts some sequences that the plan does not use. For example, one trans
 
 - If you get an object two times, you get two equal values. Compare them with `==`, not by identity.
 - If you keep one object, you keep its full view in memory. To keep it for a long time, keep the `ref` and find the object again.
-- A wrapper that holds native memory releases one handle for each view, and never one for each object.
+- A binding that holds native memory releases one handle for each view, and never one for each object.
 
 **Links do not use weak references.** A weak link fails if nothing else holds the pool at that time. Weak references are useful in two other places:
 
@@ -354,21 +354,21 @@ bigip::with_view view $source {
 
 ### Other languages
 
-- **TypeScript.** The test `o.kind === "ltm pool"` does not narrow the type, because the kind of a generic object can be any string. Use `is` or `instanceof`. JavaScript compares objects by identity, so the view keeps one wrapper for each object that it gives out. Thus `===` is correct.
+- **TypeScript.** The test `o.kind === "ltm pool"` does not narrow the type, because the kind of a generic object can be any string. Use `is` or `instanceof`. JavaScript compares objects by identity, so the view keeps one binding for each object that it gives out. Thus `===` is correct.
 - **Java.** Objects and references implement `equals` and `hashCode`. The `switch` must always have a default case, because kinds are open.
 - **Rust.** `Object<'v>` is `Copy`, and its lifetime ends with its view. Use `Shared` in async code and between threads.
 - **C++.** Objects are values. They stay valid after the view variable goes out of scope.
 - **Python.** The stubs give each link its own class, so `vs.default_pool` is an `ltm.Pool` to a type checker. Each field and link has its own property, because a class that finds names at run time accepts every spelling.
 - **Ruby.** Objects are frozen, and they support `==`, `hash` and pattern matching. A view is `Enumerable`.
 
-### How a wrapper calls the model
+### How a binding calls the model
 
-Rust builds the view one time and gives it to the wrapper as one message. The message holds every object with its values, links and positions. After that, the wrapper follows links without Rust. The message includes the names that the model found in code, but not the code.
+Rust builds the view one time and gives it to the binding as one message. The message holds every object with its values, links and positions. After that, the binding follows links without Rust. The message includes the names that the model found in code, but not the code.
 
 - **Python** keeps the view and the draft in Rust, and sends each edit immediately. Thus Python reports an error on the line that made it.
 - **Go** starts a new process for each call, so it sends the view back with all the edits. `Check` and `Plan` report the first error.
 
-This message is private to one version of a wrapper and its library. Never store it, and never send it to a different program.
+This message is private to one version of a binding and its library. Never store it, and never send it to a different program.
 
 ## How the Rust layers use it
 

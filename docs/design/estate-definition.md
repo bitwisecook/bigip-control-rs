@@ -123,11 +123,11 @@ The user can put a function at these points:
 
 A function can read a CSV file, NetBox, Infoblox, ServiceNow, AWS, Azure or Consul. The library does not see the difference.
 
-**The functions run only in the program of the user.** The core never calls into another language. It returns all the questions that it has at that time, and then stops. The wrapper calls the functions, and sends the answers with the next request. It also keeps the functions of the items that a statement of the user returns. The user sees only `estate.snapshot()` and the result.
+**The functions run only in the program of the user.** The core never calls into another language. It returns all the questions that it has at that time, and then stops. The binding calls the functions, and sends the answers with the next request. It also keeps the functions of the items that a statement of the user returns. The user sees only `estate.snapshot()` and the result.
 
 This has four results:
 
-- A function can be asynchronous where the language supports it. A wrapper can also answer a full batch with one query.
+- A function can be asynchronous where the language supports it. A binding can also answer a full batch with one query.
 - A function gets each question one time, so a planner always sees the same answer in one snapshot.
 - The plan digest contains the answers. Thus a changed answer makes only the affected plans invalid.
 - A saved snapshot is the definition and its answers. Another program, a browser or bigip-report can use it without the functions.

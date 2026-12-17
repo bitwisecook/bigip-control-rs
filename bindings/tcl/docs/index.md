@@ -11,7 +11,7 @@ that it finds.
 
 The package loads a C extension for the stubs ABI of the interpreter.
 TclOO objects call the Rust library in the same process and wait for the result.
-[Build and install](../../../docs/build-wrappers.md#build-the-native-tcl-package)
+[Build and install](../../../docs/build-bindings.md#build-the-native-tcl-package)
 
 ## Read a pool monitor policy
 

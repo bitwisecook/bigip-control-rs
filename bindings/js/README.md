@@ -320,7 +320,7 @@ The example uses `fetch`. It reads a pool and writes a password to a monitor. Se
   overwrites the body after the answer.
 - The driver needs the native module of the package, which is for one platform. Without
   it, the constructor throws an error. [Build the
-  module](../../docs/build-wrappers.md#native-modules-for-your-own-driver) for other
+  module](../../docs/build-bindings.md#native-modules-for-your-own-driver) for other
   platforms. There is no such driver in a browser.
 - Operations that do not use a device continue to use the bridge.
 - `applyDeclared` and an `Estate` need a driver of the library.

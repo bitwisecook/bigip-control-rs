@@ -1,6 +1,6 @@
 # BIG-IP language bindings
 
-[Build and install the wrapper packages](../docs/build-wrappers.md) ·
+[Build and install the binding packages](../docs/build-bindings.md) ·
 [API and driver coverage](coverage.md)
 
 These clients share version 1 of the offline BIG-IP API.
@@ -12,10 +12,10 @@ These clients share version 1 of the offline BIG-IP API.
 - Go, Ruby, JavaScript, TypeScript, and the raw clients of C, C++ and Java start
   `bigip-control-bridge binding`. This program reads one UTF-8 JSON request from
   stdin and writes one JSON response.
-  [Build the bridge](../docs/build-wrappers.md#build-from-source) for these clients.
+  [Build the bridge](../docs/build-bindings.md#build-from-source) for these clients.
 - With a driver that you write, Go, Ruby, JavaScript and TypeScript run the
   operations on a device in their own process, with a
-  [native module](../docs/build-wrappers.md#native-modules-for-your-own-driver).
+  [native module](../docs/build-bindings.md#native-modules-for-your-own-driver).
 
 Start with the [SDK examples by layer and language](examples.md), which you can
 run. Each manual links to its public reference. The
@@ -79,7 +79,7 @@ connection options in each request.
 
 ## Rust dependency source
 
-The wrappers use the Rust management API in this repository, which depends on
+The bindings use the Rust management API in this repository, which depends on
 `bigip-conf-tree-rs`. Run `bash tools/sync-bigip-conf-tree-rs.sh` from the
 repository root. The script gets the [correct revision](../bigip-conf-tree-rs.rev)
 and puts it in a folder beside this repository.

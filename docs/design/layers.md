@@ -1,0 +1,580 @@
+# Layers, the adaptor and the model
+
+This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
+
+[Workspace](workspace.md) · [Appliance adaptor](api/adapter.md) · [Object model](object-model.md) · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Native types](native-types.md)
+
+The other design pages tell what the library does. This page tells where each part lives, which types carry the data between the parts, and the order in which the code gets there. It also changes the layout of this repository, so that each layer has one place.
+
+**Status: draft.** The [decisions](#decisions-that-are-open) at the end are not made.
+
+## Why the code must change
+
+The designs give one adaptor, one object model and one catalogue. The code does not do this yet.
+
+| Design | Code now |
+|---|---|
+| One model for every object, every driver and every binding | Five models. A view, a second graph of text nodes, typed configuration records with their own projections, observations keyed by a closed list of ten kinds, and a set of handles in each language. Seven different words for a kind. |
+| Kinds, fields and links come from the [catalogue](shared-catalogue.md#sources) | A schema written by hand for five LTM kinds. `load` refuses every other kind. |
+| Nine [shapes](application-schema.md#shapes), and [link settings](application-schema.md#links-with-settings) | Five scalar values. No record, list, map, choice or table. A link has no settings. Fields that the schema does not describe become text, which a program cannot read. |
+| Every source gives the [same result](api/adapter.md#equivalence-cases) | Only native REST and archives make a view. tmsh over SSH or REST makes none. One `load` gives a different set of objects for each source. |
+| Absent, empty and unread are [three observations](api/adapter.md#equivalence-cases) | A view cannot tell them apart. |
+| Each layer has one place | The `bigip-device` package holds transports, four drivers, the appliance client, sessions, typed readers, TLS analysis, backups and Declarative API plans. Each language package has one flat folder. |
+
+## Layers
+
+Each layer uses only the layers below it. A person who looks for the code of a layer finds it in one folder, in Rust and in each language.
+
+```mermaid
+flowchart BT
+  object["Model · bigip-object"]
+  archive["Archive · bigip-archive"]
+  tree["Text reader · bigip-conf-tree"]
+  conf["Render and validate · bigip-conf"]
+  https["HTTPS transport"]
+  ssh["SSH transport"]
+  files["File transport"]
+  tmshrest["tmsh over REST transport"]
+  rest["iControl REST driver"]
+  tmsh["tmsh driver"]
+  declared["Declarative API driver"]
+  archived["Archive driver"]
+  adaptor["Adaptor"]
+  planner["Planner · one authority"]
+  application["Applications"]
+  estate["Estate"]
+  orchestrator["Orchestrator"]
+  execution["Execution and journal"]
+  facade["bigip-control and the bindings"]
+  tree --> object
+  conf --> tree
+  rest --> https
+  declared --> rest
+  tmshrest --> rest
+  tmsh --> ssh
+  tmsh --> tmshrest
+  archived --> archive
+  archived --> files
+  archived -.-> ssh
+  archived -.-> rest
+  adaptor --> rest
+  adaptor --> tmsh
+  adaptor --> declared
+  adaptor --> archived
+  adaptor --> tree
+  adaptor --> planner
+  planner --> object
+  application --> object
+  orchestrator --> planner
+  orchestrator --> application
+  orchestrator --> estate
+  orchestrator --> execution
+  execution --> object
+  facade --> adaptor
+  facade --> orchestrator
+  facade --> conf
+```
+
+The arrows show dependencies, and the dotted arrows are optional features. Secrets and the profiler are services that more than one layer uses. They are not in the figure.
+
+| Layer | Does | Does not |
+|---|---|---|
+| Model | Kinds, names, values, links, views, drafts, queries, the compiled catalogue | I/O. It uses only the Rust standard library. |
+| Archive | Opens UCS, QKView and SCF files, decrypts them, and gives each configuration file with its scope | Parse configuration |
+| Text reader | Changes configuration text into model input, with the position of each field | Decide which fields are links. The catalogue does that. |
+| Render and validate | Changes objects and steps into tmsh text, validates it and removes secrets | Read a device |
+| Transport | Carries the requests of one driver, with trust, limits and deadlines. Each driver sits on a transport. | Know the meaning of the requests that it carries |
+| Driver | Speaks one native protocol: iControl REST, tmsh, the Declarative API or an archive. Returns native replies. | Know links, kinds or the model. A driver gives JSON, tmsh text or configuration files. |
+| Adaptor | Binds drivers and archives to the model. `load`, `observe`, `scan`, facets, `describe`, `compare`, `prepare` and `qualify` for one device. | Own a plan for more than one device |
+| Planner | Pure functions for one authority: differences, the [order of steps](object-model.md#the-order-of-steps), previews and inverses | I/O |
+| Applications | Application documents, packs, expansion, naming and ownership | Placement |
+| Estate | The [estate definition](estate-definition.md): devices, traffic, placement and rules | Start a connection |
+| Orchestrator | Estate and release plans, rollouts, retirement and the decision function | Speak to a device. It uses the adaptor through its interfaces. |
+| Execution | The checked executor, the store, workers, the journal and the fixture backend | Plan |
+
+**Rule for drivers.** No public type above the adaptor names REST, tmsh, SSH, HTTP status or a native transaction ([adaptor](api/adapter.md#how-to-bind-a-driver)). A driver is still a public layer. A program that wants raw tmsh or a REST route uses the driver directly.
+
+### Transports under each driver
+
+The interface of each transport is in `bigip-transport`, which holds interfaces, limits and deadlines and no implementation. A driver takes any value that implements its interface. The program or the adaptor selects that value. A transport can use another driver, so one protocol can travel inside another.
+
+| Driver | Transport interface | Transports |
+|---|---|---|
+| iControl REST | `HttpExchange`: send one prepared request, get the status, the headers and a bounded body | HTTPS |
+| tmsh | `TmshCarrier`: run one tmsh request that the driver prepared, get the complete output and the exit evidence | SSH, which runs the request in an exec channel or as input to a tmsh login shell. tmsh over REST, which sends the request through the utility endpoint of the iControl REST driver and reads the status trailer. |
+| Declarative API | The authenticated session of the iControl REST driver | iControl REST over HTTPS |
+| Archive | `ByteSource`: give the bytes of one file, with a limit | A local file or bytes in memory. SFTP through the SSH transport. A file download, which the iControl REST driver supplies. |
+
+- **tmsh over REST** is a transport package of its own. It depends on the iControl REST driver, which runs on the HTTPS transport. The tmsh driver does not know which transport it has. Thus SSH and REST give the same tmsh replies, as the [workspace](workspace.md#driver-and-transport-contracts) requires.
+- **The archive driver** is a thin package over `bigip-archive`. It gets bytes from its transport, gives them to `bigip-archive`, and returns the configuration files with their scope and provenance. All format, decryption and limit logic is in `bigip-archive`.
+- **The Declarative API** uses the login, the refresh and the classification of errors of the iControl REST driver. It has its own requests and replies.
+- The packages make no loop. Drivers and transports depend on `bigip-transport`, not on each other. The exceptions are a package that uses a driver of another protocol: the tmsh over REST transport and the Declarative API driver depend on the iControl REST driver. In the figure, an arrow from a driver to a transport shows the transport that the driver uses at run time.
+
+## Where each part lives
+
+### Other repositories
+
+| Repository | Package | Owns |
+|---|---|---|
+| bigip-archive-rs | `bigip-archive` | Containers and formats: UCS, QKView, SCF and encrypted UCS. Limits on input and expanded size. The scope of each file: base, user, partition or scripts. The digest of the source. One function opens any format and gives a `ConfigSet`. |
+| bigip-conf-tree-rs | `bigip-object` | The model: `Kind`, `ObjectRef`, values, links, views, drafts, indexes and queries. It loads the compiled catalogue. |
+| | `bigip-catalogue` (new) | The catalogue format and compiler, and the model and tmsh parts. See [the catalogue](#where-the-parts-live). |
+| | `bigip-conf-tree` | Configuration text to model input, with positions. Links in iRules through the iRules analyser. The older graph and typed records go away when nothing uses them. |
+| bigip-conf-rs | `bigip-conf` | tmsh text from objects, drafts and steps. Validation, redaction and transformation. |
+| bigip-control-rs | the packages below | Transports, drivers, the adaptor, the planner, applications, estate, orchestrator, execution, secrets, profiler and the bindings |
+| f5q-rs | `f5q-query` | The query language and its evaluator, on the views of the adaptor |
+
+### This repository
+
+```text
+crates/
+  transports/
+    core/        bigip-transport     the interface of each transport, limits, deadlines, trust
+    https/       bigip-transport-https      HTTPS exchange
+    ssh/         bigip-transport-ssh        SSH exec, tmsh login shell, SFTP
+    tmsh-rest/   bigip-transport-tmsh-rest  tmsh through the iControl REST driver
+    file/        bigip-transport-file       a local file, or bytes in memory
+  drivers/
+    rest/        bigip-driver-rest   iControl REST: login, routes, objects, collections,
+                                     statistics, transactions, tasks, files
+    tmsh/        bigip-driver-tmsh   tmsh list, show and change
+    declared/    bigip-driver-declared   the Declarative API
+    archive/     bigip-driver-archive    a thin package over bigip-archive
+  adaptor/       bigip-adaptor       Appliance, sources, load, views, facets, describe,
+                                     compare, prepare, backup, TLS and timing analyses
+  planner/       bigip-planner       differences, order of steps, previews, inverses,
+                                     Declarative API plans
+  application/   bigip-application   application documents, packs, naming, ownership
+  estate/        bigip-estate        estate definition, placement and traffic
+  orchestrator/  bigip-orchestrator  estate and release plans, rollouts, decision function
+  execution/     bigip-execution     checked executor, store, worker, fixture backend
+  journal/       bigip-journal       encrypted local store
+  secrets/       bigip-secrets       secret values and resolvers
+  profiler/      bigip-profiler      timing and connection samples, replay, disassembly
+  control/       bigip-control       the one package that Rust users import
+bindings/
+  protocol/      requests and replies, in one module for each layer
+  bridge/
+  <language>/    one folder for each layer, with the same names
+catalogue/       REST, Declarative API, adaptor, capability and binding parts
+```
+
+A package for each layer changes the rule in the [workspace](workspace.md#directories-and-dependency-direction), which permits a package only for a large dependency, a portable part or an interface that other people implement. Each layer here has at least one of these reasons, and the names make the layers visible.
+
+`bigip-control` exports one module for each layer: `transport::{https, ssh, tmsh_rest, file}`, `driver::{rest, tmsh, declared, archive}`, `model`, `adaptor`, `planner`, `application`, `estate`, `orchestrator`, `execution`, `secret` and `profile`.
+
+### How the code moves
+
+| Now | Goes to |
+|---|---|
+| The `Transport` interface in `bigip-device/transport.rs` | `transports/core`, as `HttpExchange` |
+| The HTTPS implementation in `transport.rs` | `transports/https` |
+| The session, exec, shell and SFTP code in `ssh.rs` | `transports/ssh` |
+| `managed/tmsh/rest.rs` | `transports/tmsh-rest` |
+| The `TmshTransport` and `ChangeTransport` interfaces | `transports/core`, as one `TmshCarrier` |
+| `api.rs`, `api/*`, `routes*`, `response.rs`, `managed/native.rs`, the REST parts of `appliance.rs`, `appliance/artefacts.rs` and `secrets.rs` | `drivers/rest` |
+| The rest of `managed/tmsh*`, the tmsh parts of `secrets.rs` | `drivers/tmsh` |
+| `declared.rs`, `declared/session.rs` | `drivers/declared` |
+| `declared/plan.rs`, `declared/compare.rs` | `planner` |
+| `declared/rehearsal.rs` | `execution`, as a fixture |
+| Format detection, limits, decryption and the digest in `archive.rs` | `bigip-archive` |
+| The rest of `archive.rs` | `drivers/archive` for opening, `adaptor` for the source |
+| `load.rs`, `managed.rs`, `managed/session.rs`, `backup.rs`, `tls*` | `adaptor` |
+| `managed/ltm.rs`, `managed/monitors.rs`, `objects.rs`, the projections in `archive.rs` | Removed. Generated typed objects replace the readers. `bigip-conf` renders text. |
+| `managed/connections.rs` | `adaptor`, as a facet that uses `profiler` |
+| `bigip-model/ltm.rs` | The LTM pack in the catalogue |
+| `bigip-model/rest.rs` | `adaptor`, as the REST source |
+| `bigip-model/order.rs`, `lifecycle*` | `planner` |
+| `bigip-model/observe.rs` | `adaptor` |
+| `bigip-model/secret*` | The secret value type goes to `bigip-object`. The rest goes to `secrets`. |
+| `bigip-orchestrator/application*` | `application` for the document, `orchestrator` for the rollout |
+| The journal interface, transaction and fixture backend in `bigip-orchestrator` | `execution` |
+
+`bigip-model` and `bigip-device` then have no contents and go away.
+
+### Bindings
+
+Each language package has the same layers, with the names of that language. Generated model classes are in the model layer.
+
+| Language | Example |
+|---|---|
+| Python | `bigip_control.transport.ssh`, `.driver.tmsh`, `.adaptor`, `.model.ltm`, `.planner`, `.estate`, `.orchestrator` |
+| Go | One package for each layer: `bigip/transport/ssh`, `bigip/driver/tmsh`, `bigip/adaptor`, `bigip/model`. The model is one package, because kinds link to each other in cycles. |
+| Java | `com.bitwisecook.bigip.adaptor` and so on |
+| TypeScript | Subpath exports: `bigip-control/adaptor`, `bigip-control/model/ltm` |
+| Tcl, Ruby | Namespaces `::bigip::adaptor`, `Bigip::Adaptor` |
+| C, C++ | One header for each layer, and one generated header for each module of the model |
+
+The protocol names each request with its layer, as in `adaptor.load` or `driver.tmsh.query`. A request to a driver names its transport, as in `{"transport": "tmsh-rest"}`. Tests, examples and manual pages are in the folder of their layer. A [driver that the user writes](#sources) is a class, function or procedure in the driver layer of the binding, which Rust calls in the same process.
+
+### How the layers stay separate
+
+- A CI check compares the dependencies of each package with the figure. It fails on an arrow that points up or sideways.
+- A public signature names only types of its own layer or of a lower layer.
+- Drivers do not depend on `bigip-object`. They return native replies.
+- A driver depends on `bigip-transport`, not on a transport package. A test gives each driver a fixture transport.
+- Above the adaptor, only the interfaces of the adaptor give access to a device.
+
+### Portability
+
+| Builds for WebAssembly | Needs a network or a process |
+|---|---|
+| `bigip-object`, the catalogue, `bigip-archive`, the archive driver with the file transport for bytes in memory, the adaptor with only the archive source, the planner, applications and the estate | The HTTPS, SSH and tmsh over REST transports, the REST and Declarative API drivers, the journal |
+
+## The catalogue
+
+One catalogue holds every fact that more than one layer uses. The model, each driver, the adaptor and each binding read it. Today these facts are in separate files and in code: the REST routes and fields, the tmsh topics, the LTM schema in Rust, the list of approved writes, the kind lists and the coverage of the bindings. Most facts apply to more than one driver. For example, the members of a pool are a block in tmsh and in an archive, a subcollection in REST, and a list of addresses with one port in a declaration. They are one field of the model, so one entry must describe all three forms.
+
+Every entry has one [ID](shared-catalogue.md#sources), such as `ltm/virtual#default-pool`. Each part adds facts to the same IDs. No part copies a fact from a different part.
+
+| Part | Facts | Who reads them |
+|---|---|---|
+| Model | Kinds, families, aliases, fields, shapes, value types, units, keywords, enumerations, defaults, links and their settings, parts, unique fields | `bigip-object`, the text reader, `bigip-conf`, the planner |
+| tmsh | The component path of each kind, the native name and syntax of each field, list operators, the commands and their arguments, and the effect of each verb | The tmsh driver over each transport, the archive driver, `bigip-conf` |
+| REST | Routes and methods, the collection of each kind, the `tm:` kind string, the REST name and JSON form of each field, query options, `selfLink` rules, tasks and transactions | The REST driver, the tmsh over REST transport |
+| Declarative API | Classes, their properties, and the kinds and fields that each class makes | The Declarative API driver |
+| Adaptor | The operations: inputs, results, errors and effects. Facets and their sources. The equivalence of a field across drivers, with the known differences. | The adaptor, `qualify`, `describe` |
+| Capabilities | Evidence for each operation, kind or family, driver, schema range and build range | `qualify`, `describe`, the manuals |
+| Bindings | The name of each item in each language, its native type, its member page, examples, scenarios and fixture tests | The binding generators, the manuals, the coverage check |
+
+- **One map from native to model.** The tmsh, REST and Declarative API parts each map a native name to a field ID. Each codec is generated from its map. A codec written by hand is necessary only for a difference that the map cannot express, and the catalogue records that difference.
+- **tmsh text is one syntax.** SSH, tmsh over REST and the text in an archive use the tmsh part. Thus the archive and tmsh drivers cannot disagree about a field.
+- **Operations are data.** An operation entry gives the generators of the bindings their signatures, errors and doc text. Coverage then becomes a check that each binding has a member for each operation entry, not a list that people write by hand.
+- **Capabilities are data.** The list of approved writes in `appliance.rs` becomes entries in this part. A lab run adds evidence, and a review accepts it.
+
+### Layers of the catalogue
+
+The [shared catalogue](shared-catalogue.md#sources) has three layers: captured, reviewed and compiled. Each part above has all three.
+
+- **Captured.** Public F5 property tables, the REST routes, tmsh topics and `help` output, and the schemas of the Declarative API. They give names, simple types, defaults and access flags.
+- **Reviewed.** Packs give the facts that a capture cannot: links and their targets, shapes, parts, link settings, aliases, units, keywords, the equivalence across drivers, and the effect of each command.
+- **Compiled.** One file with one digest for all parts. A view records the digest, so an observation, a plan and an audit name the same rules. Each package loads only the parts that it needs.
+- **Generic catalogue pack.** Each kind in the REST routes or the tmsh topics gets an identity, its captured fields and observe-only mode. Thus `load` accepts every kind, and a generic object shows its fields.
+- **Private packs** add facts from private data, and the [rules](shared-catalogue.md#public-and-private-packs) for them do not change.
+
+The text reader keeps the iRules registry for syntax, such as the headers and blocks of a stanza. The fields and links come from the catalogue. The [licence rule](shared-catalogue.md#licences-of-the-sources) means that the public catalogue contains no data from that registry.
+
+### Where the parts live
+
+The format, the compiler and the model part are in `bigip-catalogue` in bigip-conf-tree-rs, because `bigip-object` and `bigip-conf` read them. The tmsh part is also there, because the text reader and `bigip-conf` use it. The REST, Declarative API, adaptor, capability and binding parts are in `catalogue/` in this repository. They extend the IDs of the model part, and the same compiler builds them. A part never changes a fact from a part below it.
+
+| Now | In the catalogue |
+|---|---|
+| `catalogue/v21-routes.json`, `rest-property-metadata.json.gz` | Captured layer of the REST part |
+| `catalogue/tmsh-v17-topics.tsv` | Captured layer of the tmsh part |
+| `catalogue/ltm-virtual-fields.toml`, `bigip-model/ltm.rs` | Reviewed layer of the model, tmsh and REST parts |
+| `managed/tmsh.rs` component map, `ObjectKind`, `lifecycle::Kind` | Generated from the tmsh and model parts |
+| `WRITE_CAPABILITIES` in `appliance.rs` | Capabilities part |
+| `bindings/coverage.toml`, `bindings/scenarios.toml` | Bindings part. Coverage becomes generated, except for the examples and the tests. |
+| `catalogue/tmm-opcodes.json` | Stays a profiler table. It describes iRule bytecode, not the device configuration. |
+
+## The model
+
+### Values
+
+A field holds one of the [shapes](application-schema.md#shapes). The scalar types follow [native types](native-types.md).
+
+```rust
+pub enum Value {
+    Scalar(Scalar),
+    Record(Fields),                 // named fields, in catalogue order
+    List(Vec<Value>),               // the order is significant
+    Map(Entries),                   // stable keys; the order is kept where the pack says
+    Choice { alternative: Arc<str>, fields: Fields },
+    Code { language: Arc<str>, text: Arc<str> },
+    Table(Table),                   // typed keys and values, such as data-group records
+    Document(ContentRef),           // digest and format, not the content
+}
+
+pub enum Scalar {
+    Text(Arc<str>), Integer(i64), Unsigned(u64), Decimal(Decimal),
+    Flag(bool), Choice(OpenEnum), Keyword(Arc<str>),
+    Duration(Duration), Time(SystemTime),
+    Address(Address), Interface(Interface), Endpoint(Endpoint), Host(Host),
+    Port(u16), PortRange(RangeInclusive<u16>), Mac([u8; 6]),
+    Path(ObjectPath), Secret(SecretRef),
+}
+```
+
+- `OpenEnum` keeps a word that the pack does not know.
+- A numeric field that also accepts a word holds `Keyword` for the word.
+- `Decimal` is an exact scaled number, as [interchange](api/README.md#interchange-and-versions) requires.
+
+### State and origin
+
+A field is not only a value. Each field has a state, as the [adaptor](api/adapter.md#one-meaning-for-each-field) specifies.
+
+```rust
+pub enum FieldState {
+    Known { value: Value, origin: Origin },
+    ExplicitNull,
+    Unset,                          // proof that the source omitted it
+    Unread(UnreadReason),           // the source did not give it
+    Opaque(Raw),                    // a value that the pack does not understand, kept as it was
+}
+pub enum Origin { Explicit, Default { version: Version }, Inherited(ObjectRef), Calculated }
+```
+
+- The text reader stops writing defaults in as words. A default is `Known` with `Origin::Default`.
+- An empty member list is `Known(Map(empty))`. An omitted list is `Unset`. An unread page is `Unread`.
+- A field that the catalogue does not describe is `Opaque`, under its native name. A program can read it. The model searches only `Opaque` and `Code` values for names, and marks those links `Via::Text`.
+
+### Links
+
+A link can be at any depth in a value, and it can have settings.
+
+```rust
+pub struct Link {
+    pub path: FieldPath,            // ["profiles", "/Common/http"], ["actions", 0, "pool"]
+    pub target: Target<NodeId>,
+    pub settings: Option<Fields>,   // context, ratio, order
+    pub via: Via,                   // Field, Code { command }, Text
+}
+```
+
+- `Object::link("default-pool")` keeps its meaning. A dotted path or a `FieldPath` reaches a link in a record or map.
+- `Via::Code` carries the iRules command that names the object, from the iRules analyser. The model stops searching code word by word.
+- A family target, such as `ltm profile *`, resolves to the actual kind.
+
+### Input
+
+Every source fills the same record. The values are still native text, so one function in `bigip-object` normalises every source.
+
+```rust
+pub struct Input {
+    pub kind: Kind,
+    pub name: Option<Box<str>>,
+    pub fields: BTreeMap<Box<str>, Raw>,    // keyed by native name
+    pub parts: Vec<Input>,
+    pub omitted: Omitted,                   // which fields the source proves are not set
+    pub revision: Option<Revision>,
+    pub span: Option<Span>,                 // the position in text, for text edits
+}
+
+pub enum Raw {
+    Word(Box<str>),
+    Words(Vec<Box<str>>),
+    Block(Vec<(Box<str>, Raw)>),            // tmsh braces or a JSON object, in order
+    Json(serde_json::Value),
+}
+```
+
+`Raw::Json` needs a dependency. It can be a feature, or the REST source can turn JSON into `Block` first. See [decisions](#decisions-that-are-open).
+
+### Views, indexes and queries
+
+`View::build` makes these indexes one time: by kind and family, by folder, by partition, the users of each object by field, and the parts. A query never scans every object for a kind.
+
+| Operation | Returns |
+|---|---|
+| `view.of_kind(kind)`, `view.within(folder)`, `view.in_partition(name)` | A lazy iterator in a stable order |
+| `view.select(query)` | Objects that match a kind or family, a folder, a field predicate and a link predicate |
+| `ObjectRef::relative_to(folder)` | The name without the folder, to compare two tenants |
+| `object.field(path)` | The `FieldState` at a path |
+| `object.follow("default-pool.members.node")` | Each target, or the `LinkError` of each step |
+| `object.links()`, `object.links_at(path)` | Every link with its path, settings, state and source |
+| `object.used_by()`, `object.used_by_field(field)` | Reverse links from the index |
+| `object.walk(direction, filter, limit)` | Each reachable object one time, with the path to it. The visited set and the limit are part of the walk. |
+| `Collection` | One type for every list, map, set of parts and query result. It keeps the order, and it gives an item by key or by position. |
+
+The model gives these queries only. The query language in f5q-rs uses them.
+
+Several configuration files of one device make one view. Several devices make a set of views, one for each authority. A link never crosses an authority. The estate joins views by native key.
+
+### Coverage and facets
+
+```rust
+pub struct Coverage {
+    pub read: BTreeMap<Kind, Scope>,        // what was read in full, for each kind
+    pub visible: Scope,                     // the partitions that the account can see
+    pub facets: BTreeSet<Facet>,
+}
+pub enum Scope { All, Partitions(BTreeSet<Box<str>>), None }
+pub enum Facet { Running, Persisted, State, Statistics }
+```
+
+- *Not found* needs `read` and `visible` to cover the scope of the name.
+- The adaptor finds `visible` from the role of the account, or from the source. A UCS archive is `All`. The caller can no longer say `whole` without evidence.
+- State and statistics are facets of the same object, such as `member.facet(Facet::State)`. They use the same values as configuration. Each facet has its own revision.
+
+### Drafts
+
+A draft records its baseline, the paths that you changed and the clears that you asked for, as the [adaptor](api/adapter.md#one-pool-without-an-estate) specifies. An edit can be at any path in a value.
+
+| Edit | Effect |
+|---|---|
+| `set(object, path, value)` | Sets a scalar, a field of a record or the alternative of a choice |
+| `clear(object, path)` | Returns the field to its default. This is not the same as an empty value. |
+| `insert(object, path, key, value)`, `remove(object, path, key)` | Adds or removes one entry of a map, and leaves the other entries |
+| `move_entry(object, path, from, to)` | Changes the position of an entry in a list or a positional map |
+| `link(object, path, targets, settings)` | Points a field at objects, with the settings of each link |
+| `set_settings(object, path, settings)` | Changes the settings of one link, and neither end |
+| `rename`, `move_folder`, `delete`, `add`, `add_part`, `reviewed` | As now |
+
+- The catalogue tells which kinds and fields a draft can change. An observe-only kind, an `Opaque` field and an `Unread` field refuse an edit.
+- An edit keeps the `FieldState` before it. Thus `prepare` shows the value before, and refuses an edit that starts from an unread value.
+- An edit uses the catalogue name of the field. A binding changes only the case.
+- In the protocol, a draft finds an object by an index from position to object, not by a scan.
+
+## The adaptor
+
+### Sources
+
+One interface reads native data for the adaptor. The code that joins one driver to this interface is the **codec** of that driver, as `ResourceCodec` in the [adaptor](api/adapter.md#how-to-bind-a-driver). Each codec is in the adaptor package, beside the interface. On this page, a *binding* is always a language package.
+
+```rust
+pub trait Source: Send + Sync {
+    fn identity(&self, call: &Call) -> Io<'_, DeviceIdentity>;
+    fn read(&self, call: &Call, plan: &ReadPlan) -> Io<'_, Batch>;
+}
+
+pub struct ReadPlan { pub kinds: BTreeSet<Kind>, pub names: Vec<ObjectRef>, pub facets: BTreeSet<Facet> }
+pub struct Batch { pub inputs: Vec<Input>, pub coverage: Coverage, pub provenance: Provenance }
+```
+
+| Source | Uses | How it reads a kind |
+|---|---|---|
+| REST | `bigip-driver-rest` | One pager for every collection, with the subcollections expanded. Statistics for the statistics facet. |
+| tmsh | `bigip-driver-tmsh` over the SSH or the tmsh over REST transport | `list` for configuration and `show` for state. The text reader reads the stanzas. |
+| Archive | `bigip-driver-archive` over a file, SFTP or a REST download, and the text reader | Each file with its scope and positions |
+| Declarative API | `bigip-driver-declared` | Declared resources, as objects of their kinds |
+| A user driver | The driver layer of a binding | It gives `Input` records |
+
+The [equivalence cases](api/adapter.md#equivalence-cases) are one test suite. Each source must pass it for each fixture.
+
+### Load
+
+- `load` reads each target kind of a `follow` path, not only the first.
+- It reads two times and compares revisions, as now, for every source that has revisions.
+- `observe` is a `load` of one key with a projection. It gives the `Observation` that the planner uses, so the planner keeps its interface.
+- `extend` reads only the kinds that are missing.
+- `prepare` calls the planner. `qualify` calls the driver.
+
+### Writes
+
+A write goes through these layers. No layer skips one.
+
+```text
+draft      ─► planner     differences, steps in a safe order, the inverse
+preview    ─► adaptor     qualify: capability, fresh baseline, footprint, expiry
+qualified  ─► execution   admission, journal, identity of the attempt
+attempt    ─► driver      the native operation, through its transport
+receipt    ─► adaptor     readback with load, and the verifier
+```
+
+The planner gives semantic operations, such as "set the ratio of this member". It never gives REST or tmsh. The codec of each driver encodes the operation.
+
+| Driver | Native form of one step | Atomic unit | Protection against a concurrent change |
+|---|---|---|---|
+| iControl REST | Create, modify, replace or delete of one object | A REST transaction | `If-Match` with the ETag, or a check of the generation |
+| tmsh | One tmsh command | A `cli transaction`, or `load sys config merge` | A check of the revision before the change |
+| Declarative API | The declaration of one application | One declaration | The version of the declaration |
+| Archive | None. An archive is read-only. | | |
+
+- A codec can make the footprint wider than the step, for example a write of the whole pool. The preview shows the actual footprint, as the [canonical change example](api/adapter.md#canonical-change-example) says.
+- `qualify` refuses a write until a capability record exists for the operation, the kind, the driver and the build. The list of approved writes in `appliance.rs` becomes such records.
+- Apply, save and activate are three separate operations. `save sys config` and policy apply are never a side effect of another operation.
+- A write that was possibly delivered is never sent again on a different transport.
+- A secret field accepts only a secret reference. The worker resolves it and the driver writes it. No other layer holds the value.
+- The typed writes now in the code stay as they are during the move. These are `ensure_rule_source`, `ensure_attachments`, `edit_attachments`, `Writer::run`, `merge`, `edit` and `apply_declared`. Then each one becomes a driver operation or a step of this path.
+
+### Operations that are not objects
+
+Each operation of a driver has one place in the adaptor, or stays an operation of the driver only.
+
+| Driver operation | In the adaptor |
+|---|---|
+| Statistics, tmsh `show`, the state of members and nodes | Facets of objects |
+| Identity, version, build and provisioned modules | `describe`, and the provenance of each view |
+| iRule timing, profile timing and the connection table | Samples, through the profiler. A sample links to the rule, the virtual server and the members in a view. |
+| Certificates, SSL profiles and cipher groups | Objects of their kinds. The X.509 contents of a certificate file are a facet. The TLS analyses use the view. |
+| UCS save, collection and download, backup, SCF fetch | Snapshot operations. Each returns a new archive source. |
+| File upload and download | Driver operations. The adaptor uses them for snapshots and policy documents. |
+| REST tasks and transactions | Parts of the REST codec of the executor. A program can also use them through the driver. |
+| tmsh verbs, such as install, load, save, reset-stats and reboot | Typed commands. The catalogue lists each command and its effect, so `qualify` can control it. |
+| Logs | A read with a time range, outside the graph |
+| Endpoint inspection and raw REST requests | The REST driver only. The REST part of the catalogue describes each route. |
+| Declarative applications | Each declared application is an object, and links to the objects of the kinds that it declares |
+
+### Errors, calls and sessions
+
+- Each layer has its own error type, and each type converts to the `Problem` of the [public API](api/README.md#common-records). A `Problem` has a stable code, a class, the certainty of delivery and the source path.
+- The transport sets the delivery: `NotSent`, `MaybeDelivered` or `Answered`. No layer above it changes the delivery.
+- The driver adds the native class, such as `NotFound` or `Denied`, and the first status of the API.
+- The adaptor adds the key, the field path and the operation.
+- No layer reads the text of an error to make a decision.
+- A `Call` goes down through every layer with its deadline, its cancellation and its limits. A transport applies the remaining budget to each exchange.
+- A transport owns its connections and their pool. The REST driver owns the login, the refresh and the revocation. The tmsh over REST transport and the Declarative API driver use that REST session, so an appliance has one login for each account.
+- An `Appliance` closes the sessions that it opened. A session from the caller stays open.
+
+### Capabilities
+
+- The codec of each source registers what it can do: the operation, the kind or family, the facet, the schema range, the build range and the evidence.
+- `describe` gives the coverage of a kind for each operation: observable, understood and manageable, as the [shared catalogue](shared-catalogue.md#coverage-by-operation) specifies.
+- If an appliance has more than one source, its profile gives the order. The adaptor uses the next source only after a failure with `NotSent`. Each observation keeps its own source.
+- SSH and tmsh over REST are two transports of one driver. They must pass the same tests.
+
+### What goes away
+
+`lifecycle::Kind`, `ObjectKind`, `LtmReader` and its readback types, the archive projections, `object_to_scf_stanza` and the Python `Graph` all go away. Typed classes for each kind are generated from the catalogue, in Rust and in each binding, as the [shared catalogue](shared-catalogue.md#what-is-generated) specifies. `ObjectId` holds an `ObjectRef` and an authority.
+
+## f5q-rs
+
+f5q-rs keeps its language, its evaluator and its functions. It reads views from the adaptor through this interface:
+
+| f5q-rs needs | From |
+|---|---|
+| Modules, kinds and fields with labels | The compiled catalogue through `describe` |
+| An ordered map of fields, which includes records and lists | `Object::field` and `FieldState` |
+| A reference that resolves, or that keeps the name and the reason | `Link` and `Target::Missing` |
+| Forward and reverse links with their field | `links`, `used_by_field` |
+| Links in iRules | `Via::Code` |
+| Several files as one namespace | One view from many files |
+| Text edits that keep the rest of the text | `Input::span` from the text reader, and tmsh text from `bigip-conf` |
+| Rename | `Draft` |
+
+Its own kind table and the projection function for each kind go away. f5q-rs also reads views from REST and tmsh, because the adaptor gives them.
+
+## Tests
+
+| Level | Test | Data |
+|---|---|---|
+| Transport | A fixture transport gives recorded replies to each driver | Requests and replies in `fixtures/` |
+| Driver | Requests are correct. Replies, errors and delivery have the correct class. | Recorded REST replies, tmsh output and archives |
+| Model | Normalisation gives the same result a second time. Queries, drafts and the order of steps. | Cases generated from the catalogue |
+| Adaptor | The equivalence cases, for each source and each fixture | One configuration in every form: SCF, UCS, REST replies and tmsh output |
+| Bindings | The same request gives the same result in every language | `bindings/tests` and the shared expected results |
+| Live | Reads, and the qualified writes, on lab devices | Results stay in a private location |
+| Layers | The CI check of dependencies | The figure on this page |
+
+## Order of the work
+
+Each step ends with a test that proves it. Push in the order bigip-archive-rs, bigip-conf-tree-rs, bigip-conf-rs, bigip-control-rs, f5q-rs, because each pins the one before.
+
+| Step | Repositories | Done when |
+|---|---|---|
+| 1. Layout | bigip-control-rs | The packages and the binding folders have the layer names. Each driver takes its transport through an interface in `bigip-transport`, and tmsh over REST is a transport package. The CI check of dependencies passes. No behaviour changes. |
+| 2. Archive | bigip-archive-rs, bigip-control-rs | One function in `bigip-archive` opens every format. The archive driver is a thin package over it, with one transport interface. Each file keeps its scope. |
+| 3. Values, state and links | bigip-conf-tree-rs, bigip-control-rs | The five current kinds use the new values. The equivalence cases pass for archives and REST. |
+| 4. Catalogue | bigip-conf-tree-rs, bigip-control-rs | The compiler builds every part into one file. The current catalogue files, the LTM schema and the list of approved writes are in it. `load` accepts every catalogued kind, and a generic object shows its fields. The codecs for the five current kinds come from the maps. |
+| 5. tmsh | bigip-control-rs | SSH and tmsh over REST make the same view as REST and archives, for every fixture. |
+| 6. Queries | bigip-conf-tree-rs | The indexes and the operations above. The older graph goes when bigip-conf no longer uses it. |
+| 7. One model | bigip-control-rs | The parallel readers and kind lists are gone. The planner reads through the adaptor. |
+| 8. Writes | bigip-control-rs | The planner gives semantic operations, and the REST, tmsh and Declarative API codecs encode them. Capability records replace the list of approved writes. The typed writes go through this path. |
+| 9. Bindings | bigip-control-rs | Generated classes in every language. The protocol carries the catalogue digest and full values. Go uses the native library when it is loaded. |
+| 10. f5q-rs | f5q-rs | f5q-rs reads views from the adaptor. Its tests pass on archives, REST and tmsh. |
+| 11. Facets | bigip-control-rs | State and statistics through each source |
+
+Step 1 moves code only, so it can start now. Steps 2, 3 and 4 can run in parallel.
+
+## Decisions that are open
+
+| Question | Options | Proposal |
+|---|---|---|
+| Where the parts of the catalogue live | All in bigip-conf-tree-rs, all in this repository, or split by who reads them | Split: format, compiler, model and tmsh parts in bigip-conf-tree-rs; the other parts here. See [the catalogue](#where-the-parts-live). |
+| How much of each codec is generated | All of it, or the maps only with code for each difference | The maps, with a catalogue entry for each difference that needs code |
+| Facts for the public packs | Public F5 tables and reviewed packs only, or also data from the iRules registry under a licence that permits it | Public tables and reviews. Data from the registry would need a licence change from its contributors. |
+| `Raw::Json` in `bigip-object` | A `serde_json` feature, or conversion to `Block` in the REST source | Conversion in the source, so the model stays on the standard library |
+| Sync or async `Source` | The `Io` future of the [public API](api/README.md#signature-conventions), or the blocking calls of the drivers now | The `Io` future, with a blocking facade |
+| A package for each layer | As shown, or modules in fewer packages | A package for each layer |
+| Spelling | `adaptor` or `adapter` | `adaptor` in prose, packages and bindings. The design pages use both now. |

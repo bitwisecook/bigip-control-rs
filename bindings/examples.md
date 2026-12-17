@@ -62,7 +62,7 @@ operations:
 - It reads iRule replay and disassembly data.
 
 A Rust program calls these functions directly, so it does not use the requests of
-the wrappers. To compare Rust with a different language, use the
+the bindings. To compare Rust with a different language, use the
 [protocol example](protocol/examples/requests.rs), which sends the same requests.
 
 ```sh

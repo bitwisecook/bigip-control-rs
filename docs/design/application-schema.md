@@ -2,7 +2,7 @@
 
 This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Workspace](workspace.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
+[Workspace](workspace.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Naming and ownership](naming.md) · [Planning rules](planning.md) · [Reconciliation](reconciliation.md) · [Execution](execution-contracts.md)
 
 An application is a set of components, the references between them and the places where they run. A component can come from any BIG-IP module, such as LTM, GTM, APM, AFM or Advanced WAF. The core schema has no knowledge of individual modules, so you can add another module later. **Module packs** describe the kinds that each module supplies. The packs of this project use the same interface as the packs of a customer.
 
@@ -120,7 +120,7 @@ In a release stage, `where` limits the change to the selected dimension values. 
 | `covers` | The default is `object`. `listed` limits the component to the [fields and entries that it lists](#fields-left-out). |
 | `labels`, `requires`, `constraints` | Selection keys, capabilities other than those that the kind implies, and placement limits |
 
-You can also [build a document in code](shared-catalogue.md#how-to-make-changes) with typed classes in each wrapper language. The result is the same document, with the same validation and digest.
+You can also [build a document in code](shared-catalogue.md#how-to-make-changes) with typed classes in each binding language. The result is the same document, with the same validation and digest.
 
 ### References and slots
 
@@ -493,7 +493,7 @@ A pack can extend a kind that it does not own. It can add fields, choice alterna
 - A plan records the exact pack versions. A pack update affects only new plans.
 - New shapes are rare and change the version of the pack interface. Add a shape only if more than one module must have it.
 
-Pack data is the reviewed layer of the [shared catalogue](shared-catalogue.md#sources). The catalogue also generates the wrappers and the manuals. To make a pack for a BIG-IP version:
+Pack data is the reviewed layer of the [shared catalogue](shared-catalogue.md#sources). The catalogue also generates the bindings and the manuals. To make a pack for a BIG-IP version:
 
 1. Generate a first draft from the route and field catalogues for that version. These catalogues give names, types, defaults and access flags.
 2. Review the differences from the previous version.

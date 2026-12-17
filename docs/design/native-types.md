@@ -4,7 +4,7 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 [Object model](object-model.md) · [Shared catalogue](shared-catalogue.md) · [Application schema](application-schema.md) · [Public API](api/README.md)
 
-Every value that a wrapper returns or accepts uses a type that its language already has, or a type that is built on it. This applies to every field, not only to addresses. It also applies to collections, objects and errors.
+Every value that a binding returns or accepts uses a type that its language already has, or a type that is built on it. This applies to every field, not only to addresses. It also applies to collections, objects and errors.
 
 ```python
 limit = fastl4.idle_timeout                     # timedelta, or a Keyword such as "indefinite"
@@ -138,7 +138,7 @@ Thus each type must obey these rules:
 
 ## Where the types come from
 
-Types are part of the [catalogue](shared-catalogue.md#sources), so every wrapper agrees on them.
+Types are part of the [catalogue](shared-catalogue.md#sources), so every binding agrees on them.
 
 ```yaml
 kind: ltm/profile/fastl4
@@ -177,7 +177,7 @@ One unexpected value never causes the read of an object to fail. You can continu
 | New choice or keyword | An ordinary value of that type, which holds the new word |
 | Any other value that does not fit | An error, `Not recognised`, with the field and its original text |
 
-A choice type can hold an unknown word. A plain `timedelta` or `bool` cannot, so it must not guess. The same unexpected value gives the same result in every wrapper. Each language uses its own error type:
+A choice type can hold an unknown word. A plain `timedelta` or `bool` cannot, so it must not guess. The same unexpected value gives the same result in every binding. Each language uses its own error type:
 
 | Language | Error |
 |---|---|
@@ -200,5 +200,5 @@ A [spec or an edit](shared-catalogue.md#how-to-make-changes) accepts the same ty
 - **Units.** A duration field accepts a duration, not a bare number.
 - **No rounded values.** 1,500 milliseconds is an error on a field that stores full seconds. C++ rejects it at compile time. This rule also finds `SetIdleTimeout(300)` in Go, which compiles as 300 nanoseconds.
 - **Mixed types.** A port field accepts a plain `443`, but it does not accept a percentage. Compiled languages and TypeScript find this error before the program runs, and Python finds it when you set the field. Ruby, Tcl and plain JavaScript use ordinary numbers for both, so they can examine only the limits.
-- **Limits.** The wrapper examines a port, a percentage or a documented range when you set it.
+- **Limits.** The binding examines a port, a percentage or a documented range when you set it.
 - **New choices.** A word that is not in the catalogue must have an explicit constructor. Thus a spelling error does not become a new choice.

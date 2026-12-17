@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-WRAPPER = ROOT / "bindings/java"
+BINDING = ROOT / "bindings/java"
 
 
 def build(classes, native, library):
@@ -23,7 +23,7 @@ def build(classes, native, library):
         jdk = Path(subprocess.check_output(["/usr/libexec/java_home"], text=True).strip())
     else:
         jdk = javac.parents[1]
-    sources = sorted((WRAPPER / "src").rglob("*.java"))
+    sources = sorted((BINDING / "src").rglob("*.java"))
     subprocess.run([javac, "--release", "17", "-h", native, "-d", classes, *sources], check=True)
     if platform == "darwin":
         flags = ["-dynamiclib", "-Wl,-dead_strip"]
@@ -37,7 +37,7 @@ def build(classes, native, library):
     subprocess.run([
         os.environ.get("CC", "cc"), "-std=c11", "-Wall", "-Wextra", "-Werror", "-fPIC",
         *flags, "-I", jdk / "include", "-I", jdk / "include" / platform, "-I", native,
-        *sorted((WRAPPER / "native").glob("*.c")), library, "-lpthread", "-ldl", "-lm",
+        *sorted((BINDING / "native").glob("*.c")), library, "-lpthread", "-ldl", "-lm",
         "-o", output,
     ], check=True)
     return output

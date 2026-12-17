@@ -2,7 +2,7 @@
 
 This page is the entry to the design. The [language manuals](../../bindings/README.md) describe the functions that are available.
 
-[Public API](api/README.md) · [Object model](object-model.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and wrappers](shared-catalogue.md) · [Naming and ownership](naming.md) · [Estate definition](estate-definition.md) · [Secrets](secrets.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
+[Layers](layers.md) · [Public API](api/README.md) · [Object model](object-model.md) · [Native types](native-types.md) · [Application schema](application-schema.md) · [Policies, iRules and data](policy-content.md) · [Shared catalogue and bindings](shared-catalogue.md) · [Naming and ownership](naming.md) · [Estate definition](estate-definition.md) · [Secrets](secrets.md) · [Estate and application planning](planning.md) · [Reconciliation and host API](reconciliation.md) · [Execution contracts](execution-contracts.md)
 
 A platform team can use the project in three ways:
 
@@ -27,7 +27,7 @@ Select the smallest extension that does the work.
 | Device roles, peer programming, placement, environments or the sequence of phases | [Inventory and policy bundle](planning.md#configuration-axes) |
 | The contents of a policy, iRule or data group | [Structured content, code and tables](policy-content.md) |
 | A new module, resource kind, profile type or policy language | [Module pack](application-schema.md#module-packs) |
-| What a wrapper can read or link to | [Object model](object-model.md), [shared catalogue](shared-catalogue.md) and [native types](native-types.md) |
+| What a binding can read or link to | [Object model](object-model.md), [shared catalogue](shared-catalogue.md) and [native types](native-types.md) |
 | Support for a new BIG-IP version | [Pack update](application-schema.md#how-packs-follow-big-ip-changes) |
 | A placement algorithm, or how traffic moves | [Expression, process or Rust extension](planning.md#how-to-write-an-extension) |
 | Deployment through AS3, iApps, Terraform or another tool | [Deployer](planning.md#bundles) |
@@ -98,7 +98,7 @@ crates/
   bigip-secrets/        resolvers that get the values of secrets
   bigip-control/        the one package that Rust users import
 bindings/
-  protocol/             requests and replies shared by the wrappers
+  protocol/             requests and replies shared by the bindings
   bridge/               the helper program
   c/ cpp/ go/ java/ js/ python/ ruby/ tcl/ wasm/
 catalogue/              field data that generates code and manuals
@@ -107,7 +107,7 @@ docs/                   guides and design
 tools/                  packaging and manual builders
 ```
 
-Each package in `crates/` has the name of its folder. Rust users import `bigip_control`, which exports the other packages again. Each language folder holds the source, tests, examples and manual of one wrapper. Files that more than one language uses are in `fixtures/` or `bindings/tests/`.
+Each package in `crates/` has the name of its folder. Rust users import `bigip_control`, which exports the other packages again. Each language folder holds the source, tests, examples and manual of one binding. Files that more than one language uses are in `fixtures/` or `bindings/tests/`.
 
 The object model, the configuration parser and the archive reader are packages in `bigip-conf-tree-rs`: [`bigip-object`](object-model.md#where-it-lives), `bigip-conf-tree` and `bigip-archive`. No other repository is necessary.
 
@@ -127,7 +127,7 @@ A package exists only for one of these reasons: it isolates a large dependency, 
 | `bigip-secrets` | The [value of a secret](secrets.md#types), and the resolvers that get it for a driver. It is separate so that the packages that plan cannot hold a value. | model |
 | `bigip-profiler` | Timing and connection samples, statistics decoders, replay, disassembly and attribution | model |
 | `bigip-control` | Public exports, sets of features, and examples | The packages above that the user selects |
-| `bindings/protocol` | Requests and replies that do not depend on a language. The bridge and each in-process wrapper use them. | `bigip-control` |
+| `bindings/protocol` | Requests and replies that do not depend on a language. The bridge and each in-process binding use them. | `bigip-control` |
 
 The repository contains the packages in the directory list. It does not contain `bigip-packs`, `bigip-adapter`, `bigip-execution` and `bigip-audit`, so these rules apply to it:
 
@@ -135,7 +135,7 @@ The repository contains the packages in the directory list. It does not contain 
 - `bigip-device` always includes `bigip-profiler`, and `bigip-control` always includes every package. SSH is the only optional feature.
 - `bigip-orchestrator` uses three value types from `bigip-conf-tree`, which depends on the Tcl compiler.
 
-`catalogue/` holds the public data of the packs. The catalogue compiler can also read [private packs](shared-catalogue.md#public-and-private-packs). The compiler and the generators for JSON Schema, Rust, wrappers and reference pages are build tools. They are not dependencies at run time.
+`catalogue/` holds the public data of the packs. The catalogue compiler can also read [private packs](shared-catalogue.md#public-and-private-packs). The compiler and the generators for JSON Schema, Rust, bindings and reference pages are build tools. They are not dependencies at run time.
 
 The diagram does not show the `bigip-` prefix.
 
@@ -192,8 +192,8 @@ The dependency rules also apply to tests and features. A trait implementation is
 - A live change that uses a disposable store fails before it is sent.
 - An auditor can compare records offline with only `bigip-model` and `bigip-audit`. An audit cannot send work, and a repair proposal must have a new validation.
 - A store, dispatcher or worker in a different project uses only public interfaces. The result of a release is the same with direct delivery and with a queue.
-- Every wrapper gives the same objects, links and drafts. An object of the wrong kind or from a different view is rejected.
-- A new field in a pack changes the JSON Schema, the Rust types, the wrappers and the manuals through the generators.
+- Every binding gives the same objects, links and drafts. An object of the wrong kind or from a different view is rejected.
+- A new field in a pack changes the JSON Schema, the Rust types, the bindings and the manuals through the generators.
 
 The wire version, the checkpoint schema, the binding protocol, the module packs and the Cargo packages each have their own version.
 
