@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# The tmsh part of the catalogue is in bigip-catalogue, in the sibling checkout.
+TMSH_TOPICS = ROOT.parent / "bigip-conf-tree-rs/crates/bigip-catalogue/packs/tmsh-v17-topics.tsv"
 TMSH = "https://clouddocs.f5.com/cli/tmsh-reference/latest/"
 TMSH_READS = {
     "ltm monitor tcp": ("monitor", "interval timeout"),
@@ -33,5 +35,6 @@ def route_methods(row):
 
 
 def tmsh_topics(root=ROOT):
-    lines = (root / "catalogue/tmsh-v17-topics.tsv").read_text().splitlines()
+    topics = TMSH_TOPICS if root == ROOT else root.parent / TMSH_TOPICS.relative_to(ROOT.parent)
+    lines = topics.read_text().splitlines()
     return [tuple(line.split("\t", 1)) for line in lines if line and not line.startswith("#")]

@@ -13,11 +13,21 @@ change which routes are available and the shapes of the fields.
 - `ltm-virtual-fields.toml` explains each row in the public property table of
   the virtual server. It also identifies the rows where the vendor does not
   specify the semantics.
-- `tmsh-v17-topics.tsv` contains public topic titles and links from the F5
-  Sphinx inventory.
 - `v21-routes.json` lists the iControl REST routes. The Rust build changes it
   into a compact index.
-- `tmm-opcodes.json` names the iRule bytecode instructions.
+- `tmm-opcodes.json` names the iRule bytecode instructions. It is a table of
+  the profiler, not a part of the catalogue.
+- `capabilities.toml` is the capability part: the operations that have
+  evidence of a live write.
+- `ltm-adaptor.toml` adds reviewed facts of the adaptor to the LTM pack.
+- `catalogue.toml` lists the inputs of the compiler, with the origin and the
+  scope of each one.
+
+The adaptor build compiles these inputs, and the model and tmsh packs of
+`bigip-catalogue` in bigip-conf-tree-rs, into one file with one digest. The
+tmsh topic list is the captured layer of the tmsh part there. A reviewed
+fact wins over a captured one. Two captured facts that do not agree stop the
+build.
 
 Two files in [`bindings`](../bindings/README.md) use these sources:
 

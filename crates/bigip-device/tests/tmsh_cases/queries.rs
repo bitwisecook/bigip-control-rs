@@ -9,7 +9,9 @@ use bigip_device::managed::{
 };
 use serde_json::json;
 
-const TOPICS: &str = include_str!("../../../../catalogue/tmsh-v17-topics.tsv");
+const TOPICS: &str = include_str!(
+    "../../../../../bigip-conf-tree-rs/crates/bigip-catalogue/packs/tmsh-v17-topics.tsv"
+);
 
 /// The expected tmsh commands in their order, and the answers. An error has the
 /// message that tmsh gives.
