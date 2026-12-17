@@ -117,12 +117,10 @@ fn is_plain(text: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || b"_-./:%,+=@".contains(&byte))
 }
 
-/// Returns the word with the quotes of tmsh, if it needs them.
+/// Returns the word with the quotes of tmsh, if it needs them. The text reader
+/// has the one implementation, so its reader gets the same word back.
 pub(super) fn quoted(word: &str) -> String {
-    if is_plain(word) {
-        return word.into();
-    }
-    format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\""))
+    bigip_conf_tree::objects::quote(word).into_owned()
 }
 
 /// Returns the word with the quotes of the shell, if it needs them.

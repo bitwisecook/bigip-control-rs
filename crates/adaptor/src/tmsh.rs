@@ -5,7 +5,7 @@
 //! the archive codec read stanzas with the same text reader.
 
 use bigip_call::{Call, Class, Problem};
-use bigip_conf_tree::objects::read_objects;
+use bigip_conf_tree::objects::{quote, read_objects};
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::{Field, Form, Kind, KindSchema, Schema};
 use bigip_transport::TmshCarrier;
@@ -90,7 +90,8 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             complete: true,
         };
         for key in &plan.names {
-            match self.driver.list(call, "ltm pool", key.name.as_deref()) {
+            let name = key.name.as_deref().map(quote);
+            match self.driver.list(call, "ltm pool", name.as_deref()) {
                 Ok(text) => {
                     // The driver runs `cd /` first, so a short name is relative
                     // to the root folder.

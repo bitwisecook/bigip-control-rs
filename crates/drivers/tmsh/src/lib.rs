@@ -30,7 +30,11 @@ impl<C: TmshCarrier> TmshDriver<C> {
         &self.carrier
     }
 
-    /// Runs `list` of one component, from the root folder, with full paths.
+    /// Runs `list` of one component, from the root folder. tmsh then writes
+    /// each name relative to `/`, such as `Tenant/pool`.
+    ///
+    /// `name` is tmsh text: put the quotes of tmsh around it first, with the
+    /// one implementation in the text reader.
     ///
     /// # Errors
     /// The problem of the carrier, or the native error output.
@@ -43,7 +47,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
         let mut command = format!("cd / ; list {component}");
         if let Some(name) = name {
             command.push(' ');
-            command.push_str(&quote(name));
+            command.push_str(name);
         }
         command.push_str(" all-properties");
         self.run(
@@ -142,28 +146,9 @@ pub fn native_error(reply: &TmshReply, step: RetryClass) -> Problem {
         })
 }
 
-/// Quotes a word for tmsh when it needs quotes.
-#[must_use]
-pub fn quote(word: &str) -> String {
-    if word
-        .chars()
-        .any(|c| c.is_whitespace() || "{}\";".contains(c))
-    {
-        format!("\"{}\"", word.replace('\\', "\\\\").replace('"', "\\\""))
-    } else {
-        word.into()
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn quote_only_when_needed() {
-        assert_eq!(quote("/Common/web"), "/Common/web");
-        assert_eq!(quote("a b"), "\"a b\"");
-    }
 
     #[test]
     fn error_output_is_a_refusal_with_its_id() {
