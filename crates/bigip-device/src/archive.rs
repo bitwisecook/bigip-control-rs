@@ -4,7 +4,6 @@
 //! Read-only views of the configuration in BIG-IP archives.
 
 use std::{
-    borrow::Cow,
     collections::{BTreeMap, BTreeSet},
     fmt,
     fs::File,
@@ -14,8 +13,8 @@ use std::{
 };
 
 use bigip_archive::{
-    UcsError, decrypt_if_encrypted, is_pgp_bytes,
-    ucs::{ConfigMember, config_members, ucs_to_scf},
+    open::{ConfigSet, Error as OpenError, Limits, Options, Scope, open},
+    ucs::ConfigMember,
 };
 use bigip_archive_input::{PassphraseOptions, resolve_passphrase};
 use bigip_conf_tree::{
@@ -25,15 +24,10 @@ use bigip_conf_tree::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
 
 use crate::managed::MonitorPolicy;
-
-const INPUT_LIMIT: u64 = 256 * 1024 * 1024;
-const CONFIG_LIMIT: u64 = 32 * 1024 * 1024;
-pub(crate) const EXPANDED_LIMIT: u64 = 512 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -41,6 +35,16 @@ pub enum Format {
     Scf,
     Ucs,
     Qkview,
+}
+
+impl From<Format> for bigip_archive::open::Format {
+    fn from(format: Format) -> Self {
+        match format {
+            Format::Scf => Self::Scf,
+            Format::Ucs => Self::Ucs,
+            Format::Qkview => Self::Qkview,
+        }
+    }
 }
 
 /// A name that is not the name of an archive format.
@@ -90,19 +94,14 @@ pub enum Error {
     },
     #[error("snapshot size exceeds its input limit")]
     Size,
-    #[error("configuration is not UTF-8")]
-    Encoding(#[from] std::str::Utf8Error),
-    #[error("the files in the archive are not readable")]
-    Files(#[source] std::io::Error),
-    #[error("the in-memory reader requires a decrypted UCS snapshot")]
-    EncryptedUcs,
     #[error(transparent)]
-    Container(#[from] UcsError),
+    Archive(#[from] OpenError),
 }
 
 /// The configuration files of an archive, and where they came from.
 pub struct ArchiveSnapshot {
     pub provenance: Provenance,
+    /// The files of traffic objects, with their partitions.
     pub sources: Vec<ConfigMember>,
 }
 
@@ -130,7 +129,8 @@ impl ArchiveSnapshot {
         format: Format,
         passphrase: &PassphraseOptions,
     ) -> Result<Self, Error> {
-        Self::decode(path, &read_file(path, format)?, format, Some(passphrase))
+        let set = open_file(path, format, passphrase)?;
+        Ok(Self::from_set(path, format, &set))
     }
 
     /// Returns all the configuration text in an archive.
@@ -146,94 +146,74 @@ impl ArchiveSnapshot {
         format: Format,
         passphrase: &PassphraseOptions,
     ) -> Result<String, Error> {
-        Ok(contents_of_file(path, format, passphrase)?.text)
+        Ok(open_file(path, format, passphrase)?.text())
     }
 
-    /// Parses an archive in memory. It opens no file and starts no decryption
-    /// program.
+    /// Parses an archive in memory. It opens no file and asks for no
+    /// passphrase, so an encrypted archive is refused.
     ///
     /// # Errors
     /// Returns an error if the archive is too large, is encrypted or is not valid.
     pub fn from_bytes(bytes: &[u8], format: Format) -> Result<Self, Error> {
-        Self::decode(Path::new("memory"), bytes, format, None)
+        let set = open_bytes(bytes, format, None)?;
+        Ok(Self::from_set(Path::new("memory"), format, &set))
     }
 
-    fn decode(
-        path: &Path,
-        bytes: &[u8],
-        format: Format,
-        passphrase: Option<&PassphraseOptions>,
-    ) -> Result<Self, Error> {
-        if bytes.len() as u64 > input_limit(format) {
-            return Err(Error::Size);
-        }
-        let sources = if format == Format::Scf {
-            vec![ConfigMember {
-                path: "snapshot.scf".into(),
-                partition: "Common".into(),
-                source: std::str::from_utf8(bytes)?.to_owned(),
-            }]
-        } else {
-            let archive = decrypted(bytes, format, passphrase)?;
-            config_members(&archive, CONFIG_LIMIT, EXPANDED_LIMIT)?
-        };
+    fn from_set(path: &Path, format: Format, set: &ConfigSet) -> Self {
+        let sources: Vec<ConfigMember> = set
+            .scope(Scope::Partition)
+            .filter_map(|file| {
+                Some(ConfigMember {
+                    path: file.path.clone(),
+                    partition: file.partition.clone(),
+                    source: file.text()?.to_owned(),
+                })
+            })
+            .collect();
         let members = if format == Format::Scf {
             Vec::new()
         } else {
             sources.iter().map(|member| member.path.clone()).collect()
         };
-        Ok(Self {
+        Self {
             provenance: Provenance {
                 format,
                 path: path.to_owned(),
-                sha256: hex::encode(Sha256::digest(bytes)),
+                sha256: set.sha256.clone(),
                 members,
             },
             sources,
-        })
+        }
     }
 }
 
-/// All the configuration text of an archive, and the archive that it is from.
-pub(crate) struct Contents {
-    pub text: String,
-    /// The gzip-tar file, without encryption. An SCF is only text.
-    pub archive: Option<Vec<u8>>,
-}
-
-pub(crate) fn contents_of_file(
+/// Opens an archive file. All format, limit and decryption logic is in
+/// [`bigip_archive::open`].
+pub(crate) fn open_file(
     path: &Path,
     format: Format,
     passphrase: &PassphraseOptions,
-) -> Result<Contents, Error> {
-    contents(&read_file(path, format)?, format, Some(passphrase))
+) -> Result<ConfigSet, Error> {
+    open_bytes(&read_file(path)?, format, Some(passphrase))
 }
 
-pub(crate) fn contents(
+pub(crate) fn open_bytes(
     bytes: &[u8],
     format: Format,
     passphrase: Option<&PassphraseOptions>,
-) -> Result<Contents, Error> {
-    if bytes.len() as u64 > input_limit(format) {
-        return Err(Error::Size);
-    }
-    if format == Format::Scf {
-        return Ok(Contents {
-            text: std::str::from_utf8(bytes)?.to_owned(),
-            archive: None,
-        });
-    }
-    let archive = decrypted(bytes, format, passphrase)?;
-    // The conversion has no size limits, so this call refuses a bad archive
-    // first.
-    config_members(&archive, CONFIG_LIMIT, EXPANDED_LIMIT)?;
-    Ok(Contents {
-        text: ucs_to_scf(&archive, false)?,
-        archive: Some(archive.into_owned()),
-    })
+) -> Result<ConfigSet, Error> {
+    let provider = passphrase.map(|passphrase| move || resolve_passphrase(passphrase));
+    let options = Options {
+        format: Some(format.into()),
+        passphrase: provider
+            .as_ref()
+            .map(|provider| provider as &bigip_archive::PassphraseProvider<'_>),
+        limits: Limits::default(),
+    };
+    Ok(open(bytes, &options)?)
 }
 
-fn read_file(path: &Path, format: Format) -> Result<Vec<u8>, Error> {
+fn read_file(path: &Path) -> Result<Vec<u8>, Error> {
     let mut bytes = Vec::new();
     let read_error = |source| Error::Read {
         path: path.to_owned(),
@@ -246,7 +226,7 @@ fn read_file(path: &Path, format: Format) -> Result<Vec<u8>, Error> {
             "expected a regular configuration snapshot file",
         )));
     }
-    let limit = input_limit(format);
+    let limit = Limits::default().input;
     if metadata.len() > limit {
         return Err(Error::Size);
     }
@@ -256,27 +236,6 @@ fn read_file(path: &Path, format: Format) -> Result<Vec<u8>, Error> {
         .read_to_end(&mut bytes)
         .map_err(read_error)?;
     Ok(bytes)
-}
-
-fn decrypted<'a>(
-    bytes: &'a [u8],
-    format: Format,
-    passphrase: Option<&PassphraseOptions>,
-) -> Result<Cow<'a, [u8]>, Error> {
-    if format != Format::Ucs || !is_pgp_bytes(bytes) {
-        return Ok(Cow::Borrowed(bytes));
-    }
-    let passphrase = passphrase.ok_or(Error::EncryptedUcs)?;
-    let provider = || resolve_passphrase(passphrase);
-    let archive = decrypt_if_encrypted(bytes, &provider, "UCS snapshot")?;
-    Ok(Cow::Owned(archive))
-}
-
-const fn input_limit(format: Format) -> u64 {
-    match format {
-        Format::Scf => CONFIG_LIMIT,
-        Format::Ucs | Format::Qkview => INPUT_LIMIT,
-    }
 }
 
 pub struct ArchiveDriver {

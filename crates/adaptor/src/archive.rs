@@ -40,7 +40,11 @@ impl Source for ArchiveCodec {
     }
 
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
-        let opened = bigip_driver_archive::open(call, self.bytes.as_ref())?;
-        Ok(crate::tmsh::read_text(&opened.text, plan, "archive"))
+        let opened = bigip_driver_archive::open(
+            call,
+            self.bytes.as_ref(),
+            bigip_driver_archive::Open::default(),
+        )?;
+        Ok(crate::tmsh::read_text(&opened.set.text(), plan, "archive"))
     }
 }

@@ -16,11 +16,11 @@ authors.workspace = true
 bigip-archive.workspace = true
 bigip-call.workspace = true
 bigip-transport.workspace = true
-sha2.workspace = true
-hex.workspace = true
 
 [dev-dependencies]
 bigip-transport-file.workspace = true
+flate2 = "1"
+tar = "0.4"
 
 [lints]
 workspace = true

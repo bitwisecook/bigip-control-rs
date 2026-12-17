@@ -3,7 +3,7 @@
 
 use std::fs;
 
-use bigip_archive::config_members;
+use bigip_archive::open::{Limits, Options, Scope, open};
 use bigip_archive_input::PassphraseOptions;
 use bigip_device::archive::{ArchiveDriver, Format};
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
@@ -102,20 +102,37 @@ fn ucs_and_qkview_read_partition_config() {
     ]);
     check_archive(Format::Ucs, &bytes, "Tenant");
     check_archive(Format::Qkview, &bytes, "Tenant");
-    let members = config_members(&bytes, 4096, 65536).unwrap();
-    assert_eq!(members.len(), 1);
-    assert_eq!(members[0].partition, "Tenant");
+    let set = open(&bytes, &Options::default()).unwrap();
+    let files: Vec<_> = set
+        .files
+        .iter()
+        .map(|file| (file.scope, file.partition.as_str()))
+        .collect();
+    assert_eq!(
+        files,
+        [(Scope::Partition, "Tenant"), (Scope::Key, "Common")]
+    );
+    assert_eq!(set.files[1].bytes(), None);
 }
 
 #[test]
 fn archive_reader_checks_layout_duplicates_and_size() {
+    let limited = |config, expanded| Options {
+        limits: Limits {
+            config,
+            expanded,
+            ..Limits::default()
+        },
+        ..Options::default()
+    };
     let unsupported = tar_gzip(&[("var/log/ltm", "partial diagnostic")]);
-    assert!(config_members(&unsupported, 4096, 65536).is_err());
+    assert!(open(&unsupported, &limited(4096, 65536)).is_err());
     let duplicate = tar_gzip(&[("config/bigip.conf", RULE), ("config/bigip.conf", VIRTUAL)]);
-    assert!(config_members(&duplicate, 4096, 65536).is_err());
+    assert!(open(&duplicate, &limited(4096, 65536)).is_err());
     let supported = tar_gzip(&[("config/bigip.conf", RULE)]);
-    assert!(config_members(&supported, 2, 65536).is_err());
-    assert!(config_members(&supported, 4096, 20).is_err());
+    assert!(open(&supported, &limited(4096, 65536)).is_ok());
+    assert!(open(&supported, &limited(2, 65536)).is_err());
+    assert!(open(&supported, &limited(4096, 20)).is_err());
 }
 
 #[test]

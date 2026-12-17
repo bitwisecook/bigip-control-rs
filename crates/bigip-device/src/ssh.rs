@@ -223,8 +223,15 @@ pub fn fetch(
             Collect::Scf => None,
         };
         let scf = match (scf, &ucs) {
-            (None, Some(archive)) => bigip_archive::ucs_to_scf(archive, false)
-                .map_err(|error| SshError::Archive(Box::new(error)))?,
+            (None, Some(archive)) => {
+                let options = bigip_archive::open::Options {
+                    format: Some(bigip_archive::open::Format::Ucs),
+                    ..Default::default()
+                };
+                bigip_archive::open(archive, &options)
+                    .map_err(|error| SshError::Archive(Box::new(error)))?
+                    .text()
+            }
             (scf, _) => String::from_utf8_lossy(&scf.unwrap_or_default()).into_owned(),
         };
         // The files are here, so a failure to close the session has no effect.

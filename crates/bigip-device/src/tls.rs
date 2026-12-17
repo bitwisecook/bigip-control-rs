@@ -31,12 +31,12 @@ use bigip_model::Report;
 use serde::{Serialize, Serializer};
 
 use crate::{
-    archive::{Format, contents},
+    archive::{Format, open_bytes},
     managed::ReadError,
 };
 #[cfg(not(target_family = "wasm"))]
 use crate::{
-    archive::{contents_of_file, without_prompt},
+    archive::{open_file, without_prompt},
     managed::{ReadConnection, RestConnection, TmshList, TmshTransport, read_tmsh},
 };
 
@@ -228,7 +228,11 @@ pub fn certificates(source: impl Into<ReadConnection>) -> Result<Certificates, R
     match source.into() {
         ReadConnection::Archive(file) => {
             let passphrase = without_prompt(file.passphrase);
-            archived_certificates(&contents_of_file(&file.path, file.format, &passphrase)?)
+            Ok(archived_certificates(&open_file(
+                &file.path,
+                file.format,
+                &passphrase,
+            )?))
         }
         ReadConnection::Rest(connection @ RestConnection { tmsh: false, .. }) => {
             rest::certificates(&connection.connect()?)
@@ -253,8 +257,8 @@ pub fn ssl_profiles(source: impl Into<ReadConnection>) -> Result<Vec<SslProfile>
     match source.into() {
         ReadConnection::Archive(file) => {
             let passphrase = without_prompt(file.passphrase);
-            let contents = contents_of_file(&file.path, file.format, &passphrase)?;
-            text::profiles(&contents.text, Names::Full).resolve()
+            let set = open_file(&file.path, file.format, &passphrase)?;
+            text::profiles(&set.text(), Names::Full).resolve()
         }
         ReadConnection::Rest(connection @ RestConnection { tmsh: false, .. }) => {
             rest::profiles(&connection.connect()?)?.resolve()
@@ -271,7 +275,7 @@ pub fn ssl_profiles(source: impl Into<ReadConnection>) -> Result<Vec<SslProfile>
 /// # Errors
 /// Returns an error if the archive is too large, is encrypted or is not valid.
 pub fn certificates_in(archive: &[u8], format: Format) -> Result<Certificates, ReadError> {
-    archived_certificates(&contents(archive, format, None)?)
+    Ok(archived_certificates(&open_bytes(archive, format, None)?))
 }
 
 /// Does the same as [`ssl_profiles`], for an archive in memory.
@@ -279,19 +283,12 @@ pub fn certificates_in(archive: &[u8], format: Format) -> Result<Certificates, R
 /// # Errors
 /// Returns an error if the archive is too large, is encrypted or is not valid.
 pub fn ssl_profiles_in(archive: &[u8], format: Format) -> Result<Vec<SslProfile>, ReadError> {
-    text::profiles(&contents(archive, format, None)?.text, Names::Full).resolve()
+    text::profiles(&open_bytes(archive, format, None)?.text(), Names::Full).resolve()
 }
 
-fn archived_certificates(contents: &crate::archive::Contents) -> Result<Certificates, ReadError> {
-    let files = match &contents.archive {
-        Some(archive) => files::certificate_files(archive)?,
-        None => files::Files::default(),
-    };
-    Ok(text::certificates(
-        &contents.text,
-        Names::Full,
-        Some(&files),
-    ))
+fn archived_certificates(set: &bigip_archive::open::ConfigSet) -> Certificates {
+    let files = files::certificate_files(set);
+    text::certificates(&set.text(), Names::Full, Some(&files))
 }
 
 fn object_path(text: &str) -> Result<ObjectPath, ReadError> {

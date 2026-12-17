@@ -322,8 +322,8 @@ dependencies = [
  "bigip-call",
  "bigip-transport",
  "bigip-transport-file",
- "hex",
- "sha2",
+ "flate2",
+ "tar",
 ]
 
 [[package]]

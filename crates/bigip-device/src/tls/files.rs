@@ -6,7 +6,9 @@
 //! A saved configuration has only the path of each certificate file. Thus the
 //! facts about a certificate come from the file.
 
-use std::{collections::BTreeMap, io::Read as _};
+use std::collections::BTreeMap;
+
+use bigip_archive::open::{ConfigSet, Scope};
 
 use x509_parser::{
     certificate::X509Certificate,
@@ -17,14 +19,7 @@ use x509_parser::{
     x509::{SubjectPublicKeyInfo, X509Name},
 };
 
-use crate::{
-    archive::{EXPANDED_LIMIT, Error},
-    managed::ReadError,
-};
-
 use super::{Certificate, KeyAlgorithm, PublicKey, object_path, reason, time};
-
-const FILE_LIMIT: u64 = 16 * 1024 * 1024;
 
 /// The certificate files of an archive, by the last two parts of their paths.
 ///
@@ -45,30 +40,14 @@ fn last_parts(path: &str) -> Option<String> {
     Some(format!("{folder}/{file}"))
 }
 
-pub(super) fn certificate_files(archive: &[u8]) -> Result<Files, ReadError> {
-    let invalid = |source: std::io::Error| ReadError::Archive(Error::Files(source));
-    let expanded = flate2::read::MultiGzDecoder::new(archive).take(EXPANDED_LIMIT);
-    let mut archive = tar::Archive::new(expanded);
-    let mut files = BTreeMap::new();
-    for entry in archive.entries().map_err(invalid)? {
-        let mut entry = entry.map_err(invalid)?;
-        let key = entry
-            .path()
-            .map_err(invalid)?
-            .to_str()
-            .and_then(last_parts)
-            .filter(|key| key.starts_with("certificate_d/") || key.starts_with("ssl.crt/"));
-        let Some(key) = key.filter(|_| entry.header().entry_type().is_file()) else {
-            continue;
-        };
-        if entry.size() > FILE_LIMIT {
-            return Err(ReadError::Archive(Error::Size));
-        }
-        let mut bytes = Vec::new();
-        entry.read_to_end(&mut bytes).map_err(invalid)?;
-        files.insert(key, bytes);
-    }
-    Ok(Files(files))
+/// The certificate files of an archive. `bigip-archive` finds them and applies
+/// the limit on the size of a file.
+pub(super) fn certificate_files(set: &ConfigSet) -> Files {
+    Files(
+        set.scope(Scope::Certificate)
+            .filter_map(|file| Some((last_parts(&file.path)?, file.bytes()?.to_vec())))
+            .collect(),
+    )
 }
 
 /// Returns each certificate in a PEM file, or the reason that it is not

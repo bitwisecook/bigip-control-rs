@@ -2,72 +2,84 @@
 // SPDX-License-Identifier: MIT
 
 //! A thin driver over `bigip-archive`. It gets bytes from its transport,
-//! gives them to `bigip-archive`, and returns the configuration text with its
-//! provenance. All format, decryption and limit logic is in `bigip-archive`.
+//! gives them to [`bigip_archive::open`], and returns the files of the
+//! archive with their scope and provenance. All format, decryption and limit
+//! logic is in `bigip-archive`.
 
+use bigip_archive::open::{Error, Limits, Options};
 use bigip_call::{Call, Class, Problem};
 use bigip_transport::ByteSource;
-use sha2::{Digest, Sha256};
 
-/// The largest archive that the driver reads.
-pub const LIMIT: u64 = 512 * 1024 * 1024;
+pub use bigip_archive::{
+    PassphraseProvider,
+    open::{ConfigSet, File, Format, Scope},
+};
 
-/// The configuration of one archive.
+/// The files of one archive, and the name of its source.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Opened {
-    /// The configuration text, as one SCF.
-    pub text: String,
-    /// The format: `ucs` or `scf`.
-    pub format: &'static str,
-    /// The SHA-256 digest of the bytes of the source.
-    pub digest: String,
-    /// The name of the source.
+    pub set: ConfigSet,
+    /// The name of the source, from its transport.
     pub name: String,
 }
 
-/// Opens an archive: a UCS or a saved configuration file.
+/// How to open an archive.
+#[derive(Clone, Copy, Default)]
+pub struct Open<'a> {
+    /// The format that the caller expects. Without it, the driver finds it.
+    pub format: Option<Format>,
+    /// Gives the passphrase of an encrypted UCS.
+    pub passphrase: Option<&'a PassphraseProvider<'a>>,
+}
+
+impl std::fmt::Debug for Open<'_> {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Open")
+            .field("format", &self.format)
+            .field("passphrase", &self.passphrase.is_some())
+            .finish()
+    }
+}
+
+/// Opens an archive of any format: a UCS, an encrypted UCS, a `QKView` or a
+/// saved configuration file.
 ///
 /// # Errors
-/// `exhausted` over the limit, `invalid` for bytes that are not an archive.
-pub fn open(call: &Call, source: &dyn ByteSource) -> Result<Opened, Problem> {
-    let bytes = source.read_all(call, LIMIT)?;
-    let digest = hex::encode(Sha256::digest(&bytes));
-    let (text, format) = if bigip_archive::ucs::is_ucs_bytes(&bytes) {
-        let text = bigip_archive::ucs::ucs_to_scf(&bytes, false)
-            .map_err(|e| Problem::new(Class::Invalid, "bigip.archive.ucs", e.0))?;
-        (text, "ucs")
-    } else {
-        let text = String::from_utf8(bytes).map_err(|_| {
-            Problem::new(
-                Class::Invalid,
-                "bigip.archive.text",
-                "the archive is not text or UCS",
-            )
-        })?;
-        (text, "scf")
+/// `exhausted` over a limit, `missing-input` for an encrypted archive without a
+/// passphrase, and `invalid` for bytes that are not an archive of the format.
+/// A failed read of the source keeps the class that its transport gave.
+pub fn open(call: &Call, source: &dyn ByteSource, how: Open<'_>) -> Result<Opened, Problem> {
+    let limits = Limits::default();
+    let bytes = source.read_all(call, limits.input)?;
+    let options = Options {
+        format: how.format,
+        passphrase: how.passphrase,
+        limits,
     };
+    let set = bigip_archive::open(&bytes, &options).map_err(|error| problem(&error))?;
     Ok(Opened {
-        text,
-        format,
-        digest,
+        set,
         name: source.name().into(),
     })
 }
 
-#[cfg(test)]
-mod tests {
-    use bigip_transport_file::Bytes;
-
-    use super::*;
-
-    #[test]
-    fn a_saved_configuration_opens_as_text() {
-        let opened = open(
-            &Call::new(),
-            &Bytes::new("a.scf", b"ltm pool /Common/p { }\n".to_vec()),
-        )
-        .unwrap();
-        assert_eq!(opened.format, "scf");
-        assert_eq!(opened.digest.len(), 64);
-    }
+fn problem(error: &Error) -> Problem {
+    let (class, code) = match error {
+        Error::Limit(_) => (Class::Exhausted, "bigip.archive.limit"),
+        Error::Encrypted => (Class::MissingInput, "bigip.archive.passphrase"),
+        Error::Decrypt(_) => (Class::Invalid, "bigip.archive.decrypt"),
+        Error::Format(_) => (Class::Invalid, "bigip.archive.format"),
+        Error::Encoding(_) => (Class::Invalid, "bigip.archive.encoding"),
+        Error::Duplicate(_) => (Class::Invalid, "bigip.archive.duplicate"),
+        Error::Empty => (Class::Invalid, "bigip.archive.empty"),
+        _ => (Class::Invalid, "bigip.archive.invalid"),
+    };
+    let mut problem = Problem::new(class, code, error.to_string());
+    // The same bytes meet the same limit again.
+    problem.retry = bigip_call::Advice::Never;
+    problem
 }
+
+#[cfg(test)]
+mod tests;
