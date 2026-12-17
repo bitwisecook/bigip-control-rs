@@ -184,6 +184,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-call"
+version = "0.1.0"
+
+[[package]]
 name = "bigip-conf-tree"
 version = "0.1.0"
 dependencies = [
@@ -277,6 +281,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-driver-archive"
+version = "0.1.0"
+dependencies = [
+ "bigip-archive",
+ "bigip-call",
+ "bigip-transport",
+ "hex",
+ "sha2",
+]
+
+[[package]]
+name = "bigip-driver-rest"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
+]
+
+[[package]]
+name = "bigip-driver-tmsh"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+]
+
+[[package]]
 name = "bigip-estate"
 version = "0.1.0"
 dependencies = [
@@ -354,6 +386,22 @@ dependencies = [
  "serde_json",
  "thiserror",
  "zeroize",
+]
+
+[[package]]
+name = "bigip-transport"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+]
+
+[[package]]
+name = "bigip-transport-fixture"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "bindings/protocol", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
+members = ["crates/bigip-*", "crates/call", "crates/transports/*", "crates/drivers/*", "bindings/protocol", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
 exclude = ["bindings/python", "bindings/wasm"]
 
 [workspace.package]
@@ -17,6 +17,12 @@ base64 = "0.23"
 bigip-secrets = { path = "crates/bigip-secrets" }
 bigip-archive = { path = "../bigip-archive-rs/crates/bigip-archive" }
 bigip-archive-input = { path = "../bigip-archive-rs/crates/bigip-archive-input" }
+bigip-call = { path = "crates/call" }
+bigip-driver-archive = { path = "crates/drivers/archive" }
+bigip-driver-rest = { path = "crates/drivers/rest" }
+bigip-driver-tmsh = { path = "crates/drivers/tmsh" }
+bigip-transport = { path = "crates/transports/core" }
+bigip-transport-fixture = { path = "crates/transports/fixture" }
 bigip-conf-tree = { path = "../bigip-conf-tree-rs/crates/bigip-conf-tree" }
 bigip-control = { path = "crates/bigip-control" }
 bigip-control-protocol = { path = "bindings/protocol" }

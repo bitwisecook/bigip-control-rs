@@ -1,0 +1,21 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-driver-rest"
+publish.workspace = true
+description = "The iControl REST driver: native requests and replies, with no semantic logic"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-call.workspace = true
+bigip-transport.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

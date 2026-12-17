@@ -1,0 +1,23 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-driver-archive"
+publish.workspace = true
+description = "A thin driver over bigip-archive: the configuration files of an archive with their scope"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-archive.workspace = true
+bigip-call.workspace = true
+bigip-transport.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,249 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The iControl REST driver. It mirrors the native API: requests, replies,
+//! transactions and their commands. It holds no semantic logic.
+//!
+//! The driver sends a read again, and an exchange that the transport reports
+//! `NotSent`. It reports the delivery of every other exchange as it is. A
+//! write through this driver is a raw write: it has no fence, journal,
+//! preview or outcome.
+
+use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
+use bigip_transport::{HttpExchange, HttpRequest};
+use serde_json::{Value, json};
+
+/// The header that queues a request in a transaction.
+pub const COORDINATION: &str = "X-F5-REST-Coordination-Id";
+
+/// The REST driver over one HTTP exchange.
+#[derive(Debug)]
+pub struct RestDriver<E> {
+    exchange: E,
+    attempts: u32,
+}
+
+/// A transaction as the device gives it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Transaction {
+    /// Its ID.
+    pub id: u64,
+    /// Its state, such as `STARTED`, `COMPLETED` or `FAILED`.
+    pub state: String,
+    /// The failure text of the device, if any.
+    pub failure: Option<String>,
+}
+
+/// The reply of the device to one queued command.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Queued {
+    /// The body that the device gave.
+    pub reply: Value,
+}
+
+impl<E: HttpExchange> RestDriver<E> {
+    /// A driver over the exchange, with three tries for a read.
+    pub fn new(exchange: E) -> Self {
+        Self { exchange, attempts: 3 }
+    }
+
+    /// The exchange.
+    pub fn exchange(&self) -> &E {
+        &self.exchange
+    }
+
+    /// Sends one request with the retry class of its operation, and gives the
+    /// JSON body of a reply with a success status.
+    ///
+    /// # Errors
+    /// The problem of the transport with its delivery, or the native error of
+    /// the device with its status and message ID.
+    pub fn send(&self, call: &Call, request: &HttpRequest, class: RetryClass) -> Result<Value, Problem> {
+        let mut tries = 0;
+        loop {
+            tries += 1;
+            call.check()?;
+            match self.exchange.exchange(call, request) {
+                Ok(reply) if (200..300).contains(&reply.status) => {
+                    return if reply.body.is_empty() {
+                        Ok(Value::Null)
+                    } else {
+                        serde_json::from_slice(&reply.body).map_err(|e| {
+                            Problem::new(Class::Integrity, "bigip.rest.reply", format!("the reply is not JSON: {e}"))
+                                .delivered(Delivery::Answered)
+                        })
+                    };
+                }
+                Ok(reply) => return Err(native_error(reply.status, &reply.body, class)),
+                Err(problem) => {
+                    let problem = problem.step(class);
+                    if tries < self.attempts && class.driver_may_resend(problem.delivery) {
+                        continue;
+                    }
+                    return Err(problem);
+                }
+            }
+        }
+    }
+
+    /// Reads one path.
+    ///
+    /// # Errors
+    /// As [`Self::send`].
+    pub fn get(&self, call: &Call, path: &str) -> Result<Value, Problem> {
+        self.send(call, &HttpRequest::new("GET", path), RetryClass::Read)
+    }
+
+    /// Starts a transaction.
+    ///
+    /// # Errors
+    /// As [`Self::send`]. The create of a transaction is not sent again after a
+    /// possible delivery: an orphan transaction expires on the device.
+    pub fn begin(&self, call: &Call) -> Result<u64, Problem> {
+        let reply = self.send(call, &HttpRequest::new("POST", "/mgmt/tm/transaction").json("{}"), RetryClass::Create)?;
+        reply["transId"].as_u64().ok_or_else(|| {
+            Problem::new(Class::Integrity, "bigip.rest.reply", "the transaction has no ID")
+                .delivered(Delivery::Answered)
+        })
+    }
+
+    /// Queues one request in a transaction.
+    ///
+    /// # Errors
+    /// As [`Self::send`], with the retry class `session`.
+    pub fn queue(&self, call: &Call, transaction: u64, method: &str, path: &str, body: &Value) -> Result<Queued, Problem> {
+        let request = HttpRequest::new(method, path)
+            .header(COORDINATION, transaction.to_string())
+            .json(&body.to_string());
+        let reply = self.send(call, &request, RetryClass::Session)?;
+        Ok(Queued { reply })
+    }
+
+    /// Lists the commands of a transaction.
+    ///
+    /// # Errors
+    /// As [`Self::send`].
+    pub fn commands(&self, call: &Call, transaction: u64) -> Result<Vec<Value>, Problem> {
+        let reply = self.get(call, &format!("/mgmt/tm/transaction/{transaction}/commands"))?;
+        Ok(reply["items"].as_array().cloned().unwrap_or_default())
+    }
+
+    /// Asks the device to validate and commit a transaction. This is sent one
+    /// time: after a possible delivery, read the transaction.
+    ///
+    /// # Errors
+    /// As [`Self::send`], with the retry class `once`.
+    pub fn commit(&self, call: &Call, transaction: u64) -> Result<Transaction, Problem> {
+        let request = HttpRequest::new("PATCH", format!("/mgmt/tm/transaction/{transaction}"))
+            .json(&json!({"state": "VALIDATING"}).to_string());
+        let reply = self.send(call, &request, RetryClass::Once)?;
+        Ok(transaction_of(transaction, &reply))
+    }
+
+    /// Reads a transaction.
+    ///
+    /// # Errors
+    /// As [`Self::send`]. A transaction that the device no longer knows gives
+    /// `not-found`, which is not proof that nothing changed.
+    pub fn transaction(&self, call: &Call, transaction: u64) -> Result<Transaction, Problem> {
+        let reply = self.get(call, &format!("/mgmt/tm/transaction/{transaction}"))?;
+        Ok(transaction_of(transaction, &reply))
+    }
+
+    /// Deletes a transaction that was not committed.
+    ///
+    /// # Errors
+    /// As [`Self::send`].
+    pub fn discard(&self, call: &Call, transaction: u64) -> Result<(), Problem> {
+        self.send(call, &HttpRequest::new("DELETE", format!("/mgmt/tm/transaction/{transaction}")), RetryClass::Idempotent)
+            .map(drop)
+    }
+}
+
+fn transaction_of(id: u64, reply: &Value) -> Transaction {
+    Transaction {
+        id,
+        state: reply["state"].as_str().unwrap_or_default().into(),
+        failure: reply["failureReason"].as_str().map(Into::into),
+    }
+}
+
+/// The native error of a reply with a failure status. The class comes from the
+/// status, never from the text.
+#[must_use]
+pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
+    let text = serde_json::from_slice::<Value>(body)
+        .ok()
+        .and_then(|v| v["message"].as_str().map(str::to_owned))
+        .unwrap_or_else(|| String::from_utf8_lossy(body).into_owned());
+    let class = match status {
+        401 => Class::Unauthenticated,
+        403 => Class::Denied,
+        404 => Class::NotFound,
+        409 => Class::Conflict,
+        429 => Class::Exhausted,
+        500..=599 => Class::Unavailable,
+        _ => Class::Refused,
+    };
+    Problem::new(class, &format!("bigip.rest.{status}"), format!("the device replied {status}"))
+        .step(step)
+        .delivered(Delivery::Answered)
+        .native(Native { status: Some(status), message_id: Native::message_id_in(&text), text: Some(text) })
+}
+
+/// The REST form of a full path: `/Common/web` is `~Common~web`.
+#[must_use]
+pub fn rest_name(path: &str) -> String {
+    path.replace('/', "~")
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Mutex;
+
+    use bigip_transport::{HttpReply, lost_reply, not_sent};
+
+    use super::*;
+
+    struct Faults(Mutex<Vec<Result<HttpReply, Problem>>>, Mutex<u32>);
+
+    impl HttpExchange for Faults {
+        fn exchange(&self, _: &Call, _: &HttpRequest) -> Result<HttpReply, Problem> {
+            *self.1.lock().unwrap() += 1;
+            self.0.lock().unwrap().remove(0)
+        }
+    }
+
+    fn ok() -> HttpReply {
+        HttpReply { status: 200, headers: vec![], body: br#"{"state":"COMPLETED"}"#.to_vec() }
+    }
+
+    #[test]
+    fn a_read_goes_again_after_a_lost_reply() {
+        let driver = RestDriver::new(Faults(Mutex::new(vec![Err(lost_reply("reset")), Ok(ok())]), Mutex::new(0)));
+        assert!(driver.get(&Call::new(), "/mgmt/tm/ltm/pool").is_ok());
+        assert_eq!(*driver.exchange().1.lock().unwrap(), 2);
+    }
+
+    #[test]
+    fn a_commit_is_never_sent_again_after_a_possible_delivery() {
+        let driver = RestDriver::new(Faults(Mutex::new(vec![Err(lost_reply("reset")), Ok(ok())]), Mutex::new(0)));
+        let problem = driver.commit(&Call::new(), 7).unwrap_err();
+        assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+        assert_eq!(*driver.exchange().1.lock().unwrap(), 1);
+    }
+
+    #[test]
+    fn a_commit_goes_again_when_it_was_not_sent() {
+        let driver = RestDriver::new(Faults(Mutex::new(vec![Err(not_sent("refused")), Ok(ok())]), Mutex::new(0)));
+        assert_eq!(driver.commit(&Call::new(), 7).unwrap().state, "COMPLETED");
+    }
+
+    #[test]
+    fn a_native_error_keeps_its_status_and_message_id() {
+        let body = br#"{"code":409,"message":"transaction failed:01020066:3: The requested value list exists"}"#;
+        let problem = native_error(409, body, RetryClass::Once);
+        assert_eq!(problem.class, Class::Conflict);
+        assert_eq!(problem.native.message_id.as_deref(), Some("01020066"));
+    }
+}
