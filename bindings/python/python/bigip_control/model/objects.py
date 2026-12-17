@@ -120,6 +120,8 @@ class Use:
     field: str
     in_text: bool
     """The name was found in code, or in a field that is not described."""
+    in_code: bool = False
+    """A command in code gives the name. The field is the command, such as ``pool``."""
 
 
 class Uses(Sequence[Use]):
@@ -280,7 +282,7 @@ class View(_Source):
         return parts
 
     @cached_property
-    def _users_of(self) -> dict[int, list[tuple[int, str, bool]]]:
+    def _users_of(self) -> dict[int, list[tuple[int, str, bool, bool]]]:
         return _users_of(self)
 
     def _record(self, at: int) -> Record:
@@ -300,18 +302,22 @@ class View(_Source):
         return kind in self._proved
 
 
-def _users_of(source: _Source) -> dict[int, list[tuple[int, str, bool]]]:
-    users: dict[int, list[tuple[int, str, bool]]] = {}
+def _users_of(source: _Source) -> dict[int, list[tuple[int, str, bool, bool]]]:
+    users: dict[int, list[tuple[int, str, bool, bool]]] = {}
     for at in source._positions():
         for link in source._record(at).get("links", ()):
             if (to := link.get("to")) is not None:
-                use = (at, link["field"], link.get("in_text", False))
+                use = (at, link["field"], link.get("in_text", False), link.get("in_code", False))
                 users.setdefault(to, []).append(use)
     return users
 
 
-def _uses(source: _Source, users: Iterable[tuple[int, str, bool]], complete: bool) -> Uses:
-    found = [Use(source._object(at), _python(name), text) for at, name, text in users]
+def _uses(
+    source: _Source, users: Iterable[tuple[int, str, bool, bool]], complete: bool
+) -> Uses:
+    found = [
+        Use(source._object(at), _python(name), text, code) for at, name, text, code in users
+    ]
     return Uses(found, complete)
 
 
@@ -498,7 +504,11 @@ def destination(stored: Any) -> addresses.Destination | None:
 
 def _stored_links(target: BigipObject, field: str) -> list[Record]:
     links = target._record.get("links", ())
-    return [link for link in links if link["field"] == field and not link.get("in_text")]
+    return [
+        link
+        for link in links
+        if link["field"] == field and not link.get("in_text") and not link.get("in_code")
+    ]
 
 
 def _follow(target: BigipObject, name: str, link: Record) -> BigipObject:
@@ -808,7 +818,7 @@ class Draft(_Source):
         return state
 
     @cached_property
-    def _users_of(self) -> dict[int, list[tuple[int, str, bool]]]:
+    def _users_of(self) -> dict[int, list[tuple[int, str, bool, bool]]]:
         return _users_of(self)
 
     def _record(self, at: int) -> Record:

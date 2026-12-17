@@ -197,7 +197,7 @@ fn reviews(draft: &Draft, rules: &Rules<'_>) -> Result<Vec<Review>, Blocked> {
     let (mut found, mut still_named) = (vec![], vec![]);
     for id in draft.ids() {
         let links = draft.node(id).map_or(&[][..], |node| &node.links);
-        for link in links.iter().filter(|link| link.via == Via::Text) {
+        for link in links.iter().filter(|link| link.via != Via::Field) {
             if let Target::Object(target) = link.target
                 && let (Some(old), Some(new)) =
                     (view.reference_of(target), draft.reference_of(target))
@@ -522,7 +522,7 @@ impl<'d, 'r> Planner<'d, 'r> {
         for id in view.ids() {
             let node = view.node(id).expect("every position has a node");
             now.insert(id, Held::new(view, id, node, |id| id));
-            for link in node.links.iter().filter(|link| link.via == Via::Text) {
+            for link in node.links.iter().filter(|link| link.via != Via::Field) {
                 if let Target::Object(target) = link.target {
                     now.named_by.entry(target).or_default().insert(id);
                 }

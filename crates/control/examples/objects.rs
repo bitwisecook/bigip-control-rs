@@ -115,8 +115,9 @@ fn show(view: &View) -> Outcome {
         }
         for user in pool.used_by() {
             let field = match user.via {
-                Via::Text => "in text",
-                Via::Field => user.field,
+                Via::Text => "in text".to_owned(),
+                Via::Code => format!("in code, by {}", user.field),
+                Via::Field => user.field.to_owned(),
             };
             println!("  used by {} {field}", user.object);
         }

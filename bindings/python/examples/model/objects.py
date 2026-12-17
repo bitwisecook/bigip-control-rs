@@ -46,7 +46,8 @@ def show(view):
         for monitor in pool.links.monitors:
             print("  monitor", named(monitor))
         for use in pool.used_by:
-            print("  used by", use.object, "in text" if use.in_text else use.field.replace("_", "-"))
+            how = "in text" if use.in_text else use.field.replace("_", "-")
+            print("  used by", use.object, f"in code, by {use.field}" if use.in_code else how)
         if not pool.used_by.complete:
             print("  used by things that were not read, perhaps")
 

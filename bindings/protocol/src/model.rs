@@ -20,7 +20,7 @@ use bigip_control::{
     Report, ltm,
     object::{
         Address, BuildError, Coverage, Draft, Endpoint, Form, Handle, Kind, ObjectRef, Reason,
-        Refusal, Schema, User, Value, Via, View,
+        Refusal, Schema, Span, User, Value, Via, View,
         graph::{Graph, Link, Name, Node, NodeId, Target},
     },
     order::{Blocked, Plan, Rules, Settings, Step, plan},
@@ -103,6 +103,9 @@ struct LinkRecord {
     /// schema.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     in_text: bool,
+    /// True if a command in code gives the name. The field is the command.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    in_code: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -127,6 +130,10 @@ struct Record {
     /// True if the view contains everything that can use the object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     users_known: bool,
+    /// Where the source wrote it: the file, the first byte and one past the
+    /// last.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    span: Option<(Option<Box<str>>, usize, usize)>,
 }
 
 impl Record {
@@ -143,6 +150,7 @@ impl Record {
                 kinds: kinds.iter().map(|kind| kind.as_str().into()).collect(),
                 reason: to.is_none().then(|| reason(view.reason(kinds)).into()),
                 in_text: link.via == Via::Text,
+                in_code: link.via == Via::Code,
             }
         };
         let values = node.values.iter();
@@ -159,6 +167,10 @@ impl Record {
             repeated: node.repeated,
             destination: ltm::destination_in(graph, id).map(|end| (&Value::Endpoint(end)).into()),
             users_known: false,
+            span: node
+                .span
+                .as_ref()
+                .map(|span| (span.file.as_deref().map(Into::into), span.start, span.end)),
         }
     }
 }
@@ -174,7 +186,11 @@ impl From<Record> for Node {
                     kinds: link.kinds.iter().map(|kind| Kind::new(kind)).collect(),
                 },
             },
-            via: if link.in_text { Via::Text } else { Via::Field },
+            via: match (link.in_code, link.in_text) {
+                (true, _) => Via::Code,
+                (false, true) => Via::Text,
+                (false, false) => Via::Field,
+            },
         };
         Self {
             kind: Kind::new(&record.kind),
@@ -194,6 +210,11 @@ impl From<Record> for Node {
                 .collect(),
             links: record.links.into_iter().map(link).collect(),
             repeated: record.repeated,
+            span: record.span.map(|(file, start, end)| Span {
+                file: file.map(|file| (*file).into()),
+                start,
+                end,
+            }),
         }
     }
 }

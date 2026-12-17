@@ -187,9 +187,12 @@ fn a_link_chain_reaches_an_address() {
         let green = find(&view, ltm::POOL, "/Shop/green");
         let uses: Vec<_> = green
             .used_by()
-            .map(|u| (u.object.to_string(), u.via))
+            .map(|u| (u.object.to_string(), u.field, u.via))
             .collect();
-        assert_eq!(uses, [("ltm rule /Shop/route".to_owned(), Via::Text)]);
+        assert_eq!(
+            uses,
+            [("ltm rule /Shop/route".to_owned(), "pool", Via::Code)]
+        );
     }
 }
 

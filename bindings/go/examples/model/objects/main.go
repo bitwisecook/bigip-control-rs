@@ -94,6 +94,9 @@ func show(view *model.View) error {
 			if use.InText {
 				field = "in text"
 			}
+			if use.InCode {
+				field = "in code, by " + use.Field
+			}
 			fmt.Println("  used by", use.Object, field)
 		}
 		if !pool.UsersKnown() {

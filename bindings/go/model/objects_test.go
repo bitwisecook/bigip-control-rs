@@ -143,7 +143,7 @@ func TestObjectsSayWhatUsesThem(t *testing.T) {
 	for _, use := range must[model.LtmPool](t)(view.LtmPool("/Shop/green")).UsedBy() {
 		switch user := use.Object.(type) {
 		case model.LtmRule:
-			if user.Name() != "/Shop/route" || !use.InText {
+			if user.Name() != "/Shop/route" || !use.InCode || use.Field != "pool" {
 				t.Fatal(use)
 			}
 		default:

@@ -137,7 +137,7 @@ class ViewTest(unittest.TestCase):
     def test_users_include_names_in_code(self):
         green = self.view.ltm.pools["/Shop/green"]
         [use] = green.used_by
-        self.assertEqual((use.object.name, use.in_text), ("/Shop/route", True))
+        self.assertEqual((use.object.name, use.field, use.in_code), ("/Shop/route", "pool", True))
         self.assertTrue(green.used_by.complete)
         match use.object:
             case ltm.Rule(name):

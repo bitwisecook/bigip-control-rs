@@ -119,6 +119,7 @@ type linkRecord struct {
 	Name   string `json:"name"`
 	Reason string `json:"reason"`
 	InText bool   `json:"in_text"`
+	InCode bool   `json:"in_code"`
 }
 
 func (link linkRecord) reason() error {
@@ -176,6 +177,9 @@ type Use struct {
 	// InText means that the name is in code, or in a field that the catalogue
 	// does not describe. It can be there by chance.
 	InText bool
+	// InCode means that a command in code gives the name, as the iRules
+	// analyser found it. Field is then the command, such as "pool".
+	InCode bool
 }
 
 // holder finds the data for a position. A view holds its own objects, and a
@@ -242,7 +246,7 @@ func (o object) IsSet(field string) bool {
 func (o object) stored(field string) []linkRecord {
 	var found []linkRecord
 	for _, link := range o.record().Links {
-		if link.Field == field && !link.InText {
+		if link.Field == field && !link.InText && !link.InCode {
 			found = append(found, link)
 		}
 	}
@@ -416,7 +420,7 @@ func (view *View) connect() error {
 			if *link.To < 0 || *link.To >= len(view.objects) || view.objects[*link.To] == nil {
 				return fmt.Errorf("object %d links to one that is not there", at)
 			}
-			use := Use{Object: view.open(at), Field: link.Field, InText: link.InText}
+			use := Use{Object: view.open(at), Field: link.Field, InText: link.InText, InCode: link.InCode}
 			view.users[*link.To] = append(view.users[*link.To], use)
 		}
 	}

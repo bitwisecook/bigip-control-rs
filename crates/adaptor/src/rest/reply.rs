@@ -57,8 +57,13 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
     let mut used = vec![];
     if let Some(key) = &known.code {
         used.push(key.to_string());
-        let code = fields.get(&**key).and_then(Value::as_str);
-        input.code = Some(code.unwrap_or_default().into());
+        let code = fields
+            .get(&**key)
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let module = kind.as_str().split(' ').next().unwrap_or("ltm");
+        input.code_names = Some(bigip_conf_tree::objects::code_names(module, code));
+        input.code = Some(code.into());
     }
     for field in &known.fields {
         used.extend([field.rest.to_string(), format!("{}Reference", field.rest)]);
