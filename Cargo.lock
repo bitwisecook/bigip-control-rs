@@ -248,6 +248,7 @@ dependencies = [
  "bigip-archive-input",
  "bigip-call",
  "bigip-device",
+ "bigip-driver-rest",
  "bigip-execution",
  "bigip-journal",
  "bigip-model",
@@ -351,6 +352,7 @@ dependencies = [
 name = "bigip-driver-rest"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-call",
  "bigip-transport",
  "serde_json",

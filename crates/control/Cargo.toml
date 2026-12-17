@@ -19,6 +19,7 @@ ssh = ["bigip-device/ssh", "dep:bigip-transport-ssh"]
 bigip-adaptor.workspace = true
 bigip-call.workspace = true
 bigip-device.workspace = true
+bigip-driver-rest.workspace = true
 bigip-execution.workspace = true
 bigip-object.workspace = true
 bigip-planner.workspace = true

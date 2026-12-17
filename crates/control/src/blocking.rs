@@ -64,6 +64,27 @@ impl Profile {
     pub fn archive(bytes: impl ByteSource + 'static) -> Self {
         Self::Archive(Arc::new(bytes))
     }
+
+    /// A REST profile over HTTPS to a management authority, such as
+    /// `bigip.example:443`, with the credentials of one account. The REST
+    /// driver logs in, and renews a managed token.
+    ///
+    /// # Errors
+    /// `invalid` for an authority that is not valid or that holds credentials.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn https(
+        authority: &str,
+        credentials: bigip_driver_rest::Credentials,
+        options: &bigip_transport_https::Options,
+    ) -> Result<Self, Error> {
+        let https = bigip_transport_https::Https::new(authority, options).map_err(|error| {
+            Problem::new(Class::Invalid, "bigip.profile.authority", error.to_string())
+        })?;
+        Ok(Self::rest(bigip_driver_rest::Session::new(
+            https,
+            credentials,
+        )))
+    }
 }
 
 impl std::fmt::Debug for Profile {

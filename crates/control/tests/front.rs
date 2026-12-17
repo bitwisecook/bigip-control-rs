@@ -371,3 +371,17 @@ fn a_customer_source_gives_the_same_view_and_preview_and_the_write_goes_through_
     );
     Ok(())
 }
+
+#[test]
+fn an_https_profile_keeps_credentials_out_of_the_authority() {
+    use bigip_control::Credentials;
+    let login = || Credentials::Login {
+        user: "admin".into(),
+        password: "pw".into(),
+        provider: "tmos".into(),
+    };
+    let options = bigip_transport_https::Options::default();
+    assert!(Profile::https("bigip.example:443", login(), &options).is_ok());
+    let error = Profile::https("admin:pw@bigip.example", login(), &options).unwrap_err();
+    assert_eq!(error.problem().class, Class::Invalid);
+}

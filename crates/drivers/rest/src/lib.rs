@@ -13,6 +13,10 @@ use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value, json};
 
+mod session;
+
+pub use session::{Credentials, Session};
+
 /// The header that queues a request in a transaction.
 pub const COORDINATION: &str = "X-F5-REST-Coordination-Id";
 
