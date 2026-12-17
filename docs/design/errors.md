@@ -78,7 +78,7 @@ Every layer has its own Rust error type, and each converts to one public error. 
 | `RefusedError` | `refused` | The device examined the change and refused it. It carries the step and the message ID. | Fix the change |
 | `UnavailableError` | `unavailable` | The device or a service did not answer, after the retries | Try later |
 | `ExhaustedError` | `exhausted` | A limit of the device or of the caller, after the retries | Try later, or less |
-| `DeadlineError` | `deadline` | A phase deadline of the run passed. A limit of a wait is the native timeout of the language, never this type. | Try with more time |
+| `DeadlineError` | `deadline` | A phase deadline of the run passed before an effect was possibly delivered. A limit of a wait is the native timeout of the language, never this type. | Try with more time |
 | `CancelledError` | `cancelled` | The caller cancelled. Before admission, nothing was sent. After admission, only the wait stopped: the run continues, and the field `run` has its handle. A language with a native cancellation gives that in place of this type. | Nothing before admission. After it, wait for the run, or stop it. |
 | `InDoubtError` | any | An effect was possibly applied. It carries the run. | Keep the run ID; `run.outcome()` later. Never send again. |
 | `PartialError` | any | Some items or participants failed and others succeeded. It carries each outcome. | Handle each item |
@@ -86,6 +86,13 @@ Every layer has its own Rust error type, and each converts to one public error. 
 | `InternalError` | `internal` | A fault in the library | Report it |
 
 `InDoubtError` and `PartialError` are not classes. They wrap the problem of the last cause, with its class. In each language they are separate types, because a program must handle them in a different way.
+
+**Never retryable by type.** `InDoubtError` and `PartialError` never match a retryable class, or a built-in network or timeout type. A retry helper that matches such a type would send a possibly delivered change again, such as Terraform `retry.RetryContext`, Kubernetes `IsConnectionReset` or a check of `net.Error.Timeout()`. Thus:
+
+- The class of the last cause is in the field `last_attempt`, not in the type. `InDoubtError` extends only the base type of the library and the [base of the language](#built-in-base-types).
+- When the deadline of a run passes after an effect was possibly delivered, the wait gives `InDoubtError`, not `DeadlineError`. A cancellation or a timeout of a wait is not the deadline of the run. It stops only the wait, as [async calls](async-calls.md#rules-for-every-language) say.
+- Where a match walks the cause chain, as `errors.Is` and `errors.As` do in Go, `InDoubtError` does not unwrap to its cause, and `PartialError` does not unwrap to its items. `PartialError` gives each item through `outcomes`. Elsewhere, the cause stays in the native chain, for the trace.
+- One function, `retryable`, is the only correct question, with the name in the style of each language. It is true only when the class and the delivery permit a second try of the same request, by the [retry class](#retry-classes). It is false for `InDoubtError`, `PartialError`, `IntegrityError` and `InternalError`. A retry helper that walks the cause chain, such as Spring Retry with `traverseCauses`, must use this function.
 
 Some results are not errors:
 
@@ -114,6 +121,7 @@ Every error has the same fields in every language, with the names in the style o
 | `attempt` | For `InDoubtError`: an opaque reference to the attempt. Its text, for a person only, names the native transaction or task. The receipt stays in the journal. |
 | `audit` | For `InDoubtError` and `IntegrityError`: the [audit](layers.md#audit-after-recovery) of the readback, with the three values of each field |
 | `outcomes` | For `PartialError`: each item or participant with its result or its error |
+| `last_attempt` | For `InDoubtError`: the class, the delivery and the cause of the last try. It never changes the type of the error. |
 | `evidence` | An optional reference to the evidence |
 | `cause` | The error of the layer below, in the native chain of the language |
 
@@ -171,7 +179,7 @@ match tx.commit() {
     Ok(outcome) => report(outcome),                   // Committed or Satisfied
     Err(Error::InDoubt(doubt)) => keep(doubt.run()),  // run.outcome() later
     Err(Error::Conflict(c)) if c.lost_race().is_some() => plan_again(),
-    Err(e) if e.problem().retry == Retry::AfterDelay(_) => schedule(e),
+    Err(e) if e.retryable() => schedule(e),            // false for InDoubt and Partial
     Err(e) => return Err(e.into()),
 }
 ```
@@ -180,6 +188,7 @@ match tx.commit() {
 - Each variant holds a struct with typed accessors. `Problem` is boxed, so `Result<T>` stays small.
 - Each layer crate has its own error, such as `transport::Error` and `driver::rest::Error`, with `From` into `Error`. A public signature above the adaptor uses only `bigip_control::Error`.
 - The enums are `non_exhaustive`, so a new class is not a breaking change.
+- `Error::retryable()` gives the answer of the [rule](#one-taxonomy). `InDoubt` converts to `io::ErrorKind::Other`, never to a kind of a network failure or a timeout.
 - `From<Error> for std::io::Error` uses the [kind](#built-in-base-types) of the class and keeps the error, so `get_ref` and `downcast` give it back. A file stream of file transfer returns this `io::Error`, as `Read` and `Write` require.
 
 #### Python
@@ -204,6 +213,7 @@ except* bigip.RefusedError as group:     # a PartialError is an ExceptionGroup
 - The library raises with `from cause`, so the traceback shows each layer.
 - `PartialError` is a subclass of `ExceptionGroup`, so `except*` works, and it overrides `derive`. The floor is Python 3.11.
 - `except*` matches the items of a `PartialError`, not the group. An `UnavailableError` item tells only about that item. A retry of the whole request after it is safe only with the same request ID, which finds the same run. A handler can retry one item when `retryable` permits it. It does not send the batch again.
+- `InDoubtError` extends only `BigipError`, never `ConnectionError`, `TimeoutError` or `OSError`. `BigipError.retryable` gives the answer of the [rule](#one-taxonomy).
 - In async code, an `asyncio` cancellation stops the wait at once and propagates as `asyncio.CancelledError`. After a submit, the run continues in the core, and `tx.run` finds its outcome. See [async calls](async-calls.md#rules-for-every-language).
 - The current `DriverError`, `ChangeError`, `LinkError`, `EditError`, `PlanBlockedError`, `SecretError`, `DeclarationError`, `ApplyError`, `ObjectNotFoundError`, `NotRecognisedError` and `ProjectionUnavailableError` become types of this hierarchy, and `SecretError` maps by its reason, as [errors of a secret](#errors-of-a-secret) say, with aliases for one minor version.
 
@@ -217,14 +227,16 @@ case errors.As(err, &doubt):
     keep(doubt.Run.ID)
 case errors.Is(err, bigip.ErrLostRace):
     planAgain()
-case errors.Is(err, context.DeadlineExceeded):   // DeadlineError matches it
+case bigip.Retryable(err):                        // false for InDoubtError and PartialError
     retryLater()
 }
 ```
 
 - `*bigip.Error` holds the fields. Each class has a sentinel, such as `bigip.ErrNotFound`, and `Error.Is` matches it, so `errors.Is` works through wraps.
-- `InDoubtError`, `RefusedError` and `PartialError` are separate types for `errors.As`. `PartialError` has `Unwrap() []error`.
-- `Unwrap()` gives the cause. `Is` also matches the [standard errors](#built-in-base-types) of the same meaning, such as `context.DeadlineExceeded`, `context.Canceled` and `errors.ErrUnsupported`.
+- `InDoubtError`, `RefusedError` and `PartialError` are separate types for `errors.As`.
+- `InDoubtError` unwraps only to `bigip.ErrInDoubt`, and gives the cause through `LastAttempt()`. Thus `errors.Is(err, context.DeadlineExceeded)` and `net.Error.Timeout()` are false for it. `PartialError` gives `Outcomes()` and has no `Unwrap`.
+- `bigip.Retryable(err)` gives the answer of the [rule](#one-taxonomy).
+- For the other types, `Unwrap()` gives the cause. `Is` also matches the [standard errors](#built-in-base-types) of the same meaning, such as `context.DeadlineExceeded`, `context.Canceled` and `errors.ErrUnsupported`.
 - A function returns an error value. The library never panics across its API.
 
 #### Java
@@ -247,6 +259,7 @@ try {
 - The fields are record-style accessors. `getCause()` gives the cause.
 - A `CompletableFuture` completes with the same exception, and the blocking API removes the `ExecutionException` of `get`. An interrupt stops a blocking wait, keeps the interrupt flag and throws the JDK `CancellationException`, as a cancelled future does. `tx.run` has the handle. The run continues, as [async calls](async-calls.md#rules-for-every-language) say.
 - `PartialException` gives each outcome, and adds each failure as a suppressed exception.
+- `BigipException.retryable()` gives the answer of the [rule](#one-taxonomy).
 
 #### TypeScript and JavaScript
 
@@ -263,6 +276,7 @@ try {
 - Each class extends its [built-in type](#built-in-base-types), such as `PartialError extends AggregateError` and `InvalidError extends TypeError` or `RangeError`, with `name`, `cause` and readonly fields. `BigipError` checks a brand in `Symbol.hasInstance`, so `instanceof BigipError` matches every type.
 - `class` is a string union of the classes, so TypeScript narrows on it, as on the field `class` of every other language. `isBigipError` works when two copies of the package are loaded and `instanceof` does not.
 - A rejected promise carries the error.
+- `isRetryable(e)` gives the answer of the [rule](#one-taxonomy). `InDoubtError` never has the name `TimeoutError` or `AbortError`.
 - An `AbortSignal` stops the wait, and the promise rejects with `signal.reason`. The run continues, as [async calls](async-calls.md#rules-for-every-language) say. A deadline before an effect was possibly delivered gives an error with the name `TimeoutError`, and after it `InDoubtError`.
 
 #### Tcl
@@ -280,12 +294,14 @@ try {
 - `-errorcode` is `{BIGIP <TYPE> <code> <fields>}`. `<TYPE>` is the class in capitals, or `IN-DOUBT` or `PARTIAL`. `<fields>` is a dictionary, with the class in it, in a native object type that keeps its typed values behind its string form.
 - `trap` matches on a prefix, so a program can match a class or one code.
 - `-errorinfo` shows the stack of each layer. `interp cancel` stops the wait of a blocking call at its next check, with the error of Tcl itself, `TCL CANCEL`. `$tx run` has the handle. The run continues. A test proves this for Tcl, the JVM and Python before the bindings claim it.
+- `bigip::retryable $options` gives the answer of the [rule](#one-taxonomy).
 
 #### Ruby
 
 - `BigIP::Error` is a module. Each class extends its [built-in class](#built-in-base-types) and includes the module: `class BigIP::NotFoundError < KeyError; include BigIP::Error; end`. `rescue BigIP::Error` catches every type, and `rescue KeyError` catches this one.
 - The fields are `attr_reader`. Ruby sets `cause` when the library raises in a `rescue`.
-- `BigIP::InDoubtError#run` gives the run, and `run.outcome` finds the outcome later.
+- `BigIP::InDoubtError#run` gives the run, and `run.outcome` finds the outcome later. `InDoubtError` extends `StandardError`, never `IOError` or `Timeout::Error`.
+- `BigIP::Error#retryable?` gives the answer of the [rule](#one-taxonomy).
 
 #### C
 
@@ -301,12 +317,14 @@ if (bigip_tx_commit(tx, &err) != BIGIP_OK) {
 
 - A function returns a `bigip_status`, and an error object through an out parameter. There is no global state, so the library is safe in threads. C has no error types to extend; `bigip_error_errno` gives the nearest `errno` value for code that wants one.
 - Accessor functions give each field. `bigip_error_cause` gives the next error in the chain. The caller frees the error.
+- `bigip_error_retryable` gives the answer of the [rule](#one-taxonomy). `bigip_error_errno` gives no `errno` of a network failure or a timeout for an error in doubt.
 
 #### C++
 
 - `bigip::error` is a mixin with the fields and `error_code()`, which gives a `std::error_code` in the category `bigip::category()`. The name is not `code()`, because `std::system_error` has a `code()` too, and a class that derives from both would be ambiguous. Each class derives from its [standard type](#built-in-base-types) and the mixin, such as `class not_found_error : public std::out_of_range, public bigip::error`.
 - Each call throws. There is no second form with a result type: code that does not use exceptions uses the C API. The floor of the binding is C++17.
 - `std::throw_with_nested` keeps the cause, and `std::rethrow_if_nested` gives it.
+- `bigip::error::retryable()` gives the answer of the [rule](#one-taxonomy). The `std::error_code` of an error in doubt is in the category of the library, never `errc::timed_out` or a network `errc`.
 
 #### Swift
 
@@ -334,6 +352,7 @@ Where a language has built-in error types, each type of the taxonomy also extend
 | `NotLoadedError` | `LookupError` | `KeyError` | | `std::out_of_range` | | `NotFound` |
 | `DeadlineError` | | | | `std::runtime_error` | | `Other` |
 | `CancelledError` | | | name `AbortError` | `std::system_error`, `errc::operation_canceled` | `context.Canceled` | `Interrupted` |
+| `InDoubtError` | `BigipError` only | `StandardError` | `Error` | `std::runtime_error` | `bigip.ErrInDoubt` only | `Other` |
 | `PartialError` | `ExceptionGroup` | | `AggregateError` | `std::runtime_error` | | `Other` |
 | `IntegrityError` | | | | `std::runtime_error` | | `InvalidData` |
 | `InternalError` | `RuntimeError` | `RuntimeError` | | `std::logic_error` | | `Other` |
@@ -341,7 +360,7 @@ Where a language has built-in error types, each type of the taxonomy also extend
 
 **Rules.**
 
-- **Same meaning only.** A binding extends a built-in type only when the meaning is the same, and only when the default catch of the language catches it. It never extends Python `NotImplementedError` or a `BaseException` such as `asyncio.CancelledError`, Ruby `NotImplementedError`, `ScriptError` or `SecurityError`, or Java `Error`.
+- **Same meaning only.** A binding extends a built-in type only when the meaning is the same, and only when the default catch of the language catches it. An error in doubt never has the meaning of a network failure or a timeout, because a program tries those again. It never extends Python `NotImplementedError` or a `BaseException` such as `asyncio.CancelledError`, Ruby `NotImplementedError`, `ScriptError` or `SecurityError`, or Java `Error`.
 - **One catch for all.** Each language keeps one type that catches every error, by its own means:
   - Python: multiple inheritance from `BigipError` and the built-in type.
   - Ruby: each class extends the built-in class and includes the module `BigIP::Error`. `rescue BigIP::Error` matches a module.
@@ -380,5 +399,6 @@ The protocol carries the full error, not only a code and a message:
 - **Transport faults.** A fixture transport closes, delays or loses each exchange at each point. A `once` operation is never sent two times. A `read` succeeds after a fault in its budget.
 - **Replays.** After a lost reply, a `replace` is not sent again, and a `create` that finds an equal object gives no ownership and no inverse delete.
 - **Cancellation.** In each binding, a cancelled wait gives the native cancellation of the language at once, or `CancelledError` with the field `run` where the language has none. `tx.run` has the handle. The run continues, and `run.outcome()` gives it. A timeout of the wait gives the native timeout of the language, and a second submit with the same request ID gives the same run and sends nothing again.
+- **Not retryable.** For each binding, an error in doubt after a lost connection and after a deadline does not match a retryable class or a built-in network or timeout type, through the native match of the language. `retryable` is false for it.
 - **Lab.** The tests of [transactions](layers.md#transactions) drop the connection in each phase, and restart the REST service during a commit. Each gives a known outcome or `InDoubtError` with a receipt that resolves.
 - **Bindings.** One table of error fixtures goes through every binding. Each binding gives the same type, the same fields and the same cause chain. A binding test also checks each built-in type and native contract in the table of [built-in base types](#built-in-base-types), such as `LookupError` and `context.DeadlineExceeded`.
