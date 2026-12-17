@@ -166,3 +166,19 @@ fn a_broken_message_is_refused() {
     let error = draft(json!({"view": message, "edits": []})).unwrap_err();
     assert_eq!(error.code, Code::InvalidRequest);
 }
+
+#[test]
+fn a_view_carries_the_digest_of_its_catalogue_and_a_draft_must_match_it() {
+    let view = view();
+    let message = serde_json::to_value(ViewMessage::new(&view)).unwrap();
+    let digest = message["catalogue"].as_str().unwrap().to_owned();
+    assert_eq!(Some(digest.as_str()), ltm::schema().digest.as_deref());
+    assert!(digest.starts_with("sha256:"), "{digest}");
+    let mut other = message.clone();
+    other["catalogue"] = json!("sha256:0");
+    let failure = super::draft(json!({"view": other, "edits": []})).unwrap_err();
+    assert!(
+        failure.to_string().contains("catalogue sha256:0"),
+        "{failure}"
+    );
+}

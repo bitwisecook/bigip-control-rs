@@ -223,6 +223,9 @@ impl From<Record> for Node {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ViewMessage {
     authority: String,
+    /// The digest of the catalogue whose rules made the view.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    catalogue: Option<Box<str>>,
     /// The kinds that were read in full. `None` means the full configuration.
     coverage: Option<Vec<Box<str>>>,
     /// The kinds for which a name that is not here does not exist.
@@ -247,6 +250,7 @@ impl ViewMessage {
         };
         Self {
             authority: view.authority().to_owned(),
+            catalogue: view.catalogue().map(Into::into),
             coverage: match view.coverage() {
                 Coverage::Everything => None,
                 Coverage::Kinds(kinds) => Some(kinds.iter().map(|k| k.as_str().into()).collect()),
@@ -254,6 +258,12 @@ impl ViewMessage {
             proved: proved.map(|kind| kind.as_str().into()).collect(),
             objects: view.objects().map(record).collect(),
         }
+    }
+
+    /// The digest of the catalogue whose rules made the view.
+    #[must_use]
+    pub fn catalogue(&self) -> Option<&str> {
+        self.catalogue.as_deref()
     }
 
     /// Returns the view for a message.
@@ -507,7 +517,15 @@ pub fn load(mut input: serde_json::Value) -> Result<View, Failure> {
 
 pub(crate) fn draft(input: serde_json::Value) -> Result<serde_json::Value, Failure> {
     let input: DraftInput = serde_json::from_value(input)?;
-    let view = input.view.view(&ltm::schema()).map_err(refused_input)?;
+    let schema = ltm::schema();
+    if let (Some(sent), Some(own)) = (input.view.catalogue(), schema.digest.as_deref())
+        && sent != own
+    {
+        let message =
+            format!("the view was made with catalogue {sent}, and this library has {own}");
+        return Err(Failure::invalid(message));
+    }
+    let view = input.view.view(&schema).map_err(refused_input)?;
     let mut draft = ObjectDraft::new(&view);
     for edit in input.edits {
         draft.apply(edit)?;
