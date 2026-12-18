@@ -90,6 +90,7 @@ reverted, err := outcome.Revert(ctx)
 | `SetHoldLimit` | No | Sets how long a prepared transaction waits for the program |
 | `Run` | No | The run, from admission |
 | `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
+| `Activation` | No | Sets how the change of an owner that traffic uses goes into effect |
 
 - `Converge` makes each managed field have its desired value. A nil `managed`
   manages exactly the fields that you give. `native.Pending(source)` is a value
@@ -104,6 +105,12 @@ reverted, err := outcome.Revert(ctx)
   `bigip.qualify.irreversible` until `AcceptIrreversible`. After
   `ForbidIrreversible`, they refuse it with `bigip.call.irreversible`, also
   after an accept.
+- `Activation(key, mode)` sets how the change of a WAF policy or an access
+  profile that traffic uses goes into effect: `"copy"` stages a copy and
+  switches to it, and `"in-place"` runs the store and the apply before the
+  switch. `Preview.InPlace` lists each owner that changes in place. Another
+  mode is an error of the class `invalid`. An activation for another kind is
+  the blocker `bigip.activation.kind`.
 - `Device.Restore(stored)` makes a transaction from the stored form, also in
   another process. `Qualify` reads the device again.
 - A transaction has one owner. A second call at the same time gets the code

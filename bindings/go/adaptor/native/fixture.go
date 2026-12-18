@@ -120,6 +120,31 @@ func (device *FixtureDevice) AddPortal(profile string) error {
 	return nil
 }
 
+// Serve adds a virtual server that uses the profile, so traffic uses it.
+func (device *FixtureDevice) Serve(virtualServer, profile string) error {
+	if !device.with(func(ptr *C.bigip_fixture_device, args *memory) bool {
+		name, text := args.text(virtualServer, "virtual server"), args.text(profile, "profile")
+		return args.err == nil && bool(C.bigip_fixture_device_serve(ptr, name, text))
+	}) {
+		return argumentError("the fixture device refused the virtual server " + virtualServer)
+	}
+	return nil
+}
+
+// VirtualProfiles returns the number of profiles of a virtual server.
+func (device *FixtureDevice) VirtualProfiles(virtualServer string) int {
+	var count int
+	device.with(func(ptr *C.bigip_fixture_device, args *memory) bool {
+		name := args.text(virtualServer, "virtual server")
+		if args.err != nil {
+			return false
+		}
+		count = int(C.bigip_fixture_device_virtual_profiles(ptr, name))
+		return true
+	})
+	return count
+}
+
 // Locks returns the number of lock and token data groups on the device.
 func (device *FixtureDevice) Locks() int {
 	var locks int

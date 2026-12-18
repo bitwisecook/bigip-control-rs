@@ -312,6 +312,74 @@ func TestAPreparedTransactionSwitchesOnCommitOrStops(t *testing.T) {
 	expectCode(t, func() error { _, err := prepared.Commit(ctx); return err }(), "bigip.go.closed")
 }
 
+func TestAnOwnerThatTrafficUsesChangesByCopyOrInPlace(t *testing.T) {
+	ctx := context.Background()
+	lab := fixture(t)
+	if err := lab.AddPortal("/P/portal"); err != nil {
+		t.Fatal(err)
+	}
+	if err := lab.Serve("/P/vs", "/P/portal"); err != nil {
+		t.Fatal(err)
+	}
+	_, device := openFixture(t, lab)
+	item := key(t, device, "apm/policy/policy-item", "/P/portal_ent")
+	profile := key(t, device, "apm/profile/access", "/P/portal")
+
+	tx := transaction(t, device, "")
+	if err := tx.Set(item, []string{"caption"}, native.Text("Begin")); err != nil {
+		t.Fatal(err)
+	}
+	if problem := expectCode(t, tx.Activation(profile, "maybe"), "bigip.c.argument"); problem.Class != bigip.ClassInvalid {
+		t.Fatalf("class %s", problem.Class)
+	}
+	if err := tx.Activation(profile, "in-place"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Load(ctx); err != nil {
+		t.Fatal(err)
+	}
+	preview, err := tx.Preview()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !preview.Ready() {
+		t.Fatalf("the preview is not ready: %v", preview.Blockers())
+	}
+	owners := preview.InPlace()
+	if len(owners) != 1 {
+		t.Fatalf("expected one owner in place, got %v", owners)
+	}
+	if owner := expectCode(t, owners[0], "bigip.activation.in-place"); !strings.Contains(owner.Message, "before the switch") {
+		t.Fatalf("the effect: %s", owner.Message)
+	}
+	outcome, err := tx.Commit(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer outcome.Close()
+	// In place: the virtual server keeps the profile, with no copy.
+	if !outcome.Committed() || lab.VirtualProfiles("/P/vs") != 2 {
+		t.Fatalf("committed %v, profiles %d", outcome.Committed(), lab.VirtualProfiles("/P/vs"))
+	}
+
+	// A kind without a choice of activation is a blocker.
+	tx = transaction(t, device, "")
+	if err := tx.Activation(key(t, device, "ltm/pool", pool), "copy"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Load(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if preview, err = tx.Preview(); err != nil {
+		t.Fatal(err)
+	}
+	if blockers := preview.Blockers(); preview.Ready() || len(blockers) != 1 {
+		t.Fatalf("expected one blocker, got %v", blockers)
+	} else {
+		expectCode(t, blockers[0], "bigip.activation.kind")
+	}
+}
+
 func TestEditsConvergePendingAndAStoredPreview(t *testing.T) {
 	ctx := context.Background()
 	lab := fixture(t)

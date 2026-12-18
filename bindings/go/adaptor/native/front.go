@@ -542,6 +542,21 @@ func (tx *Transaction) Delete(key Key) error {
 	})
 }
 
+// Activation sets how the change of an owner that traffic uses, a WAF policy
+// or an access profile, goes into effect: "copy" or "in-place". With
+// "in-place" the store and the apply run before the switch, and
+// [Preview.InPlace] lists the owner. An activation for another kind is the
+// blocker bigip.activation.kind.
+func (tx *Transaction) Activation(key Key, mode string) error {
+	return tx.edit(key, nil, func(ptr *C.bigip_transaction, made *C.bigip_key, args *memory, _ **C.char, _ C.size_t, problem **C.bigip_error) C.bigip_result {
+		text := args.text(mode, "mode")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_transaction_activation(ptr, made, text, problem)
+	})
+}
+
 // Converge makes each managed field have its desired value. A null clears a
 // field to a null, and a [Pending] value comes later. A managed field with no
 // desired value is cleared, and a field that is not managed does not change. A
@@ -797,6 +812,9 @@ func preview(made *C.bigip_preview) *Preview {
 	}
 	for index := range C.bigip_preview_irreversible_count(made) {
 		copied.irreversible = append(copied.irreversible, lent(C.bigip_preview_irreversible_at(made, index)))
+	}
+	for index := range C.bigip_preview_in_place_count(made) {
+		copied.inPlace = append(copied.inPlace, lent(C.bigip_preview_in_place_at(made, index)))
 	}
 	return copied
 }
