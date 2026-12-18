@@ -17,8 +17,8 @@
 
 mod support;
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use bigip_adaptor::port::{Outcome, Receipt, Recorder};
 use bigip_adaptor::rest::{ROUTE, RestCodec};
@@ -75,12 +75,7 @@ impl Recorder for NoRecord {
 fn main() {
     let journal = std::env::args().nth(1).expect("a journal directory");
     let shell = Shell::from_env();
-    let exchange = Arc::new(CurlExchange {
-        shell: shell.clone(),
-        lose_next_commit: AtomicBool::new(false),
-        lose_next_declaration: AtomicBool::new(false),
-        log: Mutex::new(vec![]),
-    });
+    let exchange = Arc::new(CurlExchange::new(shell.clone()));
     let call = Call::new();
 
     record("config-before", json!(digest(&shell)));

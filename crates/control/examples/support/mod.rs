@@ -75,36 +75,149 @@ pub struct CurlExchange {
     /// device applied it.
     pub lose_next_declaration: AtomicBool,
     pub log: Mutex<Vec<(String, String, u16)>>,
+    /// Faults for the next exchanges that match, in order.
+    pub faults: Mutex<Vec<Fault>>,
+}
+
+/// Where an exchange breaks.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Drop {
+    /// The connection fails before the request goes out.
+    BeforeSend,
+    /// The device runs the request, and the reply is lost.
+    AfterApply,
+    /// The REST service restarts while the request goes out.
+    Restart,
+}
+
+/// A fault for the next exchange whose method matches and whose path
+/// contains a text.
+#[derive(Clone, Debug)]
+pub struct Fault {
+    pub method: String,
+    pub path: String,
+    pub drop: Drop,
+}
+
+impl CurlExchange {
+    pub fn new(shell: Shell) -> Self {
+        Self {
+            shell,
+            lose_next_commit: AtomicBool::new(false),
+            lose_next_declaration: AtomicBool::new(false),
+            log: Mutex::new(vec![]),
+            faults: Mutex::new(vec![]),
+        }
+    }
+
+    /// Breaks the next exchange that matches.
+    pub fn fault(&self, method: &str, path: &str, drop: Drop) {
+        self.faults.lock().unwrap().push(Fault {
+            method: method.into(),
+            path: path.into(),
+            drop,
+        });
+    }
+
+    /// How many exchanges went to the device with this method and a path
+    /// that starts so.
+    pub fn sent(&self, method: &str, path: &str) -> usize {
+        self.log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(m, p, _)| m == method && p.starts_with(path))
+            .count()
+    }
+
+    fn take_fault(&self, request: &HttpRequest) -> Option<Drop> {
+        let mut faults = self.faults.lock().unwrap();
+        let index = faults
+            .iter()
+            .position(|f| f.method == request.method && request.path.contains(&f.path))?;
+        Some(faults.remove(index).drop)
+    }
+}
+
+/// The shell script that sends one request with `curl` on the device.
+fn curl_script(request: &HttpRequest, fault: Option<Drop>) -> String {
+    use base64::Engine as _;
+    let mut script = String::from("set -e\nB=$(mktemp)\n");
+    if fault == Some(Drop::Restart) {
+        // The restart starts first; the request then meets the service
+        // as it goes down.
+        script.push_str("(bigstart restart restjavad >/dev/null 2>&1 &)\nsleep 1\n");
+    }
+    let _ = writeln!(
+        script,
+        "printf %s {} | base64 -d > \"$B\"",
+        quote(&base64::engine::general_purpose::STANDARD.encode(&request.body))
+    );
+    let mut curl = format!("curl -s -u admin: -X {} ", quote(&request.method));
+    for (name, value) in &request.headers {
+        let _ = write!(curl, "-H {} ", quote(&format!("{name}: {value}")));
+    }
+    if !request.body.is_empty() {
+        curl.push_str("--data-binary @\"$B\" ");
+    }
+    let _ = writeln!(
+        curl,
+        "-w '\\n%{{http_code}}' {}",
+        quote(&format!("http://localhost:8100{}", request.path))
+    );
+    script.push_str(&curl);
+    script.push_str("rm -f \"$B\"\n");
+    script
 }
 
 impl HttpExchange for CurlExchange {
     fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
-        use base64::Engine as _;
-        let mut script = String::from("set -e\nB=$(mktemp)\n");
-        let _ = writeln!(
-            script,
-            "printf %s {} | base64 -d > \"$B\"",
-            quote(&base64::engine::general_purpose::STANDARD.encode(&request.body))
-        );
-        let mut curl = format!("curl -s -u admin: -X {} ", quote(&request.method));
-        for (name, value) in &request.headers {
-            let _ = write!(curl, "-H {} ", quote(&format!("{name}: {value}")));
+        let fault = self.take_fault(request);
+        if fault == Some(Drop::BeforeSend) {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.refused",
+                "the connection failed before the request went out",
+            )
+            .delivered(Delivery::NotSent));
         }
-        if !request.body.is_empty() {
-            curl.push_str("--data-binary @\"$B\" ");
-        }
-        let _ = writeln!(
-            curl,
-            "-w '\\n%{{http_code}}' {}",
-            quote(&format!("http://localhost:8100{}", request.path))
-        );
-        script.push_str(&curl);
-        script.push_str("rm -f \"$B\"\n");
+        let script = curl_script(request, fault);
         let (stdout, stderr, code) = self.shell.run(&script).map_err(|e| {
             Problem::new(Class::Unavailable, "bigip.transport.shell", e.to_string())
                 .delivered(Delivery::NotSent)
         })?;
+        if fault == Some(Drop::AfterApply) {
+            self.log
+                .lock()
+                .unwrap()
+                .push((request.method.clone(), request.path.clone(), 0));
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.lost-reply",
+                "the connection closed after the request, before the reply",
+            )
+            .delivered(Delivery::MaybeDelivered));
+        }
         let (body, status) = stdout.rsplit_once('\n').unwrap_or(("", stdout.as_str()));
+        // `000` is no reply. curl exits 7 when it could not connect: nothing
+        // went out. Any other failure may come after the request went out.
+        if status.trim() == "000" {
+            self.log
+                .lock()
+                .unwrap()
+                .push((request.method.clone(), request.path.clone(), 0));
+            let delivery = if code == 7 {
+                Delivery::NotSent
+            } else {
+                Delivery::MaybeDelivered
+            };
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.no-reply",
+                format!("no reply: curl exit {code}"),
+            )
+            .delivered(delivery));
+        }
         let Ok(status) = status.trim().parse::<u16>() else {
             return Err(Problem::new(
                 Class::Unavailable,
@@ -157,6 +270,8 @@ pub struct ShellTmsh {
     pub shell: Shell,
     /// Loses the reply of the next `cli transaction`, after tmsh ran it.
     pub lose_next_submit: AtomicBool,
+    /// Fails the next `cli transaction` before it goes out.
+    pub refuse_next_submit: AtomicBool,
     /// Each command, or the first line of each input.
     pub log: Mutex<Vec<String>>,
 }
@@ -166,6 +281,7 @@ impl ShellTmsh {
         Self {
             shell,
             lose_next_submit: AtomicBool::new(false),
+            refuse_next_submit: AtomicBool::new(false),
             log: Mutex::new(vec![]),
         }
     }
@@ -194,6 +310,14 @@ impl TmshCarrier for ShellTmsh {
                 ));
             }
         };
+        if request.input.is_some() && self.refuse_next_submit.swap(false, Ordering::SeqCst) {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.refused",
+                "the connection failed before the input went out",
+            )
+            .delivered(Delivery::NotSent));
+        }
         self.log.lock().unwrap().push(
             request
                 .command
