@@ -633,7 +633,10 @@ impl TmshCarrier for SshConnection {
 
 /// Runs a command in the shell of the device. With a tmsh login, it goes
 /// through `run util bash -c`, which gives exit status 0 for any script, so the
-/// command adds its status as the last line of the output.
+/// command adds its status as the last line of the output. tmsh changes the
+/// quoting of the script, such as a command substitution in double quotes,
+/// so the script goes encoded, and bash decodes it. The input stays on the
+/// standard input.
 impl ShellCarrier for SshConnection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
         const TRAILER: &str = "__bigip_shell_status=";
@@ -642,9 +645,17 @@ impl ShellCarrier for SshConnection {
             let input = request.input.clone();
             if is_tmsh {
                 wrapped = true;
-                let script = format!("{}; printf '\\n{TRAILER}%s\\n' \"$?\"", request.command);
+                let script = format!(
+                    "( {}\n); printf '\\n{TRAILER}%s\\n' \"$?\"\n",
+                    request.command
+                );
+                let encoded = base64::engine::Engine::encode(
+                    &base64::engine::general_purpose::STANDARD,
+                    script,
+                );
+                let line = format!("bash <(echo {encoded} | base64 -d)");
                 Ok((
-                    Some(format!("run util bash -c {}", shell_quote(&script))),
+                    Some(format!("run util bash -c {}", shell_quote(&line))),
                     input,
                 ))
             } else {

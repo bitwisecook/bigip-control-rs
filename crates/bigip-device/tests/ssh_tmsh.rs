@@ -557,8 +557,16 @@ fn the_carriers_use_the_form_of_each_login_shell() {
     let [(Some(command), _)] = &wrapped.received()[..] else {
         panic!("one command");
     };
-    assert!(
-        command.starts_with("run util bash -c 'tmctl -a; printf"),
-        "{command}"
+    // tmsh changes the quoting of a script, so the script goes encoded.
+    let encoded = command
+        .strip_prefix("run util bash -c 'bash <(echo ")
+        .and_then(|rest| rest.strip_suffix(" | base64 -d)'"))
+        .unwrap_or_else(|| panic!("{command}"));
+    let script =
+        base64::engine::Engine::decode(&base64::engine::general_purpose::STANDARD, encoded)
+            .unwrap();
+    assert_eq!(
+        String::from_utf8(script).unwrap(),
+        "( tmctl -a\n); printf '\\n__bigip_shell_status=%s\\n' \"$?\"\n"
     );
 }

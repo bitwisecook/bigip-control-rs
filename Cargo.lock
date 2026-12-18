@@ -597,6 +597,7 @@ dependencies = [
 name = "bigip-transport-ssh"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-call",
  "bigip-transport",
  "russh",
