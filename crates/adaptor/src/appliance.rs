@@ -502,21 +502,28 @@ fn preview_with(
 }
 
 /// The groups of an ordered plan: the units that the switch would join, by
-/// their driver, in order. Empty when one driver carries them.
+/// their driver, in order. Empty when one driver carries them. A unit of the
+/// shell (`ZoneRunner`) is never in a native transaction, so it is a group of
+/// its own.
 fn groups(units: &[Unit], codec: &dyn Transactions) -> Vec<crate::preview::Group> {
     let mut out: Vec<crate::preview::Group> = Vec::new();
+    let mut last_shell = false;
     for unit in units.iter().filter(|u| crate::port::in_switch(u)) {
         let Some(driver) = codec.driver_name(unit) else {
             return Vec::new();
         };
+        let shell = unit.family() == crate::port::Family::Shell;
         let keys = unit.each().map(|one| one.key.clone());
         match out.last_mut() {
-            Some(group) if group.driver == driver => group.keys.extend(keys),
+            Some(group) if group.driver == driver && !shell && !last_shell => {
+                group.keys.extend(keys);
+            }
             _ => out.push(crate::preview::Group {
                 driver,
                 keys: keys.collect(),
             }),
         }
+        last_shell = shell;
     }
     if out.len() > 1 { out } else { Vec::new() }
 }

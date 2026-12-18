@@ -142,13 +142,52 @@ fn the_approved_writes_are_capability_records() {
         "set-field",
         bigip_adaptor::rest::OBJECT_ROUTE
     ));
-    assert_eq!(routes.len(), 50);
+    assert_eq!(routes.len(), 64);
     // The attach of a WAF policy changes the profiles of a virtual server.
     let effects = catalogue().switch_effects();
     assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
         && e.on.as_deref() == Some("ltm/virtual")
         && e.adds.as_deref() == Some("security/bot-defense/asm-profile")));
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
+}
+
+#[test]
+fn zonerunner_writes_have_their_own_routes() {
+    let routes = bigip_adaptor::appliance::capabilities();
+    let cycle = |kind: &str, operation: &str, route: &str| {
+        routes
+            .iter()
+            .any(|c| c.kind == kind && c.operation == operation && c.route == route)
+    };
+    // `ZoneRunner`: record sets as a dynamic update, and views, zones and
+    // options as an edit of the configuration file of the name server.
+    for operation in ["create", "delete", "set-field"] {
+        assert!(cycle(
+            "zonerunner/record",
+            operation,
+            bigip_adaptor::zonerunner::UPDATE_ROUTE
+        ));
+    }
+    for kind in ["zonerunner/view", "zonerunner/zone"] {
+        for operation in ["create", "delete", "set-field", "clear-field"] {
+            assert!(cycle(
+                kind,
+                operation,
+                bigip_adaptor::zonerunner::CONFIG_ROUTE
+            ));
+        }
+    }
+    assert!(cycle(
+        "zonerunner/options",
+        "set-field",
+        bigip_adaptor::zonerunner::CONFIG_ROUTE
+    ));
+    assert!(
+        routes
+            .iter()
+            .filter(|c| c.kind.starts_with("zonerunner/"))
+            .all(|c| c.version == "21.1.0.4")
+    );
 }
 
 #[test]

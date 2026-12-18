@@ -194,7 +194,7 @@ fn rename_step(step: &mut Step, renames: &Renames) {
             rename_json(body, renames);
         }
         Step::Tmsh { command } => *command = rename_words(command, renames),
-        Step::TmshMerge { .. } => {}
+        Step::TmshMerge { .. } | Step::Shell { .. } => {}
     }
 }
 

@@ -1707,3 +1707,105 @@ part = "errors"
 record = "code"
 id = "bigip.device.configuration"
 facts = { class = "refused", advice = "never", template = "the device refused the change as not valid", raised-by = "classifier" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.baseline"
+facts = { class = "invalid", advice = "never", template = "{key} has no baseline: load it first" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.change"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.changed"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.config"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.daemon"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.driver"
+facts = { class = "unsupported", advice = "never", template = "{key}: ZoneRunner goes through the shell of the tmsh driver, not iControl REST" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.file"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.identity"
+facts = { class = "unsupported", advice = "never", template = "a fixed batch has no identity" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.lost"
+facts = { class = "unavailable", advice = "refresh", template = "the change of the attempt did not take effect, and nothing of it is left to go" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.module"
+facts = { class = "unsupported", advice = "never", template = "the device has no ZoneRunner configuration: provision the DNS module" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.name"
+facts = { class = "invalid", advice = "never", template = "{key} is not /Common/<view>/<zone>/<owner>/<type>" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.pending"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.prerequisite"
+facts = { class = "stale", advice = "refresh", template = "a record set changed after the preview, so the name server changed nothing" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.read"
+facts = { class = "unavailable", advice = "after-delay", template = "the digest of the configuration file is missing" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.status"
+facts = { class = "unavailable", advice = "inspect-attempt", template = "the shell status is missing" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.update"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.zonerunner.view"
+facts = { class = "not-found", advice = "never", template = "" }

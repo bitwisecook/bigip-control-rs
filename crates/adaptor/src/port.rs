@@ -26,6 +26,30 @@ pub struct ChangeSet {
     pub operations: Vec<Operation>,
 }
 
+/// The driver family of a unit: the native transactions of REST and of tmsh
+/// are apart, and a command of the shell is alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Family {
+    /// REST requests.
+    Rest,
+    /// tmsh commands.
+    Tmsh,
+    /// Commands of the shell, such as those of the name server.
+    Shell,
+}
+
+impl Family {
+    /// The name of the family, as the preview of an ordered plan gives it.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Rest => "rest",
+            Self::Tmsh => "tmsh",
+            Self::Shell => "zonerunner",
+        }
+    }
+}
+
 /// What a unit can promise.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Guarantee {
@@ -81,6 +105,15 @@ pub enum Step {
         /// The stanzas.
         stanza: String,
     },
+    /// One command of the shell of the device, with its input: a command of
+    /// the name server for `ZoneRunner`. It is never in a REST or tmsh
+    /// transaction.
+    Shell {
+        /// The command line.
+        command: String,
+        /// The standard input.
+        input: Option<String>,
+    },
 }
 
 impl Step {
@@ -90,8 +123,16 @@ impl Step {
         match self {
             Self::Rest { method, path, body } if body.is_null() => format!("{method} {path}"),
             Self::Rest { method, path, body } => format!("{method} {path} {body}"),
-            Self::Tmsh { command } => command.clone(),
+            Self::Tmsh { command }
+            | Self::Shell {
+                command,
+                input: None,
+            } => command.clone(),
             Self::TmshMerge { stanza } => format!("load sys config merge from-terminal\n{stanza}"),
+            Self::Shell {
+                command,
+                input: Some(input),
+            } => format!("{command}\n{input}"),
         }
     }
 
@@ -102,6 +143,7 @@ impl Step {
             }
             Self::Tmsh { command } => json!({"tmsh": command}),
             Self::TmshMerge { stanza } => json!({"tmsh-merge": stanza}),
+            Self::Shell { command, input } => json!({"shell": command, "input": input}),
         }
     }
 
@@ -111,6 +153,12 @@ impl Step {
                 method: rest["method"].as_str()?.into(),
                 path: rest["path"].as_str()?.into(),
                 body: rest["body"].clone(),
+            });
+        }
+        if let Some(command) = value.get("shell") {
+            return Some(Self::Shell {
+                command: command.as_str()?.into(),
+                input: value["input"].as_str().map(Into::into),
             });
         }
         if let Some(stanza) = value.get("tmsh-merge") {
@@ -240,19 +288,33 @@ impl Unit {
     /// driver, in order. One group when one driver carries them.
     #[must_use]
     pub fn groups(units: Vec<Unit>) -> Vec<Vec<Unit>> {
-        let tmsh = |unit: &Unit| {
-            unit.each()
-                .flat_map(|one| &one.steps)
-                .any(|s| matches!(s, Step::Tmsh { .. } | Step::TmshMerge { .. }))
-        };
         let mut out: Vec<Vec<Unit>> = Vec::new();
         for unit in units {
             match out.last_mut() {
-                Some(group) if tmsh(&group[0]) == tmsh(&unit) => group.push(unit),
+                // A unit of the shell is alone: each is one update or one
+                // edit of a file, and none shares a native transaction.
+                Some(group)
+                    if group[0].family() == unit.family() && unit.family() != Family::Shell =>
+                {
+                    group.push(unit);
+                }
                 _ => out.push(vec![unit]),
             }
         }
         out
+    }
+
+    /// The driver family of the unit, from the form of its steps.
+    #[must_use]
+    pub fn family(&self) -> Family {
+        let steps = || self.each().flat_map(|one| &one.steps);
+        if steps().any(|s| matches!(s, Step::Shell { .. })) {
+            Family::Shell
+        } else if steps().any(|s| matches!(s, Step::Tmsh { .. } | Step::TmshMerge { .. })) {
+            Family::Tmsh
+        } else {
+            Family::Rest
+        }
     }
 
     /// One switch of several units: the first, with the others joined. Each
@@ -281,12 +343,11 @@ impl Unit {
                 && !unit
                     .steps
                     .iter()
-                    .any(|s| matches!(s, Step::TmshMerge { .. }))
+                    .any(|s| matches!(s, Step::TmshMerge { .. } | Step::Shell { .. }))
         };
         // The driver of a unit: the REST and tmsh transactions are apart.
-        let tmsh = |unit: &Unit| unit.steps.iter().any(|s| matches!(s, Step::Tmsh { .. }));
         for unit in units {
-            if tmsh(&unit) != tmsh(&first) || !carried(&unit) || !carried(&first) {
+            if unit.family() != first.family() || !carried(&unit) || !carried(&first) {
                 return Err(Problem::new(
                     Class::Unsupported,
                     "bigip.transaction.switch",

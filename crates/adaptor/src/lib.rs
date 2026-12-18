@@ -81,6 +81,7 @@ pub mod stats;
 pub mod tls;
 pub mod tmsh;
 pub mod waf;
+pub mod zonerunner;
 
 /// The native message ID of a refusal because an object exists.
 pub(crate) const EXISTS_ID: &str = "01020066";

@@ -118,6 +118,58 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
 pub struct TmshCodec<C> {
     driver: TmshDriver<C>,
     waf: Option<crate::waf::WafCodec<std::sync::Arc<dyn bigip_transport::WafExchange>>>,
+    shell: Option<crate::zonerunner::Carried>,
+}
+
+/// The shell through tmsh: `run util bash -c`, which gives exit status 0
+/// for any script, so the script adds its status as the last line. The
+/// script goes as base64, because tmsh changes some quoted forms. The
+/// error output goes to the output: the tmsh driver takes any error output
+/// as a refusal of tmsh, and a tool of the name server writes warnings there.
+struct ViaTmsh<'d, C>(&'d TmshDriver<C>);
+
+impl<C: TmshCarrier> crate::zonerunner::Shell for ViaTmsh<'_, C> {
+    fn sh(
+        &self,
+        call: &Call,
+        command: &str,
+        input: Option<&str>,
+        class: bigip_call::RetryClass,
+    ) -> Result<bigip_transport::ShellReply, Problem> {
+        use base64::Engine as _;
+        const TRAILER: &str = "__bigip_shell_status=";
+        let script = format!(
+            "exec 2>&1; ( {} ); printf '\\n{TRAILER}%s\\n' \"$?\"\n",
+            crate::zonerunner::inline(command, input)
+        );
+        // tmsh breaks some quoted forms of the shell, such as a command
+        // substitution in double quotes, so the script goes as base64.
+        let encoded = base64::engine::general_purpose::STANDARD.encode(script);
+        let request = TmshRequest {
+            command: Some(format!(
+                "run util bash -c 'bash <(echo {encoded} | base64 -d) </dev/null'"
+            )),
+            input: None,
+            secret: false,
+        };
+        let reply = self.0.run(call, &request, class)?;
+        let (output, status) = reply
+            .stdout
+            .rsplit_once(&format!("\n{TRAILER}"))
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unavailable,
+                    "bigip.zonerunner.status",
+                    "the shell status is missing",
+                )
+                .delivered(Delivery::MaybeDelivered)
+            })?;
+        Ok(bigip_transport::ShellReply {
+            stdout: output.as_bytes().to_vec(),
+            stderr: reply.stderr.into_bytes(),
+            exit: status.trim().parse().ok(),
+        })
+    }
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
@@ -191,6 +243,29 @@ impl<C: TmshCarrier> TmshCodec<C> {
         Self {
             driver: TmshDriver::new(carrier).with_classifier(crate::classify),
             waf: None,
+            shell: None,
+        }
+    }
+
+    /// The codec with a shell of the same device for `ZoneRunner`, such as SSH
+    /// with a bash login. Without one, `ZoneRunner` goes through `run util
+    /// bash -c`.
+    #[must_use]
+    pub fn with_shell(
+        mut self,
+        carrier: std::sync::Arc<dyn bigip_transport::ShellCarrier>,
+    ) -> Self {
+        self.shell = Some(crate::zonerunner::Carried(carrier));
+        self
+    }
+
+    /// Runs `f` with the `ZoneRunner` codec over the shell of this profile.
+    fn zonerunner<R>(&self, f: impl FnOnce(&crate::zonerunner::ZoneRunner<'_>) -> R) -> R {
+        if let Some(shell) = &self.shell {
+            f(&crate::zonerunner::ZoneRunner::new(shell))
+        } else {
+            let shell = ViaTmsh(&self.driver);
+            f(&crate::zonerunner::ZoneRunner::new(&shell))
         }
     }
 
@@ -258,10 +333,14 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             activations: std::collections::BTreeMap::new(),
             joined: crate::Joined::default(),
         };
+        // ZoneRunner comes from the shell.
+        self.zonerunner(|zr| zr.read_into(call, plan, &mut batch))
+            .map_err(|problem| problem.operation("adaptor.load"))?;
         // WAF policies come from the WAF service where the profile has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan
             .names
             .iter()
+            .filter(|key| !crate::zonerunner::is_zonerunner(&key.kind))
             .partition(|key| self.waf.is_some() && crate::waf::is_waf(&key.kind));
         if let Some(waf) = &self.waf {
             for key in waf_names {
@@ -304,7 +383,11 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
         }
-        for kind in &plan.kinds {
+        for kind in plan
+            .kinds
+            .iter()
+            .filter(|k| !k.as_str().starts_with("zonerunner "))
+        {
             // tmsh lists a family, such as `ltm monitor`, as nothing: each
             // kind in it is listed alone.
             let kinds: Vec<Kind> = match kind.as_str().strip_suffix(" *") {
@@ -1070,11 +1153,17 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         let route = unit.route.as_str();
         (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
             || (waf.contains(&route) && self.waf.is_some())
+            || crate::zonerunner::owns(unit)
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        let (waf, rest) = crate::rest::split_by(change, |key| crate::waf::is_waf(&key.kind));
+        let (zonerunner, rest) =
+            crate::rest::split_by(change, |key| crate::zonerunner::is_zonerunner(&key.kind));
+        let (waf, rest) = crate::rest::split_by(&rest, |key| crate::waf::is_waf(&key.kind));
         let mut out = units(&rest)?;
+        if !zonerunner.operations.is_empty() {
+            out.extend(crate::zonerunner::units(&zonerunner)?);
+        }
         if !waf.operations.is_empty() {
             self.waf_or_refuse()?;
             out.extend(crate::waf::units(&waf)?);
@@ -1090,6 +1179,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        if crate::zonerunner::owns(unit) {
+            return self.zonerunner(|zr| zr.submit(call, unit, attempt, recorder, self));
+        }
         let merge = matches!(unit.steps.as_slice(), [Step::TmshMerge { .. }]);
         if let Some(refused) =
             crate::port::unguarded(unit).filter(|_| merge || unit.route == crate::waf::ROUTE)
@@ -1197,6 +1289,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
+        if crate::zonerunner::owns(unit) {
+            return self.zonerunner(|zr| zr.resolve(call, unit, attempt, self));
+        }
         if unit.route == crate::waf::ROUTE
             && let Some(waf) = &self.waf
         {
@@ -1241,12 +1336,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         self.epoch(call, key).map(Some)
     }
 
-    fn revoke(
-        &self,
-        _call: &Call,
-        _unit: &Unit,
-        _receipt: Option<&Receipt>,
-    ) -> Result<(), Problem> {
+    fn revoke(&self, call: &Call, unit: &Unit, _receipt: Option<&Receipt>) -> Result<(), Problem> {
+        if crate::zonerunner::owns(unit) {
+            return self.zonerunner(|zr| zr.revoke(call, unit));
+        }
         // A `cli transaction` whose session closed before `submit` is gone.
         Ok(())
     }
@@ -1282,6 +1375,11 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        // ZoneRunner has no fence to remove: its fence is a prerequisite or
+        // a digest.
+        if crate::zonerunner::owns(unit) {
+            return Ok(());
+        }
         // The old copies go after the window. A copy that stays is one that
         // no traffic uses, so the release goes on.
         if unit.route == crate::copy::WAF_COPY_ROUTE {

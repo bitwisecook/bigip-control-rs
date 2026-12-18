@@ -1285,6 +1285,20 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        if let Some(op) = change
+            .operations
+            .iter()
+            .find(|op| crate::zonerunner::is_zonerunner(&op.target.kind))
+        {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.zonerunner.driver",
+                format!(
+                    "{}: ZoneRunner goes through the shell of the tmsh driver, not iControl REST",
+                    op.target
+                ),
+            ));
+        }
         let (declared, rest) = split(change, |key| key.kind == Kind::new(crate::declared::KIND));
         let (waf, rest) = split(&rest, |key| crate::waf::is_waf(&key.kind));
         let mut out = units(&rest)?;

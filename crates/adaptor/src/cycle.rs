@@ -1041,7 +1041,7 @@ fn to_draft(step: &mut Step, owner: &ObjectRef, owner_name: &str, draft_name: &s
                 }
             }
         }
-        Step::TmshMerge { .. } => {}
+        Step::TmshMerge { .. } | Step::Shell { .. } => {}
     }
 }
 
