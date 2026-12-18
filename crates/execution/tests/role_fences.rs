@@ -89,6 +89,7 @@ fn a_manager_makes_a_data_group_for_each_fence() {
         "{}",
         unit.fence
     );
+    assert_eq!(unit.route, bigip_adaptor::rest::ROUTE, "the whole pool");
 }
 
 #[test]
@@ -159,6 +160,15 @@ fn an_operator_has_no_fence_and_promises_only_each_step() {
     let unit = &preview.units_for_execution()[0];
     assert_eq!(unit.guarantee, Guarantee::PerStep);
     assert_eq!(unit.fence_form(), Fence::None);
+    // An operator cannot write the ratio, so the unit writes only the
+    // session of the one member.
+    assert_eq!(unit.route, bigip_adaptor::rest::MEMBER_ROUTE);
+    assert_eq!(unit.footprint, [format!("{POOL}.members.{WEB1}")]);
+    let Some(bigip_adaptor::port::Step::Rest { path, body, .. }) = unit.steps.first() else {
+        panic!("{:?}", unit.steps)
+    };
+    assert!(path.ends_with("/members/~Payments~web1:8443"), "{path}");
+    assert_eq!(body, &serde_json::json!({"session": "user-disabled"}));
     let store = MemoryStore::default();
     let executor = Executor::new(&store, &operator);
     let run = executor.admit("op-1", &preview, &[disable(WEB1)]).unwrap();

@@ -43,6 +43,9 @@ pub const ROUTE: &str = "route:ltm-pool-replace:1";
 /// The route of a create, a delete or a PATCH of the fields of one object
 /// through a fenced REST transaction.
 pub const OBJECT_ROUTE: &str = "route:rest-object:1";
+/// The route of a PATCH of the changed fields of each member through a
+/// fenced REST transaction, for a role that cannot write the whole pool.
+pub const MEMBER_ROUTE: &str = "route:ltm-pool-member:1";
 /// The message ID of "already exists".
 const EXISTS: &str = "01020066";
 
@@ -642,6 +645,58 @@ fn steps(object: &Observation, ops: &[&Operation]) -> Result<(Vec<Step>, Vec<Nee
     Ok((out, needs))
 }
 
+/// The unit of a whole-pool write as one PATCH of the changed fields of
+/// each member, with the footprint of those members only.
+fn member_unit(unit: &Unit) -> Result<Unit, Problem> {
+    let member_kind = Kind::new(crate::MEMBER);
+    let pool_path = object_path(&unit.key);
+    let mut bodies: Vec<(String, serde_json::Map<String, Json>)> = Vec::new();
+    for op in &unit.operations {
+        let (Some(member), Some(field)) = (op.target.name.as_deref(), op.field.as_deref()) else {
+            return Err(unsupported(
+                &unit.key,
+                "a member route changes only member fields".into(),
+            ));
+        };
+        if op.target.parent.is_none() {
+            return Err(unsupported(
+                &unit.key,
+                "a member route changes only member fields".into(),
+            ));
+        }
+        let value = rest_change(&member_kind, &unit.key, field, &op.change)?;
+        let at = bodies
+            .iter()
+            .position(|(m, _)| m == member)
+            .unwrap_or_else(|| {
+                bodies.push((member.to_owned(), serde_json::Map::new()));
+                bodies.len() - 1
+            });
+        bodies[at]
+            .1
+            .insert(rest_name_of(&member_kind, field), value);
+    }
+    let name = unit.key.name.as_deref().unwrap_or_default();
+    let mut narrow = unit.clone();
+    narrow.route = MEMBER_ROUTE.into();
+    narrow.footprint = bodies
+        .iter()
+        .map(|(member, _)| format!("{name}.members.{member}"))
+        .collect();
+    narrow.steps = bodies
+        .into_iter()
+        .map(|(member, body)| Step::Rest {
+            method: "PATCH".into(),
+            path: format!("{pool_path}/members/{}", rest_name(&member)),
+            body: Json::Object(body),
+        })
+        .collect();
+    for need in &mut narrow.needs {
+        need.route = MEMBER_ROUTE.into();
+    }
+    Ok(narrow)
+}
+
 /// The value of a field without its origin: an explicit 1 and a default 1
 /// have the same effect.
 fn state_text(state: &bigip_object::FieldState) -> String {
@@ -1013,6 +1068,22 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             // Every other path is never sent again, so nothing stays to revoke.
             None => Ok(()),
         }
+    }
+
+    fn narrow(
+        &self,
+        unit: &Unit,
+        permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
+    ) -> Option<Unit> {
+        // The whole-pool write carries the ratio and the session of each
+        // member.
+        let whole = ["ratio", "session"]
+            .iter()
+            .all(|field| permits(crate::MEMBER, "set-member-field", Some(field)));
+        if unit.route != ROUTE || whole {
+            return None;
+        }
+        member_unit(unit).ok()
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {

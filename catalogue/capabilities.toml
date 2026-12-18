@@ -58,6 +58,24 @@ driver = "rest"
 route = "route:ltm-pool-replace:1"
 version = "21.1.0.4"
 
+# A member edit for a role that cannot write the whole pool: one PATCH of
+# the changed fields of each member, in one fenced REST transaction.
+[[capability]]
+id = "ltm/pool#set-member-field@member"
+operation = "set-member-field"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:ltm-pool-member:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#clear-member-field@member"
+operation = "clear-member-field"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:ltm-pool-member:1"
+version = "21.1.0.4"
+
 # The object operations of REST: one fenced REST transaction with a POST,
 # a PATCH or a DELETE of the object.
 [[capability]]

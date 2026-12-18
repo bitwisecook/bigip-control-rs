@@ -1130,6 +1130,18 @@ pub trait Transactions: Send + Sync {
     fn fence_epoch(&self, _call: &Call, _key: &ObjectRef) -> Result<Option<u64>, Problem> {
         Ok(None)
     }
+
+    /// A narrower unit for a session whose role does not permit each write
+    /// of the unit, such as a whole-pool write for a role that changes only
+    /// the session of a member. `permits` answers for a kind, an operation
+    /// and a field in the partition of the unit. `None` keeps the unit.
+    fn narrow(
+        &self,
+        _unit: &Unit,
+        _permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
+    ) -> Option<Unit> {
+        None
+    }
 }
 
 /// The digest of the facts of a whole scope, as every source reads them:

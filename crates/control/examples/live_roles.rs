@@ -124,12 +124,12 @@ fn teardown(shell: &Shell) {
 
 /// What the device shows: the members and the fences in the partition.
 fn device_state(shell: &Shell) -> serde_json::Value {
-    let (members, _) = tmsh(
-        shell,
-        &format!(
-            "list ltm pool {POOL} members {{ {WEB1} {{ ratio session }} {WEB2} {{ ratio session }} }}"
-        ),
-    );
+    let (members, _, _) = shell
+        .run(&format!(
+            "curl -s -u admin: http://localhost:8100/mgmt/tm/ltm/pool/{}/members | python3 -c 'import json,sys; print(\" \".join(m[\"name\"]+\"=\"+str(m[\"ratio\"])+\"/\"+m[\"session\"] for m in json.load(sys.stdin)[\"items\"]))'\n",
+            POOL.replace('/', "~")
+        ))
+        .expect("shell");
     let (groups, _) = tmsh(
         shell,
         &format!("cd /{PARTITION}\nlist ltm data-group internal"),
