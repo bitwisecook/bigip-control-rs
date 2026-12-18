@@ -1129,6 +1129,17 @@ preview_out(State *state, const bigip_preview *preview)
         Tcl_ListObjAppendElement(NULL, irreversible, item);
     }
     put(value, "irreversible", irreversible);
+    /* Each owner that traffic uses and that changes in place: its target and the effect. */
+    Tcl_Obj *in_place = Tcl_NewListObj(0, NULL);
+    count = bigip_preview_in_place_count(preview);
+    for (size_t i = 0; i < count; ++i) {
+        const bigip_error *owner = bigip_preview_in_place_at(preview, i);
+        Tcl_Obj *item = Tcl_NewDictObj();
+        put(item, "target", new_text(state, bigip_error_target(owner)));
+        put(item, "reason", new_text(state, bigip_error_message(owner)));
+        Tcl_ListObjAppendElement(NULL, in_place, item);
+    }
+    put(value, "in_place", in_place);
     put(value, "json", new_text(state, bigip_preview_json(preview)));
     return value;
 }
@@ -1774,6 +1785,21 @@ cmd_delete(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return edit_end(interp, state, &edit, status, result, error);
 }
 
+/* activation tx key mode: copy or in-place, for an owner that traffic uses. */
+static int
+cmd_activation(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Edit edit;
+    int status = edit_begin(interp, state, objv, NULL, &edit);
+    bigip_result result = BIGIP_FAILED;
+    bigip_error *error = NULL;
+    if (status == TCL_OK) {
+        result = bigip_transaction_activation(edit.tx->pointer, edit.key, arena_text(&edit.arena, state, objv[2]),
+                                              &error);
+    }
+    return edit_end(interp, state, &edit, status, result, error);
+}
+
 /* converge tx key desired managed hasManaged */
 static int
 cmd_converge(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
@@ -2271,6 +2297,36 @@ cmd_fixture_portal(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return added ? TCL_OK : invalid(interp, "the fixture cannot add the portal");
 }
 
+/* fixture_serve fixture virtual profile: adds a virtual server that uses the profile. */
+static int
+cmd_fixture_serve(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *fixture = get_handle(interp, state, objv[0], FIXTURE);
+    if (fixture == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bool served = bigip_fixture_device_serve(fixture->pointer, arena_text(&arena, state, objv[1]),
+                                             arena_text(&arena, state, objv[2]));
+    arena_free(&arena);
+    return served ? TCL_OK : invalid(interp, "the fixture cannot add the virtual server");
+}
+
+/* fixture_virtual_profiles fixture virtual: the number of profiles of a virtual server. */
+static int
+cmd_fixture_virtual_profiles(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *fixture = get_handle(interp, state, objv[0], FIXTURE);
+    if (fixture == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    size_t count = bigip_fixture_device_virtual_profiles(fixture->pointer, arena_text(&arena, state, objv[1]));
+    arena_free(&arena);
+    Tcl_SetObjResult(interp, Tcl_NewWideIntObj((Tcl_WideInt) count));
+    return TCL_OK;
+}
+
 static int
 cmd_fixture_ratio(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
@@ -2395,6 +2451,7 @@ static const Entry ENTRIES[] = {
     {"pending", cmd_pending, 4, "transaction key path source"},
     {"add", cmd_add, 3, "transaction key fields"},
     {"delete", cmd_delete, 2, "transaction key"},
+    {"activation", cmd_activation, 3, "transaction key mode"},
     {"converge", cmd_converge, 5, "transaction key desired managed hasManaged"},
     {"secret", cmd_secret, 6, "transaction key path secret source version"},
     {"stored", cmd_stored, 1, "transaction"},
@@ -2429,6 +2486,8 @@ static const Entry ENTRIES[] = {
     {"fixture_verified", cmd_fixture_verified, 1, "fixture"},
     {"fixture_monitor", cmd_fixture_monitor, 3, "fixture name interval"},
     {"fixture_portal", cmd_fixture_portal, 2, "fixture profile"},
+    {"fixture_serve", cmd_fixture_serve, 3, "fixture virtual profile"},
+    {"fixture_virtual_profiles", cmd_fixture_virtual_profiles, 2, "fixture virtual"},
     {"fixture_ratio", cmd_fixture_ratio, 3, "fixture pool member"},
     {"fixture_password", cmd_fixture_password, 2, "fixture monitor"},
     {"fixture_counts", cmd_fixture_counts, 1, "fixture"},

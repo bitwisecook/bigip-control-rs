@@ -230,6 +230,11 @@ oo::class create ::bigip::adaptor::Transaction {
     method add {key fields} {my Native add $key $fields}
     method delete {key} {my Native delete $key}
 
+    # Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes
+    # into effect: copy or in-place. With in-place the store and the apply run before the switch,
+    # and the in_place of the preview lists the owner. No I/O.
+    method activation {key mode} {my Native activation $key $mode}
+
     # Makes each managed field have its desired value. A managed field without a desired value is
     # cleared, and a field that is not managed does not change. Without -managed, the fields of
     # `desired` are the managed fields. A value can be [::bigip::value null] or
@@ -255,10 +260,12 @@ oo::class create ::bigip::adaptor::Transaction {
     # Reads the baseline of each object that the edits name.
     method load {args} {my Native tx_load [my Timeout $args]}
 
-    # The preview, which is a dictionary: digest, ready, changes, blockers, irreversible and json.
-    # Each change has the key, the path, the classification, the operation, and the value before
-    # and after where there is one. Each blocker has the fields of an error and its message. Each
-    # step of irreversible has no inverse: a dictionary with its code, target and reason. No I/O.
+    # The preview, which is a dictionary: digest, ready, changes, blockers, irreversible, in_place
+    # and json. Each change has the key, the path, the classification, the operation, and the value
+    # before and after where there is one. Each blocker has the fields of an error and its message.
+    # Each step of irreversible has no inverse: a dictionary with its code, target and reason. Each
+    # owner of in_place changes in place, before the switch: a dictionary with its target and
+    # reason. No I/O.
     method preview {} {return [my Native preview]}
 
     # Every reason why the end result of the edits is not valid, as a list of errors. No I/O.
@@ -400,6 +407,10 @@ oo::class create ::bigip::FixtureDevice {
     # Start, and <profile>_end with Allow. A change of an item is an apply cycle, so with another
     # change it makes a switch.
     method add_portal {profile} {my Native fixture_portal $profile}
+    # Adds a virtual server that uses the profile, so traffic uses it.
+    method serve {virtual profile} {my Native fixture_serve $virtual $profile}
+    # The number of profiles of a virtual server.
+    method virtual_profiles {virtual} {return [my Native fixture_virtual_profiles $virtual]}
     method ratio {pool member} {return [my Native fixture_ratio $pool $member]}
     # True once a monitor has a password. The fixture never gives it back.
     method has_password {monitor} {return [my Native fixture_password $monitor]}

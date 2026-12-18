@@ -39,7 +39,7 @@ try {
 |---|---|
 | `::bigip::Adaptor open profiles ?-providers p?` | `device authority`, `run id`, `recover` |
 | Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id?`, `restore stored` |
-| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
+| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
 | Prepared | `run`, `preview`, `commit ?-timeout ms?`, `stop` |
 | Run | `id`, `status`, `outcome ?-timeout ms?`, `stop` |
 | Outcome | `committed`, `attempt`, `run`, `accept_irreversible`, `forbid_irreversible`, `revert ?-timeout ms?` |
@@ -62,14 +62,17 @@ try {
   a decimal integer is an integer, and other text is text. `::bigip::value text 80` keeps
   the type text. `::bigip::value null` is a null for `converge`. `::bigip::pending source`
   is a value that another resource gives later: `qualify` refuses it.
-- **Preview.** A dictionary with `digest`, `ready`, `changes`, `blockers`, `irreversible`
-  and `json`.
+- **Preview.** A dictionary with `digest`, `ready`, `changes`, `blockers`, `irreversible`,
+  `in_place` and `json`.
 - **Irreversible.** Each step of `irreversible` has no inverse: a dictionary with `code`,
   `target` and `reason`.
 - **`accept_irreversible`.** Accepts these steps. Without it, `submit` and `commit` refuse
   them: `bigip.qualify.irreversible`.
 - **`forbid_irreversible`.** Refuses these steps, also after an accept:
   `bigip.call.irreversible`. On an outcome, the two calls apply to `revert`.
+- **`activation key mode`.** `copy` or `in-place` for a WAF policy or an access profile
+  that traffic uses. With `in-place` the store and the apply run before the switch, and
+  each owner of `in_place` is a dictionary with `target` and `reason`.
 - **Status.** A dictionary with `id`, `state` and `attempts`.
 - **Prepared.** `prepare` locks, runs each step before the switch, and stops before it.
   The prepared transaction renews the locks until `commit`, `stop`, its destructor or the

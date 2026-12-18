@@ -288,6 +288,47 @@ proc ::front_test::a_prepared_transaction_switches_on_commit_or_stops {} {
     }
 }
 
+# An owner that traffic uses changes by a copy, or in place on request.
+proc ::front_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place {} {
+    variable pool
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        $lab add_portal /P/portal
+        $lab serve /P/vs /P/portal
+        set device [$adaptor device east-a]
+        set item [$device key apm/policy/policy-item /P/portal_ent]
+        set profile [$device key apm/profile/access /P/portal]
+
+        set tx [$device transaction]
+        $tx set $item caption Begin
+        refused {BIGIP INVALID} {$tx activation $profile maybe}
+        $tx activation $profile in-place
+        $tx load
+        set preview [$tx preview]
+        same [dict get $preview ready] 1 "ready of the in-place preview"
+        set owners [dict get $preview in_place]
+        same [llength $owners] 1 "owners in place"
+        if {[string first "before the switch" [dict get [lindex $owners 0] reason]] < 0} {
+            error "the reason does not give the effect: [dict get [lindex $owners 0] reason]"
+        }
+        same [[$tx commit -timeout 10000] committed] 1 "in-place commit"
+        # In place: the virtual server keeps the profile, with no copy.
+        same [$lab virtual_profiles /P/vs] 2 "profiles of the virtual server"
+
+        # A kind without a choice of activation is a blocker.
+        set other [$device transaction]
+        $other activation [$device key ltm/pool $pool] copy
+        $other load
+        set blockers [dict get [$other preview] blockers]
+        same [llength $blockers] 1 "blockers of a pool activation"
+        same [dict get [lindex $blockers 0] code] bigip.activation.kind "code of the blocker"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
 # An interpreter that is deleted frees its handles, also with a driver in Tcl.
 proc ::front_test::a_deleted_interpreter_frees_its_handles {} {
     set child [interp create]
@@ -510,6 +551,7 @@ set ::front_test::root [file normalize [file join [file dirname [info script]] .
 ::front_test::edits_converge_pending_and_a_stored_preview
 ::front_test::each_edit_and_each_wait
 ::front_test::a_prepared_transaction_switches_on_commit_or_stops
+::front_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place
 ::front_test::a_deleted_interpreter_frees_its_handles
 ::front_test::a_driver_in_tcl_carries_a_secret
 ::front_test::a_limit_ends_a_held_wait_and_not_the_run

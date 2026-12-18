@@ -76,6 +76,11 @@ Returns a transaction from the stored form of a preview. Qualify reads again.
 [call [arg tx] [method secret] [arg key] [arg path] [arg token]]
 The edits. No I/O. A path names a field, such as [const {members /Common/web1:80 ratio}].
 A value is an integer if its text is a decimal integer, and text otherwise.
+[call [arg tx] [method activation] [arg key] [arg mode]]
+Sets how the change of a WAF policy or an access profile that traffic uses goes into
+effect: [const copy] stages a copy and switches to it, and [const in-place] runs the store
+and the apply before the switch. No I/O. Another mode is an error of the class
+[const INVALID], and another kind is the blocker [const bigip.activation.kind].
 [cmd ::bigip::value] gives a value its type, such as [const {[::bigip::value text 80]}].
 [method clear] gives a field back its default, because a null is not a value of
 [method set]. [cmd ::bigip::pending] [arg source] is a value that another resource gives
@@ -87,11 +92,12 @@ gets its value, from the resolver of the providers.
 Reads the baseline of each object that the edits name.
 [call [arg tx] [method preview]]
 Returns the preview, with no I/O: a dictionary with [const digest], [const ready],
-[const changes], [const blockers], [const irreversible] and [const json]. A change has
-[const key], [const path], [const classification], [const operation], and [const before]
-and [const value] if there is one. A blocker is an error as a dictionary, with its message.
-A step of [const irreversible] has no inverse: a dictionary with [const code],
-[const target] and [const reason].
+[const changes], [const blockers], [const irreversible], [const in_place] and [const json].
+A change has [const key], [const path], [const classification], [const operation], and
+[const before] and [const value] if there is one. A blocker is an error as a dictionary,
+with its message. A step of [const irreversible] has no inverse: a dictionary with
+[const code], [const target] and [const reason]. An owner of [const in_place] changes in
+place, before the switch: a dictionary with [const target] and [const reason].
 [call [arg tx] [method accept_irreversible]]
 Accepts the steps that have no inverse. Without it, a commit refuses them:
 [const bigip.qualify.irreversible].
@@ -144,8 +150,8 @@ the revert that have no inverse.
 A device in memory with one pool, for tests. [arg members] maps each member to its ratio.
 In the command of a driver, [method answer] [arg request] gives the request to the
 fixture, which writes the answer. [method verified], [method add_monitor],
-[method add_portal], [method ratio], [method has_password], [method commits],
-[method writes] and [method locks] help a test.
+[method add_portal], [method serve], [method virtual_profiles], [method ratio],
+[method has_password], [method commits], [method writes] and [method locks] help a test.
 [call [cmd ::bigip::retryable] [arg options]]
 Returns true if the same call can run again, from the options of a caught error.
 [list_end]
