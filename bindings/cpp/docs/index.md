@@ -101,6 +101,49 @@ try {
 The [test](../tests/adaptor/front_test.cpp) uses each call with the fixture
 device.
 
+## Read and change typed objects
+
+The folder [bigip/model](../bigip/model) has one generated header for each
+module of the catalogue, such as `ltm.hpp` with the namespace
+`bigip::model::ltm`. `catalogue.hpp` includes them all, and
+[`kinds.hpp`](../bigip/model/kinds.hpp) has the rules.
+
+```cpp
+#include "cpp/bigip/model/ltm.hpp"
+
+namespace ltm = bigip::model::ltm;
+const auto key = device.key(ltm::Pool::kind, "/Common/checkout");
+const auto view = device.load(key);
+const ltm::Pool pool(view.at(key));
+if (const auto mode = pool.load_balancing_mode()) std::cout << *mode << '\n';
+for (const auto &[name, member] : pool.members()) {
+    std::cout << name << ' ' << member.ratio().value_or(1) << '\n';
+}
+
+auto tx = device.transaction();
+ltm::PoolEdit edit(tx, key);
+edit.description("checkout");
+edit.members()["/Common/web1:80"].ratio(5);
+edit.clear_description();
+```
+
+- A constructor throws `bigip::invalid_error` for an observation or a key of
+  another kind.
+- A field gives a `std::optional`, which is empty when the field is not set or
+  is null. A field that the load did not read throws `bigip::not_loaded_error`,
+  with the code `bigip.view.not-loaded`. An absent value never looks empty.
+- A link is its name, and an address or an endpoint is a `bigip::AddressText`
+  or a `bigip::EndpointText`: `bigip::parse_endpoint` gives its parts. A field
+  of parts gives a `std::map` from each name to the class of the part.
+- An edit has a function for each field that a program can change, and a
+  `clear_` function. A field that the device sets has neither.
+- An object is a view into its `View`, and an edit borrows its `Transaction`
+  and its key.
+
+The [test](../tests/model/kinds_test.cpp) uses the pool and its members with
+the fixture device. After a change of the catalogue, `bigip-control-generate
+cpp bindings/cpp/bigip/model` writes the headers again.
+
 ## API reference
 
 The typed API parses BIG-IP addresses. See the [complete C++

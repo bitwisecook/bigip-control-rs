@@ -59,3 +59,8 @@ fn the_kotlin_properties_are_current() {
 fn the_c_headers_are_current() {
     check("c", "bindings/c/bigip/model");
 }
+
+#[test]
+fn the_cpp_headers_are_current() {
+    check("cpp", "bindings/cpp/bigip/model");
+}
