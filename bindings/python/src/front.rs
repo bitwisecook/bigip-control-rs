@@ -20,7 +20,7 @@ use bigip_control::{
     Observation as CoreObservation, ObservationSource, Origin, Presence, Problem, Provenance, Read,
     UnreadReason, Value,
 };
-use pyo3::exceptions::{PyTypeError, PyValueError};
+use pyo3::exceptions::{PyTimeoutError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyList, PyTuple};
 
@@ -139,6 +139,78 @@ fn problem_of_raised(py: Python<'_>, error: &PyErr, code: &str) -> Problem {
         .name()
         .map_or_else(|_| "an exception".into(), |name| name.to_string());
     Problem::new(Class::Unknown, code, format!("the program raised {kind}"))
+}
+
+/// Runs the I/O of a sync call. With no limit, the work runs on this thread
+/// for a source of the caller place, and without the interpreter lock for
+/// the others. With a limit in seconds, the work runs on a thread of the
+/// library, and the limit ends the wait with the `TimeoutError` of Python,
+/// never the run: work before the admission ends, and a run that was
+/// admitted continues. `run` gives the run for the field `run` of the error.
+pub(crate) fn wait<T: Send + 'static>(
+    py: Python<'_>,
+    timeout: Option<f64>,
+    caller: bool,
+    run: impl FnOnce() -> Option<blocking::Run>,
+    work: impl FnOnce(&Call) -> Result<T, CoreError> + Send + 'static,
+) -> PyResult<T> {
+    refuse_in_loop(py)?;
+    let Some(seconds) = timeout else {
+        let result = if caller {
+            work(&Call::new())
+        } else {
+            py.detach(move || work(&Call::new()))
+        };
+        return core(py, result);
+    };
+    let limit = std::time::Duration::try_from_secs_f64(seconds)
+        .map_err(|_| PyValueError::new_err("timeout is a number of seconds, 0 or more"))?;
+    if caller {
+        return core(
+            py,
+            Err(Problem::new(
+                Class::Unsupported,
+                "bigip.wait.caller-place",
+                "a source of the caller place runs on the thread of the call, so a wait with \
+                 a limit needs the async form",
+            )
+            .into()),
+        );
+    }
+    let call = Call::new();
+    let worker = call.clone();
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::Builder::new()
+        .name("bigip-wait".into())
+        .spawn(move || {
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&worker)))
+                .unwrap_or_else(|_| {
+                    Err(Problem::new(
+                        Class::Internal,
+                        "bigip.python.panic",
+                        "a fault in the library",
+                    )
+                    .into())
+                });
+            let _ = sender.send(result);
+        })
+        .map_err(|e| PyValueError::new_err(e.to_string()))?;
+    if let Ok(result) = py.detach(move || receiver.recv_timeout(limit)) {
+        core(py, result)
+    } else {
+        {
+            call.cancel();
+            let error = PyTimeoutError::new_err(
+                "the wait ended at its limit; a run that was admitted continues",
+            );
+            let value = error.value(py);
+            match run() {
+                Some(handle) => value.setattr("run", PyRun(handle))?,
+                None => value.setattr("run", py.None())?,
+            }
+            Err(error)
+        }
+    }
 }
 
 pub(crate) fn core<T>(py: Python<'_>, result: Result<T, CoreError>) -> PyResult<T> {
@@ -1061,11 +1133,17 @@ impl PyAdaptor {
 
     /// Continues each run without a final outcome, and releases what
     /// committed runs left once no late commit can use it.
-    fn recover(&self, py: Python<'_>) -> PyResult<Vec<PyRunStatus>> {
-        refuse_in_loop(py)?;
+    #[pyo3(signature = (*, timeout = None))]
+    fn recover(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyRunStatus>> {
         let adaptor = self.0.clone();
-        let result = py.detach(move || adaptor.recover(&Call::new()));
-        core(py, result).map(|v| v.into_iter().map(PyRunStatus).collect())
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| adaptor.recover(call),
+        )
+        .map(|v| v.into_iter().map(PyRunStatus).collect())
     }
 
     fn __enter__(slf: Py<Self>) -> Py<Self> {
@@ -1103,7 +1181,8 @@ impl PyDevice {
     /// one named `name`, or the `keys`, and every object of each kind that a
     /// `follow` path reaches. `whole` says that the account sees every
     /// partition, so a missing object of a kind read in full is not there.
-    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false))]
+    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, timeout = None))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load(
         &self,
         py: Python<'_>,
@@ -1112,16 +1191,19 @@ impl PyDevice {
         keys: Option<Vec<PyKey>>,
         follow: Vec<String>,
         whole: bool,
+        timeout: Option<f64>,
     ) -> PyResult<PyView> {
         let read = read_of(py, &self.0, kind, name, keys, follow, whole)?;
-        refuse_in_loop(py)?;
         let device = self.0.clone();
-        let result = if device.place() == CorePlace::Caller {
-            device.load(&Call::new(), read)
-        } else {
-            py.detach(move || device.load(&Call::new(), read))
-        };
-        core(py, result).map(PyView)
+        let caller = device.place() == CorePlace::Caller;
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.load(call, read),
+        )
+        .map(PyView)
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
@@ -1288,17 +1370,22 @@ impl PyPreview {
 pub(crate) struct PyTransaction(pub(crate) Shared);
 
 impl PyTransaction {
-    fn io<T: Send>(
+    fn io<T: Send + 'static>(
         &self,
         py: Python<'_>,
-        work: impl FnOnce(&Shared, &Call) -> Result<T, CoreError> + Send,
+        timeout: Option<f64>,
+        work: impl FnOnce(&Shared, &Call) -> Result<T, CoreError> + Send + 'static,
     ) -> PyResult<T> {
-        refuse_in_loop(py)?;
         let tx = Arc::clone(&self.0);
         let caller = locked(&tx)?.device().place() == CorePlace::Caller;
-        let run = move || work(&tx, &Call::new());
-        let result = if caller { run() } else { py.detach(run) };
-        core(py, result)
+        let owner = Arc::clone(&self.0);
+        wait(
+            py,
+            timeout,
+            caller,
+            move || run_of(&owner),
+            move |call| work(&tx, call),
+        )
     }
 }
 
@@ -1438,31 +1525,39 @@ draft_methods!(PyTransaction {
         run_of(&self.0).map(PyRun)
     }
 
-    /// Reads the baseline of each object that the edits name.
-    fn load(&self, py: Python<'_>) -> PyResult<()> {
-        self.io(py, |tx, call| with_draft(tx, call, blocking::Transaction::load))
+    /// Reads the baseline of each object that the edits name. `timeout`
+    /// is a limit in seconds on each wait here: it ends the wait with
+    /// `TimeoutError`, never the run.
+    #[pyo3(signature = (*, timeout = None))]
+    fn load(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<()> {
+        self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::load))
     }
 
     /// Reads the footprint again and checks it. No effect.
-    fn qualify(&self, py: Python<'_>) -> PyResult<PyPreview> {
-        self.io(py, |tx, call| with_draft(tx, call, blocking::Transaction::qualify))
+    #[pyo3(signature = (*, timeout = None))]
+    fn qualify(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyPreview> {
+        self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::qualify))
             .map(PyPreview)
     }
 
     /// Qualifies, admits with the request ID, and returns the run without a
     /// wait.
-    fn submit(&self, py: Python<'_>) -> PyResult<PyRun> {
-        self.io(py, submit).map(PyRun)
+    #[pyo3(signature = (*, timeout = None))]
+    fn submit(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyRun> {
+        self.io(py, timeout, submit).map(PyRun)
     }
 
-    /// Submits, then waits for the outcome.
-    fn commit(&self, py: Python<'_>) -> PyResult<PyCommitOutcome> {
-        self.io(py, commit).map(PyCommitOutcome)
+    /// Submits, then waits for the outcome. After the limit, `tx.run` has
+    /// the run, which continues.
+    #[pyo3(signature = (*, timeout = None))]
+    fn commit(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyCommitOutcome> {
+        self.io(py, timeout, commit).map(PyCommitOutcome)
     }
 
     /// Stages and locks, and stops before the switch.
-    fn prepare(&self, py: Python<'_>) -> PyResult<PyRun> {
-        self.io(py, |tx, call| with_draft(tx, call, blocking::Transaction::prepare))
+    #[pyo3(signature = (*, timeout = None))]
+    fn prepare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyRun> {
+        self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::prepare))
             .map(PyRun)
     }
 
@@ -1562,9 +1657,11 @@ pub(crate) fn submit(tx: &Shared, call: &Call) -> Result<blocking::Run, CoreErro
     Ok(run)
 }
 
-/// Submits, then waits for the outcome without the draft locked.
+/// Submits, then waits for the outcome without the draft locked. The call
+/// ends only the work before the admission: the run drives with its own, so
+/// a cancelled wait never stops it.
 pub(crate) fn commit(tx: &Shared, call: &Call) -> Result<blocking::CommitOutcome, CoreError> {
-    submit(tx, call)?.outcome(call)
+    submit(tx, call)?.outcome(&Call::new())
 }
 
 /// Runs I/O on the draft and keeps it locked for the call.
@@ -1703,11 +1800,18 @@ impl PyRun {
     }
 
     /// Continues the run until it has an outcome or is in doubt.
-    fn outcome(&self, py: Python<'_>) -> PyResult<PyCommitOutcome> {
-        refuse_in_loop(py)?;
+    #[pyo3(signature = (*, timeout = None))]
+    fn outcome(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyCommitOutcome> {
         let run = self.0.clone();
-        let result = py.detach(move || run.outcome(&Call::new()));
-        core(py, result).map(PyCommitOutcome)
+        let handle = self.0.clone();
+        wait(
+            py,
+            timeout,
+            false,
+            move || Some(handle),
+            move |_| run.outcome(&Call::new()),
+        )
+        .map(PyCommitOutcome)
     }
 
     /// Stops the run at the next safe point.
@@ -1738,11 +1842,17 @@ impl PyCommitOutcome {
     }
 
     /// A new transaction that restores the values before the run.
-    fn revert(&self, py: Python<'_>) -> PyResult<Self> {
-        refuse_in_loop(py)?;
+    #[pyo3(signature = (*, timeout = None))]
+    fn revert(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Self> {
         let outcome = self.0.clone();
-        let result = py.detach(move || outcome.revert(&Call::new()));
-        core(py, result).map(Self)
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| outcome.revert(call),
+        )
+        .map(Self)
     }
 }
 

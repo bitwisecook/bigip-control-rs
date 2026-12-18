@@ -5,6 +5,38 @@
 `bigip_control.adaptor` has the operations and the managed values.
 `bigip_control.transport` has the driver options.
 
+## Open an adaptor and change a pool
+
+`Adaptor.open` is the front door. Get the device of an authority, load objects
+into a view, and change them through a transaction. A transaction gives a
+durable run and its outcome.
+
+```python
+from bigip_control import Adaptor, Profile, Providers, pool
+
+adaptor = Adaptor.open({"east-a": Profile.rest(driver)}, Providers.journal("runs"))
+device = adaptor.device("east-a")
+with device.transaction(request_id="change-42") as tx:
+    tx.edit(pool("/Common/checkout")).members["web1:80"].ratio = 5
+    tx.load()
+    print(tx.preview().as_dict())
+    outcome = tx.commit(timeout=30)
+```
+
+- `AsyncAdaptor` has the same methods with `async def`, for asyncio. Use
+  `asyncio.timeout` or a cancellation to end a wait. Async functions of the
+  program run on the loop of the call.
+- The sync `Adaptor` refuses async functions, and refuses to wait inside a
+  running loop. Each sync wait takes `timeout=`, in seconds.
+- A limit or a cancellation ends the wait, never the run. The sync form raises
+  `TimeoutError`, and its field `run` has the run once it was admitted. Before
+  the admission, the request ends and nothing was sent. After it, the run
+  continues, `tx.run` gives it, and `run.outcome()` waits again.
+- A source of the place `Place.CALLER` runs on the thread of the call, so a
+  sync wait with a limit refuses it with the code `bigip.wait.caller-place`.
+- A secret field takes a `SecretToken`. `Providers.secrets` has the resolver,
+  and only a driver that verifies the device gets the value.
+
 <!-- example: source bindings/python/examples/adaptor/observe.py -->
 
 Select the driver when you build the adaptor. The read calls are the same for all
