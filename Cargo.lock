@@ -177,6 +177,7 @@ dependencies = [
  "bigip-driver-tmctl",
  "bigip-driver-tmsh",
  "bigip-driver-tmstat",
+ "bigip-driver-waf",
  "bigip-object",
  "bigip-planner",
  "bigip-secrets",
@@ -427,6 +428,15 @@ dependencies = [
  "bigip-call",
  "bigip-transport",
  "bigip-transport-file",
+]
+
+[[package]]
+name = "bigip-driver-waf"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
 ]
 
 [[package]]
