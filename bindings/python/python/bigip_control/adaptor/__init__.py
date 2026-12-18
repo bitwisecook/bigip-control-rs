@@ -170,13 +170,19 @@ def _connect(driver: transport.Driver) -> ManagedSession:
 
 
 class Adaptor:
-    """A connection to a device or an archive. The read calls are the same for all transport.
+    """Deprecated: use :meth:`bigip_control.Adaptor.open`, ``adaptor.device`` and ``device.load``.
 
-    The constructor opens the connection or the archive. ``authority`` is the name of
-    the configuration source in each :class:`ObjectId`.
+    This class goes in the next minor version. The constructor opens the connection or the
+    archive. ``authority`` is the name of the configuration source in each :class:`ObjectId`.
     """
 
     def __init__(self, *, driver: transport.Driver, authority: str = "default") -> None:
+        warnings.warn(
+            "Adaptor(driver=...) is deprecated: use bigip_control.Adaptor.open(profiles), "
+            "adaptor.device(authority) and device.load(...)",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self._authority = authority
         self._driver = driver
         self._is_native_rest = isinstance(driver, (transport.IControlRest, transport.RestDriver))
@@ -205,7 +211,9 @@ class Adaptor:
         return Observation(**data)
 
     def tmsh(self, query: tmsh.Query) -> tmsh.Output:
-        """Read any component of tmsh: its configuration, its state or its manual page.
+        """Deprecated: use the driver, ``bigip_control.driver.tmsh.read(driver, query)``.
+
+        Read any component of tmsh: its configuration, its state or its manual page.
 
         The driver can use SSH, iControl REST or your own :class:`.transport.RestDriver`. This
         opens a new connection. To change the device, use a :class:`.tmsh.Writer`.
@@ -215,10 +223,17 @@ class Adaptor:
         """
         from bigip_control.driver.tmsh import read
 
+        warnings.warn(
+            "Adaptor.tmsh is deprecated: use the driver, bigip_control.driver.tmsh.read(driver, query)",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         return read(self._driver, query)
 
     def write_secret(self, kind: str, path: str, field: str, token: SecretToken) -> SecretState:
-        """Write a secret to one field of an object that exists.
+        """Deprecated: set the field to a token in a transaction, ``tx.secret(key, path, token)``.
+
+        Write a secret to one field of an object that exists.
 
         ``kind`` is the name of the component, for example ``ltm monitor http``. Only the
         driver gets the value, from its ``secrets``. This then reads the field again, and
@@ -231,6 +246,12 @@ class Adaptor:
         from bigip_control._protocol import request, result
         from bigip_control.estate import _driver
 
+        warnings.warn(
+            "write_secret is deprecated: set the field to a token in a transaction, "
+            "tx.secret(key, path, token)",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         connection = self._driver.connection if isinstance(self._driver, transport.TMSH) else self._driver
         if not isinstance(connection, (transport.IControlRest, transport.SSH, transport.RestDriver)):
             raise TypeError("an archive cannot be changed")

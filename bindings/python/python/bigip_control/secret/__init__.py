@@ -3,14 +3,18 @@
 
 """Tokens for secrets, and the resolvers that get their values.
 
-A plan and an adaptor have a :class:`SecretToken` in place of each secret. Only the driver
-has a :class:`SecretResolver`, and it gets the value immediately before it sends the
+A transaction has a :class:`SecretToken` in place of each secret. The providers have the
+:class:`SecretResolver`, and only the driver gets the value, immediately before it sends the
 change::
 
-    driver = IControlRest(host, user, password, secrets=EnvSecretResolver())
-    adaptor = Adaptor(driver=driver)
+    providers = Providers.in_memory().secrets(EnvSecretResolver())
+    adaptor = Adaptor.open({"east-a": Profile.rest(driver)}, providers=providers)
+    device = adaptor.device("east-a")
+    tx = device.transaction()
     # The value is in the environment variable CHECKOUT_PROBE.
-    adaptor.write_secret("ltm monitor http", "/Common/probe", "password", SecretToken("checkout-probe"))
+    tx.secret(device.key("ltm/monitor/http", "/Common/probe"), ["password"], SecretToken("checkout-probe"))
+    tx.load()
+    tx.commit()
 
 For a store such as Vault, write a resolver with the client of that store::
 

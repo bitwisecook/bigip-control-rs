@@ -154,7 +154,10 @@ class RestDriver(ABC):
                     headers=dict(request.headers), timeout=30, allow_redirects=False)
                 return Response(answer.status_code, tuple(answer.headers.items()), answer.content)
 
-        adaptor = Adaptor(driver=SessionDriver(session, "https://bigip.shop.example", EnvSecretResolver()))
+        adaptor = Adaptor.open(
+            {"shop": Profile.rest(SessionDriver(session, "https://bigip.shop.example"))},
+            providers=Providers.in_memory().secrets(EnvSecretResolver()),
+        )
 
     The library makes each request, and decodes and checks each answer. The driver adds the
     credentials. It is for :meth:`bigip_control.Adaptor.open` and

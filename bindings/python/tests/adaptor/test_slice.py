@@ -347,3 +347,15 @@ class RolloutTests(unittest.TestCase):
                 ("east", True, True),
             ],
         )
+
+
+class DeprecatedNamesTest(unittest.TestCase):
+    """The older names work for one minor version, with a warning that names the new call."""
+
+    def test_the_older_adaptor_and_its_tmsh_call_warn(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "east.scf"
+            path.write_text("ltm pool /Common/p { }\n")
+            with self.assertWarnsRegex(DeprecationWarning, r"Adaptor\.open"):
+                client = adaptor.Adaptor(driver=transport.SCF(path), authority="east")
+            self.assertEqual(client.pool("/Common/p").path, "/Common/p")
