@@ -1116,6 +1116,18 @@ preview_out(State *state, const bigip_preview *preview)
         Tcl_ListObjAppendElement(NULL, blockers, error_value(state, bigip_preview_blocker_at(preview, i)));
     }
     put(value, "blockers", blockers);
+    /* Each step that has no inverse: its code, target and reason. */
+    Tcl_Obj *irreversible = Tcl_NewListObj(0, NULL);
+    count = bigip_preview_irreversible_count(preview);
+    for (size_t i = 0; i < count; ++i) {
+        const bigip_error *step = bigip_preview_irreversible_at(preview, i);
+        Tcl_Obj *item = Tcl_NewDictObj();
+        put(item, "code", new_text(state, bigip_error_code(step)));
+        put(item, "target", new_text(state, bigip_error_target(step)));
+        put(item, "reason", new_text(state, bigip_error_message(step)));
+        Tcl_ListObjAppendElement(NULL, irreversible, item);
+    }
+    put(value, "irreversible", irreversible);
     put(value, "json", new_text(state, bigip_preview_json(preview)));
     return value;
 }
@@ -1887,6 +1899,32 @@ cmd_qualify(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
+/* Accepts or forbids the steps of a transaction that have no inverse. */
+static int
+tx_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], bool accept)
+{
+    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
+    if (tx == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_error *error = NULL;
+    bigip_result result = accept ? bigip_transaction_accept_irreversible(tx->pointer, &error)
+                                 : bigip_transaction_forbid_irreversible(tx->pointer, &error);
+    return result == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);
+}
+
+static int
+cmd_accept_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return tx_irreversible(interp, state, objv, true);
+}
+
+static int
+cmd_forbid_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return tx_irreversible(interp, state, objv, false);
+}
+
 /* A wait of a transaction, a run or an outcome that gives a run or an outcome. */
 static int
 handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to)
@@ -2014,6 +2052,28 @@ cmd_outcome_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (bigip_outcome_run(outcome->pointer, &run)) {
         Tcl_SetObjResult(interp, add_handle(state, RUN, run, NULL));
     }
+    return TCL_OK;
+}
+
+static int
+cmd_outcome_accept_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *outcome = get_handle(interp, state, objv[0], OUTCOME);
+    if (outcome == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_outcome_accept_irreversible(outcome->pointer);
+    return TCL_OK;
+}
+
+static int
+cmd_outcome_forbid_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *outcome = get_handle(interp, state, objv[0], OUTCOME);
+    if (outcome == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_outcome_forbid_irreversible(outcome->pointer);
     return TCL_OK;
 }
 
@@ -2257,6 +2317,8 @@ static const Entry ENTRIES[] = {
     {"tx_load", cmd_tx_load, 2, "transaction timeout"},
     {"preview", cmd_preview, 1, "transaction"},
     {"check", cmd_check, 1, "transaction"},
+    {"accept_irreversible", cmd_accept_irreversible, 1, "transaction"},
+    {"forbid_irreversible", cmd_forbid_irreversible, 1, "transaction"},
     {"qualify", cmd_qualify, 2, "transaction timeout"},
     {"submit", cmd_submit, 2, "transaction timeout"},
     {"commit", cmd_commit, 2, "transaction timeout"},
@@ -2269,6 +2331,8 @@ static const Entry ENTRIES[] = {
     {"committed", cmd_committed, 1, "outcome"},
     {"attempt", cmd_attempt, 1, "outcome"},
     {"outcome_run", cmd_outcome_run, 1, "outcome"},
+    {"outcome_accept_irreversible", cmd_outcome_accept_irreversible, 1, "outcome"},
+    {"outcome_forbid_irreversible", cmd_outcome_forbid_irreversible, 1, "outcome"},
     {"revert", cmd_revert, 2, "outcome timeout"},
     {"adaptor_run", cmd_adaptor_run, 2, "adaptor id"},
     {"recover", cmd_recover, 1, "adaptor"},

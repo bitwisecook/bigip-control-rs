@@ -255,13 +255,21 @@ oo::class create ::bigip::adaptor::Transaction {
     # Reads the baseline of each object that the edits name.
     method load {args} {my Native tx_load [my Timeout $args]}
 
-    # The preview, which is a dictionary: digest, ready, changes, blockers and json. Each change
-    # has the key, the path, the classification, the operation, and the value before and after
-    # where there is one. Each blocker has the fields of an error and its message. No I/O.
+    # The preview, which is a dictionary: digest, ready, changes, blockers, irreversible and json.
+    # Each change has the key, the path, the classification, the operation, and the value before
+    # and after where there is one. Each blocker has the fields of an error and its message. Each
+    # step of irreversible has no inverse: a dictionary with its code, target and reason. No I/O.
     method preview {} {return [my Native preview]}
 
     # Every reason why the end result of the edits is not valid, as a list of errors. No I/O.
     method check {} {return [my Native check]}
+
+    # Accepts the steps that have no inverse, which the preview lists. Without this, submit and
+    # commit refuse them with bigip.qualify.irreversible.
+    method accept_irreversible {} {my Native accept_irreversible}
+
+    # Refuses each step that has no inverse, also after an accept, with bigip.call.irreversible.
+    method forbid_irreversible {} {my Native forbid_irreversible}
 
     # Reads the footprint again and checks it. Returns the preview.
     method qualify {args} {return [my Native qualify [my Timeout $args]]}
@@ -327,6 +335,10 @@ oo::class create ::bigip::adaptor::Outcome {
         }
         return $runObject
     }
+    # Accepts the steps of the revert that have no inverse.
+    method accept_irreversible {} {my Native outcome_accept_irreversible}
+    # Refuses each step of the revert that has no inverse, also after an accept.
+    method forbid_irreversible {} {my Native outcome_forbid_irreversible}
     # A new transaction that restores the values before the run. Returns its outcome.
     method revert {args} {
         return [my own ::bigip::adaptor::Outcome [my Native revert [my Timeout $args]]]

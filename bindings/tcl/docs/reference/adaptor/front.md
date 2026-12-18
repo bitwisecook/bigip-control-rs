@@ -39,9 +39,9 @@ try {
 |---|---|
 | `::bigip::Adaptor open profiles ?-providers p?` | `device authority`, `run id`, `recover` |
 | Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id?`, `restore stored` |
-| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `qualify`, `submit`, `commit`, `prepare`, `run`, `request_id` |
+| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `qualify`, `submit`, `commit`, `prepare`, `run`, `request_id` |
 | Run | `id`, `status`, `outcome ?-timeout ms?`, `stop` |
-| Outcome | `committed`, `attempt`, `run`, `revert ?-timeout ms?` |
+| Outcome | `committed`, `attempt`, `run`, `accept_irreversible`, `forbid_irreversible`, `revert ?-timeout ms?` |
 
 - **Ownership.** An object owns the objects that it gives. Destroy an object to free its
   handle and the objects that it owns. When the interpreter is deleted, the handles that
@@ -61,7 +61,14 @@ try {
   a decimal integer is an integer, and other text is text. `::bigip::value text 80` keeps
   the type text. `::bigip::value null` is a null for `converge`. `::bigip::pending source`
   is a value that another resource gives later: `qualify` refuses it.
-- **Preview.** A dictionary with `digest`, `ready`, `changes`, `blockers` and `json`.
+- **Preview.** A dictionary with `digest`, `ready`, `changes`, `blockers`, `irreversible`
+  and `json`.
+- **Irreversible.** Each step of `irreversible` has no inverse: a dictionary with `code`,
+  `target` and `reason`.
+- **`accept_irreversible`.** Accepts these steps. Without it, `submit` and `commit` refuse
+  them: `bigip.qualify.irreversible`.
+- **`forbid_irreversible`.** Refuses these steps, also after an accept:
+  `bigip.call.irreversible`. On an outcome, the two calls apply to `revert`.
 - **Status.** A dictionary with `id`, `state` and `attempts`.
 
 ## Waits and callbacks

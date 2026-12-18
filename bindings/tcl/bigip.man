@@ -87,9 +87,16 @@ gets its value, from the resolver of the providers.
 Reads the baseline of each object that the edits name.
 [call [arg tx] [method preview]]
 Returns the preview, with no I/O: a dictionary with [const digest], [const ready],
-[const changes], [const blockers] and [const json]. A change has [const key],
-[const path], [const classification], [const operation], and [const before] and
-[const value] if there is one. A blocker is an error as a dictionary, with its message.
+[const changes], [const blockers], [const irreversible] and [const json]. A change has
+[const key], [const path], [const classification], [const operation], and [const before]
+and [const value] if there is one. A blocker is an error as a dictionary, with its message.
+A step of [const irreversible] has no inverse: a dictionary with [const code],
+[const target] and [const reason].
+[call [arg tx] [method accept_irreversible]]
+Accepts the steps that have no inverse. Without it, a commit refuses them:
+[const bigip.qualify.irreversible].
+[call [arg tx] [method forbid_irreversible]]
+Refuses the steps that have no inverse, also after an accept: [const bigip.call.irreversible].
 [call [arg tx] [method check]]
 Returns every reason why the end result is not valid, as a list of errors. No I/O.
 [call [arg tx] [method stored]]
@@ -113,9 +120,13 @@ A status is a dictionary with [const id], [const state] and [const attempts].
 [call [arg outcome] [method committed]]
 [call [arg outcome] [method attempt]]
 [call [arg outcome] [method run]]
+[call [arg outcome] [method accept_irreversible]]
+[call [arg outcome] [method forbid_irreversible]]
 [call [arg outcome] [method revert] [opt {-timeout ms}]]
 [method committed] is false when the device already had the values. [method revert]
 restores the values before the run with a new transaction, and returns its outcome.
+[method accept_irreversible] and [method forbid_irreversible] accept or refuse the steps of
+the revert that have no inverse.
 [call [cmd ::bigip::FixtureDevice] new [arg pool] [arg members]]
 A device in memory with one pool, for tests. [arg members] maps each member to its ratio.
 In the command of a driver, [method answer] [arg request] gives the request to the

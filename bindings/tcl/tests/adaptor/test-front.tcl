@@ -289,6 +289,23 @@ proc ::front_test::a_driver_in_tcl_carries_a_secret {} {
         $tx load
         set preview [$tx preview]
         if {[string first dummy $preview] >= 0} {error "the preview has the secret"}
+        # No record gives the secret that it replaces, so the step has no inverse: the preview
+        # says so, and the commit needs an accept.
+        set steps [dict get $preview irreversible]
+        same [llength $steps] 1 "irreversible steps"
+        same [dict get [lindex $steps 0] code] bigip.preview.irreversible "irreversible code"
+        same [dict get [lindex $steps 0] target] "ltm monitor http /P/probe" "irreversible target"
+        if {[string first password [dict get [lindex $steps 0] reason]] < 0} {
+            error "the reason does not name the field"
+        }
+        set options [refused {BIGIP INVALID bigip.qualify.irreversible} {$tx commit}]
+        $tx accept_irreversible
+        $tx forbid_irreversible
+        set options [refused {BIGIP INVALID bigip.call.irreversible} {$tx commit}]
+
+        set tx [$device transaction]
+        $tx secret $probe password [::bigip::SecretToken new probe-v1]
+        $tx accept_irreversible
         # The library calls the driver and the resolver on its own thread for a wait with a
         # limit. They run on the thread of this interpreter, in the wait.
         set outcome [$tx commit -timeout 10000]
@@ -298,6 +315,8 @@ proc ::front_test::a_driver_in_tcl_carries_a_secret {} {
 
         set options [refused {BIGIP} {$outcome revert}]
         same [lindex [dict get $options -errorcode] 2] bigip.revert.irreversible "revert code"
+        $outcome accept_irreversible
+        $outcome forbid_irreversible
         if {[string first dummy $options] >= 0} {error "the error has the secret"}
 
         # The library refuses a second call while it waits for the driver.
