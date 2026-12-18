@@ -47,6 +47,9 @@ public:
     NativeCall(const NativeCall &) = delete;
     NativeCall &operator=(const NativeCall &) = delete;
 
+    /** The exception of a driver or a resolver of this call, or null. It clears it. */
+    std::exception_ptr take() const noexcept { return std::exchange(callback_exception(), nullptr); }
+
     template <typename Error>
     [[noreturn]] void fail(const Error &error) const {
         const auto cause = std::exchange(callback_exception(), nullptr);

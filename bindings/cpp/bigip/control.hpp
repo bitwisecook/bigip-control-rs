@@ -14,6 +14,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <exception>
 #include <functional>
 #include <iterator>
 #include <limits>
@@ -132,8 +133,13 @@ public:
 struct ErrorRecord {
     std::string kind, code, class_name, message, retry, delivery;
     bool retryable = false;
-    std::optional<std::string> run, attempt, winner;
+    bool in_doubt = false;
+    std::optional<std::string> run, attempt, winner, operation, device, source, step;
     std::optional<std::uint16_t> native_status;
+    std::optional<std::chrono::seconds> retry_after;
+    std::size_t attempts = 0;
+    int error_number = 0;
+    std::shared_ptr<const ErrorRecord> cause;
     std::string record;
 };
 }
@@ -192,6 +198,34 @@ public:
     const std::optional<std::string> &winner() const noexcept { return record_->winner; }
     /** HTTP status of the device. */
     std::optional<std::uint16_t> native_status() const noexcept { return record_->native_status; }
+    /** Name of the operation, such as `adaptor.commit`. */
+    const std::optional<std::string> &operation() const noexcept { return record_->operation; }
+    /** Authority of the device. */
+    const std::optional<std::string> &device() const noexcept { return record_->device; }
+    /** Layer and driver, such as `driver:rest`. */
+    const std::optional<std::string> &source() const noexcept { return record_->source; }
+    /** Native step that the device refused. A refused_error has it. */
+    const std::optional<std::string> &step() const noexcept { return record_->step; }
+    /** Delay of `after-delay` advice. */
+    std::optional<std::chrono::seconds> retry_after() const noexcept { return record_->retry_after; }
+    /** Number of failed tries of the exchange. */
+    std::size_t attempts() const noexcept { return record_->attempts; }
+    /** True for an error in doubt: an effect was possibly applied. Never send again. */
+    bool in_doubt() const noexcept { return record_->in_doubt; }
+    /**
+     * The nearest std::errc of the class, such as errc::connection_refused for an unavailable_error.
+     * An error in doubt and a partial error have none, because they are never a network failure or
+     * a timeout.
+     */
+    std::optional<std::errc> errc() const noexcept {
+        if (record_->in_doubt || record_->kind == "partial" || record_->error_number == 0) return std::nullopt;
+        return static_cast<std::errc>(record_->error_number);
+    }
+    /**
+     * The error of the layer below. A thrown error also holds it as a std::nested_exception, so
+     * std::rethrow_if_nested gives it.
+     */
+    std::optional<error> cause() const;
     /** The whole record as JSON, with the outcomes of a partial error. */
     const std::string &record() const noexcept { return record_->record; }
 
@@ -202,8 +236,14 @@ public:
         return make_error_code(detail::class_of(record_->class_name));
     }
 
-    /** Throws the exception of this error, with its type. */
+    /** Throws the exception of this error, with its type. The cause is nested in it. */
     [[noreturn]] void raise() const;
+
+    /**
+     * The error of a record from record(), such as a record from another process.
+     * @throws invalid_error If the text is not the record of an error.
+     */
+    static error from_record(std::string_view json);
 
 protected:
     static std::string what_text(const detail::ErrorRecord &record) {
@@ -249,10 +289,19 @@ BIGIP_ERROR_TYPE(stale_error, std::runtime_error)
 /** `refused`: the device examined the change and refused it. */
 BIGIP_ERROR_TYPE(refused_error, std::runtime_error)
 /**
- * `unavailable`: the device or a service did not answer, after the retries. Its std::error_code is
- * in bigip::category(), because the C library does not give the errno of the cause.
+ * `unavailable`: the device or a service did not answer, after the retries. Its code() has the errc
+ * of the cause, such as errc::connection_refused or errc::connection_reset. error_code() is in
+ * bigip::category().
  */
-BIGIP_SYSTEM_ERROR_TYPE(unavailable_error, unavailable)
+class unavailable_error : public std::system_error, public error {
+public:
+    explicit unavailable_error(const std::shared_ptr<const detail::ErrorRecord> &record)
+        : std::system_error(record->error_number == 0
+                                ? make_error_code(error_class::unavailable)
+                                : std::make_error_code(static_cast<std::errc>(record->error_number)),
+                            what_text(*record)),
+          error(record) {}
+};
 /** `exhausted`: a limit of the device or of the caller. It matches errc::resource_unavailable_try_again. */
 BIGIP_SYSTEM_ERROR_TYPE(exhausted_error, exhausted)
 /** `deadline`: a phase deadline of the run passed before an effect was possibly delivered. */
@@ -315,6 +364,17 @@ inline std::optional<std::string> error_optional(const char *text) {
 
 inline std::shared_ptr<const ErrorRecord> error_record(const bigip_error *native) {
     auto record = std::make_shared<ErrorRecord>();
+    record->in_doubt = bigip_error_is_in_doubt(native);
+    record->operation = error_optional(bigip_error_operation(native));
+    record->device = error_optional(bigip_error_device(native));
+    record->source = error_optional(bigip_error_source(native));
+    record->step = error_optional(bigip_error_step(native));
+    if (const auto seconds = bigip_error_retry_after(native)) {
+        record->retry_after = std::chrono::seconds(static_cast<std::chrono::seconds::rep>(seconds));
+    }
+    record->attempts = bigip_error_attempts(native);
+    record->error_number = bigip_error_errno(native);
+    if (const auto *cause = bigip_error_cause(native)) record->cause = error_record(cause);
     record->kind = error_text(bigip_error_kind(native));
     record->code = error_text(bigip_error_code(native));
     record->class_name = error_text(bigip_error_class(native));
@@ -373,6 +433,32 @@ void with_typed(const std::shared_ptr<const ErrorRecord> &record, Apply &&apply)
     }
 }
 
+/**
+ * Throws the typed exception of a record. The error of the layer below is nested in it, as
+ * std::throw_with_nested does. `root` is the exception of a driver or a resolver: it is nested in
+ * the last error of the chain.
+ */
+[[noreturn]] inline void throw_typed(const std::shared_ptr<const ErrorRecord> &record, std::exception_ptr root) {
+    const auto nest = [&record] {
+        with_typed(record, [](const auto &typed) { std::throw_with_nested(typed); });
+    };
+    if (record->cause) {
+        try {
+            throw_typed(record->cause, std::move(root));
+        } catch (...) {
+            nest();
+        }
+    } else if (root) {
+        try {
+            std::rethrow_exception(root);
+        } catch (...) {
+            nest();
+        }
+    }
+    with_typed(record, [](const auto &typed) { throw typed; });
+    throw internal_error(record);
+}
+
 [[noreturn]] inline void throw_argument(const std::string &message) {
     throw invalid_error(argument_record(message));
 }
@@ -402,8 +488,7 @@ void control_call(Call call) {
     if (call(&raw) == BIGIP_SUCCEEDED) return;
     const std::unique_ptr<bigip_error, decltype(&bigip_error_free)> owned(raw, bigip_error_free);
     if (!owned) throw internal_error(argument_record("The C library failed without an error"));
-    with_typed(error_record(owned.get()), [&native](const auto &typed) { native.fail(typed); });
-    throw internal_error(argument_record("unreachable"));
+    throw_typed(error_record(owned.get()), native.take());
 }
 
 template <typename Type, void (*Free)(Type *)>
@@ -414,9 +499,19 @@ template <typename Type, void (*Free)(Type *)>
 using Owned = std::unique_ptr<Type, Free_<Type, Free>>;
 }
 
-inline void error::raise() const {
-    detail::with_typed(record_, [](const auto &typed) { throw typed; });
-    throw internal_error(record_);
+inline void error::raise() const { detail::throw_typed(record_, nullptr); }
+
+inline std::optional<error> error::cause() const {
+    if (!record_->cause) return std::nullopt;
+    return error(record_->cause);
+}
+
+inline error error::from_record(std::string_view json) {
+    const auto text = detail::c_text(json);
+    const std::unique_ptr<bigip_error, decltype(&bigip_error_free)> owned(bigip_error_from_record(text.c_str()),
+                                                                          bigip_error_free);
+    if (!owned) detail::throw_argument("The text is not the record of an error");
+    return error(detail::error_record(owned.get()));
 }
 
 // ---------------------------------------------------------------------------------------------
