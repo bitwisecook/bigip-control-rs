@@ -68,6 +68,8 @@ impl Shell {
 /// iControl REST through `curl` on the device, to the local port.
 pub struct CurlExchange {
     pub shell: Shell,
+    /// The account of each request. The local port applies its roles.
+    pub user: String,
     /// Loses the reply of the next commit of a REST transaction, after the
     /// device applied it.
     pub lose_next_commit: AtomicBool,
@@ -101,8 +103,14 @@ pub struct Fault {
 
 impl CurlExchange {
     pub fn new(shell: Shell) -> Self {
+        Self::as_user(shell, "admin")
+    }
+
+    /// An exchange whose requests the device runs as another account.
+    pub fn as_user(shell: Shell, user: &str) -> Self {
         Self {
             shell,
+            user: user.into(),
             lose_next_commit: AtomicBool::new(false),
             lose_next_declaration: AtomicBool::new(false),
             log: Mutex::new(vec![]),
@@ -140,7 +148,7 @@ impl CurlExchange {
 }
 
 /// The shell script that sends one request with `curl` on the device.
-fn curl_script(request: &HttpRequest, fault: Option<Drop>) -> String {
+fn curl_script(request: &HttpRequest, user: &str, fault: Option<Drop>) -> String {
     use base64::Engine as _;
     let mut script = String::from("set -e\nB=$(mktemp)\n");
     if fault == Some(Drop::Restart) {
@@ -153,7 +161,7 @@ fn curl_script(request: &HttpRequest, fault: Option<Drop>) -> String {
         "printf %s {} | base64 -d > \"$B\"",
         quote(&base64::engine::general_purpose::STANDARD.encode(&request.body))
     );
-    let mut curl = format!("curl -s -u admin: -X {} ", quote(&request.method));
+    let mut curl = format!("curl -s -u {}: -X {} ", quote(user), quote(&request.method));
     for (name, value) in &request.headers {
         let _ = write!(curl, "-H {} ", quote(&format!("{name}: {value}")));
     }
@@ -181,7 +189,7 @@ impl HttpExchange for CurlExchange {
             )
             .delivered(Delivery::NotSent));
         }
-        let script = curl_script(request, fault);
+        let script = curl_script(request, &self.user, fault);
         let (stdout, stderr, code) = self.shell.run(&script).map_err(|e| {
             Problem::new(Class::Unavailable, "bigip.transport.shell", e.to_string())
                 .delivered(Delivery::NotSent)
