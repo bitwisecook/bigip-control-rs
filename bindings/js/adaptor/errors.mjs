@@ -7,37 +7,82 @@
 const brand = Symbol.for("bigip-control.error");
 const recordKey = Symbol("record");
 
+/** The parsed record of the fields of the native module, or the record itself. */
+function detailOf(fields) {
+  if (fields.record !== null && typeof fields.record === "object") return fields.record;
+  try {
+    const detail = fields.record ? JSON.parse(fields.record) : {};
+    return detail !== null && typeof detail === "object" ? detail : {};
+  } catch {
+    return {};
+  }
+}
+
+const textOrNull = value => (typeof value === "string" ? value : null);
+
+/** The name of the operation and the IDs of the call and the attempt, or null. */
+function operationOf(name, detail) {
+  const given = detail !== null && typeof detail === "object" ? detail : {};
+  const text = textOrNull(name) ?? textOrNull(given.name);
+  if (text === null) return null;
+  return Object.freeze({ name: text, call: textOrNull(given.call), attempt: textOrNull(given.attempt) });
+}
+
+/** The authority of the device, the name of the address, the build and the account, or null. */
+function deviceOf(authority, detail) {
+  const given = detail !== null && typeof detail === "object" ? detail : {};
+  const text = textOrNull(authority) ?? textOrNull(given.authority);
+  if (text === null) return null;
+  return Object.freeze({
+    authority: text, address: textOrNull(given.address), build: textOrNull(given.build),
+    account: textOrNull(given.account),
+  });
+}
+
+/** Each failed try: its time in milliseconds since 1970, its class, its delivery and its code. */
+function attemptsOf(list) {
+  return Object.freeze((Array.isArray(list) ? list : []).map(item => Object.freeze({
+    at: typeof item?.at === "number" ? item.at : null,
+    class: String(item?.class ?? "unknown"),
+    delivery: String(item?.delivery ?? "not-sent"),
+    code: String(item?.code ?? ""),
+  })));
+}
+
 /** The record of the library, with the names of JavaScript. */
 function recordOf(fields) {
-  let detail = {};
-  try {
-    detail = fields.record ? JSON.parse(fields.record) : {};
-  } catch {
-    detail = {};
-  }
+  const detail = detailOf(fields);
   const native = detail.native ?? {};
   const last = detail.last_attempt;
+  const retry = detail.retry !== null && typeof detail.retry === "object" ? detail.retry : {};
+  const seconds = fields.retryAfter ?? retry.seconds;
   return Object.freeze({
     kind: fields.kind ?? detail.kind ?? "error",
     code: fields.code ?? detail.code ?? "",
     class: fields.class ?? detail.class ?? "unknown",
     message: fields.message ?? detail.message ?? "",
-    retry: fields.retry ?? detail.retry ?? "never",
+    retry: textOrNull(fields.retry) ?? textOrNull(retry.advice) ?? textOrNull(detail.retry) ?? "never",
+    retryAfter: typeof seconds === "number" && seconds > 0 ? seconds : null,
     delivery: fields.delivery ?? detail.delivery ?? "not-sent",
     retryable: (fields.retryable ?? detail.retryable) === true,
-    operation: detail.operation ?? null,
+    operation: operationOf(fields.operation, detail.operation),
     target: detail.target ?? null,
+    device: deviceOf(fields.device, detail.device),
+    source: textOrNull(fields.source) ?? textOrNull(detail.source),
+    step: textOrNull(fields.step) ?? textOrNull(detail.step),
     native: Object.freeze({
       status: fields.nativeStatus ?? native.status ?? null,
       messageId: native.message_id ?? null,
       text: native.text ?? "",
     }),
+    attempts: attemptsOf(detail.attempts),
     run: (fields.run ?? detail.run) ? Object.freeze({ id: fields.run ?? detail.run }) : null,
     attempt: fields.attempt ?? detail.attempt ?? null,
     winner: fields.winner ?? detail.winner ?? null,
     lastAttempt: last ? Object.freeze({ class: last.class, delivery: last.delivery, code: last.code }) : null,
     outcomes: Object.freeze((detail.outcomes ?? []).map(([name, error]) =>
-      Object.freeze([name, error ? makeError(error) : null]))),
+      Object.freeze([name, error ? makeError({ record: error }) : null]))),
+    cause: fields.cause ?? (detail.cause ? { record: detail.cause } : null),
   });
 }
 
@@ -64,10 +109,18 @@ function withRecord(Base) {
     get retry() { return this[recordKey].retry; }
     /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
     get delivery() { return this[recordKey].delivery; }
-    /** The name of the operation, or null. */
+    /** The delay in seconds of the advice `after-delay`, or null. */
+    get retryAfter() { return this[recordKey].retryAfter; }
+    /** The name of the operation, such as `adaptor.commit`, and the IDs of the call and the attempt, or null. */
     get operation() { return this[recordKey].operation; }
     /** The object, the key and the field path, or null. */
     get target() { return this[recordKey].target; }
+    /** The authority of the device, the name of the address, the build and the account, or null. */
+    get device() { return this[recordKey].device; }
+    /** The layer, the driver and the transport, such as `driver:rest`, or null. */
+    get source() { return this[recordKey].source; }
+    /** Each failed try of the exchange, with its time, class, delivery and code. */
+    get attempts() { return this[recordKey].attempts; }
     /** What the device said. For people and tests only. */
     get native() { return this[recordKey].native; }
     /** The run, when a wait stopped after admission, or null. `adaptor.run(e.run.id)` finds it. */
@@ -88,8 +141,30 @@ export class BigipError extends withRecord(Error) {
   }
 }
 
-/** The request is not correct: a field, a value, a path, a plan. */
-export class InvalidError extends withRecord(TypeError) {}
+const invalidBrand = Symbol.for("bigip-control.invalid");
+
+/**
+ * The request is not correct: a field, a value, a path, a plan. It is a `TypeError`. A value out of range is an
+ * `InvalidRangeError`, which is a `RangeError`, and `instanceof InvalidError` is true for it too.
+ */
+export class InvalidError extends withRecord(TypeError) {
+  constructor(record, options) {
+    super(record, options);
+    Object.defineProperty(this, invalidBrand, { value: true });
+  }
+
+  static [Symbol.hasInstance](value) {
+    if (this !== InvalidError) return Function.prototype[Symbol.hasInstance].call(this, value);
+    return value !== null && typeof value === "object" && value[invalidBrand] === true;
+  }
+}
+/** A value of the request is out of range. It is an `InvalidError` and a `RangeError`. */
+export class InvalidRangeError extends withRecord(RangeError) {
+  constructor(record, options) {
+    super(record, options);
+    Object.defineProperty(this, invalidBrand, { value: true });
+  }
+}
 /** The build, the driver, the carrier or the module cannot do this. */
 export class UnsupportedError extends BigipError {}
 /** A secret, a file or a value is not available. */
@@ -112,7 +187,10 @@ export class LostRaceError extends ConflictError {
 /** The baseline changed after the plan. Read again and plan again. */
 export class StaleError extends BigipError {}
 /** The device examined the change and refused it. */
-export class RefusedError extends BigipError {}
+export class RefusedError extends BigipError {
+  /** The native step that the device refused, or null. */
+  get step() { return this[recordKey].step; }
+}
 /** The device or a service did not answer, after the retries. */
 export class UnavailableError extends BigipError {}
 /** A limit of the device or of the caller, after the retries. */
@@ -148,7 +226,7 @@ export class PartialError extends withRecord(AggregateError) {
   retryable() { return false; }
 }
 
-for (const Type of [BigipError, InvalidError, UnsupportedError, MissingInputError, UnauthenticatedError, DeniedError,
+for (const Type of [BigipError, InvalidError, InvalidRangeError, UnsupportedError, MissingInputError, UnauthenticatedError, DeniedError,
   NotFoundError, NotLoadedError, ConflictError, LostRaceError, StaleError, RefusedError, UnavailableError,
   ExhaustedError, InDoubtError, IntegrityError, InternalError, PartialError]) {
   Object.defineProperty(Type.prototype, "name", { value: Type.name });
@@ -161,14 +239,25 @@ const types = {
   deadline: DeadlineError, cancelled: CancelledError, integrity: IntegrityError, internal: InternalError,
 };
 
-/** Makes the error of one record of the library. A class that this version does not know is never retryable. */
+// The codes of the class `invalid` for a value out of range: native-types.md gives `RangeError` for a value that
+// does not fit, and errors.md gives it for a value out of range. The class stays `invalid`.
+const rangeCodes = new Set(["bigip.view.not-recognised", "bigip.protocol.too-large", "bigip.file.limit"]);
+
+/**
+ * Makes the error of one record of the library. A class that this version does not know is never retryable. The
+ * cause of the record is the native `cause`, unless `options` gives one.
+ */
 export function makeError(fields, options) {
   const record = recordOf(fields);
+  if (record.cause !== null && options?.cause === undefined) {
+    options = { ...options, cause: makeError(record.cause) };
+  }
   if (record.kind === "in-doubt") return new InDoubtError(record, options);
   if (record.kind === "partial") return new PartialError(record, options);
   if (record.kind === "lost-race") return new LostRaceError(record, options);
   if (record.code === "bigip.view.not-loaded") return new NotLoadedError(record, options);
   if (record.code === "bigip.wait.timeout") return new WaitTimeoutError(record, options);
+  if (record.class === "invalid" && rangeCodes.has(record.code)) return new InvalidRangeError(record, options);
   const Type = types[record.class];
   if (Type) return new Type(record, options);
   return new BigipError(Object.freeze({ ...record, retryable: false }), options);

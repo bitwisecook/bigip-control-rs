@@ -4,8 +4,8 @@
 // The types of the front door in both entries. `tsc` checks this file, and `node` runs it.
 
 import {
-  Adaptor, BigipError, FixtureDevice, InDoubtError, Pending, Profile, Providers, SecretToken, isRetryable,
-  type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
+  Adaptor, BigipError, FixtureDevice, InDoubtError, InvalidError, Pending, Profile, Providers, RefusedError, SecretToken,
+  isRetryable, type AttemptRecord, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
   type Run, type RunStatus, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
@@ -57,9 +57,16 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   try {
     await outcome.revert();
   } catch (error) {
-    if (error instanceof InDoubtError) console.error(error.run.id);
-    else if (error instanceof BigipError && isRetryable(error)) console.error(error.code);
-    else throw error;
+    if (error instanceof InDoubtError) console.error(error.run.id, error.operation?.attempt);
+    else if (error instanceof RefusedError) console.error(error.step, error.native.messageId);
+    else if (error instanceof InvalidError) console.error(error.target, error instanceof RangeError);
+    else if (error instanceof BigipError && isRetryable(error)) {
+      const after: number | null = error.retryAfter;
+      const tries: readonly AttemptRecord[] = error.attempts;
+      const device: DeviceRef | null = error.device;
+      const operation: OperationRef | null = error.operation;
+      console.error(error.code, after, tries.length, device?.authority, operation?.name, error.source, error.cause);
+    } else throw error;
   }
   let refusedPending = false;
   try {

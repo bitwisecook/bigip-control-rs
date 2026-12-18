@@ -14,7 +14,7 @@ export {
 } from "../adaptor/front.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,
-  IntegrityError, InternalError, InvalidError, LostRaceError, MissingInputError, NotFoundError, NotLoadedError,
+  IntegrityError, InternalError, InvalidError, InvalidRangeError, LostRaceError, MissingInputError, NotFoundError, NotLoadedError,
   PartialError, RefusedError, StaleError, UnauthenticatedError, UnavailableError, UnsupportedError, WaitTimeoutError,
   isBigipError, isRetryable,
 } from "../adaptor/errors.mjs";

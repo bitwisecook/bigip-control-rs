@@ -342,10 +342,21 @@ static napi_value error_value(napi_env env, const bigip_error *error) {
     set_text(env, object, "attempt", bigip_error_attempt(error));
     set_text(env, object, "winner", bigip_error_winner(error));
     set_text(env, object, "record", bigip_error_record(error));
+    set_text(env, object, "operation", bigip_error_operation(error));
+    set_text(env, object, "device", bigip_error_device(error));
+    set_text(env, object, "source", bigip_error_source(error));
+    set_text(env, object, "step", bigip_error_step(error));
     const uint16_t native = bigip_error_native_status(error);
     if (native == 0) napi_get_null(env, &status);
     else napi_create_uint32(env, native, &status);
     napi_set_named_property(env, object, "nativeStatus", status);
+    napi_value after;
+    const uint64_t seconds = bigip_error_retry_after(error);
+    if (seconds == 0) napi_get_null(env, &after);
+    else napi_create_double(env, (double)seconds, &after);
+    napi_set_named_property(env, object, "retryAfter", after);
+    /* The error lends its cause: the chain stays valid until the caller frees the error. */
+    napi_set_named_property(env, object, "cause", error_value(env, bigip_error_cause(error)));
     return object;
 }
 
@@ -2156,6 +2167,19 @@ static napi_value interface_module(napi_env env, napi_callback_info info) {
     return pair(env, NULL, value);
 }
 
+/* The fields of the error of one record of the library, or null if the text is not a record. */
+static napi_value error_from_record(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    arena texts = {0};
+    const char *record = text_arg(env, args[0], &texts);
+    if (record == NULL) return NULL;
+    bigip_error *error = bigip_error_from_record(record);
+    arena_free(&texts);
+    napi_value value = error_value(env, error);
+    bigip_error_free(error);
+    return value;
+}
+
 static bool front_init(napi_env env, napi_value exports) {
     hub *self = calloc(1, sizeof *self);
     if (self == NULL) return false;
@@ -2199,7 +2223,7 @@ static bool front_init(napi_env env, napi_value exports) {
         {"fixtureAddPortal", fixture_add_portal}, {"fixtureServe", fixture_serve},
         {"fixtureVirtualProfiles", fixture_virtual_profiles}, {"fixtureLocks", fixture_locks},
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},
-        {"interfaceModule", interface_module},
+        {"interfaceModule", interface_module}, {"errorFromRecord", error_from_record},
     };
     napi_value front;
     if (napi_create_object(env, &front) != napi_ok) return false;

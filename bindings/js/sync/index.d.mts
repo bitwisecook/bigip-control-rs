@@ -29,12 +29,12 @@ import type {
 } from "../adaptor/front.mjs";
 
 export {
-  BigipError, CancelledError, Change, ConflictError, DeadlineError, DeniedError, ErrorClass, ExhaustedError, Field,
-  FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, InPlaceOwner, IntegrityError, InternalError,
-  InvalidError, IrreversibleStep, Key, LoadOptions, LostRaceError, MissingInputError, NativeDetail, NotFoundError,
-  NotLoadedError, ObservedObject, PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError,
-  StoredPreview, UnauthenticatedError, UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError,
-  isRetryable,
+  AttemptRecord, BigipError, CancelledError, Change, ConflictError, DeadlineError, DeniedError, DeviceRef, ErrorClass,
+  ExhaustedError, Field, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, InPlaceOwner,
+  IntegrityError, InternalError, InvalidError, InvalidRangeError, IrreversibleStep, Key, LoadOptions, LostRaceError,
+  MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject, OperationRef, PartialError, Pending,
+  Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError, StoredPreview, UnauthenticatedError, UnavailableError,
+  UnsupportedError, Value, View, WaitTimeoutError, isBigipError, isRetryable,
 } from "../adaptor/front.mjs";
 export { SecretToken } from "../secret/index.mjs";
 

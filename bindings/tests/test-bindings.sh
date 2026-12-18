@@ -146,6 +146,7 @@ for language in "$@"; do
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             BIGIP_NATIVE_REQUIRED=1 node --test bindings/js/test/adaptor/front.test.mjs bindings/js/test/adaptor/front-sync.test.mjs >&2
             node --test bindings/js/test/model/kinds.test.mjs >&2
+            python3 bindings/tests/test_errors.py js -- node bindings/js/test/adaptor/errors.fixture.mjs >&2
             node bindings/js/examples/layers.mjs "${requests[@]}"
             ;;
         ts)

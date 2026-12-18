@@ -116,10 +116,14 @@ admission ends the request.
 Each error of the front door has the class of the
 [taxonomy](../../docs/design/errors.md#one-taxonomy), such as `StaleError`
 or `InDoubtError`. `instanceof BigipError` matches each class. `InvalidError`
-is also a `TypeError`, and `PartialError` is also an `AggregateError`. Each
-error has `code`, `class`, `retry`, `delivery` and `native`. `retryable()` and
-`isRetryable(error)` are the one retry question. An `InDoubtError` is never
-retryable: keep `error.run.id`, and do not send again.
+is also a `TypeError`. A value out of range is an `InvalidRangeError`, which is
+a `RangeError`, and `instanceof InvalidError` matches it too. `PartialError` is
+also an `AggregateError`. Each error has the read-only fields `code`, `class`,
+`retry`, `retryAfter`, `delivery`, `operation`, `target`, `device`, `source`,
+`native` and `attempts`. A `RefusedError` also has `step`. `cause` has the
+error of the layer below. `retryable()` and `isRetryable(error)` are the one
+retry question. An `InDoubtError` is never retryable: keep `error.run.id`, and
+do not send again.
 
 ### Typed classes for each kind
 

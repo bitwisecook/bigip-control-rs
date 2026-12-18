@@ -3,6 +3,12 @@
 
 import CBigip
 
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
+
 /// The structured fields of one error of the taxonomy.
 public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
     /// `error`, `in-doubt`, `lost-race` or `partial`.
@@ -27,6 +33,25 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
     public let winner: String?
     /// HTTP status of the device.
     public let nativeStatus: UInt16?
+    /// Name of the operation, such as `adaptor.commit`.
+    public let operation: String?
+    /// Authority of the device.
+    public let device: String?
+    /// Layer and driver, such as `driver:rest`.
+    public let source: String?
+    /// Native step that the device refused. A refused error has it.
+    public let step: String?
+    /// Delay of `after-delay` advice.
+    public let retryAfter: Duration?
+    /// Number of failed tries of the exchange.
+    public let attempts: Int
+    /// True for an error in doubt: an effect was possibly applied. Never send again.
+    public let inDoubt: Bool
+    /// The nearest POSIX code of the class, such as `ECONNREFUSED` for an unavailable error. An
+    /// error in doubt and a partial error have none, because they are never a network failure.
+    public let posixCode: POSIXErrorCode?
+    /// The error of the layer below.
+    public let cause: BigipError?
     /// Whole record as JSON, with the outcomes of a partial error.
     public let record: String
 
@@ -45,6 +70,17 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
         winner = text(bigip_error_winner(error))
         let status = bigip_error_native_status(error)
         nativeStatus = status == 0 ? nil : status
+        operation = text(bigip_error_operation(error))
+        device = text(bigip_error_device(error))
+        source = text(bigip_error_source(error))
+        step = text(bigip_error_step(error))
+        let seconds = bigip_error_retry_after(error)
+        retryAfter = seconds == 0 ? nil : .seconds(Int64(clamping: seconds))
+        attempts = Int(bigip_error_attempts(error))
+        inDoubt = bigip_error_is_in_doubt(error)
+        let number = bigip_error_errno(error)
+        posixCode = inDoubt || kind == "partial" || number == 0 ? nil : POSIXErrorCode(rawValue: number)
+        cause = bigip_error_cause(error).map { BigipError(ErrorDetail(borrowing: $0)) }
         record = text(bigip_error_record(error)) ?? "{}"
     }
 
@@ -63,6 +99,15 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
         attempt = nil
         winner = nil
         nativeStatus = nil
+        operation = nil
+        device = nil
+        source = nil
+        step = nil
+        retryAfter = nil
+        attempts = 0
+        inDoubt = kind == "in-doubt"
+        posixCode = nil
+        cause = nil
         record = "{}"
     }
 }
@@ -71,7 +116,7 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
 ///
 /// A cancelled task throws `CancellationError`, never a case of this type. Before the
 /// admission, the request ends. After it, the run continues, and `Transaction.run` has it.
-public enum BigipError: Error, Sendable, CustomStringConvertible {
+public indirect enum BigipError: Error, Sendable, Hashable, CustomStringConvertible {
     case invalid(ErrorDetail)
     case notLoaded(ErrorDetail)
     case unsupported(ErrorDetail)
@@ -120,6 +165,14 @@ public enum BigipError: Error, Sendable, CustomStringConvertible {
         }
     }
 
+    /// The error of a record from `ErrorDetail.record`, such as a record from another process,
+    /// or nil if the text is not the record of an error.
+    public init?(record: String) {
+        guard let error = bigip_error_from_record(record) else { return nil }
+        defer { bigip_error_free(error) }
+        self.init(ErrorDetail(borrowing: error))
+    }
+
     public var detail: ErrorDetail {
         switch self {
         case .invalid(let d), .notLoaded(let d), .unsupported(let d), .missingInput(let d),
@@ -135,6 +188,8 @@ public enum BigipError: Error, Sendable, CustomStringConvertible {
     public var code: String { detail.code }
     /// True if the same call can run again.
     public var retryable: Bool { detail.retryable }
+    /// The error of the layer below.
+    public var cause: BigipError? { detail.cause }
     /// Message for people.
     public var message: String { detail.message }
     public var description: String { detail.description }

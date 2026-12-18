@@ -24,6 +24,30 @@ export interface NativeDetail {
   readonly text: string;
 }
 
+/** The name of the operation, such as `adaptor.commit`, and the IDs of the call and the attempt. */
+export interface OperationRef {
+  readonly name: string;
+  readonly call: string | null;
+  readonly attempt: string | null;
+}
+
+/** The device of an error: its authority, the name of the address, the build and the account. */
+export interface DeviceRef {
+  readonly authority: string;
+  readonly address: string | null;
+  readonly build: string | null;
+  readonly account: string | null;
+}
+
+/** One failed try of an exchange. */
+export interface AttemptRecord {
+  /** Milliseconds since 1970 when the try failed, or null. */
+  readonly at: number | null;
+  readonly class: ErrorClass;
+  readonly delivery: string;
+  readonly code: string;
+}
+
 /**
  * The base of every error of the library. `instanceof BigipError` is true for each class, also for a class that
  * extends a built-in type, and for an error of another copy of the package.
@@ -38,14 +62,22 @@ export class BigipError extends Error {
   readonly kind: string;
   /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: string;
+  /** The delay in seconds of the advice `after-delay`, or null. */
+  readonly retryAfter: number | null;
   /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: string;
-  /** The name of the operation, or null. */
-  readonly operation: unknown;
+  /** The name of the operation and the IDs of the call and the attempt, or null. */
+  readonly operation: OperationRef | null;
   /** The object, the key and the field path, or null. */
   readonly target: unknown;
+  /** The device, or null. */
+  readonly device: DeviceRef | null;
+  /** The layer, the driver and the transport, such as `driver:rest`, or null. */
+  readonly source: string | null;
   /** What the device said. */
   readonly native: NativeDetail;
+  /** Each failed try of the exchange. */
+  readonly attempts: readonly AttemptRecord[];
   /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   /** The one retry question: true only when the class and the delivery permit the same call again. */
@@ -54,29 +86,97 @@ export class BigipError extends Error {
 
 /** The fields of every error of the library. A class that extends a built-in type has them too. */
 export interface BigipErrorFields {
+  /** A stable code with a namespace, such as `bigip.preview.changed`. */
   readonly code: string;
+  /** The class of the taxonomy. A program handles a class, not a code. */
   readonly class: ErrorClass;
+  /** `error`, `in-doubt`, `lost-race` or `partial`. */
   readonly kind: string;
+  /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: string;
+  /** The delay in seconds of the advice `after-delay`, or null. */
+  readonly retryAfter: number | null;
+  /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: string;
-  readonly operation: unknown;
+  /** The name of the operation and the IDs of the call and the attempt, or null. */
+  readonly operation: OperationRef | null;
+  /** The object, the key and the field path, or null. */
   readonly target: unknown;
+  /** The device, or null. */
+  readonly device: DeviceRef | null;
+  /** The layer, the driver and the transport, such as `driver:rest`, or null. */
+  readonly source: string | null;
+  /** What the device said. */
   readonly native: NativeDetail;
+  /** Each failed try of the exchange. */
+  readonly attempts: readonly AttemptRecord[];
+  /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
 }
 
-/** The request is not correct: a field, a value, a path, a plan. It is also a `TypeError`. */
+/**
+ * The request is not correct: a field, a value, a path, a plan. It is also a `TypeError`. `instanceof InvalidError`
+ * is also true for an `InvalidRangeError`.
+ */
 export class InvalidError extends TypeError implements BigipErrorFields {
   private constructor();
+  /** A stable code with a namespace, such as `bigip.preview.changed`. */
   readonly code: string;
+  /** The class of the taxonomy. A program handles a class, not a code. */
   readonly class: ErrorClass;
+  /** `error`, `in-doubt`, `lost-race` or `partial`. */
   readonly kind: string;
+  /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: string;
+  /** The delay in seconds of the advice `after-delay`, or null. */
+  readonly retryAfter: number | null;
+  /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: string;
-  readonly operation: unknown;
+  /** The name of the operation and the IDs of the call and the attempt, or null. */
+  readonly operation: OperationRef | null;
+  /** The object, the key and the field path, or null. */
   readonly target: unknown;
+  /** The device, or null. */
+  readonly device: DeviceRef | null;
+  /** The layer, the driver and the transport, such as `driver:rest`, or null. */
+  readonly source: string | null;
+  /** What the device said. */
   readonly native: NativeDetail;
+  /** Each failed try of the exchange. */
+  readonly attempts: readonly AttemptRecord[];
+  /** The run, when a wait stopped after admission, or null. */
+  readonly run: RunRef | null;
+  retryable(): boolean;
+}
+/** A value of the request is out of range. It is an `InvalidError` and a `RangeError`. */
+export class InvalidRangeError extends RangeError implements BigipErrorFields {
+  private constructor();
+  /** A stable code with a namespace, such as `bigip.preview.changed`. */
+  readonly code: string;
+  /** The class of the taxonomy. A program handles a class, not a code. */
+  readonly class: ErrorClass;
+  /** `error`, `in-doubt`, `lost-race` or `partial`. */
+  readonly kind: string;
+  /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
+  readonly retry: string;
+  /** The delay in seconds of the advice `after-delay`, or null. */
+  readonly retryAfter: number | null;
+  /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
+  readonly delivery: string;
+  /** The name of the operation and the IDs of the call and the attempt, or null. */
+  readonly operation: OperationRef | null;
+  /** The object, the key and the field path, or null. */
+  readonly target: unknown;
+  /** The device, or null. */
+  readonly device: DeviceRef | null;
+  /** The layer, the driver and the transport, such as `driver:rest`, or null. */
+  readonly source: string | null;
+  /** What the device said. */
+  readonly native: NativeDetail;
+  /** Each failed try of the exchange. */
+  readonly attempts: readonly AttemptRecord[];
+  /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   retryable(): boolean;
 }
@@ -102,7 +202,10 @@ export class LostRaceError extends ConflictError {
 /** The baseline changed after the plan. Read again and plan again. */
 export class StaleError extends BigipError {}
 /** The device examined the change and refused it. */
-export class RefusedError extends BigipError {}
+export class RefusedError extends BigipError {
+  /** The native step that the device refused, or null. */
+  readonly step: string | null;
+}
 /** The device or a service did not answer, after the retries. */
 export class UnavailableError extends BigipError {}
 /** A limit of the device or of the caller, after the retries. */
@@ -133,14 +236,31 @@ export class InternalError extends BigipError {}
 /** Some items or participants failed and others succeeded. `errors` has each error. */
 export class PartialError extends AggregateError implements BigipErrorFields {
   private constructor();
+  /** A stable code with a namespace, such as `bigip.preview.changed`. */
   readonly code: string;
+  /** The class of the taxonomy. A program handles a class, not a code. */
   readonly class: ErrorClass;
+  /** `error`, `in-doubt`, `lost-race` or `partial`. */
   readonly kind: string;
+  /** The advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
   readonly retry: string;
+  /** The delay in seconds of the advice `after-delay`, or null. */
+  readonly retryAfter: number | null;
+  /** `not-sent`, `maybe-delivered` or `answered`, from the transport. */
   readonly delivery: string;
-  readonly operation: unknown;
+  /** The name of the operation and the IDs of the call and the attempt, or null. */
+  readonly operation: OperationRef | null;
+  /** The object, the key and the field path, or null. */
   readonly target: unknown;
+  /** The device, or null. */
+  readonly device: DeviceRef | null;
+  /** The layer, the driver and the transport, such as `driver:rest`, or null. */
+  readonly source: string | null;
+  /** What the device said. */
   readonly native: NativeDetail;
+  /** Each failed try of the exchange. */
+  readonly attempts: readonly AttemptRecord[];
+  /** The run, when a wait stopped after admission, or null. */
   readonly run: RunRef | null;
   /** Each item or participant with null for a success, or its error. */
   readonly outcomes: ReadonlyArray<readonly [string, BigipError | null]>;
@@ -148,8 +268,11 @@ export class PartialError extends AggregateError implements BigipErrorFields {
 }
 
 /** True for every error of the library, also from another copy of the package. */
-export function isBigipError(value: unknown): value is BigipError | InvalidError | PartialError;
-/** The one retry question. False for anything that is not an error of the library. */
+export function isBigipError(value: unknown): value is BigipError | InvalidError | InvalidRangeError | PartialError;
+/**
+ * The one retry question. False for anything that is not an error of the library, and for `InDoubtError` and
+ * `PartialError`. A retry helper that walks the `cause` chain uses this function.
+ */
 export function isRetryable(error: unknown): boolean;
 
 /** The key of an object: its kind in catalogue form, such as `ltm/pool`, and its full name. */
