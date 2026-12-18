@@ -35,6 +35,35 @@ class Store:
 
 
 class EditsTest(unittest.TestCase):
+    def test_an_owner_that_traffic_uses_changes_in_place_on_request(self) -> None:
+        lab = fixture()
+        lab.add_portal("/P/portal")
+        lab.serve("/P/vs", "/P/portal")
+        device = Adaptor.open({"east-a": Profile.rest(lab)}).device("east-a")
+        item = device.key("apm/policy/policy-item", "/P/portal_ent")
+        profile = device.key("apm/profile/access", "/P/portal")
+        tx = device.transaction()
+        tx.set(item, ["caption"], "Begin")
+        with self.assertRaises(ValueError):
+            tx.activation(profile, "maybe")  # type: ignore[arg-type]
+        tx.activation(profile, "in-place")
+        tx.load(timeout=10)
+        preview = tx.preview()
+        self.assertTrue(preview.is_ready())
+        self.assertEqual(len(preview.in_place), 1)
+        self.assertIn("before the switch", preview.in_place[0]["reason"])
+        self.assertTrue(tx.commit(timeout=10).committed)
+        # In place: no copy, and the item holds the change.
+        self.assertEqual(lab.virtual_profiles("/P/vs"), ["/Common/http", "/P/portal"])
+        self.assertEqual(lab.caption("/P/portal_ent"), "Begin")
+
+    def test_an_activation_for_a_kind_without_a_choice_is_a_blocker(self) -> None:
+        device = Adaptor.open({"east-a": Profile.rest(fixture())}).device("east-a")
+        tx = device.transaction()
+        tx.activation(device.key("ltm/pool", POOL), "copy")
+        tx.load(timeout=10)
+        self.assertEqual(tx.preview().blocker_codes, ["bigip.activation.kind"])
+
     def test_a_clear_gives_the_field_its_default_and_reverts(self) -> None:
         device = fixture()
         adaptor = Adaptor.open({"east-a": Profile.rest(device)})

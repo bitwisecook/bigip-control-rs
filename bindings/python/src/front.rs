@@ -822,6 +822,21 @@ impl PyFixture {
         );
     }
 
+    /// Adds a virtual server that uses `profile`, so traffic uses it.
+    fn serve(&self, virtual_server: &str, profile: &str) {
+        self.0.add_virtual(virtual_server, &["/Common/http", profile]);
+    }
+
+    /// The profiles of a virtual server.
+    fn virtual_profiles(&self, virtual_server: &str) -> Vec<String> {
+        self.0.virtual_profiles(virtual_server)
+    }
+
+    /// The caption of an access policy item.
+    fn caption(&self, item: &str) -> Option<String> {
+        self.0.state().access_objects.items.get(item).cloned()
+    }
+
     /// The number of lock and token data groups on the device.
     #[getter]
     fn locks(&self) -> usize {
@@ -1396,6 +1411,13 @@ impl PyPreview {
         py_json(py, &self.0.to_json()["irreversible"])
     }
 
+    /// Each owner that traffic uses and that changes in place, before the
+    /// switch: a dict with `target` and `reason`.
+    #[getter]
+    fn in_place<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        py_json(py, &self.0.to_json()["in_place"])
+    }
+
     /// The codes of the blockers.
     #[getter]
     fn blocker_codes(&self) -> Vec<String> {
@@ -1534,6 +1556,20 @@ macro_rules! draft_methods {
             /// Deletes an object.
             fn delete(&self, key: &$crate::front::PyKey) -> PyResult<()> {
                 $crate::front::locked(&self.0)?.delete(&key.0);
+                Ok(())
+            }
+
+            /// Sets how the change of an owner that traffic uses, a WAF
+            /// policy or an access profile, goes into effect: `copy` or
+            /// `in-place`. With `in-place` the store and the apply run
+            /// before the switch, and `preview().in_place` lists the owner.
+            fn activation(&self, key: &$crate::front::PyKey, mode: &str) -> PyResult<()> {
+                let mode = bigip_control::Activation::parse(mode).ok_or_else(|| {
+                    pyo3::exceptions::PyValueError::new_err(format!(
+                        "no activation {mode}: copy or in-place"
+                    ))
+                })?;
+                $crate::front::locked(&self.0)?.activation(&key.0, mode);
                 Ok(())
             }
 
