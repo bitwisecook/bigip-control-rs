@@ -28,3 +28,11 @@ fn the_python_modules_are_current() {
 fn the_rust_modules_are_current() {
     check("rust", "crates/control/src/model");
 }
+
+#[test]
+fn the_java_classes_are_current() {
+    check(
+        "java",
+        "bindings/java/src/io/github/bitwisecook/bigip/model",
+    );
+}

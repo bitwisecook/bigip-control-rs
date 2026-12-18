@@ -40,7 +40,8 @@ folders with the same names.
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
 | `io.github.bitwisecook.bigip.transport` | `RestDriver`, `AsyncRestDriver`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
 | `io.github.bitwisecook.bigip.driver` | `Tmsh`, `TmshWriter` and `Declared` |
-| `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath` |
+| `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
+| `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | The generated classes of the catalogue, such as `Pool` and `PoolEdit` |
 | `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Run`, `Outcome`, `View`, `Profile` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
 | `io.github.bitwisecook.bigip.errors` | `BigipException` and its subtypes, one for each class of the taxonomy |
 | `io.github.bitwisecook.bigip.application` | `Application` |
@@ -105,6 +106,51 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
 
 The test `bindings/java/test/adaptor/FrontTest.java` shows each call.
 [Kotlin](../../kotlin/README.md) has `suspend` functions over the async form.
+
+## Generated classes
+
+Each module of the catalogue has a package, such as
+`io.github.bitwisecook.bigip.model.ltm`. Each kind has a read class, such as `Pool`,
+and each kind that the library can manage also has an edit class, such as
+`PoolEdit`. `bigip-control-generate java` writes them from the compiled catalogue.
+Do not edit them.
+
+```java
+import io.github.bitwisecook.bigip.model.ltm.Pool;
+import io.github.bitwisecook.bigip.model.ltm.PoolEdit;
+
+var key = device.key(Pool.KIND, "/Common/web");
+var pool = new Pool(device.load(key).get(key).orElseThrow());
+pool.loadBalancingMode();                           // Optional<String>
+pool.members().get("/Common/web1:80").ratio();      // OptionalLong
+
+try (var tx = device.transaction()) {
+    var edit = new PoolEdit(tx, pool.key());
+    edit.setDescription("checkout");
+    edit.members().get("/Common/web1:80").setRatio(5);
+    edit.clearSlowRampTime();
+    tx.commit();
+}
+```
+
+- **Read.** A getter gives an empty `Optional` when the field is not set or is
+  null. A field that the load did not read throws `NotLoadedException`, with the
+  code `bigip.view.not-loaded`, so an absent value never looks empty. Parts, such
+  as the members of a pool, are a `Map` by name. `Pool.allIn(view)` gives each pool
+  of a view.
+- **Types.** Text, links and structures are `String`, an integer is `OptionalLong`,
+  a flag is `Optional<Boolean>`, an address or an endpoint is `Optional<Endpoint>`,
+  and a list of links is `Optional<List<String>>`.
+- **Edit.** A setter sets a field in the transaction, sync or async, and a `clear`
+  method gives it back its default. A setter refuses null. A field that the device
+  sets has no setter. An edit holds only changes, so it has no getters.
+- **Select by kind.** Each read class implements `BigipObject`. A `switch` with
+  `case Pool p` selects a kind, and must have a default case, because kinds are
+  open. Two objects with the same class and key are equal.
+- **Catalogue.** `Catalogue.DIGEST` is the digest of the catalogue, and
+  `Catalogue.CLASSES` names the read class of each kind without loading it.
+
+The test `bindings/java/test/model/KindsTest.java` shows each call.
 
 ## Old names
 
