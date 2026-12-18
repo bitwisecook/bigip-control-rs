@@ -4,8 +4,8 @@
 //! Drivers that read BIG-IP over REST, SSH and tmsh, or from an archive.
 //!
 //! Browser builds contain only the parts that use no network: [`archive`], the
-//! archive functions of [`tls`], the plans in [`declared`], the monitor policy
-//! and value types in [`managed`], and the route encoding in [`routes`].
+//! plans in [`declared`], the monitor policy and value types in [`managed`],
+//! and the route encoding in [`routes`]. The TLS findings are in the adaptor.
 
 #[cfg(not(target_family = "wasm"))]
 pub mod api;
@@ -23,7 +23,6 @@ pub mod routes;
 pub mod secrets;
 #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
 pub mod ssh;
-pub mod tls;
 #[cfg(not(target_family = "wasm"))]
 pub mod transport;
 

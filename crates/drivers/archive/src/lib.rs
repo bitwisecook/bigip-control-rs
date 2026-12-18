@@ -6,6 +6,9 @@
 //! archive with their scope and provenance. All format, decryption and limit
 //! logic is in `bigip-archive`.
 
+#[cfg(feature = "certificates")]
+pub mod certificates;
+
 use bigip_archive::open::{Error, Limits, Options};
 use bigip_call::{Call, Class, Problem};
 use bigip_transport::ByteSource;

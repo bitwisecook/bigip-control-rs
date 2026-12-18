@@ -12,10 +12,17 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+# Reads the certificate files of an archive. A build that does not need
+# certificates leaves the parser out.
+certificates = ["dep:x509-parser", "dep:sha2"]
+
 [dependencies]
 bigip-archive.workspace = true
 bigip-call.workspace = true
 bigip-transport.workspace = true
+sha2 = { workspace = true, optional = true }
+x509-parser = { version = "0.18", optional = true }
 
 [dev-dependencies]
 bigip-transport-file.workspace = true

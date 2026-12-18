@@ -36,8 +36,6 @@ pub use monitors::{MonitorPolicy, MonitorPolicyError};
 #[cfg(not(target_family = "wasm"))]
 pub use rest::{EndpointRead, ReadShape, ReadValue};
 #[cfg(not(target_family = "wasm"))]
-pub(crate) use tmsh::read as read_tmsh;
-#[cfg(not(target_family = "wasm"))]
 pub use tmsh::{TmshDriver, TmshList, TmshTransport};
 
 use bigip_model::{

@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use bigip_call::{Call, Class, Problem};
 use bigip_driver_archive::{ConfigSet, Format, PassphraseProvider};
+use bigip_object::Input;
 use bigip_transport::ByteSource;
 
 use crate::{Batch, DeviceIdentity, Reach, ReadPlan, Source};
@@ -122,10 +123,105 @@ fn read_set(set: &ConfigSet, plan: &ReadPlan) -> Batch {
         })
         .collect();
     let mut batch = crate::tmsh::read_files(&files, &plan, "archive");
+    // A saved configuration does not have the fields that the device sets.
+    // The archive gives the facts of a certificate from its file.
+    #[cfg(feature = "certificates")]
+    let certificates = bigip_driver_archive::certificates::files(set);
+    for native in &mut batch.inputs {
+        not_given(&mut native.input);
+        #[cfg(feature = "certificates")]
+        certificate::fill(&mut native.input, &certificates);
+    }
     batch.reach = match set.format {
         _ if plan.kinds.is_empty() => Reach::Kinds,
         Format::Ucs => Reach::Archive,
         _ => Reach::Text,
     };
     batch
+}
+
+/// Marks each field that the device sets and the text does not give, in an
+/// object and in its parts.
+fn not_given(input: &mut Input) {
+    if let Some(known) = crate::schema().get(&input.kind) {
+        for field in known.fields.iter().filter(|field| field.device) {
+            let name = &*field.name;
+            let given = input.words.contains_key(name)
+                || input.lists.contains_key(name)
+                || input.collections.contains_key(name);
+            if !given {
+                input.not_given.insert(name.into());
+            }
+        }
+    }
+    input.parts.iter_mut().for_each(not_given);
+}
+
+/// The fields of a certificate file, from the file in the archive.
+#[cfg(feature = "certificates")]
+mod certificate {
+    use std::collections::BTreeMap;
+
+    use bigip_driver_archive::certificates::{Facts, last_parts, read};
+    use bigip_object::{Input, Kind};
+
+    /// The fields of the facts of one certificate.
+    const FIELDS: [&str; 7] = [
+        "subject",
+        "issuer",
+        "expiration-date",
+        "key-type",
+        "certificate-key-size",
+        "certificate-key-curve-name",
+        "fingerprint",
+    ];
+
+    /// Fills the facts of the first certificate of the file, and a part for
+    /// each certificate of a bundle, as REST gives them. A file that the
+    /// archive does not have, or cannot read, leaves the facts unread.
+    pub(super) fn fill(input: &mut Input, files: &BTreeMap<String, Vec<u8>>) {
+        let kind = Kind::new("sys/file/ssl-cert");
+        if input.kind != kind {
+            return;
+        }
+        let file = ["cache-path", "system-path"]
+            .iter()
+            .filter_map(|field| input.words.get(*field))
+            .find_map(|path| files.get(&last_parts(path)?));
+        let Some(Ok(found)) = file.map(|file| read(file)) else {
+            return;
+        };
+        let name = input.name.clone().unwrap_or_default();
+        write(input, &found[0]);
+        // REST names each certificate of a bundle after the file, from 0. It
+        // gives an empty list for a file with one certificate.
+        input.collections.insert("bundle-certificates".into(), 1);
+        input.not_given.remove("bundle-certificates");
+        if found.len() > 1 {
+            for (position, facts) in found.iter().enumerate() {
+                let mut part = Input::new(
+                    Kind::new("sys/file/ssl-cert/bundle-certificates"),
+                    &format!("{name}.{position}"),
+                );
+                write(&mut part, facts);
+                input.parts.push(part);
+            }
+        }
+    }
+
+    fn write(input: &mut Input, facts: &Facts) {
+        let values = [
+            facts.subject.clone(),
+            facts.issuer.clone(),
+            facts.expires.to_string(),
+            facts.key_type.clone(),
+            facts.key_size.to_string(),
+            facts.curve.clone(),
+            facts.fingerprint.clone(),
+        ];
+        for (field, value) in FIELDS.into_iter().zip(values) {
+            input.not_given.remove(field);
+            input.words.insert(field.into(), value.into());
+        }
+    }
 }

@@ -338,7 +338,6 @@ dependencies = [
  "thiserror",
  "tokio",
  "ureq",
- "x509-parser",
 ]
 
 [[package]]
@@ -350,7 +349,9 @@ dependencies = [
  "bigip-transport",
  "bigip-transport-file",
  "flate2",
+ "sha2",
  "tar",
+ "x509-parser",
 ]
 
 [[package]]

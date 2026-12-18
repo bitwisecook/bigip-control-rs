@@ -1,4 +1,5 @@
 sys file ssl-cert Common/www.crt {
+    bundle-certificates none
     certificate-key-curve-name prime256v1
     certificate-key-size 256
     expiration-date 1804895999

@@ -99,7 +99,10 @@ pub use bigip_device::ssh;
 #[doc(inline)]
 pub use bigip_device::{api, appliance, backup};
 #[doc(inline)]
-pub use bigip_device::{archive, declared, managed, routes, tls};
+pub use bigip_device::{archive, declared, managed, routes};
+/// The TLS findings, which read a view.
+#[doc(inline)]
+pub use bigip_adaptor::tls;
 /// The encrypted local journal, and the coordinator session that uses it.
 #[cfg(unix)]
 pub mod journal {

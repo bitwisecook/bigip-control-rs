@@ -5,9 +5,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::managed::ReadError;
+use bigip_conf_tree::value::ObjectPath;
 
-use super::{Ciphers, Side, SslProfile, object_path};
+use super::{Ciphers, NotAPath, Side, SslProfile};
+
+fn object_path(text: &str) -> Result<ObjectPath, NotAPath> {
+    ObjectPath::parse_qualified(text).map_err(|_| NotAPath(text.to_owned()))
+}
 
 /// The names are full paths.
 #[derive(Debug, Default)]
@@ -36,7 +40,7 @@ pub(super) struct Group {
 }
 
 impl Configuration {
-    pub fn resolve(&self) -> Result<Vec<SslProfile>, ReadError> {
+    pub fn resolve(&self) -> Result<Vec<SslProfile>, NotAPath> {
         let mut resolved = Vec::with_capacity(self.profiles.len());
         for (side, path) in self.profiles.keys() {
             let settings = self.settings(*side, path);
@@ -153,17 +157,17 @@ fn is_post_quantum(group: &str) -> bool {
     group.contains("MLKEM") || group.contains("KYBER")
 }
 
-/// An archive can omit the profiles that each BIG-IP has from the factory. The
-/// two basic profiles use the default ciphers in every version. Their options
-/// are different between versions, so those stay unknown.
+/// An archive can omit the profiles that each BIG-IP has from the factory. On
+/// 21.1.0.4 the two basic profiles use the cipher group `/Common/f5-default`.
+/// The options of a factory profile stay unknown.
 fn factory_profile(side: Side, path: &str) -> Option<Profile> {
     let basic = match side {
         Side::Client => "/Common/clientssl",
         Side::Server => "/Common/serverssl",
     };
     (path == basic).then(|| Profile {
-        ciphers: Some("DEFAULT".into()),
-        cipher_group: Some("none".into()),
+        ciphers: Some("none".into()),
+        cipher_group: Some("/Common/f5-default".into()),
         ..Profile::default()
     })
 }

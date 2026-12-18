@@ -30,6 +30,7 @@ pub mod archive;
 pub mod port;
 pub mod preview;
 pub mod rest;
+pub mod tls;
 pub mod tmsh;
 
 pub use appliance::{Appliance, Capability, Writes};
@@ -203,7 +204,15 @@ fn observe(
     };
     for field in &known.fields {
         let name = field.name.as_ref();
+        let given = input.words.contains_key(name)
+            || input.lists.contains_key(name)
+            || input.collections.contains_key(name);
         let state = match &field.form {
+            // The source does not give the field, such as a field that the
+            // device sets, in a saved configuration.
+            _ if !given && input.not_given.contains(name) => {
+                FieldState::Unread(UnreadReason::Unsupported)
+            }
             Form::Parts(kind) => {
                 let mut names = BTreeSet::new();
                 let mut unique = true;
@@ -282,9 +291,15 @@ fn collection(stated: Option<usize>, names: &BTreeSet<&str>, unique: bool) -> Fi
 ///
 /// tmsh writes `none` for a text field that has no value, such as
 /// `description none` in `all-properties`, where REST leaves the field out. A
-/// field whose default is `none` keeps the word, because REST writes it too.
+/// field whose default is `none`, or that takes `none` as a word, keeps the
+/// word, because REST writes it too.
 fn state_of(field: &Field, text: &str) -> FieldState {
     match &field.form {
+        // A word that the field takes, such as `none` for a cipher group that
+        // a profile clears.
+        _ if field.keywords.iter().any(|word| **word == *text) => {
+            FieldState::explicit(Value::Text(text.into()))
+        }
         Form::Link(_) | Form::Links(_) if matches!(text, "" | "none") => FieldState::Unset,
         Form::Text if text == "none" && field.omitted.is_none() => FieldState::Unset,
         // The sources space a monitor rule in different ways.

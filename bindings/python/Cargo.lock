@@ -309,7 +309,6 @@ dependencies = [
  "tar",
  "thiserror",
  "ureq",
- "x509-parser",
 ]
 
 [[package]]
@@ -319,6 +318,8 @@ dependencies = [
  "bigip-archive",
  "bigip-call",
  "bigip-transport",
+ "sha2",
+ "x509-parser",
 ]
 
 [[package]]

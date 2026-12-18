@@ -110,7 +110,7 @@ fn read_field(
         }
         Form::Links(_) => {
             let names = value.and_then(Value::as_array).into_iter().flatten();
-            let names = names.filter_map(Value::as_str).map(Into::into);
+            let names = names.filter_map(link_name).map(Into::into);
             input.lists.insert(name.into(), names.collect());
         }
         Form::Flag if field.opposite.as_ref().is_some_and(|(_, o)| is_true(o)) => {
@@ -140,6 +140,22 @@ fn read_field(
         }
     }
     Ok(())
+}
+
+/// The full name in one item of a list of links. REST gives a name, or an
+/// object with the name and the partition, as for the rules of a cipher group.
+fn link_name(item: &Value) -> Option<String> {
+    if let Some(name) = item.as_str() {
+        return Some(name.to_owned());
+    }
+    if let Some(path) = item.get("fullPath").and_then(Value::as_str) {
+        return Some(path.to_owned());
+    }
+    let name = item.get("name").and_then(Value::as_str)?;
+    match item.get("partition").and_then(Value::as_str) {
+        Some(partition) if !name.starts_with('/') => Some(format!("/{partition}/{name}")),
+        _ => Some(name.to_owned()),
+    }
 }
 
 /// Skips the addresses of other replies, because they are not configuration.

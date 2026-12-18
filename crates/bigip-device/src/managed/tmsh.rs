@@ -62,23 +62,6 @@ impl TmshList {
         })
     }
 
-    /// Lists every object of these kinds, with the settings that each object
-    /// inherits. One command reads all of them, so that they agree.
-    ///
-    /// The session starts in the root folder, because `recursive` lists only
-    /// the folders below that of the session. The output then gives each name
-    /// without its first `/`.
-    pub(crate) fn every(kinds: &[&'static str]) -> Self {
-        let lists: Vec<_> = kinds
-            .iter()
-            .map(|kind| format!("list {kind} recursive all-properties"))
-            .collect();
-        Self {
-            command: format!("tmsh -q -c 'cd /; {}'", lists.join("; ")),
-            input: format!("cd /\n{}\n", lists.join("\n")),
-        }
-    }
-
     /// Returns the command for a shell.
     #[must_use]
     pub fn shell_command(&self) -> &str {

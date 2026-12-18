@@ -294,7 +294,10 @@ fn a_number_that_rest_gives_as_text_does_not_fit() {
     });
     let (_, rest) = pools(
         "",
-        vec![("/mgmt/tm/ltm/pool/~P~empty", pool_reply("empty", Some(members)))],
+        vec![(
+            "/mgmt/tm/ltm/pool/~P~empty",
+            pool_reply("empty", Some(members)),
+        )],
     );
     let pool = ObjectRef::new("ltm/pool", "/P/empty");
     let ratio = |part: &str| field(&rest, &pool, &[part, "ratio"]).clone();

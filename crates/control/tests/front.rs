@@ -296,7 +296,10 @@ impl bigip_control::ObservationSource for Inventory {
                 pool.fields.extend([
                     ("description".into(), FieldState::Unset),
                     ("load-balancing-mode".into(), text("round-robin")),
-                    ("members".into(), FieldState::explicit(Value::List(names.collect()))),
+                    (
+                        "members".into(),
+                        FieldState::explicit(Value::List(names.collect())),
+                    ),
                     ("monitor".into(), FieldState::Unset),
                 ]);
                 for (name, member) in found.map(|p| &p.members).into_iter().flatten() {

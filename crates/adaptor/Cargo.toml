@@ -12,6 +12,11 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+default = ["certificates"]
+# The archive codec reads the certificate files of an archive.
+certificates = ["bigip-driver-archive/certificates"]
+
 [dependencies]
 bigip-call.workspace = true
 bigip-conf-tree.workspace = true
