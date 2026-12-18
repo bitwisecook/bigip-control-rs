@@ -6,7 +6,7 @@
 # Each module of the catalogue, and the commands of its kinds. model/kinds.tcl reads it.
 
 namespace eval ::bigip::model {
-    variable catalogue sha256:7709e5796588d8404c3658485fbeb3775018daea05c08641c3c175c34afb4f7f
+    variable catalogue sha256:001c2f5e4ea042250b8955ed57f5b8b2ac71f9f8732e87ca7d5b68ce834b78ad
     variable modules {
         access {AddressspaceDiscover BundleInstallTasks GcapiConfigStatus OidcDiscover QueryUserGroupTasks RedeployIappTasks}
         adc {FileobjectSslCert FileobjectSslCrl FileobjectSslCsr FileobjectSslKey}
@@ -35,5 +35,6 @@ namespace eval ::bigip::model {
         vcmp {Vcmp Global Guest HealthHaStatus HealthModuleProvision HealthPrompt HealthSoftware TrafficProfile VirtualDisk VirtualDiskTemplate}
         wam {Wam AdPolicy Application DomainList ObjectType Policy PolicyNodes PolicyNodesInvalidations PolicyNodesInvalidationsCacheContent PolicyNodesInvalidationsRequest PolicyNodesMatching PolicyNodesProxy PolicyNodesProxyOverride PolicyNodesSubstitutions PolicyNodesVariation ResourceConcatSet ResourceDomainList ResourceUrl RoiStatistics}
         wom {Wom AdvertisedRoute Deduplication DiagnoseConn EndpointDiscovery LocalEndpoint ProfileCifs ProfileIsession ProfileMapi ProfilePassthruWocPlugin RemoteEndpoint RemoteRoute ServerDiscovery VerifyConfig}
+        zonerunner {Options OptionsEdit Record RecordEdit ViewObject ViewObjectEdit Zone ZoneEdit}
     }
 }

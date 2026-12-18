@@ -453,3 +453,135 @@ kind = "gtm/pool/a"
 driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
+
+# ZoneRunner through the shell of the tmsh driver, for an administrator only:
+# record sets as one dynamic update for each zone and view, with
+# prerequisites, and views, zones and options as an edit of the
+# configuration file of the name server with the daemon stopped. Lab
+# tests on 21.1.0.4 with the DNS module provisioned.
+[[capability]]
+id = "zonerunner/record#create"
+operation = "create"
+kind = "zonerunner/record"
+driver = "zonerunner"
+route = "route:zonerunner-update:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/record#delete"
+operation = "delete"
+kind = "zonerunner/record"
+driver = "zonerunner"
+route = "route:zonerunner-update:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/record#set-field"
+operation = "set-field"
+kind = "zonerunner/record"
+driver = "zonerunner"
+route = "route:zonerunner-update:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/view#create"
+operation = "create"
+kind = "zonerunner/view"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/view#delete"
+operation = "delete"
+kind = "zonerunner/view"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/view#set-field"
+operation = "set-field"
+kind = "zonerunner/view"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/view#clear-field"
+operation = "clear-field"
+kind = "zonerunner/view"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/zone#create"
+operation = "create"
+kind = "zonerunner/zone"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/zone#delete"
+operation = "delete"
+kind = "zonerunner/zone"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/zone#set-field"
+operation = "set-field"
+kind = "zonerunner/zone"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/zone#clear-field"
+operation = "clear-field"
+kind = "zonerunner/zone"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/options#set-field"
+operation = "set-field"
+kind = "zonerunner/options"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "zonerunner/options#clear-field"
+operation = "clear-field"
+kind = "zonerunner/options"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A record set of a zone or view that the same edit deletes goes with it.
+[[capability]]
+id = "zonerunner/record#delete@config"
+operation = "delete"
+kind = "zonerunner/record"
+driver = "zonerunner"
+route = "route:zonerunner-config:1"
+version = "21.1.0.4"
+build = "0.0.3"

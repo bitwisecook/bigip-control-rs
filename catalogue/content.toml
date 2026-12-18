@@ -67,6 +67,17 @@ id = "sys/icall/script#definition"
 [record.facts]
 form = "script"
 
+# The data of a ZoneRunner record set: one record on each line, and the
+# double quotes of TXT data. It goes in a dynamic update, never in tmsh or
+# REST.
+[[record]]
+part = "model"
+record = "content"
+id = "zonerunner/record#data"
+
+[record.facts]
+form = "script"
+
 [[record]]
 part = "tmsh"
 record = "content-form"

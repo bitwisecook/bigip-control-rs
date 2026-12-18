@@ -5,7 +5,7 @@
 
 """The catalogue that the generated modules come from."""
 
-CATALOGUE = "sha256:7709e5796588d8404c3658485fbeb3775018daea05c08641c3c175c34afb4f7f"
+CATALOGUE = "sha256:001c2f5e4ea042250b8955ed57f5b8b2ac71f9f8732e87ca7d5b68ce834b78ad"
 """The digest of the compiled catalogue of the stubs."""
 
 MODULES = (
@@ -36,5 +36,6 @@ MODULES = (
     "vcmp",
     "wam",
     "wom",
+    "zonerunner",
 )
 """The generated modules of ``bigip_control.model``."""

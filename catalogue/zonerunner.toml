@@ -1,0 +1,118 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The ZoneRunner part: the name server of the DNS module. ZoneRunner keeps
+# nothing in the device configuration files. Its state is the configuration
+# file of the name server and the zone files (layers.md "ZoneRunner through
+# the tmsh driver"). The names and forms come from the configuration that the
+# ZoneRunner daemon writes on 21.1.0.4.
+#
+# The names are in the folder `/Common`, because ZoneRunner is one for the
+# device:
+#
+# - options: `/Common/options`
+# - a view: `/Common/<view>`
+# - a zone: `/Common/<view>/<zone>`, such as `/Common/external/example.com.`
+# - a record set: `/Common/<view>/<zone>/<owner>/<type>`, such as
+#   `/Common/external/example.com./www.example.com./A`. One set is all the
+#   records with the same owner name and type in one zone and view.
+#
+# A list, such as the clients that a view matches, is the entries in order
+# with `; ` between them, such as `10.0.0.0/8; any`. The data of a record
+# set is the data of each record as `dig` shows it, one on each line, in
+# sorted order. The SOA record and the signature records are state, not
+# input: the name server makes them.
+
+[source]
+name = "zonerunner"
+origin = "Reviewed by hand from the configuration that the ZoneRunner daemon writes on 21.1.0.4"
+scope = "public"
+layer = "reviewed"
+
+[[kind]]
+id = "zonerunner/options"
+display = "ZoneRunner options"
+
+[[kind.field]]
+name = "recursion"
+form = "flag"
+display = "Recursion"
+
+[[kind.field]]
+name = "version"
+form = "text"
+display = "Version answer"
+
+[[kind.field]]
+name = "max-journal-size"
+form = "text"
+display = "Maximum journal size"
+
+[[kind.field]]
+name = "check-integrity"
+form = "flag"
+display = "Check integrity"
+
+[[kind]]
+id = "zonerunner/view"
+display = "ZoneRunner view"
+
+[[kind.field]]
+name = "match-clients"
+form = "text"
+display = "Clients that the view matches, after its own address"
+
+[[kind.field]]
+name = "address"
+form = "address"
+device = true
+display = "Loopback address of the view"
+
+[[kind]]
+id = "zonerunner/zone"
+display = "ZoneRunner zone"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "master"
+keywords = ["master"]
+replace-only = true
+display = "Zone type"
+
+[[kind.field]]
+name = "allow-update"
+form = "text"
+display = "Clients that can send a dynamic update"
+
+[[kind.field]]
+name = "soa"
+form = "text"
+replace-only = true
+display = "SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum"
+
+[[kind.field]]
+name = "name-servers"
+form = "text"
+replace-only = true
+display = "Name servers of the zone apex, with a space between them"
+
+[[kind.field]]
+name = "file"
+form = "text"
+device = true
+display = "Zone file"
+
+[[kind]]
+id = "zonerunner/record"
+display = "ZoneRunner record set"
+
+[[kind.field]]
+name = "ttl"
+form = "integer"
+display = "TTL"
+
+[[kind.field]]
+name = "data"
+form = "text"
+display = "Data of each record, one on each line, in sorted order"

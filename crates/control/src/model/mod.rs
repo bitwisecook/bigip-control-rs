@@ -45,7 +45,7 @@ pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};
 
 /// The digest of the compiled catalogue that the types come from.
 pub const CATALOGUE: &str =
-    "sha256:7709e5796588d8404c3658485fbeb3775018daea05c08641c3c175c34afb4f7f";
+    "sha256:001c2f5e4ea042250b8955ed57f5b8b2ac71f9f8732e87ca7d5b68ce834b78ad";
 
 /// The modules of the catalogue, each with the feature `model-<module>`.
 pub const MODULES: &[&str] = &[
@@ -76,6 +76,7 @@ pub const MODULES: &[&str] = &[
     "vcmp",
     "wam",
     "wom",
+    "zonerunner",
 ];
 
 #[cfg(feature = "model-access")]
@@ -185,3 +186,7 @@ pub mod wam;
 #[cfg(feature = "model-wom")]
 #[rustfmt::skip]
 pub mod wom;
+
+#[cfg(feature = "model-zonerunner")]
+#[rustfmt::skip]
+pub mod zonerunner;

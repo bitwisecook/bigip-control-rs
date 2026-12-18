@@ -61,5 +61,9 @@ path = "waf.toml"
 form = "pack"
 
 [[input]]
+path = "zonerunner.toml"
+form = "pack"
+
+[[input]]
 path = "errors.toml"
 form = "pack"

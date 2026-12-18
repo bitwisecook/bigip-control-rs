@@ -18,7 +18,7 @@ ssh = ["bigip-device/ssh", "dep:bigip-transport-ssh"]
 # catalogue, and `model` for all of them.
 # The base of the generated types, which each module turns on.
 model-runtime = []
-model = ["model-access", "model-adc", "model-analytics", "model-api-protection", "model-apm", "model-asm", "model-auth", "model-cli", "model-cloud", "model-cm", "model-file", "model-gtm", "model-ilx", "model-live-update", "model-ltm", "model-mgmt", "model-net", "model-pem", "model-saas", "model-security", "model-sys", "model-task", "model-transaction", "model-util", "model-vcmp", "model-wam", "model-wom"]
+model = ["model-access", "model-adc", "model-analytics", "model-api-protection", "model-apm", "model-asm", "model-auth", "model-cli", "model-cloud", "model-cm", "model-file", "model-gtm", "model-ilx", "model-live-update", "model-ltm", "model-mgmt", "model-net", "model-pem", "model-saas", "model-security", "model-sys", "model-task", "model-transaction", "model-util", "model-vcmp", "model-wam", "model-wom", "model-zonerunner"]
 model-access = ["model-runtime"]
 model-adc = ["model-runtime"]
 model-analytics = ["model-runtime"]
@@ -46,6 +46,7 @@ model-util = ["model-runtime"]
 model-vcmp = ["model-runtime"]
 model-wam = ["model-runtime"]
 model-wom = ["model-runtime"]
+model-zonerunner = ["model-runtime"]
 
 [dependencies]
 bigip-adaptor.workspace = true

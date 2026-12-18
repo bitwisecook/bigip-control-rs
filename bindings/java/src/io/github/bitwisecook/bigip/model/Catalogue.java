@@ -17,7 +17,7 @@ public final class Catalogue {
     private Catalogue() {}
 
     /** The digest of the compiled catalogue, as <code>sha256:</code> and hex. */
-    public static final String DIGEST = "sha256:7709e5796588d8404c3658485fbeb3775018daea05c08641c3c175c34afb4f7f";
+    public static final String DIGEST = "sha256:001c2f5e4ea042250b8955ed57f5b8b2ac71f9f8732e87ca7d5b68ce834b78ad";
 
     /** The package of each module, in name order. */
     public static final List<String> PACKAGES = List.of(
@@ -47,7 +47,8 @@ public final class Catalogue {
         "io.github.bitwisecook.bigip.model.util",
         "io.github.bitwisecook.bigip.model.vcmp",
         "io.github.bitwisecook.bigip.model.wam",
-        "io.github.bitwisecook.bigip.model.wom");
+        "io.github.bitwisecook.bigip.model.wom",
+        "io.github.bitwisecook.bigip.model.zonerunner");
 
     /** The read class of each kind, by full name, in kind order. */
     public static final Map<String, String> CLASSES;
@@ -1716,7 +1717,11 @@ public final class Catalogue {
             "wom/remote-endpoint", "io.github.bitwisecook.bigip.model.wom.RemoteEndpoint",
             "wom/remote-route", "io.github.bitwisecook.bigip.model.wom.RemoteRoute",
             "wom/server-discovery", "io.github.bitwisecook.bigip.model.wom.ServerDiscovery",
-            "wom/verify-config", "io.github.bitwisecook.bigip.model.wom.VerifyConfig"
+            "wom/verify-config", "io.github.bitwisecook.bigip.model.wom.VerifyConfig",
+            "zonerunner/options", "io.github.bitwisecook.bigip.model.zonerunner.Options",
+            "zonerunner/record", "io.github.bitwisecook.bigip.model.zonerunner.RecordObject",
+            "zonerunner/view", "io.github.bitwisecook.bigip.model.zonerunner.ViewObject",
+            "zonerunner/zone", "io.github.bitwisecook.bigip.model.zonerunner.Zone"
         };
         var classes = new LinkedHashMap<String, String>();
         for (int i = 0; i < pairs.length; i += 2) classes.put(pairs[i], pairs[i + 1]);
