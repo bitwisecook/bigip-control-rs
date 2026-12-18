@@ -16,6 +16,7 @@
 #include <string>
 #include <thread>
 #include <type_traits>
+#include <vector>
 
 using namespace std::chrono_literals;
 
@@ -430,6 +431,53 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place() {
     assert(blockers.size() == 1 && blockers[0].code_text() == "bigip.activation.kind");
 }
 
+static void an_ordered_profile_reads_and_writes_through_its_first_driver() {
+    const auto lab = fixture();
+    const auto rest = std::make_shared<ForwardDriver>(lab, 0ms, false);
+    const auto ordered = bigip::Profile::ordered({bigip::Profile::fixture_tmsh(lab), bigip::Profile::driver(rest)});
+    bigip::Profiles profiles;
+    profiles.add("east-a", ordered).add("east-b", bigip::Profile::fixture(lab));
+    const auto adaptor = bigip::Adaptor::open(profiles);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+
+    // The first driver answers, and gives each field that it reads.
+    const auto view = device.load(pool);
+    const auto observed = view.at(pool);
+    assert(observed.source() == "tmsh");
+    const auto fields = observed.fields();
+    assert(!fields.empty() && observed.source_of(fields[0].name) == "tmsh");
+    assert(observed.sources().empty());
+    for (const auto &difference : view.differences()) {
+        assert(difference.source == "tmsh" && !difference.others.empty());
+    }
+    for (const auto &[field, others] : observed.differences()) {
+        assert(!field.empty() && others.size() == 1 && others[0].source == "rest");
+    }
+    const auto plain = adaptor.device("east-b").load(pool);
+    assert(plain.at(pool).source() == "rest" && plain.differences().empty());
+
+    // tmsh carries the whole change, so it is one switch and has no groups.
+    auto tx = device.transaction("ordered-1");
+    set_ratio(tx, pool, WEB1, 5);
+    tx.load();
+    assert(tx.preview().groups().empty());
+    tx.accept_ordered();
+    const auto outcome = tx.commit();
+    assert(outcome.committed() && ratio(lab, WEB1) == 5);
+    // REST only read the identity, which each driver gives, to compare.
+    assert(rest->calls == 1);
+    outcome.accept_ordered();
+
+    // An ordered part gives its parts. An ordered profile needs one or more drivers.
+    bigip::Profiles nested;
+    nested.add("east-a", bigip::Profile::ordered({ordered}));
+    assert(device_of(bigip::Adaptor::open(nested)).load(pool).at(pool).source() == "tmsh");
+    bigip::Profiles refused;
+    refused.add("east-a", bigip::Profile::ordered({}));
+    expect<bigip::invalid_error>([&] { bigip::Adaptor::open(refused); }, "bigip.profile.drivers");
+}
+
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -440,6 +488,7 @@ int main() {
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
+    an_ordered_profile_reads_and_writes_through_its_first_driver();
     std::cout << "front: ok\n";
     return 0;
 }

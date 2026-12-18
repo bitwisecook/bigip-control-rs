@@ -101,6 +101,19 @@ try {
   profile that traffic uses before the switch, with no copy, and
   `Preview::in_place()` lists it. `"copy"` stages a copy and switches to it.
   Another mode throws `invalid_error`.
+- `Profile::ordered({Profile::driver(rest), tmsh})` reaches one device through
+  more than one driver, in this order. `Profiles::add()` adds it. A read uses
+  the next driver only when the driver before it did not send. A write goes
+  through the first driver that carries the whole change, as one switch.
+  When no driver carries it, it runs as ordered groups, each in its own native
+  transaction. `Preview::groups()` lists them: empty for one switch. `commit()`
+  throws `bigip.plan.ordered` until `Transaction::accept_ordered()`. `Outcome`
+  has the same for a revert. `Profile::fixture_tmsh()` gives tmsh of the
+  fixture device, for tests.
+- When two drivers give a field differently, the first driver in the order of
+  the profile wins. `Observation::source_of(name)` and `sources()` give the
+  driver of a field. `Observation::differences()` and `View::differences()`
+  give the values of the other drivers.
 
 `ReadSession::pool_members`, `pool_configuration`, `virtual_configuration`,
 `monitor_timing` and `Writer::write_secret` are deprecated. Use

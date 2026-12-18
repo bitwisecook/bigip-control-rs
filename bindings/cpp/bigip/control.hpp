@@ -18,6 +18,7 @@
 #include <functional>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <memory>
 #include <new>
 #include <optional>
@@ -721,6 +722,7 @@ private:
     friend class View;
     friend class Observation;
     friend class Transaction;
+    friend class Preview;
     explicit KeyView(const bigip_key *key) noexcept : key_(key) {}
     const bigip_key *key_;
 };
@@ -754,6 +756,24 @@ struct Field {
     Value value; /**< Value of a known field, and the text of an opaque one. Otherwise a null. */
 };
 
+/** The value of a field from one driver of the device. */
+struct SourceField {
+    std::string_view source; /**< The driver, such as `rest`. */
+    Field field; /**< Its value. */
+};
+
+/**
+ * One field that two or more drivers of a device give with different values. The view keeps the
+ * value of the first driver in the order of the profile. The views are valid while the View lives.
+ */
+struct SourceDifference {
+    KeyView key; /**< The object or the part. */
+    std::string_view field; /**< Catalogue name. */
+    std::optional<Field> kept; /**< The value that the view keeps, or std::nullopt. */
+    std::string_view source; /**< The first driver in the order of the profile. */
+    std::vector<SourceField> others; /**< The value of each other driver. */
+};
+
 /** Whether an object exists. */
 enum class Presence : std::int32_t {
     absent = 0, /**< A read proved that the object does not exist. */
@@ -767,6 +787,32 @@ public:
     KeyView key() const noexcept { return KeyView(bigip_observation_key(observation_)); }
     /** Source of the facts, such as `rest` or `archive`. */
     std::string_view source() const noexcept { return bigip_observation_source(observation_); }
+    /**
+     * The driver that gave a field: source(), or another driver of the device when the driver of
+     * source() does not give the field.
+     */
+    std::string_view source_of(std::string_view name) const {
+        const auto text = detail::c_text(name);
+        const auto *driver = bigip_observation_field_source(observation_, text.c_str());
+        return driver ? std::string_view(driver) : source();
+    }
+    /** The driver of each field that another driver of the device gave, by catalogue name. */
+    std::map<std::string_view, std::string_view> sources() const {
+        std::map<std::string_view, std::string_view> sources;
+        const auto own = source();
+        const auto count = bigip_observation_field_count(observation_);
+        for (std::size_t i = 0; i < count; ++i) {
+            const char *name = bigip_observation_field_at(observation_, i)->name;
+            const auto *driver = bigip_observation_field_source(observation_, name);
+            if (driver && own != driver) sources.emplace(name, driver);
+        }
+        return sources;
+    }
+    /**
+     * Each field that another driver gives with a different value: the value of each other driver,
+     * by catalogue name. The field keeps the value of the first driver.
+     */
+    std::map<std::string_view, std::vector<SourceField>> differences() const;
     Presence presence() const noexcept { return static_cast<Presence>(bigip_observation_presence(observation_)); }
     /** Revision of the object, if the source gives one. */
     std::optional<std::uint64_t> revision() const noexcept {
@@ -806,7 +852,7 @@ public:
     Observation part(std::size_t index) const {
         const auto *part = index < part_count() ? bigip_observation_part_at(observation_, index) : nullptr;
         if (!part) throw std::out_of_range("The observation has no such part");
-        return Observation(part);
+        return Observation(part, view_);
     }
     /** A part by name, or std::nullopt. */
     std::optional<Observation> part(std::string_view name) const {
@@ -818,11 +864,13 @@ public:
 
 private:
     friend class View;
-    explicit Observation(const bigip_observation *observation) noexcept : observation_(observation) {}
+    Observation(const bigip_observation *observation, const bigip_view *view) noexcept
+        : observation_(observation), view_(view) {}
     static Field field_of(const bigip_field &field) {
         return {field.name, static_cast<FieldState>(field.state), detail::value_of(field.value)};
     }
     const bigip_observation *observation_;
+    const bigip_view *view_;
 };
 
 /** A loaded view. It never changes, and access does no I/O. Iterate it for each observation, in key order. */
@@ -836,7 +884,7 @@ public:
         using difference_type = std::ptrdiff_t;
         using pointer = void;
         using reference = Observation;
-        Observation operator*() const { return Observation(bigip_view_at(view_, index_)); }
+        Observation operator*() const { return Observation(bigip_view_at(view_, index_), view_); }
         iterator &operator++() noexcept { ++index_; return *this; }
         iterator operator++(int) noexcept { auto copy = *this; ++index_; return copy; }
         friend bool operator==(const iterator &a, const iterator &b) noexcept { return a.index_ == b.index_; }
@@ -858,7 +906,7 @@ public:
     std::optional<Observation> find(KeyView key) const noexcept {
         const auto *found = bigip_view_get(view_.get(), key.key_);
         if (!found) return std::nullopt;
-        return Observation(found);
+        return Observation(found, view_.get());
     }
     /** The object of a key. @throws std::out_of_range If the view does not have it. */
     Observation at(KeyView key) const {
@@ -866,12 +914,48 @@ public:
         if (!found) throw std::out_of_range("The view has no object " + std::string(key.name()));
         return *found;
     }
+    /**
+     * Each field that two drivers of the device give with different values, in key order, the parts
+     * after their object. Empty for a read of one driver.
+     */
+    std::vector<SourceDifference> differences() const { return differences_of(view_.get()); }
 
 private:
     friend class Device;
+    friend class Observation;
     explicit View(bigip_view *view) noexcept : view_(view) {}
+    static std::vector<SourceDifference> differences_of(const bigip_view *view) {
+        // The C library gives one entry for each other driver, next to each other.
+        std::vector<SourceDifference> differences;
+        const auto count = bigip_view_difference_count(view);
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto &entry = *bigip_view_difference_at(view, i);
+            const KeyView key(entry.key);
+            const std::string_view field = entry.field;
+            const std::string_view source = entry.kept_source;
+            if (differences.empty() || differences.back().key != key || differences.back().field != field ||
+                differences.back().source != source) {
+                std::optional<Field> kept;
+                if (entry.kept) kept = Observation::field_of(*entry.kept);
+                differences.push_back({key, field, std::move(kept), source, {}});
+            }
+            differences.back().others.push_back({entry.source, Observation::field_of(*entry.other)});
+        }
+        return differences;
+    }
     detail::Owned<bigip_view, bigip_view_free> view_;
 };
+
+inline std::map<std::string_view, std::vector<SourceField>> Observation::differences() const {
+    std::map<std::string_view, std::vector<SourceField>> differences;
+    const KeyView own = key();
+    for (auto &difference : View::differences_of(view_)) {
+        if (difference.key != own) continue;
+        auto &others = differences[difference.field];
+        for (auto &other : difference.others) others.push_back(std::move(other));
+    }
+    return differences;
+}
 
 // ---------------------------------------------------------------------------------------------
 // Preview, run and outcome
@@ -890,6 +974,12 @@ struct Change {
 /** A preview: the changes, the units and the blockers. */
 class Preview {
 public:
+    /** One ordered group: the objects that one driver changes in its own native transaction. */
+    struct Group {
+        std::string_view driver; /**< The driver, such as `tmsh`. */
+        std::vector<KeyView> keys; /**< The objects. The views are valid while the Preview lives. */
+    };
+
     /** Digest that a stored preview and an approval name. */
     std::string_view digest() const noexcept { return bigip_preview_digest(preview_.get()); }
     /** True when nothing blocks the change. */
@@ -941,6 +1031,24 @@ public:
             owners.emplace_back(detail::error_record(bigip_preview_in_place_at(preview_.get(), i)));
         }
         return owners;
+    }
+    /**
+     * The ordered groups, in order, when no single driver of the device carries the whole change.
+     * Empty when one driver carries it as one switch. Transaction::accept_ordered() accepts them.
+     */
+    std::vector<Group> groups() const {
+        std::vector<Group> groups;
+        const auto count = bigip_preview_group_count(preview_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto *driver = bigip_preview_group_driver(preview_.get(), i);
+            Group group{driver ? std::string_view(driver) : std::string_view(), {}};
+            const auto keys = bigip_preview_group_key_count(preview_.get(), i);
+            for (std::size_t k = 0; k < keys; ++k) {
+                group.keys.push_back(KeyView(bigip_preview_group_key_at(preview_.get(), i, k)));
+            }
+            groups.push_back(std::move(group));
+        }
+        return groups;
     }
 
 private:
@@ -1019,6 +1127,8 @@ public:
     void accept_irreversible() const noexcept { bigip_outcome_accept_irreversible(outcome_.get()); }
     /** Refuses every step of the revert that has no inverse, also after an accept. */
     void forbid_irreversible() const noexcept { bigip_outcome_forbid_irreversible(outcome_.get()); }
+    /** Accepts a revert that runs as ordered groups. */
+    void accept_ordered() const noexcept { bigip_outcome_accept_ordered(outcome_.get()); }
     /** A new transaction that restores the values before the run, and its outcome. */
     Outcome revert(const Call &call = Call::none()) const {
         bigip_outcome *reverted = nullptr;
@@ -1229,6 +1339,16 @@ public:
     void forbid_irreversible() {
         detail::control_call([&](bigip_error **error) {
             return bigip_transaction_forbid_irreversible(tx_.get(), error);
+        });
+    }
+    /**
+     * Accepts an ordered plan: when no single driver carries the change, it runs as the ordered
+     * groups of Preview::groups(), each in its own native transaction, not as one switch. Without
+     * this, submit(), commit() and prepare() throw invalid_error with `bigip.plan.ordered`.
+     */
+    void accept_ordered() {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_accept_ordered(tx_.get(), error);
         });
     }
     /** Reads the footprint again and checks it. No effect. */
@@ -1487,6 +1607,7 @@ public:
 
 private:
     friend class Profiles;
+    friend class Profile;
     explicit FixtureDevice(bigip_fixture_device *device) noexcept : device_(device) {}
     static bigip_bytes bytes(std::string_view text) noexcept {
         return {text.empty() ? nullptr : reinterpret_cast<const std::uint8_t *>(text.data()), text.size()};
@@ -1510,8 +1631,85 @@ private:
 }
 
 /**
+ * One way to reach a device, as a value. Profiles::add() adds it for an authority. It is a value
+ * that never changes, so a copy shares it.
+ *
+ * ```cpp
+ * const auto profile = bigip::Profile::ordered({bigip::Profile::driver(rest), tmsh});
+ * profiles.add("east-a", profile);
+ * ```
+ */
+class Profile {
+public:
+    /**
+     * iControl REST through your driver, a subclass of RestDriver. If send() throws, the library
+     * gets no answer.
+     */
+    static Profile driver(const std::shared_ptr<RestDriver> &driver) {
+        const auto native = detail::make_driver(driver);
+        bigip_profile *profile = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_profile_driver(native.get(), &profile, error); });
+        return Profile(profile);
+    }
+    /** iControl REST through a copy of your driver. */
+    template <typename Driver, typename = std::enable_if_t<std::is_base_of_v<RestDriver, std::decay_t<Driver>>>>
+    static Profile driver(Driver &&driver) {
+        return Profile::driver(
+            std::shared_ptr<RestDriver>(std::make_shared<std::decay_t<Driver>>(std::forward<Driver>(driver))));
+    }
+    /**
+     * iControl REST through a function, such as a lambda, that sends one request. Set `verifies_tls`
+     * only if it verifies the certificate of the appliance.
+     */
+    static Profile driver(std::function<RestAnswer(const RestMessage &)> send, bool verifies_tls = false) {
+        if (!send) detail::throw_argument("The driver function is empty");
+        return Profile::driver(
+            std::shared_ptr<RestDriver>(std::make_shared<detail::FunctionDriver>(std::move(send), verifies_tls)));
+    }
+    /** iControl REST of the fixture device, for tests. */
+    static Profile fixture(const FixtureDevice &device) {
+        bigip_profile *profile = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_profile_fixture(device.device_.get(), &profile, error);
+        });
+        return Profile(profile);
+    }
+    /** tmsh of the fixture device, for tests. */
+    static Profile fixture_tmsh(const FixtureDevice &device) {
+        bigip_profile *profile = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_profile_fixture_tmsh(device.device_.get(), &profile, error);
+        });
+        return Profile(profile);
+    }
+    /**
+     * One device through more than one driver, in this order. A read uses the next driver only when
+     * the one before it did not send. A write goes through the first driver that carries the whole
+     * change. When no driver carries it, it runs as ordered groups, which need
+     * Transaction::accept_ordered(). When two drivers give a field differently, the first driver
+     * wins, and View::differences() lists the difference. An ordered part gives its own parts. Give
+     * one or more REST and tmsh profiles: otherwise Adaptor::open() throws invalid_error with
+     * `bigip.profile.drivers`.
+     */
+    static Profile ordered(const std::vector<Profile> &parts) {
+        std::vector<const bigip_profile *> native;
+        for (const auto &part : parts) native.push_back(part.profile_.get());
+        bigip_profile *profile = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_profile_ordered(native.data(), native.size(), &profile, error);
+        });
+        return Profile(profile);
+    }
+
+private:
+    friend class Profiles;
+    explicit Profile(bigip_profile *profile) : profile_(profile, bigip_profile_free) {}
+    std::shared_ptr<bigip_profile> profile_;
+};
+
+/**
  * The profiles of an adaptor, by authority. Each authority has one source: your driver, an archive,
- * or the fixture device. An adaptor takes a copy, so you can use the profiles again.
+ * the fixture device, or a Profile. An adaptor takes a copy, so you can use the profiles again.
  */
 class Profiles {
 public:
@@ -1564,6 +1762,14 @@ public:
         const auto name = detail::c_text(authority);
         detail::control_call([&](bigip_error **error) {
             return bigip_profiles_add_fixture(profiles_.get(), name.c_str(), device.device_.get(), error);
+        });
+        return *this;
+    }
+    /** Adds a profile, such as Profile::ordered(). The profile stays yours. */
+    Profiles &add(std::string_view authority, const Profile &profile) {
+        const auto name = detail::c_text(authority);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_profiles_add(profiles_.get(), name.c_str(), profile.profile_.get(), error);
         });
         return *this;
     }
