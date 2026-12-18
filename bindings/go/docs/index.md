@@ -4,6 +4,11 @@
 
 [Go package reference](../doc.go)
 
+To change a device, use the [front door](reference/adaptor/native.md) of the
+package `adaptor/native`: `native.Open`, `Adaptor.Device`, `Device.Load` and
+`Device.Transaction`. It needs cgo, because the bridge cannot hold a session or
+a run.
+
 `adaptor.New` connects an authority to a driver. The `Pool(ctx)` method of a
 virtual server follows the default pool. `Members(ctx)` returns the configured
 members. Each member has a name, and an `Endpoint` if the driver can resolve the
@@ -74,6 +79,7 @@ returns `*APIError`.
 - [iControl REST routes and methods](../../../reference/go/rest/index.html)
 - [tmsh commands and topics](../../../reference/go/tmsh/index.html)
 - [Managed BIG-IP objects](../../../reference/go/objects/index.html)
+- [Front door: adaptor, device, view and transaction](reference/adaptor/native.md)
 - [Adaptor and drivers](reference/adaptor/index.md)
 - [Estate previews and transactions](reference/estate/index.md)
 - [Application releases](reference/application/index.md)
@@ -82,6 +88,7 @@ returns `*APIError`.
 
 - [Client](client.md)
 - [APIError](api-error.md)
+- [Error taxonomy](reference/adaptor/native.md#errors)
 - [MonitorPolicy](monitor-policy.md)
 
 [Operations and error codes](../../protocol/docs/README.md)

@@ -6,8 +6,10 @@
 // Put bigip-control-bridge on PATH, or set [Client.Executable]. Each call takes
 // a context. If the context ends, the bridge process stops.
 //
-// This package is the front door. It has the [Client], the [APIError] and
-// [Client.Invoke]. Each layer has a package of its own, below this folder:
+// This package has the [Client], the [APIError], [Client.Invoke], and the
+// error taxonomy: [Error], [InDoubtError], [RefusedError], [PartialError], a
+// sentinel for each class, such as [ErrNotFound], and [Retryable]. Each layer
+// has a package of its own, below this folder:
 //
 //   - transport: the settings of a driver, such as REST, TMSHOverSSH and
 //     Archive, and RESTOver for your own [net/http.RoundTripper]. To use your
@@ -18,6 +20,10 @@
 //     the Declarative API. driver/declared plans a change to an application.
 //   - model: paths, addresses, endpoints, object identities, the views of a
 //     load, the typed LTM objects and the drafts of a change.
+//   - adaptor/native: the front door, in this process. Open an adaptor, get
+//     the Device of an authority, Load objects into a View, and change them
+//     through a Transaction, which gives a durable Run and its Outcome. It needs
+//     cgo, because the bridge cannot hold a session, a transaction or a run.
 //   - adaptor: the Adaptor of a device or an archive. Connect it to follow
 //     virtual servers, pools, monitors and DNS objects. Use Adaptor.Load to read
 //     linked objects into a model.View. Adaptor.WriteSecret sends the value of a

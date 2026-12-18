@@ -2,6 +2,7 @@
 
 [Go manual](../../index.md)
 
+- [Front door: adaptor, device, view and transaction](native.md)
 - [adaptor.Observe](observe.md)
 - [iControl REST driver](rest.md)
 - [rest.InspectREST](rest.md#inspect-a-catalogued-route)

@@ -206,6 +206,10 @@ func (draft *Draft) Preview(ctx context.Context) (*View, error) {
 
 // Plan puts the changes in a safe order. It returns the same errors as Check,
 // and a BlockedError if there is no safe order.
+//
+// Deprecated: use [Draft.Preview] for the result offline, or the Preview of a
+// Transaction of the package adaptor/native for a change to a device. Plan
+// stays for one minor version.
 func (draft *Draft) Plan(ctx context.Context, options PlanOptions) (*ChangePlan, error) {
 	allowed := map[string]any{"move": append([]string{}, options.Move...)}
 	if options.Temporary != "" {

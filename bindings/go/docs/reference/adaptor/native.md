@@ -1,0 +1,197 @@
+# Go front door: adaptor, device, view and transaction
+
+[Go adaptor](index.md) · [Go manual](../../index.md) · [Source](../../../adaptor/native/doc.go)
+
+The package `adaptor/native` opens an adaptor, gives the device of an authority,
+loads objects into a view, and changes them through a transaction. A
+transaction gives a durable run and its outcome. The package runs the library in
+this process through cgo.
+
+## Which calls need the package
+
+Every call of the front door needs `adaptor/native`. The bridge starts one
+process for each call, so it cannot hold a session, a transaction or a run.
+
+| Need | Package | cgo |
+|---|---|---|
+| `Open`, `Device`, `Load`, `Transaction`, `Run`, `Outcome` | `adaptor/native` | Yes |
+| Your `http.RoundTripper` for the older adaptor calls | `transport/native` | Yes |
+| `adaptor.New`, the estate, the model drafts, the profile decoders | The bridge | No |
+| The error taxonomy: `bigip.Error`, `bigip.Retryable` | `bigip` | No |
+
+The package needs a C compiler and `libbigip-control.a`. It finds the library in
+the folder of `transport/native`, or in a folder of `CGO_LDFLAGS`, for example
+`CGO_LDFLAGS=-L/opt/bigip/lib`. Without cgo the package has only its value types,
+so a program that calls `Open` does not compile.
+
+## Open an adaptor
+
+```go
+adaptor, err := native.Open(native.Profiles{
+	"east-a": native.REST(driver, true),
+	"lab":    native.Archive("lab.ucs", content),
+}, native.Providers{Journal: "/var/lib/shop/journal", Secrets: resolver})
+if err != nil {
+	return err
+}
+defer adaptor.Close()
+device, err := adaptor.Device("east-a")
+```
+
+- `REST(driver, verifiesTLS)` uses your `Driver`. Set `verifiesTLS` only if the
+  driver verifies the certificate of the appliance. The library sends a secret
+  only through such a driver.
+- `Archive(name, content)` reads a UCS or an SCF file. It is read-only.
+- `Fixture(device)` uses a `FixtureDevice` in memory, for tests.
+- An empty `Journal` keeps the journal in memory, until the process ends.
+- `Secrets` is a `secret.SecretResolver`. The driver calls it just before the
+  send. Use `secret.SecretResolverFunc` for a function.
+
+## Load a view
+
+```go
+pool, err := device.Key("ltm/pool", "/P/checkout")
+view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}, Follow: []string{"monitor"}})
+observed, ok := view.Get(pool)
+mode, ok := observed.Field("load-balancing-mode")
+for _, part := range observed.Parts() { // the members
+	ratio, _ := part.Observation.Field("ratio")
+	fmt.Println(part.Name, ratio.Value)
+}
+```
+
+`Device.Key` checks the catalogue kind, and does no I/O. A view never changes,
+and access does no I/O. A field has a state: `Known`, `Null`, `Unset`, `Unread` or
+`Opaque`. Examine the state before you use the value. A `Value` is a tagged
+value: text, integer, flag, address, endpoint or list.
+
+## Change a device
+
+```go
+tx, err := device.Transaction("change-1")
+defer tx.Close()
+err = tx.Set(pool, []string{"members", "/P/web1:8443", "ratio"}, native.Integer(5))
+err = tx.Load(ctx)
+preview, err := tx.Preview()
+outcome, err := tx.Commit(ctx)
+defer outcome.Close()
+reverted, err := outcome.Revert(ctx)
+```
+
+| Method | I/O | What it does |
+|---|---|---|
+| `Set`, `Clear`, `Pending`, `Add`, `Delete`, `Converge`, `Secret` | No | Edits. `Set` refuses a null: use `Clear`. |
+| `Stored`, `Preview`, `Check` | No | The stored form as JSON, the preview, and each problem |
+| `Load` | Yes | Reads the baseline of each object that the edits name |
+| `Qualify` | Yes | Reads the footprint again and checks it. No effect. |
+| `Submit` | Yes | Qualifies, admits, and returns the `Run` without a wait |
+| `Commit` | Yes | Submits, then waits for the `Outcome` |
+| `Prepare` | Yes | Stages and locks, and stops before the switch |
+| `Run` | No | The run, from admission |
+
+- `Converge` makes each managed field have its desired value. A nil `managed`
+  manages exactly the fields that you give. `native.Pending(source)` is a value
+  that another resource gives later. `Qualify` refuses the transaction with the
+  code `bigip.preview.pending` until a later edit gives it.
+- `Secret` puts a `secret.SecretToken` in a field. Only the driver gets the value.
+  A run that wrote a secret cannot go back: `Revert` gives
+  `bigip.revert.irreversible`.
+- `Device.Restore(stored)` makes a transaction from the stored form, also in
+  another process. `Qualify` reads the device again.
+- A transaction has one owner. A second call at the same time gets the code
+  `bigip.transaction.busy`.
+
+`Run` has `ID`, `Status`, `Outcome` and `Stop`. `Adaptor.Run(ctx, id)` finds a run
+by its ID, also from another process. `Adaptor.Recover(ctx)` continues each run of
+the journal that has no final outcome. `Outcome` has `Committed`, `Attempt`, `Run`
+and `Revert`.
+
+## Waits and contexts
+
+Go has no async form. Each call that does I/O blocks, and takes a
+`context.Context`. Use goroutines for concurrency.
+
+- The end of the context ends the wait, and never the run. The call returns a
+  `*native.WaitError`. It unwraps to the error of the context, so
+  `errors.Is(err, context.DeadlineExceeded)` and `errors.Is(err, context.Canceled)`
+  work.
+- After admission, the run continues. `WaitError.Run` has its ID when it was
+  known, and `tx.Run()` gives the run later. Call `run.Outcome(ctx)` to wait again.
+- `run.Stop(ctx)` is the one way to stop a run.
+- The deadline of the context is the limit of the wait in the library. A cancel
+  ends the wait at once. The call of the library then continues in the
+  background with its own memory, and frees its result.
+
+## Your driver
+
+```go
+driver := native.DriverFunc(func(ctx context.Context, request *native.Request) (*native.Response, error) {
+	// Add the credentials and a time limit. Do not follow a redirect.
+	return &native.Response{Status: 200, Header: header, Body: body}, nil
+})
+```
+
+- `Driver` is an interface that you own. `DriverFunc` makes one from a function.
+- Send each request one time. An error says that there is no answer, so the
+  result is not known.
+- Do not log or keep the body of a request, because it can contain a secret. The
+  library overwrites it after `Send` returns.
+- The library calls the driver and the resolver in a goroutine of their own. A
+  panic or `runtime.Goexit` there never crosses the library. The call settles one
+  time, with no answer.
+- The registration holds the driver and the resolver with a `runtime/cgo.Handle`,
+  until the library frees its last copy.
+- `FixtureDevice.Send` answers a request of the library. A test driver can give
+  each request to the fixture.
+
+## Handles
+
+`Adaptor`, `Device`, `Transaction`, `Run`, `Outcome` and `FixtureDevice` hold
+memory of the library. Call `Close` when you no longer need one. A finaliser frees
+a handle that you forgot, and does no I/O. A handle that another handle gave stays
+usable after `Close` of its parent. A draft that you close without a submit is
+discarded. A run continues after `Close` of its handle.
+
+## Errors
+
+Each failure is an error of the taxonomy in the package `bigip`.
+
+```go
+_, err := tx.Commit(ctx)
+var doubt *bigip.InDoubtError
+switch {
+case errors.As(err, &doubt):
+	keep(doubt.Run) // the run ID; never send again
+case errors.Is(err, bigip.ErrLostRace):
+	planAgain()
+case errors.Is(err, bigip.ErrStale):
+	loadAndPlanAgain()
+case bigip.Retryable(err):
+	retryLater()
+}
+```
+
+- `*bigip.Error` has the fields: `Code`, `Class`, `Message`, `Retry`, `Delivery`,
+  `Winner`, `Run`, `NativeStatus` and the whole `Record`. Each class has a
+  sentinel, such as `bigip.ErrNotFound`, and `errors.Is` matches it through wraps.
+- `*bigip.RefusedError` is a change that the device refused. It unwraps to its
+  `*bigip.Error`.
+- `*bigip.InDoubtError` says that an effect was possibly applied. It unwraps only
+  to `bigip.ErrInDoubt`, so it never matches a class or a timeout. `LastAttempt()`
+  gives the cause.
+- `*bigip.PartialError` has no `Unwrap`. `Outcomes()` gives each item.
+- `bigip.Retryable(err)` is the one retry question. It is false for an error in
+  doubt, a partial error, the classes `integrity` and `internal`, and a class that
+  this version does not know.
+- An unsupported error also matches `errors.ErrUnsupported`, and a cancelled error
+  also matches `context.Canceled`.
+
+## Older names
+
+| Older name | The one way |
+|---|---|
+| `model.Draft.Plan` | `model.Draft.Preview` offline, or `Transaction.Preview` |
+
+The older name stays for one minor version, with a `Deprecated` comment.
+`adaptor.New` stays without a deprecation: `Open` has no profile for the
+built-in REST and SSH drivers yet.

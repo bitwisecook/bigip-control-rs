@@ -35,6 +35,10 @@ var (
 	// DeclaredFailure returns the error for the detail of a failure of the
 	// Declarative API. Package declared sets it.
 	DeclaredFailure func(failure error, detail json.RawMessage) error
+
+	// Failure makes the error of the taxonomy from an error record of the
+	// library. Package bigip sets it.
+	Failure func(record []byte) error
 )
 
 // Sealed is the argument of a method that only the packages of this module can
