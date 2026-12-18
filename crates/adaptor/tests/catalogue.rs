@@ -90,7 +90,7 @@ fn the_approved_writes_are_capability_records() {
         assert!(has(operation, bigip_adaptor::rest::OBJECT_ROUTE));
         assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
     }
-    assert_eq!(routes.len(), 15);
+    assert_eq!(routes.len(), 20);
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 

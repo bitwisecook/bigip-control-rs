@@ -141,3 +141,46 @@ kind = "ltm/pool"
 driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
+
+# The typed writes of the older API: the iRules of a virtual server, in
+# order, and the source of an iRule (REST only: tmsh code needs a content form).
+
+[[capability]]
+id = "ltm/virtual#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/virtual"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/rule#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/rule"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/virtual#clear-field@tmsh-transaction"
+operation = "clear-field"
+kind = "ltm/virtual"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"

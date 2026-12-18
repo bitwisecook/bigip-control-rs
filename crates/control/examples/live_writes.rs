@@ -50,13 +50,37 @@ fn setup(shell: &Shell) {
         );
     }
     let (_, err) = tmsh(shell, &script);
-    record("setup", json!({"stderr": err.trim()}));
+    // tmsh on standard input reads a line at a time, and refuses the body of
+    // an iRule, so the iRules go through REST on the device.
+    let mut rules = String::new();
+    for rule in ["first", "second"] {
+        let body = json!({"name": rule, "partition": PARTITION,
+                          "apiAnonymous": "when CLIENT_ACCEPTED { }"});
+        let _ = writeln!(
+            rules,
+            "curl -s -o /dev/null -w '%{{http_code}}\\n' -u admin: -H 'Content-Type: application/json' -X POST http://localhost:8100/mgmt/tm/ltm/rule -d '{body}'"
+        );
+    }
+    let (made, _, _) = shell.run(&rules).expect("shell");
+    let mut script = String::new();
+    for (address, route) in [("10.99.0.1", "rest"), ("10.99.0.2", "tmsh")] {
+        let _ = writeln!(
+            script,
+            "create ltm virtual {} destination {address}:80 ip-protocol tcp rules {{ /{PARTITION}/first }}",
+            name(route, "listener")
+        );
+    }
+    let (_, more) = tmsh(shell, &script);
+    record(
+        "setup",
+        json!({"stderr": format!("{}{}", err.trim(), more.trim()), "rules": made.trim()}),
+    );
 }
 
 fn teardown(shell: &Shell) {
     let (_, err, _) = shell
         .run(&format!(
-            "tmsh -q -c 'cd /{PARTITION}; delete ltm pool all; delete ltm node all' 2>&1\n\
+            "tmsh -q -c 'cd /{PARTITION}; delete ltm virtual all; delete ltm virtual-address all; delete ltm rule all; delete ltm pool all; delete ltm node all' 2>&1\n\
              for group in $(tmsh -q -c 'cd /{PARTITION}; list ltm data-group internal one-line' 2>/dev/null | awk '{{print $4}}'); do\n\
              tmsh -q delete ltm data-group internal /{PARTITION}/$group 2>&1\n\
              done\n\
@@ -209,6 +233,64 @@ fn operations(call: &Call, device: &Device, route: &str) {
     });
 }
 
+/// The typed writes of the older API as edits of a transaction: the iRules of
+/// a virtual server, in order, and the source of an iRule.
+fn typed(call: &Call, device: &Device, route: &str) {
+    let listener = ObjectRef::new("ltm/virtual", &name(route, "listener"));
+    let rule = |n: &str| Value::Text(format!("/{PARTITION}/{n}").into());
+    let ordered = commit(
+        call,
+        device,
+        &format!("{route}-virtual-rules"),
+        &listener,
+        |tx| {
+            tx.set(
+                &listener,
+                &["rules"],
+                Value::List(vec![rule("second"), rule("first")]),
+            );
+        },
+    );
+    if let Some(ordered) = ordered {
+        let reverted = ordered.revert(call);
+        record(
+            &format!("{route}-virtual-rules-revert"),
+            json!({"committed": reverted.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(), "error": reverted.as_ref().err().map(error_json)}),
+        );
+    }
+    commit(
+        call,
+        device,
+        &format!("{route}-virtual-rules-clear"),
+        &listener,
+        |tx| {
+            tx.clear(&listener, &["rules"]);
+        },
+    );
+    let source = ObjectRef::new("ltm/rule", &format!("/{PARTITION}/second"));
+    let changed = commit(
+        call,
+        device,
+        &format!("{route}-rule-source"),
+        &source,
+        |tx| {
+            tx.set(
+                &source,
+                &["code"],
+                Value::Text("when CLIENT_ACCEPTED {\n    log local0. \"accepted\"\n}".into()),
+            );
+        },
+    );
+    if let Some(changed) = changed {
+        let reverted = changed.revert(call);
+        record(
+            &format!("{route}-rule-source-revert"),
+            json!({"committed": reverted.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(), "error": reverted.as_ref().err().map(error_json),
+                   "after": device.load(call, std::slice::from_ref(&source)).map_or_else(|_| String::new(), |v| format!("{v:?}"))}),
+        );
+    }
+}
+
 /// A declared application through the Declarative API of the REST session.
 fn declared(call: &Call, device: &Device, exchange: &CurlExchange) {
     let application = ObjectRef::new("sys/app-service", &format!("/{PARTITION}/shop"));
@@ -313,6 +395,8 @@ fn main() {
     operations(&call, &rest, "rest");
     operations(&call, &tmsh_device, "tmsh");
 
+    typed(&call, &rest, "rest");
+    typed(&call, &tmsh_device, "tmsh");
     declared(&call, &rest, &exchange);
     race(&call, &rest, &RestCodec::new(exchange.clone()), "rest");
     race(

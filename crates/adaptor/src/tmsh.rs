@@ -230,6 +230,14 @@ fn tmsh_name(kind: &Kind, name: &str) -> String {
 /// The tmsh text of a value. A value with a line break needs staging by
 /// digest first, because a script body cannot go in a `cli transaction`.
 fn tmsh_value(kind: &Kind, key: &ObjectRef, name: &str, value: &Value) -> Result<String, Problem> {
+    if name == crate::CODE {
+        return Err(Problem::new(
+            Class::Unsupported,
+            "bigip.units.content",
+            "code is a body in braces, which the tmsh codec does not write yet",
+        )
+        .target(key.to_string()));
+    }
     Ok(match value {
         Value::Integer(n) => n.to_string(),
         Value::Flag(_) => {

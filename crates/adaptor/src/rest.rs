@@ -368,6 +368,13 @@ fn rest_identity(key: &ObjectRef) -> Result<serde_json::Map<String, Json>, Probl
 
 /// The native name of a field in REST.
 fn rest_name_of(kind: &Kind, name: &str) -> String {
+    // The code of a kind, such as the source of an iRule, has its own REST
+    // name in the schema.
+    if name == crate::CODE
+        && let Some(code) = crate::schema().get(kind).and_then(|k| k.code.as_deref())
+    {
+        return code.to_owned();
+    }
     field(kind, name).map_or_else(|| name.to_owned(), |f| f.rest.to_string())
 }
 
@@ -852,4 +859,92 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
 #[must_use]
 pub fn pool(name: &str) -> ObjectRef {
     ObjectRef::new(POOL, name)
+}
+
+#[cfg(test)]
+mod typed_writes {
+    use bigip_object::{FieldState, Provenance};
+
+    use super::*;
+
+    fn present(key: &ObjectRef, field: &str, value: Value) -> Observation {
+        let provenance = Provenance {
+            source: "rest".into(),
+            revision: Some(3),
+            complete: true,
+        };
+        let mut object = Observation::present("east-a", key.clone(), provenance);
+        object
+            .fields
+            .insert(field.into(), FieldState::explicit(value));
+        object
+    }
+
+    fn one(object: Observation, field: &str, change: Change, inverse: Change) -> Unit {
+        let change = ChangeSet {
+            operations: vec![Operation {
+                target: object.key.clone(),
+                field: Some(field.into()),
+                change,
+                inverse,
+            }],
+            baselines: vec![object],
+        };
+        let mut made = units(&change).unwrap();
+        assert_eq!(made.len(), 1);
+        made.remove(0)
+    }
+
+    #[test]
+    fn the_source_of_an_irule_is_its_rest_code_field() {
+        let rule = ObjectRef::new("ltm/rule", "/P/redirect");
+        let before = Value::Text("when HTTP_REQUEST { }".into());
+        let after = Value::Text("when HTTP_REQUEST {\n  log local0. hit\n}".into());
+        let unit = one(
+            present(&rule, crate::CODE, before.clone()),
+            crate::CODE,
+            Change::Set(after),
+            Change::Set(before),
+        );
+        let Step::Rest { method, path, body } = &unit.steps[0] else {
+            unreachable!("a REST unit has REST steps")
+        };
+        assert_eq!(
+            (method.as_str(), path.as_str()),
+            ("PATCH", "/mgmt/tm/ltm/rule/~P~redirect")
+        );
+        assert_eq!(
+            body,
+            &json!({"apiAnonymous": "when HTTP_REQUEST {\n  log local0. hit\n}"})
+        );
+        assert_eq!(unit.needs[0].operation, "set-field");
+    }
+
+    #[test]
+    fn the_irules_of_a_virtual_server_are_replaced_and_cleared_in_order() {
+        let virtual_server = ObjectRef::new("ltm/virtual", "/P/shop");
+        let list =
+            |items: &[&str]| Value::List(items.iter().map(|i| Value::Text((*i).into())).collect());
+        let unit = one(
+            present(&virtual_server, "rules", list(&["/P/a"])),
+            "rules",
+            Change::Set(list(&["/P/b", "/P/a"])),
+            Change::Set(list(&["/P/a"])),
+        );
+        let Step::Rest { body, .. } = &unit.steps[0] else {
+            unreachable!("a REST unit has REST steps")
+        };
+        assert_eq!(body, &json!({"rules": ["/P/b", "/P/a"]}));
+        let unit = one(
+            present(&virtual_server, "rules", list(&["/P/a"])),
+            "rules",
+            Change::Clear,
+            Change::Set(list(&["/P/a"])),
+        );
+        let Step::Rest { body, .. } = &unit.steps[0] else {
+            unreachable!("a REST unit has REST steps")
+        };
+        assert_eq!(body, &json!({"rules": []}));
+        assert_eq!(unit.needs[0].operation, "clear-field");
+    }
 }
