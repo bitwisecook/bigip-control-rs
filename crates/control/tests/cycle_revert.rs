@@ -1,0 +1,147 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The revert of a run with an apply cycle: the inverse of every committed
+//! unit, with its own apply, through the public transaction.
+
+use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::{Call, Error, ObjectRef, Value};
+use bigip_transport_fixture::Device;
+use serde_json::json;
+
+const PROFILE: &str = "/P/portal";
+const ENTRY: &str = "/P/portal_ent";
+const WAF: &str = "/P/wp";
+
+fn open(device: &Device) -> Result<blocking::Adaptor, Error> {
+    blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )
+}
+
+#[test]
+fn the_revert_of_an_access_store_and_apply_restores_and_applies_again() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    let mut tx = adaptor.device("east-a")?.transaction(Some("caption-1"));
+    tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    let outcome = tx.commit(&call)?;
+    assert!(outcome.is_committed());
+    assert_eq!(device.state().access_objects.items[ENTRY], "Begin");
+    assert_eq!(device.state().access[PROFILE], 5);
+
+    let reverted = outcome.revert(&call)?;
+    assert!(reverted.is_committed());
+    let state = device.state();
+    assert_eq!(state.access_objects.items[ENTRY], "Start");
+    assert_eq!(state.access[PROFILE], 6, "the revert applies too");
+    assert!(state.access_objects.unapplied.is_empty());
+    Ok(())
+}
+
+#[test]
+fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at("wpid", WAF, &json!({"enforcementMode": "blocking"}));
+    device
+        .state()
+        .waf
+        .by_id
+        .get_mut("wpid")
+        .unwrap()
+        .parts
+        .insert(
+            "urls".into(),
+            vec![json!({"id": "u1", "name": "/a", "protocol": "http", "isAllowed": true})],
+        );
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let mut tx = adaptor.device("east-a")?.transaction(Some("waf-1"));
+    tx.set(
+        &policy,
+        &["enforcement-mode"],
+        Value::Text("transparent".into()),
+    );
+    tx.set(
+        &policy,
+        &["urls", "http:/a", "is-allowed"],
+        Value::Flag(false),
+    );
+    tx.add(
+        &policy.clone().part("asm/policy/url", "https:/new"),
+        [("is-allowed".to_owned(), Value::Flag(true))],
+    );
+    let outcome = tx.commit(&call)?;
+    assert!(outcome.is_committed());
+    {
+        let state = device.state();
+        let urls = &state.waf.by_id["wpid"].parts["urls"];
+        assert_eq!(urls.len(), 2);
+        assert_eq!(state.waf.applies, 1);
+    }
+
+    let reverted = outcome.revert(&call)?;
+    assert!(reverted.is_committed());
+    let state = device.state();
+    let policy = &state.waf.by_id["wpid"];
+    assert_eq!(policy.fields["enforcementMode"], "blocking");
+    assert_eq!(policy.parts["urls"].len(), 1);
+    assert_eq!(policy.parts["urls"][0]["isAllowed"], true);
+    assert!(!policy.modified);
+    assert_eq!(state.waf.applies, 2);
+    let bulk = state
+        .log
+        .iter()
+        .filter(|(m, p)| m == "POST" && p == "/mgmt/tm/asm/tasks/bulk")
+        .count();
+    assert_eq!(bulk, 2);
+    Ok(())
+}
+
+#[test]
+fn a_tmsh_profile_writes_a_waf_policy_through_its_waf_carrier() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at("wpid", WAF, &json!({"enforcementMode": "blocking"}));
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let change = |adaptor: &blocking::Adaptor| -> Result<_, Error> {
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.set(
+            &policy,
+            &["enforcement-mode"],
+            Value::Text("transparent".into()),
+        );
+        tx.commit(&call)
+    };
+
+    let shell = blocking::Adaptor::open(
+        [(
+            "east-a",
+            Profile::tmsh(device.clone()).with_waf(device.clone()),
+        )],
+        Providers::in_memory(),
+    )?;
+    assert!(change(&shell)?.is_committed());
+    let state = device.state();
+    assert_eq!(
+        state.waf.by_id["wpid"].fields["enforcementMode"],
+        "transparent"
+    );
+    assert_eq!(state.waf.applies, 1);
+    drop(state);
+
+    // Without a WAF carrier, tmsh cannot carry the bulk task.
+    let bare = blocking::Adaptor::open(
+        [("east-a", Profile::tmsh(device.clone()))],
+        Providers::in_memory(),
+    )?;
+    let refused = change(&bare).err().map(|e| e.problem().class);
+    assert!(refused.is_some(), "a tmsh profile alone refuses");
+    Ok(())
+}

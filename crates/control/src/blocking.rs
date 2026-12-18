@@ -57,6 +57,7 @@ fn preview_digest(preview: &Json) -> String {
 pub struct Profile {
     route: Route,
     account: Option<Box<str>>,
+    waf: Option<Arc<dyn bigip_transport::WafExchange>>,
 }
 
 #[derive(Clone)]
@@ -74,7 +75,17 @@ impl Profile {
         Self {
             route,
             account: None,
+            waf: None,
         }
+    }
+
+    /// The profile with the WAF service of the same device, such as a WAF
+    /// shell. A tmsh profile reads and writes WAF policies through it. A REST
+    /// profile has the WAF service of its own session.
+    #[must_use]
+    pub fn with_waf(mut self, exchange: impl bigip_transport::WafExchange + 'static) -> Self {
+        self.waf = Some(Arc::new(exchange));
+        self
     }
 
     /// A REST profile over an exchange.
@@ -167,6 +178,7 @@ impl std::fmt::Debug for Profile {
         f.debug_struct("Profile")
             .field("route", &route)
             .field("account", &self.account)
+            .field("waf", &self.waf.is_some())
             .finish()
     }
 }
@@ -316,7 +328,11 @@ impl Adaptor {
                     (Bound::Codec(Arc::new(codec)), Some(writes))
                 }
                 Route::Tmsh(carrier) => {
-                    let codec = Arc::new(TmshCodec::new(carrier));
+                    let codec = TmshCodec::new(carrier);
+                    let codec = Arc::new(match &profile.waf {
+                        Some(waf) => codec.with_waf(Arc::clone(waf)),
+                        None => codec,
+                    });
                     let writes = Writes {
                         transactions: codec.clone(),
                         source: codec.clone(),
@@ -676,11 +692,37 @@ impl MemberEdit<'_> {
 }
 
 /// The edit that makes one semantic operation on an object of `owner`.
+/// The field of the owner that holds the collection of a part.
+fn parts_field(owner: &ObjectRef, part: &ObjectRef) -> Result<String, Problem> {
+    bigip_adaptor::schema()
+        .get(&owner.kind)
+        .and_then(|known| {
+            known.fields.iter().find(|field| {
+                matches!(&field.form, bigip_object::Form::Parts(kind) if *kind == part.kind)
+            })
+        })
+        .map(|field| field.name.to_string())
+        .ok_or_else(|| {
+            Problem::new(
+                Class::Integrity,
+                "bigip.revert.part",
+                format!("{} holds no {}", owner.kind.path(), part.kind.path()),
+            )
+        })
+}
+
 fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Problem> {
-    let key = owner.clone();
+    // The make or delete of a part names the part; a field of a part is a
+    // path in the owner, through the field of its collection.
+    let whole = op.field.is_none() && matches!(op.change, Change::Create(_) | Change::Delete);
+    let key = if whole {
+        op.target.clone()
+    } else {
+        owner.clone()
+    };
     let mut path = Vec::new();
-    if op.target != *owner {
-        path.push("members".into());
+    if op.target != *owner && !whole {
+        path.push(parts_field(owner, &op.target)?.into());
         path.push(op.target.name.clone().unwrap_or_default());
     }
     if let Some(field) = &op.field {
@@ -1203,24 +1245,25 @@ impl CommitOutcome {
             .run
             .adaptor
             .with_executor(&self.run.authority, |e| Ok(e.status(&self.run.id)?))?;
-        let unit = record
-            .attempts
-            .iter()
-            .rev()
-            .find(|a| Some(&a.id) == record.winner.as_ref())
-            .map(|a| Unit::from_json(&a.unit))
-            .transpose()?
-            .ok_or_else(|| {
-                Problem::new(
-                    Class::Integrity,
-                    "bigip.revert.unit",
-                    "the journal has no unit for the winner",
-                )
-            })?;
+        // Every unit up to the last committed one, the last first. A unit
+        // of an apply cycle that only applies has no operations: the plan of
+        // the inverse edits makes its own apply.
+        let committed = record.units.get(..=record.done).unwrap_or_default();
+        if committed.is_empty() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.revert.unit",
+                "the journal has no unit for the run",
+            )
+            .into());
+        }
         let device = self.run.adaptor.device(&self.run.authority)?;
         let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
-        for op in unit.inverse() {
-            tx.push(edit_of(&unit.key, &op)?);
+        for unit in committed.iter().rev() {
+            let unit = Unit::from_json(unit)?;
+            for op in unit.inverse() {
+                tx.push(edit_of(&unit.key, &op)?);
+            }
         }
         tx.commit(call)
     }
