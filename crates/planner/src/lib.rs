@@ -276,6 +276,42 @@ pub fn plan(baselines: &BTreeMap<ObjectRef, Observation>, edits: &[Edit]) -> Pla
     planner.plan
 }
 
+/// The part of an object that a field path names: by the field and the name
+/// where the object has more than one collection of parts, else by the name.
+fn part_of<'b>(owner: &'b Observation, parts: &str, part: &str) -> Option<&'b Observation> {
+    owner
+        .parts
+        .get(format!("{parts}/{part}").as_str())
+        .or_else(|| owner.parts.get(part))
+        .filter(|found| found.key.name.as_deref() == Some(part))
+}
+
+/// The word for one part of a collection, such as `member` for `members`.
+fn singular(parts: &str) -> &str {
+    parts.strip_suffix('s').unwrap_or(parts)
+}
+
+/// The observation of a part that the parent's read covers: present when
+/// the parent has it, absent when the read covered every part.
+fn part_baseline(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    key: &ObjectRef,
+) -> Option<Observation> {
+    let parent = baselines.get(key.parent.as_deref()?)?;
+    if parent.presence != Presence::Present {
+        return None;
+    }
+    if let Some(found) = parent.parts.values().find(|p| p.key == *key) {
+        return Some(found.clone());
+    }
+    parent.provenance.complete.then(|| {
+        let mut absent =
+            Observation::present(&parent.authority, key.clone(), parent.provenance.clone());
+        absent.presence = Presence::Absent;
+        absent
+    })
+}
+
 struct Planner<'a> {
     baselines: &'a BTreeMap<ObjectRef, Observation>,
     plan: Plan,
@@ -292,9 +328,16 @@ enum FieldEdit<'e> {
 impl Planner<'_> {
     fn edit(&mut self, edit: &Edit) {
         let key = edit.key();
-        let Some(baseline) = self.baselines.get(key) else {
-            self.plan.requirements.push(Requirement::Read(key.clone()));
-            return;
+        let derived;
+        let baseline = if let Some(baseline) = self.baselines.get(key) {
+            baseline
+        } else {
+            let Some(part) = part_baseline(self.baselines, key) else {
+                self.plan.requirements.push(Requirement::Read(key.clone()));
+                return;
+            };
+            derived = part;
+            &derived
         };
         match edit {
             Edit::Set { path, value, .. } => self.field(baseline, path, &FieldEdit::Set(value)),
@@ -381,27 +424,29 @@ impl Planner<'_> {
         let key = &baseline.key;
         match path.0.as_slice() {
             [field] => Some((baseline, field.clone())),
-            [parts, part, field] if parts.as_ref() == "members" => match baseline.parts.get(part) {
-                Some(member) => Some((member, field.clone())),
-                None if baseline.provenance.complete => {
-                    self.plan.blockers.push(blocker(
-                        Class::NotFound,
-                        "bigip.preview.absent",
-                        format!("{key} has no member {part}"),
-                        key,
-                    ));
-                    None
+            [parts, part, field] if !baseline.parts.is_empty() || parts.as_ref() == "members" => {
+                match part_of(baseline, parts, part) {
+                    Some(member) => Some((member, field.clone())),
+                    None if baseline.provenance.complete => {
+                        self.plan.blockers.push(blocker(
+                            Class::NotFound,
+                            "bigip.preview.absent",
+                            format!("{key} has no {} {part}", singular(parts)),
+                            key,
+                        ));
+                        None
+                    }
+                    None => {
+                        self.plan.blockers.push(blocker(
+                            Class::Stale,
+                            "bigip.preview.incomplete-baseline",
+                            format!("the read of {key} did not cover {} {part}", singular(parts)),
+                            key,
+                        ));
+                        None
+                    }
                 }
-                None => {
-                    self.plan.blockers.push(blocker(
-                        Class::Stale,
-                        "bigip.preview.incomplete-baseline",
-                        format!("the read of {key} did not cover member {part}"),
-                        key,
-                    ));
-                    None
-                }
-            },
+            }
             _ => {
                 self.plan.blockers.push(blocker(
                     Class::Invalid,

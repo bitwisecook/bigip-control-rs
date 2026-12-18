@@ -220,6 +220,20 @@ fn observe(
             || input.lists.contains_key(name)
             || input.collections.contains_key(name);
         let state = match &field.form {
+            // A part that a source gives without its whole collection, such
+            // as a minimal policy document, is kept; the collection is
+            // unread.
+            Form::Parts(kind) if !given && input.not_given.contains(name) => {
+                let single = parts_fields(known) == 1;
+                for part in input.parts.iter().filter(|p| single || p.kind == *kind) {
+                    let part_name = part.name.as_deref().unwrap_or_default();
+                    let part_key = key.clone().part(kind.clone(), part_name);
+                    let part = observe(authority, &part_key, part, schema, provenance);
+                    let entry = part_entry(known, name, part_name);
+                    observation.parts.entry(entry.into()).or_insert(part);
+                }
+                FieldState::Unread(UnreadReason::Unsupported)
+            }
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
             _ if !given && input.not_given.contains(name) => {
@@ -228,12 +242,14 @@ fn observe(
             Form::Parts(kind) => {
                 let mut names = BTreeSet::new();
                 let mut unique = true;
-                for part in &input.parts {
+                let single = parts_fields(known) == 1;
+                for part in input.parts.iter().filter(|p| single || p.kind == *kind) {
                     let part_name = part.name.as_deref().unwrap_or_default();
                     unique &= names.insert(part_name);
                     let part_key = key.clone().part(kind.clone(), part_name);
                     let part = observe(authority, &part_key, part, schema, provenance);
-                    observation.parts.entry(part_name.into()).or_insert(part);
+                    let entry = part_entry(known, name, part_name);
+                    observation.parts.entry(entry.into()).or_insert(part);
                 }
                 collection(input.collections.get(name).copied(), &names, unique)
             }
@@ -401,6 +417,27 @@ pub fn check(observation: &Observation) -> Result<(), Problem> {
     check_fields(observation, known, schema, "")
 }
 
+fn parts_fields(known: &KindSchema) -> usize {
+    known
+        .fields
+        .iter()
+        .filter(|field| matches!(field.form, Form::Parts(_)))
+        .count()
+}
+
+/// The key of a part among the parts of its owner: the name of the part, or,
+/// for a kind with more than one collection of parts, the field and the
+/// name, such as `urls/http:/a`. A field path names a part the same way:
+/// `urls`, `http:/a`, `is-allowed`.
+#[must_use]
+pub fn part_entry(known: &KindSchema, field: &str, name: &str) -> String {
+    if parts_fields(known) > 1 {
+        format!("{field}/{name}")
+    } else {
+        name.to_owned()
+    }
+}
+
 fn refuse(observation: &Observation, what: String) -> Problem {
     Problem::new(Class::Invalid, "bigip.observation.invalid", what)
         .target(observation.key.to_string())
@@ -431,14 +468,19 @@ fn check_fields(
             return Err(refuse(observation, what));
         }
     }
-    let part_kind = known.fields.iter().find_map(|field| match &field.form {
-        Form::Parts(kind) => Some(kind),
-        _ => None,
-    });
     for (name, part) in &observation.parts {
-        let known_part = part_kind.and_then(|kind| schema.get(kind));
-        let right_key = part_kind.is_some_and(|kind| part.key.kind == *kind)
-            && part.key.name.as_deref() == Some(name.as_ref());
+        let field = known.fields.iter().find(|field| match &field.form {
+            Form::Parts(kind) => part.key.kind == *kind,
+            _ => false,
+        });
+        let known_part = field.and_then(|_| schema.get(&part.key.kind));
+        let right_key = field.is_some_and(|field| {
+            part_entry(
+                known,
+                &field.name,
+                part.key.name.as_deref().unwrap_or_default(),
+            ) == name.as_ref()
+        });
         let Some(known_part) = known_part.filter(|_| right_key) else {
             return Err(refuse(
                 observation,
