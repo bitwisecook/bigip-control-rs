@@ -1,0 +1,370 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+import CBigip
+
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
+
+/// A value of a field. A null is not a value: see `Field.State.null` and `Desired.null`.
+public indirect enum Value: Sendable, Hashable {
+    case text(String)
+    case integer(Int64)
+    case flag(Bool)
+    case address(String)
+    case endpoint(String)
+    case list([Value])
+
+    /// The text of a text, an address or an endpoint.
+    public var text: String? {
+        switch self {
+        case .text(let s), .address(let s), .endpoint(let s): return s
+        default: return nil
+        }
+    }
+
+    public var integer: Int64? {
+        if case .integer(let i) = self { return i }
+        return nil
+    }
+
+    public var flag: Bool? {
+        if case .flag(let b) = self { return b }
+        return nil
+    }
+
+    public var list: [Value]? {
+        if case .list(let items) = self { return items }
+        return nil
+    }
+
+    /// Copies a value that the library lends. NONE is nil.
+    init?(_ data: bigip_data) {
+        switch Int(data.type) {
+        case Int(BIGIP_DATA_TEXT): self = .text(BigipControl.text(data.text) ?? "")
+        case Int(BIGIP_DATA_INTEGER): self = .integer(data.integer)
+        case Int(BIGIP_DATA_FLAG): self = .flag(data.flag)
+        case Int(BIGIP_DATA_ADDRESS): self = .address(BigipControl.text(data.text) ?? "")
+        case Int(BIGIP_DATA_ENDPOINT): self = .endpoint(BigipControl.text(data.text) ?? "")
+        case Int(BIGIP_DATA_LIST):
+            let buffer = UnsafeBufferPointer(start: data.items, count: data.count)
+            self = .list(buffer.map { Value($0) ?? .text("") })
+        default: return nil
+        }
+    }
+}
+
+extension Value: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral,
+    ExpressibleByBooleanLiteral, ExpressibleByArrayLiteral
+{
+    public init(stringLiteral value: String) { self = .text(value) }
+    public init(integerLiteral value: Int64) { self = .integer(value) }
+    public init(booleanLiteral value: Bool) { self = .flag(value) }
+    public init(arrayLiteral elements: Value...) { self = .list(elements) }
+}
+
+/// The desired state of a field in an add or a converge.
+public enum Desired: Sendable, Hashable {
+    case value(Value)
+    /// An explicit null. Only a converge accepts it.
+    case null
+    /// A value that another resource gives later. Qualify refuses until a later edit gives it.
+    case pending(String)
+}
+
+extension Desired: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral,
+    ExpressibleByBooleanLiteral
+{
+    public init(stringLiteral value: String) { self = .value(.text(value)) }
+    public init(integerLiteral value: Int64) { self = .value(.integer(value)) }
+    public init(booleanLiteral value: Bool) { self = .value(.flag(value)) }
+}
+
+/// The key of an object: its catalogue kind and its full name. `Device.key(kind:path:)`
+/// makes one, and a view gives the key of each observation.
+public struct Key: Sendable, Hashable, CustomStringConvertible {
+    public let kind: String
+    public let name: String
+
+    init(borrowing key: OpaquePointer) {
+        kind = text(bigip_key_kind(key)) ?? ""
+        name = text(bigip_key_name(key)) ?? ""
+    }
+
+    public var description: String { "\(kind) \(name)" }
+}
+
+/// One field of an observation.
+public struct Field: Sendable, Hashable {
+    /// The state of a field.
+    public enum State: Sendable, Hashable {
+        /// The field has a value.
+        case known(Value)
+        /// The source gave an explicit null.
+        case null
+        /// The source proved that the field is not set.
+        case unset
+        /// The source did not give the field.
+        case unread
+        /// A value that the catalogue does not describe, as the source wrote it.
+        case opaque(String)
+    }
+
+    /// Catalogue name.
+    public let name: String
+    public let state: State
+
+    /// The value of a known field, or nil.
+    public var value: Value? {
+        if case .known(let v) = state { return v }
+        return nil
+    }
+
+    init(_ field: bigip_field) {
+        name = text(field.name) ?? ""
+        switch Int(field.state) {
+        case Int(BIGIP_FIELD_KNOWN): state = Value(field.value).map(State.known) ?? .null
+        case Int(BIGIP_FIELD_NULL): state = .null
+        case Int(BIGIP_FIELD_UNSET): state = .unset
+        case Int(BIGIP_FIELD_OPAQUE): state = .opaque(text(field.value.text) ?? "")
+        default: state = .unread
+        }
+    }
+}
+
+/// The facts about one object from one source. It is a value: access does no I/O.
+public struct Observation: Sendable, Hashable {
+    /// Whether the object exists.
+    public enum Presence: Sendable, Hashable {
+        case present
+        /// A read proved that the object does not exist.
+        case absent
+        /// No source can tell.
+        case unknown
+    }
+
+    /// A part of an object, such as a member of a pool.
+    public struct Part: Sendable, Hashable {
+        public let name: String
+        public let observation: Observation
+    }
+
+    public let key: Key
+    /// Source of the facts, such as `rest` or `archive`.
+    public let source: String
+    public let presence: Presence
+    /// Revision of the object, if the source gives one.
+    public let revision: UInt64?
+    /// Fields in name order.
+    public let fields: [Field]
+    /// Parts in order.
+    public let parts: [Part]
+
+    /// The field of a catalogue name, or nil if the source did not give it.
+    public func field(_ name: String) -> Field? {
+        fields.first { $0.name == name }
+    }
+
+    public subscript(field name: String) -> Field? { field(name) }
+
+    /// The part of a name, or nil.
+    public func part(_ name: String) -> Observation? {
+        parts.first { $0.name == name }?.observation
+    }
+
+    init(borrowing observation: OpaquePointer) {
+        key = Key(borrowing: bigip_observation_key(observation))
+        source = text(bigip_observation_source(observation)) ?? ""
+        switch bigip_observation_presence(observation) {
+        case 1: presence = .present
+        case 0: presence = .absent
+        default: presence = .unknown
+        }
+        var number: UInt64 = 0
+        revision = bigip_observation_revision(observation, &number) ? number : nil
+        fields = (0..<bigip_observation_field_count(observation)).compactMap { index in
+            bigip_observation_field_at(observation, index).map { Field($0.pointee) }
+        }
+        parts = (0..<bigip_observation_part_count(observation)).compactMap { index in
+            guard let part = bigip_observation_part_at(observation, index) else { return nil }
+            return Part(
+                name: text(bigip_observation_part_name(observation, index)) ?? "",
+                observation: Observation(borrowing: part))
+        }
+    }
+}
+
+/// A loaded view. It is a value that never changes, and access does no I/O.
+public struct View: Sendable, Hashable, RandomAccessCollection {
+    public let authority: String
+    /// Observations in key order.
+    public let observations: [Observation]
+
+    public var startIndex: Int { observations.startIndex }
+    public var endIndex: Int { observations.endIndex }
+    public subscript(position: Int) -> Observation { observations[position] }
+
+    /// The observation of a key, or nil if the view does not have it.
+    public subscript(key: Key) -> Observation? {
+        observations.first { $0.key == key }
+    }
+
+    /// The keys in order.
+    public var keys: [Key] { observations.map(\.key) }
+
+    init(taking view: OpaquePointer) {
+        defer { bigip_view_free(view) }
+        authority = text(bigip_view_authority(view)) ?? ""
+        observations = (0..<bigip_view_count(view)).compactMap { index in
+            bigip_view_at(view, index).map { Observation(borrowing: $0) }
+        }
+    }
+}
+
+/// One change of a preview.
+public struct Change: Sendable, Hashable {
+    /// Catalogue kind of the object.
+    public let kind: String
+    /// Full name of the object.
+    public let name: String
+    /// Path of the field.
+    public let path: [String]
+    /// Such as `managed_change`, `pending` or `no_change`.
+    public let classification: String
+    /// Value before the change.
+    public let before: Value?
+    /// Edit: `set`, `clear`, `pending`, `secret` and others.
+    public let operation: String
+    /// Value of the edit. A secret has no value here.
+    public let value: Value?
+
+    init(_ change: bigip_change) {
+        kind = text(change.kind) ?? ""
+        name = text(change.name) ?? ""
+        path = UnsafeBufferPointer(start: change.path, count: change.path_count).map {
+            text($0) ?? ""
+        }
+        classification = text(change.classification) ?? ""
+        before = Value(change.before)
+        operation = text(change.operation) ?? ""
+        value = Value(change.value)
+    }
+}
+
+/// A preview: the changes, the units and the blockers. It is a value.
+public struct Preview: Sendable {
+    /// Digest that a stored preview and an approval name.
+    public let digest: String
+    /// True when nothing blocks the change.
+    public let isReady: Bool
+    /// Whole preview as JSON: changes, units, requirements and blockers.
+    public let json: String
+    public let changes: [Change]
+    public let blockers: [BigipError]
+
+    init(taking preview: OpaquePointer) {
+        defer { bigip_preview_free(preview) }
+        digest = text(bigip_preview_digest(preview)) ?? ""
+        isReady = bigip_preview_ready(preview)
+        json = text(bigip_preview_json(preview)) ?? "{}"
+        changes = (0..<bigip_preview_change_count(preview)).compactMap { index in
+            bigip_preview_change_at(preview, index).map { Change($0.pointee) }
+        }
+        blockers = (0..<bigip_preview_blocker_count(preview)).compactMap { index in
+            bigip_preview_blocker_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
+        }
+    }
+}
+
+/// Says which secret a field uses, without its value.
+public struct SecretToken: Sendable, Hashable {
+    /// Name of the secret, or its location if there is a source.
+    public var secret: String
+    /// Name of the source with the location.
+    public var source: String?
+    /// Version of the secret. Nil lets the store select it.
+    public var version: String?
+
+    public init(_ secret: String, source: String? = nil, version: String? = nil) {
+        self.secret = secret
+        self.source = source
+        self.version = version
+    }
+}
+
+/// C memory for the arguments of one call. It frees all of it at the end of its life.
+final class Arena {
+    private var blocks: [UnsafeMutableRawPointer] = []
+
+    deinit {
+        for block in blocks { free(block) }
+    }
+
+    func cString(_ string: String) -> UnsafePointer<CChar> {
+        let copy = strdup(string)!
+        blocks.append(UnsafeMutableRawPointer(copy))
+        return UnsafePointer(copy)
+    }
+
+    func optionalCString(_ string: String?) -> UnsafePointer<CChar>? {
+        string.map { cString($0) }
+    }
+
+    func buffer<T>(_ items: [T]) -> UnsafePointer<T>? {
+        if items.isEmpty { return nil }
+        let pointer = UnsafeMutablePointer<T>.allocate(capacity: items.count)
+        pointer.initialize(from: items, count: items.count)
+        blocks.append(UnsafeMutableRawPointer(pointer))
+        return UnsafePointer(pointer)
+    }
+
+    func strings(_ items: [String]) -> UnsafePointer<UnsafePointer<CChar>?>? {
+        buffer(items.map { Optional(cString($0)) })
+    }
+
+    func data(_ value: Value?) -> bigip_data {
+        var data = bigip_data()
+        guard let value else {
+            data.type = bigip_data_type(BIGIP_DATA_NONE)
+            return data
+        }
+        switch value {
+        case .text(let s):
+            data.type = bigip_data_type(BIGIP_DATA_TEXT)
+            data.text = cString(s)
+        case .integer(let i):
+            data.type = bigip_data_type(BIGIP_DATA_INTEGER)
+            data.integer = i
+        case .flag(let b):
+            data.type = bigip_data_type(BIGIP_DATA_FLAG)
+            data.flag = b
+        case .address(let s):
+            data.type = bigip_data_type(BIGIP_DATA_ADDRESS)
+            data.text = cString(s)
+        case .endpoint(let s):
+            data.type = bigip_data_type(BIGIP_DATA_ENDPOINT)
+            data.text = cString(s)
+        case .list(let items):
+            data.type = bigip_data_type(BIGIP_DATA_LIST)
+            data.items = buffer(items.map { self.data($0) })
+            data.count = items.count
+        }
+        return data
+    }
+
+    func fields(_ fields: [String: Desired]) -> [bigip_field_value] {
+        fields.keys.sorted().map { name in
+            var field = bigip_field_value()
+            field.name = cString(name)
+            switch fields[name]! {
+            case .value(let v): field.value = data(v)
+            case .null: field.value = data(nil)
+            case .pending(let source): field.pending = cString(source)
+            }
+            return field
+        }
+    }
+}

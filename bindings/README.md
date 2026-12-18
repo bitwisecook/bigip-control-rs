@@ -35,6 +35,7 @@ each language.
 | JavaScript | [Node.js guide](js/README.md) | | [Example](examples.md#javascript) |
 | TypeScript | [TypeScript guide](js/typescript.md) | [TSDoc declarations](js/index.d.mts) | [Example](examples.md#typescript) |
 | WebAssembly | [Browser manual](wasm/README.md) | | [Example](examples.md#webassembly) |
+| Swift | [Swift binding](swift/README.md) | | [Consumer](swift/Examples/Consumer/Sources/Consumer/main.swift) |
 
 ## Management stack
 

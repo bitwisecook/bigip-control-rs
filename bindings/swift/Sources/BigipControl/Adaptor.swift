@@ -1,0 +1,452 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+import CBigip
+
+/// A handle of the library. The library makes each handle safe to share between threads.
+final class Handle: @unchecked Sendable {
+    let pointer: OpaquePointer
+    private let free: (OpaquePointer) -> Void
+
+    init(_ pointer: OpaquePointer, free: @escaping (OpaquePointer) -> Void) {
+        self.pointer = pointer
+        self.free = free
+    }
+
+    deinit {
+        free(pointer)
+    }
+}
+
+/// An open adaptor. Close it by dropping the last reference.
+public final class Adaptor: Sendable {
+    let handle: Handle
+
+    private init(handle: Handle) {
+        self.handle = handle
+    }
+
+    /// Opens an adaptor for the profiles, keyed by authority.
+    public static func open(profiles: [String: Profile], providers: Providers = .inMemory)
+        async throws -> Adaptor
+    {
+        try await offThePool {
+            let profileHandle = Handle(bigip_profiles_new(), free: bigip_profiles_free)
+            for authority in profiles.keys.sorted() {
+                switch profiles[authority]!.source {
+                case .fixture(let device):
+                    try attempt { bigip_profiles_add_fixture(profileHandle.pointer, authority, device.handle, $0) }
+                case .rest(let driver):
+                    let c = try cDriver(driver)
+                    defer { bigip_rest_driver_free(c) }
+                    try attempt { bigip_profiles_add_driver(profileHandle.pointer, authority, c, $0) }
+                case .archive(let name, let content):
+                    try content.withUnsafeBufferPointer { buffer throws(BigipError) in
+                        let bytes = bigip_bytes(data: buffer.baseAddress, length: buffer.count)
+                        try attempt { bigip_profiles_add_archive(profileHandle.pointer, authority, name, bytes, $0) }
+                    }
+                }
+            }
+            let providerHandle: Handle
+            if let directory = providers.directory {
+                providerHandle = Handle(
+                    try make { bigip_providers_journal(directory, $0, $1) }, free: bigip_providers_free)
+            } else {
+                providerHandle = Handle(bigip_providers_in_memory(), free: bigip_providers_free)
+            }
+            if let resolver = providers.resolver {
+                let c = try cResolver(resolver)
+                defer { bigip_secret_resolver_free(c) }
+                guard bigip_providers_set_secrets(providerHandle.pointer, c) else {
+                    throw BigipError.argument("the providers refused the resolver")
+                }
+            }
+            let adaptor = try make { bigip_adaptor_open(profileHandle.pointer, providerHandle.pointer, $0, $1) }
+            return Adaptor(handle: Handle(adaptor, free: bigip_adaptor_free))
+        }
+    }
+
+    /// The device of an authority. No I/O.
+    public func device(_ authority: String) throws(BigipError) -> Device {
+        let device = try make { bigip_adaptor_device(handle.pointer, authority, $0, $1) }
+        return Device(handle: Handle(device, free: bigip_device_free))
+    }
+
+    /// Finds a run by its ID, from this or another process.
+    public func run(_ id: String) async throws -> Run {
+        let handle = self.handle
+        return try await offThePool {
+            Run(handle: Handle(try make { bigip_adaptor_run(handle.pointer, id, $0, $1) }, free: bigip_run_free))
+        }
+    }
+
+    /// Continues each run of the journal that has no final outcome.
+    public func recover() async throws -> [RunStatus] {
+        let handle = self.handle
+        return try await offThePool {
+            let statuses = try make { bigip_adaptor_recover(handle.pointer, $0, $1) }
+            defer { bigip_run_statuses_free(statuses) }
+            return (0..<bigip_run_statuses_count(statuses)).compactMap { index in
+                bigip_run_statuses_at(statuses, index).map { RunStatus(borrowing: $0) }
+            }
+        }
+    }
+}
+
+/// A device of an adaptor.
+public final class Device: Sendable {
+    let handle: Handle
+
+    init(handle: Handle) {
+        self.handle = handle
+    }
+
+    public var authority: String { text(bigip_device_authority(handle.pointer)) ?? "" }
+
+    /// The key of an object of a catalogue kind, such as `ltm/pool`. No I/O.
+    public func key(kind: String, path: String) throws(BigipError) -> Key {
+        let key = try make { bigip_device_key(handle.pointer, kind, path, $0, $1) }
+        defer { bigip_key_free(key) }
+        return Key(borrowing: key)
+    }
+
+    /// Calls a function with the C handle of a key. No I/O.
+    func withKey<R>(_ key: Key, _ body: (OpaquePointer) throws(BigipError) -> R) throws(BigipError) -> R {
+        let c = try make { bigip_device_key(handle.pointer, key.kind, key.name, $0, $1) }
+        defer { bigip_key_free(c) }
+        return try body(c)
+    }
+
+    /// Loads objects into a view: every object of a kind, or the keys, or both, and each
+    /// object that a link path reaches.
+    /// - Parameter whole: The account sees every partition, so a missing object is absent.
+    public func load(kind: String? = nil, keys: [Key] = [], follow: [String] = [], whole: Bool = false)
+        async throws -> View
+    {
+        let handle = self.handle
+        let keyHandles = try keys.map { key throws(BigipError) in
+            Handle(try make { bigip_device_key(handle.pointer, key.kind, key.name, $0, $1) }, free: bigip_key_free)
+        }
+        return try await offThePool {
+            let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+            var options = bigip_load_options()
+            options.kind = arena.optionalCString(kind)
+            options.keys = arena.buffer(keyHandles.map { Optional($0.pointer) })
+            options.key_count = keyHandles.count
+            options.follow = arena.strings(follow)
+            options.follow_count = follow.count
+            options.whole = whole
+            options.timeout_ms = 0
+            let view = try withExtendedLifetime((arena, keyHandles)) { () throws(BigipError) in
+                try make { bigip_device_load(handle.pointer, &options, $0, $1) }
+            }
+            return View(taking: view)
+        }
+    }
+
+    /// A transaction on the device. No I/O.
+    public func transaction(requestID: String? = nil) throws(BigipError) -> Transaction {
+        let tx = try make { bigip_device_transaction(handle.pointer, requestID, $0, $1) }
+        return Transaction(handle: Handle(tx, free: bigip_transaction_free), device: self)
+    }
+
+    /// A transaction from the stored form of a preview. Qualify reads again. No I/O.
+    public func restore(_ stored: String) throws(BigipError) -> Transaction {
+        let tx = try make { bigip_device_restore(handle.pointer, stored, $0, $1) }
+        return Transaction(handle: Handle(tx, free: bigip_transaction_free), device: self)
+    }
+}
+
+/// One edit of a transaction, for `Transaction.edit { }`.
+public enum Edit: Sendable {
+    case set(Key, [String], Value)
+    case clear(Key, [String])
+    case pending(Key, [String], source: String)
+    case add(Key, [String: Value])
+    case delete(Key)
+    case converge(Key, [String: Desired], managed: [String]? = nil)
+    case secret(Key, [String], SecretToken)
+}
+
+/// Collects edits.
+@resultBuilder
+public enum EditBuilder {
+    public static func buildExpression(_ edit: Edit) -> [Edit] { [edit] }
+    public static func buildBlock(_ parts: [Edit]...) -> [Edit] { parts.flatMap { $0 } }
+    public static func buildOptional(_ part: [Edit]?) -> [Edit] { part ?? [] }
+    public static func buildEither(first part: [Edit]) -> [Edit] { part }
+    public static func buildEither(second part: [Edit]) -> [Edit] { part }
+    public static func buildArray(_ parts: [[Edit]]) -> [Edit] { parts.flatMap { $0 } }
+}
+
+/// A transaction: a draft bound to a device and its journal. It has one owner: a second
+/// concurrent user gets `bigip.transaction.busy`. Dropping it before a submit discards the
+/// draft; a submitted run continues.
+public final class Transaction: Sendable {
+    let handle: Handle
+    let device: Device
+
+    init(handle: Handle, device: Device) {
+        self.handle = handle
+        self.device = device
+    }
+
+    public var requestID: String { text(bigip_transaction_request_id(handle.pointer)) ?? "" }
+
+    /// The run, from admission. Nil before it. No I/O.
+    public var run: Run? {
+        var run: OpaquePointer?
+        guard bigip_transaction_run(handle.pointer, &run), let run else { return nil }
+        return Run(handle: Handle(run, free: bigip_run_free))
+    }
+
+    // Edits: sync, no I/O.
+
+    /// Sets a field. The path names the field, such as `["members", "/Common/web1:80", "ratio"]`.
+    public func set(_ key: Key, _ path: [String], to value: Value) throws(BigipError) {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        var data = arena.data(value)
+        let names = arena.strings(path)
+        try device.withKey(key) { (c) throws(BigipError) in
+            try attempt { bigip_transaction_set(handle.pointer, c, names, path.count, &data, $0) }
+        }
+    }
+
+    /// Gives a field back its default.
+    public func clear(_ key: Key, _ path: [String]) throws(BigipError) {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        let names = arena.strings(path)
+        try device.withKey(key) { (c) throws(BigipError) in
+            try attempt { bigip_transaction_clear(handle.pointer, c, names, path.count, $0) }
+        }
+    }
+
+    /// A value that another resource gives later. Qualify refuses until a later edit gives it.
+    public func pending(_ key: Key, _ path: [String], source: String) throws(BigipError) {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        let names = arena.strings(path)
+        try device.withKey(key) { (c) throws(BigipError) in
+            try attempt { bigip_transaction_pending(handle.pointer, c, names, path.count, source, $0) }
+        }
+    }
+
+    /// Creates an object with these fields.
+    public func add(_ key: Key, _ fields: [String: Value]) throws(BigipError) {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        let list = arena.fields(fields.mapValues(Desired.value))
+        let pointer = arena.buffer(list)
+        try device.withKey(key) { (c) throws(BigipError) in
+            try attempt { bigip_transaction_add(handle.pointer, c, pointer, list.count, $0) }
+        }
+    }
+
+    /// Deletes an object.
+    public func delete(_ key: Key) throws(BigipError) {
+        try device.withKey(key) { (c) throws(BigipError) in
+            try attempt { bigip_transaction_delete(handle.pointer, c, $0) }
+        }
+    }
+
+    /// Makes each managed field have its desired value. A managed field with no desired value
+    /// is cleared, and a field that is not managed does not change. Nil `managed` manages
+    /// exactly the fields given.
+    public func converge(_ key: Key, _ fields: [String: Desired], managed: [String]? = nil)
+        throws(BigipError)
+    {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        let list = arena.fields(fields)
+        let pointer = arena.buffer(list)
+        let names = managed.flatMap { arena.strings($0) }
+        try device.withKey(key) { (c) throws(BigipError) in
+            try attempt {
+                bigip_transaction_converge(
+                    handle.pointer, c, pointer, list.count, names, managed?.count ?? 0, $0)
+            }
+        }
+    }
+
+    /// Sets a field for a secret to a token. Only the driver gets the value, from the resolver
+    /// of the providers, just before the send.
+    public func secret(_ key: Key, _ path: [String], _ token: SecretToken) throws(BigipError) {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        let names = arena.strings(path)
+        var c = bigip_secret_token(
+            secret: arena.cString(token.secret), source: arena.optionalCString(token.source),
+            version: arena.optionalCString(token.version))
+        try device.withKey(key) { (k) throws(BigipError) in
+            try attempt { bigip_transaction_secret(handle.pointer, k, names, path.count, &c, $0) }
+        }
+    }
+
+    /// Applies edits in order. It stops at the first edit that fails.
+    public func edit(@EditBuilder _ edits: () -> [Edit]) throws(BigipError) {
+        for edit in edits() {
+            switch edit {
+            case .set(let key, let path, let value): try set(key, path, to: value)
+            case .clear(let key, let path): try clear(key, path)
+            case .pending(let key, let path, let source): try pending(key, path, source: source)
+            case .add(let key, let fields): try add(key, fields)
+            case .delete(let key): try delete(key)
+            case .converge(let key, let fields, let managed): try converge(key, fields, managed: managed)
+            case .secret(let key, let path, let token): try secret(key, path, token)
+            }
+        }
+    }
+
+    /// Stored form of the preview, as JSON with no secret. No I/O.
+    public func stored() throws(BigipError) -> String {
+        var stored: UnsafeMutablePointer<CChar>?
+        try attempt { bigip_transaction_stored(handle.pointer, &stored, $0) }
+        defer { bigip_text_free(stored) }
+        return stored.map { String(cString: $0) } ?? ""
+    }
+
+    /// The pure preview. No I/O.
+    public func preview() throws(BigipError) -> Preview {
+        Preview(taking: try make { bigip_transaction_preview(handle.pointer, $0, $1) })
+    }
+
+    /// Every reason why the end result of the edits is not valid. No I/O.
+    public func check() throws(BigipError) -> [BigipError] {
+        let errors = try make { bigip_transaction_check(handle.pointer, $0, $1) }
+        defer { bigip_errors_free(errors) }
+        return (0..<bigip_errors_count(errors)).compactMap { index in
+            bigip_errors_at(errors, index).map { BigipError(ErrorDetail(borrowing: $0)) }
+        }
+    }
+
+    // I/O: async, off the cooperative pool. A cancellation of the task ends the wait only.
+
+    /// Reads the baseline of each object that the edits name.
+    public func load() async throws {
+        let handle = self.handle
+        try await offThePool { try attempt { bigip_transaction_load(handle.pointer, 0, $0) } }
+    }
+
+    /// Reads the footprint again and checks it. No effect.
+    public func qualify() async throws -> Preview {
+        let handle = self.handle
+        return try await offThePool {
+            Preview(taking: try make { bigip_transaction_qualify(handle.pointer, 0, $0, $1) })
+        }
+    }
+
+    /// Qualifies, admits with the request ID, and gives the run without a wait.
+    public func submit() async throws -> Run {
+        let handle = self.handle
+        return try await offThePool {
+            Run(handle: Handle(try make { bigip_transaction_submit(handle.pointer, 0, $0, $1) }, free: bigip_run_free))
+        }
+    }
+
+    /// Submits, then waits for the outcome. A cancellation ends the wait: the run continues,
+    /// and `run` has it.
+    public func commit() async throws -> Outcome {
+        let handle = self.handle
+        return try await offThePool {
+            Outcome(handle: Handle(
+                try make { bigip_transaction_commit(handle.pointer, 0, $0, $1) }, free: bigip_outcome_free))
+        }
+    }
+
+    /// Stages and locks, and stops before the switch.
+    public func prepare() async throws -> Run {
+        let handle = self.handle
+        return try await offThePool {
+            Run(handle: Handle(try make { bigip_transaction_prepare(handle.pointer, 0, $0, $1) }, free: bigip_run_free))
+        }
+    }
+}
+
+/// The status of a run, from the journal.
+public struct RunStatus: Sendable, Hashable {
+    public let id: String
+    /// State, such as `admitted`, `committed`, `satisfied` or `in-doubt`.
+    public let state: String
+    public let attempts: UInt32
+
+    init(borrowing status: OpaquePointer) {
+        id = text(bigip_run_status_id(status)) ?? ""
+        state = text(bigip_run_status_state(status)) ?? ""
+        attempts = bigip_run_status_attempts(status)
+    }
+
+    init(taking status: OpaquePointer) {
+        defer { bigip_run_status_free(status) }
+        self.init(borrowing: status)
+    }
+}
+
+/// A durable run. Dropping it does not stop it.
+public final class Run: Sendable {
+    let handle: Handle
+
+    init(handle: Handle) {
+        self.handle = handle
+    }
+
+    /// Run ID. `Adaptor.run(_:)` finds it from another process.
+    public var id: String { text(bigip_run_id(handle.pointer)) ?? "" }
+
+    /// The status. It reads only the journal.
+    public func status() async throws -> RunStatus {
+        let handle = self.handle
+        return try await offThePool {
+            RunStatus(taking: try make { bigip_run_status_of(handle.pointer, $0, $1) })
+        }
+    }
+
+    /// Continues the run until it has an outcome or is in doubt. A cancellation ends the wait only.
+    public func outcome() async throws -> Outcome {
+        let handle = self.handle
+        return try await offThePool {
+            Outcome(handle: Handle(try make { bigip_run_outcome(handle.pointer, 0, $0, $1) }, free: bigip_outcome_free))
+        }
+    }
+
+    /// Asks the core to stop the run at the next safe point.
+    public func stop() async throws -> RunStatus {
+        let handle = self.handle
+        return try await offThePool {
+            RunStatus(taking: try make { bigip_run_stop(handle.pointer, $0, $1) })
+        }
+    }
+}
+
+/// The outcome of a run.
+public final class Outcome: Sendable {
+    let handle: Handle
+
+    init(handle: Handle) {
+        self.handle = handle
+    }
+
+    /// True when the run committed. False when the device already had the values.
+    public var committed: Bool { bigip_outcome_committed(handle.pointer) }
+
+    /// Attempt that committed.
+    public var attempt: String? { text(bigip_outcome_attempt(handle.pointer)) }
+
+    /// The run of the outcome.
+    public var run: Run? {
+        var run: OpaquePointer?
+        guard bigip_outcome_run(handle.pointer, &run), let run else { return nil }
+        return Run(handle: Handle(run, free: bigip_run_free))
+    }
+
+    /// A new transaction that restores the values before the run, and its outcome.
+    public func revert() async throws -> Outcome {
+        let handle = self.handle
+        return try await offThePool {
+            Outcome(handle: Handle(
+                try make { bigip_outcome_revert(handle.pointer, 0, $0, $1) }, free: bigip_outcome_free))
+        }
+    }
+}

@@ -1,0 +1,5 @@
+module CBigip [system] {
+    header "../../../c/bigip.h"
+    link "bigip_control_c"
+    export *
+}

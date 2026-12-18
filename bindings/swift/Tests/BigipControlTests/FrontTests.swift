@@ -1,0 +1,251 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The front door in Swift: an adaptor, a device, a load, and a transaction with its run and
+// outcome, over the fixture device. It mirrors bindings/c/tests/adaptor/front_test.c.
+
+import BigipControl
+import Synchronization
+import Testing
+
+let pool = "/P/checkout"
+let web1 = "/P/web1:8443"
+let web2 = "/P/web2:8443"
+
+func fixture() throws -> FixtureDevice {
+    try FixtureDevice.pool(pool, members: [(web1, 2), (web2, 1)])
+}
+
+func openFixture(_ device: FixtureDevice) async throws -> Adaptor {
+    try await Adaptor.open(profiles: ["east-a": .fixture(device)])
+}
+
+func code(of body: () async throws -> Void) async -> String? {
+    do {
+        try await body()
+        return nil
+    } catch let error as BigipError {
+        return error.code
+    } catch {
+        return "\(type(of: error))"
+    }
+}
+
+/// A driver written in Swift: it gives each request to the fixture, and can wait before a write.
+struct ForwardingDriver: RestDriver {
+    let device: FixtureDevice
+    var pause: Duration = .zero
+    var verifiesTLS = false
+    let calls = Counter()
+
+    func send(_ request: Request) async throws -> Response {
+        calls.value.add(1, ordering: .relaxed)
+        if pause > .zero && request.method != "GET" {
+            try await Task.sleep(for: pause)
+        }
+        guard let response = device.answer(request) else {
+            throw CancellationError()
+        }
+        return response
+    }
+}
+
+final class Counter: Sendable {
+    let value = Atomic<Int>(0)
+}
+
+@Suite struct FrontTests {
+    @Test func aLoadGivesATypedView() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        #expect(device.authority == "east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        #expect(key.kind == "ltm/pool" && key.name == pool)
+
+        let view = try await device.load(keys: [key])
+        #expect(view.count == 1)
+        let observed = try #require(view[key])
+        #expect(observed.presence == .present)
+        #expect(observed.source == "rest")
+        let mode = try #require(observed.field("load-balancing-mode"))
+        guard case .known(.text) = mode.state else {
+            Issue.record("load-balancing-mode is \(mode.state)")
+            return
+        }
+        #expect(observed.parts.count == 2)
+        #expect(observed.parts[0].observation.field("ratio")?.value == .integer(2))
+        let members = try #require(observed.field("members")?.value?.list)
+        #expect(members.count == 2 && members[0].text == web1)
+
+        await #expect(throws: BigipError.self) { try await device.load() }
+        #expect(await code { _ = try await device.load() } == "bigip.c.argument")
+        do {
+            _ = try device.key(kind: "ltm/no-such-kind", path: "/P/x")
+            Issue.record("an unknown kind made a key")
+        } catch .invalid(let detail) {
+            #expect(detail.errorClass == "invalid")
+        } catch {
+            Issue.record("an unknown kind gave \(error)")
+        }
+    }
+
+    @Test func aTransactionCommitsAndReverts() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let tx = try device.transaction(requestID: "change-1")
+        #expect(tx.requestID == "change-1")
+        try tx.edit {
+            Edit.set(key, ["members", web1, "ratio"], 5)
+        }
+
+        try await tx.load()
+        let preview = try tx.preview()
+        #expect(preview.isReady && preview.changes.count == 1)
+        let change = preview.changes[0]
+        #expect(change.classification == "managed_change")
+        #expect(change.kind == "ltm/pool" && change.name == pool)
+        #expect(change.path == ["members", web1, "ratio"])
+        #expect(change.before == .integer(2) && change.value == .integer(5))
+        #expect(change.operation == "set")
+        #expect(preview.digest.count == 64)
+        #expect(try tx.check().isEmpty)
+
+        #expect(tx.run == nil)
+        let outcome = try await tx.commit()
+        #expect(outcome.committed && outcome.attempt != nil)
+        #expect(lab.ratio(pool: pool, member: web1) == 5 && lab.ratio(pool: pool, member: web2) == 1)
+
+        let run = try #require(tx.run)
+        #expect(outcome.run?.id == run.id)
+        let found = try await adaptor.run(run.id)
+        let status = try await found.status()
+        #expect(status.state == "committed" && status.id == run.id)
+
+        let reverted = try await outcome.revert()
+        #expect(reverted.committed && lab.ratio(pool: pool, member: web1) == 2)
+    }
+
+    @Test func editsConvergePendingAndAStoredPreview() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+
+        let later = try device.transaction()
+        try later.converge(key, ["description": .pending("the cloud address")])
+        try await later.load()
+        do {
+            _ = try await later.qualify()
+            Issue.record("qualify accepted a pending value")
+        } catch let error as BigipError {
+            #expect(error.code == "bigip.preview.pending")
+        }
+
+        let planned = try device.transaction(requestID: "plan-1")
+        try planned.set(key, ["members", web1, "ratio"], to: 7)
+        try await planned.load()
+        let stored = try planned.stored()
+        #expect(stored.contains("\"digest\""))
+
+        let other = try await openFixture(lab)
+        let again = try other.device("east-a")
+        let restored = try again.restore(stored)
+        let outcome = try await restored.commit()
+        #expect(outcome.committed && lab.ratio(pool: pool, member: web1) == 7)
+        #expect(throws: BigipError.self) { _ = try again.restore("{\"version\":0}") }
+    }
+
+    @Test func aDriverInSwiftCarriesASecret() async throws {
+        let lab = try fixture().verified()
+        #expect(lab.addMonitor("/P/probe", interval: 5))
+        let driver = ForwardingDriver(device: lab, verifiesTLS: true)
+        let lookups = Counter()
+        let providers = Providers.inMemory.secrets { lookup in
+            lookups.value.add(1, ordering: .relaxed)
+            try await Task.sleep(for: .milliseconds(1))
+            return lookup.location == "probe-v1" ? "dummy-one" : nil
+        }
+        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)], providers: providers)
+        let device = try adaptor.device("east-a")
+        let probe = try device.key(kind: "ltm/monitor/http", path: "/P/probe")
+
+        let tx = try device.transaction()
+        try tx.secret(probe, ["password"], SecretToken("probe-v1"))
+        try await tx.load()
+        #expect(!(try tx.preview().json.contains("dummy")))
+        let outcome = try await tx.commit()
+        #expect(outcome.committed && lab.hasPassword(monitor: "/P/probe"))
+        #expect(driver.calls.value.load(ordering: .relaxed) > 0)
+        #expect(lookups.value.load(ordering: .relaxed) > 0)
+
+        do {
+            _ = try await outcome.revert()
+            Issue.record("a revert of a secret succeeded")
+        } catch let error as BigipError {
+            #expect(error.code == "bigip.revert.irreversible")
+        }
+    }
+
+    @Test func aDriverErrorIsNoAnswer() async throws {
+        struct Broken: Error {}
+        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest { _ in throw Broken() }])
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        do {
+            _ = try await device.load(keys: [key])
+            Issue.record("a load without an answer succeeded")
+        } catch BigipError.unavailable(let detail) {
+            #expect(detail.code == "bigip.driver.failed")
+        }
+    }
+
+    @Test func aCancelledTaskEndsTheWaitAndNotTheRun() async throws {
+        let lab = try fixture()
+        let driver = ForwardingDriver(device: lab, pause: .milliseconds(300))
+        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let tx = try device.transaction(requestID: "late")
+        try tx.set(key, ["members", web1, "ratio"], to: 6)
+
+        let waiting = Task { try await tx.commit() }
+        var run = tx.run
+        for _ in 0..<200 where run == nil {
+            try await Task.sleep(for: .milliseconds(5))
+            run = tx.run
+        }
+        let admitted = try #require(run)
+        waiting.cancel()
+        let started = ContinuousClock.now
+        switch await waiting.result {
+        case .success:
+            Issue.record("the cancelled wait gave an outcome")
+        case .failure(let error):
+            #expect(error is CancellationError)
+        }
+        #expect(ContinuousClock.now - started < .milliseconds(250))
+
+        let outcome = try await admitted.outcome()
+        #expect(outcome.committed && lab.ratio(pool: pool, member: web1) == 6)
+        #expect(lab.commits == 1)
+    }
+
+    @Test func aCancelledTaskBeforeTheCallSendsNothing() async throws {
+        let lab = try fixture()
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let tx = try device.transaction()
+        try tx.set(key, ["members", web1, "ratio"], to: 9)
+        let waiting = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await tx.commit()
+        }
+        let result = await waiting.result
+        #expect(throws: CancellationError.self) { try result.get() }
+        #expect(tx.run == nil && lab.writes == 0)
+    }
+}
