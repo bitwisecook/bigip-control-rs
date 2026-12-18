@@ -599,11 +599,13 @@ impl Access {
     /// The access from the iControl REST form of the user.
     ///
     /// # Errors
-    /// `invalid` when the reply has no shell or a role with no name.
+    /// `invalid` when the reply has a shell that is not known or a role with
+    /// no name.
     pub fn from_rest(account: AccountRef, user: &Json) -> Result<Self, Problem> {
+        // REST leaves out a shell of `none`, the default.
         let shell = user
             .get("shell")
-            .and_then(Json::as_str)
+            .map_or(Some("none"), Json::as_str)
             .and_then(LoginShell::named)
             .ok_or_else(|| not_a_user(&account, "no login shell"))?;
         let mut roles = BTreeMap::new();

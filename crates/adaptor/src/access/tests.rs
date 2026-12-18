@@ -74,6 +74,29 @@ fn the_catalogue_gives_each_role_of_the_lab_study() {
 }
 
 #[test]
+fn rest_leaves_out_a_shell_of_none() {
+    // The built-in admin of 21.1.0.4, as REST gives it.
+    let admin = Access::from_rest(
+        account("admin"),
+        &json!({
+            "kind": "tm:auth:user:userstate",
+            "name": "admin",
+            "description": "Admin User",
+            "partitionAccess": [{"name": "all-partitions", "role": "admin"}],
+        }),
+    )
+    .unwrap();
+    assert_eq!(admin.shell, LoginShell::None);
+    assert_eq!(admin.roles.keys().next(), Some(&Partition::All));
+    let tmsh = Access::from_tmsh(
+        account("admin"),
+        "auth user admin { partition-access { all-partitions { role admin } } shell none }",
+    )
+    .unwrap();
+    assert_eq!(tmsh, admin);
+}
+
+#[test]
 fn a_role_reads_from_the_rest_and_tmsh_forms_of_the_user() {
     let rest = Access::from_rest(
         account("ta-mgr"),
