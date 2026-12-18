@@ -343,6 +343,12 @@ pub fn arrange(
                 .any(|op| cycle.inside(&op.owner().kind, op.field.as_deref()));
         match cycle.apply {
             Apply::Publish => out.extend(drafted(baselines, cycle, unit)?),
+            // The WAF service takes the apply as the last request of the
+            // bulk task of the stores, so both commit together.
+            Apply::Task if unit.route == crate::waf::ROUTE && !unit.operations.is_empty() => {
+                pending(baselines, cycle, &unit.key)?;
+                out.push(applied_in_task(unit));
+            }
             Apply::Increment if inside => {
                 let owners = owners_of(baselines, cycle, &unit.key);
                 if owners.is_empty() {
@@ -400,6 +406,17 @@ pub fn arrange(
 /// are not in effect: the apply would put them into effect too. With no
 /// marker, the cycle counts as pending. An owner that the change makes has
 /// nothing stored.
+/// A WAF bulk unit with the apply of its policy as its last request.
+fn applied_in_task(mut unit: Unit) -> Unit {
+    unit.steps.push(crate::waf::apply_step());
+    unit.needs.push(Need {
+        operation: "apply".into(),
+        kind: unit.key.kind.path(),
+        route: unit.route.clone(),
+    });
+    unit
+}
+
 fn pending(
     baselines: &BTreeMap<ObjectRef, Observation>,
     cycle: &Cycle,

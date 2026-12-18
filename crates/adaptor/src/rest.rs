@@ -63,6 +63,41 @@ impl<E> Clone for RestCodec<E> {
     }
 }
 
+/// The WAF service over the iControl REST exchange of a REST session.
+pub struct RestWaf<E>(Arc<RestDriver<E>>);
+
+impl<E> std::fmt::Debug for RestWaf<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RestWaf").finish_non_exhaustive()
+    }
+}
+
+impl<E: HttpExchange> bigip_transport::WafExchange for RestWaf<E> {
+    fn exchange(
+        &self,
+        call: &Call,
+        request: &bigip_transport::WafRequest,
+    ) -> Result<bigip_transport::WafReply, Problem> {
+        let mut http = bigip_transport::HttpRequest::new(&request.method, request.path.clone());
+        if let Some(body) = &request.body {
+            http = http.json(body);
+        }
+        let reply = self.0.exchange().exchange(call, &http)?;
+        Ok(bigip_transport::WafReply {
+            status: reply.status,
+            body: reply.body,
+        })
+    }
+}
+
+impl<E: HttpExchange> RestCodec<E> {
+    /// The WAF codec over the same session.
+    #[must_use]
+    pub fn waf(&self) -> crate::waf::WafCodec<RestWaf<E>> {
+        crate::waf::WafCodec::new(RestWaf(Arc::clone(&self.driver)))
+    }
+}
+
 impl<E: HttpExchange> RestCodec<E> {
     /// A codec over the exchange.
     pub fn new(exchange: E) -> Self {
@@ -289,6 +324,14 @@ impl<E: HttpExchange> Source for RestCodec<E> {
                     .map_err(|problem| problem.operation("adaptor.load"))?;
                 continue;
             }
+            // A WAF policy is read through the WAF service of the same
+            // session.
+            if crate::waf::is_waf(&key.kind) {
+                self.waf()
+                    .read_into(call, key, &mut batch)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
+                continue;
+            }
             match self.driver.get(
                 call,
                 &format!("{}?expandSubcollections=true", Self::object_path(key)),
@@ -302,6 +345,14 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             }
         }
         for kind in &plan.kinds {
+            if crate::waf::is_waf(kind) {
+                if kind.as_str() == "asm policy" {
+                    self.waf()
+                        .read_all(call, kind, &mut batch)
+                        .map_err(|problem| problem.operation("adaptor.load"))?;
+                }
+                continue;
+            }
             let kinds = match kind.as_str().strip_suffix(" *") {
                 Some(family) => self.family(call, family)?,
                 None => vec![kind.clone()],
@@ -449,7 +500,12 @@ fn rest_default(kind: &Kind, key: &ObjectRef, name: &str) -> Result<Json, Proble
 }
 
 /// The REST form of a change of one field.
-fn rest_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Result<Json, Problem> {
+pub(crate) fn rest_change(
+    kind: &Kind,
+    key: &ObjectRef,
+    name: &str,
+    change: &Change,
+) -> Result<Json, Problem> {
     match change {
         Change::Set(value) => rest_value(kind, key, name, value),
         Change::Clear => rest_default(kind, key, name),
@@ -830,9 +886,16 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     Ok(out)
 }
 
-/// The operations on declared applications, and the others.
-fn split(change: &ChangeSet) -> (ChangeSet, ChangeSet) {
-    let declared = |key: &ObjectRef| key.kind == Kind::new(crate::declared::KIND);
+/// The operations on the objects that `chosen` picks, and the others.
+pub(crate) fn split_by(
+    change: &ChangeSet,
+    chosen: impl Fn(&ObjectRef) -> bool,
+) -> (ChangeSet, ChangeSet) {
+    split(change, chosen)
+}
+
+fn split(change: &ChangeSet, chosen: impl Fn(&ObjectRef) -> bool) -> (ChangeSet, ChangeSet) {
+    let declared = |key: &ObjectRef| chosen(key);
     let part = |wanted: bool| ChangeSet {
         baselines: change
             .baselines
@@ -1036,9 +1099,11 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        let (declared, rest) = split(change);
+        let (declared, rest) = split(change, |key| key.kind == Kind::new(crate::declared::KIND));
+        let (waf, rest) = split(&rest, |key| crate::waf::is_waf(&key.kind));
         let mut out = units(&rest)?;
         out.extend(crate::declared::units(&declared)?);
+        out.extend(crate::waf::units(&waf)?);
         Ok(out)
     }
 
@@ -1052,7 +1117,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     ) -> Outcome {
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
-            WAF_BULK_ROUTE => self.bulk_submit(call, unit, attempt, recorder),
+            WAF_BULK_ROUTE => self.waf().submit(call, unit, attempt, recorder),
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
             _ => self.transaction_submit(call, unit, run, attempt, recorder),
         }
@@ -1068,7 +1133,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     ) -> Outcome {
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),
-            WAF_BULK_ROUTE => self.bulk_resolve(call, unit, attempt, receipt),
+            WAF_BULK_ROUTE => self.waf().resolve(call, unit, attempt, receipt),
             ACCESS_APPLY_ROUTE => self.apply_resolve(call, unit, run, attempt, receipt),
             _ => self.transaction_resolve(call, unit, run, attempt, receipt),
         }
@@ -1164,7 +1229,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         // A bulk task has no fence: its mark names it, and the service keeps
         // it until a client deletes it.
         if unit.route == WAF_BULK_ROUTE {
-            return self.bulk_release(call, unit);
+            return self.waf().release(call, unit);
         }
         let request = match unit.fence_form() {
             Fence::Record { record, .. } => {

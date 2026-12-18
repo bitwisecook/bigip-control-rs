@@ -116,6 +116,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
 #[derive(Debug)]
 pub struct TmshCodec<C> {
     driver: TmshDriver<C>,
+    waf: Option<crate::waf::WafCodec<std::sync::Arc<dyn bigip_transport::WafExchange>>>,
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
@@ -123,7 +124,30 @@ impl<C: TmshCarrier> TmshCodec<C> {
     pub fn new(carrier: C) -> Self {
         Self {
             driver: TmshDriver::new(carrier),
+            waf: None,
         }
+    }
+
+    /// The codec with the WAF service of the same device, such as the WAF
+    /// shell, for WAF policies and their parts. tmsh shows few of their
+    /// fields and has no bulk task.
+    #[must_use]
+    pub fn with_waf(mut self, exchange: std::sync::Arc<dyn bigip_transport::WafExchange>) -> Self {
+        self.waf = Some(crate::waf::WafCodec::new(exchange));
+        self
+    }
+
+    fn waf_or_refuse(
+        &self,
+    ) -> Result<&crate::waf::WafCodec<std::sync::Arc<dyn bigip_transport::WafExchange>>, Problem>
+    {
+        self.waf.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.waf.carrier",
+                "this tmsh profile has no WAF carrier, so it cannot write a WAF policy",
+            )
+        })
     }
 }
 
@@ -167,7 +191,18 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             reach: crate::Reach::Kinds,
             activations: std::collections::BTreeMap::new(),
         };
-        for key in &plan.names {
+        // WAF policies come from the WAF service where the profile has one.
+        let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan
+            .names
+            .iter()
+            .partition(|key| self.waf.is_some() && crate::waf::is_waf(&key.kind));
+        if let Some(waf) = &self.waf {
+            for key in waf_names {
+                waf.read_into(call, key, &mut batch)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
+            }
+        }
+        for key in names {
             let name = key.name.as_deref().map(quote);
             match self.driver.list(call, key.kind.as_str(), name.as_deref()) {
                 Ok(text) => {
@@ -253,6 +288,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
                 input.kind.clone(),
                 input.name.as_deref().unwrap_or_default(),
             );
+            // The WAF service gave its own marker.
+            if batch.activations.contains_key(&key) {
+                continue;
+            }
             let show = cycle
                 .markers
                 .get("tmsh")
@@ -861,7 +900,13 @@ fn fence_record(text: &str) -> Option<(String, String)> {
 
 impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        units(change)
+        let (waf, rest) = crate::rest::split_by(change, |key| crate::waf::is_waf(&key.kind));
+        let mut out = units(&rest)?;
+        if !waf.operations.is_empty() {
+            self.waf_or_refuse()?;
+            out.extend(crate::waf::units(&waf)?);
+        }
+        Ok(out)
     }
 
     fn submit(
@@ -872,6 +917,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        if unit.route == crate::waf::ROUTE {
+            return match self.waf_or_refuse() {
+                Ok(waf) => waf.submit(call, unit, attempt, recorder),
+                Err(cause) => Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                },
+            };
+        }
         if let [Step::TmshMerge { stanza }] = unit.steps.as_slice() {
             let receipt = Receipt::Merge {
                 objects: vec![unit.key.clone()],
@@ -962,6 +1016,11 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
+        if unit.route == crate::waf::ROUTE
+            && let Some(waf) = &self.waf
+        {
+            return waf.resolve(call, unit, attempt, receipt);
+        }
         if !receipt.is_some_and(Receipt::sent) {
             return crate::audit::audit(
                 self,
@@ -1007,6 +1066,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        if unit.route == crate::waf::ROUTE {
+            return self.waf_or_refuse()?.release(call, unit);
+        }
         if unit.fence.is_empty() {
             return Ok(());
         }

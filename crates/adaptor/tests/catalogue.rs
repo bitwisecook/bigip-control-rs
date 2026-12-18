@@ -114,7 +114,17 @@ fn the_approved_writes_are_capability_records() {
         "apply",
         bigip_adaptor::tmsh::ROUTE
     ));
-    assert_eq!(routes.len(), 40);
+    // Every change to a WAF policy, and its apply, in one bulk task.
+    for operation in [
+        "set-field",
+        "add-part",
+        "remove-part",
+        "set-member-field",
+        "apply",
+    ] {
+        assert!(cycle("asm/policy", operation, bigip_adaptor::waf::ROUTE));
+    }
+    assert_eq!(routes.len(), 47);
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 

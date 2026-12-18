@@ -1,0 +1,1090 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The WAF codec: WAF policies and their parts over the WAF driver, through
+//! HTTPS or a device shell.
+//!
+//! - **Read.** A policy is found by its full path, then read with each
+//!   collection of parts in one batch. A part has the name that its key
+//!   fields make, such as `http:/login` for a URL. The identifier of the
+//!   service is never a name.
+//! - **Write.** Every change to one policy is one bulk task, which the service
+//!   commits or rolls back whole. The apply of the policy goes as the last
+//!   request of the same task. The steps name the policy and each part by
+//!   placeholders, and `submit` reads the identifiers just before the send.
+//! - **Proof.** The first request of the task carries the mark of the unit
+//!   and the attempt, which the service keeps. A task whose reply was lost
+//!   is found by that mark. The task is never sent again.
+
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
+use bigip_driver_waf::{POLICIES, WafDriver, encode, is_final};
+use bigip_object::{Activation, Applier, Form, Kind, ObjectRef, Observation, Unapplied};
+use bigip_planner::{Change, Operation};
+use bigip_transport::{WafExchange, WafRequest};
+use serde_json::{Value as Json, json};
+
+use crate::port::{
+    ChangeSet, Evidence, Guarantee, Outcome, Proof, Receipt, Recorder, Step, Unit, fence_name,
+    next_check,
+};
+use crate::{Batch, Native};
+
+/// The route of a WAF bulk task: every request for one policy in one task.
+pub const ROUTE: &str = "route:waf-bulk:1";
+/// The collection of WAF bulk tasks.
+const BULK_PATH: &str = "/mgmt/tm/asm/tasks/bulk";
+/// The task that applies a policy.
+pub const APPLY_PATH: &str = "/mgmt/tm/asm/tasks/apply-policy";
+/// The query names of the mark on the first command of a bulk task.
+const UNIT_MARK: &str = "bigip_unit";
+const ATTEMPT_MARK: &str = "bigip_attempt";
+/// How long `submit` follows a bulk task before it leaves it in doubt.
+const FOLLOW: Duration = Duration::from_secs(120);
+/// The placeholder of the policy in a step.
+pub const POLICY: &str = "{policy}";
+/// The size of a page of parts.
+const PAGE: usize = 500;
+
+/// True for the WAF policy and its parts.
+#[must_use]
+pub fn is_waf(kind: &Kind) -> bool {
+    kind.as_str() == "asm policy" || kind.as_str().starts_with("asm policy ")
+}
+
+/// The WAF codec over one exchange.
+pub struct WafCodec<X> {
+    driver: Arc<WafDriver<X>>,
+}
+
+impl<X> std::fmt::Debug for WafCodec<X> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("WafCodec").finish_non_exhaustive()
+    }
+}
+
+impl<X> Clone for WafCodec<X> {
+    fn clone(&self) -> Self {
+        Self {
+            driver: Arc::clone(&self.driver),
+        }
+    }
+}
+
+/// One collection of parts of a policy: the field, the kind of its parts,
+/// and the last word of its route.
+struct PartsField {
+    field: std::sync::Arc<str>,
+    rest: Box<str>,
+    kind: Kind,
+    segment: String,
+}
+
+fn parts_fields(kind: &Kind) -> Vec<PartsField> {
+    let Some(known) = crate::schema().get(kind) else {
+        return vec![];
+    };
+    known
+        .fields
+        .iter()
+        .filter_map(|field| match &field.form {
+            Form::Parts(part) => Some(PartsField {
+                field: field.name.clone(),
+                rest: field.rest.clone(),
+                kind: part.clone(),
+                segment: segment(part)?,
+            }),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The last word of the route of a part kind, such as `urls`.
+fn segment(kind: &Kind) -> Option<String> {
+    let entry = crate::catalogue().kind(&kind.path())?;
+    let route = entry.rest?;
+    route.rsplit('/').next().map(str::to_owned)
+}
+
+/// The key fields of a part kind, with their REST names.
+fn key_fields(kind: &Kind) -> Vec<(Box<str>, Box<str>)> {
+    let entry = crate::catalogue().kind(&kind.path());
+    let unique = entry.map_or_default(|e| e.unique);
+    let known = crate::schema().get(kind);
+    unique
+        .into_iter()
+        .map(|name| {
+            let rest = known
+                .and_then(|k| k.get(&name))
+                .map_or_else(|| name.clone(), |f| f.rest.clone());
+            (name, rest)
+        })
+        .collect()
+}
+
+/// The name of a part from its key fields: one value, or the values joined
+/// by `:`, such as `http:/login`.
+fn part_name(kind: &Kind, item: &Json) -> Option<String> {
+    let values: Option<Vec<String>> = key_fields(kind)
+        .iter()
+        .map(|(_, rest)| link_or_text(&item[&**rest]))
+        .collect();
+    let values = values?;
+    (!values.is_empty()).then(|| values.join(":"))
+}
+
+/// The key values of a part name, in the order of the key fields.
+fn key_values(kind: &Kind, name: &str) -> Vec<(Box<str>, String)> {
+    let fields = key_fields(kind);
+    let count = fields.len().max(1);
+    let values: Vec<&str> = name.splitn(count, ':').collect();
+    fields
+        .into_iter()
+        .zip(values)
+        .map(|((_, rest), value)| (rest, value.to_owned()))
+        .collect()
+}
+
+/// A value as text: a reference gives the name of its target.
+fn link_or_text(value: &Json) -> Option<String> {
+    match value {
+        Json::String(text) => Some(text.clone()),
+        Json::Object(fields) => fields
+            .get("fullPath")
+            .or_else(|| fields.get("name"))
+            .and_then(Json::as_str)
+            .map(str::to_owned),
+        Json::Bool(_) | Json::Number(_) => Some(value.to_string()),
+        _ => None,
+    }
+}
+
+/// Puts the name of the target in place of each reference of a link field,
+/// so that the REST reader reads it as a link.
+fn plain_links(kind: &Kind, item: &mut Json) {
+    let Some(known) = crate::schema().get(kind) else {
+        return;
+    };
+    for field in &known.fields {
+        if matches!(field.form, Form::Link(_))
+            && let Some(value) = item.get(&*field.rest)
+            && value.is_object()
+            && let Some(name) = link_or_text(value)
+        {
+            item[&*field.rest] = json!(name);
+        }
+    }
+}
+
+fn unreadable(message: String) -> Problem {
+    Problem::new(Class::Invalid, "bigip.waf.reply", message).operation("adaptor.load")
+}
+
+impl<X: WafExchange> WafCodec<X> {
+    /// A codec over the exchange.
+    pub fn new(exchange: X) -> Self {
+        Self {
+            driver: Arc::new(WafDriver::new(exchange)),
+        }
+    }
+
+    /// The driver.
+    #[must_use]
+    pub fn driver(&self) -> &WafDriver<X> {
+        &self.driver
+    }
+
+    /// Reads one policy with its parts into the batch, or records it absent.
+    ///
+    /// # Errors
+    /// The problem of the driver, or `invalid` for a reply that does not fit.
+    pub fn read_into(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        batch: &mut Batch,
+    ) -> Result<(), Problem> {
+        // A part is read with its policy.
+        if let Some(owner) = key.parent.as_deref() {
+            if !batch.inputs.iter().any(|n| {
+                n.input.kind == owner.kind && n.input.name.as_deref() == owner.name.as_deref()
+            }) && !batch.absent.contains(owner)
+            {
+                return self.read_into(call, owner, batch);
+            }
+            return Ok(());
+        }
+        let name = key.name.as_deref().unwrap_or_default();
+        let Some(id) = self.driver.policy_id(call, name)? else {
+            batch.absent.push(key.clone());
+            return Ok(());
+        };
+        let base = format!("{POLICIES}/{id}");
+        let parts = parts_fields(&key.kind);
+        let mut paths = vec![base.clone()];
+        paths.extend(
+            parts
+                .iter()
+                .map(|p| format!("{base}/{}?%24top={PAGE}", p.segment)),
+        );
+        let replies = match self.driver.get_all(call, &paths) {
+            Err(problem) if problem.class == Class::NotFound => {
+                batch.absent.push(key.clone());
+                return Ok(());
+            }
+            other => other?,
+        };
+        let mut reply = replies[0].clone();
+        if let Some(fields) = reply.as_object_mut() {
+            fields.remove("id");
+        }
+        plain_links(&key.kind, &mut reply);
+        for (part, page) in parts.iter().zip(&replies[1..]) {
+            let mut items = page["items"].as_array().cloned().unwrap_or_default();
+            if items.len() >= PAGE {
+                items = self
+                    .driver
+                    .collection(call, &format!("{base}/{}", part.segment))?;
+            }
+            let mut named = Vec::with_capacity(items.len());
+            for mut item in items {
+                // The identifier of the service is no field of the model.
+                if let Some(fields) = item.as_object_mut() {
+                    fields.remove("id");
+                }
+                plain_links(&part.kind, &mut item);
+                let name = part_name(&part.kind, &item).ok_or_else(|| {
+                    unreadable(format!("a part of {} in {key} has no key", part.field))
+                })?;
+                item["fullPath"] = json!(name);
+                named.push(item);
+            }
+            reply[format!("{}Reference", part.rest)] = json!({"items": named});
+        }
+        let unapplied = match reply["isModified"].as_bool() {
+            Some(true) => Unapplied::Yes,
+            Some(false) => Unapplied::No,
+            None => Unapplied::Unknown,
+        };
+        batch.activations.insert(
+            key.clone(),
+            Activation {
+                owner: key.clone(),
+                stored: None,
+                active: None,
+                unapplied,
+                applier: Applier::Both,
+                source: "waf".into(),
+            },
+        );
+        let input = crate::rest::read_object(&key.kind, &reply, crate::schema())
+            .map_err(|error| unreadable(error.to_string()))?;
+        batch.inputs.push(Native {
+            input,
+            revision: None,
+        });
+        Ok(())
+    }
+
+    /// Reads every policy into the batch.
+    ///
+    /// # Errors
+    /// As [`Self::read_into`].
+    pub fn read_all(&self, call: &Call, kind: &Kind, batch: &mut Batch) -> Result<(), Problem> {
+        let policies = self
+            .driver
+            .collection(call, &format!("{POLICIES}?%24select=fullPath"))?;
+        for policy in policies {
+            if let Some(name) = policy["fullPath"].as_str() {
+                self.read_into(call, &ObjectRef::new(kind.clone(), name), batch)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The steps of the operations on one policy, with placeholders.
+///
+/// # Errors
+/// `unsupported` for a change that the WAF routes do not carry.
+fn steps(owner: &ObjectRef, ops: &[&Operation]) -> Result<Vec<Step>, Problem> {
+    let mut steps: Vec<Step> = Vec::new();
+    let mut patches: Vec<(String, Json)> = Vec::new();
+    let add_patch =
+        |patches: &mut Vec<(String, Json)>, path: String, name: &str, value: Json| match patches
+            .iter_mut()
+            .find(|(p, _)| *p == path)
+        {
+            Some((_, body)) => body[name] = value,
+            None => patches.push((path, json!({ name: value }))),
+        };
+    for op in ops {
+        let target = &op.target;
+        let path = match target.parent.as_deref() {
+            None => POLICY.to_owned(),
+            Some(parent) if parent == owner => part_path(owner, target)?,
+            Some(_) => {
+                return Err(unsupported(
+                    target,
+                    "a part of a part is not written yet".into(),
+                ));
+            }
+        };
+        match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), None) if target.parent.is_some() => {
+                let mut body = json!({});
+                for (rest, value) in
+                    key_values(&target.kind, target.name.as_deref().unwrap_or_default())
+                {
+                    body[&*rest] = json!(value);
+                }
+                for (name, value) in fields {
+                    let rest = rest_name(&target.kind, name);
+                    body[rest] = crate::rest::rest_change(
+                        &target.kind,
+                        target,
+                        name,
+                        &Change::Set(value.clone()),
+                    )?;
+                }
+                let collection = path
+                    .rsplit_once('/')
+                    .map_or(path.clone(), |(c, _)| c.to_owned());
+                steps.push(rest_step("POST", collection, body));
+            }
+            (Change::Delete, None) if target.parent.is_some() => {
+                steps.push(rest_step("DELETE", path, Json::Null));
+            }
+            (change, Some(field)) => {
+                let value = crate::rest::rest_change(&target.kind, target, field, change)?;
+                add_patch(&mut patches, path, &rest_name(&target.kind, field), value);
+            }
+            _ => {
+                return Err(unsupported(
+                    target,
+                    "a WAF policy is made and deleted through its own request, which this codec does not send yet".into(),
+                ));
+            }
+        }
+    }
+    steps.extend(
+        patches
+            .into_iter()
+            .map(|(path, body)| rest_step("PATCH", path, body)),
+    );
+    Ok(steps)
+}
+
+fn rest_name(kind: &Kind, field: &str) -> String {
+    crate::schema()
+        .get(kind)
+        .and_then(|k| k.get(field))
+        .map_or_else(|| field.to_owned(), |f| f.rest.to_string())
+}
+
+fn rest_step(method: &str, path: String, body: Json) -> Step {
+    Step::Rest {
+        method: method.into(),
+        path,
+        body,
+    }
+}
+
+/// The placeholder path of a part: `{policy}/urls/{part:urls:http%3A%2Fa}`.
+fn part_path(owner: &ObjectRef, part: &ObjectRef) -> Result<String, Problem> {
+    let segment = segment(&part.kind)
+        .ok_or_else(|| unsupported(part, format!("{} has no WAF route", part.kind)))?;
+    let _ = owner;
+    Ok(format!(
+        "{POLICY}/{segment}/{{part:{segment}:{}}}",
+        encode(part.name.as_deref().unwrap_or_default())
+    ))
+}
+
+fn unsupported(key: &ObjectRef, message: String) -> Problem {
+    Problem::new(Class::Unsupported, "bigip.units.field", message).target(key.to_string())
+}
+
+/// Makes the units of a change to WAF policies: one bulk task for each
+/// policy. The apply cycle adds the apply as the last request.
+///
+/// # Errors
+/// `invalid` for an operation on a policy without a baseline, and
+/// `unsupported` for a change that the WAF routes do not carry.
+pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+    let mut owners: Vec<&ObjectRef> = Vec::new();
+    for op in &change.operations {
+        if !owners.contains(&op.owner()) {
+            owners.push(op.owner());
+        }
+    }
+    let mut out = Vec::new();
+    for owner in owners {
+        let baseline = change.baselines.iter().find(|o| &o.key == owner);
+        if !baseline.is_some_and(|o| o.presence == bigip_object::Presence::Present) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.waf.create",
+                format!(
+                    "{owner} does not exist: make the policy first, from a template or a document"
+                ),
+            ));
+        }
+        let ops: Vec<&Operation> = change
+            .operations
+            .iter()
+            .filter(|op| op.owner() == owner)
+            .collect();
+        let steps = steps(owner, &ops)?;
+        let digest = digest_of(baseline, &steps);
+        let footprint = ops
+            .iter()
+            .map(|op| match &op.field {
+                Some(field) => format!("{}.{field}", op.target),
+                None => op.target.to_string(),
+            })
+            .collect();
+        out.push(Unit {
+            key: owner.clone(),
+            route: ROUTE.into(),
+            guarantee: Guarantee::Atomic,
+            baseline: None,
+            fence: fence_name(owner, &digest),
+            baseline_digest: digest,
+            steps,
+            footprint,
+            expect: ops.iter().map(|op| crate::port::expect(op)).collect(),
+            needs: needs(owner, &ops),
+            operations: ops.into_iter().cloned().collect(),
+        });
+    }
+    Ok(out)
+}
+
+/// The capability that each operation needs, by the kind of the policy.
+fn needs(owner: &ObjectRef, ops: &[&Operation]) -> Vec<crate::port::Need> {
+    let mut needs: Vec<crate::port::Need> = ops
+        .iter()
+        .map(|op| crate::port::Need {
+            kind: owner.kind.path(),
+            operation: crate::port::operation_name(op).into(),
+            route: ROUTE.into(),
+        })
+        .collect();
+    needs.sort();
+    needs.dedup();
+    needs
+}
+
+fn digest_of(baseline: Option<&Observation>, steps: &[Step]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    if let Some(object) = baseline {
+        hash.update(object.key.to_string());
+        hash.update(format!("{:?}{:?}", object.fields, object.parts));
+    }
+    for step in steps {
+        hash.update(step.native());
+    }
+    hex::encode(hash.finalize())
+}
+
+/// A unit of a WAF bulk task: the requests for one policy, as REST steps
+/// with the path of each entity.
+#[must_use]
+pub fn bulk_unit(policy: ObjectRef, steps: Vec<Step>) -> Unit {
+    let digest = {
+        use sha2::{Digest, Sha256};
+        let text = steps
+            .iter()
+            .map(Step::native)
+            .collect::<Vec<_>>()
+            .join("\n");
+        hex::encode(Sha256::digest(text.as_bytes()))
+    };
+    Unit {
+        fence: fence_name(&policy, &digest),
+        footprint: vec![policy.to_string()],
+        key: policy,
+        route: ROUTE.into(),
+        guarantee: Guarantee::Atomic,
+        baseline: None,
+        baseline_digest: digest,
+        steps,
+        expect: vec![],
+        needs: vec![],
+        operations: vec![],
+    }
+}
+
+/// The step that applies the policy, as the last request of its task.
+#[must_use]
+pub fn apply_step() -> Step {
+    rest_step(
+        "POST",
+        APPLY_PATH.into(),
+        json!({"policyReference": {"link": POLICY}}),
+    )
+}
+
+fn bare() -> Evidence {
+    Evidence {
+        revision: None,
+        digest: None,
+        drift: vec![],
+        clear: vec![],
+        audit: None,
+    }
+}
+
+impl<X: WafExchange> WafCodec<X> {
+    /// The steps with the identifiers of the policy and its parts in place
+    /// of the placeholders.
+    fn resolved(&self, call: &Call, unit: &Unit) -> Result<Vec<Step>, Problem> {
+        let needs_ids = unit.steps.iter().any(|s| s.native().contains(POLICY));
+        if !needs_ids {
+            return Ok(unit.steps.clone());
+        }
+        let name = unit.key.name.as_deref().unwrap_or_default();
+        let id = self.driver.policy_id(call, name)?.ok_or_else(|| {
+            Problem::new(
+                Class::NotFound,
+                "bigip.waf.policy",
+                format!("{} does not exist", unit.key),
+            )
+            .delivered(Delivery::NotSent)
+        })?;
+        let base = format!("{POLICIES}/{id}");
+        let mut ids = std::collections::BTreeMap::<String, String>::new();
+        let mut steps = Vec::with_capacity(unit.steps.len());
+        for step in &unit.steps {
+            let Step::Rest { method, path, body } = step else {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.units.step",
+                    "a WAF bulk task carries only REST steps",
+                ));
+            };
+            let mut path = path.replace(POLICY, &base);
+            if let Some(start) = path.find("{part:")
+                && let Some(end) = path[start..].find('}').map(|e| start + e)
+            {
+                let marker = path[start..=end].to_owned();
+                let id = if let Some(id) = ids.get(&marker) {
+                    id.clone()
+                } else {
+                    let id = self.part_id(call, unit, &base, &marker)?;
+                    ids.insert(marker.clone(), id.clone());
+                    id
+                };
+                path = path.replace(&marker, &id);
+            }
+            let body = serde_json::from_str(
+                &body
+                    .to_string()
+                    .replace(POLICY, &format!("https://localhost{base}")),
+            )
+            .unwrap_or_else(|_| body.clone());
+            steps.push(rest_step(method, path, body));
+        }
+        Ok(steps)
+    }
+
+    /// The identifier of the part that a placeholder such as
+    /// `{part:urls:http%3A%2Fa}` names.
+    fn part_id(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        base: &str,
+        marker: &str,
+    ) -> Result<String, Problem> {
+        let inner = &marker["{part:".len()..marker.len() - 1];
+        let (seg, key) = inner.split_once(':').unwrap_or((inner, ""));
+        let wanted = decode(key);
+        let kind = part_kind(&unit.key.kind, seg).ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.units.step",
+                format!("no part kind for {seg}"),
+            )
+        })?;
+        let items = self.driver.collection(call, &format!("{base}/{seg}"))?;
+        let found = items.iter().find(|item| {
+            let mut item = (*item).clone();
+            plain_links(&kind, &mut item);
+            part_name(&kind, &item).as_deref() == Some(&wanted)
+        });
+        found
+            .and_then(|item| item["id"].as_str())
+            .map(str::to_owned)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Conflict,
+                    "bigip.waf.part",
+                    format!("{} has no {seg} part {wanted}", unit.key),
+                )
+                .delivered(Delivery::NotSent)
+            })
+    }
+
+    /// The commands of a bulk task, with the mark on the first.
+    fn commands(unit: &Unit, steps: &[Step], attempt: &str) -> Vec<Json> {
+        steps
+            .iter()
+            .enumerate()
+            .filter_map(|(index, step)| match step {
+                Step::Rest { method, path, body } => {
+                    let uri = if index == 0 {
+                        let join = if path.contains('?') { '&' } else { '?' };
+                        format!(
+                            "{path}{join}{UNIT_MARK}={}&{ATTEMPT_MARK}={attempt}",
+                            unit.fence
+                        )
+                    } else {
+                        path.clone()
+                    };
+                    let mut command = json!({"method": method, "uri": uri});
+                    if !body.is_null() {
+                        command["body"] = body.clone();
+                    }
+                    Some(command)
+                }
+                _ => None,
+            })
+            .collect()
+    }
+
+    /// Sends the bulk task one time and follows it.
+    #[must_use]
+    pub fn submit(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
+        let not_committed = |cause: Problem| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
+        if unit.steps.is_empty() {
+            return not_committed(Problem::new(
+                Class::Invalid,
+                "bigip.units.empty",
+                "a WAF bulk task needs a request",
+            ));
+        }
+        let steps = match self.resolved(call, unit) {
+            Ok(steps) => steps,
+            Err(cause) => return not_committed(cause.operation("adaptor.submit")),
+        };
+        // The receipt says the task may go out before it does: a lost reply
+        // then goes to `resolve`, which finds the task by its mark.
+        let mut receipt = Receipt::WafBulk {
+            task: String::new(),
+            sent: true,
+        };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            return not_committed(cause);
+        }
+        let body =
+            json!({"isTransaction": true, "commands": Self::commands(unit, &steps, attempt)});
+        let request = WafRequest::new("POST", BULK_PATH).body(body.to_string());
+        let task = match self.driver.send(call, &request, RetryClass::Once) {
+            Ok(reply) => reply,
+            Err(cause) if cause.delivery == Delivery::NotSent => return not_committed(cause),
+            Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
+                return Outcome::InDoubt {
+                    receipt: Some(receipt),
+                    next_check: next_check(),
+                    cause,
+                };
+            }
+            Err(problem) => {
+                return Outcome::Refused {
+                    step: None,
+                    problem,
+                };
+            }
+        };
+        let id = task["id"].as_str().unwrap_or_default().to_owned();
+        receipt = Receipt::WafBulk {
+            task: id.clone(),
+            sent: true,
+        };
+        let _ = recorder.receipt(attempt, &receipt);
+        let task = if is_final(&task) {
+            Ok(task)
+        } else {
+            self.driver
+                .follow(call, &format!("{BULK_PATH}/{id}"), FOLLOW)
+        };
+        match task {
+            Ok(task) => {
+                self.settled(call, unit, attempt, &task)
+                    .unwrap_or_else(|| Outcome::InDoubt {
+                        receipt: Some(receipt),
+                        next_check: next_check(),
+                        cause: Problem::new(
+                            Class::Unavailable,
+                            "bigip.waf.bulk-running",
+                            "the bulk task did not end in time",
+                        )
+                        .delivered(Delivery::Answered),
+                    })
+            }
+            Err(cause) => Outcome::InDoubt {
+                receipt: Some(receipt),
+                next_check: next_check(),
+                cause,
+            },
+        }
+    }
+
+    /// The outcome of a bulk task that ended, or `None` while it runs. A
+    /// completed task is read back.
+    fn settled(&self, call: &Call, unit: &Unit, attempt: &str, task: &Json) -> Option<Outcome> {
+        match task["status"].as_str() {
+            Some("COMPLETED") => Some(self.readback(call, unit, attempt)),
+            Some("FAILURE") => {
+                let errors: Vec<&str> = task["errors"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Json::as_str)
+                    .collect();
+                Some(Outcome::Refused {
+                    step: None,
+                    problem: Problem::new(
+                        Class::Refused,
+                        "bigip.waf.bulk-failed",
+                        if errors.is_empty() {
+                            "the bulk task failed, and the service rolled it back".to_owned()
+                        } else {
+                            errors.join("; ")
+                        },
+                    )
+                    .target(unit.key.to_string())
+                    .delivered(Delivery::Answered),
+                })
+            }
+            _ => None,
+        }
+    }
+
+    /// The readback of a committed task: the fields of the plan, and, after
+    /// an apply, no stored change that waits for one.
+    fn readback(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+        let applied = unit
+            .steps
+            .iter()
+            .any(|s| matches!(s, Step::Rest { path, .. } if path == APPLY_PATH));
+        let committed = Outcome::Committed {
+            attempt: attempt.into(),
+            readback: bare(),
+        };
+        if unit.expect.is_empty() && !applied {
+            return committed;
+        }
+        // The service clears the marker of an apply just after the task ends.
+        let end = Instant::now() + Duration::from_secs(10);
+        loop {
+            let outcome = crate::port::verify(self, call, unit, attempt);
+            let Outcome::Committed {
+                attempt,
+                mut readback,
+            } = outcome
+            else {
+                return outcome;
+            };
+            let pending = applied && self.unapplied(call, &unit.key) != Some(Unapplied::No);
+            if !pending || Instant::now() >= end {
+                if pending {
+                    readback.drift.push(format!("{}.is-modified", unit.key));
+                }
+                return Outcome::Committed { attempt, readback };
+            }
+            std::thread::sleep(Duration::from_millis(500));
+        }
+    }
+
+    fn unapplied(&self, call: &Call, key: &ObjectRef) -> Option<Unapplied> {
+        let id = self.driver.policy_id(call, key.name.as_deref()?).ok()??;
+        let reply = self
+            .driver
+            .get(call, &format!("{POLICIES}/{id}?%24select=isModified"))
+            .ok()?;
+        reply["isModified"]
+            .as_bool()
+            .map(|b| if b { Unapplied::Yes } else { Unapplied::No })
+    }
+
+    /// The bulk tasks whose first command carries the mark of the unit, and
+    /// of the attempt where one is given.
+    fn marked(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: Option<&str>,
+    ) -> Result<Vec<Json>, Problem> {
+        let tasks = self.driver.get(call, BULK_PATH)?;
+        let unit_mark = format!("{UNIT_MARK}={}", unit.fence);
+        Ok(tasks["items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|task| {
+                let uri = task["commands"][0]["uri"].as_str().unwrap_or_default();
+                let query = uri.split_once('?').map_or("", |(_, q)| q);
+                let mut pairs = query.split('&');
+                pairs.clone().any(|p| p == unit_mark)
+                    && attempt.is_none_or(|a| pairs.any(|p| p == format!("{ATTEMPT_MARK}={a}")))
+            })
+            .cloned()
+            .collect())
+    }
+
+    /// Resolves a bulk task by its ID, or by its mark when the reply that
+    /// gave the ID was lost. It never sends the task again.
+    #[must_use]
+    pub fn resolve(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        let Some(Receipt::WafBulk { task, sent: true }) = receipt else {
+            return Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause: Problem::new(
+                    Class::Unavailable,
+                    "bigip.attempt.not-sent",
+                    "the bulk task was not sent",
+                ),
+            };
+        };
+        let in_doubt = |cause: Problem| Outcome::InDoubt {
+            receipt: receipt.cloned(),
+            next_check: next_check(),
+            cause,
+        };
+        let found = if task.is_empty() {
+            Err(Problem::new(
+                Class::NotFound,
+                "bigip.waf.bulk-unknown",
+                "no task ID",
+            ))
+        } else {
+            self.driver.get(call, &format!("{BULK_PATH}/{task}"))
+        };
+        let found = match found {
+            Ok(task) => Some(task),
+            Err(problem) if problem.class == Class::NotFound => {
+                match self.marked(call, unit, Some(attempt)) {
+                    Ok(mut tasks) => tasks.pop(),
+                    Err(cause) => return in_doubt(cause),
+                }
+            }
+            Err(cause) => return in_doubt(cause),
+        };
+        match found
+            .as_ref()
+            .and_then(|t| self.settled(call, unit, attempt, t))
+        {
+            Some(outcome) => outcome,
+            None => in_doubt(
+                Problem::new(
+                    Class::Unavailable,
+                    if found.is_some() {
+                        "bigip.waf.bulk-running"
+                    } else {
+                        "bigip.waf.bulk-unknown"
+                    },
+                    if found.is_some() {
+                        "the bulk task has not ended"
+                    } else {
+                        "no bulk task carries the mark of the attempt"
+                    },
+                )
+                .delivered(Delivery::MaybeDelivered),
+            ),
+        }
+    }
+
+    /// Deletes each ended bulk task of the unit. The service keeps a task
+    /// until a client deletes it.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    pub fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        for task in self.marked(call, unit, None)? {
+            if !is_final(&task) {
+                continue;
+            }
+            let id = task["id"].as_str().unwrap_or_default();
+            let request = WafRequest::new("DELETE", format!("{BULK_PATH}/{id}"));
+            match self.driver.send(call, &request, RetryClass::Idempotent) {
+                Err(problem) if problem.class != Class::NotFound => return Err(problem),
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+}
+
+impl<X: WafExchange> crate::Source for WafCodec<X> {
+    fn identity(&self, _call: &Call) -> Result<crate::DeviceIdentity, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.waf.identity",
+            "the WAF service does not give the identity of the device",
+        ))
+    }
+
+    fn read(&self, call: &Call, plan: &crate::ReadPlan) -> Result<Batch, Problem> {
+        let mut batch = Batch {
+            inputs: vec![],
+            absent: vec![],
+            epochs: std::collections::BTreeMap::new(),
+            source: "waf".into(),
+            complete: true,
+            supplied: true,
+            reach: crate::Reach::Kinds,
+            activations: std::collections::BTreeMap::new(),
+        };
+        for key in plan.names.iter().filter(|k| is_waf(&k.kind)) {
+            self.read_into(call, key, &mut batch)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
+        }
+        for kind in plan.kinds.iter().filter(|k| k.as_str() == "asm policy") {
+            self.read_all(call, kind, &mut batch)
+                .map_err(|problem| problem.operation("adaptor.load"))?;
+        }
+        Ok(batch)
+    }
+}
+
+/// The view of a WAF policy from its policy document, such as the output of
+/// `save asm policy NAME json-file FILE`, or of `min-json-file FILE` with
+/// `minimal`. The
+/// document has the policy fields with their REST names, and each list of
+/// parts under the last word of its route. A minimal document has only the
+/// fields that differ from the template, so a field that it does not give
+/// is unread, not unset.
+///
+/// # Errors
+/// `invalid` for a document that is not a WAF policy.
+pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate::View, Problem> {
+    let document: Json = serde_json::from_str(text)
+        .map_err(|error| unreadable(format!("the policy document is not JSON: {error}")))?;
+    let policy = &document["policy"];
+    let kind = Kind::new("asm/policy");
+    let name = policy["fullPath"]
+        .as_str()
+        .map(str::to_owned)
+        .or_else(|| {
+            policy["name"]
+                .as_str()
+                .map(|name| format!("/Common/{name}"))
+        })
+        .ok_or_else(|| unreadable("the policy document names no policy".into()))?;
+    let mut reply = policy.clone();
+    reply["fullPath"] = json!(name);
+    plain_links(&kind, &mut reply);
+    for part in parts_fields(&kind) {
+        let mut named = Vec::new();
+        for item in policy[&part.segment].as_array().into_iter().flatten() {
+            let mut item = item.clone();
+            // A document names a linked key, such as the signature set of a
+            // signature-set part, by `name`.
+            for (_, rest) in key_fields(&part.kind) {
+                if item.get(&*rest).is_none()
+                    && let Some(text) = item["name"].as_str()
+                {
+                    item[&*rest] = json!(text);
+                }
+            }
+            plain_links(&part.kind, &mut item);
+            let name = part_name(&part.kind, &item)
+                .ok_or_else(|| unreadable(format!("a part of {} has no key", part.field)))?;
+            item["fullPath"] = json!(name);
+            named.push(item);
+        }
+        if let Some(fields) = reply.as_object_mut() {
+            fields.remove(&part.segment);
+            fields.remove(&*part.rest);
+        }
+        if policy.get(&part.segment).is_some() {
+            reply[format!("{}Reference", part.rest)] = json!({"items": named});
+        }
+    }
+    let mut input = crate::rest::read_object(&kind, &reply, crate::schema())
+        .map_err(|error| unreadable(error.to_string()))?;
+    // A field that the document does not give is not known to be unset. A
+    // minimal document gives only the parts that differ from the template,
+    // so it never gives a whole collection.
+    if let Some(known) = crate::schema().get(&kind) {
+        for field in &known.fields {
+            let parts = matches!(field.form, Form::Parts(_));
+            if (minimal && parts)
+                || (reply.get(&*field.rest).is_none()
+                    && reply.get(format!("{}Reference", field.rest)).is_none())
+            {
+                input.not_given.insert(field.name.as_ref().into());
+                if parts {
+                    input.collections.remove(&*field.name);
+                }
+            }
+        }
+    }
+    let key = ObjectRef::new(kind, &name);
+    let batch = Batch {
+        inputs: vec![Native {
+            input,
+            revision: None,
+        }],
+        absent: vec![],
+        epochs: std::collections::BTreeMap::new(),
+        source: "waf-document".into(),
+        complete: true,
+        supplied: true,
+        reach: crate::Reach::Kinds,
+        activations: std::collections::BTreeMap::new(),
+    };
+    crate::assemble(authority, batch, &crate::Read::key(key))
+}
+
+/// The part kind of a policy with the route word.
+fn part_kind(policy: &Kind, segment_word: &str) -> Option<Kind> {
+    parts_fields(policy)
+        .into_iter()
+        .find(|p| p.segment == segment_word)
+        .map(|p| p.kind)
+}
+
+/// Reverses [`encode`].
+fn decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%'
+            && i + 2 < bytes.len()
+            && let Ok(byte) = u8::from_str_radix(&text[i + 1..i + 3], 16)
+        {
+            out.push(byte);
+            i += 3;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+#[cfg(test)]
+mod tests;

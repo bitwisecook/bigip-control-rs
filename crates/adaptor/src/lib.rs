@@ -39,6 +39,7 @@ pub mod rest;
 pub mod stats;
 pub mod tls;
 pub mod tmsh;
+pub mod waf;
 
 pub use appliance::{Appliance, Capability, Writes};
 pub use preview::{Preview, UnitPreview, stored_digest};

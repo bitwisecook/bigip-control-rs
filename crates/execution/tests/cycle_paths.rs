@@ -64,7 +64,7 @@ fn a_bulk_task_commits_every_request_and_its_release_deletes_it() {
     let journal = Journal::default();
     let outcome = codec.submit(&call, &unit, "run", "run.1", &journal);
     assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
-    assert_eq!(device.state().waf_urls[POLICY].len(), 2);
+    assert_eq!(device.waf_urls(POLICY).len(), 2);
     let Some(Receipt::WafBulk { task, sent: true }) = journal.last() else {
         panic!("the receipt names the task");
     };
@@ -89,10 +89,7 @@ fn a_bulk_task_with_one_bad_request_is_refused_whole() {
         panic!("refused: {outcome:?}");
     };
     assert_eq!(problem.code, "bigip.waf.bulk-failed");
-    assert!(
-        device.state().waf_urls[POLICY].is_empty(),
-        "nothing applied"
-    );
+    assert!(device.waf_urls(POLICY).is_empty(), "nothing applied");
 }
 
 #[test]

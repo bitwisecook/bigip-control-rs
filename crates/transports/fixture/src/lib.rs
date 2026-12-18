@@ -20,6 +20,7 @@ use bigip_transport::{
 use serde_json::{Value, json};
 
 pub mod access;
+pub mod waf;
 
 /// One pool member.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -93,8 +94,8 @@ pub struct State {
     pub commits: u32,
     /// Users by name: the login shell, and the role in each partition.
     pub users: BTreeMap<String, (String, BTreeMap<String, String>)>,
-    /// The URLs of each WAF policy, by the ID of the policy.
-    pub waf_urls: BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// The WAF policies, by the identifier of the service.
+    pub waf: waf::Policies,
     /// WAF bulk tasks by ID, as the service shows them.
     pub bulk_tasks: BTreeMap<String, Value>,
     next_task: u64,
@@ -208,11 +209,21 @@ impl Device {
             .map(|m| m.ratio)
     }
 
-    /// Adds a WAF policy with no URLs, by its ID.
+    /// Adds a WAF policy with no parts, by its ID, in /Common.
     pub fn add_waf_policy(&self, id: &str) {
-        self.state()
-            .waf_urls
-            .insert(id.into(), std::collections::BTreeSet::default());
+        self.add_waf_policy_at(id, &format!("/Common/{id}"), &json!({}));
+    }
+
+    /// Adds a WAF policy with a full path and fields, by its ID.
+    pub fn add_waf_policy_at(&self, id: &str, full_path: &str, fields: &Value) {
+        let fields = fields.as_object().cloned().unwrap_or_default();
+        self.state().waf.add(id, full_path, fields);
+    }
+
+    /// The names of the URLs of a WAF policy.
+    #[must_use]
+    pub fn waf_urls(&self, id: &str) -> Vec<String> {
+        self.state().waf.url_names(id)
     }
 
     /// Adds an access profile with its active generation.
@@ -579,33 +590,14 @@ impl State {
     fn bulk(&mut self, body: &Value) -> HttpReply {
         self.next_task += 1;
         let id = format!("task{}", self.next_task);
-        let saved = self.waf_urls.clone();
+        let saved = self.waf.clone();
         let mut errors = vec![];
         for command in body["commands"].as_array().into_iter().flatten() {
             let uri = command["uri"].as_str().unwrap_or_default();
-            let route = uri.split('?').next().unwrap_or_default();
-            let name = command["body"]["name"].as_str().unwrap_or_default();
-            let policy = route
-                .strip_prefix("/mgmt/tm/asm/policies/")
-                .and_then(|r| r.strip_suffix("/urls"));
-            let result = match (command["method"].as_str(), policy) {
-                (Some("POST"), Some(policy)) => match self.waf_urls.get_mut(policy) {
-                    Some(urls) => {
-                        if urls.insert(name.to_owned()) {
-                            Ok(())
-                        } else {
-                            Err(format!(
-                                "URL '[HTTP] {name}' already exists in this policy."
-                            ))
-                        }
-                    }
-                    None => Err(format!("Policy {policy} not found")),
-                },
-                _ => Err(format!("unsupported command {uri}")),
-            };
-            if let Err(error) = result {
+            let method = command["method"].as_str().unwrap_or_default();
+            if let Err(error) = self.waf.command(method, uri, &command["body"]) {
                 errors.push(error);
-                self.waf_urls = saved;
+                self.waf = saved;
                 break;
             }
         }
@@ -859,6 +851,14 @@ impl State {
                     |task| reply(200, &task),
                 )
             }
+            ("GET", r) if r.starts_with("/mgmt/tm/asm/policies") => {
+                let query = request.path.split_once('?').map_or("", |(_, q)| q);
+                match self.waf.get(r, query) {
+                    Some(Ok(value)) => reply(200, &value),
+                    Some(Err((status, message))) => error(status, &message),
+                    None => error(400, &format!("unsupported GET {r}")),
+                }
+            }
             ("GET", r) if r.starts_with("/mgmt/tm/apm/policy/") => self.access_object(r),
             ("GET", "/mgmt/tm/apm/profile/access") => {
                 let items: Vec<Value> = self
@@ -1026,6 +1026,7 @@ impl State {
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/monitor/http/") => self.get_monitor(r),
             (_, r)
                 if r.starts_with("/mgmt/tm/asm/tasks/bulk")
+                    || (request.method == "GET" && r.starts_with("/mgmt/tm/asm/policies"))
                     || (request.method == "GET"
                         && (r.starts_with("/mgmt/tm/apm/profile/access")
                             || r.starts_with("/mgmt/tm/apm/policy/"))) =>
@@ -1080,11 +1081,38 @@ impl HttpExchange for Device {
     }
 }
 
+/// The WAF service of the fixture, as a WAF shell gives it: the same policies
+/// as the REST routes.
+impl bigip_transport::WafExchange for Device {
+    fn exchange(
+        &self,
+        call: &Call,
+        request: &bigip_transport::WafRequest,
+    ) -> Result<bigip_transport::WafReply, Problem> {
+        let mut http = HttpRequest::new(&request.method, request.path.clone());
+        if let Some(body) = &request.body {
+            http.body = body.clone().into_bytes();
+        }
+        let reply = HttpExchange::exchange(self, call, &http)?;
+        Ok(bigip_transport::WafReply {
+            status: reply.status,
+            body: reply.body,
+        })
+    }
+}
+
 impl TmshCarrier for Device {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         call.check()?;
         let command = request.command.clone().unwrap_or_default();
         self.state().log.push(("TMSH".into(), command.clone()));
+        if command == "show sys version" {
+            return Ok(TmshReply {
+                stdout: "Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into(),
+                stderr: String::new(),
+                exit: Some(0),
+            });
+        }
         let name = command
             .split_whitespace()
             .skip_while(|w| *w != "pool")

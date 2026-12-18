@@ -354,3 +354,69 @@ kind = "apm/profile/access"
 driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
+
+# The WAF policy and its parts: every change to one policy, and its apply,
+# in one bulk task of the WAF service, through HTTPS or a device shell.
+
+[[capability]]
+id = "asm/policy#set-field"
+operation = "set-field"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/policy#clear-field"
+operation = "clear-field"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/policy#set-member-field"
+operation = "set-member-field"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/policy#clear-member-field"
+operation = "clear-member-field"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/policy#add-part"
+operation = "add-part"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/policy#remove-part"
+operation = "remove-part"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "asm/policy#apply"
+operation = "apply"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-bulk:1"
+version = "21.1.0.4"
+build = "0.0.3"

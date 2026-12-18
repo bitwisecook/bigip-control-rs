@@ -1,0 +1,226 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! WAF policies as the WAF service keeps them: each policy and part has an
+//! identifier that the service makes, a stored change sets `isModified`, and
+//! an apply clears it.
+
+use std::collections::BTreeMap;
+
+use serde_json::{Map, Value, json};
+
+/// One WAF policy.
+#[derive(Clone, Debug, Default)]
+pub struct Policy {
+    /// The full path.
+    pub full_path: String,
+    /// The fields of the policy, by REST name.
+    pub fields: Map<String, Value>,
+    /// The parts by the last word of their route, such as `urls`.
+    pub parts: BTreeMap<String, Vec<Value>>,
+    /// True while a stored change waits for an apply.
+    pub modified: bool,
+}
+
+/// The WAF policies of the device.
+#[derive(Clone, Debug, Default)]
+pub struct Policies {
+    /// The policies by identifier.
+    pub by_id: BTreeMap<String, Policy>,
+    /// The number of applies that the service ran.
+    pub applies: u32,
+    next_part: u64,
+}
+
+const POLICIES: &str = "/mgmt/tm/asm/policies";
+
+/// The fields that make a part unique in its collection.
+fn key_of(segment: &str, item: &Value) -> Vec<String> {
+    let fields: &[&str] = match segment {
+        "urls" => &["protocol", "name"],
+        _ => &["name"],
+    };
+    fields
+        .iter()
+        .map(|f| match &item[*f] {
+            Value::String(s) => s.clone(),
+            other => other.to_string(),
+        })
+        .collect()
+}
+
+impl Policies {
+    /// Adds a policy with no parts.
+    pub fn add(&mut self, id: &str, full_path: &str, fields: Map<String, Value>) {
+        self.by_id.insert(
+            id.into(),
+            Policy {
+                full_path: full_path.into(),
+                fields,
+                ..Policy::default()
+            },
+        );
+    }
+
+    /// The names of the URLs of a policy.
+    #[must_use]
+    pub fn url_names(&self, id: &str) -> Vec<String> {
+        self.by_id
+            .get(id)
+            .and_then(|p| p.parts.get("urls"))
+            .into_iter()
+            .flatten()
+            .filter_map(|u| u["name"].as_str().map(str::to_owned))
+            .collect()
+    }
+
+    /// A read of the policies route, or `None` for another route.
+    #[must_use]
+    pub fn get(&self, route: &str, query: &str) -> Option<Result<Value, (u16, String)>> {
+        let rest = route.strip_prefix(POLICIES)?;
+        if rest.is_empty() {
+            let wanted = filter_path(query);
+            let items: Vec<Value> = self
+                .by_id
+                .iter()
+                .filter(|(_, p)| wanted.as_ref().is_none_or(|w| *w == p.full_path))
+                .map(|(id, p)| json!({"id": id, "fullPath": p.full_path}))
+                .collect();
+            return Some(Ok(
+                json!({"kind": "tm:asm:policies:policycollectionstate", "items": items}),
+            ));
+        }
+        let rest = rest.trim_start_matches('/');
+        let (id, tail) = rest.split_once('/').unwrap_or((rest, ""));
+        let Some(policy) = self.by_id.get(id) else {
+            return Some(Err((404, format!("Could not find the policy {id}"))));
+        };
+        if tail.is_empty() {
+            return Some(Ok(policy_json(id, policy)));
+        }
+        let items = policy.parts.get(tail).cloned().unwrap_or_default();
+        Some(Ok(json!({"items": items})))
+    }
+
+    /// Runs one command of a bulk task.
+    ///
+    /// # Errors
+    /// The message of the service for a refused command.
+    pub fn command(&mut self, method: &str, uri: &str, body: &Value) -> Result<(), String> {
+        let route = uri.split('?').next().unwrap_or_default();
+        if route == "/mgmt/tm/asm/tasks/apply-policy" {
+            let link = body["policyReference"]["link"].as_str().unwrap_or_default();
+            let id = link.split(POLICIES).nth(1).map_or("", |r| {
+                r.trim_start_matches('/')
+                    .split(['?', '/'])
+                    .next()
+                    .unwrap_or_default()
+            });
+            let policy = self
+                .by_id
+                .get_mut(id)
+                .ok_or_else(|| format!("Policy {id} not found"))?;
+            policy.modified = false;
+            self.applies += 1;
+            return Ok(());
+        }
+        let rest = route
+            .strip_prefix(POLICIES)
+            .ok_or_else(|| format!("unsupported command {uri}"))?
+            .trim_start_matches('/');
+        let mut words = rest.splitn(3, '/');
+        let id = words.next().unwrap_or_default();
+        let segment = words.next();
+        let part = words.next();
+        self.next_part += 1;
+        let next = format!("part{}", self.next_part);
+        let policy = self
+            .by_id
+            .get_mut(id)
+            .ok_or_else(|| format!("Policy {id} not found"))?;
+        match (method, segment, part) {
+            ("PATCH", None, None) => merge(&mut policy.fields, body),
+            ("POST", Some(segment), None) => {
+                let items = policy.parts.entry(segment.into()).or_default();
+                let key = key_of(segment, body);
+                if items.iter().any(|i| key_of(segment, i) == key) {
+                    return Err(format!(
+                        "'{}' already exists in this policy.",
+                        key.join(" ")
+                    ));
+                }
+                let mut item = body.clone();
+                item["id"] = json!(next);
+                if segment == "urls" && item.get("protocol").is_none() {
+                    item["protocol"] = json!("http");
+                }
+                items.push(item);
+            }
+            ("PATCH" | "DELETE", Some(segment), Some(part)) => {
+                let items = policy.parts.entry(segment.into()).or_default();
+                let at = items
+                    .iter()
+                    .position(|i| i["id"] == part)
+                    .ok_or_else(|| format!("Could not find {segment} {part}"))?;
+                if method == "DELETE" {
+                    items.remove(at);
+                } else if let Some(fields) = items[at].as_object_mut() {
+                    merge(fields, body);
+                }
+            }
+            _ => return Err(format!("unsupported command {method} {uri}")),
+        }
+        policy.modified = true;
+        Ok(())
+    }
+}
+
+fn merge(fields: &mut Map<String, Value>, body: &Value) {
+    for (name, value) in body.as_object().into_iter().flatten() {
+        fields.insert(name.clone(), value.clone());
+    }
+}
+
+fn policy_json(id: &str, policy: &Policy) -> Value {
+    let mut out = Value::Object(policy.fields.clone());
+    let rest = policy.full_path.trim_start_matches('/');
+    let (partition, name) = rest.split_once('/').unwrap_or(("Common", rest));
+    out["id"] = json!(id);
+    out["fullPath"] = json!(policy.full_path);
+    out["name"] = json!(name);
+    out["partition"] = json!(partition);
+    out["isModified"] = json!(policy.modified);
+    out["kind"] = json!("tm:asm:policies:policystate");
+    out
+}
+
+/// The full path in a filter such as `fullPath eq '/P/wp'`, encoded.
+fn filter_path(query: &str) -> Option<String> {
+    let filter = query.split('&').find_map(|pair| {
+        pair.strip_prefix("%24filter=")
+            .or_else(|| pair.strip_prefix("$filter="))
+    })?;
+    let text = decode(filter);
+    let start = text.find('\'')? + 1;
+    let end = text[start..].find('\'')? + start;
+    Some(text[start..end].to_owned())
+}
+
+fn decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%'
+            && i + 2 < bytes.len()
+            && let Ok(byte) = u8::from_str_radix(&text[i + 1..i + 3], 16)
+        {
+            out.push(byte);
+            i += 3;
+            continue;
+        }
+        out.push(if bytes[i] == b'+' { b' ' } else { bytes[i] });
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
