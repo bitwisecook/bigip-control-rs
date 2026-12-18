@@ -23,6 +23,8 @@ let package = Package(
     platforms: [.macOS(.v15)],
     products: [
         .library(name: "BigipControl", targets: ["BigipControl"]),
+        // The generated structs of each kind of the catalogue, by module.
+        .library(name: "BigipModel", targets: ["BigipModel"]),
     ],
     targets: [
         .systemLibrary(name: "CBigip"),
@@ -35,7 +37,9 @@ let package = Package(
                 .linkedLibrary("m"),
             ]
         ),
+        .target(name: "BigipModel", dependencies: ["BigipControl"]),
         .testTarget(name: "BigipControlTests", dependencies: ["BigipControl"]),
+        .testTarget(name: "BigipModelTests", dependencies: ["BigipControl", "BigipModel"]),
     ],
     swiftLanguageModes: [.v6]
 )

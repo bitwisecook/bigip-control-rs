@@ -48,13 +48,16 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
         record = text(bigip_error_record(error)) ?? "{}"
     }
 
-    init(code: String, errorClass: String, message: String) {
-        kind = "error"
+    init(
+        kind: String = "error", code: String, errorClass: String, message: String,
+        retry: String = "never", delivery: String? = nil
+    ) {
+        self.kind = kind
         self.code = code
         self.errorClass = errorClass
         self.message = message
-        retry = "never"
-        delivery = nil
+        self.retry = retry
+        self.delivery = delivery
         retryable = false
         run = nil
         attempt = nil
@@ -149,6 +152,24 @@ public enum BigipError: Error, Sendable, CustomStringConvertible {
 
     static func argument(_ message: String) -> BigipError {
         .invalid(ErrorDetail(code: "bigip.swift.argument", errorClass: "invalid", message: message))
+    }
+}
+
+// The errors of the generated structs of `BigipModel`.
+extension BigipError {
+    /// `bigip.view.not-loaded`: the load did not read a field of a kind, or its value is opaque.
+    /// Load the field, then read again.
+    public static func notLoaded(field: String, of kind: String, reason: String) -> BigipError {
+        .notLoaded(ErrorDetail(
+            kind: "error", code: "bigip.view.not-loaded", errorClass: "invalid",
+            message: "\(kind) \(field): \(reason); load it with Device.load", retry: "refresh",
+            delivery: "not-sent"))
+    }
+
+    /// `bigip.swift.argument`: an argument that the binding refuses before it calls the library,
+    /// such as an observation of another kind.
+    public static func invalidArgument(_ message: String) -> BigipError {
+        argument(message)
     }
 }
 

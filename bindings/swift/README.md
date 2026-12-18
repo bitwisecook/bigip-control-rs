@@ -97,6 +97,48 @@ swift run
 - `edit { }` is a result builder of `Edit` values. It applies the edits in
   order, and stops at the first edit that fails.
 
+## Typed objects
+
+The library `BigipModel` has the generated structs of each kind of the
+catalogue, with one namespace for each module, such as `Ltm`.
+[`Kinds.swift`](Sources/BigipModel/Kinds.swift) has the rules.
+
+```swift
+import BigipControl
+import BigipModel
+
+let key = try device.key(kind: Ltm.Pool.kind, path: "/P/checkout")
+let view = try await device.load(keys: [key])
+let pool = try Ltm.Pool(view[key]!)
+let mode = try pool.loadBalancingMode                    // String?
+let ratio = try pool.members["/P/web1:8443"]?.ratio      // Int64?
+
+let tx = try device.transaction()
+let edit = try Ltm.PoolEdit(tx, key)
+try edit.set(descriptionValue: "checkout")
+try edit.members["/P/web1:8443"].set(ratio: 5)
+try edit.clearDescription()
+```
+
+- Reads and edits do no I/O, so they are sync. Only the load and the commit
+  wait.
+- `init` throws `BigipError.invalid` for an observation or a key of another
+  kind.
+- A field is `nil` when it is not set or is null. A field that the load did
+  not read throws `BigipError.notLoaded`, with the code
+  `bigip.view.not-loaded`. An absent value never looks empty.
+- A link is its name, and an address or an endpoint is its text. A field of
+  parts is a dictionary from each name to the struct of the part.
+- An edit has a `set(field:)` and a `clear` function for each field that a
+  program can change. A field that the device sets has neither.
+- The namespaces `Transaction` and `Task` have the names of other types. Write
+  `BigipControl.Transaction` or `Swift.Task` in a file that imports both.
+
+[The test](Tests/BigipModelTests/KindsTests.swift) uses the pool and its
+members with the fixture device. After a change of the catalogue,
+`bigip-control-generate swift bindings/swift/Sources/BigipModel` writes the
+sources again.
+
 ## Calls and cancellation
 
 - Each I/O call is `async throws`. Swift has no sync form.

@@ -64,3 +64,8 @@ fn the_c_headers_are_current() {
 fn the_cpp_headers_are_current() {
     check("cpp", "bindings/cpp/bigip/model");
 }
+
+#[test]
+fn the_swift_sources_are_current() {
+    check("swift", "bindings/swift/Sources/BigipModel");
+}
