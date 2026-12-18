@@ -252,6 +252,98 @@ class FrontTest < Minitest::Test
     assert_raises(TypeError) { tx.commit(timeout: "1") }
   end
 
+  # A driver that holds each write until the gate closes, and tells when a write starts.
+  def held_driver(lab, started, gate)
+    Driver.new(lab) do |request|
+      if request.method != "GET"
+        started << request
+        gate.pop
+      end
+    end
+  end
+
+  # The run of the transaction, once the library gives it.
+  def run_of(tx)
+    100.times do
+      run = tx.run
+      return run if run
+
+      sleep 0.01
+    end
+    nil
+  end
+
+  def test_thread_raise_ends_a_held_wait_and_not_the_run
+    lab = fixture
+    started = Queue.new
+    gate = Queue.new
+    driver = held_driver(lab, started, gate)
+    device = device_of(BigIP::Profile.rest(driver))
+    tx = device.transaction(request_id: "interrupted")
+    tx.set(device.key("ltm/pool", POOL), ratio_path, 8)
+    stop = Class.new(StandardError)
+
+    # The wait has no limit, and the driver holds the write: only the interrupt ends the wait.
+    waiter = Thread.new { tx.commit }
+    waiter.report_on_exception = false
+    started.pop
+    waiter.raise(stop, "stop waiting")
+    ended = assert_raises(stop) { waiter.value }
+    assert_equal "stop waiting", ended.message
+    refute_kind_of BigIP::Error, ended
+
+    run = run_of(tx)
+    refute_nil run
+    gate.close
+    outcome = run.outcome
+    assert outcome.committed?
+    assert_equal 8, lab.ratio(POOL, WEB1)
+    assert_equal 1, lab.commits
+    refute driver.threads.any? { |thread| thread.equal?(waiter) }
+  end
+
+  def test_timeout_timeout_ends_a_held_wait_and_not_the_run
+    lab = fixture
+    started = Queue.new
+    gate = Queue.new
+    device = device_of(BigIP::Profile.rest(held_driver(lab, started, gate)))
+    tx = device.transaction(request_id: "timed-out")
+    tx.set(device.key("ltm/pool", POOL), ratio_path, 9)
+
+    before = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    ended = assert_raises(Timeout::Error) { Timeout.timeout(0.1) { tx.commit } }
+    refute_kind_of BigIP::Error, ended
+    assert_operator Process.clock_gettime(Process::CLOCK_MONOTONIC) - before, :<, 5
+    refute started.empty?
+
+    run = run_of(tx)
+    refute_nil run
+    gate.close
+    assert run.outcome.committed?
+    assert_equal 9, lab.ratio(POOL, WEB1)
+    assert_equal 1, lab.commits
+  end
+
+  def test_a_limit_ends_a_held_wait_with_the_run
+    lab = fixture
+    started = Queue.new
+    gate = Queue.new
+    device = device_of(BigIP::Profile.rest(held_driver(lab, started, gate)))
+    tx = device.transaction(request_id: "held")
+    tx.set(device.key("ltm/pool", POOL), ratio_path, 3)
+
+    limit = assert_raises(BigIP::WaitTimeoutError) { tx.commit(timeout: 0.1) }
+    assert_equal ["cancelled", "bigip.wait.timeout"], [limit.error_class, limit.code]
+    refute started.empty?
+    run = run_of(tx)
+    refute_nil run
+    assert_equal run.id, limit.run_id
+    assert_equal run, limit.run
+    gate.close
+    assert run.outcome.committed?
+    assert_equal [3, 1], [lab.ratio(POOL, WEB1), lab.commits]
+  end
+
   def test_another_ruby_thread_runs_during_a_wait
     lab = fixture
     ticks = 0

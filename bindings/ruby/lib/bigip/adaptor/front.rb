@@ -18,9 +18,12 @@ module BigIP
   #   tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5)
   #   outcome = tx.commit(timeout: 30)
   #
-  # A wait takes +timeout:+ in seconds. The limit ends the wait and raises WaitTimeoutError, and
-  # never ends the run: tx.run then gives the run, and run.outcome waits again. Each wait releases
-  # the GVL, so other Ruby threads run. A driver and a resolver always run in a Ruby thread.
+  # A wait takes +timeout:+ in seconds, which is the limit of its call. The limit ends the wait and
+  # raises WaitTimeoutError, and never ends the run: tx.run then gives the run, and run.outcome
+  # waits again. Each wait releases the GVL, so other Ruby threads run. Thread#raise,
+  # Thread#kill, Timeout.timeout and Ctrl-C end a wait promptly with their own exception, and the
+  # run continues in the same way. A driver and a resolver always run in the Ruby thread
+  # "bigip-callbacks" of the binding.
   module Front # :nodoc:
     MAXIMUM_MS = 0xFFFF_FFFF
     @loaded = false
@@ -34,7 +37,7 @@ module BigIP
       @loaded = true
     end
 
-    # Seconds to milliseconds, rounded up. nil has no limit.
+    # Seconds to the milliseconds of the limit of a call, rounded up. nil has no limit.
     def self.milliseconds(timeout)
       return nil if timeout.nil?
       unless timeout.is_a?(Numeric) && timeout.real? && timeout.to_f.finite?

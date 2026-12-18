@@ -5,13 +5,18 @@
  *
  * Rules at this boundary:
  *
- * - Each wait releases the GVL, so other Ruby threads run.
- * - A Ruby driver or resolver runs only in a context that Ruby owns. On the thread that waits,
- *   it gets the GVL again with rb_thread_call_with_gvl(). On a thread of the library, a Ruby
- *   thread of this module (the dispatcher) runs it, and the thread of the library waits.
+ * - Each wait uses a bigip_call: its limit is the timeout of the wait, or none. The wait releases
+ *   the GVL with an unblocking function that cancels the call, so Thread#raise, Thread#kill,
+ *   Timeout.timeout and a signal end the wait promptly with their own exception. Only the wait
+ *   ends: a run that was admitted continues, and Transaction#run gives it.
+ * - With a call, the library does the work on its own thread. A Ruby driver or resolver runs only
+ *   in a context that Ruby owns: a Ruby thread of this module (the dispatcher) runs it, and the
+ *   thread of the library waits.
  * - An exception never goes through the frames of the library. rb_protect() catches it, and the
- *   callback reports "no answer". A StandardError becomes the cause of the error of the call.
- *   Another exception, or a throw, goes on after the call returns.
+ *   callback reports "no answer". A StandardError becomes the cause of the error of the wait.
+ *   Another exception, or a throw, goes on in the thread that waits, after the wait returns.
+ *   The library does not tell a callback its call, so the dispatcher gives the exception to the
+ *   wait only when that wait is the one wait of its adaptor.
  * - The registry marks each driver and resolver for the GC until the library releases it.
  */
 
@@ -208,8 +213,9 @@ arena_data(arena *self, VALUE value, bigip_data *data)
     }
 }
 
+/* The limit of a call: nil has none. */
 static uint32_t
-timeout_ms(VALUE milliseconds)
+limit_ms(VALUE milliseconds)
 {
     return NIL_P(milliseconds) ? 0 : NUM2UINT(milliseconds);
 }
@@ -245,33 +251,55 @@ error_value(const bigip_error *error, VALUE adaptor)
     return rb_funcall(mFront, id_error, 2, error_fields(error), adaptor);
 }
 
-/* Frees the error, then raises it. The caller frees every other handle first. */
-static void
-raise_error(bigip_error *error, VALUE adaptor, VALUE cause)
+/* The fields of an error, or of "no error" for NULL. */
+static VALUE
+error_fields_of(const bigip_error *error)
 {
-    VALUE fields;
-    if (error == NULL) {
-        fields = rb_hash_new();
-        rb_hash_aset(fields, rb_str_new_cstr("class"), rb_str_new_cstr("internal"));
-        rb_hash_aset(fields, rb_str_new_cstr("code"), rb_str_new_cstr("bigip.ruby.no-error"));
-        rb_hash_aset(fields, rb_str_new_cstr("message"), rb_str_new_cstr("the library failed with no error"));
-    } else {
-        fields = error_fields(error);
-        bigip_error_free(error);
+    if (error != NULL) {
+        return error_fields(error);
     }
+    VALUE fields = rb_hash_new();
+    rb_hash_aset(fields, rb_str_new_cstr("class"), rb_str_new_cstr("internal"));
+    rb_hash_aset(fields, rb_str_new_cstr("code"), rb_str_new_cstr("bigip.ruby.no-error"));
+    rb_hash_aset(fields, rb_str_new_cstr("message"), rb_str_new_cstr("the library failed with no error"));
+    return fields;
+}
+
+static void
+raise_fields(VALUE fields, VALUE adaptor, VALUE cause)
+{
     rb_funcall(mFront, id_raise_error, 3, fields, adaptor, cause);
     rb_raise(rb_eRuntimeError, "the error was not raised");
 }
 
+/* Frees the error, then raises it. The caller frees every other handle first. */
+static void
+raise_error(bigip_error *error, VALUE adaptor, VALUE cause)
+{
+    VALUE fields = error_fields_of(error);
+    bigip_error_free(error);
+    raise_fields(fields, adaptor, cause);
+}
+
 /* ---------------------------------------------------------------- the registry of callbacks */
+
+typedef struct call_context call_context;
+
+/* The waits of one adaptor, so that a callback on the dispatcher finds its wait. The adaptor and
+ * each of its callbacks hold a reference. registry_lock guards it. */
+typedef struct group {
+    int refs;
+    call_context *waits;
+} group;
 
 typedef struct callback {
     VALUE target; /* a callable for a driver; a resolver */
+    group *group;
     struct callback *prev, *next;
 } callback;
 
 static pthread_mutex_t registry_lock = PTHREAD_MUTEX_INITIALIZER;
-static callback registry = {Qnil, &registry, &registry};
+static callback registry = {Qnil, NULL, &registry, &registry};
 static VALUE registry_root = Qnil; /* a global root: its mark function marks the registry */
 
 static void
@@ -288,15 +316,60 @@ registry_mark(void *unused)
 static const rb_data_type_t registry_type = {.wrap_struct_name = "BigIP::Registry",
                                              .function = {.dmark = registry_mark}};
 
+/* With registry_lock. */
+static void
+group_release_locked(group *self)
+{
+    if (self != NULL && --self->refs == 0) {
+        free(self);
+    }
+}
+
+static void
+group_release(group *self)
+{
+    pthread_mutex_lock(&registry_lock);
+    group_release_locked(self);
+    pthread_mutex_unlock(&registry_lock);
+}
+
+/* The reference of Adaptor.native_open, until the adaptor takes it. The GC frees it if the open
+ * raises. */
+static void
+group_holder_free(void *pointer)
+{
+    group_release(pointer);
+}
+
+static const rb_data_type_t group_holder_type = {.wrap_struct_name = "BigIP::Waits",
+                                                 .function = {.dfree = group_holder_free},
+                                                 .flags = RUBY_TYPED_FREE_IMMEDIATELY};
+
+static VALUE
+group_new(group **out)
+{
+    VALUE holder = TypedData_Wrap_Struct(0, &group_holder_type, NULL);
+    group *self = calloc(1, sizeof *self);
+    if (self == NULL) {
+        rb_raise(rb_eNoMemError, "no memory for an adaptor");
+    }
+    self->refs = 1;
+    RTYPEDDATA_DATA(holder) = self;
+    *out = self;
+    return holder;
+}
+
 static callback *
-callback_new(VALUE target)
+callback_new(VALUE target, group *owner)
 {
     callback *entry = malloc(sizeof *entry);
     if (entry == NULL) {
         rb_raise(rb_eNoMemError, "no memory for a callback");
     }
     entry->target = target;
+    entry->group = owner;
     pthread_mutex_lock(&registry_lock);
+    ++owner->refs;
     entry->next = registry.next;
     entry->prev = &registry;
     registry.next->prev = entry;
@@ -313,17 +386,22 @@ callback_release(void *context)
     pthread_mutex_lock(&registry_lock);
     entry->prev->next = entry->next;
     entry->next->prev = entry->prev;
+    group_release_locked(entry->group);
     pthread_mutex_unlock(&registry_lock);
     free(entry);
 }
 
 /* ---------------------------------------------------------------- calls and callbacks */
 
-/* The state of one wait, on the stack of the Ruby thread that waits. */
-typedef struct {
-    int jump;              /* an exception that is not a StandardError, or a throw */
-    volatile VALUE cause;  /* the last StandardError of a callback on this thread */
-} call_context;
+/* The state of one wait, on the stack of the Ruby thread that waits. The GC scans that stack. */
+struct call_context {
+    int jump;                 /* a jump of a callback on this thread: a throw or an exception */
+    volatile VALUE cause;     /* the last StandardError of a callback of this wait */
+    volatile VALUE exception; /* another exception of a callback on the dispatcher */
+    uint64_t id;              /* not 0 while the wait is in its group */
+    group *group;
+    call_context *next;
+};
 
 /* Set only while this thread waits without the GVL. */
 static _Thread_local call_context *current_call;
@@ -338,6 +416,8 @@ typedef struct job {
     const bigip_secret_lookup *lookup;
     bigip_secret_answer *secret_answer;
     call_context *context; /* NULL on the dispatcher */
+    uint64_t wait;         /* on the dispatcher: the wait that gets an exception, or 0 */
+    VALUE error;           /* on the dispatcher: the exception of the job, or Qnil */
     VALUE body, secret;    /* copies that this module overwrites */
     VALUE keep;            /* an Array on the stack of the Ruby thread that runs the job: the GC
                             * does not see the stack of a thread of the library */
@@ -482,29 +562,113 @@ job_run(void *data)
     self->keep = keep;
     self->body = Qnil;
     self->secret = Qnil;
+    self->error = Qnil;
     self->exchange = NULL;
     rb_protect(self->kind == JOB_DRIVER ? driver_call : resolver_call, (VALUE) self, &state);
     RB_GC_GUARD(keep);
     self->ok = state == 0;
     if (state != 0) {
         VALUE error = rb_errinfo();
-        if (RB_TYPE_P(error, T_OBJECT) && RTEST(rb_obj_is_kind_of(error, rb_eStandardError))) {
-            if (self->context != NULL) {
+        const bool object = RB_TYPE_P(error, T_OBJECT) && RTEST(rb_obj_is_kind_of(error, rb_eException));
+        if (self->context != NULL) {
+            /* The Ruby thread that waits. */
+            if (object && RTEST(rb_obj_is_kind_of(error, rb_eStandardError))) {
                 self->context->cause = error;
+                rb_set_errinfo(Qnil);
+            } else {
+                /* The thread that waits continues it after the call. */
+                self->context->jump = state;
             }
-            rb_set_errinfo(Qnil);
-        } else if (self->context != NULL) {
-            /* The thread that waits continues it after the call. */
-            self->context->jump = state;
         } else if (FIXNUM_P(error)) {
             /* A kill or a terminate of the dispatcher, which continues after the job. */
             self->state = state;
         } else {
-            /* A throw or an exception on the dispatcher has no place to go: no answer. */
+            /* The dispatcher gives the exception to its wait. A throw has no catch on this
+             * thread, so it is an UncaughtThrowError, which the wait throws again. */
+            self->error = object ? error : Qnil;
             rb_set_errinfo(Qnil);
         }
     }
     return NULL;
+}
+
+/* ------------------------------------------------------------- the waits of each adaptor */
+
+static uint64_t last_wait;
+
+/* With the GVL, around each wait. */
+static void
+wait_enter(call_context *context)
+{
+    if (context->group == NULL) {
+        return;
+    }
+    pthread_mutex_lock(&registry_lock);
+    context->id = ++last_wait;
+    context->next = context->group->waits;
+    context->group->waits = context;
+    pthread_mutex_unlock(&registry_lock);
+}
+
+static void
+wait_leave(call_context *context)
+{
+    if (context->group == NULL || context->id == 0) {
+        return;
+    }
+    pthread_mutex_lock(&registry_lock);
+    for (call_context **place = &context->group->waits; *place != NULL; place = &(*place)->next) {
+        if (*place == context) {
+            *place = context->next;
+            break;
+        }
+    }
+    context->id = 0;
+    context->next = NULL;
+    pthread_mutex_unlock(&registry_lock);
+}
+
+/* On a thread of the library: the one wait of the group of the callback, or 0. False if that
+ * wait already has an exception, so the job gets no answer. */
+static bool
+find_wait(job *self)
+{
+    self->wait = 0;
+    group *owner = self->entry->group;
+    if (owner == NULL) {
+        return true;
+    }
+    bool go = true;
+    pthread_mutex_lock(&registry_lock);
+    call_context *only = owner->waits;
+    if (only != NULL && only->next == NULL) {
+        self->wait = only->id;
+        go = only->jump == 0 && NIL_P(only->exception);
+    }
+    pthread_mutex_unlock(&registry_lock);
+    return go;
+}
+
+/* On the dispatcher, with the GVL: the wait of the job gets its exception, if it still waits. */
+static void
+give_exception(job *self, VALUE error)
+{
+    if (self->wait == 0 || NIL_P(error)) {
+        return;
+    }
+    const bool standard = RTEST(rb_obj_is_kind_of(error, rb_eStandardError));
+    pthread_mutex_lock(&registry_lock);
+    for (call_context *wait = self->entry->group->waits; wait != NULL; wait = wait->next) {
+        if (wait->id == self->wait) {
+            if (standard) {
+                wait->cause = error;
+            } else if (NIL_P(wait->exception)) {
+                wait->exception = error;
+            }
+            break;
+        }
+    }
+    pthread_mutex_unlock(&registry_lock);
 }
 
 /* ------------------------------------------------ the dispatcher: a Ruby thread for callbacks */
@@ -521,6 +685,9 @@ static VALUE dispatcher_thread = Qnil;
 static bool
 dispatch(job *self)
 {
+    if (!find_wait(self)) {
+        return false;
+    }
     pthread_mutex_lock(&queue_lock);
     if (!dispatcher_open || dispatcher_pid != getpid()) {
         pthread_mutex_unlock(&queue_lock);
@@ -586,6 +753,9 @@ dispatcher_loop(VALUE unused)
         next->context = NULL;
         next->state = 0;
         job_run(next);
+        volatile VALUE error = next->error;
+        give_exception(next, error);
+        RB_GC_GUARD(error);
         const int state = next->state;
         pthread_mutex_lock(&queue_lock);
         next->done = 1; /* the thread of the library can now free the job */
@@ -655,7 +825,8 @@ run_job(job *self)
 {
     call_context *context = current_call;
     if (context != NULL) {
-        /* The Ruby thread that waits: take the GVL again for the callback. */
+        /* The Ruby thread that waits: take the GVL again for the callback. Each wait has a call,
+         * so the library calls back on its own thread, but this stays correct if it does not. */
         if (context->jump != 0) {
             return false;
         }
@@ -715,10 +886,13 @@ typedef struct {
     int op;
     const void *a, *b;
     void *subject;
-    uint32_t timeout;
+    uint32_t limit;      /* milliseconds, or 0 for none */
+    group *group;        /* for OP_OPEN: the group of the new adaptor */
+    const bigip_call *call;
     void *out;
     bigip_error *error;
     bigip_result result;
+    bool ran;
     call_context *context;
     call_context *saved;
 } wait_call;
@@ -727,50 +901,51 @@ static void *
 wait_body(void *data)
 {
     wait_call *self = data;
+    const bigip_call *call = self->call;
+    self->ran = true;
     self->saved = current_call;
     current_call = self->context;
     switch (self->op) {
     case OP_OPEN:
-        self->result = bigip_adaptor_open(self->a, self->b, (bigip_adaptor **) &self->out, &self->error);
+        self->result = bigip_adaptor_open(self->a, self->b, call, (bigip_adaptor **) &self->out, &self->error);
         break;
     case OP_LOAD:
+        /* The options are on the stack of device_load, which can change them. */
+        ((bigip_load_options *) self->b)->call = call;
         self->result = bigip_device_load(self->a, self->b, (bigip_view **) &self->out, &self->error);
         break;
     case OP_TX_LOAD:
-        self->result = bigip_transaction_load(self->subject, self->timeout, &self->error);
+        self->result = bigip_transaction_load(self->subject, call, &self->error);
         break;
     case OP_QUALIFY:
-        self->result = bigip_transaction_qualify(self->subject, self->timeout, (bigip_preview **) &self->out,
-                                                 &self->error);
+        self->result = bigip_transaction_qualify(self->subject, call, (bigip_preview **) &self->out, &self->error);
         break;
     case OP_SUBMIT:
-        self->result = bigip_transaction_submit(self->subject, self->timeout, (bigip_run **) &self->out, &self->error);
+        self->result = bigip_transaction_submit(self->subject, call, (bigip_run **) &self->out, &self->error);
         break;
     case OP_COMMIT:
-        self->result = bigip_transaction_commit(self->subject, self->timeout, (bigip_outcome **) &self->out,
-                                                &self->error);
+        self->result = bigip_transaction_commit(self->subject, call, (bigip_outcome **) &self->out, &self->error);
         break;
     case OP_PREPARE:
-        self->result = bigip_transaction_prepare(self->subject, self->timeout, (bigip_run **) &self->out,
-                                                 &self->error);
+        self->result = bigip_transaction_prepare(self->subject, call, (bigip_run **) &self->out, &self->error);
         break;
     case OP_RUN_STATUS:
-        self->result = bigip_run_status_of(self->a, (bigip_run_status **) &self->out, &self->error);
+        self->result = bigip_run_status_of(self->a, call, (bigip_run_status **) &self->out, &self->error);
         break;
     case OP_RUN_OUTCOME:
-        self->result = bigip_run_outcome(self->a, self->timeout, (bigip_outcome **) &self->out, &self->error);
+        self->result = bigip_run_outcome(self->a, call, (bigip_outcome **) &self->out, &self->error);
         break;
     case OP_RUN_STOP:
-        self->result = bigip_run_stop(self->a, (bigip_run_status **) &self->out, &self->error);
+        self->result = bigip_run_stop(self->a, call, (bigip_run_status **) &self->out, &self->error);
         break;
     case OP_REVERT:
-        self->result = bigip_outcome_revert(self->a, self->timeout, (bigip_outcome **) &self->out, &self->error);
+        self->result = bigip_outcome_revert(self->a, call, (bigip_outcome **) &self->out, &self->error);
         break;
     case OP_ADAPTOR_RUN:
-        self->result = bigip_adaptor_run(self->a, self->b, (bigip_run **) &self->out, &self->error);
+        self->result = bigip_adaptor_run(self->a, self->b, call, (bigip_run **) &self->out, &self->error);
         break;
     case OP_RECOVER:
-        self->result = bigip_adaptor_recover(self->a, (bigip_run_statuses **) &self->out, &self->error);
+        self->result = bigip_adaptor_recover(self->a, call, (bigip_run_statuses **) &self->out, &self->error);
         break;
     default:
         self->result = BIGIP_FAILED;
@@ -797,28 +972,136 @@ free_output(int op, void *out)
     }
 }
 
-/* Waits without the GVL. Raises the error of the call, or continues the jump of a callback.
- * Returns the output, which belongs to the caller. */
+/* The inputs that the wait owns: the profiles and the providers of an open. */
+static void
+free_inputs(wait_call *self)
+{
+    if (self->op == OP_OPEN) {
+        bigip_profiles_free((bigip_profiles *) self->a);
+        bigip_providers_free((bigip_providers *) self->b);
+        self->a = self->b = NULL;
+    }
+}
+
+/* The unblocking function: Ruby calls it on another thread, without the GVL, for Thread#raise,
+ * Thread#kill, a signal or the end of the process. */
+static void
+cancel_call(void *call)
+{
+    bigip_call_cancel(call);
+}
+
+static VALUE
+check_interrupts(VALUE unused)
+{
+    (void) unused;
+    rb_thread_check_ints();
+    return Qnil;
+}
+
+/* Raises a pending interrupt of this thread, such as the exception of Thread#raise, after the
+ * inputs are freed. Returns if there is none, or if its handler (a trap) raised nothing. */
+static void
+raise_interrupt(wait_call *self)
+{
+    int state = 0;
+    rb_protect(check_interrupts, Qnil, &state);
+    if (state != 0) {
+        free_inputs(self);
+        rb_jump_tag(state);
+    }
+}
+
+static VALUE eUncaughtThrow;
+static group *adaptor_group(VALUE adaptor);
+
+static VALUE
+throw_again(VALUE error)
+{
+    rb_throw_obj(rb_funcall(error, rb_intern("tag"), 0), rb_funcall(error, rb_intern("value"), 0));
+    return Qnil;
+}
+
+/* A throw in a callback on the dispatcher is an UncaughtThrowError there. The thread that waits
+ * throws it again, to its catch. Returns if this thread has no catch for it either. */
+static void
+throw_to_catch(VALUE cause)
+{
+    if (NIL_P(cause) || !RTEST(rb_obj_is_kind_of(cause, eUncaughtThrow))) {
+        return;
+    }
+    int state = 0;
+    rb_protect(throw_again, cause, &state);
+    if (state == 0) {
+        return;
+    }
+    VALUE error = rb_errinfo();
+    if (RB_TYPE_P(error, T_OBJECT) && RTEST(rb_obj_is_kind_of(error, eUncaughtThrow))) {
+        rb_set_errinfo(Qnil);
+        return;
+    }
+    rb_jump_tag(state);
+}
+
+/* Waits without the GVL, on a call with the limit of the wait. Raises the error of the call, an
+ * interrupt of this thread, or the exception or the jump of a callback. Returns the output,
+ * which belongs to the caller. */
 static void *
 wait_for(wait_call *self, VALUE adaptor)
 {
-    call_context context = {0, Qnil};
-    ensure_dispatcher();
+    call_context context;
+    memset(&context, 0, sizeof context);
+    context.cause = Qnil;
+    context.exception = Qnil;
+    context.group = self->group != NULL ? self->group : adaptor_group(adaptor);
     self->context = &context;
     self->out = NULL;
     self->error = NULL;
-    rb_thread_call_without_gvl(wait_body, self, NULL, NULL);
-    VALUE cause = context.cause;
-    if (context.jump != 0) {
+    self->ran = false;
+    bool interrupted = false;
+    while (!self->ran) {
+        ensure_dispatcher();
+        bigip_call *call = bigip_call_new(self->limit);
+        self->call = call;
+        wait_enter(&context);
+        /* This form calls wait_body only if no interrupt is pending, and does not raise one
+         * after it: this function frees each handle first. */
+        rb_thread_call_without_gvl2(wait_body, self, cancel_call, call);
+        wait_leave(&context);
+        interrupted = bigip_call_cancelled(call);
+        bigip_call_free(call);
+        self->call = NULL;
+        if (!self->ran) {
+            raise_interrupt(self);
+        }
+    }
+
+    volatile VALUE cause = context.cause;
+    volatile VALUE exception = context.exception;
+    if (context.jump != 0 || !NIL_P(exception)) {
         free_output(self->op, self->out);
         bigip_error_free(self->error);
-        rb_jump_tag(context.jump);
+        free_inputs(self);
+        if (context.jump != 0) {
+            rb_jump_tag(context.jump);
+        }
+        rb_exc_raise(exception);
     }
     if (self->result != BIGIP_SUCCEEDED) {
         free_output(self->op, self->out);
-        raise_error(self->error, adaptor, cause);
+        VALUE fields = error_fields_of(self->error);
+        bigip_error_free(self->error);
+        free_inputs(self);
+        if (interrupted) {
+            /* The cancel was for an interrupt: raise that, not the error of the cancel. */
+            raise_interrupt(self);
+        }
+        throw_to_catch(cause);
+        raise_fields(fields, adaptor, cause);
     }
+    free_inputs(self);
     RB_GC_GUARD(cause);
+    RB_GC_GUARD(exception);
     return self->out;
 }
 
@@ -828,6 +1111,7 @@ typedef struct {
     void *pointer;
     VALUE adaptor; /* for the errors and the runs; Qnil for an adaptor */
     VALUE owner;   /* keeps a lent value valid; Qnil if the handle owns it */
+    group *group;  /* an adaptor: its waits */
 } handle;
 
 static void
@@ -850,7 +1134,18 @@ handle_mark(void *data)
     static const rb_data_type_t variable = {                                                          \
         .wrap_struct_name = label, .function = {.dmark = handle_mark, .dfree = variable##_free}};
 
-HANDLE_TYPE(adaptor_type, "BigIP::Adaptor", bigip_adaptor_free)
+static void
+adaptor_free(void *data)
+{
+    handle *self = data;
+    bigip_adaptor_free(self->pointer);
+    group_release(self->group);
+    ruby_xfree(self);
+}
+
+static const rb_data_type_t adaptor_type = {
+    .wrap_struct_name = "BigIP::Adaptor", .function = {.dmark = handle_mark, .dfree = adaptor_free}};
+
 HANDLE_TYPE(device_type, "BigIP::Device", bigip_device_free)
 HANDLE_TYPE(key_type, "BigIP::Key", bigip_key_free)
 HANDLE_TYPE(view_type, "BigIP::View::Handle", bigip_view_free)
@@ -866,6 +1161,7 @@ wrap(VALUE klass, const rb_data_type_t *type, void *pointer, VALUE adaptor, VALU
     self->pointer = pointer;
     self->adaptor = adaptor;
     self->owner = owner;
+    self->group = NULL;
     return TypedData_Wrap_Struct(klass, type, self);
 }
 
@@ -884,6 +1180,12 @@ unwrap(VALUE object, const rb_data_type_t *type, const char *expected)
 #define RUN(object) unwrap(object, &run_type, "BigIP::Run")
 #define OUTCOME(object) unwrap(object, &outcome_type, "BigIP::Outcome")
 #define FIXTURE(object) unwrap(object, &fixture_type, "BigIP::FixtureDevice")
+
+static group *
+adaptor_group(VALUE adaptor)
+{
+    return NIL_P(adaptor) ? NULL : ADAPTOR(adaptor)->group;
+}
 
 static const bigip_key *
 key_of(VALUE object)
@@ -970,13 +1272,13 @@ free_preview(VALUE data)
 /* ---------------------------------------------------------------- Adaptor */
 
 static void
-add_profile(bigip_profiles *profiles, arena *memory, VALUE entry, bigip_error **error)
+add_profile(bigip_profiles *profiles, arena *memory, VALUE entry, group *owner, bigip_error **error)
 {
     const char *authority = arena_text(memory, rb_ary_entry(entry, 0), "an authority");
     const char *kind = rb_id2name(SYM2ID(rb_ary_entry(entry, 1)));
     VALUE target = rb_ary_entry(entry, 2);
     if (strcmp(kind, "rest") == 0) {
-        callback *entry_of_driver = callback_new(target);
+        callback *entry_of_driver = callback_new(target, owner);
         char *message = NULL;
         const bigip_rest_driver *driver =
             bigip_rest_driver_new(send_request, entry_of_driver, callback_release, &message);
@@ -1027,11 +1329,14 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
         journal = arena_optional_text(memory, rb_ary_entry(providers_spec, 0), "the directory of the journal");
         resolver = rb_ary_entry(providers_spec, 1);
     }
+    group *waits;
+    VALUE waits_holder = group_new(&waits);
+    ensure_dispatcher();
 
     bigip_error *error = NULL;
     bigip_profiles *profiles = bigip_profiles_new();
     for (long i = 0; i < RARRAY_LEN(entries); ++i) {
-        add_profile(profiles, memory, rb_ary_entry(entries, i), &error);
+        add_profile(profiles, memory, rb_ary_entry(entries, i), waits, &error);
         if (error != NULL) {
             bigip_profiles_free(profiles);
             raise_error(error, Qnil, Qnil);
@@ -1046,7 +1351,7 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
             raise_error(error, Qnil, Qnil);
         }
         if (!NIL_P(resolver)) {
-            callback *entry = callback_new(resolver);
+            callback *entry = callback_new(resolver, waits);
             char *message = NULL;
             const bigip_secret_resolver *made =
                 bigip_secret_resolver_new(resolve_secret, entry, callback_release, &message);
@@ -1061,23 +1366,15 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
             bigip_secret_resolver_free(made);
         }
     }
-    wait_call call = {.op = OP_OPEN, .a = profiles, .b = providers};
-    call_context context = {0, Qnil};
-    ensure_dispatcher();
-    call.context = &context;
-    rb_thread_call_without_gvl(wait_body, &call, NULL, NULL);
-    bigip_profiles_free(profiles);
-    bigip_providers_free(providers);
-    if (context.jump != 0) {
-        free_output(OP_OPEN, call.out);
-        bigip_error_free(call.error);
-        rb_jump_tag(context.jump);
-    }
-    if (call.result != BIGIP_SUCCEEDED) {
-        raise_error(call.error, Qnil, context.cause);
-    }
+    /* The wait frees the profiles and the providers. */
+    wait_call call = {.op = OP_OPEN, .a = profiles, .b = providers, .group = waits};
+    bigip_adaptor *adaptor = wait_for(&call, Qnil);
     RB_GC_GUARD(holder);
-    return rb_obj_freeze(wrap(cAdaptor, &adaptor_type, call.out, Qnil, Qnil));
+    VALUE object = wrap(cAdaptor, &adaptor_type, adaptor, Qnil, Qnil);
+    ((handle *) RTYPEDDATA_DATA(object))->group = waits;
+    RTYPEDDATA_DATA(waits_holder) = NULL; /* the adaptor has the reference now */
+    RB_GC_GUARD(waits_holder);
+    return rb_obj_freeze(object);
 }
 
 static VALUE
@@ -1175,7 +1472,7 @@ observation_value(const bigip_observation *observation, VALUE owner)
     return rb_funcallv(cObservation, id_new, 6, arguments);
 }
 
-/* device.native_load(kind, keys, follow, whole, timeout_ms) => [authority, observations] */
+/* device.native_load(kind, keys, follow, whole, limit_ms) => [authority, observations] */
 static VALUE
 device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE timeout)
 {
@@ -1200,9 +1497,8 @@ device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE
     options.follow = paths;
     options.follow_count = (size_t) RARRAY_LEN(follow);
     options.whole = RTEST(whole);
-    options.timeout_ms = timeout_ms(timeout);
 
-    wait_call call = {.op = OP_LOAD, .a = device->pointer, .b = &options};
+    wait_call call = {.op = OP_LOAD, .a = device->pointer, .b = &options, .limit = limit_ms(timeout)};
     bigip_view *view = wait_for(&call, device->adaptor);
     RB_GC_GUARD(keys);
     RB_GC_GUARD(holder);
@@ -1419,7 +1715,7 @@ static VALUE
 transaction_load(VALUE self, VALUE timeout)
 {
     handle *tx = TRANSACTION(self);
-    wait_call call = {.op = OP_TX_LOAD, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    wait_call call = {.op = OP_TX_LOAD, .subject = tx->pointer, .limit = limit_ms(timeout)};
     wait_for(&call, tx->adaptor);
     return self;
 }
@@ -1459,7 +1755,7 @@ static VALUE
 transaction_qualify(VALUE self, VALUE timeout)
 {
     handle *tx = TRANSACTION(self);
-    wait_call call = {.op = OP_QUALIFY, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    wait_call call = {.op = OP_QUALIFY, .subject = tx->pointer, .limit = limit_ms(timeout)};
     bigip_preview *preview = wait_for(&call, tx->adaptor);
     struct preview_conversion data = {preview, tx->adaptor};
     return rb_ensure(convert_preview, (VALUE) &data, free_preview, (VALUE) &data);
@@ -1469,7 +1765,7 @@ static VALUE
 transaction_submit(VALUE self, VALUE timeout)
 {
     handle *tx = TRANSACTION(self);
-    wait_call call = {.op = OP_SUBMIT, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    wait_call call = {.op = OP_SUBMIT, .subject = tx->pointer, .limit = limit_ms(timeout)};
     return run_value(wait_for(&call, tx->adaptor), tx->adaptor);
 }
 
@@ -1477,7 +1773,7 @@ static VALUE
 transaction_commit(VALUE self, VALUE timeout)
 {
     handle *tx = TRANSACTION(self);
-    wait_call call = {.op = OP_COMMIT, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    wait_call call = {.op = OP_COMMIT, .subject = tx->pointer, .limit = limit_ms(timeout)};
     return outcome_value(wait_for(&call, tx->adaptor), tx->adaptor);
 }
 
@@ -1485,7 +1781,7 @@ static VALUE
 transaction_prepare(VALUE self, VALUE timeout)
 {
     handle *tx = TRANSACTION(self);
-    wait_call call = {.op = OP_PREPARE, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    wait_call call = {.op = OP_PREPARE, .subject = tx->pointer, .limit = limit_ms(timeout)};
     return run_value(wait_for(&call, tx->adaptor), tx->adaptor);
 }
 
@@ -1517,7 +1813,7 @@ static VALUE
 run_outcome(VALUE self, VALUE timeout)
 {
     handle *run = RUN(self);
-    wait_call call = {.op = OP_RUN_OUTCOME, .a = run->pointer, .timeout = timeout_ms(timeout)};
+    wait_call call = {.op = OP_RUN_OUTCOME, .a = run->pointer, .limit = limit_ms(timeout)};
     return outcome_value(wait_for(&call, run->adaptor), run->adaptor);
 }
 
@@ -1547,7 +1843,7 @@ static VALUE
 outcome_revert(VALUE self, VALUE timeout)
 {
     handle *outcome = OUTCOME(self);
-    wait_call call = {.op = OP_REVERT, .a = outcome->pointer, .timeout = timeout_ms(timeout)};
+    wait_call call = {.op = OP_REVERT, .a = outcome->pointer, .limit = limit_ms(timeout)};
     return outcome_value(wait_for(&call, outcome->adaptor), outcome->adaptor);
 }
 
@@ -1667,6 +1963,7 @@ bigip_front_init(void)
     id_error = rb_intern("error");
     id_raise_error = rb_intern("raise_error");
     id_exchange = rb_intern("bigip_exchange"); /* no @: Ruby code cannot see it */
+    eUncaughtThrow = rb_path2class("UncaughtThrowError");
 
     mFront = klass("BigIP::Front");
     cAdaptor = klass("BigIP::Adaptor");

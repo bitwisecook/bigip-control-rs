@@ -5,6 +5,22 @@
 The front door. It needs the native module of the gem. Without it, `Adaptor.open`
 raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
 
+## Waits
+
+- Each call that does I/O waits on a call of the library. `timeout:` is the
+  limit of that call.
+- A wait releases the GVL, so other Ruby threads run.
+- `Thread#raise`, `Thread#kill`, `Timeout.timeout` and Ctrl-C end a wait
+  promptly, with their own exception. A trap that raises nothing ends the
+  wait with `CancelledError`.
+- The limit or an interrupt ends the wait, never the run. After the admission,
+  `tx.run` gives the run, and `run.outcome` waits again.
+- Drivers and resolvers run in the Ruby thread `bigip-callbacks`, never in the
+  thread that waits. A `StandardError` of a driver is the `cause` of the error of
+  the wait. Another exception, or a `throw`, goes on in the thread that waits.
+  With waits in more than one thread on one adaptor, the binding cannot find the
+  wait of an exception, and the error has no `cause`.
+
 ## Adaptor
 
 | Call | Result |

@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 # The front door: BigIP::Adaptor.open, then adaptor.device(authority). A wait takes `timeout:` in
-# seconds; the limit ends the wait (WaitTimeoutError) and never the run.
+# seconds; the limit ends the wait (WaitTimeoutError) and never the run. An interrupt of the thread
+# (Thread#raise, Timeout.timeout, Ctrl-C) also ends the wait and never the run.
 module BigIP
   type scalar = String | Integer | bool
   type field_value = scalar | Array[scalar]
