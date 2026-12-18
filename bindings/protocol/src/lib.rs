@@ -247,7 +247,7 @@ fn reply(
             .map_err(Failure::from)
             .and_then(|request| dispatch(request, run))
     };
-    let catalogue = bigip_adaptor::catalogue().digest();
+    let catalogue = format!("sha256:{}", bigip_adaptor::catalogue().digest());
     match result {
         Ok(value) => serde_json::to_string(
             &json!({"version": VERSION, "catalogue": catalogue, "result": value}),
@@ -533,7 +533,7 @@ mod tests {
 
     #[test]
     fn each_reply_names_the_catalogue_it_was_made_with() {
-        let digest = bigip_adaptor::catalogue().digest();
+        let digest = format!("sha256:{}", bigip_adaptor::catalogue().digest());
         for request in [
             r#"{"version":1,"operation":"endpoint_parse","input":"/Common/a:80"}"#,
             r#"{"version":1,"operation":"no_such_operation","input":null}"#,

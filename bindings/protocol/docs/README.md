@@ -22,7 +22,7 @@ can be 16 MiB or smaller, with its envelope.
 
 The response is `{"version":1,"catalogue":"…","result":…}` or
 `{"version":1,"catalogue":"…","error":{"code":"…","message":"…"}}`. The
-`catalogue` field is the digest of the catalogue that the library was built with.
+`catalogue` field is the digest of the catalogue that the library was built with, as `sha256:` and hex, the same form as the digest of a view.
 A process on the other side of the protocol compares it with its own digest, so
 two builds with different kinds or fields do not mix silently. Rust, Python, C, C++, Tcl, Java
 and Wasm return this envelope in the form that their manual describes. Go, Ruby,
