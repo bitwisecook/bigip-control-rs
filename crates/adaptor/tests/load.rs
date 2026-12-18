@@ -331,10 +331,13 @@ fn only_known_links_can_be_followed() {
             "ltm virtual"
         ]
     );
-    for path in ["pool", "default-pool.member", "destination", "rules.x"] {
+    for path in ["pool", "default-pool.member", "rules.x"] {
         let error = kinds(&request(&[path], true)).unwrap_err();
         assert_eq!(error.class, Class::Invalid, "{path}");
     }
+    // A destination is a link to its virtual address.
+    let read = kinds(&request(&["destination"], true)).unwrap();
+    assert!(read.contains(&Kind::new("ltm virtual-address")));
 }
 
 #[test]

@@ -58,6 +58,8 @@ class Inventory:
                 # The inventory keeps every field of the catalogue, as the device has it.
                 observation.set("description", FieldState.unset())
                 observation.set("load-balancing-mode", FieldState.explicit("round-robin"))
+                # The member list is a fact: the names of the members.
+                observation.set("members", FieldState.explicit([m[0] for m in members]))
                 observation.set("monitor", FieldState.unset())
                 for name, ratio, session, _ in members:
                     part = Observation(

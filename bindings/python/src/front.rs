@@ -153,7 +153,14 @@ fn value_of(value: &Bound<'_, PyAny>) -> PyResult<Value> {
     if let Ok(text) = value.extract::<String>() {
         return Ok(Value::Text(text.into()));
     }
-    Err(PyTypeError::new_err("a value is an int, a str or a bool"))
+    // A list of names, such as the iRules of a virtual or the members of a pool.
+    if let Ok(items) = value.cast::<pyo3::types::PyList>() {
+        let items = items.iter().map(|item| value_of(&item));
+        return Ok(Value::List(items.collect::<PyResult<_>>()?));
+    }
+    Err(PyTypeError::new_err(
+        "a value is an int, a str, a bool or a list of them",
+    ))
 }
 
 fn py_value<'py>(py: Python<'py>, value: &Value) -> PyResult<Bound<'py, PyAny>> {

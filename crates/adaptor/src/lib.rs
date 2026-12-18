@@ -310,8 +310,8 @@ fn fits(form: &Form, value: &Value) -> bool {
         ) | (Form::Integer, Value::Integer(_))
             | (Form::Flag, Value::Flag(_))
             | (Form::Address, Value::Address(_))
-            | (Form::Endpoint, Value::Endpoint(_))
-            | (Form::Links(_), Value::List(_))
+            | (Form::Endpoint(_), Value::Endpoint(_))
+            | (Form::Links(_) | Form::Parts(_), Value::List(_))
     )
 }
 

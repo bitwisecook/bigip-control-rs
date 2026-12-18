@@ -290,9 +290,13 @@ impl bigip_control::ObservationSource for Inventory {
                 // device has it.
                 let text = |text: &str| FieldState::explicit(Value::Text(text.into()));
                 let mut pool = Observation::present("east-a", key.clone(), provenance.clone());
+                // The member list is a fact: the names of the members.
+                let names = found.map(|p| &p.members).into_iter().flatten();
+                let names = names.map(|(name, _)| Value::Text(name.as_str().into()));
                 pool.fields.extend([
                     ("description".into(), FieldState::Unset),
                     ("load-balancing-mode".into(), text("round-robin")),
+                    ("members".into(), FieldState::explicit(Value::List(names.collect()))),
                     ("monitor".into(), FieldState::Unset),
                 ]);
                 for (name, member) in found.map(|p| &p.members).into_iter().flatten() {
