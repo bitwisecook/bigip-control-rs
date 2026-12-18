@@ -445,6 +445,22 @@ fn ltm_policy_json(full_path: &str, generation: u64, rules: &Value) -> Value {
 }
 
 /// The draft of an LTM policy: the same name in the folder `Drafts`.
+/// True for a request that the apply cycles of the fixture answer.
+fn cycle_route(method: &str, route: &str) -> bool {
+    let task = ["bulk", "export-policy", "import-policy", "apply-policy"]
+        .iter()
+        .any(|t| route.starts_with(&format!("/mgmt/tm/asm/tasks/{t}")));
+    let read = method == "GET"
+        && [
+            "/mgmt/tm/asm/policies",
+            "/mgmt/tm/apm/profile/access",
+            "/mgmt/tm/apm/policy/",
+        ]
+        .iter()
+        .any(|p| route.starts_with(p));
+    task || read
+}
+
 fn draft_of(full_path: &str) -> String {
     match full_path.rsplit_once('/') {
         Some((folder, name)) => format!("{folder}/Drafts/{name}"),
@@ -477,6 +493,24 @@ impl State {
                 .ok_or_else(|| missing(&draft))?;
             let published = draft.replacen("/Drafts/", "/", 1);
             let rules = policy["rulesReference"].clone();
+            // As on the device, the virtual servers of the policy go with
+            // the WAF policy that its actions now name.
+            let names = |policy: Option<&Value>| -> Vec<String> {
+                let rules = policy.map(|p| p["rulesReference"]["items"].clone());
+                rules
+                    .as_ref()
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|r| r["actionsReference"]["items"].as_array().cloned())
+                    .flatten()
+                    .filter_map(|a| a["policy"].as_str().map(str::to_owned))
+                    .collect()
+            };
+            let before = names(self.ltm_policies.get(&published));
+            for (old, new) in before.iter().zip(names(Some(&policy))) {
+                self.waf.move_attachment(old, &new);
+            }
             self.ltm_policies.insert(
                 published.clone(),
                 ltm_policy_json(&published, generation, &rules),
@@ -1042,6 +1076,17 @@ impl State {
                 Ok(task) => reply(200, &task),
                 Err(message) => error(400, &message),
             },
+            // Each task ends in its reply, so none is listed as running.
+            ("GET", "/mgmt/tm/asm/tasks/import-policy") => reply(200, &json!({"items": []})),
+            ("POST", "/mgmt/tm/asm/tasks/apply-policy") => {
+                match self
+                    .waf
+                    .command("POST", "/mgmt/tm/asm/tasks/apply-policy", body)
+                {
+                    Ok(()) => reply(200, &json!({"id": "apply", "status": "COMPLETED"})),
+                    Err(message) => error(400, &message),
+                }
+            }
             ("POST", "/mgmt/tm/asm/tasks/import-policy") => match self.waf.import(body) {
                 Ok(task) => reply(200, &task),
                 Err(message) => error(400, &message),
@@ -1241,17 +1286,7 @@ impl State {
             }
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/monitor/http/") => self.get_monitor(r),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/policy") => self.get_ltm_policy(r),
-            (_, r)
-                if r.starts_with("/mgmt/tm/asm/tasks/bulk")
-                    || r.starts_with("/mgmt/tm/asm/tasks/export-policy")
-                    || r.starts_with("/mgmt/tm/asm/tasks/import-policy")
-                    || (request.method == "GET" && r.starts_with("/mgmt/tm/asm/policies"))
-                    || (request.method == "GET"
-                        && (r.starts_with("/mgmt/tm/apm/profile/access")
-                            || r.starts_with("/mgmt/tm/apm/policy/"))) =>
-            {
-                self.handle_cycle(request, r, &body)
-            }
+            (method, r) if cycle_route(method, r) => self.handle_cycle(request, r, &body),
             ("GET", "/mgmt/tm/ltm/data-group/internal") => self.list_data_groups(),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/data-group/internal/") => {
                 self.get_data_group(r)

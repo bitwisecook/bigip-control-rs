@@ -141,6 +141,8 @@ pub struct Fault {
     pub method: String,
     pub path: String,
     pub drop: Drop,
+    /// The number of matching exchanges that go through first.
+    pub skip: usize,
 }
 
 impl CurlExchange {
@@ -162,10 +164,16 @@ impl CurlExchange {
 
     /// Breaks the next exchange that matches.
     pub fn fault(&self, method: &str, path: &str, drop: Drop) {
+        self.fault_after(method, path, 0, drop);
+    }
+
+    /// Breaks the exchange that matches after `skip` others matched.
+    pub fn fault_after(&self, method: &str, path: &str, skip: usize, drop: Drop) {
         self.faults.lock().unwrap().push(Fault {
             method: method.into(),
             path: path.into(),
             drop,
+            skip,
         });
     }
 
@@ -185,6 +193,10 @@ impl CurlExchange {
         let index = faults
             .iter()
             .position(|f| f.method == request.method && request.path.contains(&f.path))?;
+        if faults[index].skip > 0 {
+            faults[index].skip -= 1;
+            return None;
+        }
         Some(faults.remove(index).drop)
     }
 }

@@ -202,5 +202,20 @@ fn a_change_of_an_attached_waf_policy_switches_the_ltm_policy_to_a_copy() -> Res
         state.waf.by_id[&id].fields["enforcementMode"],
         "transparent"
     );
+    // The device marks a new policy modified after its first apply; the
+    // stage applies the copy again, so it holds no stored change.
+    assert!(!state.waf.by_id[&id].modified, "the copy is settled");
+    drop(state);
+    // The next change goes from the copy to a copy of its own.
+    let mut tx = adaptor.device("east-a")?.transaction(Some("waf-copy-2"));
+    tx.set(
+        &ObjectRef::new("asm/policy", &copy),
+        &["enforcement-mode"],
+        Value::Text("blocking".into()),
+    );
+    assert!(tx.commit(&call)?.is_committed());
+    let next = device.ltm_policy_waf("/P/lp", "r1", "0").unwrap();
+    assert_eq!(bigip_adaptor::copy::logical_name(&next), WAF);
+    assert!(next != copy && next != WAF);
     Ok(())
 }

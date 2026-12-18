@@ -20,6 +20,9 @@ pub struct Policy {
     pub parts: BTreeMap<String, Vec<Value>>,
     /// True while a stored change waits for an apply.
     pub modified: bool,
+    /// True for a policy that no apply has run on yet. As on the device,
+    /// its first apply marks it modified again a moment later.
+    pub fresh: bool,
 }
 
 /// The WAF policies of the device.
@@ -120,7 +123,9 @@ impl Policies {
                 .by_id
                 .get_mut(id)
                 .ok_or_else(|| format!("Policy {id} not found"))?;
-            policy.modified = false;
+            // The device marks a new policy modified again after its first
+            // apply; a second apply settles it.
+            policy.modified = std::mem::take(&mut policy.fresh);
             self.applies += 1;
             return Ok(());
         }
@@ -224,6 +229,24 @@ impl Policies {
         Ok(json!({"status": "COMPLETED", "result": {"file": file, "message": "exported"}}))
     }
 
+    /// Moves the virtual servers of one policy to another, as a publish of
+    /// an LTM policy that now names the other does.
+    pub fn move_attachment(&mut self, from: &str, to: &str) {
+        if from == to {
+            return;
+        }
+        let (Some(from), Some(to)) = (self.id_of(from), self.id_of(to)) else {
+            return;
+        };
+        let servers = self
+            .by_id
+            .get_mut(&from)
+            .and_then(|p| p.fields.remove("virtualServers"));
+        if let (Some(servers), Some(policy)) = (servers, self.by_id.get_mut(&to)) {
+            policy.fields.insert("virtualServers".into(), servers);
+        }
+    }
+
     /// An `import-policy` task. As on 21.1.0.4, only the full path at the
     /// top of the request places the policy; without it the policy goes to
     /// `/Common`, and a name that exists gets `_2`.
@@ -272,6 +295,7 @@ impl Policies {
                 fields,
                 parts,
                 modified: false,
+                fresh: true,
             },
         );
         Ok(

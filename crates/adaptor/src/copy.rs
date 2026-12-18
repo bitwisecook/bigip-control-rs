@@ -37,6 +37,10 @@ const IMPORT_PATH: &str = "/mgmt/tm/asm/tasks/import-policy";
 /// How long a stage follows the export and the import task.
 const FOLLOW: std::time::Duration = std::time::Duration::from_secs(120);
 
+/// How long the stage waits for the mark that the first apply of a new
+/// policy leaves. On the lab device it comes after about five seconds.
+const SETTLE: std::time::Duration = std::time::Duration::from_secs(15);
+
 /// The logical name: the name without the suffix of a generation.
 #[must_use]
 pub fn logical_name(name: &str) -> &str {
@@ -348,7 +352,14 @@ impl<X: WafExchange> WafCodec<X> {
         let renamed = rename(&document, &copy);
         let import = json!({"file": renamed, "fullPath": copy});
         match self.task(call, IMPORT_PATH, &import) {
-            Ok(_) => self.copy_outcome(call, &copy, attempt),
+            Ok(_) => match self.settle(call, &copy) {
+                Ok(()) => self.copy_outcome(call, &copy, attempt),
+                Err(cause) => Outcome::InDoubt {
+                    receipt: None,
+                    next_check: next_check(),
+                    cause,
+                },
+            },
             Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
             Err(cause) => Outcome::InDoubt {
                 receipt: None,
@@ -361,6 +372,34 @@ impl<X: WafExchange> WafCodec<X> {
     /// The outcome of a stage from the policies that the service lists.
     #[must_use]
     pub fn copy_outcome(&self, call: &Call, copy: &str, attempt: &str) -> Outcome {
+        let in_doubt = |cause: Problem| Outcome::InDoubt {
+            receipt: None,
+            next_check: next_check(),
+            cause,
+        };
+        // An import whose reply was lost can still run: the copy is not
+        // there yet, and a second import would make another policy.
+        let imports = self
+            .driver()
+            .get(call, &format!("{IMPORT_PATH}?%24select=id,fullPath,status"));
+        let running =
+            match &imports {
+                Ok(tasks) => tasks["items"].as_array().into_iter().flatten().any(|t| {
+                    t["fullPath"].as_str() == Some(copy) && !bigip_driver_waf::is_final(t)
+                }),
+                Err(cause) if cause.class == Class::NotFound => false,
+                Err(cause) => return in_doubt(cause.clone()),
+            };
+        if running {
+            return in_doubt(
+                Problem::new(
+                    Class::Unavailable,
+                    "bigip.waf.import-running",
+                    format!("the import of {copy} has not ended"),
+                )
+                .delivered(Delivery::MaybeDelivered),
+            );
+        }
         match self.driver().policy_id(call, copy) {
             Ok(Some(_)) => Outcome::Committed {
                 attempt: attempt.into(),
@@ -383,6 +422,34 @@ impl<X: WafExchange> WafCodec<X> {
     }
 
     /// Starts a task and follows it until it ends.
+    /// Applies a new copy until it stays applied. The device marks a new
+    /// policy modified again a moment after its first apply, and a second
+    /// apply settles it. The copy is not attached yet, so traffic does not
+    /// see these applies.
+    fn settle(&self, call: &Call, copy: &str) -> Result<(), Problem> {
+        let Some(id) = self.driver().policy_id(call, copy)? else {
+            return Ok(());
+        };
+        let link = json!({"policyReference": {
+            "link": format!("https://localhost{}/{id}", bigip_driver_waf::POLICIES)
+        }});
+        let modified = || -> Result<bool, Problem> {
+            let path = format!("{}/{id}?%24select=isModified", bigip_driver_waf::POLICIES);
+            Ok(self.driver().get(call, &path)?["isModified"].as_bool() == Some(true))
+        };
+        self.task(call, crate::waf::APPLY_PATH, &link)?;
+        let start = std::time::Instant::now();
+        while !modified()? {
+            if start.elapsed() >= SETTLE {
+                return Ok(());
+            }
+            call.check()?;
+            std::thread::sleep(std::time::Duration::from_secs(1));
+        }
+        self.task(call, crate::waf::APPLY_PATH, &link)?;
+        Ok(())
+    }
+
     fn task(&self, call: &Call, path: &str, body: &Json) -> Result<Json, Problem> {
         let request = WafRequest::new("POST", path).body(body.to_string());
         let task = self.driver().send(call, &request, RetryClass::Once)?;
@@ -393,6 +460,12 @@ impl<X: WafExchange> WafCodec<X> {
             self.driver()
                 .follow(call, &format!("{path}/{id}"), FOLLOW)?
         };
+        // The service keeps each task, with the whole policy document,
+        // until a client deletes it.
+        if bigip_driver_waf::is_final(&task) && !id.is_empty() {
+            let request = WafRequest::new("DELETE", format!("{path}/{id}"));
+            let _ = self.driver().send(call, &request, RetryClass::Idempotent);
+        }
         match task["status"].as_str() {
             Some("COMPLETED") => Ok(task),
             status => Err(Problem::new(
