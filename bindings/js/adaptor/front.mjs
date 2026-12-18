@@ -134,9 +134,12 @@ export class Pending {
   }
 }
 
+const noDifferences = new Map();
+
 /** The facts about one object from one source. It never changes, and access does no I/O. */
 export class ObservedObject {
-  constructor(raw) {
+  /** `differences` has the differences of each key, from the view. */
+  constructor(raw, differences = noDifferences) {
     /** @readonly */
     this.key = new Key(keyBrand, raw.kind, raw.name);
     /** Source of the facts, such as `rest` or `archive`. @readonly */
@@ -148,12 +151,52 @@ export class ObservedObject {
     /** Each field that the source gave, by catalogue name. @readonly */
     this.fields = new ReadonlyMap(raw.fields.map(field => [field.name, frozen(field)]));
     /** Parts, such as the members of a pool, by name. @readonly */
-    this.parts = new ReadonlyMap(raw.parts.map(([name, part]) => [name, new ObservedObject(part)]));
+    this.parts = new ReadonlyMap(raw.parts.map(([name, part]) => [name, new ObservedObject(part, differences)]));
+    /**
+     * The driver of each field that another driver of the device gave, because the driver of `source` does not give
+     * it. @readonly
+     */
+    this.sources = new ReadonlyMap(raw.sources ?? []);
+    /**
+     * Each field that another driver gives with a different value: each `{ source, field }`, with the driver and its
+     * value. The field keeps the value of the first driver. @readonly
+     */
+    this.differences = differences.get(lookupName(this.key)) ?? new ReadonlyMap([]);
     Object.freeze(this);
   }
 
   /** A field by catalogue name. A field that the source did not give is `unread`. */
   field(name) { return this.fields.get(name) ?? Object.freeze({ name, state: "unread" }); }
+  /** The driver that gave a field: `source`, or another driver of the device. */
+  sourceOf(name) { return this.sources.get(name) ?? this.source; }
+}
+
+/**
+ * The differences of a view, one for each field of each key. The library gives one entry for each other driver of
+ * each field, in order, so the entries of one field are next to each other.
+ */
+function sourceDifferences(raw) {
+  const list = [];
+  for (const entry of raw ?? []) {
+    const other = Object.freeze({ source: entry.source, field: frozen(entry.other) });
+    const last = list.at(-1);
+    if (last !== undefined && last.key.kind === entry.kind && last.key.name === entry.name
+      && last.field === entry.field) {
+      last.others.push(other);
+      continue;
+    }
+    list.push({
+      key: new Key(keyBrand, entry.kind, entry.name),
+      field: entry.field,
+      kept: entry.kept === null ? null : frozen(entry.kept),
+      source: entry.keptSource,
+      others: [other],
+    });
+  }
+  return Object.freeze(list.map(difference => {
+    Object.freeze(difference.others);
+    return Object.freeze(difference);
+  }));
 }
 
 const sealed = new WeakSet();
@@ -178,11 +221,20 @@ class ReadonlyMap extends Map {
 /** A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. */
 export class View {
   #objects;
+  #differences;
 
   constructor(raw) {
     /** @readonly */
     this.authority = raw.authority;
-    const objects = raw.observations.map(observed => new ObservedObject(observed));
+    this.#differences = sourceDifferences(raw.differences);
+    const byKey = new Map();
+    for (const difference of this.#differences) {
+      const name = lookupName(difference.key);
+      if (!byKey.has(name)) byKey.set(name, []);
+      byKey.get(name).push([difference.field, difference.others]);
+    }
+    const differences = new Map([...byKey].map(([name, fields]) => [name, new ReadonlyMap(fields)]));
+    const objects = raw.observations.map(observed => new ObservedObject(observed, differences));
     this.#objects = new Map(objects.map(observed => [lookupName(observed.key), observed]));
     Object.freeze(this);
   }
@@ -198,6 +250,12 @@ export class View {
   /** The objects, in key order. */
   values() { return [...this.#objects.values()]; }
   [Symbol.iterator]() { return this.#objects.values(); }
+  /**
+   * Each field that two drivers of the device give with different values, in key order, the parts after their
+   * object: `{ key, field, kept, source, others }`. The view keeps the value of `source`, the first driver in the
+   * order of the profile.
+   */
+  differences() { return this.#differences; }
 }
 
 /** A preview: the changes, the units and the blockers. It never changes. */
@@ -223,6 +281,14 @@ export class Preview {
     this.units = frozen(json.units ?? []);
     /** What the change needs. @readonly */
     this.requirements = frozen(json.requirements ?? []);
+    /**
+     * The ordered groups, each `{ driver, keys }`: empty when one driver carries the whole change as one switch. A
+     * commit refuses groups until an accept. @readonly
+     */
+    this.groups = Object.freeze((raw.groups ?? []).map(group => Object.freeze({
+      driver: group.driver,
+      keys: Object.freeze(group.keys.map(([kind, name]) => new Key(keyBrand, kind, name))),
+    })));
     Object.freeze(this);
   }
 
@@ -338,6 +404,8 @@ export class Outcome {
   acceptIrreversible() { native().outcomeAcceptIrreversible(this.#handle); }
   /** Refuses every step of the revert that has no inverse, also after an accept. */
   forbidIrreversible() { native().outcomeForbidIrreversible(this.#handle); }
+  /** Accepts a revert that runs as ordered groups. */
+  acceptOrdered() { native().outcomeAcceptOrdered(this.#handle); }
 
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options) {
@@ -426,6 +494,12 @@ export class Transaction {
   acceptIrreversible() { unwrap(native().txAcceptIrreversible(this.#handle)); }
   /** Refuses every step that has no inverse, also after an accept, with `bigip.call.irreversible`. No I/O. */
   forbidIrreversible() { unwrap(native().txForbidIrreversible(this.#handle)); }
+  /**
+   * Accepts an ordered plan: a change that no single driver carries runs as the groups that `preview().groups` lists,
+   * each in its own native transaction. Without this, `submit`, `commit` and `prepare` refuse it with
+   * `bigip.plan.ordered`. No I/O.
+   */
+  acceptOrdered() { unwrap(native().txAcceptOrdered(this.#handle)); }
 
   /** Reads the baseline of each object that the edits name. */
   load(options) {
@@ -570,7 +644,10 @@ export class Profile {
   #parts;
 
   constructor(token, parts) {
-    if (token !== keyBrand) throw new TypeError("use Profile.rest(driver) or Profile.archive(name, content)");
+    if (token !== keyBrand) {
+      throw new TypeError("use Profile.rest(driver), Profile.tmsh(fixture), Profile.ordered(parts) or "
+        + "Profile.archive(name, content)");
+    }
     this.#parts = parts;
     Object.freeze(this);
   }
@@ -585,6 +662,29 @@ export class Profile {
     const send = host?.senderOf?.(driver) ?? (typeof driver?.send === "function" ? driver.send.bind(driver) : null);
     if (send === null) throw new TypeError("a driver has send(request), or is a function");
     return new Profile(keyBrand, ["driver", send, driver.verifiesTls === true]);
+  }
+
+  /** tmsh of a `FixtureDevice`, for tests. */
+  static tmsh(fixture) {
+    if (!(fixture instanceof FixtureDevice)) throw new TypeError("Profile.tmsh takes a FixtureDevice");
+    return new Profile(keyBrand, ["tmsh", fixture]);
+  }
+
+  /**
+   * One device through more than one driver, in this order, such as
+   * `Profile.ordered([Profile.rest(driver), Profile.tmsh(fixture)])`. A read uses the next driver only when the one
+   * before it did not send. A write goes through the first driver that carries the whole change; when none does, it
+   * runs as ordered groups, which need `tx.acceptOrdered()`. The parts are REST or tmsh only.
+   */
+  static ordered(parts) {
+    const list = [...parts];
+    if (!list.every(part => part instanceof Profile)) {
+      throw new TypeError("each part of an ordered profile is a Profile");
+    }
+    if (list.some(part => part._parts[0] === "archive")) {
+      throw bindingError("invalid", "bigip.profile.drivers", "an ordered profile has parts that are REST or tmsh only");
+    }
+    return new Profile(keyBrand, ["ordered", Object.freeze(list)]);
   }
 
   /** An archive (UCS or SCF) from bytes. It is read-only. */
@@ -640,12 +740,10 @@ export class OpenAdaptor {
   static open(profiles, { providers = null, signal, timeout } = {}, sync = false) {
     const entries = profiles instanceof Map ? [...profiles] : Object.entries(profiles ?? {});
     const list = entries.map(([authority, profile]) => {
-      if (!(profile instanceof Profile)) throw new TypeError("a profile comes from Profile.rest or Profile.archive");
-      const [kind, a, b] = profile._parts;
-      if (kind === "fixture") return [authority, kind, a._handle, null];
-      if (kind === "archive") return [authority, kind, a, b];
-      if (sync && isAsyncFunction(a)) throw asyncInSync("driver");
-      return [authority, kind, host?.driver(a, sync) ?? a, b];
+      if (!(profile instanceof Profile)) {
+        throw new TypeError("a profile comes from Profile.rest, Profile.tmsh, Profile.ordered or Profile.archive");
+      }
+      return [authority, ...nativeProfile(profile, sync)];
     });
     if (providers !== null && !(providers instanceof Providers)) throw new TypeError("expected Providers");
     let resolver = providers?._secrets ?? null;
@@ -696,6 +794,16 @@ export class OpenAdaptor {
   #check() {
     if (this.#closed) throw bindingError("invalid", "bigip.adaptor.closed", "the adaptor is closed");
   }
+}
+
+/** A profile as the native module reads it: `[kind, a, b]`. An ordered profile has a list of them. */
+function nativeProfile(profile, sync) {
+  const [kind, a, b] = profile._parts;
+  if (kind === "fixture" || kind === "tmsh") return [kind, a._handle, null];
+  if (kind === "archive") return [kind, a, b];
+  if (kind === "ordered") return [kind, a.map(part => nativeProfile(part, sync)), null];
+  if (sync && isAsyncFunction(a)) throw asyncInSync("driver");
+  return [kind, host?.driver(a, sync) ?? a, b];
 }
 
 function isAsyncFunction(value) {

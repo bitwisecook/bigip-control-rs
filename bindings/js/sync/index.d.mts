@@ -32,9 +32,10 @@ export {
   AttemptRecord, BigipError, CancelledError, Change, ConflictError, DeadlineError, DeniedError, DeviceRef, ErrorClass,
   ExhaustedError, Field, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, InPlaceOwner,
   IntegrityError, InternalError, InvalidError, InvalidRangeError, IrreversibleStep, Key, LoadOptions, LostRaceError,
-  MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject, OperationRef, PartialError, Pending,
-  Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError, StoredPreview, UnauthenticatedError, UnavailableError,
-  UnsupportedError, Value, View, WaitTimeoutError, isBigipError, isRetryable,
+  MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject, OperationRef, OrderedGroup,
+  PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, SourceDifference, SourceValue, StaleError,
+  StoredPreview, UnauthenticatedError, UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError,
+  isRetryable,
 } from "../adaptor/front.mjs";
 export { SecretToken } from "../secret/index.mjs";
 
@@ -58,6 +59,13 @@ export class Profile {
   private constructor();
   /** iControl REST through a sync driver: a `FixtureDevice`, an object with `send(request)`, or a function. */
   static rest(driver: FixtureDevice | SyncRestDriver | ((request: RestRequest) => SyncDriverAnswer)): Profile;
+  /** tmsh of a `FixtureDevice`, for tests. */
+  static tmsh(fixture: FixtureDevice): Profile;
+  /**
+   * One device through more than one driver, in this order. A write goes through the first driver that carries the
+   * whole change; when none does, it runs as ordered groups, which need `tx.acceptOrdered()`. REST or tmsh only.
+   */
+  static ordered(parts: Iterable<Profile>): Profile;
   /** An archive (UCS or SCF) from bytes. It is read-only. */
   static archive(name: string, content: Uint8Array): Profile;
 }
@@ -122,6 +130,8 @@ export class Outcome {
   acceptIrreversible(): void;
   /** Refuses every step of the revert that has no inverse, also after an accept. */
   forbidIrreversible(): void;
+  /** Accepts a revert that runs as ordered groups. */
+  acceptOrdered(): void;
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options?: SyncOptions): Outcome;
 }
@@ -160,6 +170,8 @@ export class Transaction implements Disposable {
   acceptIrreversible(): void;
   /** Refuses every step that has no inverse, also after an accept. No I/O. */
   forbidIrreversible(): void;
+  /** Accepts a plan that runs as the groups of `preview().groups`. Without this, a commit refuses it. No I/O. */
+  acceptOrdered(): void;
   /** Reads the baseline of each object that the edits name. */
   load(options?: SyncOptions): void;
   /** Reads the footprint again and checks it. No effect. */

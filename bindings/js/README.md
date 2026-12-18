@@ -85,6 +85,21 @@ try {
   `tx.forbidIrreversible()` refuses it also after an accept, with
   `bigip.call.irreversible`. `outcome.acceptIrreversible()` and
   `outcome.forbidIrreversible()` do the same for `outcome.revert()`.
+- `Profile.ordered([Profile.rest(driver), Profile.tmsh(fixture)])` reaches
+  one device through more than one driver, in this order. The parts are REST
+  or tmsh only. A read uses the next driver only when the one before it did
+  not send. A write goes through the first driver that carries the whole
+  change. When no driver carries it alone, it runs as ordered groups, each in
+  its own native transaction, and `tx.preview().groups` lists them as
+  `{ driver, keys }`. `tx.commit()` refuses groups with `bigip.plan.ordered`
+  until `tx.acceptOrdered()`. `outcome.acceptOrdered()` does the same for
+  `outcome.revert()`.
+- When two drivers give a field differently, the view keeps the value of the
+  first driver. `observed.sourceOf(name)` gives the driver of a field, and
+  `observed.sources` gives each field that another driver gave.
+  `observed.differences` gives the value of each other driver, and
+  `view.differences()` lists each difference as
+  `{ key, field, kept, source, others }`.
 - `tx.activation(key, "in-place")` changes a WAF policy or an access profile
   that traffic uses before the switch, with no copy, and
   `tx.preview().inPlace` lists it as `{ target, reason }`. `"copy"` stages a
@@ -96,7 +111,8 @@ try {
   `send(request)` and `verifiesTls`, or a function. `send` and a resolver can
   be sync or `async`. They run on the event loop, and the event loop does not
   stop while the library waits.
-- `Profile.archive(name, bytes)` reads an archive.
+- `Profile.archive(name, bytes)` reads an archive. `Profile.tmsh(fixture)`
+  reaches a `FixtureDevice` through tmsh, for tests.
 - `await using` closes an adaptor or a transaction. A close before a submit
   discards the draft.
 

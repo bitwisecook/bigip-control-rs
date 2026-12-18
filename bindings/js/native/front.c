@@ -376,9 +376,23 @@ static napi_value failed(napi_env env, bigip_error *error) {
     return pair(env, value, NULL);
 }
 
-static napi_value observation_value(napi_env env, const bigip_observation *observed) {
+/* One field: {name, state}, with `value` when known and `text` when opaque. */
+static napi_value field_value(napi_env env, const bigip_field *field) {
     static const char *const states[] = {"known", "null", "unset", "unread", "opaque"};
-    napi_value object, fields, parts, revision;
+    napi_value entry;
+    napi_create_object(env, &entry);
+    set_text(env, entry, "name", field->name);
+    set_text(env, entry, "state", field->state <= BIGIP_FIELD_OPAQUE ? states[field->state] : "unread");
+    if (field->state == BIGIP_FIELD_KNOWN) {
+        napi_set_named_property(env, entry, "value", data_value(env, &field->value));
+    } else if (field->state == BIGIP_FIELD_OPAQUE) {
+        set_text(env, entry, "text", field->value.text);
+    }
+    return entry;
+}
+
+static napi_value observation_value(napi_env env, const bigip_observation *observed) {
+    napi_value object, fields, sources, parts, revision;
     const bigip_key *key = bigip_observation_key(observed);
     napi_create_object(env, &object);
     set_text(env, object, "kind", bigip_key_kind(key));
@@ -391,21 +405,25 @@ static napi_value observation_value(napi_env env, const bigip_observation *obser
     else napi_get_null(env, &revision);
     napi_set_named_property(env, object, "revision", revision);
     const size_t field_count = bigip_observation_field_count(observed);
+    const char *own = bigip_observation_source(observed);
+    uint32_t given = 0;
     napi_create_array_with_length(env, field_count, &fields);
+    napi_create_array(env, &sources);
     for (size_t i = 0; i < field_count; ++i) {
         const bigip_field *field = bigip_observation_field_at(observed, i);
-        napi_value entry;
-        napi_create_object(env, &entry);
-        set_text(env, entry, "name", field->name);
-        set_text(env, entry, "state", field->state <= BIGIP_FIELD_OPAQUE ? states[field->state] : "unread");
-        if (field->state == BIGIP_FIELD_KNOWN) {
-            napi_set_named_property(env, entry, "value", data_value(env, &field->value));
-        } else if (field->state == BIGIP_FIELD_OPAQUE) {
-            set_text(env, entry, "text", field->value.text);
+        napi_set_element(env, fields, (uint32_t)i, field_value(env, field));
+        /* A field that another driver of the device gave: [name, driver]. */
+        const char *source = bigip_observation_field_source(observed, field->name);
+        if (source != NULL && own != NULL && strcmp(source, own) != 0) {
+            napi_value entry;
+            napi_create_array_with_length(env, 2, &entry);
+            napi_set_element(env, entry, 0, string_or_null(env, field->name));
+            napi_set_element(env, entry, 1, string_or_null(env, source));
+            napi_set_element(env, sources, given++, entry);
         }
-        napi_set_element(env, fields, (uint32_t)i, entry);
     }
     napi_set_named_property(env, object, "fields", fields);
+    napi_set_named_property(env, object, "sources", sources);
     const size_t part_count = bigip_observation_part_count(observed);
     napi_create_array_with_length(env, part_count, &parts);
     for (size_t i = 0; i < part_count; ++i) {
@@ -429,6 +447,25 @@ static napi_value view_value(napi_env env, const bigip_view *view) {
         napi_set_element(env, list, (uint32_t)i, observation_value(env, bigip_view_at(view, i)));
     }
     napi_set_named_property(env, object, "observations", list);
+    /* Each field that two drivers give differently: one entry for each other driver of each field. */
+    const size_t differences = bigip_view_difference_count(view);
+    napi_create_array_with_length(env, differences, &list);
+    for (size_t i = 0; i < differences; ++i) {
+        const bigip_difference *difference = bigip_view_difference_at(view, i);
+        napi_value entry, kept;
+        napi_create_object(env, &entry);
+        set_text(env, entry, "kind", bigip_key_kind(difference->key));
+        set_text(env, entry, "name", bigip_key_name(difference->key));
+        set_text(env, entry, "field", difference->field);
+        set_text(env, entry, "keptSource", difference->kept_source);
+        if (difference->kept != NULL) kept = field_value(env, difference->kept);
+        else napi_get_null(env, &kept);
+        napi_set_named_property(env, entry, "kept", kept);
+        set_text(env, entry, "source", difference->source);
+        napi_set_named_property(env, entry, "other", field_value(env, difference->other));
+        napi_set_element(env, list, (uint32_t)i, entry);
+    }
+    napi_set_named_property(env, object, "differences", list);
     return object;
 }
 
@@ -464,6 +501,28 @@ static napi_value preview_value(napi_env env, const bigip_preview *preview) {
         napi_set_element(env, blockers, (uint32_t)i, error_value(env, bigip_preview_blocker_at(preview, i)));
     }
     napi_set_named_property(env, object, "blockers", blockers);
+    /* The ordered groups: {driver, keys: [[kind, name], ...]}. */
+    napi_value groups;
+    const size_t group_count = bigip_preview_group_count(preview);
+    napi_create_array_with_length(env, group_count, &groups);
+    for (size_t i = 0; i < group_count; ++i) {
+        napi_value entry, keys;
+        napi_create_object(env, &entry);
+        set_text(env, entry, "driver", bigip_preview_group_driver(preview, i));
+        const size_t key_count = bigip_preview_group_key_count(preview, i);
+        napi_create_array_with_length(env, key_count, &keys);
+        for (size_t j = 0; j < key_count; ++j) {
+            const bigip_key *key = bigip_preview_group_key_at(preview, i, j);
+            napi_value pair_value;
+            napi_create_array_with_length(env, 2, &pair_value);
+            napi_set_element(env, pair_value, 0, string_or_null(env, key != NULL ? bigip_key_kind(key) : NULL));
+            napi_set_element(env, pair_value, 1, string_or_null(env, key != NULL ? bigip_key_name(key) : NULL));
+            napi_set_element(env, keys, (uint32_t)j, pair_value);
+        }
+        napi_set_named_property(env, entry, "keys", keys);
+        napi_set_element(env, groups, (uint32_t)i, entry);
+    }
+    napi_set_named_property(env, object, "groups", groups);
     return object;
 }
 
@@ -1369,32 +1428,29 @@ static napi_value adaptor_run(napi_env env, napi_callback_info info) {
     return run_job(env, self, sync);
 }
 
-static bool add_profile(napi_env env, bigip_profiles *profiles, napi_value entry, bool sync, arena *texts) {
-    napi_value authority_value, kind_value, a, b;
+/* Throws the error of the library for a profile that it refused. */
+static void throw_refused(napi_env env, bigip_error *error) {
+    napi_value value = error_value(env, error), thrown, message;
+    bigip_error_free(error);
+    napi_create_string_utf8(env, "the library refused a profile", NAPI_AUTO_LENGTH, &message);
+    napi_create_error(env, NULL, message, &thrown);
+    napi_set_named_property(env, thrown, "bigip", value);
+    napi_throw(env, thrown);
+}
+
+/* A profile value from [kind, a, b]: `fixture` (REST of a fixture), `tmsh` (tmsh of a fixture), `driver` (a function
+ * and its verifiesTls) or `ordered` (a list of [kind, a, b]). It throws when it gives false. */
+static bool profile_arg(napi_env env, napi_value kind_value, napi_value a, napi_value b, bool sync, arena *texts,
+                        bigip_profile **profile) {
     bigip_error *error = NULL;
-    char *authority, *kind;
-    if (napi_get_element(env, entry, 0, &authority_value) != napi_ok ||
-        napi_get_element(env, entry, 1, &kind_value) != napi_ok || napi_get_element(env, entry, 2, &a) != napi_ok ||
-        napi_get_element(env, entry, 3, &b) != napi_ok || (authority = text_arg(env, authority_value, texts)) == NULL ||
-        (kind = text_arg(env, kind_value, texts)) == NULL) {
-        return false;
-    }
+    char *kind = text_arg(env, kind_value, texts);
+    if (kind == NULL) return false;
     bigip_result result = BIGIP_FAILED;
-    if (strcmp(kind, "fixture") == 0) {
+    if (strcmp(kind, "fixture") == 0 || strcmp(kind, "tmsh") == 0) {
         handle *fixture = handle_of(env, a, H_FIXTURE);
         if (fixture == NULL) return false;
-        result = bigip_profiles_add_fixture(profiles, authority, fixture->ptr, &error);
-    } else if (strcmp(kind, "archive") == 0) {
-        void *data = NULL;
-        size_t length = 0;
-        char *name = text_arg(env, a, texts);
-        if (name == NULL) return false;
-        if (napi_get_typedarray_info(env, b, NULL, &length, &data, NULL, NULL) != napi_ok) {
-            napi_throw_type_error(env, NULL, "an archive is a Uint8Array");
-            return false;
-        }
-        result = bigip_profiles_add_archive(profiles, authority, name,
-                                            (bigip_bytes){.data = data, .length = length}, &error);
+        result = kind[0] == 'f' ? bigip_profile_fixture(fixture->ptr, profile, &error)
+                                : bigip_profile_fixture_tmsh(fixture->ptr, profile, &error);
     } else if (strcmp(kind, "driver") == 0) {
         bool verifies = false;
         napi_get_value_bool(env, b, &verifies);
@@ -1407,19 +1463,73 @@ static bool add_profile(napi_env env, bigip_profiles *profiles, napi_value entry
             return false;
         }
         bigip_rest_driver_set_verifies_tls(driver, verifies);
-        result = bigip_profiles_add_driver(profiles, authority, driver, &error);
+        result = bigip_profile_driver(driver, profile, &error);
         bigip_rest_driver_free(driver);
+    } else if (strcmp(kind, "ordered") == 0) {
+        uint32_t count = 0;
+        if (napi_get_array_length(env, a, &count) != napi_ok) {
+            napi_throw_type_error(env, NULL, "an ordered profile is a list of profiles");
+            return false;
+        }
+        bigip_profile **parts = calloc(count > 0 ? count : 1, sizeof *parts);
+        if (parts == NULL) {
+            napi_throw_error(env, NULL, "out of memory");
+            return false;
+        }
+        bool ok = true;
+        for (uint32_t i = 0; ok && i < count; ++i) {
+            napi_value part, part_kind, part_a, part_b;
+            ok = napi_get_element(env, a, i, &part) == napi_ok &&
+                 napi_get_element(env, part, 0, &part_kind) == napi_ok &&
+                 napi_get_element(env, part, 1, &part_a) == napi_ok &&
+                 napi_get_element(env, part, 2, &part_b) == napi_ok &&
+                 profile_arg(env, part_kind, part_a, part_b, sync, texts, &parts[i]);
+        }
+        if (ok) result = bigip_profile_ordered((const bigip_profile *const *)parts, count, profile, &error);
+        for (uint32_t i = 0; i < count; ++i) bigip_profile_free(parts[i]);
+        free(parts);
+        if (!ok) return false;
     } else {
-        napi_throw_type_error(env, NULL, "a profile is a fixture, an archive or a driver");
+        napi_throw_type_error(env, NULL, "a profile is a fixture, tmsh of a fixture, a driver or an ordered list");
         return false;
     }
     if (result != BIGIP_SUCCEEDED) {
-        napi_value value = error_value(env, error), thrown, message;
-        bigip_error_free(error);
-        napi_create_string_utf8(env, "the library refused a profile", NAPI_AUTO_LENGTH, &message);
-        napi_create_error(env, NULL, message, &thrown);
-        napi_set_named_property(env, thrown, "bigip", value);
-        napi_throw(env, thrown);
+        throw_refused(env, error);
+        return false;
+    }
+    return true;
+}
+
+static bool add_profile(napi_env env, bigip_profiles *profiles, napi_value entry, bool sync, arena *texts) {
+    napi_value authority_value, kind_value, a, b;
+    bigip_error *error = NULL;
+    char *authority, *kind;
+    if (napi_get_element(env, entry, 0, &authority_value) != napi_ok ||
+        napi_get_element(env, entry, 1, &kind_value) != napi_ok || napi_get_element(env, entry, 2, &a) != napi_ok ||
+        napi_get_element(env, entry, 3, &b) != napi_ok || (authority = text_arg(env, authority_value, texts)) == NULL ||
+        (kind = text_arg(env, kind_value, texts)) == NULL) {
+        return false;
+    }
+    bigip_result result = BIGIP_FAILED;
+    if (strcmp(kind, "archive") == 0) {
+        void *data = NULL;
+        size_t length = 0;
+        char *name = text_arg(env, a, texts);
+        if (name == NULL) return false;
+        if (napi_get_typedarray_info(env, b, NULL, &length, &data, NULL, NULL) != napi_ok) {
+            napi_throw_type_error(env, NULL, "an archive is a Uint8Array");
+            return false;
+        }
+        result = bigip_profiles_add_archive(profiles, authority, name,
+                                            (bigip_bytes){.data = data, .length = length}, &error);
+    } else {
+        bigip_profile *profile = NULL;
+        if (!profile_arg(env, kind_value, a, b, sync, texts, &profile)) return false;
+        result = bigip_profiles_add(profiles, authority, profile, &error);
+        bigip_profile_free(profile);
+    }
+    if (result != BIGIP_SUCCEEDED) {
+        throw_refused(env, error);
         return false;
     }
     return true;
@@ -1845,6 +1955,16 @@ static napi_value tx_accept_irreversible(napi_env env, napi_callback_info info) 
     return pair(env, NULL, NULL);
 }
 
+/* txAcceptOrdered(tx): accepts a plan that runs as ordered groups. */
+static napi_value tx_accept_ordered(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *tx = handle_of(env, args[0], H_TX);
+    if (tx == NULL) return NULL;
+    bigip_error *error = NULL;
+    if (bigip_transaction_accept_ordered(tx->ptr, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    return pair(env, NULL, NULL);
+}
+
 /* txForbidIrreversible(tx): refuses the steps that have no inverse, also after an accept. */
 static napi_value tx_forbid_irreversible(napi_env env, napi_callback_info info) {
     ARGS(1)
@@ -1918,6 +2038,15 @@ static napi_value outcome_accept_irreversible(napi_env env, napi_callback_info i
     handle *outcome = handle_of(env, args[0], H_OUTCOME);
     if (outcome == NULL) return NULL;
     bigip_outcome_accept_irreversible(outcome->ptr);
+    return NULL;
+}
+
+/* outcomeAcceptOrdered(outcome): accepts a revert that runs as ordered groups. */
+static napi_value outcome_accept_ordered(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *outcome = handle_of(env, args[0], H_OUTCOME);
+    if (outcome == NULL) return NULL;
+    bigip_outcome_accept_ordered(outcome->ptr);
     return NULL;
 }
 
@@ -2215,7 +2344,8 @@ static bool front_init(napi_env env, napi_value exports) {
         {"runOutcome", run_outcome}, {"runStop", run_stop}, {"outcomeRevert", outcome_revert},
         {"outcomeRun", outcome_run}, {"txAcceptIrreversible", tx_accept_irreversible},
         {"txForbidIrreversible", tx_forbid_irreversible}, {"outcomeAcceptIrreversible", outcome_accept_irreversible},
-        {"outcomeForbidIrreversible", outcome_forbid_irreversible}, {"close", close_handle},
+        {"outcomeForbidIrreversible", outcome_forbid_irreversible}, {"txAcceptOrdered", tx_accept_ordered},
+        {"outcomeAcceptOrdered", outcome_accept_ordered}, {"close", close_handle},
         {"slotAnswer", slot_answer}, {"slotSecret", slot_secret}, {"slotFail", slot_fail},
         {"slotPending", slot_pending}, {"fixturePool", fixture_pool}, {"fixtureVerified", fixture_verified},
         {"fixtureAddMonitor", fixture_add_monitor}, {"fixtureRatio", fixture_ratio},

@@ -326,8 +326,41 @@ export class ObservedObject {
   readonly fields: ReadonlyMap<string, Field>;
   /** Parts, such as the members of a pool, by name. */
   readonly parts: ReadonlyMap<string, ObservedObject>;
+  /**
+   * The driver of each field that another driver of the device gave, because the driver of `source` does not give
+   * it.
+   */
+  readonly sources: ReadonlyMap<string, string>;
+  /**
+   * Each field that another driver gives with a different value: the driver and its value. The field keeps the value
+   * of the first driver.
+   */
+  readonly differences: ReadonlyMap<string, readonly SourceValue[]>;
   /** A field by catalogue name. A field that the source did not give is `unread`. */
   field(name: string): Field;
+  /** The driver that gave a field: `source`, or another driver of the device. */
+  sourceOf(name: string): string;
+}
+
+/** The value of a field from one driver of a device. */
+export interface SourceValue {
+  /** The driver, such as `rest` or `tmsh`. */
+  readonly source: string;
+  readonly field: Field;
+}
+
+/** One field that two drivers of a device give with different values. */
+export interface SourceDifference {
+  /** The object or the part. */
+  readonly key: Key;
+  /** The catalogue name of the field. */
+  readonly field: string;
+  /** The value that the view keeps, or null. */
+  readonly kept: Field | null;
+  /** The driver of the kept value: the first driver in the order of the profile. */
+  readonly source: string;
+  /** The value of each other driver. */
+  readonly others: readonly SourceValue[];
 }
 
 /** A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. */
@@ -340,6 +373,11 @@ export class View implements Iterable<ObservedObject> {
   keys(): Key[];
   values(): ObservedObject[];
   [Symbol.iterator](): Iterator<ObservedObject>;
+  /**
+   * Each field that two drivers of the device give with different values, in key order, the parts after their
+   * object.
+   */
+  differences(): readonly SourceDifference[];
 }
 
 /** One change of a preview. */
@@ -374,6 +412,13 @@ export interface InPlaceOwner {
   readonly reason: string;
 }
 
+/** A group of an ordered plan: the keys that one driver changes in its own native transaction. */
+export interface OrderedGroup {
+  /** The driver, such as `rest` or `tmsh`. */
+  readonly driver: string;
+  readonly keys: readonly Key[];
+}
+
 /** A preview: the changes, the units and the blockers. It never changes. */
 export class Preview {
   private constructor();
@@ -387,6 +432,11 @@ export class Preview {
   readonly irreversible: readonly IrreversibleStep[];
   /** Each owner that changes in place, after `tx.activation(key, "in-place")`. */
   readonly inPlace: readonly InPlaceOwner[];
+  /**
+   * The ordered groups: empty when one driver carries the whole change as one switch. A commit refuses groups until
+   * `tx.acceptOrdered()`.
+   */
+  readonly groups: readonly OrderedGroup[];
   readonly units: readonly unknown[];
   readonly requirements: readonly unknown[];
   /** The whole preview, as the library gives it. */
@@ -464,6 +514,15 @@ export class Profile {
   static rest(
     driver: FixtureDevice | RestDriverLike | ((request: RestRequest) => DriverAnswer | PromiseLike<DriverAnswer>),
   ): Profile;
+  /** tmsh of a `FixtureDevice`, for tests. */
+  static tmsh(fixture: FixtureDevice): Profile;
+  /**
+   * One device through more than one driver, in this order. A read uses the next driver only when the one before it
+   * did not send. A write goes through the first driver that carries the whole change; when none does, it runs as
+   * ordered groups, which need `tx.acceptOrdered()`. The parts are REST or tmsh only: an archive gives
+   * `bigip.profile.drivers`.
+   */
+  static ordered(parts: Iterable<Profile>): Profile;
   /** An archive (UCS or SCF) from bytes. It is read-only. */
   static archive(name: string, content: Uint8Array): Profile;
 }
@@ -531,6 +590,8 @@ export class Outcome {
   acceptIrreversible(): void;
   /** Refuses every step of the revert that has no inverse, also after an accept. */
   forbidIrreversible(): void;
+  /** Accepts a revert that runs as ordered groups. */
+  acceptOrdered(): void;
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options?: WaitOptions): Promise<Outcome>;
 }
@@ -581,6 +642,12 @@ export class Transaction implements AsyncDisposable {
   acceptIrreversible(): void;
   /** Refuses every step that has no inverse, also after an accept, with `bigip.call.irreversible`. No I/O. */
   forbidIrreversible(): void;
+  /**
+   * Accepts an ordered plan: a change that no single driver carries runs as the groups that `preview().groups` lists,
+   * each in its own native transaction. Without this, `submit`, `commit` and `prepare` refuse it with
+   * `bigip.plan.ordered`. No I/O.
+   */
+  acceptOrdered(): void;
   /** Reads the baseline of each object that the edits name. */
   load(options?: WaitOptions): Promise<void>;
   /** Reads the footprint again and checks it. No effect. */

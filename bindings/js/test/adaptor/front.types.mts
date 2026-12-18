@@ -6,7 +6,7 @@
 import {
   Adaptor, BigipError, FixtureDevice, InDoubtError, InvalidError, Pending, Profile, Providers, RefusedError, SecretToken,
   isRetryable, type AttemptRecord, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview,
-  type Run, type RunStatus, type Value, type View,
+  type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
 
@@ -130,5 +130,34 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   const refused = sync.Profile.rest({ send: async () => ({ status: 200 }) });
   refuses(() => sync.Adaptor.open({ "east-a": refused }), "bigip.call.async-in-sync");
   void new SecretToken("probe");
+}
+{
+  const ordered = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
+  const profile = Profile.ordered([Profile.tmsh(ordered), Profile.rest(ordered)]);
+  await using adaptor = await Adaptor.open({ "east-a": profile });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const view: View = await device.load({ keys: [pool] });
+  const observed: ObservedObject | undefined = view.get(pool);
+  const source: string | undefined = observed?.sourceOf("members");
+  const sources: ReadonlyMap<string, string> | undefined = observed?.sources;
+  const values: readonly SourceValue[] | undefined = observed?.differences.get("members");
+  const differences: readonly SourceDifference[] = view.differences();
+  check(source === "tmsh" && sources?.size === 0 && values === undefined && differences.length === 0,
+    "tmsh gives each field");
+  await using tx = device.transaction();
+  tx.set(pool, ["members", WEB1, "ratio"], 6);
+  await tx.load();
+  const groups: readonly OrderedGroup[] = tx.preview().groups;
+  check(groups.length === 0, "tmsh carries the whole change");
+  tx.acceptOrdered();
+  const outcome: Outcome = await tx.commit();
+  outcome.acceptOrdered();
+  check(outcome.committed && ordered.ratio(POOL, WEB1) === 6n, "the ordered profile commits");
+  using syncAdaptor = sync.Adaptor.open({ "east-a": sync.Profile.ordered([sync.Profile.tmsh(ordered)]) });
+  using syncTx = syncAdaptor.device("east-a").transaction();
+  syncTx.acceptOrdered();
+  const syncGroups: readonly sync.OrderedGroup[] = syncTx.preview().groups;
+  check(syncGroups.length === 0, "a draft with no edit has no groups");
 }
 console.log("front types: ok");

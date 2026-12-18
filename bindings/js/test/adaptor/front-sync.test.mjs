@@ -172,6 +172,30 @@ test("a sync transaction changes an owner that traffic uses in place", { skip },
   adaptor.close();
 });
 
+test("a sync ordered profile reads and writes through its first driver", { skip }, () => {
+  const lab = fixture();
+  const adaptor = Adaptor.open({ "east-a": Profile.ordered([Profile.tmsh(lab), Profile.rest(lab)]) });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const view = device.load({ keys: [pool] });
+  const observed = view.get(pool);
+  assert.equal(observed.source, "tmsh");
+  assert.equal(observed.sourceOf("members"), "tmsh");
+  assert.equal(observed.sources.size, 0);
+  assert.deepEqual(view.differences(), []);
+
+  const tx = device.transaction({ requestId: "ordered-1" });
+  tx.set(pool, ["members", WEB1, "ratio"], 5);
+  tx.load();
+  assert.deepEqual(tx.preview().groups, []);
+  tx.acceptOrdered();
+  const outcome = tx.commit();
+  assert.equal(outcome.committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 5n);
+  outcome.acceptOrdered();
+  adaptor.close();
+});
+
 test("a sync limit ends the wait and not the run", { skip }, () => {
   const lab = fixture();
   const driver = {
