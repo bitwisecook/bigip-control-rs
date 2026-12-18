@@ -323,7 +323,10 @@ export class Providers {
   secrets(resolver: ResolverLike): Providers;
 }
 
-/** The options of each async call: an abort stops the wait, and the promise rejects with `signal.reason`. */
+/**
+ * The options of each async call. An abort rejects the promise with `signal.reason` at once. Before the admission, it
+ * also ends the request: nothing is sent, and there is no run. After the admission, it stops only the wait.
+ */
 export interface WaitOptions {
   signal?: AbortSignal;
 }

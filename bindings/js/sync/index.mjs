@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // The sync entry, for Node.js scripts: the names of the main entry, with sync results. Each call that does I/O
-// waits on the thread of the caller, and takes `{ timeout }` in milliseconds. It accepts only sync drivers and
-// resolvers, and runs them on that thread while it waits.
+// waits on the thread of the caller, and takes `{ timeout }` in milliseconds: the limit of its call of the library.
+// It accepts only sync drivers and resolvers, and runs them on that thread while it waits.
 
 import "../adaptor/native.mjs";
 import { OpenAdaptor, dispose } from "../adaptor/front.mjs";

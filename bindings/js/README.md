@@ -71,9 +71,11 @@ try {
 ```
 
 - Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
-  stops the wait, and the Promise rejects with `signal.reason`. A run that the
-  device admitted continues. `tx.run` gives it, and `run.outcome()` waits for
-  its outcome. `adaptor.run(id)` finds it from another process.
+  stops the wait, and the Promise rejects with `signal.reason`. An abort
+  before the admission also ends the request: nothing is sent, and there is
+  no run. A run that the device admitted continues. `tx.run` gives it, and
+  `run.outcome()` waits for its outcome. `adaptor.run(id)` finds it from
+  another process.
 - `adaptor.device`, `device.key`, `device.transaction`, each edit,
   `tx.preview()` and `tx.check()` do no I/O.
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
@@ -95,7 +97,8 @@ milliseconds. It accepts only a sync driver and a sync resolver, and runs them
 on the thread that waits. `Adaptor.open` refuses an `async` function with an
 `UnsupportedError` with the code `bigip.call.async-in-sync`. When the limit
 passes, the call throws a `WaitTimeoutError` with the name `TimeoutError`.
-Its `run` has the run, if the device admitted it.
+Its `run` has the run, if the device admitted it. A limit before the
+admission ends the request.
 
 ### Errors
 

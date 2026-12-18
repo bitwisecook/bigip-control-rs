@@ -5,7 +5,13 @@
  * outcomes. bigip.c includes this file, so that the module stays one translation unit.
  *
  * Each call that does I/O runs on its own thread, not on a thread of libuv: a driver of the
- * program can need those, for example for `fs` or `dns`.
+ * program can need those, for example for `fs` or `dns`. It takes a bigip_call, or null:
+ *
+ * - The async form gives each call a bigip_call. An abort cancels it from the thread of the
+ *   environment: before the admission the request ends, and after it only the wait ends.
+ * - The sync form gives a bigip_call with the limit of `{ timeout }`, or null for no limit.
+ * - JavaScript and each job hold a reference to the call. A job releases its reference on its
+ *   own thread, after the function of the library returns.
  *
  * - The async form gives a Promise. A thread-safe function takes the result back to the thread
  *   of the environment, so the event loop never blocks.
@@ -20,7 +26,38 @@
 #include <string.h>
 
 /* Kinds of handle. */
-enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME };
+enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME, H_CALL };
+
+/* A bigip_call with a count of references: the value of JavaScript, and each job that uses it. */
+typedef struct {
+    bigip_call *call;
+    pthread_mutex_t lock;
+    unsigned refs;
+} wait_call;
+
+static wait_call *wait_call_retain(wait_call *self) {
+    if (self != NULL) {
+        pthread_mutex_lock(&self->lock);
+        ++self->refs;
+        pthread_mutex_unlock(&self->lock);
+    }
+    return self;
+}
+
+/* Any thread can release a reference. The last frees the call, after each wait has returned. */
+static void wait_call_release(wait_call *self) {
+    if (self == NULL) return;
+    pthread_mutex_lock(&self->lock);
+    const bool last = --self->refs == 0;
+    pthread_mutex_unlock(&self->lock);
+    if (last) {
+        bigip_call_free(self->call);
+        pthread_mutex_destroy(&self->lock);
+        free(self);
+    }
+}
+
+static const bigip_call *call_of(const wait_call *self) { return self != NULL ? self->call : NULL; }
 
 typedef struct {
     uint32_t type;
@@ -37,6 +74,7 @@ static void free_pointer(uint32_t type, void *ptr) {
     case H_TX: bigip_transaction_free(ptr); break;
     case H_RUN: bigip_run_free(ptr); break;
     case H_OUTCOME: bigip_outcome_free(ptr); break;
+    case H_CALL: wait_call_release(ptr); break;
     default: break;
     }
 }
@@ -891,7 +929,7 @@ enum {
 
 typedef struct {
     int op;
-    uint32_t timeout_ms;
+    wait_call *call; /* or NULL: the work runs on the thread of the job, with no limit */
     handle *subject;
     napi_ref subject_ref;
     arena texts;
@@ -919,6 +957,7 @@ typedef struct {
 
 static void execute(job *self) {
     void *subject = self->subject != NULL ? self->subject->ptr : NULL;
+    const bigip_call *call = call_of(self->call);
     bigip_error **error = &self->error;
     switch (self->op) {
     case OP_OPEN: {
@@ -930,7 +969,8 @@ static void execute(job *self) {
             providers = bigip_providers_in_memory();
         }
         if (self->resolver != NULL) bigip_providers_set_secrets(providers, self->resolver);
-        self->result = bigip_adaptor_open(self->profiles, providers, (bigip_adaptor **)&self->out, error);
+        self->result =
+            bigip_adaptor_open(self->profiles, providers, call_of(self->call), (bigip_adaptor **)&self->out, error);
         bigip_providers_free(providers);
         break;
     }
@@ -938,37 +978,37 @@ static void execute(job *self) {
         self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
         break;
     case OP_TX_LOAD:
-        self->result = bigip_transaction_load(subject, self->timeout_ms, error);
+        self->result = bigip_transaction_load(subject, call, error);
         break;
     case OP_QUALIFY:
-        self->result = bigip_transaction_qualify(subject, self->timeout_ms, (bigip_preview **)&self->out, error);
+        self->result = bigip_transaction_qualify(subject, call, (bigip_preview **)&self->out, error);
         break;
     case OP_SUBMIT:
-        self->result = bigip_transaction_submit(subject, self->timeout_ms, (bigip_run **)&self->out, error);
+        self->result = bigip_transaction_submit(subject, call, (bigip_run **)&self->out, error);
         break;
     case OP_COMMIT:
-        self->result = bigip_transaction_commit(subject, self->timeout_ms, (bigip_outcome **)&self->out, error);
+        self->result = bigip_transaction_commit(subject, call, (bigip_outcome **)&self->out, error);
         break;
     case OP_PREPARE:
-        self->result = bigip_transaction_prepare(subject, self->timeout_ms, (bigip_run **)&self->out, error);
+        self->result = bigip_transaction_prepare(subject, call, (bigip_run **)&self->out, error);
         break;
     case OP_STATUS:
-        self->result = bigip_run_status_of(subject, (bigip_run_status **)&self->out, error);
+        self->result = bigip_run_status_of(subject, call, (bigip_run_status **)&self->out, error);
         break;
     case OP_OUTCOME:
-        self->result = bigip_run_outcome(subject, self->timeout_ms, (bigip_outcome **)&self->out, error);
+        self->result = bigip_run_outcome(subject, call, (bigip_outcome **)&self->out, error);
         break;
     case OP_STOP:
-        self->result = bigip_run_stop(subject, (bigip_run_status **)&self->out, error);
+        self->result = bigip_run_stop(subject, call, (bigip_run_status **)&self->out, error);
         break;
     case OP_REVERT:
-        self->result = bigip_outcome_revert(subject, self->timeout_ms, (bigip_outcome **)&self->out, error);
+        self->result = bigip_outcome_revert(subject, call, (bigip_outcome **)&self->out, error);
         break;
     case OP_RUN:
-        self->result = bigip_adaptor_run(subject, self->id, (bigip_run **)&self->out, error);
+        self->result = bigip_adaptor_run(subject, self->id, call, (bigip_run **)&self->out, error);
         break;
     case OP_RECOVER:
-        self->result = bigip_adaptor_recover(subject, (bigip_run_statuses **)&self->out, error);
+        self->result = bigip_adaptor_recover(subject, call, (bigip_run_statuses **)&self->out, error);
         break;
     default:
         break;
@@ -984,6 +1024,7 @@ static void job_free(napi_env env, job *self) {
         }
     }
     for (size_t i = 0; i < self->key_count; ++i) bigip_key_free(self->keys[i]);
+    wait_call_release(self->call);
     bigip_profiles_free(self->profiles);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
@@ -1041,9 +1082,16 @@ static napi_value job_value(napi_env env, job *self) {
     return pair(env, NULL, value);
 }
 
+/* The function of the library returned, so the job releases the call on its own thread. */
+static void execute_and_release(job *self) {
+    execute(self);
+    wait_call_release(self->call);
+    self->call = NULL;
+}
+
 static void *async_job(void *data) {
     job *self = data;
-    execute(self);
+    execute_and_release(self);
     napi_call_threadsafe_function(self->queue, self, napi_tsfn_blocking);
     napi_release_threadsafe_function(self->queue, napi_tsfn_release);
     return NULL;
@@ -1064,7 +1112,7 @@ static void job_done(napi_env env, napi_value function, void *context, void *dat
 
 static void *sync_job(void *data) {
     job *self = data;
-    execute(self);
+    execute_and_release(self);
     hub *owner = self->hub;
     pthread_mutex_lock(&owner->lock);
     self->done = true;
@@ -1169,17 +1217,53 @@ static job *new_job(napi_env env, int op, napi_value subject, uint32_t type) {
     return self;
 }
 
-/* The form and the limit: (sync, timeout) are the first two arguments of each call with I/O. */
-static bool form_of(napi_env env, napi_value *args, bool *sync, uint32_t *timeout_ms) {
-    double limit = 0;
-    if (napi_get_value_bool(env, args[0], sync) != napi_ok ||
-        (!is_nullish(env, args[1]) && napi_get_value_double(env, args[1], &limit) != napi_ok) || limit < 0 ||
-        limit > 4294967295.0) {
-        napi_throw_type_error(env, NULL, "expected the form and a limit in milliseconds");
+/*
+ * The form and the call: (sync, call) are the first two arguments of each call with I/O. The call
+ * is a value of callNew(), or null. The job takes its own reference with wait_call_retain().
+ */
+static bool form_of(napi_env env, napi_value *args, bool *sync, wait_call **call) {
+    *call = NULL;
+    if (napi_get_value_bool(env, args[0], sync) != napi_ok) {
+        napi_throw_type_error(env, NULL, "expected the form and a call");
         return false;
     }
-    *timeout_ms = limit > 0 && limit < 1 ? 1 : (uint32_t)limit;
+    if (is_nullish(env, args[1])) return true;
+    handle *held = handle_of(env, args[1], H_CALL);
+    if (held == NULL) return false;
+    *call = held->ptr;
     return true;
+}
+
+/* callNew(timeout): a call with a limit in milliseconds from now; 0 has no limit. */
+static napi_value call_new(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1];
+    double limit = 0;
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok ||
+        (count >= 1 && !is_nullish(env, args[0]) && napi_get_value_double(env, args[0], &limit) != napi_ok) ||
+        !(limit >= 0) || limit > 4294967295.0) {
+        napi_throw_type_error(env, NULL, "expected a limit in milliseconds");
+        return NULL;
+    }
+    wait_call *self = calloc(1, sizeof *self);
+    if (self == NULL || (self->call = bigip_call_new(limit > 0 && limit < 1 ? 1 : (uint32_t)limit)) == NULL) {
+        free(self);
+        napi_throw_error(env, NULL, "there is not sufficient memory");
+        return NULL;
+    }
+    pthread_mutex_init(&self->lock, NULL);
+    self->refs = 1;
+    return wrap(env, H_CALL, self);
+}
+
+/* callCancel(call): ends each wait that uses the call, now and later. */
+static napi_value call_cancel(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1];
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
+    handle *held = handle_of(env, args[0], H_CALL);
+    if (held != NULL) bigip_call_cancel(call_of(held->ptr));
+    return NULL;
 }
 
 static napi_value run_job(napi_env env, job *self, bool sync) {
@@ -1191,14 +1275,14 @@ static napi_value subject_call(napi_env env, napi_callback_info info, int op, ui
     size_t count = 3;
     napi_value args[3];
     bool sync;
-    uint32_t timeout_ms;
+    wait_call *call;
     if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 3 ||
-        !form_of(env, args, &sync, &timeout_ms)) {
+        !form_of(env, args, &sync, &call)) {
         return NULL;
     }
     job *self = new_job(env, op, args[2], type);
     if (self == NULL) return NULL;
-    self->timeout_ms = timeout_ms;
+    self->call = wait_call_retain(call);
     return run_job(env, self, sync);
 }
 
@@ -1216,18 +1300,19 @@ SUBJECT_CALL(run_stop, OP_STOP, H_RUN)
 SUBJECT_CALL(outcome_revert, OP_REVERT, H_OUTCOME)
 SUBJECT_CALL(adaptor_recover, OP_RECOVER, H_ADAPTOR)
 
-/* adaptorRun(sync, timeout, adaptor, id) */
+/* adaptorRun(sync, call, adaptor, id) */
 static napi_value adaptor_run(napi_env env, napi_callback_info info) {
     size_t count = 4;
     napi_value args[4];
     bool sync;
-    uint32_t timeout_ms;
+    wait_call *call;
     if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 4 ||
-        !form_of(env, args, &sync, &timeout_ms)) {
+        !form_of(env, args, &sync, &call)) {
         return NULL;
     }
     job *self = new_job(env, OP_RUN, args[2], H_ADAPTOR);
     if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
     if ((self->id = text_arg(env, args[3], &self->texts)) == NULL) {
         job_free(env, self);
         return NULL;
@@ -1291,15 +1376,15 @@ static bool add_profile(napi_env env, bigip_profiles *profiles, napi_value entry
     return true;
 }
 
-/* adaptorOpen(sync, timeout, profiles, journal, resolver): profiles are [authority, kind, a, b]. */
+/* adaptorOpen(sync, call, profiles, journal, resolver): profiles are [authority, kind, a, b]. */
 static napi_value adaptor_open(napi_env env, napi_callback_info info) {
     size_t count = 5;
     napi_value args[5];
     bool sync, ok;
-    uint32_t timeout_ms;
+    wait_call *call;
     uint32_t length = 0;
     if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 5 ||
-        !form_of(env, args, &sync, &timeout_ms)) {
+        !form_of(env, args, &sync, &call)) {
         return NULL;
     }
     if (napi_get_array_length(env, args[2], &length) != napi_ok) {
@@ -1308,6 +1393,7 @@ static napi_value adaptor_open(napi_env env, napi_callback_info info) {
     }
     job *self = new_job(env, OP_OPEN, NULL, 0);
     if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
     self->profiles = bigip_profiles_new();
     for (uint32_t i = 0; i < length; ++i) {
         napi_value entry;
@@ -1349,19 +1435,21 @@ static bool key_arg(napi_env env, const handle *device, napi_value kind_value, n
     return true;
 }
 
-/* deviceLoad(sync, timeout, device, kind, keys, follow, whole): keys are [kind, name]. */
+/* deviceLoad(sync, call, device, kind, keys, follow, whole): keys are [kind, name]. */
 static napi_value device_load(napi_env env, napi_callback_info info) {
     size_t count = 7;
     napi_value args[7];
     bool sync, ok, array = false;
-    uint32_t timeout_ms, length = 0;
+    wait_call *call;
+    uint32_t length = 0;
     if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 7 ||
-        !form_of(env, args, &sync, &timeout_ms)) {
+        !form_of(env, args, &sync, &call)) {
         return NULL;
     }
     job *self = new_job(env, OP_LOAD, args[2], H_DEVICE);
     if (self == NULL) return NULL;
-    self->load.timeout_ms = timeout_ms;
+    self->call = wait_call_retain(call);
+    self->load.call = call_of(self->call);
     self->load.kind = optional_text(env, args[3], &self->texts, &ok);
     if (!ok || napi_is_array(env, args[4], &array) != napi_ok || !array ||
         napi_get_array_length(env, args[4], &length) != napi_ok ||
@@ -1911,7 +1999,7 @@ static bool front_init(napi_env env, napi_value exports) {
         {"fixturePool", fixture_pool}, {"fixtureVerified", fixture_verified},
         {"fixtureAddMonitor", fixture_add_monitor}, {"fixtureRatio", fixture_ratio},
         {"fixtureHasPassword", fixture_has_password}, {"fixtureCounts", fixture_counts},
-        {"fixtureAnswer", fixture_answer},
+        {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},
     };
     napi_value front;
     if (napi_create_object(env, &front) != napi_ok) return false;

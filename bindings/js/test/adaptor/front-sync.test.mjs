@@ -6,6 +6,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
+import { setTimeout as sleep } from "node:timers/promises";
 import * as main from "../../index.mjs";
 import {
   Adaptor, BigipError, FixtureDevice, Profile, Providers, SecretToken, UnsupportedError, WaitTimeoutError,
@@ -126,5 +127,39 @@ test("a sync limit ends the wait and not the run", { skip }, () => {
   assert.equal(outcome.committed, true);
   assert.equal(lab.ratio(POOL, WEB1), 6n);
   assert.equal(lab.commits, 1);
+  adaptor.close();
+});
+
+test("a sync limit before the admission ends the request", { skip }, async () => {
+  const lab = fixture();
+  let holding = false;
+  let sent = 0;
+  const driver = {
+    send(request) {
+      sent += 1;
+      if (holding) pause(150);
+      return lab.send(request);
+    },
+  };
+  const adaptor = Adaptor.open({ "east-a": Profile.rest(driver) });
+  const device = adaptor.device("east-a");
+  const tx = device.transaction({ requestId: "early" });
+  tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
+  holding = true;
+  assert.throws(() => tx.commit({ timeout: 50 }), error => {
+    assert.ok(error instanceof WaitTimeoutError);
+    assert.equal(error.code, "bigip.wait.timeout");
+    assert.equal(error.run, null);
+    return true;
+  });
+  holding = false;
+  // The event loop runs each request that the work sends after the limit.
+  for (let before = -1; before !== sent;) {
+    before = sent;
+    await sleep(100);
+  }
+  assert.equal(tx.run, null);
+  assert.equal(lab.commits, 0);
+  assert.equal(lab.writes, 0);
   adaptor.close();
 });

@@ -227,6 +227,92 @@ test("an abort ends the wait and not the run", { skip }, async () => {
   await adaptor.close();
 });
 
+/** A driver that holds each request that `holds(request)` selects until `release()`. */
+function heldDriver(lab, holds) {
+  let arrive, release;
+  const arrived = new Promise(resolve => { arrive = resolve; });
+  const gate = new Promise(resolve => { release = resolve; });
+  const state = { holding: false, sent: 0, arrived, release };
+  state.send = async request => {
+    state.sent += 1;
+    if (state.holding && holds(request)) {
+      arrive();
+      await gate;
+    }
+    return lab.send(request);
+  };
+  return state;
+}
+
+/** Waits until the driver gets no request for a time. */
+async function quiet(driver) {
+  for (let sent = -1; sent !== driver.sent;) {
+    sent = driver.sent;
+    await sleep(100);
+  }
+}
+
+test("an abort before the admission ends the request", { skip }, async () => {
+  const lab = fixture();
+  const driver = heldDriver(lab, request => request.method === "GET");
+  const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver.send) });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const tx = device.transaction({ requestId: "early" });
+  setRatio(tx, pool, WEB1, 7);
+
+  driver.holding = true;
+  const controller = new AbortController();
+  const committed = tx.commit({ signal: controller.signal });
+  await driver.arrived; // a read before the admission
+  const reason = new Error("stop before the admission");
+  controller.abort(reason);
+  await assert.rejects(committed, error => error === reason);
+  driver.release();
+  await quiet(driver);
+  assert.equal(tx.run, null);
+  assert.equal(lab.commits, 0);
+  assert.equal(lab.writes, 0);
+  assert.equal(lab.ratio(POOL, WEB1), 2n);
+
+  // A signal that was aborted before the call sends nothing.
+  const sent = driver.sent;
+  await assert.rejects(tx.commit({ signal: AbortSignal.abort(reason) }), error => error === reason);
+  assert.equal(driver.sent, sent);
+  assert.equal(tx.run, null);
+  await adaptor.close();
+});
+
+test("an abort during a held wait ends the wait, and the run commits once", { skip }, async () => {
+  const lab = fixture();
+  const driver = heldDriver(lab, request => request.method !== "GET");
+  const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver.send) });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const tx = device.transaction({ requestId: "held" });
+  setRatio(tx, pool, WEB1, 8);
+
+  driver.holding = true;
+  const controller = new AbortController();
+  const committed = tx.commit({ signal: controller.signal });
+  await driver.arrived; // a write after the admission
+  const reason = new Error("stop the wait");
+  controller.abort(reason);
+  await assert.rejects(committed, error => error === reason);
+  const run = tx.run;
+  assert.notEqual(run, null);
+  assert.equal(lab.commits, 0);
+  driver.release();
+  const outcome = await run.outcome();
+  assert.equal(outcome.committed, true);
+  assert.equal(outcome.run.id, run.id);
+  assert.equal(lab.ratio(POOL, WEB1), 8n);
+  await quiet(driver);
+  assert.equal(lab.commits, 1);
+  assert.equal((await run.status()).state, "committed");
+  await adaptor.close();
+});
+
 test("the event loop stays free during a wait", { skip }, async () => {
   const lab = fixture();
   let ticks = 0;

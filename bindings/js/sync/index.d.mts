@@ -3,8 +3,9 @@
 
 /**
  * The sync entry, for Node.js scripts: the names of the main entry, with sync results. Each call that does I/O waits
- * on the thread of the caller, and takes `{ timeout }` in milliseconds. A limit ends only the wait: a run that was
- * admitted continues, `tx.run` gives it, and the error is a `WaitTimeoutError` with the name `TimeoutError`.
+ * on the thread of the caller, and takes `{ timeout }` in milliseconds. The limit counts from the start of the call,
+ * and the error is a `WaitTimeoutError` with the name `TimeoutError`. Before the admission, the request ends. After
+ * it, only the wait ends: the run continues, and `tx.run` gives it.
  *
  * It accepts only sync drivers and resolvers, and runs them on the thread that waits. An async function needs the
  * event loop, which a sync call holds, so the types refuse it and `Adaptor.open` throws `UnsupportedError`.

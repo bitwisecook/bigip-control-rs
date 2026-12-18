@@ -29,18 +29,26 @@ function unwrap(result) {
   return value;
 }
 
-/** The wait of an async call: an abort rejects with `signal.reason` at once, and the work continues. */
+/**
+ * The wait of an async call, with its own call of the library. An abort cancels the call and rejects with
+ * `signal.reason` at once. Before the admission the request ends: nothing is sent, and there is no run. After it, only
+ * the wait ends, and the run continues. The native module frees the call after the library returns.
+ */
 function waited(start, signal) {
   if (signal?.aborted) return Promise.reject(signal.reason);
-  let settled;
+  let call, settled;
   try {
-    settled = Promise.resolve(start()).then(unwrap);
+    call = native().callNew(0);
+    settled = Promise.resolve(start(false, call)).then(unwrap);
   } catch (error) {
     return Promise.reject(error);
   }
   if (!signal) return settled;
   return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason);
+    const abort = () => {
+      native().callCancel(call);
+      reject(signal.reason);
+    };
     signal.addEventListener("abort", abort, { once: true });
     settled.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
   });
@@ -55,12 +63,14 @@ function limit(timeout) {
 }
 
 /**
- * One call with I/O. The async form gives a Promise and takes `{ signal }`. The sync form waits, and takes
- * `{ timeout }` in milliseconds.
+ * One call with I/O. `start(sync, call)` gives it to the native module, with a call of the library or null. The async
+ * form gives a Promise and takes `{ signal }`. The sync form waits, and takes `{ timeout }` in milliseconds: the limit
+ * of its call, which counts from now. Without a limit, it has no call.
  */
-function io(sync, options, call) {
-  if (sync) return unwrap(call(true, limit(options?.timeout)));
-  return waited(() => call(false, 0), options?.signal);
+function io(sync, options, start) {
+  if (!sync) return waited(start, options?.signal);
+  const timeout = limit(options?.timeout);
+  return unwrap(start(true, timeout > 0 ? native().callNew(timeout) : null));
 }
 
 function path(value) {
@@ -234,19 +244,19 @@ export class Run {
 
   /** The status. It reads only the journal. */
   status(options) {
-    return io(this.#sync, options, (sync, timeout) => native().runStatus(sync, timeout, this.#handle));
+    return io(this.#sync, options, (sync, call) => native().runStatus(sync, call, this.#handle));
   }
 
   /** Continues the run until it has an outcome or is in doubt. An abort or a limit ends the wait only. */
   outcome(options) {
     const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
-    const result = io(this.#sync, options, (sync, timeout) => native().runOutcome(sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().runOutcome(sync, call, this.#handle));
     return this.#sync ? outcome(result) : result.then(outcome);
   }
 
   /** Asks the core to stop the run at the next safe point. */
   stop(options) {
-    const result = io(this.#sync, options, (sync, timeout) => native().runStop(sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().runStop(sync, call, this.#handle));
     return this.#sync ? status(result) : result.then(status);
   }
 }
@@ -279,7 +289,7 @@ export class Outcome {
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options) {
     const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
-    const result = io(this.#sync, options, (sync, timeout) => native().outcomeRevert(sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().outcomeRevert(sync, call, this.#handle));
     return this.#sync ? outcome(result) : result.then(outcome);
   }
 }
@@ -351,13 +361,13 @@ export class Transaction {
 
   /** Reads the baseline of each object that the edits name. */
   load(options) {
-    const result = io(this.#sync, options, (sync, timeout) => native().txLoad(sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().txLoad(sync, call, this.#handle));
     return this.#sync ? undefined : result.then(() => undefined);
   }
 
   /** Reads the footprint again and checks it. No effect. */
   qualify(options) {
-    const result = io(this.#sync, options, (sync, timeout) => native().txQualify(sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().txQualify(sync, call, this.#handle));
     return this.#sync ? new Preview(result) : result.then(raw => new Preview(raw));
   }
 
@@ -369,13 +379,13 @@ export class Transaction {
   /** Submits, then waits for the outcome. An abort or a limit ends the wait; the run continues in `tx.run`. */
   commit(options) {
     const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
-    const result = io(this.#sync, options, (sync, timeout) => native().txCommit(sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().txCommit(sync, call, this.#handle));
     return this.#sync ? outcome(result) : result.then(outcome);
   }
 
   #runOf(name, options) {
     const run = raw => new Run(keyBrand, raw, this.#sync);
-    const result = io(this.#sync, options, (sync, timeout) => native()[name](sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native()[name](sync, call, this.#handle));
     return this.#sync ? run(result) : result.then(run);
   }
 
@@ -412,8 +422,8 @@ export class Device {
   /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
   load({ kind = null, keys = [], follow = [], whole = false, ...options } = {}) {
     const names = [...keys].map(key => [keyOf(key).kind, key.name]);
-    const result = io(this.#sync, options, (sync, timeout) =>
-      native().deviceLoad(sync, timeout, this.#handle, kind, names, path(follow), whole === true));
+    const result = io(this.#sync, options, (sync, call) =>
+      native().deviceLoad(sync, call, this.#handle, kind, names, path(follow), whole === true));
     return this.#sync ? new View(result) : result.then(raw => new View(raw));
   }
 
@@ -560,8 +570,8 @@ export class OpenAdaptor {
       resolver = host?.resolver(resolve, sync) ?? null;
     }
     const journal = providers?._journal ?? null;
-    return io(sync, { signal, timeout }, (form, limitMs) =>
-      native().adaptorOpen(form, limitMs, list, journal, resolver));
+    return io(sync, { signal, timeout }, (form, call) =>
+      native().adaptorOpen(form, call, list, journal, resolver));
   }
 
   /** The device of an authority. No I/O. */
@@ -575,7 +585,7 @@ export class OpenAdaptor {
   run(id, options) {
     this.#check();
     const run = raw => new Run(keyBrand, raw, this.#sync);
-    const result = io(this.#sync, options, (sync, timeout) => native().adaptorRun(sync, timeout, this.#handle,
+    const result = io(this.#sync, options, (sync, call) => native().adaptorRun(sync, call, this.#handle,
       String(id)));
     return this.#sync ? run(result) : result.then(run);
   }
@@ -584,7 +594,7 @@ export class OpenAdaptor {
   recover(options) {
     this.#check();
     const statuses = list => Object.freeze(list.map(status));
-    const result = io(this.#sync, options, (sync, timeout) => native().adaptorRecover(sync, timeout, this.#handle));
+    const result = io(this.#sync, options, (sync, call) => native().adaptorRecover(sync, call, this.#handle));
     return this.#sync ? statuses(result) : result.then(statuses);
   }
 
