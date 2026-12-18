@@ -19,7 +19,7 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
+use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_waf::{POLICIES, WafDriver, encode, is_final};
 use bigip_object::{Activation, Applier, Form, Kind, ObjectRef, Observation, Unapplied};
 use bigip_planner::{Change, Operation};
@@ -186,7 +186,7 @@ impl<X: WafExchange> WafCodec<X> {
     /// A codec over the exchange.
     pub fn new(exchange: X) -> Self {
         Self {
-            driver: Arc::new(WafDriver::new(exchange)),
+            driver: Arc::new(WafDriver::new(exchange).with_classifier(crate::classify)),
         }
     }
 
@@ -697,7 +697,10 @@ impl<X: WafExchange> WafCodec<X> {
         let body =
             json!({"isTransaction": true, "commands": Self::commands(unit, &steps, attempt)});
         let request = WafRequest::new("POST", BULK_PATH).body(body.to_string());
-        let task = match self.driver.send(call, &request, RetryClass::Once) {
+        let task = match self
+            .driver
+            .send(call, &request, crate::steps::WAF_TASK.class)
+        {
             Ok(reply) => reply,
             Err(cause) if cause.delivery == Delivery::NotSent => return not_committed(cause),
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
@@ -931,7 +934,10 @@ impl<X: WafExchange> WafCodec<X> {
             }
             let id = task["id"].as_str().unwrap_or_default();
             let request = WafRequest::new("DELETE", format!("{BULK_PATH}/{id}"));
-            match self.driver.send(call, &request, RetryClass::Idempotent) {
+            match self
+                .driver
+                .send(call, &request, crate::steps::WAF_TASK_DELETE.class)
+            {
                 Err(problem) if problem.class != Class::NotFound => return Err(problem),
                 _ => {}
             }

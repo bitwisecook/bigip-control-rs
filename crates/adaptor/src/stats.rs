@@ -24,7 +24,7 @@ use std::net::IpAddr;
 use std::sync::OnceLock;
 use std::time::SystemTime;
 
-use bigip_call::{Advice, Call, Class, Problem, RetryClass};
+use bigip_call::{Advice, Call, Class, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
 use bigip_driver_tmctl::{Query, TmctlDriver};
 use bigip_driver_tmsh::TmshDriver;
@@ -869,7 +869,7 @@ pub fn read_tmsh<C: TmshCarrier>(
         input: None,
         secret: false,
     };
-    let reply = driver.run(call, &request, RetryClass::Read)?;
+    let reply = driver.run(call, &request, crate::steps::STATS_READ.class)?;
     join(view, kind, &tmsh_rows(of, &reply.stdout)?, reading)
 }
 

@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::sync::OnceLock;
 
-use bigip_call::{Advice, Call, Class, Problem, RetryClass};
+use bigip_call::{Advice, Call, Class, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
@@ -718,7 +718,7 @@ impl Access {
             input: None,
             secret: false,
         };
-        let reply = driver.run(call, &request, RetryClass::Read)?;
+        let reply = driver.run(call, &request, crate::steps::ACCESS_READ.class)?;
         let mut access = Self::from_tmsh(account, &reply.stdout)?;
         access.evidence.push(Evidence {
             probe: "read auth user through tmsh".into(),
@@ -747,7 +747,7 @@ pub fn rest_reader(
     exchange: std::sync::Arc<dyn HttpExchange>,
     account: AccountRef,
 ) -> crate::appliance::AccessReader {
-    let driver = RestDriver::new(exchange);
+    let driver = RestDriver::new(exchange).with_classifier(crate::classify);
     std::sync::Arc::new(move |call: &Call| Access::read_rest(call, &driver, account.clone()))
 }
 
@@ -757,7 +757,7 @@ pub fn tmsh_reader(
     carrier: std::sync::Arc<dyn TmshCarrier>,
     account: AccountRef,
 ) -> crate::appliance::AccessReader {
-    let driver = TmshDriver::new(carrier);
+    let driver = TmshDriver::new(carrier).with_classifier(crate::classify);
     std::sync::Arc::new(move |call: &Call| Access::read_tmsh(call, &driver, account.clone()))
 }
 

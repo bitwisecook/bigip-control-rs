@@ -544,7 +544,7 @@ impl Transfer {
     /// Adds the REST driver of the session, and applies the access again.
     #[must_use]
     pub fn with_rest(mut self, exchange: Arc<dyn HttpExchange>, access: &Access) -> Self {
-        self.rest = Some(RestDriver::new(exchange));
+        self.rest = Some(RestDriver::new(exchange).with_classifier(crate::classify));
         self.with_access(access)
     }
 

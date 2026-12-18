@@ -5,7 +5,7 @@
 //! driver. Each returns the native reply. A read is sent again after a
 //! transport failure; a write is sent once.
 
-use bigip_call::{Call, Class, Problem, RetryClass};
+use bigip_call::{Call, Class, Problem};
 use bigip_driver_rest::{RestDriver, rest_name};
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::Value;
@@ -88,7 +88,7 @@ impl<E: HttpExchange> DeclaredDriver<E> {
             .send(
                 call,
                 &HttpRequest::new("DELETE", application_path(application)),
-                RetryClass::Once,
+                crate::steps::DELETE.class,
             )
             .map(|_| ())
     }
@@ -111,7 +111,7 @@ impl<E: HttpExchange> DeclaredDriver<E> {
         } else {
             request.json(&body.to_string())
         };
-        self.rest.send(call, &request, RetryClass::Once)
+        self.rest.send(call, &request, crate::steps::DEPLOY.class)
     }
 
     /// Reads one object that an application made, by its REST collection and

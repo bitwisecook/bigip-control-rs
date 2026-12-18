@@ -9,7 +9,7 @@
 //! of its baseline, created first in the same transaction. tmsh changes one
 //! pool member in place, but the conflict key is still the pool.
 
-use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
+use bigip_call::{Call, Class, Delivery, Problem};
 use std::fmt::Write as _;
 
 use bigip_conf_tree::objects::{quote, read_objects};
@@ -131,7 +131,10 @@ impl<C: TmshCarrier> TmshCodec<C> {
             input: None,
             secret: false,
         };
-        match self.driver.run(call, &request, RetryClass::Read) {
+        match self
+            .driver
+            .run(call, &request, crate::steps::TMSH_READ.class)
+        {
             // Each record is `name { data <copy> }`.
             Ok(reply) => Ok(reply
                 .stdout
@@ -185,7 +188,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
     /// A codec over the carrier.
     pub fn new(carrier: C) -> Self {
         Self {
-            driver: TmshDriver::new(carrier),
+            driver: TmshDriver::new(carrier).with_classifier(crate::classify),
             waf: None,
         }
     }
@@ -222,7 +225,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 input: None,
                 secret: false,
             },
-            RetryClass::Read,
+            crate::steps::TMSH_READ.class,
         )?;
         let field = |name: &str| {
             reply
@@ -366,7 +369,7 @@ impl<C: TmshCarrier> TmshCodec<C> {
                         secret: false,
                     };
                     self.driver
-                        .run(call, &request, RetryClass::Read)
+                        .run(call, &request, crate::steps::TMSH_READ.class)
                         .ok()
                         .map(|reply| reply.stdout)
                 })
@@ -1259,7 +1262,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             input: None,
             secret: false,
         };
-        match self.driver.run(call, &request, RetryClass::Idempotent) {
+        match self
+            .driver
+            .run(call, &request, crate::steps::TMSH_RELEASE.class)
+        {
             Err(problem) if problem.class != Class::NotFound => Err(problem),
             _ => Ok(()),
         }
@@ -1292,7 +1298,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             input: None,
             secret: false,
         };
-        match self.driver.run(call, &request, RetryClass::Idempotent) {
+        match self
+            .driver
+            .run(call, &request, crate::steps::TMSH_RELEASE.class)
+        {
             Err(problem) if problem.class != Class::NotFound => Err(problem),
             _ => Ok(()),
         }

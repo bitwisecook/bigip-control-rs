@@ -22,11 +22,24 @@ pub const POLICIES: &str = "/mgmt/tm/asm/policies";
 /// the driver asks for large pages.
 const PAGE: usize = 500;
 
+/// The native steps of this layer, with their retry classes from the
+/// error part of the catalogue.
+pub mod steps {
+    use bigip_call::{RetryClass, Step};
+
+    /// A read of the WAF service.
+    pub const READ: Step = Step::new("waf:read", RetryClass::Read);
+
+    /// Every step.
+    pub const ALL: &[Step] = &[READ];
+}
+
 /// The WAF driver over one exchange.
 #[derive(Debug)]
 pub struct WafDriver<X> {
     exchange: X,
-    attempts: u32,
+    breaker: bigip_call::Breaker,
+    classify: bigip_call::Classifier,
 }
 
 impl<X: WafExchange> WafDriver<X> {
@@ -34,8 +47,16 @@ impl<X: WafExchange> WafDriver<X> {
     pub fn new(exchange: X) -> Self {
         Self {
             exchange,
-            attempts: 3,
+            breaker: bigip_call::Breaker::default(),
+            classify: bigip_call::unclassified,
         }
+    }
+
+    /// The driver with a classifier of native message IDs.
+    #[must_use]
+    pub fn with_classifier(mut self, classify: bigip_call::Classifier) -> Self {
+        self.classify = classify;
+        self
     }
 
     /// The exchange.
@@ -55,19 +76,35 @@ impl<X: WafExchange> WafDriver<X> {
         request: &WafRequest,
         class: RetryClass,
     ) -> Result<Value, Problem> {
-        let mut tries = 0;
+        let mut tries = bigip_call::Retrying::new(call, class);
         loop {
-            tries += 1;
             call.check()?;
-            match self.exchange.exchange(call, request) {
-                Ok(reply) => return body(&reply, class),
-                Err(problem) => {
-                    let problem = problem.step(class);
-                    if tries < self.attempts && class.driver_may_resend(problem.delivery) {
-                        continue;
-                    }
-                    return Err(problem);
+            self.breaker.check().map_err(|p| p.source(SOURCE))?;
+            let problem = match self
+                .exchange
+                .exchange(call, request)
+                .and_then(|r| body(&r, class))
+            {
+                Ok(value) => {
+                    self.breaker.record(false);
+                    return Ok(value);
                 }
+                Err(mut problem) => {
+                    if problem.native.status.is_some() {
+                        (self.classify)(&mut problem);
+                    }
+                    problem
+                }
+            };
+            self.breaker.record(problem.class == Class::Unavailable);
+            // A limit of requests: the service did not act on it.
+            let again = if problem.native.status == Some(429) {
+                tries.again_not_acted(&problem, None)
+            } else {
+                tries.again(&problem, None)
+            };
+            if !again {
+                return Err(tries.fail(problem).source(SOURCE));
             }
         }
     }
@@ -77,7 +114,7 @@ impl<X: WafExchange> WafDriver<X> {
     /// # Errors
     /// As [`Self::send`].
     pub fn get(&self, call: &Call, path: &str) -> Result<Value, Problem> {
-        self.send(call, &WafRequest::new("GET", path), RetryClass::Read)
+        self.send(call, &WafRequest::new("GET", path), steps::READ.class)
     }
 
     /// Reads routes in one exchange where the carrier can, such as one shell
@@ -87,24 +124,23 @@ impl<X: WafExchange> WafDriver<X> {
     /// The problem of the first route that failed.
     pub fn get_all(&self, call: &Call, paths: &[String]) -> Result<Vec<Value>, Problem> {
         let requests: Vec<WafRequest> = paths.iter().map(|p| WafRequest::new("GET", p)).collect();
-        let mut tries = 0;
+        let mut tries = bigip_call::Retrying::new(call, steps::READ.class);
         loop {
-            tries += 1;
             call.check()?;
+            self.breaker.check().map_err(|p| p.source(SOURCE))?;
             match self.exchange.batch(call, &requests) {
                 Ok(replies) => {
+                    self.breaker.record(false);
                     return replies
                         .iter()
-                        .map(|reply| body(reply, RetryClass::Read))
+                        .map(|reply| body(reply, steps::READ.class))
                         .collect();
                 }
                 Err(problem) => {
-                    let problem = problem.step(RetryClass::Read);
-                    if tries < self.attempts && RetryClass::Read.driver_may_resend(problem.delivery)
-                    {
-                        continue;
+                    self.breaker.record(problem.class == Class::Unavailable);
+                    if !tries.again(&problem, None) {
+                        return Err(tries.fail(problem).source(SOURCE));
                     }
-                    return Err(problem);
                 }
             }
         }
@@ -208,6 +244,9 @@ fn body(reply: &WafReply, class: RetryClass) -> Result<Value, Problem> {
         .map_err(|e| unreadable(format!("the reply is not JSON: {e}")))
 }
 
+/// The source of a problem of this driver.
+pub const SOURCE: &str = "driver:waf";
+
 /// The native error of a reply with a failure status. The class comes from
 /// the status, never from the text.
 #[must_use]
@@ -243,6 +282,7 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         status: Some(status),
         message_id: Native::message_id_in(&text),
         text: Some(text),
+        ..Native::default()
     })
 }
 

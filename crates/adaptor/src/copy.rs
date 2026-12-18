@@ -16,7 +16,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
+use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
 use bigip_transport::{WafExchange, WafRequest};
 use serde_json::{Value as Json, json};
@@ -537,7 +537,10 @@ impl<X: WafExchange> WafCodec<X> {
             return Ok(());
         }
         let request = WafRequest::new("DELETE", &path);
-        match self.driver().send(call, &request, RetryClass::Idempotent) {
+        match self
+            .driver()
+            .send(call, &request, crate::steps::WAF_COPY_DELETE.class)
+        {
             Err(problem) if problem.class != Class::NotFound => Err(problem),
             _ => Ok(()),
         }
@@ -574,7 +577,9 @@ impl<X: WafExchange> WafCodec<X> {
     /// Starts a task and follows it until it ends.
     fn task(&self, call: &Call, path: &str, body: &Json) -> Result<Json, Problem> {
         let request = WafRequest::new("POST", path).body(body.to_string());
-        let task = self.driver().send(call, &request, RetryClass::Once)?;
+        let task = self
+            .driver()
+            .send(call, &request, crate::steps::WAF_TASK.class)?;
         let id = task["id"].as_str().unwrap_or_default().to_owned();
         let task = if bigip_driver_waf::is_final(&task) {
             task
@@ -586,7 +591,9 @@ impl<X: WafExchange> WafCodec<X> {
         // until a client deletes it.
         if bigip_driver_waf::is_final(&task) && !id.is_empty() {
             let request = WafRequest::new("DELETE", format!("{path}/{id}"));
-            let _ = self.driver().send(call, &request, RetryClass::Idempotent);
+            let _ = self
+                .driver()
+                .send(call, &request, crate::steps::WAF_TASK_DELETE.class);
         }
         match task["status"].as_str() {
             Some("COMPLETED") => Ok(task),

@@ -1,0 +1,1598 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The error part: the retry class of each native step, the class of each
+# HTTP status of each driver, and each error code with its class, its retry
+# advice and its message template.
+#
+#   retry    the retry class of one step of a driver or the adaptor: read,
+#            idempotent, replace, create, once or session. The steps are the
+#            `steps` modules of the code; a test checks that they agree.
+#   status   the class and the delivery that a driver gives an HTTP status.
+#   code     each code that the library raises:
+#              class     the class of the taxonomy, or `any` when the code
+#                        keeps the class of its cause, such as a status of
+#                        the device or what a callback raised
+#              advice    never, refresh, after-delay, inspect-attempt or
+#                        operator-action, when nothing else sets it
+#              template  the message, with each value in braces
+#
+# The native message IDs of the device and their codes are in the private
+# pack, with their evidence: the public build classifies by the HTTP status.
+# `python3 tools/check-errors.py` checks this file against the code.
+
+[source]
+name = "errors"
+origin = "The error taxonomy of the design, and the codes and steps of the code of this repository"
+scope = "public"
+layer = "reviewed"
+
+# A read of a path.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:read"
+facts = { class = "read" }
+
+# A login: a new token, with no effect on the configuration.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:login"
+facts = { class = "read" }
+
+# A part of a file at its place: the same write again.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:upload-part"
+facts = { class = "idempotent" }
+
+# A part of a file.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:download-part"
+facts = { class = "read" }
+
+# The start of a transaction. An orphan expires on the device.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:transaction-begin"
+facts = { class = "create" }
+
+# A request queued in a transaction.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:transaction-step"
+facts = { class = "session" }
+
+# The commit of a transaction.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:transaction-commit"
+facts = { class = "once" }
+
+# The delete of a transaction that was not committed.
+[[record]]
+part = "errors"
+record = "retry"
+id = "rest:transaction-discard"
+facts = { class = "idempotent" }
+
+# A `list` or `show`.
+[[record]]
+part = "errors"
+record = "retry"
+id = "tmsh:list"
+facts = { class = "read" }
+
+# A transaction with its `submit`.
+[[record]]
+part = "errors"
+record = "retry"
+id = "tmsh:transaction"
+facts = { class = "once" }
+
+# A merge of configuration text.
+[[record]]
+part = "errors"
+record = "retry"
+id = "tmsh:merge"
+facts = { class = "once" }
+
+# A read of the WAF service.
+[[record]]
+part = "errors"
+record = "retry"
+id = "waf:read"
+facts = { class = "read" }
+
+# A read of a table.
+[[record]]
+part = "errors"
+record = "retry"
+id = "tmctl:read"
+facts = { class = "read" }
+
+# A deploy of a declaration.
+[[record]]
+part = "errors"
+record = "retry"
+id = "declared:deploy"
+facts = { class = "once" }
+
+# The delete of an application.
+[[record]]
+part = "errors"
+record = "retry"
+id = "declared:delete"
+facts = { class = "once" }
+
+# A command of the device shell: sent one time.
+[[record]]
+part = "errors"
+record = "retry"
+id = "shell-rest:command"
+facts = { class = "once" }
+
+# A read of the login shell and the roles of the account.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:access-read"
+facts = { class = "read" }
+
+# A read of statistics through tmsh.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:stats-read"
+facts = { class = "read" }
+
+# A read of tmsh output for the codec.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:tmsh-read"
+facts = { class = "read" }
+
+# The delete of a fence or a lock through tmsh: a second delete finds nothing.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:tmsh-release"
+facts = { class = "idempotent" }
+
+# The delete of a fence or a lock through REST.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:fence-release"
+facts = { class = "idempotent" }
+
+# The delete of a staged draft through REST.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:draft-delete"
+facts = { class = "idempotent" }
+
+# The start of a task of the WAF service.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:waf-task"
+facts = { class = "once" }
+
+# The delete of a finished task of the WAF service.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:waf-task-delete"
+facts = { class = "idempotent" }
+
+# The delete of a staged copy of a WAF policy.
+[[record]]
+part = "errors"
+record = "retry"
+id = "adaptor:waf-copy-delete"
+facts = { class = "idempotent" }
+
+# A gateway error comes from the web front of the device: the request may
+# have reached the service behind it, so it is possibly delivered.
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:401"
+facts = { class = "unauthenticated", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:403"
+facts = { class = "denied", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:404"
+facts = { class = "not-found", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:409"
+facts = { class = "conflict", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:429"
+facts = { class = "exhausted", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:502"
+facts = { class = "unavailable", delivery = "maybe-delivered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:503"
+facts = { class = "unavailable", delivery = "maybe-delivered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:504"
+facts = { class = "unavailable", delivery = "maybe-delivered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:5xx"
+facts = { class = "unavailable", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "rest:other"
+facts = { class = "refused", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:401"
+facts = { class = "unauthenticated", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:403"
+facts = { class = "denied", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:404"
+facts = { class = "not-found", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:409"
+facts = { class = "conflict", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:429"
+facts = { class = "exhausted", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:502"
+facts = { class = "unavailable", delivery = "maybe-delivered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:503"
+facts = { class = "unavailable", delivery = "maybe-delivered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:504"
+facts = { class = "unavailable", delivery = "maybe-delivered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:5xx"
+facts = { class = "unavailable", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "status"
+id = "waf:other"
+facts = { class = "refused", delivery = "answered" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.access.no-mechanism"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.access.not-in-role"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.access.partition"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.access.user"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.access.utility"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.activation.in-place"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.activation.kind"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.adaptor.authority"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.adaptor.profile"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.decrypt"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.duplicate"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.empty"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.encoding"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.format"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.identity"
+facts = { class = "unsupported", advice = "never", template = "an archive has no live identity" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.limit"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.archive.passphrase"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.filter"
+facts = { class = "invalid", advice = "never", template = "a capture filter has only letters, digits, spaces and . : / - _" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.limits"
+facts = { class = "invalid", advice = "never", template = "a capture needs a count, a size and a time limit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.name"
+facts = { class = "invalid", advice = "never", template = "the name of a UCS ends in .ucs" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.artefact.save"
+facts = { class = "denied", advice = "never", template = "a UCS saves the running configuration of all partitions first; permit the save to make one" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.attempt.not-sent"
+facts = { class = "unavailable", advice = "after-delay", template = "the attempt has no receipt" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.audit.in-doubt"
+facts = { class = "unavailable", advice = "after-delay", template = "the path has no fence, and the readback does not show the after-image" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.audit.integrity"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.c.argument"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.c.panic"
+facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.c.thread"
+facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.call.async-in-sync"
+facts = { class = "unsupported", advice = "never", template = "the sync form cannot call an async function of the program: use AsyncAdaptor" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.call.cancelled"
+facts = { class = "cancelled", advice = "never", template = "the call was cancelled" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.call.deadline"
+facts = { class = "deadline", advice = "never", template = "the deadline of the call passed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.call.irreversible"
+facts = { class = "invalid", advice = "never", template = "the call forbids a step that cannot be undone" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.catalogue.content"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.catalogue.files"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.catalogue.roles"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.catalogue.tmstat"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.commit.failed"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.commit.pending"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.commit.unknown"
+facts = { class = "unavailable", advice = "after-delay", template = "the commit was possibly delivered" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.content.file"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.content.form"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.content.path"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.content.quote"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.content.unfenced-merge"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.absent"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.cascade"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.customized"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.driver"
+facts = { class = "unsupported", advice = "never", template = "a copy of an access profile goes through iControl REST" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.copy.shared"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.cycle.folder"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.cycle.owner"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.cycle.pending"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.cycle.unknown"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.driver.failed"
+facts = { class = "unavailable", advice = "after-delay", template = "the function of the driver gave no answer" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.driver.raised"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.cohorts"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.exists"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.live-path"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.lock-lost"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.not-found"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.not-switched"
+facts = { class = "cancelled", advice = "never", template = "an earlier participant refused, so this one did not switch" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.panic"
+facts = { class = "internal", advice = "operator-action", template = "the prepare of a participant panicked" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.partial"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.run"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.violations"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.estate.wide-ip"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.fence.lost-race"
+facts = { class = "conflict", advice = "refresh", template = "an attempt of a different run committed the fence" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.fence.no-group"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.absent"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.area"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.carrier"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.digest"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.digest-form"
+facts = { class = "invalid", advice = "never", template = "a digest is 64 hexadecimal digits of SHA-256" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.empty"
+facts = { class = "invalid", advice = "never", template = "REST does not upload an empty file" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.limit"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.listen"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.name"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.not-fetched"
+facts = { class = "deadline", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.part"
+facts = { class = "invalid", advice = "never", template = "the part is empty, or it does not fit in the file" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.range"
+facts = { class = "integrity", advice = "operator-action", template = "the reply has another range of the file" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.remove"
+facts = { class = "denied", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.shell"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.short"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.source"
+facts = { class = "invalid", advice = "never", template = "the content does not have the digest that it gives" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.file.token"
+facts = { class = "unavailable", advice = "after-delay", template = "the system gave no random bytes for a token" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.interface.conflict"
+facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.journal.estate"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.journal.io"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.journal.unit"
+facts = { class = "integrity", advice = "operator-action", template = "the stored unit does not parse" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.key.invalid"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.load.observations"
+facts = { class = "unsupported", advice = "never", template = "a source of the customer observes keys, not whole kinds" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.load.unknown"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.load.unstable"
+facts = { class = "stale", advice = "refresh", template = "the configuration changed during each read" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.lock.held"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.lock.lost"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.lock.token"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.lock.unsupported"
+facts = { class = "unsupported", advice = "never", template = "this route has no locks" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.observation.invalid"
+facts = { class = "invalid", advice = "never", template = "observe gives Observation records" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.prepare.done"
+facts = { class = "conflict", advice = "refresh", template = "the prepared transaction was committed or stopped already" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.prepare.hold-limit"
+facts = { class = "cancelled", advice = "never", template = "the program did not go on before the hold limit of the prepared run" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.prepare.state"
+facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.prepare.submitted"
+facts = { class = "conflict", advice = "refresh", template = "the transaction was submitted already" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.prepare.switch"
+facts = { class = "unsupported", advice = "never", template = "this change has no switch to hold: it is one apply cycle" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.absent"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.changed"
+facts = { class = "any", advice = "never", template = "the baseline changed after the preview" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.digest"
+facts = { class = "integrity", advice = "operator-action", template = "the digest of the stored preview does not match it" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.exists"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.incomplete-baseline"
+facts = { class = "stale", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.irreversible"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.opaque"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.path"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.pending"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.requirements"
+facts = { class = "invalid", advice = "never", template = "the preview needs inputs that tx.load() reads" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.secret-field"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.secret-value"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.preview.stored"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.profile.authority"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.python.panic"
+facts = { class = "internal", advice = "operator-action", template = "a fault in the library" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.qualify.capability"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.qualify.irreversible"
+facts = { class = "invalid", advice = "never", template = "the plan has a step that cannot be undone; accept it with accept_irreversible() before the commit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.qualify.read-only"
+facts = { class = "unsupported", advice = "never", template = "this device has no route for writes" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.request.reused"
+facts = { class = "conflict", advice = "refresh", template = "the request ID was used for a different preview" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rest.*"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rest.reply"
+facts = { class = "any", advice = "never", template = "the transaction has no ID" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.irreversible"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.not-owned"
+facts = { class = "invalid", advice = "never", template = "this run did not commit, so it owns nothing to revert" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.part"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.revert.unit"
+facts = { class = "integrity", advice = "operator-action", template = "the journal has no unit for the run" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.failed"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.in-doubt"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.lock"
+facts = { class = "integrity", advice = "operator-action", template = "the record of a lock does not parse" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.not-found"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.not-prepared"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.prepared"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.state"
+facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.run.units"
+facts = { class = "invalid", advice = "never", template = "the run has no unit left to submit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.secret.*"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.secret.resolve"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.secret.resolver"
+facts = { class = "invalid", advice = "never", template = "a passphrase needs a resolver of secrets" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.session.handle"
+facts = { class = "any", advice = "never", template = "the broker has no session for the handle: it expired, it was revoked, or it is of another broker" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.session.random"
+facts = { class = "unavailable", advice = "after-delay", template = "the system gave no random numbers for the ID of a handle" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.session.unavailable"
+facts = { class = "unavailable", advice = "after-delay", template = "the session failed too many times in sequence; it is paused" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.shell.carrier"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.source.answer"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.source.raised"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.stats.merge"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.stats.tmsh"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.stats.unsupported"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmctl.error"
+facts = { class = "refused", advice = "never", template = "tmctl refused the request" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmctl.name"
+facts = { class = "invalid", advice = "never", template = "the query names no table" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmctl.output"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmctl.table"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmsh.empty"
+facts = { class = "invalid", advice = "never", template = "no command" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmsh.error"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmstat.changing"
+facts = { class = "stale", advice = "refresh", template = "a writer was changing the segment when it was saved" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmstat.format"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmstat.table"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmstat.unstable"
+facts = { class = "stale", advice = "refresh", template = "the structure of the segment changed during each read" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tmstat.version"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transaction.busy"
+facts = { class = "conflict", advice = "refresh", template = "another call uses this transaction: a transaction has one owner" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transaction.owner"
+facts = { class = "internal", advice = "operator-action", template = "the transaction has one owner" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transaction.switch"
+facts = { class = "any", advice = "never", template = "a switch needs a unit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.failed"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.file"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.lost-reply"
+facts = { class = "unavailable", advice = "after-delay", template = "the connection closed after the request, before the reply" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.no-reply"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.not-sent"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.refused"
+facts = { class = "unavailable", advice = "after-delay", template = "the connection failed before the request went out" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.request"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.shell"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.shell-rest"
+facts = { class = "any", advice = "never", template = "the reply has no exit status, so it is incomplete" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.ssh"
+facts = { class = "any", advice = "never", template = "the shell status is missing" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.too-large"
+facts = { class = "exhausted", advice = "after-delay", template = "the file is larger than the limit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.waf-shell"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.baseline"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.content"
+facts = { class = "unsupported", advice = "never", template = "code is a body in braces, which the tmsh codec does not write yet" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.delete"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.empty"
+facts = { class = "invalid", advice = "never", template = "a WAF bulk task needs a request" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.field"
+facts = { class = "any", advice = "never", template = "a create or a delete is not a change of a field" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.guard"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.irreversible"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.member"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.name"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.secret"
+facts = { class = "unsupported", advice = "never", template = "the tmsh codec does not write a secret yet: use the REST route" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.staging"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.units.step"
+facts = { class = "invalid", advice = "never", template = "a copy names its source" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.build"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.kind"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-loaded"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.view.not-recognised"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.*"
+facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.bulk-failed"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.bulk-running"
+facts = { class = "unavailable", advice = "after-delay", template = "the bulk task did not end in time" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.bulk-unknown"
+facts = { class = "not-found", advice = "never", template = "no task ID" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.carrier"
+facts = { class = "unsupported", advice = "never", template = "this tmsh profile has no WAF carrier, so it cannot write a WAF policy" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.copy"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.create"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.identity"
+facts = { class = "unsupported", advice = "never", template = "the WAF service does not give the identity of the device" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.import-running"
+facts = { class = "unavailable", advice = "after-delay", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.part"
+facts = { class = "conflict", advice = "refresh", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.policy"
+facts = { class = "not-found", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.reply"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.waf.task"
+facts = { class = "refused", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.wait.caller-place"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.wait.cancelled"
+facts = { class = "cancelled", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.wait.timeout"
+facts = { class = "cancelled", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.wasm.argument"
+facts = { class = "invalid", advice = "never", template = "" }
+
+# Codes that the classifier gives a native message ID, from a private pack.
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.not-found"
+facts = { class = "not-found", advice = "refresh", template = "the device has no such object", raised-by = "classifier" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.exists"
+facts = { class = "conflict", advice = "refresh", template = "the object exists on the device", raised-by = "classifier" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.access-denied"
+facts = { class = "denied", advice = "never", template = "the role of the account does not permit it", raised-by = "classifier" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.partition-in-use"
+facts = { class = "conflict", advice = "refresh", template = "the partition still holds objects", raised-by = "classifier" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.configuration"
+facts = { class = "refused", advice = "never", template = "the device refused the change as not valid", raised-by = "classifier" }

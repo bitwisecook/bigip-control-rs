@@ -11,7 +11,7 @@
 //! over REST. Only an administrator has one. The driver does not know which
 //! carrier it has. It holds no semantic logic.
 
-use bigip_call::{Advice, Call, Class, Delivery, Native, Problem, RetryClass};
+use bigip_call::{Advice, Call, Class, Delivery, Native, Problem};
 use bigip_transport::{ShellCarrier, ShellReply, ShellRequest};
 
 /// The rows of one table, as tmctl prints them. CSV gives no merge rule, so
@@ -121,20 +121,28 @@ fn word(text: &str) -> Result<&str, Problem> {
     }
 }
 
+/// The native steps of this layer, with their retry classes from the
+/// error part of the catalogue.
+pub mod steps {
+    use bigip_call::{RetryClass, Step};
+
+    /// A read of a table.
+    pub const READ: Step = Step::new("tmctl:read", RetryClass::Read);
+
+    /// Every step.
+    pub const ALL: &[Step] = &[READ];
+}
+
 /// The tmctl driver over one shell carrier.
 #[derive(Debug)]
 pub struct TmctlDriver<C> {
     carrier: C,
-    attempts: u32,
 }
 
 impl<C: ShellCarrier> TmctlDriver<C> {
     /// A driver over the carrier.
     pub fn new(carrier: C) -> Self {
-        Self {
-            carrier,
-            attempts: 3,
-        }
+        Self { carrier }
     }
 
     /// The carrier.
@@ -178,22 +186,18 @@ impl<C: ShellCarrier> TmctlDriver<C> {
     /// Runs one command. A read can be sent again when the device did not
     /// get it.
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        let mut tries = 0;
+        let mut tries = bigip_call::Retrying::new(call, steps::READ.class);
         loop {
-            tries += 1;
             call.check()?;
             match self.carrier.run(call, request) {
                 Ok(reply) if reply.exit.is_some_and(|code| code != 0) => {
-                    return Err(native_error(&reply));
+                    return Err(native_error(&reply).source("driver:tmctl"));
                 }
                 Ok(reply) => return Ok(reply),
                 Err(problem) => {
-                    let problem = problem.step(RetryClass::Read);
-                    if tries < self.attempts && RetryClass::Read.driver_may_resend(problem.delivery)
-                    {
-                        continue;
+                    if !tries.again(&problem, None) {
+                        return Err(tries.fail(problem).source("driver:tmctl"));
                     }
-                    return Err(problem);
                 }
             }
         }
@@ -214,12 +218,13 @@ pub fn native_error(reply: &ShellReply) -> Problem {
         "bigip.tmctl.error",
         "tmctl refused the request",
     )
-    .step(RetryClass::Read)
+    .step(steps::READ.class)
     .delivered(Delivery::Answered)
     .native(Native {
         status: None,
         message_id: None,
         text: Some(text),
+        ..Native::default()
     })
 }
 

@@ -25,6 +25,44 @@ pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, P
 /// observation. It never changes, and access to it does no I/O.
 pub use bigip_object::View;
 
+/// The native steps of this layer, with their retry classes from the
+/// error part of the catalogue.
+pub mod steps {
+    use bigip_call::{RetryClass, Step};
+
+    /// A read of the login shell and the roles of the account.
+    pub const ACCESS_READ: Step = Step::new("adaptor:access-read", RetryClass::Read);
+    /// A read of statistics through tmsh.
+    pub const STATS_READ: Step = Step::new("adaptor:stats-read", RetryClass::Read);
+    /// A read of tmsh output for the codec.
+    pub const TMSH_READ: Step = Step::new("adaptor:tmsh-read", RetryClass::Read);
+    /// The delete of a fence or a lock through tmsh: a second delete finds nothing.
+    pub const TMSH_RELEASE: Step = Step::new("adaptor:tmsh-release", RetryClass::Idempotent);
+    /// The delete of a fence or a lock through REST.
+    pub const FENCE_RELEASE: Step = Step::new("adaptor:fence-release", RetryClass::Idempotent);
+    /// The delete of a staged draft through REST.
+    pub const DRAFT_DELETE: Step = Step::new("adaptor:draft-delete", RetryClass::Idempotent);
+    /// The start of a task of the WAF service.
+    pub const WAF_TASK: Step = Step::new("adaptor:waf-task", RetryClass::Once);
+    /// The delete of a finished task of the WAF service.
+    pub const WAF_TASK_DELETE: Step = Step::new("adaptor:waf-task-delete", RetryClass::Idempotent);
+    /// The delete of a staged copy of a WAF policy.
+    pub const WAF_COPY_DELETE: Step = Step::new("adaptor:waf-copy-delete", RetryClass::Idempotent);
+
+    /// Every step.
+    pub const ALL: &[Step] = &[
+        ACCESS_READ,
+        STATS_READ,
+        TMSH_READ,
+        TMSH_RELEASE,
+        FENCE_RELEASE,
+        DRAFT_DELETE,
+        WAF_TASK,
+        WAF_TASK_DELETE,
+        WAF_COPY_DELETE,
+    ];
+}
+
 pub mod access;
 pub mod appliance;
 pub mod archive;
@@ -164,6 +202,32 @@ pub fn catalogue() -> &'static Catalogue {
         let text = include_str!(concat!(env!("OUT_DIR"), "/bigip.catalogue"));
         Catalogue::parse(text).expect("the build compiles the catalogue")
     })
+}
+
+/// Gives a native problem the code and the class that the error part of the
+/// catalogue gives its message ID, from a `message` record: `code` and
+/// `class`. The native facts stay. The public catalogue has no such record;
+/// a private pack gives them, with their evidence.
+pub fn classify(problem: &mut Problem) {
+    use bigip_object::catalogue::Part;
+    static MESSAGES: OnceLock<std::collections::BTreeMap<String, (String, bigip_call::Class)>> =
+        OnceLock::new();
+    let messages = MESSAGES.get_or_init(|| {
+        catalogue()
+            .records_of(Part::Errors, "message")
+            .filter_map(|r| {
+                let class = bigip_call::Class::parse(r.get("class")?);
+                Some((r.id.to_string(), (r.get("code")?.to_owned(), class)))
+            })
+            .collect()
+    });
+    let Some(id) = problem.native.message_id.as_deref() else {
+        return;
+    };
+    if let Some((code, class)) = messages.get(id) {
+        problem.code.clone_from(code);
+        problem.class = *class;
+    }
 }
 
 /// The schema of the adaptor, from the catalogue: the reviewed fields of the

@@ -400,11 +400,9 @@ fn the_policy_retry_prepares_the_refused_participant_again() -> Result<(), Error
     set_ratio(&mut tx, 4)?;
     let prepared = tx.prepare(&call)?;
     let id = prepared.id().to_owned();
-    // One refusal: the switch of b fails before it goes out, on each of
-    // the three tries of the driver.
-    for _ in 0..3 {
-        b.fault("PATCH", "/mgmt/tm/transaction/", false);
-    }
+    // One refusal: the switch of b fails before it goes out. The default
+    // policy of second tries does not send a commit again.
+    b.fault("PATCH", "/mgmt/tm/transaction/", false);
     let outcomes = prepared.commit(&call)?;
     assert_eq!(outcomes.len(), 2);
     assert_eq!(

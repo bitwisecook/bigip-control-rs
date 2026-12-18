@@ -132,6 +132,7 @@ Every error has the same fields in every language, with the names in the style o
 - **Advice from the phase.** `retry` comes from the phase, the operation and the proof, not from the class alone. A held lock gives `after-delay`. A changed baseline gives `refresh`: read and plan again. A possible effect gives `inspect-attempt`. A retry helper reads the advice of the outcome now.
 - **Native types where the meaning is the same.** A missing key in a local collection is `KeyError` in Python and `NoSuchElementException` in Java, not a class of this library. The classes are for the device, the plan and the run.
 - **The catalogue.** An error part of the catalogue lists each code with its class, its retry advice, its message template, and the native message IDs and statuses of each driver that map to it. The bindings, the manuals and the tests are generated from it.
+- **Message IDs.** A driver gives the message ID as it is. The adaptor gives the driver a classifier, which sets the code and the class of each known ID from the catalogue. The IDs and their evidence are in a private pack. A public build classifies by the HTTP status only.
 
 ### Errors of a secret
 

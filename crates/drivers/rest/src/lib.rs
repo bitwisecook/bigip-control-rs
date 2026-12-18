@@ -54,13 +54,49 @@ fn zeroize_strings(value: &mut Value) {
     }
 }
 
+/// The native steps of this layer, with their retry classes from the
+/// error part of the catalogue.
+pub mod steps {
+    use bigip_call::{RetryClass, Step};
+
+    /// A read of a path.
+    pub const READ: Step = Step::new("rest:read", RetryClass::Read);
+    /// A login: a new token, with no effect on the configuration.
+    pub const LOGIN: Step = Step::new("rest:login", RetryClass::Read);
+    /// A part of a file at its place: the same write again.
+    pub const UPLOAD_PART: Step = Step::new("rest:upload-part", RetryClass::Idempotent);
+    /// A part of a file.
+    pub const DOWNLOAD_PART: Step = Step::new("rest:download-part", RetryClass::Read);
+    /// The start of a transaction. An orphan expires on the device.
+    pub const BEGIN: Step = Step::new("rest:transaction-begin", RetryClass::Create);
+    /// A request queued in a transaction.
+    pub const STEP: Step = Step::new("rest:transaction-step", RetryClass::Session);
+    /// The commit of a transaction.
+    pub const COMMIT: Step = Step::new("rest:transaction-commit", RetryClass::Once);
+    /// The delete of a transaction that was not committed.
+    pub const DISCARD: Step = Step::new("rest:transaction-discard", RetryClass::Idempotent);
+
+    /// Every step.
+    pub const ALL: &[Step] = &[
+        READ,
+        LOGIN,
+        UPLOAD_PART,
+        DOWNLOAD_PART,
+        BEGIN,
+        STEP,
+        COMMIT,
+        DISCARD,
+    ];
+}
+
 /// The header that queues a request in a transaction.
 pub const COORDINATION: &str = "X-F5-REST-Coordination-Id";
 
 /// The REST driver over one HTTP exchange.
 pub struct RestDriver<E> {
     exchange: E,
-    attempts: u32,
+    breaker: bigip_call::Breaker,
+    classify: bigip_call::Classifier,
     secrets: Option<Arc<dyn SecretResolver>>,
     /// Set once a body held a secret. From then on, an error keeps its status
     /// and codes, and loses the text of the device, which can repeat a value.
@@ -89,22 +125,30 @@ impl<E: std::fmt::Debug> std::fmt::Debug for RestDriver<E> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("RestDriver")
             .field("exchange", &self.exchange)
-            .field("attempts", &self.attempts)
             .field("secrets", &self.secrets.is_some())
             .field("sent_secret", &self.sent_secret)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
 impl<E: HttpExchange> RestDriver<E> {
-    /// A driver over the exchange, with three tries for a read.
+    /// A driver over the exchange. The [`bigip_call::RetryPolicy`] of each
+    /// call sets its second tries.
     pub fn new(exchange: E) -> Self {
         Self {
             exchange,
-            attempts: 3,
+            breaker: bigip_call::Breaker::default(),
+            classify: bigip_call::unclassified,
             secrets: None,
             sent_secret: std::sync::atomic::AtomicBool::new(false),
         }
+    }
+
+    /// The driver with a classifier of native message IDs.
+    #[must_use]
+    pub fn with_classifier(mut self, classify: bigip_call::Classifier) -> Self {
+        self.classify = classify;
+        self
     }
 
     /// The driver with the resolver for the secret tokens in its bodies.
@@ -154,41 +198,24 @@ impl<E: HttpExchange> RestDriver<E> {
         request: &HttpRequest,
         class: RetryClass,
     ) -> Result<Value, Problem> {
-        let mut tries = 0;
-        loop {
-            tries += 1;
-            call.check()?;
-            match self.exchange.exchange(call, request) {
-                Ok(reply) if (200..300).contains(&reply.status) => {
-                    return if reply.body.is_empty() {
-                        Ok(Value::Null)
-                    } else {
-                        serde_json::from_slice(&reply.body).map_err(|e| {
-                            Problem::new(
-                                Class::Integrity,
-                                "bigip.rest.reply",
-                                format!("the reply is not JSON: {e}"),
-                            )
-                            .delivered(Delivery::Answered)
-                        })
-                    };
-                }
-                Ok(reply) => {
-                    let mut problem = native_error(reply.status, &reply.body, class);
-                    if self.sent_secret.load(std::sync::atomic::Ordering::SeqCst) {
-                        problem.native.text = None;
-                    }
-                    return Err(problem);
-                }
-                Err(problem) => {
-                    let problem = problem.step(class);
-                    if tries < self.attempts && class.driver_may_resend(problem.delivery) {
-                        continue;
-                    }
-                    return Err(problem);
-                }
+        let reply = self.send_raw(call, request, class).map_err(|mut problem| {
+            if self.sent_secret.load(std::sync::atomic::Ordering::SeqCst) {
+                problem.native.text = None;
             }
+            problem
+        })?;
+        if reply.body.is_empty() {
+            return Ok(Value::Null);
         }
+        serde_json::from_slice(&reply.body).map_err(|e| {
+            Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                format!("the reply is not JSON: {e}"),
+            )
+            .delivered(Delivery::Answered)
+            .source(SOURCE)
+        })
     }
 
     /// Sends one request with the retry class of its operation, and gives the
@@ -202,21 +229,41 @@ impl<E: HttpExchange> RestDriver<E> {
         request: &HttpRequest,
         class: RetryClass,
     ) -> Result<HttpReply, Problem> {
-        let mut tries = 0;
+        let mut tries = bigip_call::Retrying::new(call, class);
         loop {
-            tries += 1;
             call.check()?;
-            match self.exchange.exchange(call, request) {
-                Ok(reply) if (200..300).contains(&reply.status) => return Ok(reply),
-                Ok(reply) => return Err(native_error(reply.status, &reply.body, class)),
-                Err(problem) => {
-                    let problem = problem.step(class);
-                    if tries < self.attempts && class.driver_may_resend(problem.delivery) {
+            self.breaker.check().map_err(|p| p.source(SOURCE))?;
+            let problem = match self.exchange.exchange(call, request) {
+                Ok(reply) if (200..300).contains(&reply.status) => {
+                    self.breaker.record(false);
+                    return Ok(reply);
+                }
+                Ok(reply) => {
+                    let mut problem = native_error(reply.status, &reply.body, class);
+                    (self.classify)(&mut problem);
+                    self.breaker.record(problem.class == Class::Unavailable);
+                    // A limit of requests: the device did not act on it, and
+                    // it can say when to come again.
+                    if reply.status == 429 {
+                        if tries.again_not_acted(&problem, retry_after(&reply.headers)) {
+                            continue;
+                        }
+                    } else if problem.class == Class::Unavailable && tries.again(&problem, None) {
+                        // A gateway error or a restart of the REST service:
+                        // only a read goes again.
                         continue;
                     }
-                    return Err(problem);
+                    problem
                 }
-            }
+                Err(problem) => {
+                    self.breaker.record(problem.class == Class::Unavailable);
+                    if tries.again(&problem, None) {
+                        continue;
+                    }
+                    problem
+                }
+            };
+            return Err(tries.fail(problem).source(SOURCE));
         }
     }
 
@@ -254,7 +301,7 @@ impl<E: HttpExchange> RestDriver<E> {
             ),
         ];
         request.body = part.to_vec();
-        self.send(call, &request, RetryClass::Idempotent)
+        self.send(call, &request, steps::UPLOAD_PART.class)
     }
 
     /// Gets one part of a file from a file transfer route, such as
@@ -275,7 +322,7 @@ impl<E: HttpExchange> RestDriver<E> {
         let mut request = HttpRequest::new("GET", format!("{route}/{name}"));
         let last = offset + size.max(1) - 1;
         request.headers = vec![("Content-Range".into(), format!("{offset}-{last}/0"))];
-        let reply = self.send_raw(call, &request, RetryClass::Read)?;
+        let reply = self.send_raw(call, &request, steps::DOWNLOAD_PART.class)?;
         let range = reply
             .headers
             .iter()
@@ -301,7 +348,7 @@ impl<E: HttpExchange> RestDriver<E> {
     /// # Errors
     /// As [`Self::send`].
     pub fn get(&self, call: &Call, path: &str) -> Result<Value, Problem> {
-        self.send(call, &HttpRequest::new("GET", path), RetryClass::Read)
+        self.send(call, &HttpRequest::new("GET", path), steps::READ.class)
     }
 
     /// Starts a transaction.
@@ -313,7 +360,7 @@ impl<E: HttpExchange> RestDriver<E> {
         let reply = self.send(
             call,
             &HttpRequest::new("POST", "/mgmt/tm/transaction").json("{}"),
-            RetryClass::Create,
+            steps::BEGIN.class,
         )?;
         reply["transId"].as_u64().ok_or_else(|| {
             Problem::new(
@@ -340,7 +387,7 @@ impl<E: HttpExchange> RestDriver<E> {
         let request = HttpRequest::new(method, path).header(COORDINATION, transaction.to_string());
         // A DELETE has no body.
         if body.is_null() {
-            let reply = self.send(call, &request, RetryClass::Session)?;
+            let reply = self.send(call, &request, steps::STEP.class)?;
             return Ok(Queued { reply });
         }
         let (mut text, values) = self.filled(body)?;
@@ -348,7 +395,7 @@ impl<E: HttpExchange> RestDriver<E> {
             self.sent_secret
                 .store(true, std::sync::atomic::Ordering::SeqCst);
         }
-        let result = self.send(call, &request.json(&text), RetryClass::Session);
+        let result = self.send(call, &request.json(&text), steps::STEP.class);
         zeroize::Zeroize::zeroize(&mut text);
         let reply = result.map_err(|problem| hide(problem, &values))?;
         Ok(Queued { reply })
@@ -411,7 +458,7 @@ impl<E: HttpExchange> RestDriver<E> {
     pub fn commit(&self, call: &Call, transaction: u64) -> Result<Transaction, Problem> {
         let request = HttpRequest::new("PATCH", format!("/mgmt/tm/transaction/{transaction}"))
             .json(&json!({"state": "VALIDATING"}).to_string());
-        let reply = self.send(call, &request, RetryClass::Once)?;
+        let reply = self.send(call, &request, steps::COMMIT.class)?;
         Ok(transaction_of(transaction, &reply))
     }
 
@@ -457,7 +504,7 @@ impl<E: HttpExchange> RestDriver<E> {
         self.send(
             call,
             &HttpRequest::new("DELETE", format!("/mgmt/tm/transaction/{transaction}")),
-            RetryClass::Idempotent,
+            steps::DISCARD.class,
         )
         .map(drop)
     }
@@ -478,6 +525,18 @@ fn parse_range(value: &str) -> Option<(u64, u64, u64)> {
     let (range, total) = value.split_once('/')?;
     let (start, end) = range.split_once('-')?;
     Some((start.parse().ok()?, end.parse().ok()?, total.parse().ok()?))
+}
+
+/// The source of a problem of this driver.
+pub const SOURCE: &str = "driver:rest";
+
+/// The delay of a `Retry-After` header in seconds.
+fn retry_after(headers: &[(String, String)]) -> Option<std::time::Duration> {
+    headers
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case("retry-after"))
+        .and_then(|(_, value)| value.trim().parse::<u64>().ok())
+        .map(std::time::Duration::from_secs)
 }
 
 /// The native error of a reply with a failure status. The class comes from the
@@ -512,10 +571,12 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
     )
     .step(step)
     .delivered(delivery)
+    .source(SOURCE)
     .native(Native {
         status: Some(status),
         message_id: Native::message_id_in(&text),
         text: Some(text),
+        ..Native::default()
     })
 }
 
@@ -528,6 +589,7 @@ pub fn rest_name(path: &str) -> String {
 #[cfg(test)]
 mod tests {
     use std::sync::Mutex;
+    use std::time::Duration;
 
     use bigip_transport::{HttpReply, lost_reply, not_sent};
 
@@ -572,12 +634,64 @@ mod tests {
     }
 
     #[test]
-    fn a_commit_goes_again_when_it_was_not_sent() {
+    fn a_commit_goes_again_when_it_was_not_sent_only_when_the_policy_permits() {
+        let faults = || {
+            RestDriver::new(Faults(
+                Mutex::new(vec![Err(not_sent("refused")), Ok(ok())]),
+                Mutex::new(0),
+            ))
+        };
+        // The default policy leaves out `once`.
+        let problem = faults().commit(&Call::new(), 7).unwrap_err();
+        assert_eq!(problem.delivery, Delivery::NotSent);
+        assert_eq!(problem.native.attempts.len(), 1);
+        let call = Call::new().retry(
+            bigip_call::RetryPolicy::default()
+                .delays(Duration::ZERO, 1.0, Duration::ZERO)
+                .classes(&[RetryClass::Once]),
+        );
+        assert_eq!(faults().commit(&call, 7).unwrap().state, "COMPLETED");
+    }
+
+    #[test]
+    fn a_limit_of_requests_waits_for_the_delay_of_the_device() {
+        let limited = HttpReply {
+            status: 429,
+            headers: vec![("Retry-After".into(), "0".into())],
+            body: br#"{"message":"too many"}"#.to_vec(),
+        };
         let driver = RestDriver::new(Faults(
-            Mutex::new(vec![Err(not_sent("refused")), Ok(ok())]),
+            Mutex::new(vec![Ok(limited.clone()), Ok(ok())]),
             Mutex::new(0),
         ));
-        assert_eq!(driver.commit(&Call::new(), 7).unwrap().state, "COMPLETED");
+        assert_eq!(
+            driver.transaction(&Call::new(), 7).unwrap().state,
+            "COMPLETED"
+        );
+        // A commit is not in the default policy: the limit is its error.
+        let driver = RestDriver::new(Faults(Mutex::new(vec![Ok(limited)]), Mutex::new(0)));
+        let problem = driver.commit(&Call::new(), 7).unwrap_err();
+        assert_eq!(problem.class, Class::Exhausted);
+        assert_eq!(problem.native.source.as_deref(), Some(SOURCE));
+    }
+
+    #[test]
+    fn failures_in_sequence_pause_the_session() {
+        let lost = (0..12).map(|_| Err(lost_reply("reset"))).collect();
+        let driver = RestDriver::new(Faults(Mutex::new(lost), Mutex::new(0)));
+        let call = Call::new().retry(bigip_call::RetryPolicy::default().delays(
+            Duration::ZERO,
+            1.0,
+            Duration::ZERO,
+        ));
+        for _ in 0..2 {
+            let _ = driver.transaction(&call, 7);
+        }
+        let paused = driver.transaction(&call, 7).unwrap_err();
+        assert_eq!(paused.code, "bigip.session.unavailable");
+        assert_eq!(paused.delivery, Delivery::NotSent);
+        // Five tries went out; then the breaker sent nothing.
+        assert_eq!(*driver.exchange().1.lock().unwrap(), 5);
     }
 
     #[test]

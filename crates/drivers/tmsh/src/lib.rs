@@ -9,11 +9,28 @@
 use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 
+/// The native steps of this layer, with their retry classes from the
+/// error part of the catalogue.
+pub mod steps {
+    use bigip_call::{RetryClass, Step};
+
+    /// A `list` or `show`.
+    pub const LIST: Step = Step::new("tmsh:list", RetryClass::Read);
+    /// A transaction with its `submit`.
+    pub const TRANSACTION: Step = Step::new("tmsh:transaction", RetryClass::Once);
+    /// A merge of configuration text.
+    pub const MERGE: Step = Step::new("tmsh:merge", RetryClass::Once);
+
+    /// Every step.
+    pub const ALL: &[Step] = &[LIST, TRANSACTION, MERGE];
+}
+
 /// The tmsh driver over one carrier.
 #[derive(Debug)]
 pub struct TmshDriver<C> {
     carrier: C,
-    attempts: u32,
+    breaker: bigip_call::Breaker,
+    classify: bigip_call::Classifier,
 }
 
 impl<C: TmshCarrier> TmshDriver<C> {
@@ -21,8 +38,16 @@ impl<C: TmshCarrier> TmshDriver<C> {
     pub fn new(carrier: C) -> Self {
         Self {
             carrier,
-            attempts: 3,
+            breaker: bigip_call::Breaker::default(),
+            classify: bigip_call::unclassified,
         }
+    }
+
+    /// The driver with a classifier of native message IDs.
+    #[must_use]
+    pub fn with_classifier(mut self, classify: bigip_call::Classifier) -> Self {
+        self.classify = classify;
+        self
     }
 
     /// The carrier.
@@ -63,7 +88,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
                 input: None,
                 secret: false,
             },
-            RetryClass::Read,
+            steps::LIST.class,
         )
         .map(|reply| reply.stdout)
     }
@@ -97,7 +122,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
                 input: Some(input),
                 secret: false,
             },
-            RetryClass::Once,
+            steps::TRANSACTION.class,
         )?;
         if failed(&reply.stdout) {
             return Err(native_error(
@@ -105,7 +130,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
                     stderr: reply.stdout.clone(),
                     ..reply
                 },
-                RetryClass::Once,
+                steps::TRANSACTION.class,
             ));
         }
         Ok(reply)
@@ -123,7 +148,7 @@ impl<C: TmshCarrier> TmshDriver<C> {
         if !stanza.ends_with('\n') {
             input.push('\n');
         }
-        self.input(call, input, false, RetryClass::Once)
+        self.input(call, input, false, steps::MERGE.class)
     }
 
     /// Runs tmsh input, such as a command with a secret, which goes only in
@@ -170,29 +195,40 @@ impl<C: TmshCarrier> TmshDriver<C> {
         request: &TmshRequest,
         class: RetryClass,
     ) -> Result<TmshReply, Problem> {
-        let mut tries = 0;
+        let mut tries = bigip_call::Retrying::new(call, class);
         loop {
-            tries += 1;
             call.check()?;
+            self.breaker.check().map_err(|p| p.source(SOURCE))?;
             match self.carrier.run(call, request) {
                 Ok(reply)
                     if reply.exit.is_some_and(|code| code != 0)
                         || !reply.stderr.trim().is_empty() =>
                 {
-                    return Err(native_error(&reply, class));
-                }
-                Ok(reply) => return Ok(reply),
-                Err(problem) => {
-                    let problem = problem.step(class);
-                    if tries < self.attempts && class.driver_may_resend(problem.delivery) {
-                        continue;
-                    }
+                    self.breaker.record(false);
+                    let mut problem = native_error(&reply, class).source(SOURCE);
+                    (self.classify)(&mut problem);
                     return Err(problem);
+                }
+                Ok(reply) => {
+                    self.breaker.record(false);
+                    return Ok(reply);
+                }
+                Err(problem) => {
+                    self.breaker
+                        .record(problem.class == bigip_call::Class::Unavailable);
+                    // A new session sends the full input again: the folder,
+                    // and a transaction whose submit was not sent.
+                    if !tries.again(&problem, None) {
+                        return Err(tries.fail(problem).source(SOURCE));
+                    }
                 }
             }
         }
     }
 }
+
+/// The source of a problem of this driver.
+pub const SOURCE: &str = "driver:tmsh";
 
 /// Whether the standard output of a transaction shows that tmsh refused it:
 /// a failed `submit`, or a line with a message ID or a syntax error.
@@ -227,6 +263,7 @@ pub fn native_error(reply: &TmshReply, step: RetryClass) -> Problem {
             status: None,
             message_id: id,
             text: Some(text.trim().into()),
+            ..Native::default()
         })
 }
 
@@ -249,7 +286,7 @@ mod tests {
                 .into(),
             ..TmshReply::default()
         };
-        let problem = native_error(&reply, RetryClass::Once);
+        let problem = native_error(&reply, steps::TRANSACTION.class);
         assert_eq!(problem.class, Class::Refused);
         assert_eq!(problem.native.message_id.as_deref(), Some("01020066"));
     }

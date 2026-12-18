@@ -11,6 +11,20 @@
 //! iControl REST driver, and returns native replies. It holds no semantic
 //! logic: the codec in the adaptor plans, compares and verifies.
 
+/// The native steps of this layer, with their retry classes from the
+/// error part of the catalogue.
+pub mod steps {
+    use bigip_call::{RetryClass, Step};
+
+    /// A deploy of a declaration.
+    pub const DEPLOY: Step = Step::new("declared:deploy", RetryClass::Once);
+    /// The delete of an application.
+    pub const DELETE: Step = Step::new("declared:delete", RetryClass::Once);
+
+    /// Every step.
+    pub const ALL: &[Step] = &[DEPLOY, DELETE];
+}
+
 mod requests;
 
 pub use requests::{APPLICATIONS, DeclaredDriver, application_path};

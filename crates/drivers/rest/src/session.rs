@@ -128,7 +128,7 @@ impl<E: HttpExchange> Session<E> {
             return Ok(());
         }
         Err(hide(
-            native_error(reply.status, &reply.body, bigip_call::RetryClass::Read),
+            native_error(reply.status, &reply.body, crate::steps::LOGIN.class),
             &token.value,
             "<token>",
         ))
@@ -209,7 +209,7 @@ impl<E: HttpExchange> Session<E> {
             }
             _ => {
                 let mut problem =
-                    native_error(reply.status, &reply.body, bigip_call::RetryClass::Read);
+                    native_error(reply.status, &reply.body, crate::steps::LOGIN.class);
                 problem.class = Class::Unauthenticated;
                 Err(hide(problem, password, "<password>"))
             }

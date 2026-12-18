@@ -59,3 +59,7 @@ form = "pack"
 [[input]]
 path = "waf.toml"
 form = "pack"
+
+[[input]]
+path = "errors.toml"
+form = "pack"

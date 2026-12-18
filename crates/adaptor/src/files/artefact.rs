@@ -239,7 +239,7 @@ pub fn make(
         problem.retry = Advice::Never;
         return Err(problem);
     }
-    let driver = TmshDriver::new(tmsh);
+    let driver = TmshDriver::new(tmsh).with_classifier(crate::classify);
     let mut line = plan.command.clone();
     let secret = match &plan.passphrase {
         Some(token) => {

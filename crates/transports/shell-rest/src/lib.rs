@@ -10,8 +10,20 @@
 //! it is sent: use SSH for it.
 
 use base64::Engine as _;
-use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
+use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_driver_rest::RestDriver;
+
+/// The native steps of this layer, with their retry classes from the error
+/// part of the catalogue.
+pub mod steps {
+    use bigip_call::{RetryClass, Step};
+
+    /// A command of the device shell: sent one time.
+    pub const COMMAND: Step = Step::new("shell-rest:command", RetryClass::Once);
+
+    /// Every step.
+    pub const ALL: &[Step] = &[COMMAND];
+}
 use bigip_transport::{
     HttpExchange, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReply, TmshRequest,
 };
@@ -108,7 +120,7 @@ impl<E: HttpExchange> ShellCarrier for ShellRest<E> {
         // never sends it again after a possible delivery.
         let result = self
             .driver
-            .bash(call, &arguments(&script), RetryClass::Once)?;
+            .bash(call, &arguments(&script), steps::COMMAND.class)?;
         let (stdout, exit) = finished(&result)?;
         Ok(ShellReply {
             stdout: stdout.into_bytes(),

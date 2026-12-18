@@ -9,19 +9,24 @@
 //! taxonomy, and [`Error::retryable`] is the one retry question.
 
 pub mod clock;
+pub mod retry;
 pub mod secret;
+
+pub use retry::{Breaker, RetryPolicy, Retrying, Try};
 
 use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-/// The budget of one call: a deadline and a cancellation.
+/// The budget of one call: a deadline, a cancellation and the policy of
+/// second tries.
 #[derive(Clone, Debug, Default)]
 pub struct Call {
     deadline: Option<Instant>,
     cancelled: Arc<AtomicBool>,
     forbid_irreversible: bool,
+    retry: Arc<RetryPolicy>,
 }
 
 impl Call {
@@ -36,8 +41,35 @@ impl Call {
     pub fn within(limit: Duration) -> Self {
         Self {
             deadline: Instant::now().checked_add(limit),
-            cancelled: Arc::default(),
-            forbid_irreversible: false,
+            ..Self::default()
+        }
+    }
+
+    /// The call with this policy of second tries. The retry class of each
+    /// step still decides what a second try may do after each delivery.
+    #[must_use]
+    pub fn retry(mut self, policy: RetryPolicy) -> Self {
+        self.retry = Arc::new(policy);
+        self
+    }
+
+    /// The policy of second tries.
+    #[must_use]
+    pub fn retry_policy(&self) -> &RetryPolicy {
+        &self.retry
+    }
+
+    /// Waits for a time, or less when the call is cancelled or its deadline
+    /// comes first.
+    pub fn sleep(&self, time: Duration) {
+        let end = Instant::now() + time;
+        let end = self.deadline.map_or(end, |deadline| deadline.min(end));
+        loop {
+            let left = end.saturating_duration_since(Instant::now());
+            if left.is_zero() || self.cancelled.load(Ordering::SeqCst) {
+                return;
+            }
+            std::thread::sleep(left.min(Duration::from_millis(20)));
         }
     }
 
@@ -225,6 +257,35 @@ pub enum RetryClass {
 }
 
 impl RetryClass {
+    /// Every class.
+    pub const ALL: [Self; 6] = [
+        Self::Read,
+        Self::Idempotent,
+        Self::Replace,
+        Self::Create,
+        Self::Once,
+        Self::Session,
+    ];
+
+    /// The spelling in the catalogue.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Read => "read",
+            Self::Idempotent => "idempotent",
+            Self::Replace => "replace",
+            Self::Create => "create",
+            Self::Once => "once",
+            Self::Session => "session",
+        }
+    }
+
+    /// The class of a spelling in the catalogue.
+    #[must_use]
+    pub fn parse(text: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|class| class.as_str() == text)
+    }
+
     /// True when a driver can send the exchange again after this delivery.
     #[must_use]
     pub fn driver_may_resend(self, delivery: Delivery) -> bool {
@@ -235,6 +296,33 @@ impl RetryClass {
         }
     }
 }
+
+/// One native step of a driver or the adaptor, with its retry class. The
+/// error part of the catalogue gives the class of each step, and a test of
+/// the adaptor checks that each [`Step`] in the code agrees with it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct Step {
+    /// The ID in the catalogue, such as `rest:transaction-commit`.
+    pub id: &'static str,
+    /// The retry class.
+    pub class: RetryClass,
+}
+
+impl Step {
+    /// A step.
+    #[must_use]
+    pub const fn new(id: &'static str, class: RetryClass) -> Self {
+        Self { id, class }
+    }
+}
+
+/// Gives a native problem the code and the class that the catalogue gives its
+/// native message ID. A driver calls it on each native error; the adaptor
+/// gives the one that reads the catalogue.
+pub type Classifier = fn(&mut Problem);
+
+/// The classifier that changes nothing.
+pub fn unclassified(_: &mut Problem) {}
 
 /// What a program can do after a problem.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -261,6 +349,12 @@ pub struct Native {
     pub message_id: Option<String>,
     /// The redacted native text.
     pub text: Option<String>,
+    /// Each failed try of the exchange, with its time, class and delivery.
+    pub attempts: Vec<Try>,
+    /// The device: its authority.
+    pub device: Option<Box<str>>,
+    /// The layer and the driver, such as `driver:rest`.
+    pub source: Option<Box<str>>,
 }
 
 impl Native {
@@ -363,7 +457,35 @@ impl Problem {
     /// Sets the native facts.
     #[must_use]
     pub fn native(mut self, native: Native) -> Self {
-        self.native = Box::new(native);
+        let before = std::mem::take(&mut *self.native);
+        self.native = Box::new(Native {
+            attempts: if native.attempts.is_empty() {
+                before.attempts
+            } else {
+                native.attempts
+            },
+            device: native.device.or(before.device),
+            source: native.source.or(before.source),
+            ..native
+        });
+        self
+    }
+
+    /// Sets the device, unless the problem already names one.
+    #[must_use]
+    pub fn device(mut self, authority: &str) -> Self {
+        if self.native.device.is_none() {
+            self.native.device = Some(authority.into());
+        }
+        self
+    }
+
+    /// Sets the source, unless the problem already names one.
+    #[must_use]
+    pub fn source(mut self, source: &str) -> Self {
+        if self.native.source.is_none() {
+            self.native.source = Some(source.into());
+        }
         self
     }
 
@@ -446,6 +568,23 @@ impl Conflict {
     }
 }
 
+/// The device examined a change and refused it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Refused {
+    /// The problem, with the message ID of the device in its native facts.
+    pub problem: Problem,
+    /// The step that the device refused: the object and field path.
+    pub step: Option<String>,
+}
+
+impl Refused {
+    /// The message ID of the device.
+    #[must_use]
+    pub fn message_id(&self) -> Option<&str> {
+        self.problem.native.message_id.as_deref()
+    }
+}
+
 /// Some items failed and others succeeded.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Partial {
@@ -468,7 +607,7 @@ pub enum Error {
     NotFound(Box<Problem>),
     Conflict(Box<Conflict>),
     Stale(Box<Problem>),
-    Refused(Box<Problem>),
+    Refused(Box<Refused>),
     Unavailable(Box<Problem>),
     Exhausted(Box<Problem>),
     Deadline(Box<Problem>),
@@ -491,7 +630,6 @@ impl Error {
             | Self::Denied(p)
             | Self::NotFound(p)
             | Self::Stale(p)
-            | Self::Refused(p)
             | Self::Unavailable(p)
             | Self::Exhausted(p)
             | Self::Deadline(p)
@@ -499,6 +637,7 @@ impl Error {
             | Self::Integrity(p)
             | Self::Internal(p) => p,
             Self::Conflict(c) => &c.problem,
+            Self::Refused(r) => &r.problem,
             Self::InDoubt(d) => &d.last_attempt,
             Self::Partial(p) => &p.problem,
         }
@@ -549,7 +688,10 @@ impl From<Problem> for Error {
                 winner: None,
             })),
             Class::Stale => Self::Stale(p),
-            Class::Refused => Self::Refused(p),
+            Class::Refused => Self::Refused(Box::new(Refused {
+                step: p.target.as_deref().map(str::to_owned),
+                problem: *p,
+            })),
             Class::Unavailable => Self::Unavailable(p),
             Class::Exhausted => Self::Exhausted(p),
             Class::Deadline => Self::Deadline(p),
@@ -589,9 +731,14 @@ impl From<Error> for std::io::Error {
             Error::Unauthenticated(_) | Error::Denied(_) => K::PermissionDenied,
             Error::NotFound(_) => K::NotFound,
             Error::Conflict(_) => K::AlreadyExists,
+            // A limit of tokens, sessions or requests is a quota.
+            Error::Exhausted(p) if p.code.contains("limit") => K::QuotaExceeded,
             Error::Exhausted(_) => K::ResourceBusy,
             Error::Cancelled(_) => K::Interrupted,
             Error::Integrity(_) => K::InvalidData,
+            // The kind of the cause: the transport names it in the code.
+            Error::Unavailable(p) if p.code.ends_with(".refused") => K::ConnectionRefused,
+            Error::Unavailable(p) if p.code.ends_with(".no-reply") => K::TimedOut,
             Error::Unavailable(_) => K::ConnectionReset,
             _ => K::Other,
         };

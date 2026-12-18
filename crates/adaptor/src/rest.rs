@@ -103,7 +103,7 @@ impl<E: HttpExchange> RestCodec<E> {
     /// A codec over the exchange.
     pub fn new(exchange: E) -> Self {
         Self {
-            driver: Arc::new(RestDriver::new(exchange)),
+            driver: Arc::new(RestDriver::new(exchange).with_classifier(crate::classify)),
         }
     }
 
@@ -111,7 +111,11 @@ impl<E: HttpExchange> RestCodec<E> {
     /// its bodies just before the send.
     pub fn with_secrets(exchange: E, resolver: Arc<dyn bigip_secrets::SecretResolver>) -> Self {
         Self {
-            driver: Arc::new(RestDriver::new(exchange).with_secrets(resolver)),
+            driver: Arc::new(
+                RestDriver::new(exchange)
+                    .with_classifier(crate::classify)
+                    .with_secrets(resolver),
+            ),
         }
     }
 
@@ -1463,7 +1467,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                         bigip_transport::HttpRequest::new("DELETE", Self::object_path(&draft));
                     match self
                         .driver
-                        .send(call, &request, bigip_call::RetryClass::Idempotent)
+                        .send(call, &request, crate::steps::DRAFT_DELETE.class)
                     {
                         Err(problem) if problem.class != Class::NotFound => Err(problem),
                         _ => Ok(()),
@@ -1511,7 +1515,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         };
         match self
             .driver
-            .send(call, &request, bigip_call::RetryClass::Idempotent)
+            .send(call, &request, crate::steps::FENCE_RELEASE.class)
         {
             Err(problem) if problem.class != Class::NotFound => Err(problem),
             _ => Ok(()),
