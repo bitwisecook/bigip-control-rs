@@ -1291,35 +1291,102 @@ free_preview(VALUE data)
 
 /* ---------------------------------------------------------------- Adaptor */
 
+/* The profile of an entry [authority, kind, target, extra] that is not an archive: :rest,
+ * :fixture, :tmsh, or :ordered with an Array of entries. NULL with the error, or with a message
+ * for a driver that was not made. The caller frees the profile. */
+static bigip_profile *
+make_profile(arena *memory, VALUE entry, group *owner, bigip_error **error, VALUE *message)
+{
+    const char *kind = rb_id2name(SYM2ID(rb_ary_entry(entry, 1)));
+    VALUE target = rb_ary_entry(entry, 2);
+    bigip_profile *profile = NULL;
+    if (strcmp(kind, "rest") == 0) {
+        callback *entry_of_driver = callback_new(target, owner);
+        char *text = NULL;
+        const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, entry_of_driver, callback_release, &text);
+        if (driver == NULL) {
+            callback_release(entry_of_driver);
+            *message = rb_str_new_cstr(text ? text : "the driver was not made");
+            bigip_parse_error_free(text);
+            return NULL;
+        }
+        bigip_rest_driver_set_verifies_tls(driver, RTEST(rb_ary_entry(entry, 3)));
+        bigip_profile_driver(driver, &profile, error);
+        bigip_rest_driver_free(driver);
+    } else if (strcmp(kind, "fixture") == 0) {
+        bigip_profile_fixture(FIXTURE(target)->pointer, &profile, error);
+    } else if (strcmp(kind, "tmsh") == 0) {
+        bigip_profile_fixture_tmsh(FIXTURE(target)->pointer, &profile, error);
+    } else {
+        const size_t count = (size_t) RARRAY_LEN(target);
+        bigip_profile **parts = arena_alloc(memory, sizeof(bigip_profile *) * count);
+        size_t made = 0;
+        for (; made < count; ++made) {
+            parts[made] = make_profile(memory, rb_ary_entry(target, (long) made), owner, error, message);
+            if (parts[made] == NULL) {
+                break;
+            }
+        }
+        if (made == count) {
+            bigip_profile_ordered((const bigip_profile *const *) parts, count, &profile, error);
+        }
+        for (size_t i = 0; i < made; ++i) {
+            bigip_profile_free(parts[i]);
+        }
+    }
+    if (profile == NULL && *error == NULL && NIL_P(*message)) {
+        *message = rb_str_new_cstr("the profile was not made");
+    }
+    return profile;
+}
+
 static void
 add_profile(bigip_profiles *profiles, arena *memory, VALUE entry, group *owner, bigip_error **error)
 {
     const char *authority = arena_text(memory, rb_ary_entry(entry, 0), "an authority");
-    const char *kind = rb_id2name(SYM2ID(rb_ary_entry(entry, 1)));
-    VALUE target = rb_ary_entry(entry, 2);
-    if (strcmp(kind, "rest") == 0) {
-        callback *entry_of_driver = callback_new(target, owner);
-        char *message = NULL;
-        const bigip_rest_driver *driver =
-            bigip_rest_driver_new(send_request, entry_of_driver, callback_release, &message);
-        if (driver == NULL) {
-            callback_release(entry_of_driver);
-            VALUE text = rb_str_new_cstr(message ? message : "the driver was not made");
-            bigip_parse_error_free(message);
-            bigip_profiles_free(profiles);
-            rb_raise(rb_eArgError, "%" PRIsVALUE, text);
-        }
-        bigip_rest_driver_set_verifies_tls(driver, RTEST(rb_ary_entry(entry, 3)));
-        bigip_profiles_add_driver(profiles, authority, driver, error);
-        bigip_rest_driver_free(driver);
-    } else if (strcmp(kind, "fixture") == 0) {
-        bigip_profiles_add_fixture(profiles, authority, FIXTURE(target)->pointer, error);
-    } else {
-        const char *name = arena_text(memory, target, "the name of the archive");
+    if (rb_ary_entry(entry, 1) == ID2SYM(rb_intern("archive"))) {
+        const char *name = arena_text(memory, rb_ary_entry(entry, 2), "the name of the archive");
         VALUE content = rb_ary_entry(entry, 3);
         bigip_bytes bytes = {(const uint8_t *) RSTRING_PTR(content), (size_t) RSTRING_LEN(content)};
         bigip_profiles_add_archive(profiles, authority, name, bytes, error);
         RB_GC_GUARD(content);
+        return;
+    }
+    VALUE message = Qnil;
+    bigip_profile *profile = make_profile(memory, entry, owner, error, &message);
+    if (profile == NULL) {
+        if (*error == NULL) {
+            bigip_profiles_free(profiles);
+            rb_raise(rb_eArgError, "%" PRIsVALUE, message);
+        }
+        return;
+    }
+    bigip_profiles_add(profiles, authority, profile, error);
+    bigip_profile_free(profile);
+    RB_GC_GUARD(message);
+}
+
+/* Checks an entry before any allocation: its kind, and its fixture, archive or parts. */
+static void
+check_entry(arena *memory, VALUE entry, int depth)
+{
+    Check_Type(entry, T_ARRAY);
+    VALUE kind = rb_ary_entry(entry, 1);
+    VALUE target = rb_ary_entry(entry, 2);
+    if (kind == ID2SYM(rb_intern("fixture")) || kind == ID2SYM(rb_intern("tmsh"))) {
+        FIXTURE(target);
+    } else if (kind == ID2SYM(rb_intern("archive")) && depth == 0) {
+        arena_text(memory, target, "the name of the archive");
+        Check_Type(rb_ary_entry(entry, 3), T_STRING);
+    } else if (kind == ID2SYM(rb_intern("ordered"))) {
+        Check_Type(target, T_ARRAY);
+        for (long i = 0; i < RARRAY_LEN(target); ++i) {
+            check_entry(memory, rb_ary_entry(target, i), depth + 1);
+        }
+    } else if (kind == ID2SYM(rb_intern("archive"))) {
+        rb_raise(rb_eArgError, "an ordered profile holds only REST and tmsh profiles");
+    } else if (kind != ID2SYM(rb_intern("rest"))) {
+        rb_raise(rb_eArgError, "the kind of a profile is not known");
     }
 }
 
@@ -1334,14 +1401,8 @@ adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
     /* Each text is copied first, so a conversion cannot raise after an allocation. */
     for (long i = 0; i < RARRAY_LEN(entries); ++i) {
         VALUE entry = rb_ary_entry(entries, i);
-        Check_Type(entry, T_ARRAY);
+        check_entry(memory, entry, 0);
         arena_text(memory, rb_ary_entry(entry, 0), "an authority");
-        if (rb_ary_entry(entry, 1) == ID2SYM(rb_intern("fixture"))) {
-            FIXTURE(rb_ary_entry(entry, 2));
-        } else if (rb_ary_entry(entry, 1) == ID2SYM(rb_intern("archive"))) {
-            arena_text(memory, rb_ary_entry(entry, 2), "the name of the archive");
-            Check_Type(rb_ary_entry(entry, 3), T_STRING);
-        }
     }
     const char *journal = NULL;
     VALUE resolver = Qnil;
@@ -1458,41 +1519,107 @@ device_key(VALUE self, VALUE kind, VALUE path)
     return key_value(key, true, Qnil);
 }
 
-static VALUE
-observation_value(const bigip_observation *observation, VALUE owner)
+static int
+freeze_value(VALUE key, VALUE value, VALUE unused)
 {
+    (void) key;
+    (void) unused;
+    rb_obj_freeze(value);
+    return ST_CONTINUE;
+}
+
+static VALUE
+field_value(const bigip_field *field)
+{
+    static const char *states[] = {"known", "null", "unset", "unread", "opaque"};
+    VALUE state = ID2SYM(rb_intern(field->state <= BIGIP_FIELD_OPAQUE ? states[field->state] : "unknown"));
+    VALUE value = field->state == BIGIP_FIELD_OPAQUE && field->value.type == BIGIP_DATA_NONE
+                      ? str(field->value.text) : data_value(&field->value);
+    if (field->state != BIGIP_FIELD_KNOWN && field->state != BIGIP_FIELD_OPAQUE) {
+        value = Qnil;
+    }
+    return rb_funcall(cField, id_new, 4, str(field->name), state, value, data_type(&field->value));
+}
+
+static bool
+same_key(const bigip_key *one, const bigip_key *other)
+{
+    return one != NULL && other != NULL && strcmp(bigip_key_kind(one), bigip_key_kind(other)) == 0
+           && strcmp(bigip_key_name(one), bigip_key_name(other)) == 0;
+}
+
+static VALUE
+observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner)
+{
+    const char *source = bigip_observation_source(observation);
     VALUE fields = rb_hash_new();
+    VALUE sources = rb_hash_new();
     for (size_t i = 0; i < bigip_observation_field_count(observation); ++i) {
         const bigip_field *field = bigip_observation_field_at(observation, i);
-        static const char *states[] = {"known", "null", "unset", "unread", "opaque"};
-        VALUE state = ID2SYM(rb_intern(field->state <= BIGIP_FIELD_OPAQUE ? states[field->state] : "unknown"));
-        VALUE value = field->state == BIGIP_FIELD_OPAQUE && field->value.type == BIGIP_DATA_NONE
-                          ? str(field->value.text) : data_value(&field->value);
-        if (field->state != BIGIP_FIELD_KNOWN && field->state != BIGIP_FIELD_OPAQUE) {
-            value = Qnil;
-        }
         VALUE name = str(field->name);
-        rb_hash_aset(fields, name, rb_funcall(cField, id_new, 4, name, state, value, data_type(&field->value)));
+        rb_hash_aset(fields, name, field_value(field));
+        const char *driver = bigip_observation_field_source(observation, field->name);
+        if (driver != NULL && source != NULL && strcmp(driver, source) != 0) {
+            rb_hash_aset(sources, name, str(driver));
+        }
     }
+    /* The value of each other driver, for each field of this object that two drivers give. */
+    const bigip_key *key = bigip_observation_key(observation);
+    VALUE differences = rb_hash_new();
+    for (size_t i = 0; i < bigip_view_difference_count(view); ++i) {
+        const bigip_difference *difference = bigip_view_difference_at(view, i);
+        if (difference == NULL || difference->other == NULL || !same_key(difference->key, key)) {
+            continue;
+        }
+        VALUE name = str(difference->field);
+        VALUE others = rb_hash_aref(differences, name);
+        if (NIL_P(others)) {
+            others = rb_ary_new();
+            rb_hash_aset(differences, name, others);
+        }
+        rb_ary_push(others, rb_obj_freeze(rb_assoc_new(str(difference->source), field_value(difference->other))));
+    }
+    rb_hash_foreach(differences, freeze_value, Qnil);
     VALUE parts = rb_hash_new();
     for (size_t i = 0; i < bigip_observation_part_count(observation); ++i) {
         rb_hash_aset(parts, str(bigip_observation_part_name(observation, i)),
-                     observation_value(bigip_observation_part_at(observation, i), owner));
+                     observation_value(bigip_observation_part_at(observation, i), view, owner));
     }
     int32_t presence = bigip_observation_presence(observation);
     uint64_t revision = 0;
     VALUE arguments[] = {
-        key_value(bigip_observation_key(observation), false, owner),
-        str(bigip_observation_source(observation)),
+        key_value(key, false, owner),
+        str(source),
         ID2SYM(rb_intern(presence > 0 ? "present" : presence == 0 ? "absent" : "unknown")),
         bigip_observation_revision(observation, &revision) ? ULL2NUM(revision) : Qnil,
         rb_obj_freeze(fields),
         rb_obj_freeze(parts),
+        rb_obj_freeze(sources),
+        rb_obj_freeze(differences),
     };
-    return rb_funcallv(cObservation, id_new, 6, arguments);
+    return rb_funcallv(cObservation, id_new, 8, arguments);
 }
 
-/* device.native_load(kind, keys, follow, whole, limit_ms) => [authority, observations] */
+/* Each difference of the view: [key, field, kept source, kept Field or nil, source, Field]. */
+static VALUE
+view_differences(const bigip_view *view, VALUE owner)
+{
+    VALUE list = rb_ary_new();
+    for (size_t i = 0; i < bigip_view_difference_count(view); ++i) {
+        const bigip_difference *difference = bigip_view_difference_at(view, i);
+        if (difference == NULL || difference->other == NULL) {
+            continue;
+        }
+        VALUE entry = rb_ary_new_from_args(6, key_value(difference->key, false, owner), str(difference->field),
+                                           str(difference->kept_source),
+                                           difference->kept == NULL ? Qnil : field_value(difference->kept),
+                                           str(difference->source), field_value(difference->other));
+        rb_ary_push(list, rb_obj_freeze(entry));
+    }
+    return rb_obj_freeze(list);
+}
+
+/* device.native_load(kind, keys, follow, whole, limit_ms) => [authority, observations, differences] */
 static VALUE
 device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE timeout)
 {
@@ -1525,9 +1652,10 @@ device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE
     VALUE owner = wrap(cViewHandle, &view_type, view, Qnil, Qnil);
     VALUE observations = rb_ary_new();
     for (size_t i = 0; i < bigip_view_count(view); ++i) {
-        rb_ary_push(observations, observation_value(bigip_view_at(view, i), owner));
+        rb_ary_push(observations, observation_value(bigip_view_at(view, i), view, owner));
     }
-    return rb_assoc_new(str(bigip_view_authority(view)), rb_obj_freeze(observations));
+    return rb_ary_new_from_args(3, str(bigip_view_authority(view)), rb_obj_freeze(observations),
+                                view_differences(view, owner));
 }
 
 static VALUE
@@ -1843,6 +1971,17 @@ transaction_accept_irreversible(VALUE self)
 }
 
 static VALUE
+transaction_accept_ordered(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_error *error = NULL;
+    if (bigip_transaction_accept_ordered(tx->pointer, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, tx->adaptor, Qnil);
+    }
+    return self;
+}
+
+static VALUE
 transaction_forbid_irreversible(VALUE self)
 {
     handle *tx = TRANSACTION(self);
@@ -1960,6 +2099,13 @@ static VALUE
 outcome_accept_irreversible(VALUE self)
 {
     bigip_outcome_accept_irreversible(OUTCOME(self)->pointer);
+    return self;
+}
+
+static VALUE
+outcome_accept_ordered(VALUE self)
+{
+    bigip_outcome_accept_ordered(OUTCOME(self)->pointer);
     return self;
 }
 
@@ -2240,6 +2386,7 @@ bigip_front_init(void)
     rb_define_private_method(cTransaction, "native_prepare", transaction_prepare, 1);
     rb_define_private_method(cTransaction, "native_set_hold_limit", transaction_set_hold_limit, 1);
     rb_define_private_method(cTransaction, "native_accept_irreversible", transaction_accept_irreversible, 0);
+    rb_define_private_method(cTransaction, "native_accept_ordered", transaction_accept_ordered, 0);
     rb_define_private_method(cTransaction, "native_forbid_irreversible", transaction_forbid_irreversible, 0);
     rb_define_private_method(cTransaction, "native_run", transaction_run, 0);
 
@@ -2253,6 +2400,7 @@ bigip_front_init(void)
     rb_define_private_method(cRun, "native_stop", run_stop, 0);
     rb_define_private_method(cOutcome, "native_run", outcome_run, 0);
     rb_define_private_method(cOutcome, "native_accept_irreversible", outcome_accept_irreversible, 0);
+    rb_define_private_method(cOutcome, "native_accept_ordered", outcome_accept_ordered, 0);
     rb_define_private_method(cOutcome, "native_forbid_irreversible", outcome_forbid_irreversible, 0);
     rb_define_private_method(cOutcome, "native_revert", outcome_revert, 1);
 

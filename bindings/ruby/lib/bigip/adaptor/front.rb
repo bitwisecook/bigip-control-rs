@@ -134,7 +134,7 @@ module BigIP
   # Where an adaptor reaches one device. Give a Hash from each authority to a Profile to
   # Adaptor.open.
   class Profile
-    # :rest, :fixture or :archive.
+    # :rest, :fixture, :tmsh, :archive or :ordered.
     attr_reader :kind
 
     # iControl REST through a driver of the program: a CustomRestDriver, an object with the
@@ -166,6 +166,28 @@ module BigIP
       new(:fixture, device, nil)
     end
 
+    # tmsh of the fixture device in memory, for tests.
+    def self.tmsh(device)
+      raise TypeError, "expected a BigIP::FixtureDevice, not #{device.class}" unless device.is_a?(FixtureDevice)
+
+      new(:tmsh, device, nil)
+    end
+
+    # One device through more than one driver, in this order, such as
+    # Profile.ordered([Profile.rest(driver), Profile.tmsh(fixture)]). A read uses the next driver
+    # only when the one before it did not send. A write goes through the first driver that carries
+    # the whole change. When no driver carries it, it runs as ordered groups, which need
+    # Transaction#accept_ordered. An ordered profile holds only REST and tmsh profiles: Adaptor.open
+    # refuses another with InvalidError, code bigip.profile.drivers.
+    def self.ordered(parts)
+      raise TypeError, "the parts are an Array of BigIP::Profile" unless parts.is_a?(Array)
+
+      parts.each do |part|
+        raise TypeError, "expected a BigIP::Profile, not #{part.class}" unless part.is_a?(Profile)
+      end
+      new(:ordered, parts.dup.freeze, nil)
+    end
+
     # A saved archive (UCS or SCF), from its bytes. It is read-only.
     def self.archive(name, content)
       raise TypeError, "the name is a String" unless name.is_a?(String)
@@ -183,8 +205,20 @@ module BigIP
     private_class_method :new
 
     def to_native(authority) # :nodoc:
-      [authority, kind, @target, @extra]
+      return [authority, kind, @target, @extra] unless kind == :ordered
+
+      [authority, kind, @target.map { |part| part.ordered_part(authority) }, nil]
     end
+
+    def ordered_part(authority) # :nodoc:
+      if kind == :archive
+        raise ErrorRecord.build({ "class" => "invalid", "code" => "bigip.profile.drivers",
+                                  "message" => "an ordered profile of #{authority} holds only REST and tmsh profiles" },
+                                nil)
+      end
+      to_native(nil)
+    end
+    protected :ordered_part
 
     # Omits the driver.
     def inspect
@@ -303,9 +337,9 @@ module BigIP
     # that a link path of +follow+ reaches. With +whole+, the account sees every partition, so a
     # missing object is absent.
     def load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)
-      authority, observations = native_load(kind, Array(keys), Array(follow), whole ? true : false,
-                                            Front.milliseconds(timeout))
-      View.__send__(:new, authority, observations)
+      authority, observations, differences = native_load(kind, Array(keys), Array(follow), whole ? true : false,
+                                                         Front.milliseconds(timeout))
+      View.__send__(:new, authority, observations, differences)
     end
 
     # A Transaction on this device. No I/O. The request ID finds the same run again.
@@ -404,14 +438,22 @@ module BigIP
     attr_reader :fields
     # A frozen Hash from the name of each part, such as a pool member, to its Observation.
     attr_reader :parts
+    # A frozen Hash from each field that another driver of the device gave, because the driver of
+    # #source does not give it, to that driver.
+    attr_reader :sources
+    # A frozen Hash from each field that another driver gives with a different value to an Array
+    # of [driver, Field]. The field keeps the value of the first driver in the order of the profile.
+    attr_reader :differences
 
-    def initialize(key, source, presence, revision, fields, parts)
+    def initialize(key, source, presence, revision, fields, parts, sources, differences)
       @key = key
       @source = source
       @presence = presence
       @revision = revision
       @fields = fields
       @parts = parts
+      @sources = sources
+      @differences = differences
       freeze
     end
     private_class_method :new
@@ -422,6 +464,11 @@ module BigIP
     end
     alias [] field
 
+    # The driver that gave a field: #source, or another driver of the device.
+    def source_of(name)
+      sources.fetch(name.to_s, source)
+    end
+
     def present?
       presence == :present
     end
@@ -431,17 +478,58 @@ module BigIP
     end
   end
 
+  # One field that two drivers of a device give with different values. The view keeps the value
+  # of the first driver in the order of the profile. View#differences gives it.
+  class SourceDifference
+    # The Key of the object or the part.
+    attr_reader :key
+    # The catalogue name of the field.
+    attr_reader :field
+    # The Field that the view keeps, or nil.
+    attr_reader :kept
+    # The driver of the kept value.
+    attr_reader :source
+    # A frozen Array of [driver, Field] for each other driver.
+    attr_reader :others
+
+    def initialize(key, field, kept, source, others)
+      @key = key
+      @field = field
+      @kept = kept
+      @source = source
+      @others = others
+      freeze
+    end
+    private_class_method :new
+
+    # One SourceDifference for each field of each key, from the entries of the native module.
+    def self.from_entries(entries) # :nodoc:
+      entries.chunk_while { |one, other| one[0] == other[0] && one[1] == other[1] }.map do |group|
+        key, field, source, kept = group.first
+        new(key, field, kept, source, group.map { |entry| [entry[4], entry[5]].freeze }.freeze)
+      end.freeze
+    end
+
+    def inspect
+      "#<#{self.class} #{key} #{field} source=#{source} others=#{others.map(&:first).join(',')}>"
+    end
+  end
+
   # A loaded view. It never changes, and access does no I/O. It is Enumerable over each
   # Observation, in key order.
   class View
     include Enumerable
 
     attr_reader :authority
+    # Each SourceDifference: each field that two drivers of the device give with different values,
+    # in key order, the parts after their object.
+    attr_reader :differences
 
-    def initialize(authority, observations)
+    def initialize(authority, observations, differences)
       @authority = authority
       @observations = observations
       @index = observations.map { |observation| [observation.key, observation] }.to_h.freeze
+      @differences = SourceDifference.from_entries(differences)
       freeze
     end
     private_class_method :new
@@ -607,6 +695,43 @@ module BigIP
     end
   end
 
+  # A group of an ordered plan: one driver and the objects that it changes in its own native
+  # transaction. Preview#groups gives it.
+  class OrderedGroup
+    # The driver, such as "rest" or "tmsh".
+    attr_reader :driver
+    # The objects of the group, in order, such as "ltm pool /Common/checkout".
+    attr_reader :keys
+
+    def initialize(driver, keys)
+      @driver = driver
+      @keys = keys
+      freeze
+    end
+    private_class_method :new
+
+    def self.from_h(fields) # :nodoc:
+      new(fields.fetch("driver"), fields.fetch("keys", []))
+    end
+
+    def ==(other)
+      other.is_a?(OrderedGroup) && to_h == other.to_h
+    end
+    alias eql? ==
+
+    def hash
+      [OrderedGroup, driver, keys].hash
+    end
+
+    def to_h
+      { driver: driver, keys: keys }
+    end
+
+    def inspect
+      "#<#{self.class} #{driver} #{keys.join(', ')}>"
+    end
+  end
+
   # A preview: the changes, the units and the blockers. It never changes.
   class Preview
     # The digest that a stored preview and an approval name.
@@ -619,6 +744,9 @@ module BigIP
     attr_reader :irreversible
     # Each InPlaceOwner, after Transaction#activation with "in-place".
     attr_reader :in_place
+    # Each OrderedGroup, in order. Empty when one driver carries the whole change as one switch. A
+    # commit refuses groups until Transaction#accept_ordered.
+    attr_reader :groups
 
     def initialize(digest, ready, changes, blockers, json)
       @digest = digest
@@ -628,6 +756,7 @@ module BigIP
       @document = Front.deep_freeze(JSON.parse(json.to_s))
       @irreversible = @document.fetch("irreversible", []).map { |step| IrreversibleStep.from_h(step) }.freeze
       @in_place = @document.fetch("in_place", []).map { |owner| InPlaceOwner.from_h(owner) }.freeze
+      @groups = @document.fetch("groups", []).map { |group| OrderedGroup.from_h(group) }.freeze
       freeze
     end
     private_class_method :new
@@ -745,6 +874,13 @@ module BigIP
     # and commit refuse them with bigip.qualify.irreversible.
     def accept_irreversible
       native_accept_irreversible
+    end
+
+    # Accepts an ordered plan: a change that no single driver carries runs as the groups that
+    # Preview#groups gives, each in its own native transaction. Without this, submit and commit
+    # refuse it with bigip.plan.ordered.
+    def accept_ordered
+      native_accept_ordered
     end
 
     # Refuses each step that has no inverse, also after an accept, with bigip.call.irreversible.
@@ -891,6 +1027,11 @@ module BigIP
     # Accepts the steps of the revert that have no inverse.
     def accept_irreversible
       native_accept_irreversible
+    end
+
+    # Accepts a revert that runs as ordered groups.
+    def accept_ordered
+      native_accept_ordered
     end
 
     # Refuses each step of the revert that has no inverse, also after an accept.

@@ -36,6 +36,8 @@ raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
 |---|---|
 | `BigIP::Profile.rest(driver = nil, verifies_tls: nil) { \|request\| ... }` | iControl REST through your driver: a `CustomRestDriver`, an object with `call`, or the block |
 | `BigIP::Profile.fixture(device)` | The `FixtureDevice` in memory, for tests |
+| `BigIP::Profile.tmsh(device)` | tmsh of the `FixtureDevice`, for tests |
+| `BigIP::Profile.ordered(parts)` | One device through more than one driver, in this order. Only REST and tmsh profiles: else `Adaptor.open` raises `InvalidError` with `bigip.profile.drivers`. |
 | `BigIP::Profile.archive(name, content)` | A UCS or SCF file from its bytes. Read-only. |
 | `BigIP::Providers.in_memory(secrets: nil) { \|lookup\| ... }` | A journal that ends with the process |
 | `BigIP::Providers.journal(directory, secrets: nil) { \|lookup\| ... }` | A durable journal |
@@ -44,6 +46,13 @@ raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
 A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver has
 `resolve` or `call`. It gets a `SecretLookup` and returns a `String`, a
 `SecretValue` or `nil`.
+
+An ordered profile reads through the next driver only when the driver before it
+did not send. A write goes through the first driver that carries the whole
+change, as one switch. When no driver carries it, it runs as ordered groups,
+each in its own native transaction: `preview.groups` lists them, and the commit
+needs `tx.accept_ordered`. When two drivers give a field with different values,
+the view keeps the value of the first driver.
 
 ## Device and View
 
@@ -59,6 +68,9 @@ A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver 
 | `observation.key`, `.source`, `.presence`, `.revision` | `presence` is `:present`, `:absent` or `:unknown` |
 | `observation.fields`, `observation.field(name)` | A frozen `Hash` of `Field`, or one `Field` |
 | `observation.parts` | A frozen `Hash` from each part name to its `Observation` |
+| `observation.sources`, `observation.source_of(name)` | Each field that another driver gave, to that driver. `source_of` gives `source` for each other field. |
+| `observation.differences` | A frozen `Hash` from each field that another driver gives with a different value to `[driver, Field]` pairs |
+| `view.differences` | Each `SourceDifference`, with `key`, `field`, `kept`, `source` (the driver of `kept`) and `others` (`[driver, Field]` pairs) |
 | `field.name`, `.state`, `.value`, `.type` | `state` is `:known`, `:null`, `:unset`, `:unread` or `:opaque` |
 
 ## Transaction
@@ -76,6 +88,7 @@ A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver 
 | `tx.load(timeout: nil)` | Reads the baseline |
 | `tx.preview`, `tx.check` | A `Preview`, and an `Array` of errors. No I/O. |
 | `tx.accept_irreversible` | Accepts the steps that have no inverse. Without it, a commit refuses them: `bigip.qualify.irreversible`. |
+| `tx.accept_ordered` | Accepts the ordered groups of `preview.groups`. Without it, a commit refuses them: `bigip.plan.ordered`. |
 | `tx.forbid_irreversible` | Refuses the steps that have no inverse, also after an accept: `bigip.call.irreversible` |
 | `tx.activation(key, mode)` | `"copy"` or `"in-place"` for a WAF policy or an access profile that traffic uses. In place, the store and the apply run before the switch. |
 | `tx.qualify(timeout: nil)` | Reads again and checks. Gives a `Preview`. |
@@ -136,12 +149,14 @@ edit.clear_description
 | `preview.ready?`, `.digest`, `.changes`, `.blockers`, `.blocker_codes`, `.to_h` | Each `Change` has `kind`, `name`, `path`, `classification`, `before`, `operation` and `value` |
 | `preview.irreversible` | Each step that has no inverse, an `IrreversibleStep` with `code`, `target` and `reason` |
 | `preview.in_place` | Each owner that changes in place, before the switch, an `InPlaceOwner` with `target` and `reason` |
+| `preview.groups` | Each group of an ordered plan, an `OrderedGroup` with `driver` and `keys`. Empty when one driver carries the change. |
 | `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
 | `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |
 | `prepared.run`, `prepared.preview` | The `Run`, and the qualified `Preview` that it prepared |
 | `prepared.commit(timeout: nil)`, `prepared.stop` | Sends the switch and gives the `Outcome`, or aborts and gives the `RunStatus`. Each uses it up: a second one raises `ConflictError` with `bigip.prepare.done`. |
 | `outcome.committed?`, `.attempt`, `.run` | `committed?` is false when the device already had the values |
 | `outcome.accept_irreversible`, `.forbid_irreversible` | Accepts or refuses the steps of the revert that have no inverse |
+| `outcome.accept_ordered` | Accepts a revert that runs as ordered groups |
 | `outcome.revert(timeout: nil)` | Restores the values before the run, and gives its `Outcome` |
 
 ## Errors

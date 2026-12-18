@@ -23,11 +23,13 @@ module BigIP
   type resolver = _Resolver | _CallResolver
 
   class Profile
-    attr_reader kind: :rest | :fixture | :archive
+    attr_reader kind: :rest | :fixture | :tmsh | :archive | :ordered
 
     def self.rest: (?(_Driver | CustomRestDriver | FixtureDevice)? driver, ?verifies_tls: bool?) -> Profile
                  | (?verifies_tls: bool?) { (RestRequest request) -> untyped } -> Profile
     def self.fixture: (FixtureDevice device) -> Profile
+    def self.tmsh: (FixtureDevice device) -> Profile
+    def self.ordered: (Array[Profile] parts) -> Profile
     def self.archive: (String name, String content) -> Profile
   end
 
@@ -82,16 +84,28 @@ module BigIP
     attr_reader revision: Integer?
     attr_reader fields: Hash[String, Field]
     attr_reader parts: Hash[String, Observation]
+    attr_reader sources: Hash[String, String]
+    attr_reader differences: Hash[String, Array[[String, Field]]]
 
     def field: (String | Symbol name) -> Field?
     def []: (String | Symbol name) -> Field?
+    def source_of: (String | Symbol name) -> String
     def present?: () -> bool
+  end
+
+  class SourceDifference
+    attr_reader key: Key
+    attr_reader field: String
+    attr_reader kept: Field?
+    attr_reader source: String
+    attr_reader others: Array[[String, Field]]
   end
 
   class View
     include Enumerable[Observation]
 
     attr_reader authority: String
+    attr_reader differences: Array[SourceDifference]
 
     def each: () { (Observation observation) -> void } -> self
             | () -> Enumerator[Observation, self]
@@ -137,12 +151,20 @@ module BigIP
     def to_h: () -> Hash[Symbol, String?]
   end
 
+  class OrderedGroup
+    attr_reader driver: String
+    attr_reader keys: Array[String]
+
+    def to_h: () -> { driver: String, keys: Array[String] }
+  end
+
   class Preview
     attr_reader digest: String
     attr_reader changes: Array[Change]
     attr_reader blockers: Array[Error]
     attr_reader irreversible: Array[IrreversibleStep]
     attr_reader in_place: Array[InPlaceOwner]
+    attr_reader groups: Array[OrderedGroup]
 
     def ready?: () -> bool
     def blocker_codes: () -> Array[String]
@@ -168,6 +190,7 @@ module BigIP
     def preview: () -> Preview
     def check: () -> Array[Error]
     def accept_irreversible: () -> self
+    def accept_ordered: () -> self
     def forbid_irreversible: () -> self
     def qualify: (?timeout: Numeric?) -> Preview
     def submit: (?timeout: Numeric?) -> Run
@@ -203,6 +226,7 @@ module BigIP
     def committed?: () -> bool
     def run: () -> Run?
     def accept_irreversible: () -> self
+    def accept_ordered: () -> self
     def forbid_irreversible: () -> self
     def revert: (?timeout: Numeric?) -> Outcome
   end

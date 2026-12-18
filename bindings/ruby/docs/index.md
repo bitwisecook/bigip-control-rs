@@ -56,8 +56,9 @@ puts outcome.committed?
   and the parts. Each `Field` has a state (`:known`, `:null`, `:unset`, `:unread` or
   `:opaque`), a value and a type. Access to a view does no I/O.
 - `Profile.rest` takes a `CustomRestDriver`, an object with the method `call`, or a
-  block. `Profile.fixture` takes a `FixtureDevice`, for tests. `Profile.archive`
-  takes the name and the bytes of a UCS or SCF file, and is read-only.
+  block. `Profile.fixture` and `Profile.tmsh` take a `FixtureDevice`, for tests.
+  `Profile.archive` takes the name and the bytes of a UCS or SCF file, and is
+  read-only. `Profile.ordered` takes REST and tmsh profiles, in their order.
 - `Providers.in_memory` and `Providers.journal(directory)` set the journal. Give
   `secrets:` or a block for the resolver of secrets. A secret field takes a
   `SecretToken`. Only a driver with `verifies_tls: true` gets the value.
