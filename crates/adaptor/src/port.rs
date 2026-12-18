@@ -1183,6 +1183,23 @@ pub fn scope_fence(key: &ObjectRef, object: Option<&Observation>, epoch: u64) ->
     fence_name(key, &format!("{}|{epoch}", scope_digest(object)))
 }
 
+/// The fence of a later unit of the same key in one plan, such as the
+/// publish after the draft of an LTM policy: the position of the unit among
+/// the units of its key keeps each fence its own, and every driver with the
+/// same plan derives the same names.
+#[must_use]
+pub fn scope_fence_at(
+    key: &ObjectRef,
+    object: Option<&Observation>,
+    epoch: u64,
+    position: usize,
+) -> String {
+    if position == 0 {
+        return scope_fence(key, object, epoch);
+    }
+    fence_name(key, &format!("{}|{epoch}|{position}", scope_digest(object)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

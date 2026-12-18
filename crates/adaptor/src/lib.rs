@@ -30,6 +30,7 @@ pub mod appliance;
 pub mod archive;
 pub mod audit;
 pub mod content;
+pub mod cycle;
 pub mod declared;
 pub mod files;
 pub mod port;
@@ -97,6 +98,8 @@ pub struct Batch {
     pub supplied: bool,
     /// How much of the configuration the read gives.
     pub reach: Reach,
+    /// The activation of each owner of an apply cycle that the read gave.
+    pub activations: std::collections::BTreeMap<ObjectRef, bigip_object::Activation>,
 }
 
 /// How much of the configuration one read gives.
@@ -183,13 +186,9 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
             input.kind.clone(),
             input.name.as_deref().unwrap_or_default(),
         );
-        out.push(observe(
-            authority,
-            &key,
-            input,
-            schema,
-            &provenance(native.revision),
-        ));
+        let mut observation = observe(authority, &key, input, schema, &provenance(native.revision));
+        observation.activation = batch.activations.get(&key).cloned();
+        out.push(observation);
     }
     for key in &batch.absent {
         let mut absent = Observation::present(
@@ -702,6 +701,11 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
                 };
             }
         }
+    }
+    // A member of an apply cycle needs its owner, and the kinds whose links
+    // reach the owner, so that the plan can add the apply.
+    for key in &read.names {
+        kinds.extend(cycle::reach(&key.kind));
     }
     Ok(kinds)
 }

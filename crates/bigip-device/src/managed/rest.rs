@@ -107,6 +107,7 @@ impl<T: Transport> Appliance<T> {
             complete: true,
             supplied: true,
             reach: Reach::Kinds,
+            activations: std::collections::BTreeMap::new(),
         };
         let shape = ReadShape::Object {
             kind: &state,

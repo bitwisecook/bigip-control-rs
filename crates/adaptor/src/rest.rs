@@ -278,6 +278,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             complete: true,
             supplied: true,
             reach: crate::Reach::Kinds,
+            activations: std::collections::BTreeMap::new(),
         };
         for key in &plan.names {
             // A declared application is read through the Declarative API of
@@ -292,7 +293,10 @@ impl<E: HttpExchange> Source for RestCodec<E> {
                 call,
                 &format!("{}?expandSubcollections=true", Self::object_path(key)),
             ) {
-                Ok(reply) => batch.inputs.push(native(&key.kind, &reply)?),
+                Ok(reply) => {
+                    self.activation(call, key, &reply, &mut batch);
+                    batch.inputs.push(native(&key.kind, &reply)?);
+                }
                 Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
@@ -304,6 +308,10 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             };
             for kind in kinds {
                 for item in self.collection(call, &kind)? {
+                    if let Some(name) = item["fullPath"].as_str() {
+                        let key = ObjectRef::new(kind.clone(), name);
+                        self.activation(call, &key, &item, &mut batch);
+                    }
                     batch.inputs.push(native(&kind, &item)?);
                 }
             }
@@ -320,6 +328,19 @@ fn unreadable(what: String) -> Problem {
 }
 
 impl<E: HttpExchange> RestCodec<E> {
+    /// Adds the activation of an owner of an apply cycle to the batch. A
+    /// statistic that cannot be read leaves the marker unknown.
+    fn activation(&self, call: &Call, key: &ObjectRef, reply: &Json, batch: &mut Batch) {
+        let stats = || {
+            self.driver
+                .get(call, &format!("{}/stats", Self::object_path(key)))
+                .ok()
+        };
+        if let Some(activation) = crate::cycle::rest_activation(key, reply, stats) {
+            batch.activations.insert(key.clone(), activation);
+        }
+    }
+
     /// The kinds in a family, such as each type of monitor.
     fn family(&self, call: &Call, family: &str) -> Result<Vec<Kind>, Problem> {
         let path = format!("/mgmt/tm/{}", family.replace(' ', "/"));

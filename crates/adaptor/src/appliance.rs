@@ -417,7 +417,10 @@ impl Appliance {
         let mut preview = preview_with(observations, edits, writes.transactions.as_ref());
         // Each fence from the facts of its scope and the epoch of its key, so
         // that every driver with the same baseline makes the same fence.
+        let mut seen: Vec<ObjectRef> = Vec::new();
         for unit in &mut preview.raw {
+            let position = seen.iter().filter(|k| **k == unit.key).count();
+            seen.push(unit.key.clone());
             if unit.guarantee != crate::port::Guarantee::AtomicFenced || unit.fence.is_empty() {
                 continue;
             }
@@ -429,7 +432,7 @@ impl Appliance {
                 let baseline = observations
                     .get(&unit.key)
                     .filter(|o| o.presence == bigip_object::Presence::Present);
-                unit.fence = crate::port::scope_fence(&unit.key, baseline, epoch);
+                unit.fence = crate::port::scope_fence_at(&unit.key, baseline, epoch, position);
             }
         }
         Ok(preview)
@@ -460,8 +463,12 @@ pub fn preview(
     if let Some(codec) = codec {
         preview_with(baselines, edits, codec)
     } else {
-        let plan = plan(baselines, edits);
+        let mut plan = plan(baselines, edits);
         let units = crate::rest::units(&change(baselines, &plan)).unwrap_or_default();
+        let units = crate::cycle::arrange(baselines, units).unwrap_or_else(|problem| {
+            plan.blockers.push(problem);
+            vec![]
+        });
         Preview::new(plan, units)
     }
 }
@@ -472,7 +479,10 @@ fn preview_with(
     codec: &dyn Transactions,
 ) -> Preview {
     let mut plan = plan(baselines, edits);
-    let units: Vec<Unit> = match codec.units(&change(baselines, &plan)) {
+    let units = codec
+        .units(&change(baselines, &plan))
+        .and_then(|units| crate::cycle::arrange(baselines, units));
+    let units: Vec<Unit> = match units {
         Ok(units) => units,
         Err(problem) => {
             plan.blockers.push(problem);

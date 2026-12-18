@@ -84,6 +84,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         complete: read.complete,
         supplied: false,
         reach: crate::Reach::Kinds,
+        activations: std::collections::BTreeMap::new(),
     };
     for input in &read.inputs {
         if crate::in_kinds(&plan.kinds, &input.kind) {
@@ -164,6 +165,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             // `list` gives the objects that BIG-IP supplies too.
             supplied: true,
             reach: crate::Reach::Kinds,
+            activations: std::collections::BTreeMap::new(),
         };
         for key in &plan.names {
             let name = key.name.as_deref().map(quote);
@@ -232,7 +234,48 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                 batch.inputs.extend(all.inputs);
             }
         }
+        self.activations(call, &mut batch);
         Ok(batch)
+    }
+}
+
+impl<C: TmshCarrier> TmshCodec<C> {
+    /// Adds the activation of each owner of an apply cycle in the batch. A
+    /// marker that `show` gives is read with one `show` for each owner; a
+    /// `show` that fails leaves the marker unknown.
+    fn activations(&self, call: &Call, batch: &mut Batch) {
+        for native in &batch.inputs {
+            let input = &native.input;
+            let Some(cycle) = crate::cycle::owned_by(&input.kind) else {
+                continue;
+            };
+            let key = ObjectRef::new(
+                input.kind.clone(),
+                input.name.as_deref().unwrap_or_default(),
+            );
+            let show = cycle
+                .markers
+                .get("tmsh")
+                .is_some_and(|m| m.starts_with("show:"))
+                .then(|| {
+                    let name = quote(key.name.as_deref().unwrap_or_default());
+                    let request = TmshRequest {
+                        command: Some(format!("cd / ; show {} {name}", input.kind.as_str())),
+                        input: None,
+                        secret: false,
+                    };
+                    self.driver
+                        .run(call, &request, RetryClass::Read)
+                        .ok()
+                        .map(|reply| reply.stdout)
+                })
+                .flatten();
+            if let Some(activation) =
+                crate::cycle::tmsh_activation(&key, &input.words, show.as_deref())
+            {
+                batch.activations.insert(key, activation);
+            }
+        }
     }
 }
 

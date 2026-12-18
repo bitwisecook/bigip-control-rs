@@ -379,6 +379,33 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
+    /// The marker of stored changes that are not in effect, read after the
+    /// time that it needs to show a change: `no`, `yes`, or `None` when it
+    /// cannot be read. A `yes` is read again until twice that time.
+    fn settled_marker(&self, call: &Call, owner: &ObjectRef) -> Option<&'static str> {
+        let settle = crate::cycle::owned_by(&owner.kind).map_or(0, |c| c.settle);
+        let wait = Duration::from_secs(settle);
+        let end = Instant::now() + wait * 2;
+        std::thread::sleep(wait);
+        loop {
+            let reply = self
+                .driver
+                .get(call, &format!("{}/stats", Self::object_path(owner)));
+            let marker = reply.ok().and_then(|stats| {
+                crate::cycle::rest_activation(owner, &json!({}), || Some(stats))
+                    .map(|a| a.unapplied)
+            });
+            match marker {
+                Some(bigip_object::Unapplied::No) => return Some("no"),
+                Some(bigip_object::Unapplied::Yes) if Instant::now() < end => {
+                    std::thread::sleep(Duration::from_secs(1));
+                }
+                Some(bigip_object::Unapplied::Yes) => return Some("yes"),
+                _ => return None,
+            }
+        }
+    }
+
     /// Sends the apply in a fenced transaction. The receipt keeps the
     /// active generation from before.
     pub(super) fn apply_submit(
@@ -462,6 +489,7 @@ impl<E: HttpExchange> RestCodec<E> {
                     }
                 };
                 let progressed = current.unwrap_or_default() > before.unwrap_or_default();
+                let marker = self.settled_marker(call, &unit.key);
                 let show = |g: Option<u64>| g.map_or_else(|| "none".into(), |g| g.to_string());
                 let audit = Audit {
                     key: unit.key.clone(),
@@ -477,17 +505,32 @@ impl<E: HttpExchange> RestCodec<E> {
                     source: "rest".into(),
                     revision: current,
                     fence_generation: None,
-                    fields: vec![FieldAudit {
-                        path: format!("{}.active-generation", unit.key),
-                        baseline: show(before),
-                        after: format!("> {}", show(before)),
-                        current: show(current),
-                        standing: if progressed {
-                            Standing::After
-                        } else {
-                            Standing::Other
+                    fields: vec![
+                        FieldAudit {
+                            path: format!("{}.active-generation", unit.key),
+                            baseline: show(before),
+                            after: format!("> {}", show(before)),
+                            current: show(current),
+                            standing: if progressed {
+                                Standing::After
+                            } else {
+                                Standing::Other
+                            },
                         },
-                    }],
+                        // Nothing is pending after the apply. A change of another
+                        // writer after the apply shows here as drift.
+                        FieldAudit {
+                            path: format!("{}.unapplied", unit.key),
+                            baseline: "-".into(),
+                            after: "no".into(),
+                            current: marker.unwrap_or("unknown").to_owned(),
+                            standing: if marker == Some("no") {
+                                Standing::After
+                            } else {
+                                Standing::Other
+                            },
+                        },
+                    ],
                 };
                 Outcome::Committed {
                     attempt,

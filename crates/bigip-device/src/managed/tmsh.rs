@@ -207,6 +207,7 @@ fn observe_output(id: &ObjectId, output: &str, fields: &Value) -> Result<Observa
         complete: true,
         supplied: false,
         reach: Reach::Kinds,
+        activations: std::collections::BTreeMap::new(),
     };
     let view = bigip_adaptor::assemble(&id.authority, batch, &Read::key(key))?;
     let options = view::Options {
