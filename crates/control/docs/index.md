@@ -241,6 +241,12 @@ Run `cargo run -p bigip-control --example secrets -- agent.toml manifest.json`.
 
 <!-- example: source crates/control/examples/secrets.rs -->
 
+A host that has a value in memory, such as a Terraform ephemeral value, gives it
+to a `SuppliedSecrets` for one call. `supply` keeps the value with the version
+that the host set, and gives the token for the draft. The value stays in the
+process, and a token of one instance never resolves through another. Put it
+first in a `ChainSecretResolver`, before the store.
+
 A `SecretValue` overwrites its memory when you drop it.
 
 [secret](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/secret/index.html) · [Rules and limits](../../../bindings/protocol/docs/secrets.md)

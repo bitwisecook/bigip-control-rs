@@ -152,6 +152,6 @@ pub mod secret {
     pub use bigip_secrets::{
         ArgumentError, ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver,
         EnvSecretResolver, KeyValueSecretResolver, ResolverError, SecretAgent, SecretError,
-        SecretResolver, SecretValue, resolve,
+        SecretResolver, SecretValue, SuppliedSecrets, resolve,
     };
 }

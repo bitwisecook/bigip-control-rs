@@ -53,12 +53,14 @@ use zeroize::Zeroizing;
 
 mod agent;
 mod local;
+mod supplied;
 
 pub use agent::SecretAgent;
 pub use local::{
     ArgumentError, ArgumentSecretResolver, ChainSecretResolver, DotEnvSecretResolver,
     EnvSecretResolver, KeyValueSecretResolver,
 };
+pub use supplied::SuppliedSecrets;
 
 /// The value of one secret.
 ///
