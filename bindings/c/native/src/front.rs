@@ -2071,6 +2071,29 @@ pub extern "C" fn bigip_fixture_device_answer(
     }
 }
 
+/// Sends one request to the fixture and gives its reply as a response, so a
+/// test driver can forward a request and return the reply as its own. Free
+/// it with `bigip_rest_response_free()`.
+///
+/// # Safety
+/// The message is readable, as the library lends it to a driver function.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_exchange(
+    device: Option<&FixtureDevice>,
+    message: Option<&MessageView>,
+    out: Out<'_, Option<Box<crate::rest::RestResponse>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing fixture"))?;
+        let message = message.ok_or_else(|| invalid("missing request"))?;
+        // SAFETY: the caller promises a readable message.
+        let request = unsafe { request_of(message) }.map_err(|e| invalid(e.to_string()))?;
+        let reply = device.0.exchange(&Call::new(), &request)?;
+        crate::rest::RestResponse::of(&reply).map_err(|e| invalid(e.to_string()))
+    })
+}
+
 /// Frees a fixture. NULL is safe.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_fixture_device_free(_: Option<Box<FixtureDevice>>) {}

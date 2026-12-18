@@ -5,6 +5,7 @@
 #define TCL_LSP_BIGIP_BINDING_CONTROL_H
 
 #include "call.h"
+#include "driver.h"
 #include "secret.h"
 #include "transport.h"
 
@@ -397,6 +398,13 @@ size_t bigip_fixture_device_writes(const bigip_fixture_device *device);
 /** Answers one request that your driver got, so a test driver can give it to the fixture. */
 bool bigip_fixture_device_answer(const bigip_fixture_device *device,
                                  const bigip_rest_message *request, bigip_rest_answer *answer);
+/**
+ * Sends one request to the fixture and gives its reply as data, so a test driver can return it as
+ * its own answer. Free the reply with bigip_rest_response_free().
+ */
+bigip_result bigip_fixture_device_exchange(const bigip_fixture_device *device,
+                                           const bigip_rest_message *request,
+                                           const bigip_rest_response **reply, bigip_error **error);
 void bigip_fixture_device_free(bigip_fixture_device *device);
 
 #ifdef __cplusplus

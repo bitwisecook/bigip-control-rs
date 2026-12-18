@@ -231,7 +231,27 @@ typedef struct {
     const bigip_fixture_device *device;
     long pause_ms;
     int calls;
+    bool by_reply; /* Forward through bigip_fixture_device_exchange(), and copy the reply. */
 } driver_state;
+
+static bool copy_reply(const bigip_rest_response *reply, bigip_rest_answer *answer) {
+    if (!bigip_rest_answer_set_status(answer, bigip_rest_response_status(reply))) return false;
+    for (size_t i = 0; i < bigip_rest_response_header_count(reply); ++i) {
+        bigip_rest_header header;
+        char name[256], value[1024];
+        if (!bigip_rest_response_header(reply, i, &header) || header.name.length >= sizeof name ||
+            header.value.length >= sizeof value) {
+            return false;
+        }
+        memcpy(name, header.name.data, header.name.length);
+        name[header.name.length] = 0;
+        memcpy(value, header.value.data, header.value.length);
+        value[header.value.length] = 0;
+        if (!bigip_rest_answer_add_header(answer, name, value)) return false;
+    }
+    bigip_bytes body = bigip_rest_response_body(reply);
+    return bigip_rest_answer_add_body(answer, body.data, body.length);
+}
 
 static bool send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
     driver_state *state = context;
@@ -240,7 +260,12 @@ static bool send_request(void *context, const bigip_rest_message *request, bigip
         struct timespec pause = {0, state->pause_ms * 1000000L};
         nanosleep(&pause, NULL);
     }
-    return bigip_fixture_device_answer(state->device, request, answer);
+    if (!state->by_reply) return bigip_fixture_device_answer(state->device, request, answer);
+    const bigip_rest_response *reply = NULL;
+    if (bigip_fixture_device_exchange(state->device, request, &reply, NULL) != BIGIP_SUCCEEDED) return false;
+    bool copied = copy_reply(reply, answer);
+    bigip_rest_response_free(reply);
+    return copied;
 }
 
 static bool resolve(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
@@ -300,7 +325,7 @@ static void a_driver_of_the_program_carries_a_secret(void) {
 
 static void a_limit_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device *lab = fixture();
-    driver_state state = {.device = lab, .pause_ms = 150};
+    driver_state state = {.device = lab, .pause_ms = 150, .by_reply = true};
     const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, &state, NULL, NULL);
     bigip_profiles *profiles = bigip_profiles_new();
     assert(bigip_profiles_add_driver(profiles, "east-a", driver, NULL) == BIGIP_SUCCEEDED);

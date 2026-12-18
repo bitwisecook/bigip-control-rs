@@ -66,6 +66,19 @@ impl Header {
 
 pub struct RestResponse(Response<Vec<u8>>);
 
+impl RestResponse {
+    /// A response from the reply of a transport.
+    pub(crate) fn of(
+        reply: &bigip_control::transport::HttpReply,
+    ) -> std::result::Result<Self, bigip_control::http::Error> {
+        let mut response = Response::builder().status(reply.status);
+        for (name, value) in &reply.headers {
+            response = response.header(name.as_str(), value.as_str());
+        }
+        response.body(reply.body.clone()).map(Self)
+    }
+}
+
 /// # Safety
 /// Each non-null string in the options must be a readable C string.
 #[unsafe(no_mangle)]
