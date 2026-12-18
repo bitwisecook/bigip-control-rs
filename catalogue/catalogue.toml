@@ -43,3 +43,11 @@ form = "pack"
 [[input]]
 path = "roles.toml"
 form = "pack"
+
+[[input]]
+path = "content.toml"
+form = "pack"
+
+[[input]]
+path = "files.toml"
+form = "pack"

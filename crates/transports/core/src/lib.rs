@@ -315,3 +315,39 @@ pub fn lost_reply(message: &str) -> Problem {
 pub fn not_sent(message: &str) -> Problem {
     Problem::new(Class::Unavailable, "bigip.transport.not-sent", message)
 }
+
+/// Copies whole files to and from a folder of the device, such as SFTP does.
+/// A path is absolute. It never sends a request again.
+pub trait FileCarrier: Send + Sync {
+    /// Writes the file, and replaces a file at the path.
+    ///
+    /// # Errors
+    /// A problem with the delivery, or the refusal of the device.
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem>;
+
+    /// Reads the file, at most `limit` bytes.
+    ///
+    /// # Errors
+    /// `not-found` for no file; `invalid` for a file larger than the limit.
+    fn get(&self, call: &Call, path: &str, limit: u64) -> Result<Vec<u8>, Problem>;
+
+    /// Removes the file. A file that is not there is not a failure.
+    ///
+    /// # Errors
+    /// A problem with the delivery, or the refusal of the device.
+    fn remove(&self, call: &Call, path: &str) -> Result<(), Problem>;
+}
+
+impl<T: FileCarrier + ?Sized> FileCarrier for std::sync::Arc<T> {
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+        (**self).put(call, path, bytes)
+    }
+
+    fn get(&self, call: &Call, path: &str, limit: u64) -> Result<Vec<u8>, Problem> {
+        (**self).get(call, path, limit)
+    }
+
+    fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
+        (**self).remove(call, path)
+    }
+}

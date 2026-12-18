@@ -85,6 +85,38 @@ exported.revoke();
 session.close(&call)?;
 ```
 
+## Move files and make artefacts
+
+`Transfer` is the `FileTransfer` of one session. It selects a carrier for
+each area from the access of the session: SFTP for an administrator with a
+bash login, the REST file routes in parts, or base64 through the device
+shell. A program gives an area of the catalogue and a file name, never a
+path. After an upload, the digest on the device must be the digest of the
+source; without a device shell, the file is `NotVerified`. A role of one
+partition has no carrier: the device gets the content from a source URL.
+
+```rust,ignore
+use bigip_control::files::{Area, Bytes, Digest, FileName, FileTransfer, Transfer};
+
+let transfer = Transfer::new(&access)
+    .with_rest(exchange.clone(), &access)
+    .with_shell(shell.clone(), &access);
+let staged = transfer.upload(
+    &call,
+    &Area::new("shared-tmp"),
+    &FileName::new("routes.txt")?,
+    &mut Bytes::new(&content),
+    &Digest::of(&content),
+)?;
+transfer.remove(&call, &staged.file)?;
+```
+
+`SourceUrl::serve` serves one content one time, at a URL with a token. The
+device must reach it from its management address. `files::artefact::make`
+makes a UCS, an SCF, a qkview or a capture, and gives the file, its size and
+its digest. A UCS saves the running configuration of all partitions first, so
+it needs `permit_save`. A passphrase is a secret reference.
+
 ## Bind and inspect catalogue routes
 
 From the repository root, run

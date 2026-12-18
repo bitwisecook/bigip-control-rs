@@ -1,0 +1,144 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Content forms: how a text field with line breaks goes to the device.
+#
+# A model `content` record, `kind#field`, gives the form of a text field.
+# `*` as the kind is every kind. A text field with no record has the form
+# unknown, and qualify refuses a value with a line break for it.
+#
+#   line    one line
+#   text    text with line breaks, such as a description or the send string
+#           of a monitor
+#   script  a script body, such as an iRule or an iCall script
+#   file    the content of a file, which goes through a file transfer
+#
+# A tmsh `content-form` record gives, for each form, whether an exec command
+# can carry it (`yes`, `quoted` for a value in "..." only, or `no`), whether
+# tmsh input can carry it, and whether a merge from input can carry it. A REST
+# `content-form` record gives whether a JSON string can carry it.
+# `normalise` names the change that the device makes to the text, so that a
+# readback compares the same text: `none`, or `script` for line ends, the
+# indent of the first line and the blank lines at the end.
+
+[source]
+name = "content"
+origin = "Lab writes of text fields, iRules and iCall scripts through tmsh exec, tmsh input, merge from input and REST on BIG-IP 21.1.0.4; the evidence is in the private evidence store"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "content"
+id = "*#description"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/monitor/http#send"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/monitor/http#recv"
+
+[record.facts]
+form = "text"
+
+[[record]]
+part = "model"
+record = "content"
+id = "ltm/rule#definition"
+
+[record.facts]
+form = "script"
+
+[[record]]
+part = "model"
+record = "content"
+id = "sys/icall/script#definition"
+
+[record.facts]
+form = "script"
+
+[[record]]
+part = "tmsh"
+record = "content-form"
+id = "line"
+
+[record.facts]
+exec = "yes"
+input = "yes"
+merge = "yes"
+normalise = "none"
+
+[[record]]
+part = "tmsh"
+record = "content-form"
+id = "text"
+
+[record.facts]
+exec = "quoted"
+input = "no"
+merge = "yes"
+normalise = "none"
+
+[[record]]
+part = "tmsh"
+record = "content-form"
+id = "script"
+
+[record.facts]
+exec = "no"
+input = "no"
+merge = "yes"
+normalise = "script"
+
+[[record]]
+part = "tmsh"
+record = "content-form"
+id = "file"
+
+[record.facts]
+exec = "no"
+input = "no"
+merge = "no"
+normalise = "none"
+
+[[record]]
+part = "rest"
+record = "content-form"
+id = "line"
+
+[record.facts]
+json = "yes"
+
+[[record]]
+part = "rest"
+record = "content-form"
+id = "text"
+
+[record.facts]
+json = "yes"
+
+[[record]]
+part = "rest"
+record = "content-form"
+id = "script"
+
+[record.facts]
+json = "yes"
+
+[[record]]
+part = "rest"
+record = "content-form"
+id = "file"
+
+[record.facts]
+json = "no"

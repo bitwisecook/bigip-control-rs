@@ -167,6 +167,7 @@ dependencies = [
 name = "bigip-adaptor"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "bigip-call",
  "bigip-catalogue",
  "bigip-conf-tree",
@@ -180,6 +181,7 @@ dependencies = [
  "bigip-planner",
  "bigip-secrets",
  "bigip-transport",
+ "getrandom 0.4.4",
  "hex",
  "serde",
  "serde_json",

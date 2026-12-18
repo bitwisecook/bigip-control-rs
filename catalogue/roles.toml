@@ -48,7 +48,7 @@ shells = "bash,tmsh,none"
 drivers = "rest,tmsh,tmctl,tmstat"
 save = "all"
 merge = "yes"
-utilities = "ping,dig,ltm-log,bash,ucs,connections,qkview,tcpdump,files"
+utilities = "ping,dig,ltm-log,bash,ucs,scf,connections,qkview,tcpdump,files"
 display = "Administrator"
 
 [[record]]

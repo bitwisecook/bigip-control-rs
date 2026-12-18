@@ -73,6 +73,13 @@ pub enum Step {
         /// The command.
         command: String,
     },
+    /// Configuration text that `load sys config merge from-terminal` reads
+    /// from tmsh input. It carries a script body, which no tmsh command
+    /// carries. A merge cannot be in a `cli transaction`.
+    TmshMerge {
+        /// The stanzas.
+        stanza: String,
+    },
 }
 
 impl Step {
@@ -83,6 +90,7 @@ impl Step {
             Self::Rest { method, path, body } if body.is_null() => format!("{method} {path}"),
             Self::Rest { method, path, body } => format!("{method} {path} {body}"),
             Self::Tmsh { command } => command.clone(),
+            Self::TmshMerge { stanza } => format!("load sys config merge from-terminal\n{stanza}"),
         }
     }
 
@@ -92,6 +100,7 @@ impl Step {
                 json!({"rest": {"method": method, "path": path, "body": body}})
             }
             Self::Tmsh { command } => json!({"tmsh": command}),
+            Self::TmshMerge { stanza } => json!({"tmsh-merge": stanza}),
         }
     }
 
@@ -101,6 +110,11 @@ impl Step {
                 method: rest["method"].as_str()?.into(),
                 path: rest["path"].as_str()?.into(),
                 body: rest["body"].clone(),
+            });
+        }
+        if let Some(stanza) = value.get("tmsh-merge") {
+            return Some(Self::TmshMerge {
+                stanza: stanza.as_str()?.into(),
             });
         }
         Some(Self::Tmsh {
@@ -686,7 +700,18 @@ fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
     };
     let state = object.field(field);
     match &expect.expected {
-        Expected::Value(value) => state.value() == Some(value),
+        Expected::Value(value) => match (state.value(), value) {
+            // A script body compares after the change that the device makes.
+            (Some(Value::Text(got)), Value::Text(want))
+                if field.as_ref() == crate::CODE
+                    || crate::content::content().form(&expect.target.kind.path(), field)
+                        == crate::content::ContentForm::Script =>
+            {
+                let script = crate::content::Normalise::Script;
+                crate::content::normalise(script, got) == crate::content::normalise(script, want)
+            }
+            (got, want) => got == Some(want),
+        },
         Expected::Null => state == FieldState::ExplicitNull,
         Expected::Default => matches!(
             state,

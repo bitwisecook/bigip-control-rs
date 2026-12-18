@@ -108,6 +108,9 @@ pub mod driver {
 
 /// The TLS findings, which read a view.
 #[doc(inline)]
+/// Files and artefacts: `FileTransfer` over the native file calls of REST,
+/// SFTP and the device shell, source URLs, and UCS, SCF, qkview and capture.
+pub use bigip_adaptor::files;
 pub use bigip_adaptor::tls;
 #[cfg(not(target_family = "wasm"))]
 pub use bigip_device::http;

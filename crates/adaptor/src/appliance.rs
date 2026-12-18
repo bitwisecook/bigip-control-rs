@@ -240,6 +240,14 @@ impl Appliance {
                 .carries_secrets()
                 .map_err(|problem| problem.operation("adaptor.qualify"))?;
         }
+        // A line break only in a field whose form keeps it.
+        for unit in preview.units_for_execution() {
+            for op in &unit.operations {
+                crate::content::content()
+                    .check_operation(op)
+                    .map_err(|problem| problem.operation("adaptor.qualify"))?;
+            }
+        }
         // The roles of the account, before any read of the device.
         if let Some(access) = self.session_access(call)? {
             for unit in preview.units_for_execution() {

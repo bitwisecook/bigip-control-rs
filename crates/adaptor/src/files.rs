@@ -1,0 +1,987 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Files and artefacts: `FileTransfer`, an interface over the native file
+//! calls of the drivers.
+//!
+//! An **area** is a named folder of the device. The files part of the
+//! catalogue gives the path of each area, the carriers that can write and
+//! read it, and the areas that each reader of a file accepts. A program never
+//! gives a free path. Each transfer has a digest.
+
+use std::collections::BTreeMap;
+use std::fmt;
+use std::sync::{Arc, OnceLock};
+
+use base64::Engine as _;
+use bigip_call::{Advice, Call, Class, Delivery, Problem};
+use bigip_driver_rest::RestDriver;
+use bigip_object::catalogue::{Catalogue, Part, Record};
+use bigip_transport::{FileCarrier, HttpExchange, ShellCarrier, ShellRequest};
+use sha2::{Digest as _, Sha256};
+
+use crate::access::Access;
+
+pub mod artefact;
+#[cfg(not(target_family = "wasm"))]
+pub mod serve;
+
+/// The size of a part through REST.
+const REST_PART: usize = 1024 * 1024;
+/// The size of a part through a device shell. Through REST, the shell carries
+/// its input as base64 in a script of at most 120 KiB.
+const SHELL_PART: usize = 48 * 1024;
+
+/// The error of a file operation: the one error taxonomy.
+pub type FileError = Problem;
+
+/// A carrier of file content.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Carrier {
+    /// The device gets the content from a URL.
+    Url,
+    /// The REST file transfer routes, in parts.
+    Rest,
+    /// SFTP.
+    Sftp,
+    /// Base64 in parts through a device shell.
+    Shell,
+}
+
+impl Carrier {
+    /// The name in the catalogue.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Url => "url",
+            Self::Rest => "rest",
+            Self::Sftp => "sftp",
+            Self::Shell => "shell",
+        }
+    }
+
+    fn named(name: &str) -> Option<Self> {
+        [Self::Url, Self::Rest, Self::Sftp, Self::Shell]
+            .into_iter()
+            .find(|c| c.as_str() == name)
+    }
+}
+
+/// A named folder of the device, such as `shared-tmp`.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Area(Box<str>);
+
+impl Area {
+    /// The area with this ID.
+    #[must_use]
+    pub fn new(id: &str) -> Self {
+        Self(id.into())
+    }
+
+    /// The ID.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for Area {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// An area, and what one session can do in it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AreaCapability {
+    /// The area.
+    pub area: Area,
+    /// Its folder on the device.
+    pub path: Box<str>,
+    /// The carriers that this session can write it with, best first.
+    pub write: Vec<Carrier>,
+    /// The carriers that this session can read it with, best first.
+    pub read: Vec<Carrier>,
+    /// Whether this session can remove a file from it.
+    pub remove: bool,
+}
+
+/// The name of a file in an area: letters, digits, `.`, `_` and `-`, not
+/// first a `.`, at most 128 characters. It never names a folder.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct FileName(Box<str>);
+
+impl FileName {
+    /// A checked name.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.file.name`, for a name that is not of the form.
+    pub fn new(name: &str) -> Result<Self, FileError> {
+        let good = !name.is_empty()
+            && name.len() <= 128
+            && !name.starts_with('.')
+            && name
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+        if good {
+            Ok(Self(name.into()))
+        } else {
+            Err(never(Problem::new(
+                Class::Invalid,
+                "bigip.file.name",
+                format!("{name:?} is not a file name: use letters, digits, '.', '_' and '-'"),
+            )))
+        }
+    }
+
+    /// The name.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+/// The SHA-256 digest of file content, in hexadecimal.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct Digest(Box<str>);
+
+impl Digest {
+    /// The digest of these bytes.
+    #[must_use]
+    pub fn of(bytes: &[u8]) -> Self {
+        Self(hex::encode(Sha256::digest(bytes)).into())
+    }
+
+    /// A digest from its hexadecimal form.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.file.digest-form`, for text that is not 64
+    /// hexadecimal digits.
+    pub fn from_hex(text: &str) -> Result<Self, FileError> {
+        if text.len() == 64 && text.bytes().all(|b| b.is_ascii_hexdigit()) {
+            Ok(Self(text.to_ascii_lowercase().into()))
+        } else {
+            Err(never(Problem::new(
+                Class::Invalid,
+                "bigip.file.digest-form",
+                "a digest is 64 hexadecimal digits of SHA-256",
+            )))
+        }
+    }
+
+    /// The hexadecimal form.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for Digest {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// The content of an upload, read in parts.
+pub trait ByteSource {
+    /// The size of the whole content.
+    fn size(&self) -> u64;
+
+    /// Reads the next part into the buffer, and gives its length; 0 at the
+    /// end.
+    ///
+    /// # Errors
+    /// A problem of the source.
+    fn read_part(&mut self, buf: &mut [u8]) -> Result<usize, FileError>;
+}
+
+/// Content in memory.
+#[derive(Debug)]
+pub struct Bytes<'a> {
+    bytes: &'a [u8],
+    at: usize,
+}
+
+impl<'a> Bytes<'a> {
+    /// The content.
+    #[must_use]
+    pub const fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, at: 0 }
+    }
+}
+
+impl ByteSource for Bytes<'_> {
+    fn size(&self) -> u64 {
+        self.bytes.len() as u64
+    }
+
+    fn read_part(&mut self, buf: &mut [u8]) -> Result<usize, FileError> {
+        let rest = &self.bytes[self.at..];
+        let n = rest.len().min(buf.len());
+        buf[..n].copy_from_slice(&rest[..n]);
+        self.at += n;
+        Ok(n)
+    }
+}
+
+/// A file on the device: an area and a name.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct DeviceFile {
+    /// The area.
+    pub area: Area,
+    /// The name.
+    pub name: FileName,
+    /// The path on the device, from the catalogue.
+    pub path: Box<str>,
+}
+
+/// What proves that the device has the content.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Verified {
+    /// The digest on the device is the digest of the source.
+    Digest,
+    /// The session cannot read a digest on the device. An equal size
+    /// proves only the size.
+    NotVerified,
+}
+
+/// A file that an upload staged on the device.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Staged {
+    /// The file.
+    pub file: DeviceFile,
+    /// Its size.
+    pub size: u64,
+    /// The digest of the source.
+    pub digest: Digest,
+    /// What proves the content.
+    pub verified: Verified,
+    /// The carrier that wrote it.
+    pub carrier: Carrier,
+}
+
+/// A file that a download got.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Fetched {
+    /// The content.
+    pub bytes: Vec<u8>,
+    /// Its digest.
+    pub digest: Digest,
+}
+
+impl fmt::Debug for Fetched {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Fetched")
+            .field("size", &self.bytes.len())
+            .field("digest", &self.digest)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The file calls of one session, over the native file calls of its
+/// drivers. It selects one carrier for each operation from the capabilities
+/// of the session.
+pub trait FileTransfer {
+    /// The areas, and what this session can do in each.
+    fn areas(&self) -> &[AreaCapability];
+
+    /// Writes content to a file in an area, and compares the digest on the
+    /// device with the digest of the source.
+    ///
+    /// # Errors
+    /// `denied` when no carrier of this session can write the area;
+    /// `invalid` when the source does not have the digest; `integrity` when
+    /// the device has other content. A failure after a part went removes
+    /// the partial file, or names it in the problem.
+    fn upload(
+        &self,
+        call: &Call,
+        area: &Area,
+        name: &FileName,
+        bytes: &mut dyn ByteSource,
+        digest: &Digest,
+    ) -> Result<Staged, FileError>;
+
+    /// Reads a file, at most `limit` bytes, and gives its content and digest.
+    ///
+    /// # Errors
+    /// `denied` when no carrier of this session can read the area;
+    /// `invalid` for a file larger than the limit.
+    fn download(&self, call: &Call, file: &DeviceFile, limit: u64) -> Result<Fetched, FileError>;
+
+    /// Removes a staged file.
+    ///
+    /// # Errors
+    /// `denied` when this session cannot remove a file from the area.
+    fn remove(&self, call: &Call, file: &DeviceFile) -> Result<(), FileError>;
+}
+
+fn never(mut problem: Problem) -> Problem {
+    problem.retry = Advice::Never;
+    problem
+}
+
+fn bad(record: &Record, what: &str) -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.catalogue.files",
+        format!("{} {}: {what}", record.record, record.id),
+    )
+}
+
+/// One area of the files part of the catalogue.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AreaRecord {
+    /// The area.
+    pub area: Area,
+    /// Its folder.
+    pub path: Box<str>,
+    /// The carriers that can write it.
+    pub write: Vec<Carrier>,
+    /// The carriers that can read it.
+    pub read: Vec<Carrier>,
+}
+
+/// One reader of a file: the areas that a command reads a file from.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Reader {
+    /// The command, such as `load sys config merge`.
+    pub command: Box<str>,
+    /// The areas for an administrator.
+    pub administrator: Vec<Area>,
+    /// The areas for a role of one partition.
+    pub partition: Vec<Area>,
+    /// Whether the command also reads a URL.
+    pub url: bool,
+}
+
+/// The files part of the catalogue.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Files {
+    areas: Vec<AreaRecord>,
+    uploads: BTreeMap<Area, Box<str>>,
+    downloads: BTreeMap<Area, Box<str>>,
+    readers: Vec<Reader>,
+}
+
+fn list(text: &str) -> impl Iterator<Item = &str> {
+    text.split(',').map(str::trim).filter(|w| !w.is_empty())
+}
+
+impl Files {
+    /// Reads the files records of a catalogue.
+    ///
+    /// # Errors
+    /// `invalid` for a record without its facts, or with an unknown carrier
+    /// or area.
+    pub fn read(catalogue: &Catalogue) -> Result<Self, Problem> {
+        let mut files = Self::default();
+        let carriers = |record: &Record, name: &str| -> Result<Vec<Carrier>, Problem> {
+            list(record.get(name).unwrap_or_default())
+                .map(|w| Carrier::named(w).ok_or_else(|| bad(record, name)))
+                .collect()
+        };
+        for record in catalogue.records_of(Part::Adaptor, "area") {
+            files.areas.push(AreaRecord {
+                area: Area::new(&record.id),
+                path: record
+                    .get("path")
+                    .ok_or_else(|| bad(record, "path"))?
+                    .into(),
+                write: carriers(record, "write")?,
+                read: carriers(record, "read")?,
+            });
+        }
+        let known = |record: &Record, id: &str| -> Result<Area, Problem> {
+            let area = Area::new(id);
+            if files.areas.iter().any(|a| a.area == area) {
+                Ok(area)
+            } else {
+                Err(bad(record, "an area that is not in the catalogue"))
+            }
+        };
+        for record in catalogue.records_of(Part::Rest, "file-route") {
+            let area = known(record, record.get("area").unwrap_or_default())?;
+            match record.get("direction") {
+                Some("upload") => files.uploads.insert(area, record.id.clone()),
+                Some("download") => files.downloads.insert(area, record.id.clone()),
+                _ => return Err(bad(record, "direction")),
+            };
+        }
+        for record in catalogue.records_of(Part::Tmsh, "file-reader") {
+            let areas = |name: &str| -> Result<Vec<Area>, Problem> {
+                list(record.get(name).unwrap_or_default())
+                    .map(|id| known(record, id))
+                    .collect()
+            };
+            files.readers.push(Reader {
+                command: record.id.clone(),
+                administrator: areas("administrator")?,
+                partition: areas("partition")?,
+                url: record.get("url") == Some("yes"),
+            });
+        }
+        Ok(files)
+    }
+
+    /// The areas.
+    #[must_use]
+    pub fn areas(&self) -> &[AreaRecord] {
+        &self.areas
+    }
+
+    /// The REST upload route of an area.
+    #[must_use]
+    pub fn upload_route(&self, area: &Area) -> Option<&str> {
+        self.uploads.get(area).map(AsRef::as_ref)
+    }
+
+    /// The REST download route of an area.
+    #[must_use]
+    pub fn download_route(&self, area: &Area) -> Option<&str> {
+        self.downloads.get(area).map(AsRef::as_ref)
+    }
+
+    /// The reader of a command.
+    #[must_use]
+    pub fn reader(&self, command: &str) -> Option<&Reader> {
+        self.readers.iter().find(|r| &*r.command == command)
+    }
+}
+
+/// The files part of the catalogue of the adaptor.
+///
+/// # Panics
+/// If the compiled catalogue has files records that do not read, which the
+/// tests of the build prevent.
+#[must_use]
+pub fn files() -> &'static Files {
+    static FILES: OnceLock<Files> = OnceLock::new();
+    FILES.get_or_init(|| Files::read(crate::catalogue()).expect("the files records read"))
+}
+
+/// The file transfer of one session, over its REST driver, its SFTP and its
+/// device shell. Each is optional; the access of the session decides which
+/// of them it can use.
+pub struct Transfer {
+    rest: Option<RestDriver<Arc<dyn HttpExchange>>>,
+    sftp: Option<Arc<dyn FileCarrier>>,
+    shell: Option<Arc<dyn ShellCarrier>>,
+    partition_only: bool,
+    areas: Vec<AreaCapability>,
+}
+
+impl fmt::Debug for Transfer {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Transfer")
+            .field("rest", &self.rest.is_some())
+            .field("sftp", &self.sftp.is_some())
+            .field("shell", &self.shell.is_some())
+            .field("partition_only", &self.partition_only)
+            .field("areas", &self.areas)
+            .finish()
+    }
+}
+
+fn quote(path: &str) -> String {
+    format!("'{}'", path.replace('\'', r"'\''"))
+}
+
+impl Transfer {
+    /// The file transfer of a session with this access, and no carrier yet.
+    #[must_use]
+    pub fn new(access: &Access) -> Self {
+        Self {
+            rest: None,
+            sftp: None,
+            shell: None,
+            partition_only: access.grants.partition_only(),
+            areas: vec![],
+        }
+        .with_access(access)
+    }
+
+    fn with_access(mut self, access: &Access) -> Self {
+        let files_utility = access.grants.utility("files");
+        let rest = self.rest.is_some() && files_utility;
+        let sftp = self.sftp.is_some() && files_utility && access.sftp();
+        let shell = self.shell.is_some() && files_utility && access.device_shell();
+        let catalogue = files();
+        self.areas = catalogue
+            .areas()
+            .iter()
+            .map(|record| {
+                let has = |carrier: Carrier, routed: bool| match carrier {
+                    Carrier::Rest => rest && routed,
+                    Carrier::Sftp => sftp,
+                    Carrier::Shell => shell,
+                    Carrier::Url => false,
+                };
+                // The best first: one stream, then parts, then the shell.
+                let order = [Carrier::Sftp, Carrier::Rest, Carrier::Shell];
+                let write = order
+                    .into_iter()
+                    .filter(|c| record.write.contains(c))
+                    .filter(|c| has(*c, catalogue.upload_route(&record.area).is_some()))
+                    .collect();
+                let read = order
+                    .into_iter()
+                    .filter(|c| record.read.contains(c))
+                    .filter(|c| has(*c, catalogue.download_route(&record.area).is_some()))
+                    .collect();
+                AreaCapability {
+                    area: record.area.clone(),
+                    path: record.path.clone(),
+                    write,
+                    read,
+                    remove: sftp || shell,
+                }
+            })
+            .collect();
+        self
+    }
+
+    /// Adds the REST driver of the session, and applies the access again.
+    #[must_use]
+    pub fn with_rest(mut self, exchange: Arc<dyn HttpExchange>, access: &Access) -> Self {
+        self.rest = Some(RestDriver::new(exchange));
+        self.with_access(access)
+    }
+
+    /// Adds the SFTP carrier of the session, and applies the access again.
+    #[must_use]
+    pub fn with_sftp(mut self, carrier: Arc<dyn FileCarrier>, access: &Access) -> Self {
+        self.sftp = Some(carrier);
+        self.with_access(access)
+    }
+
+    /// Adds the device shell of the session, and applies the access again.
+    #[must_use]
+    pub fn with_shell(mut self, carrier: Arc<dyn ShellCarrier>, access: &Access) -> Self {
+        self.shell = Some(carrier);
+        self.with_access(access)
+    }
+
+    /// The capability of an area.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.file.area`, for an area that is not in the
+    /// catalogue.
+    pub fn area(&self, area: &Area) -> Result<&AreaCapability, FileError> {
+        self.areas.iter().find(|a| &a.area == area).ok_or_else(|| {
+            never(Problem::new(
+                Class::Invalid,
+                "bigip.file.area",
+                format!("{area} is not an area of the catalogue"),
+            ))
+        })
+    }
+
+    /// The file of a name in an area.
+    ///
+    /// # Errors
+    /// As [`Self::area`].
+    pub fn file(&self, area: &Area, name: &FileName) -> Result<DeviceFile, FileError> {
+        let capability = self.area(area)?;
+        Ok(DeviceFile {
+            area: area.clone(),
+            name: name.clone(),
+            path: format!("{}/{}", capability.path, name.as_str()).into(),
+        })
+    }
+
+    /// The first area that a reader of a file accepts for this session and
+    /// that a carrier of this session can write. `None` when there is none:
+    /// then only a URL or a field can carry the content.
+    #[must_use]
+    pub fn area_for(&self, command: &str) -> Option<&AreaCapability> {
+        let reader = files().reader(command)?;
+        let accepted = if self.partition_only {
+            &reader.partition
+        } else {
+            &reader.administrator
+        };
+        accepted.iter().find_map(|area| {
+            self.areas
+                .iter()
+                .find(|a| &a.area == area && !a.write.is_empty())
+        })
+    }
+
+    fn shell(&self) -> Option<&Arc<dyn ShellCarrier>> {
+        self.shell
+            .as_ref()
+            .filter(|_| self.areas.iter().any(|a| a.write.contains(&Carrier::Shell)))
+    }
+
+    fn run_shell(
+        shell: &dyn ShellCarrier,
+        call: &Call,
+        request: &ShellRequest,
+    ) -> Result<String, FileError> {
+        let reply = shell.run(call, request)?;
+        if reply.exit.is_some_and(|code| code != 0) {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.file.shell",
+                format!(
+                    "the device shell refused the file command: {}",
+                    String::from_utf8_lossy(&reply.stderr).trim()
+                ),
+            )
+            .delivered(Delivery::Answered));
+        }
+        Ok(String::from_utf8_lossy(&reply.stdout).into_owned())
+    }
+
+    /// The digest of a file on the device, where a device shell can read it.
+    fn device_digest(&self, call: &Call, file: &DeviceFile) -> Result<Option<Digest>, FileError> {
+        let Some(shell) = self.shell() else {
+            return Ok(None);
+        };
+        let out = Self::run_shell(
+            &**shell,
+            call,
+            &ShellRequest::new(format!("sha256sum -- {}", quote(&file.path))),
+        )?;
+        let hex = out.split_whitespace().next().unwrap_or_default();
+        Digest::from_hex(hex).map(Some).map_err(|_| {
+            Problem::new(
+                Class::Integrity,
+                "bigip.file.digest",
+                format!("the device gave no digest of {}", file.path),
+            )
+            .delivered(Delivery::Answered)
+        })
+    }
+
+    fn send(
+        &self,
+        call: &Call,
+        carrier: Carrier,
+        file: &DeviceFile,
+        content: &[u8],
+    ) -> Result<(), FileError> {
+        match carrier {
+            Carrier::Sftp => {
+                let sftp = self
+                    .sftp
+                    .as_ref()
+                    .ok_or_else(|| no_carrier(file, "write"))?;
+                sftp.put(call, &file.path, content)
+            }
+            Carrier::Rest => {
+                let rest = self
+                    .rest
+                    .as_ref()
+                    .ok_or_else(|| no_carrier(file, "write"))?;
+                let route = files()
+                    .upload_route(&file.area)
+                    .ok_or_else(|| no_carrier(file, "write"))?;
+                let total = content.len() as u64;
+                if content.is_empty() {
+                    return Err(never(Problem::new(
+                        Class::Invalid,
+                        "bigip.file.empty",
+                        "REST does not upload an empty file",
+                    )));
+                }
+                let mut offset = 0;
+                for part in content.chunks(REST_PART) {
+                    rest.upload_part(call, route, file.name.as_str(), offset, total, part)?;
+                    offset += part.len() as u64;
+                }
+                Ok(())
+            }
+            Carrier::Shell => {
+                let shell = self
+                    .shell
+                    .as_ref()
+                    .ok_or_else(|| no_carrier(file, "write"))?;
+                let path = quote(&file.path);
+                Self::run_shell(
+                    &**shell,
+                    call,
+                    &ShellRequest::new(format!("umask 077; : > {path}")),
+                )?;
+                for part in content.chunks(SHELL_PART) {
+                    Self::run_shell(
+                        &**shell,
+                        call,
+                        &ShellRequest::new(format!("cat >> {path}")).input(part.to_vec()),
+                    )?;
+                }
+                Ok(())
+            }
+            Carrier::Url => Err(no_carrier(file, "write")),
+        }
+    }
+
+    fn fetch(
+        &self,
+        call: &Call,
+        carrier: Carrier,
+        file: &DeviceFile,
+        limit: u64,
+    ) -> Result<Vec<u8>, FileError> {
+        match carrier {
+            Carrier::Sftp => {
+                let sftp = self.sftp.as_ref().ok_or_else(|| no_carrier(file, "read"))?;
+                sftp.get(call, &file.path, limit)
+            }
+            Carrier::Rest => {
+                let rest = self.rest.as_ref().ok_or_else(|| no_carrier(file, "read"))?;
+                let route = files()
+                    .download_route(&file.area)
+                    .ok_or_else(|| no_carrier(file, "read"))?;
+                let mut out = Vec::new();
+                loop {
+                    let (part, total) = rest.download_part(
+                        call,
+                        route,
+                        file.name.as_str(),
+                        out.len() as u64,
+                        REST_PART as u64,
+                    )?;
+                    if total > limit {
+                        return Err(too_large(file, limit));
+                    }
+                    if part.is_empty() && (out.len() as u64) < total {
+                        return Err(short(file));
+                    }
+                    out.extend_from_slice(&part);
+                    if out.len() as u64 >= total {
+                        out.truncate(usize::try_from(total).unwrap_or(usize::MAX));
+                        return Ok(out);
+                    }
+                }
+            }
+            Carrier::Shell => {
+                let shell = self
+                    .shell
+                    .as_ref()
+                    .ok_or_else(|| no_carrier(file, "read"))?;
+                let path = quote(&file.path);
+                let size = Self::run_shell(
+                    &**shell,
+                    call,
+                    &ShellRequest::new(format!("stat -c %s -- {path}")),
+                )?;
+                let size: u64 = size.trim().parse().map_err(|_| {
+                    Problem::new(
+                        Class::NotFound,
+                        "bigip.file.absent",
+                        format!("{} is absent", file.path),
+                    )
+                    .delivered(Delivery::Answered)
+                })?;
+                if size > limit {
+                    return Err(too_large(file, limit));
+                }
+                let mut out = Vec::new();
+                let mut index = 0;
+                while (out.len() as u64) < size {
+                    let text = Self::run_shell(
+                        &**shell,
+                        call,
+                        &ShellRequest::new(format!(
+                            "dd if={path} bs={SHELL_PART} skip={index} count=1 2>/dev/null | base64 -w0"
+                        )),
+                    )?;
+                    let part = base64::engine::general_purpose::STANDARD
+                        .decode(text.trim())
+                        .map_err(|_| short(file))?;
+                    if part.is_empty() {
+                        return Err(short(file));
+                    }
+                    out.extend_from_slice(&part);
+                    index += 1;
+                }
+                Ok(out)
+            }
+            Carrier::Url => Err(no_carrier(file, "read")),
+        }
+    }
+
+    fn delete(&self, call: &Call, file: &DeviceFile) -> Result<(), FileError> {
+        if let Some(sftp) = &self.sftp
+            && self.areas.iter().any(|a| a.write.contains(&Carrier::Sftp))
+        {
+            return sftp.remove(call, &file.path);
+        }
+        if let Some(shell) = self.shell() {
+            return Self::run_shell(
+                &**shell,
+                call,
+                &ShellRequest::new(format!("rm -f -- {}", quote(&file.path))),
+            )
+            .map(|_| ());
+        }
+        Err(never(Problem::new(
+            Class::Denied,
+            "bigip.file.remove",
+            format!("this account cannot remove {}", file.path),
+        )))
+    }
+}
+
+fn no_carrier(file: &DeviceFile, what: &str) -> Problem {
+    never(Problem::new(
+        Class::Denied,
+        "bigip.file.carrier",
+        format!(
+            "no carrier of this session can {what} the area {}; a source URL or a field can carry the content",
+            file.area
+        ),
+    ))
+}
+
+fn too_large(file: &DeviceFile, limit: u64) -> Problem {
+    never(
+        Problem::new(
+            Class::Invalid,
+            "bigip.file.limit",
+            format!("{} is larger than the limit of {limit} bytes", file.path),
+        )
+        .delivered(Delivery::Answered),
+    )
+}
+
+fn short(file: &DeviceFile) -> Problem {
+    Problem::new(
+        Class::Integrity,
+        "bigip.file.short",
+        format!("the device gave less of {} than its size", file.path),
+    )
+    .delivered(Delivery::Answered)
+}
+
+impl FileTransfer for Transfer {
+    fn areas(&self) -> &[AreaCapability] {
+        &self.areas
+    }
+
+    fn upload(
+        &self,
+        call: &Call,
+        area: &Area,
+        name: &FileName,
+        bytes: &mut dyn ByteSource,
+        digest: &Digest,
+    ) -> Result<Staged, FileError> {
+        let file = self.file(area, name)?;
+        let carrier = *self
+            .area(area)?
+            .write
+            .first()
+            .ok_or_else(|| no_carrier(&file, "write"))?;
+        let size = bytes.size();
+        let mut content = Vec::with_capacity(usize::try_from(size).unwrap_or(0));
+        let mut buf = vec![0; REST_PART];
+        loop {
+            let n = bytes.read_part(&mut buf)?;
+            if n == 0 {
+                break;
+            }
+            content.extend_from_slice(&buf[..n]);
+        }
+        if content.len() as u64 != size || &Digest::of(&content) != digest {
+            return Err(never(Problem::new(
+                Class::Invalid,
+                "bigip.file.source",
+                "the source does not have the size or the digest that it gives",
+            )));
+        }
+        if let Err(problem) = self.send(call, carrier, &file, &content) {
+            return Err(self.clean_up(call, &file, problem));
+        }
+        let verified = match self.device_digest(call, &file) {
+            Ok(Some(found)) if &found == digest => Verified::Digest,
+            Ok(Some(_)) => {
+                let problem = Problem::new(
+                    Class::Integrity,
+                    "bigip.file.digest",
+                    format!("{} on the device has other content", file.path),
+                )
+                .delivered(Delivery::Answered);
+                return Err(self.clean_up(call, &file, problem));
+            }
+            Ok(None) => Verified::NotVerified,
+            Err(problem) => return Err(self.clean_up(call, &file, problem)),
+        };
+        Ok(Staged {
+            file,
+            size,
+            digest: digest.clone(),
+            verified,
+            carrier,
+        })
+    }
+
+    fn download(&self, call: &Call, file: &DeviceFile, limit: u64) -> Result<Fetched, FileError> {
+        let carrier = *self
+            .area(&file.area)?
+            .read
+            .first()
+            .ok_or_else(|| no_carrier(file, "read"))?;
+        let bytes = self.fetch(call, carrier, file, limit)?;
+        let digest = Digest::of(&bytes);
+        Ok(Fetched { bytes, digest })
+    }
+
+    fn remove(&self, call: &Call, file: &DeviceFile) -> Result<(), FileError> {
+        self.delete(call, file)
+    }
+}
+
+impl Transfer {
+    /// The size and the digest of a file on the device: through the device
+    /// shell, or else by a download of the whole file.
+    ///
+    /// # Errors
+    /// `not-found` for no file; a problem of the carrier.
+    pub fn describe(&self, call: &Call, file: &DeviceFile) -> Result<(u64, Digest), FileError> {
+        if let Some(shell) = self.shell() {
+            let path = quote(&file.path);
+            let out = Self::run_shell(
+                &**shell,
+                call,
+                &ShellRequest::new(format!("stat -c %s -- {path} && sha256sum -- {path}")),
+            )?;
+            let mut words = out.split_whitespace();
+            let size = words.next().and_then(|w| w.parse().ok());
+            let digest = words.next().and_then(|w| Digest::from_hex(w).ok());
+            return match (size, digest) {
+                (Some(size), Some(digest)) => Ok((size, digest)),
+                _ => Err(Problem::new(
+                    Class::NotFound,
+                    "bigip.file.absent",
+                    format!("{} is absent", file.path),
+                )
+                .delivered(Delivery::Answered)),
+            };
+        }
+        let fetched = self.download(call, file, u64::MAX)?;
+        Ok((fetched.bytes.len() as u64, fetched.digest))
+    }
+
+    /// Removes a partial or wrong file after a failed upload. If the removal
+    /// fails too, the problem names the file, which needs a clean-up.
+    fn clean_up(&self, call: &Call, file: &DeviceFile, problem: Problem) -> Problem {
+        if problem.delivery == Delivery::NotSent && problem.code != "bigip.file.digest" {
+            return problem;
+        }
+        if self.delete(call, file).is_ok() {
+            return problem;
+        }
+        let mut problem = problem.target(file.path.to_string());
+        problem.message = format!(
+            "{}; the partial file {} is still on the device and needs a clean-up",
+            problem.message, file.path
+        );
+        problem
+    }
+}
+
+#[cfg(test)]
+mod tests;

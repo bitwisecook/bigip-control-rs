@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
 use bigip_secrets::SecretResolver;
-use bigip_transport::{HttpExchange, HttpRequest};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::{Value, json};
 
 #[cfg(not(target_family = "wasm"))]
@@ -189,6 +189,111 @@ impl<E: HttpExchange> RestDriver<E> {
                 }
             }
         }
+    }
+
+    /// Sends one request with the retry class of its operation, and gives the
+    /// reply with a success status as it is, for a body that is not JSON.
+    ///
+    /// # Errors
+    /// As [`Self::send`].
+    pub fn send_raw(
+        &self,
+        call: &Call,
+        request: &HttpRequest,
+        class: RetryClass,
+    ) -> Result<HttpReply, Problem> {
+        let mut tries = 0;
+        loop {
+            tries += 1;
+            call.check()?;
+            match self.exchange.exchange(call, request) {
+                Ok(reply) if (200..300).contains(&reply.status) => return Ok(reply),
+                Ok(reply) => return Err(native_error(reply.status, &reply.body, class)),
+                Err(problem) => {
+                    let problem = problem.step(class);
+                    if tries < self.attempts && class.driver_may_resend(problem.delivery) {
+                        continue;
+                    }
+                    return Err(problem);
+                }
+            }
+        }
+    }
+
+    /// Sends one part of a file to a file transfer route, such as
+    /// `/mgmt/shared/file-transfer/uploads`. The part starts at `offset` of a
+    /// file of `total` bytes. A part at the same place is the same write, so
+    /// it can go again.
+    ///
+    /// # Errors
+    /// As [`Self::send`]; `invalid` for an empty part or a part that does not
+    /// fit in the file.
+    pub fn upload_part(
+        &self,
+        call: &Call,
+        route: &str,
+        name: &str,
+        offset: u64,
+        total: u64,
+        part: &[u8],
+    ) -> Result<Value, Problem> {
+        let end = offset + part.len() as u64;
+        if part.is_empty() || end > total {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.file.part",
+                "the part is empty, or it does not fit in the file",
+            ));
+        }
+        let mut request = HttpRequest::new("POST", format!("{route}/{name}"));
+        request.headers = vec![
+            ("Content-Type".into(), "application/octet-stream".into()),
+            (
+                "Content-Range".into(),
+                format!("{offset}-{}/{total}", end - 1),
+            ),
+        ];
+        request.body = part.to_vec();
+        self.send(call, &request, RetryClass::Idempotent)
+    }
+
+    /// Gets one part of a file from a file transfer route, such as
+    /// `/mgmt/shared/file-transfer/ucs-downloads`: at most `size` bytes from
+    /// `offset`. Gives the bytes and the size of the whole file.
+    ///
+    /// # Errors
+    /// As [`Self::send`]; `integrity` for a reply whose range is not the
+    /// range that was asked for.
+    pub fn download_part(
+        &self,
+        call: &Call,
+        route: &str,
+        name: &str,
+        offset: u64,
+        size: u64,
+    ) -> Result<(Vec<u8>, u64), Problem> {
+        let mut request = HttpRequest::new("GET", format!("{route}/{name}"));
+        let last = offset + size.max(1) - 1;
+        request.headers = vec![("Content-Range".into(), format!("{offset}-{last}/0"))];
+        let reply = self.send_raw(call, &request, RetryClass::Read)?;
+        let range = reply
+            .headers
+            .iter()
+            .find(|(name, _)| name.eq_ignore_ascii_case("content-range"))
+            .map(|(_, value)| value.as_str());
+        let total = match range.and_then(parse_range) {
+            Some((start, _, total)) if start == offset => total,
+            None if offset == 0 => reply.body.len() as u64,
+            _ => {
+                return Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.file.range",
+                    "the reply has another range of the file",
+                )
+                .delivered(Delivery::Answered));
+            }
+        };
+        Ok((reply.body, total))
     }
 
     /// Reads one path.
@@ -364,6 +469,15 @@ fn transaction_of(id: u64, reply: &Value) -> Transaction {
         state: reply["state"].as_str().unwrap_or_default().into(),
         failure: reply["failureReason"].as_str().map(Into::into),
     }
+}
+
+/// The start, the end and the total of a `Content-Range` value, such as
+/// `0-1023/4096`.
+fn parse_range(value: &str) -> Option<(u64, u64, u64)> {
+    let value = value.trim().trim_start_matches("bytes ").trim();
+    let (range, total) = value.split_once('/')?;
+    let (start, end) = range.split_once('-')?;
+    Some((start.parse().ok()?, end.parse().ok()?, total.parse().ok()?))
 }
 
 /// The native error of a reply with a failure status. The class comes from the

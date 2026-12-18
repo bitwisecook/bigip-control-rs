@@ -19,7 +19,7 @@ use std::time::{Duration, Instant};
 
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{
-    ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReply, TmshRequest,
+    FileCarrier, ShellCarrier, ShellReply, ShellRequest, TmshCarrier, TmshReply, TmshRequest,
 };
 use russh::client::{self, AuthResult, KeyboardInteractiveAuthResponse};
 use russh::keys::{PublicKeyOrCertificate, known_hosts, ssh_key};
@@ -27,7 +27,7 @@ use russh::{ChannelMsg, MethodKind, Preferred, kex};
 use russh_sftp::client::SftpSession;
 use russh_sftp::protocol::{OpenFlags, StatusCode};
 use serde::Deserialize;
-use tokio::io::AsyncReadExt as _;
+use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
 pub use russh::Disconnect;
 
@@ -440,6 +440,23 @@ pub async fn sftp_download(session: &Session, remote_path: &str) -> Result<Vec<u
     Ok(bytes)
 }
 
+/// Writes a file over SFTP, and replaces a file at the path.
+///
+/// # Errors
+/// Returns an error if the transfer fails.
+pub async fn sftp_upload(
+    session: &Session,
+    remote_path: &str,
+    bytes: &[u8],
+) -> Result<(), SshError> {
+    let sftp = sftp(session).await?;
+    let flags = OpenFlags::CREATE | OpenFlags::TRUNCATE | OpenFlags::WRITE;
+    let mut file = sftp.open_with_flags(remote_path, flags).await?;
+    file.write_all(bytes).await?;
+    file.shutdown().await?;
+    Ok(())
+}
+
 /// The form of a request for the login shell of the account.
 fn shell_quote(word: &str) -> String {
     format!("'{}'", word.replace('\'', r"'\''"))
@@ -531,6 +548,61 @@ fn exit(status: Option<u32>) -> Option<i32> {
 /// server gives the exec command to tmsh, and the input form goes to the login
 /// shell. With a bash login, the command goes to `tmsh -q -c`, and the input
 /// to `tmsh -q`.
+/// SFTP: an administrator with a bash login only.
+impl FileCarrier for SshConnection {
+    fn put(&self, call: &Call, path: &str, bytes: &[u8]) -> Result<(), Problem> {
+        call.check()?;
+        run(Deadline::after(limit(call)).apply(async {
+            let session = connect(self).await?;
+            sftp_upload(&session, path, bytes).await
+        }))
+        .map_err(|error| problem(&error, true))
+    }
+
+    fn get(&self, call: &Call, path: &str, limit_bytes: u64) -> Result<Vec<u8>, Problem> {
+        call.check()?;
+        let bytes = run(Deadline::after(limit(call)).apply(async {
+            let session = connect(self).await?;
+            let sftp = sftp(&session).await?;
+            let size = sftp.metadata(path).await?.size.unwrap_or(0);
+            if size > limit_bytes {
+                return Ok(None);
+            }
+            sftp_download(&session, path).await.map(Some)
+        }))
+        .map_err(|error| match &error {
+            SshError::Transfer(russh_sftp::client::error::Error::Status(status))
+                if status.status_code == StatusCode::NoSuchFile =>
+            {
+                Problem::new(
+                    Class::NotFound,
+                    "bigip.file.absent",
+                    format!("{path} is absent"),
+                )
+                .delivered(Delivery::Answered)
+            }
+            _ => problem(&error, false),
+        })?;
+        bytes.ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.file.limit",
+                format!("{path} is larger than the limit of {limit_bytes} bytes"),
+            )
+            .delivered(Delivery::Answered)
+        })
+    }
+
+    fn remove(&self, call: &Call, path: &str) -> Result<(), Problem> {
+        call.check()?;
+        run(Deadline::after(limit(call)).apply(async {
+            let session = connect(self).await?;
+            delete_files(&session, &[path]).await
+        }))
+        .map_err(|error| problem(&error, true))
+    }
+}
+
 impl TmshCarrier for SshConnection {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let finished = exchange_once(self, call, async |_, is_tmsh| {

@@ -35,6 +35,10 @@ serde_json.workspace = true
 thiserror.workspace = true
 sha2.workspace = true
 hex.workspace = true
+base64.workspace = true
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+getrandom.workspace = true
 
 [build-dependencies]
 bigip-catalogue.workspace = true
@@ -43,7 +47,6 @@ bigip-catalogue.workspace = true
 workspace = true
 
 [dev-dependencies]
-base64.workspace = true
 bigip-driver-tmstat = { workspace = true, features = ["writer"] }
 flate2 = "1"
 tar = "0.4"

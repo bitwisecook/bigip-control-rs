@@ -10,6 +10,8 @@
 //! pool member in place, but the conflict key is still the pool.
 
 use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
+use std::fmt::Write as _;
+
 use bigip_conf_tree::objects::{quote, read_objects};
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::{Form, Kind, ObjectRef, Observation, Value};
@@ -24,6 +26,9 @@ use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
 /// The route of a fenced `cli transaction`.
 pub const ROUTE: &str = "route:tmsh-transaction:1";
+
+/// The route of a merge from tmsh input: atomic, without a fence.
+pub const MERGE_ROUTE: &str = "route:tmsh-merge:1";
 /// The message ID of "already exists".
 const EXISTS: &str = "01020066";
 
@@ -314,6 +319,85 @@ fn tmsh_change(
     }
 }
 
+/// True when a value needs a merge: a script body, or text with a line break.
+fn needs_merge(name: &str, value: &Value) -> bool {
+    name == crate::CODE || matches!(value, Value::Text(text) if text.contains('\n'))
+}
+
+/// The merge text of the operations on one object, when one of them has a
+/// script body or a line break. A merge stanza replaces the object, so the
+/// codec merges only a create of the whole object or the whole code of a
+/// kind with code.
+///
+/// # Errors
+/// `unsupported` for a line break in a change of one field of an object
+/// that exists, and for a part in the same draft.
+fn merge_stanza(object: &Observation, ops: &[&Operation]) -> Result<Option<String>, Problem> {
+    let key = &object.key;
+    let wants = ops
+        .iter()
+        .any(|op| match (&op.change, op.field.as_deref()) {
+            (Change::Create(fields), _) => fields.iter().any(|(n, v)| needs_merge(n, v)),
+            (Change::Set(value), Some(name)) => needs_merge(name, value),
+            _ => false,
+        });
+    if !wants {
+        return Ok(None);
+    }
+    let path_needed = |what: &str| {
+        Problem::new(
+            Class::Unsupported,
+            "bigip.content.path",
+            format!("{what}: the tmsh codec merges only a whole object or a whole script body"),
+        )
+        .target(key.to_string())
+    };
+    if ops.iter().any(|op| op.target.parent.is_some()) {
+        return Err(path_needed(
+            "a part changes with a value of more than one line",
+        ));
+    }
+    let mut fields: std::collections::BTreeMap<&str, &Value> = std::collections::BTreeMap::new();
+    for op in ops {
+        match (&op.change, op.field.as_deref()) {
+            (Change::Create(created), _) => {
+                fields.extend(created.iter().map(|(n, v)| (&**n, v)));
+            }
+            (Change::Set(value), Some(name)) if name == crate::CODE => {
+                fields.insert(crate::CODE, value);
+            }
+            _ => return Err(path_needed("a line break in a change of one field")),
+        }
+    }
+    let kind = &key.kind;
+    let code = fields.remove(crate::CODE);
+    let created = ops.iter().any(|op| matches!(op.change, Change::Create(_)));
+    if !created && !fields.is_empty() {
+        return Err(path_needed("other fields change with the code"));
+    }
+    let mut stanza = format!(
+        "{} {} {{\n",
+        kind.as_str(),
+        quote(key.name.as_deref().unwrap_or_default())
+    );
+    for (name, value) in fields {
+        let text = match value {
+            Value::Text(text) => quote(text).into_owned(),
+            other => tmsh_value(kind, key, name, other)?,
+        };
+        let _ = writeln!(stanza, "    {} {text}", tmsh_name(kind, name));
+    }
+    if let Some(code) = code {
+        let Value::Text(body) = code else {
+            return Err(path_needed("the code is not text"));
+        };
+        stanza.push_str(body.trim_end_matches('\n'));
+        stanza.push('\n');
+    }
+    stanza.push_str("}\n");
+    Ok(Some(stanza))
+}
+
 /// The commands of the operations on one object.
 fn commands(object: &Observation, ops: &[&Operation]) -> Result<Vec<String>, Problem> {
     let key = &object.key;
@@ -433,16 +517,21 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             .iter()
             .filter(|op| op.owner() == owner)
             .collect();
-        let steps = commands(object, &ops)?
-            .into_iter()
-            .map(|command| Step::Tmsh { command })
-            .collect();
+        let merge = merge_stanza(object, &ops)?;
+        let route = if merge.is_some() { MERGE_ROUTE } else { ROUTE };
+        let steps = match merge {
+            Some(stanza) => vec![Step::TmshMerge { stanza }],
+            None => commands(object, &ops)?
+                .into_iter()
+                .map(|command| Step::Tmsh { command })
+                .collect(),
+        };
         let mut needs: Vec<Need> = ops
             .iter()
             .map(|op| Need {
                 kind: owner.kind.path(),
                 operation: operation_name(op).into(),
-                route: ROUTE.into(),
+                route: route.into(),
             })
             .collect();
         needs.sort();
@@ -460,12 +549,21 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             })
             .collect();
         let digest = crate::port::baseline_digest(object);
+        let merged = route == MERGE_ROUTE;
         out.push(Unit {
             key: owner.clone(),
-            route: ROUTE.into(),
-            guarantee: Guarantee::AtomicFenced,
+            route: route.into(),
+            guarantee: if merged {
+                Guarantee::Atomic
+            } else {
+                Guarantee::AtomicFenced
+            },
             baseline: object.provenance.revision,
-            fence: fence_name(owner, &digest),
+            fence: if merged {
+                String::new()
+            } else {
+                fence_name(owner, &digest)
+            },
             baseline_digest: digest,
             steps,
             footprint,
@@ -586,6 +684,21 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
             return Outcome::NotCommitted { cause };
         }
+        if let [Step::TmshMerge { stanza }] = unit.steps.as_slice() {
+            return match self.driver.merge(call, stanza) {
+                Ok(_) => crate::port::verify(self, call, unit, attempt),
+                Err(cause) if cause.delivery == Delivery::NotSent => {
+                    Outcome::NotCommitted { cause }
+                }
+                // A merge has no fence: the readback of the whole object
+                // tells whether it applied.
+                Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
+                    receipt: Some(receipt),
+                    cause,
+                },
+                Err(problem) => Outcome::Refused { problem },
+            };
+        }
         let mut lines = vec![format!(
             "create ltm data-group internal {} type string records add {{ {} {{ data {} }} }}",
             quote(&Self::fence_name(unit)),
@@ -646,6 +759,11 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 ),
             };
         }
+        if unit.route == MERGE_ROUTE {
+            // The merge text gives the whole object: the readback shows
+            // whether it applied, and the drift says what differs.
+            return crate::port::verify(self, call, unit, attempt);
+        }
         let lost = Problem::new(
             Class::Unavailable,
             "bigip.commit.unknown",
@@ -666,6 +784,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        if unit.fence.is_empty() {
+            return Ok(());
+        }
         let request = TmshRequest {
             command: Some(format!(
                 "delete ltm data-group internal {}",
@@ -751,18 +872,28 @@ mod write_tests {
                 target: key.clone(),
                 field: None,
                 change: Change::Create(BTreeMap::from([(
-                    "source".into(),
+                    crate::CODE.into(),
                     Value::Text(source.into()),
                 )])),
                 inverse: Change::Delete,
             }],
         };
+        // A script body of one line is still a script body.
         let one = units(&create("when HTTP_REQUEST { HTTP::redirect / }")).unwrap();
-        assert!(
-            matches!(&one[0].steps[0], Step::Tmsh { command } if command.starts_with("create ltm rule /P/redirect {"))
+        assert!(matches!(&one[0].steps[0], Step::TmshMerge { .. }));
+        // A script body goes as a merge from input, atomic without a fence.
+        let merged = units(&create("when HTTP_REQUEST {\n    log local0. hit\n}")).unwrap();
+        assert_eq!(merged[0].route, MERGE_ROUTE);
+        assert_eq!(merged[0].guarantee, Guarantee::Atomic);
+        assert_eq!(merged[0].fence, "");
+        assert_eq!(merged[0].needs[0].route, MERGE_ROUTE);
+        assert_eq!(
+            merged[0].steps,
+            vec![Step::TmshMerge {
+                stanza: "ltm rule /P/redirect {\nwhen HTTP_REQUEST {\n    log local0. hit\n}\n}\n"
+                    .into()
+            }]
         );
-        let problem = units(&create("when HTTP_REQUEST {\n}")).unwrap_err();
-        assert_eq!(problem.code, "bigip.units.staging");
     }
 
     #[test]

@@ -1,0 +1,141 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Files: the areas of the device, the carriers that write and read them, and
+# the folders that each reader of a file accepts.
+#
+# An adaptor `area` record names a folder of the device. `path` is its folder.
+# `write` and `read` give, as a list with commas, the carriers that can write and read it:
+#
+#   rest    the REST file transfer routes, in parts (administrator)
+#   sftp    SFTP (administrator with a bash login)
+#   shell   base64 in parts through `run util bash` or REST `util/bash`
+#           (administrator)
+#
+# A REST `file-route` record gives the route of an area, for `upload` or
+# `download`. Its ID is the route without the file name.
+#
+# A tmsh `file-reader` record gives the areas that a command reads a file
+# from, for each role class: `administrator` and `partition` (a role of one
+# partition). `url` is `yes` when the command also reads a URL.
+
+[source]
+name = "files"
+origin = "Lab uploads, downloads and reads by an administrator with bash, an administrator with tmsh and a partition manager on BIG-IP 21.1.0.4; the evidence is in the private evidence store"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "adaptor"
+record = "area"
+id = "upload"
+
+[record.facts]
+path = "/var/config/rest/downloads"
+write = "rest,sftp,shell"
+read = "sftp,shell"
+
+[[record]]
+part = "adaptor"
+record = "area"
+id = "ucs"
+
+[record.facts]
+path = "/var/local/ucs"
+write = "rest,sftp,shell"
+read = "rest,sftp,shell"
+
+[[record]]
+part = "adaptor"
+record = "area"
+id = "bulk"
+
+[record.facts]
+path = "/var/config/rest/bulk"
+write = "rest,sftp,shell"
+read = "rest,sftp,shell"
+
+[[record]]
+part = "adaptor"
+record = "area"
+id = "scf"
+
+[record.facts]
+path = "/var/local/scf"
+write = "sftp,shell"
+read = "sftp,shell"
+
+[[record]]
+part = "adaptor"
+record = "area"
+id = "shared-tmp"
+
+[record.facts]
+path = "/shared/tmp"
+write = "sftp,shell"
+read = "sftp,shell"
+
+[[record]]
+part = "rest"
+record = "file-route"
+id = "/mgmt/shared/file-transfer/uploads"
+
+[record.facts]
+area = "upload"
+direction = "upload"
+
+[[record]]
+part = "rest"
+record = "file-route"
+id = "/mgmt/shared/file-transfer/ucs-uploads"
+
+[record.facts]
+area = "ucs"
+direction = "upload"
+
+[[record]]
+part = "rest"
+record = "file-route"
+id = "/mgmt/shared/file-transfer/bulk/uploads"
+
+[record.facts]
+area = "bulk"
+direction = "upload"
+
+[[record]]
+part = "rest"
+record = "file-route"
+id = "/mgmt/shared/file-transfer/ucs-downloads"
+
+[record.facts]
+area = "ucs"
+direction = "download"
+
+[[record]]
+part = "rest"
+record = "file-route"
+id = "/mgmt/shared/file-transfer/bulk"
+
+[record.facts]
+area = "bulk"
+direction = "download"
+
+[[record]]
+part = "tmsh"
+record = "file-reader"
+id = "load sys config merge"
+
+[record.facts]
+administrator = "scf,shared-tmp"
+partition = "scf,shared-tmp"
+url = "no"
+
+[[record]]
+part = "tmsh"
+record = "file-reader"
+id = "source-path"
+
+[record.facts]
+administrator = "upload,ucs,bulk,scf,shared-tmp"
+partition = "shared-tmp"
+url = "yes"

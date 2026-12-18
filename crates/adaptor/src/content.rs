@@ -1,0 +1,334 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Content forms: how a text field with line breaks goes to the device, and
+//! the text that a readback compares.
+//!
+//! The model part of the catalogue gives the form of each text field, and the
+//! tmsh and REST parts give the way to send each form.
+
+use std::collections::BTreeMap;
+use std::sync::OnceLock;
+
+use bigip_call::{Advice, Class, Problem};
+use bigip_object::Value;
+use bigip_object::catalogue::{Catalogue, Part, Record};
+use bigip_planner::{Change, Operation};
+
+/// The form of a text field.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ContentForm {
+    /// One line.
+    Line,
+    /// Text with line breaks, such as a description.
+    Text,
+    /// A script body, such as an iRule.
+    Script,
+    /// The content of a file, which goes through a file transfer.
+    File,
+    /// A field without evidence.
+    Unknown,
+}
+
+impl ContentForm {
+    /// The name in the catalogue.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Line => "line",
+            Self::Text => "text",
+            Self::Script => "script",
+            Self::File => "file",
+            Self::Unknown => "unknown",
+        }
+    }
+
+    fn named(name: &str) -> Option<Self> {
+        [Self::Line, Self::Text, Self::Script, Self::File]
+            .into_iter()
+            .find(|form| form.as_str() == name)
+    }
+}
+
+/// Whether a tmsh path carries a form.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Carry {
+    /// As it is.
+    Yes,
+    /// Only as a value in `"..."`.
+    Quoted,
+    /// No.
+    No,
+}
+
+/// The change that the device makes to the text of a form.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Normalise {
+    /// None: the readback is exact.
+    None,
+    /// Line ends, the indent of the first line and the blank lines at the
+    /// end.
+    Script,
+}
+
+/// The ways that tmsh can send a form.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct TmshPaths {
+    /// An exec command.
+    pub exec: Carry,
+    /// tmsh input, line by line.
+    pub input: bool,
+    /// `load sys config merge from-terminal`, as input.
+    pub merge: bool,
+    /// What the device changes.
+    pub normalise: Normalise,
+}
+
+/// The content part of the catalogue.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Content {
+    fields: BTreeMap<Box<str>, ContentForm>,
+    tmsh: BTreeMap<ContentForm, TmshPaths>,
+    rest: BTreeMap<ContentForm, bool>,
+}
+
+fn bad(record: &Record, what: &str) -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.catalogue.content",
+        format!("{} {}: {what}", record.record, record.id),
+    )
+}
+
+impl Content {
+    /// Reads the content records of a catalogue.
+    ///
+    /// # Errors
+    /// `invalid` for a record with a fact that is not of its form.
+    pub fn read(catalogue: &Catalogue) -> Result<Self, Problem> {
+        let mut content = Self::default();
+        for record in catalogue.records_of(Part::Model, "content") {
+            let form = record
+                .get("form")
+                .and_then(ContentForm::named)
+                .ok_or_else(|| bad(record, "form"))?;
+            content.fields.insert(record.id.clone(), form);
+        }
+        for record in catalogue.records_of(Part::Tmsh, "content-form") {
+            let form = ContentForm::named(&record.id).ok_or_else(|| bad(record, "the ID"))?;
+            let yes = |name: &str| match record.get(name) {
+                Some("yes") => Ok(true),
+                Some("no") => Ok(false),
+                _ => Err(bad(record, name)),
+            };
+            let paths = TmshPaths {
+                exec: match record.get("exec") {
+                    Some("yes") => Carry::Yes,
+                    Some("quoted") => Carry::Quoted,
+                    Some("no") => Carry::No,
+                    _ => return Err(bad(record, "exec")),
+                },
+                input: yes("input")?,
+                merge: yes("merge")?,
+                normalise: match record.get("normalise") {
+                    Some("none") => Normalise::None,
+                    Some("script") => Normalise::Script,
+                    _ => return Err(bad(record, "normalise")),
+                },
+            };
+            content.tmsh.insert(form, paths);
+        }
+        for record in catalogue.records_of(Part::Rest, "content-form") {
+            let form = ContentForm::named(&record.id).ok_or_else(|| bad(record, "the ID"))?;
+            let json = match record.get("json") {
+                Some("yes") => true,
+                Some("no") => false,
+                _ => return Err(bad(record, "json")),
+            };
+            content.rest.insert(form, json);
+        }
+        Ok(content)
+    }
+
+    /// The form of a field of a kind, in the catalogue form: the record of
+    /// the kind, then the record of every kind, else `Unknown`.
+    #[must_use]
+    pub fn form(&self, kind: &str, field: &str) -> ContentForm {
+        // The code of a kind with code, such as an iRule, is a script body.
+        if field == crate::CODE {
+            return ContentForm::Script;
+        }
+        self.fields
+            .get(format!("{kind}#{field}").as_str())
+            .or_else(|| self.fields.get(format!("*#{field}").as_str()))
+            .copied()
+            .unwrap_or(ContentForm::Unknown)
+    }
+
+    /// The ways that tmsh can send a form.
+    #[must_use]
+    pub fn tmsh(&self, form: ContentForm) -> Option<TmshPaths> {
+        self.tmsh.get(&form).copied()
+    }
+
+    /// Whether a REST JSON string can carry a form.
+    #[must_use]
+    pub fn rest(&self, form: ContentForm) -> bool {
+        self.rest.get(&form).copied().unwrap_or(false)
+    }
+
+    /// Checks a value of a field before any write. A value with a line break
+    /// needs a field whose form permits it.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.content.form`, for a line break in a field of
+    /// the form `Line` or `Unknown`; `unsupported`, code
+    /// `bigip.content.file`, for the content of a file, which goes through a
+    /// file transfer.
+    pub fn check(&self, kind: &str, field: &str, value: &Value) -> Result<(), Problem> {
+        let form = self.form(kind, field);
+        if form == ContentForm::File {
+            let mut problem = Problem::new(
+                Class::Unsupported,
+                "bigip.content.file",
+                format!(
+                    "{kind} field {field} is the content of a file: it goes through a file transfer"
+                ),
+            );
+            problem.retry = Advice::Never;
+            return Err(problem);
+        }
+        let broken = match value {
+            Value::Text(text) => text.contains(['\n', '\r']),
+            Value::List(items) => items
+                .iter()
+                .any(|item| matches!(item, Value::Text(text) if text.contains(['\n', '\r']))),
+            _ => false,
+        };
+        if broken && matches!(form, ContentForm::Line | ContentForm::Unknown) {
+            let mut problem = Problem::new(
+                Class::Invalid,
+                "bigip.content.form",
+                format!(
+                    "{kind} field {field} has the form {}: the catalogue has no evidence that it keeps a line break",
+                    form.as_str()
+                ),
+            );
+            problem.retry = Advice::Never;
+            return Err(problem);
+        }
+        Ok(())
+    }
+
+    /// Checks each value of an operation.
+    ///
+    /// # Errors
+    /// As [`Self::check`].
+    pub fn check_operation(&self, op: &Operation) -> Result<(), Problem> {
+        let kind = op.target.kind.path();
+        match (&op.change, op.field.as_deref()) {
+            (Change::Set(value), Some(field)) => self.check(&kind, field, value),
+            (Change::Create(fields), _) => fields
+                .iter()
+                .try_for_each(|(field, value)| self.check(&kind, field, value)),
+            _ => Ok(()),
+        }
+    }
+}
+
+/// The content part of the catalogue of the adaptor.
+///
+/// # Panics
+/// If the compiled catalogue has content records that do not read, which the
+/// tests of the build prevent.
+#[must_use]
+pub fn content() -> &'static Content {
+    static CONTENT: OnceLock<Content> = OnceLock::new();
+    CONTENT.get_or_init(|| Content::read(crate::catalogue()).expect("the content records read"))
+}
+
+/// The text that a readback compares, after the change that the device
+/// makes to the form.
+#[must_use]
+pub fn normalise(normalise: Normalise, text: &str) -> String {
+    match normalise {
+        Normalise::None => text.to_owned(),
+        Normalise::Script => {
+            let text = text.replace("\r\n", "\n");
+            let text = text.trim_start_matches([' ', '\t']);
+            let mut out = text.trim_end_matches(['\n', ' ', '\t']).to_owned();
+            out.push('\n');
+            out
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::ObjectRef;
+
+    use super::*;
+
+    #[test]
+    fn the_catalogue_gives_the_form_of_each_tested_field() {
+        let content = content();
+        assert_eq!(content.form("ltm/rule", "definition"), ContentForm::Script);
+        assert_eq!(
+            content.form("sys/icall/script", "definition"),
+            ContentForm::Script
+        );
+        assert_eq!(content.form("ltm/monitor/http", "send"), ContentForm::Text);
+        assert_eq!(content.form("ltm/pool", "description"), ContentForm::Text);
+        assert_eq!(
+            content.form("ltm/pool", "load-balancing-mode"),
+            ContentForm::Unknown
+        );
+        let script = content.tmsh(ContentForm::Script).unwrap();
+        assert_eq!(script.exec, Carry::No);
+        assert!(!script.input);
+        assert!(script.merge);
+        assert_eq!(content.tmsh(ContentForm::Text).unwrap().exec, Carry::Quoted);
+        assert!(content.rest(ContentForm::Script));
+        assert!(!content.rest(ContentForm::File));
+    }
+
+    #[test]
+    fn a_line_break_needs_a_form_that_keeps_it() {
+        let content = content();
+        let broken = Value::Text("a\nb".into());
+        assert!(content.check("ltm/pool", "description", &broken).is_ok());
+        assert!(content.check("ltm/rule", "definition", &broken).is_ok());
+        let refused = content
+            .check("ltm/pool", "load-balancing-mode", &broken)
+            .unwrap_err();
+        assert_eq!(refused.code, "bigip.content.form");
+        assert_eq!(refused.class, Class::Invalid);
+        let one = Value::Text("round-robin".into());
+        assert!(
+            content
+                .check("ltm/pool", "load-balancing-mode", &one)
+                .is_ok()
+        );
+        let create = Operation {
+            target: ObjectRef::new("ltm/pool", "/P/web"),
+            field: None,
+            change: Change::Create(BTreeMap::from([("monitor".into(), broken.clone())])),
+            inverse: Change::Delete,
+        };
+        assert_eq!(
+            content.check_operation(&create).unwrap_err().code,
+            "bigip.content.form"
+        );
+    }
+
+    #[test]
+    fn a_script_body_compares_after_the_change_of_the_device() {
+        let sent = "when HTTP_REQUEST {\r\n    log local0. hit\r\n}\r\n\r\n";
+        let stored = "    when HTTP_REQUEST {\n    log local0. hit\n}";
+        assert_eq!(
+            normalise(Normalise::Script, sent),
+            normalise(Normalise::Script, stored)
+        );
+        assert_eq!(normalise(Normalise::None, "a \n"), "a \n");
+    }
+}

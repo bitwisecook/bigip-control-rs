@@ -385,6 +385,21 @@ impl Grants {
             .any(|role| role.drivers.contains(driver))
     }
 
+    /// Whether some role of the account can run a utility of the device,
+    /// such as `files` or `ucs`.
+    #[must_use]
+    pub fn utility(&self, name: &str) -> bool {
+        self.by_partition
+            .values()
+            .any(|role| role.utilities.contains(name))
+    }
+
+    /// Whether the account has roles only in named partitions.
+    #[must_use]
+    pub fn partition_only(&self) -> bool {
+        !self.by_partition.contains_key(&Partition::All)
+    }
+
     /// Whether some role of the account can merge configuration from input.
     #[must_use]
     pub fn merge(&self) -> bool {

@@ -28,6 +28,15 @@ change which routes are available and the shapes of the fields.
 - `roles.toml` is the roles part. For each built-in role, it gives the
   login shells, the device shell, the drivers of statistics, the save scope
   and the operations on each kind that the role can do in its partition.
+- `content.toml` gives the content form of each text field with evidence:
+  one line, text with line breaks, a script body or the content of a file.
+  For each form, it gives the way to send it through tmsh and REST, and the
+  change that the device makes to it. A field without evidence keeps one
+  line.
+- `files.toml` gives the areas of the device: the folder of each, the
+  carriers that can write and read it, the REST file routes, and the areas
+  that each reader of a file accepts for an administrator and for a role of
+  one partition.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 
