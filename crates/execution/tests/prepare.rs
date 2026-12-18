@@ -46,17 +46,19 @@ fn item() -> ObjectRef {
     ObjectRef::new("apm/policy/policy-item", ENTRY)
 }
 
+/// The pool edit comes first: execution puts the apply cycle before the
+/// switch, whatever the order of the edits.
 fn edits() -> [Edit; 2] {
     [
-        Edit::Set {
-            key: item(),
-            path: FieldPath::new(["caption"]),
-            value: Value::Text("Begin".into()),
-        },
         Edit::Set {
             key: pool(POOL),
             path: FieldPath::new(["members", WEB1, "ratio"]),
             value: Value::Integer(7),
+        },
+        Edit::Set {
+            key: item(),
+            path: FieldPath::new(["caption"]),
+            value: Value::Text("Begin".into()),
         },
     ]
 }
@@ -212,7 +214,7 @@ fn a_change_without_a_switch_cannot_be_held() {
     let appliance = appliance(&device);
     let call = Call::new();
     let view = appliance.load(&call, &[pool(POOL)]).unwrap();
-    let edits = [edits()[1].clone()];
+    let edits = [edits()[0].clone()];
     let preview = appliance
         .qualify(&call, &appliance.preview(&view, &edits), &edits)
         .unwrap();

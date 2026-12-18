@@ -780,7 +780,17 @@ impl<'a> Executor<'a> {
                 }));
             }
         };
-        let units = fresh.units_for_execution();
+        // The order of execution: the units of apply cycles before the
+        // switch, as at admission.
+        let units = match arrange(fresh.units_for_execution()) {
+            Ok((units, _)) => units,
+            Err(cause) => {
+                return Ok(Err(Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                }));
+            }
+        };
         if units.is_empty() && fresh.blockers.is_empty() {
             return Ok(Err(Outcome::Satisfied {
                 readback: bigip_adaptor::port::Evidence {
