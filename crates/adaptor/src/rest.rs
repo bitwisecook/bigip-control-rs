@@ -346,6 +346,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             supplied: true,
             reach: crate::Reach::Kinds,
             activations: std::collections::BTreeMap::new(),
+            joined: std::collections::BTreeMap::new(),
         };
         for key in &plan.names {
             // A declared application is read through the Declarative API of
@@ -1262,6 +1263,25 @@ impl<E: HttpExchange> RestCodec<E> {
 impl<E: HttpExchange> Transactions for RestCodec<E> {
     fn carries_secrets(&self) -> Result<(), Problem> {
         self.driver.carries_secrets()
+    }
+
+    fn owns(&self, unit: &Unit) -> bool {
+        let routes = [
+            OBJECT_ROUTE,
+            ROUTE,
+            MEMBER_ROUTE,
+            crate::declared::ROUTE,
+            WAF_BULK_ROUTE,
+            ACCESS_APPLY_ROUTE,
+            crate::copy::WAF_COPY_ROUTE,
+            crate::copy::access::ACCESS_COPY_ROUTE,
+            crate::copy::GENERATION_ROUTE,
+        ];
+        routes.contains(&unit.route.as_str())
+            && !unit
+                .steps
+                .iter()
+                .any(|step| matches!(step, Step::Tmsh { .. } | Step::TmshMerge { .. }))
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {

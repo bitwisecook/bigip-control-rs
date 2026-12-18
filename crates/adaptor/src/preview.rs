@@ -28,6 +28,16 @@ pub struct UnitPreview {
 }
 
 /// A preview. It does not change after it is made.
+/// One group of an ordered plan: the units of one driver, which commit in
+/// one native transaction before the next group.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Group {
+    /// The driver, such as `rest` or `tmsh`.
+    pub driver: String,
+    /// The objects of the group, in order.
+    pub keys: Vec<ObjectRef>,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Preview {
     /// The differences.
@@ -44,6 +54,11 @@ pub struct Preview {
     /// place, before the switch: the guarantee is weaker, and a stop after
     /// its store cannot remove the change.
     pub in_place: Vec<Problem>,
+    /// The groups of an ordered plan, when no single driver carries the
+    /// switch: each group commits in its own native transaction, with its
+    /// readback, so the guarantee is weaker than one switch. Empty when one
+    /// driver carries it.
+    pub groups: Vec<Group>,
     /// The internal units, for qualification and execution.
     pub(crate) raw: Vec<Unit>,
 }
@@ -78,6 +93,7 @@ impl Preview {
             blockers: plan.blockers,
             irreversible: plan.irreversible,
             in_place: Vec::new(),
+            groups: Vec::new(),
             raw: units,
         }
     }
@@ -118,6 +134,34 @@ impl Preview {
     #[must_use]
     pub fn units_for_execution(&self) -> &[Unit] {
         &self.raw
+    }
+
+    /// Admits an ordered plan: one driver, or groups that the program
+    /// accepted.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.plan.ordered`, with each group and its driver.
+    pub fn admit_ordered(&self, accepted: bool) -> Result<(), Problem> {
+        if self.groups.is_empty() || accepted {
+            return Ok(());
+        }
+        let groups = self
+            .groups
+            .iter()
+            .map(|g| {
+                let keys: Vec<String> = g.keys.iter().map(ToString::to_string).collect();
+                format!("{}: {}", g.driver, keys.join(", "))
+            })
+            .collect::<Vec<_>>()
+            .join("; then ");
+        Err(Problem::new(
+            Class::Invalid,
+            "bigip.plan.ordered",
+            format!(
+                "no single driver carries the change, so it runs as ordered groups, each in its own native transaction ({groups}); accept the weaker guarantee with accept_ordered() before the commit"
+            ),
+        )
+        .operation("adaptor.qualify"))
     }
 
     /// Admits the steps that have no inverse: none, or each one that the
@@ -191,6 +235,10 @@ impl Preview {
             })).collect::<Vec<_>>(),
             "in_place": self.in_place.iter().map(|p| json!({
                 "target": p.target, "reason": p.message,
+            })).collect::<Vec<_>>(),
+            "groups": self.groups.iter().map(|g| json!({
+                "driver": g.driver,
+                "keys": g.keys.iter().map(ToString::to_string).collect::<Vec<_>>(),
             })).collect::<Vec<_>>(),
         })
     }

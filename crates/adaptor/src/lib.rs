@@ -73,6 +73,7 @@ pub mod cycle;
 pub mod declared;
 pub mod files;
 pub mod lock;
+pub mod ordered;
 pub mod port;
 pub mod preview;
 pub mod rest;
@@ -146,6 +147,9 @@ pub struct Batch {
     pub reach: Reach,
     /// The activation of each owner of an apply cycle that the read gave.
     pub activations: std::collections::BTreeMap<ObjectRef, bigip_object::Activation>,
+    /// The fields that another driver of the device gave, because this one
+    /// does not give them: the name of that driver for each field.
+    pub joined: std::collections::BTreeMap<ObjectRef, std::collections::BTreeMap<Box<str>, String>>,
 }
 
 /// How much of the configuration one read gives.

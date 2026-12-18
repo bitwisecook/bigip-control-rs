@@ -466,6 +466,33 @@ impl Device {
         m.generation = generation;
     }
 
+    /// The text of `list ltm monitor http <name>`, or the error of a monitor
+    /// that is not there.
+    fn tmsh_monitor(&self, rest: &str) -> TmshReply {
+        let full = rest.split_whitespace().next().unwrap_or_default();
+        let state = self.state();
+        match state.monitors.get(full) {
+            Some(m) => {
+                let mut text = format!("ltm monitor http {} {{\n", &full[1..]);
+                let _ = writeln!(text, "    interval {}", m.interval);
+                if m.password.is_some() {
+                    text.push_str("    password $M$fixture\n");
+                }
+                text.push_str("}\n");
+                TmshReply {
+                    stdout: text,
+                    stderr: String::new(),
+                    exit: Some(0),
+                }
+            }
+            None => TmshReply {
+                stdout: String::new(),
+                stderr: format!("01020036:3: The requested monitor ({full}) was not found."),
+                exit: Some(1),
+            },
+        }
+    }
+
     /// The tmsh text of one pool, as `list ltm pool` gives it.
     #[must_use]
     pub fn tmsh_pool(&self, pool: &str) -> Option<String> {
@@ -1935,6 +1962,9 @@ impl TmshCarrier for Device {
                     exit: Some(0),
                 }
             });
+        }
+        if let Some(rest) = command.split("list ltm monitor http ").nth(1) {
+            return Ok(self.tmsh_monitor(rest));
         }
         if command.contains("list ltm pool") {
             return Ok(match self.tmsh_pool(&name) {

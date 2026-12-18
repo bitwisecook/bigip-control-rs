@@ -460,6 +460,7 @@ dependencies = [
  "bigip-call",
  "bigip-object",
  "bigip-planner",
+ "bigip-secrets",
  "bigip-transport",
  "bigip-transport-file",
  "bigip-transport-fixture",

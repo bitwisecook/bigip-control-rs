@@ -229,15 +229,15 @@ impl Appliance {
         }
         // A secret goes only through a route that protects it: refused here,
         // before any send.
-        let secret = preview.units_for_execution().iter().any(|unit| {
+        let secret = |unit: &Unit| {
             unit.operations
                 .iter()
                 .any(|op| matches!(op.change, bigip_planner::Change::Secret(_)))
-        });
-        if secret {
+        };
+        for unit in preview.units_for_execution().iter().filter(|u| secret(u)) {
             writes
                 .transactions
-                .carries_secrets()
+                .carries_secrets_for(unit)
                 .map_err(|problem| problem.operation("adaptor.qualify"))?;
         }
         // A line break only in a field whose form keeps it.
@@ -487,9 +487,7 @@ fn preview_with(
 ) -> Preview {
     let mut plan = plan(baselines, edits);
     let activations = activations(edits, &mut plan);
-    let units = codec
-        .units(&change(baselines, &plan))
-        .and_then(|units| crate::cycle::arrange_with(baselines, units, codec.tmsh(), &activations));
+    let units = codec.arrange(baselines, &change(baselines, &plan), &activations);
     let units: Vec<Unit> = match units {
         Ok(units) => units,
         Err(problem) => {
@@ -497,7 +495,30 @@ fn preview_with(
             vec![]
         }
     };
-    in_place(Preview::new(plan, units), baselines, &activations)
+    let groups = groups(&units, codec);
+    let mut preview = in_place(Preview::new(plan, units), baselines, &activations);
+    preview.groups = groups;
+    preview
+}
+
+/// The groups of an ordered plan: the units that the switch would join, by
+/// their driver, in order. Empty when one driver carries them.
+fn groups(units: &[Unit], codec: &dyn Transactions) -> Vec<crate::preview::Group> {
+    let mut out: Vec<crate::preview::Group> = Vec::new();
+    for unit in units.iter().filter(|u| crate::port::in_switch(u)) {
+        let Some(driver) = codec.driver_name(unit) else {
+            return Vec::new();
+        };
+        let keys = unit.each().map(|one| one.key.clone());
+        match out.last_mut() {
+            Some(group) if group.driver == driver => group.keys.extend(keys),
+            _ => out.push(crate::preview::Group {
+                driver,
+                keys: keys.collect(),
+            }),
+        }
+    }
+    if out.len() > 1 { out } else { Vec::new() }
 }
 
 /// The activation that the program set for each owner. An owner of a kind

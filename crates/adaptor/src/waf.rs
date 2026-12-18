@@ -965,6 +965,7 @@ impl<X: WafExchange> crate::Source for WafCodec<X> {
             supplied: true,
             reach: crate::Reach::Kinds,
             activations: std::collections::BTreeMap::new(),
+            joined: std::collections::BTreeMap::new(),
         };
         for key in plan.names.iter().filter(|k| is_waf(&k.kind)) {
             self.read_into(call, key, &mut batch)
@@ -1064,6 +1065,7 @@ pub fn document_view(authority: &str, text: &str, minimal: bool) -> Result<crate
         supplied: true,
         reach: crate::Reach::Kinds,
         activations: std::collections::BTreeMap::new(),
+        joined: std::collections::BTreeMap::new(),
     };
     crate::assemble(authority, batch, &crate::Read::key(key))
 }

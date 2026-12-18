@@ -1,0 +1,467 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! A device with more than one driver, as layers.md "One object across
+//! drivers" specifies.
+//!
+//! The profile gives the drivers in order. For a read, the first driver that
+//! answers gives the batch; the adaptor uses the next driver only after a
+//! failure with `NotSent`. A field that the driver does not give comes from
+//! the next driver that gives it.
+//!
+//! For a write, the first codec in the order that can carry a group of
+//! objects writes the group: its routes send the units, and the capability
+//! part of the catalogue has a record for each need. A change that one codec
+//! cannot carry runs as ordered groups, each through its own codec, in the
+//! order of the operations. Each unit of a group has its readback, so the
+//! next group starts only after the device shows the result. The fences are
+//! data groups that each driver reads, so at most one attempt commits across
+//! drivers.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
+
+use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_object::{ObjectRef, Observation};
+use bigip_planner::Activation;
+
+use crate::appliance::{Capability, capabilities};
+use crate::port::{ChangeSet, Outcome, Receipt, Recorder, Step, Transactions, Unit};
+use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
+
+/// One driver of the device: its name, its source and its codec.
+#[derive(Clone)]
+pub struct Driver {
+    /// The name, such as `rest` or `tmsh`, for provenance and errors.
+    pub name: String,
+    /// The source, for reads and the identity.
+    pub source: Arc<dyn Source>,
+    /// The codec, for writes.
+    pub transactions: Arc<dyn Transactions>,
+}
+
+impl std::fmt::Debug for Driver {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Driver")
+            .field("name", &self.name)
+            .finish_non_exhaustive()
+    }
+}
+
+/// The drivers of one device, in the order of its profile.
+#[derive(Clone)]
+pub struct Ordered {
+    drivers: Vec<Driver>,
+    capabilities: Vec<Capability>,
+}
+
+impl std::fmt::Debug for Ordered {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let names: Vec<&str> = self.drivers.iter().map(|d| d.name.as_str()).collect();
+        f.debug_struct("Ordered")
+            .field("drivers", &names)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Ordered {
+    /// The drivers in order, with the capability records of the catalogue.
+    ///
+    /// # Errors
+    /// `invalid` without a driver.
+    pub fn new(drivers: Vec<Driver>) -> Result<Self, Problem> {
+        if drivers.is_empty() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.profile.drivers",
+                "a profile needs at least one driver",
+            ));
+        }
+        Ok(Self {
+            drivers,
+            capabilities: capabilities(),
+        })
+    }
+
+    /// The names of the drivers, in order.
+    #[must_use]
+    pub fn names(&self) -> Vec<&str> {
+        self.drivers.iter().map(|d| d.name.as_str()).collect()
+    }
+
+    fn first(&self) -> &Driver {
+        &self.drivers[0]
+    }
+
+    /// The index of the codec that sends the unit: the first that owns it.
+    fn owner_index(&self, unit: &Unit) -> usize {
+        self.drivers
+            .iter()
+            .position(|d| d.transactions.owns(unit))
+            .unwrap_or(0)
+    }
+
+    /// The codec that sends the unit.
+    fn owner(&self, unit: &Unit) -> &Driver {
+        &self.drivers[self.owner_index(unit)]
+    }
+
+    /// The name of the driver that sends the unit.
+    #[must_use]
+    pub fn driver_of(&self, unit: &Unit) -> &str {
+        &self.owner(unit).name
+    }
+
+    /// True when the catalogue has a record for each need of the unit and of
+    /// each unit that it joins. The version and the build are checked by
+    /// `qualify`, against the identity of the device.
+    fn recorded(&self, unit: &Unit) -> bool {
+        unit.needs.iter().all(|need| {
+            self.capabilities.iter().any(|c| {
+                c.route == need.route && c.operation == need.operation && c.kind == need.kind
+            })
+        }) && unit.joined.iter().all(|u| self.recorded(u))
+    }
+
+    /// The units of `change` through one driver, when that driver sends
+    /// each unit and, if `strict`, the catalogue records each need.
+    fn carry(
+        &self,
+        index: usize,
+        baselines: &BTreeMap<ObjectRef, Observation>,
+        change: &ChangeSet,
+        activations: &BTreeMap<ObjectRef, Activation>,
+        strict: bool,
+    ) -> Result<Vec<Unit>, Problem> {
+        let driver = &self.drivers[index];
+        let units = driver
+            .transactions
+            .arrange(baselines, change, activations)?;
+        let owned = |unit: &Unit| self.owner_index(unit) == index;
+        let all = |unit: &Unit| owned(unit) && unit.joined.iter().all(owned);
+        if units
+            .iter()
+            .all(|u| all(u) && (!strict || self.recorded(u)))
+        {
+            Ok(units)
+        } else {
+            Err(Problem::new(
+                Class::Unsupported,
+                "bigip.units.driver",
+                format!("the {} driver cannot carry this change", driver.name),
+            ))
+        }
+    }
+}
+
+/// The objects that own the operations, in the order of the operations.
+fn owners(change: &ChangeSet) -> Vec<ObjectRef> {
+    let mut out: Vec<ObjectRef> = Vec::new();
+    for op in &change.operations {
+        if !out.contains(op.owner()) {
+            out.push(op.owner().clone());
+        }
+    }
+    out
+}
+
+/// The part of a change set that these objects own.
+fn subset(change: &ChangeSet, keys: &[ObjectRef]) -> ChangeSet {
+    let chosen: BTreeSet<&ObjectRef> = keys.iter().collect();
+    ChangeSet {
+        baselines: change
+            .baselines
+            .iter()
+            .filter(|o| chosen.contains(&o.key))
+            .cloned()
+            .collect(),
+        operations: change
+            .operations
+            .iter()
+            .filter(|op| chosen.contains(op.owner()))
+            .cloned()
+            .collect(),
+    }
+}
+
+/// True when a failure proves that the driver sent nothing, so the next
+/// driver can read.
+fn not_sent(problem: &Problem) -> bool {
+    problem.delivery == Delivery::NotSent && problem.class != Class::Integrity
+}
+
+impl Source for Ordered {
+    /// The identity of the device through each driver that answers. Two
+    /// drivers that give different identities are not one device.
+    fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        let mut found: Option<(DeviceIdentity, &str)> = None;
+        let mut failure = None;
+        for driver in &self.drivers {
+            match driver.source.identity(call) {
+                Ok(identity) => match &found {
+                    Some((first, name)) if *first != identity => {
+                        return Err(Problem::new(
+                            Class::Integrity,
+                            "bigip.device.identity-changed",
+                            format!(
+                                "the {name} and {} drivers of the profile reach different devices",
+                                driver.name
+                            ),
+                        )
+                        .operation("adaptor.identity"));
+                    }
+                    Some(_) => {}
+                    None => found = Some((identity, &driver.name)),
+                },
+                Err(problem) if not_sent(&problem) => failure = failure.or(Some(problem)),
+                Err(problem) => return Err(problem),
+            }
+        }
+        match (found, failure) {
+            (Some((identity, _)), _) => Ok(identity),
+            (None, Some(problem)) => Err(problem),
+            (None, None) => unreachable!("a profile has at least one driver"),
+        }
+    }
+
+    /// The batch of the first driver that answers. The fields that it does
+    /// not give come from the next driver that gives them, for the same
+    /// object.
+    fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
+        let mut batch = None;
+        let mut next = self.drivers.len();
+        for (index, driver) in self.drivers.iter().enumerate() {
+            match driver.source.read(call, plan) {
+                Ok(read) => {
+                    batch = Some(read);
+                    next = index + 1;
+                    break;
+                }
+                Err(problem) if not_sent(&problem) && index + 1 < self.drivers.len() => {}
+                Err(problem) => return Err(problem),
+            }
+        }
+        let mut batch = batch.expect("the loop returns or reads");
+        for driver in &self.drivers[next..] {
+            let wanted: Vec<ObjectRef> = batch
+                .inputs
+                .iter()
+                .filter(|n| !n.input.not_given.is_empty())
+                .filter_map(key_of)
+                .collect();
+            if wanted.is_empty() {
+                break;
+            }
+            let more = ReadPlan {
+                names: wanted,
+                kinds: BTreeSet::new(),
+            };
+            let other = match driver.source.read(call, &more) {
+                Ok(other) => other,
+                Err(problem) if not_sent(&problem) => continue,
+                Err(problem) => return Err(problem),
+            };
+            join(&mut batch, &other);
+        }
+        Ok(batch)
+    }
+}
+
+/// The key of a native record.
+fn key_of(native: &Native) -> Option<ObjectRef> {
+    let name = native.input.name.as_deref()?;
+    Some(ObjectRef::new(native.input.kind.clone(), name))
+}
+
+/// Fills each field that `batch` does not give from `other`, for the same
+/// object, and records the driver of each such field.
+fn join(batch: &mut Batch, other: &Batch) {
+    for native in &mut batch.inputs {
+        let Some(found) = other
+            .inputs
+            .iter()
+            .find(|o| o.input.kind == native.input.kind && o.input.name == native.input.name)
+        else {
+            continue;
+        };
+        let missing: Vec<Box<str>> = native.input.not_given.iter().cloned().collect();
+        for field in missing {
+            let from = &found.input;
+            let mut given = false;
+            if let Some(word) = from.words.get(&field) {
+                native.input.words.insert(field.clone(), word.clone());
+                given = true;
+            }
+            if let Some(list) = from.lists.get(&field) {
+                native.input.lists.insert(field.clone(), list.clone());
+                given = true;
+            }
+            if let Some(count) = from.collections.get(&field) {
+                native.input.collections.insert(field.clone(), *count);
+                given = true;
+            }
+            if given {
+                native.input.not_given.remove(&field);
+                batch
+                    .joined
+                    .entry(ObjectRef::new(
+                        native.input.kind.clone(),
+                        native.input.name.as_deref().unwrap_or_default(),
+                    ))
+                    .or_default()
+                    .insert(field, other.source.clone());
+            }
+        }
+    }
+}
+
+impl Transactions for Ordered {
+    fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        self.arrange(&BTreeMap::new(), change, &BTreeMap::new())
+    }
+
+    /// The units of the first driver in the order of the profile that
+    /// carries the whole change, so that the change stays one switch. Else
+    /// ordered groups: from the first object in the order of the
+    /// operations, the first driver that carries it takes each next object
+    /// that it can also carry.
+    fn arrange(
+        &self,
+        baselines: &BTreeMap<ObjectRef, Observation>,
+        change: &ChangeSet,
+        activations: &BTreeMap<ObjectRef, Activation>,
+    ) -> Result<Vec<Unit>, Problem> {
+        // One driver keeps the whole change in one switch: the first in the
+        // order of the profile that carries it.
+        for index in 0..self.drivers.len() {
+            if let Ok(units) = self.carry(index, baselines, change, activations, true) {
+                return Ok(units);
+            }
+        }
+        let owners = owners(change);
+        let mut out = Vec::new();
+        let mut start = 0;
+        while start < owners.len() {
+            let mut group = None;
+            'drivers: for index in 0..self.drivers.len() {
+                for end in (start..owners.len()).rev() {
+                    let part = subset(change, &owners[start..=end]);
+                    if let Ok(units) = self.carry(index, baselines, &part, activations, true) {
+                        group = Some((end, units));
+                        break 'drivers;
+                    }
+                }
+            }
+            // Without a driver that has the records, the first driver makes
+            // the units, and `qualify` refuses the need without a record.
+            let (end, units) = if let Some(group) = group {
+                group
+            } else {
+                let part = subset(change, &owners[start..=start]);
+                (start, self.carry(0, baselines, &part, activations, false)?)
+            };
+            out.extend(units);
+            start = end + 1;
+        }
+        Ok(out)
+    }
+
+    fn carries_secrets(&self) -> Result<(), Problem> {
+        self.first().transactions.carries_secrets()
+    }
+
+    fn carries_secrets_for(&self, unit: &Unit) -> Result<(), Problem> {
+        self.owner(unit).transactions.carries_secrets_for(unit)
+    }
+
+    fn owns(&self, unit: &Unit) -> bool {
+        self.drivers.iter().any(|d| d.transactions.owns(unit))
+    }
+
+    fn driver_name(&self, unit: &Unit) -> Option<String> {
+        Some(self.owner(unit).name.clone())
+    }
+
+    // The locks and the fences are data groups that each driver reads, so
+    // the first driver keeps them.
+    fn lock(
+        &self,
+        call: &Call,
+        op: crate::lock::LockOp<'_>,
+        key: &ObjectRef,
+        token: &str,
+        expiry: u64,
+    ) -> Result<(), Problem> {
+        self.first().transactions.lock(call, op, key, token, expiry)
+    }
+
+    fn holds(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<bool, Problem> {
+        self.first().transactions.holds(call, key, token)
+    }
+
+    fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
+        self.first().transactions.release_steps(held)
+    }
+
+    fn release_steps_for(
+        &self,
+        unit: &Unit,
+        held: &[(ObjectRef, String)],
+    ) -> Result<Vec<Step>, Problem> {
+        self.owner(unit).transactions.release_steps_for(unit, held)
+    }
+
+    fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
+        self.first().transactions.fence_epoch(call, key)
+    }
+
+    fn stage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        self.owner(unit).transactions.stage(call, unit)
+    }
+
+    fn submit(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
+        self.owner(unit)
+            .transactions
+            .submit(call, unit, run, attempt, recorder)
+    }
+
+    fn resolve(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        self.owner(unit)
+            .transactions
+            .resolve(call, unit, run, attempt, receipt)
+    }
+
+    fn revoke(&self, call: &Call, unit: &Unit, receipt: Option<&Receipt>) -> Result<(), Problem> {
+        self.owner(unit).transactions.revoke(call, unit, receipt)
+    }
+
+    fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        self.owner(unit).transactions.release(call, unit)
+    }
+
+    fn unstage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        self.owner(unit).transactions.unstage(call, unit)
+    }
+
+    fn narrow(
+        &self,
+        unit: &Unit,
+        permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
+    ) -> Option<Unit> {
+        self.owner(unit).transactions.narrow(unit, permits)
+    }
+}

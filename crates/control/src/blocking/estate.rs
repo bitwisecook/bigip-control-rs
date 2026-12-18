@@ -127,6 +127,7 @@ impl EstateTransaction {
         // A step without an inverse on any device refuses the stage before
         // the first device prepares.
         for (tx, (_, preview)) in self.transactions.iter().zip(&previews) {
+            preview.admit_ordered(tx.ordered)?;
             preview
                 .admit_irreversible(tx.irreversible == Irreversible::Accept, &tx.call_for(call))?;
         }

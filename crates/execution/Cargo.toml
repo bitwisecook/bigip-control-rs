@@ -29,3 +29,4 @@ workspace = true
 bigip-transport-file.workspace = true
 bigip-transport.workspace = true
 bigip-transport-fixture.workspace = true
+bigip-secrets.workspace = true

@@ -82,10 +82,9 @@ pub fn arrange(units: &[Unit]) -> Result<(Vec<Unit>, Option<usize>), Problem> {
     }
     // A unit of an apply cycle goes before the switch, except the publish of
     // a draft, which the switch carries.
-    let (cycles, rest): (Vec<&Unit>, Vec<&Unit>) = units.iter().partition(|u| {
-        bigip_adaptor::cycle::cycle_of(&u.key.kind).is_some()
-            && !u.needs.iter().any(|n| n.operation == "publish")
-    });
+    let (rest, cycles): (Vec<&Unit>, Vec<&Unit>) = units
+        .iter()
+        .partition(|u| bigip_adaptor::port::in_switch(u));
     if rest.is_empty() {
         return Err(Problem::new(
             Class::Unsupported,
@@ -95,13 +94,19 @@ pub fn arrange(units: &[Unit]) -> Result<(Vec<Unit>, Option<usize>), Problem> {
         .operation("execution.admit"));
     }
     // The units of the configuration database commit together: one native
-    // transaction, which is the switch.
-    let switch = Unit::join(rest.into_iter().cloned().collect())?;
-    if cycles.is_empty() {
-        return Ok((vec![switch], None));
+    // transaction, which is the switch. An ordered plan, which the program
+    // accepted, has a group for each driver: each earlier group commits in
+    // its own native transaction, with its readback, and the last group is
+    // the switch.
+    let mut groups = Unit::groups(rest.into_iter().cloned().collect())
+        .into_iter()
+        .map(Unit::join)
+        .collect::<Result<Vec<Unit>, Problem>>()?;
+    if cycles.is_empty() && groups.len() == 1 {
+        return Ok((groups, None));
     }
     let mut out: Vec<Unit> = cycles.into_iter().cloned().collect();
-    out.push(switch);
+    out.append(&mut groups);
     let at = out.len() - 1;
     Ok((out, Some(at)))
 }
@@ -314,7 +319,7 @@ impl Executor<'_> {
                 .map(|l| Ok((l.key()?, l.token.clone())))
                 .collect::<Result<_, Problem>>()?
         };
-        unit.guard = tx.release_steps(&held)?;
+        unit.guard = tx.release_steps_for(&unit, &held)?;
         Ok(unit)
     }
 

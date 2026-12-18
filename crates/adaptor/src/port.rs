@@ -236,6 +236,25 @@ impl Unit {
         std::iter::once(self).chain(self.joined.iter())
     }
 
+    /// The ordered groups of the units of a switch: each run of units of one
+    /// driver, in order. One group when one driver carries them.
+    #[must_use]
+    pub fn groups(units: Vec<Unit>) -> Vec<Vec<Unit>> {
+        let tmsh = |unit: &Unit| {
+            unit.each()
+                .flat_map(|one| &one.steps)
+                .any(|s| matches!(s, Step::Tmsh { .. } | Step::TmshMerge { .. }))
+        };
+        let mut out: Vec<Vec<Unit>> = Vec::new();
+        for unit in units {
+            match out.last_mut() {
+                Some(group) if tmsh(&group[0]) == tmsh(&unit) => group.push(unit),
+                _ => out.push(vec![unit]),
+            }
+        }
+        out
+    }
+
     /// One switch of several units: the first, with the others joined. Each
     /// goes in one native transaction of the same driver.
     ///
@@ -272,7 +291,7 @@ impl Unit {
                     Class::Unsupported,
                     "bigip.transaction.switch",
                     format!(
-                        "{} ({}) and {} ({}) cannot commit in one native transaction: a switch across drivers or routes needs ordered groups, which are not built yet",
+                        "{} ({}) and {} ({}) cannot commit in one native transaction: a switch goes through one driver and one route",
                         first.key, first.route, unit.key, unit.route
                     ),
                 )
@@ -1186,6 +1205,35 @@ pub trait Transactions: Send + Sync {
     /// `invalid` or `unsupported` for a change that no route can carry.
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem>;
 
+    /// The units of a change set in the order of their run, with the steps
+    /// of each apply cycle: the publish of a draft, the apply of a policy
+    /// and the copy that a switch attaches. Pure.
+    ///
+    /// # Errors
+    /// As [`Self::units`], or the problem of a cycle.
+    fn arrange(
+        &self,
+        baselines: &BTreeMap<ObjectRef, Observation>,
+        change: &ChangeSet,
+        activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
+    ) -> Result<Vec<Unit>, Problem> {
+        let units = self.units(change)?;
+        crate::cycle::arrange_with(baselines, units, self.tmsh(), activations)
+    }
+
+    /// True when this codec sends the unit: its route and the form of its
+    /// steps are of this codec. A device with more than one driver gives
+    /// each unit to the first codec that sends it.
+    fn owns(&self, _unit: &Unit) -> bool {
+        true
+    }
+
+    /// The driver that sends the unit, for a codec of more than one driver.
+    /// `None` for a codec of one driver.
+    fn driver_name(&self, _unit: &Unit) -> Option<String> {
+        None
+    }
+
     /// True when the units of this codec go in a tmsh `cli transaction`.
     fn tmsh(&self) -> bool {
         false
@@ -1270,6 +1318,27 @@ pub trait Transactions: Send + Sync {
             "bigip.lock.unsupported",
             "this route has no locks",
         ))
+    }
+
+    /// The steps of [`Self::release_steps`], in the form of the codec that
+    /// sends `unit`.
+    ///
+    /// # Errors
+    /// As [`Self::lock`].
+    fn release_steps_for(
+        &self,
+        _unit: &Unit,
+        held: &[(ObjectRef, String)],
+    ) -> Result<Vec<Step>, Problem> {
+        self.release_steps(held)
+    }
+
+    /// Whether the codec that sends `unit` can carry a secret. No I/O.
+    ///
+    /// # Errors
+    /// As [`Self::carries_secrets`].
+    fn carries_secrets_for(&self, _unit: &Unit) -> Result<(), Problem> {
+        self.carries_secrets()
     }
 
     /// The native steps that give up each lock in a switch. The switch
@@ -1363,6 +1432,15 @@ pub trait Transactions: Send + Sync {
     ) -> Option<Unit> {
         None
     }
+}
+
+/// True when a virtual transaction puts the unit in its switch: a unit of
+/// the configuration database, or the publish of a draft. A unit of an
+/// apply cycle goes before the switch.
+#[must_use]
+pub fn in_switch(unit: &Unit) -> bool {
+    crate::cycle::cycle_of(&unit.key.kind).is_none()
+        || unit.needs.iter().any(|n| n.operation == "publish")
 }
 
 /// The digest of the facts of a whole scope, as every source reads them:

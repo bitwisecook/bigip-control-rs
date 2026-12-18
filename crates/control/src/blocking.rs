@@ -28,6 +28,7 @@ use std::sync::{Arc, PoisonError, RwLock};
 
 use bigip_adaptor::access::{self, AccountRef};
 use bigip_adaptor::appliance::AccessReader;
+use bigip_adaptor::ordered::{Driver, Ordered};
 use bigip_adaptor::port::Unit;
 use bigip_adaptor::rest::RestCodec;
 use bigip_adaptor::tmsh::TmshCodec;
@@ -82,6 +83,8 @@ enum Route {
     Tmsh(Arc<dyn TmshCarrier>),
     /// An archive, read-only, with an offline authority.
     Archive(Arc<dyn ByteSource>),
+    /// More than one driver of one device, in order.
+    Ordered(Vec<Profile>),
 }
 
 impl Profile {
@@ -127,6 +130,31 @@ impl Profile {
     /// An archive profile.
     pub fn archive(bytes: impl ByteSource + 'static) -> Self {
         Self::of(Route::Archive(Arc::new(bytes)))
+    }
+
+    /// One device through more than one driver, in this order, such as
+    /// REST and then tmsh. A read uses the first driver that answers, and
+    /// the next driver only after a failure with `NotSent`. A field that a
+    /// driver does not give comes from the next driver that gives it. A
+    /// write goes through the first driver that can carry it; a change that
+    /// one driver cannot carry runs as ordered groups, each with its
+    /// readback. Each profile keeps its account and its WAF carrier; the
+    /// first account reads the roles of the session.
+    #[must_use]
+    pub fn ordered(profiles: impl IntoIterator<Item = Profile>) -> Self {
+        let mut flat = Vec::new();
+        for profile in profiles {
+            match profile.route {
+                Route::Ordered(inner) => flat.extend(inner),
+                _ => flat.push(profile),
+            }
+        }
+        let account = flat.iter().find_map(|p| p.account.clone());
+        Self {
+            route: Route::Ordered(flat),
+            account,
+            waf: None,
+        }
     }
 
     /// The same profile, for the session of this account. The first
@@ -178,8 +206,78 @@ impl Profile {
             Route::Rest(exchange) => Some(access::rest_reader(Arc::clone(exchange), account)),
             Route::Tmsh(carrier) => Some(access::tmsh_reader(Arc::clone(carrier), account)),
             Route::Archive(_) => None,
+            Route::Ordered(profiles) => profiles
+                .iter()
+                .find(|p| p.account.is_some())
+                .and_then(|p| p.reader(authority)),
         }
     }
+}
+
+/// The reads and the writes of one profile.
+fn bind(
+    authority: &str,
+    profile: Profile,
+    providers: &Providers,
+) -> Result<(Bound, Option<Writes>), Error> {
+    Ok(match profile.route {
+        Route::Rest(exchange) => {
+            let codec = match &providers.secrets {
+                Some(resolver) => RestCodec::with_secrets(exchange, Arc::clone(resolver)),
+                None => RestCodec::new(exchange),
+            };
+            let writes = Writes {
+                transactions: Arc::new(codec.clone()),
+                source: Arc::new(codec.clone()),
+            };
+            (Bound::Codec(Arc::new(codec)), Some(writes))
+        }
+        Route::Tmsh(carrier) => {
+            let codec = TmshCodec::new(carrier);
+            let codec = Arc::new(match &profile.waf {
+                Some(waf) => codec.with_waf(Arc::clone(waf)),
+                None => codec,
+            });
+            let writes = Writes {
+                transactions: codec.clone(),
+                source: codec.clone(),
+            };
+            (Bound::Codec(codec), Some(writes))
+        }
+        Route::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
+        Route::Ordered(profiles) => {
+            let mut drivers = Vec::new();
+            for profile in profiles {
+                let name = match profile.route {
+                    Route::Rest(_) => "rest",
+                    Route::Tmsh(_) => "tmsh",
+                    Route::Archive(_) | Route::Ordered(_) => {
+                        return Err(Problem::new(
+                            Class::Invalid,
+                            "bigip.profile.drivers",
+                            format!(
+                                "an ordered profile of {authority} holds only REST and tmsh profiles"
+                            ),
+                        )
+                        .into());
+                    }
+                };
+                let (_, writes) = bind(authority, profile, providers)?;
+                let writes = writes.expect("a REST or tmsh profile writes");
+                drivers.push(Driver {
+                    name: name.into(),
+                    source: writes.source,
+                    transactions: writes.transactions,
+                });
+            }
+            let ordered = Arc::new(Ordered::new(drivers)?);
+            let writes = Writes {
+                transactions: ordered.clone(),
+                source: ordered.clone(),
+            };
+            (Bound::Codec(ordered), Some(writes))
+        }
+    })
 }
 
 impl std::fmt::Debug for Profile {
@@ -188,6 +286,7 @@ impl std::fmt::Debug for Profile {
             Route::Rest(_) => "rest",
             Route::Tmsh(_) => "tmsh",
             Route::Archive(_) => "archive",
+            Route::Ordered(_) => "ordered",
         };
         f.debug_struct("Profile")
             .field("route", &route)
@@ -329,32 +428,7 @@ impl Adaptor {
                 .into());
             }
             let reader = profile.reader(authority);
-            let (reads, writes): (Bound, Option<Writes>) = match profile.route {
-                Route::Rest(exchange) => {
-                    let codec = match &providers.secrets {
-                        Some(resolver) => RestCodec::with_secrets(exchange, Arc::clone(resolver)),
-                        None => RestCodec::new(exchange),
-                    };
-                    let writes = Writes {
-                        transactions: Arc::new(codec.clone()),
-                        source: Arc::new(codec.clone()),
-                    };
-                    (Bound::Codec(Arc::new(codec)), Some(writes))
-                }
-                Route::Tmsh(carrier) => {
-                    let codec = TmshCodec::new(carrier);
-                    let codec = Arc::new(match &profile.waf {
-                        Some(waf) => codec.with_waf(Arc::clone(waf)),
-                        None => codec,
-                    });
-                    let writes = Writes {
-                        transactions: codec.clone(),
-                        source: codec.clone(),
-                    };
-                    (Bound::Codec(codec), Some(writes))
-                }
-                Route::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
-            };
+            let (reads, writes) = bind(authority, profile, &providers)?;
             let appliance = Appliance::new(authority, reads, writes);
             let appliance = Arc::new(match reader {
                 Some(reader) => appliance.with_access_reader(reader),
@@ -632,6 +706,7 @@ impl Device {
             approved: Some(units),
             run: None,
             irreversible: Irreversible::Refuse,
+            ordered: false,
             hold_limit: HOLD_LIMIT,
         })
     }
@@ -657,6 +732,7 @@ impl Device {
             approved: None,
             run: None,
             irreversible: Irreversible::Refuse,
+            ordered: false,
             hold_limit: HOLD_LIMIT,
         }
     }
@@ -811,6 +887,8 @@ pub struct Transaction {
     run: Option<Run>,
     /// What the transaction does with a step that has no inverse.
     irreversible: Irreversible,
+    /// True when the program accepts an ordered plan.
+    ordered: bool,
     /// How long a prepared run waits for the program before it aborts.
     hold_limit: std::time::Duration,
 }
@@ -1091,6 +1169,7 @@ impl Transaction {
             return Ok(run.clone());
         }
         let preview = self.qualify(call)?;
+        preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
             &self.call_for(call),
@@ -1122,6 +1201,15 @@ impl Transaction {
     /// `accept_irreversible`.
     pub fn forbid_irreversible(&mut self) {
         self.irreversible = Irreversible::Forbid;
+    }
+
+    /// Accepts an ordered plan: a change that no single driver of the
+    /// profile carries runs as ordered groups, each in its own native
+    /// transaction with its readback, not as one switch. The preview lists
+    /// the groups in `groups`. Without this, `submit`, `commit` and
+    /// `prepare` refuse such a plan with `bigip.plan.ordered`.
+    pub fn accept_ordered(&mut self) {
+        self.ordered = true;
     }
 
     fn call_for(&self, call: &Call) -> Call {
@@ -1165,6 +1253,7 @@ impl Transaction {
             .into());
         }
         let preview = self.qualify(call)?;
+        preview.admit_ordered(self.ordered)?;
         preview.admit_irreversible(
             self.irreversible == Irreversible::Accept,
             &self.call_for(call),
@@ -1400,12 +1489,14 @@ fn outcome_of(
             committed: true,
             attempt: record.winner.clone(),
             irreversible: Irreversible::Refuse,
+            ordered: false,
         }),
         RunState::Satisfied => Ok(CommitOutcome {
             run,
             committed: false,
             attempt: None,
             irreversible: Irreversible::Refuse,
+            ordered: false,
         }),
         RunState::Prepared => Err(Problem::new(
             Class::Conflict,
@@ -1448,6 +1539,7 @@ pub struct CommitOutcome {
     committed: bool,
     attempt: Option<String>,
     irreversible: Irreversible,
+    ordered: bool,
 }
 
 impl CommitOutcome {
@@ -1462,6 +1554,12 @@ impl CommitOutcome {
     /// `accept_irreversible`.
     pub fn forbid_irreversible(&mut self) {
         self.irreversible = Irreversible::Forbid;
+    }
+
+    /// Accepts a revert that runs as ordered groups, as
+    /// [`Transaction::accept_ordered`] says.
+    pub fn accept_ordered(&mut self) {
+        self.ordered = true;
     }
 
     /// True when an attempt of this run committed. False for `Satisfied`: the
@@ -1517,6 +1615,7 @@ impl CommitOutcome {
         let device = self.run.adaptor.device(&self.run.authority)?;
         let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
         tx.irreversible = self.irreversible;
+        tx.ordered = self.ordered;
         for unit in committed.iter().rev() {
             let unit = Unit::from_json(unit)?;
             // A switch of several units: the joined units, the last first.

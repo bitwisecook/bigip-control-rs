@@ -85,6 +85,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         supplied: false,
         reach: crate::Reach::Kinds,
         activations: std::collections::BTreeMap::new(),
+        joined: std::collections::BTreeMap::new(),
     };
     for input in &read.inputs {
         if crate::in_kinds(&plan.kinds, &input.kind) {
@@ -255,6 +256,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             supplied: true,
             reach: crate::Reach::Kinds,
             activations: std::collections::BTreeMap::new(),
+            joined: std::collections::BTreeMap::new(),
         };
         // WAF policies come from the WAF service where the profile has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan
@@ -1060,6 +1062,14 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
 
     fn tmsh(&self) -> bool {
         true
+    }
+
+    fn owns(&self, unit: &Unit) -> bool {
+        let tmsh = [ROUTE, MERGE_ROUTE, crate::copy::GENERATION_ROUTE];
+        let waf = [crate::waf::ROUTE, crate::copy::WAF_COPY_ROUTE];
+        let route = unit.route.as_str();
+        (tmsh.contains(&route) && !unit.steps.iter().any(|s| matches!(s, Step::Rest { .. })))
+            || (waf.contains(&route) && self.waf.is_some())
     }
 
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
