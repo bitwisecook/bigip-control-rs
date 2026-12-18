@@ -678,13 +678,14 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        // The input goes as one piece, so the `submit` line is possibly sent
-        // as soon as any of it is.
-        let receipt = Receipt::Tmsh { submit_sent: true };
-        if let Err(cause) = recorder.receipt(attempt, &receipt) {
-            return Outcome::NotCommitted { cause };
-        }
         if let [Step::TmshMerge { stanza }] = unit.steps.as_slice() {
+            let receipt = Receipt::Merge {
+                objects: vec![unit.key.clone()],
+                sent: true,
+            };
+            if let Err(cause) = recorder.receipt(attempt, &receipt) {
+                return Outcome::NotCommitted { cause };
+            }
             return match self.driver.merge(call, stanza) {
                 Ok(_) => crate::port::verify(self, call, unit, attempt),
                 Err(cause) if cause.delivery == Delivery::NotSent => {
@@ -698,6 +699,12 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 },
                 Err(problem) => Outcome::Refused { problem },
             };
+        }
+        // The input goes as one piece, so the `submit` line is possibly sent
+        // as soon as any of it is.
+        let receipt = Receipt::Tmsh { submit_sent: true };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            return Outcome::NotCommitted { cause };
         }
         let mut lines = vec![format!(
             "create ltm data-group internal {} type string records add {{ {} {{ data {} }} }}",
@@ -750,7 +757,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        if !matches!(receipt, Some(Receipt::Tmsh { submit_sent: true })) {
+        if !receipt.is_some_and(Receipt::sent) {
             return Outcome::NotCommitted {
                 cause: Problem::new(
                     Class::Unavailable,
@@ -759,7 +766,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 ),
             };
         }
-        if unit.route == MERGE_ROUTE {
+        if matches!(receipt, Some(Receipt::Merge { .. })) || unit.route == MERGE_ROUTE {
             // The merge text gives the whole object: the readback shows
             // whether it applied, and the drift says what differs.
             return crate::port::verify(self, call, unit, attempt);

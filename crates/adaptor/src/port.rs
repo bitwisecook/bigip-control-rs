@@ -509,6 +509,15 @@ pub fn fence_epoch<'a>(names: impl IntoIterator<Item = &'a str>) -> u64 {
     u64::from_be_bytes(digest[..8].try_into().unwrap_or_default())
 }
 
+/// The receipt of one step that a REST transaction queued.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QueueReceipt {
+    /// The index of the step in the unit; the fence is step 0.
+    pub step: usize,
+    /// The order of evaluation that the device gave the step, if it gave one.
+    pub order: Option<u64>,
+}
+
 /// What the driver knows about an attempt.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Receipt {
@@ -516,6 +525,8 @@ pub enum Receipt {
     Rest {
         /// Its ID.
         transaction: u64,
+        /// Each step that the device queued, in order.
+        queue: Vec<QueueReceipt>,
         /// True once the commit was sent, or possibly sent.
         commit_sent: bool,
     },
@@ -529,39 +540,141 @@ pub enum Receipt {
         /// True once the request was sent, or possibly sent.
         sent: bool,
     },
+    /// A WAF bulk task.
+    WafBulk {
+        /// The ID of the task, empty until the device gives it.
+        task: String,
+        /// True once the task was sent, or possibly sent.
+        sent: bool,
+    },
+    /// An apply cycle, such as an access policy apply. It is never sent
+    /// again.
+    Apply {
+        /// The object that the apply makes active.
+        owner: ObjectRef,
+        /// The task of the apply, if the device gave one.
+        task: Option<String>,
+        /// The active revision before the apply.
+        active_before: Option<u64>,
+        /// True once the apply was sent, or possibly sent.
+        sent: bool,
+    },
+    /// A merge of configuration text.
+    Merge {
+        /// The objects of the merge, which the readback reads.
+        objects: Vec<ObjectRef>,
+        /// True once the merge was sent, or possibly sent.
+        sent: bool,
+    },
+    /// One command outside a transaction.
+    Single {
+        /// The index of the step.
+        step: usize,
+        /// True once the command was sent, or possibly sent.
+        sent: bool,
+    },
 }
 
 impl Receipt {
+    /// True when a change was sent, or possibly sent: the attempt then goes
+    /// to `resolve` and is never sent again.
+    #[must_use]
+    pub fn sent(&self) -> bool {
+        match self {
+            Self::Rest { commit_sent, .. } => *commit_sent,
+            Self::Tmsh { submit_sent } => *submit_sent,
+            Self::Declaration { sent }
+            | Self::WafBulk { sent, .. }
+            | Self::Apply { sent, .. }
+            | Self::Merge { sent, .. }
+            | Self::Single { sent, .. } => *sent,
+        }
+    }
+
     /// The stored form.
     #[must_use]
     pub fn to_json(&self) -> Json {
         match self {
             Self::Rest {
                 transaction,
+                queue,
                 commit_sent,
-            } => json!({"rest": {"transaction": transaction, "commit_sent": commit_sent}}),
+            } => json!({"rest": {
+                "transaction": transaction,
+                "queue": queue.iter().map(|q| json!({"step": q.step, "order": q.order})).collect::<Vec<_>>(),
+                "commit_sent": commit_sent,
+            }}),
             Self::Tmsh { submit_sent } => json!({"tmsh": {"submit_sent": submit_sent}}),
             Self::Declaration { sent } => json!({"declaration": {"sent": sent}}),
+            Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
+            Self::Apply {
+                owner,
+                task,
+                active_before,
+                sent,
+            } => json!({"apply": {
+                "owner": key_json(owner), "task": task,
+                "active_before": active_before, "sent": sent,
+            }}),
+            Self::Merge { objects, sent } => json!({"merge": {
+                "objects": objects.iter().map(key_json).collect::<Vec<_>>(), "sent": sent,
+            }}),
+            Self::Single { step, sent } => json!({"single": {"step": step, "sent": sent}}),
         }
     }
 
     /// Reads the stored form.
     #[must_use]
     pub fn from_json(value: &Json) -> Option<Self> {
-        if let Some(declaration) = value.get("declaration") {
-            return Some(Self::Declaration {
-                sent: declaration["sent"].as_bool()?,
-            });
-        }
-        if let Some(tmsh) = value.get("tmsh") {
-            return Some(Self::Tmsh {
-                submit_sent: tmsh["submit_sent"].as_bool()?,
-            });
-        }
-        let rest = value.get("rest")?;
-        Some(Self::Rest {
-            transaction: rest["transaction"].as_u64()?,
-            commit_sent: rest["commit_sent"].as_bool()?,
+        let (tag, body) = value.as_object()?.iter().next()?;
+        let sent = |field: &str| body[field].as_bool();
+        Some(match tag.as_str() {
+            "rest" => Self::Rest {
+                transaction: body["transaction"].as_u64()?,
+                queue: match body.get("queue") {
+                    None => Vec::new(),
+                    Some(queue) => queue
+                        .as_array()?
+                        .iter()
+                        .map(|q| {
+                            Some(QueueReceipt {
+                                step: usize::try_from(q["step"].as_u64()?).ok()?,
+                                order: q["order"].as_u64(),
+                            })
+                        })
+                        .collect::<Option<_>>()?,
+                },
+                commit_sent: sent("commit_sent")?,
+            },
+            "tmsh" => Self::Tmsh {
+                submit_sent: sent("submit_sent")?,
+            },
+            "declaration" => Self::Declaration {
+                sent: sent("sent")?,
+            },
+            "waf_bulk" => Self::WafBulk {
+                task: body["task"].as_str()?.to_owned(),
+                sent: sent("sent")?,
+            },
+            "apply" => Self::Apply {
+                owner: json_key(&body["owner"])?,
+                task: body["task"].as_str().map(str::to_owned),
+                active_before: body["active_before"].as_u64(),
+                sent: sent("sent")?,
+            },
+            "merge" => Self::Merge {
+                objects: body["objects"]
+                    .as_array()?
+                    .iter()
+                    .map(json_key)
+                    .collect::<Option<_>>()?,
+                sent: sent("sent")?,
+            },
+            "single" => Self::Single {
+                step: usize::try_from(body["step"].as_u64()?).ok()?,
+                sent: sent("sent")?,
+            },
+            _ => return None,
         })
     }
 }
@@ -877,6 +990,60 @@ pub trait Transactions: Send + Sync {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_receipt_keeps_its_stored_form() {
+        let pool = ObjectRef::new("ltm/pool", "/P/checkout");
+        let receipts = [
+            Receipt::Rest {
+                transaction: 7,
+                queue: vec![
+                    QueueReceipt {
+                        step: 0,
+                        order: Some(1),
+                    },
+                    QueueReceipt {
+                        step: 1,
+                        order: None,
+                    },
+                ],
+                commit_sent: true,
+            },
+            Receipt::Tmsh { submit_sent: false },
+            Receipt::Declaration { sent: true },
+            Receipt::WafBulk {
+                task: "a1".into(),
+                sent: true,
+            },
+            Receipt::Apply {
+                owner: ObjectRef::new("apm/profile/access", "/P/portal"),
+                task: None,
+                active_before: Some(4),
+                sent: true,
+            },
+            Receipt::Merge {
+                objects: vec![pool],
+                sent: false,
+            },
+            Receipt::Single {
+                step: 2,
+                sent: true,
+            },
+        ];
+        for receipt in receipts {
+            assert_eq!(
+                Receipt::from_json(&receipt.to_json()),
+                Some(receipt.clone())
+            );
+        }
+        // A receipt that an older journal stored has no queue.
+        let old = json!({"rest": {"transaction": 3, "commit_sent": false}});
+        assert!(matches!(
+            Receipt::from_json(&old),
+            Some(Receipt::Rest { transaction: 3, ref queue, commit_sent: false }) if queue.is_empty()
+        ));
+        assert!(Receipt::from_json(&json!({"unknown": {}})).is_none());
+    }
 
     #[test]
     fn a_unit_keeps_every_value_in_its_stored_form() {

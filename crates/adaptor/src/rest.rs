@@ -25,8 +25,8 @@ mod reply;
 pub use reply::{ReplyError, read_object};
 
 use crate::port::{
-    ChangeSet, Guarantee, Need, Outcome, Receipt, Recorder, Step, Transactions, Unit, expect,
-    fence_name, operation_name,
+    ChangeSet, Guarantee, Need, Outcome, QueueReceipt, Receipt, Recorder, Step, Transactions, Unit,
+    expect, fence_name, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
 
@@ -709,8 +709,10 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             Ok(id) => id,
             Err(cause) => return not_committed(cause.operation("adaptor.submit")),
         };
+        let mut queue = Vec::new();
         let mut receipt = Receipt::Rest {
             transaction,
+            queue: Vec::new(),
             commit_sent: false,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
@@ -724,7 +726,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             path: "/mgmt/tm/ltm/data-group/internal".into(),
             body: fence,
         };
-        for step in std::iter::once(&fence).chain(&unit.steps) {
+        for (index, step) in std::iter::once(&fence).chain(&unit.steps).enumerate() {
             let Step::Rest { method, path, body } = step else {
                 let _ = self.driver.discard(call, transaction);
                 return not_committed(Problem::new(
@@ -733,14 +735,21 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                     "a REST transaction carries only REST steps",
                 ));
             };
-            if let Err(cause) = self.driver.queue(call, transaction, method, path, body) {
-                // Nothing commits without the commit, so the transaction is abandoned.
-                let _ = self.driver.discard(call, transaction);
-                return not_committed(cause.operation("adaptor.submit"));
+            match self.driver.queue(call, transaction, method, path, body) {
+                Ok(queued) => queue.push(QueueReceipt {
+                    step: index,
+                    order: queued.reply["evalOrder"].as_u64(),
+                }),
+                Err(cause) => {
+                    // Nothing commits without the commit, so the transaction is abandoned.
+                    let _ = self.driver.discard(call, transaction);
+                    return not_committed(cause.operation("adaptor.submit"));
+                }
             }
         }
         receipt = Receipt::Rest {
             transaction,
+            queue,
             commit_sent: true,
         };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
@@ -793,6 +802,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         let Some(&Receipt::Rest {
             transaction,
             commit_sent,
+            ..
         }) = receipt
         else {
             return Outcome::NotCommitted {
@@ -855,7 +865,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                     _ => Ok(()),
                 }
             }
-            Some(Receipt::Tmsh { .. } | Receipt::Declaration { .. }) | None => Ok(()),
+            // Every other path is never sent again, so nothing stays to revoke.
+            Some(_) | None => Ok(()),
         }
     }
 
