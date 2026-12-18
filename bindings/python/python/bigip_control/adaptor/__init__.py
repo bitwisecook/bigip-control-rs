@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import warnings
 
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
@@ -30,39 +31,62 @@ if TYPE_CHECKING:
 
 
 class ObjectKind(str, Enum):
-    """The kinds of object in an estate topology."""
+    """Deprecated: a kind is text in catalogue form, such as ``"ltm/pool"``.
 
-    MONITOR = "monitor"
-    POOL = "pool"
-    RULE = "rule"
-    VIRTUAL = "virtual"
-    PROFILE = "profile"
-    FIREWALL_POLICY = "firewall_policy"
-    WAF_POLICY = "waf_policy"
-    DNS_SERVER_VIRTUAL = "dns_server_virtual"
-    DNS_POOL = "dns_pool"
-    WIDE_IP = "wide_ip"
+    This class goes in the next minor version. A family kind ends in ``*`` and
+    selects the record type from the fields.
+    """
+
+    MONITOR = "ltm/monitor/tcp"
+    POOL = "ltm/pool"
+    RULE = "ltm/rule"
+    VIRTUAL = "ltm/virtual"
+    DNS_POOL = "gtm/pool/*"
+    WIDE_IP = "gtm/wideip/*"
+
+
+def _kind(kind: str) -> str:
+    """The catalogue form of a kind. A deprecated :class:`ObjectKind` gives a warning."""
+    if isinstance(kind, ObjectKind):
+        warnings.warn(
+            f"ObjectKind is deprecated: give the kind as text, such as {kind.value!r}",
+            DeprecationWarning,
+            stacklevel=3,
+        )
+        return kind.value
+    return str(kind)
 
 
 @dataclass(frozen=True)
 class ObjectId:
-    """The identity of an object: its authority, partition, kind and name."""
+    """The key of an object: its authority, its kind and its name.
+
+    The kind is in catalogue form, such as ``"ltm/pool"``. The name is usually a
+    full path, and its first folder is the partition.
+    """
 
     authority: str
-    partition: str
-    kind: ObjectKind
+    kind: str
     name: str
 
     @property
     def path(self) -> ObjectPath | None:
-        """The qualified path, or None if the authority did not supply one."""
-        return ObjectPath.from_identity(self.partition, self.name)
+        """The full path, or None if the authority did not supply one."""
+        try:
+            return ObjectPath(self.name)
+        except ValueError:
+            return None
+
+    @property
+    def partition(self) -> Partition | None:
+        """The first folder of the name, or None if the name is not a full path."""
+        path = self.path
+        return path.partition if path is not None else None
 
     @classmethod
-    def from_path(cls, authority: str, kind: ObjectKind, path: str) -> ObjectId:
-        """Build an identity from a qualified path. The partition comes from the path."""
-        qualified = ObjectPath(path)
-        return cls(authority, qualified.partition, kind, qualified)
+    def from_path(cls, authority: str, kind: str, path: str) -> ObjectId:
+        """Build a key from a full path."""
+        return cls(authority, _kind(kind), str(ObjectPath(path)))
 
 
 class ObservationState(str, Enum):
@@ -320,8 +344,8 @@ class Adaptor:
             raise TypeError("REST routes require an iControl REST driver")
         return RestClient(self._session)
 
-    def _identity(self, path: str, kind: ObjectKind) -> ObjectId:
-        return ObjectId.from_path(self._authority, kind, path)
+    def _identity(self, path: str, kind: str) -> ObjectId:
+        return ObjectId(self._authority, kind, str(ObjectPath(path)))
 
     def resolve(self, identity: ObjectId) -> ManagedObject:
         """Return the handle for an identity.
@@ -330,38 +354,46 @@ class Adaptor:
         """
         target = self.reference(identity.kind, identity.name)
         if target.id != identity:
-            raise ValueError(f"identity does not belong to {self._authority!r} and its path partition")
+            raise ValueError(f"identity does not belong to {self._authority!r}")
         return target
 
     def virtual_server(self, path: str) -> ManagedVirtualServer:
         """Return a handle for a virtual server. A handle reads nothing until you use a property."""
-        return ManagedVirtualServer(self, self._identity(path, ObjectKind.VIRTUAL))
+        return ManagedVirtualServer(self, self._identity(path, "ltm/virtual"))
 
     def pool(self, path: str) -> ManagedPool:
         """Return a handle for an LTM pool."""
-        return ManagedPool(self, self._identity(path, ObjectKind.POOL))
+        return ManagedPool(self, self._identity(path, "ltm/pool"))
 
     def rule(self, path: str) -> ManagedRule:
         """Return a handle for an iRule."""
-        return ManagedRule(self, self._identity(path, ObjectKind.RULE))
+        return ManagedRule(self, self._identity(path, "ltm/rule"))
 
     def monitor(self, path: str) -> ManagedMonitor:
         """Return a handle for a TCP monitor."""
-        return ManagedMonitor(self, self._identity(path, ObjectKind.MONITOR))
+        return ManagedMonitor(self, self._identity(path, "ltm/monitor/tcp"))
 
 
     def dns_pool(self, path: str) -> ManagedDnsPool:
         """Return a handle for a BIG-IP DNS pool."""
-        return ManagedDnsPool(self, self._identity(path, ObjectKind.DNS_POOL))
+        return ManagedDnsPool(self, self._identity(path, "gtm/pool/*"))
 
     def wide_ip(self, path: str) -> ManagedWideIp:
         """Return a handle for a wide IP."""
-        return ManagedWideIp(self, self._identity(path, ObjectKind.WIDE_IP))
+        return ManagedWideIp(self, self._identity(path, "gtm/wideip/*"))
 
-    def reference(self, kind: ObjectKind, path: str) -> ManagedObject:
-        """Return a handle for an object of any kind, also if no driver reads its fields."""
-        factory = _MANAGED_OBJECTS.get(kind, ManagedObject)
-        return factory(self, self._identity(path, kind))
+    def reference(self, kind: str, path: str) -> ManagedObject:
+        """Return a handle for an object of any kind, also if no driver reads its fields.
+
+        The kind is in catalogue form, such as ``"ltm/pool"``.
+        """
+        text = _kind(kind)
+        factory = next(
+            (handle for family, handle in _MANAGED_OBJECTS if text == family or (
+                family.endswith("/") and text.startswith(family))),
+            ManagedObject,
+        )
+        return factory(self, self._identity(path, text))
 
 
 class ProjectionUnavailableError(LookupError):
@@ -658,14 +690,15 @@ class ManagedWideIp(ManagedObject):
         return tuple(self._adaptor.dns_pool(self._linked_path(path)) for path in paths)
 
 
-_MANAGED_OBJECTS: dict[ObjectKind, type[ManagedObject]] = {
-    ObjectKind.VIRTUAL: ManagedVirtualServer,
-    ObjectKind.POOL: ManagedPool,
-    ObjectKind.RULE: ManagedRule,
-    ObjectKind.MONITOR: ManagedMonitor,
-    ObjectKind.DNS_POOL: ManagedDnsPool,
-    ObjectKind.WIDE_IP: ManagedWideIp,
-}
+# Each handle with its kind, or with its family of kinds when the text ends in "/".
+_MANAGED_OBJECTS: tuple[tuple[str, type[ManagedObject]], ...] = (
+    ("ltm/virtual", ManagedVirtualServer),
+    ("ltm/pool", ManagedPool),
+    ("ltm/rule", ManagedRule),
+    ("ltm/monitor/", ManagedMonitor),
+    ("gtm/pool/", ManagedDnsPool),
+    ("gtm/wideip/", ManagedWideIp),
+)
 
 
 

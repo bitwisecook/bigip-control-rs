@@ -6,7 +6,7 @@ from pathlib import Path
 import unittest
 
 from bigip_control import application, transport, estate
-from bigip_control.adaptor import DriverError, ObjectId, ObjectKind, Observation, ObservationState
+from bigip_control.adaptor import DriverError, ObjectId, Observation, ObservationState
 from bigip_control.model import ObjectPath
 
 ESTATE = Path(__file__).resolve().parents[4] / "fixtures/estate"
@@ -28,7 +28,7 @@ class EstateTests(unittest.TestCase):
         result = estate.rehearse(self.manifest, observed=self.observed)
         self.assertEqual(result.mode, "complete")
         self.assertEqual(len(result.writes), 6)
-        self.assertIs(result.writes[-1].object.kind, ObjectKind.WIDE_IP)
+        self.assertEqual(result.writes[-1].object.kind, "gtm/wideip/a")
 
         rejected = estate.rehearse(
             self.manifest,
@@ -79,7 +79,7 @@ class EstateTests(unittest.TestCase):
         target = estate.FixtureBackend(observed=self.observed)
         deployment = estate.Estate(self.manifest, target)
         publication = deployment.preview().steps[-1].id
-        self.assertIs(publication.kind, ObjectKind.WIDE_IP)
+        self.assertEqual(publication.kind, "gtm/wideip/a")
         self.assertIsInstance(publication.path, ObjectPath)
         self.assertEqual(publication.path.folder, "/Common")
         self.assertTrue(deployment.check().ready)
@@ -90,12 +90,12 @@ class EstateTests(unittest.TestCase):
         self.assertEqual(len(plan.stages), 2)
         self.assertTrue(plan.stages[-1].promotion)
         allocation = plan.stages[0].allocations["east"]
-        self.assertIs(allocation.ingress.kind, ObjectKind.VIRTUAL)
+        self.assertEqual(allocation.ingress.kind, "ltm/virtual")
         self.assertEqual(allocation.after[-1].target.path.name, "checkout-green")
         self.assertEqual(sum(target.basis_points for target in allocation.after), 10_000)
 
         def identity(value):
-            return ObjectId(value["authority"], value["partition"], ObjectKind(value["kind"]), value["name"])
+            return ObjectId(value["authority"], value["kind"], value["name"])
 
         typed_release = application.Release(
             release["topology"], release["blue_revision"], release["green_revision"],
@@ -118,7 +118,8 @@ class EstateTests(unittest.TestCase):
         result = estate.Estate(plan, estate.FixtureBackend()).preview()
         self.assertEqual(result.steps[-1].id.name, name)
         self.assertIsNone(result.steps[-1].id.path)
-        self.assertIsNone(ObjectId("east", "Common", ObjectKind.POOL, "/Tenant/backend").path)
+        self.assertIsNone(ObjectId("east", "ltm/pool", "backend").path)
+        self.assertEqual(ObjectId("east", "ltm/pool", "/Tenant/backend").partition, "Tenant")
 
     def test_native_rest_inspection_rejects_writes_before_connecting(self):
         driver = transport.IControlRest("test.invalid", "reader", "fixture")

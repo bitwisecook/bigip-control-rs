@@ -144,7 +144,6 @@ Managed adaptor and objects
    bigip_control.adaptor.ProjectionUnavailableError
    bigip_control.adaptor.DriverError
    bigip_control.adaptor.ObjectId
-   bigip_control.adaptor.ObjectKind
    bigip_control.adaptor.Observation
    bigip_control.adaptor.ObservationState
    bigip_control.adaptor.MonitorPolicy

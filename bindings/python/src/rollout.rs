@@ -196,37 +196,34 @@ impl ManagedObjectId {
         &self.0.authority
     }
 
-    /// The partition, as the authority records it.
+    /// The partition: the first folder of the name, or `None` if the name
+    /// is not a full path.
     #[getter]
-    fn partition(&self) -> &str {
-        &self.0.partition
+    fn partition(&self) -> Option<&str> {
+        self.0.partition()
     }
 
     /// The name, as the authority records it.
     #[getter]
     fn name(&self) -> &str {
-        &self.0.name
+        self.0.name()
     }
 
-    /// The native kind of the object.
+    /// The kind in catalogue form, such as `ltm/pool`.
     #[getter]
-    fn kind<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let kind = serde_json::to_value(self.0.kind).map_err(runtime_error)?;
-        let name = kind
-            .as_str()
-            .ok_or_else(|| PyRuntimeError::new_err("object kind must be a string"))?;
-        py.import("bigip_control.adaptor")?
-            .getattr("ObjectKind")?
-            .call1((name,))
+    fn kind(&self) -> String {
+        self.0.kind().path()
     }
 
-    /// The full path, or `None` if the name is not a full path in the
-    /// partition.
+    /// The full path, or `None` if the name is not a full path.
     #[getter]
     fn path<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let Some(partition) = self.0.partition() else {
+            return Ok(py.None().into_bound(py));
+        };
         py.import("bigip_control.model")?
             .getattr("ObjectPath")?
-            .call_method1("from_identity", (&self.0.partition, &self.0.name))
+            .call_method1("from_identity", (partition, self.0.name()))
     }
 }
 

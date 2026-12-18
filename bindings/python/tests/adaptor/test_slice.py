@@ -21,7 +21,6 @@ from bigip_control import (
 )
 
 from bigip_control import adaptor, transport
-from bigip_control.adaptor import ObjectKind
 from bigip_control.model import ObjectPath
 
 SCF = """\
@@ -65,7 +64,7 @@ class AdaptorTests(unittest.TestCase):
             path = Path(directory) / "snapshot.scf"
             path.write_text(SCF)
             client = adaptor.Adaptor(driver=transport.SCF(path), authority="east")
-            vs = adaptor.ObjectId("east", "Common", adaptor.ObjectKind.VIRTUAL, "/Common/App/vs")
+            vs = adaptor.ObjectId("east", "ltm/virtual", "/Common/App/vs")
             observed = client.observe(vs, fields=("destination", "pool", "rule_paths"))
             self.assertEqual(observed.state, adaptor.ObservationState.PRESENT)
             self.assertEqual(observed.destination.address, IPv6Address("2001:db8::10"))
@@ -238,9 +237,7 @@ class GraphTests(unittest.TestCase):
                     graph = Graph.from_archive(archive, format=archive_format)
                     driver = transport.UCS if archive_format == "ucs" else transport.QKView
                     client = adaptor.Adaptor(driver=driver(archive))
-                    identity = adaptor.ObjectId(
-                        "default", "Tenant", adaptor.ObjectKind.VIRTUAL, "/Tenant/App/vs"
-                    )
+                    identity = adaptor.ObjectId("default", "ltm/virtual", "/Tenant/App/vs")
                     observation = client.observe(identity, fields=("pool",))
                     self.assertEqual(observation.state, adaptor.ObservationState.PRESENT)
                     self.assertEqual(observation.value, {"pool": "/Tenant/App/pool"})
@@ -284,7 +281,7 @@ class RolloutTests(unittest.TestCase):
         self.assertEqual(listener.path.folder, "/Common")
         self.assertEqual(listener.partition, "Common")
         self.assertEqual(listener.name, "/Common/checkout")
-        self.assertIs(listener.kind, ObjectKind.VIRTUAL)
+        self.assertEqual(listener.kind, "ltm/virtual")
 
         restored = rollout.rollback()
         self.assertEqual(restored.mode, RolloutMode.RolledBack)

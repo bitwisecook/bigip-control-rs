@@ -5,17 +5,17 @@
 import argparse
 
 from bigip_control import Endpoint, transport, estate
-from bigip_control.adaptor import Adaptor, ObjectId, ObjectKind, Observation, ObservationState
+from bigip_control.adaptor import Adaptor, ObjectId, Observation, ObservationState
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--scf", help="Use an SCF snapshot to supply the desired LTM destination and pool")
 args = parser.parse_args()
 
-backend = ObjectId.from_path("east", ObjectKind.POOL, "/Common/checkout-backend")
-listener = ObjectId.from_path("east", ObjectKind.VIRTUAL, "/Common/checkout")
-member = ObjectId.from_path("dns", ObjectKind.DNS_SERVER_VIRTUAL, "/Common/checkout-east")
-dns_pool = ObjectId.from_path("dns", ObjectKind.DNS_POOL, "/Common/checkout-a")
-wide_ip = ObjectId.from_path("dns", ObjectKind.WIDE_IP, "/Common/checkout.example.net")
+backend = ObjectId.from_path("east", "ltm/pool", "/Common/checkout-backend")
+listener = ObjectId.from_path("east", "ltm/virtual", "/Common/checkout")
+member = ObjectId.from_path("dns", "gtm/server/virtual-servers", "/Common/checkout-east")
+dns_pool = ObjectId.from_path("dns", "gtm/pool/a", "/Common/checkout-a")
+wide_ip = ObjectId.from_path("dns", "gtm/wideip/a", "/Common/checkout.example.net")
 destination = Endpoint.parse("192.0.2.10:443")
 members = [Endpoint.parse("192.0.2.20:8443")]
 if args.scf:

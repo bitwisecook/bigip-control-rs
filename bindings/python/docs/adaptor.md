@@ -86,7 +86,8 @@ the decoded JSON.
 
 ## Observation API
 
-- `ObjectId` contains an authority, partition, `ObjectKind` and qualified name.
+- `ObjectId` contains an authority, a kind in catalogue form, such as `ltm/pool`,
+  and a qualified name. Its `partition` is the first folder of the name.
 - `Observation` contains a typed `ObservationState`, an optional revision and
   owner, and a dictionary of the requested fields. Its `destination` is the same
   native `Endpoint` as in the graph API, with `ipaddress` values for IP addresses.

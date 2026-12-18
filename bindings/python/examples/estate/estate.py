@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from bigip_control import application, transport, estate
-from bigip_control.adaptor import ObjectId, ObjectKind, Observation, ObservationState
+from bigip_control.adaptor import ObjectId, Observation, ObservationState
 
 
 def main():
@@ -57,7 +57,7 @@ def main():
 
 
 def identity(item: dict[str, str]) -> ObjectId:
-    return ObjectId(item["authority"], item["partition"], ObjectKind(item["kind"]), item["name"])
+    return ObjectId(item["authority"], item["kind"], item["name"])
 
 
 if __name__ == "__main__":

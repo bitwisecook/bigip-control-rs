@@ -326,7 +326,7 @@ class ThreadTest(unittest.TestCase):
 class EstateTest(unittest.TestCase):
     def test_a_token_with_a_path_needs_a_source(self):
         manifest = json.loads(FIXTURE.read_text())["manifest"]
-        virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "virtual")
+        virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "ltm/virtual")
         located = SecretToken("kv/shop/probe#password", source="vault")
         virtual["desired"]["password"] = located
         self.assertEqual(estate.secrets(manifest), {"east": (located,)})
@@ -337,12 +337,12 @@ class EstateTest(unittest.TestCase):
     def test_a_rehearsal_asks_the_map_of_each_agent(self):
         document = json.loads(FIXTURE.read_text())
         manifest = document["manifest"]
-        virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "virtual")
+        virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "ltm/virtual")
 
         def blockers(token, agents):
             virtual["desired"]["password"] = token
             fixture = estate.FixtureBackend(
-                tuple(estate.ObservedObject(estate.ObjectId(**{**row["id"], "kind": estate.ObjectKind(row["id"]["kind"])}),
+                tuple(estate.ObservedObject(estate.ObjectId(**row["id"]),
                                             estate._observation(row["observation"])) for row in document["observed"]),
                 agents=agents,
             )

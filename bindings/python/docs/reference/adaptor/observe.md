@@ -7,7 +7,8 @@ Adaptor.observe(object_id: ObjectId, *, fields: Iterable[str]) -> Observation
 ```
 
 Build `Adaptor(driver=...)` with the options of a connection or an archive. An
-`ObjectId` contains an authority, a partition, an `ObjectKind` and a qualified name.
+`ObjectId` contains an authority, a kind in catalogue form, such as `ltm/pool`, and a
+qualified name.
 Pass the names of the managed properties in `fields`.
 
 If the driver does not support the projection, the state of the observation is unknown.

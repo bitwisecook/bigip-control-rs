@@ -12,7 +12,7 @@ from typing import Literal, TypedDict, cast
 from bigip_control import Endpoint
 from bigip_control import transport
 from bigip_control._protocol import request as _request
-from bigip_control.adaptor import ManagedObject, MonitorPolicy, ObjectId, ObjectKind, Observation, ObservationState
+from bigip_control.adaptor import ManagedObject, MonitorPolicy, ObjectId, Observation, ObservationState
 from bigip_control.secret import SecretMap, SecretToken
 
 
@@ -88,15 +88,19 @@ class DesiredObject:
     borrowed: bool = False
 
     def __post_init__(self) -> None:
+        # The kinds, or families of kinds when the text ends in "/", that each configuration describes.
         supported = {
-            PoolConfiguration: (ObjectKind.POOL,),
-            ListenerConfiguration: (ObjectKind.VIRTUAL, ObjectKind.DNS_SERVER_VIRTUAL),
-            MonitorConfiguration: (ObjectKind.MONITOR,),
-            DNSConfiguration: (ObjectKind.DNS_POOL, ObjectKind.WIDE_IP),
-            RuleConfiguration: (ObjectKind.RULE,),
+            PoolConfiguration: ("ltm/pool",),
+            ListenerConfiguration: ("ltm/virtual", "gtm/server/virtual-servers"),
+            MonitorConfiguration: ("ltm/monitor/",),
+            DNSConfiguration: ("gtm/pool/", "gtm/wideip/"),
+            RuleConfiguration: ("ltm/rule",),
         }
-        if not isinstance(self.desired, Mapping) and self.id.kind not in supported.get(type(self.desired), ()):
-            raise ValueError(f"{type(self.desired).__name__} does not describe {self.id.kind.value}")
+        kind = self.id.kind
+        families = supported.get(type(self.desired), ())
+        matches = any(kind == family or (family.endswith("/") and kind.startswith(family)) for family in families)
+        if not isinstance(self.desired, Mapping) and not matches:
+            raise ValueError(f"{type(self.desired).__name__} does not describe {kind}")
 
 
 @dataclass(frozen=True)
@@ -240,7 +244,7 @@ def secrets(manifest: ManifestInput) -> dict[str, tuple[SecretToken, ...]]:
 
 
 def _identity(data: dict[str, str]) -> ObjectId:
-    return ObjectId(data["authority"], data["partition"], ObjectKind(data["kind"]), data["name"])
+    return ObjectId(data["authority"], data["kind"], data["name"])
 
 
 def _observation(data: dict) -> Observation:

@@ -2,7 +2,7 @@
 
 [Python manual](index.md#api-reference)
 
-Identity of an object in a rollout outcome or a write receipt.
+Key of an object in a rollout outcome or a write receipt.
 
 ## Example
 
@@ -16,7 +16,7 @@ rollout = FixtureRollout.from_json(Path(sys.argv[1]).read_text(encoding="utf-8")
 rollout.apply()
 for receipt in rollout.writes:
     identity = receipt.object
-    print(identity.authority, identity.kind.value, identity.path or identity.name)
+    print(identity.authority, identity.kind, identity.path or identity.name)
     if identity.path is not None:
         print(identity.path.folder, identity.path.partition)
 ```
@@ -44,8 +44,8 @@ Object name, as the configuration authority records it.
 
 ## partition
 
-Partition, as the configuration authority records it.
+The first folder of the name, or `None` if the name is not a full path.
 
 ## kind
 
-Object kind, as an `ObjectKind`.
+Object kind in catalogue form, such as `ltm/pool`.
