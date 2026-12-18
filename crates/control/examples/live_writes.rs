@@ -139,6 +139,8 @@ fn commit(
         .iter()
         .flat_map(|u| u.steps.iter().map(bigip_adaptor::port::Step::native))
         .collect();
+    // The lab run records each step without an inverse, then sends it.
+    tx.accept_irreversible();
     let outcome = tx.commit(call);
     let after = device
         .load(call, std::slice::from_ref(key))
@@ -149,6 +151,7 @@ fn commit(
             "needs": needs,
             "native": native,
             "blockers": preview.blockers.iter().map(|b| b.code.clone()).collect::<Vec<_>>(),
+            "irreversible": preview.irreversible.iter().map(|p| p.message.clone()).collect::<Vec<_>>(),
             "committed": outcome.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(),
             "satisfied": outcome.as_ref().map(|o| !o.is_committed()).ok(),
             "error": outcome.as_ref().err().map(error_json),

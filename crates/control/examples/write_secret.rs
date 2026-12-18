@@ -55,6 +55,14 @@ fn run() -> Result<ExitCode, Box<dyn Error>> {
     let key = ObjectRef::new(kind.as_str(), object);
     let mut tx = adaptor.device("site")?.transaction(None);
     tx.secret(&key, &[field], SecretToken::new(secret)?);
+    // Without a record of the secret that it replaces, the write cannot be
+    // undone. The preview says so; this program was asked for the write, so
+    // it accepts it.
+    tx.load(&call)?;
+    for step in &tx.preview().irreversible {
+        eprintln!("cannot be undone: {}", step.message);
+    }
+    tx.accept_irreversible();
     match tx.commit(&call) {
         Ok(outcome) if outcome.is_committed() => println!("{key} {field}: written"),
         Ok(_) => println!("{key} {field}: the journal records this token, so nothing was sent"),

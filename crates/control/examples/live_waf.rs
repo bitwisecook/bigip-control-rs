@@ -304,7 +304,13 @@ fn change_and_revert(
         .as_ref()
         .and_then(|c| c.as_ref().ok())
         .filter(|c| c.is_committed())
-        .map(|c| c.revert(call));
+        .map(|c| {
+            // The revert of an added part is a delete that a create cannot
+            // undo: the service gives the part fields of its own.
+            let mut c = c.clone();
+            c.accept_irreversible();
+            c.revert(call)
+        });
     record(
         step,
         json!({
