@@ -1,0 +1,232 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The carriers of the live examples: a root shell on the device, iControl
+//! REST through `curl` to the local port, and tmsh. Each can lose the reply
+//! of its next commit after the device applied it.
+
+#![allow(dead_code, reason = "each example uses a part")]
+
+use std::fmt::Write as _;
+use std::io::Write as _;
+use std::process::{Command, Stdio};
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use bigip_control::transport::{
+    HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest,
+};
+use bigip_control::{Call, Class, Delivery, Error, Problem};
+use serde_json::json;
+
+pub fn quote(text: &str) -> String {
+    format!("'{}'", text.replace('\'', r"'\''"))
+}
+
+/// Runs a script in a root shell on the device.
+#[derive(Clone)]
+pub struct Shell(Vec<String>);
+
+impl Shell {
+    pub fn from_env() -> Self {
+        let line =
+            std::env::var("BIGIP_SHELL").expect("BIGIP_SHELL opens a root shell on the device");
+        Self(line.split_whitespace().map(str::to_owned).collect())
+    }
+
+    pub fn run(&self, script: &str) -> std::io::Result<(String, String, i32)> {
+        let mut child = Command::new(&self.0[0])
+            .args(&self.0[1..])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()?;
+        child
+            .stdin
+            .take()
+            .expect("stdin")
+            .write_all(script.as_bytes())?;
+        let out = child.wait_with_output()?;
+        // ssh writes its own warnings, such as about the key exchange, to the
+        // error output. They are not output of the device.
+        let mut stderr = String::new();
+        for line in String::from_utf8_lossy(&out.stderr)
+            .lines()
+            .filter(|line| !line.starts_with("** ") && !line.starts_with("sign_and_send_pubkey"))
+        {
+            stderr.push_str(line);
+            stderr.push('\n');
+        }
+        Ok((
+            String::from_utf8_lossy(&out.stdout).into_owned(),
+            stderr,
+            out.status.code().unwrap_or(-1),
+        ))
+    }
+}
+
+/// iControl REST through `curl` on the device, to the local port.
+pub struct CurlExchange {
+    pub shell: Shell,
+    /// Loses the reply of the next commit of a REST transaction, after the
+    /// device applied it.
+    pub lose_next_commit: AtomicBool,
+    pub log: Mutex<Vec<(String, String, u16)>>,
+}
+
+impl HttpExchange for CurlExchange {
+    fn exchange(&self, _call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        use base64::Engine as _;
+        let mut script = String::from("set -e\nB=$(mktemp)\n");
+        let _ = writeln!(
+            script,
+            "printf %s {} | base64 -d > \"$B\"",
+            quote(&base64::engine::general_purpose::STANDARD.encode(&request.body))
+        );
+        let mut curl = format!("curl -s -u admin: -X {} ", quote(&request.method));
+        for (name, value) in &request.headers {
+            let _ = write!(curl, "-H {} ", quote(&format!("{name}: {value}")));
+        }
+        if !request.body.is_empty() {
+            curl.push_str("--data-binary @\"$B\" ");
+        }
+        let _ = writeln!(
+            curl,
+            "-w '\\n%{{http_code}}' {}",
+            quote(&format!("http://localhost:8100{}", request.path))
+        );
+        script.push_str(&curl);
+        script.push_str("rm -f \"$B\"\n");
+        let (stdout, stderr, code) = self.shell.run(&script).map_err(|e| {
+            Problem::new(Class::Unavailable, "bigip.transport.shell", e.to_string())
+                .delivered(Delivery::NotSent)
+        })?;
+        let (body, status) = stdout.rsplit_once('\n').unwrap_or(("", stdout.as_str()));
+        let Ok(status) = status.trim().parse::<u16>() else {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.shell",
+                format!("no status: exit {code}: {}", stderr.trim()),
+            )
+            .delivered(Delivery::MaybeDelivered));
+        };
+        self.log
+            .lock()
+            .unwrap()
+            .push((request.method.clone(), request.path.clone(), status));
+        let commit = request.method == "PATCH" && request.path.starts_with("/mgmt/tm/transaction/");
+        if commit && self.lose_next_commit.swap(false, Ordering::SeqCst) {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.lost-reply",
+                "the reply was lost after the device applied the commit",
+            )
+            .delivered(Delivery::MaybeDelivered));
+        }
+        Ok(HttpReply {
+            status,
+            headers: vec![("Content-Type".into(), "application/json".into())],
+            body: body.as_bytes().to_vec(),
+        })
+    }
+}
+
+/// tmsh on the device.
+pub struct ShellTmsh {
+    pub shell: Shell,
+    /// Loses the reply of the next `cli transaction`, after tmsh ran it.
+    pub lose_next_submit: AtomicBool,
+    /// Each command, or the first line of each input.
+    pub log: Mutex<Vec<String>>,
+}
+
+impl ShellTmsh {
+    pub fn new(shell: Shell) -> Self {
+        Self {
+            shell,
+            lose_next_submit: AtomicBool::new(false),
+            log: Mutex::new(vec![]),
+        }
+    }
+
+    /// How many `cli transaction` inputs went to the device.
+    pub fn submits(&self) -> usize {
+        self.log
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|l| l.contains("create cli transaction"))
+            .count()
+    }
+}
+
+impl TmshCarrier for ShellTmsh {
+    fn run(&self, _call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let script = match (&request.command, &request.input) {
+            (Some(command), _) => format!("tmsh -q -c {}\n", quote(command)),
+            (None, Some(input)) => format!("tmsh -q <<'EOF_TMSH'\n{input}\nEOF_TMSH\n"),
+            (None, None) => {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.tmsh.empty",
+                    "no command",
+                ));
+            }
+        };
+        self.log.lock().unwrap().push(
+            request
+                .command
+                .clone()
+                .or_else(|| {
+                    request
+                        .input
+                        .as_ref()
+                        .map(|i| i.lines().take(2).collect::<Vec<_>>().join("; "))
+                })
+                .unwrap_or_default(),
+        );
+        let (stdout, stderr, exit) = self.shell.run(&script).map_err(|e| {
+            Problem::new(Class::Unavailable, "bigip.transport.shell", e.to_string())
+        })?;
+        if request.input.is_some() && self.lose_next_submit.swap(false, Ordering::SeqCst) {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.lost-reply",
+                "the reply was lost after tmsh ran the transaction",
+            )
+            .delivered(Delivery::MaybeDelivered));
+        }
+        Ok(TmshReply {
+            stdout,
+            stderr,
+            exit: Some(exit),
+        })
+    }
+}
+
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "json! values are made at the call"
+)]
+pub fn record(step: &str, value: serde_json::Value) {
+    println!("{}", json!({"step": step, "result": value}));
+}
+
+pub fn error_json(error: &Error) -> serde_json::Value {
+    let p = error.problem();
+    json!({"class": p.class.as_str(), "code": p.code, "message": p.message, "retryable": error.retryable(), "run": error.run().map(|r| r.0.clone())})
+}
+
+pub fn tmsh(shell: &Shell, script: &str) -> (String, String) {
+    let (out, err, _) = shell
+        .run(&format!("tmsh -q <<'EOF_TMSH'\n{script}\nEOF_TMSH\n"))
+        .expect("shell");
+    (out, err)
+}
+
+pub fn digest(shell: &Shell) -> String {
+    let (out, _, _) = shell
+        .run("sha256sum /config/bigip.conf; ls /config/partitions 2>/dev/null\n")
+        .expect("shell");
+    out
+}

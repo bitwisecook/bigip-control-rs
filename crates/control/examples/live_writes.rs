@@ -1,0 +1,312 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The semantic operations of the planner against a live lab device, through
+//! the REST and the tmsh codecs.
+//!
+//! `BIGIP_SHELL` is the command that opens a root shell on the device and runs
+//! a script from its input, such as `ssh lab bash -s`. The example makes a
+//! test partition, runs each operation through each route, and deletes the
+//! partition. It never saves the configuration.
+//!
+//! ```text
+//! BIGIP_SHELL='ssh lab bash -s' cargo run -p bigip-control --example live_writes -- JOURNAL_DIR
+//! ```
+//!
+//! Each line of the output is one JSON record of a step. A step that
+//! commits gives the operations of its units, so each record is evidence for
+//! one capability.
+
+mod support;
+
+use std::fmt::Write as _;
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions};
+use bigip_adaptor::rest::RestCodec;
+use bigip_adaptor::tmsh::TmshCodec;
+use bigip_control::blocking::{Adaptor, Device, Profile, Providers, Transaction};
+use bigip_control::{Call, ObjectRef, Value, pool};
+use serde_json::json;
+use support::{CurlExchange, Shell, ShellTmsh, digest, error_json, record, tmsh};
+
+const PARTITION: &str = "bigip_write_test";
+const WEB1: &str = "/bigip_write_test/192.0.2.20:8080";
+const WEB2: &str = "/bigip_write_test/192.0.2.21:8080";
+
+fn name(route: &str, object: &str) -> String {
+    format!("/{PARTITION}/{route}_{object}")
+}
+
+fn setup(shell: &Shell) {
+    let mut script = format!("create auth partition {PARTITION}\n");
+    for route in ["rest", "tmsh"] {
+        let _ = writeln!(
+            script,
+            "create ltm pool {} members add {{ {WEB1} {{ ratio 2 }} {WEB2} {{ ratio 1 }} }}",
+            name(route, "members")
+        );
+    }
+    let (_, err) = tmsh(shell, &script);
+    record("setup", json!({"stderr": err.trim()}));
+}
+
+fn teardown(shell: &Shell) {
+    let (_, err, _) = shell
+        .run(&format!(
+            "tmsh -q -c 'cd /{PARTITION}; delete ltm pool all; delete ltm node all' 2>&1\n\
+             for group in $(tmsh -q -c 'cd /{PARTITION}; list ltm data-group internal one-line' 2>/dev/null | awk '{{print $4}}'); do\n\
+             tmsh -q delete ltm data-group internal /{PARTITION}/$group 2>&1\n\
+             done\n\
+             tmsh -q delete auth partition {PARTITION} 2>&1\n"
+        ))
+        .expect("shell");
+    let (left, _, _) = shell
+        .run(&format!("tmsh -q list auth partition {PARTITION} 2>&1; tmsh -q -c 'cd /; list ltm data-group internal recursive one-line' 2>&1 | grep -c bigip_fence_ || true\n"))
+        .expect("shell");
+    record(
+        "teardown",
+        json!({"stderr": err.trim(), "left": left.trim()}),
+    );
+}
+
+struct NoRecord;
+
+impl Recorder for NoRecord {
+    fn receipt(&self, _attempt: &str, _receipt: &Receipt) -> Result<(), Problem> {
+        Ok(())
+    }
+}
+
+use bigip_control::Problem;
+
+/// Commits one transaction and records its operations, its routes and the
+/// object after it.
+fn commit(
+    call: &Call,
+    device: &Device,
+    step: &str,
+    key: &ObjectRef,
+    build: impl FnOnce(&mut Transaction),
+) -> Option<bigip_control::blocking::CommitOutcome> {
+    let mut tx = device.transaction(Some(&format!("{step}-{}", std::process::id())));
+    build(&mut tx);
+    let _ = tx.load(call);
+    let preview = tx.preview();
+    let needs: Vec<_> = preview
+        .units_for_execution()
+        .iter()
+        .flat_map(|u| {
+            u.needs
+                .iter()
+                .map(|n| format!("{} {} {}", n.kind, n.operation, n.route))
+        })
+        .collect();
+    let native: Vec<_> = preview
+        .units_for_execution()
+        .iter()
+        .flat_map(|u| u.steps.iter().map(bigip_adaptor::port::Step::native))
+        .collect();
+    let outcome = tx.commit(call);
+    let after = device
+        .load(call, std::slice::from_ref(key))
+        .map_or_else(|e| format!("{:?}", error_json(&e)), |v| format!("{v:?}"));
+    record(
+        step,
+        json!({
+            "needs": needs,
+            "native": native,
+            "blockers": preview.blockers.iter().map(|b| b.code.clone()).collect::<Vec<_>>(),
+            "committed": outcome.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(),
+            "error": outcome.as_ref().err().map(error_json),
+            "after": after,
+        }),
+    );
+    outcome.ok()
+}
+
+fn outcome_name(o: &Outcome) -> String {
+    match o {
+        Outcome::Committed { .. } => "committed".to_owned(),
+        Outcome::LostRace { winner } => format!("lost-race to {winner}"),
+        other => format!("{other:?}"),
+    }
+}
+
+/// The operations of the planner through one route.
+fn operations(call: &Call, device: &Device, route: &str) {
+    let object = pool(&name(route, "made"));
+    let members = pool(&name(route, "members"));
+
+    commit(call, device, &format!("{route}-create"), &object, |tx| {
+        tx.add(
+            &object,
+            [
+                (
+                    "description".to_owned(),
+                    Value::Text("made by a test".into()),
+                ),
+                (
+                    "load-balancing-mode".to_owned(),
+                    Value::Text("least-connections-member".into()),
+                ),
+            ],
+        );
+    });
+    commit(call, device, &format!("{route}-set-field"), &object, |tx| {
+        tx.set(
+            &object,
+            &["load-balancing-mode"],
+            Value::Text("ratio-member".into()),
+        );
+    });
+    commit(
+        call,
+        device,
+        &format!("{route}-clear-field"),
+        &object,
+        |tx| {
+            tx.clear(&object, &["load-balancing-mode"]);
+        },
+    );
+    let set = commit(
+        call,
+        device,
+        &format!("{route}-set-member-field"),
+        &members,
+        |tx| {
+            tx.set(&members, &["members", WEB1, "ratio"], Value::Integer(4));
+            tx.set(
+                &members,
+                &["members", WEB2, "priority-group"],
+                Value::Integer(3),
+            );
+        },
+    );
+    if let Some(set) = set {
+        let reverted = set.revert(call);
+        record(
+            &format!("{route}-revert"),
+            json!({"committed": reverted.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(), "error": reverted.as_ref().err().map(error_json),
+                   "after": device.load(call, std::slice::from_ref(&members)).map_or_else(|_| String::new(), |v| format!("{v:?}"))}),
+        );
+    }
+    commit(
+        call,
+        device,
+        &format!("{route}-clear-member-field"),
+        &members,
+        |tx| {
+            tx.clear(&members, &["members", WEB1, "ratio"]);
+        },
+    );
+    commit(call, device, &format!("{route}-delete"), &object, |tx| {
+        tx.delete(&object);
+    });
+}
+
+/// Two attempts of different runs from the same baseline: the fence lets one
+/// commit, and the other loses the race.
+fn race(call: &Call, device: &Device, codec: &dyn Transactions, route: &str) {
+    let members = pool(&name(route, "members"));
+    let mut tx = device.transaction(Some(&format!("{route}-race-{}", std::process::id())));
+    tx.set(&members, &["members", WEB2, "ratio"], Value::Integer(9));
+    let _ = tx.load(call);
+    let preview = tx.preview();
+    if let Some(unit) = preview.units_for_execution().first() {
+        let first = codec.submit(
+            call,
+            unit,
+            &format!("{route}-race-a"),
+            &format!("{route}-race-a.1"),
+            &NoRecord,
+        );
+        let second = codec.submit(
+            call,
+            unit,
+            &format!("{route}-race-b"),
+            &format!("{route}-race-b.1"),
+            &NoRecord,
+        );
+        record(
+            &format!("{route}-race"),
+            json!({"route": unit.route, "first": outcome_name(&first), "second": outcome_name(&second)}),
+        );
+        let _ = codec.release(call, unit);
+    }
+}
+
+fn main() {
+    let journal = std::env::args().nth(1).expect("a journal directory");
+    let shell = Shell::from_env();
+    let exchange = Arc::new(CurlExchange {
+        shell: shell.clone(),
+        lose_next_commit: AtomicBool::new(false),
+        log: std::sync::Mutex::new(vec![]),
+    });
+    let carrier = Arc::new(ShellTmsh::new(shell.clone()));
+    let call = Call::new();
+
+    record("config-before", json!(digest(&shell)));
+    teardown(&shell);
+    setup(&shell);
+
+    let open = || {
+        Adaptor::open(
+            [
+                ("lab", Profile::Rest(exchange.clone())),
+                ("lab-tmsh", Profile::Tmsh(carrier.clone())),
+            ],
+            Providers::journal(&journal).expect("journal"),
+        )
+        .expect("adaptor")
+    };
+    let adaptor = open();
+    let rest = adaptor.device("lab").expect("device");
+    let tmsh_device = adaptor.device("lab-tmsh").expect("device");
+
+    operations(&call, &rest, "rest");
+    operations(&call, &tmsh_device, "tmsh");
+
+    race(&call, &rest, &RestCodec::new(exchange.clone()), "rest");
+    race(
+        &call,
+        &tmsh_device,
+        &TmshCodec::new(carrier.clone()),
+        "tmsh",
+    );
+
+    // A lost reply of the tmsh transaction: in doubt, then resolved from the
+    // journal by another adaptor through the fence, and never sent again.
+    let members = pool(&name("tmsh", "members"));
+    carrier.lose_next_submit.store(true, Ordering::SeqCst);
+    let mut tx = tmsh_device.transaction(Some(&format!("tmsh-lost-{}", std::process::id())));
+    tx.set(&members, &["members", WEB1, "ratio"], Value::Integer(6));
+    let doubt = tx.commit(&call);
+    let before = carrier.submits();
+    record(
+        "tmsh-lost-reply",
+        json!({"error": doubt.as_ref().err().map(error_json)}),
+    );
+    if let Some(run) = doubt
+        .as_ref()
+        .err()
+        .and_then(bigip_control::Error::run)
+        .map(|r| r.0.clone())
+    {
+        let later = open();
+        let resolved = later.run(&run).and_then(|r| r.outcome(&call));
+        record(
+            "tmsh-resume",
+            json!({"committed": resolved.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(),
+                   "error": resolved.as_ref().err().map(error_json),
+                   "submits_sent_again": carrier.submits() - before}),
+        );
+    }
+
+    teardown(&shell);
+    record("config-after", json!(digest(&shell)));
+    record("tmsh-requests", json!(carrier.log.lock().unwrap().clone()));
+}

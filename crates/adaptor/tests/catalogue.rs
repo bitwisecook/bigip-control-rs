@@ -62,9 +62,25 @@ fn the_approved_writes_are_capability_records() {
         (&*declared.version, declared.build.as_deref()),
         ("21.1.0.4", Some("0.0.3"))
     );
-    let slice = bigip_adaptor::appliance::capabilities();
-    assert_eq!(slice.len(), 1);
-    assert_eq!(slice[0].route, bigip_adaptor::rest::ROUTE);
+    let routes = bigip_adaptor::appliance::capabilities();
+    // Each operation of a pool has a record for each route that a lab run
+    // proved: the whole-pool member write and the object write of REST, and
+    // the cli transaction of tmsh.
+    let has = |operation: &str, route: &str| {
+        routes
+            .iter()
+            .any(|c| c.kind == "ltm/pool" && c.operation == operation && c.route == route)
+    };
+    for operation in ["set-member-field", "clear-member-field"] {
+        assert!(has(operation, bigip_adaptor::rest::ROUTE));
+        assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
+    }
+    for operation in ["create", "delete", "set-field", "clear-field"] {
+        assert!(has(operation, bigip_adaptor::rest::OBJECT_ROUTE));
+        assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
+    }
+    assert_eq!(routes.len(), 12);
+    assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 
 #[test]

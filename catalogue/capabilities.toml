@@ -27,3 +27,96 @@ kind = "ltm/pool"
 driver = "rest"
 route = "route:ltm-pool-replace:1"
 version = "21.1.0.4"
+
+# A clear of a member field, in the same whole-pool write.
+[[capability]]
+id = "ltm/pool#clear-member-field"
+operation = "clear-member-field"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:ltm-pool-replace:1"
+version = "21.1.0.4"
+
+# The object operations of REST: one fenced REST transaction with a POST,
+# a PATCH or a DELETE of the object.
+[[capability]]
+id = "ltm/pool#create@rest-object"
+operation = "create"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#delete@rest-object"
+operation = "delete"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/pool"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+# The operations of tmsh: one fenced cli transaction. A member is changed in
+# place.
+[[capability]]
+id = "ltm/pool#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#clear-field@tmsh-transaction"
+operation = "clear-field"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#set-member-field@tmsh-transaction"
+operation = "set-member-field"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/pool#clear-member-field@tmsh-transaction"
+operation = "clear-member-field"
+kind = "ltm/pool"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
