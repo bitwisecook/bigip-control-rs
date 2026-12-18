@@ -202,10 +202,10 @@ static jobject change_tree(const jni_context *c, const bigip_change *change) {
     return keep(c, tree);
 }
 
-/* Object[]{digest, Long ready, json, Object[] changes, Object[] blockers}. */
+/* Object[]{digest, Long ready, json, Object[] changes, Object[] blockers, Object[] irreversible}. */
 static jobject preview_tree(const jni_context *c, const bigip_preview *preview) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 5);
+    jobjectArray tree = objects(c, 6);
     put(c, tree, 0, text(c, bigip_preview_digest(preview)));
     put(c, tree, 1, box(c, bigip_preview_ready(preview) ? 1 : 0));
     put(c, tree, 2, text(c, bigip_preview_json(preview)));
@@ -221,6 +221,12 @@ static jobject preview_tree(const jni_context *c, const bigip_preview *preview) 
         put(c, blockers, i, error_tree(c, bigip_preview_blocker_at(preview, i)));
     }
     put(c, tree, 4, blockers);
+    const size_t irreversible_count = bigip_preview_irreversible_count(preview);
+    jobjectArray irreversible = objects(c, irreversible_count);
+    for (size_t i = 0; i < irreversible_count && !failed(c); ++i) {
+        put(c, irreversible, i, error_tree(c, bigip_preview_irreversible_at(preview, i)));
+    }
+    put(c, tree, 5, irreversible);
     return keep(c, tree);
 }
 
@@ -1060,6 +1066,22 @@ JNIEXPORT jobjectArray FRONT(transactionCheck)(JNIEnv *env, jclass type, jlong t
                   bigip_errors_free);
 }
 
+JNIEXPORT void FRONT(transactionAcceptIrreversible)(JNIEnv *env, jclass type, jlong tx) {
+    (void)type;
+    bigip_error *error = NULL;
+    if (bigip_transaction_accept_irreversible(POINTER(bigip_transaction, tx), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+}
+
+JNIEXPORT void FRONT(transactionForbidIrreversible)(JNIEnv *env, jclass type, jlong tx) {
+    (void)type;
+    bigip_error *error = NULL;
+    if (bigip_transaction_forbid_irreversible(POINTER(bigip_transaction, tx), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+}
+
 JNIEXPORT jobjectArray FRONT(transactionQualify)(JNIEnv *env, jclass type, jlong tx, jlong call) {
     (void)type;
     bigip_preview *preview = NULL;
@@ -1170,6 +1192,18 @@ JNIEXPORT jlong FRONT(outcomeRun)(JNIEnv *env, jclass type, jlong outcome) {
         return 0;
     }
     return HANDLE(run);
+}
+
+JNIEXPORT void FRONT(outcomeAcceptIrreversible)(JNIEnv *env, jclass type, jlong outcome) {
+    (void)env;
+    (void)type;
+    bigip_outcome_accept_irreversible(POINTER(bigip_outcome, outcome));
+}
+
+JNIEXPORT void FRONT(outcomeForbidIrreversible)(JNIEnv *env, jclass type, jlong outcome) {
+    (void)env;
+    (void)type;
+    bigip_outcome_forbid_irreversible(POINTER(bigip_outcome, outcome));
 }
 
 JNIEXPORT jlong FRONT(outcomeRevert)(JNIEnv *env, jclass type, jlong outcome, jlong call) {

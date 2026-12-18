@@ -20,6 +20,12 @@ public final class Outcome {
     /** {@return the run of the outcome} */
     public Run run() { return new Run(outcome.run()); }
 
+    /** Accepts the steps of the revert that have no inverse. No I/O. */
+    public void acceptIrreversible() { outcome.acceptIrreversible(); }
+
+    /** Refuses each step of the revert that has no inverse, also after an accept. No I/O. */
+    public void forbidIrreversible() { outcome.forbidIrreversible(); }
+
     /**
      * Restores the values before the run, in a new transaction, and waits for its outcome.
      *

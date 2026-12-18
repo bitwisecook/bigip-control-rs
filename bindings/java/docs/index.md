@@ -80,6 +80,11 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
 - **Edits.** `set`, `clear`, `pending`, `add`, `delete`, `converge` and `secret` do
   no I/O. `stored` gives the preview as JSON, and `device.restore` reads it, also in
   another adaptor.
+- **Steps with no inverse.** `preview().irreversible()` lists each step that a
+  revert cannot undo, such as a secret write with no record of the old secret.
+  Submit and commit refuse them with `bigip.qualify.irreversible` until
+  `acceptIrreversible()`. `forbidIrreversible()` refuses them also after an accept,
+  with `bigip.call.irreversible`. An outcome has the same two calls for its revert.
 - **Blocking calls.** The native call runs on a platform thread of the binding, with
   a `bigip_call` of the C ABI. Your thread waits with `get`, so a virtual thread
   parks. An interrupt cancels the call, keeps the interrupt flag and throws

@@ -259,7 +259,7 @@ final class Front {
                 Optional.ofNullable(value(change[4])), text(change[5]), Optional.ofNullable(value(change[6]))));
         }
         return new Preview(text(parts[0]), number(parts[1]) != 0, text(parts[2]), changes,
-            problems((Object[]) parts[4]));
+            problems((Object[]) parts[4]), problems((Object[]) parts[5]));
     }
 
     static RunStatus status(Object tree) {
@@ -358,6 +358,8 @@ final class Front {
         static native void transactionLoad(long tx, long call);
         static native Object[] transactionPreview(long tx);
         static native Object[] transactionCheck(long tx);
+        static native void transactionAcceptIrreversible(long tx);
+        static native void transactionForbidIrreversible(long tx);
         static native Object[] transactionQualify(long tx, long call);
         static native long transactionSubmit(long tx, long call);
         static native long transactionCommit(long tx, long call);
@@ -374,6 +376,8 @@ final class Front {
         static native boolean outcomeCommitted(long outcome);
         static native byte[] outcomeAttempt(long outcome);
         static native long outcomeRun(long outcome);
+        static native void outcomeAcceptIrreversible(long outcome);
+        static native void outcomeForbidIrreversible(long outcome);
         static native long outcomeRevert(long outcome, long call);
     }
 }

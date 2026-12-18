@@ -32,6 +32,22 @@ public final class AsyncOutcome {
     /** {@return the run of the outcome} */
     public AsyncRun run() { return new AsyncRun(handle.use(Front.Native::outcomeRun), executor); }
 
+    /** Accepts the steps of the revert that have no inverse. No I/O. */
+    public void acceptIrreversible() {
+        handle.use(outcome -> {
+            Front.Native.outcomeAcceptIrreversible(outcome);
+            return null;
+        });
+    }
+
+    /** Refuses each step of the revert that has no inverse, also after an accept. No I/O. */
+    public void forbidIrreversible() {
+        handle.use(outcome -> {
+            Front.Native.outcomeForbidIrreversible(outcome);
+            return null;
+        });
+    }
+
     /**
      * Restores the values before the run, in a new transaction.
      *

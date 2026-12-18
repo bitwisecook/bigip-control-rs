@@ -146,6 +146,11 @@ suspend fun aSuspendDriverCarriesASecret() {
                     secret(probe, listOf("password"), SecretToken.named("probe-v1"))
                     load()
                     check(!preview().json().contains("dummy"))
+                    val steps = preview().irreversible()
+                    check(steps.size == 1 && steps[0].code() == "bigip.preview.irreversible") { steps.toString() }
+                    val refused = expect<BigipException> { commit() }
+                    check(refused.code() == "bigip.qualify.irreversible") { refused.code() }
+                    acceptIrreversible()
                     commit()
                 }
                 check(outcome.committed && lab.hasPassword("/P/probe") && driver.calls.get() > 0)

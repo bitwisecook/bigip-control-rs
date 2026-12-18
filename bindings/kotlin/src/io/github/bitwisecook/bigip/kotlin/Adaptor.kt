@@ -160,6 +160,12 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** The preview of the edits on the baseline. No I/O. */
     fun preview(): Preview = tx.preview()
 
+    /** Accepts the steps that [Preview.irreversible] lists. Else a commit refuses them. No I/O. */
+    fun acceptIrreversible() = tx.acceptIrreversible()
+
+    /** Refuses each step that has no inverse, also after an accept. No I/O. */
+    fun forbidIrreversible() = tx.forbidIrreversible()
+
     /** Reads the baseline of each object that the edits name. */
     suspend fun load() {
         tx.load().await()
@@ -208,6 +214,12 @@ class Outcome internal constructor(private val outcome: AsyncOutcome) {
 
     /** The run of the outcome. */
     val run: Run get() = Run(outcome.run())
+
+    /** Accepts the steps of the revert that have no inverse. No I/O. */
+    fun acceptIrreversible() = outcome.acceptIrreversible()
+
+    /** Refuses each step of the revert that has no inverse, also after an accept. No I/O. */
+    fun forbidIrreversible() = outcome.forbidIrreversible()
 
     /** Restores the values before the run, in a new transaction. */
     suspend fun revert(): Outcome = Outcome(outcome.revert().await())

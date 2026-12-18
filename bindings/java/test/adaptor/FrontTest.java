@@ -261,6 +261,20 @@ public class FrontTest {
                     tx.load();
                     var preview = tx.preview();
                     assert !preview.json().contains("dummy");
+                    // No record gives the secret that it replaces, so the step has no inverse.
+                    assert preview.irreversible().size() == 1 : preview.irreversible();
+                    var step = preview.irreversible().get(0);
+                    assert step.code().equals("bigip.preview.irreversible") : step.code();
+                    assert step.getMessage().contains("password") : step.getMessage();
+                    expectCode("bigip.qualify.irreversible", tx::commit);
+                    assert resolved.get() == 0 : "a refused commit asks for no secret";
+                    tx.acceptIrreversible();
+                    tx.forbidIrreversible();
+                    expectCode("bigip.call.irreversible", tx::commit);
+                }
+                try (var tx = device.transaction()) {
+                    tx.secret(probe, List.of("password"), SecretToken.named("probe-v1"));
+                    tx.acceptIrreversible();
                     var outcome = tx.commit();
                     assert outcome.committed() && lab.hasPassword("/P/probe");
                     assert driver.calls.get() > 0 && resolved.get() == 1;

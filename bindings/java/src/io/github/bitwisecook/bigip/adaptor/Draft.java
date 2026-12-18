@@ -197,6 +197,22 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     /** {@return the preview of the edits on the baseline that the transaction read. No I/O} */
     public Preview preview() { return Front.preview(handle.use(Front.Native::transactionPreview)); }
 
+    /** Accepts the steps that {@link Preview#irreversible} lists. Else a commit refuses them. No I/O. */
+    public void acceptIrreversible() {
+        handle.use(tx -> {
+            Front.Native.transactionAcceptIrreversible(tx);
+            return null;
+        });
+    }
+
+    /** Refuses each step that has no inverse, also after an accept. No I/O. */
+    public void forbidIrreversible() {
+        handle.use(tx -> {
+            Front.Native.transactionForbidIrreversible(tx);
+            return null;
+        });
+    }
+
     BigipFuture<Void> loadOn(Executor executor) {
         return Front.start(executor, call -> handle.use(tx -> {
             Front.Native.transactionLoad(tx, call);

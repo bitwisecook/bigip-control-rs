@@ -67,6 +67,10 @@ device.transaction {
   `suspend` function. The adaptor runs each call in its own scope, on the dispatcher
   of the registration. The default is `Dispatchers.IO`. A resolver returns null if
   its store does not have the secret.
+- **Steps with no inverse.** `preview().irreversible()` lists them. A commit refuses
+  them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
+  `forbidIrreversible()` refuses them also after an accept. `Outcome` has the same
+  two calls for its revert.
 - **Errors.** A failure is an unchecked `BigipException` of the Java binding. It is
   sealed, so a `when` can be complete.
 - **Null.** A Kotlin type says if a value can be null, such as `Transaction.run` and
