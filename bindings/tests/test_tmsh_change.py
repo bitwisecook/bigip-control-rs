@@ -55,9 +55,9 @@ def decode(arguments):
     script = arguments.removeprefix('-c "').removesuffix('"').replace('\\"', '"').replace("\\\\", "\\")
     command = script.removeprefix("if ").split(" 2>&1; then printf", 1)[0]
     if found := re.match(r"\{ printf %s '([^']*)' \| base64 -d \| ", command):
-        text = b64decode(found.group(1)).decode()
-        if "load sys config merge" in command:
-            return ("merge verify " if "\" verify;" in command else "merge ") + text
+        text = b64decode(found.group(1)).decode().removeprefix("cd /\n")
+        if merged := re.match(r"load sys config merge from-terminal( verify)?\n", text):
+            return ("merge verify " if merged.group(1) else "merge ") + text[merged.end():]
         return text.rstrip("\n")
     command = re.sub(r"^tmsh (-q )?", "", command)
     if command.startswith("-c '"):
