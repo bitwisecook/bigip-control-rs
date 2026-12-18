@@ -82,6 +82,17 @@ display = "WAF policy"
 [cycle.markers]
 rest = "field:isModified"
 
+# What the device changes when a switch attaches an object. In the lab, the
+# publish of an LTM policy that names a WAF policy replaced the profile
+# `ASM_<old>` of each virtual server that uses the LTM policy with
+# `ASM_<new>`. The readback does not report it as drift.
+[[switch-effect]]
+kind = "asm/policy"
+name = "security-profile"
+adds = "security/bot-defense/asm-profile"
+on = "ltm/virtual"
+display = "The device puts the profile ASM_<policy> on each virtual server that uses the LTM policy"
+
 # The access kinds, with the fields that the adaptor reviews.
 
 [[kind]]

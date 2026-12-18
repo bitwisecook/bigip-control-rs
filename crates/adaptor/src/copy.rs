@@ -261,6 +261,42 @@ pub fn waf_users(
     out
 }
 
+/// The WAF policy that a step of [`retarget_step`] attaches, if it is one.
+#[must_use]
+pub fn attaches(step: &Step) -> Option<&str> {
+    match step {
+        Step::Rest { method, path, body }
+            if method == "PATCH" && path.contains("/rules/") && path.contains("/actions/") =>
+        {
+            body.get("policy").and_then(Json::as_str)
+        }
+        Step::Tmsh { command } if command.starts_with("modify ltm policy ") => command
+            .split_once("asm enable policy ")
+            .and_then(|(_, rest)| rest.split_whitespace().next()),
+        _ => None,
+    }
+}
+
+/// The display of each effect of the switch that a step has: the device
+/// changes an object that the plan does not write.
+#[must_use]
+pub fn switch_effects(step: &Step) -> Vec<String> {
+    let Some(waf) = attaches(step) else {
+        return vec![];
+    };
+    crate::catalogue()
+        .switch_effects()
+        .into_iter()
+        .filter(|effect| &*effect.kind == "asm/policy")
+        .map(|effect| {
+            format!(
+                "effect: {} ({waf})",
+                effect.display.as_deref().unwrap_or(&effect.name)
+            )
+        })
+        .collect()
+}
+
 /// The step that points one action of an LTM policy at a WAF policy.
 #[must_use]
 pub fn retarget_step(policy: &ObjectRef, rule: &str, action: &str, waf: &str, tmsh: bool) -> Step {

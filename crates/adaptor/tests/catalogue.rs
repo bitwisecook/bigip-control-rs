@@ -137,6 +137,11 @@ fn the_approved_writes_are_capability_records() {
         bigip_adaptor::copy::access::ACCESS_COPY_ROUTE
     ));
     assert_eq!(routes.len(), 49);
+    // The attach of a WAF policy changes the profiles of a virtual server.
+    let effects = catalogue().switch_effects();
+    assert!(effects.iter().any(|e| &*e.kind == "asm/policy"
+        && e.on.as_deref() == Some("ltm/virtual")
+        && e.adds.as_deref() == Some("security/bot-defense/asm-profile")));
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 

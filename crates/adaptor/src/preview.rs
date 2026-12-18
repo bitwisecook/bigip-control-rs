@@ -57,6 +57,11 @@ impl Preview {
                 native: std::iter::once(format!("create fence {}", unit.fence))
                     .chain(unit.steps.iter().map(crate::port::Step::native))
                     .chain(std::iter::once("commit".to_owned()))
+                    .chain(
+                        unit.each()
+                            .flat_map(|one| &one.steps)
+                            .flat_map(crate::copy::switch_effects),
+                    )
                     .collect::<Vec<_>>()
                     .join("; "),
             })

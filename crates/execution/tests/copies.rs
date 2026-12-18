@@ -76,6 +76,16 @@ fn a_change_of_an_attached_waf_policy_switches_to_a_copy() {
     let preview = appliance
         .qualify(&call, &appliance.preview(&view, &edits), &edits)
         .unwrap();
+    // The preview shows what the device adds when the switch attaches the
+    // copy.
+    let effects: Vec<&str> = preview
+        .units
+        .iter()
+        .flat_map(|u| u.native.split("; "))
+        .filter(|n| n.starts_with("effect: "))
+        .collect();
+    assert_eq!(effects.len(), 1, "{:#?}", preview.units);
+    assert!(effects[0].contains("ASM_<policy>") && effects[0].contains("/P/waf1_g"));
     let store = MemoryStore::default();
     let executor = Executor::new(&store, &appliance);
     let run = executor.admit("req-1", &preview, &edits).unwrap();
