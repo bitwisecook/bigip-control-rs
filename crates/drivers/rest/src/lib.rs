@@ -497,13 +497,21 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
         500..=599 => Class::Unavailable,
         _ => Class::Refused,
     };
+    // A gateway error comes from the web front of the device, not from the
+    // configuration: the request may have reached the service behind it.
+    // On 21.1.0.4 a commit with a 502 reply took effect.
+    let delivery = if matches!(status, 502..=504) {
+        Delivery::MaybeDelivered
+    } else {
+        Delivery::Answered
+    };
     Problem::new(
         class,
         &format!("bigip.rest.{status}"),
         format!("the device replied {status}"),
     )
     .step(step)
-    .delivered(Delivery::Answered)
+    .delivered(delivery)
     .native(Native {
         status: Some(status),
         message_id: Native::message_id_in(&text),
@@ -570,6 +578,15 @@ mod tests {
             Mutex::new(0),
         ));
         assert_eq!(driver.commit(&Call::new(), 7).unwrap().state, "COMPLETED");
+    }
+
+    #[test]
+    fn a_gateway_error_is_possibly_delivered() {
+        let problem = native_error(502, b"<html>Bad Gateway</html>", RetryClass::Once);
+        assert_eq!(problem.delivery, Delivery::MaybeDelivered);
+        assert!(!RetryClass::Once.driver_may_resend(problem.delivery));
+        let refused = native_error(400, br#"{"message":"01070734:3: bad"}"#, RetryClass::Once);
+        assert_eq!(refused.delivery, Delivery::Answered);
     }
 
     #[test]
