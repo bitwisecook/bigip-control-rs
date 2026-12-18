@@ -96,6 +96,16 @@ pub mod transport {
     }
 }
 
+/// The drivers: the native API of each management interface.
+pub mod driver {
+    /// iControl REST: requests, sessions, and sessions that processes share
+    /// through a broker.
+    pub mod rest {
+        #[doc(inline)]
+        pub use bigip_driver_rest::*;
+    }
+}
+
 /// The TLS findings, which read a view.
 #[doc(inline)]
 pub use bigip_adaptor::tls;

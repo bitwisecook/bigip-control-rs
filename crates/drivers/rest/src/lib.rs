@@ -21,6 +21,8 @@ use bigip_secrets::SecretResolver;
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value, json};
 
+#[cfg(not(target_family = "wasm"))]
+pub mod broker;
 mod session;
 
 pub use session::{Credentials, Session};

@@ -62,6 +62,29 @@ let profile = Profile::rest(exchange).account("tenant-op");
 let adaptor = blocking::Adaptor::open([("east-a", profile)], Providers::in_memory())?;
 ```
 
+## Share one REST session between processes
+
+BIG-IP limits the number of tokens for each user. A host that starts a process
+for each task exports one session to a broker. The handle has the scope of its
+authority and principal, and an expiry. The token and the password stay in the
+broker, and only the exporter revokes the handle.
+
+```rust,ignore
+use bigip_control::driver::rest::broker::{Imported, LocalBroker, SessionHandle};
+
+let broker = LocalBroker::new("/run/bigip/broker.sock");
+let exported = broker.export(session, "east-a", "automation", Duration::from_secs(900))?;
+let text = exported.handle().to_text(); // give it to the task as a secret
+
+// In the task:
+let handle = SessionHandle::parse(&text)?;
+let profile = Profile::rest(Imported::new(broker, "/run/bigip/broker.sock", handle)?);
+
+// When the run ends, in the exporter:
+exported.revoke();
+session.close(&call)?;
+```
+
 ## Bind and inspect catalogue routes
 
 From the repository root, run

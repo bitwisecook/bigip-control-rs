@@ -20,5 +20,8 @@ bigip-transport.workspace = true
 serde_json.workspace = true
 zeroize.workspace = true
 
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+getrandom.workspace = true
+
 [lints]
 workspace = true

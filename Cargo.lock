@@ -398,6 +398,7 @@ dependencies = [
  "bigip-call",
  "bigip-secrets",
  "bigip-transport",
+ "getrandom 0.4.4",
  "serde_json",
  "zeroize",
 ]

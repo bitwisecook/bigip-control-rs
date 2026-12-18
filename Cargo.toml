@@ -45,6 +45,7 @@ bigip-object = { path = "../bigip-conf-tree-rs/crates/bigip-object" }
 bigip-catalogue = { path = "../bigip-conf-tree-rs/crates/bigip-catalogue" }
 bigip-orchestrator = { path = "crates/orchestrator" }
 bigip-profiler = { path = "crates/profiler" }
+getrandom = "0.4"
 hex = "0.4"
 ipnet = { version = "2", features = ["serde"] }
 serde = { version = "1", features = ["derive"] }
