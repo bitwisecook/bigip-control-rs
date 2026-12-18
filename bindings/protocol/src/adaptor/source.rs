@@ -58,23 +58,23 @@ impl Source for ReadConnection {
     }
 
     fn load(self, authority: &str, read: &Read) -> Result<View, Failure> {
-        let codec: Arc<dyn Codec> = match self {
-            ReadConnection::Archive(file) => {
-                let bytes = bigip_control::transport::file::File::new(&file.path);
-                let codec = ArchiveCodec::new(Arc::new(bytes)).format(file.format.into());
-                Arc::new(match &file.passphrase {
-                    Some(passphrase) => codec.passphrase(passphrase),
-                    None => codec,
-                })
-            }
-            ReadConnection::Rest(connection @ RestConnection { tmsh: false, .. }) => {
-                Arc::new(RestCodec::new(https(&connection)?))
-            }
-            _ => {
-                return Err(Failure::invalid(
-                    "a load of objects needs the native REST driver or an archive",
-                ));
-            }
+        // The SSH variant exists when any package enables the feature, so
+        // this names only the two that load.
+        let codec: Arc<dyn Codec> = if let ReadConnection::Archive(file) = &self {
+            let bytes = bigip_control::transport::file::File::new(&file.path);
+            let codec = ArchiveCodec::new(Arc::new(bytes)).format(file.format.into());
+            Arc::new(match &file.passphrase {
+                Some(passphrase) => codec.passphrase(passphrase),
+                None => codec,
+            })
+        } else if let ReadConnection::Rest(connection) = &self
+            && !connection.tmsh
+        {
+            Arc::new(RestCodec::new(https(connection)?))
+        } else {
+            return Err(Failure::invalid(
+                "a load of objects needs the native REST driver or an archive",
+            ));
         };
         let bound = Bound::Codec(codec);
         Ok(bigip_adaptor::load(&Call::new(), authority, &bound, read)?)
