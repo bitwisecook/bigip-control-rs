@@ -45,6 +45,11 @@ fn setup(shell: &Shell) {
     for route in ["rest", "tmsh"] {
         let _ = writeln!(
             script,
+            "create ltm monitor http {} interval 5 timeout 16",
+            name(route, "probe")
+        );
+        let _ = writeln!(
+            script,
             "create ltm pool {} members add {{ {WEB1} {{ ratio 2 }} {WEB2} {{ ratio 1 }} }}",
             name(route, "members")
         );
@@ -80,7 +85,7 @@ fn setup(shell: &Shell) {
 fn teardown(shell: &Shell) {
     let (_, err, _) = shell
         .run(&format!(
-            "tmsh -q -c 'cd /{PARTITION}; delete ltm virtual all; delete ltm virtual-address all; delete ltm rule all; delete ltm pool all; delete ltm node all' 2>&1\n\
+            "tmsh -q -c 'cd /{PARTITION}; delete ltm virtual all; delete ltm virtual-address all; delete ltm rule all; delete ltm pool all; delete ltm node all; delete ltm monitor http rest_probe tmsh_probe' 2>&1\n\
              for group in $(tmsh -q -c 'cd /{PARTITION}; list ltm data-group internal one-line' 2>/dev/null | awk '{{print $4}}'); do\n\
              tmsh -q delete ltm data-group internal /{PARTITION}/$group 2>&1\n\
              done\n\
@@ -291,6 +296,77 @@ fn typed(call: &Call, device: &Device, route: &str) {
     }
 }
 
+/// What the device shows for a password: encrypted text or not, and a short
+/// digest, so two records can be compared without the text.
+fn shown_password(shell: &Shell, monitor: &str) -> serde_json::Value {
+    let (out, _, _) = shell
+        .run(&format!(
+            "tmsh -q list ltm monitor http {monitor} password 2>&1 | awk '/password/ {{print $2}}'\n"
+        ))
+        .expect("shell");
+    let text = out.trim();
+    let short = support::digest_text(text);
+    json!({"encrypted": text.starts_with("$M$"), "empty": text.is_empty() || text == "none", "digest": short})
+}
+
+/// A secret field from a token: written, recorded, not written again, changed,
+/// reverted, and refused where no earlier value is known.
+fn secret(call: &Call, device: &Device, shell: &Shell, route: &str) {
+    let monitor = name(route, "probe");
+    let probe = ObjectRef::new("ltm/monitor/http", &monitor);
+    let token = |n: &str| bigip_control::secret::SecretToken::new(n).expect("token");
+    record(
+        &format!("{route}-secret-before"),
+        shown_password(shell, &monitor),
+    );
+    let first = commit(call, device, &format!("{route}-secret-set"), &probe, |tx| {
+        tx.secret(&probe, &["password"], token("lab-probe-v1"));
+    });
+    record(
+        &format!("{route}-secret-shown"),
+        shown_password(shell, &monitor),
+    );
+    if first.is_none() {
+        return;
+    }
+    commit(
+        call,
+        device,
+        &format!("{route}-secret-again"),
+        &probe,
+        |tx| {
+            tx.secret(&probe, &["password"], token("lab-probe-v1"));
+        },
+    );
+    let second = commit(
+        call,
+        device,
+        &format!("{route}-secret-change"),
+        &probe,
+        |tx| {
+            tx.secret(&probe, &["password"], token("lab-probe-v2"));
+        },
+    );
+    record(
+        &format!("{route}-secret-changed"),
+        shown_password(shell, &monitor),
+    );
+    if let Some(second) = second {
+        let reverted = second.revert(call);
+        record(
+            &format!("{route}-secret-revert"),
+            json!({"committed": reverted.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(),
+                   "error": reverted.as_ref().err().map(error_json),
+                   "shown": shown_password(shell, &monitor)}),
+        );
+    }
+    let irreversible = first.and_then(|first| first.revert(call).err());
+    record(
+        &format!("{route}-secret-first-revert"),
+        json!({"error": irreversible.as_ref().map(error_json)}),
+    );
+}
+
 /// A declared application through the Declarative API of the REST session.
 fn declared(call: &Call, device: &Device, exchange: &CurlExchange) {
     let application = ObjectRef::new("sys/app-service", &format!("/{PARTITION}/shop"));
@@ -373,6 +449,21 @@ fn main() {
     });
     let carrier = Arc::new(ShellTmsh::new(shell.clone()));
     let call = Call::new();
+    // Dummy values, new for each run.
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
+    let values = [
+        ("lab-probe-v1", format!("dummy-{stamp:x}-a")),
+        ("lab-probe-v2", format!("dummy-{stamp:x}-b")),
+    ];
+    let secrets: Arc<dyn bigip_control::secret::SecretResolver> =
+        Arc::new(move |lookup: &bigip_control::secret::SecretLookup| {
+            Ok(values
+                .iter()
+                .find(|(location, _)| *location == lookup.location)
+                .map(|(_, value)| value.clone().into()))
+        });
 
     record("config-before", json!(digest(&shell)));
     teardown(&shell);
@@ -384,7 +475,9 @@ fn main() {
                 ("lab", Profile::Rest(exchange.clone())),
                 ("lab-tmsh", Profile::Tmsh(carrier.clone())),
             ],
-            Providers::journal(&journal).expect("journal"),
+            Providers::journal(&journal)
+                .expect("journal")
+                .secrets(secrets.clone()),
         )
         .expect("adaptor")
     };
@@ -398,6 +491,8 @@ fn main() {
     typed(&call, &rest, "rest");
     typed(&call, &tmsh_device, "tmsh");
     declared(&call, &rest, &exchange);
+    secret(&call, &rest, &shell, "rest");
+    secret(&call, &tmsh_device, &shell, "tmsh");
     race(&call, &rest, &RestCodec::new(exchange.clone()), "rest");
     race(
         &call,

@@ -144,6 +144,12 @@ impl HttpExchange for CurlExchange {
             body: body.as_bytes().to_vec(),
         })
     }
+
+    /// The body goes only through ssh, whose host keys the operator checked,
+    /// to the loopback of the device, and never in a process argument.
+    fn protects_secrets(&self) -> bool {
+        true
+    }
 }
 
 /// tmsh on the device.
@@ -244,4 +250,12 @@ pub fn digest(shell: &Shell) -> String {
         .run("sha256sum /config/bigip.conf; ls /config/partitions 2>/dev/null\n")
         .expect("shell");
     out
+}
+
+/// A short digest of a text, to compare two reads without the text.
+pub fn digest_text(text: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut hasher = std::collections::hash_map::DefaultHasher::new();
+    text.hash(&mut hasher);
+    format!("{:016x}", hasher.finish())
 }
