@@ -167,6 +167,13 @@ impl Transaction {
         }
     }
 
+    /// Accepts an ordered plan, as [`blocking::Transaction::accept_ordered`].
+    pub fn accept_ordered(&self) {
+        if let Ok(mut tx) = self.0.lock() {
+            tx.accept_ordered();
+        }
+    }
+
     /// The pure preview.
     #[must_use]
     pub fn preview(&self) -> Option<Preview> {

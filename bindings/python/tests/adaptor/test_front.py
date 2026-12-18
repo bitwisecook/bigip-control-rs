@@ -162,6 +162,42 @@ class FrontTest(unittest.TestCase):
         self.assertTrue(reverted.committed)
         self.assertEqual(device.ratio(POOL, WEB1), 2)
 
+    def test_an_ordered_profile_reads_and_writes_through_its_first_driver(self) -> None:
+        device = fixture()
+        driver = Driver(device)
+        profile = Profile.ordered([Profile.tmsh(device), Profile.rest(driver)])
+        adaptor = Adaptor.open({"east-a": profile})
+        view = adaptor.device("east-a").load(keys=[pool(POOL)])
+        observed = view.get(pool(POOL))
+        assert observed is not None
+        # tmsh answers first and gives each field that it reads.
+        self.assertEqual(observed.source, "tmsh")
+        name = next(iter(observed.fields))
+        self.assertEqual(observed.source_of(name), "tmsh")
+        self.assertEqual(observed.sources, {})
+        for difference in view.differences():
+            self.assertEqual(difference.source, "tmsh")
+            self.assertTrue(difference.others)
+
+        with edit(adaptor.device("east-a"), request_id="ordered-1") as tx:
+            tx.load()
+            # tmsh carries the whole change, so it is one switch, not groups.
+            self.assertEqual(tx.preview().groups, [])
+            tx.accept_ordered()
+            outcome = tx.commit()
+        self.assertTrue(outcome.committed)
+        self.assertEqual(device.ratio(POOL, WEB1), 5)
+        # REST only read the identity, which each driver gives, to compare.
+        self.assertEqual([m for m, _ in device.log if m in ("POST", "PUT", "PATCH", "DELETE")], [])
+        self.assertEqual(driver.sent, 1)
+        outcome.accept_ordered()
+
+    def test_an_ordered_profile_takes_only_rest_and_tmsh(self) -> None:
+        profile = Profile.ordered([Profile.rest(fixture()), Profile.archive("a.scf", b"")])
+        with self.assertRaises(BigipError) as refused:
+            Adaptor.open({"east-a": profile})
+        self.assertEqual(refused.exception.code, "bigip.profile.drivers")
+
     def test_an_incomplete_baseline_is_refused_before_anything_is_sent(self) -> None:
         device = fixture()
         adaptor = Adaptor.open({"east-a": Profile.rest(device)})

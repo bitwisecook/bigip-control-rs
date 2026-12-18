@@ -651,6 +651,102 @@ pub unsafe extern "C" fn bigip_profiles_add_fixture(
     })
 }
 
+/// One way to reach a device, before it goes into the profiles.
+pub struct ProfileHandle(Profile);
+
+/// iControl REST through a driver of the program, as a profile value.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_profile_driver(
+    driver: Option<&Driver>,
+    out: Out<'_, Option<Box<ProfileHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let driver = driver.ok_or_else(|| invalid("missing driver"))?.clone();
+        Ok(ProfileHandle(Profile::rest(Exchange(driver))))
+    })
+}
+
+/// iControl REST of the fixture device, as a profile value.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_profile_fixture(
+    device: Option<&FixtureDevice>,
+    out: Out<'_, Option<Box<ProfileHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing fixture"))?;
+        Ok(ProfileHandle(Profile::rest(device.0.clone())))
+    })
+}
+
+/// tmsh of the fixture device, as a profile value.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_profile_fixture_tmsh(
+    device: Option<&FixtureDevice>,
+    out: Out<'_, Option<Box<ProfileHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing fixture"))?;
+        Ok(ProfileHandle(Profile::tmsh(device.0.clone())))
+    })
+}
+
+/// One device through more than one driver, in this order. A read uses the
+/// next driver only when the one before it did not send; a write goes
+/// through the first driver that carries the whole change. The parts stay
+/// the caller's.
+///
+/// # Safety
+/// The array has `count` readable profile pointers.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_profile_ordered(
+    parts: *const Option<&ProfileHandle>,
+    count: usize,
+    out: Out<'_, Option<Box<ProfileHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        // SAFETY: the caller promises `count` readable pointers.
+        let parts = unsafe { array(parts, count, "invalid list of profiles") }
+            .map_err(|e| invalid(e.to_string()))?;
+        let parts = parts
+            .iter()
+            .map(|p| {
+                p.map(|p| p.0.clone())
+                    .ok_or_else(|| invalid("missing profile"))
+            })
+            .collect::<Outcome<Vec<_>>>()?;
+        Ok(ProfileHandle(Profile::ordered(parts)))
+    })
+}
+
+/// Frees a profile value. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_profile_free(_: Option<Box<ProfileHandle>>) {}
+
+/// Adds a profile value for an authority. The profile stays the caller's.
+///
+/// # Safety
+/// The authority is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_profiles_add(
+    profiles: Option<&mut Profiles>,
+    authority: *const c_char,
+    profile: Option<&ProfileHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let profiles = profiles.ok_or_else(|| invalid("missing profiles"))?;
+        // SAFETY: the caller promises a readable string.
+        let authority = unsafe { text_in(authority, "authority") }?;
+        let profile = profile.ok_or_else(|| invalid("missing profile"))?;
+        profiles.0.push((authority.into(), profile.0.clone()));
+        Ok(())
+    })
+}
+
 /// The providers of an adaptor: the journal and the resolver of secrets.
 pub struct ProvidersHandle(Providers);
 
@@ -1117,6 +1213,31 @@ pub struct ObservationHandle {
     revision: Option<u64>,
     fields: Vec<FieldHandle>,
     parts: Vec<(CString, ObservationHandle)>,
+    /// The source of each field that another driver gave.
+    sources: Vec<(String, CString)>,
+}
+
+impl FieldHandle {
+    fn new(name: &str, state: &FieldState) -> Self {
+        let name = text(name);
+        let (state, value) = match state {
+            FieldState::Known { value, .. } => (FIELD_KNOWN, OwnedValue::of(value)),
+            FieldState::ExplicitNull => (FIELD_NULL, OwnedValue::none()),
+            FieldState::Unset => (FIELD_UNSET, OwnedValue::none()),
+            FieldState::Unread(_) => (FIELD_UNREAD, OwnedValue::none()),
+            FieldState::Opaque(raw) => (FIELD_OPAQUE, OwnedValue::texted(VALUE_TEXT, raw)),
+        };
+        let view = CField {
+            name: name.as_ptr(),
+            state,
+            value: copy(&value.view),
+        };
+        Self {
+            view,
+            name,
+            _value: value,
+        }
+    }
 }
 
 impl ObservationHandle {
@@ -1124,28 +1245,14 @@ impl ObservationHandle {
         let fields = observation
             .fields
             .iter()
-            .map(|(name, state)| {
-                let name = text(name);
-                let (state, value) = match state {
-                    FieldState::Known { value, .. } => (FIELD_KNOWN, OwnedValue::of(value)),
-                    FieldState::ExplicitNull => (FIELD_NULL, OwnedValue::none()),
-                    FieldState::Unset => (FIELD_UNSET, OwnedValue::none()),
-                    FieldState::Unread(_) => (FIELD_UNREAD, OwnedValue::none()),
-                    FieldState::Opaque(raw) => (FIELD_OPAQUE, OwnedValue::texted(VALUE_TEXT, raw)),
-                };
-                let view = CField {
-                    name: name.as_ptr(),
-                    state,
-                    value: copy(&value.view),
-                };
-                FieldHandle {
-                    view,
-                    name,
-                    _value: value,
-                }
-            })
+            .map(|(name, state)| FieldHandle::new(name, state))
             .collect();
         Self {
+            sources: observation
+                .sources
+                .iter()
+                .map(|(name, p)| (name.to_string(), text(&p.source)))
+                .collect(),
             key: KeyHandle::new(observation.key.clone()),
             source: text(&observation.provenance.source),
             present: observation.presence == Presence::Present,
@@ -1161,15 +1268,83 @@ impl ObservationHandle {
     }
 }
 
+/// One field that two drivers of a device give with different values.
+#[repr(C)]
+pub struct CDifference {
+    key: *const KeyHandle,
+    field: *const c_char,
+    kept_source: *const c_char,
+    kept: *const CField,
+    source: *const c_char,
+    other: *const CField,
+}
+
+/// A difference and the storage that its pointers lend. Each pointer points
+/// to the heap, so a move of the handle keeps them valid.
+struct DifferenceHandle {
+    view: CDifference,
+    _key: Box<KeyHandle>,
+    _field: CString,
+    _kept_source: CString,
+    _kept: Option<Box<FieldHandle>>,
+    _source: CString,
+    _other: Box<FieldHandle>,
+}
+
+impl DifferenceHandle {
+    fn new(
+        difference: &bigip_control::SourceDifference<'_>,
+        source: &bigip_control::Provenance,
+        state: &FieldState,
+    ) -> Self {
+        let key = Box::new(KeyHandle::new(difference.key.clone()));
+        let field = text(difference.field);
+        let kept_source = text(&difference.source.source);
+        let kept = difference
+            .kept
+            .map(|state| Box::new(FieldHandle::new(difference.field, state)));
+        let other_source = text(&source.source);
+        let other = Box::new(FieldHandle::new(difference.field, state));
+        Self {
+            view: CDifference {
+                key: &raw const *key,
+                field: field.as_ptr(),
+                kept_source: kept_source.as_ptr(),
+                kept: kept
+                    .as_ref()
+                    .map_or(std::ptr::null(), |k| &raw const k.view),
+                source: other_source.as_ptr(),
+                other: &raw const other.view,
+            },
+            _key: key,
+            _field: field,
+            _kept_source: kept_source,
+            _kept: kept,
+            _source: other_source,
+            _other: other,
+        }
+    }
+}
+
 /// A loaded view. It never changes, and access does no I/O.
 pub struct ViewHandle {
     authority: CString,
     observations: Vec<ObservationHandle>,
+    differences: Vec<DifferenceHandle>,
 }
 
 impl ViewHandle {
     fn new(view: &bigip_control::View) -> Self {
         Self {
+            differences: view
+                .differences()
+                .iter()
+                .flat_map(|d| {
+                    d.others
+                        .iter()
+                        .map(move |(source, state)| DifferenceHandle::new(d, source, state))
+                })
+                .collect(),
             authority: text(view.authority()),
             observations: view
                 .observations()
@@ -1213,6 +1388,46 @@ pub extern "C" fn bigip_view_get<'a>(
 ) -> Option<&'a ObservationHandle> {
     let (view, key) = (view?, key?);
     view.observations.iter().find(|o| o.key.key == key.key)
+}
+
+/// The number of fields that two drivers give with different values: one
+/// for each other driver of each field.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_difference_count(view: Option<&ViewHandle>) -> usize {
+    view.map_or(0, |v| v.differences.len())
+}
+
+/// A difference by index, lent until the view is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_view_difference_at(
+    view: Option<&ViewHandle>,
+    index: usize,
+) -> Option<&CDifference> {
+    view.and_then(|v| v.differences.get(index)).map(|d| &d.view)
+}
+
+/// The driver that gave a field: the source of the observation, or another
+/// driver of the device when the first does not give the field.
+///
+/// # Safety
+/// The name is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_observation_field_source(
+    observation: Option<&ObservationHandle>,
+    name: *const c_char,
+) -> *const c_char {
+    let Some(observation) = observation else {
+        return std::ptr::null();
+    };
+    // SAFETY: the caller promises a readable string.
+    let Ok(name) = (unsafe { text_in(name, "name") }) else {
+        return std::ptr::null();
+    };
+    observation
+        .sources
+        .iter()
+        .find(|(field, _)| field == name)
+        .map_or(observation.source.as_ptr(), |(_, source)| source.as_ptr())
 }
 
 /// The key of an observation.
@@ -1769,6 +1984,21 @@ pub extern "C" fn bigip_transaction_accept_irreversible(
     })
 }
 
+/// Accepts an ordered plan: a change that no single driver carries runs as
+/// ordered groups, each in its own native transaction. Without this, submit
+/// and commit refuse such a plan with `bigip.plan.ordered`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_accept_ordered(
+    tx: Option<&TransactionHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || {
+        let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
+        draft(&tx.draft)?.accept_ordered();
+        Ok(())
+    })
+}
+
 /// Refuses every step of the plan that has no inverse, also after an
 /// accept, with `bigip.call.irreversible`.
 #[unsafe(no_mangle)]
@@ -2065,6 +2295,7 @@ pub struct PreviewHandle {
     blockers: Vec<ErrorHandle>,
     irreversible: Vec<ErrorHandle>,
     in_place: Vec<ErrorHandle>,
+    groups: Vec<(CString, Vec<KeyHandle>)>,
 }
 
 impl PreviewHandle {
@@ -2091,9 +2322,56 @@ impl PreviewHandle {
                 .iter()
                 .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
                 .collect(),
+            groups: preview
+                .groups
+                .iter()
+                .map(|g| {
+                    let keys = g.keys.iter().cloned().map(KeyHandle::new).collect();
+                    (text(&g.driver), keys)
+                })
+                .collect(),
             json: text(&json.to_string()),
         }
     }
+}
+
+/// The number of ordered groups: zero when one driver carries the whole
+/// change as one switch.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_group_count(preview: Option<&PreviewHandle>) -> usize {
+    preview.map_or(0, |p| p.groups.len())
+}
+
+/// The driver of a group, such as `tmsh`, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_group_driver(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> *const c_char {
+    borrowed(preview.and_then(|p| p.groups.get(index)).map(|g| &g.0))
+}
+
+/// The number of keys of a group.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_group_key_count(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> usize {
+    preview
+        .and_then(|p| p.groups.get(index))
+        .map_or(0, |g| g.1.len())
+}
+
+/// A key of a group, lent until the preview is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_group_key_at(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+    key: usize,
+) -> Option<&KeyHandle> {
+    preview
+        .and_then(|p| p.groups.get(index))
+        .and_then(|g| g.1.get(key))
 }
 
 /// Frees a preview. NULL is safe.
@@ -2347,6 +2625,14 @@ pub extern "C" fn bigip_outcome_run(
 pub extern "C" fn bigip_outcome_accept_irreversible(outcome: Option<&OutcomeHandle>) {
     if let Some(outcome) = outcome {
         outcome.outcome().accept_irreversible();
+    }
+}
+
+/// Accepts a revert that runs as ordered groups. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_outcome_accept_ordered(outcome: Option<&OutcomeHandle>) {
+    if let Some(outcome) = outcome {
+        outcome.outcome().accept_ordered();
     }
 }
 

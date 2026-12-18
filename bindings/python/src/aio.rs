@@ -463,6 +463,11 @@ impl AsyncOutcome {
         self.get().forbid_irreversible();
     }
 
+    /// Accepts a revert that runs as ordered groups.
+    fn accept_ordered(&self) {
+        self.get().accept_ordered();
+    }
+
     /// A new transaction that restores the values before the run.
     fn revert<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let outcome = self.get().clone();

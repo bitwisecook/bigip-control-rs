@@ -153,6 +153,30 @@ bigip_result bigip_profiles_add_fixture(bigip_profiles *profiles, const char *au
                                         const bigip_fixture_device *device, bigip_error **error);
 void bigip_profiles_free(bigip_profiles *profiles);
 
+/** One way to reach a device, as a value. Add it with bigip_profiles_add(). */
+typedef struct bigip_profile bigip_profile;
+/** iControl REST through your driver. */
+bigip_result bigip_profile_driver(const bigip_rest_driver *driver, bigip_profile **profile,
+                                  bigip_error **error);
+/** iControl REST of the fixture device, for tests. */
+bigip_result bigip_profile_fixture(const bigip_fixture_device *device, bigip_profile **profile,
+                                   bigip_error **error);
+/** tmsh of the fixture device, for tests. */
+bigip_result bigip_profile_fixture_tmsh(const bigip_fixture_device *device,
+                                        bigip_profile **profile, bigip_error **error);
+/**
+ * One device through more than one driver, in this order. A read uses the next driver only
+ * when the one before it did not send. A write goes through the first driver that carries the
+ * whole change; when none does, it runs as ordered groups, which need
+ * bigip_transaction_accept_ordered(). The parts stay yours.
+ */
+bigip_result bigip_profile_ordered(const bigip_profile *const *parts, size_t count,
+                                   bigip_profile **profile, bigip_error **error);
+void bigip_profile_free(bigip_profile *profile);
+/** Adds a profile for an authority. The profile stays yours. */
+bigip_result bigip_profiles_add(bigip_profiles *profiles, const char *authority,
+                                const bigip_profile *profile, bigip_error **error);
+
 /** Providers of an adaptor: the journal and the resolver of secrets. */
 typedef struct bigip_providers bigip_providers;
 /** A journal in memory, which ends with the process. */
@@ -274,6 +298,27 @@ size_t bigip_observation_part_count(const bigip_observation *observation);
 const bigip_observation *bigip_observation_part_at(const bigip_observation *observation,
                                                    size_t index);
 const char *bigip_observation_part_name(const bigip_observation *observation, size_t index);
+/**
+ * The driver that gave a field: the source of the observation, or another driver of the device
+ * when the first does not give the field.
+ */
+const char *bigip_observation_field_source(const bigip_observation *observation,
+                                           const char *name);
+
+/** One field that two drivers of a device give with different values. */
+typedef struct {
+    const bigip_key *key; /**< The object or the part. */
+    const char *field; /**< Catalogue name. */
+    const char *kept_source; /**< The first driver in the order of the profile. */
+    const bigip_field *kept; /**< The value that the view keeps, or NULL. */
+    const char *source; /**< The other driver. */
+    const bigip_field *other; /**< The value of the other driver. */
+} bigip_difference;
+
+/** Number of differences: one for each other driver of each field. */
+size_t bigip_view_difference_count(const bigip_view *view);
+/** Difference by index, lent until the view is freed, or NULL. */
+const bigip_difference *bigip_view_difference_at(const bigip_view *view, size_t index);
 
 /** A transaction on the device. `request_id` can be NULL. No I/O. */
 bigip_result bigip_device_transaction(const bigip_device *device, const char *request_id,
@@ -357,6 +402,13 @@ bigip_result bigip_transaction_check(const bigip_transaction *transaction, bigip
  */
 bigip_result bigip_transaction_accept_irreversible(bigip_transaction *transaction,
                                                    bigip_error **error);
+/**
+ * Accepts an ordered plan: a change that no single driver carries runs as ordered groups, each
+ * in its own native transaction, not as one switch. The preview lists the groups. Without this,
+ * submit and commit refuse such a plan with bigip.plan.ordered.
+ */
+bigip_result bigip_transaction_accept_ordered(bigip_transaction *transaction,
+                                              bigip_error **error);
 /** Refuses every step that has no inverse, also after an accept: bigip.call.irreversible. */
 bigip_result bigip_transaction_forbid_irreversible(bigip_transaction *transaction,
                                                    bigip_error **error);
@@ -423,6 +475,14 @@ const bigip_error *bigip_preview_irreversible_at(const bigip_preview *preview, s
 /** Owners that traffic uses and that change in place, before the switch. */
 size_t bigip_preview_in_place_count(const bigip_preview *preview);
 const bigip_error *bigip_preview_in_place_at(const bigip_preview *preview, size_t index);
+/** Number of ordered groups: zero when one driver carries the whole change as one switch. */
+size_t bigip_preview_group_count(const bigip_preview *preview);
+/** Driver of a group, such as `tmsh`, or NULL. */
+const char *bigip_preview_group_driver(const bigip_preview *preview, size_t index);
+size_t bigip_preview_group_key_count(const bigip_preview *preview, size_t index);
+/** Key of a group, lent until the preview is freed, or NULL. */
+const bigip_key *bigip_preview_group_key_at(const bigip_preview *preview, size_t index,
+                                            size_t key);
 
 /** Frees a run. The run continues. */
 void bigip_run_free(bigip_run *run);
@@ -452,6 +512,8 @@ const char *bigip_outcome_attempt(const bigip_outcome *outcome);
 bool bigip_outcome_run(const bigip_outcome *outcome, bigip_run **run);
 /** Accepts the steps of the revert that have no inverse. NULL is safe. */
 void bigip_outcome_accept_irreversible(const bigip_outcome *outcome);
+/** Accepts a revert that runs as ordered groups. NULL is safe. */
+void bigip_outcome_accept_ordered(const bigip_outcome *outcome);
 /** Refuses every step of the revert that has no inverse, also after an accept. */
 void bigip_outcome_forbid_irreversible(const bigip_outcome *outcome);
 /** A new transaction that restores the values before the run, and its outcome. */

@@ -493,6 +493,39 @@ impl PyObservation {
         PyFieldState(self.0.field(name))
     }
 
+    /// The driver of each field that another driver of the device gave,
+    /// because the driver of `source` does not give it.
+    #[getter]
+    fn sources(&self) -> BTreeMap<String, String> {
+        self.0
+            .sources
+            .iter()
+            .map(|(k, v)| (k.to_string(), v.source.to_string()))
+            .collect()
+    }
+
+    /// The driver that gave a field.
+    fn source_of(&self, name: &str) -> String {
+        self.0.source_of(name).source.to_string()
+    }
+
+    /// Each field that another driver gives with a different value: the
+    /// driver and its value. The field keeps the value of the first driver.
+    #[getter]
+    fn differences(&self) -> BTreeMap<String, Vec<(String, PyFieldState)>> {
+        self.0
+            .differences
+            .iter()
+            .map(|(k, others)| {
+                let others = others
+                    .iter()
+                    .map(|(p, s)| (p.source.to_string(), PyFieldState(s.clone())))
+                    .collect();
+                (k.to_string(), others)
+            })
+            .collect()
+    }
+
     /// Sets the state of a field.
     fn set(&mut self, name: &str, state: &PyFieldState) {
         self.0.fields.insert(name.into(), state.0.clone());
@@ -767,6 +800,10 @@ impl PyFixture {
 
     /// Adds a wide IP of type A with global availability and pools of type
     /// A in this order, each (name, enabled).
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "pyo3 extracts a list by value"
+    )]
     fn add_wide_ip(&self, name: &str, pools: Vec<(String, bool)>) {
         let pools: Vec<(&str, bool)> = pools.iter().map(|(p, e)| (p.as_str(), *e)).collect();
         self.0.add_wide_ip(name, &pools);
@@ -890,6 +927,25 @@ impl PyProfile {
                 None => profile,
             },
             false,
+        )
+    }
+
+    /// One device through more than one driver, in this order, such as
+    /// `Profile.ordered([Profile.rest(driver), Profile.tmsh(fixture)])`. A
+    /// read uses the next driver only when the one before it did not send.
+    /// A write goes through the first driver that carries the whole change;
+    /// when none does, it runs as ordered groups, which need
+    /// `accept_ordered()`.
+    #[staticmethod]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "pyo3 extracts a list by value"
+    )]
+    fn ordered(parts: Vec<PyRef<'_, Self>>) -> Self {
+        let blocking = parts.iter().any(|p| p.1);
+        Self(
+            CoreProfile::ordered(parts.iter().map(|p| p.0.clone())),
+            blocking,
         )
     }
 
@@ -1287,8 +1343,61 @@ impl PyView {
         self.0.same_facts(&other.0)
     }
 
+    /// Each field that two drivers of the device give with different
+    /// values, in key order, the parts after their object.
+    fn differences(&self) -> Vec<PySourceDifference> {
+        self.0
+            .differences()
+            .iter()
+            .map(|d| PySourceDifference {
+                key: PyKey(d.key.clone()),
+                field: d.field.to_owned(),
+                kept: d.kept.cloned().map(PyFieldState),
+                source: d.source.source.to_string(),
+                others: d
+                    .others
+                    .iter()
+                    .map(|(p, s)| (p.source.to_string(), PyFieldState(s.clone())))
+                    .collect(),
+            })
+            .collect()
+    }
+
     fn __len__(&self) -> usize {
         self.0.observations().len()
+    }
+}
+
+/// One field that two drivers of a device give with different values. The
+/// view keeps the value of the first driver in the order of the profile.
+#[pyclass(frozen, module = "bigip_control._native", name = "SourceDifference")]
+pub(crate) struct PySourceDifference {
+    /// The object or the part.
+    #[pyo3(get)]
+    key: PyKey,
+    /// The catalogue name of the field.
+    #[pyo3(get)]
+    field: String,
+    /// The value that the view keeps.
+    #[pyo3(get)]
+    kept: Option<PyFieldState>,
+    /// The driver of the kept value.
+    #[pyo3(get)]
+    source: String,
+    /// The driver and the value of each other driver.
+    #[pyo3(get)]
+    others: Vec<(String, PyFieldState)>,
+}
+
+#[pymethods]
+impl PySourceDifference {
+    fn __repr__(&self) -> String {
+        format!(
+            "SourceDifference({:?}, {:?}, {})",
+            self.key.0.to_string(),
+            self.field,
+            self.source
+        )
     }
 }
 
@@ -1356,6 +1465,14 @@ impl PyPreview {
     #[getter]
     fn in_place<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         py_json(py, &self.0.to_json()["in_place"])
+    }
+
+    /// The ordered groups, each a dict with `driver` and `keys`: empty when
+    /// one driver carries the whole change as one switch. A commit refuses
+    /// groups until `accept_ordered()`.
+    #[getter]
+    fn groups<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        py_json(py, &self.0.to_json()["groups"])
     }
 
     /// The codes of the blockers.
@@ -1430,6 +1547,15 @@ macro_rules! draft_methods {
             /// with `bigip.call.irreversible`.
             fn forbid_irreversible(&self) -> PyResult<()> {
                 $crate::front::locked(&self.0)?.forbid_irreversible();
+                Ok(())
+            }
+
+            /// Accepts an ordered plan: a change that no single driver
+            /// carries runs as the groups that `preview().groups` lists,
+            /// each in its own native transaction. Without this, a commit
+            /// refuses it with `bigip.plan.ordered`.
+            fn accept_ordered(&self) -> PyResult<()> {
+                $crate::front::locked(&self.0)?.accept_ordered();
                 Ok(())
             }
 
@@ -1994,6 +2120,11 @@ impl PyCommitOutcome {
         self.get().forbid_irreversible();
     }
 
+    /// Accepts a revert that runs as ordered groups.
+    fn accept_ordered(&self) {
+        self.get().accept_ordered();
+    }
+
     /// A new transaction that restores the values before the run.
     #[pyo3(signature = (*, timeout = None))]
     fn revert(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Self> {
@@ -2022,6 +2153,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyAdaptor>()?;
     module.add_class::<PyDevice>()?;
     module.add_class::<PyView>()?;
+    module.add_class::<PySourceDifference>()?;
     module.add_class::<PyPreview>()?;
     module.add_class::<PyTransaction>()?;
     module.add_class::<PyPoolEdit>()?;

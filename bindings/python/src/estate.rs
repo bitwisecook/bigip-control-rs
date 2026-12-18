@@ -90,6 +90,10 @@ pub(crate) struct PyServingPath(ServingPath);
 #[pymethods]
 impl PyServingPath {
     #[new]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "pyo3 extracts a tuple by value"
+    )]
     fn new(name: String, dns: String, wide_ip: String, cohorts: (PyRef<'_, PyCohort>, PyRef<'_, PyCohort>)) -> Self {
         Self(ServingPath {
             name,

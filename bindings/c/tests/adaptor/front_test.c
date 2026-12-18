@@ -590,6 +590,69 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place(void) {
     bigip_fixture_device_free(lab);
 }
 
+static void an_ordered_profile_reads_and_writes_through_its_first_driver(void) {
+    bigip_fixture_device *lab = fixture();
+    bigip_profile *tmsh = NULL, *rest = NULL, *ordered = NULL;
+    assert(bigip_profile_fixture_tmsh(lab, &tmsh, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_profile_fixture(lab, &rest, NULL) == BIGIP_SUCCEEDED);
+    const bigip_profile *parts[] = {tmsh, rest};
+    assert(bigip_profile_ordered(parts, 2, &ordered, NULL) == BIGIP_SUCCEEDED);
+    bigip_error *error = NULL;
+    bigip_profile *none = NULL;
+    assert(bigip_profile_ordered(NULL, 1, &none, &error) == BIGIP_FAILED && none == NULL);
+    expect_code(error, "bigip.c.argument");
+    bigip_profiles *profiles = bigip_profiles_new();
+    assert(bigip_profiles_add(profiles, "east-a", ordered, NULL) == BIGIP_SUCCEEDED);
+    bigip_profile_free(ordered);
+    bigip_profile_free(rest);
+    bigip_profile_free(tmsh);
+    bigip_adaptor *adaptor = open_profiles(profiles, NULL);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+
+    // The first driver answers, and gives each field that it reads.
+    const bigip_key *keys[] = {pool};
+    bigip_load_options options = {.keys = keys, .key_count = 1};
+    bigip_view *view = NULL;
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    const bigip_observation *observation = bigip_view_get(view, pool);
+    assert(strcmp(bigip_observation_source(observation), "tmsh") == 0);
+    const bigip_field *field = bigip_observation_field_at(observation, 0);
+    assert(field != NULL);
+    assert(strcmp(bigip_observation_field_source(observation, field->name), "tmsh") == 0);
+    for (size_t i = 0; i < bigip_view_difference_count(view); i++) {
+        const bigip_difference *difference = bigip_view_difference_at(view, i);
+        assert(strcmp(difference->kept_source, "tmsh") == 0 && difference->other != NULL);
+    }
+    assert(bigip_view_difference_at(view, bigip_view_difference_count(view)) == NULL);
+    bigip_view_free(view);
+
+    // tmsh carries the whole change, so it is one switch and has no groups.
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, "ordered-1", &tx, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(tx, pool, WEB1, 5);
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+    bigip_preview *preview = NULL;
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_preview_group_count(preview) == 0);
+    assert(bigip_preview_group_driver(preview, 0) == NULL);
+    assert(bigip_preview_group_key_at(preview, 0, 0) == NULL);
+    bigip_preview_free(preview);
+    assert(bigip_transaction_accept_ordered(tx, NULL) == BIGIP_SUCCEEDED);
+    bigip_outcome *outcome = NULL;
+    assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome) && ratio(lab, WEB1) == 5);
+    bigip_outcome_accept_ordered(outcome);
+    bigip_outcome_accept_ordered(NULL);
+
+    bigip_outcome_free(outcome);
+    bigip_transaction_free(tx);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
 int main(void) {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -599,6 +662,7 @@ int main(void) {
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
+    an_ordered_profile_reads_and_writes_through_its_first_driver();
     puts("front: ok");
     return 0;
 }
