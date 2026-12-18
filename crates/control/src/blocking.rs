@@ -935,8 +935,8 @@ impl Transaction {
                     &self.device.authority,
                     key,
                     field,
+                    now.as_deref(),
                 )?
-                .filter(|record| record.readback.is_some() && record.readback == now)
                 .map(|record| record.token);
             }
         }

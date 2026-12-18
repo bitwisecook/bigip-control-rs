@@ -260,9 +260,12 @@ pub struct SecretRecord {
     pub readback: Option<String>,
 }
 
-/// The last write of a secret field that the store records for an
-/// authority: the token of the newest committed run that wrote the field, and
-/// the digest of its readback.
+/// The write of a secret field that the store records for an authority and
+/// that the object as read now proves: the token of the committed run that
+/// wrote the field and whose readback has the digest `now`. Each write gives
+/// a new digest, so the match does not depend on the time of the commit,
+/// which has a resolution of one second. Among more than one match, the
+/// newest.
 ///
 /// # Errors
 /// The problem of the store.
@@ -271,10 +274,17 @@ pub fn recorded_secret(
     authority: &str,
     target: &bigip_object::ObjectRef,
     field: &str,
+    now: Option<&str>,
 ) -> Result<Option<SecretRecord>, Problem> {
+    let Some(now) = now else {
+        return Ok(None);
+    };
     let mut newest: Option<(u64, SecretRecord)> = None;
     for run in store.all()? {
-        if run.authority != authority || run.state != RunState::Committed {
+        if run.authority != authority
+            || run.state != RunState::Committed
+            || run.readback.as_deref() != Some(now)
+        {
             continue;
         }
         let Some(unit) = run
