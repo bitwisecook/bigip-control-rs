@@ -5,7 +5,7 @@
 
 use std::{env, fmt, fs, path::PathBuf};
 
-use bigip_model::secret::SecretLookup;
+use bigip_call::secret::SecretLookup;
 use zeroize::Zeroizing;
 
 use crate::{ResolverError, SecretResolver, SecretValue};

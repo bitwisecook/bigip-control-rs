@@ -19,7 +19,7 @@
 //! An agent finds the fields to fill with [`tokens`]:
 //!
 //! ```
-//! use bigip_model::secret;
+//! use bigip_call::secret;
 //! use serde_json::json;
 //!
 //! let planned = json!({

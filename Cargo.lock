@@ -213,6 +213,12 @@ dependencies = [
 [[package]]
 name = "bigip-call"
 version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+ "toml",
+]
 
 [[package]]
 name = "bigip-catalogue"
@@ -420,6 +426,7 @@ name = "bigip-model"
 version = "0.1.0"
 dependencies = [
  "base64",
+ "bigip-call",
  "bigip-conf-tree",
  "bigip-object",
  "serde",
@@ -471,6 +478,7 @@ dependencies = [
 name = "bigip-secrets"
 version = "0.1.0"
 dependencies = [
+ "bigip-call",
  "bigip-model",
  "bigip-orchestrator",
  "serde_json",

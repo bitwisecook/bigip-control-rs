@@ -3,7 +3,7 @@
 
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
-use bigip_model::secret::{SecretLookup, SecretMap, SecretToken};
+use bigip_call::secret::{SecretLookup, SecretMap, SecretToken};
 
 use crate::{ResolverError, SecretError, SecretResolver, SecretValue, checked};
 
@@ -14,7 +14,7 @@ use crate::{ResolverError, SecretError, SecretResolver, SecretValue, checked};
 /// give the driver the resolver for one application:
 ///
 /// ```
-/// use bigip_model::secret::SecretToken;
+/// use bigip_call::secret::SecretToken;
 /// use bigip_secrets::{KeyValueSecretResolver, SecretAgent, resolve};
 /// # let directory = std::env::temp_dir().join(format!("bigip-secrets-doc-{}", std::process::id()));
 /// # std::fs::create_dir_all(&directory)?;

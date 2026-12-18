@@ -102,11 +102,11 @@ LEGACY_EDGES = {
     ("bigip-device", "bigip-secrets"),
     ("bigip-device", "bigip-transport-https"),
     ("bigip-device", "bigip-transport-ssh"),
+    ("bigip-model", "bigip-call"),
     ("bigip-model", "bigip-conf-tree"),
     ("bigip-model", "bigip-object"),
     ("bigip-orchestrator", "bigip-model"),
     ("bigip-profiler", "bigip-model"),
-    ("bigip-secrets", "bigip-model"),
 }
 
 

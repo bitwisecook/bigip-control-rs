@@ -8,6 +8,8 @@
 //! the [`Delivery`] that the transport reported. The public [`Error`] is the one
 //! taxonomy, and [`Error::retryable`] is the one retry question.
 
+pub mod secret;
+
 use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};

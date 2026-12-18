@@ -3,7 +3,7 @@
 
 //! Gets the value of a secret immediately before a driver sends it.
 //!
-//! Everything above the driver uses a [token](bigip_model::secret), which says
+//! Everything above the driver uses a [token](bigip_call::secret), which says
 //! *which* secret a field uses. Only the driver has a [`SecretResolver`], and
 //! only the driver gets the value.
 //!
@@ -20,7 +20,7 @@
 //! For a store such as Vault, write a resolver with the client of that store:
 //!
 //! ```
-//! use bigip_model::secret::{SecretLookup, SecretToken};
+//! use bigip_call::secret::{SecretLookup, SecretToken};
 //! use bigip_secrets::{ResolverError, SecretResolver, SecretValue, resolve};
 //!
 //! struct VaultSecretResolver {
@@ -48,7 +48,7 @@
 
 use std::{error::Error, fmt, str::Utf8Error};
 
-use bigip_model::secret::{Refusal, SecretLookup, SecretToken};
+use bigip_call::secret::{Refusal, SecretLookup, SecretToken};
 use zeroize::Zeroizing;
 
 mod agent;

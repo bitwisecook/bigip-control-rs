@@ -14,7 +14,7 @@ use super::{SecretToken, name_text};
 /// planner and the orchestrator do not need it. The usual form is TOML:
 ///
 /// ```
-/// use bigip_model::secret::{SecretMap, SecretToken};
+/// use bigip_call::secret::{SecretMap, SecretToken};
 ///
 /// let map: SecretMap = r#"
 ///     [sources.vault-prod]

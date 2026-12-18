@@ -130,7 +130,7 @@ pub mod secret {
     #[doc(inline)]
     pub use bigip_device::secrets::{SecretField, SecretFieldError, SecretState, SecretWriteError};
     #[doc(inline)]
-    pub use bigip_model::secret::{
+    pub use bigip_call::secret::{
         FormatError, MapError, Problem, Refusal, SecretLookup, SecretMap, SecretToken, Secrets,
         TokenError, find, is_secret_field, tokens,
     };

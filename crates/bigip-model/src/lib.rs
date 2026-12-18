@@ -23,7 +23,8 @@ pub mod ltm;
 pub mod observe;
 pub mod order;
 mod report;
-pub mod secret;
+/// Secret references, which now live in `bigip-call`.
+pub use bigip_call::secret;
 
 pub use report::Report;
 
