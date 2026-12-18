@@ -25,6 +25,9 @@ change which routes are available and the shapes of the fields.
   the key columns that join a row to an object. For each statistic, it gives
   the sort, the unit, the merge rule and the name in each driver, with a scale
   where a driver gives another unit.
+- `roles.toml` is the roles part. For each built-in role, it gives the
+  login shells, the device shell, the drivers of statistics, the save scope
+  and the operations on each kind that the role can do in its partition.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 

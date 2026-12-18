@@ -25,6 +25,7 @@ pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, P
 /// observation. It never changes, and access to it does no I/O.
 pub use bigip_object::View;
 
+pub mod access;
 pub mod appliance;
 pub mod archive;
 pub mod declared;

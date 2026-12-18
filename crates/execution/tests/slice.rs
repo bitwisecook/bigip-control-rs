@@ -188,6 +188,36 @@ fn an_incomplete_baseline_is_refused_before_anything_is_sent() {
 }
 
 #[test]
+fn an_edit_that_the_role_does_not_permit_is_refused_before_anything_is_sent() {
+    use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
+    use std::collections::BTreeMap;
+    let device = device();
+    let account = |role: &str| {
+        Access::new(
+            AccountRef {
+                name: "tenant".into(),
+                authority: "east-a".into(),
+            },
+            LoginShell::Tmsh,
+            BTreeMap::from([(Partition::named("Payments"), role.into())]),
+        )
+    };
+    let call = Call::new();
+    // An operator enables and disables members; a ratio is not in its role.
+    let operator = appliance(&device).with_access(account("operator"));
+    let view = operator.load(&call, &[pool(POOL)]).unwrap();
+    let preview = operator.preview(&view, &[ratio(5)]);
+    let refused = operator.qualify(&call, &preview, &[ratio(5)]).unwrap_err();
+    assert_eq!(refused.class, Class::Denied);
+    assert_eq!(refused.code, "bigip.access.not-in-role");
+    assert!(refused.message.contains("Payments"), "{}", refused.message);
+    assert!(device.state().log.iter().all(|(method, _)| method == "GET"));
+    // A manager of the partition can change it.
+    let manager = appliance(&device).with_access(account("manager"));
+    assert!(manager.qualify(&call, &preview, &[ratio(5)]).is_ok());
+}
+
+#[test]
 fn an_overlapping_writer_before_qualification_gives_stale() {
     let device = device();
     let appliance = appliance(&device);

@@ -1,0 +1,388 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use bigip_object::{ObjectRef, Value};
+use bigip_planner::Change;
+use serde_json::json;
+
+use super::*;
+use crate::port::Guarantee;
+
+fn account(name: &str) -> AccountRef {
+    AccountRef {
+        name: name.into(),
+        authority: "east-a".into(),
+    }
+}
+
+fn access(role: &str, partition: &str) -> Access {
+    Access::new(
+        account("tenant"),
+        LoginShell::Tmsh,
+        BTreeMap::from([(Partition::named(partition), role.into())]),
+    )
+}
+
+fn member_op(pool: &str, field: &str) -> Operation {
+    let target = ObjectRef::new("ltm/pool", pool).part("ltm/pool/members", "/P/web1:443");
+    Operation {
+        target,
+        field: Some(field.into()),
+        change: Change::Set(Value::Text("user-disabled".into())),
+        inverse: Change::Set(Value::Text("user-enabled".into())),
+    }
+}
+
+fn unit(op: Operation) -> Unit {
+    Unit {
+        key: op.owner().clone(),
+        route: "route:test:1".into(),
+        guarantee: Guarantee::AtomicFenced,
+        baseline: Some(1),
+        baseline_digest: String::new(),
+        fence: String::new(),
+        steps: vec![],
+        footprint: vec![],
+        expect: vec![],
+        needs: vec![],
+        operations: vec![op],
+    }
+}
+
+#[test]
+fn the_catalogue_gives_each_role_of_the_lab_study() {
+    let roles = roles();
+    for id in [
+        "admin",
+        "manager",
+        "application-editor",
+        "operator",
+        "irule-manager",
+        "certificate-manager",
+    ] {
+        assert!(roles.role(id).is_some(), "{id}");
+    }
+    let admin = roles.role("admin").unwrap();
+    assert_eq!(admin.scope, Scope::All);
+    assert!(admin.device_shell);
+    assert!(admin.shells.contains(&LoginShell::Bash));
+    let manager = roles.role("manager").unwrap();
+    assert!(!manager.device_shell);
+    assert!(!manager.shells.contains(&LoginShell::Bash));
+    assert!(!manager.drivers.contains("tmctl"));
+    assert_eq!(manager.save, Save::Partition);
+}
+
+#[test]
+fn a_role_reads_from_the_rest_and_tmsh_forms_of_the_user() {
+    let rest = Access::from_rest(
+        account("ta-mgr"),
+        &json!({
+            "kind": "tm:auth:user:userstate",
+            "name": "ta-mgr",
+            "partitionAccess": [{"name": "tenant-a", "role": "manager"}],
+            "shell": "tmsh",
+        }),
+    )
+    .unwrap();
+    let one_line = "auth user ta-mgr { description ta-mgr partition Common \
+                    partition-access { tenant-a { role manager } } session-limit -1 shell tmsh }";
+    let lines = "auth user ta-mgr {\n    partition-access {\n        tenant-a {\n            \
+                 role manager\n        }\n    }\n    shell tmsh\n}\n";
+    for text in [one_line, lines] {
+        let tmsh = Access::from_tmsh(account("ta-mgr"), text).unwrap();
+        assert_eq!(tmsh, rest);
+    }
+    assert_eq!(rest.shell, LoginShell::Tmsh);
+    assert_eq!(
+        rest.roles,
+        BTreeMap::from([(Partition::named("tenant-a"), "manager".into())])
+    );
+    assert!(!rest.sftp());
+    assert!(!rest.device_shell());
+    let admin = Access::from_tmsh(
+        account("adm"),
+        "auth user adm { partition-access { all-partitions { role admin } } shell bash }",
+    )
+    .unwrap();
+    assert_eq!(admin.roles.keys().next(), Some(&Partition::All));
+    assert!(admin.sftp());
+    assert!(admin.device_shell());
+    assert!(Access::from_tmsh(account("x"), "auth user x { }").is_err());
+}
+
+/// A role, a kind, an operation, a field, and whether the role may do it.
+type Case = (
+    &'static str,
+    &'static str,
+    &'static str,
+    Option<&'static str>,
+    bool,
+);
+
+const CASES: [Case; 22] = [
+    (
+        "manager",
+        "ltm/virtual",
+        "set-field",
+        Some("description"),
+        true,
+    ),
+    ("manager", "ltm/pool/members", "add-part", None, true),
+    ("manager", "ltm/monitor/http", "create", None, true),
+    ("manager", "ltm/snatpool", "create", None, false),
+    ("manager", "net/route-domain", "create", None, false),
+    ("manager", "sys/file/ssl-key", "create", None, false),
+    (
+        "application-editor",
+        "ltm/pool/members",
+        "add-part",
+        None,
+        true,
+    ),
+    (
+        "application-editor",
+        "ltm/pool/members",
+        "remove-part",
+        None,
+        true,
+    ),
+    (
+        "application-editor",
+        "ltm/pool/members",
+        "set-member-field",
+        Some("session"),
+        true,
+    ),
+    (
+        "application-editor",
+        "ltm/pool/members",
+        "set-member-field",
+        Some("ratio"),
+        false,
+    ),
+    ("application-editor", "ltm/pool", "create", None, false),
+    (
+        "application-editor",
+        "ltm/virtual",
+        "set-field",
+        Some("pool"),
+        false,
+    ),
+    (
+        "application-editor",
+        "ltm/data-group/internal",
+        "set-field",
+        Some("records"),
+        true,
+    ),
+    (
+        "application-editor",
+        "ltm/data-group/internal",
+        "create",
+        None,
+        false,
+    ),
+    (
+        "operator",
+        "ltm/pool/members",
+        "set-member-field",
+        Some("state"),
+        true,
+    ),
+    ("operator", "ltm/pool/members", "add-part", None, false),
+    ("irule-manager", "ltm/rule", "create", None, true),
+    (
+        "irule-manager",
+        "ltm/data-group/internal",
+        "delete",
+        None,
+        true,
+    ),
+    ("irule-manager", "ltm/pool", "create", None, false),
+    (
+        "certificate-manager",
+        "sys/crypto/key",
+        "create",
+        None,
+        true,
+    ),
+    ("certificate-manager", "ltm/pool", "create", None, false),
+    ("admin", "net/route-domain", "create", None, true),
+];
+
+#[test]
+fn each_role_changes_only_what_the_lab_study_found() {
+    let cases = CASES;
+    for (role, kind, operation, field, permitted) in cases {
+        let access = access(role, "tenant-a");
+        let result = access.grants.check(kind, operation, field, "tenant-a");
+        assert_eq!(
+            result.is_ok(),
+            permitted,
+            "{role} {operation} {kind} {field:?}"
+        );
+        if let Err(problem) = result {
+            assert_eq!(problem.class, Class::Denied);
+            assert_eq!(problem.code, "bigip.access.not-in-role");
+            assert_eq!(problem.retry, Advice::Never);
+            assert!(problem.message.contains("tenant-a"), "{}", problem.message);
+        }
+    }
+}
+
+#[test]
+fn a_partition_role_changes_nothing_in_common_or_another_partition() {
+    let manager = access("manager", "tenant-a");
+    let common = manager.grants.check("ltm/pool", "create", None, "Common");
+    assert_eq!(common.unwrap_err().code, "bigip.access.not-in-role");
+    let other = manager.grants.check("ltm/pool", "create", None, "tenant-b");
+    assert_eq!(other.unwrap_err().code, "bigip.access.partition");
+    assert_eq!(
+        manager.grants.visible(),
+        Some(BTreeSet::from(["Common".into(), "tenant-a".into()]))
+    );
+    let admin = access("admin", "all-partitions");
+    assert!(
+        admin
+            .grants
+            .check("ltm/pool", "create", None, "Common")
+            .is_ok()
+    );
+    assert_eq!(admin.grants.visible(), None);
+}
+
+#[test]
+fn qualify_checks_each_operation_of_a_unit() {
+    let operator = access("operator", "tenant-a");
+    assert!(
+        operator
+            .grants
+            .check_unit(&unit(member_op("/tenant-a/web", "session")))
+            .is_ok()
+    );
+    let refused = operator
+        .grants
+        .check_unit(&unit(member_op("/tenant-a/web", "ratio")))
+        .unwrap_err();
+    assert_eq!(refused.code, "bigip.access.not-in-role");
+    assert_eq!(refused.operation.as_deref(), Some("adaptor.qualify"));
+    assert!(refused.message.contains("Operator"), "{}", refused.message);
+}
+
+#[test]
+fn a_device_refusal_of_an_operation_out_of_the_role_is_by_role() {
+    let editor = access("application-editor", "tenant-a");
+    let native = Problem::new(
+        Class::Invalid,
+        "bigip.tmsh.error",
+        "Syntax Error: \"virtual\" unexpected argument",
+    );
+    let op = Operation {
+        target: ObjectRef::new("ltm/virtual", "/tenant-a/vs"),
+        field: Some("pool".into()),
+        change: Change::Set(Value::Text("/tenant-a/green".into())),
+        inverse: Change::Set(Value::Text("/tenant-a/blue".into())),
+    };
+    let classified = editor.grants.classify(native.clone(), &op);
+    assert_eq!(classified.class, Class::Denied);
+    assert_eq!(classified.code, "bigip.access.not-in-role");
+    // An operation that the role permits keeps the problem of the device.
+    let member = member_op("/tenant-a/web", "session");
+    assert_eq!(editor.grants.classify(native.clone(), &member), native);
+}
+
+#[test]
+fn a_tenant_saves_only_its_partitions() {
+    let manager = access("manager", "tenant-a");
+    let partitions = BTreeSet::from(["tenant-a".into()]);
+    assert_eq!(
+        manager.grants.save_command(&partitions).as_deref(),
+        Some("save sys config partitions { tenant-a }")
+    );
+    assert!(!manager.grants.rest_save(&partitions));
+    let admin = access("admin", "all-partitions");
+    assert_eq!(
+        admin.grants.save_command(&partitions).as_deref(),
+        Some("save sys config partitions { tenant-a }")
+    );
+    let with_common = BTreeSet::from(["Common".into(), "tenant-a".into()]);
+    assert_eq!(
+        admin.grants.save_command(&with_common).as_deref(),
+        Some("save sys config")
+    );
+    assert!(admin.grants.rest_save(&with_common));
+    assert_eq!(admin.grants.save_command(&BTreeSet::new()), None);
+}
+
+#[test]
+fn statistics_and_shells_follow_the_role() {
+    let manager = access("manager", "tenant-a");
+    assert!(manager.grants.statistics_driver("rest"));
+    assert!(manager.grants.statistics_driver("tmsh"));
+    assert!(!manager.grants.statistics_driver("tmctl"));
+    let operator = access("operator", "tenant-a");
+    assert!(!operator.grants.merge());
+    let admin = access("admin", "all-partitions");
+    assert!(admin.grants.statistics_driver("tmctl"));
+    assert!(admin.device_shell());
+}
+
+fn mechanisms() -> Vec<Mechanism> {
+    vec![
+        Mechanism {
+            id: "selection@1".into(),
+            prepare: vec![
+                MechanismNeed::new("ltm/pool", "create"),
+                MechanismNeed::new("ltm/data-group/internal", "create"),
+            ],
+            release: vec![
+                MechanismNeed::field("ltm/virtual", "set-field", "pool"),
+                MechanismNeed::field("ltm/data-group/internal", "set-field", "records"),
+            ],
+        },
+        Mechanism {
+            id: "weighted@1".into(),
+            prepare: vec![
+                MechanismNeed::new("ltm/rule", "create"),
+                MechanismNeed::new("ltm/data-group/internal", "create"),
+                MechanismNeed::field("ltm/virtual", "set-field", "rules"),
+            ],
+            release: vec![MechanismNeed::field(
+                "ltm/data-group/internal",
+                "set-field",
+                "records",
+            )],
+        },
+        Mechanism {
+            id: "availability@1".into(),
+            prepare: vec![MechanismNeed::new("ltm/pool/members", "add-part")],
+            release: vec![MechanismNeed::field(
+                "ltm/pool/members",
+                "set-member-field",
+                "session",
+            )],
+        },
+    ]
+}
+
+#[test]
+fn each_role_selects_the_mechanism_of_the_lab_study() {
+    let mechanisms = mechanisms();
+    let selected = |role: &str| {
+        let access = access(role, "tenant-a");
+        let selected = access.grants.select(&mechanisms, "tenant-a").unwrap();
+        (selected.mechanism.id.to_string(), selected.provider.len())
+    };
+    assert_eq!(selected("manager"), ("selection@1".into(), 0));
+    // The provider makes the rule, the data group and the attachment.
+    assert_eq!(selected("application-editor"), ("weighted@1".into(), 3));
+    // The provider makes the pool with both sets of members.
+    assert_eq!(selected("operator"), ("availability@1".into(), 1));
+    let none = access("certificate-manager", "tenant-a")
+        .grants
+        .select(&mechanisms, "tenant-a")
+        .unwrap_err();
+    assert_eq!(none.code, "bigip.access.no-mechanism");
+    assert!(none.message.contains("Operator"), "{}", none.message);
+}

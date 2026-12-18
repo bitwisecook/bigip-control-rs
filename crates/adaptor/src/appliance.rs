@@ -10,6 +10,7 @@ use bigip_call::{Call, Class, Problem};
 use bigip_object::{ObjectRef, Observation};
 use bigip_planner::{Edit, plan};
 
+use crate::access::Access;
 use crate::port::{ChangeSet, Transactions, Unit};
 use crate::{Bound, Preview, Read, Source, View, load};
 
@@ -69,6 +70,7 @@ pub struct Appliance {
     reads: Bound,
     writes: Option<Writes>,
     capabilities: Vec<Capability>,
+    access: Option<Access>,
 }
 
 impl std::fmt::Debug for Appliance {
@@ -88,7 +90,24 @@ impl Appliance {
             reads,
             writes,
             capabilities: capabilities(),
+            access: None,
         }
+    }
+
+    /// The same appliance, for a session with this access. `qualify` then
+    /// refuses an operation that the roles of the account do not permit.
+    #[must_use]
+    pub fn with_access(&self, access: Access) -> Self {
+        Self {
+            access: Some(access),
+            ..self.clone()
+        }
+    }
+
+    /// The access of the session, when it was read.
+    #[must_use]
+    pub fn access(&self) -> Option<&Access> {
+        self.access.as_ref()
     }
 
     /// The authority.
@@ -135,6 +154,7 @@ impl Appliance {
     /// the capability, the baseline and the route. No effect.
     ///
     /// # Errors
+    /// `denied` when the roles of the account do not permit an operation,
     /// `unsupported` without a capability record, `stale` when a baseline
     /// changed, with the new preview in the result of [`Self::refresh`].
     pub fn qualify(
@@ -187,6 +207,12 @@ impl Appliance {
                 .transactions
                 .carries_secrets()
                 .map_err(|problem| problem.operation("adaptor.qualify"))?;
+        }
+        // The roles of the account, before any read of the device.
+        if let Some(access) = &self.access {
+            for unit in preview.units_for_execution() {
+                access.grants.check_unit(unit)?;
+            }
         }
         let identity = writes.source.identity(call)?;
         for unit in preview.units_for_execution() {

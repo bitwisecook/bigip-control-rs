@@ -1,0 +1,297 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The roles part: what each built-in role can read and change in its
+# partition.
+#
+# A `role` record gives the facts of a role:
+#
+#   native        the name of the role in tmsh and iControl REST
+#   scope         partition, or all for a role in every partition
+#   shells        the login shells that the role can have
+#   device-shell  yes when the account can run a shell on the device, which
+#                 the tmctl driver and file transfers need
+#   drivers       the drivers of statistics that the role can use
+#   save          partition: save only the partitions of the plan; all: save
+#                 the full configuration
+#   merge         yes when the role can merge configuration from input
+#   utilities     the device utilities that the role can run
+#   display       the name of the role in messages
+#
+# A `grant` record, `role#kind`, gives the operations that the role can do on
+# a kind and on the kinds of its parts. `*` as the kind is every kind.
+# `operations` is a list of capability operations, or `*` for all. `fields`,
+# where it is given, limits an operation on a field to those fields. A kind
+# with no grant is read-only for the role.
+#
+# Every role can read its partition and /Common, list the partitions and the
+# users, and read statistics through REST and tmsh.
+
+[source]
+name = "roles"
+origin = "Lab runs of each built-in role in one partition on BIG-IP 21.1.0.4; the evidence is in the private evidence store"
+scope = "public"
+layer = "reviewed"
+
+# Administrator.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "admin"
+
+[record.facts]
+native = "admin"
+scope = "all"
+shells = "bash,tmsh,none"
+"device-shell" = "yes"
+drivers = "rest,tmsh,tmctl,tmstat"
+save = "all"
+merge = "yes"
+utilities = "ping,dig,ltm-log,bash,ucs,connections,qkview,tcpdump,files"
+display = "Administrator"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "admin#*"
+
+[record.facts]
+operations = "*"
+
+# Manager.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "manager"
+
+[record.facts]
+native = "manager"
+scope = "partition"
+shells = "tmsh,none"
+"device-shell" = "no"
+drivers = "rest,tmsh"
+save = "partition"
+merge = "yes"
+utilities = "ping,dig"
+display = "Manager"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/node"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/pool"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/monitor"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/profile"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/data-group/internal"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/rule"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/virtual"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "manager#ltm/virtual-address"
+
+[record.facts]
+operations = "*"
+
+# Application editor.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "application-editor"
+
+[record.facts]
+native = "application-editor"
+scope = "partition"
+shells = "tmsh,none"
+"device-shell" = "no"
+drivers = "rest,tmsh"
+save = "partition"
+merge = "no"
+utilities = "ping,dig"
+display = "Application editor"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "application-editor#ltm/pool/members"
+
+[record.facts]
+operations = "add-part,remove-part,set-member-field,clear-member-field"
+fields = "session,state"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "application-editor#ltm/data-group/internal"
+
+[record.facts]
+operations = "set-field"
+fields = "records"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "application-editor#ltm/data-group/internal/records"
+
+[record.facts]
+operations = "add-part,remove-part,set-member-field,clear-member-field"
+
+# Operator.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "operator"
+
+[record.facts]
+native = "operator"
+scope = "partition"
+shells = "tmsh,none"
+"device-shell" = "no"
+drivers = "rest,tmsh"
+save = "partition"
+merge = "no"
+utilities = "ping,dig"
+display = "Operator"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "operator#ltm/pool/members"
+
+[record.facts]
+operations = "set-member-field"
+fields = "session,state"
+
+# iRule manager.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "irule-manager"
+
+[record.facts]
+native = "irule-manager"
+scope = "partition"
+shells = "tmsh,none"
+"device-shell" = "no"
+drivers = "rest,tmsh"
+save = "partition"
+merge = "yes"
+utilities = "ping,dig,ltm-log"
+display = "iRule manager"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "irule-manager#ltm/rule"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "irule-manager#ltm/data-group/internal"
+
+[record.facts]
+operations = "*"
+
+# Certificate manager.
+
+[[record]]
+part = "roles"
+record = "role"
+id = "certificate-manager"
+
+[record.facts]
+native = "certificate-manager"
+scope = "partition"
+shells = "tmsh,none"
+"device-shell" = "no"
+drivers = "rest,tmsh"
+save = "partition"
+merge = "yes"
+utilities = "ping,dig"
+display = "Certificate manager"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "certificate-manager#sys/file/ssl-cert"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "certificate-manager#sys/file/ssl-key"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "certificate-manager#sys/crypto/cert"
+
+[record.facts]
+operations = "*"
+
+[[record]]
+part = "roles"
+record = "grant"
+id = "certificate-manager#sys/crypto/key"
+
+[record.facts]
+operations = "*"
