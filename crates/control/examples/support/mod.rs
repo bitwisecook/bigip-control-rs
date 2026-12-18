@@ -42,8 +42,13 @@ pub struct Shell(Vec<String>);
 
 impl Shell {
     pub fn from_env() -> Self {
-        let line =
-            std::env::var("BIGIP_SHELL").expect("BIGIP_SHELL opens a root shell on the device");
+        Self::from_var("BIGIP_SHELL")
+    }
+
+    /// The shell that an environment variable names.
+    pub fn from_var(name: &str) -> Self {
+        let line = std::env::var(name)
+            .unwrap_or_else(|_| panic!("{name} opens a root shell on the device"));
         Self(line.split_whitespace().map(str::to_owned).collect())
     }
 
@@ -143,6 +148,9 @@ pub struct Fault {
     pub drop: Drop,
     /// The number of matching exchanges that go through first.
     pub skip: usize,
+    /// For the commit of a REST transaction: the kind of commit, from
+    /// [`commit_kinds`], that the fault waits for.
+    pub commit: Option<String>,
 }
 
 impl CurlExchange {
@@ -174,6 +182,19 @@ impl CurlExchange {
             path: path.into(),
             drop,
             skip,
+            commit: None,
+        });
+    }
+
+    /// Breaks the next commit of a REST transaction of this kind, from
+    /// [`commit_kinds`].
+    pub fn fault_commit(&self, kind: &str, drop: Drop) {
+        self.faults.lock().unwrap().push(Fault {
+            method: "PATCH".into(),
+            path: "/mgmt/tm/transaction/".into(),
+            drop,
+            skip: 0,
+            commit: Some(kind.into()),
         });
     }
 
@@ -190,9 +211,17 @@ impl CurlExchange {
 
     fn take_fault(&self, request: &HttpRequest) -> Option<Drop> {
         let mut faults = self.faults.lock().unwrap();
-        let index = faults
-            .iter()
-            .position(|f| f.method == request.method && request.path.contains(&f.path))?;
+        // The kind of this exchange, when it commits a REST transaction.
+        let kind = || {
+            let mut log = self.log.lock().unwrap().clone();
+            log.push((request.method.clone(), request.path.clone(), 0));
+            commit_kinds(&log).pop()
+        };
+        let index = faults.iter().position(|f| {
+            f.method == request.method
+                && request.path.contains(&f.path)
+                && f.commit.as_ref().is_none_or(|k| kind().as_ref() == Some(k))
+        })?;
         if faults[index].skip > 0 {
             faults[index].skip -= 1;
             return None;
@@ -482,4 +511,45 @@ pub fn digest_text(text: &str) -> String {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     text.hash(&mut hasher);
     format!("{:016x}", hasher.finish())
+}
+
+/// The kind of each commit of a REST transaction in a log, from the
+/// writes that the transaction holds.
+pub fn commit_kinds(log: &[(String, String, u16)]) -> Vec<String> {
+    let mut kinds = vec![];
+    let mut held: Vec<String> = vec![];
+    for (method, path, _) in log {
+        if method == "POST" && path.ends_with("/mgmt/tm/transaction") {
+            held.clear();
+        } else if method == "PATCH" && path.contains("/mgmt/tm/transaction/") {
+            let has = |text: &str| held.iter().any(|h| h.contains(text));
+            let kind = if has("/ltm/virtual/") && has("/profiles") {
+                "switch"
+            } else if has("POST /mgmt/tm/apm/profile/access") {
+                "access-stage"
+            } else if has("/apm/policy/policy-item/") {
+                "access-store"
+            } else if has("PATCH /mgmt/tm/apm/profile/access/") {
+                "access-apply"
+            } else if has("create-draft") || has("~Drafts~") {
+                "draft"
+            } else if has("POST /mgmt/tm/ltm/data-group/internal")
+                && held.iter().all(|h| h.contains("/ltm/data-group/"))
+            {
+                // A create names its data group in the body.
+                "lock"
+            } else if has("DELETE") && (has("bigip_lock_") || has("bigip_held_")) {
+                "release"
+            } else if has("bigip_lock_") {
+                "renew"
+            } else {
+                "other"
+            };
+            kinds.push(kind.to_owned());
+            held.clear();
+        } else if method != "GET" {
+            held.push(format!("{method} {path}"));
+        }
+    }
+    kinds
 }

@@ -268,6 +268,11 @@ impl Pending {
 
 /// A transaction over an estate plan, with a journal.
 ///
+/// It goes away: `Estate::transaction` in `bigip-control` replaces it, with a
+/// prepare on each device, a durable decision and then the switches. It
+/// stays only under the deprecated `FixtureRollout` of the bindings, for one
+/// minor version.
+///
 /// Each backend controls the transaction on its own authority. After a failure,
 /// this restores verified changes in reverse order of dependency. It keeps the
 /// dependencies of a step that is not resolved.

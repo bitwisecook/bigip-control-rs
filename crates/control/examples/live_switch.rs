@@ -459,15 +459,14 @@ fn main() {
             case(&call, &adaptor, &device, &shell, &exchange, step, fault);
         }
     };
-    let commits = || exchange.sent("PATCH", "/mgmt/tm/transaction/");
-    let before = commits();
+    let start = exchange.log.lock().unwrap().len();
     run("switch", None);
-    // Every REST transaction of a run: the locks, the stage of the access
-    // copy, its store and apply, the draft of the LTM policy, the switch and
-    // the release. The reply of each commit is lost in turn, after the
-    // device ran it.
-    let count = commits() - before;
-    record("commits", json!(count));
+    // Every REST transaction of a run, by what it holds: the locks, the
+    // stage of the access copy, its store and apply, the draft of the LTM
+    // policy, the switch and the release. The reply of the first commit of
+    // each kind is lost, after the device ran it.
+    let kinds = support::commit_kinds(&exchange.log.lock().unwrap()[start..]);
+    record("commits", json!(kinds));
     run(
         "drop-import",
         Some(("POST", "/asm/tasks/import-policy", 0, Drop::AfterApply)),
@@ -476,12 +475,22 @@ fn main() {
         "drop-bulk",
         Some(("POST", "/asm/tasks/bulk", 0, Drop::AfterApply)),
     );
-    for skip in 0..count {
-        let step = format!("drop-commit-{skip}");
-        run(
-            &step,
-            Some(("PATCH", "/mgmt/tm/transaction/", skip, Drop::AfterApply)),
-        );
+    run(
+        "drop-apply",
+        Some(("POST", "/asm/tasks/apply-policy", 0, Drop::AfterApply)),
+    );
+    // The number of renews changes from run to run, so each fault waits for
+    // the first commit of its kind, not for a position.
+    let mut seen: Vec<&String> = vec![];
+    for kind in &kinds {
+        if seen.contains(&kind) {
+            continue;
+        }
+        seen.push(kind);
+        if wanted(&format!("drop-{kind}")) {
+            exchange.fault_commit(kind, Drop::AfterApply);
+            run(&format!("drop-{kind}"), None);
+        }
     }
     // The device refuses a request of the switch: the abort removes the
     // copies and the draft that the prepare staged.
@@ -494,15 +503,13 @@ fn main() {
             Drop::BeforeSend,
         )),
     );
-    run(
-        "refuse-last",
-        Some((
-            "PATCH",
-            "/mgmt/tm/transaction/",
-            count.saturating_sub(1),
-            Drop::BeforeSend,
-        )),
-    );
+    // The device refuses each try of the commit of the switch.
+    if wanted("refuse-last") {
+        for _ in 0..4 {
+            exchange.fault_commit("switch", Drop::BeforeSend);
+        }
+        run("refuse-last", None);
+    }
     if wanted("fenced") {
         fenced(&call, &device, &shell, &journal);
     }
