@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 #![cfg_attr(
-    feature = "ssh",
+    not(target_family = "wasm"),
     expect(
         deprecated,
         reason = "the deprecated typed writes stay for one minor version, for their callers"

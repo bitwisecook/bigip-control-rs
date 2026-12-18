@@ -315,6 +315,10 @@ impl<T: Transport> Appliance<T> {
     /// # Errors
     /// Returns an error if the object does not exist, the resolver has no value,
     /// the device refuses the change, or the field is not encrypted after it.
+    #[deprecated(
+        since = "0.2.0",
+        note = "set the field to a token in a transaction: `tx.secret(key, path, token)`"
+    )]
     pub fn write_secret(
         &self,
         field: &SecretField,
@@ -373,6 +377,10 @@ impl<T: ChangeTransport + TmshTransport> Writer<T> {
     /// # Errors
     /// Returns an error if the object does not exist, the resolver has no value,
     /// the device refuses the change, or the field is not encrypted after it.
+    #[deprecated(
+        since = "0.2.0",
+        note = "set the field to a token in a transaction: `tx.secret(key, path, token)`"
+    )]
     pub fn write_secret(
         &self,
         field: &SecretField,

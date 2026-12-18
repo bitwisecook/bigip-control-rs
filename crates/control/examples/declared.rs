@@ -28,7 +28,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     let declaration = Value::Text(declaration.to_string().into());
 
     let call = Call::new();
-    let device = profile::open()?.device("site")?;
+    let device = profile::open(None)?.device("site")?;
     let key = ObjectRef::new("sys/app-service", &application);
     let view = device.load(&call, std::slice::from_ref(&key))?;
     let present = view

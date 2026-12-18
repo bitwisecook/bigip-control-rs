@@ -1,16 +1,23 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Writes a secret to one field of an object, and makes sure that the device
-//! encrypted it.
+//! Writes a secret to one field of an object in a transaction. The device
+//! gets the value; the preview, the journal and the output get only the token.
+//!
+//! ```text
+//! cargo run -p bigip-control --example write_secret -- ltm/monitor/http /P/probe password checkout-probe
+//! ```
 
-use std::{env, error::Error, fs, io::ErrorKind, path::PathBuf, process::ExitCode};
+#[path = "support/profile.rs"]
+mod profile;
+
+use std::{env, error::Error, fs, io::ErrorKind, path::PathBuf, process::ExitCode, sync::Arc};
 
 use bigip_control::{
-    Report,
-    managed::RestConnection,
+    Call, ObjectRef, Report,
     secret::{
-        ChainSecretResolver, EnvSecretResolver, ResolverError, SecretField, SecretLookup,
-        SecretResolver, SecretState, SecretToken, SecretValue,
+        ChainSecretResolver, EnvSecretResolver, ResolverError, SecretLookup, SecretResolver,
+        SecretToken, SecretValue,
     },
 };
 
@@ -33,21 +40,8 @@ impl SecretResolver for DirectorySecretResolver {
 
 fn run() -> Result<ExitCode, Box<dyn Error>> {
     let arguments: Vec<_> = env::args().skip(1).collect();
-    let [component, object, name, secret] = arguments.as_slice() else {
-        return Err("usage: write_secret COMPONENT OBJECT FIELD SECRET".into());
-    };
-    let host = env::var("BIGIP_HOST")?;
-    let verify_tls =
-        host != "127.0.0.1" || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1");
-    let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?;
-    let connection = RestConnection {
-        port,
-        verify_tls,
-        ..RestConnection::new(
-            host,
-            env::var("BIGIP_USERNAME")?,
-            env::var("BIGIP_PASSWORD")?,
-        )
+    let [kind, object, field, secret] = arguments.as_slice() else {
+        return Err("usage: write_secret KIND OBJECT FIELD SECRET".into());
     };
     // The secret checkout-probe is in SHOP_CHECKOUT_PROBE, or in a file with
     // that name.
@@ -56,13 +50,16 @@ fn run() -> Result<ExitCode, Box<dyn Error>> {
         .then(DirectorySecretResolver(
             env::var("SECRETS_DIRECTORY")?.into(),
         ));
-    let device = connection.connect_for_writes()?.with_secrets(secrets);
-    let field = SecretField::new(component.parse()?, object, name)?;
-    match device.write_secret(&field, &SecretToken::new(secret)?) {
-        Ok(SecretState::Encrypted) => println!("{field}: encrypted"),
-        Ok(_) => println!("{field}: not shown"),
+    let adaptor = profile::open(Some(Arc::new(secrets)))?;
+    let call = Call::new();
+    let key = ObjectRef::new(kind.as_str(), object);
+    let mut tx = adaptor.device("site")?.transaction(None);
+    tx.secret(&key, &[field], SecretToken::new(secret)?);
+    match tx.commit(&call) {
+        Ok(outcome) if outcome.is_committed() => println!("{key} {field}: written"),
+        Ok(_) => println!("{key} {field}: the journal records this token, so nothing was sent"),
         Err(error) => {
-            eprintln!("{}: {}", error.reason(), Report::new(&error));
+            eprintln!("{}: {}", error.problem().code, Report::new(&error));
             return Ok(ExitCode::FAILURE);
         }
     }

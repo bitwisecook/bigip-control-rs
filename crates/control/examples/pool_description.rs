@@ -20,7 +20,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         _ => return Err("usage: pool_description POOL DESCRIPTION [--apply]".into()),
     };
     let call = Call::new();
-    let device = profile::open()?.device("site")?;
+    let device = profile::open(None)?.device("site")?;
     let key = ObjectRef::new("ltm/pool", pool);
 
     let mut tx = device.transaction(None);
