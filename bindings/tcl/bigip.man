@@ -127,10 +127,10 @@ Returns true if the same call can run again, from the options of a caught error.
 [para]
 A wait takes [option -timeout] [arg ms], and 0 has no limit. The limit ends the wait,
 never the run. Then the error code is [const bigip.wait.timeout], the type is CANCELLED,
-and the fields have the run if it was admitted. A Tcl driver or resolver runs only on the
-thread of its interpreter, while its command waits. A wait with a limit runs on a thread
-of the library. Thus an adaptor with a Tcl callback refuses [option -timeout] with the
-code [const bigip.tcl.timeout]. A callback cannot call the library during its wait.
+and the fields have the run if it was admitted. [cmd {interp cancel}] also ends a wait,
+with the error of the cancel. A Tcl driver or resolver runs only on the thread of its
+interpreter: during the wait of its command, or later in the event loop or in the next
+wait. A callback cannot call the library during its wait.
 [para]
 An error has the error code [const {BIGIP TYPE code fields}]. TYPE is the class in
 capitals, such as INVALID or STALE, or IN-DOUBT or PARTIAL. [arg fields] is a dictionary

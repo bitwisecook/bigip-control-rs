@@ -10,11 +10,19 @@
  * transaction, has a count of references, so the order of the destructors has no effect. When the
  * interpreter is deleted, the table frees each handle that is left.
  *
- * A driver and a resolver of secrets are Tcl command prefixes. The library calls them only on the
- * thread of the caller when a wait has no limit, so a profile with a Tcl callback refuses a
- * `-timeout`. A callback that the library calls on another thread gets no answer. */
+ * A driver and a resolver of secrets are Tcl command prefixes, which run only on the thread of
+ * their interpreter. Each wait uses a bigip_call: its limit is the -timeout of the wait. A thread of
+ * this module makes the call of the library, and the library does the work on its own thread. The
+ * thread of the interpreter waits: it runs each callback that the library gives to its queue, and
+ * it cancels the call if the interpreter is cancelled (interp cancel). A callback that comes after
+ * its wait runs at the next wait of the thread, or in the event loop. */
 
 #define USE_TCL_STUBS
+/* The mutexes and the conditions of Tcl 8.6 are empty macros without this. A Tcl without threads
+ * cannot start a thread, and then a wait runs on the thread of the interpreter (see wait_for). */
+#ifndef TCL_THREADS
+#define TCL_THREADS 1
+#endif
 #include <tcl.h>
 #include <limits.h>
 #include <stdbool.h>
@@ -38,8 +46,6 @@ typedef struct Handle {
     Type type;
     void *pointer;
     unsigned refs;
-    /* True if a profile or the providers have a Tcl callback. */
-    bool callbacks;
     /* The device of a transaction, which makes its keys. */
     struct Handle *parent;
 } Handle;
@@ -262,13 +268,12 @@ release(Handle *handle)
 }
 
 static Tcl_Obj *
-add_handle(State *state, Type type, void *pointer, bool callbacks, Handle *parent)
+add_handle(State *state, Type type, void *pointer, Handle *parent)
 {
     Handle *handle = (Handle *) Tcl_Alloc(sizeof(Handle));
     handle->type = type;
     handle->pointer = pointer;
     handle->refs = 1;
-    handle->callbacks = callbacks;
     handle->parent = parent;
     if (parent != NULL) {
         ++parent->refs;
@@ -312,11 +317,235 @@ delete_state(ClientData data, Tcl_Interp *interp)
     Tcl_Free((char *) state);
 }
 
-/* Callbacks of the program. */
+/* Callbacks of the program. A callback runs only on the thread of its interpreter. A thread of the
+ * library gives it to the queue of that thread, and waits: the thread runs it in a wait of this
+ * module, or in its event loop. */
+
+typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_RELEASE } JobKind;
+
+/* One callback for the thread of its interpreter. The thread of the library that posts a driver or
+ * a resolver waits on `ready` until `done`. The thread frees a release. */
+typedef struct Job {
+    JobKind kind;
+    Callback *callback;
+    const bigip_rest_message *request;
+    bigip_rest_answer *answer;
+    const bigip_secret_lookup *lookup;
+    bigip_secret_answer *secret;
+    bool result;
+    bool done;
+    Tcl_Condition ready;
+    struct Job *next;
+} Job;
+
+/* The jobs of one thread with an interpreter. jobLock guards each queue and the list. */
+typedef struct Queue {
+    Tcl_ThreadId thread;
+    Job *head;
+    Job *tail;
+    /* A new job, or the end of a wait of this thread. */
+    Tcl_Condition ready;
+    /* The event that wakes the event loop, or NULL while it is in the queue of events. */
+    Tcl_Event *kick;
+    struct Queue *next;
+} Queue;
+
+TCL_DECLARE_MUTEX(jobLock)
+static Queue *queues;
+static Tcl_ThreadDataKey queueKey;
+
+static bool job_here(Job *job);
+static int serve_event(Tcl_Event *event, int flags);
+
+static void
+release_callback(Callback *callback)
+{
+    Tcl_DecrRefCount(callback->command);
+    Tcl_Release(callback->interp);
+    Tcl_Free((char *) callback);
+}
+
+static Tcl_Event *
+new_kick(void)
+{
+    Tcl_Event *event = (Tcl_Event *) Tcl_Alloc(sizeof(Tcl_Event));
+    event->proc = serve_event;
+    event->nextPtr = NULL;
+    return event;
+}
+
+/* With jobLock. */
+static Job *
+take_job(Queue *queue)
+{
+    Job *job = queue->head;
+    if (job != NULL) {
+        queue->head = job->next;
+        if (queue->head == NULL) {
+            queue->tail = NULL;
+        }
+    }
+    return job;
+}
+
+/* On the thread of the queue, with jobLock, which it releases while the job runs. */
+static void
+serve_job(Job *job)
+{
+    Tcl_MutexUnlock(&jobLock);
+    if (job->kind == JOB_RELEASE) {
+        release_callback(job->callback);
+        free(job);
+        Tcl_MutexLock(&jobLock);
+        return;
+    }
+    bool result = job_here(job);
+    Tcl_MutexLock(&jobLock);
+    job->result = result;
+    job->done = true;
+    Tcl_ConditionNotify(&job->ready);
+}
+
+/* With jobLock: the queue of a thread, or NULL after the thread ends. */
+static Queue *
+find_queue(Tcl_ThreadId thread)
+{
+    Queue *queue = queues;
+    while (queue != NULL && queue->thread != thread) {
+        queue = queue->next;
+    }
+    return queue;
+}
+
+/* At the end of the thread: each job that waits gets no answer. */
+static void
+close_queue(ClientData data)
+{
+    Queue *queue = data;
+    Tcl_MutexLock(&jobLock);
+    for (Queue **place = &queues; *place != NULL; place = &(*place)->next) {
+        if (*place == queue) {
+            *place = queue->next;
+            break;
+        }
+    }
+    for (Job *job = take_job(queue); job != NULL; job = take_job(queue)) {
+        if (job->kind == JOB_RELEASE) {
+            serve_job(job);
+        } else {
+            job->result = false;
+            job->done = true;
+            Tcl_ConditionNotify(&job->ready);
+        }
+    }
+    Tcl_MutexUnlock(&jobLock);
+    *(Queue **) Tcl_GetThreadData(&queueKey, sizeof(Queue *)) = NULL;
+    Tcl_ConditionFinalize(&queue->ready);
+    if (queue->kick != NULL) {
+        Tcl_Free((char *) queue->kick);
+    }
+    Tcl_Free((char *) queue);
+}
+
+/* The queue of this thread. */
+static Queue *
+thread_queue(void)
+{
+    Queue **slot = Tcl_GetThreadData(&queueKey, sizeof(Queue *));
+    if (*slot == NULL) {
+        Queue *queue = (Queue *) Tcl_Alloc(sizeof(Queue));
+        memset(queue, 0, sizeof *queue);
+        queue->thread = Tcl_GetCurrentThread();
+        queue->kick = new_kick();
+        Tcl_MutexLock(&jobLock);
+        queue->next = queues;
+        queues = queue;
+        Tcl_MutexUnlock(&jobLock);
+        Tcl_CreateThreadExitHandler(close_queue, queue);
+        *slot = queue;
+    }
+    return *slot;
+}
+
+/* With jobLock, on any thread: puts a job in the queue of the thread of its callback, and wakes
+ * a wait of that thread and its event loop. False if that thread has ended. */
+static bool
+post_job(Job *job)
+{
+    Queue *queue = find_queue(job->callback->thread);
+    if (queue == NULL) {
+        return false;
+    }
+    job->next = NULL;
+    if (queue->tail == NULL) {
+        queue->head = job;
+    } else {
+        queue->tail->next = job;
+    }
+    queue->tail = job;
+    Tcl_ConditionNotify(&queue->ready);
+    if (queue->kick != NULL) {
+        Tcl_ThreadQueueEvent(queue->thread, queue->kick, TCL_QUEUE_TAIL);
+        queue->kick = NULL;
+        Tcl_ThreadAlert(queue->thread);
+    }
+    return true;
+}
+
+/* The event loop of the thread runs the jobs that no wait ran. */
+static int
+serve_event(Tcl_Event *event, int flags)
+{
+    (void) event;
+    if (!(flags & TCL_FILE_EVENTS)) {
+        return 0;
+    }
+    Queue *queue = *(Queue **) Tcl_GetThreadData(&queueKey, sizeof(Queue *));
+    if (queue == NULL) {
+        return 1;
+    }
+    /* Tcl frees this event. The next job queues the spare. */
+    Tcl_Event *spare = new_kick();
+    Tcl_MutexLock(&jobLock);
+    if (queue->kick == NULL) {
+        queue->kick = spare;
+        spare = NULL;
+    }
+    for (Job *job = take_job(queue); job != NULL; job = take_job(queue)) {
+        serve_job(job);
+    }
+    Tcl_MutexUnlock(&jobLock);
+    if (spare != NULL) {
+        Tcl_Free((char *) spare);
+    }
+    return 1;
+}
+
+/* A callback from the library, on any thread. */
+static bool
+run_job(Job *job)
+{
+    if (Tcl_GetCurrentThread() == job->callback->thread) {
+        return job_here(job);
+    }
+    job->result = false;
+    job->done = false;
+    job->ready = NULL;
+    Tcl_MutexLock(&jobLock);
+    if (post_job(job)) {
+        while (!job->done) {
+            Tcl_ConditionWait(&job->ready, &jobLock, NULL);
+        }
+    }
+    Tcl_MutexUnlock(&jobLock);
+    Tcl_ConditionFinalize(&job->ready);
+    return job->result;
+}
 
 static Callback *
 new_callback(Tcl_Interp *interp, Tcl_Obj *command)
 {
+    thread_queue();
     Callback *callback = (Callback *) Tcl_Alloc(sizeof(Callback));
     callback->interp = interp;
     callback->thread = Tcl_GetCurrentThread();
@@ -326,13 +555,28 @@ new_callback(Tcl_Interp *interp, Tcl_Obj *command)
     return callback;
 }
 
+/* The library calls this on any thread, after the last use. The thread of the interpreter frees
+ * the Tcl values. If that thread has ended, they are gone with it. */
 static void
 free_callback(void *context)
 {
     Callback *callback = context;
-    Tcl_DecrRefCount(callback->command);
-    Tcl_Release(callback->interp);
-    Tcl_Free((char *) callback);
+    if (Tcl_GetCurrentThread() == callback->thread) {
+        release_callback(callback);
+        return;
+    }
+    Job *job = calloc(1, sizeof *job);
+    if (job == NULL) {
+        return;
+    }
+    job->kind = JOB_RELEASE;
+    job->callback = callback;
+    Tcl_MutexLock(&jobLock);
+    bool posted = post_job(job);
+    Tcl_MutexUnlock(&jobLock);
+    if (!posted) {
+        free(job);
+    }
 }
 
 /* The state of the interpreter of a callback, if the callback can run now: on its thread, in an
@@ -359,6 +603,28 @@ call_back(Tcl_Interp *interp, State *state, Tcl_Obj *prefix, Tcl_Obj *argument)
     }
     Tcl_DecrRefCount(command);
     return status;
+}
+
+/* A cancel of the interpreter (interp cancel) also cancels the callback that runs. Tcl resets the
+ * cancel when the callback sees it, so this marks it again: the wait then sees it and ends. */
+static void
+keep_cancel(Tcl_Interp *interp, int status)
+{
+    if (status != TCL_ERROR) {
+        return;
+    }
+    Tcl_Obj *options = Tcl_GetReturnOptions(interp, status);
+    Tcl_IncrRefCount(options);
+    Tcl_Obj *code = NULL;
+    Tcl_Obj **parts;
+    Tcl_Size count;
+    Tcl_DictObjGet(NULL, options, Tcl_NewStringObj("-errorcode", -1), &code);
+    if (code != NULL && Tcl_ListObjGetElements(NULL, code, &count, &parts) == TCL_OK && count >= 2 &&
+        strcmp(Tcl_GetString(parts[0]), "TCL") == 0 && strcmp(Tcl_GetString(parts[1]), "CANCEL") == 0) {
+        /* Tcl_CancelEval releases the value that it gets. */
+        Tcl_CancelEval(interp, Tcl_DuplicateObj(Tcl_GetObjResult(interp)), NULL, 0);
+    }
+    Tcl_DecrRefCount(options);
 }
 
 /* Bytes of a Tcl value, or NULL if it has a character above U+00FF. */
@@ -450,9 +716,8 @@ answer_from(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_rest_answer 
  * the interpreter gets its earlier state again, and the library reports a result that is not
  * known. */
 static bool
-send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer)
+drive_here(Callback *callback, const bigip_rest_message *request, bigip_rest_answer *answer)
 {
-    Callback *callback = context;
     State *state = callback_state(callback);
     if (state == NULL) {
         return false;
@@ -468,6 +733,7 @@ send_request(void *context, const bigip_rest_message *request, bigip_rest_answer
     } else {
         answered = status == TCL_OK && answer_from(interp, state, Tcl_GetObjResult(interp), answer);
     }
+    keep_cancel(interp, status);
     state->pending = previous;
     Tcl_RestoreInterpState(interp, saved);
     return answered;
@@ -475,9 +741,8 @@ send_request(void *context, const bigip_rest_message *request, bigip_rest_answer
 
 /* Gives a lookup to the command of a resolver, as ::bigip::_resolve does. */
 static bool
-resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer)
+resolve_here(Callback *callback, const bigip_secret_lookup *lookup, bigip_secret_answer *answer)
 {
-    Callback *callback = context;
     State *state = callback_state(callback);
     if (state == NULL) {
         return false;
@@ -520,8 +785,30 @@ resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_an
         }
         Tcl_DecrRefCount(options);
     }
+    keep_cancel(interp, status);
     Tcl_RestoreInterpState(interp, saved);
     return result;
+}
+
+static bool
+job_here(Job *job)
+{
+    return job->kind == JOB_DRIVER ? drive_here(job->callback, job->request, job->answer)
+                                   : resolve_here(job->callback, job->lookup, job->secret);
+}
+
+static bool
+send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer)
+{
+    Job job = {.kind = JOB_DRIVER, .callback = context, .request = request, .answer = answer};
+    return run_job(&job);
+}
+
+static bool
+resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer)
+{
+    Job job = {.kind = JOB_RESOLVER, .callback = context, .lookup = lookup, .secret = answer};
+    return run_job(&job);
 }
 
 /* Values. Untagged text that is a canonical decimal integer is an integer; other text is text. A
@@ -847,21 +1134,210 @@ status_out(State *state, const bigip_run_status *status)
 
 typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 
-/* A limit of a wait, in ms, or 0. A Tcl callback runs only on the thread of its interpreter, and
- * the library runs a wait with a limit on its own thread, so such a handle refuses the limit. */
+/* The limit of a wait, in ms, or 0 for none. */
 static int
-timeout_in(Tcl_Interp *interp, const Handle *handle, Tcl_Obj *value, uint32_t *timeout)
+limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit)
 {
     Tcl_WideInt ms;
     if (Tcl_GetWideIntFromObj(NULL, value, &ms) != TCL_OK || ms < 0 || ms > UINT32_MAX) {
         return invalid(interp, "-timeout takes a number of milliseconds from 0");
     }
-    if (ms > 0 && handle->callbacks) {
-        return refuse(interp, "unsupported", "bigip.tcl.timeout",
-                      "-timeout needs a profile without a Tcl callback: a Tcl driver or resolver runs only "
-                      "on the thread of its interpreter, and a wait with a limit runs on a thread of the library");
+    *limit = (uint32_t) ms;
+    return TCL_OK;
+}
+
+/* Waits. A thread of this module makes the call of the library. The thread of the interpreter runs
+ * the callbacks of its queue until the call returns. */
+
+typedef enum {
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_RUN_STATUS, OP_RUN_STOP,
+    OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
+} Operation;
+
+typedef struct {
+    Operation op;
+    void *subject;        /* the handle of the call: the profiles of an open */
+    const void *argument; /* the providers of an open, the options of a load, or an ID */
+    const bigip_call *call;
+    Queue *queue;
+    bool done;            /* with jobLock */
+    bigip_result result;
+    void *out;
+    bigip_error *error;
+} Wait;
+
+static void
+wait_thread_body(Wait *wait)
+{
+    const bigip_call *call = wait->call;
+    void **out = &wait->out;
+    bigip_error **error = &wait->error;
+    switch (wait->op) {
+    case OP_OPEN:
+        wait->result = bigip_adaptor_open(wait->subject, wait->argument, call, (bigip_adaptor **) out, error);
+        break;
+    case OP_LOAD:
+        ((bigip_load_options *) wait->argument)->call = call;
+        wait->result = bigip_device_load(wait->subject, wait->argument, (bigip_view **) out, error);
+        break;
+    case OP_TX_LOAD:
+        wait->result = bigip_transaction_load(wait->subject, call, error);
+        break;
+    case OP_QUALIFY:
+        wait->result = bigip_transaction_qualify(wait->subject, call, (bigip_preview **) out, error);
+        break;
+    case OP_SUBMIT:
+        wait->result = bigip_transaction_submit(wait->subject, call, (bigip_run **) out, error);
+        break;
+    case OP_PREPARE:
+        wait->result = bigip_transaction_prepare(wait->subject, call, (bigip_run **) out, error);
+        break;
+    case OP_COMMIT:
+        wait->result = bigip_transaction_commit(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_RUN_STATUS:
+        wait->result = bigip_run_status_of(wait->subject, call, (bigip_run_status **) out, error);
+        break;
+    case OP_RUN_STOP:
+        wait->result = bigip_run_stop(wait->subject, call, (bigip_run_status **) out, error);
+        break;
+    case OP_RUN_OUTCOME:
+        wait->result = bigip_run_outcome(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_REVERT:
+        wait->result = bigip_outcome_revert(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_ADAPTOR_RUN:
+        wait->result = bigip_adaptor_run(wait->subject, wait->argument, call, (bigip_run **) out, error);
+        break;
+    case OP_RECOVER:
+        wait->result = bigip_adaptor_recover(wait->subject, call, (bigip_run_statuses **) out, error);
+        break;
     }
-    *timeout = (uint32_t) ms;
+}
+
+static Tcl_ThreadCreateType
+wait_thread(ClientData data)
+{
+    Wait *wait = data;
+    wait_thread_body(wait);
+    Tcl_MutexLock(&jobLock);
+    wait->done = true;
+    Tcl_ConditionNotify(&wait->queue->ready);
+    Tcl_MutexUnlock(&jobLock);
+    Tcl_ExitThread(TCL_OK);
+    TCL_THREAD_CREATE_RETURN;
+}
+
+static void
+free_output(Operation op, void *out)
+{
+    if (out == NULL) {
+        return;
+    }
+    switch (op) {
+    case OP_OPEN: bigip_adaptor_free(out); break;
+    case OP_LOAD: bigip_view_free(out); break;
+    case OP_QUALIFY: bigip_preview_free(out); break;
+    case OP_SUBMIT: case OP_PREPARE: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
+    case OP_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
+    case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
+    case OP_RECOVER: bigip_run_statuses_free(out); break;
+    case OP_TX_LOAD: break;
+    }
+}
+
+/* Not TCL_OK if the interpreter was cancelled (interp cancel), or if an async handler, such as one
+ * for a signal, failed. Then the interpreter has the error. As `after ms` does. */
+static int
+interrupted(Tcl_Interp *interp)
+{
+    if (Tcl_AsyncReady()) {
+        int code = Tcl_AsyncInvoke(interp, TCL_OK);
+        if (code != TCL_OK) {
+            return code;
+        }
+    }
+    return Tcl_Canceled(interp, TCL_LEAVE_ERR_MSG) == TCL_ERROR ? TCL_ERROR : TCL_OK;
+}
+
+static int wait_result(Tcl_Interp *interp, State *state, Wait *wait, Tcl_InterpState interruption);
+
+/* Runs a wait with a limit in ms, or 0. On TCL_OK, wait->out is the output, which belongs to the
+ * caller. Otherwise the interpreter has the error of the call, or of the cancel of the interpreter,
+ * which ends the wait but not a run that was admitted. */
+static int
+wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit)
+{
+    wait->queue = thread_queue();
+    wait->done = false;
+    wait->result = BIGIP_FAILED;
+    wait->out = NULL;
+    wait->error = NULL;
+    bigip_call *call = bigip_call_new(limit);
+    wait->call = call;
+    Tcl_ThreadId helper;
+    if (Tcl_CreateThread(&helper, wait_thread, wait, TCL_THREAD_STACK_DEFAULT, TCL_THREAD_JOINABLE) != TCL_OK) {
+        bigip_call_free(call);
+        if (limit != 0) {
+            return refuse(interp, "unsupported", "bigip.tcl.thread",
+                          "-timeout needs a Tcl with threads: the binding cannot start a thread for the wait");
+        }
+        /* With no thread, the work runs here, with no limit and no cancel. */
+        wait->call = NULL;
+        wait->done = true;
+        wait_thread_body(wait);
+        return wait_result(interp, state, wait, NULL);
+    }
+    /* A callback or an async handler cannot start another wait of this interpreter. */
+    ++state->depth;
+    int code = TCL_OK;
+    Tcl_InterpState interruption = NULL;
+    Tcl_MutexLock(&jobLock);
+    while (!wait->done) {
+        /* After a cancel, a callback waits for the event loop or the next wait: here, the cancel
+         * of the interpreter would end it with no answer. */
+        Job *job = code == TCL_OK ? take_job(wait->queue) : NULL;
+        if (job != NULL) {
+            serve_job(job);
+        } else {
+            /* Tcl has no wake for a cancel from another thread, so the wait looks each 10 ms. */
+            Tcl_Time slice = {0, 10000};
+            Tcl_ConditionWait(&wait->queue->ready, &jobLock, &slice);
+        }
+        if (code == TCL_OK) {
+            Tcl_MutexUnlock(&jobLock);
+            code = interrupted(interp);
+            if (code != TCL_OK) {
+                interruption = Tcl_SaveInterpState(interp, code);
+                bigip_call_cancel(call);
+            }
+            Tcl_MutexLock(&jobLock);
+        }
+    }
+    Tcl_MutexUnlock(&jobLock);
+    int ended;
+    Tcl_JoinThread(helper, &ended);
+    bigip_call_free(call);
+    --state->depth;
+    return wait_result(interp, state, wait, interruption);
+}
+
+/* The result of a wait: the interruption of the interpreter, the error of the call, or TCL_OK. */
+static int
+wait_result(Tcl_Interp *interp, State *state, Wait *wait, Tcl_InterpState interruption)
+{
+    if (interruption != NULL) {
+        free_output(wait->op, wait->out);
+        wait->out = NULL;
+        bigip_error_free(wait->error);
+        return Tcl_RestoreInterpState(interp, interruption);
+    }
+    if (wait->result != BIGIP_SUCCEEDED) {
+        free_output(wait->op, wait->out);
+        wait->out = NULL;
+        return fail(interp, state, wait->error);
+    }
     return TCL_OK;
 }
 
@@ -877,8 +1353,7 @@ busy(Tcl_Interp *interp, State *state)
 }
 
 static int
-add_profile(Tcl_Interp *interp, State *state, bigip_profiles *profiles, const char *authority, Tcl_Obj *profile,
-            bool *callbacks)
+add_profile(Tcl_Interp *interp, State *state, bigip_profiles *profiles, const char *authority, Tcl_Obj *profile)
 {
     Tcl_Obj **parts;
     Tcl_Size count;
@@ -910,7 +1385,6 @@ add_profile(Tcl_Interp *interp, State *state, bigip_profiles *profiles, const ch
         bigip_rest_driver_set_verifies_tls(driver, verifies != 0);
         result = bigip_profiles_add_driver(profiles, authority, driver, &error);
         bigip_rest_driver_free(driver);
-        *callbacks = true;
     } else if (strcmp(kind, "archive") == 0 && count == 3) {
         Tcl_Size length;
         const unsigned char *data = bytes_of(parts[2], &length);
@@ -943,12 +1417,11 @@ cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (Tcl_DictObjFirst(interp, objv[0], &search, &authority, &profile, &done) != TCL_OK) {
         return TCL_ERROR;
     }
-    bool callbacks = false;
     bigip_profiles *profiles = bigip_profiles_new();
     int status = TCL_OK;
     Arena arena = {0};
     for (; !done && status == TCL_OK; Tcl_DictObjNext(&search, &authority, &profile, &done)) {
-        status = add_profile(interp, state, profiles, arena_text(&arena, state, authority), profile, &callbacks);
+        status = add_profile(interp, state, profiles, arena_text(&arena, state, authority), profile);
     }
     Tcl_DictObjDone(&search);
     bigip_providers *providers = NULL;
@@ -973,15 +1446,13 @@ cmd_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         } else {
             bigip_providers_set_secrets(providers, resolver);
             bigip_secret_resolver_free(resolver);
-            callbacks = true;
         }
     }
     if (status == TCL_OK) {
-        bigip_adaptor *adaptor = NULL;
-        if (bigip_adaptor_open(profiles, providers, &adaptor, &error) == BIGIP_SUCCEEDED) {
-            Tcl_SetObjResult(interp, add_handle(state, ADAPTOR, adaptor, callbacks, NULL));
-        } else {
-            status = fail(interp, state, error);
+        Wait wait = {.op = OP_OPEN, .subject = profiles, .argument = providers};
+        status = wait_for(interp, state, &wait, 0);
+        if (status == TCL_OK) {
+            Tcl_SetObjResult(interp, add_handle(state, ADAPTOR, wait.out, NULL));
         }
     }
     arena_free(&arena);
@@ -1018,7 +1489,7 @@ cmd_device(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (result != BIGIP_SUCCEEDED) {
         return fail(interp, state, error);
     }
-    Tcl_SetObjResult(interp, add_handle(state, DEVICE, device, adaptor->callbacks, NULL));
+    Tcl_SetObjResult(interp, add_handle(state, DEVICE, device, NULL));
     return TCL_OK;
 }
 
@@ -1060,8 +1531,8 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     }
     bigip_load_options options = {0};
     int whole;
-    if (Tcl_GetBooleanFromObj(interp, objv[4], &whole) != TCL_OK ||
-        timeout_in(interp, device, objv[5], &options.timeout_ms) != TCL_OK) {
+    uint32_t limit;
+    if (Tcl_GetBooleanFromObj(interp, objv[4], &whole) != TCL_OK || limit_in(interp, objv[5], &limit) != TCL_OK) {
         return TCL_ERROR;
     }
     options.whole = whole != 0;
@@ -1082,13 +1553,11 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         status = texts_in(interp, state, &arena, objv[3], &options.follow, &options.follow_count);
     }
     if (status == TCL_OK) {
-        bigip_view *view = NULL;
-        bigip_error *error = NULL;
-        if (bigip_device_load(device->pointer, &options, &view, &error) == BIGIP_SUCCEEDED) {
-            Tcl_SetObjResult(interp, view_out(state, view));
-            bigip_view_free(view);
-        } else {
-            status = fail(interp, state, error);
+        Wait wait = {.op = OP_LOAD, .subject = device->pointer, .argument = &options};
+        status = wait_for(interp, state, &wait, limit);
+        if (status == TCL_OK) {
+            Tcl_SetObjResult(interp, view_out(state, wait.out));
+            bigip_view_free(wait.out);
         }
     }
     for (Tcl_Size i = 0; i < count; ++i) {
@@ -1114,7 +1583,7 @@ cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (result != BIGIP_SUCCEEDED) {
         return fail(interp, state, error);
     }
-    Tcl_SetObjResult(interp, add_handle(state, TRANSACTION, tx, device->callbacks, device));
+    Tcl_SetObjResult(interp, add_handle(state, TRANSACTION, tx, device));
     return TCL_OK;
 }
 
@@ -1133,7 +1602,7 @@ cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (result != BIGIP_SUCCEEDED) {
         return fail(interp, state, error);
     }
-    Tcl_SetObjResult(interp, add_handle(state, TRANSACTION, tx, device->callbacks, device));
+    Tcl_SetObjResult(interp, add_handle(state, TRANSACTION, tx, device));
     return TCL_OK;
 }
 
@@ -1354,15 +1823,12 @@ static int
 cmd_tx_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
-    uint32_t timeout;
-    if (tx == NULL || busy(interp, state) || timeout_in(interp, tx, objv[1], &timeout) != TCL_OK) {
+    uint32_t limit;
+    if (tx == NULL || busy(interp, state) || limit_in(interp, objv[1], &limit) != TCL_OK) {
         return TCL_ERROR;
     }
-    bigip_error *error = NULL;
-    if (bigip_transaction_load(tx->pointer, timeout, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
-    }
-    return TCL_OK;
+    Wait wait = {.op = OP_TX_LOAD, .subject = tx->pointer};
+    return wait_for(interp, state, &wait, limit);
 }
 
 static int
@@ -1408,66 +1874,52 @@ static int
 cmd_qualify(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
-    uint32_t timeout;
-    if (tx == NULL || busy(interp, state) || timeout_in(interp, tx, objv[1], &timeout) != TCL_OK) {
+    uint32_t limit;
+    if (tx == NULL || busy(interp, state) || limit_in(interp, objv[1], &limit) != TCL_OK) {
         return TCL_ERROR;
     }
-    bigip_preview *preview = NULL;
-    bigip_error *error = NULL;
-    if (bigip_transaction_qualify(tx->pointer, timeout, &preview, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
+    Wait wait = {.op = OP_QUALIFY, .subject = tx->pointer};
+    if (wait_for(interp, state, &wait, limit) != TCL_OK) {
+        return TCL_ERROR;
     }
-    Tcl_SetObjResult(interp, preview_out(state, preview));
-    bigip_preview_free(preview);
+    Tcl_SetObjResult(interp, preview_out(state, wait.out));
+    bigip_preview_free(wait.out);
     return TCL_OK;
 }
 
-typedef bigip_result RunWait(bigip_transaction *, uint32_t, bigip_run **, bigip_error **);
-
+/* A wait of a transaction, a run or an outcome that gives a run or an outcome. */
 static int
-run_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], RunWait *wait)
+handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to)
 {
-    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
-    uint32_t timeout;
-    if (tx == NULL || busy(interp, state) || timeout_in(interp, tx, objv[1], &timeout) != TCL_OK) {
+    Handle *handle = get_handle(interp, state, objv[0], from);
+    uint32_t limit;
+    if (handle == NULL || busy(interp, state) || limit_in(interp, objv[1], &limit) != TCL_OK) {
         return TCL_ERROR;
     }
-    bigip_run *run = NULL;
-    bigip_error *error = NULL;
-    if (wait(tx->pointer, timeout, &run, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
+    Wait wait = {.op = op, .subject = handle->pointer};
+    if (wait_for(interp, state, &wait, limit) != TCL_OK) {
+        return TCL_ERROR;
     }
-    Tcl_SetObjResult(interp, add_handle(state, RUN, run, tx->callbacks, NULL));
+    Tcl_SetObjResult(interp, add_handle(state, to, wait.out, NULL));
     return TCL_OK;
 }
 
 static int
 cmd_submit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    return run_wait(interp, state, objv, bigip_transaction_submit);
+    return handle_wait(interp, state, objv, TRANSACTION, OP_SUBMIT, RUN);
 }
 
 static int
 cmd_prepare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    return run_wait(interp, state, objv, bigip_transaction_prepare);
+    return handle_wait(interp, state, objv, TRANSACTION, OP_PREPARE, RUN);
 }
 
 static int
 cmd_commit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
-    uint32_t timeout;
-    if (tx == NULL || busy(interp, state) || timeout_in(interp, tx, objv[1], &timeout) != TCL_OK) {
-        return TCL_ERROR;
-    }
-    bigip_outcome *outcome = NULL;
-    bigip_error *error = NULL;
-    if (bigip_transaction_commit(tx->pointer, timeout, &outcome, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
-    }
-    Tcl_SetObjResult(interp, add_handle(state, OUTCOME, outcome, tx->callbacks, NULL));
-    return TCL_OK;
+    return handle_wait(interp, state, objv, TRANSACTION, OP_COMMIT, OUTCOME);
 }
 
 static int
@@ -1479,7 +1931,7 @@ cmd_tx_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     }
     bigip_run *run = NULL;
     if (bigip_transaction_run(tx->pointer, &run)) {
-        Tcl_SetObjResult(interp, add_handle(state, RUN, run, tx->callbacks, NULL));
+        Tcl_SetObjResult(interp, add_handle(state, RUN, run, NULL));
     }
     return TCL_OK;
 }
@@ -1495,52 +1947,38 @@ cmd_run_id(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
-typedef bigip_result StatusRead(const bigip_run *, bigip_run_status **, bigip_error **);
-
 static int
-run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], StatusRead *read)
+run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Operation op)
 {
     Handle *run = get_handle(interp, state, objv[0], RUN);
     if (run == NULL || busy(interp, state)) {
         return TCL_ERROR;
     }
-    bigip_run_status *status = NULL;
-    bigip_error *error = NULL;
-    if (read(run->pointer, &status, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
+    Wait wait = {.op = op, .subject = run->pointer};
+    if (wait_for(interp, state, &wait, 0) != TCL_OK) {
+        return TCL_ERROR;
     }
-    Tcl_SetObjResult(interp, status_out(state, status));
-    bigip_run_status_free(status);
+    Tcl_SetObjResult(interp, status_out(state, wait.out));
+    bigip_run_status_free(wait.out);
     return TCL_OK;
 }
 
 static int
 cmd_run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    return run_status(interp, state, objv, bigip_run_status_of);
+    return run_status(interp, state, objv, OP_RUN_STATUS);
 }
 
 static int
 cmd_run_stop(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    return run_status(interp, state, objv, bigip_run_stop);
+    return run_status(interp, state, objv, OP_RUN_STOP);
 }
 
 static int
 cmd_run_outcome(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    Handle *run = get_handle(interp, state, objv[0], RUN);
-    uint32_t timeout;
-    if (run == NULL || busy(interp, state) || timeout_in(interp, run, objv[1], &timeout) != TCL_OK) {
-        return TCL_ERROR;
-    }
-    bigip_outcome *outcome = NULL;
-    bigip_error *error = NULL;
-    if (bigip_run_outcome(run->pointer, timeout, &outcome, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
-    }
-    Tcl_SetObjResult(interp, add_handle(state, OUTCOME, outcome, run->callbacks, NULL));
-    return TCL_OK;
+    return handle_wait(interp, state, objv, RUN, OP_RUN_OUTCOME, OUTCOME);
 }
 
 static int
@@ -1574,7 +2012,7 @@ cmd_outcome_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     }
     bigip_run *run = NULL;
     if (bigip_outcome_run(outcome->pointer, &run)) {
-        Tcl_SetObjResult(interp, add_handle(state, RUN, run, outcome->callbacks, NULL));
+        Tcl_SetObjResult(interp, add_handle(state, RUN, run, NULL));
     }
     return TCL_OK;
 }
@@ -1582,18 +2020,7 @@ cmd_outcome_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 static int
 cmd_revert(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    Handle *outcome = get_handle(interp, state, objv[0], OUTCOME);
-    uint32_t timeout;
-    if (outcome == NULL || busy(interp, state) || timeout_in(interp, outcome, objv[1], &timeout) != TCL_OK) {
-        return TCL_ERROR;
-    }
-    bigip_outcome *reverted = NULL;
-    bigip_error *error = NULL;
-    if (bigip_outcome_revert(outcome->pointer, timeout, &reverted, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
-    }
-    Tcl_SetObjResult(interp, add_handle(state, OUTCOME, reverted, outcome->callbacks, NULL));
-    return TCL_OK;
+    return handle_wait(interp, state, objv, OUTCOME, OP_REVERT, OUTCOME);
 }
 
 static int
@@ -1604,14 +2031,13 @@ cmd_adaptor_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         return TCL_ERROR;
     }
     Arena arena = {0};
-    bigip_run *run = NULL;
-    bigip_error *error = NULL;
-    bigip_result result = bigip_adaptor_run(adaptor->pointer, arena_text(&arena, state, objv[1]), &run, &error);
+    Wait wait = {.op = OP_ADAPTOR_RUN, .subject = adaptor->pointer, .argument = arena_text(&arena, state, objv[1])};
+    int status = wait_for(interp, state, &wait, 0);
     arena_free(&arena);
-    if (result != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
+    if (status != TCL_OK) {
+        return TCL_ERROR;
     }
-    Tcl_SetObjResult(interp, add_handle(state, RUN, run, adaptor->callbacks, NULL));
+    Tcl_SetObjResult(interp, add_handle(state, RUN, wait.out, NULL));
     return TCL_OK;
 }
 
@@ -1622,11 +2048,11 @@ cmd_recover(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (adaptor == NULL || busy(interp, state)) {
         return TCL_ERROR;
     }
-    bigip_run_statuses *statuses = NULL;
-    bigip_error *error = NULL;
-    if (bigip_adaptor_recover(adaptor->pointer, &statuses, &error) != BIGIP_SUCCEEDED) {
-        return fail(interp, state, error);
+    Wait wait = {.op = OP_RECOVER, .subject = adaptor->pointer};
+    if (wait_for(interp, state, &wait, 0) != TCL_OK) {
+        return TCL_ERROR;
     }
+    bigip_run_statuses *statuses = wait.out;
     Tcl_Obj *list = Tcl_NewListObj(0, NULL);
     size_t count = bigip_run_statuses_count(statuses);
     for (size_t i = 0; i < count; ++i) {
@@ -1664,7 +2090,7 @@ cmd_fixture(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         bigip_error *error = NULL;
         if (bigip_fixture_device_pool(arena_text(&arena, state, objv[0]), members, (size_t) size, &device, &error) ==
             BIGIP_SUCCEEDED) {
-            Tcl_SetObjResult(interp, add_handle(state, FIXTURE, device, false, NULL));
+            Tcl_SetObjResult(interp, add_handle(state, FIXTURE, device, NULL));
         } else {
             status = fail(interp, state, error);
         }
@@ -1684,7 +2110,7 @@ cmd_fixture_verified(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (copy == NULL) {
         return refuse(interp, "internal", "bigip.tcl.fixture", "the fixture has no verified copy");
     }
-    Tcl_SetObjResult(interp, add_handle(state, FIXTURE, copy, false, NULL));
+    Tcl_SetObjResult(interp, add_handle(state, FIXTURE, copy, NULL));
     return TCL_OK;
 }
 

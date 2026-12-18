@@ -289,9 +289,9 @@ proc ::front_test::a_driver_in_tcl_carries_a_secret {} {
         $tx load
         set preview [$tx preview]
         if {[string first dummy $preview] >= 0} {error "the preview has the secret"}
-        set options [refused {BIGIP UNSUPPORTED bigip.tcl.timeout} {$tx commit -timeout 1000}]
-        same [::bigip::retryable $options] 0 "retry rule of a refused limit"
-        set outcome [$tx commit]
+        # The library calls the driver and the resolver on its own thread for a wait with a
+        # limit. They run on the thread of this interpreter, in the wait.
+        set outcome [$tx commit -timeout 10000]
         same [$outcome committed] 1 "secret committed"
         same [$lab has_password /P/probe] 1 "the fixture has the password"
         if {$calls == 0} {error "the driver in Tcl got no request"}
@@ -320,6 +320,85 @@ proc ::front_test::a_driver_in_tcl_carries_a_secret {} {
     }
 }
 
+# A driver that holds each write for `hold` ms, then gives the request to the fixture.
+proc ::front_test::hold {lab hold request} {
+    variable held
+    if {[dict get $request method] ne "GET"} {
+        incr held
+        after $hold
+    }
+    $lab answer $request
+}
+
+# The limit passes while the driver holds the write, so it always ends the wait.
+proc ::front_test::a_limit_ends_a_held_wait_and_not_the_run {} {
+    variable pool
+    variable web1
+    variable held 0
+    set lab [fixture]
+    set adaptor [::bigip::Adaptor open [dict create east-a [list rest [list ::front_test::hold $lab 200]]]]
+    try {
+        set device [$adaptor device east-a]
+        set tx [$device transaction -request-id held-1]
+        $tx set [$device key ltm/pool $pool] [list members $web1 ratio] 6
+        set before [clock milliseconds]
+        set options [refused {BIGIP CANCELLED bigip.wait.timeout} {$tx commit -timeout 50}]
+        if {$held == 0} {error "the driver held no write"}
+        set run [$tx run]
+        if {$run eq {}} {error "the limit left no run"}
+        same [dict get [lindex [dict get $options -errorcode] 3] run] [$run id] "run of the limit"
+
+        # The run continues. The event loop runs its callbacks after the wait.
+        set deadline [expr {$before + 20000}]
+        while {[$lab commits] == 0 && [clock milliseconds] < $deadline} {
+            after 10 {set ::front_test::tick 1}
+            vwait ::front_test::tick
+        }
+        same [$lab commits] 1 "commits in the event loop"
+        set outcome [$run outcome -timeout 10000]
+        same [$outcome committed] 1 "outcome after the limit"
+        same [$lab ratio $pool $web1] 6 "web1 after the limit"
+        same [$lab commits] 1 "commits after the outcome"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
+# A driver that cancels its interpreter on the first write, as `interp cancel` from another
+# thread does while the driver runs. Tcl then cancels the driver too.
+proc ::front_test::cancel {lab request} {
+    variable cancelled
+    if {[dict get $request method] ne "GET" && !$cancelled} {
+        set cancelled 1
+        interp cancel
+        vwait ::front_test::never
+    }
+    $lab answer $request
+}
+
+proc ::front_test::an_interp_cancel_ends_a_wait {} {
+    variable pool
+    variable web1
+    variable cancelled 0
+    set lab [fixture]
+    set adaptor [::bigip::Adaptor open [dict create east-a [list rest [list ::front_test::cancel $lab]]]]
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+        set tx [$device transaction -request-id cancelled-1]
+        $tx set $key [list members $web1 ratio] 9
+        refused {TCL CANCEL} {$tx commit}
+        same $cancelled 1 "the driver cancelled"
+        if {[$tx run] eq {}} {error "the cancel left no run"}
+        # The cancel ended: the interpreter goes on.
+        same [dict get [$device load -keys [list $key]] authority] east-a "a load after the cancel"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
 proc ::front_test::an_archive_is_a_profile {root} {
     set file [open [file join $root fixtures estate checkout.scf] rb]
     try {
@@ -333,10 +412,6 @@ proc ::front_test::an_archive_is_a_profile {root} {
         set pools [lsearch -all -inline -index 0 [dict keys [dict get $view objects]] ltm/pool]
         if {[llength $pools] == 0} {error "the archive has no pool"}
         same [dict get $view objects [lindex $pools 0] source] archive "source of an archive object"
-        # A short limit can end the wait. The error is then the cancellation of the wait.
-        if {[catch {[$adaptor device east] load -kind ltm/pool -timeout 1} message options]} {
-            same [lrange [dict get $options -errorcode] 0 2] {BIGIP CANCELLED bigip.wait.timeout} "limit of a wait"
-        }
     } finally {
         $adaptor destroy
     }
@@ -363,6 +438,8 @@ set ::front_test::root [file normalize [file join [file dirname [info script]] .
 ::front_test::each_edit_and_each_wait
 ::front_test::a_deleted_interpreter_frees_its_handles
 ::front_test::a_driver_in_tcl_carries_a_secret
+::front_test::a_limit_ends_a_held_wait_and_not_the_run
+::front_test::an_interp_cancel_ends_a_wait
 ::front_test::an_archive_is_a_profile $::front_test::root
 ::front_test::older_names_warn $::front_test::root
 puts "Tcl [info patchlevel]: front door verified"

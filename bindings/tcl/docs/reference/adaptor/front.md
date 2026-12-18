@@ -71,10 +71,20 @@ try {
 then `bigip.wait.timeout`, the type is `CANCELLED`, and the fields have the run if it was
 admitted. `$tx run` also gives it.
 
-A driver or a resolver in Tcl runs only on the thread of its interpreter, while its
-command waits. A wait with a limit runs on a thread of the library. Thus an adaptor with
-a Tcl callback refuses `-timeout` with the code `bigip.tcl.timeout`. A callback cannot
-call the library while the library waits for it: the code is `bigip.tcl.reentry`.
+Each wait uses a call of the library, and `-timeout` is the limit of that call. The
+library does the work on its own thread. A driver or a resolver in Tcl runs only on the thread of its
+interpreter:
+
+- During the wait of its command, the interpreter runs each callback.
+- After the wait, such as when the limit ended it and the run continues, a callback runs
+  in the event loop (`vwait`, `update`) or in the next wait of that thread.
+
+`interp cancel` ends a wait, also from another thread. The error is then the error of the
+cancel, and `$tx run` gives the run if it was admitted. Tcl also cancels a callback that
+runs at that time, and the library gets no answer from it.
+
+A callback cannot call the library while the library waits for it: the code is
+`bigip.tcl.reentry`.
 
 ## Errors
 

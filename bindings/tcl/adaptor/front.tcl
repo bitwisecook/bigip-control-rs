@@ -23,9 +23,10 @@
 # the attempt and the winner where they apply.
 #
 # A wait takes -timeout ms, and 0 has no limit. The limit ends the wait, never the run: the error
-# then has the code bigip.wait.timeout, the type CANCELLED, and the run in its fields. A profile
-# with a Tcl driver, or providers with a Tcl resolver, refuses a limit with the code
-# bigip.tcl.timeout, because its callbacks run only on the thread of the interpreter.
+# then has the code bigip.wait.timeout, the type CANCELLED, and the run in its fields. interp
+# cancel also ends a wait, with the error of the cancel. A Tcl driver or resolver runs only on the
+# thread of its interpreter: during the wait of its command, or later in the event loop or in the
+# next wait of that thread.
 
 namespace eval ::bigip::adaptor {}
 
