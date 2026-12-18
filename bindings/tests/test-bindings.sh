@@ -187,6 +187,10 @@ for language in "$@"; do
                 bindings/kotlin/test/KindsTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-kinds:$kotlin_lib/kotlin-stdlib.jar:$coroutines" KindsTestKt >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin" -d "$scratch/kotlin-errors" \
+                bindings/kotlin/test/ErrorsTest.kt >&2
+            python3 bindings/tests/test_errors.py kotlin -- java -Xcheck:jni -ea \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-errors:$kotlin_lib/kotlin-stdlib.jar" ErrorsTestKt >&2
             ;;
         python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;

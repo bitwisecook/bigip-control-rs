@@ -80,7 +80,13 @@ device.transaction {
   fails with `bigip.prepare.done`. `setHoldLimit(seconds)` sets how long the handle
   waits for the program before the run aborts.
 - **Errors.** A failure is an unchecked `BigipException` of the Java binding. It is
-  sealed, so a `when` can be complete.
+  sealed, so a `when` can be complete. `Errors.kt` gives each field of the record as a
+  property, such as `code`, `retryAfter` (a `kotlin.time.Duration`), `operation`,
+  `target`, `device`, `source` and `attempts`, with null for an absent value.
+  `RefusedException.step`, `InDoubtException.lastAttempt` and
+  `PartialException.outcomes` give the fields of a subtype. `retryable()` stays a
+  function: it is the one retry question. `cause` gives the error of the layer below.
+  `errorOf(record)` makes the error of a record that you kept.
 - **Null.** A Kotlin type says if a value can be null, such as `Transaction.run` and
   `Outcome.attempt`. A Java record gives an empty `Optional`.
 - **Streams.** The native library has no scan and no progress stream yet, so the module
@@ -106,3 +112,5 @@ java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$sc
 
 The tests `test/FrontTest.kt` and `test/KindsTest.kt` show each call. Run
 `KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`.
+`test/ErrorsTest.kt` reads the shared table of error fixtures through
+`bindings/tests/test_errors.py kotlin`.
