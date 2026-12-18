@@ -282,7 +282,7 @@ impl Appliance {
                 }
             }
         }
-        let fresh = self.refresh(call, preview, edits)?;
+        let fresh = self.read_again(call, preview, edits)?;
         if unfenced(fresh.units_for_execution()) != unfenced(preview.units_for_execution())
             || !fresh.is_ready()
         {
@@ -293,14 +293,90 @@ impl Appliance {
             )
             .operation("adaptor.qualify"));
         }
+        let mut fresh = fresh;
+        if let Some(access) = self.session_access(call)? {
+            self.role_fences(call, access, &mut fresh.raw)?;
+        }
         Ok(fresh)
     }
 
-    /// A new preview from a fresh read through the route of the write.
+    /// The form of each fence by the role of the session. A role that makes
+    /// data groups keeps a data group for each fence. A role that only adds
+    /// records adds one to the data group that the provider made in the
+    /// partition, and a record that exists makes the transaction fail as a
+    /// data group does. A role that does neither has no fence, so the unit
+    /// promises only `PerStep`.
     ///
     /// # Errors
-    /// The problem of the source.
+    /// `not-found`, code `bigip.fence.no-group`, when a fence needs the data
+    /// group of the provider and the partition does not have it.
+    fn role_fences(&self, call: &Call, access: &Access, units: &mut [Unit]) -> Result<(), Problem> {
+        const GROUP: &str = "ltm/data-group/internal";
+        const RECORDS: &str = "ltm/data-group/internal/records";
+        for unit in units {
+            if unit.guarantee != crate::port::Guarantee::AtomicFenced || unit.fence.is_empty() {
+                continue;
+            }
+            let partition = unit.partition().to_owned();
+            if access
+                .grants
+                .check(GROUP, "create", None, &partition)
+                .is_ok()
+            {
+                continue;
+            }
+            if access
+                .grants
+                .check(RECORDS, "add-part", None, &partition)
+                .is_err()
+            {
+                unit.fence.clear();
+                unit.guarantee = crate::port::Guarantee::PerStep;
+                continue;
+            }
+            let group =
+                ObjectRef::new(GROUP, &format!("/{partition}/{}", crate::port::FENCE_GROUP));
+            let present = self
+                .load(call, std::slice::from_ref(&group))?
+                .observation(&group)
+                .is_some_and(|o| o.presence == bigip_object::Presence::Present);
+            if !present {
+                return Err(Problem::new(
+                    Class::NotFound,
+                    "bigip.fence.no-group",
+                    format!(
+                        "the role cannot make a fence: the provider makes the data group {group} first"
+                    ),
+                )
+                .operation("adaptor.qualify"));
+            }
+            unit.fence = format!("{}/{}", crate::port::FENCE_GROUP, unit.fence);
+        }
+        Ok(())
+    }
+
+    /// A new preview from a fresh read through the route of the write, with
+    /// the fence of each unit by the role of the session.
+    ///
+    /// # Errors
+    /// The problem of the source, and as `qualify` for a fence that needs
+    /// the data group of the provider.
     pub fn refresh(
+        &self,
+        call: &Call,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<Preview, Problem> {
+        let mut fresh = self.read_again(call, preview, edits)?;
+        if let Some(access) = self.session_access(call)? {
+            self.role_fences(call, access, &mut fresh.raw)?;
+        }
+        Ok(fresh)
+    }
+
+    /// A new preview from a fresh read through the route of the write, with
+    /// the fence that a role that makes data groups has.
+    fn read_again(
         &self,
         call: &Call,
         preview: &Preview,

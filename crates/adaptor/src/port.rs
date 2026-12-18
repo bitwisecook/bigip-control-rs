@@ -202,6 +202,16 @@ impl Unit {
             .unwrap_or("Common")
     }
 
+    /// The form of the fence.
+    #[must_use]
+    pub fn fence_form(&self) -> Fence<'_> {
+        match self.fence.split_once('/') {
+            _ if self.fence.is_empty() => Fence::None,
+            Some((group, record)) => Fence::Record { group, record },
+            None => Fence::Group(&self.fence),
+        }
+    }
+
     /// The physical writes, for the preview.
     #[must_use]
     pub fn writes(&self) -> Vec<String> {
@@ -498,6 +508,57 @@ pub fn fence_name(key: &ObjectRef, digest: &str) -> String {
         fence_prefix(key),
         &hex::encode(Sha256::digest(format!("{key}|{digest}")))[..16]
     )
+}
+
+/// The data group that a provider makes in a partition, before a session
+/// whose role cannot make data groups writes there. Each fence of such a
+/// session is a record in it.
+pub const FENCE_GROUP: &str = "bigip_fences";
+
+/// The form of the fence of a unit.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fence<'a> {
+    /// No fence: the role of the session can make neither a data group nor
+    /// a record.
+    None,
+    /// A data group of its own, with one record: the attempt and the run.
+    Group(&'a str),
+    /// A record in a data group that the provider made. Its data is the
+    /// attempt and the run.
+    Record {
+        /// The data group, in the partition of the unit.
+        group: &'a str,
+        /// The record, named as a fence of its own would be.
+        record: &'a str,
+    },
+}
+
+/// The data of a fence record: the attempt and the run, each in hex, so
+/// that neither tmsh nor the options of a REST request need quotes.
+#[must_use]
+pub fn fence_record_data(attempt: &str, run: &str) -> String {
+    format!("{}.{}", hex::encode(attempt), hex::encode(run))
+}
+
+/// The attempt and the run in the data of a fence record.
+#[must_use]
+pub fn read_fence_record_data(data: &str) -> Option<(String, String)> {
+    let (attempt, run) = data.trim_matches('"').split_once('.')?;
+    let text = |hex_text: &str| String::from_utf8(hex::decode(hex_text).ok()?).ok();
+    Some((text(attempt)?, text(run)?))
+}
+
+impl Fence<'_> {
+    /// The name that a refusal of the device names when the fence exists:
+    /// the data group or the record.
+    #[must_use]
+    pub fn id(&self) -> &str {
+        match self {
+            Self::None => "",
+            Self::Group(name) => name,
+            Self::Record { record, .. } => record,
+        }
+    }
 }
 
 /// The epoch of a key from the names of its fences: two reads with the same
@@ -1113,6 +1174,42 @@ pub fn scope_fence(key: &ObjectRef, object: Option<&Observation>, epoch: u64) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_fence_is_a_data_group_a_record_or_none() {
+        let mut unit = Unit {
+            key: ObjectRef::new("ltm/pool", "/P/checkout"),
+            route: "r".into(),
+            guarantee: Guarantee::AtomicFenced,
+            baseline: None,
+            baseline_digest: String::new(),
+            fence: "bigip_fence_a_b".into(),
+            steps: vec![],
+            footprint: vec![],
+            expect: vec![],
+            needs: vec![],
+            operations: vec![],
+        };
+        assert_eq!(unit.fence_form(), Fence::Group("bigip_fence_a_b"));
+        unit.fence = format!("{FENCE_GROUP}/bigip_fence_a_b");
+        assert_eq!(
+            unit.fence_form(),
+            Fence::Record {
+                group: FENCE_GROUP,
+                record: "bigip_fence_a_b"
+            }
+        );
+        assert_eq!(unit.fence_form().id(), "bigip_fence_a_b");
+        unit.fence.clear();
+        assert_eq!(unit.fence_form(), Fence::None);
+        let data = fence_record_data("race a.1", "run {9}");
+        assert!(data.chars().all(|c| c.is_ascii_hexdigit() || c == '.'));
+        assert_eq!(
+            read_fence_record_data(&data),
+            Some(("race a.1".into(), "run {9}".into()))
+        );
+        assert_eq!(read_fence_record_data("x"), None);
+    }
 
     #[test]
     fn each_receipt_keeps_its_stored_form() {

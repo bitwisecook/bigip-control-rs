@@ -303,6 +303,36 @@ fn error(status: u16, message: &str) -> HttpReply {
     )
 }
 
+/// The text of a percent-encoded query value.
+fn decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'%' if i + 2 < bytes.len() => {
+                let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("");
+                if let Ok(byte) = u8::from_str_radix(hex, 16) {
+                    out.push(byte);
+                    i += 3;
+                } else {
+                    out.push(b'%');
+                    i += 1;
+                }
+            }
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            byte => {
+                out.push(byte);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 fn path_name(segment: &str) -> String {
     segment.replace('~', "/")
 }
@@ -408,10 +438,59 @@ impl State {
         Ok(json!({"generation": generation}))
     }
 
+    /// `records add { NAME { data DATA } }` or `records delete { NAME }` as
+    /// the options of a PATCH: a record that exists, or that does not, is
+    /// refused.
+    fn record_options(
+        &mut self,
+        full: &str,
+        options: &str,
+        generation: u64,
+    ) -> Result<Value, (u16, String)> {
+        let partition = full
+            .trim_start_matches('/')
+            .split('/')
+            .next()
+            .unwrap_or("Common");
+        let (records, group_generation) = self.data_groups.get_mut(full).ok_or((
+            404,
+            format!("01020036:3: The requested value list ({full}) was not found."),
+        ))?;
+        let words: Vec<&str> = options.split_whitespace().collect();
+        match words.as_slice() {
+            ["records", "add", "{", name, "{", "data", data, "}", "}"] => {
+                if records.contains_key(*name) {
+                    return Err((
+                        409,
+                        format!(
+                            "01020066:3: The requested class string item ({full} {name}) already exists in partition {partition}."
+                        ),
+                    ));
+                }
+                records.insert((*name).to_owned(), (*data).to_owned());
+            }
+            ["records", "delete", "{", name, "}"] => {
+                if records.remove(*name).is_none() {
+                    return Err((
+                        404,
+                        format!(
+                            "01020036:3: The requested class string item ({full} {name}) was not found."
+                        ),
+                    ));
+                }
+            }
+            _ => return Err((400, format!("unsupported options {options}"))),
+        }
+        *group_generation = generation;
+        self.generation = generation;
+        Ok(json!({"generation": generation}))
+    }
+
     fn apply_data_group(
         &mut self,
         method: &str,
         route: &str,
+        query: &str,
         body: &Value,
         generation: u64,
     ) -> Option<Result<Value, (u16, String)>> {
@@ -444,6 +523,11 @@ impl State {
         }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/data-group/internal/") {
             let full = path_name(rest);
+            if method == "PATCH"
+                && let Some(options) = query.strip_prefix("options=")
+            {
+                return Some(self.record_options(&full, &decode(options), generation));
+            }
             if method == "DELETE" {
                 return Some(
                     self.data_groups
@@ -529,7 +613,13 @@ impl State {
             return Ok(json!({"generation": generation, "tmGeneration": *active}));
         }
         if route.starts_with("/mgmt/tm/ltm/data-group/internal")
-            && let Some(answer) = self.apply_data_group(method, route, body, generation)
+            && let Some(answer) = self.apply_data_group(
+                method,
+                route,
+                path.split_once('?').map_or("", |(_, q)| q),
+                body,
+                generation,
+            )
         {
             return answer;
         }

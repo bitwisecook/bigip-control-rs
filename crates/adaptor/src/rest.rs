@@ -33,7 +33,7 @@ fn object_path(key: &ObjectRef) -> String {
 }
 
 use crate::port::{
-    ChangeSet, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
+    ChangeSet, Fence, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
     Transactions, Unit, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
@@ -92,11 +92,42 @@ impl<E: HttpExchange> RestCodec<E> {
         object_path(key)
     }
 
+    /// The path of the data group of the fence: its own, or the group of
+    /// the provider that holds its record.
     fn fence_path(unit: &Unit) -> String {
+        let group = match unit.fence_form() {
+            Fence::Record { group, .. } => group,
+            Fence::Group(name) => name,
+            Fence::None => "",
+        };
         format!(
             "/mgmt/tm/ltm/data-group/internal/{}",
-            rest_name(&format!("/{}/{}", unit.partition(), unit.fence))
+            rest_name(&format!("/{}/{group}", unit.partition()))
         )
+    }
+
+    /// The step that makes the fence, if the unit has one.
+    fn fence_step(unit: &Unit, run: &str, attempt: &str) -> Option<Step> {
+        match unit.fence_form() {
+            Fence::None => None,
+            Fence::Group(name) => Some(Step::Rest {
+                method: "POST".into(),
+                path: "/mgmt/tm/ltm/data-group/internal".into(),
+                body: json!({"name": name, "partition": unit.partition(), "type": "string",
+                             "records": [{"name": attempt, "data": run}]}),
+            }),
+            // A record that exists makes the transaction fail, as a data
+            // group that exists does.
+            Fence::Record { record, .. } => Some(Step::Rest {
+                method: "PATCH".into(),
+                path: format!(
+                    "{}?options=records%20add%20%7B%20{record}%20%7B%20data%20{}%20%7D%20%7D",
+                    Self::fence_path(unit),
+                    crate::port::fence_record_data(attempt, run)
+                ),
+                body: json!({}),
+            }),
+        }
     }
 
     /// Reads the fence: the attempt and the run in its record.
@@ -107,26 +138,36 @@ impl<E: HttpExchange> RestCodec<E> {
     }
 
     /// Reads the fence: the attempt and the run in its record, and the
-    /// generation of the commit that made it.
+    /// generation of the commit that made it. A record in the group of the
+    /// provider has no generation of its own.
     fn read_fence_generation(
         &self,
         call: &Call,
         unit: &Unit,
     ) -> Result<Option<(String, String, Option<u64>)>, Problem> {
-        match self.driver.get(call, &Self::fence_path(unit)) {
-            Ok(reply) => Ok(reply["records"]
-                .as_array()
-                .and_then(|r| r.first())
-                .map(|r| {
-                    (
-                        r["name"].as_str().unwrap_or_default().to_owned(),
-                        r["data"].as_str().unwrap_or_default().to_owned(),
-                        reply["generation"].as_u64(),
-                    )
-                })),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
-            Err(problem) => Err(problem),
+        let form = unit.fence_form();
+        if form == Fence::None {
+            return Ok(None);
         }
+        let reply = match self.driver.get(call, &Self::fence_path(unit)) {
+            Ok(reply) => reply,
+            Err(problem) if problem.class == Class::NotFound => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        let records = reply["records"].as_array().into_iter().flatten();
+        Ok(match form {
+            Fence::Record { record, .. } => records
+                .filter(|r| r["name"].as_str() == Some(record))
+                .find_map(|r| crate::port::read_fence_record_data(r["data"].as_str()?))
+                .map(|(attempt, run)| (attempt, run, None)),
+            _ => records.into_iter().next().map(|r| {
+                (
+                    r["name"].as_str().unwrap_or_default().to_owned(),
+                    r["data"].as_str().unwrap_or_default().to_owned(),
+                    reply["generation"].as_u64(),
+                )
+            }),
+        })
     }
 
     /// The audit of an attempt that the fence names.
@@ -762,14 +803,10 @@ impl<E: HttpExchange> RestCodec<E> {
             let _ = self.driver.discard(call, transaction);
             return not_committed(cause);
         }
-        let fence = json!({"name": unit.fence, "partition": unit.partition(), "type": "string",
-                           "records": [{"name": attempt, "data": run}]});
-        let fence = Step::Rest {
-            method: "POST".into(),
-            path: "/mgmt/tm/ltm/data-group/internal".into(),
-            body: fence,
-        };
-        for (index, step) in std::iter::once(&fence).chain(&unit.steps).enumerate() {
+        // The fence is step 0; a unit without one starts at step 1.
+        let fence = Self::fence_step(unit, run, attempt);
+        let steps = unit.steps.iter().enumerate().map(|(i, step)| (i + 1, step));
+        for (index, step) in fence.iter().map(|f| (0, f)).chain(steps) {
             let Step::Rest { method, path, body } = step else {
                 let _ = self.driver.discard(call, transaction);
                 return not_committed(Problem::new(
@@ -821,11 +858,9 @@ impl<E: HttpExchange> RestCodec<E> {
             },
             Err(cause)
                 if cause.native.message_id.as_deref() == Some(EXISTS)
-                    && cause
-                        .native
-                        .text
-                        .as_deref()
-                        .is_some_and(|t| t.contains(&unit.fence)) =>
+                    && cause.native.text.as_deref().is_some_and(|t| {
+                        unit.fence_form() != Fence::None && t.contains(unit.fence_form().id())
+                    }) =>
             {
                 self.by_fence(call, unit, run, attempt, Some(receipt), cause)
             }
@@ -1000,12 +1035,31 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             Err(problem) if problem.class == Class::NotFound => Json::Null,
             Err(problem) => return Err(problem.operation("adaptor.qualify")),
         };
-        Ok(Some(crate::port::fence_epoch(
-            reply["items"]
+        // The records of the fences of roles that cannot make data groups.
+        let shared = match self.driver.get(
+            call,
+            &format!(
+                "/mgmt/tm/ltm/data-group/internal/{}",
+                rest_name(&format!("/{partition}/{}", crate::port::FENCE_GROUP))
+            ),
+        ) {
+            Ok(reply) => reply,
+            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) => return Err(problem.operation("adaptor.qualify")),
+        };
+        let names = |reply: &Json, list: &str| {
+            reply[list]
                 .as_array()
                 .into_iter()
                 .flatten()
-                .filter_map(|item| item["name"].as_str())
+                .filter_map(|item| item["name"].as_str().map(str::to_owned))
+                .collect::<Vec<_>>()
+        };
+        let mut all = names(&reply, "items");
+        all.extend(names(&shared, "records"));
+        Ok(Some(crate::port::fence_epoch(
+            all.iter()
+                .map(String::as_str)
                 .filter(|name| name.starts_with(&prefix)),
         )))
     }
@@ -1020,7 +1074,23 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         if unit.route == WAF_BULK_ROUTE {
             return self.bulk_release(call, unit);
         }
-        let request = bigip_transport::HttpRequest::new("DELETE", Self::fence_path(unit));
+        let request = match unit.fence_form() {
+            Fence::Record { record, .. } => {
+                let mut request = bigip_transport::HttpRequest::new(
+                    "PATCH",
+                    format!(
+                        "{}?options=records%20delete%20%7B%20{record}%20%7D",
+                        Self::fence_path(unit)
+                    ),
+                );
+                request.body = b"{}".to_vec();
+                request
+                    .headers
+                    .push(("Content-Type".into(), "application/json".into()));
+                request
+            }
+            _ => bigip_transport::HttpRequest::new("DELETE", Self::fence_path(unit)),
+        };
         match self
             .driver
             .send(call, &request, bigip_call::RetryClass::Idempotent)

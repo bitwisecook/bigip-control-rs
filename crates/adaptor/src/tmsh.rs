@@ -19,7 +19,7 @@ use bigip_planner::{Change, Operation};
 use bigip_transport::{TmshCarrier, TmshRequest};
 
 use crate::port::{
-    ChangeSet, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Transactions, Unit,
+    ChangeSet, Fence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Transactions, Unit,
     expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
@@ -598,29 +598,86 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Err(problem) if problem.class == Class::NotFound => String::new(),
             Err(problem) => return Err(problem.operation("adaptor.load")),
         };
-        Ok(crate::port::fence_epoch(text.lines().filter_map(|line| {
-            line.strip_prefix("ltm data-group internal ")?
-                .split_whitespace()
-                .next()
-        })))
+        let mut names: Vec<String> = text
+            .lines()
+            .filter_map(|line| {
+                line.strip_prefix("ltm data-group internal ")?
+                    .split_whitespace()
+                    .next()
+                    .map(str::to_owned)
+            })
+            .collect();
+        // The records of the fences of roles that cannot make data groups.
+        let shared = format!("/{partition}/{}", crate::port::FENCE_GROUP);
+        match self
+            .driver
+            .list(call, "ltm data-group internal", Some(&shared))
+        {
+            Ok(text) => names.extend(record_names(&text)),
+            Err(problem) if problem.class == Class::NotFound => {}
+            Err(problem) => return Err(problem.operation("adaptor.load")),
+        }
+        let prefix = crate::port::fence_prefix(key);
+        Ok(crate::port::fence_epoch(
+            names
+                .iter()
+                .map(String::as_str)
+                .filter(|name| name.rsplit('/').next().unwrap_or(name).starts_with(&prefix)),
+        ))
     }
 
+    /// The path of the data group of the fence: its own, or the group of
+    /// the provider that holds its record.
     fn fence_name(unit: &Unit) -> String {
-        format!("/{}/{}", unit.partition(), unit.fence)
+        let group = match unit.fence_form() {
+            Fence::Record { group, .. } => group,
+            Fence::Group(name) => name,
+            Fence::None => "",
+        };
+        format!("/{}/{group}", unit.partition())
+    }
+
+    /// The line that makes the fence, if the unit has one.
+    fn fence_line(unit: &Unit, run: &str, attempt: &str) -> Option<String> {
+        match unit.fence_form() {
+            Fence::None => None,
+            Fence::Group(_) => Some(format!(
+                "create ltm data-group internal {} type string records add {{ {} {{ data {} }} }}",
+                quote(&Self::fence_name(unit)),
+                quote(attempt),
+                quote(run)
+            )),
+            // A record that exists makes the transaction fail, as a data
+            // group that exists does.
+            Fence::Record { record, .. } => Some(format!(
+                "modify ltm data-group internal {} records add {{ {record} {{ data {} }} }}",
+                quote(&Self::fence_name(unit)),
+                crate::port::fence_record_data(attempt, run)
+            )),
+        }
     }
 
     /// Reads the fence in a new session: the attempt and the run in its
     /// record.
     fn read_fence(&self, call: &Call, unit: &Unit) -> Result<Option<(String, String)>, Problem> {
+        let form = unit.fence_form();
+        if form == Fence::None {
+            return Ok(None);
+        }
         let name = Self::fence_name(unit);
-        match self
+        let text = match self
             .driver
             .list(call, "ltm data-group internal", Some(&quote(&name)))
         {
-            Ok(text) => Ok(fence_record(&text)),
-            Err(problem) if problem.class == Class::NotFound => Ok(None),
-            Err(problem) => Err(problem),
-        }
+            Ok(text) => text,
+            Err(problem) if problem.class == Class::NotFound => return Ok(None),
+            Err(problem) => return Err(problem),
+        };
+        Ok(match form {
+            Fence::Record { record, .. } => named_record_data(&text, record)
+                .and_then(|data| crate::port::read_fence_record_data(&data)),
+            _ => fence_record(&text),
+        })
     }
 
     fn by_fence(
@@ -686,6 +743,43 @@ pub fn check_merge(unit: &Unit) -> Result<(), Problem> {
         .target(unit.key.to_string()));
     }
     Ok(())
+}
+
+/// The names of the records of a data group in tmsh text.
+fn record_names(text: &str) -> Vec<String> {
+    let Some((_, records)) = text.split_once("records {") else {
+        return vec![];
+    };
+    let mut names = vec![];
+    let mut depth = 0usize;
+    let mut previous = "";
+    for word in records.split_whitespace() {
+        match word {
+            "{" => {
+                if depth == 0 {
+                    names.push(previous.trim_matches('"').to_owned());
+                }
+                depth += 1;
+            }
+            "}" if depth == 0 => break,
+            "}" => depth -= 1,
+            _ => {}
+        }
+        previous = word;
+    }
+    names
+}
+
+/// The data of one named record of a data group in tmsh text.
+fn named_record_data(text: &str, record: &str) -> Option<String> {
+    let records = text.split_once("records {")?.1;
+    let after = records
+        .split_once(&format!("{record} {{"))
+        .or_else(|| records.split_once(&format!("\"{record}\" {{")))?
+        .1;
+    let body = after.split_once('}')?.0;
+    let data = body.split_once("data ")?.1.split_whitespace().next()?;
+    Some(data.trim_matches('"').to_owned())
 }
 
 /// The first record of a data group in tmsh text: its name and its data.
@@ -757,12 +851,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 cause,
             };
         }
-        let mut lines = vec![format!(
-            "create ltm data-group internal {} type string records add {{ {} {{ data {} }} }}",
-            quote(&Self::fence_name(unit)),
-            quote(attempt),
-            quote(run)
-        )];
+        let mut lines: Vec<String> = Self::fence_line(unit, run, attempt).into_iter().collect();
         for step in &unit.steps {
             let Step::Tmsh { command } = step else {
                 return Outcome::NotCommitted {
@@ -790,11 +879,9 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             }
             Err(cause)
                 if cause.native.message_id.as_deref() == Some(EXISTS)
-                    && cause
-                        .native
-                        .text
-                        .as_deref()
-                        .is_some_and(|t| t.contains(&unit.fence)) =>
+                    && cause.native.text.as_deref().is_some_and(|t| {
+                        unit.fence_form() != Fence::None && t.contains(unit.fence_form().id())
+                    }) =>
             {
                 self.by_fence(call, unit, run, attempt, cause)
             }
@@ -863,11 +950,18 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         if unit.fence.is_empty() {
             return Ok(());
         }
-        let request = TmshRequest {
-            command: Some(format!(
+        let command = match unit.fence_form() {
+            Fence::Record { record, .. } => format!(
+                "modify ltm data-group internal {} records delete {{ {record} }}",
+                quote(&Self::fence_name(unit))
+            ),
+            _ => format!(
                 "delete ltm data-group internal {}",
                 quote(&Self::fence_name(unit))
-            )),
+            ),
+        };
+        let request = TmshRequest {
+            command: Some(command),
             input: None,
             secret: false,
         };
@@ -1002,6 +1096,21 @@ mod write_tests {
         let refused = check_merge(&units[0]).unwrap_err();
         assert_eq!(refused.code, "bigip.content.unfenced-merge");
         assert_eq!(refused.class, Class::Unsupported);
+    }
+
+    #[test]
+    fn the_records_of_the_group_of_the_provider_are_read_by_name() {
+        let text = "ltm data-group internal /P/bigip_fences {\n    records {\n        bigip_fence_a_1 {\n            data 61.72\n        }\n        bigip_fence_b_2 {\n            data 62.73\n        }\n    }\n    type string\n}\n";
+        assert_eq!(record_names(text), ["bigip_fence_a_1", "bigip_fence_b_2"]);
+        assert_eq!(
+            named_record_data(text, "bigip_fence_b_2").as_deref(),
+            Some("62.73")
+        );
+        assert_eq!(named_record_data(text, "bigip_fence_c_3"), None);
+        assert_eq!(
+            record_names("ltm data-group internal /P/x {\n    type string\n}"),
+            Vec::<String>::new()
+        );
     }
 
     #[test]
