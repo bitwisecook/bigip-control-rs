@@ -401,12 +401,17 @@ impl Appliance {
                 "no route for writes",
             )
         })?;
-        let keys: Vec<ObjectRef> = preview
+        // The keys of the units, and of the edits: a staged copy has a key
+        // of its own, and the edits still name the source.
+        let mut keys: Vec<ObjectRef> = preview
             .units_for_execution()
             .iter()
             .flat_map(|u| u.each().map(|one| one.key.clone()))
             .chain(preview.differences.iter().map(|d| d.key.clone()))
+            .chain(edits.iter().map(|edit| edit.key().clone()))
             .collect();
+        keys.sort();
+        keys.dedup();
         let fresh = load(
             call,
             &self.authority,
@@ -465,7 +470,7 @@ pub fn preview(
     } else {
         let mut plan = plan(baselines, edits);
         let units = crate::rest::units(&change(baselines, &plan)).unwrap_or_default();
-        let units = crate::cycle::arrange(baselines, units).unwrap_or_else(|problem| {
+        let units = crate::cycle::arrange(baselines, units, false).unwrap_or_else(|problem| {
             plan.blockers.push(problem);
             vec![]
         });
@@ -481,7 +486,7 @@ fn preview_with(
     let mut plan = plan(baselines, edits);
     let units = codec
         .units(&change(baselines, &plan))
-        .and_then(|units| crate::cycle::arrange(baselines, units));
+        .and_then(|units| crate::cycle::arrange(baselines, units, codec.tmsh()));
     let units: Vec<Unit> = match units {
         Ok(units) => units,
         Err(problem) => {

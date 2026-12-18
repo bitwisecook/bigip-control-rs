@@ -105,6 +105,9 @@ pub struct State {
     pub applies: u32,
     /// Access policies, their items, and the marker of each profile.
     pub access_objects: access::Objects,
+    /// LTM policies and their drafts by full path, in the REST form with
+    /// the rules and their actions expanded.
+    pub ltm_policies: BTreeMap<String, Value>,
 }
 
 /// The REST form of one access object, by its name and the generation.
@@ -224,6 +227,45 @@ impl Device {
     #[must_use]
     pub fn waf_urls(&self, id: &str) -> Vec<String> {
         self.state().waf.url_names(id)
+    }
+
+    /// Adds a published LTM policy whose rules each enable a WAF policy:
+    /// rule, action and WAF policy.
+    pub fn add_ltm_policy(&self, full_path: &str, rules: &[(&str, &str, &str)]) {
+        let mut state = self.state();
+        let generation = state.generation;
+        let mut by_rule: BTreeMap<&str, Vec<Value>> = BTreeMap::new();
+        for (rule, action, waf) in rules {
+            by_rule.entry(rule).or_default().push(
+                json!({"name": action, "asm": true, "enable": true, "policy": waf, "generation": generation}),
+            );
+        }
+        let items: Vec<Value> = by_rule
+            .into_iter()
+            .enumerate()
+            .map(|(ordinal, (rule, actions))| {
+                json!({"name": rule, "ordinal": ordinal, "generation": generation,
+                       "actionsReference": {"items": actions}})
+            })
+            .collect();
+        let policy = ltm_policy_json(full_path, generation, &json!({"items": items}));
+        state.ltm_policies.insert(full_path.into(), policy);
+    }
+
+    /// The WAF policy that an action of an LTM policy enables.
+    #[must_use]
+    pub fn ltm_policy_waf(&self, full_path: &str, rule: &str, action: &str) -> Option<String> {
+        let state = self.state();
+        let policy = state.ltm_policies.get(full_path)?;
+        let rule = policy["rulesReference"]["items"]
+            .as_array()?
+            .iter()
+            .find(|r| r["name"] == rule)?;
+        let action = rule["actionsReference"]["items"]
+            .as_array()?
+            .iter()
+            .find(|a| a["name"] == action)?;
+        action["policy"].as_str().map(str::to_owned)
     }
 
     /// Adds an access profile with its active generation.
@@ -377,7 +419,137 @@ fn path_name(segment: &str) -> String {
     segment.replace('~', "/")
 }
 
+/// The REST form of an LTM policy, with its rules.
+fn ltm_policy_json(full_path: &str, generation: u64, rules: &Value) -> Value {
+    let rest = full_path.trim_start_matches('/');
+    let (partition, tail) = rest.split_once('/').unwrap_or(("Common", rest));
+    let (sub_path, name) = tail
+        .rsplit_once('/')
+        .map_or((None, tail), |(s, n)| (Some(s), n));
+    let mut policy = json!({
+        "kind": "tm:ltm:policy:policystate",
+        "name": name,
+        "partition": partition,
+        "fullPath": full_path,
+        "generation": generation,
+        "strategy": "/Common/first-match",
+        "status": if sub_path.is_some() { "draft" } else { "published" },
+        "requires": ["http"],
+        "controls": ["asm"],
+        "rulesReference": rules.clone(),
+    });
+    if let Some(sub_path) = sub_path {
+        policy["subPath"] = json!(sub_path);
+    }
+    policy
+}
+
+/// The draft of an LTM policy: the same name in the folder `Drafts`.
+fn draft_of(full_path: &str) -> String {
+    match full_path.rsplit_once('/') {
+        Some((folder, name)) => format!("{folder}/Drafts/{name}"),
+        None => full_path.to_owned(),
+    }
+}
+
 impl State {
+    /// A change of an LTM policy: create-draft, a change of an action of a
+    /// draft, or the publish of a draft.
+    fn apply_ltm_policy(
+        &mut self,
+        method: &str,
+        path: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Result<Value, (u16, String)> {
+        let (route, query) = path.split_once('?').unwrap_or((path, ""));
+        let missing = |name: &str| {
+            (
+                404,
+                format!("01020036:3: The requested Policy ({name}) was not found."),
+            )
+        };
+        if method == "POST" && route == "/mgmt/tm/ltm/policy" && body["command"] == "publish" {
+            let draft = body["name"].as_str().unwrap_or_default().to_owned();
+            let policy = self
+                .ltm_policies
+                .remove(&draft)
+                .ok_or_else(|| missing(&draft))?;
+            let published = draft.replacen("/Drafts/", "/", 1);
+            let rules = policy["rulesReference"].clone();
+            self.ltm_policies.insert(
+                published.clone(),
+                ltm_policy_json(&published, generation, &rules),
+            );
+            self.generation = generation;
+            return Ok(json!({"command": "publish", "name": draft}));
+        }
+        let rest = route.trim_start_matches("/mgmt/tm/ltm/policy/");
+        let (object, tail) = rest.split_once('/').unwrap_or((rest, ""));
+        let name = path_name(object);
+        match (method, tail, query) {
+            ("PATCH", "", "options=create-draft") => {
+                let draft = draft_of(&name);
+                if self.ltm_policies.contains_key(&draft) {
+                    return Err((
+                        409,
+                        format!(
+                            "01070734:3: Configuration error: Draft policy \"{draft}\" already exists."
+                        ),
+                    ));
+                }
+                let policy = self.ltm_policies.get(&name).ok_or_else(|| missing(&name))?;
+                let copy = ltm_policy_json(&draft, generation, &policy["rulesReference"]);
+                self.ltm_policies.insert(draft, copy);
+            }
+            ("PATCH", tail, _) if tail.starts_with("rules/") => {
+                let words: Vec<&str> = tail.split('/').collect();
+                let ["rules", rule, "actions", action] = words.as_slice() else {
+                    return Err((400, format!("unsupported {method} {path}")));
+                };
+                if !name.contains("/Drafts/") {
+                    return Err((
+                        400,
+                        format!("01071712:3: Cannot modify the published policy {name}"),
+                    ));
+                }
+                let policy = self
+                    .ltm_policies
+                    .get_mut(&name)
+                    .ok_or_else(|| missing(&name))?;
+                let actions = policy["rulesReference"]["items"]
+                    .as_array_mut()
+                    .and_then(|rules| rules.iter_mut().find(|r| r["name"] == *rule))
+                    .and_then(|r| r["actionsReference"]["items"].as_array_mut())
+                    .ok_or((404, format!("no rule {rule} in {name}")))?;
+                let found = actions
+                    .iter_mut()
+                    .find(|a| a["name"] == *action)
+                    .ok_or((404, format!("no action {action} in {name}")))?;
+                for (field, value) in body.as_object().into_iter().flatten() {
+                    found[field] = value.clone();
+                }
+                found["generation"] = json!(generation);
+            }
+            _ => return Err((400, format!("unsupported {method} {path}"))),
+        }
+        self.generation = generation;
+        Ok(json!({}))
+    }
+
+    fn get_ltm_policy(&self, route: &str) -> HttpReply {
+        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/policy/"));
+        self.ltm_policies.get(&name).map_or_else(
+            || {
+                error(
+                    404,
+                    &format!("01020036:3: The requested Policy ({name}) was not found."),
+                )
+            },
+            |v| reply(200, v),
+        )
+    }
+
     fn pool_json(&self, name: &str) -> Option<Value> {
         let pool = self.pools.get(name)?;
         let items: Vec<Value> = pool
@@ -702,6 +874,9 @@ impl State {
         if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
             return self.apply_monitor(method, route, body, generation);
         }
+        if route.starts_with("/mgmt/tm/ltm/policy") {
+            return self.apply_ltm_policy(method, path, body, generation);
+        }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/pool/") {
             let (pool_name, member) = match rest.split_once("/members") {
                 Some((pool, member)) => (
@@ -787,6 +962,7 @@ impl State {
             self.access_objects.items.clone(),
             self.access_objects.unapplied.clone(),
         );
+        let ltm_policies = self.ltm_policies.clone();
         for (method, path, body) in &commands {
             if let Err((status, text)) = self.apply(method, path, body) {
                 (
@@ -799,6 +975,7 @@ impl State {
                     self.access_objects.items,
                     self.access_objects.unapplied,
                 ) = saved;
+                self.ltm_policies = ltm_policies;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
                 return error(status, &format!("transaction failed:{text}"));
             }
@@ -854,6 +1031,14 @@ impl State {
     fn handle_cycle(&mut self, request: &HttpRequest, route: &str, body: &Value) -> HttpReply {
         match (request.method.as_str(), route) {
             ("POST", "/mgmt/tm/asm/tasks/bulk") => self.bulk(body),
+            ("POST", "/mgmt/tm/asm/tasks/export-policy") => match self.waf.export(body) {
+                Ok(task) => reply(200, &task),
+                Err(message) => error(400, &message),
+            },
+            ("POST", "/mgmt/tm/asm/tasks/import-policy") => match self.waf.import(body) {
+                Ok(task) => reply(200, &task),
+                Err(message) => error(400, &message),
+            },
             ("GET", "/mgmt/tm/asm/tasks/bulk") => reply(
                 200,
                 &json!({"items": self.bulk_tasks.values().cloned().collect::<Vec<_>>()}),
@@ -1048,8 +1233,11 @@ impl State {
                 )
             }
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/monitor/http/") => self.get_monitor(r),
+            ("GET", r) if r.starts_with("/mgmt/tm/ltm/policy/") => self.get_ltm_policy(r),
             (_, r)
                 if r.starts_with("/mgmt/tm/asm/tasks/bulk")
+                    || r.starts_with("/mgmt/tm/asm/tasks/export-policy")
+                    || r.starts_with("/mgmt/tm/asm/tasks/import-policy")
                     || (request.method == "GET" && r.starts_with("/mgmt/tm/asm/policies"))
                     || (request.method == "GET"
                         && (r.starts_with("/mgmt/tm/apm/profile/access")

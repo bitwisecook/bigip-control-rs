@@ -179,6 +179,107 @@ impl Policies {
     }
 }
 
+impl Policies {
+    /// The ID of the policy with this full path.
+    #[must_use]
+    pub fn id_of(&self, full_path: &str) -> Option<String> {
+        self.by_id
+            .iter()
+            .find(|(_, p)| p.full_path == full_path)
+            .map(|(id, _)| id.clone())
+    }
+
+    /// An `export-policy` task: the document of the policy that the link
+    /// names, as the `file` of its result.
+    ///
+    /// # Errors
+    /// The message of the service for a policy that is missing.
+    pub fn export(&self, body: &Value) -> Result<Value, String> {
+        let link = body["policyReference"]["link"].as_str().unwrap_or_default();
+        let id = link.rsplit('/').next().unwrap_or_default();
+        let policy = self
+            .by_id
+            .get(id)
+            .ok_or_else(|| format!("Policy {id} not found"))?;
+        let mut document = policy_json(id, policy);
+        if let Some(fields) = document.as_object_mut() {
+            for name in ["id", "isModified", "kind", "virtualServers"] {
+                fields.remove(name);
+            }
+        }
+        for (segment, items) in &policy.parts {
+            let items: Vec<Value> = items
+                .iter()
+                .cloned()
+                .map(|mut item| {
+                    if let Some(fields) = item.as_object_mut() {
+                        fields.remove("id");
+                    }
+                    item
+                })
+                .collect();
+            document[segment] = json!(items);
+        }
+        let file = json!({"policy": document}).to_string();
+        Ok(json!({"status": "COMPLETED", "result": {"file": file, "message": "exported"}}))
+    }
+
+    /// An `import-policy` task. As on 21.1.0.4, only the full path at the
+    /// top of the request places the policy; without it the policy goes to
+    /// `/Common`, and a name that exists gets `_2`.
+    ///
+    /// # Errors
+    /// The message of the service for a document that does not parse.
+    pub fn import(&mut self, body: &Value) -> Result<Value, String> {
+        let file = body["file"].as_str().unwrap_or_default();
+        let document: Value = serde_json::from_str(file).map_err(|e| e.to_string())?;
+        let policy = &document["policy"];
+        let name = policy["name"].as_str().unwrap_or("imported");
+        let mut full_path = body["fullPath"]
+            .as_str()
+            .map_or_else(|| format!("/Common/{name}"), str::to_owned);
+        if self.id_of(&full_path).is_some() {
+            full_path.push_str("_2");
+        }
+        self.next_part += 1;
+        let id = format!("imported{}", self.next_part);
+        let mut fields = Map::new();
+        let mut parts = BTreeMap::new();
+        for (field, value) in policy.as_object().into_iter().flatten() {
+            match (field.as_str(), value) {
+                ("name" | "fullPath" | "partition", _) => {}
+                (segment, Value::Array(items)) => {
+                    let items = items
+                        .iter()
+                        .cloned()
+                        .map(|mut item| {
+                            self.next_part += 1;
+                            item["id"] = json!(format!("part{}", self.next_part));
+                            item
+                        })
+                        .collect();
+                    parts.insert(segment.to_owned(), items);
+                }
+                _ => {
+                    fields.insert(field.clone(), value.clone());
+                }
+            }
+        }
+        self.by_id.insert(
+            id,
+            Policy {
+                full_path: full_path.clone(),
+                fields,
+                parts,
+                modified: false,
+            },
+        );
+        Ok(
+            json!({"status": "COMPLETED", "result": {"message": format!("The security policy name is '{full_path}'.")}}),
+        )
+    }
+}
+
 fn merge(fields: &mut Map<String, Value>, body: &Value) {
     for (name, value) in body.as_object().into_iter().flatten() {
         fields.insert(name.clone(), value.clone());

@@ -1,0 +1,424 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Staged copies (layers.md "Names and records of copies"). A change of an
+//! owner that traffic uses goes to a copy under a new name, and the switch
+//! changes the users to the copy.
+//!
+//! - **Names.** A copy is `<name>_g<digest>`: the logical name, then `_g`,
+//!   then 12 hexadecimal digits of the digest of the staged content. A stage
+//!   of the same content gives the same name, so a stage is idempotent.
+//! - **Generations.** The data group `bigip_gen_<key>`, in the partition of
+//!   the logical resource, records `current` and `previous`. The switch
+//!   changes it with the references, in one native transaction. The lock of
+//!   the logical key keeps other cooperating writers off it, so the codec
+//!   reads it just before the switch and picks a create or a change.
+
+use std::collections::BTreeMap;
+
+use bigip_call::{Call, Class, Delivery, Problem, RetryClass};
+use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
+use bigip_transport::{WafExchange, WafRequest};
+use serde_json::{Value as Json, json};
+
+use crate::lock::GroupChange;
+use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
+use crate::waf::WafCodec;
+
+/// The route of a unit that stages a copy of a WAF policy.
+pub const WAF_COPY_ROUTE: &str = "route:waf-copy:1";
+
+/// The route of the unit that changes the record of generations.
+pub const GENERATION_ROUTE: &str = "route:generation:1";
+
+const EXPORT_PATH: &str = "/mgmt/tm/asm/tasks/export-policy";
+const IMPORT_PATH: &str = "/mgmt/tm/asm/tasks/import-policy";
+
+/// How long a stage follows the export and the import task.
+const FOLLOW: std::time::Duration = std::time::Duration::from_secs(120);
+
+/// The logical name: the name without the suffix of a generation.
+#[must_use]
+pub fn logical_name(name: &str) -> &str {
+    match name.rsplit_once("_g") {
+        Some((logical, digest))
+            if digest.len() == 12 && digest.bytes().all(|b| b.is_ascii_hexdigit()) =>
+        {
+            logical
+        }
+        _ => name,
+    }
+}
+
+/// The name of the copy of `name` with this content digest.
+#[must_use]
+pub fn copy_name(name: &str, digest: &str) -> String {
+    format!(
+        "{}_g{}",
+        logical_name(name),
+        &digest[..digest.len().min(12)]
+    )
+}
+
+/// The logical resource of a key: the same kind, with the logical name.
+#[must_use]
+pub fn logical(key: &ObjectRef) -> ObjectRef {
+    ObjectRef::new(
+        key.kind.clone(),
+        logical_name(key.name.as_deref().unwrap_or_default()),
+    )
+}
+
+/// The name of the data group that records the generations of a logical
+/// resource.
+#[must_use]
+pub fn generation_group(key: &ObjectRef) -> String {
+    format!("bigip_gen_{}", crate::lock::digest(&logical(key)))
+}
+
+/// The unit that stages a copy of `source` as `copy`.
+#[must_use]
+pub fn waf_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
+    let name = copy.name.as_deref().unwrap_or_default();
+    Unit {
+        key: copy.clone(),
+        route: WAF_COPY_ROUTE.into(),
+        guarantee: Guarantee::Atomic,
+        baseline: None,
+        baseline_digest: name.into(),
+        fence: String::new(),
+        guard: vec![],
+        joined: vec![],
+        steps: vec![Step::Rest {
+            method: "POST".into(),
+            path: IMPORT_PATH.into(),
+            body: json!({"source": source.name.as_deref().unwrap_or_default(), "fullPath": name}),
+        }],
+        footprint: vec![copy.to_string()],
+        expect: vec![],
+        needs: vec![Need {
+            kind: copy.kind.path(),
+            operation: "copy".into(),
+            route: WAF_COPY_ROUTE.into(),
+        }],
+        operations: vec![],
+    }
+}
+
+/// The unit that records `current` and `previous` for a logical resource,
+/// in the form that makes the data group. The codec picks the form that
+/// changes it when the data group exists.
+#[must_use]
+pub fn generation_unit(key: &ObjectRef, current: &str, previous: &str, tmsh: bool) -> Unit {
+    let partition = crate::lock::partition(key);
+    let name = generation_group(key);
+    let change = GroupChange::Create {
+        partition: partition.clone(),
+        name: name.clone(),
+        records: records(current, previous),
+    };
+    let group = ObjectRef::new("ltm/data-group/internal", &format!("/{partition}/{name}"));
+    Unit {
+        key: group.clone(),
+        route: GENERATION_ROUTE.into(),
+        guarantee: Guarantee::Atomic,
+        baseline: None,
+        baseline_digest: format!("{current} {previous}"),
+        fence: String::new(),
+        guard: vec![],
+        joined: vec![],
+        steps: vec![if tmsh { change.tmsh() } else { change.rest() }],
+        footprint: vec![group.to_string()],
+        expect: vec![],
+        needs: vec![],
+        operations: vec![],
+    }
+}
+
+fn records(current: &str, previous: &str) -> Vec<(String, String)> {
+    vec![
+        ("current".into(), current.into()),
+        ("previous".into(), previous.into()),
+    ]
+}
+
+/// The unit with each record of generations in the form for the device:
+/// a change when `exists` finds the data group. A unit with no record of
+/// generations comes back the same.
+///
+/// # Errors
+/// The problem of `exists`.
+pub fn with_generations(
+    unit: &Unit,
+    exists: impl Fn(&str, &str) -> Result<bool, Problem>,
+) -> Result<Unit, Problem> {
+    let mut unit = unit.clone();
+    resolve(&mut unit, &exists)?;
+    for one in &mut unit.joined {
+        resolve(one, &exists)?;
+    }
+    Ok(unit)
+}
+
+/// Gives a unit of [`GENERATION_ROUTE`] the step for the device. Its key
+/// names the data group, and its digest holds `current` and `previous`.
+fn resolve(
+    unit: &mut Unit,
+    exists: &impl Fn(&str, &str) -> Result<bool, Problem>,
+) -> Result<(), Problem> {
+    if unit.route != GENERATION_ROUTE {
+        return Ok(());
+    }
+    let full = unit.key.name.as_deref().unwrap_or_default();
+    let (partition, name) = full
+        .trim_start_matches('/')
+        .split_once('/')
+        .unwrap_or(("Common", full));
+    let (current, previous) = unit
+        .baseline_digest
+        .split_once(' ')
+        .unwrap_or((&unit.baseline_digest, ""));
+    let (partition, name) = (partition.to_owned(), name.to_owned());
+    let records = records(current, previous);
+    let tmsh = unit.steps.iter().any(|s| matches!(s, Step::Tmsh { .. }));
+    let change = if exists(&partition, &name)? {
+        GroupChange::Records {
+            partition,
+            name,
+            records,
+        }
+    } else {
+        GroupChange::Create {
+            partition,
+            name,
+            records,
+        }
+    };
+    unit.steps = vec![if tmsh { change.tmsh() } else { change.rest() }];
+    Ok(())
+}
+
+/// True when the observation of a WAF policy shows a virtual server that
+/// uses it.
+#[must_use]
+pub fn attached(observation: &Observation) -> bool {
+    ["virtualServers", "virtual-servers", "manualVirtualServers"]
+        .iter()
+        .any(|field| match observation.field(field) {
+            FieldState::Opaque(text) => !text.trim().is_empty(),
+            state => matches!(state.value(), Some(Value::List(items)) if !items.is_empty()),
+        })
+}
+
+/// Each action of an LTM policy in the view that names `waf` as its WAF
+/// policy: the LTM policy, the rule and the action.
+#[must_use]
+pub fn waf_users(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    waf: &str,
+) -> Vec<(ObjectRef, String, String)> {
+    let mut out = Vec::new();
+    for (key, observation) in baselines {
+        if key.kind.path() != "ltm/policy" || observation.presence != Presence::Present {
+            continue;
+        }
+        for rule in observation.parts.values() {
+            for action in rule.parts.values() {
+                let names = action.key.kind.path() == "ltm/policy/rules/actions"
+                    && matches!(
+                        action.field("policy"),
+                        FieldState::Known { value: Value::Text(text), .. } if &*text == waf
+                    );
+                if names {
+                    let name = |key: &ObjectRef| key.name.as_deref().unwrap_or_default().to_owned();
+                    out.push((key.clone(), name(&rule.key), name(&action.key)));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The step that points one action of an LTM policy at a WAF policy.
+#[must_use]
+pub fn retarget_step(policy: &ObjectRef, rule: &str, action: &str, waf: &str, tmsh: bool) -> Step {
+    let name = policy.name.as_deref().unwrap_or_default();
+    if tmsh {
+        Step::Tmsh {
+            command: format!(
+                "modify ltm policy {name} rules modify {{ {rule} {{ actions modify {{ {action} {{ asm enable policy {waf} }} }} }} }}"
+            ),
+        }
+    } else {
+        Step::Rest {
+            method: "PATCH".into(),
+            path: format!(
+                "{}/rules/{rule}/actions/{action}",
+                crate::rest::RestCodec::<crate::preview::NoExchange>::object_path(policy)
+            ),
+            body: json!({"policy": waf}),
+        }
+    }
+}
+
+fn bare() -> Evidence {
+    Evidence {
+        revision: None,
+        digest: None,
+        drift: vec![],
+        clear: vec![],
+        audit: None,
+    }
+}
+
+impl<X: WafExchange> WafCodec<X> {
+    /// Stages the copy that a unit of [`WAF_COPY_ROUTE`] names: an export of
+    /// the source, then an import under the name of the copy. A copy that
+    /// exists is the same content, so the stage is done.
+    #[must_use]
+    pub fn stage_copy(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+        let not_sent = |cause: Problem| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
+        let Some(Step::Rest { body, .. }) = unit.steps.first() else {
+            return not_sent(Problem::new(
+                Class::Invalid,
+                "bigip.units.step",
+                "a copy names its source",
+            ));
+        };
+        let (source, copy) = (
+            body["source"].as_str().unwrap_or_default().to_owned(),
+            body["fullPath"].as_str().unwrap_or_default().to_owned(),
+        );
+        match self.driver().policy_id(call, &copy) {
+            Ok(Some(_)) => {
+                return Outcome::Committed {
+                    attempt: attempt.into(),
+                    readback: bare(),
+                };
+            }
+            Ok(None) => {}
+            Err(cause) => return not_sent(cause.operation("adaptor.stage")),
+        }
+        let id = match self.driver().policy_id(call, &source) {
+            Ok(Some(id)) => id,
+            Ok(None) => {
+                return not_sent(Problem::new(
+                    Class::NotFound,
+                    "bigip.waf.policy",
+                    format!("{source} does not exist"),
+                ));
+            }
+            Err(cause) => return not_sent(cause.operation("adaptor.stage")),
+        };
+        // A minimal export keeps the template of the source; the import
+        // places the copy by the path at the top of its request.
+        let export = json!({
+            "filename": "bigip-copy.json",
+            "format": "json",
+            "inline": true,
+            "minimal": true,
+            "policyReference": {"link": format!("https://localhost{}/{id}", bigip_driver_waf::POLICIES)},
+        });
+        let document = match self.task(call, EXPORT_PATH, &export) {
+            Ok(task) => task["result"]["file"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            Err(cause) => return not_sent(cause),
+        };
+        let renamed = rename(&document, &copy);
+        let import = json!({"file": renamed, "fullPath": copy});
+        match self.task(call, IMPORT_PATH, &import) {
+            Ok(_) => self.copy_outcome(call, &copy, attempt),
+            Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
+            Err(cause) => Outcome::InDoubt {
+                receipt: None,
+                next_check: next_check(),
+                cause,
+            },
+        }
+    }
+
+    /// The outcome of a stage from the policies that the service lists.
+    #[must_use]
+    pub fn copy_outcome(&self, call: &Call, copy: &str, attempt: &str) -> Outcome {
+        match self.driver().policy_id(call, copy) {
+            Ok(Some(_)) => Outcome::Committed {
+                attempt: attempt.into(),
+                readback: bare(),
+            },
+            Ok(None) => Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause: Problem::new(
+                    Class::Refused,
+                    "bigip.waf.copy",
+                    format!("the import ended, and {copy} does not exist"),
+                ),
+            },
+            Err(cause) => Outcome::InDoubt {
+                receipt: None,
+                next_check: next_check(),
+                cause,
+            },
+        }
+    }
+
+    /// Starts a task and follows it until it ends.
+    fn task(&self, call: &Call, path: &str, body: &Json) -> Result<Json, Problem> {
+        let request = WafRequest::new("POST", path).body(body.to_string());
+        let task = self.driver().send(call, &request, RetryClass::Once)?;
+        let id = task["id"].as_str().unwrap_or_default().to_owned();
+        let task = if bigip_driver_waf::is_final(&task) {
+            task
+        } else {
+            self.driver()
+                .follow(call, &format!("{path}/{id}"), FOLLOW)?
+        };
+        match task["status"].as_str() {
+            Some("COMPLETED") => Ok(task),
+            status => Err(Problem::new(
+                Class::Refused,
+                "bigip.waf.task",
+                format!(
+                    "the task {path} ended {}: {}",
+                    status.unwrap_or("without a status"),
+                    task["result"]["message"].as_str().unwrap_or_default()
+                ),
+            )
+            .delivered(Delivery::Answered)),
+        }
+    }
+}
+
+/// The exported document with the name and path of the copy.
+fn rename(document: &str, copy: &str) -> String {
+    let Ok(mut doc) = serde_json::from_str::<Json>(document) else {
+        return document.to_owned();
+    };
+    if let Some(policy) = doc.get_mut("policy").and_then(Json::as_object_mut) {
+        let last = copy.rsplit('/').next().unwrap_or(copy);
+        policy.insert("name".into(), json!(last));
+        policy.insert("fullPath".into(), json!(copy));
+    }
+    doc.to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_copy_name_keeps_the_logical_name() {
+        let copy = copy_name("/P/waf1", "0123456789abcdef");
+        assert_eq!(copy, "/P/waf1_g0123456789ab");
+        assert_eq!(logical_name(&copy), "/P/waf1");
+        assert_eq!(
+            copy_name(&copy, "fedcba9876543210"),
+            "/P/waf1_gfedcba987654"
+        );
+        assert_eq!(logical_name("/P/web_gate"), "/P/web_gate");
+    }
+}

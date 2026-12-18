@@ -1175,6 +1175,11 @@ pub trait Transactions: Send + Sync {
     /// `invalid` or `unsupported` for a change that no route can carry.
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem>;
 
+    /// True when the units of this codec go in a tmsh `cli transaction`.
+    fn tmsh(&self) -> bool {
+        false
+    }
+
     /// Whether this route can carry a secret: its transport verifies the
     /// device, and its driver has a resolver. Qualify asks this before any
     /// send. No I/O.

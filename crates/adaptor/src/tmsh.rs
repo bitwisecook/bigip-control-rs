@@ -738,6 +738,19 @@ impl<C: TmshCarrier> TmshCodec<C> {
         format!("/{}/{group}", unit.partition())
     }
 
+    /// True when the device has this data group.
+    fn group_exists(&self, call: &Call, partition: &str, name: &str) -> Result<bool, Problem> {
+        let name = format!("/{partition}/{name}");
+        match self
+            .driver
+            .list(call, "ltm data-group internal", Some(&quote(&name)))
+        {
+            Ok(text) => Ok(!text.trim().is_empty()),
+            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) => Err(problem),
+        }
+    }
+
     /// The lines of the `cli transaction` of a unit: the guard, then for
     /// this unit and each joined unit its fence and its changes.
     fn transaction_lines(unit: &Unit, run: &str, attempt: &str) -> Result<Vec<String>, Problem> {
@@ -980,6 +993,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         Ok(steps)
     }
 
+    fn tmsh(&self) -> bool {
+        true
+    }
+
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let (waf, rest) = crate::rest::split_by(change, |key| crate::waf::is_waf(&key.kind));
         let mut out = units(&rest)?;
@@ -1003,6 +1020,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             crate::port::unguarded(unit).filter(|_| merge || unit.route == crate::waf::ROUTE)
         {
             return refused;
+        }
+        if unit.route == crate::copy::WAF_COPY_ROUTE {
+            return match self.waf_or_refuse() {
+                Ok(waf) => waf.stage_copy(call, unit, attempt),
+                Err(cause) => Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                },
+            };
         }
         if unit.route == crate::waf::ROUTE {
             return match self.waf_or_refuse() {
@@ -1052,7 +1078,11 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 cause,
             };
         }
-        let lines = match Self::transaction_lines(unit, run, attempt) {
+        let lines = match crate::copy::with_generations(unit, |partition, name| {
+            self.group_exists(call, partition, name)
+        })
+        .and_then(|resolved| Self::transaction_lines(&resolved, run, attempt))
+        {
             Ok(lines) => lines,
             Err(cause) => {
                 return Outcome::NotCommitted {
@@ -1102,6 +1132,11 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             && let Some(waf) = &self.waf
         {
             return waf.resolve(call, unit, attempt, receipt);
+        }
+        if unit.route == crate::copy::WAF_COPY_ROUTE
+            && let Some(waf) = &self.waf
+        {
+            return waf.copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt);
         }
         if !receipt.is_some_and(Receipt::sent) {
             return crate::audit::audit(

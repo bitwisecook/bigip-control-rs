@@ -320,13 +320,18 @@ fn blocker(code: &str, message: String, key: &ObjectRef) -> Problem {
 /// of an owner with a draft, and one apply after the stores of each owner
 /// with a revision. A unit that links an owner moves after its apply.
 ///
+/// A change of a WAF policy that traffic uses goes to a staged copy: see
+/// [`crate::copy`]. `tmsh` says that the other units go in a tmsh `cli
+/// transaction`, so the switch steps of a copy do too.
+///
 /// # Errors
 /// `invalid` when a changed member has no owner in the view, when an owner
-/// has a draft that no plan of this session made, or for a draft of a name
-/// in a folder.
+/// has a draft that no plan of this session made, for a draft of a name
+/// in a folder, or for a copy whose users are not in the view.
 pub fn arrange(
     baselines: &BTreeMap<ObjectRef, Observation>,
     units: Vec<Unit>,
+    tmsh: bool,
 ) -> Result<Vec<Unit>, Problem> {
     let mut out: Vec<Unit> = Vec::new();
     // Each owner with a revision, with the index after its last store.
@@ -347,7 +352,12 @@ pub fn arrange(
             // bulk task of the stores, so both commit together.
             Apply::Task if unit.route == crate::waf::ROUTE && !unit.operations.is_empty() => {
                 pending(baselines, cycle, &unit.key)?;
-                out.push(applied_in_task(unit));
+                let attached = baselines.get(&unit.key).is_some_and(crate::copy::attached);
+                if attached {
+                    out.extend(waf_copied(baselines, unit, tmsh)?);
+                } else {
+                    out.push(applied_in_task(unit));
+                }
             }
             Apply::Increment if inside => {
                 let owners = owners_of(baselines, cycle, &unit.key);
@@ -400,6 +410,103 @@ pub fn arrange(
         exposed_after(&mut out, &owner, at);
     }
     Ok(out)
+}
+
+/// The units of a change of a WAF policy that traffic uses: stage a copy,
+/// store the change in it and apply it, then switch each LTM policy that
+/// enables the policy to the copy, with the record of generations.
+fn waf_copied(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    unit: Unit,
+    tmsh: bool,
+) -> Result<Vec<Unit>, Problem> {
+    let source = unit.key.clone();
+    let source_name = source.name.as_deref().unwrap_or_default().to_owned();
+    let users = crate::copy::waf_users(baselines, &source_name);
+    if users.is_empty() {
+        return Err(blocker(
+            "bigip.copy.cascade",
+            format!(
+                "{source} is attached to traffic, so a change goes to a copy, and the switch changes the LTM policies that enable it; load each LTM policy that enables {source}"
+            ),
+            &source,
+        ));
+    }
+    let copy_name = crate::copy::copy_name(&source_name, &unit.baseline_digest);
+    let copy = ObjectRef::new(source.kind.clone(), &copy_name);
+    let mut out = vec![crate::copy::waf_copy_unit(&source, &copy)];
+    out.push(applied_in_task(rekeyed(unit, &source, &copy)));
+    let ltm = owned_by(&Kind::new("ltm/policy"));
+    let mut policies: Vec<&ObjectRef> = users.iter().map(|(p, ..)| p).collect();
+    policies.dedup();
+    for policy in policies {
+        let steps = users
+            .iter()
+            .filter(|(p, ..)| p == policy)
+            .map(|(_, rule, action)| {
+                crate::copy::retarget_step(policy, rule, action, &copy_name, tmsh)
+            })
+            .collect();
+        let baseline = baselines.get(policy);
+        let digest = format!("{copy_name} {}", baseline.map_or(0, |o| o.parts.len()));
+        // The steps change the draft, which the switch publishes.
+        let route = if tmsh {
+            crate::tmsh::ROUTE
+        } else {
+            crate::rest::OBJECT_ROUTE
+        };
+        let retarget = Unit {
+            key: policy.clone(),
+            route: route.into(),
+            guarantee: Guarantee::AtomicFenced,
+            baseline: baseline.and_then(|o| o.provenance.revision),
+            fence: fence_name(policy, &digest),
+            guard: vec![],
+            joined: vec![],
+            baseline_digest: digest,
+            steps,
+            footprint: vec![policy.to_string()],
+            expect: vec![],
+            needs: vec![Need {
+                kind: policy.kind.path(),
+                operation: "publish".into(),
+                route: route.into(),
+            }],
+            operations: vec![],
+        };
+        match ltm {
+            Some(cycle) => out.extend(drafted(baselines, cycle, retarget)?),
+            None => out.push(retarget),
+        }
+    }
+    out.push(crate::copy::generation_unit(
+        &source,
+        &copy_name,
+        &source_name,
+        tmsh,
+    ));
+    Ok(out)
+}
+
+/// A unit of `source` that acts on `copy`: its key, and each operation and
+/// expectation under it.
+fn rekeyed(mut unit: Unit, source: &ObjectRef, copy: &ObjectRef) -> Unit {
+    fn swap(key: &mut ObjectRef, source: &ObjectRef, copy: &ObjectRef) {
+        if key == source {
+            *key = copy.clone();
+        } else if let Some(parent) = key.parent.as_deref_mut() {
+            swap(parent, source, copy);
+        }
+    }
+    unit.key = copy.clone();
+    for op in &mut unit.operations {
+        swap(&mut op.target, source, copy);
+    }
+    for expect in &mut unit.expect {
+        swap(&mut expect.target, source, copy);
+    }
+    unit.footprint = vec![copy.to_string()];
+    unit
 }
 
 /// Refuses an owner whose stored changes, made by no plan of this session,

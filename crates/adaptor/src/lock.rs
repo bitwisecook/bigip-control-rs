@@ -77,7 +77,7 @@ pub enum GroupChange {
     },
 }
 
-fn digest(key: &ObjectRef) -> String {
+pub(crate) fn digest(key: &ObjectRef) -> String {
     hex::encode(Sha256::digest(key.to_string()))[..12].to_owned()
 }
 

@@ -358,6 +358,18 @@ version = "21.1.0.4"
 # The WAF policy and its parts: every change to one policy, and its apply,
 # in one bulk task of the WAF service, through HTTPS or a device shell.
 
+# A staged copy of a WAF policy: a minimal export of the source, then an
+# import that the path at the top of its request places in the partition.
+
+[[capability]]
+id = "asm/policy#copy"
+operation = "copy"
+kind = "asm/policy"
+driver = "waf"
+route = "route:waf-copy:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
 [[capability]]
 id = "asm/policy#set-field"
 operation = "set-field"

@@ -30,6 +30,7 @@ pub mod appliance;
 pub mod archive;
 pub mod audit;
 pub mod content;
+pub mod copy;
 pub mod cycle;
 pub mod declared;
 pub mod files;
@@ -209,6 +210,38 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
     out
 }
 
+/// Keeps each part of a kind that no field of the catalogue holds, such as
+/// a rule of an LTM policy from REST, under the last word of its kind.
+fn undeclared_parts(
+    authority: &str,
+    key: &ObjectRef,
+    input: &Input,
+    known: &bigip_object::KindSchema,
+    schema: &Schema,
+    provenance: &Provenance,
+    observation: &mut Observation,
+) {
+    // With one field of parts, that field holds every part.
+    let declared = |kind: &bigip_object::Kind| {
+        parts_fields(known) == 1
+            || known
+                .fields
+                .iter()
+                .any(|f| matches!(&f.form, Form::Parts(k) if k == kind))
+    };
+    for part in input.parts.iter().filter(|p| !declared(&p.kind)) {
+        let part_name = part.name.as_deref().unwrap_or_default();
+        let part_key = key.clone().part(part.kind.clone(), part_name);
+        let path = part.kind.path();
+        let word = path.rsplit('/').next().unwrap_or_default();
+        let part = observe(authority, &part_key, part, schema, provenance);
+        observation
+            .parts
+            .entry(format!("{word}/{part_name}").into())
+            .or_insert(part);
+    }
+}
+
 /// The observation of one native record and its parts.
 fn observe(
     authority: &str,
@@ -305,6 +338,15 @@ fn observe(
                 .insert(name.clone(), FieldState::Opaque(text.into()));
         }
     }
+    undeclared_parts(
+        authority,
+        key,
+        input,
+        known,
+        schema,
+        provenance,
+        &mut observation,
+    );
     for (name, state) in &mut observation.fields {
         if bigip_call::secret::is_secret_field(name) {
             *state = sealed(state);

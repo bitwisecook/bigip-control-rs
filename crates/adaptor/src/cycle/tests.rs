@@ -51,7 +51,7 @@ fn tmsh_units(
         baselines: baselines.values().cloned().collect(),
         operations: plan.operations,
     };
-    arrange(baselines, crate::tmsh::units(&change)?)
+    arrange(baselines, crate::tmsh::units(&change)?, true)
 }
 
 fn natives(units: &[Unit]) -> Vec<Vec<String>> {

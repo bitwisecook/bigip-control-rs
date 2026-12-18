@@ -271,8 +271,35 @@ impl<E: HttpExchange> RestCodec<E> {
 /// # Errors
 /// `invalid` for a reply that does not fit the catalogue.
 pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem> {
-    let input = read_object(kind, reply, crate::schema())
-        .map_err(|error| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string()))?;
+    let unfit =
+        |error: ReplyError| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string());
+    let mut input = read_object(kind, reply, crate::schema()).map_err(unfit)?;
+    // The rules of an LTM policy, and the actions of each rule, are parts
+    // too, so a staged copy finds the actions that name a WAF policy. The
+    // text of the rules stays, so a search for names still finds them.
+    if kind.path() == "ltm/policy" {
+        let items = |value: &Json, field: &str| {
+            value[format!("{field}Reference")]["items"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+        };
+        for rule in items(reply, "rules") {
+            let mut part = read_object(&Kind::new("ltm/policy/rules"), &rule, crate::schema())
+                .map_err(unfit)?;
+            for action in items(&rule, "actions") {
+                part.parts.push(
+                    read_object(
+                        &Kind::new("ltm/policy/rules/actions"),
+                        &action,
+                        crate::schema(),
+                    )
+                    .map_err(unfit)?,
+                );
+            }
+            input.parts.push(part);
+        }
+    }
     let parts = reply.as_object().into_iter().flatten();
     let parts = parts.filter(|(key, _)| key.ends_with("Reference"));
     let parts = parts
@@ -918,6 +945,21 @@ fn split(change: &ChangeSet, chosen: impl Fn(&ObjectRef) -> bool) -> (ChangeSet,
 impl<E: HttpExchange> RestCodec<E> {
     /// Sends the unit in one fenced REST transaction and commits it one
     /// time.
+    /// True when the device has this data group.
+    fn group_exists(&self, call: &Call, partition: &str, name: &str) -> Result<bool, Problem> {
+        match self.driver.get(
+            call,
+            &format!(
+                "/mgmt/tm/ltm/data-group/internal/{}",
+                rest_name(&format!("/{partition}/{name}"))
+            ),
+        ) {
+            Ok(_) => Ok(true),
+            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) => Err(problem),
+        }
+    }
+
     fn transaction_submit(
         &self,
         call: &Call,
@@ -930,6 +972,14 @@ impl<E: HttpExchange> RestCodec<E> {
             proof: Proof::NotSent,
             cause,
         };
+        // A record of generations is made or changed, as the device has it.
+        let resolved = match crate::copy::with_generations(unit, |partition, name| {
+            self.group_exists(call, partition, name)
+        }) {
+            Ok(resolved) => resolved,
+            Err(cause) => return not_committed(cause.operation("adaptor.submit")),
+        };
+        let unit = &resolved;
         let transaction = match self.driver.begin(call) {
             Ok(id) => id,
             Err(cause) => return not_committed(cause.operation("adaptor.submit")),
@@ -1163,7 +1213,10 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     ) -> Outcome {
         let transaction = !matches!(
             unit.route.as_str(),
-            crate::declared::ROUTE | WAF_BULK_ROUTE | ACCESS_APPLY_ROUTE
+            crate::declared::ROUTE
+                | WAF_BULK_ROUTE
+                | ACCESS_APPLY_ROUTE
+                | crate::copy::WAF_COPY_ROUTE
         );
         if let Some(refused) = crate::port::unguarded(unit).filter(|_| !transaction) {
             return refused;
@@ -1171,6 +1224,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
             WAF_BULK_ROUTE => self.waf().submit(call, unit, attempt, recorder),
+            crate::copy::WAF_COPY_ROUTE => self.waf().stage_copy(call, unit, attempt),
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
             _ => self.transaction_submit(call, unit, run, attempt, recorder),
         }
@@ -1187,6 +1241,10 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),
             WAF_BULK_ROUTE => self.waf().resolve(call, unit, attempt, receipt),
+            crate::copy::WAF_COPY_ROUTE => {
+                self.waf()
+                    .copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt)
+            }
             ACCESS_APPLY_ROUTE => self.apply_resolve(call, unit, run, attempt, receipt),
             _ => self.transaction_resolve(call, unit, run, attempt, receipt),
         }

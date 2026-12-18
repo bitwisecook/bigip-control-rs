@@ -124,7 +124,13 @@ fn the_approved_writes_are_capability_records() {
     ] {
         assert!(cycle("asm/policy", operation, bigip_adaptor::waf::ROUTE));
     }
-    assert_eq!(routes.len(), 47);
+    // A staged copy of a WAF policy.
+    assert!(cycle(
+        "asm/policy",
+        "copy",
+        bigip_adaptor::copy::WAF_COPY_ROUTE
+    ));
+    assert_eq!(routes.len(), 48);
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 
