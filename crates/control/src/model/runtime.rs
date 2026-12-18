@@ -3,6 +3,12 @@
 
 //! The base of the generated types: the conversion of each form, the error of
 //! a field that the load did not read, and the edit of one object.
+// Without a module of the model, the public base types remain and the rest
+// has no user.
+#![cfg_attr(
+    not(feature = "model-runtime"),
+    allow(dead_code, unused_macros, unused_imports)
+)]
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
