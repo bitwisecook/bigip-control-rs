@@ -301,13 +301,41 @@ static void a_driver_of_the_program_carries_a_secret(void) {
     bigip_preview *preview = NULL;
     assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
     assert(strstr(bigip_preview_json(preview), "dummy") == NULL);
+    // No record gives the secret that it replaces, so the step has no inverse: the preview
+    // says so, and the commit needs an accept.
+    assert(bigip_preview_irreversible_count(preview) == 1);
+    const bigip_error *step = bigip_preview_irreversible_at(preview, 0);
+    assert(strcmp(bigip_error_code(step), "bigip.preview.irreversible") == 0);
+    assert(strstr(bigip_error_message(step), "password") != NULL);
+    assert(strstr(bigip_error_record(step), "/P/probe") != NULL);
+    assert(bigip_preview_irreversible_at(preview, 1) == NULL);
     bigip_outcome *outcome = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_transaction_commit(tx, NULL, &outcome, &error) == BIGIP_FAILED);
+    assert(strcmp(bigip_error_class(error), "invalid") == 0);
+    expect_code(error, "bigip.qualify.irreversible");
+    assert(!bigip_fixture_device_has_password(lab, "/P/probe"));
+    assert(bigip_transaction_accept_irreversible(tx, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_forbid_irreversible(tx, NULL) == BIGIP_SUCCEEDED);
+    error = NULL;
+    assert(bigip_transaction_commit(tx, NULL, &outcome, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.call.irreversible");
+    bigip_transaction_free(tx);
+
+    tx = NULL;
+    assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_secret(tx, probe, path, 1, &token, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_accept_irreversible(tx, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
     assert(bigip_outcome_committed(outcome) && bigip_fixture_device_has_password(lab, "/P/probe"));
     assert(state.calls > 0);
 
+    // The revert has no earlier value to write, so an accept does not let it go.
+    bigip_outcome_accept_irreversible(outcome);
+    bigip_outcome_forbid_irreversible(outcome);
+    bigip_outcome_accept_irreversible(NULL);
     bigip_outcome *reverted = NULL;
-    bigip_error *error = NULL;
+    error = NULL;
     assert(bigip_outcome_revert(outcome, NULL, &reverted, &error) == BIGIP_FAILED);
     expect_code(error, "bigip.revert.irreversible");
 

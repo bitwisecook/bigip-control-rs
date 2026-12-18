@@ -821,6 +821,18 @@ public:
         }
         return blockers;
     }
+    /**
+     * Each step that has no inverse. code_text() is `bigip.preview.irreversible`, message() gives the
+     * reason, and record() names the target. Transaction::accept_irreversible() accepts them.
+     */
+    std::vector<error> irreversible() const {
+        std::vector<error> steps;
+        const auto count = bigip_preview_irreversible_count(preview_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            steps.emplace_back(detail::error_record(bigip_preview_irreversible_at(preview_.get(), i)));
+        }
+        return steps;
+    }
 
 private:
     friend class Transaction;
@@ -892,6 +904,10 @@ public:
         }
         return Run(run);
     }
+    /** Accepts the steps of the revert that have no inverse. */
+    void accept_irreversible() const noexcept { bigip_outcome_accept_irreversible(outcome_.get()); }
+    /** Refuses every step of the revert that has no inverse, also after an accept. */
+    void forbid_irreversible() const noexcept { bigip_outcome_forbid_irreversible(outcome_.get()); }
     /** A new transaction that restores the values before the run, and its outcome. */
     Outcome revert(const Call &call = Call::none()) const {
         bigip_outcome *reverted = nullptr;
@@ -1022,6 +1038,21 @@ public:
         const auto count = bigip_errors_count(errors);
         for (std::size_t i = 0; i < count; ++i) problems.emplace_back(detail::error_record(bigip_errors_at(errors, i)));
         return problems;
+    }
+    /**
+     * Accepts the steps that have no inverse, which Preview::irreversible() lists. Without this,
+     * submit() and commit() throw invalid_error with `bigip.qualify.irreversible`.
+     */
+    void accept_irreversible() {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_accept_irreversible(tx_.get(), error);
+        });
+    }
+    /** Refuses every step that has no inverse, also after an accept, with `bigip.call.irreversible`. */
+    void forbid_irreversible() {
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_forbid_irreversible(tx_.get(), error);
+        });
     }
     /** Reads the footprint again and checks it. No effect. */
     Preview qualify(const Call &call = Call::none()) {

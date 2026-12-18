@@ -80,9 +80,9 @@ swift run
 | --- | --- |
 | `Adaptor` | `open(profiles:providers:) async throws`, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
 | `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `transaction(requestID:)`, `restore(_:)` |
-| `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. The property `run`. |
+| `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. The property `run`. |
 | `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws` |
-| `Outcome` | `committed`, `attempt`, `run`, `revert() async throws` |
+| `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `revert() async throws` |
 | `View`, `Observation`, `Field`, `Key`, `Preview`, `Change` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
 | `Profile` | `.fixture(_:)`, `.rest(_:)`, `.rest(verifiesTLS:_:)`, `.archive(name:content:)` |
@@ -183,6 +183,7 @@ sources again.
   `retryable`, `run`, `attempt`, `winner`, `nativeStatus` and `record`. The
   `record` of a partial error has each outcome, as JSON.
 - `preview().blockers` and `check()` give a list of `BigipError`.
+- `preview().irreversible` gives each step that has no inverse as a `BigipError`. Commit refuses them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
 
 ## Limits
 

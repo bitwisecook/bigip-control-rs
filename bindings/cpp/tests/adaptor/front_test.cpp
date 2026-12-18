@@ -230,10 +230,28 @@ static void a_driver_of_the_program_carries_a_secret() {
     tx.load();
     const auto preview = tx.preview();
     assert(preview.json().find("dummy") == std::string_view::npos);
-    const auto outcome = tx.commit();
+    // No record gives the secret that it replaces, so the step has no inverse: the preview says
+    // so, and the commit needs an accept.
+    const auto steps = preview.irreversible();
+    assert(steps.size() == 1 && steps[0].code_text() == "bigip.preview.irreversible");
+    assert(steps[0].message().find("password") != std::string::npos);
+    assert(steps[0].record().find("/P/probe") != std::string::npos);
+    expect<bigip::invalid_error>([&] { tx.commit(); }, "bigip.qualify.irreversible");
+    assert(asked == 0 && !lab.has_password("/P/probe"));
+    tx.accept_irreversible();
+    tx.forbid_irreversible();
+    expect<bigip::invalid_error>([&] { tx.commit(); }, "bigip.call.irreversible");
+
+    auto accepted = device.transaction();
+    accepted.secret(probe, {"password"}, bigip::SecretToken{"probe-v1"});
+    accepted.accept_irreversible();
+    const auto outcome = accepted.commit();
     assert(outcome.committed() && lab.has_password("/P/probe"));
     assert(driver->calls > 0 && asked == 1);
 
+    // The revert has no earlier value to write, so an accept does not let it go.
+    outcome.accept_irreversible();
+    outcome.forbid_irreversible();
     const auto error = expect<bigip::error>([&] { outcome.revert(); }, "bigip.revert.irreversible");
     assert(!error.retryable());
 }

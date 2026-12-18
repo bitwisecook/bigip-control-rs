@@ -264,6 +264,9 @@ public struct Preview: Sendable {
     public let json: String
     public let changes: [Change]
     public let blockers: [BigipError]
+    /// Each step that has no inverse: code `bigip.preview.irreversible`, the reason as the message,
+    /// and the target in the record. `Transaction.acceptIrreversible()` accepts them.
+    public let irreversible: [BigipError]
 
     init(taking preview: OpaquePointer) {
         defer { bigip_preview_free(preview) }
@@ -275,6 +278,9 @@ public struct Preview: Sendable {
         }
         blockers = (0..<bigip_preview_blocker_count(preview)).compactMap { index in
             bigip_preview_blocker_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
+        }
+        irreversible = (0..<bigip_preview_irreversible_count(preview)).compactMap { index in
+            bigip_preview_irreversible_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
         }
     }
 }

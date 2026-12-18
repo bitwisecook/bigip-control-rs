@@ -322,6 +322,18 @@ public final class Transaction: Sendable {
         }
     }
 
+    /// Accepts the steps that have no inverse, which `Preview.irreversible` lists. Without this,
+    /// submit and commit refuse such a plan with `bigip.qualify.irreversible`. No I/O.
+    public func acceptIrreversible() throws(BigipError) {
+        try attempt { bigip_transaction_accept_irreversible(handle.pointer, $0) }
+    }
+
+    /// Refuses every step that has no inverse, also after an accept, with
+    /// `bigip.call.irreversible`. No I/O.
+    public func forbidIrreversible() throws(BigipError) {
+        try attempt { bigip_transaction_forbid_irreversible(handle.pointer, $0) }
+    }
+
     // I/O: async, off the cooperative pool. A cancellation of the task ends the wait, and
     // before the admission the request.
 
@@ -445,6 +457,12 @@ public final class Outcome: Sendable {
         guard bigip_outcome_run(handle.pointer, &run), let run else { return nil }
         return Run(handle: Handle(run, free: bigip_run_free))
     }
+
+    /// Accepts the steps of the revert that have no inverse. No I/O.
+    public func acceptIrreversible() { bigip_outcome_accept_irreversible(handle.pointer) }
+
+    /// Refuses every step of the revert that has no inverse, also after an accept. No I/O.
+    public func forbidIrreversible() { bigip_outcome_forbid_irreversible(handle.pointer) }
 
     /// A new transaction that restores the values before the run, and its outcome.
     public func revert() async throws -> Outcome {

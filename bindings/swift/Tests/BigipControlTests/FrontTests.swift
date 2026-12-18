@@ -197,12 +197,32 @@ final class Counter: Sendable {
         let tx = try device.transaction()
         try tx.secret(probe, ["password"], SecretToken("probe-v1"))
         try await tx.load()
-        #expect(!(try tx.preview().json.contains("dummy")))
-        let outcome = try await tx.commit()
+        let preview = try tx.preview()
+        #expect(!preview.json.contains("dummy"))
+        // No record gives the secret that it replaces, so the step has no inverse: the preview
+        // says so, and the commit needs an accept.
+        #expect(preview.irreversible.count == 1)
+        let step = try #require(preview.irreversible.first)
+        #expect(step.code == "bigip.preview.irreversible")
+        #expect(step.detail.message.contains("password") && step.detail.record.contains("/P/probe"))
+        #expect(await code { _ = try await tx.commit() } == "bigip.qualify.irreversible")
+        #expect(!lab.hasPassword(monitor: "/P/probe"))
+        #expect(lookups.value.load(ordering: .relaxed) == 0)
+        try tx.acceptIrreversible()
+        try tx.forbidIrreversible()
+        #expect(await code { _ = try await tx.commit() } == "bigip.call.irreversible")
+
+        let accepted = try device.transaction()
+        try accepted.secret(probe, ["password"], SecretToken("probe-v1"))
+        try accepted.acceptIrreversible()
+        let outcome = try await accepted.commit()
         #expect(outcome.committed && lab.hasPassword(monitor: "/P/probe"))
         #expect(driver.calls.value.load(ordering: .relaxed) > 0)
         #expect(lookups.value.load(ordering: .relaxed) > 0)
 
+        // The revert has no earlier value to write, so an accept does not let it go.
+        outcome.acceptIrreversible()
+        outcome.forbidIrreversible()
         do {
             _ = try await outcome.revert()
             Issue.record("a revert of a secret succeeded")

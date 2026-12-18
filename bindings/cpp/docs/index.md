@@ -93,6 +93,10 @@ try {
   the exception in its error.
 - A secret field takes a `bigip::SecretToken`. Only a driver that verifies the
   device gets the value.
+- `Preview::irreversible()` gives each step that has no inverse, as a
+  `bigip::error`. `commit()` throws `bigip.qualify.irreversible` until
+  `Transaction::accept_irreversible()`. `forbid_irreversible()` refuses them
+  always. `Outcome` has the same two for a revert.
 
 `ReadSession::pool_members`, `pool_configuration`, `virtual_configuration`,
 `monitor_timing` and `Writer::write_secret` are deprecated. Use
