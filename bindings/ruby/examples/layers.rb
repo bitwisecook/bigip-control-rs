@@ -11,6 +11,6 @@ ARGV.each do |path|
     result = client.invoke(request.fetch("operation"), request.fetch("input"))
     puts JSON.generate(version: 1, result: result)
   rescue BigIP::BindingError => error
-    puts JSON.generate(version: 1, error: { code: error.code, message: error.message })
+    puts JSON.generate(version: 1, error: error.record || { code: error.code, message: error.message })
   end
 end

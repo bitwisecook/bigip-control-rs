@@ -28,6 +28,7 @@ scope = "public"
 layer = "reviewed"
 
 # A read of a path.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -35,6 +36,7 @@ id = "rest:read"
 facts = { class = "read" }
 
 # A login: a new token, with no effect on the configuration.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -42,6 +44,7 @@ id = "rest:login"
 facts = { class = "read" }
 
 # A part of a file at its place: the same write again.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -49,6 +52,7 @@ id = "rest:upload-part"
 facts = { class = "idempotent" }
 
 # A part of a file.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -56,6 +60,7 @@ id = "rest:download-part"
 facts = { class = "read" }
 
 # The start of a transaction. An orphan expires on the device.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -63,6 +68,7 @@ id = "rest:transaction-begin"
 facts = { class = "create" }
 
 # A request queued in a transaction.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -70,6 +76,7 @@ id = "rest:transaction-step"
 facts = { class = "session" }
 
 # The commit of a transaction.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -77,6 +84,7 @@ id = "rest:transaction-commit"
 facts = { class = "once" }
 
 # The delete of a transaction that was not committed.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -84,6 +92,7 @@ id = "rest:transaction-discard"
 facts = { class = "idempotent" }
 
 # A `list` or `show`.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -91,6 +100,7 @@ id = "tmsh:list"
 facts = { class = "read" }
 
 # A transaction with its `submit`.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -98,6 +108,7 @@ id = "tmsh:transaction"
 facts = { class = "once" }
 
 # A merge of configuration text.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -105,6 +116,7 @@ id = "tmsh:merge"
 facts = { class = "once" }
 
 # A read of the WAF service.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -112,6 +124,7 @@ id = "waf:read"
 facts = { class = "read" }
 
 # A read of a table.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -119,6 +132,7 @@ id = "tmctl:read"
 facts = { class = "read" }
 
 # A deploy of a declaration.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -126,6 +140,7 @@ id = "declared:deploy"
 facts = { class = "once" }
 
 # The delete of an application.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -133,6 +148,7 @@ id = "declared:delete"
 facts = { class = "once" }
 
 # A command of the device shell: sent one time.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -140,6 +156,7 @@ id = "shell-rest:command"
 facts = { class = "once" }
 
 # A read of the login shell and the roles of the account.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -147,6 +164,7 @@ id = "adaptor:access-read"
 facts = { class = "read" }
 
 # A read of statistics through tmsh.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -154,6 +172,7 @@ id = "adaptor:stats-read"
 facts = { class = "read" }
 
 # A read of tmsh output for the codec.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -161,6 +180,7 @@ id = "adaptor:tmsh-read"
 facts = { class = "read" }
 
 # The delete of a fence or a lock through tmsh: a second delete finds nothing.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -168,6 +188,7 @@ id = "adaptor:tmsh-release"
 facts = { class = "idempotent" }
 
 # The delete of a fence or a lock through REST.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -175,6 +196,7 @@ id = "adaptor:fence-release"
 facts = { class = "idempotent" }
 
 # The delete of a staged draft through REST.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -182,6 +204,7 @@ id = "adaptor:draft-delete"
 facts = { class = "idempotent" }
 
 # The start of a task of the WAF service.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -189,6 +212,7 @@ id = "adaptor:waf-task"
 facts = { class = "once" }
 
 # The delete of a finished task of the WAF service.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -196,6 +220,7 @@ id = "adaptor:waf-task-delete"
 facts = { class = "idempotent" }
 
 # The delete of a staged copy of a WAF policy.
+
 [[record]]
 part = "errors"
 record = "retry"
@@ -204,6 +229,7 @@ facts = { class = "idempotent" }
 
 # A gateway error comes from the web front of the device: the request may
 # have reached the service behind it, so it is possibly delivered.
+
 [[record]]
 part = "errors"
 record = "status"
@@ -645,6 +671,18 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.deploy.blocked"
+facts = { class = "unsupported", advice = "never", template = "a check blocked the deployment: {reasons}", protocol = "deployment_blocked" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.device.identity-changed"
+facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.driver.failed"
 facts = { class = "unavailable", advice = "after-delay", template = "the function of the driver gave no answer" }
 
@@ -653,6 +691,12 @@ part = "errors"
 record = "code"
 id = "bigip.driver.raised"
 facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.edit.refused"
+facts = { class = "invalid", advice = "never", template = "a draft refused the change: {reason}", protocol = "edit_refused" }
 
 [[record]]
 part = "errors"
@@ -1029,6 +1073,48 @@ facts = { class = "invalid", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.protocol.denied"
+facts = { class = "denied", advice = "never", template = "the role of the account does not permit the request", protocol = "denied" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.protocol.internal"
+facts = { class = "internal", advice = "never", template = "a fault in the library", protocol = "internal_error" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.protocol.invalid-request"
+facts = { class = "invalid", advice = "never", template = "the request is not valid: {reason}", protocol = "invalid_request" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.protocol.operation"
+facts = { class = "unsupported", advice = "never", template = "this version does not have the operation {operation}", protocol = "unknown_operation" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.protocol.too-large"
+facts = { class = "invalid", advice = "never", template = "requests are limited to 16 MiB", protocol = "request_too_large" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.protocol.unauthenticated"
+facts = { class = "unauthenticated", advice = "never", template = "the device does not accept the credentials", protocol = "unauthenticated" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.protocol.version"
+facts = { class = "unsupported", advice = "never", template = "the protocol version is not 1", protocol = "unsupported_version" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.python.panic"
 facts = { class = "internal", advice = "operator-action", template = "a fault in the library" }
 
@@ -1049,6 +1135,12 @@ part = "errors"
 record = "code"
 id = "bigip.qualify.read-only"
 facts = { class = "unsupported", advice = "never", template = "this device has no route for writes" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.read.failed"
+facts = { class = "any", advice = "never", template = "the connection or the read failed: {reason}", protocol = "driver_error" }
 
 [[record]]
 part = "errors"
@@ -1567,6 +1659,7 @@ id = "bigip.wasm.argument"
 facts = { class = "invalid", advice = "never", template = "" }
 
 # Codes that the classifier gives a native message ID, from a private pack.
+
 [[record]]
 part = "errors"
 record = "code"

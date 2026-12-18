@@ -137,25 +137,84 @@ impl Code {
     }
 }
 
+impl Code {
+    /// The problem of the taxonomy for a code of this protocol
+    /// (errors.md "Across the bridge"). A driver error keeps the class of
+    /// its cause, when the cause has one.
+    fn problem(self, message: &str, class: Option<bigip_control::Class>) -> bigip_control::Problem {
+        use bigip_control::{Class as C, Problem};
+        let (class, code) = match self {
+            Self::InvalidRequest => (C::Invalid, "bigip.protocol.invalid-request"),
+            Self::RequestTooLarge => (C::Invalid, "bigip.protocol.too-large"),
+            Self::UnsupportedVersion => (C::Unsupported, "bigip.protocol.version"),
+            Self::UnknownOperation => (C::Unsupported, "bigip.protocol.operation"),
+            Self::EditRefused => (C::Invalid, "bigip.edit.refused"),
+            Self::DeploymentBlocked => (C::Unsupported, "bigip.deploy.blocked"),
+            Self::WrongDevice => (C::Integrity, "bigip.device.identity-changed"),
+            Self::Denied => (C::Denied, "bigip.protocol.denied"),
+            Self::Unauthenticated => (C::Unauthenticated, "bigip.protocol.unauthenticated"),
+            Self::InternalError => (C::Internal, "bigip.protocol.internal"),
+            Self::DriverError => (class.unwrap_or(C::Unavailable), "bigip.read.failed"),
+        };
+        Problem::new(class, code, message)
+    }
+}
+
 /// The reason that an operation failed.
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, thiserror::Error)]
+///
+/// On the wire it is the record of the error, with the code of the
+/// taxonomy, as the core gives it (errors.md "Across the bridge"). The code
+/// of this protocol is `legacy_code` for one minor version.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
 #[error("{message}")]
 pub struct Failure {
+    /// The code of this protocol. Deprecated: read the code and the class of
+    /// the record.
     pub code: Code,
     pub message: String,
     /// The fields of the error, for a program. Only `secret_write`,
     /// `tmsh_change` and the operations on declared applications give them.
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub detail: Option<Value>,
+    record: Value,
+}
+
+impl Serialize for Failure {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut out = self.record.clone();
+        out["legacy_code"] = json!(self.code.as_str());
+        out["message"] = json!(self.message);
+        if let Some(detail) = &self.detail {
+            out["detail"] = detail.clone();
+        }
+        out.serialize(serializer)
+    }
 }
 
 impl Failure {
     pub fn new(code: Code, message: impl Into<String>) -> Self {
+        let message = message.into();
+        let record = bigip_control::record::record(&code.problem(&message, None).into());
         Self {
             code,
-            message: message.into(),
+            message,
             detail: None,
+            record,
         }
+    }
+
+    /// The failure with the record of an error of the core.
+    #[must_use]
+    pub fn with_error(self, error: &bigip_control::Error) -> Self {
+        Self {
+            record: bigip_control::record::record(error),
+            ..self
+        }
+    }
+
+    /// The record of the error: the same record as every binding gives.
+    #[must_use]
+    pub const fn record(&self) -> &Value {
+        &self.record
     }
 
     fn with_detail(self, detail: Value) -> Self {
@@ -180,7 +239,8 @@ impl From<bigip_control::Problem> for Failure {
             Kind::Internal => Code::InternalError,
             _ => Code::DriverError,
         };
-        Self::new(code, format!("{}: {}", problem.code, problem.message))
+        let message = format!("{}: {}", problem.code, problem.message);
+        Self::new(code, message).with_error(&problem.into())
     }
 }
 
@@ -192,7 +252,10 @@ impl From<serde_json::Error> for Failure {
 
 impl From<ReadError> for Failure {
     fn from(error: ReadError) -> Self {
-        Self::new(Code::from(&error), Report::new(&error).to_string())
+        let code = Code::from(&error);
+        let message = Report::new(&error).to_string();
+        let problem = code.problem(&message, error.class().map(Into::into));
+        Self::new(code, message).with_error(&problem.into())
     }
 }
 
@@ -608,7 +671,15 @@ mod tests {
             ("{", "invalid_request"),
         ] {
             let response: Value = serde_json::from_str(&invoke(request).unwrap()).unwrap();
-            assert_eq!(response["error"]["code"], error);
+            assert_eq!(response["error"]["legacy_code"], error);
+            // The error is the record of the core, with the code and the
+            // class of the taxonomy, and reads back as an error.
+            let core = bigip_control::record::error(&response["error"]);
+            assert!(
+                core.problem().code.starts_with("bigip.protocol."),
+                "{core:?}"
+            );
+            assert!(!core.retryable());
             assert!(response.get("result").is_none());
         }
     }

@@ -31,18 +31,27 @@ operation is an error.
 
 ### Errors
 
-| Code | Meaning |
-| --- | --- |
-| `invalid_request` | The request is malformed, or the input of the operation is not valid. |
-| `unsupported_version` | The protocol version is an integer other than 1. |
-| `unknown_operation` | This version does not have the operation. |
-| `request_too_large` | The request is larger than 16 MiB. |
-| `driver_error` | The connection or the read failed. |
-| `denied` | The role of the account does not permit the request. |
-| `unauthenticated` | The password of the account has expired. |
-| `wrong_device` | The identity of the appliance changed during the read. |
-| `edit_refused` | A draft refused a change. |
-| `deployment_blocked` | A check refused the deployment. The message gives each reason. |
+The `error` of a response is the record of the error, as errors.md
+["Across the bridge"](../../../docs/design/errors.md#across-the-bridge) shows:
+`code` and `class` of the taxonomy, `retry`, `delivery`, `retryable`,
+`operation`, `target`, `device`, `source`, `native`, `attempts` and `cause`.
+A binding makes its native error from this record.
+
+`legacy_code` is the code of this protocol in the table below. It goes in the
+next minor version. Use `code` and `class`.
+
+| Legacy code | Code of the taxonomy | Meaning |
+| --- | --- | --- |
+| `invalid_request` | `bigip.protocol.invalid-request` | The request is malformed, or the input of the operation is not valid. |
+| `unsupported_version` | `bigip.protocol.version` | The protocol version is an integer other than 1. |
+| `unknown_operation` | `bigip.protocol.operation` | This version does not have the operation. |
+| `request_too_large` | `bigip.protocol.too-large` | The request is larger than 16 MiB. |
+| `driver_error` | `bigip.read.failed`, with the class of the cause | The connection or the read failed. |
+| `denied` | `bigip.protocol.denied` | The role of the account does not permit the request. |
+| `unauthenticated` | `bigip.protocol.unauthenticated` | The password of the account has expired. |
+| `wrong_device` | `bigip.device.identity-changed` | The identity of the appliance changed during the read. |
+| `edit_refused` | `bigip.edit.refused` | A draft refused a change. |
+| `deployment_blocked` | `bigip.deploy.blocked` | A check refused the deployment. The message gives each reason. |
 
 The host binding reports the errors of its own process. Examples are a bridge that
 does not start, a cancelled request, a transport error and output that it cannot

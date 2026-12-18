@@ -393,7 +393,10 @@ mod tests {
             serde_json::from_str(&reply.unwrap()).unwrap()
         };
         assert_eq!(invoke(1)["result"]["status"], 200);
-        assert_eq!(invoke(2)["error"]["code"], "unsupported_version");
+        let rejected = invoke(2);
+        assert_eq!(rejected["error"]["legacy_code"], "unsupported_version");
+        assert_eq!(rejected["error"]["code"], "bigip.protocol.version");
+        assert_eq!(rejected["error"]["class"], "unsupported");
     }
 
     #[test]

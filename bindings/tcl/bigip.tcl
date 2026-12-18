@@ -230,7 +230,11 @@ oo::class create ::bigip::Bridge {
         }
         if {[dict exists $response error]} {
             set failure [dict get $response error]
-            set code [list BIGIP [dict get $failure code]]
+            if {[dict exists $failure legacy_code]} {
+                set code [list BIGIP [dict get $failure legacy_code]]
+            } else {
+                set code [list BIGIP [dict get $failure code]]
+            }
             if {[dict exists $failure detail]} {
                 lappend code [dict get $failure detail]
             }

@@ -37,7 +37,7 @@ func replay(client bigip.Client, filename string, output io.Writer) error {
 		if !errors.As(err, &rejection) {
 			return err
 		}
-		reply["error"] = map[string]string{"code": rejection.Code, "message": rejection.Message}
+		reply["error"] = rejection.Record
 	} else {
 		reply["result"] = result
 	}

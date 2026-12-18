@@ -71,6 +71,32 @@ impl Class {
     }
 }
 
+impl From<Class> for bigip_call::Class {
+    /// The class of the taxonomy (errors.md "Across the bridge"): a refusal
+    /// is `refused`, a busy device is `exhausted`, and a response that no
+    /// record agrees with is `internal`.
+    fn from(class: Class) -> Self {
+        match class {
+            Class::Empty | Class::NotFound => Self::NotFound,
+            Class::Denied => Self::Denied,
+            Class::Unauthenticated => Self::Unauthenticated,
+            Class::Rejected => Self::Refused,
+            Class::Busy => Self::Exhausted,
+            Class::Unrecognised => Self::Internal,
+        }
+    }
+}
+
+impl From<Delivery> for bigip_call::Delivery {
+    fn from(delivery: Delivery) -> Self {
+        match delivery {
+            Delivery::NotSent => Self::NotSent,
+            Delivery::MaybeDelivered => Self::MaybeDelivered,
+            Delivery::Answered => Self::Answered,
+        }
+    }
+}
+
 impl fmt::Display for Class {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(self.as_str())

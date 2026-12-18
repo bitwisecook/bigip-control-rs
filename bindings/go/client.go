@@ -26,15 +26,25 @@ type Client struct {
 	Executable string
 }
 
-// APIError is a request that the bridge rejected. Code is for programs and
-// Message is for people.
+// APIError is a request that the bridge rejected. Message is for people.
+// It unwraps to the error of the taxonomy, so errors.Is(err, ErrDenied) and
+// [Retryable] work on it.
 type APIError struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	// Code is the code of the protocol, such as driver_error. Deprecated:
+	// use the code and the class of the error that Unwrap gives.
+	Code    string
+	Message string
+	// Record is the whole error as the bridge gave it, or nil.
+	Record json.RawMessage
+
+	err error
 }
 
 // Error returns the code and the message.
 func (err *APIError) Error() string { return err.Code + ": " + err.Message }
+
+// Unwrap returns the error of the taxonomy, from the record of the bridge.
+func (err *APIError) Unwrap() error { return err.err }
 
 // Invoke runs one operation and decodes its result into the pointer result. If
 // ctx ends, the bridge process stops. A rejected operation returns an APIError,
@@ -189,19 +199,34 @@ func decodeReply(data []byte, result any) error {
 	var response struct {
 		Version int             `json:"version"`
 		Result  json.RawMessage `json:"result"`
-		Error   *struct {
-			APIError
-			Detail json.RawMessage `json:"detail"`
-		} `json:"error"`
+		Error   json.RawMessage `json:"error"`
 	}
 	if err := json.Unmarshal(data, &response); err != nil {
 		return err
 	}
-	if response.Version != 1 || (len(response.Result) == 0) == (response.Error == nil) {
+	rejected := len(response.Error) > 0 && string(response.Error) != "null"
+	if response.Version != 1 || (len(response.Result) == 0) == !rejected {
 		return fmt.Errorf("invalid BIG-IP response envelope")
 	}
-	if response.Error != nil {
-		return failure(&response.Error.APIError, response.Error.Detail)
+	if rejected {
+		var fields struct {
+			Code    string          `json:"code"`
+			Legacy  string          `json:"legacy_code"`
+			Message string          `json:"message"`
+			Detail  json.RawMessage `json:"detail"`
+		}
+		if err := json.Unmarshal(response.Error, &fields); err != nil {
+			return err
+		}
+		code := fields.Legacy
+		if code == "" {
+			code = fields.Code
+		}
+		apiError := &APIError{
+			Code: code, Message: fields.Message,
+			Record: append(json.RawMessage(nil), response.Error...), err: decodeError(response.Error),
+		}
+		return failure(apiError, fields.Detail)
 	}
 	return json.Unmarshal(response.Result, result)
 }

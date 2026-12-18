@@ -28,11 +28,16 @@ export interface Options {
 
 /** The library rejected an operation. A process or JSON failure is an ordinary Error. */
 export class BindingError extends Error {
-  /** Machine-readable rejection code. Inspect the inherited message for context. */
+  /** The code of the protocol, such as `driver_error`. Deprecated: read `record.code` and `record.class`. */
   readonly code: string;
   /** Fields of the error, or null. Only the operations on declared applications give them. */
   readonly detail: DeclaredFailure | null;
-  constructor(code: string, message: string, detail?: DeclaredFailure | null, options?: { cause?: unknown });
+  /** The whole error as the bridge gave it, with the code and the class of the taxonomy, or null. */
+  readonly record: Record<string, unknown> | null;
+  constructor(
+    code: string, message: string, detail?: DeclaredFailure | null,
+    options?: { cause?: unknown; record?: Record<string, unknown> },
+  );
 }
 
 /**

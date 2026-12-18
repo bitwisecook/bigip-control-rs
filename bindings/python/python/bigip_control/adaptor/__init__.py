@@ -14,6 +14,8 @@ from enum import Enum
 from typing import TYPE_CHECKING, Generic, TypeVar, cast
 
 from bigip_control import Endpoint
+from bigip_control import errors as _errors
+from bigip_control.errors import BigipError
 from bigip_control import transport
 from bigip_control._native import ManagedSession, NativeDriverError
 from bigip_control._native import write_secret as _write_secret
@@ -123,20 +125,42 @@ class Observation:
         return Endpoint.parse(value) if isinstance(value, str) else None
 
 
-class DriverError(RuntimeError):
-    """A read or an operation that failed.
+class DriverError(BigipError, RuntimeError):
+    """Deprecated: a read or an operation of a deprecated API that failed.
 
-    ``code`` is an error code of the binding protocol, for example ``denied``.
-    ``classification`` and ``delivery`` are None if the REST layer does not supply them.
+    It is a :class:`~bigip_control.errors.BigipError`, so ``class_`` and ``retryable()``
+    work. For one minor version ``code`` is the code of the binding protocol, for example
+    ``denied``, and ``delivery`` is the delivery of the REST layer or None. ``taxonomy_code``
+    is the code of the taxonomy. ``classification`` is None if the REST layer does not
+    supply it.
     """
 
     def __init__(
         self, message: str, classification: str | None, delivery: str | None, code: str
     ) -> None:
-        super().__init__(message)
-        self.code = code
+        class_, taxonomy = _errors._protocol(code, classification)
+        BigipError.__init__(self, _errors._legacy(class_, taxonomy, message, delivery))
+        self._protocol_code = code
+        self._protocol_delivery = delivery
         self.classification = classification
-        self.delivery = delivery
+
+    @property
+    def code(self) -> str:  # type: ignore[override]
+        """The code of the binding protocol. Deprecated: use ``taxonomy_code``."""
+        return self._protocol_code
+
+    @property
+    def taxonomy_code(self) -> str:
+        """The code of the taxonomy, such as ``bigip.protocol.denied``."""
+        return self._record.code
+
+    @property
+    def delivery(self) -> str | None:  # type: ignore[override]
+        """The delivery of the REST layer, such as ``NotSent``, or None."""
+        return self._protocol_delivery
+
+    def __str__(self) -> str:
+        return self.message
 
 
 def _connect(driver: transport.Driver) -> ManagedSession:
@@ -417,11 +441,16 @@ class Adaptor:
         return factory(self, self._identity(path, text))
 
 
-class ProjectionUnavailableError(LookupError):
-    """The driver cannot establish the value of a property. ``state`` tells why."""
+class ProjectionUnavailableError(_errors.NotFoundError):
+    """The driver cannot establish the value of a property. ``state`` tells why.
+
+    Deprecated with the API that raises it. It is a
+    :class:`~bigip_control.errors.NotFoundError`, and so a ``LookupError``.
+    """
 
     def __init__(self, object_id: ObjectId, property_name: str, state: ObservationState):
-        super().__init__(f"{object_id.name}.{property_name}: {state.value}")
+        message = f"{object_id.name}.{property_name}: {state.value}"
+        super().__init__(_errors._legacy("not-found", "bigip.projection.unavailable", message))
         self.object_id = object_id
         self.property_name = property_name
         self.state = state

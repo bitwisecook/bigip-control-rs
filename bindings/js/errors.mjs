@@ -8,15 +8,21 @@ export class BindingError extends Error {
    * @param {string} message Reason for the rejection.
    * @param {DeclaredFailure|{secret: {reason: string, delivery: string}}|{tmsh: {delivery: string}}|null} [detail] Fields of the
    * error. Only `secret_write`, `tmsh_change` and the operations on declared applications give them.
-   * @param {object} [options] Options of `Error`, such as `cause`.
+   * @param {object} [options] Options of `Error`, such as `cause`, and `record`.
    */
   constructor(code, message, detail = null, options) {
     super(message, options);
     /**
-     * Machine-readable rejection code.
+     * The code of the protocol, such as `driver_error`. Deprecated: read `record.code` and
+     * `record.class`, the code and the class of the taxonomy.
      * @type {string}
      */
     this.code = code;
+    /**
+     * The whole error as the bridge gave it, with the code and the class of the taxonomy, or null.
+     * @type {object|null}
+     */
+    this.record = options?.record ?? null;
     /**
      * Fields of the error, or null. Only `secret_write`, `tmsh_change` and the operations on declared
      * applications give them.
@@ -33,8 +39,10 @@ export function openEnvelope(reply, cause) {
     throw new Error("Invalid BIG-IP response envelope");
   }
   if (envelope.error) {
-    const { code, message, detail } = envelope.error;
-    throw new BindingError(code, message, detail, cause === undefined ? undefined : { cause });
+    const { message, detail } = envelope.error;
+    const code = envelope.error.legacy_code ?? envelope.error.code;
+    const options = cause === undefined ? { record: envelope.error } : { cause, record: envelope.error };
+    throw new BindingError(code, message, detail, options);
   }
   return envelope.result;
 }

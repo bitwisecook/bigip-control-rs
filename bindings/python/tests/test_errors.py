@@ -129,3 +129,61 @@ class FixtureTest(unittest.TestCase):
         self.assertEqual(refused.errno, errno.ECONNREFUSED)
         lost = errors._make(table["unavailable-lost"]["record"])
         self.assertEqual(lost.errno, errno.ECONNRESET)
+
+
+class LegacyTest(unittest.TestCase):
+    """The deprecated types are types of the hierarchy for one minor version."""
+
+    def test_each_deprecated_type_is_a_type_of_the_taxonomy(self) -> None:
+        from bigip_control.adaptor import DriverError
+        from bigip_control.driver.declared import DeclarationError, DeclarationReason
+        from bigip_control.driver.tmsh import ChangeError, Delivery
+        from bigip_control.model.objects import EditError, NotRecognisedError, PlanBlockedError
+
+        driver = DriverError("no", "Rejected", "Answered", "driver_error")
+        self.assertIsInstance(driver, errors.BigipError)
+        self.assertIsInstance(driver, RuntimeError)
+        self.assertEqual((driver.class_, driver.code, driver.taxonomy_code), ("refused", "driver_error", "bigip.read.failed"))
+        self.assertFalse(driver.retryable())
+        denied = DriverError("no", None, None, "denied")
+        self.assertEqual(denied.class_, "denied")
+        declaration = DeclarationError("bad", next(iter(DeclarationReason)), {})
+        self.assertIsInstance(declaration, errors.InvalidError)
+        self.assertIsInstance(declaration, ValueError)
+        change = ChangeError(Delivery.MAYBE_DELIVERED, "not confirmed")
+        self.assertIsInstance(change, errors.BigipError)
+        self.assertIs(change.delivery, Delivery.MAYBE_DELIVERED)
+        self.assertFalse(change.retryable())
+        for made, kind in (
+            (EditError("refused"), errors.InvalidError),
+            (NotRecognisedError("odd"), errors.InvalidError),
+            (PlanBlockedError("loop", "values_in_loop", ()), errors.InvalidError),
+        ):
+            self.assertIsInstance(made, kind)
+            self.assertIsInstance(made, ValueError)
+        self.assertEqual(PlanBlockedError("loop", "values_in_loop", ()).code, "bigip.plan.values-in-loop")
+
+    def test_a_secret_error_has_the_type_of_its_reason(self) -> None:
+        from bigip_control.secret import SecretError, SecretReason
+
+        cases = {
+            SecretReason.NOT_FOUND: errors.MissingInputError,
+            SecretReason.NO_RESOLVER: errors.MissingInputError,
+            SecretReason.INVALID_TOKEN: errors.InvalidError,
+            SecretReason.NOT_ALLOWED: errors.DeniedError,
+            SecretReason.RESOLVER_FAILED: errors.UnavailableError,
+            SecretReason.REFUSED: errors.RefusedError,
+            SecretReason.UNCERTAIN: errors.InDoubtError,
+            SecretReason.UNCONFIRMED: errors.InDoubtError,
+        }
+        for reason, kind in cases.items():
+            with self.subTest(reason):
+                error = SecretError(reason, "a test")
+                self.assertIsInstance(error, SecretError)
+                self.assertIsInstance(error, kind)
+                self.assertEqual(error.reason, reason)
+                self.assertEqual(error.code, "bigip.secret." + reason.value.replace("_", "-"))
+                self.assertFalse(error.retryable())
+        doubt = SecretError(SecretReason.UNCERTAIN, "a test")
+        self.assertNotIsInstance(doubt, (ConnectionError, OSError, TimeoutError))
+        self.assertEqual(doubt.last_attempt.delivery, "maybe-delivered")

@@ -38,10 +38,13 @@ import os
 import re
 import sys
 from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field
+import errno as _errno
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from types import TracebackType
 from typing import Any, Protocol, Union
+
+from bigip_control import errors as _errors
 
 
 class SecretReason(str, Enum):
@@ -89,12 +92,101 @@ class SecretState(str, Enum):
     NOT_SHOWN = "not_shown"
 
 
-class SecretError(Exception):
-    """A secret is not available or is not on the device. The message never has the value."""
+# errors.md "Errors of a secret": the class of the taxonomy of each reason.
+_CLASS = {
+    "no_resolver": "missing-input",
+    "not_found": "missing-input",
+    "not_allowed": "denied",
+    "resolver_failed": "unavailable",
+    "not_written": "not-found",
+    "refused": "refused",
+    "uncertain": "in-doubt",
+    "unconfirmed": "in-doubt",
+    "not_encrypted": "integrity",
+}
+
+
+class SecretError(_errors.BigipError):
+    """A secret is not available or is not on the device. The message never has the value.
+
+    The error is also the type of the taxonomy of its reason, as errors.md "Errors of a
+    secret" says: ``not_found`` is a :class:`~bigip_control.errors.MissingInputError`,
+    ``uncertain`` an :class:`~bigip_control.errors.InDoubtError`, and so on. The code is
+    ``bigip.secret.`` and the reason with hyphens.
+    """
+
+    reason: SecretReason
+
+    def __new__(cls, reason: SecretReason, message: str) -> SecretError:
+        if cls is SecretError:
+            cls = _BY_CLASS.get(_CLASS.get(SecretReason(reason).value, "invalid"), _SecretInvalid)
+        return super().__new__(cls, message)
 
     def __init__(self, reason: SecretReason, message: str) -> None:
-        super().__init__(message)
+        reason = SecretReason(reason)
+        class_ = _CLASS.get(reason.value, "invalid")
+        code = f"bigip.secret.{reason.value.replace('_', '-')}"
+        if class_ == "in-doubt":
+            # A read of the field resolves it; the write is never sent again before it.
+            record = replace(
+                _errors._legacy("unavailable", code, message, "MaybeDelivered"),
+                run=_errors.RunRef(""),
+                last_attempt=_errors.LastAttempt("unavailable", "maybe-delivered", code),
+            )
+        else:
+            record = _errors._legacy(class_, code, message)
+        _errors.BigipError.__init__(self, record)
         self.reason = reason
+
+    def __str__(self) -> str:
+        return self.message
+
+
+class _SecretMissing(SecretError, _errors.MissingInputError):
+    pass
+
+
+class _SecretInvalid(SecretError, _errors.InvalidError):
+    pass
+
+
+class _SecretDenied(SecretError, _errors.DeniedError):
+    pass
+
+
+class _SecretUnavailable(SecretError, _errors.UnavailableError):
+    def __init__(self, reason: SecretReason, message: str) -> None:
+        SecretError.__init__(self, reason, message)
+        self.errno = _errno.ECONNREFUSED
+        self.strerror = message
+
+
+class _SecretNotFound(SecretError, _errors.NotFoundError):
+    pass
+
+
+class _SecretRefused(SecretError, _errors.RefusedError):
+    pass
+
+
+class _SecretInDoubt(SecretError, _errors.InDoubtError):
+    pass
+
+
+class _SecretIntegrity(SecretError, _errors.IntegrityError):
+    pass
+
+
+_BY_CLASS: dict[str, type[SecretError]] = {
+    "missing-input": _SecretMissing,
+    "invalid": _SecretInvalid,
+    "denied": _SecretDenied,
+    "unavailable": _SecretUnavailable,
+    "not-found": _SecretNotFound,
+    "refused": _SecretRefused,
+    "in-doubt": _SecretInDoubt,
+    "integrity": _SecretIntegrity,
+}
 
 
 @dataclass(frozen=True)

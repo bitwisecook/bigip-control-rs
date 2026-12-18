@@ -28,6 +28,7 @@ import json
 from typing import Any, TypeAlias, Union
 
 from bigip_control import transport
+from bigip_control import errors as _errors
 from bigip_control._native import NativeDriverError
 from bigip_control._native import invoke_over as _invoke_over
 from bigip_control.secret import SecretToken, SecretValue, _encode, resolve
@@ -95,16 +96,22 @@ class Delivery(str, Enum):
     ANSWERED = "Answered"
 
 
-class ChangeError(Exception):
+class ChangeError(_errors.BigipError):
     """The device did not confirm a change. The message has no value of a secret.
 
-    If your own driver raised an exception, it is the ``__cause__``.
+    It is a :class:`~bigip_control.errors.BigipError` of the class ``unavailable``, and is
+    never retryable. For one minor version ``delivery`` is a :class:`Delivery`. If your own
+    driver raised an exception, it is the ``__cause__``.
     """
 
     def __init__(self, delivery: Delivery, message: str) -> None:
-        super().__init__(delivery, message)
-        self.delivery = delivery
-        self.message = message
+        super().__init__(_errors._legacy("unavailable", "bigip.driver.failed", message, delivery.value))
+        self._change_delivery = delivery
+
+    @property
+    def delivery(self) -> Delivery:  # type: ignore[override]
+        """How far the change came."""
+        return self._change_delivery
 
     def __str__(self) -> str:
         return self.message

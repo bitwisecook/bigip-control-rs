@@ -38,7 +38,7 @@ export function createBrowserClient(invoke) {
       throw new Error("Invalid BIG-IP response envelope");
     }
     if (Object.hasOwn(response, "error")) {
-      throw new BrowserBindingError(response.error.code, response.error.message, response.error.detail);
+      throw new BrowserBindingError(response.error.legacy_code ?? response.error.code, response.error.message, response.error.detail);
     }
     return response.result;
   });

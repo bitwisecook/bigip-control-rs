@@ -25,5 +25,5 @@ def result(response: dict[str, object]) -> Any:
             from bigip_control.driver.declared import _failure
 
             raise _failure(error)
-        raise DriverError(error["message"], None, None, error["code"])
+        raise DriverError(error["message"], None, None, error.get("legacy_code", error["code"]))
     return response["result"]

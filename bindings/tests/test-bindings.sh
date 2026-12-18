@@ -209,7 +209,8 @@ reference, actual = (
     for path in (reference_path, actual_path)
 )
 assert len(reference) == 6 and all("result" in reply for reply in reference[:5])
-assert reference[5]["error"]["code"] == "invalid_request"
+assert reference[5]["error"]["legacy_code"] == "invalid_request"
+assert reference[5]["error"]["code"] == "bigip.protocol.invalid-request"
 assert len(actual) == len(reference), f"{language} returned {len(actual)} envelopes"
 # Each reply names the catalogue that made it. An example writes only the
 # version, the result and the error again, so the comparison leaves it out.

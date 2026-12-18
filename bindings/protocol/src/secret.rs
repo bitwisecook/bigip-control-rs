@@ -134,13 +134,25 @@ fn once(value: SecretValue) -> impl SecretResolver {
 
 #[cfg(not(target_family = "wasm"))]
 fn write_failure(error: &SecretWriteError) -> Failure {
-    Failure::new(
-        Code::for_class(error.class()),
-        Report::new(error).to_string(),
-    )
-    .with_detail(json!({
-        "secret": {"reason": error.reason(), "delivery": error.delivery().as_str()},
-    }))
+    let message = Report::new(error).to_string();
+    let reason = error.reason();
+    let problem =
+        bigip_control::secret::problem(reason, message.clone()).delivered(error.delivery().into());
+    // errors.md "Errors of a secret": an uncertain write is in doubt.
+    let core = if matches!(reason, "uncertain" | "unconfirmed") {
+        bigip_control::Error::InDoubt(Box::new(bigip_control::InDoubt {
+            run: bigip_control::RunRef(String::new()),
+            attempt: String::new(),
+            last_attempt: problem,
+        }))
+    } else {
+        problem.into()
+    };
+    Failure::new(Code::for_class(error.class()), message)
+        .with_error(&core)
+        .with_detail(json!({
+            "secret": {"reason": reason, "delivery": error.delivery().as_str()},
+        }))
 }
 
 pub(crate) fn map_message(input: Value) -> Result<Value, Failure> {

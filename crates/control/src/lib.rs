@@ -37,7 +37,7 @@ pub mod record;
 
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 pub use bigip_call::clock;
-pub use bigip_call::{Advice, Call, Class, Delivery, Error, Problem, Result};
+pub use bigip_call::{Advice, Call, Class, Delivery, Error, InDoubt, Problem, Result, RunRef};
 pub use bigip_driver_rest::Credentials;
 pub use bigip_object::{
     FieldState, Kind, ObjectRef, Observation, Origin, Presence, Provenance, UnreadReason, Value,
@@ -155,7 +155,7 @@ pub mod secret {
     #[doc(inline)]
     pub use bigip_call::secret::{
         FormatError, MapError, Problem, Refusal, SecretLookup, SecretMap, SecretToken, Secrets,
-        TokenError, find, is_secret_field, tokens,
+        TokenError, find, is_secret_field, problem, tokens,
     };
     #[cfg(not(target_family = "wasm"))]
     #[doc(inline)]

@@ -19,6 +19,7 @@ from ipaddress import IPv4Address, IPv6Address
 from typing import TYPE_CHECKING, Any, ClassVar, Generic, TypeVar, Union, cast, overload
 
 from bigip_control.model import addresses
+from bigip_control import errors as _errors
 from bigip_control import transport
 from bigip_control._native import NativeDriverError, ObjectDraft, ObjectView
 from bigip_control.model import ObjectPath
@@ -61,35 +62,58 @@ class ObjectRef:
         return f'{kind} "{self.name}"' if " " in self.name else f"{kind} {self.name}"
 
 
-class LinkError(LookupError):
-    """A link or a name does not resolve to an object."""
+class LinkError(_errors.NotFoundError):
+    """A link or a name does not resolve to an object.
+
+    It is a :class:`~bigip_control.errors.NotFoundError`, and so a ``LookupError``. For one
+    minor version ``target`` is the name of the link, not the target of the record.
+    """
 
     def __init__(self, object: ObjectRef | None, field: str, target: str | None, reason: Reason):
         self.object = object
         self.field = field
-        self.target = target
+        self._link = target
         self.reason = reason
         start = field if object is None else f"{object} {field}"
         arrow = "" if target is None else f" -> {target}"
-        super().__init__(f"{start}{arrow}: {reason.value.replace('_', ' ')}")
+        message = f"{start}{arrow}: {reason.value.replace('_', ' ')}"
+        code = f"bigip.link.{reason.value.replace('_', '-')}"
+        super().__init__(_errors._legacy("not-found", code, message))
+
+    @property
+    def target(self) -> str | None:  # type: ignore[override]
+        """The name that the link gives, or None."""
+        return self._link
 
     def __str__(self) -> str:
-        return cast(str, self.args[0])
+        return self.message
 
 
 class ObjectNotFoundError(LinkError, KeyError):
     """The view or the collection has no object with this name."""
 
 
-class NotRecognisedError(ValueError):
-    """The type of a field does not support the configured value."""
+class NotRecognisedError(_errors.InvalidError):
+    """The type of a field does not support the configured value. It is a ``ValueError``."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(_errors._legacy("invalid", "bigip.view.not-recognised", message))
+
+    def __str__(self) -> str:
+        return self.message
 
 
-class EditError(ValueError):
-    """A draft rejected a change. The draft is unchanged."""
+class EditError(_errors.InvalidError):
+    """A draft rejected a change. The draft is unchanged. It is a ``ValueError``."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(_errors._legacy("invalid", "bigip.edit.refused", message))
+
+    def __str__(self) -> str:
+        return self.message
 
 
-class PlanBlockedError(RuntimeError):
+class PlanBlockedError(_errors.InvalidError, RuntimeError):
     """No safe order of steps exists. ``objects`` are the objects that prevent it.
 
     ``reason`` is one of these values:
@@ -107,7 +131,8 @@ class PlanBlockedError(RuntimeError):
     """
 
     def __init__(self, message: str, reason: str, objects: tuple[ObjectRef, ...]) -> None:
-        super().__init__(message)
+        code = f"bigip.plan.{reason.replace('_', '-')}"
+        super().__init__(_errors._legacy("invalid", code, message))
         self.reason = reason
         self.objects = objects
 

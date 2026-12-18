@@ -33,6 +33,6 @@ for (const path of process.argv.slice(2)) {
     console.log(JSON.stringify({ version: 1, result: dispatch(request) }));
   } catch (error) {
     if (!(error instanceof BindingError)) throw error;
-    console.log(JSON.stringify({ version: 1, error: { code: error.code, message: error.message } }));
+    console.log(JSON.stringify({ version: 1, error: error.record ?? { code: error.code, message: error.message } }));
   }
 }

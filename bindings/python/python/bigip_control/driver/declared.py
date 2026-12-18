@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from bigip_control import errors as _errors
 from bigip_control.adaptor import DriverError
 from bigip_control.profile import DeviceIdentity
 
@@ -118,7 +119,7 @@ class Outcome(str, Enum):
     NOT_SENT = "not_sent"
 
 
-class DeclarationError(DriverError, ValueError):
+class DeclarationError(DriverError, _errors.InvalidError):
     """A declaration or a plan that is not valid.
 
     ``fields`` has the values that the reason refers to, for example ``kind``, ``name``
@@ -462,10 +463,10 @@ def _failure(error: dict[str, Any]) -> DriverError:
     detail = dict(error["detail"])
     if "reason" in detail:
         reason = DeclarationReason(detail.pop("reason"))
-        return DeclarationError(error["message"], reason, detail, error["code"])
+        return DeclarationError(error["message"], reason, detail, error.get("legacy_code", error["code"]))
     observed = detail.get("observed")
     return ApplyError(
-        error["message"], error["code"], detail["delivery"], Outcome(detail["outcome"]),
+        error["message"], error.get("legacy_code", error["code"]), detail["delivery"], Outcome(detail["outcome"]),
         detail.get("application"), tuple(_blocker(row) for row in detail.get("blockers", ())),
         None if observed is None else _observed(observed),
     )
