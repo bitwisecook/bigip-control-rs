@@ -30,7 +30,7 @@ pub const ROUTE: &str = "route:tmsh-transaction:1";
 /// The route of a merge from tmsh input: atomic, without a fence.
 pub const MERGE_ROUTE: &str = "route:tmsh-merge:1";
 /// The message ID of "already exists".
-const EXISTS: &str = "01020066";
+const EXISTS: &str = crate::EXISTS_ID;
 
 /// Reads the objects of the plan in configuration text. A read of text has no revision.
 ///
@@ -899,6 +899,61 @@ fn fence_record(text: &str) -> Option<(String, String)> {
 }
 
 impl<C: TmshCarrier> Transactions for TmshCodec<C> {
+    fn lock(
+        &self,
+        call: &Call,
+        op: crate::lock::LockOp<'_>,
+        key: &ObjectRef,
+        token: &str,
+        expiry: u64,
+    ) -> Result<(), Problem> {
+        let lines: Vec<String> = crate::lock::changes(op, key, token, expiry)?
+            .iter()
+            .filter_map(|change| match change.tmsh() {
+                Step::Tmsh { command } => Some(command),
+                _ => None,
+            })
+            .collect();
+        self.driver
+            .transaction(call, &format!("/{}", crate::lock::partition(key)), &lines)
+            .map(drop)
+            .map_err(|cause| crate::lock::refusal(op, key, cause).operation("adaptor.lock"))
+    }
+
+    fn holds(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<bool, Problem> {
+        crate::lock::check_token(token)?;
+        let name = format!(
+            "/{}/{}",
+            crate::lock::partition(key),
+            crate::lock::held_group(key, token)
+        );
+        match self
+            .driver
+            .list(call, "ltm data-group internal", Some(&name))
+        {
+            Ok(_) => Ok(true),
+            Err(problem)
+                if problem.class == Class::NotFound
+                    || problem.native.message_id.as_deref() == Some(crate::MISSING_ID) =>
+            {
+                Ok(false)
+            }
+            Err(problem) => Err(problem),
+        }
+    }
+
+    fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
+        let mut steps = Vec::new();
+        for (key, token) in held {
+            steps.extend(
+                crate::lock::release(key, token)?
+                    .iter()
+                    .map(crate::lock::GroupChange::tmsh),
+            );
+        }
+        Ok(steps)
+    }
+
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let (waf, rest) = crate::rest::split_by(change, |key| crate::waf::is_waf(&key.kind));
         let mut out = units(&rest)?;

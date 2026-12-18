@@ -33,6 +33,7 @@ pub mod content;
 pub mod cycle;
 pub mod declared;
 pub mod files;
+pub mod lock;
 pub mod port;
 pub mod preview;
 pub mod rest;
@@ -40,6 +41,11 @@ pub mod stats;
 pub mod tls;
 pub mod tmsh;
 pub mod waf;
+
+/// The native message ID of a refusal because an object exists.
+pub(crate) const EXISTS_ID: &str = "01020066";
+/// The native message ID of a refusal because an object is missing.
+pub(crate) const MISSING_ID: &str = "01020036";
 
 pub use appliance::{Appliance, Capability, Writes};
 pub use preview::{Preview, UnitPreview, stored_digest};

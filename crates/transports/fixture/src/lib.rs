@@ -568,6 +568,30 @@ impl State {
             {
                 return Some(self.record_options(&full, &decode(options), generation));
             }
+            // A PATCH with a body replaces the records, or changes only the
+            // description, which the fixture does not keep.
+            if method == "PATCH" {
+                let Some((records, group_generation)) = self.data_groups.get_mut(&full) else {
+                    return Some(Err((
+                        404,
+                        format!("01020036:3: The requested value list ({full}) was not found."),
+                    )));
+                };
+                if let Some(new) = body["records"].as_array() {
+                    *records = new
+                        .iter()
+                        .map(|r| {
+                            (
+                                r["name"].as_str().unwrap_or_default().to_owned(),
+                                r["data"].as_str().unwrap_or_default().to_owned(),
+                            )
+                        })
+                        .collect();
+                }
+                *group_generation = generation;
+                self.generation = generation;
+                return Some(Ok(json!({"fullPath": full, "generation": generation})));
+            }
             if method == "DELETE" {
                 return Some(
                     self.data_groups
@@ -1101,9 +1125,161 @@ impl bigip_transport::WafExchange for Device {
     }
 }
 
+/// The records of `records VERB { NAME { data DATA } … }` in tmsh words.
+fn tmsh_records(words: &[&str]) -> BTreeMap<String, String> {
+    let mut records = BTreeMap::new();
+    let mut i = 0;
+    while i < words.len() {
+        // NAME { data DATA }
+        if words.get(i + 1) == Some(&"{") && words.get(i + 2) == Some(&"data") {
+            records.insert(
+                words[i].trim_matches('"').to_owned(),
+                words.get(i + 3).unwrap_or(&"").trim_matches('"').to_owned(),
+            );
+            i += 5;
+        } else {
+            i += 1;
+        }
+    }
+    records
+}
+
+/// One data group line of a `cli transaction`, or the native error.
+fn tmsh_group_line(
+    state: &mut State,
+    folder: &str,
+    verb: &str,
+    name: &str,
+    rest: &[&str],
+) -> Result<(), String> {
+    let name = name.trim_matches('"');
+    let full = if name.starts_with('/') {
+        name.to_owned()
+    } else {
+        format!("{folder}/{name}")
+    };
+    let partition = full
+        .trim_start_matches('/')
+        .split('/')
+        .next()
+        .unwrap_or("Common")
+        .to_owned();
+    state.generation += 1;
+    let generation = state.generation;
+    let exists = state.data_groups.contains_key(&full);
+    let unknown = || format!("Syntax Error: the fixture does not model {verb} of {full}");
+    match (verb, rest) {
+        ("create", _) if exists => Err(format!(
+            "01020066:3: The requested value list ({full}) already exists in partition {partition}."
+        )),
+        ("create", rest) => {
+            let records = rest
+                .iter()
+                .position(|w| *w == "records")
+                .map_or_else(BTreeMap::new, |at| tmsh_records(&rest[at + 3..]));
+            state.data_groups.insert(full, (records, generation));
+            Ok(())
+        }
+        (_, _) if !exists => Err(format!(
+            "01020036:3: The requested value list ({full}) was not found."
+        )),
+        ("delete", []) => {
+            state.data_groups.remove(&full);
+            Ok(())
+        }
+        (
+            "modify",
+            [
+                "records",
+                verb @ ("replace-all-with" | "add"),
+                "{",
+                records @ ..,
+            ],
+        ) => {
+            let records = tmsh_records(records);
+            let group = state.data_groups.get_mut(&full).ok_or_else(unknown)?;
+            if *verb == "add" {
+                if let Some(name) = records.keys().find(|n| group.0.contains_key(*n)) {
+                    return Err(format!(
+                        "01020066:3: The requested class string item ({full} {name}) already exists in partition {partition}."
+                    ));
+                }
+                group.0.extend(records);
+            } else {
+                group.0 = records;
+            }
+            group.1 = generation;
+            Ok(())
+        }
+        ("modify", ["description", _]) => {
+            if let Some(group) = state.data_groups.get_mut(&full) {
+                group.1 = generation;
+            }
+            Ok(())
+        }
+        _ => Err(unknown()),
+    }
+}
+
+impl Device {
+    /// Runs the data group lines of a `cli transaction`: every line or none.
+    /// Other lines fail the transaction, as a fixture cannot model them.
+    fn tmsh_transaction(&self, input: &str) -> TmshReply {
+        let mut state = self.state();
+        let saved = state.data_groups.clone();
+        let mut folder = "/Common".to_owned();
+        let mut inside = false;
+        let mut failure = None;
+        for line in input.lines() {
+            let words: Vec<&str> = line.split_whitespace().collect();
+            let result = match words.as_slice() {
+                ["cd", path] => {
+                    (*path).clone_into(&mut folder);
+                    Ok(())
+                }
+                ["create", "cli", "transaction"] => {
+                    inside = true;
+                    Ok(())
+                }
+                ["submit", "cli", "transaction"] => break,
+                [verb, "ltm", "data-group", "internal", name, rest @ ..] if inside => {
+                    tmsh_group_line(&mut state, &folder, verb, name, rest)
+                }
+                [] => Ok(()),
+                _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
+                _ => Ok(()),
+            };
+            if let Err(message) = result {
+                failure = Some(message);
+                break;
+            }
+        }
+        let stdout = match failure {
+            Some(message) => {
+                state.data_groups = saved;
+                format!("transaction failed: {message}\n")
+            }
+            None => String::new(),
+        };
+        TmshReply {
+            stdout,
+            stderr: String::new(),
+            exit: Some(0),
+        }
+    }
+}
+
 impl TmshCarrier for Device {
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         call.check()?;
+        if let Some(input) = request
+            .input
+            .as_deref()
+            .filter(|input| input.contains("create cli transaction"))
+        {
+            self.state().log.push(("TMSH".into(), input.to_owned()));
+            return Ok(self.tmsh_transaction(input));
+        }
         let command = request.command.clone().unwrap_or_default();
         self.state().log.push(("TMSH".into(), command.clone()));
         if command == "show sys version" {

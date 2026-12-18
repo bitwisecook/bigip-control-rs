@@ -1052,32 +1052,89 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
-    /// Takes a lock for the key.
+    /// Changes a lock in one native transaction: the forms of
+    /// [`crate::lock`], encoded for the driver. `expiry` is in seconds since
+    /// 1970.
     ///
     /// # Errors
-    /// `unsupported` until locks are built.
-    fn lock(&self, _call: &Call, _key: &ObjectRef, _token: &str) -> Result<(), Problem> {
+    /// `unsupported` for a route without locks. `conflict` with code
+    /// `bigip.lock.held` or `bigip.lock.lost` when the device refused the
+    /// change; nothing changed. A problem with the delivery
+    /// `maybe-delivered` leaves the result unknown: [`Self::holds`] tells.
+    fn lock(
+        &self,
+        _call: &Call,
+        _op: crate::lock::LockOp<'_>,
+        _key: &ObjectRef,
+        _token: &str,
+        _expiry: u64,
+    ) -> Result<(), Problem> {
         Err(Problem::new(
             Class::Unsupported,
             "bigip.lock.unsupported",
-            "locks are not built yet",
+            "this route has no locks",
         ))
     }
 
-    /// Renews a lock.
+    /// Renews a lock that this token holds.
     ///
     /// # Errors
     /// As [`Self::lock`].
-    fn renew(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<(), Problem> {
-        self.lock(call, key, token)
+    fn renew(&self, call: &Call, key: &ObjectRef, token: &str, expiry: u64) -> Result<(), Problem> {
+        self.lock(call, crate::lock::LockOp::Renew, key, token, expiry)
     }
 
-    /// Releases a lock.
+    /// Takes an expired lock from the token `old`.
+    ///
+    /// # Errors
+    /// As [`Self::lock`].
+    fn steal(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        old: &str,
+        token: &str,
+        expiry: u64,
+    ) -> Result<(), Problem> {
+        self.lock(call, crate::lock::LockOp::Steal { old }, key, token, expiry)
+    }
+
+    /// Gives up a lock, only with the token of this acquisition.
     ///
     /// # Errors
     /// As [`Self::lock`].
     fn unlock(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<(), Problem> {
-        self.lock(call, key, token)
+        self.lock(call, crate::lock::LockOp::Release, key, token, 0)
+    }
+
+    /// Whether the `held` group of this acquisition is there. A missing one
+    /// is not proof of a steal: a cleanup or a restore also removes it.
+    ///
+    /// # Errors
+    /// As [`Self::lock`], or the problem of the read.
+    fn holds(&self, _call: &Call, _key: &ObjectRef, _token: &str) -> Result<bool, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.lock.unsupported",
+            "this route has no locks",
+        ))
+    }
+
+    /// The native steps that give up each lock in a switch. The switch
+    /// puts them before its fence, so a switch whose token is gone fails as
+    /// a whole.
+    ///
+    /// # Errors
+    /// As [`Self::lock`].
+    fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
+        if held.is_empty() {
+            return Ok(Vec::new());
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.lock.unsupported",
+            "this route has no locks",
+        ))
     }
 
     /// Stages content by digest. Idempotent.

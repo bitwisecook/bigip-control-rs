@@ -47,7 +47,7 @@ pub const OBJECT_ROUTE: &str = "route:rest-object:1";
 /// fenced REST transaction, for a role that cannot write the whole pool.
 pub const MEMBER_ROUTE: &str = "route:ltm-pool-member:1";
 /// The message ID of "already exists".
-const EXISTS: &str = "01020066";
+const EXISTS: &str = crate::EXISTS_ID;
 
 /// The REST codec over one exchange.
 #[derive(Debug)]
@@ -1010,6 +1010,36 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
+    /// Runs steps as one REST transaction, with no fence and no receipt: a
+    /// lock change, which `holds` settles when its reply is lost.
+    fn run_steps(&self, call: &Call, steps: &[Step]) -> Result<(), Problem> {
+        let transaction = self.driver.begin(call)?;
+        for step in steps {
+            let Step::Rest { method, path, body } = step else {
+                let _ = self.driver.discard(call, transaction);
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.units.step",
+                    "a REST transaction carries only REST steps",
+                ));
+            };
+            if let Err(cause) = self.driver.queue(call, transaction, method, path, body) {
+                let _ = self.driver.discard(call, transaction);
+                return Err(cause);
+            }
+        }
+        match self.driver.commit(call, transaction) {
+            Ok(state) if state.state == "COMPLETED" => Ok(()),
+            Ok(state) => Err(Problem::new(
+                Class::Unavailable,
+                "bigip.commit.pending",
+                format!("the transaction is {}", state.state),
+            )
+            .delivered(Delivery::MaybeDelivered)),
+            Err(cause) => Err(cause),
+        }
+    }
+
     /// Resolves a REST transaction by its state, then by the fence.
     fn transaction_resolve(
         &self,
@@ -1170,6 +1200,48 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             return None;
         }
         member_unit(unit).ok()
+    }
+
+    fn lock(
+        &self,
+        call: &Call,
+        op: crate::lock::LockOp<'_>,
+        key: &ObjectRef,
+        token: &str,
+        expiry: u64,
+    ) -> Result<(), Problem> {
+        let steps: Vec<Step> = crate::lock::changes(op, key, token, expiry)?
+            .iter()
+            .map(crate::lock::GroupChange::rest)
+            .collect();
+        self.run_steps(call, &steps)
+            .map_err(|cause| crate::lock::refusal(op, key, cause).operation("adaptor.lock"))
+    }
+
+    fn holds(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<bool, Problem> {
+        crate::lock::check_token(token)?;
+        let path = format!(
+            "/mgmt/tm/ltm/data-group/internal/~{}~{}",
+            crate::lock::partition(key),
+            crate::lock::held_group(key, token)
+        );
+        match self.driver.get(call, &path) {
+            Ok(_) => Ok(true),
+            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) => Err(problem),
+        }
+    }
+
+    fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {
+        let mut steps = Vec::new();
+        for (key, token) in held {
+            steps.extend(
+                crate::lock::release(key, token)?
+                    .iter()
+                    .map(crate::lock::GroupChange::rest),
+            );
+        }
+        Ok(steps)
     }
 
     fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
