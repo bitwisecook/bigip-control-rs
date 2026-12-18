@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.errors.BigipException
+import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.kotlin.Adaptor
 import io.github.bitwisecook.bigip.kotlin.Driver
 import io.github.bitwisecook.bigip.kotlin.Profile
@@ -258,9 +259,44 @@ suspend fun aPreparedTransactionSwitchesOnCommitOrStops() {
     }
 }
 
+suspend fun anOwnerThatTrafficUsesChangesByCopyOrInPlace() {
+    fixture().use { lab ->
+        Adaptor.open(mapOf("east-a" to Profile.fixture(lab))).use { adaptor ->
+            lab.addPortal("/P/portal")
+            lab.serve("/P/vs", "/P/portal")
+            val device = adaptor.device("east-a")
+            val item = device.key("apm/policy/policy-item", "/P/portal_ent")
+            val profile = device.key("apm/profile/access", "/P/portal")
+
+            device.transaction {
+                set(item, listOf("caption"), "Begin")
+                expect<InvalidException> { activation(profile, "maybe") }
+                activation(profile, "in-place")
+                load()
+                val preview = preview()
+                check(preview.ready()) { preview.blockerCodes().toString() }
+                val owners = preview.inPlace()
+                check(owners.size == 1 && owners[0].code() == "bigip.activation.in-place") { owners.toString() }
+                check(owners[0].message!!.contains("before the switch")) { owners[0].message!! }
+                check(commit().committed)
+            }
+            // In place: the virtual server keeps the profile, with no copy.
+            check(lab.virtualProfiles("/P/vs") == 2L) { "profiles ${lab.virtualProfiles("/P/vs")}" }
+
+            // A kind without a choice of activation is a blocker.
+            device.transaction {
+                activation(device.key("ltm/pool", POOL), "copy")
+                load()
+                check(preview().blockerCodes() == listOf("bigip.activation.kind")) { preview().blockerCodes().toString() }
+            }
+        }
+    }
+}
+
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
     aPreparedTransactionSwitchesOnCommitOrStops()
+    anOwnerThatTrafficUsesChangesByCopyOrInPlace()
     aSuspendDriverCarriesASecret()
     aCancellationStopsOnlyTheWait()
     aCancellationBeforeTheAdmissionEndsTheRequest()

@@ -85,6 +85,11 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
   Submit and commit refuse them with `bigip.qualify.irreversible` until
   `acceptIrreversible()`. `forbidIrreversible()` refuses them also after an accept,
   with `bigip.call.irreversible`. An outcome has the same two calls for its revert.
+- **Activation.** `activation(key, mode)` sets how the change of a WAF policy or an
+  access profile that traffic uses goes into effect: `copy` stages a copy and
+  switches to it, and `in-place` runs the store and the apply before the switch.
+  `preview().inPlace()` lists each owner that changes in place. Another mode throws
+  `InvalidException`, and another kind is the blocker `bigip.activation.kind`.
 - **Blocking calls.** The native call runs on a platform thread of the binding, with
   a `bigip_call` of the C ABI. Your thread waits with `get`, so a virtual thread
   parks. An interrupt cancels the call, keeps the interrupt flag and throws

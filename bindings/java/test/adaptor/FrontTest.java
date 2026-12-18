@@ -60,6 +60,7 @@ public class FrontTest {
         aCancelOfTheFutureStopsOnlyTheWait();
         aCancelBeforeTheAdmissionEndsTheRequest();
         aPreparedTransactionSwitchesOnCommitOrStops();
+        anOwnerThatTrafficUsesChangesByCopyOrInPlace();
         System.out.println("front: ok");
     }
 
@@ -530,6 +531,41 @@ public class FrontTest {
             }
             try (var tx = device.transaction()) {
                 expect(IllegalArgumentException.class, () -> tx.setHoldLimit(-1));
+            }
+        }
+    }
+
+    static void anOwnerThatTrafficUsesChangesByCopyOrInPlace() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            lab.addPortal("/P/portal");
+            lab.serve("/P/vs", "/P/portal");
+            var device = adaptor.device("east-a");
+            var item = device.key("apm/policy/policy-item", "/P/portal_ent");
+            var profile = device.key("apm/profile/access", "/P/portal");
+
+            try (var tx = device.transaction()) {
+                tx.set(item, List.of("caption"), "Begin");
+                var refused = expect(InvalidException.class, () -> tx.activation(profile, "maybe"));
+                assert refused.getMessage().contains("maybe") : refused.getMessage();
+                tx.activation(profile, "in-place");
+                tx.load();
+                var preview = tx.preview();
+                assert preview.ready() : preview.blockerCodes();
+                assert preview.inPlace().size() == 1 : preview.inPlace();
+                var owner = preview.inPlace().get(0);
+                assert owner.code().equals("bigip.activation.in-place") : owner.code();
+                assert owner.getMessage().contains("before the switch") : owner.getMessage();
+                assert tx.commit().committed();
+                // In place: the virtual server keeps the profile, with no copy.
+                assert lab.virtualProfiles("/P/vs") == 2 : lab.virtualProfiles("/P/vs");
+            }
+
+            // A kind without a choice of activation is a blocker.
+            try (var tx = device.transaction()) {
+                tx.activation(device.key("ltm/pool", POOL), "copy");
+                tx.load();
+                var codes = tx.preview().blockerCodes();
+                assert codes.equals(List.of("bigip.activation.kind")) : codes;
             }
         }
     }

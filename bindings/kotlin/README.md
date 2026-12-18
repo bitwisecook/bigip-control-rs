@@ -71,6 +71,9 @@ device.transaction {
   them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
   `forbidIrreversible()` refuses them also after an accept. `Outcome` has the same
   two calls for its revert.
+- **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
+  profile that traffic uses before the switch, with no copy, and
+  `preview().inPlace()` lists it. `"copy"` stages a copy and switches to it.
 - **Prepare.** `prepare()` locks, runs each step before the switch, and gives a
   `Prepared` with its `run` and `preview`. `commit()` sends the switch, and `stop()`
   aborts the run and gives up the locks. One of them uses the handle up: a second use

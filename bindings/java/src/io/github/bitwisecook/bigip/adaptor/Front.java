@@ -259,7 +259,7 @@ final class Front {
                 Optional.ofNullable(value(change[4])), text(change[5]), Optional.ofNullable(value(change[6]))));
         }
         return new Preview(text(parts[0]), number(parts[1]) != 0, text(parts[2]), changes,
-            problems((Object[]) parts[4]), problems((Object[]) parts[5]));
+            problems((Object[]) parts[4]), problems((Object[]) parts[5]), problems((Object[]) parts[6]));
     }
 
     static RunStatus status(Object tree) {
@@ -350,6 +350,7 @@ final class Front {
         static native void transactionAdd(long tx, long device, byte[] kind, byte[] name, byte[][] names,
                                           Object[] values, byte[][] pending);
         static native void transactionDelete(long tx, long device, byte[] kind, byte[] name);
+        static native void transactionActivation(long tx, long device, byte[] kind, byte[] name, byte[] mode);
         static native void transactionConverge(long tx, long device, byte[] kind, byte[] name, byte[][] names,
                                                Object[] values, byte[][] pending, byte[][] managed);
         static native void transactionSecret(long tx, long device, byte[] kind, byte[] name, byte[][] path,

@@ -8,8 +8,8 @@ import java.util.Objects;
 import io.github.bitwisecook.bigip.errors.BigipException;
 
 /**
- * A preview: the changes, the units, the blockers and the steps that have no inverse. It does no
- * I/O.
+ * A preview: the changes, the units, the blockers, the steps that have no inverse and the owners
+ * that change in place. It does no I/O.
  *
  * @param digest digest that a stored preview and an approval name
  * @param ready true when nothing blocks the change
@@ -18,9 +18,12 @@ import io.github.bitwisecook.bigip.errors.BigipException;
  * @param blockers each reason why the change cannot go
  * @param irreversible each step that has no inverse, with code {@code bigip.preview.irreversible}
  *     and the reason as its message. The JSON gives the target of each
+ * @param inPlace each owner that traffic uses and that changes in place, before the switch, with
+ *     code {@code bigip.activation.in-place} and the effect as its message
  */
 public record Preview(String digest, boolean ready, String json, List<Change> changes,
-                      List<BigipException> blockers, List<BigipException> irreversible) {
+                      List<BigipException> blockers, List<BigipException> irreversible,
+                      List<BigipException> inPlace) {
     /** Keeps immutable copies. */
     public Preview {
         Objects.requireNonNull(digest, "digest");
@@ -28,6 +31,7 @@ public record Preview(String digest, boolean ready, String json, List<Change> ch
         changes = List.copyOf(changes);
         blockers = List.copyOf(blockers);
         irreversible = List.copyOf(irreversible);
+        inPlace = List.copyOf(inPlace);
     }
 
     /** {@return the code of each blocker} */

@@ -202,10 +202,11 @@ static jobject change_tree(const jni_context *c, const bigip_change *change) {
     return keep(c, tree);
 }
 
-/* Object[]{digest, Long ready, json, Object[] changes, Object[] blockers, Object[] irreversible}. */
+/* Object[]{digest, Long ready, json, Object[] changes, Object[] blockers, Object[] irreversible,
+ * Object[] in_place}. */
 static jobject preview_tree(const jni_context *c, const bigip_preview *preview) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 6);
+    jobjectArray tree = objects(c, 7);
     put(c, tree, 0, text(c, bigip_preview_digest(preview)));
     put(c, tree, 1, box(c, bigip_preview_ready(preview) ? 1 : 0));
     put(c, tree, 2, text(c, bigip_preview_json(preview)));
@@ -227,6 +228,12 @@ static jobject preview_tree(const jni_context *c, const bigip_preview *preview) 
         put(c, irreversible, i, error_tree(c, bigip_preview_irreversible_at(preview, i)));
     }
     put(c, tree, 5, irreversible);
+    const size_t in_place_count = bigip_preview_in_place_count(preview);
+    jobjectArray in_place = objects(c, in_place_count);
+    for (size_t i = 0; i < in_place_count && !failed(c); ++i) {
+        put(c, in_place, i, error_tree(c, bigip_preview_in_place_at(preview, i)));
+    }
+    put(c, tree, 6, in_place);
     return keep(c, tree);
 }
 
@@ -982,6 +989,21 @@ JNIEXPORT void FRONT(transactionDelete)(JNIEnv *env, jclass type, jlong tx, jlon
     edit_end(env, &edit, result, error);
 }
 
+JNIEXPORT void FRONT(transactionActivation)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
+                                            jbyteArray name, jbyteArray mode) {
+    (void)type;
+    edit_parts edit;
+    bigip_error *error = NULL;
+    bigip_result result = BIGIP_SUCCEEDED;
+    if (edit_start(env, &edit, device, kind, name, NULL)) {
+        const char *text = arena_text(env, &edit.memory, mode);
+        if (text != NULL) {
+            result = bigip_transaction_activation(POINTER(bigip_transaction, tx), edit.key, text, &error);
+        }
+    }
+    edit_end(env, &edit, result, error);
+}
+
 JNIEXPORT void FRONT(transactionConverge)(JNIEnv *env, jclass type, jlong tx, jlong device, jbyteArray kind,
                                           jbyteArray name, jobjectArray names, jobjectArray values,
                                           jobjectArray pending, jobjectArray managed) {
@@ -1340,6 +1362,27 @@ JNIEXPORT jboolean FIXTURE(addPortal)(JNIEnv *env, jclass type, jlong device, jb
     const bool added = name != NULL && bigip_fixture_device_add_portal(POINTER(bigip_fixture_device, device), name);
     free(name);
     return added ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jboolean FIXTURE(serve)(JNIEnv *env, jclass type, jlong device, jbyteArray virtual_server,
+                                  jbyteArray profile) {
+    (void)type;
+    char *name = jni_copy_text(env, virtual_server);
+    char *used = name == NULL ? NULL : jni_copy_text(env, profile);
+    const bool served =
+        used != NULL && bigip_fixture_device_serve(POINTER(bigip_fixture_device, device), name, used);
+    free(used);
+    free(name);
+    return served ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jlong FIXTURE(virtualProfiles)(JNIEnv *env, jclass type, jlong device, jbyteArray virtual_server) {
+    (void)type;
+    char *name = jni_copy_text(env, virtual_server);
+    const size_t count =
+        name == NULL ? 0 : bigip_fixture_device_virtual_profiles(POINTER(bigip_fixture_device, device), name);
+    free(name);
+    return (jlong)count;
 }
 
 JNIEXPORT jlong FIXTURE(locks)(JNIEnv *env, jclass type, jlong device) {

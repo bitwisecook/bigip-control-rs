@@ -104,6 +104,29 @@ public final class FixtureDevice implements AutoCloseable {
         }
     }
 
+    /**
+     * Adds a virtual server that uses the profile, so traffic uses it.
+     *
+     * @param virtualServer full name of the virtual server
+     * @param profile full name of the profile
+     */
+    public void serve(String virtualServer, String profile) {
+        if (!use(pointer -> Native.serve(pointer, NativeText.encode(virtualServer, "virtual server"),
+            NativeText.encode(profile, "profile")))) {
+            throw new IllegalArgumentException("Cannot add the virtual server " + virtualServer);
+        }
+    }
+
+    /**
+     * Returns the number of profiles of a virtual server.
+     *
+     * @param virtualServer full name of the virtual server
+     * @return the number of profiles, or 0 if there is no such virtual server
+     */
+    public long virtualProfiles(String virtualServer) {
+        return use(pointer -> Native.virtualProfiles(pointer, NativeText.encode(virtualServer, "virtual server")));
+    }
+
     /** {@return the number of lock and token data groups on the device} */
     public long locks() { return use(Native::locks); }
 
@@ -169,6 +192,8 @@ public final class FixtureDevice implements AutoCloseable {
         private static native boolean addMonitor(long device, byte[] name, long interval);
         private static native long[] ratio(long device, byte[] pool, byte[] member);
         private static native boolean addPortal(long device, byte[] profile);
+        private static native boolean serve(long device, byte[] virtualServer, byte[] profile);
+        private static native long virtualProfiles(long device, byte[] virtualServer);
         private static native long locks(long device);
         private static native boolean hasPassword(long device, byte[] monitor);
         private static native int commits(long device);

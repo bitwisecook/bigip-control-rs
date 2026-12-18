@@ -145,6 +145,13 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** Deletes an object. */
     fun delete(key: Key) = tx.delete(key)
 
+    /**
+     * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into
+     * effect: `copy` or `in-place`. With `in-place` the store and the apply run before the switch,
+     * and [Preview.inPlace] lists the owner. No I/O.
+     */
+    fun activation(key: Key, mode: String) = tx.activation(key, mode)
+
     /** Makes each managed field have its desired value. Null [managed] manages exactly the fields of [desired]. */
     fun converge(key: Key, desired: Map<String, Desired>, managed: Collection<String>? = null) =
         tx.converge(key, desired, managed)

@@ -140,6 +140,20 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     }
 
     /**
+     * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into
+     * effect: {@code copy} or {@code in-place}. With {@code in-place} the store and the apply run
+     * before the switch, and {@link Preview#inPlace} lists the owner. An activation for another kind
+     * is the blocker {@code bigip.activation.kind}. No I/O.
+     *
+     * @param key owner
+     * @param mode {@code copy} or {@code in-place}
+     */
+    public void activation(Key key, String mode) {
+        var text = NativeText.encode(mode, "mode");
+        edit(key, (tx, dev, kind, name) -> Front.Native.transactionActivation(tx, dev, kind, name, text));
+    }
+
+    /**
      * Makes exactly the given fields have their desired values. A field that is not given does not
      * change. {@link Desired#none()} clears a field.
      *
