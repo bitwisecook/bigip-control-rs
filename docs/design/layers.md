@@ -1703,7 +1703,7 @@ The vendor document of a policy is a second form of the same fields. The export 
 A study of the GUI code of 21.1.0.4 compared each configuration item that the GUI writes with the kinds of tmsh and iControl REST. Lab tests then checked each item that seemed to be missing. Two groups remain:
 
 - **ZoneRunner.** The zones, views and resource records of the DNS module, and the options of its name server. The tmsh driver carries them through the shell. See [ZoneRunner through the tmsh driver](#zonerunner-through-the-tmsh-driver).
-- **Items that only the GUI writes.** A short list of fields and settings. The GUI driver carries them. See [the GUI driver](#the-gui-driver).
+- **Items that only the GUI writes.** On 21.1.0.4, the metadata formats of PEM service chains. The GUI driver carries them. See [the GUI driver](#the-gui-driver).
 
 Every other item that the GUI writes is a kind or a field of tmsh and REST, a status that the device derives, or a legacy item that the GUI only reads or deletes.
 
@@ -1742,14 +1742,14 @@ The GUI driver speaks the forms of the Configuration utility over HTTPS. It carr
 
 | Item | Module | What the GUI does |
 |---|---|---|
-| Destination users, user groups and user lists in the rules of a firewall policy and of a rule list | AFM | The older rule page writes them. tmsh refuses them under the destination, and REST and the newer rule page have only source users. |
 | The metadata formats of service chains | PEM | The GUI writes them. tmsh and REST have chains, hops and service functions, but no formats. |
-| The sFlow setting for FastHTTP | LTM | The global sFlow page writes it. tmsh and REST have only the HTTP, interface, system and VLAN settings. |
-| The ACME HTTP-01 profile of a virtual server | LTM | A checkbox on the virtual server page creates the profile if it is missing, and attaches it. tmsh and REST have no such profile kind. |
+
+- **Not GUI items on 21.1.0.4.** The ACME HTTP-01 setting of a virtual server is the field `acmev2-challenge` in tmsh and REST. The checkbox on the virtual server page sets that field, and makes no profile. The sFlow setting for FastHTTP has a GUI page, but the device refuses the save. No page shows destination users in a firewall rule, and tmsh and REST have users only in the source. The catalogue gives these two items no carrier.
+- **Saved at once.** The Configuration utility saves the configuration after each change, as the WAF service does. A GUI save is thus in the saved configuration before the run ends.
 
 - **Session.** The driver logs in through the login form, with a secret from the [resolver](secrets.md#the-resolver), and keeps the session cookie. Its operations mirror the GUI: get a page, and post a form with the token that the page gave. It returns the page and its form fields as they are.
 - **Forms.** For each item, the GUI part of the catalogue gives the page, the form, the name of each field and the button. The part is generated from the GUI code of the build, and a lab save proves each entry. A page sends all its fields, so the GUI codec in the adaptor reads the page first and changes only the fields of the item.
-- **Reads.** Where tmsh or REST shows the item, the adaptor reads it there. Where nothing shows it, the GUI codec reads the page. Whether tmsh lists a destination user that the GUI wrote is not tested yet.
+- **Reads.** Where tmsh or REST shows the item, the adaptor reads it there. Where nothing shows it, the GUI codec reads the page.
 - **Delivery and resolution.** Each save is one request, with `NotSent`, `MaybeDelivered` or `Answered`. After `MaybeDelivered`, the adaptor reads the item back and never sends the form again before the read. A save is never in a device transaction. In a draft across drivers, it runs as its own group.
 - **Limits.** The GUI is the least stable interface. The GUI part is for one build, and `qualify` refuses a build that the part does not name. The driver follows no redirect to another host. The adaptor sends only the forms of the GUI part. A program that posts other forms through the driver makes a raw write, as the [rule for drivers](#layers) says.
 - **Tests.** For each build, the static study runs again, and CI fails if the GUI writes an item that no part of the catalogue carries. A lab save of each item, with a read before and after, proves its entry.
