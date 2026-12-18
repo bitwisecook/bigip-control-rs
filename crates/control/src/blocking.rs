@@ -1491,8 +1491,13 @@ impl CommitOutcome {
         tx.irreversible = self.irreversible;
         for unit in committed.iter().rev() {
             let unit = Unit::from_json(unit)?;
-            for op in unit.inverse() {
-                tx.push(edit_of(&unit.key, &op)?);
+            // A switch of several units: the joined units, the last first.
+            let mut each: Vec<&Unit> = unit.each().collect();
+            each.reverse();
+            for one in each {
+                for op in one.inverse() {
+                    tx.push(edit_of(&one.key, &op)?);
+                }
             }
         }
         tx.commit(call)

@@ -1053,7 +1053,11 @@ impl<'a> Executor<'a> {
                     })?
                     .transactions;
                 for attempt in &run.attempts {
-                    transactions.release(call, &Unit::from_json(&attempt.unit)?)?;
+                    // A switch of several units has a fence for each.
+                    let unit = Unit::from_json(&attempt.unit)?;
+                    for one in unit.each() {
+                        transactions.release(call, one)?;
+                    }
                 }
                 let mut run = run;
                 run.released = true;
@@ -1090,6 +1094,12 @@ pub fn material(old: &Unit, new: &Unit) -> bool {
         || old.operations != new.operations
         || old.needs != new.needs
         || footprint(old) != footprint(new)
+        || old.joined.len() != new.joined.len()
+        || old
+            .joined
+            .iter()
+            .zip(&new.joined)
+            .any(|(a, b)| material(a, b))
 }
 
 /// The problem that a final state gives to `commit`, or `None` for a commit.

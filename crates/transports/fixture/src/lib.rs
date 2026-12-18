@@ -1221,12 +1221,51 @@ fn tmsh_group_line(
     }
 }
 
+/// One `modify ltm pool <name> members modify { <member> { ratio <n> } … }`
+/// line of a `cli transaction`.
+fn tmsh_pool_line(
+    state: &mut State,
+    folder: &str,
+    name: &str,
+    rest: &[&str],
+) -> Result<(), String> {
+    let full = if name.starts_with('/') {
+        name.to_owned()
+    } else {
+        format!("{folder}/{name}")
+    };
+    let ["members", "modify", "{", members @ .., "}"] = rest else {
+        return Err(format!("Syntax Error: the fixture does not model {rest:?}"));
+    };
+    state.generation += 1;
+    let generation = state.generation;
+    let pool = state
+        .pools
+        .get_mut(&full)
+        .ok_or_else(|| format!("01020036:3: The requested Pool ({full}) was not found."))?;
+    for chunk in members.chunks(5) {
+        let [member, "{", "ratio", ratio, "}"] = chunk else {
+            return Err(format!(
+                "Syntax Error: the fixture does not model {members:?}"
+            ));
+        };
+        let entry = pool
+            .members
+            .get_mut(*member)
+            .ok_or_else(|| format!("01070726:3: Pool member {member} was not found."))?;
+        entry.ratio = ratio.parse().map_err(|_| format!("bad ratio {ratio}"))?;
+        entry.generation = generation;
+    }
+    pool.generation = generation;
+    Ok(())
+}
+
 impl Device {
     /// Runs the data group lines of a `cli transaction`: every line or none.
     /// Other lines fail the transaction, as a fixture cannot model them.
     fn tmsh_transaction(&self, input: &str) -> TmshReply {
         let mut state = self.state();
-        let saved = state.data_groups.clone();
+        let saved = (state.data_groups.clone(), state.pools.clone());
         let mut folder = "/Common".to_owned();
         let mut inside = false;
         let mut failure = None;
@@ -1245,6 +1284,9 @@ impl Device {
                 [verb, "ltm", "data-group", "internal", name, rest @ ..] if inside => {
                     tmsh_group_line(&mut state, &folder, verb, name, rest)
                 }
+                ["modify", "ltm", "pool", name, rest @ ..] if inside => {
+                    tmsh_pool_line(&mut state, &folder, name, rest)
+                }
                 [] => Ok(()),
                 _ if inside => Err(format!("Syntax Error: the fixture does not model {line}")),
                 _ => Ok(()),
@@ -1254,12 +1296,12 @@ impl Device {
                 break;
             }
         }
-        let stdout = match failure {
-            Some(message) => {
-                state.data_groups = saved;
-                format!("transaction failed: {message}\n")
-            }
-            None => String::new(),
+        let stdout = if let Some(message) = failure {
+            (state.data_groups, state.pools) = saved;
+            format!("transaction failed: {message}\n")
+        } else {
+            state.commits += 1;
+            String::new()
         };
         TmshReply {
             stdout,

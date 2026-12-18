@@ -43,6 +43,7 @@ pub fn access_apply_unit(profile: ObjectRef, active: Option<u64>) -> Unit {
     Unit {
         fence: fence_name(&profile, &digest),
         guard: vec![],
+        joined: vec![],
         footprint: vec![profile.to_string()],
         steps: vec![Step::Rest {
             method: "PATCH".into(),

@@ -81,19 +81,14 @@ pub fn arrange(units: &[Unit]) -> Result<(Vec<Unit>, Option<usize>), Problem> {
     let (cycles, rest): (Vec<&Unit>, Vec<&Unit>) = units
         .iter()
         .partition(|u| bigip_adaptor::cycle::cycle_of(&u.key.kind).is_some());
-    let [switch] = rest.as_slice() else {
-        return Err(Problem::new(
-            Class::Unsupported,
-            "bigip.transaction.switch",
-            format!(
-                "a virtual transaction has one switch, and this change has {} units of the configuration database: one switch of several objects is not built yet",
-                rest.len()
-            ),
-        )
-        .operation("execution.admit"));
-    };
+    // The units of the configuration database commit together: one native
+    // transaction, which is the switch.
+    let switch = Unit::join(rest.into_iter().cloned().collect())?;
+    if cycles.is_empty() {
+        return Ok((vec![switch], None));
+    }
     let mut out: Vec<Unit> = cycles.into_iter().cloned().collect();
-    out.push((*switch).clone());
+    out.push(switch);
     let at = out.len() - 1;
     Ok((out, Some(at)))
 }
@@ -110,8 +105,13 @@ fn keys(record: &RunRecord) -> Result<Vec<ObjectRef>, Problem> {
     let mut keys: Vec<ObjectRef> = record
         .units
         .iter()
-        .map(|u| Unit::from_json(u).map(|u| u.key))
-        .collect::<Result<_, _>>()?;
+        .map(|u| {
+            Unit::from_json(u).map(|u| u.each().map(|one| one.key.clone()).collect::<Vec<_>>())
+        })
+        .collect::<Result<Vec<_>, _>>()?
+        .into_iter()
+        .flatten()
+        .collect();
     keys.sort_by_key(ToString::to_string);
     keys.dedup();
     Ok(keys)

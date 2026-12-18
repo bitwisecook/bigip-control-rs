@@ -596,6 +596,7 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
         baseline: unit.baseline,
         fence: fence_name(owner, &digest),
         guard: vec![],
+        joined: vec![],
         baseline_digest: unit.baseline_digest.clone(),
         steps: vec![step],
         footprint: unit.footprint.clone(),
@@ -650,6 +651,7 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
     Unit {
         fence: fence_name(&owner, &digest),
         guard: vec![],
+        joined: vec![],
         footprint: vec![owner.to_string()],
         steps: vec![Step::Tmsh {
             command: format!(

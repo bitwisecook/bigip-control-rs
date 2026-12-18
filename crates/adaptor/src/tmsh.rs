@@ -664,6 +664,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
                 fence_name(owner, &digest)
             },
             guard: vec![],
+            joined: vec![],
             baseline_digest: digest,
             steps,
             footprint,
@@ -735,6 +736,30 @@ impl<C: TmshCarrier> TmshCodec<C> {
             Fence::None => "",
         };
         format!("/{}/{group}", unit.partition())
+    }
+
+    /// The lines of the `cli transaction` of a unit: the guard, then for
+    /// this unit and each joined unit its fence and its changes.
+    fn transaction_lines(unit: &Unit, run: &str, attempt: &str) -> Result<Vec<String>, Problem> {
+        let mut lines: Vec<String> = Vec::new();
+        let tmsh = |step: &Step| match step {
+            Step::Tmsh { command } => Ok(command.clone()),
+            _ => Err(Problem::new(
+                Class::Invalid,
+                "bigip.units.step",
+                "a cli transaction carries only tmsh steps",
+            )),
+        };
+        for step in &unit.guard {
+            lines.push(tmsh(step)?);
+        }
+        for one in unit.each() {
+            lines.extend(Self::fence_line(one, run, attempt));
+            for step in &one.steps {
+                lines.push(tmsh(step)?);
+            }
+        }
+        Ok(lines)
     }
 
     /// The line that makes the fence, if the unit has one.
@@ -1027,32 +1052,15 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 cause,
             };
         }
-        let mut lines = Vec::new();
-        let fence = Self::fence_line(unit, run, attempt);
-        for step in unit
-            .guard
-            .iter()
-            .map(Some)
-            .chain([None])
-            .chain(unit.steps.iter().map(Some))
-        {
-            // The fence goes after the guard and before the changes.
-            let Some(step) = step else {
-                lines.extend(fence.clone());
-                continue;
-            };
-            let Step::Tmsh { command } = step else {
+        let lines = match Self::transaction_lines(unit, run, attempt) {
+            Ok(lines) => lines,
+            Err(cause) => {
                 return Outcome::NotCommitted {
                     proof: Proof::NotSent,
-                    cause: Problem::new(
-                        Class::Invalid,
-                        "bigip.units.step",
-                        "a cli transaction carries only tmsh steps",
-                    ),
+                    cause,
                 };
-            };
-            lines.push(command.clone());
-        }
+            }
+        };
         match self
             .driver
             .transaction(call, &format!("/{}", unit.partition()), &lines)

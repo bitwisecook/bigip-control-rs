@@ -183,6 +183,10 @@ pub struct Unit {
     /// in a switch. A codec that cannot carry them in its transaction
     /// refuses the unit.
     pub guard: Vec<Step>,
+    /// The units of other keys that commit in the same native transaction:
+    /// a switch of several objects. Each keeps its fence, its steps and its
+    /// after-image, and goes after this unit.
+    pub joined: Vec<Unit>,
     /// The native steps, in order, after the fence.
     pub steps: Vec<Step>,
     /// Each physical write of the steps, wider than the edits where the
@@ -220,7 +224,62 @@ impl Unit {
     /// The physical writes, for the preview.
     #[must_use]
     pub fn writes(&self) -> Vec<String> {
-        self.footprint.clone()
+        let mut out = self.footprint.clone();
+        for unit in &self.joined {
+            out.extend(unit.writes());
+        }
+        out
+    }
+
+    /// This unit and each joined unit, in the order of the transaction.
+    pub fn each(&self) -> impl Iterator<Item = &Unit> {
+        std::iter::once(self).chain(self.joined.iter())
+    }
+
+    /// One switch of several units: the first, with the others joined. Each
+    /// goes in one native transaction of the same route.
+    ///
+    /// # Errors
+    /// `unsupported` for units of different routes, or for a unit that no
+    /// native transaction carries: a WAF task, an apply, a declaration or a
+    /// merge.
+    pub fn join(units: Vec<Unit>) -> Result<Unit, Problem> {
+        let mut units = units.into_iter();
+        let Some(mut first) = units.next() else {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.transaction.switch",
+                "a switch needs a unit",
+            ));
+        };
+        let carried = |unit: &Unit| {
+            !matches!(
+                unit.route.as_str(),
+                crate::waf::ROUTE | crate::declared::ROUTE | crate::rest::ACCESS_APPLY_ROUTE
+            ) && !unit
+                .steps
+                .iter()
+                .any(|s| matches!(s, Step::TmshMerge { .. }))
+        };
+        for unit in units {
+            if unit.route != first.route || !carried(&unit) || !carried(&first) {
+                return Err(Problem::new(
+                    Class::Unsupported,
+                    "bigip.transaction.switch",
+                    format!(
+                        "{} ({}) and {} ({}) cannot commit in one native transaction: a switch across routes needs ordered groups, which are not built yet",
+                        first.key, first.route, unit.key, unit.route
+                    ),
+                )
+                .operation("execution.admit"));
+            }
+            // The weaker guarantee holds for the whole switch.
+            if unit.guarantee != first.guarantee {
+                first.guarantee = Guarantee::Atomic;
+            }
+            first.joined.push(unit);
+        }
+        Ok(first)
     }
 
     /// The operations that restore the baseline, in reverse order.
@@ -245,6 +304,7 @@ impl Unit {
             "key": key_json(&self.key), "route": self.route, "guarantee": self.guarantee.as_str(),
             "baseline": self.baseline, "baseline_digest": self.baseline_digest, "fence": self.fence,
             "guard": self.guard.iter().map(Step::to_json).collect::<Vec<_>>(),
+            "joined": self.joined.iter().map(Unit::to_json).collect::<Vec<_>>(),
             "steps": self.steps.iter().map(Step::to_json).collect::<Vec<_>>(),
             "footprint": self.footprint,
             "expect": self.expect.iter().map(|e| json!({
@@ -284,6 +344,11 @@ impl Unit {
                 .unwrap_or_default()
                 .iter()
                 .map(Step::from_json)
+                .collect::<Option<_>>()?,
+            joined: list(&value["joined"])
+                .unwrap_or_default()
+                .iter()
+                .map(Self::parse)
                 .collect::<Option<_>>()?,
             steps: list(&value["steps"])?
                 .iter()
@@ -875,6 +940,43 @@ pub enum Outcome {
 /// after-image of the unit. Any codec uses it after a commit.
 #[must_use]
 pub fn verify(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    if !unit.joined.is_empty() {
+        return verify_joined(source, call, unit, attempt);
+    }
+    verify_one(source, call, unit, attempt)
+}
+
+/// The readback of a switch of several units: each unit, with the drift of
+/// all. The revision and digest are those of the first.
+fn verify_joined(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    let mut first = None;
+    let (mut drift, mut clear) = (vec![], vec![]);
+    for one in unit.each() {
+        match verify_one(source, call, one, attempt) {
+            Outcome::Committed { readback, .. } => {
+                drift.extend(readback.drift.iter().cloned());
+                clear.extend(readback.clear.iter().cloned());
+                first.get_or_insert(readback);
+            }
+            other => return other,
+        }
+    }
+    let mut readback = first.unwrap_or(Evidence {
+        revision: None,
+        digest: None,
+        drift: vec![],
+        clear: vec![],
+        audit: None,
+    });
+    readback.drift = drift;
+    readback.clear = clear;
+    Outcome::Committed {
+        attempt: attempt.into(),
+        readback,
+    }
+}
+
+fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
     // A unit with no after-image, such as an apply, has nothing to read
     // back here: its path gives the evidence.
     if unit.expect.is_empty() && unit.operations.is_empty() {
@@ -1301,6 +1403,7 @@ mod tests {
             baseline_digest: String::new(),
             fence: "bigip_fence_a_b".into(),
             guard: vec![],
+            joined: vec![],
             steps: vec![],
             footprint: vec![],
             expect: vec![],
@@ -1409,6 +1512,7 @@ mod tests {
             baseline_digest: "d".into(),
             fence: fence_name(&pool, "d"),
             guard: vec![],
+            joined: vec![],
             steps: vec![Step::Tmsh {
                 command: "modify ltm pool /P/checkout".into(),
             }],

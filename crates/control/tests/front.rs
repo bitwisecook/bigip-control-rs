@@ -530,7 +530,7 @@ fn a_stored_preview_that_was_changed_or_is_for_another_device_is_refused() -> Re
 }
 
 #[test]
-fn a_change_of_two_objects_of_the_configuration_database_waits_for_one_switch() -> Result<(), Error>
+fn a_change_of_two_objects_of_the_configuration_database_commits_in_one_switch() -> Result<(), Error>
 {
     let device = fixture();
     let other = device.state().pools[POOL].clone();
@@ -541,11 +541,18 @@ fn a_change_of_two_objects_of_the_configuration_database_waits_for_one_switch() 
         p.member(WEB1).set_ratio(7);
     });
     tx.edit(&pool("/P/second"), |p| {
-        p.member(WEB1).set_ratio(7);
+        p.member(WEB1).set_ratio(8);
     });
-    let error = tx.commit(&call).unwrap_err();
-    assert_eq!(error.problem().code, "bigip.transaction.switch");
-    assert_eq!(device.state().commits, 0, "no unit was sent");
+    let outcome = tx.commit(&call)?;
+    assert!(outcome.is_committed());
+    assert_eq!(device.state().commits, 1, "one native transaction");
+    assert_eq!(device.ratio(POOL, WEB1), Some(7));
+    assert_eq!(device.ratio("/P/second", WEB1), Some(8));
+    // The revert puts both back, again in one switch.
+    assert!(outcome.revert(&call)?.is_committed());
+    assert_eq!(device.state().commits, 2);
+    assert_eq!(device.ratio(POOL, WEB1), Some(2));
+    assert_eq!(device.ratio("/P/second", WEB1), Some(2));
     Ok(())
 }
 

@@ -876,6 +876,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             baseline: object.provenance.revision,
             fence: fence_name(owner, &digest),
             guard: vec![],
+            joined: vec![],
             baseline_digest: digest,
             steps,
             footprint,
@@ -948,7 +949,19 @@ impl<E: HttpExchange> RestCodec<E> {
         let fence = Self::fence_step(unit, run, attempt);
         let steps = unit.steps.iter().enumerate().map(|(i, step)| (i + 1, step));
         let checks = unit.guard.iter().chain(fence.iter()).map(|f| (0, f));
-        for (index, step) in checks.chain(steps) {
+        // A switch of several units: the fence and the steps of each joined
+        // unit, numbered after those of the first.
+        let mut joined = Vec::new();
+        let mut next = unit.steps.len() + 1;
+        for other in &unit.joined {
+            joined.extend(Self::fence_step(other, run, attempt).map(|f| (0, f)));
+            for step in &other.steps {
+                joined.push((next, step.clone()));
+                next += 1;
+            }
+        }
+        let joined = joined.iter().map(|(i, s)| (*i, s));
+        for (index, step) in checks.chain(steps).chain(joined) {
             let Step::Rest { method, path, body } = step else {
                 let _ = self.driver.discard(call, transaction);
                 return not_committed(Problem::new(

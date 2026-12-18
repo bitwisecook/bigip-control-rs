@@ -404,7 +404,7 @@ impl Appliance {
         let keys: Vec<ObjectRef> = preview
             .units_for_execution()
             .iter()
-            .map(|u| u.key.clone())
+            .flat_map(|u| u.each().map(|one| one.key.clone()))
             .chain(preview.differences.iter().map(|d| d.key.clone()))
             .collect();
         let fresh = load(
