@@ -62,7 +62,7 @@ them through a transaction. A transaction gives a durable run and its outcome.
 ```c
 bigip_profiles *profiles = bigip_profiles_new();
 bigip_profiles_add_driver(profiles, "east-a", driver, &error);
-bigip_adaptor_open(profiles, NULL, &adaptor, &error);
+bigip_adaptor_open(profiles, NULL, NULL, &adaptor, &error);
 bigip_adaptor_device(adaptor, "east-a", &device, &error);
 bigip_device_key(device, "ltm/pool", "/Common/checkout", &pool, &error);
 
@@ -70,19 +70,24 @@ bigip_device_transaction(device, "change-42", &tx, &error);
 const char *path[] = {"members", "/Common/web1:80", "ratio"};
 bigip_data ratio = {.type = BIGIP_DATA_INTEGER, .integer = 5};
 bigip_transaction_set(tx, pool, path, 3, &ratio, &error);
-bigip_transaction_load(tx, 0, &error);
+bigip_transaction_load(tx, NULL, &error);
 bigip_transaction_preview(tx, &preview, &error);
-if (bigip_transaction_commit(tx, 30000, &outcome, &error) == BIGIP_FAILED) {
+bigip_call *call = bigip_call_new(30000);       /* 30 s for this wait */
+if (bigip_transaction_commit(tx, call, &outcome, &error) == BIGIP_FAILED) {
     fprintf(stderr, "%s: %s\n", bigip_error_code(error), bigip_error_message(error));
 }
+bigip_call_free(call);
 ```
 
 - Each function that can fail returns `BIGIP_SUCCEEDED` or `BIGIP_FAILED`, and
   gives a `bigip_error` in its last parameter. `bigip_error_retryable` is the
   one retry question.
-- A wait takes a limit in milliseconds. The limit ends the wait, never the run.
-  `bigip_transaction_run` then gives the run, and `bigip_run_outcome` waits
-  again.
+- Each function that does I/O takes a `bigip_call`, or NULL for no limit. A
+  call has a limit in milliseconds from `bigip_call_new`, and another thread
+  can end its waits with `bigip_call_cancel`. Either ends the wait, never the
+  run: the class is `cancelled`, with the code `bigip.wait.timeout` or
+  `bigip.wait.cancelled`. `bigip_transaction_run` then gives the run, and
+  `bigip_run_outcome` waits again.
 - Free each handle with the function of its type. A text that a handle lends
   stays valid until you free that handle.
 - A secret field takes a `bigip_secret_token`. The providers have the resolver,

@@ -30,17 +30,30 @@ extern "C" {
  * - A handle that a function gives belongs to the caller, who frees it with the function of its
  *   type. Each free function accepts NULL.
  * - A text or a struct that a handle lends stays valid until that handle is freed.
- * - A wait takes `timeout_ms`, and 0 has no limit. With a limit, the work runs on a thread of the
- *   library, so a driver function can be called on that thread. When the limit passes, the wait
- *   fails with the class `cancelled` and the code `bigip.wait.timeout`, never the class
- *   `deadline`: work before the admission ends, and a run that was admitted continues.
- *   bigip_error_run() and bigip_transaction_run() then give the run.
+ * - Each function that does I/O takes a `const bigip_call *call`. With NULL, the work runs on the
+ *   thread of the caller and has no limit. With a call, the work runs on a thread of the library,
+ *   so a driver function can be called on that thread, and the wait ends when the work ends, when
+ *   another thread calls bigip_call_cancel(), or when the limit of the call passes. Then the wait
+ *   fails with the class `cancelled` and the code `bigip.wait.cancelled` or `bigip.wait.timeout`,
+ *   never the class `deadline`: work before the admission ends, and a run that was admitted
+ *   continues. bigip_error_run() and bigip_transaction_run() then give the run.
  * - C is sync only.
  */
 
 /** Result of a function that can fail. */
 typedef uint32_t bigip_result;
 enum { BIGIP_SUCCEEDED = 0, BIGIP_FAILED = 1 };
+
+/** The limit and the cancellation of the waits that use it. */
+typedef struct bigip_call bigip_call;
+/** A new call. Its limit counts from now, for each wait that uses it; 0 has no limit. */
+bigip_call *bigip_call_new(uint32_t timeout_ms);
+/** Ends each wait that uses the call, now and later. Any thread can call it. */
+void bigip_call_cancel(const bigip_call *call);
+/** True after bigip_call_cancel(). */
+bool bigip_call_cancelled(const bigip_call *call);
+/** Frees a call, after each wait that uses it has returned. */
+void bigip_call_free(bigip_call *call);
 
 /** One error of the taxonomy. */
 typedef struct bigip_error bigip_error;
@@ -155,18 +168,19 @@ typedef struct bigip_outcome bigip_outcome;
 
 /** Opens an adaptor for the profiles. NULL providers keep the journal in memory. */
 bigip_result bigip_adaptor_open(const bigip_profiles *profiles, const bigip_providers *providers,
-                                bigip_adaptor **adaptor, bigip_error **error);
+                                const bigip_call *call, bigip_adaptor **adaptor,
+                                bigip_error **error);
 /** Frees an adaptor. A device, a transaction or a run that it gave stays usable. */
 void bigip_adaptor_free(bigip_adaptor *adaptor);
 /** The device of an authority. No I/O. */
 bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,
                                   bigip_device **device, bigip_error **error);
 /** Finds a run by its ID, from this or another process. */
-bigip_result bigip_adaptor_run(const bigip_adaptor *adaptor, const char *id, bigip_run **run,
-                               bigip_error **error);
+bigip_result bigip_adaptor_run(const bigip_adaptor *adaptor, const char *id,
+                               const bigip_call *call, bigip_run **run, bigip_error **error);
 /** Continues each run of the journal that has no final outcome. */
-bigip_result bigip_adaptor_recover(const bigip_adaptor *adaptor, bigip_run_statuses **statuses,
-                                   bigip_error **error);
+bigip_result bigip_adaptor_recover(const bigip_adaptor *adaptor, const bigip_call *call,
+                                   bigip_run_statuses **statuses, bigip_error **error);
 size_t bigip_run_statuses_count(const bigip_run_statuses *statuses);
 const bigip_run_status *bigip_run_statuses_at(const bigip_run_statuses *statuses, size_t index);
 void bigip_run_statuses_free(bigip_run_statuses *statuses);
@@ -188,7 +202,7 @@ typedef struct {
     const char *const *follow; /**< Link paths to follow, such as `pool`. */
     size_t follow_count; /**< Number of link paths. */
     bool whole; /**< The account sees every partition, so a missing object is absent. */
-    uint32_t timeout_ms; /**< Limit of the wait, or 0. */
+    const bigip_call *call; /**< The call of the wait, or NULL. */
 } bigip_load_options;
 
 /** Loads objects into a view. */
@@ -298,7 +312,7 @@ bigip_result bigip_transaction_secret(bigip_transaction *transaction, const bigi
 bigip_result bigip_transaction_stored(const bigip_transaction *transaction, char **stored,
                                       bigip_error **error);
 /** Reads the baseline of each object that the edits name. */
-bigip_result bigip_transaction_load(bigip_transaction *transaction, uint32_t timeout_ms,
+bigip_result bigip_transaction_load(bigip_transaction *transaction, const bigip_call *call,
                                     bigip_error **error);
 /** The pure preview. It does no I/O. */
 bigip_result bigip_transaction_preview(const bigip_transaction *transaction,
@@ -307,16 +321,16 @@ bigip_result bigip_transaction_preview(const bigip_transaction *transaction,
 bigip_result bigip_transaction_check(const bigip_transaction *transaction, bigip_errors **errors,
                                      bigip_error **error);
 /** Reads the footprint again and checks it. No effect. */
-bigip_result bigip_transaction_qualify(bigip_transaction *transaction, uint32_t timeout_ms,
+bigip_result bigip_transaction_qualify(bigip_transaction *transaction, const bigip_call *call,
                                        bigip_preview **preview, bigip_error **error);
 /** Qualifies, admits with the request ID, and gives the run without a wait. */
-bigip_result bigip_transaction_submit(bigip_transaction *transaction, uint32_t timeout_ms,
+bigip_result bigip_transaction_submit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_run **run, bigip_error **error);
 /** Submits, then waits for the outcome. */
-bigip_result bigip_transaction_commit(bigip_transaction *transaction, uint32_t timeout_ms,
+bigip_result bigip_transaction_commit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_outcome **outcome, bigip_error **error);
 /** Stages and locks, and stops before the switch. */
-bigip_result bigip_transaction_prepare(bigip_transaction *transaction, uint32_t timeout_ms,
+bigip_result bigip_transaction_prepare(bigip_transaction *transaction, const bigip_call *call,
                                        bigip_run **run, bigip_error **error);
 /** The run, from admission. Returns false before it. */
 bool bigip_transaction_run(const bigip_transaction *transaction, bigip_run **run);
@@ -350,13 +364,14 @@ void bigip_run_free(bigip_run *run);
 /** Run ID. bigip_adaptor_run() finds it from another process. */
 const char *bigip_run_id(const bigip_run *run);
 /** The status. It reads only the journal. */
-bigip_result bigip_run_status_of(const bigip_run *run, bigip_run_status **status,
-                                 bigip_error **error);
+bigip_result bigip_run_status_of(const bigip_run *run, const bigip_call *call,
+                                 bigip_run_status **status, bigip_error **error);
 /** Continues the run until it has an outcome or is in doubt. The limit ends the wait only. */
-bigip_result bigip_run_outcome(const bigip_run *run, uint32_t timeout_ms, bigip_outcome **outcome,
-                               bigip_error **error);
+bigip_result bigip_run_outcome(const bigip_run *run, const bigip_call *call,
+                               bigip_outcome **outcome, bigip_error **error);
 /** Asks the core to stop the run at the next safe point. */
-bigip_result bigip_run_stop(const bigip_run *run, bigip_run_status **status, bigip_error **error);
+bigip_result bigip_run_stop(const bigip_run *run, const bigip_call *call, bigip_run_status **status,
+                            bigip_error **error);
 const char *bigip_run_status_id(const bigip_run_status *status);
 /** State, such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
 const char *bigip_run_status_state(const bigip_run_status *status);
@@ -371,7 +386,7 @@ const char *bigip_outcome_attempt(const bigip_outcome *outcome);
 /** Run of the outcome. */
 bool bigip_outcome_run(const bigip_outcome *outcome, bigip_run **run);
 /** A new transaction that restores the values before the run, and its outcome. */
-bigip_result bigip_outcome_revert(const bigip_outcome *outcome, uint32_t timeout_ms,
+bigip_result bigip_outcome_revert(const bigip_outcome *outcome, const bigip_call *call,
                                   bigip_outcome **reverted, bigip_error **error);
 
 /** A member of a pool of the fixture device. */

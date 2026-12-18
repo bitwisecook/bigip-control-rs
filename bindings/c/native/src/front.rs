@@ -13,9 +13,9 @@ use std::{
     ffi::{CString, c_char},
     panic::{AssertUnwindSafe, catch_unwind},
     ptr,
-    sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError, mpsc},
+    sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError, TryLockError},
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use bigip_control::{
@@ -586,15 +586,23 @@ pub struct AdaptorHandle(blocking::Adaptor);
 pub extern "C" fn bigip_adaptor_open(
     profiles: Option<&Profiles>,
     providers: Option<&ProvidersHandle>,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<AdaptorHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
         let profiles = profiles.ok_or_else(|| invalid("missing profiles"))?;
+        let profiles: Vec<(String, Profile)> = profiles.0.clone();
         let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
-        let adaptor = blocking::Adaptor::open(
-            profiles.0.iter().map(|(a, p)| (a.as_str(), p.clone())),
-            providers,
+        let adaptor = wait(
+            call,
+            || None,
+            move |_| {
+                blocking::Adaptor::open(
+                    profiles.iter().map(|(a, p)| (a.as_str(), p.clone())),
+                    providers,
+                )
+            },
         )?;
         Ok(AdaptorHandle(adaptor))
     })
@@ -641,14 +649,16 @@ pub unsafe extern "C" fn bigip_adaptor_device(
 pub unsafe extern "C" fn bigip_adaptor_run(
     adaptor: Option<&AdaptorHandle>,
     id: *const c_char,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<RunHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?;
+        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?.0.clone();
         // SAFETY: the caller promises a readable string.
-        let id = unsafe { text_in(id, "run ID") }?;
-        Ok(RunHandle::new(adaptor.0.run(id)?))
+        let id = unsafe { text_in(id, "run ID") }?.to_owned();
+        let run = wait(call, || None, move |_| adaptor.run(&id))?;
+        Ok(RunHandle::new(run))
     })
 }
 
@@ -659,12 +669,13 @@ pub struct RunStatuses(Vec<RunStatusHandle>);
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_adaptor_recover(
     adaptor: Option<&AdaptorHandle>,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<RunStatuses>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?;
-        let statuses = adaptor.0.recover(&Call::new())?;
+        let adaptor = adaptor.ok_or_else(|| invalid("missing adaptor"))?.0.clone();
+        let statuses = wait(call, || None, move |call| adaptor.recover(call))?;
         Ok(RunStatuses(
             statuses.iter().map(RunStatusHandle::new).collect(),
         ))
@@ -762,46 +773,143 @@ pub struct LoadOptions {
     follow: *const *const c_char,
     follow_count: usize,
     whole: bool,
-    timeout_ms: u32,
+    call: Option<&'static CallHandle>,
 }
 
-/// Runs a wait. With a limit, the work runs on a thread of the library. When
-/// the limit passes, the wait ends with `bigip.wait.timeout`: work before an
+/// A call: the limit and the cancellation of the waits that use it.
+pub struct CallHandle(Arc<CallShared>);
+
+struct CallShared {
+    deadline: Option<Instant>,
+    cancelled: Mutex<bool>,
+    wake: Condvar,
+}
+
+impl CallShared {
+    fn cancelled(&self) -> MutexGuard<'_, bool> {
+        self.cancelled
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// A new call. Its limit counts from now, for every wait that uses it, and 0
+/// has no limit.
+#[unsafe(no_mangle)]
+#[expect(
+    clippy::unnecessary_box_returns,
+    reason = "the C caller owns the handle"
+)]
+pub extern "C" fn bigip_call_new(timeout_ms: u32) -> Box<CallHandle> {
+    let deadline =
+        (timeout_ms > 0).then(|| Instant::now() + Duration::from_millis(u64::from(timeout_ms)));
+    Box::new(CallHandle(Arc::new(CallShared {
+        deadline,
+        cancelled: Mutex::new(false),
+        wake: Condvar::new(),
+    })))
+}
+
+/// Ends each wait that uses the call, now and later. Any thread can call it,
+/// also while a wait is in progress. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_cancel(call: Option<&CallHandle>) {
+    if let Some(call) = call {
+        *call.0.cancelled() = true;
+        call.0.wake.notify_all();
+    }
+}
+
+/// True after `bigip_call_cancel()`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_cancelled(call: Option<&CallHandle>) -> bool {
+    call.is_some_and(|call| *call.0.cancelled())
+}
+
+/// Frees a call. Free it only after each wait that uses it has returned.
+/// NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_call_free(_: Option<Box<CallHandle>>) {}
+
+/// Runs a wait. Without a call, the work runs on the thread of the caller.
+/// With a call, it runs on a thread of the library, and the wait ends when the
+/// work ends, the call is cancelled, or its limit passes. Then work before an
 /// admission stops at its next check, and a run continues on its own call.
 fn wait<T: Send + 'static>(
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     run: impl FnOnce() -> Option<String>,
     work: impl FnOnce(&Call) -> Outcome<T> + Send + 'static,
 ) -> Outcome<T> {
-    if timeout_ms == 0 {
+    let Some(handle) = call else {
         return work(&Call::new());
+    };
+    let shared = Arc::clone(&handle.0);
+    let ended = |code: &str, message: &str| {
+        let mut problem = Problem::new(Class::Cancelled, code, message);
+        if let Some(run) = run() {
+            problem = problem.target(run);
+        }
+        Err(problem.into())
+    };
+    if *shared.cancelled() {
+        return ended(
+            bigip_control::record::WAIT_CANCELLED,
+            "the call was cancelled before the work started",
+        );
     }
-    let call = Call::new();
-    let (sender, receiver) = mpsc::channel();
-    let worker = call.clone();
+    let core = Call::new();
+    let worker = core.clone();
+    let slot: Arc<Mutex<Option<Outcome<T>>>> = Arc::new(Mutex::new(None));
+    let (put, notify) = (Arc::clone(&slot), Arc::clone(&shared));
     thread::Builder::new()
         .name("bigip-call".into())
         .spawn(move || {
             let result = catch_unwind(AssertUnwindSafe(|| work(&worker))).unwrap_or_else(|_| {
                 Err(Problem::new(Class::Internal, "bigip.c.panic", "a fault in the library").into())
             });
-            let _ = sender.send(result);
+            // The result goes in under the lock of the call, so the wait
+            // never misses the wake.
+            let _held = notify.cancelled();
+            *put.lock().unwrap_or_else(PoisonError::into_inner) = Some(result);
+            notify.wake.notify_all();
         })
         .map_err(|e| Problem::new(Class::Internal, "bigip.c.thread", e.to_string()))?;
-    if let Ok(result) = receiver.recv_timeout(Duration::from_millis(u64::from(timeout_ms))) {
-        result
-    } else {
-        {
-            call.cancel();
-            let mut problem = Problem::new(
-                Class::Cancelled,
-                bigip_control::record::WAIT_TIMEOUT,
-                "the wait ended at its limit; a run that was admitted continues",
+    let mut cancelled = shared.cancelled();
+    loop {
+        if let Some(result) = slot.lock().unwrap_or_else(PoisonError::into_inner).take() {
+            return result;
+        }
+        if *cancelled {
+            drop(cancelled);
+            core.cancel();
+            return ended(
+                bigip_control::record::WAIT_CANCELLED,
+                "the wait was cancelled; a run that was admitted continues",
             );
-            if let Some(run) = run() {
-                problem = problem.target(run);
+        }
+        let now = Instant::now();
+        match shared.deadline {
+            Some(deadline) if now >= deadline => {
+                drop(cancelled);
+                core.cancel();
+                return ended(
+                    bigip_control::record::WAIT_TIMEOUT,
+                    "the wait ended at its limit; a run that was admitted continues",
+                );
             }
-            Err(problem.into())
+            Some(deadline) => {
+                cancelled = shared
+                    .wake
+                    .wait_timeout(cancelled, deadline - now)
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .0;
+            }
+            None => {
+                cancelled = shared
+                    .wake
+                    .wait(cancelled)
+                    .unwrap_or_else(PoisonError::into_inner);
+            }
         }
     }
 }
@@ -848,11 +956,7 @@ pub unsafe extern "C" fn bigip_device_load(
             return Err(invalid("give a kind or keys"));
         }
         let device = device.device.clone();
-        let view = wait(
-            options.timeout_ms,
-            || None,
-            move |call| device.load(call, read),
-        )?;
+        let view = wait(options.call, || None, move |call| device.load(call, read))?;
         Ok(ViewHandle::new(&view))
     })
 }
@@ -1448,14 +1552,14 @@ pub extern "C" fn bigip_transaction_stored(
 
 fn io<T: Send + 'static>(
     tx: Option<&TransactionHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     work: impl FnOnce(&Draft, &Call) -> Outcome<T> + Send + 'static,
 ) -> Outcome<T> {
     let tx = tx.ok_or_else(|| invalid("missing transaction"))?;
     let shared = Arc::clone(&tx.draft);
     let waited = Arc::clone(&tx.draft);
     wait(
-        timeout_ms,
+        call,
         move || run_of(&waited).map(|r| r.id().to_owned()),
         move |call| work(&shared, call),
     )
@@ -1465,12 +1569,10 @@ fn io<T: Send + 'static>(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_load(
     tx: Option<&TransactionHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     error: ErrorOut<'_>,
 ) -> u32 {
-    done(error, || {
-        io(tx, timeout_ms, |tx, call| draft(tx)?.load(call))
-    })
+    done(error, || io(tx, call, |tx, call| draft(tx)?.load(call)))
 }
 
 /// The pure preview. It does no I/O.
@@ -1509,12 +1611,12 @@ pub extern "C" fn bigip_transaction_check(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_qualify(
     tx: Option<&TransactionHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<PreviewHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        let preview = io(tx, timeout_ms, |tx, call| draft(tx)?.qualify(call))?;
+        let preview = io(tx, call, |tx, call| draft(tx)?.qualify(call))?;
         Ok(PreviewHandle::new(&preview))
     })
 }
@@ -1523,13 +1625,11 @@ pub extern "C" fn bigip_transaction_qualify(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_submit(
     tx: Option<&TransactionHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<RunHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
-    status(out, error, || {
-        io(tx, timeout_ms, submit).map(RunHandle::new)
-    })
+    status(out, error, || io(tx, call, submit).map(RunHandle::new))
 }
 
 /// Submits, then waits for the outcome. When the limit passes before the
@@ -1538,15 +1638,12 @@ pub extern "C" fn bigip_transaction_submit(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_commit(
     tx: Option<&TransactionHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<OutcomeHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        io(tx, timeout_ms, |tx, call| {
-            submit(tx, call)?.outcome(&Call::new())
-        })
-        .map(OutcomeHandle::new)
+        io(tx, call, |tx, call| submit(tx, call)?.outcome(&Call::new())).map(OutcomeHandle::new)
     })
 }
 
@@ -1554,12 +1651,12 @@ pub extern "C" fn bigip_transaction_commit(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_prepare(
     tx: Option<&TransactionHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<RunHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        io(tx, timeout_ms, |tx, call| draft(tx)?.prepare(call)).map(RunHandle::new)
+        io(tx, call, |tx, call| draft(tx)?.prepare(call)).map(RunHandle::new)
     })
 }
 
@@ -1793,12 +1890,14 @@ pub extern "C" fn bigip_run_id(run: Option<&RunHandle>) -> *const c_char {
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_run_status_of(
     run: Option<&RunHandle>,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<RunStatusHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        let run = run.ok_or_else(|| invalid("missing run"))?;
-        Ok(RunStatusHandle::new(&run.run.status()?))
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        let status = wait(call, || None, move |_| run.status())?;
+        Ok(RunStatusHandle::new(&status))
     })
 }
 
@@ -1807,19 +1906,14 @@ pub extern "C" fn bigip_run_status_of(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_run_outcome(
     run: Option<&RunHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<OutcomeHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
         let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
         let id = run.id().to_owned();
-        wait(
-            timeout_ms,
-            move || Some(id),
-            move |_| run.outcome(&Call::new()),
-        )
-        .map(OutcomeHandle::new)
+        wait(call, move || Some(id), move |_| run.outcome(&Call::new())).map(OutcomeHandle::new)
     })
 }
 
@@ -1827,12 +1921,14 @@ pub extern "C" fn bigip_run_outcome(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_run_stop(
     run: Option<&RunHandle>,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<RunStatusHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        let run = run.ok_or_else(|| invalid("missing run"))?;
-        Ok(RunStatusHandle::new(&run.run.stop()?))
+        let run = run.ok_or_else(|| invalid("missing run"))?.run.clone();
+        let status = wait(call, || None, move |_| run.stop())?;
+        Ok(RunStatusHandle::new(&status))
     })
 }
 
@@ -1909,7 +2005,7 @@ pub extern "C" fn bigip_outcome_run(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_outcome_revert(
     outcome: Option<&OutcomeHandle>,
-    timeout_ms: u32,
+    call: Option<&CallHandle>,
     out: Out<'_, Option<Box<OutcomeHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
@@ -1918,7 +2014,7 @@ pub extern "C" fn bigip_outcome_revert(
             .ok_or_else(|| invalid("missing outcome"))?
             .outcome
             .clone();
-        wait(timeout_ms, || None, move |_| outcome.revert(&Call::new())).map(OutcomeHandle::new)
+        wait(call, || None, move |_| outcome.revert(&Call::new())).map(OutcomeHandle::new)
     })
 }
 

@@ -70,7 +70,9 @@ pub fn record(error: &Error) -> Json {
                 .collect();
             out
         }
-        Error::Cancelled(problem) if problem.code == WAIT_TIMEOUT => {
+        Error::Cancelled(problem)
+            if problem.code == WAIT_TIMEOUT || problem.code == WAIT_CANCELLED =>
+        {
             let mut out = problem_json("error", problem, error.retryable());
             out["run"] = json!(problem.target);
             out
@@ -83,3 +85,8 @@ pub fn record(error: &Error) -> Json {
 /// because the limit ends the wait and never the run: a deadline of the run
 /// is a different thing.
 pub const WAIT_TIMEOUT: &str = "bigip.wait.timeout";
+
+/// The code of a wait that the program cancelled. As with
+/// [`WAIT_TIMEOUT`], the class is `cancelled`, the run of the wait, if it was
+/// admitted, continues, and the record names it.
+pub const WAIT_CANCELLED: &str = "bigip.wait.cancelled";
