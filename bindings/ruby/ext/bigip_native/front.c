@@ -1945,6 +1945,25 @@ fixture_answer(VALUE self, VALUE request)
     return place->answered ? Qtrue : Qfalse;
 }
 
+/* ---------------------------------------------------------------- the interface of the generated classes */
+
+/* The JSON text of the interface of one module of the catalogue, with the names of Ruby.
+ * lib/bigip/model/kinds.rb builds the generated classes from it. */
+static VALUE
+front_interface_module(VALUE self, VALUE module)
+{
+    (void) self;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    if (bigip_interface_module("ruby", StringValueCStr(module), &json, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, Qnil, Qnil);
+    }
+    VALUE text = rb_utf8_str_new_cstr(json);
+    bigip_text_free(json);
+    RB_GC_GUARD(module);
+    return text;
+}
+
 /* ---------------------------------------------------------------- Init */
 
 static VALUE
@@ -2039,4 +2058,6 @@ bigip_front_init(void)
     rb_define_private_method(cFixtureDevice, "native_commits", fixture_commits, 0);
     rb_define_private_method(cFixtureDevice, "native_writes", fixture_writes, 0);
     rb_define_private_method(cFixtureDevice, "native_answer", fixture_answer, 1);
+
+    rb_define_singleton_method(mFront, "interface_module", front_interface_module, 1);
 }

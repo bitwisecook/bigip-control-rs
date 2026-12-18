@@ -82,6 +82,48 @@ A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver 
 
 Each edit returns the transaction.
 
+## Typed classes for each kind
+
+Each module of the catalogue, such as `ltm`, `net` or `sys`, has a file in
+`bigip/model` and a module in `BigIP::Model`. Require the file to use the
+module. Each kind has a class that reads an `Observation` of a view. Each kind
+that the library can manage also has an edit class, which changes it through a
+transaction.
+
+```ruby
+require "bigip"
+require "bigip/model/ltm"
+
+Ltm = BigIP::Model::Ltm
+view = device.load(keys: [Ltm::Pool.key_of(device, "/Common/checkout")])
+checkout = Ltm::Pool.all_in(view).fetch("/Common/checkout")
+checkout.load_balancing_mode                   # "round-robin", or nil when it is not set
+checkout.members["/Common/web1:80"].ratio      # 2
+
+edit = Ltm::PoolEdit.new(tx, checkout.key)
+edit.members["/Common/web1:80"].ratio = 5
+edit.clear_description
+```
+
+- A field gives `nil` when it is not set or is null. A field that the load did
+  not read raises `NotLoadedError`, so an absent value never looks empty.
+- An integer is an `Integer`, a flag is `true` or `false`, and a list of links
+  is a frozen `Array` of full paths. Each other field is a `String`.
+- A field takes the name of the catalogue in snake case. A field with the name
+  of a member, such as `name`, gets the suffix `_value`. A reserved word gets
+  the suffix `_`, such as `end_`. A module of more than one word has a file in
+  snake case and a module in Pascal case, such as `bigip/model/api_protection`
+  and `BigIP::Model::ApiProtection`.
+- Each field is a real method, and each object is frozen. There is no
+  `method_missing`: a misspelt field raises `NoMethodError`.
+- A field that the device sets has no edit. To clear a field, call its
+  `clear_` method. An assignment of `nil` raises `ArgumentError`. An edit holds
+  only changes: read a field from the view.
+- The first require of a module builds its classes from the compiled catalogue
+  of the native module. `sig/bigip/model` has the generated RBS signatures.
+  `bigip-control-generate ruby bindings/ruby` writes the files and their
+  signatures.
+
 ## Preview, Run and Outcome
 
 | Call | Result |

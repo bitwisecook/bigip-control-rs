@@ -1,0 +1,50 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The base of the generated classes of the model. Each file of sig/bigip/model, such as ltm.rbs,
+# has classes that extend these.
+module BigIP
+  module Model
+    interface _KeySource
+      def key: (String kind, String path) -> Key
+    end
+
+    interface _EditTarget
+      def set: (Key key, Array[String] path, field_value value) -> untyped
+      def clear: (Key key, Array[String] path) -> untyped
+    end
+
+    # An object of one kind, read from an Observation of a View. A field gives nil when it is not
+    # set or is null, and raises NotLoadedError when the load did not read it.
+    class KindObject
+      KIND: String
+      ACCESS: String
+
+      def self.key_of: (_KeySource device, String path) -> Key
+      def self.all_in: (View view) -> Hash[String, instance]
+
+      def initialize: (Observation observation) -> void
+      attr_reader observation: Observation
+      def key: () -> Key
+      def name: () -> String
+      def field_state: (String field) -> Field
+      def ==: (untyped other) -> bool
+      def eql?: (untyped other) -> bool
+      def hash: () -> Integer
+    end
+
+    # The changes to one object, held in a Transaction. Assign a field to set it, and call its
+    # <tt>clear_</tt> method to clear it.
+    class KindEdit
+      KIND: String
+
+      def initialize: (_EditTarget tx, Key key) -> void
+      attr_reader key: Key
+    end
+
+    # The parts of an edited object, such as the members of a pool, by name.
+    class PartsEdit[E < KindEdit]
+      def []: (String name) -> E
+    end
+  end
+end

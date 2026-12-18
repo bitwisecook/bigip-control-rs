@@ -30,6 +30,11 @@ fn the_js_modules_are_current() {
 }
 
 #[test]
+fn the_ruby_modules_are_current() {
+    check("ruby", "bindings/ruby");
+}
+
+#[test]
 fn the_rust_modules_are_current() {
     check("rust", "crates/control/src/model");
 }
