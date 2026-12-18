@@ -94,7 +94,27 @@ fn the_approved_writes_are_capability_records() {
         assert!(has(operation, bigip_adaptor::rest::OBJECT_ROUTE));
         assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
     }
-    assert_eq!(routes.len(), 23);
+    // The apply cycles: the draft and the publish of an LTM policy, through
+    // each driver, and the apply of an access profile through tmsh.
+    let cycle = |kind: &str, operation: &str, route: &str| {
+        routes
+            .iter()
+            .any(|c| c.kind == kind && c.operation == operation && c.route == route)
+    };
+    for operation in ["create-draft", "publish"] {
+        assert!(cycle(
+            "ltm/policy",
+            operation,
+            bigip_adaptor::rest::OBJECT_ROUTE
+        ));
+        assert!(cycle("ltm/policy", operation, bigip_adaptor::tmsh::ROUTE));
+    }
+    assert!(cycle(
+        "apm/profile/access",
+        "apply",
+        bigip_adaptor::tmsh::ROUTE
+    ));
+    assert_eq!(routes.len(), 40);
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 

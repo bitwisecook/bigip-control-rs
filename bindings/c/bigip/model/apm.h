@@ -660,11 +660,15 @@ typedef struct bigip_apm_oauth_token_details {
 /**
  * apm/policy/access-policy.
  *
- * Kind `apm/policy/access-policy`. Access: read.
+ * Kind `apm/policy/access-policy`. Access: manage.
  */
 typedef struct bigip_apm_policy_access_policy {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_apm_policy_access_policy;
+/** The changes to one `apm/policy/access-policy` in a transaction. */
+typedef struct bigip_apm_policy_access_policy_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_apm_policy_access_policy_edit;
 
 /**
  * apm/policy/agent/aaa-active-directory.
@@ -1506,11 +1510,15 @@ typedef struct bigip_apm_policy_image_file {
 /**
  * apm/policy/policy-item.
  *
- * Kind `apm/policy/policy-item`. Access: read.
+ * Kind `apm/policy/policy-item`. Access: manage.
  */
 typedef struct bigip_apm_policy_policy_item {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_apm_policy_policy_item;
+/** The changes to one `apm/policy/policy-item` in a transaction. */
+typedef struct bigip_apm_policy_policy_item_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_apm_policy_policy_item_edit;
 
 /**
  * apm/policy/psync-data.
@@ -1569,11 +1577,15 @@ typedef struct bigip_apm_policy_windows_group_policy_file {
 /**
  * apm/profile/access.
  *
- * Kind `apm/profile/access`. Access: read.
+ * Kind `apm/profile/access`. Access: manage.
  */
 typedef struct bigip_apm_profile_access {
     const bigip_observation *observation; /**< The observation, which its view lends. */
 } bigip_apm_profile_access;
+/** The changes to one `apm/profile/access` in a transaction. */
+typedef struct bigip_apm_profile_access_edit {
+    bigip_edit edit; /**< Where the changes go. */
+} bigip_apm_profile_access_edit;
 
 /**
  * apm/profile/access/domain-groups.
@@ -4861,23 +4873,31 @@ static inline bigip_got bigip_apm_oauth_token_details_get_user_id(bigip_apm_oaut
 
 /** The kind `apm/policy/access-policy`. */
 #define BIGIP_APM_POLICY_ACCESS_POLICY_KIND "apm/policy/access-policy"
-/** The access to `apm/policy/access-policy`: `read`. */
-#define BIGIP_APM_POLICY_ACCESS_POLICY_ACCESS "read"
+/** The access to `apm/policy/access-policy`: `manage`. */
+#define BIGIP_APM_POLICY_ACCESS_POLICY_ACCESS "manage"
 /** True, and the object, if the observation has the kind `apm/policy/access-policy`. */
 static inline bool bigip_apm_policy_access_policy_of(const bigip_observation *observation, bigip_apm_policy_access_policy *object) {
     return bigip_model_of(observation, "apm/policy/access-policy", &object->observation);
 }
-/** app-service. */
-static inline bigip_got bigip_apm_policy_access_policy_get_app_service(bigip_apm_policy_access_policy object, const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
+/** Items. */
+static inline bigip_got bigip_apm_policy_access_policy_get_items(bigip_apm_policy_access_policy object, bigip_links *value) {
+    return bigip_model_links(object.observation, "items", value);
 }
-/** caption. */
+/** Start item. */
+static inline bigip_got bigip_apm_policy_access_policy_get_start_item(bigip_apm_policy_access_policy object, const char **value) {
+    return bigip_model_text(object.observation, "start-item", value);
+}
+/** Default ending. */
+static inline bigip_got bigip_apm_policy_access_policy_get_default_ending(bigip_apm_policy_access_policy object, const char **value) {
+    return bigip_model_text(object.observation, "default-ending", value);
+}
+/** Caption. */
 static inline bigip_got bigip_apm_policy_access_policy_get_caption(bigip_apm_policy_access_policy object, const char **value) {
     return bigip_model_text(object.observation, "caption", value);
 }
-/** default-ending. */
-static inline bigip_got bigip_apm_policy_access_policy_get_default_ending(bigip_apm_policy_access_policy object, const char **value) {
-    return bigip_model_text(object.observation, "default-ending", value);
+/** app-service. */
+static inline bigip_got bigip_apm_policy_access_policy_get_app_service(bigip_apm_policy_access_policy object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 /** macros. */
 static inline bigip_got bigip_apm_policy_access_policy_get_macros(bigip_apm_policy_access_policy object, const char **value) {
@@ -4891,13 +4911,86 @@ static inline bigip_got bigip_apm_policy_access_policy_get_max_macro_loop_count(
 static inline bigip_got bigip_apm_policy_access_policy_get_tm_partition(bigip_apm_policy_access_policy object, const char **value) {
     return bigip_model_text(object.observation, "tm-partition", value);
 }
-/** start-item. */
-static inline bigip_got bigip_apm_policy_access_policy_get_start_item(bigip_apm_policy_access_policy object, const char **value) {
-    return bigip_model_text(object.observation, "start-item", value);
-}
 /** type. Default: `access-policy`. */
 static inline bigip_got bigip_apm_policy_access_policy_get_type(bigip_apm_policy_access_policy object, const char **value) {
     return bigip_model_text(object.observation, "type", value);
+}
+
+/** True, and the edit, if the key has the kind `apm/policy/access-policy`. The edit borrows the transaction and the key. */
+static inline bool bigip_apm_policy_access_policy_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_apm_policy_access_policy_edit *edit) {
+    return bigip_model_edit(transaction, key, "apm/policy/access-policy", &edit->edit);
+}
+/** Sets `items`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_items(bigip_apm_policy_access_policy_edit edit, const char *const *names, size_t count, bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "items", names, count, error);
+}
+/** Gives `items` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_items(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "items", error);
+}
+/** Sets `start-item`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_start_item(bigip_apm_policy_access_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "start-item", value, error);
+}
+/** Gives `start-item` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_start_item(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "start-item", error);
+}
+/** Sets `default-ending`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_default_ending(bigip_apm_policy_access_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "default-ending", value, error);
+}
+/** Gives `default-ending` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_default_ending(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "default-ending", error);
+}
+/** Sets `caption`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_caption(bigip_apm_policy_access_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "caption", value, error);
+}
+/** Gives `caption` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_caption(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "caption", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_app_service(bigip_apm_policy_access_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_app_service(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `macros`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_macros(bigip_apm_policy_access_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "macros", value, error);
+}
+/** Gives `macros` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_macros(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "macros", error);
+}
+/** Sets `max-macro-loop-count`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_max_macro_loop_count(bigip_apm_policy_access_policy_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-macro-loop-count", value, error);
+}
+/** Gives `max-macro-loop-count` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_max_macro_loop_count(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-macro-loop-count", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_tm_partition(bigip_apm_policy_access_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_tm_partition(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_apm_policy_access_policy_set_type(bigip_apm_policy_access_policy_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_apm_policy_access_policy_clear_type(bigip_apm_policy_access_policy_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
 }
 
 // apm/policy/agent/aaa-active-directory
@@ -7523,27 +7616,31 @@ static inline bigip_got bigip_apm_policy_image_file_get_updated_by(bigip_apm_pol
 
 /** The kind `apm/policy/policy-item`. */
 #define BIGIP_APM_POLICY_POLICY_ITEM_KIND "apm/policy/policy-item"
-/** The access to `apm/policy/policy-item`: `read`. */
-#define BIGIP_APM_POLICY_POLICY_ITEM_ACCESS "read"
+/** The access to `apm/policy/policy-item`: `manage`. */
+#define BIGIP_APM_POLICY_POLICY_ITEM_ACCESS "manage"
 /** True, and the object, if the observation has the kind `apm/policy/policy-item`. */
 static inline bool bigip_apm_policy_policy_item_of(const bigip_observation *observation, bigip_apm_policy_policy_item *object) {
     return bigip_model_of(observation, "apm/policy/policy-item", &object->observation);
 }
-/** app-service. */
-static inline bigip_got bigip_apm_policy_policy_item_get_app_service(bigip_apm_policy_policy_item object, const char **value) {
-    return bigip_model_text(object.observation, "app-service", value);
-}
-/** caption. */
+/** Caption. */
 static inline bigip_got bigip_apm_policy_policy_item_get_caption(bigip_apm_policy_policy_item object, const char **value) {
     return bigip_model_text(object.observation, "caption", value);
 }
-/** color. Default: `0`. */
+/** Colour. Default: `1`. */
 static inline bigip_got bigip_apm_policy_policy_item_get_color(bigip_apm_policy_policy_item object, int64_t *value) {
     return bigip_model_integer(object.observation, "color", value);
 }
-/** item-type. Default: `entry`. */
+/** Item type. Default: `action`. */
 static inline bigip_got bigip_apm_policy_policy_item_get_item_type(bigip_apm_policy_policy_item object, const char **value) {
     return bigip_model_text(object.observation, "item-type", value);
+}
+/** Agents. */
+static inline bigip_got bigip_apm_policy_policy_item_get_agents(bigip_apm_policy_policy_item object, bigip_links *value) {
+    return bigip_model_links(object.observation, "agents", value);
+}
+/** app-service. */
+static inline bigip_got bigip_apm_policy_policy_item_get_app_service(bigip_apm_policy_policy_item object, const char **value) {
+    return bigip_model_text(object.observation, "app-service", value);
 }
 /** loop. Default: `false`. */
 static inline bigip_got bigip_apm_policy_policy_item_get_loop(bigip_apm_policy_policy_item object, const char **value) {
@@ -7560,6 +7657,83 @@ static inline bigip_got bigip_apm_policy_policy_item_get_tm_partition(bigip_apm_
 /** rules. */
 static inline bigip_got bigip_apm_policy_policy_item_get_rules(bigip_apm_policy_policy_item object, const char **value) {
     return bigip_model_text(object.observation, "rules", value);
+}
+
+/** True, and the edit, if the key has the kind `apm/policy/policy-item`. The edit borrows the transaction and the key. */
+static inline bool bigip_apm_policy_policy_item_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_apm_policy_policy_item_edit *edit) {
+    return bigip_model_edit(transaction, key, "apm/policy/policy-item", &edit->edit);
+}
+/** Sets `caption`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_caption(bigip_apm_policy_policy_item_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "caption", value, error);
+}
+/** Gives `caption` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_caption(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "caption", error);
+}
+/** Sets `color`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_color(bigip_apm_policy_policy_item_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "color", value, error);
+}
+/** Gives `color` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_color(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "color", error);
+}
+/** Sets `item-type`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_item_type(bigip_apm_policy_policy_item_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "item-type", value, error);
+}
+/** Gives `item-type` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_item_type(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "item-type", error);
+}
+/** Sets `agents`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_agents(bigip_apm_policy_policy_item_edit edit, const char *const *names, size_t count, bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "agents", names, count, error);
+}
+/** Gives `agents` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_agents(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "agents", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_app_service(bigip_apm_policy_policy_item_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_app_service(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `loop`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_loop(bigip_apm_policy_policy_item_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "loop", value, error);
+}
+/** Gives `loop` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_loop(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "loop", error);
+}
+/** Sets `macro`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_macro(bigip_apm_policy_policy_item_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "macro", value, error);
+}
+/** Gives `macro` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_macro(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "macro", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_tm_partition(bigip_apm_policy_policy_item_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_tm_partition(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `rules`. */
+static inline bigip_result bigip_apm_policy_policy_item_set_rules(bigip_apm_policy_policy_item_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "rules", value, error);
+}
+/** Gives `rules` back its default. */
+static inline bigip_result bigip_apm_policy_policy_item_clear_rules(bigip_apm_policy_policy_item_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "rules", error);
 }
 
 // apm/policy/psync-data
@@ -7820,23 +7994,35 @@ static inline bool bigip_apm_policy_windows_group_policy_file_of(const bigip_obs
 
 /** The kind `apm/profile/access`. */
 #define BIGIP_APM_PROFILE_ACCESS_KIND "apm/profile/access"
-/** The access to `apm/profile/access`: `read`. */
-#define BIGIP_APM_PROFILE_ACCESS_ACCESS "read"
+/** The access to `apm/profile/access`: `manage`. */
+#define BIGIP_APM_PROFILE_ACCESS_ACCESS "manage"
 /** True, and the object, if the observation has the kind `apm/profile/access`. */
 static inline bool bigip_apm_profile_access_of(const bigip_observation *observation, bigip_apm_profile_access *object) {
     return bigip_model_of(observation, "apm/profile/access", &object->observation);
 }
-/** accept-languages. */
-static inline bigip_got bigip_apm_profile_access_get_accept_languages(bigip_apm_profile_access object, const char **value) {
-    return bigip_model_text(object.observation, "accept-languages", value);
-}
-/** access-policy. */
+/** Access policy. */
 static inline bigip_got bigip_apm_profile_access_get_access_policy(bigip_apm_profile_access object, const char **value) {
     return bigip_model_text(object.observation, "access-policy", value);
 }
-/** access-policy-timeout. Default: `300`. */
+/** Active generation. Default: `0`. The device sets it. */
+static inline bigip_got bigip_apm_profile_access_get_tm_generation(bigip_apm_profile_access object, int64_t *value) {
+    return bigip_model_integer(object.observation, "tm-generation", value);
+}
+/** Inactivity timeout. Default: `900`. */
+static inline bigip_got bigip_apm_profile_access_get_inactivity_timeout(bigip_apm_profile_access object, int64_t *value) {
+    return bigip_model_integer(object.observation, "inactivity-timeout", value);
+}
+/** Access policy timeout. Default: `300`. */
 static inline bigip_got bigip_apm_profile_access_get_access_policy_timeout(bigip_apm_profile_access object, int64_t *value) {
     return bigip_model_integer(object.observation, "access-policy-timeout", value);
+}
+/** Maximum session timeout. Default: `604800`. */
+static inline bigip_got bigip_apm_profile_access_get_max_session_timeout(bigip_apm_profile_access object, int64_t *value) {
+    return bigip_model_integer(object.observation, "max-session-timeout", value);
+}
+/** accept-languages. */
+static inline bigip_got bigip_apm_profile_access_get_accept_languages(bigip_apm_profile_access object, const char **value) {
+    return bigip_model_text(object.observation, "accept-languages", value);
 }
 /** app-service. */
 static inline bigip_got bigip_apm_profile_access_get_app_service(bigip_apm_profile_access object, const char **value) {
@@ -7882,10 +8068,6 @@ static inline bigip_got bigip_apm_profile_access_get_framework_installation_grou
 static inline bigip_got bigip_apm_profile_access_get_general_ui_group(bigip_apm_profile_access object, const char **value) {
     return bigip_model_text(object.observation, "general-ui-group", value);
 }
-/** tm-generation. Default: `0`. */
-static inline bigip_got bigip_apm_profile_access_get_tm_generation(bigip_apm_profile_access object, int64_t *value) {
-    return bigip_model_integer(object.observation, "tm-generation", value);
-}
 /** generation-action. Default: `noop`. */
 static inline bigip_got bigip_apm_profile_access_get_generation_action(bigip_apm_profile_access object, const char **value) {
     return bigip_model_text(object.observation, "generation-action", value);
@@ -7893,10 +8075,6 @@ static inline bigip_got bigip_apm_profile_access_get_generation_action(bigip_apm
 /** httponly-cookie. Default: `false`. */
 static inline bigip_got bigip_apm_profile_access_get_httponly_cookie(bigip_apm_profile_access object, const char **value) {
     return bigip_model_text(object.observation, "httponly-cookie", value);
-}
-/** inactivity-timeout. Default: `900`. */
-static inline bigip_got bigip_apm_profile_access_get_inactivity_timeout(bigip_apm_profile_access object, int64_t *value) {
-    return bigip_model_integer(object.observation, "inactivity-timeout", value);
 }
 /** logout-uri-include. */
 static inline bigip_got bigip_apm_profile_access_get_logout_uri_include(bigip_apm_profile_access object, const char **value) {
@@ -7921,10 +8099,6 @@ static inline bigip_got bigip_apm_profile_access_get_max_failure_delay(bigip_apm
 /** max-in-progress-sessions. Default: `128`. */
 static inline bigip_got bigip_apm_profile_access_get_max_in_progress_sessions(bigip_apm_profile_access object, int64_t *value) {
     return bigip_model_integer(object.observation, "max-in-progress-sessions", value);
-}
-/** max-session-timeout. Default: `604800`. */
-static inline bigip_got bigip_apm_profile_access_get_max_session_timeout(bigip_apm_profile_access object, int64_t *value) {
-    return bigip_model_integer(object.observation, "max-session-timeout", value);
 }
 /** min-failure-delay. Default: `2`. */
 static inline bigip_got bigip_apm_profile_access_get_min_failure_delay(bigip_apm_profile_access object, int64_t *value) {
@@ -7993,6 +8167,331 @@ static inline bigip_got bigip_apm_profile_access_get_domain_groups(bigip_apm_pro
 /** log-settings. */
 static inline bigip_got bigip_apm_profile_access_get_log_settings(bigip_apm_profile_access object, bigip_links *value) {
     return bigip_model_links(object.observation, "log-settings", value);
+}
+
+/** True, and the edit, if the key has the kind `apm/profile/access`. The edit borrows the transaction and the key. */
+static inline bool bigip_apm_profile_access_edit_of(bigip_transaction *transaction, const bigip_key *key, bigip_apm_profile_access_edit *edit) {
+    return bigip_model_edit(transaction, key, "apm/profile/access", &edit->edit);
+}
+/** Sets `access-policy`. */
+static inline bigip_result bigip_apm_profile_access_set_access_policy(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "access-policy", value, error);
+}
+/** Gives `access-policy` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_access_policy(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "access-policy", error);
+}
+/** Sets `inactivity-timeout`. */
+static inline bigip_result bigip_apm_profile_access_set_inactivity_timeout(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "inactivity-timeout", value, error);
+}
+/** Gives `inactivity-timeout` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_inactivity_timeout(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "inactivity-timeout", error);
+}
+/** Sets `access-policy-timeout`. */
+static inline bigip_result bigip_apm_profile_access_set_access_policy_timeout(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "access-policy-timeout", value, error);
+}
+/** Gives `access-policy-timeout` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_access_policy_timeout(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "access-policy-timeout", error);
+}
+/** Sets `max-session-timeout`. */
+static inline bigip_result bigip_apm_profile_access_set_max_session_timeout(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-session-timeout", value, error);
+}
+/** Gives `max-session-timeout` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_max_session_timeout(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-session-timeout", error);
+}
+/** Sets `accept-languages`. */
+static inline bigip_result bigip_apm_profile_access_set_accept_languages(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "accept-languages", value, error);
+}
+/** Gives `accept-languages` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_accept_languages(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "accept-languages", error);
+}
+/** Sets `app-service`. */
+static inline bigip_result bigip_apm_profile_access_set_app_service(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "app-service", value, error);
+}
+/** Gives `app-service` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_app_service(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "app-service", error);
+}
+/** Sets `customization-group`. */
+static inline bigip_result bigip_apm_profile_access_set_customization_group(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "customization-group", value, error);
+}
+/** Gives `customization-group` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_customization_group(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "customization-group", error);
+}
+/** Sets `default-language`. */
+static inline bigip_result bigip_apm_profile_access_set_default_language(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "default-language", value, error);
+}
+/** Gives `default-language` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_default_language(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "default-language", error);
+}
+/** Sets `defaults-from`. */
+static inline bigip_result bigip_apm_profile_access_set_defaults_from(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "defaults-from", value, error);
+}
+/** Gives `defaults-from` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_defaults_from(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "defaults-from", error);
+}
+/** Sets `domain-cookie`. */
+static inline bigip_result bigip_apm_profile_access_set_domain_cookie(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "domain-cookie", value, error);
+}
+/** Gives `domain-cookie` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_domain_cookie(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "domain-cookie", error);
+}
+/** Sets `domain-mode`. */
+static inline bigip_result bigip_apm_profile_access_set_domain_mode(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "domain-mode", value, error);
+}
+/** Gives `domain-mode` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_domain_mode(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "domain-mode", error);
+}
+/** Sets `eps-group`. */
+static inline bigip_result bigip_apm_profile_access_set_eps_group(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "eps-group", value, error);
+}
+/** Gives `eps-group` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_eps_group(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "eps-group", error);
+}
+/** Sets `errormap-group`. */
+static inline bigip_result bigip_apm_profile_access_set_errormap_group(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "errormap-group", value, error);
+}
+/** Gives `errormap-group` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_errormap_group(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "errormap-group", error);
+}
+/** Sets `exchange-profile`. */
+static inline bigip_result bigip_apm_profile_access_set_exchange_profile(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "exchange-profile", value, error);
+}
+/** Gives `exchange-profile` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_exchange_profile(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "exchange-profile", error);
+}
+/** Sets `framework-installation-group`. */
+static inline bigip_result bigip_apm_profile_access_set_framework_installation_group(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "framework-installation-group", value, error);
+}
+/** Gives `framework-installation-group` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_framework_installation_group(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "framework-installation-group", error);
+}
+/** Sets `general-ui-group`. */
+static inline bigip_result bigip_apm_profile_access_set_general_ui_group(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "general-ui-group", value, error);
+}
+/** Gives `general-ui-group` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_general_ui_group(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "general-ui-group", error);
+}
+/** Sets `generation-action`. */
+static inline bigip_result bigip_apm_profile_access_set_generation_action(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "generation-action", value, error);
+}
+/** Gives `generation-action` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_generation_action(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "generation-action", error);
+}
+/** Sets `httponly-cookie`. */
+static inline bigip_result bigip_apm_profile_access_set_httponly_cookie(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "httponly-cookie", value, error);
+}
+/** Gives `httponly-cookie` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_httponly_cookie(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "httponly-cookie", error);
+}
+/** Sets `logout-uri-include`. */
+static inline bigip_result bigip_apm_profile_access_set_logout_uri_include(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "logout-uri-include", value, error);
+}
+/** Gives `logout-uri-include` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_logout_uri_include(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "logout-uri-include", error);
+}
+/** Sets `logout-uri-timeout`. */
+static inline bigip_result bigip_apm_profile_access_set_logout_uri_timeout(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "logout-uri-timeout", value, error);
+}
+/** Gives `logout-uri-timeout` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_logout_uri_timeout(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "logout-uri-timeout", error);
+}
+/** Sets `max-concurrent-sessions`. */
+static inline bigip_result bigip_apm_profile_access_set_max_concurrent_sessions(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-concurrent-sessions", value, error);
+}
+/** Gives `max-concurrent-sessions` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_max_concurrent_sessions(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-concurrent-sessions", error);
+}
+/** Sets `max-concurrent-users`. */
+static inline bigip_result bigip_apm_profile_access_set_max_concurrent_users(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-concurrent-users", value, error);
+}
+/** Gives `max-concurrent-users` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_max_concurrent_users(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-concurrent-users", error);
+}
+/** Sets `max-failure-delay`. */
+static inline bigip_result bigip_apm_profile_access_set_max_failure_delay(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-failure-delay", value, error);
+}
+/** Gives `max-failure-delay` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_max_failure_delay(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-failure-delay", error);
+}
+/** Sets `max-in-progress-sessions`. */
+static inline bigip_result bigip_apm_profile_access_set_max_in_progress_sessions(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "max-in-progress-sessions", value, error);
+}
+/** Gives `max-in-progress-sessions` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_max_in_progress_sessions(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "max-in-progress-sessions", error);
+}
+/** Sets `min-failure-delay`. */
+static inline bigip_result bigip_apm_profile_access_set_min_failure_delay(bigip_apm_profile_access_edit edit, int64_t value, bigip_error **error) {
+    return bigip_model_set_integer(&edit.edit, "min-failure-delay", value, error);
+}
+/** Gives `min-failure-delay` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_min_failure_delay(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "min-failure-delay", error);
+}
+/** Sets `modified-since-last-policy-sync`. */
+static inline bigip_result bigip_apm_profile_access_set_modified_since_last_policy_sync(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "modified-since-last-policy-sync", value, error);
+}
+/** Gives `modified-since-last-policy-sync` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_modified_since_last_policy_sync(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "modified-since-last-policy-sync", error);
+}
+/** Sets `ntlm-auth-name`. */
+static inline bigip_result bigip_apm_profile_access_set_ntlm_auth_name(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "ntlm-auth-name", value, error);
+}
+/** Gives `ntlm-auth-name` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_ntlm_auth_name(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "ntlm-auth-name", error);
+}
+/** Sets `oauth-profile`. */
+static inline bigip_result bigip_apm_profile_access_set_oauth_profile(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "oauth-profile", value, error);
+}
+/** Gives `oauth-profile` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_oauth_profile(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "oauth-profile", error);
+}
+/** Sets `tm-partition`. */
+static inline bigip_result bigip_apm_profile_access_set_tm_partition(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "tm-partition", value, error);
+}
+/** Gives `tm-partition` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_tm_partition(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "tm-partition", error);
+}
+/** Sets `persistent-cookie`. */
+static inline bigip_result bigip_apm_profile_access_set_persistent_cookie(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "persistent-cookie", value, error);
+}
+/** Gives `persistent-cookie` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_persistent_cookie(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "persistent-cookie", error);
+}
+/** Sets `primary-auth-service`. */
+static inline bigip_result bigip_apm_profile_access_set_primary_auth_service(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "primary-auth-service", value, error);
+}
+/** Gives `primary-auth-service` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_primary_auth_service(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "primary-auth-service", error);
+}
+/** Sets `restrict-to-single-client-ip`. */
+static inline bigip_result bigip_apm_profile_access_set_restrict_to_single_client_ip(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "restrict-to-single-client-ip", value, error);
+}
+/** Gives `restrict-to-single-client-ip` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_restrict_to_single_client_ip(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "restrict-to-single-client-ip", error);
+}
+/** Sets `scope`. */
+static inline bigip_result bigip_apm_profile_access_set_scope(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "scope", value, error);
+}
+/** Gives `scope` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_scope(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "scope", error);
+}
+/** Sets `secure-cookie`. */
+static inline bigip_result bigip_apm_profile_access_set_secure_cookie(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "secure-cookie", value, error);
+}
+/** Gives `secure-cookie` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_secure_cookie(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "secure-cookie", error);
+}
+/** Sets `sso-name`. */
+static inline bigip_result bigip_apm_profile_access_set_sso_name(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "sso-name", value, error);
+}
+/** Gives `sso-name` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_sso_name(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "sso-name", error);
+}
+/** Sets `type`. */
+static inline bigip_result bigip_apm_profile_access_set_type(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "type", value, error);
+}
+/** Gives `type` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_type(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "type", error);
+}
+/** Sets `use-http-503-on-error`. */
+static inline bigip_result bigip_apm_profile_access_set_use_http_503_on_error(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "use-http-503-on-error", value, error);
+}
+/** Gives `use-http-503-on-error` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_use_http_503_on_error(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "use-http-503-on-error", error);
+}
+/** Sets `user-identity-method`. */
+static inline bigip_result bigip_apm_profile_access_set_user_identity_method(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "user-identity-method", value, error);
+}
+/** Gives `user-identity-method` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_user_identity_method(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "user-identity-method", error);
+}
+/** Sets `domain-groups`. */
+static inline bigip_result bigip_apm_profile_access_set_domain_groups(bigip_apm_profile_access_edit edit, const char *value, bigip_error **error) {
+    return bigip_model_set_text(&edit.edit, "domain-groups", value, error);
+}
+/** Gives `domain-groups` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_domain_groups(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "domain-groups", error);
+}
+/** Sets `log-settings`. */
+static inline bigip_result bigip_apm_profile_access_set_log_settings(bigip_apm_profile_access_edit edit, const char *const *names, size_t count, bigip_error **error) {
+    return bigip_model_set_links(&edit.edit, "log-settings", names, count, error);
+}
+/** Gives `log-settings` back its default. */
+static inline bigip_result bigip_apm_profile_access_clear_log_settings(bigip_apm_profile_access_edit edit, bigip_error **error) {
+    return bigip_model_clear(&edit.edit, "log-settings", error);
 }
 
 // apm/profile/access/domain-groups

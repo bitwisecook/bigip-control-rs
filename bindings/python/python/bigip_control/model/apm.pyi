@@ -2106,20 +2106,26 @@ class OauthTokenDetails(Object):
 class PolicyAccessPolicy(Object):
     """apm/policy/access-policy.
 
-    Kind ``apm/policy/access-policy``. Access: read.
+    Kind ``apm/policy/access-policy``. Access: manage.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
-    def app_service(self) -> str | None:
-        """app-service."""
+    def items(self) -> list[str] | None:
+        """Items."""
     @property
-    def caption(self) -> str | None:
-        """caption."""
+    def start_item(self) -> str | None:
+        """Start item."""
     @property
     def default_ending(self) -> str | None:
-        """default-ending."""
+        """Default ending."""
+    @property
+    def caption(self) -> str | None:
+        """Caption."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
     @property
     def macros(self) -> str | None:
         """macros."""
@@ -2130,11 +2136,79 @@ class PolicyAccessPolicy(Object):
     def tm_partition(self) -> str | None:
         """tm-partition. Default: ``Common``."""
     @property
-    def start_item(self) -> str | None:
-        """start-item."""
-    @property
     def type_(self) -> str | None:
         """type. Default: ``access-policy``."""
+
+
+class PolicyAccessPolicyEdit(Edit):
+    """The changes to one ``apm/policy/access-policy`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def items(self) -> list[str] | None: ...
+    @items.setter
+    def items(self, value: Sequence[Object | str]) -> None:
+        """Items."""
+    def clear_items(self) -> None:
+        """Clears ``items``."""
+    @property
+    def start_item(self) -> str | None: ...
+    @start_item.setter
+    def start_item(self, value: Object | str) -> None:
+        """Start item."""
+    def clear_start_item(self) -> None:
+        """Clears ``start-item``."""
+    @property
+    def default_ending(self) -> str | None: ...
+    @default_ending.setter
+    def default_ending(self, value: Object | str) -> None:
+        """Default ending."""
+    def clear_default_ending(self) -> None:
+        """Clears ``default-ending``."""
+    @property
+    def caption(self) -> str | None: ...
+    @caption.setter
+    def caption(self, value: str) -> None:
+        """Caption."""
+    def clear_caption(self) -> None:
+        """Clears ``caption``."""
+    @property
+    def app_service(self) -> str | None: ...
+    @app_service.setter
+    def app_service(self, value: str) -> None:
+        """app-service."""
+    def clear_app_service(self) -> None:
+        """Clears ``app-service``."""
+    @property
+    def macros(self) -> str | None: ...
+    @macros.setter
+    def macros(self, value: str) -> None:
+        """macros."""
+    def clear_macros(self) -> None:
+        """Clears ``macros``."""
+    @property
+    def max_macro_loop_count(self) -> int | None: ...
+    @max_macro_loop_count.setter
+    def max_macro_loop_count(self, value: int) -> None:
+        """max-macro-loop-count. Default: ``1``."""
+    def clear_max_macro_loop_count(self) -> None:
+        """Clears ``max-macro-loop-count``."""
+    @property
+    def tm_partition(self) -> str | None: ...
+    @tm_partition.setter
+    def tm_partition(self, value: str) -> None:
+        """tm-partition. Default: ``Common``."""
+    def clear_tm_partition(self) -> None:
+        """Clears ``tm-partition``."""
+    @property
+    def type_(self) -> str | None: ...
+    @type_.setter
+    def type_(self, value: str) -> None:
+        """type. Default: ``access-policy``."""
+    def clear_type(self) -> None:
+        """Clears ``type``."""
 
 
 class PolicyAgentAaaActiveDirectory(Object):
@@ -4267,23 +4341,26 @@ class PolicyImageFile(Object):
 class PolicyPolicyItem(Object):
     """apm/policy/policy-item.
 
-    Kind ``apm/policy/policy-item``. Access: read.
+    Kind ``apm/policy/policy-item``. Access: manage.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
-    def app_service(self) -> str | None:
-        """app-service."""
-    @property
     def caption(self) -> str | None:
-        """caption."""
+        """Caption."""
     @property
     def color(self) -> int | None:
-        """color. Default: ``0``."""
+        """Colour. Default: ``1``."""
     @property
     def item_type(self) -> str | None:
-        """item-type. Default: ``entry``."""
+        """Item type. Default: ``action``."""
+    @property
+    def agents(self) -> list[str] | None:
+        """Agents."""
+    @property
+    def app_service(self) -> str | None:
+        """app-service."""
     @property
     def loop(self) -> str | None:
         """loop. Default: ``false``."""
@@ -4296,6 +4373,77 @@ class PolicyPolicyItem(Object):
     @property
     def rules(self) -> str | None:
         """rules."""
+
+
+class PolicyPolicyItemEdit(Edit):
+    """The changes to one ``apm/policy/policy-item`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def caption(self) -> str | None: ...
+    @caption.setter
+    def caption(self, value: str) -> None:
+        """Caption."""
+    def clear_caption(self) -> None:
+        """Clears ``caption``."""
+    @property
+    def color(self) -> int | None: ...
+    @color.setter
+    def color(self, value: int) -> None:
+        """Colour. Default: ``1``."""
+    def clear_color(self) -> None:
+        """Clears ``color``."""
+    @property
+    def item_type(self) -> str | None: ...
+    @item_type.setter
+    def item_type(self, value: str) -> None:
+        """Item type. Default: ``action``."""
+    def clear_item_type(self) -> None:
+        """Clears ``item-type``."""
+    @property
+    def agents(self) -> list[str] | None: ...
+    @agents.setter
+    def agents(self, value: Sequence[Object | str]) -> None:
+        """Agents."""
+    def clear_agents(self) -> None:
+        """Clears ``agents``."""
+    @property
+    def app_service(self) -> str | None: ...
+    @app_service.setter
+    def app_service(self, value: str) -> None:
+        """app-service."""
+    def clear_app_service(self) -> None:
+        """Clears ``app-service``."""
+    @property
+    def loop(self) -> str | None: ...
+    @loop.setter
+    def loop(self, value: str) -> None:
+        """loop. Default: ``false``."""
+    def clear_loop(self) -> None:
+        """Clears ``loop``."""
+    @property
+    def macro(self) -> str | None: ...
+    @macro.setter
+    def macro(self, value: str) -> None:
+        """macro."""
+    def clear_macro(self) -> None:
+        """Clears ``macro``."""
+    @property
+    def tm_partition(self) -> str | None: ...
+    @tm_partition.setter
+    def tm_partition(self, value: str) -> None:
+        """tm-partition. Default: ``Common``."""
+    def clear_tm_partition(self) -> None:
+        """Clears ``tm-partition``."""
+    @property
+    def rules(self) -> str | None: ...
+    @rules.setter
+    def rules(self, value: str) -> None:
+        """rules."""
+    def clear_rules(self) -> None:
+        """Clears ``rules``."""
 
 
 class PolicyPsyncData(Object):
@@ -4502,20 +4650,29 @@ class PolicyWindowsGroupPolicyFile(Object):
 class ProfileAccess(Object):
     """apm/profile/access.
 
-    Kind ``apm/profile/access``. Access: read.
+    Kind ``apm/profile/access``. Access: manage.
     """
 
     KIND: ClassVar[str]
     ACCESS: ClassVar[str]
     @property
-    def accept_languages(self) -> str | None:
-        """accept-languages."""
-    @property
     def access_policy(self) -> str | None:
-        """access-policy."""
+        """Access policy."""
+    @property
+    def tm_generation(self) -> int | None:
+        """Active generation. Default: ``0``. The device sets it."""
+    @property
+    def inactivity_timeout(self) -> int | None:
+        """Inactivity timeout. Default: ``900``."""
     @property
     def access_policy_timeout(self) -> int | None:
-        """access-policy-timeout. Default: ``300``."""
+        """Access policy timeout. Default: ``300``."""
+    @property
+    def max_session_timeout(self) -> int | None:
+        """Maximum session timeout. Default: ``604800``."""
+    @property
+    def accept_languages(self) -> str | None:
+        """accept-languages."""
     @property
     def app_service(self) -> str | None:
         """app-service."""
@@ -4550,17 +4707,11 @@ class ProfileAccess(Object):
     def general_ui_group(self) -> str | None:
         """general-ui-group."""
     @property
-    def tm_generation(self) -> int | None:
-        """tm-generation. Default: ``0``."""
-    @property
     def generation_action(self) -> str | None:
         """generation-action. Default: ``noop``."""
     @property
     def httponly_cookie(self) -> str | None:
         """httponly-cookie. Default: ``false``."""
-    @property
-    def inactivity_timeout(self) -> int | None:
-        """inactivity-timeout. Default: ``900``."""
     @property
     def logout_uri_include(self) -> str | None:
         """logout-uri-include."""
@@ -4579,9 +4730,6 @@ class ProfileAccess(Object):
     @property
     def max_in_progress_sessions(self) -> int | None:
         """max-in-progress-sessions. Default: ``128``."""
-    @property
-    def max_session_timeout(self) -> int | None:
-        """max-session-timeout. Default: ``604800``."""
     @property
     def min_failure_delay(self) -> int | None:
         """min-failure-delay. Default: ``2``."""
@@ -4633,6 +4781,294 @@ class ProfileAccess(Object):
     @property
     def log_settings(self) -> list[str] | None:
         """log-settings."""
+
+
+class ProfileAccessEdit(Edit):
+    """The changes to one ``apm/profile/access`` in a transaction. Assign a field to set it, and call
+    its ``clear_`` method to clear it.
+    """
+
+    KIND: ClassVar[str]
+    @property
+    def access_policy(self) -> str | None: ...
+    @access_policy.setter
+    def access_policy(self, value: Object | str) -> None:
+        """Access policy."""
+    def clear_access_policy(self) -> None:
+        """Clears ``access-policy``."""
+    @property
+    def inactivity_timeout(self) -> int | None: ...
+    @inactivity_timeout.setter
+    def inactivity_timeout(self, value: int) -> None:
+        """Inactivity timeout. Default: ``900``."""
+    def clear_inactivity_timeout(self) -> None:
+        """Clears ``inactivity-timeout``."""
+    @property
+    def access_policy_timeout(self) -> int | None: ...
+    @access_policy_timeout.setter
+    def access_policy_timeout(self, value: int) -> None:
+        """Access policy timeout. Default: ``300``."""
+    def clear_access_policy_timeout(self) -> None:
+        """Clears ``access-policy-timeout``."""
+    @property
+    def max_session_timeout(self) -> int | None: ...
+    @max_session_timeout.setter
+    def max_session_timeout(self, value: int) -> None:
+        """Maximum session timeout. Default: ``604800``."""
+    def clear_max_session_timeout(self) -> None:
+        """Clears ``max-session-timeout``."""
+    @property
+    def accept_languages(self) -> str | None: ...
+    @accept_languages.setter
+    def accept_languages(self, value: str) -> None:
+        """accept-languages."""
+    def clear_accept_languages(self) -> None:
+        """Clears ``accept-languages``."""
+    @property
+    def app_service(self) -> str | None: ...
+    @app_service.setter
+    def app_service(self, value: str) -> None:
+        """app-service."""
+    def clear_app_service(self) -> None:
+        """Clears ``app-service``."""
+    @property
+    def customization_group(self) -> str | None: ...
+    @customization_group.setter
+    def customization_group(self, value: str) -> None:
+        """customization-group."""
+    def clear_customization_group(self) -> None:
+        """Clears ``customization-group``."""
+    @property
+    def default_language(self) -> str | None: ...
+    @default_language.setter
+    def default_language(self, value: str) -> None:
+        """default-language."""
+    def clear_default_language(self) -> None:
+        """Clears ``default-language``."""
+    @property
+    def defaults_from(self) -> str | None: ...
+    @defaults_from.setter
+    def defaults_from(self, value: str) -> None:
+        """defaults-from."""
+    def clear_defaults_from(self) -> None:
+        """Clears ``defaults-from``."""
+    @property
+    def domain_cookie(self) -> str | None: ...
+    @domain_cookie.setter
+    def domain_cookie(self, value: str) -> None:
+        """domain-cookie."""
+    def clear_domain_cookie(self) -> None:
+        """Clears ``domain-cookie``."""
+    @property
+    def domain_mode(self) -> str | None: ...
+    @domain_mode.setter
+    def domain_mode(self, value: str) -> None:
+        """domain-mode. Default: ``single-domain``."""
+    def clear_domain_mode(self) -> None:
+        """Clears ``domain-mode``."""
+    @property
+    def eps_group(self) -> str | None: ...
+    @eps_group.setter
+    def eps_group(self, value: str) -> None:
+        """eps-group."""
+    def clear_eps_group(self) -> None:
+        """Clears ``eps-group``."""
+    @property
+    def errormap_group(self) -> str | None: ...
+    @errormap_group.setter
+    def errormap_group(self, value: str) -> None:
+        """errormap-group."""
+    def clear_errormap_group(self) -> None:
+        """Clears ``errormap-group``."""
+    @property
+    def exchange_profile(self) -> str | None: ...
+    @exchange_profile.setter
+    def exchange_profile(self, value: str) -> None:
+        """exchange-profile."""
+    def clear_exchange_profile(self) -> None:
+        """Clears ``exchange-profile``."""
+    @property
+    def framework_installation_group(self) -> str | None: ...
+    @framework_installation_group.setter
+    def framework_installation_group(self, value: str) -> None:
+        """framework-installation-group."""
+    def clear_framework_installation_group(self) -> None:
+        """Clears ``framework-installation-group``."""
+    @property
+    def general_ui_group(self) -> str | None: ...
+    @general_ui_group.setter
+    def general_ui_group(self, value: str) -> None:
+        """general-ui-group."""
+    def clear_general_ui_group(self) -> None:
+        """Clears ``general-ui-group``."""
+    @property
+    def generation_action(self) -> str | None: ...
+    @generation_action.setter
+    def generation_action(self, value: str) -> None:
+        """generation-action. Default: ``noop``."""
+    def clear_generation_action(self) -> None:
+        """Clears ``generation-action``."""
+    @property
+    def httponly_cookie(self) -> str | None: ...
+    @httponly_cookie.setter
+    def httponly_cookie(self, value: str) -> None:
+        """httponly-cookie. Default: ``false``."""
+    def clear_httponly_cookie(self) -> None:
+        """Clears ``httponly-cookie``."""
+    @property
+    def logout_uri_include(self) -> str | None: ...
+    @logout_uri_include.setter
+    def logout_uri_include(self, value: str) -> None:
+        """logout-uri-include."""
+    def clear_logout_uri_include(self) -> None:
+        """Clears ``logout-uri-include``."""
+    @property
+    def logout_uri_timeout(self) -> int | None: ...
+    @logout_uri_timeout.setter
+    def logout_uri_timeout(self, value: int) -> None:
+        """logout-uri-timeout. Default: ``5``."""
+    def clear_logout_uri_timeout(self) -> None:
+        """Clears ``logout-uri-timeout``."""
+    @property
+    def max_concurrent_sessions(self) -> int | None: ...
+    @max_concurrent_sessions.setter
+    def max_concurrent_sessions(self, value: int) -> None:
+        """max-concurrent-sessions. Default: ``0``."""
+    def clear_max_concurrent_sessions(self) -> None:
+        """Clears ``max-concurrent-sessions``."""
+    @property
+    def max_concurrent_users(self) -> int | None: ...
+    @max_concurrent_users.setter
+    def max_concurrent_users(self, value: int) -> None:
+        """max-concurrent-users. Default: ``0``."""
+    def clear_max_concurrent_users(self) -> None:
+        """Clears ``max-concurrent-users``."""
+    @property
+    def max_failure_delay(self) -> int | None: ...
+    @max_failure_delay.setter
+    def max_failure_delay(self, value: int) -> None:
+        """max-failure-delay. Default: ``5``."""
+    def clear_max_failure_delay(self) -> None:
+        """Clears ``max-failure-delay``."""
+    @property
+    def max_in_progress_sessions(self) -> int | None: ...
+    @max_in_progress_sessions.setter
+    def max_in_progress_sessions(self, value: int) -> None:
+        """max-in-progress-sessions. Default: ``128``."""
+    def clear_max_in_progress_sessions(self) -> None:
+        """Clears ``max-in-progress-sessions``."""
+    @property
+    def min_failure_delay(self) -> int | None: ...
+    @min_failure_delay.setter
+    def min_failure_delay(self, value: int) -> None:
+        """min-failure-delay. Default: ``2``."""
+    def clear_min_failure_delay(self) -> None:
+        """Clears ``min-failure-delay``."""
+    @property
+    def modified_since_last_policy_sync(self) -> str | None: ...
+    @modified_since_last_policy_sync.setter
+    def modified_since_last_policy_sync(self, value: str) -> None:
+        """modified-since-last-policy-sync. Default: ``true``."""
+    def clear_modified_since_last_policy_sync(self) -> None:
+        """Clears ``modified-since-last-policy-sync``."""
+    @property
+    def ntlm_auth_name(self) -> str | None: ...
+    @ntlm_auth_name.setter
+    def ntlm_auth_name(self, value: str) -> None:
+        """ntlm-auth-name."""
+    def clear_ntlm_auth_name(self) -> None:
+        """Clears ``ntlm-auth-name``."""
+    @property
+    def oauth_profile(self) -> str | None: ...
+    @oauth_profile.setter
+    def oauth_profile(self, value: str) -> None:
+        """oauth-profile."""
+    def clear_oauth_profile(self) -> None:
+        """Clears ``oauth-profile``."""
+    @property
+    def tm_partition(self) -> str | None: ...
+    @tm_partition.setter
+    def tm_partition(self, value: str) -> None:
+        """tm-partition. Default: ``Common``."""
+    def clear_tm_partition(self) -> None:
+        """Clears ``tm-partition``."""
+    @property
+    def persistent_cookie(self) -> str | None: ...
+    @persistent_cookie.setter
+    def persistent_cookie(self, value: str) -> None:
+        """persistent-cookie. Default: ``false``."""
+    def clear_persistent_cookie(self) -> None:
+        """Clears ``persistent-cookie``."""
+    @property
+    def primary_auth_service(self) -> str | None: ...
+    @primary_auth_service.setter
+    def primary_auth_service(self, value: str) -> None:
+        """primary-auth-service."""
+    def clear_primary_auth_service(self) -> None:
+        """Clears ``primary-auth-service``."""
+    @property
+    def restrict_to_single_client_ip(self) -> str | None: ...
+    @restrict_to_single_client_ip.setter
+    def restrict_to_single_client_ip(self, value: str) -> None:
+        """restrict-to-single-client-ip. Default: ``false``."""
+    def clear_restrict_to_single_client_ip(self) -> None:
+        """Clears ``restrict-to-single-client-ip``."""
+    @property
+    def scope(self) -> str | None: ...
+    @scope.setter
+    def scope(self, value: str) -> None:
+        """scope. Default: ``profile``."""
+    def clear_scope(self) -> None:
+        """Clears ``scope``."""
+    @property
+    def secure_cookie(self) -> str | None: ...
+    @secure_cookie.setter
+    def secure_cookie(self, value: str) -> None:
+        """secure-cookie. Default: ``true``."""
+    def clear_secure_cookie(self) -> None:
+        """Clears ``secure-cookie``."""
+    @property
+    def sso_name(self) -> str | None: ...
+    @sso_name.setter
+    def sso_name(self, value: str) -> None:
+        """sso-name."""
+    def clear_sso_name(self) -> None:
+        """Clears ``sso-name``."""
+    @property
+    def type_(self) -> str | None: ...
+    @type_.setter
+    def type_(self, value: str) -> None:
+        """type. Default: ``all``."""
+    def clear_type(self) -> None:
+        """Clears ``type``."""
+    @property
+    def use_http_503_on_error(self) -> str | None: ...
+    @use_http_503_on_error.setter
+    def use_http_503_on_error(self, value: str) -> None:
+        """use-http-503-on-error. Default: ``false``."""
+    def clear_use_http_503_on_error(self) -> None:
+        """Clears ``use-http-503-on-error``."""
+    @property
+    def user_identity_method(self) -> str | None: ...
+    @user_identity_method.setter
+    def user_identity_method(self, value: str) -> None:
+        """user-identity-method. Default: ``http``."""
+    def clear_user_identity_method(self) -> None:
+        """Clears ``user-identity-method``."""
+    @property
+    def domain_groups(self) -> str | None: ...
+    @domain_groups.setter
+    def domain_groups(self, value: str) -> None:
+        """domain-groups."""
+    def clear_domain_groups(self) -> None:
+        """Clears ``domain-groups``."""
+    @property
+    def log_settings(self) -> list[str] | None: ...
+    @log_settings.setter
+    def log_settings(self, value: Sequence[Object | str]) -> None:
+        """log-settings."""
+    def clear_log_settings(self) -> None:
+        """Clears ``log-settings``."""
 
 
 class ProfileAccessDomainGroups(Object):
@@ -7037,6 +7473,7 @@ __all__ = [
     "OauthPurgedEntries",
     "OauthTokenDetails",
     "PolicyAccessPolicy",
+    "PolicyAccessPolicyEdit",
     "PolicyAgentAaaActiveDirectory",
     "PolicyAgentAaaClientCert",
     "PolicyAgentAaaCrldp",
@@ -7131,6 +7568,7 @@ __all__ = [
     "PolicyCustomizationSource",
     "PolicyImageFile",
     "PolicyPolicyItem",
+    "PolicyPolicyItemEdit",
     "PolicyPsyncData",
     "PolicyPsyncDataFile",
     "PolicyPsyncDynamicResource",
@@ -7139,6 +7577,7 @@ __all__ = [
     "PolicyWindowsGroupPolicyFile",
     "ProfileAccess",
     "ProfileAccessDomainGroups",
+    "ProfileAccessEdit",
     "ProfileConnectivity",
     "ProfileConnectivityClientPolicy",
     "ProfileEca",

@@ -1645,27 +1645,82 @@ export class OauthTokenDetails extends $kinds.KindObject {
 /**
  * apm/policy/access-policy.
  *
- * Kind `apm/policy/access-policy`. Access: read.
+ * Kind `apm/policy/access-policy`. Access: manage.
  */
 export class PolicyAccessPolicy extends $kinds.KindObject {
   static readonly KIND: "apm/policy/access-policy";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
+  /** Items. */
+  get items(): $kinds.Links | null;
+  /** Start item. */
+  get startItem(): string | null;
+  /** Default ending. */
+  get defaultEnding(): string | null;
+  /** Caption. */
+  get caption(): string | null;
   /** app-service. */
   get appService(): string | null;
-  /** caption. */
-  get caption(): string | null;
-  /** default-ending. */
-  get defaultEnding(): string | null;
   /** macros. */
   get macros(): string | null;
   /** max-macro-loop-count. Default: `1`. */
   get maxMacroLoopCount(): bigint | null;
   /** tm-partition. Default: `Common`. */
   get tmPartition(): string | null;
-  /** start-item. */
-  get startItem(): string | null;
   /** type. Default: `access-policy`. */
   get type(): string | null;
+}
+
+/**
+ * The changes to one `apm/policy/access-policy` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class PolicyAccessPolicyEdit extends $kinds.KindEdit {
+  static readonly KIND: "apm/policy/access-policy";
+  /** Items. */
+  get items(): never;
+  set items(value: readonly $kinds.LinkInput[]);
+  /** Clears `items`. */
+  clearItems(): void;
+  /** Start item. */
+  get startItem(): never;
+  set startItem(value: $kinds.LinkInput);
+  /** Clears `start-item`. */
+  clearStartItem(): void;
+  /** Default ending. */
+  get defaultEnding(): never;
+  set defaultEnding(value: $kinds.LinkInput);
+  /** Clears `default-ending`. */
+  clearDefaultEnding(): void;
+  /** Caption. */
+  get caption(): never;
+  set caption(value: string);
+  /** Clears `caption`. */
+  clearCaption(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** macros. */
+  get macros(): never;
+  set macros(value: string);
+  /** Clears `macros`. */
+  clearMacros(): void;
+  /** max-macro-loop-count. Default: `1`. */
+  get maxMacroLoopCount(): never;
+  set maxMacroLoopCount(value: bigint | number);
+  /** Clears `max-macro-loop-count`. */
+  clearMaxMacroLoopCount(): void;
+  /** tm-partition. Default: `Common`. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** type. Default: `access-policy`. */
+  get type(): never;
+  set type(value: string);
+  /** Clears `type`. */
+  clearType(): void;
 }
 
 /**
@@ -3399,19 +3454,21 @@ export class PolicyImageFile extends $kinds.KindObject {
 /**
  * apm/policy/policy-item.
  *
- * Kind `apm/policy/policy-item`. Access: read.
+ * Kind `apm/policy/policy-item`. Access: manage.
  */
 export class PolicyPolicyItem extends $kinds.KindObject {
   static readonly KIND: "apm/policy/policy-item";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
+  /** Caption. */
+  get caption(): string | null;
+  /** Colour. Default: `1`. */
+  get color(): bigint | null;
+  /** Item type. Default: `action`. */
+  get itemType(): string | null;
+  /** Agents. */
+  get agents(): $kinds.Links | null;
   /** app-service. */
   get appService(): string | null;
-  /** caption. */
-  get caption(): string | null;
-  /** color. Default: `0`. */
-  get color(): bigint | null;
-  /** item-type. Default: `entry`. */
-  get itemType(): string | null;
   /** loop. Default: `false`. */
   get loop(): string | null;
   /** macro. */
@@ -3420,6 +3477,59 @@ export class PolicyPolicyItem extends $kinds.KindObject {
   get tmPartition(): string | null;
   /** rules. */
   get rules(): string | null;
+}
+
+/**
+ * The changes to one `apm/policy/policy-item` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class PolicyPolicyItemEdit extends $kinds.KindEdit {
+  static readonly KIND: "apm/policy/policy-item";
+  /** Caption. */
+  get caption(): never;
+  set caption(value: string);
+  /** Clears `caption`. */
+  clearCaption(): void;
+  /** Colour. Default: `1`. */
+  get color(): never;
+  set color(value: bigint | number);
+  /** Clears `color`. */
+  clearColor(): void;
+  /** Item type. Default: `action`. */
+  get itemType(): never;
+  set itemType(value: string);
+  /** Clears `item-type`. */
+  clearItemType(): void;
+  /** Agents. */
+  get agents(): never;
+  set agents(value: readonly $kinds.LinkInput[]);
+  /** Clears `agents`. */
+  clearAgents(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** loop. Default: `false`. */
+  get loop(): never;
+  set loop(value: string);
+  /** Clears `loop`. */
+  clearLoop(): void;
+  /** macro. */
+  get macro(): never;
+  set macro(value: string);
+  /** Clears `macro`. */
+  clearMacro(): void;
+  /** tm-partition. Default: `Common`. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** rules. */
+  get rules(): never;
+  set rules(value: string);
+  /** Clears `rules`. */
+  clearRules(): void;
 }
 
 /**
@@ -3579,17 +3689,23 @@ export class PolicyWindowsGroupPolicyFile extends $kinds.KindObject {
 /**
  * apm/profile/access.
  *
- * Kind `apm/profile/access`. Access: read.
+ * Kind `apm/profile/access`. Access: manage.
  */
 export class ProfileAccess extends $kinds.KindObject {
   static readonly KIND: "apm/profile/access";
-  static readonly ACCESS: "read";
+  static readonly ACCESS: "manage";
+  /** Access policy. */
+  get accessPolicy(): string | null;
+  /** Active generation. Default: `0`. The device sets it. */
+  get tmGeneration(): bigint | null;
+  /** Inactivity timeout. Default: `900`. */
+  get inactivityTimeout(): bigint | null;
+  /** Access policy timeout. Default: `300`. */
+  get accessPolicyTimeout(): bigint | null;
+  /** Maximum session timeout. Default: `604800`. */
+  get maxSessionTimeout(): bigint | null;
   /** accept-languages. */
   get acceptLanguages(): string | null;
-  /** access-policy. */
-  get accessPolicy(): string | null;
-  /** access-policy-timeout. Default: `300`. */
-  get accessPolicyTimeout(): bigint | null;
   /** app-service. */
   get appService(): string | null;
   /** customization-group. */
@@ -3612,14 +3728,10 @@ export class ProfileAccess extends $kinds.KindObject {
   get frameworkInstallationGroup(): string | null;
   /** general-ui-group. */
   get generalUiGroup(): string | null;
-  /** tm-generation. Default: `0`. */
-  get tmGeneration(): bigint | null;
   /** generation-action. Default: `noop`. */
   get generationAction(): string | null;
   /** httponly-cookie. Default: `false`. */
   get httponlyCookie(): string | null;
-  /** inactivity-timeout. Default: `900`. */
-  get inactivityTimeout(): bigint | null;
   /** logout-uri-include. */
   get logoutUriInclude(): string | null;
   /** logout-uri-timeout. Default: `5`. */
@@ -3632,8 +3744,6 @@ export class ProfileAccess extends $kinds.KindObject {
   get maxFailureDelay(): bigint | null;
   /** max-in-progress-sessions. Default: `128`. */
   get maxInProgressSessions(): bigint | null;
-  /** max-session-timeout. Default: `604800`. */
-  get maxSessionTimeout(): bigint | null;
   /** min-failure-delay. Default: `2`. */
   get minFailureDelay(): bigint | null;
   /** modified-since-last-policy-sync. Default: `true`. */
@@ -3668,6 +3778,214 @@ export class ProfileAccess extends $kinds.KindObject {
   get domainGroups(): string | null;
   /** log-settings. */
   get logSettings(): $kinds.Links | null;
+}
+
+/**
+ * The changes to one `apm/profile/access` in a transaction. Set a field to set it, and call its `clear` method to
+ * clear it.
+ */
+export class ProfileAccessEdit extends $kinds.KindEdit {
+  static readonly KIND: "apm/profile/access";
+  /** Access policy. */
+  get accessPolicy(): never;
+  set accessPolicy(value: $kinds.LinkInput);
+  /** Clears `access-policy`. */
+  clearAccessPolicy(): void;
+  /** Inactivity timeout. Default: `900`. */
+  get inactivityTimeout(): never;
+  set inactivityTimeout(value: bigint | number);
+  /** Clears `inactivity-timeout`. */
+  clearInactivityTimeout(): void;
+  /** Access policy timeout. Default: `300`. */
+  get accessPolicyTimeout(): never;
+  set accessPolicyTimeout(value: bigint | number);
+  /** Clears `access-policy-timeout`. */
+  clearAccessPolicyTimeout(): void;
+  /** Maximum session timeout. Default: `604800`. */
+  get maxSessionTimeout(): never;
+  set maxSessionTimeout(value: bigint | number);
+  /** Clears `max-session-timeout`. */
+  clearMaxSessionTimeout(): void;
+  /** accept-languages. */
+  get acceptLanguages(): never;
+  set acceptLanguages(value: string);
+  /** Clears `accept-languages`. */
+  clearAcceptLanguages(): void;
+  /** app-service. */
+  get appService(): never;
+  set appService(value: string);
+  /** Clears `app-service`. */
+  clearAppService(): void;
+  /** customization-group. */
+  get customizationGroup(): never;
+  set customizationGroup(value: string);
+  /** Clears `customization-group`. */
+  clearCustomizationGroup(): void;
+  /** default-language. */
+  get defaultLanguage(): never;
+  set defaultLanguage(value: string);
+  /** Clears `default-language`. */
+  clearDefaultLanguage(): void;
+  /** defaults-from. */
+  get defaultsFrom(): never;
+  set defaultsFrom(value: string);
+  /** Clears `defaults-from`. */
+  clearDefaultsFrom(): void;
+  /** domain-cookie. */
+  get domainCookie(): never;
+  set domainCookie(value: string);
+  /** Clears `domain-cookie`. */
+  clearDomainCookie(): void;
+  /** domain-mode. Default: `single-domain`. */
+  get domainMode(): never;
+  set domainMode(value: string);
+  /** Clears `domain-mode`. */
+  clearDomainMode(): void;
+  /** eps-group. */
+  get epsGroup(): never;
+  set epsGroup(value: string);
+  /** Clears `eps-group`. */
+  clearEpsGroup(): void;
+  /** errormap-group. */
+  get errormapGroup(): never;
+  set errormapGroup(value: string);
+  /** Clears `errormap-group`. */
+  clearErrormapGroup(): void;
+  /** exchange-profile. */
+  get exchangeProfile(): never;
+  set exchangeProfile(value: string);
+  /** Clears `exchange-profile`. */
+  clearExchangeProfile(): void;
+  /** framework-installation-group. */
+  get frameworkInstallationGroup(): never;
+  set frameworkInstallationGroup(value: string);
+  /** Clears `framework-installation-group`. */
+  clearFrameworkInstallationGroup(): void;
+  /** general-ui-group. */
+  get generalUiGroup(): never;
+  set generalUiGroup(value: string);
+  /** Clears `general-ui-group`. */
+  clearGeneralUiGroup(): void;
+  /** generation-action. Default: `noop`. */
+  get generationAction(): never;
+  set generationAction(value: string);
+  /** Clears `generation-action`. */
+  clearGenerationAction(): void;
+  /** httponly-cookie. Default: `false`. */
+  get httponlyCookie(): never;
+  set httponlyCookie(value: string);
+  /** Clears `httponly-cookie`. */
+  clearHttponlyCookie(): void;
+  /** logout-uri-include. */
+  get logoutUriInclude(): never;
+  set logoutUriInclude(value: string);
+  /** Clears `logout-uri-include`. */
+  clearLogoutUriInclude(): void;
+  /** logout-uri-timeout. Default: `5`. */
+  get logoutUriTimeout(): never;
+  set logoutUriTimeout(value: bigint | number);
+  /** Clears `logout-uri-timeout`. */
+  clearLogoutUriTimeout(): void;
+  /** max-concurrent-sessions. Default: `0`. */
+  get maxConcurrentSessions(): never;
+  set maxConcurrentSessions(value: bigint | number);
+  /** Clears `max-concurrent-sessions`. */
+  clearMaxConcurrentSessions(): void;
+  /** max-concurrent-users. Default: `0`. */
+  get maxConcurrentUsers(): never;
+  set maxConcurrentUsers(value: bigint | number);
+  /** Clears `max-concurrent-users`. */
+  clearMaxConcurrentUsers(): void;
+  /** max-failure-delay. Default: `5`. */
+  get maxFailureDelay(): never;
+  set maxFailureDelay(value: bigint | number);
+  /** Clears `max-failure-delay`. */
+  clearMaxFailureDelay(): void;
+  /** max-in-progress-sessions. Default: `128`. */
+  get maxInProgressSessions(): never;
+  set maxInProgressSessions(value: bigint | number);
+  /** Clears `max-in-progress-sessions`. */
+  clearMaxInProgressSessions(): void;
+  /** min-failure-delay. Default: `2`. */
+  get minFailureDelay(): never;
+  set minFailureDelay(value: bigint | number);
+  /** Clears `min-failure-delay`. */
+  clearMinFailureDelay(): void;
+  /** modified-since-last-policy-sync. Default: `true`. */
+  get modifiedSinceLastPolicySync(): never;
+  set modifiedSinceLastPolicySync(value: string);
+  /** Clears `modified-since-last-policy-sync`. */
+  clearModifiedSinceLastPolicySync(): void;
+  /** ntlm-auth-name. */
+  get ntlmAuthName(): never;
+  set ntlmAuthName(value: string);
+  /** Clears `ntlm-auth-name`. */
+  clearNtlmAuthName(): void;
+  /** oauth-profile. */
+  get oauthProfile(): never;
+  set oauthProfile(value: string);
+  /** Clears `oauth-profile`. */
+  clearOauthProfile(): void;
+  /** tm-partition. Default: `Common`. */
+  get tmPartition(): never;
+  set tmPartition(value: string);
+  /** Clears `tm-partition`. */
+  clearTmPartition(): void;
+  /** persistent-cookie. Default: `false`. */
+  get persistentCookie(): never;
+  set persistentCookie(value: string);
+  /** Clears `persistent-cookie`. */
+  clearPersistentCookie(): void;
+  /** primary-auth-service. */
+  get primaryAuthService(): never;
+  set primaryAuthService(value: string);
+  /** Clears `primary-auth-service`. */
+  clearPrimaryAuthService(): void;
+  /** restrict-to-single-client-ip. Default: `false`. */
+  get restrictToSingleClientIp(): never;
+  set restrictToSingleClientIp(value: string);
+  /** Clears `restrict-to-single-client-ip`. */
+  clearRestrictToSingleClientIp(): void;
+  /** scope. Default: `profile`. */
+  get scope(): never;
+  set scope(value: string);
+  /** Clears `scope`. */
+  clearScope(): void;
+  /** secure-cookie. Default: `true`. */
+  get secureCookie(): never;
+  set secureCookie(value: string);
+  /** Clears `secure-cookie`. */
+  clearSecureCookie(): void;
+  /** sso-name. */
+  get ssoName(): never;
+  set ssoName(value: string);
+  /** Clears `sso-name`. */
+  clearSsoName(): void;
+  /** type. Default: `all`. */
+  get type(): never;
+  set type(value: string);
+  /** Clears `type`. */
+  clearType(): void;
+  /** use-http-503-on-error. Default: `false`. */
+  get useHttp503OnError(): never;
+  set useHttp503OnError(value: string);
+  /** Clears `use-http-503-on-error`. */
+  clearUseHttp503OnError(): void;
+  /** user-identity-method. Default: `http`. */
+  get userIdentityMethod(): never;
+  set userIdentityMethod(value: string);
+  /** Clears `user-identity-method`. */
+  clearUserIdentityMethod(): void;
+  /** domain-groups. */
+  get domainGroups(): never;
+  set domainGroups(value: string);
+  /** Clears `domain-groups`. */
+  clearDomainGroups(): void;
+  /** log-settings. */
+  get logSettings(): never;
+  set logSettings(value: readonly $kinds.LinkInput[]);
+  /** Clears `log-settings`. */
+  clearLogSettings(): void;
 }
 
 /**

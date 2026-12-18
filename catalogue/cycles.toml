@@ -1,0 +1,265 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The cycle part: in some modules a write stores a change, and a second
+# operation puts it into effect. A `cycle` record describes one cycle as data:
+#
+#   owner        the kind that an apply acts on
+#   members      the kinds that the apply covers; `kind/*` is every kind
+#                under it. A changed member finds its owner through the links
+#                of the view.
+#   outside      `kind.field` of a member that is outside the cycle, with
+#                evidence. A field without evidence is inside.
+#   stored       revision: the device keeps the change in the owner;
+#                draft: in a copy of its own, in the folder `draft-folder`,
+#                until the apply
+#   apply        increment: the generation action of an access profile;
+#                publish: the publish of a draft; task: a task of a service;
+#                none: the device puts the change into effect by itself
+#   idempotent   no: a second apply has an effect of its own, or fails, so
+#                the executor never sends it again
+#   applier      plan, device or both: who can put a change into effect
+#   active       the field that gives the revision in effect
+#   markers      how each driver reads `unapplied`
+#   settle       the seconds that a marker needs to show a change
+#   atomic       the atomic unit of a store
+#   activation   copy or in-place
+#   traffic      the effect of an apply on traffic
+#
+# The reviewed fields of the access kinds give the links from a policy item
+# to its access policy and its profile.
+
+[source]
+name = "cycles"
+origin = "Lab runs of the access apply, the publish of LTM policy drafts and the WAF bulk task on BIG-IP 21.1.0.4; the evidence is in the private evidence store"
+scope = "public"
+layer = "reviewed"
+
+[[cycle]]
+owner = "apm/profile/access"
+members = "apm/profile/access,apm/policy/access-policy,apm/policy/policy-item,apm/policy/agent/*,apm/policy/customization-group"
+stored = "revision"
+apply = "increment"
+idempotent = "no"
+applier = "plan"
+active = "tm-generation"
+settle = "2"
+activation = "in-place"
+traffic = "new-sessions"
+display = "Access profile"
+
+[cycle.markers]
+rest = "stats:configSyncState"
+tmsh = "show:Apply Access Policy"
+
+[[cycle]]
+owner = "ltm/policy"
+members = "ltm/policy"
+stored = "draft"
+draft-folder = "Drafts"
+apply = "publish"
+idempotent = "no"
+applier = "plan"
+activation = "in-place"
+display = "LTM policy"
+
+[cycle.markers]
+rest = "draft"
+tmsh = "draft"
+
+[[cycle]]
+owner = "asm/policy"
+members = "asm/policy,asm/policy/*"
+stored = "revision"
+apply = "task"
+atomic = "bulk-task"
+idempotent = "no"
+applier = "both"
+activation = "copy"
+traffic = "next-request"
+display = "WAF policy"
+
+[cycle.markers]
+rest = "field:isModified"
+
+# The access kinds, with the fields that the adaptor reviews.
+
+[[kind]]
+id = "apm/profile/access"
+
+[[kind.field]]
+name = "access-policy"
+form = "link"
+to = ["apm/policy/access-policy"]
+rest = "accessPolicy"
+display = "Access policy"
+
+[[kind.field]]
+name = "tm-generation"
+form = "integer"
+rest = "tmGeneration"
+device = "true"
+display = "Active generation"
+
+[[kind.field]]
+name = "inactivity-timeout"
+form = "integer"
+default = "900"
+rest = "inactivityTimeout"
+display = "Inactivity timeout"
+
+[[kind.field]]
+name = "access-policy-timeout"
+form = "integer"
+default = "300"
+rest = "accessPolicyTimeout"
+display = "Access policy timeout"
+
+[[kind.field]]
+name = "max-session-timeout"
+form = "integer"
+default = "604800"
+rest = "maxSessionTimeout"
+display = "Maximum session timeout"
+
+[[kind]]
+id = "apm/policy/access-policy"
+
+[[kind.field]]
+name = "items"
+form = "links"
+to = ["apm/policy/policy-item"]
+display = "Items"
+
+[[kind.field]]
+name = "start-item"
+form = "link"
+to = ["apm/policy/policy-item"]
+rest = "startItem"
+display = "Start item"
+
+[[kind.field]]
+name = "default-ending"
+form = "link"
+to = ["apm/policy/policy-item"]
+rest = "defaultEnding"
+display = "Default ending"
+
+[[kind.field]]
+name = "caption"
+form = "text"
+display = "Caption"
+
+[[kind]]
+id = "apm/policy/policy-item"
+
+[[kind.field]]
+name = "caption"
+form = "text"
+display = "Caption"
+
+[[kind.field]]
+name = "color"
+form = "integer"
+default = "1"
+display = "Colour"
+
+[[kind.field]]
+name = "item-type"
+form = "text"
+default = "action"
+rest = "itemType"
+display = "Item type"
+
+[[kind.field]]
+name = "agents"
+form = "links"
+to = [
+    "apm/policy/agent/aaa-active-directory",
+    "apm/policy/agent/aaa-client-cert",
+    "apm/policy/agent/aaa-crldp",
+    "apm/policy/agent/aaa-f5-mfa-device-registration",
+    "apm/policy/agent/aaa-f5-mfa-user-verification",
+    "apm/policy/agent/aaa-http",
+    "apm/policy/agent/aaa-identity",
+    "apm/policy/agent/aaa-ldap",
+    "apm/policy/agent/aaa-localdb",
+    "apm/policy/agent/aaa-madm",
+    "apm/policy/agent/aaa-managed-endpoint-notification",
+    "apm/policy/agent/aaa-managed-endpoint-query",
+    "apm/policy/agent/aaa-managed-endpoint-status",
+    "apm/policy/agent/aaa-oauth",
+    "apm/policy/agent/aaa-ocsp",
+    "apm/policy/agent/aaa-radius",
+    "apm/policy/agent/aaa-rsa-aa",
+    "apm/policy/agent/aaa-saml",
+    "apm/policy/agent/aaa-securid",
+    "apm/policy/agent/acct-radius",
+    "apm/policy/agent/acct-tacacsplus",
+    "apm/policy/agent/api-authentication",
+    "apm/policy/agent/api-rate-limiting",
+    "apm/policy/agent/api-server-selection",
+    "apm/policy/agent/application-filter-lookup",
+    "apm/policy/agent/application-lookup",
+    "apm/policy/agent/category-lookup",
+    "apm/policy/agent/client-information",
+    "apm/policy/agent/decision-box",
+    "apm/policy/agent/dynamic-acl",
+    "apm/policy/agent/email",
+    "apm/policy/agent/ending-abort",
+    "apm/policy/agent/ending-allow",
+    "apm/policy/agent/ending-deny",
+    "apm/policy/agent/ending-redirect",
+    "apm/policy/agent/ending-reject",
+    "apm/policy/agent/endpoint-check-machine-cert",
+    "apm/policy/agent/endpoint-check-software",
+    "apm/policy/agent/endpoint-linux-check-file",
+    "apm/policy/agent/endpoint-linux-check-process",
+    "apm/policy/agent/endpoint-mac-check-file",
+    "apm/policy/agent/endpoint-mac-check-process",
+    "apm/policy/agent/endpoint-machine-info",
+    "apm/policy/agent/endpoint-windows-browser-cache-cleaner",
+    "apm/policy/agent/endpoint-windows-check-file",
+    "apm/policy/agent/endpoint-windows-check-process",
+    "apm/policy/agent/endpoint-windows-check-registry",
+    "apm/policy/agent/endpoint-windows-group-policy",
+    "apm/policy/agent/endpoint-windows-info-os",
+    "apm/policy/agent/endpoint-windows-protected-workspace",
+    "apm/policy/agent/event-wait",
+    "apm/policy/agent/external-logon-page",
+    "apm/policy/agent/http-connector",
+    "apm/policy/agent/http-header-modify",
+    "apm/policy/agent/ip-geolocation-lookup",
+    "apm/policy/agent/ip-reputation-lookup",
+    "apm/policy/agent/irule-event",
+    "apm/policy/agent/kerberos",
+    "apm/policy/agent/l7-protocol-lookup",
+    "apm/policy/agent/localdb",
+    "apm/policy/agent/logging",
+    "apm/policy/agent/logon-page",
+    "apm/policy/agent/message-box",
+    "apm/policy/agent/oam",
+    "apm/policy/agent/oauth-authz",
+    "apm/policy/agent/okta-mfa",
+    "apm/policy/agent/otp-generate",
+    "apm/policy/agent/otp-verify",
+    "apm/policy/agent/protocol-lookup",
+    "apm/policy/agent/proxy-select",
+    "apm/policy/agent/request-classification",
+    "apm/policy/agent/resource-assign",
+    "apm/policy/agent/response-analytics",
+    "apm/policy/agent/response-selection",
+    "apm/policy/agent/route-domain-selection",
+    "apm/policy/agent/server-cert-response-control",
+    "apm/policy/agent/server-cert-status",
+    "apm/policy/agent/service-connect",
+    "apm/policy/agent/session-check",
+    "apm/policy/agent/ssl-bypass-lookup",
+    "apm/policy/agent/ssl-bypass-set",
+    "apm/policy/agent/ssl-check",
+    "apm/policy/agent/sso-configuration-select",
+    "apm/policy/agent/tacacsplus",
+    "apm/policy/agent/url-filter-lookup",
+    "apm/policy/agent/variable-assign",
+]
+display = "Agents"

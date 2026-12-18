@@ -4287,20 +4287,36 @@ impl<'v> OauthTokenDetails<'v> {
 read_kind! {
     /// apm/policy/access-policy.
     ///
-    /// Kind `apm/policy/access-policy`. Access: read.
-    PolicyAccessPolicy, "apm/policy/access-policy", Read
+    /// Kind `apm/policy/access-policy`. Access: manage.
+    PolicyAccessPolicy, "apm/policy/access-policy", Manage
 }
 
 impl<'v> PolicyAccessPolicy<'v> {
-    /// app-service.
+    /// Items.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("app-service")
+    pub fn items(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.names("items")
     }
 
-    /// caption.
+    /// Start item.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn start_item(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("start-item")
+    }
+
+    /// Default ending.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn default_ending(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("default-ending")
+    }
+
+    /// Caption.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -4308,12 +4324,12 @@ impl<'v> PolicyAccessPolicy<'v> {
         self.0.text("caption")
     }
 
-    /// default-ending.
+    /// app-service.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn default_ending(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("default-ending")
+    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 
     /// macros.
@@ -4340,20 +4356,146 @@ impl<'v> PolicyAccessPolicy<'v> {
         self.0.text("tm-partition")
     }
 
-    /// start-item.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn start_item(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("start-item")
-    }
-
     /// type. Default: `access-policy`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `apm/policy/access-policy` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyAccessPolicyEdit, "apm/policy/access-policy"
+}
+
+impl PolicyAccessPolicyEdit<'_> {
+    /// Sets `items`.
+    ///
+    /// Items.
+    pub fn set_items(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+        self.0.set("items", links(paths));
+        self
+    }
+
+    /// Clears `items`.
+    pub fn clear_items(&mut self) -> &mut Self {
+        self.0.clear("items");
+        self
+    }
+
+    /// Sets `start-item`.
+    ///
+    /// Start item.
+    pub fn set_start_item(&mut self, path: &str) -> &mut Self {
+        self.0.set("start-item", link(path));
+        self
+    }
+
+    /// Clears `start-item`.
+    pub fn clear_start_item(&mut self) -> &mut Self {
+        self.0.clear("start-item");
+        self
+    }
+
+    /// Sets `default-ending`.
+    ///
+    /// Default ending.
+    pub fn set_default_ending(&mut self, path: &str) -> &mut Self {
+        self.0.set("default-ending", link(path));
+        self
+    }
+
+    /// Clears `default-ending`.
+    pub fn clear_default_ending(&mut self) -> &mut Self {
+        self.0.clear("default-ending");
+        self
+    }
+
+    /// Sets `caption`.
+    ///
+    /// Caption.
+    pub fn set_caption(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("caption", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `caption`.
+    pub fn clear_caption(&mut self) -> &mut Self {
+        self.0.clear("caption");
+        self
+    }
+
+    /// Sets `app-service`.
+    ///
+    /// app-service.
+    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("app-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `app-service`.
+    pub fn clear_app_service(&mut self) -> &mut Self {
+        self.0.clear("app-service");
+        self
+    }
+
+    /// Sets `macros`.
+    ///
+    /// macros.
+    pub fn set_macros(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("macros", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `macros`.
+    pub fn clear_macros(&mut self) -> &mut Self {
+        self.0.clear("macros");
+        self
+    }
+
+    /// Sets `max-macro-loop-count`.
+    ///
+    /// max-macro-loop-count. Default: `1`.
+    pub fn set_max_macro_loop_count(&mut self, value: i64) -> &mut Self {
+        self.0.set("max-macro-loop-count", Value::Integer(value));
+        self
+    }
+
+    /// Clears `max-macro-loop-count`.
+    pub fn clear_max_macro_loop_count(&mut self) -> &mut Self {
+        self.0.clear("max-macro-loop-count");
+        self
+    }
+
+    /// Sets `tm-partition`.
+    ///
+    /// tm-partition. Default: `Common`.
+    pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("tm-partition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `tm-partition`.
+    pub fn clear_tm_partition(&mut self) -> &mut Self {
+        self.0.clear("tm-partition");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// type. Default: `access-policy`.
+    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
     }
 }
 
@@ -8339,20 +8481,12 @@ impl<'v> PolicyImageFile<'v> {
 read_kind! {
     /// apm/policy/policy-item.
     ///
-    /// Kind `apm/policy/policy-item`. Access: read.
-    PolicyPolicyItem, "apm/policy/policy-item", Read
+    /// Kind `apm/policy/policy-item`. Access: manage.
+    PolicyPolicyItem, "apm/policy/policy-item", Manage
 }
 
 impl<'v> PolicyPolicyItem<'v> {
-    /// app-service.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("app-service")
-    }
-
-    /// caption.
+    /// Caption.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8360,7 +8494,7 @@ impl<'v> PolicyPolicyItem<'v> {
         self.0.text("caption")
     }
 
-    /// color. Default: `0`.
+    /// Colour. Default: `1`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8368,12 +8502,28 @@ impl<'v> PolicyPolicyItem<'v> {
         self.0.integer("color")
     }
 
-    /// item-type. Default: `entry`.
+    /// Item type. Default: `action`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn item_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("item-type")
+    }
+
+    /// Agents.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn agents(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.names("agents")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 
     /// loop. Default: `false`.
@@ -8406,6 +8556,140 @@ impl<'v> PolicyPolicyItem<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("rules")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `apm/policy/policy-item` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    PolicyPolicyItemEdit, "apm/policy/policy-item"
+}
+
+impl PolicyPolicyItemEdit<'_> {
+    /// Sets `caption`.
+    ///
+    /// Caption.
+    pub fn set_caption(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("caption", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `caption`.
+    pub fn clear_caption(&mut self) -> &mut Self {
+        self.0.clear("caption");
+        self
+    }
+
+    /// Sets `color`.
+    ///
+    /// Colour. Default: `1`.
+    pub fn set_color(&mut self, value: i64) -> &mut Self {
+        self.0.set("color", Value::Integer(value));
+        self
+    }
+
+    /// Clears `color`.
+    pub fn clear_color(&mut self) -> &mut Self {
+        self.0.clear("color");
+        self
+    }
+
+    /// Sets `item-type`.
+    ///
+    /// Item type. Default: `action`.
+    pub fn set_item_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("item-type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `item-type`.
+    pub fn clear_item_type(&mut self) -> &mut Self {
+        self.0.clear("item-type");
+        self
+    }
+
+    /// Sets `agents`.
+    ///
+    /// Agents.
+    pub fn set_agents(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+        self.0.set("agents", links(paths));
+        self
+    }
+
+    /// Clears `agents`.
+    pub fn clear_agents(&mut self) -> &mut Self {
+        self.0.clear("agents");
+        self
+    }
+
+    /// Sets `app-service`.
+    ///
+    /// app-service.
+    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("app-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `app-service`.
+    pub fn clear_app_service(&mut self) -> &mut Self {
+        self.0.clear("app-service");
+        self
+    }
+
+    /// Sets `loop`.
+    ///
+    /// loop. Default: `false`.
+    pub fn set_loop(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("loop", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `loop`.
+    pub fn clear_loop(&mut self) -> &mut Self {
+        self.0.clear("loop");
+        self
+    }
+
+    /// Sets `macro`.
+    ///
+    /// macro.
+    pub fn set_macro(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("macro", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `macro`.
+    pub fn clear_macro(&mut self) -> &mut Self {
+        self.0.clear("macro");
+        self
+    }
+
+    /// Sets `tm-partition`.
+    ///
+    /// tm-partition. Default: `Common`.
+    pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("tm-partition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `tm-partition`.
+    pub fn clear_tm_partition(&mut self) -> &mut Self {
+        self.0.clear("tm-partition");
+        self
+    }
+
+    /// Sets `rules`.
+    ///
+    /// rules.
+    pub fn set_rules(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("rules", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `rules`.
+    pub fn clear_rules(&mut self) -> &mut Self {
+        self.0.clear("rules");
+        self
     }
 }
 
@@ -8840,20 +9124,12 @@ read_kind! {
 read_kind! {
     /// apm/profile/access.
     ///
-    /// Kind `apm/profile/access`. Access: read.
-    ProfileAccess, "apm/profile/access", Read
+    /// Kind `apm/profile/access`. Access: manage.
+    ProfileAccess, "apm/profile/access", Manage
 }
 
 impl<'v> ProfileAccess<'v> {
-    /// accept-languages.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn accept_languages(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("accept-languages")
-    }
-
-    /// access-policy.
+    /// Access policy.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
@@ -8861,12 +9137,44 @@ impl<'v> ProfileAccess<'v> {
         self.0.text("access-policy")
     }
 
-    /// access-policy-timeout. Default: `300`.
+    /// Active generation. Default: `0`. The device sets it.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn tm_generation(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("tm-generation")
+    }
+
+    /// Inactivity timeout. Default: `900`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn inactivity_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("inactivity-timeout")
+    }
+
+    /// Access policy timeout. Default: `300`.
     ///
     /// # Errors
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn access_policy_timeout(&self) -> Result<Option<i64>, Error> {
         self.0.integer("access-policy-timeout")
+    }
+
+    /// Maximum session timeout. Default: `604800`.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn max_session_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-session-timeout")
+    }
+
+    /// accept-languages.
+    ///
+    /// # Errors
+    /// `bigip.view.not-loaded` when the load did not read it.
+    pub fn accept_languages(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("accept-languages")
     }
 
     /// app-service.
@@ -8957,14 +9265,6 @@ impl<'v> ProfileAccess<'v> {
         self.0.text("general-ui-group")
     }
 
-    /// tm-generation. Default: `0`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_generation(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("tm-generation")
-    }
-
     /// generation-action. Default: `noop`.
     ///
     /// # Errors
@@ -8979,14 +9279,6 @@ impl<'v> ProfileAccess<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn httponly_cookie(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("httponly-cookie")
-    }
-
-    /// inactivity-timeout. Default: `900`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn inactivity_timeout(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("inactivity-timeout")
     }
 
     /// logout-uri-include.
@@ -9035,14 +9327,6 @@ impl<'v> ProfileAccess<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn max_in_progress_sessions(&self) -> Result<Option<i64>, Error> {
         self.0.integer("max-in-progress-sessions")
-    }
-
-    /// max-session-timeout. Default: `604800`.
-    ///
-    /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn max_session_timeout(&self) -> Result<Option<i64>, Error> {
-        self.0.integer("max-session-timeout")
     }
 
     /// min-failure-delay. Default: `2`.
@@ -9179,6 +9463,574 @@ impl<'v> ProfileAccess<'v> {
     /// `bigip.view.not-loaded` when the load did not read it.
     pub fn log_settings(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.names("log-settings")
+    }
+}
+
+edit_kind! {
+    /// The changes to one `apm/profile/access` in a transaction. A \`set_\` method sets a field,
+    /// and a \`clear_\` method clears it.
+    ProfileAccessEdit, "apm/profile/access"
+}
+
+impl ProfileAccessEdit<'_> {
+    /// Sets `access-policy`.
+    ///
+    /// Access policy.
+    pub fn set_access_policy(&mut self, path: &str) -> &mut Self {
+        self.0.set("access-policy", link(path));
+        self
+    }
+
+    /// Clears `access-policy`.
+    pub fn clear_access_policy(&mut self) -> &mut Self {
+        self.0.clear("access-policy");
+        self
+    }
+
+    /// Sets `inactivity-timeout`.
+    ///
+    /// Inactivity timeout. Default: `900`.
+    pub fn set_inactivity_timeout(&mut self, value: i64) -> &mut Self {
+        self.0.set("inactivity-timeout", Value::Integer(value));
+        self
+    }
+
+    /// Clears `inactivity-timeout`.
+    pub fn clear_inactivity_timeout(&mut self) -> &mut Self {
+        self.0.clear("inactivity-timeout");
+        self
+    }
+
+    /// Sets `access-policy-timeout`.
+    ///
+    /// Access policy timeout. Default: `300`.
+    pub fn set_access_policy_timeout(&mut self, value: i64) -> &mut Self {
+        self.0.set("access-policy-timeout", Value::Integer(value));
+        self
+    }
+
+    /// Clears `access-policy-timeout`.
+    pub fn clear_access_policy_timeout(&mut self) -> &mut Self {
+        self.0.clear("access-policy-timeout");
+        self
+    }
+
+    /// Sets `max-session-timeout`.
+    ///
+    /// Maximum session timeout. Default: `604800`.
+    pub fn set_max_session_timeout(&mut self, value: i64) -> &mut Self {
+        self.0.set("max-session-timeout", Value::Integer(value));
+        self
+    }
+
+    /// Clears `max-session-timeout`.
+    pub fn clear_max_session_timeout(&mut self) -> &mut Self {
+        self.0.clear("max-session-timeout");
+        self
+    }
+
+    /// Sets `accept-languages`.
+    ///
+    /// accept-languages.
+    pub fn set_accept_languages(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("accept-languages", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `accept-languages`.
+    pub fn clear_accept_languages(&mut self) -> &mut Self {
+        self.0.clear("accept-languages");
+        self
+    }
+
+    /// Sets `app-service`.
+    ///
+    /// app-service.
+    pub fn set_app_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("app-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `app-service`.
+    pub fn clear_app_service(&mut self) -> &mut Self {
+        self.0.clear("app-service");
+        self
+    }
+
+    /// Sets `customization-group`.
+    ///
+    /// customization-group.
+    pub fn set_customization_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("customization-group", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `customization-group`.
+    pub fn clear_customization_group(&mut self) -> &mut Self {
+        self.0.clear("customization-group");
+        self
+    }
+
+    /// Sets `default-language`.
+    ///
+    /// default-language.
+    pub fn set_default_language(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("default-language", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `default-language`.
+    pub fn clear_default_language(&mut self) -> &mut Self {
+        self.0.clear("default-language");
+        self
+    }
+
+    /// Sets `defaults-from`.
+    ///
+    /// defaults-from.
+    pub fn set_defaults_from(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("defaults-from", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `defaults-from`.
+    pub fn clear_defaults_from(&mut self) -> &mut Self {
+        self.0.clear("defaults-from");
+        self
+    }
+
+    /// Sets `domain-cookie`.
+    ///
+    /// domain-cookie.
+    pub fn set_domain_cookie(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("domain-cookie", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `domain-cookie`.
+    pub fn clear_domain_cookie(&mut self) -> &mut Self {
+        self.0.clear("domain-cookie");
+        self
+    }
+
+    /// Sets `domain-mode`.
+    ///
+    /// domain-mode. Default: `single-domain`.
+    pub fn set_domain_mode(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("domain-mode", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `domain-mode`.
+    pub fn clear_domain_mode(&mut self) -> &mut Self {
+        self.0.clear("domain-mode");
+        self
+    }
+
+    /// Sets `eps-group`.
+    ///
+    /// eps-group.
+    pub fn set_eps_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("eps-group", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `eps-group`.
+    pub fn clear_eps_group(&mut self) -> &mut Self {
+        self.0.clear("eps-group");
+        self
+    }
+
+    /// Sets `errormap-group`.
+    ///
+    /// errormap-group.
+    pub fn set_errormap_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("errormap-group", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `errormap-group`.
+    pub fn clear_errormap_group(&mut self) -> &mut Self {
+        self.0.clear("errormap-group");
+        self
+    }
+
+    /// Sets `exchange-profile`.
+    ///
+    /// exchange-profile.
+    pub fn set_exchange_profile(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("exchange-profile", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `exchange-profile`.
+    pub fn clear_exchange_profile(&mut self) -> &mut Self {
+        self.0.clear("exchange-profile");
+        self
+    }
+
+    /// Sets `framework-installation-group`.
+    ///
+    /// framework-installation-group.
+    pub fn set_framework_installation_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("framework-installation-group", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `framework-installation-group`.
+    pub fn clear_framework_installation_group(&mut self) -> &mut Self {
+        self.0.clear("framework-installation-group");
+        self
+    }
+
+    /// Sets `general-ui-group`.
+    ///
+    /// general-ui-group.
+    pub fn set_general_ui_group(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("general-ui-group", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `general-ui-group`.
+    pub fn clear_general_ui_group(&mut self) -> &mut Self {
+        self.0.clear("general-ui-group");
+        self
+    }
+
+    /// Sets `generation-action`.
+    ///
+    /// generation-action. Default: `noop`.
+    pub fn set_generation_action(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("generation-action", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `generation-action`.
+    pub fn clear_generation_action(&mut self) -> &mut Self {
+        self.0.clear("generation-action");
+        self
+    }
+
+    /// Sets `httponly-cookie`.
+    ///
+    /// httponly-cookie. Default: `false`.
+    pub fn set_httponly_cookie(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("httponly-cookie", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `httponly-cookie`.
+    pub fn clear_httponly_cookie(&mut self) -> &mut Self {
+        self.0.clear("httponly-cookie");
+        self
+    }
+
+    /// Sets `logout-uri-include`.
+    ///
+    /// logout-uri-include.
+    pub fn set_logout_uri_include(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("logout-uri-include", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `logout-uri-include`.
+    pub fn clear_logout_uri_include(&mut self) -> &mut Self {
+        self.0.clear("logout-uri-include");
+        self
+    }
+
+    /// Sets `logout-uri-timeout`.
+    ///
+    /// logout-uri-timeout. Default: `5`.
+    pub fn set_logout_uri_timeout(&mut self, value: i64) -> &mut Self {
+        self.0.set("logout-uri-timeout", Value::Integer(value));
+        self
+    }
+
+    /// Clears `logout-uri-timeout`.
+    pub fn clear_logout_uri_timeout(&mut self) -> &mut Self {
+        self.0.clear("logout-uri-timeout");
+        self
+    }
+
+    /// Sets `max-concurrent-sessions`.
+    ///
+    /// max-concurrent-sessions. Default: `0`.
+    pub fn set_max_concurrent_sessions(&mut self, value: i64) -> &mut Self {
+        self.0.set("max-concurrent-sessions", Value::Integer(value));
+        self
+    }
+
+    /// Clears `max-concurrent-sessions`.
+    pub fn clear_max_concurrent_sessions(&mut self) -> &mut Self {
+        self.0.clear("max-concurrent-sessions");
+        self
+    }
+
+    /// Sets `max-concurrent-users`.
+    ///
+    /// max-concurrent-users. Default: `0`.
+    pub fn set_max_concurrent_users(&mut self, value: i64) -> &mut Self {
+        self.0.set("max-concurrent-users", Value::Integer(value));
+        self
+    }
+
+    /// Clears `max-concurrent-users`.
+    pub fn clear_max_concurrent_users(&mut self) -> &mut Self {
+        self.0.clear("max-concurrent-users");
+        self
+    }
+
+    /// Sets `max-failure-delay`.
+    ///
+    /// max-failure-delay. Default: `5`.
+    pub fn set_max_failure_delay(&mut self, value: i64) -> &mut Self {
+        self.0.set("max-failure-delay", Value::Integer(value));
+        self
+    }
+
+    /// Clears `max-failure-delay`.
+    pub fn clear_max_failure_delay(&mut self) -> &mut Self {
+        self.0.clear("max-failure-delay");
+        self
+    }
+
+    /// Sets `max-in-progress-sessions`.
+    ///
+    /// max-in-progress-sessions. Default: `128`.
+    pub fn set_max_in_progress_sessions(&mut self, value: i64) -> &mut Self {
+        self.0.set("max-in-progress-sessions", Value::Integer(value));
+        self
+    }
+
+    /// Clears `max-in-progress-sessions`.
+    pub fn clear_max_in_progress_sessions(&mut self) -> &mut Self {
+        self.0.clear("max-in-progress-sessions");
+        self
+    }
+
+    /// Sets `min-failure-delay`.
+    ///
+    /// min-failure-delay. Default: `2`.
+    pub fn set_min_failure_delay(&mut self, value: i64) -> &mut Self {
+        self.0.set("min-failure-delay", Value::Integer(value));
+        self
+    }
+
+    /// Clears `min-failure-delay`.
+    pub fn clear_min_failure_delay(&mut self) -> &mut Self {
+        self.0.clear("min-failure-delay");
+        self
+    }
+
+    /// Sets `modified-since-last-policy-sync`.
+    ///
+    /// modified-since-last-policy-sync. Default: `true`.
+    pub fn set_modified_since_last_policy_sync(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("modified-since-last-policy-sync", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `modified-since-last-policy-sync`.
+    pub fn clear_modified_since_last_policy_sync(&mut self) -> &mut Self {
+        self.0.clear("modified-since-last-policy-sync");
+        self
+    }
+
+    /// Sets `ntlm-auth-name`.
+    ///
+    /// ntlm-auth-name.
+    pub fn set_ntlm_auth_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("ntlm-auth-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `ntlm-auth-name`.
+    pub fn clear_ntlm_auth_name(&mut self) -> &mut Self {
+        self.0.clear("ntlm-auth-name");
+        self
+    }
+
+    /// Sets `oauth-profile`.
+    ///
+    /// oauth-profile.
+    pub fn set_oauth_profile(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("oauth-profile", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `oauth-profile`.
+    pub fn clear_oauth_profile(&mut self) -> &mut Self {
+        self.0.clear("oauth-profile");
+        self
+    }
+
+    /// Sets `tm-partition`.
+    ///
+    /// tm-partition. Default: `Common`.
+    pub fn set_tm_partition(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("tm-partition", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `tm-partition`.
+    pub fn clear_tm_partition(&mut self) -> &mut Self {
+        self.0.clear("tm-partition");
+        self
+    }
+
+    /// Sets `persistent-cookie`.
+    ///
+    /// persistent-cookie. Default: `false`.
+    pub fn set_persistent_cookie(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("persistent-cookie", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `persistent-cookie`.
+    pub fn clear_persistent_cookie(&mut self) -> &mut Self {
+        self.0.clear("persistent-cookie");
+        self
+    }
+
+    /// Sets `primary-auth-service`.
+    ///
+    /// primary-auth-service.
+    pub fn set_primary_auth_service(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("primary-auth-service", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `primary-auth-service`.
+    pub fn clear_primary_auth_service(&mut self) -> &mut Self {
+        self.0.clear("primary-auth-service");
+        self
+    }
+
+    /// Sets `restrict-to-single-client-ip`.
+    ///
+    /// restrict-to-single-client-ip. Default: `false`.
+    pub fn set_restrict_to_single_client_ip(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("restrict-to-single-client-ip", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `restrict-to-single-client-ip`.
+    pub fn clear_restrict_to_single_client_ip(&mut self) -> &mut Self {
+        self.0.clear("restrict-to-single-client-ip");
+        self
+    }
+
+    /// Sets `scope`.
+    ///
+    /// scope. Default: `profile`.
+    pub fn set_scope(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("scope", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `scope`.
+    pub fn clear_scope(&mut self) -> &mut Self {
+        self.0.clear("scope");
+        self
+    }
+
+    /// Sets `secure-cookie`.
+    ///
+    /// secure-cookie. Default: `true`.
+    pub fn set_secure_cookie(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("secure-cookie", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `secure-cookie`.
+    pub fn clear_secure_cookie(&mut self) -> &mut Self {
+        self.0.clear("secure-cookie");
+        self
+    }
+
+    /// Sets `sso-name`.
+    ///
+    /// sso-name.
+    pub fn set_sso_name(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("sso-name", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `sso-name`.
+    pub fn clear_sso_name(&mut self) -> &mut Self {
+        self.0.clear("sso-name");
+        self
+    }
+
+    /// Sets `type`.
+    ///
+    /// type. Default: `all`.
+    pub fn set_type(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("type", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `type`.
+    pub fn clear_type(&mut self) -> &mut Self {
+        self.0.clear("type");
+        self
+    }
+
+    /// Sets `use-http-503-on-error`.
+    ///
+    /// use-http-503-on-error. Default: `false`.
+    pub fn set_use_http_503_on_error(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("use-http-503-on-error", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `use-http-503-on-error`.
+    pub fn clear_use_http_503_on_error(&mut self) -> &mut Self {
+        self.0.clear("use-http-503-on-error");
+        self
+    }
+
+    /// Sets `user-identity-method`.
+    ///
+    /// user-identity-method. Default: `http`.
+    pub fn set_user_identity_method(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("user-identity-method", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `user-identity-method`.
+    pub fn clear_user_identity_method(&mut self) -> &mut Self {
+        self.0.clear("user-identity-method");
+        self
+    }
+
+    /// Sets `domain-groups`.
+    ///
+    /// domain-groups.
+    pub fn set_domain_groups(&mut self, value: impl Into<Box<str>>) -> &mut Self {
+        self.0.set("domain-groups", Value::Text(value.into()));
+        self
+    }
+
+    /// Clears `domain-groups`.
+    pub fn clear_domain_groups(&mut self) -> &mut Self {
+        self.0.clear("domain-groups");
+        self
+    }
+
+    /// Sets `log-settings`.
+    ///
+    /// log-settings.
+    pub fn set_log_settings(&mut self, paths: impl IntoIterator<Item = impl AsRef<str>>) -> &mut Self {
+        self.0.set("log-settings", links(paths));
+        self
+    }
+
+    /// Clears `log-settings`.
+    pub fn clear_log_settings(&mut self) -> &mut Self {
+        self.0.clear("log-settings");
+        self
     }
 }
 

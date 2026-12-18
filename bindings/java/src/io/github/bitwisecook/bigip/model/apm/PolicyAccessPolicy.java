@@ -5,6 +5,7 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -16,14 +17,14 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 /**
  * apm/policy/access-policy.
  *
- * <p>Kind <code>apm/policy/access-policy</code>. Access: read.
+ * <p>Kind <code>apm/policy/access-policy</code>. Access: manage.
  */
 public final class PolicyAccessPolicy extends TypedObject {
     /** The kind. */
     public static final String KIND = "apm/policy/access-policy";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,15 +43,31 @@ public final class PolicyAccessPolicy extends TypedObject {
     public static Map<String, PolicyAccessPolicy> allIn(View view) { return all(view, KIND, PolicyAccessPolicy::new); }
 
     /**
-     * app-service.
+     * Items.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> appService() { return readText("app-service"); }
+    public Optional<List<String>> items() { return readNames("items"); }
 
     /**
-     * caption.
+     * Start item.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> startItem() { return readText("start-item"); }
+
+    /**
+     * Default ending.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> defaultEnding() { return readText("default-ending"); }
+
+    /**
+     * Caption.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -58,12 +75,12 @@ public final class PolicyAccessPolicy extends TypedObject {
     public Optional<String> caption() { return readText("caption"); }
 
     /**
-     * default-ending.
+     * app-service.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
-    public Optional<String> defaultEnding() { return readText("default-ending"); }
+    public Optional<String> appService() { return readText("app-service"); }
 
     /**
      * macros.
@@ -88,14 +105,6 @@ public final class PolicyAccessPolicy extends TypedObject {
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
     public Optional<String> tmPartition() { return readText("tm-partition"); }
-
-    /**
-     * start-item.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> startItem() { return readText("start-item"); }
 
     /**
      * type. Default: <code>access-policy</code>.

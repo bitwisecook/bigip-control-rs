@@ -89,6 +89,7 @@ class OauthOauthScope;
 class OauthPurgedEntries;
 class OauthTokenDetails;
 class PolicyAccessPolicy;
+class PolicyAccessPolicyEdit;
 class PolicyAgentAaaActiveDirectory;
 class PolicyAgentAaaClientCert;
 class PolicyAgentAaaCrldp;
@@ -183,6 +184,7 @@ class PolicyCustomizationLanguages;
 class PolicyCustomizationSource;
 class PolicyImageFile;
 class PolicyPolicyItem;
+class PolicyPolicyItemEdit;
 class PolicyPsyncData;
 class PolicyPsyncDataFile;
 class PolicyPsyncDynamicResource;
@@ -190,6 +192,7 @@ class PolicyPsyncHistory;
 class PolicyPsyncStatus;
 class PolicyWindowsGroupPolicyFile;
 class ProfileAccess;
+class ProfileAccessEdit;
 class ProfileAccessDomainGroups;
 class ProfileConnectivity;
 class ProfileConnectivityClientPolicy;
@@ -2254,32 +2257,86 @@ public:
 /**
  * apm/policy/access-policy.
  *
- * Kind `apm/policy/access-policy`. Access: read.
+ * Kind `apm/policy/access-policy`. Access: manage.
  */
 class PolicyAccessPolicy : public ::bigip::model::Object {
 public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/access-policy";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PolicyAccessPolicy(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyAccessPolicy") {}
+    /** Items. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::vector<::std::string>> items() const { return links_("items"); }
+    /** Start item. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> start_item() const { return text_("start-item"); }
+    /** Default ending. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> default_ending() const { return text_("default-ending"); }
+    /** Caption. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> caption() const { return text_("caption"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** caption. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> caption() const { return text_("caption"); }
-    /** default-ending. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> default_ending() const { return text_("default-ending"); }
     /** macros. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> macros() const { return text_("macros"); }
     /** max-macro-loop-count. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_macro_loop_count() const { return integer_("max-macro-loop-count"); }
     /** tm-partition. Default: `Common`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** start-item. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> start_item() const { return text_("start-item"); }
     /** type. Default: `access-policy`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> type() const { return text_("type"); }
+};
+
+/**
+ * The changes to one `apm/policy/access-policy` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class PolicyAccessPolicyEdit : public ::bigip::model::Edit {
+public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/access-policy";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    PolicyAccessPolicyEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "PolicyAccessPolicyEdit", ::std::move(path)) {}
+    /** Sets `items`. */
+    void items(const ::std::vector<::std::string_view> &names) { assign_("items", ::bigip::model::detail::names_value(names)); }
+    /** Gives `items` back its default. */
+    void clear_items() { unset_("items"); }
+    /** Sets `start-item`. */
+    void start_item(::std::string_view value) { assign_("start-item", ::bigip::Value(value)); }
+    /** Gives `start-item` back its default. */
+    void clear_start_item() { unset_("start-item"); }
+    /** Sets `default-ending`. */
+    void default_ending(::std::string_view value) { assign_("default-ending", ::bigip::Value(value)); }
+    /** Gives `default-ending` back its default. */
+    void clear_default_ending() { unset_("default-ending"); }
+    /** Sets `caption`. */
+    void caption(::std::string_view value) { assign_("caption", ::bigip::Value(value)); }
+    /** Gives `caption` back its default. */
+    void clear_caption() { unset_("caption"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `macros`. */
+    void macros(::std::string_view value) { assign_("macros", ::bigip::Value(value)); }
+    /** Gives `macros` back its default. */
+    void clear_macros() { unset_("macros"); }
+    /** Sets `max-macro-loop-count`. */
+    void max_macro_loop_count(::std::int64_t value) { assign_("max-macro-loop-count", ::bigip::Value(value)); }
+    /** Gives `max-macro-loop-count` back its default. */
+    void clear_max_macro_loop_count() { unset_("max-macro-loop-count"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `type`. */
+    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    /** Gives `type` back its default. */
+    void clear_type() { unset_("type"); }
 };
 
 /**
@@ -4478,24 +4535,26 @@ public:
 /**
  * apm/policy/policy-item.
  *
- * Kind `apm/policy/policy-item`. Access: read.
+ * Kind `apm/policy/policy-item`. Access: manage.
  */
 class PolicyPolicyItem : public ::bigip::model::Object {
 public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/policy/policy-item";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit PolicyPolicyItem(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "PolicyPolicyItem") {}
+    /** Caption. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> caption() const { return text_("caption"); }
+    /** Colour. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> color() const { return integer_("color"); }
+    /** Item type. Default: `action`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> item_type() const { return text_("item-type"); }
+    /** Agents. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::vector<::std::string>> agents() const { return links_("agents"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** caption. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> caption() const { return text_("caption"); }
-    /** color. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> color() const { return integer_("color"); }
-    /** item-type. Default: `entry`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> item_type() const { return text_("item-type"); }
     /** loop. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> loop() const { return text_("loop"); }
     /** macro. @throws bigip::not_loaded_error If the load did not read it. */
@@ -4504,6 +4563,58 @@ public:
     ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
     /** rules. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> rules() const { return text_("rules"); }
+};
+
+/**
+ * The changes to one `apm/policy/policy-item` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class PolicyPolicyItemEdit : public ::bigip::model::Edit {
+public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/policy/policy-item";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    PolicyPolicyItemEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "PolicyPolicyItemEdit", ::std::move(path)) {}
+    /** Sets `caption`. */
+    void caption(::std::string_view value) { assign_("caption", ::bigip::Value(value)); }
+    /** Gives `caption` back its default. */
+    void clear_caption() { unset_("caption"); }
+    /** Sets `color`. */
+    void color(::std::int64_t value) { assign_("color", ::bigip::Value(value)); }
+    /** Gives `color` back its default. */
+    void clear_color() { unset_("color"); }
+    /** Sets `item-type`. */
+    void item_type(::std::string_view value) { assign_("item-type", ::bigip::Value(value)); }
+    /** Gives `item-type` back its default. */
+    void clear_item_type() { unset_("item-type"); }
+    /** Sets `agents`. */
+    void agents(const ::std::vector<::std::string_view> &names) { assign_("agents", ::bigip::model::detail::names_value(names)); }
+    /** Gives `agents` back its default. */
+    void clear_agents() { unset_("agents"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `loop`. */
+    void loop(::std::string_view value) { assign_("loop", ::bigip::Value(value)); }
+    /** Gives `loop` back its default. */
+    void clear_loop() { unset_("loop"); }
+    /** Sets `macro`. */
+    void macro(::std::string_view value) { assign_("macro", ::bigip::Value(value)); }
+    /** Gives `macro` back its default. */
+    void clear_macro() { unset_("macro"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `rules`. */
+    void rules(::std::string_view value) { assign_("rules", ::bigip::Value(value)); }
+    /** Gives `rules` back its default. */
+    void clear_rules() { unset_("rules"); }
 };
 
 /**
@@ -4693,22 +4804,28 @@ public:
 /**
  * apm/profile/access.
  *
- * Kind `apm/profile/access`. Access: read.
+ * Kind `apm/profile/access`. Access: manage.
  */
 class ProfileAccess : public ::bigip::model::Object {
 public:
     /** The kind. */
     static constexpr ::std::string_view kind = "apm/profile/access";
     /** What a program can do with the objects of the kind. */
-    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
     /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
     explicit ProfileAccess(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ProfileAccess") {}
+    /** Access policy. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::string> access_policy() const { return text_("access-policy"); }
+    /** Active generation. Default: `0`. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> tm_generation() const { return integer_("tm-generation"); }
+    /** Inactivity timeout. Default: `900`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> inactivity_timeout() const { return integer_("inactivity-timeout"); }
+    /** Access policy timeout. Default: `300`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> access_policy_timeout() const { return integer_("access-policy-timeout"); }
+    /** Maximum session timeout. Default: `604800`. @throws bigip::not_loaded_error If the load did not read it. */
+    ::std::optional<::std::int64_t> max_session_timeout() const { return integer_("max-session-timeout"); }
     /** accept-languages. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> accept_languages() const { return text_("accept-languages"); }
-    /** access-policy. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> access_policy() const { return text_("access-policy"); }
-    /** access-policy-timeout. Default: `300`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> access_policy_timeout() const { return integer_("access-policy-timeout"); }
     /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> app_service() const { return text_("app-service"); }
     /** customization-group. @throws bigip::not_loaded_error If the load did not read it. */
@@ -4731,14 +4848,10 @@ public:
     ::std::optional<::std::string> framework_installation_group() const { return text_("framework-installation-group"); }
     /** general-ui-group. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> general_ui_group() const { return text_("general-ui-group"); }
-    /** tm-generation. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> tm_generation() const { return integer_("tm-generation"); }
     /** generation-action. Default: `noop`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> generation_action() const { return text_("generation-action"); }
     /** httponly-cookie. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> httponly_cookie() const { return text_("httponly-cookie"); }
-    /** inactivity-timeout. Default: `900`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> inactivity_timeout() const { return integer_("inactivity-timeout"); }
     /** logout-uri-include. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::string> logout_uri_include() const { return text_("logout-uri-include"); }
     /** logout-uri-timeout. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -4751,8 +4864,6 @@ public:
     ::std::optional<::std::int64_t> max_failure_delay() const { return integer_("max-failure-delay"); }
     /** max-in-progress-sessions. Default: `128`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> max_in_progress_sessions() const { return integer_("max-in-progress-sessions"); }
-    /** max-session-timeout. Default: `604800`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::int64_t> max_session_timeout() const { return integer_("max-session-timeout"); }
     /** min-failure-delay. Default: `2`. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::int64_t> min_failure_delay() const { return integer_("min-failure-delay"); }
     /** modified-since-last-policy-sync. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
@@ -4787,6 +4898,182 @@ public:
     ::std::optional<::std::string> domain_groups() const { return text_("domain-groups"); }
     /** log-settings. @throws bigip::not_loaded_error If the load did not read it. */
     ::std::optional<::std::vector<::std::string>> log_settings() const { return links_("log-settings"); }
+};
+
+/**
+ * The changes to one `apm/profile/access` in a transaction. Call a field to set it, and its `clear_` function
+ * to give it back its default. It borrows the transaction and the key.
+ */
+class ProfileAccessEdit : public ::bigip::model::Edit {
+public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "apm/profile/access";
+    /**
+     * The changes to the object of a key, or with a path, to a part of it.
+     * @throws bigip::invalid_error If the key has another kind.
+     */
+    ProfileAccessEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, key, kind, "ProfileAccessEdit", ::std::move(path)) {}
+    /** Sets `access-policy`. */
+    void access_policy(::std::string_view value) { assign_("access-policy", ::bigip::Value(value)); }
+    /** Gives `access-policy` back its default. */
+    void clear_access_policy() { unset_("access-policy"); }
+    /** Sets `inactivity-timeout`. */
+    void inactivity_timeout(::std::int64_t value) { assign_("inactivity-timeout", ::bigip::Value(value)); }
+    /** Gives `inactivity-timeout` back its default. */
+    void clear_inactivity_timeout() { unset_("inactivity-timeout"); }
+    /** Sets `access-policy-timeout`. */
+    void access_policy_timeout(::std::int64_t value) { assign_("access-policy-timeout", ::bigip::Value(value)); }
+    /** Gives `access-policy-timeout` back its default. */
+    void clear_access_policy_timeout() { unset_("access-policy-timeout"); }
+    /** Sets `max-session-timeout`. */
+    void max_session_timeout(::std::int64_t value) { assign_("max-session-timeout", ::bigip::Value(value)); }
+    /** Gives `max-session-timeout` back its default. */
+    void clear_max_session_timeout() { unset_("max-session-timeout"); }
+    /** Sets `accept-languages`. */
+    void accept_languages(::std::string_view value) { assign_("accept-languages", ::bigip::Value(value)); }
+    /** Gives `accept-languages` back its default. */
+    void clear_accept_languages() { unset_("accept-languages"); }
+    /** Sets `app-service`. */
+    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    /** Gives `app-service` back its default. */
+    void clear_app_service() { unset_("app-service"); }
+    /** Sets `customization-group`. */
+    void customization_group(::std::string_view value) { assign_("customization-group", ::bigip::Value(value)); }
+    /** Gives `customization-group` back its default. */
+    void clear_customization_group() { unset_("customization-group"); }
+    /** Sets `default-language`. */
+    void default_language(::std::string_view value) { assign_("default-language", ::bigip::Value(value)); }
+    /** Gives `default-language` back its default. */
+    void clear_default_language() { unset_("default-language"); }
+    /** Sets `defaults-from`. */
+    void defaults_from(::std::string_view value) { assign_("defaults-from", ::bigip::Value(value)); }
+    /** Gives `defaults-from` back its default. */
+    void clear_defaults_from() { unset_("defaults-from"); }
+    /** Sets `domain-cookie`. */
+    void domain_cookie(::std::string_view value) { assign_("domain-cookie", ::bigip::Value(value)); }
+    /** Gives `domain-cookie` back its default. */
+    void clear_domain_cookie() { unset_("domain-cookie"); }
+    /** Sets `domain-mode`. */
+    void domain_mode(::std::string_view value) { assign_("domain-mode", ::bigip::Value(value)); }
+    /** Gives `domain-mode` back its default. */
+    void clear_domain_mode() { unset_("domain-mode"); }
+    /** Sets `eps-group`. */
+    void eps_group(::std::string_view value) { assign_("eps-group", ::bigip::Value(value)); }
+    /** Gives `eps-group` back its default. */
+    void clear_eps_group() { unset_("eps-group"); }
+    /** Sets `errormap-group`. */
+    void errormap_group(::std::string_view value) { assign_("errormap-group", ::bigip::Value(value)); }
+    /** Gives `errormap-group` back its default. */
+    void clear_errormap_group() { unset_("errormap-group"); }
+    /** Sets `exchange-profile`. */
+    void exchange_profile(::std::string_view value) { assign_("exchange-profile", ::bigip::Value(value)); }
+    /** Gives `exchange-profile` back its default. */
+    void clear_exchange_profile() { unset_("exchange-profile"); }
+    /** Sets `framework-installation-group`. */
+    void framework_installation_group(::std::string_view value) { assign_("framework-installation-group", ::bigip::Value(value)); }
+    /** Gives `framework-installation-group` back its default. */
+    void clear_framework_installation_group() { unset_("framework-installation-group"); }
+    /** Sets `general-ui-group`. */
+    void general_ui_group(::std::string_view value) { assign_("general-ui-group", ::bigip::Value(value)); }
+    /** Gives `general-ui-group` back its default. */
+    void clear_general_ui_group() { unset_("general-ui-group"); }
+    /** Sets `generation-action`. */
+    void generation_action(::std::string_view value) { assign_("generation-action", ::bigip::Value(value)); }
+    /** Gives `generation-action` back its default. */
+    void clear_generation_action() { unset_("generation-action"); }
+    /** Sets `httponly-cookie`. */
+    void httponly_cookie(::std::string_view value) { assign_("httponly-cookie", ::bigip::Value(value)); }
+    /** Gives `httponly-cookie` back its default. */
+    void clear_httponly_cookie() { unset_("httponly-cookie"); }
+    /** Sets `logout-uri-include`. */
+    void logout_uri_include(::std::string_view value) { assign_("logout-uri-include", ::bigip::Value(value)); }
+    /** Gives `logout-uri-include` back its default. */
+    void clear_logout_uri_include() { unset_("logout-uri-include"); }
+    /** Sets `logout-uri-timeout`. */
+    void logout_uri_timeout(::std::int64_t value) { assign_("logout-uri-timeout", ::bigip::Value(value)); }
+    /** Gives `logout-uri-timeout` back its default. */
+    void clear_logout_uri_timeout() { unset_("logout-uri-timeout"); }
+    /** Sets `max-concurrent-sessions`. */
+    void max_concurrent_sessions(::std::int64_t value) { assign_("max-concurrent-sessions", ::bigip::Value(value)); }
+    /** Gives `max-concurrent-sessions` back its default. */
+    void clear_max_concurrent_sessions() { unset_("max-concurrent-sessions"); }
+    /** Sets `max-concurrent-users`. */
+    void max_concurrent_users(::std::int64_t value) { assign_("max-concurrent-users", ::bigip::Value(value)); }
+    /** Gives `max-concurrent-users` back its default. */
+    void clear_max_concurrent_users() { unset_("max-concurrent-users"); }
+    /** Sets `max-failure-delay`. */
+    void max_failure_delay(::std::int64_t value) { assign_("max-failure-delay", ::bigip::Value(value)); }
+    /** Gives `max-failure-delay` back its default. */
+    void clear_max_failure_delay() { unset_("max-failure-delay"); }
+    /** Sets `max-in-progress-sessions`. */
+    void max_in_progress_sessions(::std::int64_t value) { assign_("max-in-progress-sessions", ::bigip::Value(value)); }
+    /** Gives `max-in-progress-sessions` back its default. */
+    void clear_max_in_progress_sessions() { unset_("max-in-progress-sessions"); }
+    /** Sets `min-failure-delay`. */
+    void min_failure_delay(::std::int64_t value) { assign_("min-failure-delay", ::bigip::Value(value)); }
+    /** Gives `min-failure-delay` back its default. */
+    void clear_min_failure_delay() { unset_("min-failure-delay"); }
+    /** Sets `modified-since-last-policy-sync`. */
+    void modified_since_last_policy_sync(::std::string_view value) { assign_("modified-since-last-policy-sync", ::bigip::Value(value)); }
+    /** Gives `modified-since-last-policy-sync` back its default. */
+    void clear_modified_since_last_policy_sync() { unset_("modified-since-last-policy-sync"); }
+    /** Sets `ntlm-auth-name`. */
+    void ntlm_auth_name(::std::string_view value) { assign_("ntlm-auth-name", ::bigip::Value(value)); }
+    /** Gives `ntlm-auth-name` back its default. */
+    void clear_ntlm_auth_name() { unset_("ntlm-auth-name"); }
+    /** Sets `oauth-profile`. */
+    void oauth_profile(::std::string_view value) { assign_("oauth-profile", ::bigip::Value(value)); }
+    /** Gives `oauth-profile` back its default. */
+    void clear_oauth_profile() { unset_("oauth-profile"); }
+    /** Sets `tm-partition`. */
+    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
+    /** Gives `tm-partition` back its default. */
+    void clear_tm_partition() { unset_("tm-partition"); }
+    /** Sets `persistent-cookie`. */
+    void persistent_cookie(::std::string_view value) { assign_("persistent-cookie", ::bigip::Value(value)); }
+    /** Gives `persistent-cookie` back its default. */
+    void clear_persistent_cookie() { unset_("persistent-cookie"); }
+    /** Sets `primary-auth-service`. */
+    void primary_auth_service(::std::string_view value) { assign_("primary-auth-service", ::bigip::Value(value)); }
+    /** Gives `primary-auth-service` back its default. */
+    void clear_primary_auth_service() { unset_("primary-auth-service"); }
+    /** Sets `restrict-to-single-client-ip`. */
+    void restrict_to_single_client_ip(::std::string_view value) { assign_("restrict-to-single-client-ip", ::bigip::Value(value)); }
+    /** Gives `restrict-to-single-client-ip` back its default. */
+    void clear_restrict_to_single_client_ip() { unset_("restrict-to-single-client-ip"); }
+    /** Sets `scope`. */
+    void scope(::std::string_view value) { assign_("scope", ::bigip::Value(value)); }
+    /** Gives `scope` back its default. */
+    void clear_scope() { unset_("scope"); }
+    /** Sets `secure-cookie`. */
+    void secure_cookie(::std::string_view value) { assign_("secure-cookie", ::bigip::Value(value)); }
+    /** Gives `secure-cookie` back its default. */
+    void clear_secure_cookie() { unset_("secure-cookie"); }
+    /** Sets `sso-name`. */
+    void sso_name(::std::string_view value) { assign_("sso-name", ::bigip::Value(value)); }
+    /** Gives `sso-name` back its default. */
+    void clear_sso_name() { unset_("sso-name"); }
+    /** Sets `type`. */
+    void type(::std::string_view value) { assign_("type", ::bigip::Value(value)); }
+    /** Gives `type` back its default. */
+    void clear_type() { unset_("type"); }
+    /** Sets `use-http-503-on-error`. */
+    void use_http_503_on_error(::std::string_view value) { assign_("use-http-503-on-error", ::bigip::Value(value)); }
+    /** Gives `use-http-503-on-error` back its default. */
+    void clear_use_http_503_on_error() { unset_("use-http-503-on-error"); }
+    /** Sets `user-identity-method`. */
+    void user_identity_method(::std::string_view value) { assign_("user-identity-method", ::bigip::Value(value)); }
+    /** Gives `user-identity-method` back its default. */
+    void clear_user_identity_method() { unset_("user-identity-method"); }
+    /** Sets `domain-groups`. */
+    void domain_groups(::std::string_view value) { assign_("domain-groups", ::bigip::Value(value)); }
+    /** Gives `domain-groups` back its default. */
+    void clear_domain_groups() { unset_("domain-groups"); }
+    /** Sets `log-settings`. */
+    void log_settings(const ::std::vector<::std::string_view> &names) { assign_("log-settings", ::bigip::model::detail::names_value(names)); }
+    /** Gives `log-settings` back its default. */
+    void clear_log_settings() { unset_("log-settings"); }
 };
 
 /**

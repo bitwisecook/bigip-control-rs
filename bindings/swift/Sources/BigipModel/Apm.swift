@@ -3666,10 +3666,10 @@ extension Apm {
 
     /// apm/policy/access-policy.
     ///
-    /// Kind `apm/policy/access-policy`. Access: read.
+    /// Kind `apm/policy/access-policy`. Access: manage.
     public struct PolicyAccessPolicy: BigipModel.ModelObject {
         public static let kind = "apm/policy/access-policy"
-        public static let access = BigipModel.KindAccess.read
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipControl.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -3682,19 +3682,29 @@ extension Apm {
             self.observation = observation
         }
 
-        /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
+        /// Items.
+        public var items: [Swift.String]? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.links(observation, Self.kind, "items") }
         }
 
-        /// caption.
+        /// Start item.
+        public var startItem: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "start-item") }
+        }
+
+        /// Default ending.
+        public var defaultEnding: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-ending") }
+        }
+
+        /// Caption.
         public var caption: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "caption") }
         }
 
-        /// default-ending.
-        public var defaultEnding: Swift.String? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "default-ending") }
+        /// app-service.
+        public var appService: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
         /// macros.
@@ -3712,15 +3722,71 @@ extension Apm {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "tm-partition") }
         }
 
-        /// start-item.
-        public var startItem: Swift.String? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "start-item") }
-        }
-
         /// type. Default: `access-policy`.
         public var type: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "type") }
         }
+    }
+
+    /// The changes to one `apm/policy/access-policy` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyAccessPolicyEdit: BigipModel.ModelEdit {
+        public static let kind = "apm/policy/access-policy"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipControl.Transaction, _ key: BigipControl.Key) throws(BigipControl.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Apm.PolicyAccessPolicyEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `items`.
+        public func set(items value: [Swift.String]) throws(BigipControl.BigipError) { try _target.set("items", .list(value.map { .text($0) })) }
+        /// Gives `items` back its default.
+        public func clearItems() throws(BigipControl.BigipError) { try _target.clear("items") }
+
+        /// Sets `start-item`.
+        public func set(startItem value: Swift.String) throws(BigipControl.BigipError) { try _target.set("start-item", .text(value)) }
+        /// Gives `start-item` back its default.
+        public func clearStartItem() throws(BigipControl.BigipError) { try _target.clear("start-item") }
+
+        /// Sets `default-ending`.
+        public func set(defaultEnding value: Swift.String) throws(BigipControl.BigipError) { try _target.set("default-ending", .text(value)) }
+        /// Gives `default-ending` back its default.
+        public func clearDefaultEnding() throws(BigipControl.BigipError) { try _target.clear("default-ending") }
+
+        /// Sets `caption`.
+        public func set(caption value: Swift.String) throws(BigipControl.BigipError) { try _target.set("caption", .text(value)) }
+        /// Gives `caption` back its default.
+        public func clearCaption() throws(BigipControl.BigipError) { try _target.clear("caption") }
+
+        /// Sets `app-service`.
+        public func set(appService value: Swift.String) throws(BigipControl.BigipError) { try _target.set("app-service", .text(value)) }
+        /// Gives `app-service` back its default.
+        public func clearAppService() throws(BigipControl.BigipError) { try _target.clear("app-service") }
+
+        /// Sets `macros`.
+        public func set(macros value: Swift.String) throws(BigipControl.BigipError) { try _target.set("macros", .text(value)) }
+        /// Gives `macros` back its default.
+        public func clearMacros() throws(BigipControl.BigipError) { try _target.clear("macros") }
+
+        /// Sets `max-macro-loop-count`.
+        public func set(maxMacroLoopCount value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("max-macro-loop-count", .integer(value)) }
+        /// Gives `max-macro-loop-count` back its default.
+        public func clearMaxMacroLoopCount() throws(BigipControl.BigipError) { try _target.clear("max-macro-loop-count") }
+
+        /// Sets `tm-partition`.
+        public func set(tmPartition value: Swift.String) throws(BigipControl.BigipError) { try _target.set("tm-partition", .text(value)) }
+        /// Gives `tm-partition` back its default.
+        public func clearTmPartition() throws(BigipControl.BigipError) { try _target.clear("tm-partition") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipControl.BigipError) { try _target.set("type", .text(value)) }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipControl.BigipError) { try _target.clear("type") }
     }
 
     /// apm/policy/agent/aaa-active-directory.
@@ -7487,10 +7553,10 @@ extension Apm {
 
     /// apm/policy/policy-item.
     ///
-    /// Kind `apm/policy/policy-item`. Access: read.
+    /// Kind `apm/policy/policy-item`. Access: manage.
     public struct PolicyPolicyItem: BigipModel.ModelObject {
         public static let kind = "apm/policy/policy-item"
-        public static let access = BigipModel.KindAccess.read
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipControl.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -7503,24 +7569,29 @@ extension Apm {
             self.observation = observation
         }
 
-        /// app-service.
-        public var appService: Swift.String? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
-        }
-
-        /// caption.
+        /// Caption.
         public var caption: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "caption") }
         }
 
-        /// color. Default: `0`.
+        /// Colour. Default: `1`.
         public var color: Swift.Int64? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "color") }
         }
 
-        /// item-type. Default: `entry`.
+        /// Item type. Default: `action`.
         public var itemType: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "item-type") }
+        }
+
+        /// Agents.
+        public var agents: [Swift.String]? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.links(observation, Self.kind, "agents") }
+        }
+
+        /// app-service.
+        public var appService: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "app-service") }
         }
 
         /// loop. Default: `false`.
@@ -7542,6 +7613,67 @@ extension Apm {
         public var rules: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "rules") }
         }
+    }
+
+    /// The changes to one `apm/policy/policy-item` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct PolicyPolicyItemEdit: BigipModel.ModelEdit {
+        public static let kind = "apm/policy/policy-item"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipControl.Transaction, _ key: BigipControl.Key) throws(BigipControl.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Apm.PolicyPolicyItemEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `caption`.
+        public func set(caption value: Swift.String) throws(BigipControl.BigipError) { try _target.set("caption", .text(value)) }
+        /// Gives `caption` back its default.
+        public func clearCaption() throws(BigipControl.BigipError) { try _target.clear("caption") }
+
+        /// Sets `color`.
+        public func set(color value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("color", .integer(value)) }
+        /// Gives `color` back its default.
+        public func clearColor() throws(BigipControl.BigipError) { try _target.clear("color") }
+
+        /// Sets `item-type`.
+        public func set(itemType value: Swift.String) throws(BigipControl.BigipError) { try _target.set("item-type", .text(value)) }
+        /// Gives `item-type` back its default.
+        public func clearItemType() throws(BigipControl.BigipError) { try _target.clear("item-type") }
+
+        /// Sets `agents`.
+        public func set(agents value: [Swift.String]) throws(BigipControl.BigipError) { try _target.set("agents", .list(value.map { .text($0) })) }
+        /// Gives `agents` back its default.
+        public func clearAgents() throws(BigipControl.BigipError) { try _target.clear("agents") }
+
+        /// Sets `app-service`.
+        public func set(appService value: Swift.String) throws(BigipControl.BigipError) { try _target.set("app-service", .text(value)) }
+        /// Gives `app-service` back its default.
+        public func clearAppService() throws(BigipControl.BigipError) { try _target.clear("app-service") }
+
+        /// Sets `loop`.
+        public func set(loop value: Swift.String) throws(BigipControl.BigipError) { try _target.set("loop", .text(value)) }
+        /// Gives `loop` back its default.
+        public func clearLoop() throws(BigipControl.BigipError) { try _target.clear("loop") }
+
+        /// Sets `macro`.
+        public func set(macro value: Swift.String) throws(BigipControl.BigipError) { try _target.set("macro", .text(value)) }
+        /// Gives `macro` back its default.
+        public func clearMacro() throws(BigipControl.BigipError) { try _target.clear("macro") }
+
+        /// Sets `tm-partition`.
+        public func set(tmPartition value: Swift.String) throws(BigipControl.BigipError) { try _target.set("tm-partition", .text(value)) }
+        /// Gives `tm-partition` back its default.
+        public func clearTmPartition() throws(BigipControl.BigipError) { try _target.clear("tm-partition") }
+
+        /// Sets `rules`.
+        public func set(rules value: Swift.String) throws(BigipControl.BigipError) { try _target.set("rules", .text(value)) }
+        /// Gives `rules` back its default.
+        public func clearRules() throws(BigipControl.BigipError) { try _target.clear("rules") }
     }
 
     /// apm/policy/psync-data.
@@ -7895,10 +8027,10 @@ extension Apm {
 
     /// apm/profile/access.
     ///
-    /// Kind `apm/profile/access`. Access: read.
+    /// Kind `apm/profile/access`. Access: manage.
     public struct ProfileAccess: BigipModel.ModelObject {
         public static let kind = "apm/profile/access"
-        public static let access = BigipModel.KindAccess.read
+        public static let access = BigipModel.KindAccess.manage
         public let observation: BigipControl.Observation
 
         /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
@@ -7911,19 +8043,34 @@ extension Apm {
             self.observation = observation
         }
 
-        /// accept-languages.
-        public var acceptLanguages: Swift.String? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "accept-languages") }
-        }
-
-        /// access-policy.
+        /// Access policy.
         public var accessPolicy: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "access-policy") }
         }
 
-        /// access-policy-timeout. Default: `300`.
+        /// Active generation. Default: `0`. The device sets it.
+        public var tmGeneration: Swift.Int64? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "tm-generation") }
+        }
+
+        /// Inactivity timeout. Default: `900`.
+        public var inactivityTimeout: Swift.Int64? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "inactivity-timeout") }
+        }
+
+        /// Access policy timeout. Default: `300`.
         public var accessPolicyTimeout: Swift.Int64? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "access-policy-timeout") }
+        }
+
+        /// Maximum session timeout. Default: `604800`.
+        public var maxSessionTimeout: Swift.Int64? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-session-timeout") }
+        }
+
+        /// accept-languages.
+        public var acceptLanguages: Swift.String? {
+            get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "accept-languages") }
         }
 
         /// app-service.
@@ -7981,11 +8128,6 @@ extension Apm {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "general-ui-group") }
         }
 
-        /// tm-generation. Default: `0`.
-        public var tmGeneration: Swift.Int64? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "tm-generation") }
-        }
-
         /// generation-action. Default: `noop`.
         public var generationAction: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "generation-action") }
@@ -7994,11 +8136,6 @@ extension Apm {
         /// httponly-cookie. Default: `false`.
         public var httponlyCookie: Swift.String? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.text(observation, Self.kind, "httponly-cookie") }
-        }
-
-        /// inactivity-timeout. Default: `900`.
-        public var inactivityTimeout: Swift.Int64? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "inactivity-timeout") }
         }
 
         /// logout-uri-include.
@@ -8029,11 +8166,6 @@ extension Apm {
         /// max-in-progress-sessions. Default: `128`.
         public var maxInProgressSessions: Swift.Int64? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-in-progress-sessions") }
-        }
-
-        /// max-session-timeout. Default: `604800`.
-        public var maxSessionTimeout: Swift.Int64? {
-            get throws(BigipControl.BigipError) { try BigipModel._Read.integer(observation, Self.kind, "max-session-timeout") }
         }
 
         /// min-failure-delay. Default: `2`.
@@ -8120,6 +8252,222 @@ extension Apm {
         public var logSettings: [Swift.String]? {
             get throws(BigipControl.BigipError) { try BigipModel._Read.links(observation, Self.kind, "log-settings") }
         }
+    }
+
+    /// The changes to one `apm/profile/access` in a transaction. Each `set` sets a field, and each `clear`
+    /// function gives a field back its default. No I/O.
+    public struct ProfileAccessEdit: BigipModel.ModelEdit {
+        public static let kind = "apm/profile/access"
+        public let _target: BigipModel.EditTarget
+
+        /// The changes to the object of a key. It throws `BigipError.invalid` for a key of another kind.
+        public init(_ transaction: BigipControl.Transaction, _ key: BigipControl.Key) throws(BigipControl.BigipError) {
+            _target = try BigipModel.EditTarget(transaction, key, Self.kind, "BigipModel.Apm.ProfileAccessEdit")
+        }
+
+        public init(_target: BigipModel.EditTarget) {
+            self._target = _target
+        }
+
+        /// Sets `access-policy`.
+        public func set(accessPolicy value: Swift.String) throws(BigipControl.BigipError) { try _target.set("access-policy", .text(value)) }
+        /// Gives `access-policy` back its default.
+        public func clearAccessPolicy() throws(BigipControl.BigipError) { try _target.clear("access-policy") }
+
+        /// Sets `inactivity-timeout`.
+        public func set(inactivityTimeout value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("inactivity-timeout", .integer(value)) }
+        /// Gives `inactivity-timeout` back its default.
+        public func clearInactivityTimeout() throws(BigipControl.BigipError) { try _target.clear("inactivity-timeout") }
+
+        /// Sets `access-policy-timeout`.
+        public func set(accessPolicyTimeout value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("access-policy-timeout", .integer(value)) }
+        /// Gives `access-policy-timeout` back its default.
+        public func clearAccessPolicyTimeout() throws(BigipControl.BigipError) { try _target.clear("access-policy-timeout") }
+
+        /// Sets `max-session-timeout`.
+        public func set(maxSessionTimeout value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("max-session-timeout", .integer(value)) }
+        /// Gives `max-session-timeout` back its default.
+        public func clearMaxSessionTimeout() throws(BigipControl.BigipError) { try _target.clear("max-session-timeout") }
+
+        /// Sets `accept-languages`.
+        public func set(acceptLanguages value: Swift.String) throws(BigipControl.BigipError) { try _target.set("accept-languages", .text(value)) }
+        /// Gives `accept-languages` back its default.
+        public func clearAcceptLanguages() throws(BigipControl.BigipError) { try _target.clear("accept-languages") }
+
+        /// Sets `app-service`.
+        public func set(appService value: Swift.String) throws(BigipControl.BigipError) { try _target.set("app-service", .text(value)) }
+        /// Gives `app-service` back its default.
+        public func clearAppService() throws(BigipControl.BigipError) { try _target.clear("app-service") }
+
+        /// Sets `customization-group`.
+        public func set(customizationGroup value: Swift.String) throws(BigipControl.BigipError) { try _target.set("customization-group", .text(value)) }
+        /// Gives `customization-group` back its default.
+        public func clearCustomizationGroup() throws(BigipControl.BigipError) { try _target.clear("customization-group") }
+
+        /// Sets `default-language`.
+        public func set(defaultLanguage value: Swift.String) throws(BigipControl.BigipError) { try _target.set("default-language", .text(value)) }
+        /// Gives `default-language` back its default.
+        public func clearDefaultLanguage() throws(BigipControl.BigipError) { try _target.clear("default-language") }
+
+        /// Sets `defaults-from`.
+        public func set(defaultsFrom value: Swift.String) throws(BigipControl.BigipError) { try _target.set("defaults-from", .text(value)) }
+        /// Gives `defaults-from` back its default.
+        public func clearDefaultsFrom() throws(BigipControl.BigipError) { try _target.clear("defaults-from") }
+
+        /// Sets `domain-cookie`.
+        public func set(domainCookie value: Swift.String) throws(BigipControl.BigipError) { try _target.set("domain-cookie", .text(value)) }
+        /// Gives `domain-cookie` back its default.
+        public func clearDomainCookie() throws(BigipControl.BigipError) { try _target.clear("domain-cookie") }
+
+        /// Sets `domain-mode`.
+        public func set(domainMode value: Swift.String) throws(BigipControl.BigipError) { try _target.set("domain-mode", .text(value)) }
+        /// Gives `domain-mode` back its default.
+        public func clearDomainMode() throws(BigipControl.BigipError) { try _target.clear("domain-mode") }
+
+        /// Sets `eps-group`.
+        public func set(epsGroup value: Swift.String) throws(BigipControl.BigipError) { try _target.set("eps-group", .text(value)) }
+        /// Gives `eps-group` back its default.
+        public func clearEpsGroup() throws(BigipControl.BigipError) { try _target.clear("eps-group") }
+
+        /// Sets `errormap-group`.
+        public func set(errormapGroup value: Swift.String) throws(BigipControl.BigipError) { try _target.set("errormap-group", .text(value)) }
+        /// Gives `errormap-group` back its default.
+        public func clearErrormapGroup() throws(BigipControl.BigipError) { try _target.clear("errormap-group") }
+
+        /// Sets `exchange-profile`.
+        public func set(exchangeProfile value: Swift.String) throws(BigipControl.BigipError) { try _target.set("exchange-profile", .text(value)) }
+        /// Gives `exchange-profile` back its default.
+        public func clearExchangeProfile() throws(BigipControl.BigipError) { try _target.clear("exchange-profile") }
+
+        /// Sets `framework-installation-group`.
+        public func set(frameworkInstallationGroup value: Swift.String) throws(BigipControl.BigipError) { try _target.set("framework-installation-group", .text(value)) }
+        /// Gives `framework-installation-group` back its default.
+        public func clearFrameworkInstallationGroup() throws(BigipControl.BigipError) { try _target.clear("framework-installation-group") }
+
+        /// Sets `general-ui-group`.
+        public func set(generalUiGroup value: Swift.String) throws(BigipControl.BigipError) { try _target.set("general-ui-group", .text(value)) }
+        /// Gives `general-ui-group` back its default.
+        public func clearGeneralUiGroup() throws(BigipControl.BigipError) { try _target.clear("general-ui-group") }
+
+        /// Sets `generation-action`.
+        public func set(generationAction value: Swift.String) throws(BigipControl.BigipError) { try _target.set("generation-action", .text(value)) }
+        /// Gives `generation-action` back its default.
+        public func clearGenerationAction() throws(BigipControl.BigipError) { try _target.clear("generation-action") }
+
+        /// Sets `httponly-cookie`.
+        public func set(httponlyCookie value: Swift.String) throws(BigipControl.BigipError) { try _target.set("httponly-cookie", .text(value)) }
+        /// Gives `httponly-cookie` back its default.
+        public func clearHttponlyCookie() throws(BigipControl.BigipError) { try _target.clear("httponly-cookie") }
+
+        /// Sets `logout-uri-include`.
+        public func set(logoutUriInclude value: Swift.String) throws(BigipControl.BigipError) { try _target.set("logout-uri-include", .text(value)) }
+        /// Gives `logout-uri-include` back its default.
+        public func clearLogoutUriInclude() throws(BigipControl.BigipError) { try _target.clear("logout-uri-include") }
+
+        /// Sets `logout-uri-timeout`.
+        public func set(logoutUriTimeout value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("logout-uri-timeout", .integer(value)) }
+        /// Gives `logout-uri-timeout` back its default.
+        public func clearLogoutUriTimeout() throws(BigipControl.BigipError) { try _target.clear("logout-uri-timeout") }
+
+        /// Sets `max-concurrent-sessions`.
+        public func set(maxConcurrentSessions value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("max-concurrent-sessions", .integer(value)) }
+        /// Gives `max-concurrent-sessions` back its default.
+        public func clearMaxConcurrentSessions() throws(BigipControl.BigipError) { try _target.clear("max-concurrent-sessions") }
+
+        /// Sets `max-concurrent-users`.
+        public func set(maxConcurrentUsers value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("max-concurrent-users", .integer(value)) }
+        /// Gives `max-concurrent-users` back its default.
+        public func clearMaxConcurrentUsers() throws(BigipControl.BigipError) { try _target.clear("max-concurrent-users") }
+
+        /// Sets `max-failure-delay`.
+        public func set(maxFailureDelay value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("max-failure-delay", .integer(value)) }
+        /// Gives `max-failure-delay` back its default.
+        public func clearMaxFailureDelay() throws(BigipControl.BigipError) { try _target.clear("max-failure-delay") }
+
+        /// Sets `max-in-progress-sessions`.
+        public func set(maxInProgressSessions value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("max-in-progress-sessions", .integer(value)) }
+        /// Gives `max-in-progress-sessions` back its default.
+        public func clearMaxInProgressSessions() throws(BigipControl.BigipError) { try _target.clear("max-in-progress-sessions") }
+
+        /// Sets `min-failure-delay`.
+        public func set(minFailureDelay value: Swift.Int64) throws(BigipControl.BigipError) { try _target.set("min-failure-delay", .integer(value)) }
+        /// Gives `min-failure-delay` back its default.
+        public func clearMinFailureDelay() throws(BigipControl.BigipError) { try _target.clear("min-failure-delay") }
+
+        /// Sets `modified-since-last-policy-sync`.
+        public func set(modifiedSinceLastPolicySync value: Swift.String) throws(BigipControl.BigipError) { try _target.set("modified-since-last-policy-sync", .text(value)) }
+        /// Gives `modified-since-last-policy-sync` back its default.
+        public func clearModifiedSinceLastPolicySync() throws(BigipControl.BigipError) { try _target.clear("modified-since-last-policy-sync") }
+
+        /// Sets `ntlm-auth-name`.
+        public func set(ntlmAuthName value: Swift.String) throws(BigipControl.BigipError) { try _target.set("ntlm-auth-name", .text(value)) }
+        /// Gives `ntlm-auth-name` back its default.
+        public func clearNtlmAuthName() throws(BigipControl.BigipError) { try _target.clear("ntlm-auth-name") }
+
+        /// Sets `oauth-profile`.
+        public func set(oauthProfile value: Swift.String) throws(BigipControl.BigipError) { try _target.set("oauth-profile", .text(value)) }
+        /// Gives `oauth-profile` back its default.
+        public func clearOauthProfile() throws(BigipControl.BigipError) { try _target.clear("oauth-profile") }
+
+        /// Sets `tm-partition`.
+        public func set(tmPartition value: Swift.String) throws(BigipControl.BigipError) { try _target.set("tm-partition", .text(value)) }
+        /// Gives `tm-partition` back its default.
+        public func clearTmPartition() throws(BigipControl.BigipError) { try _target.clear("tm-partition") }
+
+        /// Sets `persistent-cookie`.
+        public func set(persistentCookie value: Swift.String) throws(BigipControl.BigipError) { try _target.set("persistent-cookie", .text(value)) }
+        /// Gives `persistent-cookie` back its default.
+        public func clearPersistentCookie() throws(BigipControl.BigipError) { try _target.clear("persistent-cookie") }
+
+        /// Sets `primary-auth-service`.
+        public func set(primaryAuthService value: Swift.String) throws(BigipControl.BigipError) { try _target.set("primary-auth-service", .text(value)) }
+        /// Gives `primary-auth-service` back its default.
+        public func clearPrimaryAuthService() throws(BigipControl.BigipError) { try _target.clear("primary-auth-service") }
+
+        /// Sets `restrict-to-single-client-ip`.
+        public func set(restrictToSingleClientIp value: Swift.String) throws(BigipControl.BigipError) { try _target.set("restrict-to-single-client-ip", .text(value)) }
+        /// Gives `restrict-to-single-client-ip` back its default.
+        public func clearRestrictToSingleClientIp() throws(BigipControl.BigipError) { try _target.clear("restrict-to-single-client-ip") }
+
+        /// Sets `scope`.
+        public func set(scope value: Swift.String) throws(BigipControl.BigipError) { try _target.set("scope", .text(value)) }
+        /// Gives `scope` back its default.
+        public func clearScope() throws(BigipControl.BigipError) { try _target.clear("scope") }
+
+        /// Sets `secure-cookie`.
+        public func set(secureCookie value: Swift.String) throws(BigipControl.BigipError) { try _target.set("secure-cookie", .text(value)) }
+        /// Gives `secure-cookie` back its default.
+        public func clearSecureCookie() throws(BigipControl.BigipError) { try _target.clear("secure-cookie") }
+
+        /// Sets `sso-name`.
+        public func set(ssoName value: Swift.String) throws(BigipControl.BigipError) { try _target.set("sso-name", .text(value)) }
+        /// Gives `sso-name` back its default.
+        public func clearSsoName() throws(BigipControl.BigipError) { try _target.clear("sso-name") }
+
+        /// Sets `type`.
+        public func set(type value: Swift.String) throws(BigipControl.BigipError) { try _target.set("type", .text(value)) }
+        /// Gives `type` back its default.
+        public func clearType() throws(BigipControl.BigipError) { try _target.clear("type") }
+
+        /// Sets `use-http-503-on-error`.
+        public func set(useHttp503OnError value: Swift.String) throws(BigipControl.BigipError) { try _target.set("use-http-503-on-error", .text(value)) }
+        /// Gives `use-http-503-on-error` back its default.
+        public func clearUseHttp503OnError() throws(BigipControl.BigipError) { try _target.clear("use-http-503-on-error") }
+
+        /// Sets `user-identity-method`.
+        public func set(userIdentityMethod value: Swift.String) throws(BigipControl.BigipError) { try _target.set("user-identity-method", .text(value)) }
+        /// Gives `user-identity-method` back its default.
+        public func clearUserIdentityMethod() throws(BigipControl.BigipError) { try _target.clear("user-identity-method") }
+
+        /// Sets `domain-groups`.
+        public func set(domainGroups value: Swift.String) throws(BigipControl.BigipError) { try _target.set("domain-groups", .text(value)) }
+        /// Gives `domain-groups` back its default.
+        public func clearDomainGroups() throws(BigipControl.BigipError) { try _target.clear("domain-groups") }
+
+        /// Sets `log-settings`.
+        public func set(logSettings value: [Swift.String]) throws(BigipControl.BigipError) { try _target.set("log-settings", .list(value.map { .text($0) })) }
+        /// Gives `log-settings` back its default.
+        public func clearLogSettings() throws(BigipControl.BigipError) { try _target.clear("log-settings") }
     }
 
     /// apm/profile/access/domain-groups.

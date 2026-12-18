@@ -824,15 +824,16 @@
         }
     }
     PolicyAccessPolicy {
-        kind apm/policy/access-policy access read
+        kind apm/policy/access-policy access manage
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
+            items {items links 1 clear_items {} {}}
+            start_item {start-item link 1 clear_start_item {} {}}
+            default_ending {default-ending link 1 clear_default_ending {} {}}
             caption {caption text 1 clear_caption {} {}}
-            default_ending {default-ending text 1 clear_default_ending {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
             macros {macros text 1 clear_macros {} {}}
             max_macro_loop_count {max-macro-loop-count integer 1 clear_max_macro_loop_count {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
-            start_item {start-item text 1 clear_start_item {} {}}
             type {type text 1 clear_type {} {}}
         }
     }
@@ -1701,12 +1702,13 @@
         }
     }
     PolicyPolicyItem {
-        kind apm/policy/policy-item access read
+        kind apm/policy/policy-item access manage
         fields {
-            app_service {app-service text 1 clear_app_service {} {}}
             caption {caption text 1 clear_caption {} {}}
             color {color integer 1 clear_color {} {}}
             item_type {item-type text 1 clear_item_type {} {}}
+            agents {agents links 1 clear_agents {} {}}
+            app_service {app-service text 1 clear_app_service {} {}}
             loop {loop text 1 clear_loop {} {}}
             macro {macro text 1 clear_macro {} {}}
             tm_partition {tm-partition text 1 clear_tm_partition {} {}}
@@ -1791,11 +1793,14 @@
         }
     }
     ProfileAccess {
-        kind apm/profile/access access read
+        kind apm/profile/access access manage
         fields {
-            accept_languages {accept-languages text 1 clear_accept_languages {} {}}
-            access_policy {access-policy text 1 clear_access_policy {} {}}
+            access_policy {access-policy link 1 clear_access_policy {} {}}
+            tm_generation {tm-generation integer 0 clear_tm_generation {} {}}
+            inactivity_timeout {inactivity-timeout integer 1 clear_inactivity_timeout {} {}}
             access_policy_timeout {access-policy-timeout integer 1 clear_access_policy_timeout {} {}}
+            max_session_timeout {max-session-timeout integer 1 clear_max_session_timeout {} {}}
+            accept_languages {accept-languages text 1 clear_accept_languages {} {}}
             app_service {app-service text 1 clear_app_service {} {}}
             customization_group {customization-group text 1 clear_customization_group {} {}}
             default_language {default-language text 1 clear_default_language {} {}}
@@ -1807,17 +1812,14 @@
             exchange_profile {exchange-profile text 1 clear_exchange_profile {} {}}
             framework_installation_group {framework-installation-group text 1 clear_framework_installation_group {} {}}
             general_ui_group {general-ui-group text 1 clear_general_ui_group {} {}}
-            tm_generation {tm-generation integer 1 clear_tm_generation {} {}}
             generation_action {generation-action text 1 clear_generation_action {} {}}
             httponly_cookie {httponly-cookie text 1 clear_httponly_cookie {} {}}
-            inactivity_timeout {inactivity-timeout integer 1 clear_inactivity_timeout {} {}}
             logout_uri_include {logout-uri-include text 1 clear_logout_uri_include {} {}}
             logout_uri_timeout {logout-uri-timeout integer 1 clear_logout_uri_timeout {} {}}
             max_concurrent_sessions {max-concurrent-sessions integer 1 clear_max_concurrent_sessions {} {}}
             max_concurrent_users {max-concurrent-users integer 1 clear_max_concurrent_users {} {}}
             max_failure_delay {max-failure-delay integer 1 clear_max_failure_delay {} {}}
             max_in_progress_sessions {max-in-progress-sessions integer 1 clear_max_in_progress_sessions {} {}}
-            max_session_timeout {max-session-timeout integer 1 clear_max_session_timeout {} {}}
             min_failure_delay {min-failure-delay integer 1 clear_min_failure_delay {} {}}
             modified_since_last_policy_sync {modified-since-last-policy-sync text 1 clear_modified_since_last_policy_sync {} {}}
             ntlm_auth_name {ntlm-auth-name text 1 clear_ntlm_auth_name {} {}}

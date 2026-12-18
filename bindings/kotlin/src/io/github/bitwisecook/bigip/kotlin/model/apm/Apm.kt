@@ -10,7 +10,9 @@
 
 package io.github.bitwisecook.bigip.kotlin.model.apm
 
+import io.github.bitwisecook.bigip.kotlin.Transaction
 import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.kotlin.model.writeOnly
 import io.github.bitwisecook.bigip.model.apm.AaaActiveDirectory
 import io.github.bitwisecook.bigip.model.apm.AaaActiveDirectoryTrustedDomains
 import io.github.bitwisecook.bigip.model.apm.AaaCrldp
@@ -83,6 +85,7 @@ import io.github.bitwisecook.bigip.model.apm.OauthOauthScope
 import io.github.bitwisecook.bigip.model.apm.OauthPurgedEntries
 import io.github.bitwisecook.bigip.model.apm.OauthTokenDetails
 import io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicy
+import io.github.bitwisecook.bigip.model.apm.PolicyAccessPolicyEdit
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentAaaActiveDirectory
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentAaaClientCert
 import io.github.bitwisecook.bigip.model.apm.PolicyAgentAaaCrldp
@@ -177,6 +180,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationLanguages
 import io.github.bitwisecook.bigip.model.apm.PolicyCustomizationSource
 import io.github.bitwisecook.bigip.model.apm.PolicyImageFile
 import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItem
+import io.github.bitwisecook.bigip.model.apm.PolicyPolicyItemEdit
 import io.github.bitwisecook.bigip.model.apm.PolicyPsyncData
 import io.github.bitwisecook.bigip.model.apm.PolicyPsyncDataFile
 import io.github.bitwisecook.bigip.model.apm.PolicyPsyncDynamicResource
@@ -185,6 +189,7 @@ import io.github.bitwisecook.bigip.model.apm.PolicyPsyncStatus
 import io.github.bitwisecook.bigip.model.apm.PolicyWindowsGroupPolicyFile
 import io.github.bitwisecook.bigip.model.apm.ProfileAccess
 import io.github.bitwisecook.bigip.model.apm.ProfileAccessDomainGroups
+import io.github.bitwisecook.bigip.model.apm.ProfileAccessEdit
 import io.github.bitwisecook.bigip.model.apm.ProfileConnectivity
 import io.github.bitwisecook.bigip.model.apm.ProfileConnectivityClientPolicy
 import io.github.bitwisecook.bigip.model.apm.ProfileEca
@@ -1641,14 +1646,20 @@ val OauthTokenDetails.userAgent: String? get() = userAgent().orElse(null)
 /** user-id. The device sets it. */
 val OauthTokenDetails.userId: String? get() = userId().orElse(null)
 
-/** app-service. */
-val PolicyAccessPolicy.appService: String? get() = appService().orElse(null)
+/** Items. */
+val PolicyAccessPolicy.items: List<String>? get() = items().orElse(null)
 
-/** caption. */
+/** Start item. */
+val PolicyAccessPolicy.startItem: String? get() = startItem().orElse(null)
+
+/** Default ending. */
+val PolicyAccessPolicy.defaultEnding: String? get() = defaultEnding().orElse(null)
+
+/** Caption. */
 val PolicyAccessPolicy.caption: String? get() = caption().orElse(null)
 
-/** default-ending. */
-val PolicyAccessPolicy.defaultEnding: String? get() = defaultEnding().orElse(null)
+/** app-service. */
+val PolicyAccessPolicy.appService: String? get() = appService().orElse(null)
 
 /** macros. */
 val PolicyAccessPolicy.macros: String? get() = macros().orElse(null)
@@ -1659,11 +1670,56 @@ val PolicyAccessPolicy.maxMacroLoopCount: Long? get() = maxMacroLoopCount().orNu
 /** tm-partition. Default: `Common`. */
 val PolicyAccessPolicy.tmPartition: String? get() = tmPartition().orElse(null)
 
-/** start-item. */
-val PolicyAccessPolicy.startItem: String? get() = startItem().orElse(null)
-
 /** type. Default: `access-policy`. */
 val PolicyAccessPolicy.type: String? get() = type().orElse(null)
+
+/** Returns the edit of a `apm/policy/access-policy` in this transaction. No I/O. */
+fun Transaction.edit(target: PolicyAccessPolicy): PolicyAccessPolicyEdit = edit(target.key(), ::PolicyAccessPolicyEdit)
+
+/** Items. */
+var PolicyAccessPolicyEdit.items: List<String>
+    get() = writeOnly("items")
+    set(value) = setItems(value)
+
+/** Start item. */
+var PolicyAccessPolicyEdit.startItem: String
+    get() = writeOnly("start-item")
+    set(value) = setStartItem(value)
+
+/** Default ending. */
+var PolicyAccessPolicyEdit.defaultEnding: String
+    get() = writeOnly("default-ending")
+    set(value) = setDefaultEnding(value)
+
+/** Caption. */
+var PolicyAccessPolicyEdit.caption: String
+    get() = writeOnly("caption")
+    set(value) = setCaption(value)
+
+/** app-service. */
+var PolicyAccessPolicyEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** macros. */
+var PolicyAccessPolicyEdit.macros: String
+    get() = writeOnly("macros")
+    set(value) = setMacros(value)
+
+/** max-macro-loop-count. Default: `1`. */
+var PolicyAccessPolicyEdit.maxMacroLoopCount: Long
+    get() = writeOnly("max-macro-loop-count")
+    set(value) = setMaxMacroLoopCount(value)
+
+/** tm-partition. Default: `Common`. */
+var PolicyAccessPolicyEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** type. Default: `access-policy`. */
+var PolicyAccessPolicyEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
 
 /** app-service. */
 val PolicyAgentAaaActiveDirectory.appService: String? get() = appService().orElse(null)
@@ -2862,17 +2918,20 @@ val PolicyImageFile.systemPath: String? get() = systemPath().orElse(null)
 /** updated-by. */
 val PolicyImageFile.updatedBy: String? get() = updatedBy().orElse(null)
 
-/** app-service. */
-val PolicyPolicyItem.appService: String? get() = appService().orElse(null)
-
-/** caption. */
+/** Caption. */
 val PolicyPolicyItem.caption: String? get() = caption().orElse(null)
 
-/** color. Default: `0`. */
+/** Colour. Default: `1`. */
 val PolicyPolicyItem.color: Long? get() = color().orNull()
 
-/** item-type. Default: `entry`. */
+/** Item type. Default: `action`. */
 val PolicyPolicyItem.itemType: String? get() = itemType().orElse(null)
+
+/** Agents. */
+val PolicyPolicyItem.agents: List<String>? get() = agents().orElse(null)
+
+/** app-service. */
+val PolicyPolicyItem.appService: String? get() = appService().orElse(null)
 
 /** loop. Default: `false`. */
 val PolicyPolicyItem.loop: String? get() = loop().orElse(null)
@@ -2885,6 +2944,54 @@ val PolicyPolicyItem.tmPartition: String? get() = tmPartition().orElse(null)
 
 /** rules. */
 val PolicyPolicyItem.rules: String? get() = rules().orElse(null)
+
+/** Returns the edit of a `apm/policy/policy-item` in this transaction. No I/O. */
+fun Transaction.edit(target: PolicyPolicyItem): PolicyPolicyItemEdit = edit(target.key(), ::PolicyPolicyItemEdit)
+
+/** Caption. */
+var PolicyPolicyItemEdit.caption: String
+    get() = writeOnly("caption")
+    set(value) = setCaption(value)
+
+/** Colour. Default: `1`. */
+var PolicyPolicyItemEdit.color: Long
+    get() = writeOnly("color")
+    set(value) = setColor(value)
+
+/** Item type. Default: `action`. */
+var PolicyPolicyItemEdit.itemType: String
+    get() = writeOnly("item-type")
+    set(value) = setItemType(value)
+
+/** Agents. */
+var PolicyPolicyItemEdit.agents: List<String>
+    get() = writeOnly("agents")
+    set(value) = setAgents(value)
+
+/** app-service. */
+var PolicyPolicyItemEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** loop. Default: `false`. */
+var PolicyPolicyItemEdit.loop: String
+    get() = writeOnly("loop")
+    set(value) = setLoop(value)
+
+/** macro. */
+var PolicyPolicyItemEdit.macro: String
+    get() = writeOnly("macro")
+    set(value) = setMacro(value)
+
+/** tm-partition. Default: `Common`. */
+var PolicyPolicyItemEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** rules. */
+var PolicyPolicyItemEdit.rules: String
+    get() = writeOnly("rules")
+    set(value) = setRules(value)
 
 /** access-profile. */
 val PolicyPsyncData.accessProfile: String? get() = accessProfile().orElse(null)
@@ -3027,14 +3134,23 @@ val PolicyPsyncStatus.targetDevice: String? get() = targetDevice().orElse(null)
 /** update-time. */
 val PolicyPsyncStatus.updateTime: String? get() = updateTime().orElse(null)
 
-/** accept-languages. */
-val ProfileAccess.acceptLanguages: String? get() = acceptLanguages().orElse(null)
-
-/** access-policy. */
+/** Access policy. */
 val ProfileAccess.accessPolicy: String? get() = accessPolicy().orElse(null)
 
-/** access-policy-timeout. Default: `300`. */
+/** Active generation. Default: `0`. The device sets it. */
+val ProfileAccess.tmGeneration: Long? get() = tmGeneration().orNull()
+
+/** Inactivity timeout. Default: `900`. */
+val ProfileAccess.inactivityTimeout: Long? get() = inactivityTimeout().orNull()
+
+/** Access policy timeout. Default: `300`. */
 val ProfileAccess.accessPolicyTimeout: Long? get() = accessPolicyTimeout().orNull()
+
+/** Maximum session timeout. Default: `604800`. */
+val ProfileAccess.maxSessionTimeout: Long? get() = maxSessionTimeout().orNull()
+
+/** accept-languages. */
+val ProfileAccess.acceptLanguages: String? get() = acceptLanguages().orElse(null)
 
 /** app-service. */
 val ProfileAccess.appService: String? get() = appService().orElse(null)
@@ -3069,17 +3185,11 @@ val ProfileAccess.frameworkInstallationGroup: String? get() = frameworkInstallat
 /** general-ui-group. */
 val ProfileAccess.generalUiGroup: String? get() = generalUiGroup().orElse(null)
 
-/** tm-generation. Default: `0`. */
-val ProfileAccess.tmGeneration: Long? get() = tmGeneration().orNull()
-
 /** generation-action. Default: `noop`. */
 val ProfileAccess.generationAction: String? get() = generationAction().orElse(null)
 
 /** httponly-cookie. Default: `false`. */
 val ProfileAccess.httponlyCookie: String? get() = httponlyCookie().orElse(null)
-
-/** inactivity-timeout. Default: `900`. */
-val ProfileAccess.inactivityTimeout: Long? get() = inactivityTimeout().orNull()
 
 /** logout-uri-include. */
 val ProfileAccess.logoutUriInclude: String? get() = logoutUriInclude().orElse(null)
@@ -3098,9 +3208,6 @@ val ProfileAccess.maxFailureDelay: Long? get() = maxFailureDelay().orNull()
 
 /** max-in-progress-sessions. Default: `128`. */
 val ProfileAccess.maxInProgressSessions: Long? get() = maxInProgressSessions().orNull()
-
-/** max-session-timeout. Default: `604800`. */
-val ProfileAccess.maxSessionTimeout: Long? get() = maxSessionTimeout().orNull()
 
 /** min-failure-delay. Default: `2`. */
 val ProfileAccess.minFailureDelay: Long? get() = minFailureDelay().orNull()
@@ -3152,6 +3259,209 @@ val ProfileAccess.domainGroups: String? get() = domainGroups().orElse(null)
 
 /** log-settings. */
 val ProfileAccess.logSettings: List<String>? get() = logSettings().orElse(null)
+
+/** Returns the edit of a `apm/profile/access` in this transaction. No I/O. */
+fun Transaction.edit(target: ProfileAccess): ProfileAccessEdit = edit(target.key(), ::ProfileAccessEdit)
+
+/** Access policy. */
+var ProfileAccessEdit.accessPolicy: String
+    get() = writeOnly("access-policy")
+    set(value) = setAccessPolicy(value)
+
+/** Inactivity timeout. Default: `900`. */
+var ProfileAccessEdit.inactivityTimeout: Long
+    get() = writeOnly("inactivity-timeout")
+    set(value) = setInactivityTimeout(value)
+
+/** Access policy timeout. Default: `300`. */
+var ProfileAccessEdit.accessPolicyTimeout: Long
+    get() = writeOnly("access-policy-timeout")
+    set(value) = setAccessPolicyTimeout(value)
+
+/** Maximum session timeout. Default: `604800`. */
+var ProfileAccessEdit.maxSessionTimeout: Long
+    get() = writeOnly("max-session-timeout")
+    set(value) = setMaxSessionTimeout(value)
+
+/** accept-languages. */
+var ProfileAccessEdit.acceptLanguages: String
+    get() = writeOnly("accept-languages")
+    set(value) = setAcceptLanguages(value)
+
+/** app-service. */
+var ProfileAccessEdit.appService: String
+    get() = writeOnly("app-service")
+    set(value) = setAppService(value)
+
+/** customization-group. */
+var ProfileAccessEdit.customizationGroup: String
+    get() = writeOnly("customization-group")
+    set(value) = setCustomizationGroup(value)
+
+/** default-language. */
+var ProfileAccessEdit.defaultLanguage: String
+    get() = writeOnly("default-language")
+    set(value) = setDefaultLanguage(value)
+
+/** defaults-from. */
+var ProfileAccessEdit.defaultsFrom: String
+    get() = writeOnly("defaults-from")
+    set(value) = setDefaultsFrom(value)
+
+/** domain-cookie. */
+var ProfileAccessEdit.domainCookie: String
+    get() = writeOnly("domain-cookie")
+    set(value) = setDomainCookie(value)
+
+/** domain-mode. Default: `single-domain`. */
+var ProfileAccessEdit.domainMode: String
+    get() = writeOnly("domain-mode")
+    set(value) = setDomainMode(value)
+
+/** eps-group. */
+var ProfileAccessEdit.epsGroup: String
+    get() = writeOnly("eps-group")
+    set(value) = setEpsGroup(value)
+
+/** errormap-group. */
+var ProfileAccessEdit.errormapGroup: String
+    get() = writeOnly("errormap-group")
+    set(value) = setErrormapGroup(value)
+
+/** exchange-profile. */
+var ProfileAccessEdit.exchangeProfile: String
+    get() = writeOnly("exchange-profile")
+    set(value) = setExchangeProfile(value)
+
+/** framework-installation-group. */
+var ProfileAccessEdit.frameworkInstallationGroup: String
+    get() = writeOnly("framework-installation-group")
+    set(value) = setFrameworkInstallationGroup(value)
+
+/** general-ui-group. */
+var ProfileAccessEdit.generalUiGroup: String
+    get() = writeOnly("general-ui-group")
+    set(value) = setGeneralUiGroup(value)
+
+/** generation-action. Default: `noop`. */
+var ProfileAccessEdit.generationAction: String
+    get() = writeOnly("generation-action")
+    set(value) = setGenerationAction(value)
+
+/** httponly-cookie. Default: `false`. */
+var ProfileAccessEdit.httponlyCookie: String
+    get() = writeOnly("httponly-cookie")
+    set(value) = setHttponlyCookie(value)
+
+/** logout-uri-include. */
+var ProfileAccessEdit.logoutUriInclude: String
+    get() = writeOnly("logout-uri-include")
+    set(value) = setLogoutUriInclude(value)
+
+/** logout-uri-timeout. Default: `5`. */
+var ProfileAccessEdit.logoutUriTimeout: Long
+    get() = writeOnly("logout-uri-timeout")
+    set(value) = setLogoutUriTimeout(value)
+
+/** max-concurrent-sessions. Default: `0`. */
+var ProfileAccessEdit.maxConcurrentSessions: Long
+    get() = writeOnly("max-concurrent-sessions")
+    set(value) = setMaxConcurrentSessions(value)
+
+/** max-concurrent-users. Default: `0`. */
+var ProfileAccessEdit.maxConcurrentUsers: Long
+    get() = writeOnly("max-concurrent-users")
+    set(value) = setMaxConcurrentUsers(value)
+
+/** max-failure-delay. Default: `5`. */
+var ProfileAccessEdit.maxFailureDelay: Long
+    get() = writeOnly("max-failure-delay")
+    set(value) = setMaxFailureDelay(value)
+
+/** max-in-progress-sessions. Default: `128`. */
+var ProfileAccessEdit.maxInProgressSessions: Long
+    get() = writeOnly("max-in-progress-sessions")
+    set(value) = setMaxInProgressSessions(value)
+
+/** min-failure-delay. Default: `2`. */
+var ProfileAccessEdit.minFailureDelay: Long
+    get() = writeOnly("min-failure-delay")
+    set(value) = setMinFailureDelay(value)
+
+/** modified-since-last-policy-sync. Default: `true`. */
+var ProfileAccessEdit.modifiedSinceLastPolicySync: String
+    get() = writeOnly("modified-since-last-policy-sync")
+    set(value) = setModifiedSinceLastPolicySync(value)
+
+/** ntlm-auth-name. */
+var ProfileAccessEdit.ntlmAuthName: String
+    get() = writeOnly("ntlm-auth-name")
+    set(value) = setNtlmAuthName(value)
+
+/** oauth-profile. */
+var ProfileAccessEdit.oauthProfile: String
+    get() = writeOnly("oauth-profile")
+    set(value) = setOauthProfile(value)
+
+/** tm-partition. Default: `Common`. */
+var ProfileAccessEdit.tmPartition: String
+    get() = writeOnly("tm-partition")
+    set(value) = setTmPartition(value)
+
+/** persistent-cookie. Default: `false`. */
+var ProfileAccessEdit.persistentCookie: String
+    get() = writeOnly("persistent-cookie")
+    set(value) = setPersistentCookie(value)
+
+/** primary-auth-service. */
+var ProfileAccessEdit.primaryAuthService: String
+    get() = writeOnly("primary-auth-service")
+    set(value) = setPrimaryAuthService(value)
+
+/** restrict-to-single-client-ip. Default: `false`. */
+var ProfileAccessEdit.restrictToSingleClientIp: String
+    get() = writeOnly("restrict-to-single-client-ip")
+    set(value) = setRestrictToSingleClientIp(value)
+
+/** scope. Default: `profile`. */
+var ProfileAccessEdit.scope: String
+    get() = writeOnly("scope")
+    set(value) = setScope(value)
+
+/** secure-cookie. Default: `true`. */
+var ProfileAccessEdit.secureCookie: String
+    get() = writeOnly("secure-cookie")
+    set(value) = setSecureCookie(value)
+
+/** sso-name. */
+var ProfileAccessEdit.ssoName: String
+    get() = writeOnly("sso-name")
+    set(value) = setSsoName(value)
+
+/** type. Default: `all`. */
+var ProfileAccessEdit.type: String
+    get() = writeOnly("type")
+    set(value) = setType(value)
+
+/** use-http-503-on-error. Default: `false`. */
+var ProfileAccessEdit.useHttp503OnError: String
+    get() = writeOnly("use-http-503-on-error")
+    set(value) = setUseHttp503OnError(value)
+
+/** user-identity-method. Default: `http`. */
+var ProfileAccessEdit.userIdentityMethod: String
+    get() = writeOnly("user-identity-method")
+    set(value) = setUserIdentityMethod(value)
+
+/** domain-groups. */
+var ProfileAccessEdit.domainGroups: String
+    get() = writeOnly("domain-groups")
+    set(value) = setDomainGroups(value)
+
+/** log-settings. */
+var ProfileAccessEdit.logSettings: List<String>
+    get() = writeOnly("log-settings")
+    set(value) = setLogSettings(value)
 
 /** adaptive-compression. Default: `enabled`. */
 val ProfileConnectivity.adaptiveCompression: String? get() = adaptiveCompression().orElse(null)

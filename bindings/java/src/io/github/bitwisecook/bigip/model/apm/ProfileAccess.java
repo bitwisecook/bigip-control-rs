@@ -17,14 +17,14 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 /**
  * apm/profile/access.
  *
- * <p>Kind <code>apm/profile/access</code>. Access: read.
+ * <p>Kind <code>apm/profile/access</code>. Access: manage.
  */
 public final class ProfileAccess extends TypedObject {
     /** The kind. */
     public static final String KIND = "apm/profile/access";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.
@@ -43,15 +43,7 @@ public final class ProfileAccess extends TypedObject {
     public static Map<String, ProfileAccess> allIn(View view) { return all(view, KIND, ProfileAccess::new); }
 
     /**
-     * accept-languages.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> acceptLanguages() { return readText("accept-languages"); }
-
-    /**
-     * access-policy.
+     * Access policy.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -59,12 +51,44 @@ public final class ProfileAccess extends TypedObject {
     public Optional<String> accessPolicy() { return readText("access-policy"); }
 
     /**
-     * access-policy-timeout. Default: <code>300</code>.
+     * Active generation. Default: <code>0</code>. The device sets it.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong tmGeneration() { return readInteger("tm-generation"); }
+
+    /**
+     * Inactivity timeout. Default: <code>900</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong inactivityTimeout() { return readInteger("inactivity-timeout"); }
+
+    /**
+     * Access policy timeout. Default: <code>300</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
     public OptionalLong accessPolicyTimeout() { return readInteger("access-policy-timeout"); }
+
+    /**
+     * Maximum session timeout. Default: <code>604800</code>.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public OptionalLong maxSessionTimeout() { return readInteger("max-session-timeout"); }
+
+    /**
+     * accept-languages.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> acceptLanguages() { return readText("accept-languages"); }
 
     /**
      * app-service.
@@ -155,14 +179,6 @@ public final class ProfileAccess extends TypedObject {
     public Optional<String> generalUiGroup() { return readText("general-ui-group"); }
 
     /**
-     * tm-generation. Default: <code>0</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong tmGeneration() { return readInteger("tm-generation"); }
-
-    /**
      * generation-action. Default: <code>noop</code>.
      *
      * @return the value, or empty when it is not set or is null
@@ -177,14 +193,6 @@ public final class ProfileAccess extends TypedObject {
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
     public Optional<String> httponlyCookie() { return readText("httponly-cookie"); }
-
-    /**
-     * inactivity-timeout. Default: <code>900</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong inactivityTimeout() { return readInteger("inactivity-timeout"); }
 
     /**
      * logout-uri-include.
@@ -233,14 +241,6 @@ public final class ProfileAccess extends TypedObject {
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
     public OptionalLong maxInProgressSessions() { return readInteger("max-in-progress-sessions"); }
-
-    /**
-     * max-session-timeout. Default: <code>604800</code>.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public OptionalLong maxSessionTimeout() { return readInteger("max-session-timeout"); }
 
     /**
      * min-failure-delay. Default: <code>2</code>.

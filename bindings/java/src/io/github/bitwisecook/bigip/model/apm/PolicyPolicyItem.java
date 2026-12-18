@@ -5,6 +5,7 @@
 
 package io.github.bitwisecook.bigip.model.apm;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -16,14 +17,14 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 /**
  * apm/policy/policy-item.
  *
- * <p>Kind <code>apm/policy/policy-item</code>. Access: read.
+ * <p>Kind <code>apm/policy/policy-item</code>. Access: manage.
  */
 public final class PolicyPolicyItem extends TypedObject {
     /** The kind. */
     public static final String KIND = "apm/policy/policy-item";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
      * Reads an observation of an object of this kind.
@@ -42,15 +43,7 @@ public final class PolicyPolicyItem extends TypedObject {
     public static Map<String, PolicyPolicyItem> allIn(View view) { return all(view, KIND, PolicyPolicyItem::new); }
 
     /**
-     * app-service.
-     *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
-     */
-    public Optional<String> appService() { return readText("app-service"); }
-
-    /**
-     * caption.
+     * Caption.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -58,7 +51,7 @@ public final class PolicyPolicyItem extends TypedObject {
     public Optional<String> caption() { return readText("caption"); }
 
     /**
-     * color. Default: <code>0</code>.
+     * Colour. Default: <code>1</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
@@ -66,12 +59,28 @@ public final class PolicyPolicyItem extends TypedObject {
     public OptionalLong color() { return readInteger("color"); }
 
     /**
-     * item-type. Default: <code>entry</code>.
+     * Item type. Default: <code>action</code>.
      *
      * @return the value, or empty when it is not set or is null
      * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
      */
     public Optional<String> itemType() { return readText("item-type"); }
+
+    /**
+     * Agents.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<List<String>> agents() { return readNames("agents"); }
+
+    /**
+     * app-service.
+     *
+     * @return the value, or empty when it is not set or is null
+     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     */
+    public Optional<String> appService() { return readText("app-service"); }
 
     /**
      * loop. Default: <code>false</code>.

@@ -212,3 +212,145 @@ kind = "ltm/monitor/http"
 driver = "rest"
 route = "route:rest-object:1"
 version = "21.1.0.4"
+
+# Apply cycles. An LTM policy is written through its draft: a create-draft in
+# a fenced transaction of its own, then the draft edits and the publish with
+# one fence. An access profile is applied with the generation action
+# increment after the stores of its members; through REST that is the route
+# of the access apply, through tmsh one fenced cli transaction.
+
+[[capability]]
+id = "ltm/policy#set-field@rest-object"
+operation = "set-field"
+kind = "ltm/policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#clear-field@rest-object"
+operation = "clear-field"
+kind = "ltm/policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#create@rest-object"
+operation = "create"
+kind = "ltm/policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#delete@rest-object"
+operation = "delete"
+kind = "ltm/policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#create-draft@rest-object"
+operation = "create-draft"
+kind = "ltm/policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#publish@rest-object"
+operation = "publish"
+kind = "ltm/policy"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "apm/policy/policy-item#set-field@rest-object"
+operation = "set-field"
+kind = "apm/policy/policy-item"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "apm/profile/access#set-field@rest-object"
+operation = "set-field"
+kind = "apm/profile/access"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "ltm/policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#clear-field@tmsh-transaction"
+operation = "clear-field"
+kind = "ltm/policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#create@tmsh-transaction"
+operation = "create"
+kind = "ltm/policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#delete@tmsh-transaction"
+operation = "delete"
+kind = "ltm/policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#create-draft@tmsh-transaction"
+operation = "create-draft"
+kind = "ltm/policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "ltm/policy#publish@tmsh-transaction"
+operation = "publish"
+kind = "ltm/policy"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "apm/policy/policy-item#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "apm/policy/policy-item"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "apm/profile/access#set-field@tmsh-transaction"
+operation = "set-field"
+kind = "apm/profile/access"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
+
+[[capability]]
+id = "apm/profile/access#apply@tmsh-transaction"
+operation = "apply"
+kind = "apm/profile/access"
+driver = "tmsh"
+route = "route:tmsh-transaction:1"
+version = "21.1.0.4"
