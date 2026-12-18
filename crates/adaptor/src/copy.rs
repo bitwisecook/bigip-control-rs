@@ -25,6 +25,8 @@ use crate::lock::GroupChange;
 use crate::port::{Evidence, Guarantee, Need, Outcome, Proof, Step, Unit, next_check};
 use crate::waf::WafCodec;
 
+pub mod access;
+
 /// The route of a unit that stages a copy of a WAF policy.
 pub const WAF_COPY_ROUTE: &str = "route:waf-copy:1";
 
@@ -202,20 +204,20 @@ fn resolve(
     Ok(())
 }
 
-/// The kind whose objects a load reads in full with these keys, so that a
-/// staged copy finds its users: the LTM policies, for a WAF policy.
+/// The kinds whose objects a read of this kind reads in full, so that a
+/// staged copy finds its users: the LTM policies of a WAF policy, and the
+/// virtual servers of an access profile.
 #[must_use]
-pub fn users_kind(keys: &[ObjectRef]) -> Option<bigip_object::Kind> {
-    let root = |key: &ObjectRef| {
-        let mut key = key.clone();
-        while let Some(parent) = key.parent.take() {
-            key = *parent;
+pub fn user_kinds(kind: &bigip_object::Kind) -> Vec<bigip_object::Kind> {
+    if crate::waf::is_waf(kind) {
+        return vec![bigip_object::Kind::new("ltm/policy")];
+    }
+    match crate::cycle::cycle_of(kind) {
+        Some(cycle) if cycle.apply == crate::cycle::Apply::Increment => {
+            vec![bigip_object::Kind::new("ltm/virtual")]
         }
-        key
-    };
-    keys.iter()
-        .any(|key| crate::waf::is_waf(&root(key).kind))
-        .then(|| bigip_object::Kind::new("ltm/policy"))
+        _ => vec![],
+    }
 }
 
 /// True when the observation of a WAF policy shows a virtual server that

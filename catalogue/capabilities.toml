@@ -362,6 +362,15 @@ version = "21.1.0.4"
 # import that the path at the top of its request places in the partition.
 
 [[capability]]
+id = "apm/profile/access#copy"
+operation = "copy"
+kind = "apm/profile/access"
+driver = "rest"
+route = "route:access-copy:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
 id = "asm/policy#copy"
 operation = "copy"
 kind = "asm/policy"

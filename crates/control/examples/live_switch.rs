@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: MIT
 
 //! Step 12f against a live lab device: a virtual transaction that changes a
-//! WAF policy that traffic uses and a virtual server. The prepare stages a
-//! copy of the policy and applies it; the switch publishes the LTM policy
-//! that enables the copy, records the generation and changes the virtual
-//! server, in one native transaction. The example also drops the connection
-//! in each phase, and makes a switch fail on its fence after the prepare.
+//! WAF policy and an access profile that traffic uses, and a virtual
+//! server. The prepare stages a copy of each and applies it; the switch
+//! publishes the LTM policy that enables the WAF copy, moves the virtual
+//! server to the access copy, records the generations and changes the
+//! virtual server, in one native transaction. The example also drops the
+//! connection in each phase, and makes a switch fail on its fence after the
+//! prepare.
 //!
 //! `BIGIP_SHELL` is the command that opens a root shell on the device. The
 //! device needs ASM provisioned. The example makes a test partition and
@@ -32,6 +34,8 @@ const PARTITION: &str = "bigip_switch_test";
 const WAF: &str = "/bigip_switch_test/waf1";
 const LTM: &str = "/bigip_switch_test/lp";
 const VIRTUAL: &str = "/bigip_switch_test/vs";
+const ACCESS: &str = "/bigip_switch_test/ap";
+const ENTRY: &str = "/bigip_switch_test/ent";
 
 fn rest(shell: &Shell, method: &str, path: &str, body: Option<&Json>) -> Json {
     let data = body.map_or_else(String::new, |b| format!("-d {}", quote(&b.to_string())));
@@ -95,7 +99,17 @@ fn setup(shell: &Shell) {
 create ltm pool p members add {{ 10.99.12.10:80 }}
 create ltm policy Drafts/lp strategy first-match requires add {{ http }} controls add {{ asm }} rules add {{ r1 {{ actions add {{ 0 {{ asm enable policy {WAF} }} }} }} }}
 publish ltm policy Drafts/lp
-create ltm virtual vs destination 10.99.12.6:80 ip-protocol tcp pool p profiles add {{ http websecurity }} policies add {{ lp }} description start"
+create cli transaction
+create apm policy agent ending-allow end_allow_ag {{ }}
+create apm policy policy-item end_allow {{ agents add {{ /{PARTITION}/end_allow_ag {{ type ending-allow }} }} caption Allow color 1 item-type ending }}
+create apm policy agent ending-deny end_deny_ag {{ }}
+create apm policy policy-item end_deny {{ agents add {{ /{PARTITION}/end_deny_ag {{ type ending-deny }} }} caption Deny color 2 item-type ending }}
+create apm policy policy-item ent {{ caption Begin color 1 rules {{ {{ caption fallback next-item /{PARTITION}/end_allow }} }} }}
+create apm policy access-policy ap {{ default-ending /{PARTITION}/end_deny items add {{ /{PARTITION}/end_allow {{ }} /{PARTITION}/end_deny {{ }} /{PARTITION}/ent {{ }} }} start-item /{PARTITION}/ent }}
+create apm profile access ap access-policy ap accept-languages add {{ en }}
+submit cli transaction
+modify apm profile access ap generation-action increment
+create ltm virtual vs destination 10.99.12.6:80 ip-protocol tcp pool p profiles add {{ http websecurity ap }} policies add {{ lp }} description start"
         ),
     );
     record(
@@ -118,6 +132,31 @@ delete ltm node 10.99.12.10
 delete sys folder Drafts"
         ),
     );
+    // The access objects of every generation, users first.
+    let mut access = 0;
+    for collection in [
+        "/apm/profile/access",
+        "/apm/policy/access-policy",
+        "/apm/policy/policy-item",
+        "/apm/policy/agent/ending-allow",
+        "/apm/policy/agent/ending-deny",
+        "/apm/policy/customization-group",
+    ] {
+        let found = rest(
+            shell,
+            "GET",
+            &format!("{collection}?%24select=fullPath"),
+            None,
+        );
+        for item in found["items"].as_array().into_iter().flatten() {
+            let path = item["fullPath"].as_str().unwrap_or_default();
+            if path.starts_with(&format!("/{PARTITION}/")) {
+                let name = path.replace('/', "~");
+                rest(shell, "DELETE", &format!("{collection}/{name}"), None);
+                access += 1;
+            }
+        }
+    }
     let policies = rest(shell, "GET", "/asm/policies?%24select=id,fullPath", None);
     let mut deleted = vec![];
     for item in policies["items"].as_array().into_iter().flatten() {
@@ -130,17 +169,20 @@ delete sys folder Drafts"
     }
     let (groups, _) = tmsh(
         shell,
-        &format!("list ltm data-group internal /{PARTITION}/* one-line"),
+        &format!("cd /{PARTITION}\nlist ltm data-group internal one-line"),
     );
     for line in groups.lines() {
         if let Some(name) = line.split_whitespace().nth(3) {
-            tmsh(shell, &format!("delete ltm data-group internal /{name}"));
+            tmsh(
+                shell,
+                &format!("delete ltm data-group internal /{PARTITION}/{name}"),
+            );
         }
     }
     let (gone, gone_err) = tmsh(shell, &format!("delete auth partition {PARTITION}"));
     record(
         "teardown",
-        json!({"tmsh": format!("{out}{err}").lines().count(), "waf": deleted,
+        json!({"tmsh": format!("{out}{err}").lines().count(), "waf": deleted, "access": access,
                "partition": format!("{gone}{gone_err}").trim()}),
     );
 }
@@ -193,7 +235,29 @@ fn state(shell: &Shell) -> Json {
         .cloned()
         .collect();
     let (draft, _) = tmsh(shell, &format!("list ltm policy /{PARTITION}/Drafts/lp"));
+    let access = profiles
+        .iter()
+        .filter_map(Json::as_str)
+        .find(|p| p.starts_with("ap"))
+        .map(|p| format!("/{PARTITION}/{p}"));
+    let entry = access.as_deref().map(|a| {
+        let item = format!("{ENTRY}{}", a.trim_start_matches(ACCESS));
+        let item = rest(
+            shell,
+            "GET",
+            &format!("/apm/policy/policy-item/{}", item.replace('/', "~")),
+            None,
+        );
+        let profile = rest(
+            shell,
+            "GET",
+            &format!("/apm/profile/access/{}", a.replace('/', "~")),
+            None,
+        );
+        json!({"caption": item["caption"], "active": profile["tmGeneration"]})
+    });
     json!({"waf": waf, "profiles": profiles, "description": vs["description"],
+           "access": access, "entry": entry,
            "generations": groups, "policies": wafs,
            "draft": !draft.trim().is_empty()})
 }
@@ -216,7 +280,17 @@ fn current(shell: &Shell) -> (String, &'static str) {
     (waf, other)
 }
 
-fn edits(tx: &mut Transaction, waf: &str, mode: &str, description: &str) {
+fn edits(tx: &mut Transaction, shell: &Shell, waf: &str, mode: &str, description: &str) {
+    // The entry item of the access profile in effect: a copy names its items
+    // with its own suffix.
+    let now = state(shell);
+    let access = now["access"].as_str().unwrap_or(ACCESS);
+    let entry = format!("{ENTRY}{}", access.trim_start_matches(ACCESS));
+    tx.set(
+        &ObjectRef::new("apm/policy/policy-item", &entry),
+        &["caption"],
+        Value::Text(format!("{description} {mode}").into()),
+    );
     tx.set(
         &ObjectRef::new("asm/policy", waf),
         &["enforcement-mode"],
@@ -257,7 +331,7 @@ fn case(
     let before = state(shell);
     let (waf, mode) = current(shell);
     let mut tx = device.transaction(Some(&format!("{step}-{}", std::process::id())));
-    edits(&mut tx, &waf, mode, step);
+    edits(&mut tx, shell, &waf, mode, step);
     let planned = plan(&mut tx, call);
     if let Some((method, path, skip, drop)) = fault {
         exchange.fault_after(method, path, skip, drop);
@@ -297,7 +371,7 @@ fn case(
 fn fenced(call: &Call, device: &Device, shell: &Shell, journal: &str) {
     let (waf, mode) = current(shell);
     let mut tx = device.transaction(Some(&format!("fenced-{}", std::process::id())));
-    edits(&mut tx, &waf, mode, "fenced");
+    edits(&mut tx, shell, &waf, mode, "fenced");
     let planned = plan(&mut tx, call);
     let prepared = match tx.prepare(call) {
         Ok(prepared) => prepared,
@@ -372,10 +446,15 @@ fn main() {
             case(&call, &adaptor, &device, &shell, &exchange, step, fault);
         }
     };
+    let commits = || exchange.sent("PATCH", "/mgmt/tm/transaction/");
+    let before = commits();
     run("switch", None);
-    // The phases in order: the stage of the copy, the change and apply of
-    // the copy, the draft of the LTM policy (the first REST transaction),
-    // and the switch (the second).
+    // Every REST transaction of a run: the locks, the stage of the access
+    // copy, its store and apply, the draft of the LTM policy, the switch and
+    // the release. The reply of each commit is lost in turn, after the
+    // device ran it.
+    let count = commits() - before;
+    record("commits", json!(count));
     run(
         "drop-import",
         Some(("POST", "/asm/tasks/import-policy", 0, Drop::AfterApply)),
@@ -384,17 +463,21 @@ fn main() {
         "drop-bulk",
         Some(("POST", "/asm/tasks/bulk", 0, Drop::AfterApply)),
     );
+    for skip in 0..count {
+        let step = format!("drop-commit-{skip}");
+        run(
+            &step,
+            Some(("PATCH", "/mgmt/tm/transaction/", skip, Drop::AfterApply)),
+        );
+    }
     run(
-        "drop-draft",
-        Some(("PATCH", "/mgmt/tm/transaction/", 0, Drop::AfterApply)),
-    );
-    run(
-        "drop-switch",
-        Some(("PATCH", "/mgmt/tm/transaction/", 1, Drop::AfterApply)),
-    );
-    run(
-        "refuse-switch",
-        Some(("PATCH", "/mgmt/tm/transaction/", 1, Drop::BeforeSend)),
+        "refuse-last",
+        Some((
+            "PATCH",
+            "/mgmt/tm/transaction/",
+            count.saturating_sub(1),
+            Drop::BeforeSend,
+        )),
     );
     if wanted("fenced") {
         fenced(&call, &device, &shell, &journal);

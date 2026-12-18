@@ -1,0 +1,306 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! Staged copies of access profiles. The copy holds the profile, its access
+//! policy, the items and their agents, each under the name of the
+//! generation. The device makes the customization groups of the copy. The
+//! switch moves each virtual server from the profile to the copy.
+
+use std::collections::BTreeMap;
+
+use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
+use serde_json::{Value as Json, json};
+
+use crate::port::{Expected, Guarantee, Need, Step, Unit};
+
+/// The route of the stage of a copy of an access profile.
+pub const ACCESS_COPY_ROUTE: &str = "route:access-copy:1";
+
+/// The collection of access profiles.
+pub const PROFILES: &str = "/mgmt/tm/apm/profile/access";
+
+/// The checksum of a customization group with no content of its own: the
+/// empty document that the device makes. A copy cannot keep other content.
+pub const DEFAULT_CUSTOMIZATION: &str = "SHA1:62:fd61541c1097d460e42c50904684def2794ba70d";
+
+/// The virtual servers in the view whose profiles name `profile`.
+#[must_use]
+pub fn access_users(baselines: &BTreeMap<ObjectRef, Observation>, profile: &str) -> Vec<ObjectRef> {
+    baselines
+        .iter()
+        .filter(|(key, observation)| {
+            key.kind.path() == "ltm/virtual"
+                && key.parent.is_none()
+                && observation.presence == Presence::Present
+                && observation.fields.values().any(|s| names(s, profile))
+        })
+        .map(|(key, _)| key.clone())
+        .collect()
+}
+
+/// True when a field holds the name as a word of its text, or as an item.
+fn names(state: &FieldState, name: &str) -> bool {
+    let word = |text: &str| {
+        text.split(|c: char| c.is_whitespace() || matches!(c, '{' | '}' | '"' | ','))
+            .any(|t| t == name)
+    };
+    match state {
+        FieldState::Opaque(text) => word(text),
+        _ => match state.value() {
+            Some(Value::Text(text)) => &**text == name,
+            Some(Value::List(items)) => items
+                .iter()
+                .any(|i| matches!(i, Value::Text(t) if &**t == name)),
+            _ => false,
+        },
+    }
+}
+
+/// The unit that stages a copy of the access profile `source` as `copy`.
+#[must_use]
+pub fn access_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
+    let name = copy.name.as_deref().unwrap_or_default();
+    Unit {
+        key: copy.clone(),
+        route: ACCESS_COPY_ROUTE.into(),
+        guarantee: Guarantee::Atomic,
+        baseline: None,
+        baseline_digest: name.into(),
+        fence: String::new(),
+        guard: vec![],
+        joined: vec![],
+        steps: vec![Step::Rest {
+            method: "POST".into(),
+            path: PROFILES.into(),
+            body: json!({"source": source.name.as_deref().unwrap_or_default(), "fullPath": name}),
+        }],
+        footprint: vec![copy.to_string()],
+        expect: vec![],
+        needs: vec![Need {
+            kind: copy.kind.path(),
+            operation: "copy".into(),
+            route: ACCESS_COPY_ROUTE.into(),
+        }],
+        operations: vec![],
+    }
+}
+
+/// The steps that move a virtual server from the access profile `from` to
+/// `to`. In REST they change the subcollection of its profiles.
+#[must_use]
+pub fn retarget_steps(virtual_server: &ObjectRef, from: &str, to: &str, tmsh: bool) -> Vec<Step> {
+    let name = virtual_server.name.as_deref().unwrap_or_default();
+    if tmsh {
+        return vec![Step::Tmsh {
+            command: format!(
+                "modify ltm virtual {name} profiles delete {{ {from} }} profiles add {{ {to} {{ context all }} }}"
+            ),
+        }];
+    }
+    let path = crate::rest::object_path(virtual_server);
+    vec![
+        Step::Rest {
+            method: "DELETE".into(),
+            path: format!("{path}/profiles/{}", bigip_driver_rest::rest_name(from)),
+            body: Json::Null,
+        },
+        Step::Rest {
+            method: "POST".into(),
+            path: format!("{path}/profiles"),
+            body: json!({"name": to, "context": "all"}),
+        },
+    ]
+}
+
+/// The new names of the objects that a copy renames, by full path.
+pub type Renames = BTreeMap<String, String>;
+
+/// A unit of the access cycle with the names of the copy: its key, the
+/// targets of its operations and checks, the values that name a renamed
+/// object, and its steps.
+#[must_use]
+pub fn renamed(mut unit: Unit, renames: &Renames) -> Unit {
+    rename_key(&mut unit.key, renames);
+    for op in &mut unit.operations {
+        rename_key(&mut op.target, renames);
+        for change in [&mut op.change, &mut op.inverse] {
+            match change {
+                bigip_planner::Change::Set(value) => rename_value(value, renames),
+                bigip_planner::Change::Create(fields) => {
+                    for value in fields.values_mut() {
+                        rename_value(value, renames);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    for expect in &mut unit.expect {
+        rename_key(&mut expect.target, renames);
+        if let Expected::Value(value) = &mut expect.expected {
+            rename_value(value, renames);
+        }
+    }
+    for step in &mut unit.steps {
+        rename_step(step, renames);
+    }
+    for entry in &mut unit.footprint {
+        *entry = rename_words(entry, renames);
+    }
+    unit
+}
+
+fn rename_key(key: &mut ObjectRef, renames: &Renames) {
+    if let Some(new) = key.name.as_deref().and_then(|n| renames.get(n)) {
+        key.name = Some(new.as_str().into());
+    }
+    if let Some(parent) = key.parent.as_deref_mut() {
+        rename_key(parent, renames);
+    }
+}
+
+fn rename_value(value: &mut Value, renames: &Renames) {
+    match value {
+        Value::Text(text) => {
+            if let Some(new) = renames.get(&**text) {
+                *text = new.as_str().into();
+            }
+        }
+        Value::List(items) => items.iter_mut().for_each(|i| rename_value(i, renames)),
+        _ => {}
+    }
+}
+
+fn rename_step(step: &mut Step, renames: &Renames) {
+    match step {
+        Step::Rest { path, body, .. } => {
+            *path = path
+                .split('/')
+                .map(|segment| {
+                    let (name, query) = segment
+                        .split_once('?')
+                        .map_or((segment, None), |(n, q)| (n, Some(q)));
+                    let segment = renames
+                        .iter()
+                        .find(|(old, _)| bigip_driver_rest::rest_name(old) == name)
+                        .map_or_else(
+                            || name.to_owned(),
+                            |(_, new)| bigip_driver_rest::rest_name(new),
+                        );
+                    query.map_or_else(|| segment.clone(), |q| format!("{segment}?{q}"))
+                })
+                .collect::<Vec<_>>()
+                .join("/");
+            rename_json(body, renames);
+        }
+        Step::Tmsh { command } => *command = rename_words(command, renames),
+        Step::TmshMerge { .. } => {}
+    }
+}
+
+/// Renames each string that is a renamed full path, and each pair of name
+/// and partition that names one.
+pub fn rename_json(value: &mut Json, renames: &Renames) {
+    match value {
+        Json::String(text) => {
+            if let Some(new) = renames.get(text.as_str()) {
+                *text = new.clone();
+            }
+        }
+        Json::Array(items) => items.iter_mut().for_each(|i| rename_json(i, renames)),
+        Json::Object(map) => {
+            let full = match (map.get("partition"), map.get("name")) {
+                (Some(Json::String(p)), Some(Json::String(n))) => Some(format!("/{p}/{n}")),
+                _ => None,
+            };
+            if let Some(new) = full.and_then(|f| renames.get(&f)) {
+                let short = new.rsplit('/').next().unwrap_or(new);
+                map.insert("name".into(), json!(short));
+            }
+            map.iter_mut()
+                .filter(|(k, _)| k.as_str() != "name")
+                .for_each(|(_, v)| rename_json(v, renames));
+        }
+        _ => {}
+    }
+}
+
+/// Renames each word of a text that is a renamed full path.
+fn rename_words(text: &str, renames: &Renames) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut word = String::new();
+    let flush = |word: &mut String, out: &mut String| {
+        out.push_str(renames.get(word.as_str()).unwrap_or(word));
+        word.clear();
+    };
+    for c in text.chars() {
+        if c.is_whitespace() || matches!(c, '{' | '}' | '"') {
+            flush(&mut word, &mut out);
+            out.push(c);
+        } else {
+            word.push(c);
+        }
+    }
+    flush(&mut word, &mut out);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn renames() -> Renames {
+        [("/P/ap", "/P/ap_g1"), ("/P/ent", "/P/ent_g1")]
+            .into_iter()
+            .map(|(a, b)| (a.into(), b.into()))
+            .collect()
+    }
+
+    #[test]
+    fn the_words_of_a_command_that_name_an_object_of_the_copy_change() {
+        let renamed = rename_words(
+            "modify apm policy policy-item /P/ent { caption x }",
+            &renames(),
+        );
+        assert_eq!(
+            renamed,
+            "modify apm policy policy-item /P/ent_g1 { caption x }"
+        );
+        // A longer name stays.
+        assert_eq!(rename_words("/P/entry", &renames()), "/P/entry");
+    }
+
+    #[test]
+    fn a_rest_step_names_the_objects_of_the_copy() {
+        let mut step = Step::Rest {
+            method: "PATCH".into(),
+            path: "/mgmt/tm/apm/policy/policy-item/~P~ent?ver=1".into(),
+            body: json!({"rules": [{"nextItem": "/P/ent"}], "items": [{"name": "ent", "partition": "P"}]}),
+        };
+        rename_step(&mut step, &renames());
+        let Step::Rest { path, body, .. } = step else {
+            unreachable!()
+        };
+        assert_eq!(path, "/mgmt/tm/apm/policy/policy-item/~P~ent_g1?ver=1");
+        assert_eq!(body["rules"][0]["nextItem"], "/P/ent_g1");
+        assert_eq!(body["items"][0]["name"], "ent_g1");
+    }
+
+    #[test]
+    fn a_virtual_server_that_names_the_profile_uses_it() {
+        let key = ObjectRef::new("ltm/virtual", "/P/vs");
+        let provenance = bigip_object::Provenance {
+            source: "rest".into(),
+            revision: Some(1),
+            complete: true,
+        };
+        let mut observation = Observation::present("a", key.clone(), provenance);
+        observation.fields.insert(
+            "profilesReference".into(),
+            FieldState::Opaque("/Common/http\n/P/ap\nall".into()),
+        );
+        let baselines = BTreeMap::from([(key.clone(), observation)]);
+        assert_eq!(access_users(&baselines, "/P/ap"), vec![key]);
+        assert_eq!(access_users(&baselines, "/P/a"), Vec::<ObjectRef>::new());
+    }
+}

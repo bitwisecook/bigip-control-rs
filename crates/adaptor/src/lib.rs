@@ -794,9 +794,17 @@ pub fn kinds(read: &Read) -> Result<BTreeSet<Kind>, Problem> {
         }
     }
     // A member of an apply cycle needs its owner, and the kinds whose links
-    // reach the owner, so that the plan can add the apply.
+    // reach the owner, so that the plan can add the apply. An owner that
+    // traffic uses changes through a staged copy, whose switch changes its
+    // users: the LTM policies of a WAF policy, the virtual servers of an
+    // access profile.
     for key in &read.names {
         kinds.extend(cycle::reach(&key.kind));
+        let mut root = key;
+        while let Some(parent) = root.parent.as_deref() {
+            root = parent;
+        }
+        kinds.extend(copy::user_kinds(&root.kind));
     }
     Ok(kinds)
 }

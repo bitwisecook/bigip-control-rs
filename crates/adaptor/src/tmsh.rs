@@ -120,6 +120,28 @@ pub struct TmshCodec<C> {
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
+    /// The stage of a copy, for a unit of a copy route. A copy of a WAF
+    /// policy goes through the WAF service; a copy of an access profile
+    /// needs iControl REST.
+    fn stage(&self, call: &Call, unit: &Unit, attempt: &str) -> Option<Outcome> {
+        let not_sent = |cause: Problem| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
+        match unit.route.as_str() {
+            crate::copy::access::ACCESS_COPY_ROUTE => Some(not_sent(Problem::new(
+                Class::Unsupported,
+                "bigip.copy.driver",
+                "a copy of an access profile goes through iControl REST",
+            ))),
+            crate::copy::WAF_COPY_ROUTE => Some(match self.waf_or_refuse() {
+                Ok(waf) => waf.stage_copy(call, unit, attempt),
+                Err(cause) => not_sent(cause),
+            }),
+            _ => None,
+        }
+    }
+
     /// A codec over the carrier.
     pub fn new(carrier: C) -> Self {
         Self {
@@ -1021,14 +1043,8 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         {
             return refused;
         }
-        if unit.route == crate::copy::WAF_COPY_ROUTE {
-            return match self.waf_or_refuse() {
-                Ok(waf) => waf.stage_copy(call, unit, attempt),
-                Err(cause) => Outcome::NotCommitted {
-                    proof: Proof::NotSent,
-                    cause,
-                },
-            };
+        if let Some(staged) = self.stage(call, unit, attempt) {
+            return staged;
         }
         if unit.route == crate::waf::ROUTE {
             return match self.waf_or_refuse() {

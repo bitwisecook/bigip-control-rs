@@ -219,3 +219,72 @@ fn a_change_of_an_attached_waf_policy_switches_the_ltm_policy_to_a_copy() -> Res
     assert!(next != copy && next != WAF);
     Ok(())
 }
+
+#[test]
+fn a_change_of_an_attached_access_profile_switches_the_virtual_server_to_a_copy()
+-> Result<(), Error> {
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(
+        PROFILE,
+        "/P/portal_ap",
+        &[(ENTRY, "Start"), ("/P/portal_end", "Allow")],
+    );
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-1"));
+    tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    // The load finds the virtual server that uses the profile.
+    let outcome = tx.commit(&call)?;
+    assert!(outcome.is_committed());
+    let profiles = device.virtual_profiles("/P/vs");
+    let copy = profiles
+        .iter()
+        .find(|p| p.starts_with("/P/portal_g"))
+        .cloned()
+        .unwrap();
+    assert_eq!(profiles.len(), 2);
+    assert_eq!(bigip_adaptor::copy::logical_name(&copy), PROFILE);
+    let state = device.state();
+    // The source holds the old caption and was not applied again.
+    assert_eq!(state.access_objects.items[ENTRY], "Start");
+    assert_eq!(state.access[PROFILE], 4);
+    // The copy holds the change, and it was applied before the switch.
+    let suffix = copy.trim_start_matches(PROFILE);
+    assert_eq!(
+        state.access_objects.items[&format!("{ENTRY}{suffix}")],
+        "Begin"
+    );
+    assert_eq!(state.access[&copy], 1);
+    assert!(state.access_objects.unapplied.is_empty());
+    let group = format!(
+        "/P/{}",
+        bigip_adaptor::copy::generation_group(&ObjectRef::new("apm/profile/access", PROFILE))
+    );
+    let records = state.data_groups[&group].0.clone();
+    assert_eq!(records["current"], copy);
+    assert_eq!(records["previous"], PROFILE);
+    Ok(())
+}
+
+#[test]
+fn a_copy_of_an_access_profile_with_its_own_customization_stops_before_the_switch()
+-> Result<(), Error> {
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(PROFILE, "/P/portal_ap", &[(ENTRY, "Start")]);
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    device.customize_access_profile(PROFILE);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    let mut tx = adaptor.device("east-a")?.transaction(Some("access-copy-2"));
+    tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    let error = tx.commit(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.copy.customized");
+    assert_eq!(device.virtual_profiles("/P/vs"), ["/Common/http", PROFILE]);
+    assert_eq!(device.state().access_objects.items[ENTRY], "Start");
+    Ok(())
+}

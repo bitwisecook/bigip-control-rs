@@ -114,6 +114,15 @@ fn a_copy_needs_the_ltm_policies_that_enable_it() {
     let appliance = appliance(&device);
     let call = Call::new();
     let view = appliance.load(&call, &[waf()]).unwrap();
+    // A load of a WAF policy reads the LTM policies too. Without them, as for
+    // an account that cannot read their partition, the plan stops.
+    let rest: Vec<_> = view
+        .observations()
+        .values()
+        .filter(|o| o.key.kind.path() != "ltm/policy")
+        .cloned()
+        .collect();
+    let view = bigip_adaptor::observed("east-a", rest).unwrap();
     let preview = appliance.preview(&view, &edits());
     let codes: Vec<&str> = preview.blockers.iter().map(|p| p.code.as_str()).collect();
     assert_eq!(codes, ["bigip.copy.cascade"]);

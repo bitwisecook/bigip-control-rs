@@ -130,7 +130,13 @@ fn the_approved_writes_are_capability_records() {
         "copy",
         bigip_adaptor::copy::WAF_COPY_ROUTE
     ));
-    assert_eq!(routes.len(), 48);
+    // A staged copy of an access profile, through REST.
+    assert!(cycle(
+        "apm/profile/access",
+        "copy",
+        bigip_adaptor::copy::access::ACCESS_COPY_ROUTE
+    ));
+    assert_eq!(routes.len(), 49);
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 

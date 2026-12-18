@@ -941,10 +941,7 @@ impl Transaction {
         let mut keys: Vec<ObjectRef> = self.edits.iter().map(|e| e.key().clone()).collect();
         keys.sort();
         keys.dedup();
-        // A staged copy needs its users in the view: the switch changes them.
-        let mut read = bigip_adaptor::Read::keys(keys);
-        read.kind = bigip_adaptor::copy::users_kind(&read.names);
-        self.baseline = Some(self.device.load(call, read)?);
+        self.baseline = Some(self.device.load(call, &keys)?);
         // The evidence of each secret: the token that the journal says this
         // library last wrote to the field, if the object did not change after
         // that write. The device never gives the value, and the `$M$` text

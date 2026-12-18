@@ -336,6 +336,12 @@ pub fn arrange(
     let mut out: Vec<Unit> = Vec::new();
     // Each owner with a revision, with the index after its last store.
     let mut applies: Vec<(ObjectRef, &Cycle, Driver, usize)> = Vec::new();
+    // The digest of the changes of each access profile that traffic uses.
+    let mut copies = Copies {
+        baselines,
+        digests: access_digests(baselines, &units),
+        list: Vec::new(),
+    };
     for unit in units {
         let Some(cycle) = cycle_of(&unit.key.kind) else {
             out.push(unit);
@@ -372,6 +378,16 @@ pub fn arrange(
                     ));
                 }
                 let driver = driver_of(&unit);
+                // A change of an access profile that traffic uses goes to a
+                // staged copy.
+                if let Some(owner) = copies.attached(&owners) {
+                    let copy = copies.store(cycle, &owners, &owner, unit, tmsh, &mut out)?;
+                    match applies.iter_mut().find(|(o, ..)| *o == copy) {
+                        Some(entry) => entry.3 = out.len(),
+                        None => applies.push((copy, cycle, driver, out.len())),
+                    }
+                    continue;
+                }
                 let deleted = unit
                     .operations
                     .iter()
@@ -398,10 +414,13 @@ pub fn arrange(
     }
     applies.sort_by_key(|entry| std::cmp::Reverse(entry.3));
     for (owner, cycle, driver, at) in applies {
+        // A staged copy starts at generation 0.
+        let staged = copies.list.iter().any(|c| c.copy == owner);
         let active = baselines
             .get(&owner)
             .and_then(|o| o.activation.as_ref().and_then(|a| a.active))
-            .or_else(|| active_field(baselines, cycle, &owner));
+            .or_else(|| active_field(baselines, cycle, &owner))
+            .or(staged.then_some(0));
         let apply = match driver {
             Driver::Rest => crate::rest::access_apply_unit(owner.clone(), active),
             Driver::Tmsh => tmsh_increment(owner.clone(), active),
@@ -409,7 +428,256 @@ pub fn arrange(
         out.insert(at, apply);
         exposed_after(&mut out, &owner, at);
     }
+    // The switch of each copy: its virtual servers, and the record of its
+    // generations.
+    for copy in &copies.list {
+        out.extend(copy.switch(baselines, tmsh));
+    }
     Ok(out)
+}
+
+/// The digest of the changes of each access profile that traffic uses,
+/// over every unit that changes it. It names the copy.
+fn access_digests(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    units: &[Unit],
+) -> BTreeMap<ObjectRef, String> {
+    use sha2::{Digest as _, Sha256};
+    use std::fmt::Write as _;
+    let mut texts: BTreeMap<ObjectRef, String> = BTreeMap::new();
+    for unit in units {
+        let Some(cycle) = cycle_of(&unit.key.kind) else {
+            continue;
+        };
+        if cycle.apply != Apply::Increment {
+            continue;
+        }
+        for owner in owners_of(baselines, cycle, &unit.key) {
+            let name = owner.name.as_deref().unwrap_or_default();
+            if crate::copy::access::access_users(baselines, name).is_empty() {
+                continue;
+            }
+            let content = |key: &ObjectRef| {
+                baselines
+                    .get(key)
+                    .map_or_else(String::new, crate::port::content_digest)
+            };
+            let source = content(&owner);
+            let text = texts.entry(owner).or_insert(source);
+            text.push_str(&content(&unit.key));
+            let _ = write!(text, "{:?}", unit.operations);
+        }
+    }
+    texts
+        .into_iter()
+        .map(|(owner, text)| (owner, hex::encode(Sha256::digest(text.as_bytes()))))
+        .collect()
+}
+
+/// The staged copies of the access profiles that traffic uses.
+struct Copies<'a> {
+    baselines: &'a BTreeMap<ObjectRef, Observation>,
+    digests: BTreeMap<ObjectRef, String>,
+    list: Vec<AccessCopy>,
+}
+
+impl Copies<'_> {
+    /// The owner that traffic uses, if any.
+    fn attached(&self, owners: &[ObjectRef]) -> Option<ObjectRef> {
+        owners
+            .iter()
+            .find(|o| self.digests.contains_key(*o))
+            .cloned()
+    }
+
+    /// Puts a store unit of an attached profile into its copy: the stage of
+    /// the copy before the first store, then the unit with the names of the
+    /// copy. Gives the key of the copy, whose apply follows.
+    fn store(
+        &mut self,
+        cycle: &Cycle,
+        owners: &[ObjectRef],
+        owner: &ObjectRef,
+        unit: Unit,
+        tmsh: bool,
+        out: &mut Vec<Unit>,
+    ) -> Result<ObjectRef, Problem> {
+        if owners.len() > 1 {
+            return Err(blocker(
+                "bigip.copy.shared",
+                format!(
+                    "{} is in more than one access profile, and {owner} is attached to traffic, so its change goes to a copy; change it in each profile apart",
+                    unit.key
+                ),
+                &unit.key,
+            ));
+        }
+        if tmsh {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.copy.driver",
+                format!(
+                    "{owner} is attached to traffic, so its change goes to a copy, and a copy of an access profile goes through iControl REST; use a REST profile"
+                ),
+            )
+            .target(owner.to_string()));
+        }
+        let at = if let Some(at) = self.list.iter().position(|c| c.source == *owner) {
+            at
+        } else {
+            pending(self.baselines, cycle, owner)?;
+            let copy = AccessCopy::new(self.baselines, cycle, owner, &self.digests[owner]);
+            out.push(crate::copy::access::access_copy_unit(owner, &copy.copy));
+            self.list.push(copy);
+            self.list.len() - 1
+        };
+        let copy = &mut self.list[at];
+        copy.add_keys(cycle, &unit);
+        out.push(crate::copy::access::renamed(unit, &copy.renames));
+        Ok(copy.copy.clone())
+    }
+}
+
+/// A staged copy of an access profile: the new names of the objects that it
+/// holds, by full path.
+struct AccessCopy {
+    source: ObjectRef,
+    copy: ObjectRef,
+    digest: String,
+    renames: crate::copy::access::Renames,
+}
+
+impl AccessCopy {
+    /// The copy of an owner: the names of the profile and of each object of
+    /// its policy in the view, in the partition of the profile.
+    fn new(
+        baselines: &BTreeMap<ObjectRef, Observation>,
+        cycle: &Cycle,
+        owner: &ObjectRef,
+        digest: &str,
+    ) -> Self {
+        let partition = crate::lock::partition(owner);
+        let mut renames = crate::copy::access::Renames::new();
+        let mut next = vec![owner.clone()];
+        let schema = crate::schema();
+        while let Some(key) = next.pop() {
+            let Some(name) = key.name.as_deref() else {
+                continue;
+            };
+            if renames.contains_key(name) || !in_partition(name, &partition) {
+                continue;
+            }
+            renames.insert(name.to_owned(), slash_copy(name, digest));
+            let (Some(observation), Some(known)) = (baselines.get(&key), schema.get(&key.kind))
+            else {
+                continue;
+            };
+            for (field, state) in &observation.fields {
+                let Some(Form::Link(kinds) | Form::Links(kinds)) =
+                    known.get(field).map(|f| &f.form)
+                else {
+                    continue;
+                };
+                for linked in names(state) {
+                    next.extend(
+                        baselines
+                            .keys()
+                            .filter(|k| {
+                                k.name.as_deref() == Some(linked)
+                                    && kinds.contains(&k.kind)
+                                    && cycle.covers(&k.kind)
+                            })
+                            .cloned(),
+                    );
+                }
+            }
+        }
+        let copy = ObjectRef::new(
+            owner.kind.clone(),
+            &renames[owner.name.as_deref().unwrap_or_default()],
+        );
+        Self {
+            source: owner.clone(),
+            copy,
+            digest: digest.to_owned(),
+            renames,
+        }
+    }
+
+    /// Adds the objects that a unit changes, in the partition of the
+    /// profile, such as an agent that the view did not read.
+    fn add_keys(&mut self, cycle: &Cycle, unit: &Unit) {
+        let partition = crate::lock::partition(&self.source);
+        for op in &unit.operations {
+            let owner = op.owner();
+            if let Some(name) = owner.name.as_deref()
+                && cycle.covers(&owner.kind)
+                && in_partition(name, &partition)
+            {
+                self.renames
+                    .entry(name.to_owned())
+                    .or_insert_with(|| slash_copy(name, &self.digest));
+            }
+        }
+    }
+
+    /// The units of the switch: each virtual server moves to the copy, and
+    /// the data group records the generations.
+    fn switch(&self, baselines: &BTreeMap<ObjectRef, Observation>, tmsh: bool) -> Vec<Unit> {
+        let source = self.source.name.as_deref().unwrap_or_default();
+        let copy = self.copy.name.as_deref().unwrap_or_default();
+        let route = if tmsh {
+            crate::tmsh::ROUTE
+        } else {
+            crate::rest::OBJECT_ROUTE
+        };
+        let mut out: Vec<Unit> = crate::copy::access::access_users(baselines, source)
+            .into_iter()
+            .map(|server| {
+                let baseline = baselines.get(&server);
+                let digest = format!("{copy} {}", baseline.map_or(0, |o| o.fields.len()));
+                Unit {
+                    fence: fence_name(&server, &digest),
+                    steps: crate::copy::access::retarget_steps(&server, source, copy, tmsh),
+                    footprint: vec![server.to_string()],
+                    baseline: baseline.and_then(|o| o.provenance.revision),
+                    route: route.into(),
+                    guarantee: Guarantee::AtomicFenced,
+                    guard: vec![],
+                    joined: vec![],
+                    baseline_digest: digest,
+                    expect: vec![],
+                    needs: vec![Need {
+                        kind: server.kind.path(),
+                        operation: "set-field".into(),
+                        route: route.into(),
+                    }],
+                    operations: vec![],
+                    key: server,
+                }
+            })
+            .collect();
+        out.push(crate::copy::generation_unit(
+            &self.source,
+            copy,
+            source,
+            tmsh,
+        ));
+        out
+    }
+}
+
+/// True for a full path in the partition.
+fn in_partition(name: &str, partition: &str) -> bool {
+    name.strip_prefix('/')
+        .and_then(|rest| rest.split_once('/'))
+        .is_some_and(|(p, short)| p == partition && !short.contains('/'))
+}
+
+/// The full path of the copy of a full path.
+fn slash_copy(name: &str, digest: &str) -> String {
+    let (folder, short) = name.rsplit_once('/').unwrap_or(("", name));
+    format!("{folder}/{}", crate::copy::copy_name(short, digest))
 }
 
 /// The units of a change of a WAF policy that traffic uses: stage a copy,

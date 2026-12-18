@@ -553,21 +553,32 @@ pub fn json_value(value: &Json) -> Value {
 /// object, so two writers of the same object make the same fence.
 #[must_use]
 pub fn baseline_digest(object: &Observation) -> String {
-    fn feed(hash: &mut Sha256, object: &Observation) {
-        hash.update(object.key.to_string());
-        hash.update(format!("{:?}", object.presence));
-        for (name, state) in &object.fields {
-            hash.update(name.as_bytes());
-            hash.update(format!("{state:?}"));
-        }
-        for part in object.parts.values() {
-            feed(hash, part);
-        }
-    }
     let mut hash = Sha256::new();
     hash.update(object.provenance.revision.unwrap_or_default().to_be_bytes());
     feed(&mut hash, object);
     hex::encode(hash.finalize())
+}
+
+/// The digest of the content of an object and its parts, without the
+/// revision: a write elsewhere on the device does not change it. It names a
+/// staged copy.
+#[must_use]
+pub fn content_digest(object: &Observation) -> String {
+    let mut hash = Sha256::new();
+    feed(&mut hash, object);
+    hex::encode(hash.finalize())
+}
+
+fn feed(hash: &mut Sha256, object: &Observation) {
+    hash.update(object.key.to_string());
+    hash.update(format!("{:?}", object.presence));
+    for (name, state) in &object.fields {
+        hash.update(name.as_bytes());
+        hash.update(format!("{state:?}"));
+    }
+    for part in object.parts.values() {
+        feed(hash, part);
+    }
 }
 
 /// The start of the name of each fence of a key. A source without a

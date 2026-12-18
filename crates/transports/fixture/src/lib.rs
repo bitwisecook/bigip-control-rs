@@ -108,6 +108,8 @@ pub struct State {
     /// LTM policies and their drafts by full path, in the REST form with
     /// the rules and their actions expanded.
     pub ltm_policies: BTreeMap<String, Value>,
+    /// The profiles of each virtual server, by full name.
+    pub virtuals: BTreeMap<String, Vec<String>>,
 }
 
 /// The REST form of one access object, by its name and the generation.
@@ -271,6 +273,26 @@ impl Device {
     /// Adds an access profile with its active generation.
     pub fn add_access_profile(&self, name: &str, active: u64) {
         self.state().access.insert(name.into(), active);
+    }
+
+    /// Adds a virtual server with these profiles.
+    pub fn add_virtual(&self, name: &str, profiles: &[&str]) {
+        let profiles = profiles.iter().map(|p| (*p).to_owned()).collect();
+        self.state().virtuals.insert(name.into(), profiles);
+    }
+
+    /// The profiles of a virtual server.
+    #[must_use]
+    pub fn virtual_profiles(&self, name: &str) -> Vec<String> {
+        self.state().virtuals.get(name).cloned().unwrap_or_default()
+    }
+
+    /// Gives the customization of an access profile content of its own.
+    pub fn customize_access_profile(&self, profile: &str) {
+        self.state()
+            .access_objects
+            .customized
+            .insert(profile.into());
     }
 
     /// Gives an access profile a policy with items, each with its caption.
@@ -861,6 +883,19 @@ impl State {
         body: &Value,
         generation: u64,
     ) -> Option<Result<Value, (u16, String)>> {
+        if method == "POST"
+            && (route == "/mgmt/tm/apm/profile/access" || route.starts_with("/mgmt/tm/apm/policy/"))
+        {
+            let made = self.access_objects.create(route, body);
+            return Some(made.map(|full| {
+                // A new profile has never been applied.
+                if route == "/mgmt/tm/apm/profile/access" {
+                    self.access.insert(full, 0);
+                }
+                self.generation = generation;
+                json!({"generation": generation})
+            }));
+        }
         if let Some(name) = route.strip_prefix("/mgmt/tm/apm/profile/access/") {
             let name = path_name(name);
             let Some(active) = self.access.get_mut(&name) else {
@@ -894,6 +929,93 @@ impl State {
         None
     }
 
+    /// A change of the profiles of a virtual server.
+    fn apply_virtual(
+        &mut self,
+        method: &str,
+        rest: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Result<Value, (u16, String)> {
+        let (name, tail) = rest.split_once('/').unwrap_or((rest, ""));
+        let name = path_name(name);
+        let profiles = self.virtuals.get_mut(&name).ok_or_else(|| {
+            (
+                404,
+                format!("01020036:3: The requested Virtual Server ({name}) was not found."),
+            )
+        })?;
+        match (method, tail) {
+            ("POST", "profiles") => {
+                let profile = body["name"].as_str().unwrap_or_default().to_owned();
+                profiles.push(profile);
+            }
+            ("DELETE", t) if t.starts_with("profiles/") => {
+                let profile = path_name(t.trim_start_matches("profiles/"));
+                let before = profiles.len();
+                profiles.retain(|p| *p != profile);
+                if profiles.len() == before {
+                    return Err((404, format!("the profile {profile} is not on {name}")));
+                }
+            }
+            ("PATCH", "") => {}
+            _ => return Err((400, format!("unsupported {method} on {name}/{tail}"))),
+        }
+        self.generation = generation;
+        Ok(json!({"generation": generation}))
+    }
+
+    /// A read of virtual servers, one or all.
+    fn get_virtual(&self, route: &str) -> HttpReply {
+        if route == "/mgmt/tm/ltm/virtual" {
+            let items: Vec<Value> = self
+                .virtuals
+                .keys()
+                .filter_map(|name| self.virtual_json(name))
+                .collect();
+            return reply(
+                200,
+                &json!({"kind": "tm:ltm:virtual:virtualcollectionstate", "items": items}),
+            );
+        }
+        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/virtual/"));
+        self.virtual_json(&name).map_or_else(
+            || {
+                error(
+                    404,
+                    &format!("01020036:3: The requested Virtual Server ({name}) was not found."),
+                )
+            },
+            |object| reply(200, &object),
+        )
+    }
+
+    /// The REST form of a virtual server.
+    fn virtual_json(&self, name: &str) -> Option<Value> {
+        let profiles = self.virtuals.get(name)?;
+        let (partition, short) = name
+            .trim_start_matches('/')
+            .split_once('/')
+            .unwrap_or(("Common", name));
+        let items: Vec<Value> = profiles
+            .iter()
+            .map(|p| {
+                let (pp, pn) = p
+                    .trim_start_matches('/')
+                    .split_once('/')
+                    .unwrap_or(("Common", p));
+                json!({"kind": "tm:ltm:virtual:profiles:profilesstate", "name": pn, "partition": pp,
+                       "fullPath": p, "context": "all"})
+            })
+            .collect();
+        Some(json!({
+            "kind": "tm:ltm:virtual:virtualstate", "name": short, "partition": partition,
+            "fullPath": name, "generation": self.generation,
+            "destination": format!("/{partition}/10.0.0.1:80"), "ipProtocol": "tcp",
+            "profilesReference": {"link": "x", "isSubcollection": true, "items": items},
+        }))
+    }
+
     /// Applies one write. Returns an error text for a refusal.
     fn apply(&mut self, method: &str, path: &str, body: &Value) -> Result<Value, (u16, String)> {
         let generation = self.generation + 1;
@@ -914,6 +1036,9 @@ impl State {
         }
         if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
             return self.apply_monitor(method, route, body, generation);
+        }
+        if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/virtual/") {
+            return self.apply_virtual(method, rest, body, generation);
         }
         if route.starts_with("/mgmt/tm/ltm/policy") {
             return self.apply_ltm_policy(method, path, body, generation);
@@ -1000,8 +1125,8 @@ impl State {
             self.monitors.clone(),
             self.access.clone(),
             self.applies,
-            self.access_objects.items.clone(),
-            self.access_objects.unapplied.clone(),
+            self.access_objects.clone(),
+            self.virtuals.clone(),
         );
         let ltm_policies = self.ltm_policies.clone();
         for (method, path, body) in &commands {
@@ -1013,8 +1138,8 @@ impl State {
                     self.monitors,
                     self.access,
                     self.applies,
-                    self.access_objects.items,
-                    self.access_objects.unapplied,
+                    self.access_objects,
+                    self.virtuals,
                 ) = saved;
                 self.ltm_policies = ltm_policies;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
@@ -1169,6 +1294,10 @@ impl State {
             "name": short, "partition": partition, "fullPath": name,
             "tmGeneration": active, "generation": self.generation,
             "accessPolicy": self.access_objects.profiles.get(name),
+            "accessPolicyReference": self.access_objects.profiles.get(name)
+                .map(|p| access::link("apm/policy/access-policy", p)),
+            "generalUiGroup": format!("{name}_general_ui"),
+            "generalUiGroupReference": access::link("apm/policy/customization-group", &format!("{name}_general_ui")),
         }))
     }
 
@@ -1188,6 +1317,14 @@ impl State {
             "policy-item" => (
                 objects.items.keys().cloned().collect(),
                 access::Objects::item_json,
+            ),
+            "customization-group" => (
+                objects
+                    .profiles
+                    .keys()
+                    .map(|p| format!("{p}_general_ui"))
+                    .collect(),
+                access::Objects::customization_json,
             ),
             _ => return error(400, &format!("unsupported GET {route}")),
         };
@@ -1288,6 +1425,7 @@ impl State {
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/policy") => self.get_ltm_policy(r),
             (method, r) if cycle_route(method, r) => self.handle_cycle(request, r, &body),
             ("GET", "/mgmt/tm/ltm/data-group/internal") => self.list_data_groups(),
+            ("GET", r) if r.starts_with("/mgmt/tm/ltm/virtual") => self.get_virtual(r),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/data-group/internal/") => {
                 self.get_data_group(r)
             }

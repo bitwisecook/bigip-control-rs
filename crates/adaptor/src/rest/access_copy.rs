@@ -1,0 +1,366 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The stage of a copy of an access profile through REST: every object that
+//! the references of the profile reach in its partition, renamed for the
+//! generation and made in one REST transaction. The device makes the
+//! customization groups of the copy; a group with content of its own stops
+//! the stage, as the copy cannot keep it.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use bigip_call::{Call, Class, Delivery, Problem};
+use bigip_transport::HttpExchange;
+use serde_json::{Value as Json, json};
+
+use super::RestCodec;
+use crate::copy::access::{DEFAULT_CUSTOMIZATION, PROFILES, Renames, rename_json};
+use crate::port::{Evidence, Outcome, Proof, Step, Unit, next_check};
+
+/// The collection of customization groups.
+const CUSTOMIZATION: &str = "/mgmt/tm/apm/policy/customization-group/";
+
+/// Fields that the device sets, or that the copy must not take from the
+/// source: the device makes the customization groups of the copy.
+const DROPPED: &[&str] = &[
+    "kind",
+    "selfLink",
+    "generation",
+    "fullPath",
+    "tmGeneration",
+    "generationAction",
+    "customizationKey",
+    "modifiedSinceLastPolicySync",
+    "customizationGroup",
+    "epsGroup",
+    "errormapGroup",
+    "frameworkInstallationGroup",
+    "generalUiGroup",
+];
+
+impl<E: HttpExchange> RestCodec<E> {
+    /// Stages the copy that the unit names. A copy that exists is the stage
+    /// done, so a stage is idempotent.
+    pub(super) fn stage_access_copy(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+        let not_sent = |cause: Problem| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause: cause.operation("adaptor.stage"),
+        };
+        let Some(Step::Rest { body, .. }) = unit.steps.first() else {
+            return not_sent(Problem::new(
+                Class::Invalid,
+                "bigip.units.step",
+                "a copy names its source",
+            ));
+        };
+        let source = body["source"].as_str().unwrap_or_default().to_owned();
+        let copy = body["fullPath"].as_str().unwrap_or_default().to_owned();
+        match self.profile_exists(call, &copy) {
+            Ok(true) => return committed(attempt),
+            Ok(false) => {}
+            Err(cause) => return not_sent(cause),
+        }
+        let objects = match self.closure(call, &source) {
+            Ok(objects) => objects,
+            Err(cause) => return not_sent(cause),
+        };
+        if let Some(group) = objects
+            .iter()
+            .filter(|(path, _)| path.starts_with(CUSTOMIZATION))
+            .find(|(_, group)| group["checksum"].as_str() != Some(DEFAULT_CUSTOMIZATION))
+        {
+            return not_sent(
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.copy.customized",
+                    format!(
+                        "the customization group {} of {source} has content of its own, which a copy cannot keep; change the profile in place",
+                        group.1["fullPath"].as_str().unwrap_or_default()
+                    ),
+                )
+                .delivered(Delivery::NotSent),
+            );
+        }
+        let suffix = copy
+            .strip_prefix(crate::copy::logical_name(&source))
+            .unwrap_or_default();
+        let renames: Renames = objects
+            .iter()
+            .filter(|(path, _)| !path.starts_with(CUSTOMIZATION))
+            .filter_map(|(_, object)| object["fullPath"].as_str())
+            .map(|full| {
+                let new = format!("{}{suffix}", crate::copy::logical_name(full));
+                (full.to_owned(), new)
+            })
+            .collect();
+        let steps = creates(&objects, &renames);
+        match self.run_steps(call, &steps) {
+            Ok(()) => self.access_copy_outcome(call, &copy, attempt),
+            Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
+            Err(cause) if cause.delivery == Delivery::Answered => Outcome::Refused {
+                step: None,
+                problem: cause,
+            },
+            Err(cause) => Outcome::InDoubt {
+                receipt: None,
+                next_check: next_check(),
+                cause,
+            },
+        }
+    }
+
+    /// The outcome of a stage: the transaction made every object or none,
+    /// so the copy of the profile shows it.
+    pub(super) fn access_copy_outcome(&self, call: &Call, copy: &str, attempt: &str) -> Outcome {
+        match self.profile_exists(call, copy) {
+            Ok(true) => committed(attempt),
+            Ok(false) => Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause: Problem::new(
+                    Class::Refused,
+                    "bigip.copy.absent",
+                    format!("{copy} does not exist"),
+                ),
+            },
+            Err(cause) => Outcome::InDoubt {
+                receipt: None,
+                next_check: next_check(),
+                cause,
+            },
+        }
+    }
+
+    fn profile_exists(&self, call: &Call, profile: &str) -> Result<bool, Problem> {
+        let path = format!("{PROFILES}/{}", bigip_driver_rest::rest_name(profile));
+        match self.driver.get(call, &path) {
+            Ok(_) => Ok(true),
+            Err(problem) if problem.class == Class::NotFound => Ok(false),
+            Err(problem) => Err(problem),
+        }
+    }
+
+    /// Every object that the references of the profile reach in its
+    /// partition, by REST path.
+    fn closure(&self, call: &Call, profile: &str) -> Result<BTreeMap<String, Json>, Problem> {
+        let partition = profile
+            .trim_start_matches('/')
+            .split_once('/')
+            .map_or("Common", |(p, _)| p);
+        let mut objects = BTreeMap::new();
+        let mut next = vec![format!(
+            "{PROFILES}/{}",
+            bigip_driver_rest::rest_name(profile)
+        )];
+        while let Some(path) = next.pop() {
+            if objects.contains_key(&path) {
+                continue;
+            }
+            let object = self.driver.get(call, &path)?;
+            let mut links = BTreeSet::new();
+            references(&object, &mut links);
+            next.extend(
+                links
+                    .into_iter()
+                    .filter(|l| l.contains(&format!("/~{partition}~")))
+                    .filter(|l| !objects.contains_key(l)),
+            );
+            objects.insert(path, object);
+        }
+        Ok(objects)
+    }
+}
+
+/// The REST path of each reference to an access object in a reply, not to
+/// a subcollection.
+fn references(value: &Json, out: &mut BTreeSet<String>) {
+    match value {
+        Json::Object(map) => {
+            for (key, value) in map {
+                if key.ends_with("Reference") {
+                    for link in value
+                        .as_array()
+                        .map_or_else(|| vec![value], |a| a.iter().collect())
+                    {
+                        if link["isSubcollection"] == true {
+                            continue;
+                        }
+                        let path = link["link"]
+                            .as_str()
+                            .and_then(|l| l.split_once("/mgmt/tm/"))
+                            .map(|(_, rest)| {
+                                format!("/mgmt/tm/{}", rest.split('?').next().unwrap_or(rest))
+                            });
+                        if let Some(path) = path.filter(|p| p.starts_with("/mgmt/tm/apm/")) {
+                            out.insert(path);
+                        }
+                    }
+                } else {
+                    references(value, out);
+                }
+            }
+        }
+        Json::Array(items) => items.iter().for_each(|i| references(i, out)),
+        _ => {}
+    }
+}
+
+/// The creates of the copy, each object after those it names: agents, then
+/// items in the order of their rules, then access policies, then profiles.
+fn creates(objects: &BTreeMap<String, Json>, renames: &Renames) -> Vec<Step> {
+    let rank = |path: &str| {
+        if path.starts_with("/mgmt/tm/apm/policy/agent/") {
+            0
+        } else if path.starts_with("/mgmt/tm/apm/policy/policy-item/") {
+            1
+        } else if path.starts_with("/mgmt/tm/apm/policy/access-policy/") {
+            2
+        } else if path.starts_with(PROFILES) {
+            3
+        } else {
+            0
+        }
+    };
+    let mut todo: Vec<(&String, &Json)> = objects
+        .iter()
+        .filter(|(path, _)| !path.starts_with(CUSTOMIZATION))
+        .collect();
+    todo.sort_by_key(|(path, _)| rank(path));
+    // An item goes after the items that its rules name.
+    let mut done: BTreeSet<&str> = BTreeSet::new();
+    let mut ordered = Vec::new();
+    while !todo.is_empty() {
+        let ready = todo.iter().position(|(path, object)| {
+            rank(path) != 1
+                || object["rules"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .all(|rule| {
+                        rule["nextItem"]
+                            .as_str()
+                            .is_none_or(|next| !renames.contains_key(next) || done.contains(next))
+                    })
+        });
+        let (path, object) = todo.remove(ready.unwrap_or(0));
+        done.insert(object["fullPath"].as_str().unwrap_or_default());
+        ordered.push((path, object));
+    }
+    ordered
+        .into_iter()
+        .map(|(path, object)| {
+            let collection = path.rsplit_once('/').map_or(path.as_str(), |(c, _)| c);
+            Step::Rest {
+                method: "POST".into(),
+                path: collection.into(),
+                body: copy_body(object, renames),
+            }
+        })
+        .collect()
+}
+
+/// The body that makes the copy of an object.
+fn copy_body(object: &Json, renames: &Renames) -> Json {
+    let mut body = object.clone();
+    strip(&mut body);
+    rename_json(&mut body, renames);
+    if let Some(new) = object["fullPath"].as_str().and_then(|f| renames.get(f)) {
+        body["name"] = json!(new.rsplit('/').next().unwrap_or(new));
+    }
+    body
+}
+
+/// Removes the fields that the device sets and every reference link.
+fn strip(value: &mut Json) {
+    match value {
+        Json::Object(map) => {
+            map.retain(|key, _| !key.ends_with("Reference") && !DROPPED.contains(&key.as_str()));
+            map.values_mut().for_each(strip);
+        }
+        Json::Array(items) => items.iter_mut().for_each(strip),
+        _ => {}
+    }
+}
+
+fn committed(attempt: &str) -> Outcome {
+    Outcome::Committed {
+        attempt: attempt.into(),
+        readback: Evidence {
+            revision: None,
+            digest: None,
+            drift: vec![],
+            clear: vec![],
+            audit: None,
+        },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_creates_name_the_copy_and_come_after_what_they_name() {
+        let objects: BTreeMap<String, Json> = [
+            (
+                "/mgmt/tm/apm/profile/access/~P~ap",
+                json!({"fullPath": "/P/ap", "name": "ap", "partition": "P", "accessPolicy": "/P/ap",
+                       "accessPolicyReference": {"link": "x"}, "tmGeneration": 3, "generalUiGroup": "/P/ap_general_ui"}),
+            ),
+            (
+                "/mgmt/tm/apm/policy/access-policy/~P~ap",
+                json!({"fullPath": "/P/ap", "name": "ap", "partition": "P", "startItem": "/P/ent",
+                       "items": [{"name": "ent", "partition": "P", "nameReference": {"link": "y"}}, {"name": "end", "partition": "P"}]}),
+            ),
+            (
+                "/mgmt/tm/apm/policy/policy-item/~P~ent",
+                json!({"fullPath": "/P/ent", "name": "ent", "partition": "P", "rules": [{"nextItem": "/P/end"}]}),
+            ),
+            (
+                "/mgmt/tm/apm/policy/policy-item/~P~end",
+                json!({"fullPath": "/P/end", "name": "end", "partition": "P", "agents": [{"name": "end_ag", "partition": "P", "type": "ending-allow"}]}),
+            ),
+            (
+                "/mgmt/tm/apm/policy/agent/ending-allow/~P~end_ag",
+                json!({"fullPath": "/P/end_ag", "name": "end_ag", "partition": "P"}),
+            ),
+        ]
+        .into_iter()
+        .map(|(p, j)| (p.to_owned(), j))
+        .collect();
+        let renames: Renames = ["/P/ap", "/P/ent", "/P/end", "/P/end_ag"]
+            .into_iter()
+            .map(|f| (f.to_owned(), format!("{f}_g1")))
+            .collect();
+        let steps = creates(&objects, &renames);
+        let bodies: Vec<(&str, &Json)> = steps
+            .iter()
+            .map(|s| match s {
+                Step::Rest { path, body, .. } => (path.as_str(), body),
+                _ => unreachable!(),
+            })
+            .collect();
+        let order: Vec<&str> = bodies
+            .iter()
+            .map(|(_, b)| b["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(order, ["end_ag_g1", "end_g1", "ent_g1", "ap_g1", "ap_g1"]);
+        assert_eq!(bodies[0].0, "/mgmt/tm/apm/policy/agent/ending-allow");
+        assert_eq!(bodies[1].1["agents"][0]["name"], "end_ag_g1");
+        assert_eq!(bodies[2].1["rules"][0]["nextItem"], "/P/end_g1");
+        assert_eq!(bodies[3].1["startItem"], "/P/ent_g1");
+        assert_eq!(
+            bodies[3].1["items"][0],
+            json!({"name": "ent_g1", "partition": "P"})
+        );
+        let profile = bodies[4].1;
+        assert_eq!(profile["accessPolicy"], "/P/ap_g1");
+        for gone in [
+            "tmGeneration",
+            "generalUiGroup",
+            "accessPolicyReference",
+            "fullPath",
+        ] {
+            assert!(profile.get(gone).is_none(), "{gone}");
+        }
+    }
+}

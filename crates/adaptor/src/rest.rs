@@ -20,6 +20,7 @@ use bigip_planner::{Change, Operation};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
+mod access_copy;
 mod cycle;
 mod reply;
 
@@ -27,7 +28,7 @@ pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_
 pub use reply::{ReplyError, read_object};
 
 /// The REST path of an object.
-fn object_path(key: &ObjectRef) -> String {
+pub(crate) fn object_path(key: &ObjectRef) -> String {
     let name = key.name.as_deref().unwrap_or_default();
     format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
 }
@@ -1217,6 +1218,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 | WAF_BULK_ROUTE
                 | ACCESS_APPLY_ROUTE
                 | crate::copy::WAF_COPY_ROUTE
+                | crate::copy::access::ACCESS_COPY_ROUTE
         );
         if let Some(refused) = crate::port::unguarded(unit).filter(|_| !transaction) {
             return refused;
@@ -1225,6 +1227,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             crate::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
             WAF_BULK_ROUTE => self.waf().submit(call, unit, attempt, recorder),
             crate::copy::WAF_COPY_ROUTE => self.waf().stage_copy(call, unit, attempt),
+            crate::copy::access::ACCESS_COPY_ROUTE => self.stage_access_copy(call, unit, attempt),
             ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
             _ => self.transaction_submit(call, unit, run, attempt, recorder),
         }
@@ -1245,6 +1248,11 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 self.waf()
                     .copy_outcome(call, unit.key.name.as_deref().unwrap_or_default(), attempt)
             }
+            crate::copy::access::ACCESS_COPY_ROUTE => self.access_copy_outcome(
+                call,
+                unit.key.name.as_deref().unwrap_or_default(),
+                attempt,
+            ),
             ACCESS_APPLY_ROUTE => self.apply_resolve(call, unit, run, attempt, receipt),
             _ => self.transaction_resolve(call, unit, run, attempt, receipt),
         }
