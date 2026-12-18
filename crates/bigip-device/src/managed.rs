@@ -43,16 +43,15 @@ use bigip_model::{
 };
 use serde_json::Value;
 
+use crate::archive::{self, ArchiveDriver};
+#[cfg(not(target_family = "wasm"))]
+use crate::routes::PathError;
 #[cfg(not(target_family = "wasm"))]
 use crate::{
     api,
     appliance::{self, Appliance},
     declared,
     transport::Transport,
-};
-use crate::{
-    archive::{self, ArchiveDriver},
-    routes::PathError,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -63,6 +62,7 @@ pub enum ReadError {
     Rest(#[from] appliance::Error),
     #[error(transparent)]
     Archive(#[from] archive::Error),
+    #[cfg(not(target_family = "wasm"))]
     #[error(transparent)]
     Route(#[from] PathError),
     #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]

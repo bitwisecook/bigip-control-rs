@@ -9,6 +9,7 @@ use bigip_conf_tree::value::{Address, Endpoint, ObjectPath, Port};
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
 use bigip_model::object::{FieldState, Object, ObjectRef, Presence, Value as Field, View};
 use serde_json::{Map, Value, json};
+#[cfg(not(target_family = "wasm"))]
 use sha2::{Digest, Sha256};
 
 use super::MonitorPolicy;
@@ -17,6 +18,7 @@ use super::MonitorPolicy;
 pub(crate) enum Revision {
     /// Each object has a generation. The text joins it to the identity of the
     /// device, such as `east-a:21.1.0.4:0.0.3:12`.
+    #[cfg(not(target_family = "wasm"))]
     Generation(String),
     /// A digest of the configuration, such as that of an archive.
     Fixed(String),
@@ -63,6 +65,7 @@ pub(crate) fn exact(kind: &Kind) -> Option<&str> {
     (!kind.as_str().ends_with('*')).then_some(kind.as_str())
 }
 
+#[cfg(not(target_family = "wasm"))]
 /// True when the view reader knows each field of `fields` for this kind,
 /// with its native name. A driver asks before it reads.
 pub(crate) fn reads(kind: &Kind, fields: &Value) -> bool {
@@ -105,6 +108,7 @@ pub(crate) fn observe_in(
     };
     let revision = match &options.revision {
         Revision::Fixed(revision) => revision.clone(),
+        #[cfg(not(target_family = "wasm"))]
         Revision::Generation(device) => {
             let generation = object.observation().and_then(|o| o.provenance.revision);
             let Some(generation) = generation else {
@@ -129,6 +133,7 @@ pub(crate) fn observe_in(
     }
 }
 
+#[cfg(not(target_family = "wasm"))]
 fn digest(value: &Value) -> String {
     hex::encode(Sha256::digest(value.to_string()))
 }
@@ -185,6 +190,7 @@ fn monitor_policy(object: Object<'_>) -> Option<MonitorPolicy> {
     expression.parse().ok()
 }
 
+#[cfg(not(target_family = "wasm"))]
 /// The monitor policy of the pool with this name in a view.
 pub(crate) fn pool_monitor(view: &View, name: &str) -> Option<MonitorPolicy> {
     monitor_policy(find(view, &Kind::new("ltm pool"), name, None)?)

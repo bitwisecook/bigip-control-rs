@@ -205,7 +205,6 @@ impl ObservedApplication {
 
     /// Finds each property that a plan omits and the device still has. The
     /// device gives most omitted properties their default, but keeps some lists.
-    #[cfg(not(target_family = "wasm"))]
     #[doc(hidden)]
     #[must_use]
     pub fn kept(&self, plan: &Plan) -> Vec<Unconfirmed> {

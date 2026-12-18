@@ -15,9 +15,7 @@ pub mod archive;
 #[cfg(not(target_family = "wasm"))]
 pub mod backup;
 pub mod declared;
-#[cfg(not(target_family = "wasm"))]
 pub mod managed;
-#[cfg(not(target_family = "wasm"))]
 pub mod routes;
 #[cfg(not(target_family = "wasm"))]
 pub mod secrets;
