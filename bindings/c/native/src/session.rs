@@ -269,12 +269,7 @@ pub unsafe extern "C" fn bigip_session_pool_configuration(
 type Read = (ReadState, Option<CString>, Option<Map<String, Value>>);
 
 /// The state, the revision and the fields of one observation of `fields`.
-fn observe(
-    session: &Session,
-    kind: &str,
-    path: &ObjectPath,
-    fields: &[&str],
-) -> Result<Read> {
+fn observe(session: &Session, kind: &str, path: &ObjectPath, fields: &[&str]) -> Result<Read> {
     let id = object_id(path, kind, &session.authority)?;
     let projection = fields
         .iter()
