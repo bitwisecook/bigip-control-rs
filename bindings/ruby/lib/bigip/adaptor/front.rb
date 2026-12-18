@@ -560,6 +560,43 @@ module BigIP
     end
   end
 
+  # An owner that traffic uses and that changes in place, before the switch. Preview#in_place
+  # gives it.
+  class InPlaceOwner
+    # The owner, such as an access profile.
+    attr_reader :target
+    # What the change does to traffic.
+    attr_reader :reason
+
+    def initialize(target, reason)
+      @target = target
+      @reason = reason
+      freeze
+    end
+    private_class_method :new
+
+    def self.from_h(fields) # :nodoc:
+      new(fields["target"], fields.fetch("reason"))
+    end
+
+    def ==(other)
+      other.is_a?(InPlaceOwner) && to_h == other.to_h
+    end
+    alias eql? ==
+
+    def hash
+      [InPlaceOwner, target, reason].hash
+    end
+
+    def to_h
+      { target: target, reason: reason }
+    end
+
+    def inspect
+      "#<#{self.class} #{target}>"
+    end
+  end
+
   # A preview: the changes, the units and the blockers. It never changes.
   class Preview
     # The digest that a stored preview and an approval name.
@@ -570,6 +607,8 @@ module BigIP
     attr_reader :blockers
     # Each IrreversibleStep. A commit refuses them until Transaction#accept_irreversible.
     attr_reader :irreversible
+    # Each InPlaceOwner, after Transaction#activation with "in-place".
+    attr_reader :in_place
 
     def initialize(digest, ready, changes, blockers, json)
       @digest = digest
@@ -578,6 +617,7 @@ module BigIP
       @blockers = blockers
       @document = Front.deep_freeze(JSON.parse(json.to_s))
       @irreversible = @document.fetch("irreversible", []).map { |step| IrreversibleStep.from_h(step) }.freeze
+      @in_place = @document.fetch("in_place", []).map { |owner| InPlaceOwner.from_h(owner) }.freeze
       freeze
     end
     private_class_method :new
@@ -648,6 +688,13 @@ module BigIP
     # Deletes an object.
     def delete(key)
       native_delete(key)
+    end
+
+    # Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes
+    # into effect: "copy" or "in-place". With "in-place" the store and the apply run before the
+    # switch, and Preview#in_place lists the owner. Another mode raises an InvalidError.
+    def activation(key, mode)
+      native_activation(key, mode)
     end
 
     # Makes each managed field have its desired value: a value, a Pending, or nil for a null. A
@@ -874,6 +921,16 @@ module BigIP
     # so with another change it makes a switch.
     def add_portal(profile)
       native_add_portal(profile)
+    end
+
+    # Adds a virtual server that uses the profile, so traffic uses it.
+    def serve(virtual_server, profile)
+      native_serve(virtual_server, profile)
+    end
+
+    # The number of profiles of a virtual server.
+    def virtual_profiles(virtual_server)
+      native_virtual_profiles(virtual_server)
     end
 
     # The number of lock and token data groups on the device.

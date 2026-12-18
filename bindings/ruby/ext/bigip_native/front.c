@@ -1662,6 +1662,19 @@ transaction_delete(VALUE self, VALUE key)
 }
 
 static VALUE
+transaction_activation(VALUE self, VALUE key, VALUE mode)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *text = arena_text(memory, mode, "the mode");
+    bigip_error *error = NULL;
+    edited(bigip_transaction_activation(tx->pointer, key_of(key), text, &error), error, tx->adaptor);
+    RB_GC_GUARD(holder);
+    return self;
+}
+
+static VALUE
 transaction_converge(VALUE self, VALUE key, VALUE desired, VALUE managed)
 {
     handle *tx = TRANSACTION(self);
@@ -2029,6 +2042,34 @@ fixture_add_portal(VALUE self, VALUE profile)
     return self;
 }
 
+/* Adds a virtual server that uses the profile, so traffic uses it. */
+static VALUE
+fixture_serve(VALUE self, VALUE virtual_server, VALUE profile)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    bool served = bigip_fixture_device_serve(FIXTURE(self)->pointer,
+                                             arena_text(memory, virtual_server, "the virtual server"),
+                                             arena_text(memory, profile, "the profile"));
+    RB_GC_GUARD(holder);
+    if (!served) {
+        rb_raise(rb_eArgError, "the fixture did not add the virtual server");
+    }
+    return self;
+}
+
+/* The number of profiles of a virtual server. */
+static VALUE
+fixture_virtual_profiles(VALUE self, VALUE virtual_server)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = bigip_fixture_device_virtual_profiles(FIXTURE(self)->pointer,
+                                                         arena_text(memory, virtual_server, "the virtual server"));
+    RB_GC_GUARD(holder);
+    return SIZET2NUM(count);
+}
+
 static VALUE
 fixture_locks(VALUE self)
 {
@@ -2162,6 +2203,7 @@ bigip_front_init(void)
     rb_define_private_method(cTransaction, "native_pending", transaction_pending, 3);
     rb_define_private_method(cTransaction, "native_add", transaction_add, 2);
     rb_define_private_method(cTransaction, "native_delete", transaction_delete, 1);
+    rb_define_private_method(cTransaction, "native_activation", transaction_activation, 2);
     rb_define_private_method(cTransaction, "native_converge", transaction_converge, 3);
     rb_define_private_method(cTransaction, "native_secret", transaction_secret, 3);
     rb_define_private_method(cTransaction, "native_stored", transaction_stored, 0);
@@ -2195,6 +2237,8 @@ bigip_front_init(void)
     rb_define_private_method(cFixtureDevice, "native_add_monitor", fixture_add_monitor, 2);
     rb_define_private_method(cFixtureDevice, "native_ratio", fixture_ratio, 2);
     rb_define_private_method(cFixtureDevice, "native_add_portal", fixture_add_portal, 1);
+    rb_define_private_method(cFixtureDevice, "native_serve", fixture_serve, 2);
+    rb_define_private_method(cFixtureDevice, "native_virtual_profiles", fixture_virtual_profiles, 1);
     rb_define_private_method(cFixtureDevice, "native_locks", fixture_locks, 0);
     rb_define_private_method(cFixtureDevice, "native_has_password", fixture_has_password, 1);
     rb_define_private_method(cFixtureDevice, "native_commits", fixture_commits, 0);

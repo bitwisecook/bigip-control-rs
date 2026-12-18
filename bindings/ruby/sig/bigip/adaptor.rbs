@@ -130,11 +130,19 @@ module BigIP
     def to_h: () -> Hash[Symbol, String?]
   end
 
+  class InPlaceOwner
+    attr_reader target: String?
+    attr_reader reason: String
+
+    def to_h: () -> Hash[Symbol, String?]
+  end
+
   class Preview
     attr_reader digest: String
     attr_reader changes: Array[Change]
     attr_reader blockers: Array[Error]
     attr_reader irreversible: Array[IrreversibleStep]
+    attr_reader in_place: Array[InPlaceOwner]
 
     def ready?: () -> bool
     def blocker_codes: () -> Array[String]
@@ -152,6 +160,7 @@ module BigIP
     def pending: (Key key, Array[String] path, String source) -> self
     def add: (Key key, Hash[String | Symbol, field_value | Pending] fields) -> self
     def delete: (Key key) -> self
+    def activation: (Key key, "copy" | "in-place" mode) -> self
     def converge: (Key key, Hash[String | Symbol, field_value | Pending | nil] desired, ?managed: Array[String]?) -> self
     def secret: (Key key, Array[String] path, SecretToken token) -> self
     def stored: () -> Hash[String, untyped]
@@ -203,6 +212,8 @@ module BigIP
     def verified: () -> FixtureDevice
     def add_monitor: (String name, Integer interval) -> self
     def add_portal: (String profile) -> self
+    def serve: (String virtual_server, String profile) -> self
+    def virtual_profiles: (String virtual_server) -> Integer
     def locks: () -> Integer
     def ratio: (String pool, String member) -> Integer?
     def password?: (String monitor) -> bool

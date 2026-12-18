@@ -77,6 +77,7 @@ A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver 
 | `tx.preview`, `tx.check` | A `Preview`, and an `Array` of errors. No I/O. |
 | `tx.accept_irreversible` | Accepts the steps that have no inverse. Without it, a commit refuses them: `bigip.qualify.irreversible`. |
 | `tx.forbid_irreversible` | Refuses the steps that have no inverse, also after an accept: `bigip.call.irreversible` |
+| `tx.activation(key, mode)` | `"copy"` or `"in-place"` for a WAF policy or an access profile that traffic uses. In place, the store and the apply run before the switch. |
 | `tx.qualify(timeout: nil)` | Reads again and checks. Gives a `Preview`. |
 | `tx.submit(timeout: nil)` | A `Run` |
 | `tx.prepare(timeout: nil)` | A `Prepared`: it locks, runs each step before the switch, and stops before it |
@@ -134,6 +135,7 @@ edit.clear_description
 |---|---|
 | `preview.ready?`, `.digest`, `.changes`, `.blockers`, `.blocker_codes`, `.to_h` | Each `Change` has `kind`, `name`, `path`, `classification`, `before`, `operation` and `value` |
 | `preview.irreversible` | Each step that has no inverse, an `IrreversibleStep` with `code`, `target` and `reason` |
+| `preview.in_place` | Each owner that changes in place, before the switch, an `InPlaceOwner` with `target` and `reason` |
 | `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
 | `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |
 | `prepared.run`, `prepared.preview` | The `Run`, and the qualified `Preview` that it prepared |

@@ -471,6 +471,33 @@ class FrontTest < Minitest::Test
     assert_raises(ArgumentError) { other.hold_limit = -1 }
   end
 
+  def test_an_owner_that_traffic_uses_changes_by_copy_or_in_place
+    lab = fixture
+    lab.add_portal("/P/portal").serve("/P/vs", "/P/portal")
+    device = device_of(BigIP::Profile.fixture(lab))
+    item = device.key("apm/policy/policy-item", "/P/portal_ent")
+    profile = device.key("apm/profile/access", "/P/portal")
+
+    tx = device.transaction.set(item, ["caption"], "Begin")
+    refused = assert_raises(BigIP::InvalidError) { tx.activation(profile, "maybe") }
+    assert_includes refused.message, "maybe"
+    tx.activation(profile, "in-place").load
+    preview = tx.preview
+    assert preview.ready?
+    assert_equal 1, preview.in_place.size
+    owner = preview.in_place.first
+    assert_kind_of BigIP::InPlaceOwner, owner
+    assert owner.frozen?
+    assert_includes owner.reason, "before the switch"
+    assert tx.commit.committed?
+    # In place: the virtual server keeps the profile, with no copy.
+    assert_equal 2, lab.virtual_profiles("/P/vs")
+
+    # A kind without a choice of activation is a blocker.
+    other = device.transaction.activation(device.key("ltm/pool", POOL), "copy").load
+    assert_equal ["bigip.activation.kind"], other.preview.blocker_codes
+  end
+
   def test_an_archive_is_read_only
     archive = File.expand_path("../../../../fixtures/archive-objects.scf", __dir__)
     device = device_of(BigIP::Profile.archive("archive-objects.scf", File.binread(archive)))
