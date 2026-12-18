@@ -546,6 +546,47 @@ impl TmshCarrier for Device {
             .nth(1)
             .unwrap_or_default()
             .to_owned();
+        if let Some(pattern) = command
+            .split("list ltm data-group internal ")
+            .nth(1)
+            .and_then(|rest| rest.split_whitespace().next())
+        {
+            // A name with `*` at its end lists each data group that starts so.
+            let prefix = pattern.trim_end_matches('*');
+            let names: Vec<String> = self
+                .state()
+                .data_groups
+                .keys()
+                .filter(|name| {
+                    if pattern.ends_with('*') {
+                        name.starts_with(prefix)
+                    } else {
+                        name.as_str() == pattern
+                    }
+                })
+                .cloned()
+                .collect();
+            return Ok(if names.is_empty() {
+                TmshReply {
+                    stdout: String::new(),
+                    stderr: format!(
+                        "01020036:3: The requested value list ({pattern}) was not found."
+                    ),
+                    exit: Some(1),
+                }
+            } else {
+                TmshReply {
+                    stdout: names.iter().fold(String::new(), |mut out, n| {
+                        out.push_str("ltm data-group internal ");
+                        out.push_str(n.trim_start_matches('/'));
+                        out.push_str(" { }\n");
+                        out
+                    }),
+                    stderr: String::new(),
+                    exit: Some(0),
+                }
+            });
+        }
         if command.contains("list ltm pool") {
             return Ok(match self.tmsh_pool(&name) {
                 Some(text) => TmshReply {

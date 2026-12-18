@@ -164,6 +164,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
         let mut batch = Batch {
             inputs: vec![],
             absent: vec![],
+            epochs: std::collections::BTreeMap::new(),
             source: "rest".into(),
             complete: true,
             supplied: true,

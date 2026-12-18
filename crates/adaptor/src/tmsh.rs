@@ -74,6 +74,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
     let mut batch = Batch {
         inputs: vec![],
         absent: vec![],
+        epochs: std::collections::BTreeMap::new(),
         source: source.into(),
         complete: read.complete,
         supplied: false,
@@ -152,6 +153,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
         let mut batch = Batch {
             inputs: vec![],
             absent: vec![],
+            epochs: std::collections::BTreeMap::new(),
             source: "tmsh".into(),
             complete: true,
             // `list` gives the objects that BIG-IP supplies too.
@@ -174,10 +176,22 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
                         "tmsh",
                     );
                     batch.complete &= one.complete;
-                    batch.inputs.extend(one.inputs);
-                    batch.absent.extend(one.absent);
+                    let epoch = self.epoch(call, key)?;
+                    batch
+                        .inputs
+                        .extend(one.inputs.into_iter().map(|native| crate::Native {
+                            revision: Some(epoch),
+                            ..native
+                        }));
+                    for absent in one.absent {
+                        batch.epochs.insert(absent.clone(), epoch);
+                        batch.absent.push(absent);
+                    }
                 }
-                Err(problem) if problem.class == Class::NotFound => batch.absent.push(key.clone()),
+                Err(problem) if problem.class == Class::NotFound => {
+                    batch.epochs.insert(key.clone(), self.epoch(call, key)?);
+                    batch.absent.push(key.clone());
+                }
                 Err(problem) => return Err(problem.operation("adaptor.load")),
             }
         }
@@ -445,6 +459,35 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
+    /// The epoch of a key: tmsh gives no revision, so the names of the fences
+    /// of the key stand for it. A unit that returns an object to an earlier
+    /// state still gets a new fence, because the commit before it added one.
+    fn epoch(&self, call: &Call, key: &ObjectRef) -> Result<u64, Problem> {
+        let partition = key
+            .name
+            .as_deref()
+            .unwrap_or_default()
+            .trim_start_matches('/')
+            .split('/')
+            .next()
+            .unwrap_or("Common")
+            .to_owned();
+        let pattern = format!("/{partition}/{}*", crate::port::fence_prefix(key));
+        let text = match self
+            .driver
+            .list(call, "ltm data-group internal", Some(&pattern))
+        {
+            Ok(text) => text,
+            Err(problem) if problem.class == Class::NotFound => String::new(),
+            Err(problem) => return Err(problem.operation("adaptor.load")),
+        };
+        Ok(crate::port::fence_epoch(text.lines().filter_map(|line| {
+            line.strip_prefix("ltm data-group internal ")?
+                .split_whitespace()
+                .next()
+        })))
+    }
+
     fn fence_name(unit: &Unit) -> String {
         format!("/{}/{}", unit.partition(), unit.fence)
     }
@@ -542,7 +585,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             };
             lines.push(command.clone());
         }
-        match self.driver.transaction(call, &lines) {
+        match self
+            .driver
+            .transaction(call, &format!("/{}", unit.partition()), &lines)
+        {
             Ok(_) => crate::port::verify(self, call, unit, attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted { cause },
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => {

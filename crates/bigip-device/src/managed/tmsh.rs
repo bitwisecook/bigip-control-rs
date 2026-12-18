@@ -198,6 +198,7 @@ fn observe_output(id: &ObjectId, output: &str, fields: &Value) -> Result<Observa
             revision: None,
         }],
         absent: vec![],
+        epochs: std::collections::BTreeMap::new(),
         source: "tmsh".into(),
         complete: true,
         supplied: false,

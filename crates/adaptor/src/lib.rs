@@ -78,6 +78,9 @@ pub struct Batch {
     pub inputs: Vec<Native>,
     /// The keys that the read proved absent.
     pub absent: Vec<ObjectRef>,
+    /// The revision of a key that the read proved absent, where the source
+    /// has one. An object that does not exist yet has its own epoch.
+    pub epochs: std::collections::BTreeMap<ObjectRef, u64>,
     /// The name of the source, for provenance.
     pub source: String,
     /// True when each object was read with every part.
@@ -183,7 +186,11 @@ pub fn normalise(authority: &str, batch: &Batch) -> Vec<Observation> {
         ));
     }
     for key in &batch.absent {
-        let mut absent = Observation::present(authority, key.clone(), provenance(None));
+        let mut absent = Observation::present(
+            authority,
+            key.clone(),
+            provenance(batch.epochs.get(key).copied()),
+        );
         absent.presence = Presence::Absent;
         out.push(absent);
     }

@@ -62,21 +62,29 @@ impl<C: TmshCarrier> TmshDriver<C> {
         .map(|reply| reply.stdout)
     }
 
-    /// Runs commands as one `cli transaction`, sent as input. The lines before
-    /// `submit` are lost if the session closes first; after `submit` reaches
-    /// tmsh, it commits.
+    /// Runs commands as one `cli transaction`, sent as input, in a folder.
+    /// tmsh refuses a create, a modify or a delete in a transaction in the
+    /// root folder, so the folder is a partition or a folder in one. The lines
+    /// before `submit` are lost if the session closes first; after `submit`
+    /// reaches tmsh, it commits.
     ///
     /// # Errors
     /// The problem of the carrier with its delivery, or the error output as a
-    /// refusal. The input form always exits 0.
-    pub fn transaction(&self, call: &Call, lines: &[String]) -> Result<TmshReply, Problem> {
-        let mut input = String::from("cd /\ncreate cli transaction\n");
+    /// refusal. The input form always exits 0 and writes a failed `submit` to
+    /// the standard output.
+    pub fn transaction(
+        &self,
+        call: &Call,
+        folder: &str,
+        lines: &[String],
+    ) -> Result<TmshReply, Problem> {
+        let mut input = format!("cd {folder}\ncreate cli transaction\n");
         for line in lines {
             input.push_str(line);
             input.push('\n');
         }
         input.push_str("submit cli transaction\n");
-        self.run(
+        let reply = self.run(
             call,
             &TmshRequest {
                 command: None,
@@ -84,7 +92,17 @@ impl<C: TmshCarrier> TmshDriver<C> {
                 secret: false,
             },
             RetryClass::Once,
-        )
+        )?;
+        if failed(&reply.stdout) {
+            return Err(native_error(
+                &TmshReply {
+                    stderr: reply.stdout.clone(),
+                    ..reply
+                },
+                RetryClass::Once,
+            ));
+        }
+        Ok(reply)
     }
 
     /// Runs one request with the retry class of its operation.
@@ -121,6 +139,17 @@ impl<C: TmshCarrier> TmshDriver<C> {
     }
 }
 
+/// Whether the standard output of a transaction shows that tmsh refused it:
+/// a failed `submit`, or a line with a message ID or a syntax error.
+fn failed(stdout: &str) -> bool {
+    stdout.lines().any(|line| {
+        let line = line.trim_start();
+        line.starts_with("transaction failed")
+            || line.starts_with("Syntax Error")
+            || Native::message_id_in(line).is_some_and(|id| line.starts_with(&id))
+    })
+}
+
 /// The native error of tmsh output. A syntax error gives `invalid` here; the
 /// adaptor reclassifies it by role and provisioning.
 #[must_use]
@@ -149,6 +178,14 @@ pub fn native_error(reply: &TmshReply, step: RetryClass) -> Problem {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_failed_submit_on_the_output_is_a_refusal() {
+        assert!(failed(
+            "Command added to the current transaction\ntransaction failed: 01071473:3: not valid\n"
+        ));
+        assert!(!failed("Command added to the current transaction\n"));
+    }
 
     #[test]
     fn error_output_is_a_refusal_with_its_id() {

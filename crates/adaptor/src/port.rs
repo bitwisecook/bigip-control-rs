@@ -454,13 +454,35 @@ pub fn baseline_digest(object: &Observation) -> String {
     hex::encode(hash.finalize())
 }
 
+/// The start of the name of each fence of a key. A source without a
+/// revision lists the fences of a key by it, and uses their names as the
+/// epoch of the baseline.
+#[must_use]
+pub fn fence_prefix(key: &ObjectRef) -> String {
+    format!(
+        "bigip_fence_{}_",
+        &hex::encode(Sha256::digest(key.to_string()))[..12]
+    )
+}
+
 /// The name of the fence of a key and its baseline.
 #[must_use]
 pub fn fence_name(key: &ObjectRef, digest: &str) -> String {
     format!(
-        "bigip_fence_{}",
+        "{}{}",
+        fence_prefix(key),
         &hex::encode(Sha256::digest(format!("{key}|{digest}")))[..16]
     )
+}
+
+/// The epoch of a key from the names of its fences: two reads with the same
+/// fences give the same epoch, and each commit adds a fence.
+#[must_use]
+pub fn fence_epoch<'a>(names: impl IntoIterator<Item = &'a str>) -> u64 {
+    let mut names: Vec<&str> = names.into_iter().collect();
+    names.sort_unstable();
+    let digest = Sha256::digest(names.join("\n"));
+    u64::from_be_bytes(digest[..8].try_into().unwrap_or_default())
 }
 
 /// What the driver knows about an attempt.

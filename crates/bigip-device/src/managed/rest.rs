@@ -102,6 +102,7 @@ impl<T: Transport> Appliance<T> {
         let mut batch = Batch {
             inputs: vec![],
             absent: vec![],
+            epochs: std::collections::BTreeMap::new(),
             source: "rest".into(),
             complete: true,
             supplied: true,

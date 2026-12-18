@@ -43,7 +43,7 @@ use bigip_transport::{ByteSource, HttpExchange, TmshCarrier};
 pub enum Profile {
     /// iControl REST, for reads and writes.
     Rest(Arc<dyn HttpExchange>),
-    /// tmsh, for reads.
+    /// tmsh, for reads and writes.
     Tmsh(Arc<dyn TmshCarrier>),
     /// An archive, read-only, with an offline authority.
     Archive(Arc<dyn ByteSource>),
@@ -221,7 +221,14 @@ impl Adaptor {
                     };
                     (Bound::Codec(Arc::new(codec)), Some(writes))
                 }
-                Profile::Tmsh(carrier) => (Bound::Codec(Arc::new(TmshCodec::new(carrier))), None),
+                Profile::Tmsh(carrier) => {
+                    let codec = Arc::new(TmshCodec::new(carrier));
+                    let writes = Writes {
+                        transactions: codec.clone(),
+                        source: codec.clone(),
+                    };
+                    (Bound::Codec(codec), Some(writes))
+                }
                 Profile::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
             };
             let appliance = Arc::new(Appliance::new(authority, reads, writes));
