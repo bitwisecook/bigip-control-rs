@@ -24,7 +24,7 @@ from bigip_control._native import NativeDriverError, ObjectDraft, ObjectView
 from bigip_control.model import ObjectPath
 
 if TYPE_CHECKING:
-    from bigip_control.model.ltm import Ltm
+    from bigip_control.model._objects_ltm import Ltm
 
 T = TypeVar("T")
 ObjectT = TypeVar("ObjectT", bound="BigipObject")
@@ -178,7 +178,7 @@ class _Source:
     @property
     def ltm(self) -> Ltm:
         """The LTM objects."""
-        from bigip_control.model.ltm import Ltm
+        from bigip_control.model._objects_ltm import Ltm
 
         return Ltm(self)
 
@@ -757,7 +757,17 @@ class Draft(_Source):
         self._apply("delete", object=self._own(target))
 
     def add(self, kind: type[ObjectT], name: str, **fields: object) -> ObjectT:
-        """Add an object and set its fields."""
+        """Add an object and set its fields.
+
+        ``kind`` can also be a generated class of :mod:`bigip_control.model`, such as
+        ``ltm.Pool``, for the kinds that this older view knows.
+        """
+        generated = getattr(kind, "KIND", None)
+        if isinstance(generated, str) and generated:
+            found = _CLASSES.get(generated.replace("/", " "))
+            if found is None:
+                raise TypeError(f"this older draft cannot add {generated}")
+            kind = cast("type[ObjectT]", found)
         return self._add(kind, fields, "add", kind=kind._kind, name=str(name))
 
     def reviewed(self, target: BigipObject) -> None:

@@ -9,7 +9,7 @@ import weakref
 from ipaddress import IPv4Address, IPv6Address, ip_address, ip_network
 from pathlib import Path
 
-from bigip_control.model import ltm
+from bigip_control.model import _objects_ltm as ltm
 from bigip_control.adaptor import Adaptor, DriverError
 from bigip_control.model.addresses import IPv4Destination, Port, destination, scoped_address
 from bigip_control.transport import SCF

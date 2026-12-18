@@ -37,6 +37,40 @@ with device.transaction(request_id="change-42") as tx:
 - A secret field takes a `SecretToken`. `Providers.secrets` has the resolver,
   and only a driver that verifies the device gets the value.
 
+## Typed classes for each kind
+
+`bigip_control.model` has one module for each module of the catalogue, such as
+`ltm`, `net` and `sys`. Each kind has a class that reads an observation of a
+view. Each kind that the library can manage also has an edit class, which
+changes it through a transaction.
+
+```python
+from bigip_control.model import ltm
+
+view = device.load(keys=[pool("/Common/checkout")])
+checkout = ltm.Pool(view.get(pool("/Common/checkout")))
+checkout.load_balancing_mode          # "round-robin", or None when it is not set
+checkout.members["/Common/web1:80"].ratio
+
+edit = ltm.PoolEdit(tx, checkout.key)
+edit.members["/Common/web1:80"].ratio = 5
+edit.clear_description()
+```
+
+- A field gives `None` when it is not set or is null. A field that the load did
+  not read raises `NotLoadedError`, so an absent value never looks empty.
+- `ltm.Pool.all_in(view)` gives each pool in a view, by its full path.
+- A field takes the name of the catalogue in snake case. A field with the name
+  of a member, such as `name`, gets the suffix `_value`. A reserved word gets
+  the suffix `_`, such as `class_`.
+- Each module builds its classes at import from the compiled catalogue, and
+  has a generated stub with the types. The classes have slots and typed
+  properties: an assignment to a misspelt field is an error.
+- A field that the device sets has no edit. To clear a field, call its
+  `clear_` method. An assignment of `None` is an error.
+- `bigip-control-generate python <folder>` writes the modules and their
+  stubs.
+
 ## Change many devices in one transaction
 
 `Estate(adaptor, rules)` is the one surface for more than one device.

@@ -503,9 +503,15 @@ configuration as text.
    bigip_control.model.objects.Refusal
    bigip_control.model.objects.Plan
    bigip_control.model.ltm.Virtual
+   bigip_control.model.ltm.VirtualEdit
    bigip_control.model.ltm.Pool
-   bigip_control.model.ltm.PoolMember
+   bigip_control.model.ltm.PoolEdit
+   bigip_control.model.ltm.PoolMembers
+   bigip_control.model.ltm.PoolMembersEdit
    bigip_control.model.ltm.Node
+   bigip_control.model.ltm.NodeEdit
    bigip_control.model.ltm.Rule
+   bigip_control.model._kinds.Object
+   bigip_control.model._kinds.Edit
    bigip_control.model.addresses.IPv4Destination
    bigip_control.model.addresses.IPv6Destination

@@ -26,6 +26,7 @@ bigip-conf-tree = { path = "../../../bigip-conf-tree-rs/crates/bigip-conf-tree" 
 bigip-archive = { path = "../../../bigip-archive-rs/crates/bigip-archive" }
 bigip-control = { path = "../../crates/control", features = ["ssh"] }
 bigip-control-protocol = { path = "../protocol", features = ["ssh"] }
+bigip-control-interface = { path = "../interface" }
 bigip-transport-fixture = { path = "../../crates/transports/fixture" }
 
 [lints.rust]

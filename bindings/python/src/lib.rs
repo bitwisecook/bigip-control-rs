@@ -9,12 +9,15 @@ mod driver;
 mod estate;
 mod front;
 mod graph;
+mod interface;
 mod objects;
 mod rollout;
 
 #[pymodule(name = "_native")]
 fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(invoke_json, module)?)?;
+    module.add_function(wrap_pyfunction!(interface::interface_digest, module)?)?;
+    module.add_function(wrap_pyfunction!(interface::interface_module, module)?)?;
     module.add_function(wrap_pyfunction!(driver::write_secret, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_over, module)?)?;
     module.add_class::<adaptor::ManagedSession>()?;
