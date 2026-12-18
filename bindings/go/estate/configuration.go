@@ -6,6 +6,7 @@ package estate
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
@@ -13,7 +14,7 @@ import (
 // Configuration is the necessary configuration of one kind of object. Give it
 // to NewDesiredObject.
 type Configuration interface {
-	supportsKind(model.ObjectKind) bool
+	supportsKind(string) bool
 }
 
 // PoolMemberSpec is an endpoint of a pool. If Name is empty, the member has no
@@ -41,7 +42,7 @@ type PoolConfiguration struct {
 	MonitorPolicy *model.MonitorPolicy `json:"monitor_policy,omitempty"`
 }
 
-func (PoolConfiguration) supportsKind(kind model.ObjectKind) bool { return kind == model.PoolKind }
+func (PoolConfiguration) supportsKind(kind string) bool { return kind == "ltm/pool" }
 
 // MarshalJSON writes an empty list, not null, for a pool without members.
 func (configuration PoolConfiguration) MarshalJSON() ([]byte, error) {
@@ -60,8 +61,8 @@ type ListenerConfiguration struct {
 	Rules       []model.ObjectPath `json:"rules,omitempty"`
 }
 
-func (ListenerConfiguration) supportsKind(kind model.ObjectKind) bool {
-	return kind == model.VirtualKind || kind == model.DNSServerVirtualKind
+func (ListenerConfiguration) supportsKind(kind string) bool {
+	return kind == "ltm/virtual" || kind == "gtm/server/virtual-servers"
 }
 
 // MonitorConfiguration is the timing of a TCP monitor, in seconds.
@@ -70,8 +71,8 @@ type MonitorConfiguration struct {
 	Timeout  uint64 `json:"timeout"`
 }
 
-func (MonitorConfiguration) supportsKind(kind model.ObjectKind) bool {
-	return kind == model.MonitorKind
+func (MonitorConfiguration) supportsKind(kind string) bool {
+	return strings.HasPrefix(kind, "ltm/monitor/")
 }
 
 // DNSConfiguration is the record type of a DNS pool or a wide IP.
@@ -79,8 +80,8 @@ type DNSConfiguration struct {
 	RecordType string `json:"record_type"`
 }
 
-func (DNSConfiguration) supportsKind(kind model.ObjectKind) bool {
-	return kind == model.DNSPoolKind || kind == model.WideIPKind
+func (DNSConfiguration) supportsKind(kind string) bool {
+	return strings.HasPrefix(kind, "gtm/pool/") || strings.HasPrefix(kind, "gtm/wideip/")
 }
 
 // RuleConfiguration is the source code of an iRule.
@@ -88,7 +89,7 @@ type RuleConfiguration struct {
 	Source string `json:"apiAnonymous"`
 }
 
-func (RuleConfiguration) supportsKind(kind model.ObjectKind) bool { return kind == model.RuleKind }
+func (RuleConfiguration) supportsKind(kind string) bool { return kind == "ltm/rule" }
 
 // NewDesiredObject makes an estate object from its configuration and the
 // objects that it depends on. It rejects a configuration for another kind.

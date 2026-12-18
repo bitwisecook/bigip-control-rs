@@ -38,7 +38,7 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 	ctx := context.Background()
 	success, err := estate.RehearseEstate(ctx, client, input)
 	if err != nil || success.Mode != estate.TransactionComplete || len(success.Writes) != 6 ||
-		success.Writes[5].Object.Kind != model.WideIPKind {
+		success.Writes[5].Object.Kind != "gtm/wideip/a" {
 		t.Fatalf("apply = %+v, %v", success, err)
 	}
 
@@ -77,7 +77,7 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 	draining, err := estate.RehearseEstate(ctx, client, input)
 	if err != nil || draining.Mode != estate.TransactionRollback || len(draining.Pending) != 6 ||
 		len(draining.Writes) != 7 || !draining.Writes[6].Restoring ||
-		draining.Writes[6].Object.Kind != model.WideIPKind {
+		draining.Writes[6].Object.Kind != "gtm/wideip/a" {
 		t.Fatalf("drain barrier = %+v, %v", draining, err)
 	}
 
@@ -117,7 +117,7 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 		t.Fatal(err)
 	}
 	steps, err := estate.PreviewEstate(ctx, client, input)
-	if err != nil || len(steps) == 0 || steps[len(steps)-1].ID.Kind != model.WideIPKind ||
+	if err != nil || len(steps) == 0 || steps[len(steps)-1].ID.Kind != "gtm/wideip/a" ||
 		steps[len(steps)-1].ID.Path().Partition() != "Common" {
 		t.Fatalf("estate preview = %+v, %v", steps, err)
 	}

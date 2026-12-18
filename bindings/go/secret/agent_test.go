@@ -14,7 +14,6 @@ import (
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/estate"
-	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 )
 
@@ -145,7 +144,7 @@ func TestSecretAgent(t *testing.T) {
 		t.Fatal(err)
 	}
 	for index := range fixture.Manifest.Objects {
-		if object := &fixture.Manifest.Objects[index]; object.ID.Kind == model.VirtualKind {
+		if object := &fixture.Manifest.Objects[index]; object.ID.Kind == "ltm/virtual" {
 			object.Desired, _ = json.Marshal(map[string]any{"password": secret.SecretToken{Secret: "other"}})
 		}
 	}

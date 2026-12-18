@@ -85,13 +85,22 @@ func (path ObjectPath) Name() string {
 func (path ObjectPath) Partition() Partition { return path.Folder().Partition() }
 
 // Path returns the full name. It returns an empty path if the name is not a
-// full path, or if it is outside the partition of the identity.
+// full path.
 func (id ObjectID) Path() ObjectPath {
 	path, err := ParseObjectPath(id.Name)
-	if err != nil || path.Partition() != Partition(id.Partition) {
+	if err != nil {
 		return ""
 	}
 	return path
+}
+
+// Partition returns the first folder of the name, or an empty partition if
+// the name is not a full path.
+func (id ObjectID) Partition() Partition {
+	if path := id.Path(); path != "" {
+		return path.Partition()
+	}
+	return ""
 }
 
 // RouteDomain is the number of a BIG-IP route domain.

@@ -10,38 +10,40 @@ import (
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
 )
 
-// ObjectKind is the kind of an object in an estate.
-type ObjectKind string
+// ObjectKind is the kind of an object.
+//
+// Deprecated: a kind is text in catalogue form, such as "ltm/pool". This name
+// goes in the next minor version.
+type ObjectKind = string
 
+// The kinds that a read accepted by name.
+//
+// Deprecated: write the kind as text, such as "ltm/pool". These names go in
+// the next minor version. A family kind ends in a star and selects the record
+// type from the fields.
 const (
-	MonitorKind          ObjectKind = "monitor"
-	PoolKind             ObjectKind = "pool"
-	RuleKind             ObjectKind = "rule"
-	VirtualKind          ObjectKind = "virtual"
-	ProfileKind          ObjectKind = "profile"
-	FirewallPolicyKind   ObjectKind = "firewall_policy"
-	WAFPolicyKind        ObjectKind = "waf_policy"
-	DNSServerVirtualKind ObjectKind = "dns_server_virtual"
-	DNSPoolKind          ObjectKind = "dns_pool"
-	WideIPKind           ObjectKind = "wide_ip"
+	MonitorKind ObjectKind = "ltm/monitor/tcp"
+	PoolKind    ObjectKind = "ltm/pool"
+	RuleKind    ObjectKind = "ltm/rule"
+	VirtualKind ObjectKind = "ltm/virtual"
+	DNSPoolKind ObjectKind = "gtm/pool/*"
+	WideIPKind  ObjectKind = "gtm/wideip/*"
 )
 
-// ObjectID identifies an object in an estate. Name is usually a full path.
+// ObjectID is the key of an object: its authority, its kind in catalogue form,
+// such as "ltm/pool", and its name, which is usually a full path.
 type ObjectID struct {
-	Authority string     `json:"authority"`
-	Partition string     `json:"partition"`
-	Kind      ObjectKind `json:"kind"`
-	Name      string     `json:"name"`
+	Authority string `json:"authority"`
+	Kind      string `json:"kind"`
+	Name      string `json:"name"`
 }
 
-// NewObjectID makes an estate identity from a full path. The partition comes
-// from the path.
-func NewObjectID(authority string, kind ObjectKind, text string) (ObjectID, error) {
-	path, err := ParseObjectPath(text)
-	if err != nil {
+// NewObjectID makes a key from a full path.
+func NewObjectID(authority string, kind string, text string) (ObjectID, error) {
+	if _, err := ParseObjectPath(text); err != nil {
 		return ObjectID{}, err
 	}
-	return ObjectID{Authority: authority, Partition: string(path.Partition()), Kind: kind, Name: text}, nil
+	return ObjectID{Authority: authority, Kind: kind, Name: text}, nil
 }
 
 // ObservationState tells what one read established. Absent and VersionedAbsent

@@ -132,21 +132,22 @@ func (object ManagedObject) Observe(ctx context.Context, fields ...string) (Obse
 	return Observe(ctx, object.adaptor.client, ObserveInput{Driver: object.adaptor.connected(), ID: object.id, Fields: fields})
 }
 
-// Reference returns an object from its kind and full path.
-func (adaptor Adaptor) Reference(kind model.ObjectKind, text string) (ManagedObject, error) {
+// Reference returns an object from its kind in catalogue form, such as
+// "ltm/pool", and its full path.
+func (adaptor Adaptor) Reference(kind string, text string) (ManagedObject, error) {
 	id, err := model.NewObjectID(adaptor.authority, kind, text)
 	return ManagedObject{adaptor: adaptor, id: id}, err
 }
 
-// Resolve returns an object from its estate identity. It rejects an identity
-// from another authority, or one whose partition does not agree with its path.
+// Resolve returns an object from its key. It rejects a key from another
+// authority.
 func (adaptor Adaptor) Resolve(id model.ObjectID) (ManagedObject, error) {
 	object, err := adaptor.Reference(id.Kind, id.Name)
 	if err != nil {
 		return ManagedObject{}, err
 	}
 	if object.ID() != id {
-		return ManagedObject{}, fmt.Errorf("identity %s does not belong to authority %q and its path partition", id.Name, adaptor.authority)
+		return ManagedObject{}, fmt.Errorf("identity %s does not belong to authority %q", id.Name, adaptor.authority)
 	}
 	return object, nil
 }
@@ -197,7 +198,7 @@ type VirtualServer struct{ ManagedObject }
 
 // VirtualServer returns a virtual server from its full path.
 func (adaptor Adaptor) VirtualServer(path string) (VirtualServer, error) {
-	object, err := adaptor.Reference(model.VirtualKind, path)
+	object, err := adaptor.Reference("ltm/virtual", path)
 	return VirtualServer{object}, err
 }
 
@@ -314,7 +315,7 @@ type Pool struct{ ManagedObject }
 
 // Pool returns an LTM pool from its full path.
 func (adaptor Adaptor) Pool(path string) (Pool, error) {
-	object, err := adaptor.Reference(model.PoolKind, path)
+	object, err := adaptor.Reference("ltm/pool", path)
 	return Pool{object}, err
 }
 
@@ -446,7 +447,7 @@ type Rule struct{ ManagedObject }
 
 // Rule returns an iRule from its full path.
 func (adaptor Adaptor) Rule(path string) (Rule, error) {
-	object, err := adaptor.Reference(model.RuleKind, path)
+	object, err := adaptor.Reference("ltm/rule", path)
 	return Rule{object}, err
 }
 
@@ -460,7 +461,7 @@ type Monitor struct{ ManagedObject }
 
 // Monitor returns a monitor from its full path.
 func (adaptor Adaptor) Monitor(path string) (Monitor, error) {
-	object, err := adaptor.Reference(model.MonitorKind, path)
+	object, err := adaptor.Reference("ltm/monitor/tcp", path)
 	return Monitor{object}, err
 }
 
@@ -518,7 +519,7 @@ type DNSPool struct{ ManagedObject }
 
 // DNSPool returns a BIG-IP DNS pool from its full path.
 func (adaptor Adaptor) DNSPool(path string) (DNSPool, error) {
-	object, err := adaptor.Reference(model.DNSPoolKind, path)
+	object, err := adaptor.Reference("gtm/pool/*", path)
 	return DNSPool{object}, err
 }
 
@@ -537,7 +538,7 @@ type WideIP struct{ ManagedObject }
 
 // WideIP returns a wide IP from its full path.
 func (adaptor Adaptor) WideIP(path string) (WideIP, error) {
-	object, err := adaptor.Reference(model.WideIPKind, path)
+	object, err := adaptor.Reference("gtm/wideip/*", path)
 	return WideIP{object}, err
 }
 

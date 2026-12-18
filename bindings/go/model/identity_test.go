@@ -13,17 +13,16 @@ import (
 )
 
 func TestObjectIdentityPathRespectsAuthorityName(t *testing.T) {
-	id := model.ObjectID{Authority: "dns", Partition: "Tenant", Kind: model.WideIPKind, Name: "checkout.example.test"}
-	if id.Path() != "" {
+	id := model.ObjectID{Authority: "dns", Kind: "gtm/wideip/a", Name: "checkout.example.test"}
+	if id.Path() != "" || id.Partition() != "" {
 		t.Fatal("an unqualified DNS name is not an object path")
-	}
-	id.Name = "/Common/checkout.example.test"
-	if id.Path() != "" {
-		t.Fatal("a name in a different partition is not an object path")
 	}
 	id.Name = "/Tenant/App/checkout.example.test"
 	if path := id.Path(); path.Folder() != "/Tenant/App" || path.Name() != "checkout.example.test" {
 		t.Fatalf("unexpected object path %q", path)
+	}
+	if id.Partition() != "Tenant" {
+		t.Fatalf("unexpected partition %q", id.Partition())
 	}
 }
 
