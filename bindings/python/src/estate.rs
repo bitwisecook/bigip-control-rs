@@ -140,7 +140,7 @@ impl PyEstateTransaction {
         })?;
         let out = PyDict::new(py);
         for (authority, outcome) in outcomes {
-            out.set_item(authority, PyCommitOutcome(outcome))?;
+            out.set_item(authority, PyCommitOutcome::new(outcome))?;
         }
         Ok(out)
     }

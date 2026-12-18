@@ -5,7 +5,7 @@
 //! a source of the customer run in Python through this native module.
 
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use bigip_control::Desired;
 use bigip_control::blocking::{
@@ -1364,6 +1364,13 @@ impl PyPreview {
             .collect()
     }
 
+    /// The steps that have no inverse, each a dict with `code`, `target`
+    /// and `reason`. A commit refuses them until `accept_irreversible()`.
+    #[getter]
+    fn irreversible<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        py_json(py, &self.0.to_json()["irreversible"])
+    }
+
     /// The codes of the blockers.
     #[getter]
     fn blocker_codes(&self) -> Vec<String> {
@@ -1422,6 +1429,21 @@ macro_rules! draft_methods {
             #[getter]
             fn request_id(&self) -> PyResult<String> {
                 Ok($crate::front::locked(&self.0)?.request_id().into())
+            }
+
+            /// Accepts the steps of the plan that have no inverse, which
+            /// `preview().irreversible` lists. Without this, a commit
+            /// refuses them with `bigip.qualify.irreversible`.
+            fn accept_irreversible(&self) -> PyResult<()> {
+                $crate::front::locked(&self.0)?.accept_irreversible();
+                Ok(())
+            }
+
+            /// Refuses every step that has no inverse, also after an accept,
+            /// with `bigip.call.irreversible`.
+            fn forbid_irreversible(&self) -> PyResult<()> {
+                $crate::front::locked(&self.0)?.forbid_irreversible();
+                Ok(())
             }
 
             /// The typed edit handle of a pool.
@@ -1575,7 +1597,7 @@ draft_methods!(PyTransaction {
     /// the run, which continues.
     #[pyo3(signature = (*, timeout = None))]
     fn commit(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyCommitOutcome> {
-        self.io(py, timeout, commit).map(PyCommitOutcome)
+        self.io(py, timeout, commit).map(PyCommitOutcome::new)
     }
 
     /// Stages and locks, and stops before the switch.
@@ -1648,7 +1670,7 @@ pub(crate) fn shared(tx: blocking::Transaction) -> Shared {
 /// `conflict` while another call uses the draft.
 pub(crate) fn draft(
     tx: &Shared,
-) -> Result<std::sync::MutexGuard<'_, blocking::Transaction>, CoreError> {
+) -> Result<MutexGuard<'_, blocking::Transaction>, CoreError> {
     match tx.tx.try_lock() {
         Ok(guard) => Ok(guard),
         Err(std::sync::TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),
@@ -1662,7 +1684,7 @@ pub(crate) fn draft(
 }
 
 /// The draft, with the error of the binding.
-pub(crate) fn locked(tx: &Shared) -> PyResult<std::sync::MutexGuard<'_, blocking::Transaction>> {
+pub(crate) fn locked(tx: &Shared) -> PyResult<MutexGuard<'_, blocking::Transaction>> {
     draft(tx).map_err(|error| Python::attach(|py| raise(py, &error)))
 }
 
@@ -1835,7 +1857,7 @@ impl PyRun {
             move || Some(handle),
             move |_| run.outcome(&Call::new()),
         )
-        .map(PyCommitOutcome)
+        .map(PyCommitOutcome::new)
     }
 
     /// Stops the run at the next safe point.
@@ -1846,29 +1868,50 @@ impl PyRun {
 
 /// The outcome of a commit: committed, or satisfied with nothing to own.
 #[pyclass(frozen, module = "bigip_control._native", name = "CommitOutcome")]
-pub(crate) struct PyCommitOutcome(pub(crate) blocking::CommitOutcome);
+pub(crate) struct PyCommitOutcome(Mutex<blocking::CommitOutcome>);
+
+impl PyCommitOutcome {
+    pub(crate) fn new(outcome: blocking::CommitOutcome) -> Self {
+        Self(Mutex::new(outcome))
+    }
+
+    fn get(&self) -> MutexGuard<'_, blocking::CommitOutcome> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
 
 #[pymethods]
 impl PyCommitOutcome {
     #[getter]
     fn committed(&self) -> bool {
-        self.0.is_committed()
+        self.get().is_committed()
     }
 
     #[getter]
     fn attempt(&self) -> Option<String> {
-        self.0.attempt().map(str::to_owned)
+        self.get().attempt().map(str::to_owned)
     }
 
     #[getter]
     fn run(&self) -> PyRun {
-        PyRun(self.0.run().clone())
+        PyRun(self.get().run().clone())
+    }
+
+    /// Accepts the steps of the revert that have no inverse.
+    fn accept_irreversible(&self) {
+        self.get().accept_irreversible();
+    }
+
+    /// Refuses every step of the revert that has no inverse, also after an
+    /// accept.
+    fn forbid_irreversible(&self) {
+        self.get().forbid_irreversible();
     }
 
     /// A new transaction that restores the values before the run.
     #[pyo3(signature = (*, timeout = None))]
     fn revert(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Self> {
-        let outcome = self.0.clone();
+        let outcome = self.get().clone();
         wait(
             py,
             timeout,
@@ -1876,7 +1919,7 @@ impl PyCommitOutcome {
             || None,
             move |call| outcome.revert(call),
         )
-        .map(Self)
+        .map(Self::new)
     }
 }
 

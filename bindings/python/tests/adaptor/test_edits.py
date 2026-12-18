@@ -101,6 +101,23 @@ class EditsTest(unittest.TestCase):
         tx.secret(probe, ["password"], SecretToken("probe-v1"))
         tx.load()
         self.assertNotIn("dummy", repr(tx.preview().as_dict()))
+        # No record gives the secret that it replaces, so the step has no
+        # inverse: the preview says so, and the commit needs an accept.
+        [step] = tx.preview().irreversible
+        self.assertEqual(step["code"], "bigip.preview.irreversible")
+        self.assertIn("password", step["reason"])
+        with self.assertRaises(BigipError) as refused:
+            tx.commit()
+        self.assertEqual(refused.exception.code, "bigip.qualify.irreversible")
+        self.assertEqual(store.asked, [])
+        tx.accept_irreversible()
+        tx.forbid_irreversible()
+        with self.assertRaises(BigipError) as forbidden:
+            tx.commit()
+        self.assertEqual(forbidden.exception.code, "bigip.call.irreversible")
+        tx = adaptor.device("east-a").transaction()
+        tx.secret(probe, ["password"], SecretToken("probe-v1"))
+        tx.accept_irreversible()
         first = tx.commit()
         self.assertTrue(first.committed)
         self.assertTrue(device.has_password(PROBE))

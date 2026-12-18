@@ -308,7 +308,7 @@ draft_methods!(AsyncTransaction {
         self.io(
             py,
             |tx, call| submit(tx, call)?.outcome(&Call::new()),
-            |py, outcome| object(py, AsyncOutcome(outcome)),
+            |py, outcome| object(py, AsyncOutcome::new(outcome)),
         )
     }
 
@@ -365,7 +365,7 @@ impl AsyncRun {
             py,
             // A cancellation stops the wait, never the run.
             move |_| run.outcome(&Call::new()),
-            |py, outcome| object(py, AsyncOutcome(outcome)),
+            |py, outcome| object(py, AsyncOutcome::new(outcome)),
         )
     }
 
@@ -382,32 +382,53 @@ impl AsyncRun {
 
 /// The outcome of a run in the async form.
 #[pyclass(frozen, module = "bigip_control._native", name = "AsyncOutcome")]
-pub(crate) struct AsyncOutcome(blocking::CommitOutcome);
+pub(crate) struct AsyncOutcome(std::sync::Mutex<blocking::CommitOutcome>);
+
+impl AsyncOutcome {
+    fn new(outcome: blocking::CommitOutcome) -> Self {
+        Self(std::sync::Mutex::new(outcome))
+    }
+
+    fn get(&self) -> std::sync::MutexGuard<'_, blocking::CommitOutcome> {
+        self.0.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+}
 
 #[pymethods]
 impl AsyncOutcome {
     #[getter]
     fn committed(&self) -> bool {
-        self.0.is_committed()
+        self.get().is_committed()
     }
 
     #[getter]
     fn attempt(&self) -> Option<String> {
-        self.0.attempt().map(str::to_owned)
+        self.get().attempt().map(str::to_owned)
     }
 
     #[getter]
     fn run(&self) -> AsyncRun {
-        AsyncRun(self.0.run().clone())
+        AsyncRun(self.get().run().clone())
+    }
+
+    /// Accepts the steps of the revert that have no inverse.
+    fn accept_irreversible(&self) {
+        self.get().accept_irreversible();
+    }
+
+    /// Refuses every step of the revert that has no inverse, also after an
+    /// accept.
+    fn forbid_irreversible(&self) {
+        self.get().forbid_irreversible();
     }
 
     /// A new transaction that restores the values before the run.
     fn revert<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        let outcome = self.0.clone();
+        let outcome = self.get().clone();
         spawn(
             py,
             move |_| outcome.revert(&Call::new()),
-            |py, outcome| object(py, Self(outcome)),
+            |py, outcome| object(py, Self::new(outcome)),
         )
     }
 }

@@ -115,6 +115,7 @@ class AsyncFormTest(unittest.TestCase):
             await reads.device("east-a").load(keys=[pool(POOL)])
             tx = adaptor.device("east-a").transaction()
             tx.secret(adaptor.device("east-a").key("ltm/monitor/http", PROBE), ["password"], SecretToken("v1"))
+            tx.accept_irreversible()
             await tx.load()
             outcome = await tx.commit()
             self.assertTrue(outcome.committed)
