@@ -1,6 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+#![expect(
+    deprecated,
+    reason = "the deprecated typed writes stay for one minor version, for their callers"
+)]
 use std::{borrow::Cow, fmt, sync::Arc, time::Duration};
 
 use base64::Engine as _;
@@ -592,6 +596,10 @@ impl<T: ChangeTransport + ?Sized> ChangeTransport for &T {
 /// The writer sends each change one time. It does not read the objects before
 /// or after, and it does not save the configuration. To save it, run
 /// `save sys config`.
+#[deprecated(
+    since = "0.2.0",
+    note = "give the edits to `device.transaction()`; a raw command goes to the tmsh driver"
+)]
 pub struct Writer<T> {
     transport: T,
     limit: Duration,

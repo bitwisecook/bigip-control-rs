@@ -1,6 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+#![expect(
+    deprecated,
+    reason = "the deprecated typed writes stay for one minor version, for their callers"
+)]
 //! Writes one secret to a field of an object that exists.
 //!
 //! The caller gives a [`SecretToken`]. The driver has the

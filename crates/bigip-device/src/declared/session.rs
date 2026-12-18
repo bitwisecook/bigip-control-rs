@@ -604,6 +604,10 @@ impl<T: Transport> Appliance<T> {
     /// `only_writer` is false, or if no test has proved a write on this build.
     /// Returns [`ApplyError::Refused`] only if the application is the
     /// same as before, and [`ApplyError::Uncertain`] in all other cases.
+    #[deprecated(
+        since = "0.2.0",
+        note = "add, set or delete the field `declaration` of the `sys/app-service` in `device.transaction()`"
+    )]
     pub fn apply_declared(&self, plan: &Plan, only_writer: bool) -> Result<Applied, ApplyError> {
         let application = plan.application();
         let mut before = self.check_declared(plan)?;

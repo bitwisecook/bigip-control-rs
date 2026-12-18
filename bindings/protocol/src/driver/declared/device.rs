@@ -1,6 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+#![expect(
+    deprecated,
+    reason = "the deprecated typed writes stay for one minor version, for their callers"
+)]
 use bigip_control::{
     Report,
     declared::{ApplicationPath, ApplyError, Blocker, Check, Fault, Plan, Rehearsal},

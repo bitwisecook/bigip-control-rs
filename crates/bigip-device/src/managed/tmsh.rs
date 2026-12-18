@@ -1,6 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+#![expect(
+    deprecated,
+    reason = "the deprecated typed writes stay for one minor version, for their callers"
+)]
 //! Reads and changes through tmsh, the command line of BIG-IP.
 //!
 //! - A [`Query`] reads any component: its configuration, its state or its

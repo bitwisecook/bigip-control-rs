@@ -1,6 +1,10 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+#![expect(
+    deprecated,
+    reason = "the deprecated typed writes stay for one minor version, for their callers"
+)]
 //! tmsh over SSH, for an account with a shell and for an account with tmsh. The
 //! server is in this process. It gives the answer that a test sets.
 

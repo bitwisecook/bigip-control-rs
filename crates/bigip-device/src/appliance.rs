@@ -467,6 +467,10 @@ impl<T: Transport> Appliance<T> {
     /// # Errors
     /// Returns an error if the object changed, the device has no qualified
     /// write precondition, or the transaction fails.
+    #[deprecated(
+        since = "0.2.0",
+        note = "set the field `code` of the `ltm/rule` in `device.transaction()`"
+    )]
     pub fn ensure_rule_source(
         &self,
         expected: &RuleSource,
@@ -481,6 +485,10 @@ impl<T: Transport> Appliance<T> {
     /// # Errors
     /// Returns an error if the object changed, the device has no qualified
     /// write precondition, or the transaction fails.
+    #[deprecated(
+        since = "0.2.0",
+        note = "set the field `rules` of the `ltm/virtual` in `device.transaction()`"
+    )]
     pub fn ensure_attachments(
         &self,
         expected: &Attachments,
@@ -566,6 +574,11 @@ impl<T: Transport> Appliance<T> {
     /// # Errors
     /// Returns an error if the plan is not valid, the object changed, the
     /// device has no qualified write precondition, or the transaction fails.
+    #[deprecated(
+        since = "0.2.0",
+        note = "set or clear the field `rules` of the `ltm/virtual` in `device.transaction()`"
+    )]
+    #[expect(deprecated, reason = "the alias calls the other alias")]
     pub fn edit_attachments(
         &self,
         expected: &Attachments,

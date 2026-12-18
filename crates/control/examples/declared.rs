@@ -1,76 +1,52 @@
 // SPDX-License-Identifier: MIT
 
+//! Declares an application through the Declarative API, in a transaction.
+//!
+//! `declared /Common/shop` shows the preview; `--apply` commits it.
+
+#[path = "support/profile.rs"]
+mod profile;
+
 use std::{env, error::Error, process::ExitCode};
 
-use bigip_control::{
-    Report,
-    declared::{ApplicationPath, Declaration, Plan, Resource},
-    managed::{ReadSession, RestConnection},
-};
+use bigip_control::{Call, ObjectRef, Presence, Report, Value};
 use serde_json::json;
-
-fn shop(application: &ApplicationPath, description: &str) -> Result<Declaration, Box<dyn Error>> {
-    let pool = json!({
-        "name": "web",
-        "description": description,
-        "members": [{"name": "192.0.2.10:80"}],
-    });
-    let resources = vec![Resource::new("tm:ltm:pool", pool)?];
-    Ok(Declaration::new(application.clone(), resources)?)
-}
 
 fn run() -> Result<(), Box<dyn Error>> {
     let mut arguments = env::args().skip(1);
-    let application: ApplicationPath = arguments
+    let application = arguments
         .next()
-        .ok_or("supply the path of the application")?
-        .parse()?;
-    let host = env::var("BIGIP_HOST")?;
-    let connection = RestConnection {
-        port: env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse())?,
-        verify_tls: host != "127.0.0.1"
-            || env::var("BIGIP_REST_TEST_INSECURE").as_deref() != Ok("1"),
-        ..RestConnection::new(
-            host,
-            env::var("BIGIP_USERNAME")?,
-            env::var("BIGIP_PASSWORD")?,
-        )
-    };
-    let previous = shop(&application, "before")?;
-    let plan = Plan::new(Some(previous), Some(shop(&application, "after")?))?;
-    if arguments.next().as_deref() == Some("--apply") {
-        // Nothing else can change the application at the same time.
-        let applied = connection
-            .connect_for_writes()?
-            .apply_declared(&plan, true)?;
-        println!("{} {}", applied.application, json!(applied.action));
-        return Ok(());
-    }
+        .ok_or("supply the path of the application, such as /Common/shop")?;
+    let (partition, name) = application
+        .strip_prefix('/')
+        .and_then(|path| path.split_once('/'))
+        .ok_or("the path of an application is /partition/name")?;
+    let declaration = json!({"name": name, "partition": partition, "resources": [
+        {"kind": "tm:ltm:pool", "properties": {"name": "web", "description": "after",
+                                               "members": [{"name": "192.0.2.10:80"}]}}
+    ]});
+    let declaration = Value::Text(declaration.to_string().into());
 
-    let session = ReadSession::open(connection)?;
-    let list = session.declared_applications()?;
-    println!(
-        "{} {} {}",
-        list.device.member, list.device.version, list.device.build
-    );
-    for path in list.applications {
-        println!("{path}");
+    let call = Call::new();
+    let device = profile::open()?.device("site")?;
+    let key = ObjectRef::new("sys/app-service", &application);
+    let view = device.load(&call, std::slice::from_ref(&key))?;
+    let present = view
+        .observation(&key)
+        .is_some_and(|o| o.presence == Presence::Present);
+
+    let mut tx = device.transaction(None);
+    if present {
+        tx.set(&key, &["declaration"], declaration);
+    } else {
+        tx.add(&key, [("declaration".to_owned(), declaration)]);
     }
-    if let Some(observed) = session.declared_application(&application)?.application {
-        for resource in observed.resources {
-            println!("{} {}", resource.kind, resource.path);
-        }
-    }
-    for change in plan.changes() {
-        println!("{} {}", change.resource, change.properties.join(" "));
-    }
-    let check = session.check_declared(&plan)?;
-    println!("ready {}", check.is_ready());
-    for blocker in &check.blockers {
-        println!("{blocker}");
-    }
-    for doubt in check.comparison.iter().flat_map(|found| &found.unconfirmed) {
-        println!("{} {}", doubt.resource, doubt.property);
+    tx.load(&call)?;
+    let preview = tx.preview();
+    println!("{:#}", preview.to_json());
+    if arguments.next().as_deref() == Some("--apply") {
+        let outcome = tx.commit(&call)?;
+        println!("committed {}", outcome.is_committed());
     }
     Ok(())
 }
