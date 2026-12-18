@@ -2,19 +2,40 @@
 
 module BigIP
   # The identity of an object in one authority.
-  ObjectIdentity = Struct.new(:authority, :partition, :kind, :name, keyword_init: true) do
-    # Builds the value from the hash of a bridge result.
-    def self.from_projection(fields)
-      new(authority: fields.fetch("authority"), partition: fields.fetch("partition"),
-          kind: fields.fetch("kind").to_sym, name: fields.fetch("name"))
+  # The key of an object: its authority, its kind in catalogue form, such as
+  # "ltm/pool", and its name. The partition is the first folder of the name.
+  ObjectIdentity = Struct.new(:authority, :kind, :name, keyword_init: true) do
+    # The names of the kinds before they were in catalogue form. They go in the
+    # next minor version.
+    RETIRED_OBJECT_KINDS = {
+      virtual: "ltm/virtual", pool: "ltm/pool", rule: "ltm/rule", monitor: "ltm/monitor/tcp",
+      dns_pool: "gtm/pool/*", wide_ip: "gtm/wideip/*"
+    }.freeze
+
+    def initialize(authority:, kind:, name:)
+      text = RETIRED_OBJECT_KINDS[kind.is_a?(Symbol) ? kind : nil]
+      if text
+        warn("BigIP: the kind #{kind.inspect} is deprecated: use #{text.inspect}", uplevel: 1)
+        kind = text
+      end
+      super(authority: authority, kind: kind.to_s, name: name)
     end
 
-    # The qualified object path, or nil if the name is not a qualified path in the partition.
+    # Builds the value from the hash of a bridge result.
+    def self.from_projection(fields)
+      new(authority: fields.fetch("authority"), kind: fields.fetch("kind"), name: fields.fetch("name"))
+    end
+
+    # The full object path, or nil if the name is not a full path.
     def path
-      path = ObjectPath.new(name)
-      path if path.partition == partition
+      ObjectPath.new(name)
     rescue ArgumentError
       nil
+    end
+
+    # The first folder of the name, or nil if the name is not a full path.
+    def partition
+      path&.partition
     end
   end
 

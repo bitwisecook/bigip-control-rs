@@ -29,32 +29,32 @@ module BigIP
 
     # Returns a handle for a virtual server. The call reads nothing.
     def virtual_server(path)
-      ManagedVirtualServer.new(self, path, :virtual)
+      ManagedVirtualServer.new(self, path, "ltm/virtual")
     end
 
     # Returns a handle for an LTM pool.
     def pool(path)
-      ManagedPool.new(self, path, :pool)
+      ManagedPool.new(self, path, "ltm/pool")
     end
 
     # Returns a handle for an iRule.
     def rule(path)
-      ManagedRule.new(self, path, :rule)
+      ManagedRule.new(self, path, "ltm/rule")
     end
 
     # Returns a handle for an LTM monitor.
     def monitor(path)
-      ManagedMonitor.new(self, path, :monitor)
+      ManagedMonitor.new(self, path, "ltm/monitor/tcp")
     end
 
     # Returns a handle for a BIG-IP DNS pool.
     def dns_pool(path)
-      ManagedDnsPool.new(self, path, :dns_pool)
+      ManagedDnsPool.new(self, path, "gtm/pool/*")
     end
 
     # Returns a handle for a wide IP.
     def wide_ip(path)
-      ManagedWideIp.new(self, path, :wide_ip)
+      ManagedWideIp.new(self, path, "gtm/wideip/*")
     end
 
     # Reads some fields of an object into an EstateObservation. If the driver does not
@@ -182,8 +182,7 @@ module BigIP
     def initialize(adaptor, path, kind)
       @adaptor = adaptor
       @path = path.is_a?(ObjectPath) ? path : ObjectPath.new(path)
-      @id = ObjectIdentity.new(authority: adaptor.authority, partition: @path.partition,
-                               kind: kind, name: @path.to_s.freeze).freeze
+      @id = ObjectIdentity.new(authority: adaptor.authority, kind: kind, name: @path.to_s.freeze).freeze
     end
 
     # Reads some fields in one observation. See ReadAdaptor#observe.

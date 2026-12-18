@@ -14,7 +14,7 @@ raise "publication path wrong" unless publication.id.path.name == "checkout.exam
 raise "valid fixture blocked" unless estate.check.ready? && estate.check.blockers.empty?
 deployed = estate.deploy
 raise "publication did not complete" unless deployed.mode == :complete && deployed.pending.empty?
-raise "publication order wrong" unless deployed.writes.last.object.kind == :wide_ip
+raise "publication order wrong" unless deployed.writes.last.object.kind == "gtm/wideip/a"
 
 rejected = client.estate_fixture(path, reject_publication: true).rehearse
 raise "expected a complete rollback" unless rejected.mode == :rolled_back && rejected.pending.empty? && rejected.failure
@@ -32,8 +32,7 @@ Tempfile.create(["unknown-estate", ".json"]) do |fixture|
   raise "unknown baselines passed preflight" if check.ready? || check.blockers.empty?
 end
 
-missing_path = BigIP::ObjectIdentity.new(authority: "dns", partition: "Common",
-                                        kind: :wide_ip, name: "checkout.example.net")
-raise "unqualified authority name was interpreted as a path" unless missing_path.path.nil?
+missing_path = BigIP::ObjectIdentity.new(authority: "dns", kind: "gtm/wideip/a", name: "checkout.example.net")
+raise "unqualified authority name was interpreted as a path" unless missing_path.path.nil? && missing_path.partition.nil?
 missing_path.name = "/Other/checkout.example.net"
-raise "cross-partition name was interpreted as a path" unless missing_path.path.nil?
+raise "a full name has no partition" unless missing_path.partition == "Other"

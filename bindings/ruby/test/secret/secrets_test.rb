@@ -206,7 +206,7 @@ end
 
 # A rehearsal asks the map of each agent.
 document = JSON.parse(File.read(ARGV.fetch(0)))
-virtual = document["manifest"]["objects"].find { |object| object["id"]["kind"] == "virtual" }
+virtual = document["manifest"]["objects"].find { |object| object["id"]["kind"] == "ltm/virtual" }
 virtual["desired"]["password"] = { secret: "other" }
 Tempfile.create("estate") do |file|
   file.write(JSON.generate(document))
