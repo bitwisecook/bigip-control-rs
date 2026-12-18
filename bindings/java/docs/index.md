@@ -42,7 +42,7 @@ folders with the same names.
 | `io.github.bitwisecook.bigip.driver` | `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath`, and the base of the generated classes: `BigipObject`, `TypedObject`, `Edit`, `PartsEdit`, `Access` and `Catalogue` |
 | `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | The generated classes of the catalogue, such as `Pool` and `PoolEdit` |
-| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Run`, `Outcome`, `View`, `Profile` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
+| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View`, `Profile` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
 | `io.github.bitwisecook.bigip.errors` | `BigipException` and its subtypes, one for each class of the taxonomy |
 | `io.github.bitwisecook.bigip.application` | `Application` |
 | `io.github.bitwisecook.bigip.secret` | `SecretToken`, `SecretMap`, `SecretAgent` and the resolvers |

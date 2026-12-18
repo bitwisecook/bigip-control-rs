@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.kotlin
 import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor
 import io.github.bitwisecook.bigip.adaptor.AsyncDevice
 import io.github.bitwisecook.bigip.adaptor.AsyncOutcome
+import io.github.bitwisecook.bigip.adaptor.AsyncPrepared
 import io.github.bitwisecook.bigip.adaptor.AsyncRun
 import io.github.bitwisecook.bigip.adaptor.AsyncTransaction
 import io.github.bitwisecook.bigip.adaptor.Desired
@@ -180,8 +181,17 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** Submits, then waits for the outcome. */
     suspend fun commit(): Outcome = Outcome(tx.commit().await())
 
-    /** Stages and locks, and stops before the switch. */
-    suspend fun prepare(): Run = Run(tx.prepare().await())
+    /**
+     * Sets how long a prepared transaction waits for the program, in seconds. When this time is
+     * over, the run aborts. No I/O.
+     */
+    fun setHoldLimit(seconds: Long) = tx.setHoldLimit(seconds)
+
+    /**
+     * Locks, runs each step before the switch, and stops before it. The [Prepared] renews the
+     * locks until its commit, its stop, its close or the hold limit.
+     */
+    suspend fun prepare(): Prepared = Prepared(tx.prepare().await())
 
     /** Frees the transaction. A draft without a submit is discarded. A submitted run continues. */
     override fun close() = tx.close()
@@ -202,6 +212,30 @@ class Run internal constructor(private val run: AsyncRun) {
     suspend fun stop(): RunStatus = run.stop().await()
 
     override fun toString(): String = "Run[$id]"
+}
+
+/**
+ * A transaction that ran each step before its switch and holds its locks. A commit or a stop uses
+ * it up. A second use fails with `bigip.prepare.done`. Close it to free the native memory. Without
+ * a commit or a stop, its locks expire, and the hold limit aborts the run.
+ */
+class Prepared internal constructor(private val prepared: AsyncPrepared) : AutoCloseable {
+    /** The run. Its status is `prepared` until the commit or the stop. */
+    val run: Run get() = Run(prepared.run())
+
+    /** The qualified preview that the run prepared. */
+    val preview: Preview get() = prepared.preview()
+
+    /** Sends the switch, then waits for the outcome. */
+    suspend fun commit(): Outcome = Outcome(prepared.commit().await())
+
+    /** Aborts the run before the switch and gives up the locks. */
+    suspend fun stop(): RunStatus = prepared.stop().await()
+
+    /** Frees the native memory. It does not stop the run. */
+    override fun close() = prepared.close()
+
+    override fun toString(): String = "Prepared[${run.id}]"
 }
 
 /** The outcome of a run. */

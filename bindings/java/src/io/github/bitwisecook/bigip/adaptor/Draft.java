@@ -213,6 +213,20 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
         });
     }
 
+    /**
+     * Sets how long a prepared transaction waits for the program. When this time is over, the run
+     * aborts. No I/O.
+     *
+     * @param seconds the hold limit in seconds. It must not be negative
+     */
+    public void setHoldLimit(long seconds) {
+        if (seconds < 0) throw new IllegalArgumentException("A hold limit must not be negative");
+        handle.use(tx -> {
+            Front.Native.transactionSetHoldLimit(tx, seconds);
+            return null;
+        });
+    }
+
     BigipFuture<Void> loadOn(Executor executor) {
         return Front.start(executor, call -> handle.use(tx -> {
             Front.Native.transactionLoad(tx, call);
@@ -235,8 +249,8 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
             handle.use(tx -> Front.Native.transactionCommit(tx, call)), executor));
     }
 
-    BigipFuture<AsyncRun> prepareOn(Executor executor) {
-        return Front.start(executor, call -> new AsyncRun(
+    BigipFuture<AsyncPrepared> prepareOn(Executor executor) {
+        return Front.start(executor, call -> new AsyncPrepared(
             handle.use(tx -> Front.Native.transactionPrepare(tx, call)), executor));
     }
 

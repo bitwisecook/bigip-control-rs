@@ -92,6 +92,22 @@ public final class FixtureDevice implements AutoCloseable {
     }
 
     /**
+     * Adds an access profile, applied, with a policy of two items: {@code <profile>_ent} with the
+     * caption {@code Start}, and {@code <profile>_end} with {@code Allow}. A change of an item is an
+     * apply cycle, so with another change it makes a switch.
+     *
+     * @param profile full name of the access profile, such as {@code /Common/portal}
+     */
+    public void addPortal(String profile) {
+        if (!use(pointer -> Native.addPortal(pointer, NativeText.encode(profile, "profile")))) {
+            throw new IllegalArgumentException("Cannot add the portal " + profile);
+        }
+    }
+
+    /** {@return the number of lock and token data groups on the device} */
+    public long locks() { return use(Native::locks); }
+
+    /**
      * Returns the ratio of a pool member.
      *
      * @param pool full name of the pool
@@ -152,6 +168,8 @@ public final class FixtureDevice implements AutoCloseable {
         private static native long verified(long device);
         private static native boolean addMonitor(long device, byte[] name, long interval);
         private static native long[] ratio(long device, byte[] pool, byte[] member);
+        private static native boolean addPortal(long device, byte[] profile);
+        private static native long locks(long device);
         private static native boolean hasPassword(long device, byte[] monitor);
         private static native int commits(long device);
         private static native long writes(long device);

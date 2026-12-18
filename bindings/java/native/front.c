@@ -1113,13 +1113,23 @@ JNIEXPORT jlong FRONT(transactionCommit)(JNIEnv *env, jclass type, jlong tx, jlo
 
 JNIEXPORT jlong FRONT(transactionPrepare)(JNIEnv *env, jclass type, jlong tx, jlong call) {
     (void)type;
-    bigip_run *run = NULL;
+    bigip_prepared *prepared = NULL;
     bigip_error *error = NULL;
-    if (bigip_transaction_prepare(POINTER(bigip_transaction, tx), CALL(call), &run, &error) != BIGIP_SUCCEEDED) {
+    if (bigip_transaction_prepare(POINTER(bigip_transaction, tx), CALL(call), &prepared, &error) !=
+        BIGIP_SUCCEEDED) {
         throw_error(env, error);
         return 0;
     }
-    return HANDLE(run);
+    return HANDLE(prepared);
+}
+
+JNIEXPORT void FRONT(transactionSetHoldLimit)(JNIEnv *env, jclass type, jlong tx, jlong seconds) {
+    (void)type;
+    bigip_error *error = NULL;
+    if (bigip_transaction_set_hold_limit(POINTER(bigip_transaction, tx), (uint64_t)seconds, &error) !=
+        BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
 }
 
 JNIEXPORT jlong FRONT(transactionRun)(JNIEnv *env, jclass type, jlong tx) {
@@ -1127,6 +1137,56 @@ JNIEXPORT jlong FRONT(transactionRun)(JNIEnv *env, jclass type, jlong tx) {
     (void)type;
     bigip_run *run = NULL;
     return bigip_transaction_run(POINTER(bigip_transaction, tx), &run) ? HANDLE(run) : 0;
+}
+
+// The prepared transaction.
+
+JNIEXPORT void FRONT(preparedFree)(JNIEnv *env, jclass type, jlong prepared) {
+    (void)env;
+    (void)type;
+    bigip_prepared_free(POINTER(bigip_prepared, prepared));
+}
+
+JNIEXPORT jlong FRONT(preparedRun)(JNIEnv *env, jclass type, jlong prepared) {
+    (void)type;
+    bigip_run *run = NULL;
+    if (!bigip_prepared_run(POINTER(bigip_prepared, prepared), &run)) {
+        jni_throw(env, "java/lang/IllegalStateException", "The prepared transaction has no run");
+        return 0;
+    }
+    return HANDLE(run);
+}
+
+JNIEXPORT jobjectArray FRONT(preparedPreview)(JNIEnv *env, jclass type, jlong prepared) {
+    (void)type;
+    bigip_preview *preview = NULL;
+    if (!bigip_prepared_preview(POINTER(bigip_prepared, prepared), &preview)) {
+        jni_throw(env, "java/lang/IllegalStateException", "The prepared transaction has no preview");
+        return NULL;
+    }
+    jni_context c;
+    jobject tree = context_init(env, &c) ? preview_tree(&c, preview) : NULL;
+    bigip_preview_free(preview);
+    return tree;
+}
+
+JNIEXPORT jlong FRONT(preparedCommit)(JNIEnv *env, jclass type, jlong prepared, jlong call) {
+    (void)type;
+    bigip_outcome *outcome = NULL;
+    bigip_error *error = NULL;
+    if (bigip_prepared_commit(POINTER(bigip_prepared, prepared), CALL(call), &outcome, &error) !=
+        BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return 0;
+    }
+    return HANDLE(outcome);
+}
+
+JNIEXPORT jobjectArray FRONT(preparedStop)(JNIEnv *env, jclass type, jlong prepared, jlong call) {
+    (void)type;
+    bigip_run_status *status = NULL;
+    TREE_OR_THROW(bigip_prepared_stop(POINTER(bigip_prepared, prepared), CALL(call), &status, &error),
+                  status_tree, status, bigip_run_status_free);
 }
 
 // The run and its outcome.
@@ -1272,6 +1332,20 @@ JNIEXPORT jlongArray FIXTURE(ratio)(JNIEnv *env, jclass type, jlong device, jbyt
     free(pool_name);
     free(member_name);
     return output;
+}
+
+JNIEXPORT jboolean FIXTURE(addPortal)(JNIEnv *env, jclass type, jlong device, jbyteArray profile) {
+    (void)type;
+    char *name = jni_copy_text(env, profile);
+    const bool added = name != NULL && bigip_fixture_device_add_portal(POINTER(bigip_fixture_device, device), name);
+    free(name);
+    return added ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jlong FIXTURE(locks)(JNIEnv *env, jclass type, jlong device) {
+    (void)env;
+    (void)type;
+    return (jlong)bigip_fixture_device_locks(POINTER(bigip_fixture_device, device));
 }
 
 JNIEXPORT jboolean FIXTURE(hasPassword)(JNIEnv *env, jclass type, jlong device, jbyteArray monitor) {

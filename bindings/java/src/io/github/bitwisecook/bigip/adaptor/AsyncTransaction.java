@@ -28,6 +28,11 @@ public final class AsyncTransaction extends Draft {
     /** {@return the outcome after the submit and a wait} */
     public BigipFuture<AsyncOutcome> commit() { return commitOn(device.executor); }
 
-    /** {@return the run after it stages and locks, before the switch} */
-    public BigipFuture<AsyncRun> prepare() { return prepareOn(device.executor); }
+    /**
+     * Locks, runs each step before the switch, and stops before it. The prepared transaction
+     * renews the locks until its commit, its stop, its close or the hold limit.
+     *
+     * @return the prepared transaction
+     */
+    public BigipFuture<AsyncPrepared> prepare() { return prepareOn(device.executor); }
 }

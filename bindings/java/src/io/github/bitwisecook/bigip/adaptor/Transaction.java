@@ -28,6 +28,11 @@ public final class Transaction extends Draft {
     /** {@return the outcome after the submit and a wait} */
     public Outcome commit() { return new Outcome(Front.await(commitOn(Front.DIRECT))); }
 
-    /** {@return the run after it stages and locks, before the switch} */
-    public Run prepare() { return new Run(Front.await(prepareOn(Front.DIRECT))); }
+    /**
+     * Locks, runs each step before the switch, and stops before it. The prepared transaction
+     * renews the locks until its commit, its stop, its close or the hold limit.
+     *
+     * @return the prepared transaction
+     */
+    public Prepared prepare() { return new Prepared(Front.await(prepareOn(Front.DIRECT))); }
 }

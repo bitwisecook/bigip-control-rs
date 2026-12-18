@@ -3,7 +3,7 @@
 
 // The front door in Kotlin: suspend calls over the fixture device, a suspend driver and resolver,
 // and a cancellation of a coroutine, which ends the request before the admission and stops only the
-// wait after it. Run it with -ea and -Xcheck:jni.
+// wait after it, and a prepared transaction. Run it with -ea and -Xcheck:jni.
 
 import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.Presence
@@ -219,8 +219,48 @@ suspend fun aCancellationBeforeTheAdmissionEndsTheRequest() {
     }
 }
 
+suspend fun aPreparedTransactionSwitchesOnCommitOrStops() {
+    fixture().use { lab ->
+        Adaptor.open(mapOf("east-a" to Profile.fixture(lab))).use { adaptor ->
+            lab.addPortal("/P/portal")
+            val device = adaptor.device("east-a")
+            val pool = device.key("ltm/pool", POOL)
+            val item = device.key("apm/policy/policy-item", "/P/portal_ent")
+
+            device.transaction {
+                set(item, listOf("caption"), "Begin")
+                set(pool, ratioPath(WEB1), 7L)
+                setHoldLimit(120)
+                prepare().use { prepared ->
+                    check(prepared.preview.ready())
+                    val state = prepared.run.status().state()
+                    check(state == "prepared") { state }
+                    check(ratio(lab, WEB1) == 2L && lab.locks() == 6L) { "locks ${lab.locks()}" }
+                    check(prepared.commit().committed)
+                    check(ratio(lab, WEB1) == 7L && lab.locks() == 0L) { "locks ${lab.locks()}" }
+                    // A commit uses the handle up.
+                    val done = expect<BigipException> { prepared.stop() }
+                    check(done.code() == "bigip.prepare.done") { done.code() }
+                }
+            }
+
+            // A stop gives up the locks and leaves traffic alone.
+            device.transaction {
+                set(item, listOf("caption"), "Again")
+                set(pool, ratioPath(WEB1), 3L)
+                prepare().use { prepared ->
+                    val state = prepared.stop().state()
+                    check(state == "stopped") { state }
+                }
+            }
+            check(ratio(lab, WEB1) == 7L && lab.locks() == 0L) { "locks ${lab.locks()}" }
+        }
+    }
+}
+
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
+    aPreparedTransactionSwitchesOnCommitOrStops()
     aSuspendDriverCarriesASecret()
     aCancellationStopsOnlyTheWait()
     aCancellationBeforeTheAdmissionEndsTheRequest()

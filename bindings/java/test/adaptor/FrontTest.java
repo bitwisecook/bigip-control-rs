@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 // The front door in Java: an adaptor, a device, a load, and a transaction with its run and
-// outcome, over the fixture device. Run it with -ea and -Xcheck:jni.
+// outcome, and a prepared transaction, over the fixture device. Run it with -ea and -Xcheck:jni.
 
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
@@ -26,6 +26,7 @@ import io.github.bitwisecook.bigip.adaptor.Device;
 import io.github.bitwisecook.bigip.adaptor.FieldState;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.LoadOptions;
+import io.github.bitwisecook.bigip.adaptor.Prepared;
 import io.github.bitwisecook.bigip.adaptor.Presence;
 import io.github.bitwisecook.bigip.adaptor.Profile;
 import io.github.bitwisecook.bigip.adaptor.Providers;
@@ -58,6 +59,7 @@ public class FrontTest {
         theAsyncFormGivesTheSameOutcome();
         aCancelOfTheFutureStopsOnlyTheWait();
         aCancelBeforeTheAdmissionEndsTheRequest();
+        aPreparedTransactionSwitchesOnCommitOrStops();
         System.out.println("front: ok");
     }
 
@@ -488,6 +490,46 @@ public class FrontTest {
                     expectNoRun(lab, driver, tx::run);
                 }
                 assert ratio(lab, WEB1) == 2;
+            }
+        }
+    }
+
+    static void aPreparedTransactionSwitchesOnCommitOrStops() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            lab.addPortal("/P/portal");
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            var item = device.key("apm/policy/policy-item", "/P/portal_ent");
+
+            try (var tx = device.transaction()) {
+                tx.set(item, List.of("caption"), "Begin");
+                tx.set(pool, ratioPath(WEB1), 7);
+                tx.setHoldLimit(120);
+                try (Prepared prepared = tx.prepare()) {
+                    assert prepared.preview().ready();
+                    var state = prepared.run().status().state();
+                    assert state.equals("prepared") : state;
+                    assert ratio(lab, WEB1) == 2 && lab.locks() == 6 : lab.locks();
+                    var outcome = prepared.commit();
+                    assert outcome.committed();
+                    assert ratio(lab, WEB1) == 7 && lab.locks() == 0 : lab.locks();
+                    // A commit uses the handle up.
+                    expectCode("bigip.prepare.done", prepared::stop);
+                }
+            }
+
+            // A stop gives up the locks and leaves traffic alone.
+            try (var tx = device.transaction()) {
+                tx.set(item, List.of("caption"), "Again");
+                tx.set(pool, ratioPath(WEB1), 3);
+                try (var prepared = tx.prepare()) {
+                    var state = prepared.stop().state();
+                    assert state.equals("stopped") : state;
+                    assert ratio(lab, WEB1) == 7 && lab.locks() == 0 : lab.locks();
+                }
+            }
+            try (var tx = device.transaction()) {
+                expect(IllegalArgumentException.class, () -> tx.setHoldLimit(-1));
             }
         }
     }

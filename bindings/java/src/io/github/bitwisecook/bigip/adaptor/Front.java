@@ -364,7 +364,14 @@ final class Front {
         static native long transactionSubmit(long tx, long call);
         static native long transactionCommit(long tx, long call);
         static native long transactionPrepare(long tx, long call);
+        static native void transactionSetHoldLimit(long tx, long seconds);
         static native long transactionRun(long tx);
+
+        static native void preparedFree(long prepared);
+        static native long preparedRun(long prepared);
+        static native Object[] preparedPreview(long prepared);
+        static native long preparedCommit(long prepared, long call);
+        static native Object[] preparedStop(long prepared, long call);
 
         static native void runFree(long run);
         static native byte[] runId(long run);
