@@ -219,6 +219,18 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
         });
     }
 
+    /**
+     * Accepts an ordered plan: a change that no single driver carries runs as the groups that
+     * {@link Preview#groups} lists, each in its own native transaction, not as one switch. Else
+     * submit, commit and prepare refuse it with {@code bigip.plan.ordered}. No I/O.
+     */
+    public void acceptOrdered() {
+        handle.use(tx -> {
+            Front.Native.transactionAcceptOrdered(tx);
+            return null;
+        });
+    }
+
     /** Refuses each step that has no inverse, also after an accept. No I/O. */
     public void forbidIrreversible() {
         handle.use(tx -> {

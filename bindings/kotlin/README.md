@@ -71,6 +71,14 @@ device.transaction {
   them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
   `forbidIrreversible()` refuses them also after an accept. `Outcome` has the same
   two calls for its revert.
+- **More than one driver.** `Profile.ordered(listOf(...))` reaches one device through
+  each driver in order. A write goes through the first driver that carries the whole
+  change. When no driver carries it, `preview().groups()` lists the ordered groups,
+  and a commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
+  `Outcome` has `acceptOrdered()` for its revert. `Profile.tmsh(fixture)` gives tmsh
+  of the fixture device. An `Observation` gives the driver of each field with
+  `sourceOf(name)`, and `view.differences()` lists the fields that two drivers give
+  differently.
 - **Activation.** `activation(key, "in-place")` changes a WAF policy or an access
   profile that traffic uses before the switch, with no copy, and
   `preview().inPlace()` lists it. `"copy"` stages a copy and switches to it.

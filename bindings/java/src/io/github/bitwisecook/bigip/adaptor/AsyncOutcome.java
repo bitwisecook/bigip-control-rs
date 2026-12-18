@@ -40,6 +40,14 @@ public final class AsyncOutcome {
         });
     }
 
+    /** Accepts a revert that runs as ordered groups. No I/O. */
+    public void acceptOrdered() {
+        handle.use(outcome -> {
+            Front.Native.outcomeAcceptOrdered(outcome);
+            return null;
+        });
+    }
+
     /** Refuses each step of the revert that has no inverse, also after an accept. No I/O. */
     public void forbidIrreversible() {
         handle.use(outcome -> {

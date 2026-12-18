@@ -61,6 +61,7 @@ public class FrontTest {
         aCancelBeforeTheAdmissionEndsTheRequest();
         aPreparedTransactionSwitchesOnCommitOrStops();
         anOwnerThatTrafficUsesChangesByCopyOrInPlace();
+        anOrderedProfileReadsAndWritesThroughItsFirstDriver();
         System.out.println("front: ok");
     }
 
@@ -567,6 +568,48 @@ public class FrontTest {
                 var codes = tx.preview().blockerCodes();
                 assert codes.equals(List.of("bigip.activation.kind")) : codes;
             }
+        }
+    }
+
+    static void anOrderedProfileReadsAndWritesThroughItsFirstDriver() {
+        try (var lab = fixture()) {
+            var driver = new Forward(lab);
+            var profile = Profile.ordered(List.of(Profile.tmsh(lab), Profile.driver(driver)));
+            try (var adaptor = Adaptor.open(Map.of("east-a", profile))) {
+                var device = adaptor.device("east-a");
+                var pool = device.key("ltm/pool", POOL);
+
+                // The first driver answers, and gives each field that it reads.
+                var view = device.load(pool);
+                var observed = view.get(pool).orElseThrow();
+                assert observed.source().equals("tmsh");
+                var name = observed.fields().keySet().iterator().next();
+                assert observed.sourceOf(name).equals("tmsh");
+                assert observed.sources().isEmpty();
+                for (var difference : view.differences()) {
+                    assert difference.source().equals("tmsh") && !difference.others().isEmpty();
+                    var others = view.get(difference.key()).map(o -> o.differences().get(difference.field()));
+                    assert others.isEmpty() || others.get().equals(difference.others());
+                }
+
+                // tmsh carries the whole change, so it is one switch and has no groups.
+                try (var tx = device.transaction("ordered-1")) {
+                    tx.set(pool, ratioPath(WEB1), 5);
+                    tx.load();
+                    assert tx.preview().groups().isEmpty();
+                    tx.acceptOrdered();
+                    var outcome = tx.commit();
+                    assert outcome.committed() && ratio(lab, WEB1) == 5;
+                    // REST only read the identity, which each driver gives, to compare.
+                    assert driver.writes.get() == 0 : "REST wrote " + driver.writes.get();
+                    assert driver.calls.get() == 1 : "REST sent " + driver.calls.get();
+                    outcome.acceptOrdered();
+                }
+            }
+            expectCode("bigip.profile.drivers",
+                () -> Profile.ordered(List.of(Profile.fixture(lab), Profile.archive("a.scf", new byte[0]))));
+            expect(NullPointerException.class, () -> Profile.ordered(java.util.Arrays.asList(Profile.tmsh(lab), null)));
+            expectCode("bigip.profile.drivers", () -> Adaptor.open(Map.of("east-a", Profile.ordered(List.of()))));
         }
     }
 }

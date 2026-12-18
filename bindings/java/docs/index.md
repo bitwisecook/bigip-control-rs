@@ -85,6 +85,16 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
   Submit and commit refuse them with `bigip.qualify.irreversible` until
   `acceptIrreversible()`. `forbidIrreversible()` refuses them also after an accept,
   with `bigip.call.irreversible`. An outcome has the same two calls for its revert.
+- **More than one driver.** `Profile.ordered(List.of(...))` reaches one device
+  through each driver in order. A read uses the next driver only when the one before
+  it did not send. A write goes through the first driver that carries the whole
+  change. When no driver carries it, it runs as ordered groups, each in its own
+  native transaction: `preview().groups()` lists them, and submit, commit and prepare
+  refuse them with `bigip.plan.ordered` until `acceptOrdered()`. An outcome has
+  `acceptOrdered()` for its revert. When two drivers give a field differently, the
+  first driver wins: `observation.sourceOf(name)` gives the driver of a field,
+  `observation.sources()` and `observation.differences()` give the fields of other
+  drivers, and `view.differences()` lists each `SourceDifference`.
 - **Activation.** `activation(key, mode)` sets how the change of a WAF policy or an
   access profile that traffic uses goes into effect: `copy` stages a copy and
   switches to it, and `in-place` runs the store and the apply before the switch.
@@ -117,9 +127,9 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
   record that you kept, with the same type and fields.
 - **Null.** No method returns null. An absent value is an empty `Optional`. A
   method takes null only where its Javadoc says so.
-- **Tests.** `FixtureDevice` is a device in memory. `Profile.fixture` uses it, and
-  `FixtureDevice.answer` gives a request of your driver to it and returns its
-  response.
+- **Tests.** `FixtureDevice` is a device in memory. `Profile.fixture` uses it through
+  iControl REST and `Profile.tmsh` through tmsh, and `FixtureDevice.answer` gives a
+  request of your driver to it and returns its response.
 
 The test `bindings/java/test/adaptor/FrontTest.java` shows each call.
 [Kotlin](../../kotlin/README.md) has `suspend` functions over the async form.

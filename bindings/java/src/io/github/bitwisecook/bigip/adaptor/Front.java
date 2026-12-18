@@ -202,34 +202,75 @@ final class Front {
         };
     }
 
-    static Observation observation(Object tree) {
+    static Field field(Object tree) {
+        var field = (Object[]) tree;
+        return new Field(text(field[0]), FieldState.values()[(int) number(field[1])],
+            Optional.ofNullable(value(field[2])));
+    }
+
+    /**
+     * Reads an observation. {@code others} gives, by key and then by field, the value of each other
+     * driver of the device.
+     */
+    static Observation observation(Object tree, Map<Key, Map<String, List<SourceDifference.Other>>> others) {
         var parts = (Object[]) tree;
+        var key = new Key(text(parts[0]), text(parts[1]));
         var fields = new LinkedHashMap<String, Field>();
         for (var item : (Object[]) parts[5]) {
-            var field = (Object[]) item;
-            var name = text(field[0]);
-            fields.put(name, new Field(name, FieldState.values()[(int) number(field[1])],
-                Optional.ofNullable(value(field[2]))));
+            var field = field(item);
+            fields.put(field.name(), field);
         }
         var pieces = new LinkedHashMap<String, Observation>();
         for (var item : (Object[]) parts[6]) {
             var part = (Object[]) item;
-            pieces.put(text(part[0]), observation(part[1]));
+            pieces.put(text(part[0]), observation(part[1], others));
+        }
+        var sources = new LinkedHashMap<String, String>();
+        for (var item : (Object[]) parts[7]) {
+            var pair = (Object[]) item;
+            sources.put(text(pair[0]), text(pair[1]));
         }
         int presence = (int) number(parts[3]);
-        return new Observation(new Key(text(parts[0]), text(parts[1])), text(parts[2]),
+        return new Observation(key, text(parts[2]),
             presence > 0 ? Presence.PRESENT : presence == 0 ? Presence.ABSENT : Presence.UNKNOWN,
-            parts[4] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[4])), fields, pieces);
+            parts[4] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[4])), fields, pieces,
+            sources, others.getOrDefault(key, Map.of()));
     }
 
     static View view(Object tree) {
         var parts = (Object[]) tree;
+        // One native entry for each other driver of each field: the entries of one field are next to each other.
+        var differences = new ArrayList<SourceDifference>();
+        var others = new LinkedHashMap<Key, Map<String, List<SourceDifference.Other>>>();
+        Key lastKey = null;
+        String lastField = null;
+        List<SourceDifference.Other> group = null;
+        Optional<Field> kept = Optional.empty();
+        String keptSource = null;
+        for (var item : (Object[]) parts[2]) {
+            var entry = (Object[]) item;
+            var key = new Key(text(entry[0]), text(entry[1]));
+            var name = text(entry[2]);
+            if (!key.equals(lastKey) || !name.equals(lastField)) {
+                if (group != null) differences.add(new SourceDifference(lastKey, lastField, kept, keptSource, group));
+                lastKey = key;
+                lastField = name;
+                keptSource = text(entry[3]);
+                kept = entry[4] == null ? Optional.empty() : Optional.of(field(entry[4]));
+                group = new ArrayList<>();
+            }
+            var other = new SourceDifference.Other(text(entry[5]), field(entry[6]));
+            group.add(other);
+            others.computeIfAbsent(key, k -> new LinkedHashMap<>()).computeIfAbsent(name, k -> new ArrayList<>())
+                .add(other);
+        }
+        if (group != null) differences.add(new SourceDifference(lastKey, lastField, kept, keptSource, group));
         var objects = new LinkedHashMap<Key, Observation>();
         for (var item : (Object[]) parts[1]) {
-            var observed = observation(item);
+            var observed = observation(item, others);
             objects.put(observed.key(), observed);
         }
-        return new View(text(parts[0]), objects);
+        return new View(text(parts[0]), objects, differences);
     }
 
     /** The fields of a native error, from the record that the native library gives. */
@@ -251,8 +292,18 @@ final class Front {
             changes.add(new Change(text(change[0]), text(change[1]), path, text(change[3]),
                 Optional.ofNullable(value(change[4])), text(change[5]), Optional.ofNullable(value(change[6]))));
         }
+        var groups = new ArrayList<Preview.Group>();
+        for (var item : (Object[]) parts[7]) {
+            var group = (Object[]) item;
+            var keys = new ArrayList<Key>();
+            for (var pair : (Object[]) group[1]) {
+                var key = (Object[]) pair;
+                keys.add(new Key(text(key[0]), text(key[1])));
+            }
+            groups.add(new Preview.Group(text(group[0]), keys));
+        }
         return new Preview(text(parts[0]), number(parts[1]) != 0, text(parts[2]), changes,
-            problems((Object[]) parts[4]), problems((Object[]) parts[5]), problems((Object[]) parts[6]));
+            problems((Object[]) parts[4]), problems((Object[]) parts[5]), problems((Object[]) parts[6]), groups);
     }
 
     static RunStatus status(Object tree) {
@@ -316,6 +367,12 @@ final class Front {
         static native void profilesAddFixture(long profiles, byte[] authority, long fixture);
         static native void profilesAddDriver(long profiles, byte[] authority, Object driver, boolean verifiesTls);
         static native void profilesAddArchive(long profiles, byte[] authority, byte[] name, byte[] content);
+        static native long profileFixture(long fixture);
+        static native long profileFixtureTmsh(long fixture);
+        static native long profileDriver(Object driver, boolean verifiesTls);
+        static native long profileOrdered(long[] parts);
+        static native void profileFree(long profile);
+        static native void profilesAdd(long profiles, byte[] authority, long profile);
         static native long providersInMemory();
         static native long providersJournal(byte[] directory);
         static native void providersSetSecrets(long providers, Object resolver);
@@ -353,6 +410,7 @@ final class Front {
         static native Object[] transactionPreview(long tx);
         static native Object[] transactionCheck(long tx);
         static native void transactionAcceptIrreversible(long tx);
+        static native void transactionAcceptOrdered(long tx);
         static native void transactionForbidIrreversible(long tx);
         static native Object[] transactionQualify(long tx, long call);
         static native long transactionSubmit(long tx, long call);
@@ -378,6 +436,7 @@ final class Front {
         static native byte[] outcomeAttempt(long outcome);
         static native long outcomeRun(long outcome);
         static native void outcomeAcceptIrreversible(long outcome);
+        static native void outcomeAcceptOrdered(long outcome);
         static native void outcomeForbidIrreversible(long outcome);
         static native long outcomeRevert(long outcome, long call);
     }

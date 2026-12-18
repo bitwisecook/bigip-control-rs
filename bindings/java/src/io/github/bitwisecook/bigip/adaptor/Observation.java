@@ -5,6 +5,7 @@ package io.github.bitwisecook.bigip.adaptor;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -19,9 +20,14 @@ import java.util.OptionalLong;
  * @param revision revision of the object, if the source gives one
  * @param fields each field by catalogue name, in name order
  * @param parts each part by name, such as the members of a pool, in order
+ * @param sources the driver of each field that another driver of the device gave, because the
+ *     driver of {@code source} does not give it
+ * @param differences each field that another driver gives with a different value: the driver and
+ *     its value. The field keeps the value of the first driver in the order of the profile
  */
 public record Observation(Key key, String source, Presence presence, OptionalLong revision,
-                          Map<String, Field> fields, Map<String, Observation> parts) {
+                          Map<String, Field> fields, Map<String, Observation> parts,
+                          Map<String, String> sources, Map<String, List<SourceDifference.Other>> differences) {
     /** Keeps immutable copies that keep their order. */
     public Observation {
         Objects.requireNonNull(key, "key");
@@ -30,7 +36,20 @@ public record Observation(Key key, String source, Presence presence, OptionalLon
         Objects.requireNonNull(revision, "revision");
         fields = Collections.unmodifiableMap(new LinkedHashMap<>(fields));
         parts = Collections.unmodifiableMap(new LinkedHashMap<>(parts));
+        sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
+        var copy = new LinkedHashMap<String, List<SourceDifference.Other>>();
+        differences.forEach((name, others) -> copy.put(name, List.copyOf(others)));
+        differences = Collections.unmodifiableMap(copy);
     }
+
+    /**
+     * Returns the driver that gave a field.
+     *
+     * @param name catalogue name
+     * @return the driver, such as {@code tmsh}: {@code source}, or another driver of the device
+     *     when the first does not give the field
+     */
+    public String sourceOf(String name) { return sources.getOrDefault(name, source); }
 
     /**
      * Returns a field.

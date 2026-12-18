@@ -293,8 +293,48 @@ suspend fun anOwnerThatTrafficUsesChangesByCopyOrInPlace() {
     }
 }
 
+suspend fun anOrderedProfileReadsAndWritesThroughItsFirstDriver() {
+    fixture().use { lab ->
+        val driver = Forward(lab)
+        Adaptor.open(mapOf("east-a" to Profile.ordered(listOf(Profile.tmsh(lab), Profile.driver(driver))))).use { adaptor ->
+            val device = adaptor.device("east-a")
+            val pool = device.key("ltm/pool", POOL)
+
+            // The first driver answers, and gives each field that it reads.
+            val view = device.load(pool)
+            val observed = view.get(pool).orElseThrow()
+            check(observed.source() == "tmsh") { observed.source() }
+            val name = observed.fields().keys.first()
+            check(observed.sourceOf(name) == "tmsh")
+            check(observed.sources().isEmpty()) { observed.sources().toString() }
+            for (difference in view.differences()) {
+                check(difference.source() == "tmsh" && difference.others().isNotEmpty())
+            }
+
+            // tmsh carries the whole change, so it is one switch and has no groups.
+            val outcome = device.transaction("ordered-1") {
+                set(pool, ratioPath(WEB1), 5L)
+                load()
+                check(preview().groups().isEmpty()) { preview().groups().toString() }
+                acceptOrdered()
+                commit()
+            }
+            check(outcome.committed && ratio(lab, WEB1) == 5L)
+            // REST only read the identity, which each driver gives, to compare.
+            check(driver.writes.get() == 0 && driver.calls.get() == 1) { "REST sent ${driver.calls.get()}" }
+            outcome.acceptOrdered()
+        }
+        check(expect<BigipException> {
+            Adaptor.open(mapOf("east-a" to Profile.ordered(listOf(Profile.fixture(lab), Profile.archive("a.scf", ByteArray(0))))))
+        }.code() == "bigip.profile.drivers")
+        check(expect<BigipException> { Adaptor.open(mapOf("east-a" to Profile.ordered(emptyList()))) }.code() ==
+            "bigip.profile.drivers")
+    }
+}
+
 fun main() = runBlocking {
     aLoadAndATransactionBlock()
+    anOrderedProfileReadsAndWritesThroughItsFirstDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()
     aSuspendDriverCarriesASecret()

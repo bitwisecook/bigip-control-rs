@@ -132,11 +132,36 @@ static jobject part_tree(const jni_context *c, const bigip_observation *observat
     return keep(c, tree);
 }
 
-/* Object[]{kind, name, source, Long presence, Long revision or null, Object[] fields, Object[] parts}. */
+/* Object[]{field, source} of each field that another driver than the source of the observation gave. */
+static jobject sources_tree(const jni_context *c, const bigip_observation *observation) {
+    if (!frame(c)) return NULL;
+    const char *own = bigip_observation_source(observation);
+    const size_t field_count = bigip_observation_field_count(observation);
+    size_t count = 0;
+    for (size_t i = 0; i < field_count; ++i) {
+        const char *source = bigip_observation_field_source(observation,
+                                                            bigip_observation_field_at(observation, i)->name);
+        if (source != NULL && own != NULL && strcmp(source, own) != 0) count++;
+    }
+    jobjectArray tree = objects(c, count);
+    for (size_t i = 0, j = 0; i < field_count && j < count && !failed(c); ++i) {
+        const char *name = bigip_observation_field_at(observation, i)->name;
+        const char *source = bigip_observation_field_source(observation, name);
+        if (source == NULL || own == NULL || strcmp(source, own) == 0) continue;
+        jobjectArray pair = objects(c, 2);
+        put(c, pair, 0, text(c, name));
+        put(c, pair, 1, text(c, source));
+        put(c, tree, j++, pair);
+    }
+    return keep(c, tree);
+}
+
+/* Object[]{kind, name, source, Long presence, Long revision or null, Object[] fields, Object[] parts,
+ * Object[] sources}. */
 static jobject observation_tree(const jni_context *c, const bigip_observation *observation) {
     if (observation == NULL || !frame(c)) return NULL;
     const bigip_key *key = bigip_observation_key(observation);
-    jobjectArray tree = objects(c, 7);
+    jobjectArray tree = objects(c, 8);
     put(c, tree, 0, text(c, bigip_key_kind(key)));
     put(c, tree, 1, text(c, bigip_key_name(key)));
     put(c, tree, 2, text(c, bigip_observation_source(observation)));
@@ -153,18 +178,39 @@ static jobject observation_tree(const jni_context *c, const bigip_observation *o
     jobjectArray parts = objects(c, part_count);
     for (size_t i = 0; i < part_count && !failed(c); ++i) put(c, parts, i, part_tree(c, observation, i));
     put(c, tree, 6, parts);
+    put(c, tree, 7, sources_tree(c, observation));
     return keep(c, tree);
 }
 
-/* Object[]{authority, Object[] observations}. */
+/* Object[]{kind, name, field, kept source, kept field or null, source, other field}. */
+static jobject difference_tree(const jni_context *c, const bigip_difference *difference) {
+    if (!frame(c)) return NULL;
+    jobjectArray tree = objects(c, 7);
+    put(c, tree, 0, text(c, bigip_key_kind(difference->key)));
+    put(c, tree, 1, text(c, bigip_key_name(difference->key)));
+    put(c, tree, 2, text(c, difference->field));
+    put(c, tree, 3, text(c, difference->kept_source));
+    if (difference->kept != NULL) put(c, tree, 4, field_tree(c, difference->kept));
+    put(c, tree, 5, text(c, difference->source));
+    if (difference->other != NULL) put(c, tree, 6, field_tree(c, difference->other));
+    return keep(c, tree);
+}
+
+/* Object[]{authority, Object[] observations, Object[] differences}. */
 static jobject view_tree(const jni_context *c, const bigip_view *view) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 2);
+    jobjectArray tree = objects(c, 3);
     put(c, tree, 0, text(c, bigip_view_authority(view)));
     const size_t count = bigip_view_count(view);
     jobjectArray items = objects(c, count);
     for (size_t i = 0; i < count && !failed(c); ++i) put(c, items, i, observation_tree(c, bigip_view_at(view, i)));
     put(c, tree, 1, items);
+    const size_t difference_count = bigip_view_difference_count(view);
+    jobjectArray differences = objects(c, difference_count);
+    for (size_t i = 0; i < difference_count && !failed(c); ++i) {
+        put(c, differences, i, difference_tree(c, bigip_view_difference_at(view, i)));
+    }
+    put(c, tree, 2, differences);
     return keep(c, tree);
 }
 
@@ -188,11 +234,29 @@ static jobject change_tree(const jni_context *c, const bigip_change *change) {
     return keep(c, tree);
 }
 
+/* Object[]{driver, Object[] keys}, each key Object[]{kind, name}. */
+static jobject group_tree(const jni_context *c, const bigip_preview *preview, size_t index) {
+    if (!frame(c)) return NULL;
+    jobjectArray tree = objects(c, 2);
+    put(c, tree, 0, text(c, bigip_preview_group_driver(preview, index)));
+    const size_t key_count = bigip_preview_group_key_count(preview, index);
+    jobjectArray keys = objects(c, key_count);
+    for (size_t i = 0; i < key_count && !failed(c); ++i) {
+        const bigip_key *key = bigip_preview_group_key_at(preview, index, i);
+        jobjectArray pair = objects(c, 2);
+        put(c, pair, 0, text(c, bigip_key_kind(key)));
+        put(c, pair, 1, text(c, bigip_key_name(key)));
+        put(c, keys, i, pair);
+    }
+    put(c, tree, 1, keys);
+    return keep(c, tree);
+}
+
 /* Object[]{digest, Long ready, json, Object[] changes, Object[] blockers, Object[] irreversible,
- * Object[] in_place}. */
+ * Object[] in_place, Object[] groups}. */
 static jobject preview_tree(const jni_context *c, const bigip_preview *preview) {
     if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 7);
+    jobjectArray tree = objects(c, 8);
     put(c, tree, 0, text(c, bigip_preview_digest(preview)));
     put(c, tree, 1, box(c, bigip_preview_ready(preview) ? 1 : 0));
     put(c, tree, 2, text(c, bigip_preview_json(preview)));
@@ -220,6 +284,10 @@ static jobject preview_tree(const jni_context *c, const bigip_preview *preview) 
         put(c, in_place, i, error_tree(c, bigip_preview_in_place_at(preview, i)));
     }
     put(c, tree, 6, in_place);
+    const size_t group_count = bigip_preview_group_count(preview);
+    jobjectArray groups = objects(c, group_count);
+    for (size_t i = 0; i < group_count && !failed(c); ++i) put(c, groups, i, group_tree(c, preview, i));
+    put(c, tree, 7, groups);
     return keep(c, tree);
 }
 
@@ -646,6 +714,92 @@ JNIEXPORT void FRONT(profilesAddArchive)(JNIEnv *env, jclass type, jlong profile
     }
     free(place);
     free(file);
+}
+
+JNIEXPORT jlong FRONT(profileFixture)(JNIEnv *env, jclass type, jlong fixture) {
+    (void)type;
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    if (bigip_profile_fixture(POINTER(bigip_fixture_device, fixture), &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return 0;
+    }
+    return HANDLE(profile);
+}
+
+JNIEXPORT jlong FRONT(profileFixtureTmsh)(JNIEnv *env, jclass type, jlong fixture) {
+    (void)type;
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    if (bigip_profile_fixture_tmsh(POINTER(bigip_fixture_device, fixture), &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return 0;
+    }
+    return HANDLE(profile);
+}
+
+JNIEXPORT jlong FRONT(profileDriver)(JNIEnv *env, jclass type, jobject registration, jboolean verifies) {
+    (void)type;
+    java_callback *callback = make_callback(env, "send", "(Ljava/lang/Object;J[[B)Z", registration);
+    if (callback == NULL) return 0;
+    char *message = NULL;
+    const bigip_rest_driver *driver = bigip_rest_driver_new(send_request, callback, release_callback, &message);
+    if (driver == NULL) {
+        release_callback(callback);
+        fail_with(env, message);
+        return 0;
+    }
+    bigip_rest_driver_set_verifies_tls(driver, verifies == JNI_TRUE);
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    if (bigip_profile_driver(driver, &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        profile = NULL;
+    }
+    bigip_rest_driver_free(driver); // the profile keeps its own copy
+    return HANDLE(profile);
+}
+
+JNIEXPORT jlong FRONT(profileOrdered)(JNIEnv *env, jclass type, jlongArray parts) {
+    (void)type;
+    const jsize count = (*env)->GetArrayLength(env, parts);
+    jlong *values = count == 0 ? NULL : (*env)->GetLongArrayElements(env, parts, NULL);
+    if (count != 0 && values == NULL) return 0;
+    const bigip_profile **pointers = count == 0 ? NULL : calloc((size_t)count, sizeof(*pointers));
+    if (count != 0 && pointers == NULL) {
+        (*env)->ReleaseLongArrayElements(env, parts, values, JNI_ABORT);
+        jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP profiles");
+        return 0;
+    }
+    for (jsize i = 0; i < count; ++i) pointers[i] = POINTER(const bigip_profile, values[i]);
+    if (values != NULL) (*env)->ReleaseLongArrayElements(env, parts, values, JNI_ABORT);
+    static const bigip_profile *const none[1] = {NULL};
+    bigip_profile *profile = NULL;
+    bigip_error *error = NULL;
+    // An empty list gives a valid array: the open refuses it with bigip.profile.drivers.
+    if (bigip_profile_ordered(count == 0 ? none : pointers, (size_t)count, &profile, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        profile = NULL;
+    }
+    free(pointers);
+    return HANDLE(profile);
+}
+
+JNIEXPORT void FRONT(profileFree)(JNIEnv *env, jclass type, jlong profile) {
+    (void)env;
+    (void)type;
+    bigip_profile_free(POINTER(bigip_profile, profile));
+}
+
+JNIEXPORT void FRONT(profilesAdd)(JNIEnv *env, jclass type, jlong profiles, jbyteArray authority, jlong profile) {
+    (void)type;
+    char *name = jni_copy_text(env, authority);
+    bigip_error *error = NULL;
+    if (name != NULL && bigip_profiles_add(POINTER(bigip_profiles, profiles), name,
+                                           POINTER(const bigip_profile, profile), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    free(name);
 }
 
 JNIEXPORT jlong FRONT(providersInMemory)(JNIEnv *env, jclass type) {
@@ -1082,6 +1236,14 @@ JNIEXPORT void FRONT(transactionAcceptIrreversible)(JNIEnv *env, jclass type, jl
     }
 }
 
+JNIEXPORT void FRONT(transactionAcceptOrdered)(JNIEnv *env, jclass type, jlong tx) {
+    (void)type;
+    bigip_error *error = NULL;
+    if (bigip_transaction_accept_ordered(POINTER(bigip_transaction, tx), &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+}
+
 JNIEXPORT void FRONT(transactionForbidIrreversible)(JNIEnv *env, jclass type, jlong tx) {
     (void)type;
     bigip_error *error = NULL;
@@ -1266,6 +1428,12 @@ JNIEXPORT void FRONT(outcomeAcceptIrreversible)(JNIEnv *env, jclass type, jlong 
     (void)env;
     (void)type;
     bigip_outcome_accept_irreversible(POINTER(bigip_outcome, outcome));
+}
+
+JNIEXPORT void FRONT(outcomeAcceptOrdered)(JNIEnv *env, jclass type, jlong outcome) {
+    (void)env;
+    (void)type;
+    bigip_outcome_accept_ordered(POINTER(bigip_outcome, outcome));
 }
 
 JNIEXPORT void FRONT(outcomeForbidIrreversible)(JNIEnv *env, jclass type, jlong outcome) {

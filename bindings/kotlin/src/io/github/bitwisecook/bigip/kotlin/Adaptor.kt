@@ -171,6 +171,13 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
     /** Accepts the steps that [Preview.irreversible] lists. Else a commit refuses them. No I/O. */
     fun acceptIrreversible() = tx.acceptIrreversible()
 
+    /**
+     * Accepts an ordered plan: a change that no single driver carries runs as the groups that
+     * [Preview.groups] lists, each in its own native transaction, not as one switch. Else a commit
+     * refuses it with `bigip.plan.ordered`. No I/O.
+     */
+    fun acceptOrdered() = tx.acceptOrdered()
+
     /** Refuses each step that has no inverse, also after an accept. No I/O. */
     fun forbidIrreversible() = tx.forbidIrreversible()
 
@@ -258,6 +265,9 @@ class Outcome internal constructor(private val outcome: AsyncOutcome) {
 
     /** Accepts the steps of the revert that have no inverse. No I/O. */
     fun acceptIrreversible() = outcome.acceptIrreversible()
+
+    /** Accepts a revert that runs as ordered groups. No I/O. */
+    fun acceptOrdered() = outcome.acceptOrdered()
 
     /** Refuses each step of the revert that has no inverse, also after an accept. No I/O. */
     fun forbidIrreversible() = outcome.forbidIrreversible()

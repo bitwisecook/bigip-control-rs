@@ -23,6 +23,9 @@ public final class Outcome {
     /** Accepts the steps of the revert that have no inverse. No I/O. */
     public void acceptIrreversible() { outcome.acceptIrreversible(); }
 
+    /** Accepts a revert that runs as ordered groups. No I/O. */
+    public void acceptOrdered() { outcome.acceptOrdered(); }
+
     /** Refuses each step of the revert that has no inverse, also after an accept. No I/O. */
     public void forbidIrreversible() { outcome.forbidIrreversible(); }
 

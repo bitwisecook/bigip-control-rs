@@ -20,10 +20,12 @@ import io.github.bitwisecook.bigip.errors.BigipException;
  *     and the reason as its message. The JSON gives the target of each
  * @param inPlace each owner that traffic uses and that changes in place, before the switch, with
  *     code {@code bigip.activation.in-place} and the effect as its message
+ * @param groups each ordered group, in order. It is empty when one driver carries the whole change
+ *     as one switch. A commit refuses groups until {@link Draft#acceptOrdered}
  */
 public record Preview(String digest, boolean ready, String json, List<Change> changes,
                       List<BigipException> blockers, List<BigipException> irreversible,
-                      List<BigipException> inPlace) {
+                      List<BigipException> inPlace, List<Group> groups) {
     /** Keeps immutable copies. */
     public Preview {
         Objects.requireNonNull(digest, "digest");
@@ -32,6 +34,21 @@ public record Preview(String digest, boolean ready, String json, List<Change> ch
         blockers = List.copyOf(blockers);
         irreversible = List.copyOf(irreversible);
         inPlace = List.copyOf(inPlace);
+        groups = List.copyOf(groups);
+    }
+
+    /**
+     * One ordered group: the objects that one driver changes in its own native transaction.
+     *
+     * @param driver driver, such as {@code tmsh}
+     * @param keys each object of the group, in order
+     */
+    public record Group(String driver, List<Key> keys) {
+        /** Keeps an immutable copy. */
+        public Group {
+            Objects.requireNonNull(driver, "driver");
+            keys = List.copyOf(keys);
+        }
     }
 
     /** {@return the code of each blocker} */

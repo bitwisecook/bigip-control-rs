@@ -5,6 +5,7 @@ package io.github.bitwisecook.bigip.adaptor;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -15,12 +16,15 @@ import java.util.Set;
  *
  * @param authority authority of the device
  * @param objects each object by key, in key order
+ * @param differences each field that two drivers of the device give with different values, in key
+ *     order, the parts after their object
  */
-public record View(String authority, Map<Key, Observation> objects) {
-    /** Keeps an immutable copy that keeps its order. */
+public record View(String authority, Map<Key, Observation> objects, List<SourceDifference> differences) {
+    /** Keeps immutable copies that keep their order. */
     public View {
         Objects.requireNonNull(authority, "authority");
         objects = Collections.unmodifiableMap(new LinkedHashMap<>(objects));
+        differences = List.copyOf(differences);
     }
 
     /**
