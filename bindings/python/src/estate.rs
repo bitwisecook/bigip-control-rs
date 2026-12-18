@@ -6,7 +6,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
 use bigip_control::blocking::{
-    self, Cohort, Estate, EstateGuarantee, EstateStatus, EstateTransaction, PreparedEstate,
+    self, Cohort, Estate, EstateStatus, EstateTransaction, PreparedEstate,
     ReleasePolicy, Rule, ServingPath, Stage, TrafficPlan,
 };
 use pyo3::prelude::*;

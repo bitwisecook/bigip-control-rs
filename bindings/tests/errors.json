@@ -1,0 +1,1089 @@
+{
+  "about": "The one table of error fixtures for every binding: errors.md Tests. Written by crates/control/tests/error_fixtures.rs with BIGIP_WRITE_FIXTURES=1.",
+  "cases": [
+    {
+      "builtin": {
+        "cpp": "std::invalid_argument",
+        "go": [],
+        "js": "TypeError",
+        "python": [
+          "ValueError"
+        ],
+        "ruby": [
+          "ArgumentError"
+        ],
+        "rust": "InvalidInput"
+      },
+      "name": "invalid",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "invalid",
+        "code": "bigip.units.field",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "InvalidError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::system_error",
+        "go": [
+          "errors.ErrUnsupported"
+        ],
+        "js": "Error",
+        "python": [],
+        "ruby": [],
+        "rust": "Unsupported"
+      },
+      "name": "unsupported",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "unsupported",
+        "code": "bigip.qualify.capability",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "UnsupportedError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "LookupError"
+        ],
+        "ruby": [
+          "KeyError"
+        ],
+        "rust": "InvalidInput"
+      },
+      "name": "missing-input",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "missing-input",
+        "code": "bigip.secret.not-found",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "MissingInputError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::system_error",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "PermissionError"
+        ],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "PermissionDenied"
+      },
+      "name": "unauthenticated",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "unauthenticated",
+        "code": "bigip.rest.401",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": true,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": true,
+      "type": "UnauthenticatedError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::system_error",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "PermissionError"
+        ],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "PermissionDenied"
+      },
+      "name": "denied",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "denied",
+        "code": "bigip.access.not-in-role",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "DeniedError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::out_of_range",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "LookupError"
+        ],
+        "ruby": [
+          "KeyError"
+        ],
+        "rust": "NotFound"
+      },
+      "name": "not-found",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "not-found",
+        "code": "bigip.rest.404",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "NotFoundError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::out_of_range",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "LookupError"
+        ],
+        "ruby": [
+          "KeyError"
+        ],
+        "rust": "NotFound"
+      },
+      "name": "not-loaded",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "invalid",
+        "code": "bigip.view.not-loaded",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "NotLoadedError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "AlreadyExists"
+      },
+      "name": "conflict",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "conflict",
+        "code": "bigip.lock.held",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "refresh",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        },
+        "winner": null
+      },
+      "retryable": false,
+      "type": "ConflictError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "AlreadyExists"
+      },
+      "name": "lost-race",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "conflict",
+        "code": "bigip.fence.lost-race",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "lost-race",
+        "message": "another attempt won the fence",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "refresh",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        },
+        "winner": "run-7.2"
+      },
+      "retryable": false,
+      "type": "LostRaceError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "Other"
+      },
+      "name": "stale",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "stale",
+        "code": "bigip.preview.changed",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the baseline changed after the plan",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "refresh",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "StaleError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "Other"
+      },
+      "name": "refused",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "refused",
+        "code": "bigip.rest.400",
+        "delivery": "answered",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device replied 400",
+        "native": {
+          "message_id": "0000abcd",
+          "status": 400,
+          "text": "a value is not valid"
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "step": "ltm pool /P/checkout",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "RefusedError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::system_error",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "ConnectionError"
+        ],
+        "ruby": [
+          "IOError"
+        ],
+        "rust": "ConnectionRefused"
+      },
+      "name": "unavailable-not-sent",
+      "never": {},
+      "record": {
+        "attempts": [
+          {
+            "at": 1797000000000,
+            "class": "unavailable",
+            "code": "bigip.transport.refused",
+            "delivery": "not-sent"
+          },
+          {
+            "at": 1797000000100,
+            "class": "unavailable",
+            "code": "bigip.transport.refused",
+            "delivery": "not-sent"
+          }
+        ],
+        "cause": null,
+        "class": "unavailable",
+        "code": "bigip.transport.refused",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "connection refused",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "after-delay",
+          "seconds": 1
+        },
+        "retry_class": null,
+        "retryable": true,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": true,
+      "type": "UnavailableError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::system_error",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "ConnectionError"
+        ],
+        "ruby": [
+          "IOError"
+        ],
+        "rust": "ConnectionRefused"
+      },
+      "name": "unavailable-lost",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the connection closed before the reply",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "inspect-attempt",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "UnavailableError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::system_error",
+        "go": [],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "ResourceBusy"
+      },
+      "name": "exhausted",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "exhausted",
+        "code": "bigip.rest.429",
+        "delivery": "answered",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device replied 429",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "after-delay",
+          "seconds": 30
+        },
+        "retry_class": null,
+        "retryable": true,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": true,
+      "type": "ExhaustedError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [
+          "context.DeadlineExceeded"
+        ],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "Other"
+      },
+      "name": "deadline",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "deadline",
+        "code": "bigip.run.deadline",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "DeadlineError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::system_error",
+        "go": [
+          "context.Canceled"
+        ],
+        "js": "AbortError",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "Interrupted"
+      },
+      "name": "cancelled",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "cancelled",
+        "code": "bigip.call.cancelled",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "CancelledError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [
+          "bigip.ErrInDoubt"
+        ],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "Other"
+      },
+      "name": "in-doubt",
+      "never": {
+        "go": [
+          "context.DeadlineExceeded",
+          "context.Canceled"
+        ],
+        "js": [
+          "TimeoutError",
+          "AbortError"
+        ],
+        "python": [
+          "ConnectionError",
+          "TimeoutError",
+          "OSError"
+        ],
+        "ruby": [
+          "IOError",
+          "Timeout::Error"
+        ],
+        "rust": [
+          "TimedOut",
+          "ConnectionReset",
+          "ConnectionRefused"
+        ]
+      },
+      "record": {
+        "attempt": "run-5960e00da0bef2c5.7",
+        "attempts": [],
+        "cause": null,
+        "class": "unavailable",
+        "code": "bigip.transport.lost-reply",
+        "delivery": "maybe-delivered",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "in-doubt",
+        "last_attempt": {
+          "class": "unavailable",
+          "code": "bigip.transport.lost-reply",
+          "delivery": "maybe-delivered"
+        },
+        "message": "the connection closed before the reply",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "attempt": "run-5960e00da0bef2c5.7",
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "inspect-attempt",
+          "seconds": null
+        },
+        "retry_class": "once",
+        "retryable": false,
+        "run": "run-5960e00da0bef2c5",
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "InDoubtError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [],
+        "js": "AggregateError",
+        "python": [
+          "ExceptionGroup"
+        ],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "Other"
+      },
+      "name": "partial",
+      "never": {
+        "go": [
+          "context.DeadlineExceeded",
+          "context.Canceled"
+        ],
+        "js": [
+          "TimeoutError",
+          "AbortError"
+        ],
+        "python": [
+          "ConnectionError",
+          "TimeoutError",
+          "OSError"
+        ],
+        "ruby": [
+          "IOError",
+          "Timeout::Error"
+        ],
+        "rust": [
+          "TimedOut",
+          "ConnectionReset",
+          "ConnectionRefused"
+        ]
+      },
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "unavailable",
+        "code": "bigip.estate.partial",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "partial",
+        "message": "east-b refused after the decision",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "outcomes": [
+          [
+            "east-a",
+            null
+          ],
+          [
+            "east-b",
+            {
+              "attempts": [],
+              "cause": null,
+              "class": "unavailable",
+              "code": "bigip.transport.refused",
+              "delivery": "not-sent",
+              "device": {
+                "authority": "east-a"
+              },
+              "kind": "error",
+              "message": "the device said no",
+              "native": {
+                "message_id": null,
+                "status": null,
+                "text": null
+              },
+              "operation": {
+                "name": "adaptor.commit"
+              },
+              "retry": {
+                "advice": "after-delay",
+                "seconds": 1
+              },
+              "retry_class": null,
+              "retryable": true,
+              "source": "driver:rest",
+              "target": {
+                "object": "ltm pool /P/checkout"
+              }
+            }
+          ]
+        ],
+        "retry": {
+          "advice": "after-delay",
+          "seconds": 1
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "PartialError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::runtime_error",
+        "go": [],
+        "js": "Error",
+        "python": [],
+        "ruby": [
+          "StandardError"
+        ],
+        "rust": "InvalidData"
+      },
+      "name": "integrity-with-cause",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": {
+          "attempts": [],
+          "cause": null,
+          "class": "not-found",
+          "code": "bigip.rest.404",
+          "delivery": "not-sent",
+          "device": {
+            "authority": "east-a"
+          },
+          "kind": "error",
+          "message": "the device replied 404",
+          "native": {
+            "message_id": null,
+            "status": null,
+            "text": null
+          },
+          "operation": {
+            "name": "adaptor.commit"
+          },
+          "retry": {
+            "advice": "never",
+            "seconds": null
+          },
+          "retry_class": null,
+          "retryable": false,
+          "source": "driver:rest",
+          "target": {
+            "object": "ltm pool /P/checkout"
+          }
+        },
+        "class": "integrity",
+        "code": "bigip.audit.integrity",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the readback does not agree",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "IntegrityError"
+    },
+    {
+      "builtin": {
+        "cpp": "std::logic_error",
+        "go": [],
+        "js": "Error",
+        "python": [
+          "RuntimeError"
+        ],
+        "ruby": [
+          "RuntimeError"
+        ],
+        "rust": "Other"
+      },
+      "name": "internal",
+      "never": {},
+      "record": {
+        "attempts": [],
+        "cause": null,
+        "class": "internal",
+        "code": "bigip.c.panic",
+        "delivery": "not-sent",
+        "device": {
+          "authority": "east-a"
+        },
+        "kind": "error",
+        "message": "the device said no",
+        "native": {
+          "message_id": null,
+          "status": null,
+          "text": null
+        },
+        "operation": {
+          "name": "adaptor.commit"
+        },
+        "retry": {
+          "advice": "never",
+          "seconds": null
+        },
+        "retry_class": null,
+        "retryable": false,
+        "source": "driver:rest",
+        "target": {
+          "object": "ltm pool /P/checkout"
+        }
+      },
+      "retryable": false,
+      "type": "InternalError"
+    }
+  ]
+}

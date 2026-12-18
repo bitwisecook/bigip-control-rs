@@ -726,6 +726,8 @@ impl From<Error> for std::io::Error {
     fn from(error: Error) -> Self {
         use std::io::ErrorKind as K;
         let kind = match &error {
+            // A property that the view did not load: the fact is not found.
+            Error::Invalid(p) if p.code == "bigip.view.not-loaded" => K::NotFound,
             Error::Invalid(_) | Error::MissingInput(_) => K::InvalidInput,
             Error::Unsupported(_) => K::Unsupported,
             Error::Unauthenticated(_) | Error::Denied(_) => K::PermissionDenied,

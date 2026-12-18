@@ -38,6 +38,16 @@ class Native:
 
 
 @dataclass(frozen=True)
+class Try:
+    """One failed try of an exchange: its time in milliseconds, class and delivery."""
+
+    at: int
+    class_: str
+    delivery: str
+    code: str
+
+
+@dataclass(frozen=True)
 class LastAttempt:
     """The class, the delivery and the code of the last try of an attempt in doubt."""
 
@@ -54,9 +64,16 @@ class _Record:
     retry: str
     delivery: str
     retryable: bool
+    retry_after: float | None = None
+    retry_class: str | None = None
     operation: str | None = None
     target: str | None = None
+    device: str | None = None
+    source: str | None = None
     native: Native = field(default_factory=Native)
+    attempts: tuple[Try, ...] = ()
+    step: str | None = None
+    cause: BigipError | None = None
     run: RunRef | None = None
     attempt: str | None = None
     last_attempt: LastAttempt | None = None
@@ -70,6 +87,7 @@ class BigipError(Exception):
     def __init__(self, record: _Record) -> None:
         super().__init__(record.message)
         self._record = record
+        self.__cause__ = record.cause
 
     @property
     def code(self) -> str:
@@ -98,12 +116,34 @@ class BigipError(Exception):
         return self._record.delivery
 
     @property
+    def retry_after(self) -> float | None:
+        """The delay in seconds of ``after-delay`` advice, else ``None``."""
+        return self._record.retry_after
+
+    @property
     def operation(self) -> str | None:
+        """The name of the operation, such as ``adaptor.commit``."""
         return self._record.operation
 
     @property
     def target(self) -> str | None:
+        """The object or field that the error is about."""
         return self._record.target
+
+    @property
+    def device(self) -> str | None:
+        """The authority of the device."""
+        return self._record.device
+
+    @property
+    def source(self) -> str | None:
+        """The layer and the driver, such as ``driver:rest``."""
+        return self._record.source
+
+    @property
+    def attempts(self) -> tuple[Try, ...]:
+        """Each failed try of the exchange, oldest first."""
+        return self._record.attempts
 
     @property
     def native(self) -> Native:
@@ -170,14 +210,26 @@ class StaleError(BigipError):
 class RefusedError(BigipError):
     """The device examined the change and refused it."""
 
+    @property
+    def step(self) -> str | None:
+        """The native step that the device refused."""
+        return self._record.step
+
 
 class UnavailableError(BigipError, ConnectionError):
     """The device or a service did not answer, after the retries."""
 
     def __init__(self, record: _Record) -> None:
         super().__init__(record)
-        self.errno = errno.ECONNREFUSED
+        self.errno = _ERRNO.get(record.code.rsplit(".", 1)[-1], errno.ECONNRESET)
         self.strerror = record.message
+
+
+_ERRNO = {
+    "refused": errno.ECONNREFUSED,
+    "no-reply": errno.ETIMEDOUT,
+    "lost-reply": errno.ECONNRESET,
+}
 
 
 class ExhaustedError(BigipError):
@@ -269,23 +321,57 @@ _TYPES: dict[str, type[BigipError]] = {
 }
 
 
+def _name(value: Any, key: str) -> str | None:
+    if isinstance(value, dict):
+        return value.get(key)
+    return value
+
+
 def _make(fields: dict[str, Any]) -> BigipError:
-    """Makes the error of one record that the native module gives."""
-    kind = fields.pop("kind")
-    native = Native(**fields.pop("native"))
-    last = fields.pop("last_attempt", None)
-    run = fields.pop("run", None)
-    outcomes = tuple((name, _make(e) if e is not None else None) for name, e in fields.pop("outcomes", ()))
-    if fields["class_"] not in _TYPES:
-        # An open set: a class that this version does not know is never retryable.
-        fields["retryable"] = False
+    """Makes the error of one record of the core: the same record in every binding."""
+    if "error" in fields and "version" in fields:
+        fields = fields["error"]
+    retry = fields.get("retry") or {}
+    advice = retry.get("advice", "never") if isinstance(retry, dict) else retry
+    seconds = retry.get("seconds") if isinstance(retry, dict) else None
+    native = fields.get("native") or {}
+    last = fields.get("last_attempt")
+    run = fields.get("run")
+    cause = fields.get("cause")
     record = _Record(
-        native=native,
+        code=fields.get("code", ""),
+        class_=fields.get("class", "internal"),
+        message=fields.get("message", ""),
+        retry=advice,
+        retry_after=float(seconds) if seconds is not None else None,
+        delivery=fields.get("delivery", "maybe-delivered"),
+        # An open set: a class that this version does not know is never retryable.
+        retryable=bool(fields.get("retryable")) and fields.get("class") in _TYPES,
+        retry_class=fields.get("retry_class"),
+        operation=_name(fields.get("operation"), "name"),
+        target=_name(fields.get("target"), "object"),
+        device=_name(fields.get("device"), "authority"),
+        source=fields.get("source"),
+        native=Native(
+            status=native.get("status"),
+            message_id=native.get("message_id"),
+            text=native.get("text") or "",
+        ),
+        attempts=tuple(
+            Try(at=t["at"], class_=t["class"], delivery=t["delivery"], code=t["code"])
+            for t in fields.get("attempts") or ()
+        ),
+        step=fields.get("step"),
+        cause=_make(cause) if cause else None,
         run=RunRef(run) if run else None,
-        last_attempt=LastAttempt(**last) if last else None,
-        outcomes=outcomes,
-        **fields,
+        attempt=fields.get("attempt"),
+        last_attempt=LastAttempt(class_=last["class"], delivery=last["delivery"], code=last["code"])
+        if last
+        else None,
+        winner=fields.get("winner"),
+        outcomes=tuple((name, _make(e) if e is not None else None) for name, e in fields.get("outcomes") or ()),
     )
+    kind = fields.get("kind", "error")
     if kind == "in-doubt":
         return InDoubtError(record)
     if kind == "partial":
@@ -317,6 +403,7 @@ __all__ = [
     "PartialError",
     "RefusedError",
     "RunRef",
+    "Try",
     "StaleError",
     "UnauthenticatedError",
     "UnavailableError",

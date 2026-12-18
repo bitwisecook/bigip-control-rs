@@ -299,6 +299,7 @@ dependencies = [
  "bigip-control-interface",
  "bigip-control-protocol",
  "bigip-transport-fixture",
+ "libc",
  "serde",
  "serde_json",
 ]

@@ -53,7 +53,14 @@ pub struct ErrorHandle {
     attempt: Option<CString>,
     winner: Option<CString>,
     target: Option<CString>,
+    operation: Option<CString>,
+    device: Option<CString>,
+    source: Option<CString>,
+    step: Option<CString>,
     native_status: Option<u16>,
+    retry_after: u64,
+    attempts: usize,
+    cause: Option<Box<ErrorHandle>>,
     record: CString,
 }
 
@@ -61,27 +68,43 @@ fn text(value: &str) -> CString {
     CString::new(value.replace('\0', " ")).unwrap_or_default()
 }
 
-impl From<&CoreError> for ErrorHandle {
-    fn from(error: &CoreError) -> Self {
-        let record = bigip_control::record::record(error);
+impl ErrorHandle {
+    /// The handle of one record of the core: the same record in every binding.
+    fn of_record(record: &serde_json::Value) -> Self {
         let field = |name: &str| record[name].as_str().map(text);
+        let inner = |name: &str, key: &str| record[name][key].as_str().map(text);
         Self {
             kind: field("kind").unwrap_or_default(),
             code: field("code").unwrap_or_default(),
             class: field("class").unwrap_or_default(),
             message: field("message").unwrap_or_default(),
-            retry: field("retry").unwrap_or_default(),
+            retry: inner("retry", "advice").unwrap_or_default(),
             delivery: field("delivery").unwrap_or_default(),
             retryable: record["retryable"].as_bool().unwrap_or(false),
             run: field("run"),
             attempt: field("attempt"),
             winner: field("winner"),
-            target: field("target"),
+            target: inner("target", "object"),
+            operation: inner("operation", "name"),
+            device: inner("device", "authority"),
+            source: field("source"),
+            step: field("step"),
             native_status: record["native"]["status"]
                 .as_u64()
                 .and_then(|s| u16::try_from(s).ok()),
+            retry_after: record["retry"]["seconds"].as_u64().unwrap_or(0),
+            attempts: record["attempts"].as_array().map_or(0, Vec::len),
+            cause: record["cause"]
+                .is_object()
+                .then(|| Box::new(Self::of_record(&record["cause"]))),
             record: text(&record.to_string()),
         }
+    }
+}
+
+impl From<&CoreError> for ErrorHandle {
+    fn from(error: &CoreError) -> Self {
+        Self::of_record(&bigip_control::record::record(error))
     }
 }
 
@@ -201,6 +224,75 @@ pub extern "C" fn bigip_error_winner(error: Option<&ErrorHandle>) -> *const c_ch
     borrowed(error.and_then(|e| e.winner.as_ref()))
 }
 
+/// The name of the operation, such as `adaptor.commit`, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_operation(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.operation.as_ref()))
+}
+
+/// The authority of the device, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_device(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.device.as_ref()))
+}
+
+/// The layer and the driver, such as `driver:rest`, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_source(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.source.as_ref()))
+}
+
+/// The native step that the device refused, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_step(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.step.as_ref()))
+}
+
+/// The delay in seconds of `after-delay` advice, or 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_retry_after(error: Option<&ErrorHandle>) -> u64 {
+    error.map_or(0, |e| e.retry_after)
+}
+
+/// The number of failed tries of the exchange.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_attempts(error: Option<&ErrorHandle>) -> usize {
+    error.map_or(0, |e| e.attempts)
+}
+
+/// The error of the layer below, which the error lends, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_cause(error: Option<&ErrorHandle>) -> Option<&ErrorHandle> {
+    error.and_then(|e| e.cause.as_deref())
+}
+
+/// True for an error in doubt: an effect was possibly applied. Never send
+/// again; read the outcome of the run.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_is_in_doubt(error: Option<&ErrorHandle>) -> bool {
+    error.is_some_and(|e| e.kind.as_bytes() == b"in-doubt")
+}
+
+/// The `errno` of the meaning of the class, such as `ECONNREFUSED`, or 0.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_errno(error: Option<&ErrorHandle>) -> i32 {
+    let Some(error) = error else { return 0 };
+    let code = error.code.to_str().unwrap_or_default();
+    match error.class.to_str().unwrap_or_default() {
+        "invalid" | "missing-input" => libc::EINVAL,
+        "unsupported" => libc::ENOTSUP,
+        "unauthenticated" | "denied" => libc::EACCES,
+        "not-found" => libc::ENOENT,
+        "conflict" => libc::EEXIST,
+        "unavailable" if code.ends_with(".refused") => libc::ECONNREFUSED,
+        "unavailable" if code.ends_with(".no-reply") => libc::ETIMEDOUT,
+        "unavailable" => libc::ECONNRESET,
+        "exhausted" => libc::EAGAIN,
+        "cancelled" => libc::ECANCELED,
+        _ => 0,
+    }
+}
+
 /// The HTTP status of the device, or 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_error_native_status(error: Option<&ErrorHandle>) -> u16 {
@@ -211,6 +303,25 @@ pub extern "C" fn bigip_error_native_status(error: Option<&ErrorHandle>) -> u16 
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_error_record(error: Option<&ErrorHandle>) -> *const c_char {
     borrowed(error.map(|e| &e.record))
+}
+
+/// The error of a record, such as one that `bigip_error_record()` gave in a
+/// different process, or NULL if the text is not a record.
+///
+/// # Safety
+/// A non-null record is a text that ends with a zero byte.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_error_from_record(
+    record: *const c_char,
+) -> Option<Box<ErrorHandle>> {
+    if record.is_null() {
+        return None;
+    }
+    // SAFETY: the caller gives a text that ends with a zero byte.
+    let text = unsafe { std::ffi::CStr::from_ptr(record) }.to_str().ok()?;
+    let value: serde_json::Value = serde_json::from_str(text).ok()?;
+    let error = bigip_control::record::error(&value);
+    Some(Box::new(ErrorHandle::from(&error)))
 }
 
 /// Frees an error. NULL is safe.

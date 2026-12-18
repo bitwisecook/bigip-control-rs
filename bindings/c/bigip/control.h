@@ -81,8 +81,28 @@ const char *bigip_error_target(const bigip_error *error);
 const char *bigip_error_winner(const bigip_error *error);
 /** HTTP status of the device, or 0. */
 uint16_t bigip_error_native_status(const bigip_error *error);
+/** Name of the operation, such as `adaptor.commit`, or NULL. */
+const char *bigip_error_operation(const bigip_error *error);
+/** Authority of the device, or NULL. */
+const char *bigip_error_device(const bigip_error *error);
+/** Layer and driver, such as `driver:rest`, or NULL. */
+const char *bigip_error_source(const bigip_error *error);
+/** Native step that the device refused, or NULL. */
+const char *bigip_error_step(const bigip_error *error);
+/** Delay in seconds of `after-delay` advice, or 0. */
+uint64_t bigip_error_retry_after(const bigip_error *error);
+/** Number of failed tries of the exchange. */
+size_t bigip_error_attempts(const bigip_error *error);
+/** Error of the layer below, which the error lends, or NULL. */
+const bigip_error *bigip_error_cause(const bigip_error *error);
+/** True for an error in doubt: an effect was possibly applied. Never send again. */
+bool bigip_error_is_in_doubt(const bigip_error *error);
+/** `errno` of the meaning of the class, such as `ECONNREFUSED`, or 0. */
+int bigip_error_errno(const bigip_error *error);
 /** Whole record as JSON, with the outcomes of a partial error. */
 const char *bigip_error_record(const bigip_error *error);
+/** Error of a record from bigip_error_record(), or NULL if the text is not a record. Free it. */
+bigip_error *bigip_error_from_record(const char *record);
 /** Frees an error. */
 void bigip_error_free(bigip_error *error);
 

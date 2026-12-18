@@ -27,89 +27,17 @@ use pyo3::types::{PyBytes, PyDict, PyList, PyTuple};
 // Errors. The classes are in `bigip_control.errors`, because a native
 // subclass of an exception needs Python 3.12 with the stable ABI.
 
-fn advice(problem: &Problem) -> &'static str {
-    use bigip_control::Advice;
-    match problem.retry {
-        Advice::Never => "never",
-        Advice::Refresh => "refresh",
-        Advice::AfterDelay(_) => "after-delay",
-        Advice::InspectAttempt => "inspect-attempt",
-        Advice::OperatorAction => "operator-action",
-    }
-}
-
-fn record<'py>(
-    py: Python<'py>,
-    kind: &str,
-    problem: &Problem,
-    retry: bool,
-) -> PyResult<Bound<'py, PyDict>> {
-    let fields = PyDict::new(py);
-    fields.set_item("kind", kind)?;
-    fields.set_item("class_", problem.class.as_str())?;
-    fields.set_item("code", &problem.code)?;
-    fields.set_item("message", &problem.message)?;
-    fields.set_item("retry", advice(problem))?;
-    fields.set_item("delivery", problem.delivery.as_str())?;
-    fields.set_item("retryable", retry)?;
-    fields.set_item("operation", problem.operation.as_deref())?;
-    fields.set_item("target", problem.target.as_deref())?;
-    let native = PyDict::new(py);
-    native.set_item("status", problem.native.status)?;
-    native.set_item("message_id", problem.native.message_id.as_deref())?;
-    native.set_item("text", problem.native.text.as_deref().unwrap_or_default())?;
-    fields.set_item("native", native)?;
-    Ok(fields)
-}
-
-fn record_of<'py>(py: Python<'py>, error: &CoreError) -> PyResult<Bound<'py, PyDict>> {
-    match error {
-        CoreError::InDoubt(doubt) => {
-            let fields = record(py, "in-doubt", &doubt.last_attempt, false)?;
-            fields.set_item("run", &doubt.run.0)?;
-            fields.set_item("attempt", &doubt.attempt)?;
-            let last = PyDict::new(py);
-            last.set_item("class_", doubt.last_attempt.class.as_str())?;
-            last.set_item("delivery", doubt.last_attempt.delivery.as_str())?;
-            last.set_item("code", &doubt.last_attempt.code)?;
-            fields.set_item("last_attempt", last)?;
-            Ok(fields)
-        }
-        CoreError::Conflict(conflict) => {
-            let kind = if conflict.lost_race().is_some() {
-                "lost-race"
-            } else {
-                "error"
-            };
-            let fields = record(py, kind, &conflict.problem, error.retryable())?;
-            fields.set_item("winner", &conflict.winner)?;
-            Ok(fields)
-        }
-        CoreError::Partial(partial) => {
-            let fields = record(py, "partial", &partial.problem, false)?;
-            let outcomes = partial
-                .outcomes
-                .iter()
-                .map(|(name, e)| {
-                    Ok((
-                        name.clone(),
-                        e.as_ref().map(|e| record_of(py, e)).transpose()?,
-                    ))
-                })
-                .collect::<PyResult<Vec<_>>>()?;
-            fields.set_item("outcomes", outcomes)?;
-            Ok(fields)
-        }
-        other => record(py, "error", other.problem(), other.retryable()),
-    }
-}
-
 pub(crate) fn raise(py: Python<'_>, error: &CoreError) -> PyErr {
-    let made = record_of(py, error).and_then(|fields| {
-        py.import("bigip_control.errors")?
-            .getattr("_make")?
-            .call1((fields,))
-    });
+    // The record of the core, as every binding has it: one format.
+    let text = bigip_control::record::record(error).to_string();
+    let made = py
+        .import("json")
+        .and_then(|json| json.getattr("loads")?.call1((text,)))
+        .and_then(|fields| {
+            py.import("bigip_control.errors")?
+                .getattr("_make")?
+                .call1((fields,))
+        });
     match made {
         Ok(value) => PyErr::from_value(value),
         Err(error) => error,
