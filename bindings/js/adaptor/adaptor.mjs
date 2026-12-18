@@ -45,9 +45,7 @@ export class ManagedObject {
   constructor(adaptor, path, kind) {
     this.adaptor = adaptor;
     this.path = new ObjectPath(String(path));
-    this.id = Object.freeze({
-      authority: adaptor.authority, partition: this.path.partition, kind, name: String(this.path),
-    });
+    this.id = Object.freeze({ authority: adaptor.authority, kind, name: String(this.path) });
   }
 
   get folder() { return this.path.folder; }
@@ -308,10 +306,29 @@ export class WideIp extends ManagedObject {
   }
 }
 
-const objectClasses = new Map([
-  ["virtual", VirtualServer], ["pool", Pool], ["rule", Rule], ["monitor", Monitor],
-  ["dns_pool", DnsPool], ["wide_ip", WideIp],
+// Each class with the kind or the family of kinds that it reads.
+const objectClasses = [
+  ["ltm/virtual", VirtualServer], ["ltm/pool", Pool], ["ltm/rule", Rule], ["ltm/monitor/", Monitor],
+  ["gtm/pool/", DnsPool], ["gtm/wideip/", WideIp],
+];
+
+// The names of the kinds before they were in catalogue form. They go in the next minor version.
+const retiredKinds = new Map([
+  ["virtual", "ltm/virtual"], ["pool", "ltm/pool"], ["rule", "ltm/rule"], ["monitor", "ltm/monitor/tcp"],
+  ["dns_pool", "gtm/pool/*"], ["wide_ip", "gtm/wideip/*"],
 ]);
+
+function catalogueKind(kind) {
+  const current = retiredKinds.get(kind);
+  if (current === undefined) return String(kind);
+  globalThis.process?.emitWarning?.(`the kind "${kind}" is deprecated: use "${current}"`, "DeprecationWarning");
+  return current;
+}
+
+function classOf(kind) {
+  const found = objectClasses.find(([family]) => family.endsWith("/") ? kind.startsWith(family) : kind === family);
+  return found?.[1] ?? ManagedObject;
+}
 
 /**
  * Managed reads of one authority through one driver, the write of a secret, and tmsh. With a `CustomRestDriver`, each
@@ -325,22 +342,21 @@ export class Adaptor {
   }
 
   reference(kind, path) {
-    const Type = objectClasses.get(kind) ?? ManagedObject;
-    return new Type(this, path, kind);
+    const text = catalogueKind(kind);
+    const Type = classOf(text);
+    return new Type(this, path, text);
   }
 
-  virtualServer(path) { return this.reference("virtual", path); }
-  pool(path) { return this.reference("pool", path); }
-  rule(path) { return this.reference("rule", path); }
-  monitor(path) { return this.reference("monitor", path); }
-  dnsPool(path) { return this.reference("dns_pool", path); }
-  wideIp(path) { return this.reference("wide_ip", path); }
+  virtualServer(path) { return this.reference("ltm/virtual", path); }
+  pool(path) { return this.reference("ltm/pool", path); }
+  rule(path) { return this.reference("ltm/rule", path); }
+  monitor(path) { return this.reference("ltm/monitor/tcp", path); }
+  dnsPool(path) { return this.reference("gtm/pool/*", path); }
+  wideIp(path) { return this.reference("gtm/wideip/*", path); }
 
   resolve(id) {
     const object = this.reference(id.kind, id.name);
-    if (id.authority !== this.authority || id.partition !== object.partition) {
-      throw new TypeError("identity belongs to another authority or partition");
-    }
+    if (id.authority !== this.authority) throw new TypeError("identity belongs to another authority");
     return object;
   }
 

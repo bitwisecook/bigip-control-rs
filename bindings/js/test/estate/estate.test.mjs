@@ -23,7 +23,7 @@ test("fixture deployment, compensation, and application traffic stay typed", { s
   const estate = client.estate(topology, { observed: scenario.observed });
   const finalStep = estate.preview().steps.at(-1);
   assert.ok(finalStep.id instanceof EstateObjectId);
-  assert.equal(finalStep.id.kind, "wide_ip");
+  assert.equal(finalStep.id.kind, "gtm/wideip/a");
   assert.equal(finalStep.id.path.name, "checkout.example.net");
   assert.equal(finalStep.requires[0].path.folder.path, "/Common");
   assert.deepEqual(JSON.parse(JSON.stringify(finalStep.id)), topology.publication);

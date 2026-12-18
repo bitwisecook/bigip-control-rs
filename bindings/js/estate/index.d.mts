@@ -4,7 +4,7 @@
 import type { Endpoint, JsonValue, ObjectPath } from "../model/index.mjs";
 import type { Driver } from "../transport/index.mjs";
 import type { SecretMap, SecretToken } from "../secret/index.mjs";
-import type { ObjectId, ObjectKind, Observation } from "../adaptor/index.mjs";
+import type { ObjectId, Observation } from "../adaptor/index.mjs";
 
 /** Authority with its kind, its writer and the members that the writer controls. */
 export interface Authority {
@@ -85,13 +85,13 @@ export type EstateTarget = { drivers: Record<string, Driver> } | {
   agents?: Record<string, SecretMap>;
 };
 
-/** Identity of a planned object. `path` is null when the authority gives an unqualified name. */
+/** Key of a planned object. `path` and `partition` are null when the authority gives an unqualified name. */
 export class EstateObjectId implements ObjectId {
   constructor(id: ObjectId);
   readonly authority: string;
-  readonly partition: string;
-  readonly kind: ObjectKind;
+  readonly kind: string;
   readonly name: string;
+  readonly partition: string | null;
   readonly path: ObjectPath | null;
 }
 

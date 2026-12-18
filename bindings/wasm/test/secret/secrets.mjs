@@ -20,7 +20,7 @@ source = "vault-prod"
 secret = "kv/shop/probe#password"
 `;
 const { manifest, observed } = JSON.parse(readFileSync(estatePath, "utf8"));
-const virtual = manifest.objects.find(object => object.id.kind === "virtual");
+const virtual = manifest.objects.find(object => object.id.kind === "ltm/virtual");
 virtual.desired.probes = [
   { password: new SecretToken("checkout-probe") },
   { password: new SecretToken("kv/bank/api", { source: "vault-prod" }) },

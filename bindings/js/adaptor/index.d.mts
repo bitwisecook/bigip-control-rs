@@ -10,16 +10,19 @@ import type { AnyDriver, Driver, Read } from "../transport/index.mjs";
 import type { SecretState, SecretToken } from "../secret/index.mjs";
 import type { ConnectionSample, TimingSample } from "../profile/index.mjs";
 
-/** Managed object kinds that the estate planner knows. */
-export type ObjectKind =
-  | "monitor" | "pool" | "rule" | "virtual" | "profile"
-  | "firewall_policy" | "waf_policy" | "dns_server_virtual" | "dns_pool" | "wide_ip";
+/**
+ * Kind of an object.
+ * @deprecated A kind is text in catalogue form, such as `"ltm/pool"`. This name goes in the next minor version.
+ */
+export type ObjectKind = string;
 
-/** Managed identity. It is the same for REST and tmsh, which spell paths differently. */
+/**
+ * Key of an object: its authority, its kind in catalogue form, such as `"ltm/pool"`, and its name. It is the same
+ * for REST and tmsh, which spell paths differently. The partition is the first folder of the name.
+ */
 export interface ObjectId {
   authority: string;
-  partition: string;
-  kind: ObjectKind;
+  kind: string;
   name: string;
 }
 
@@ -169,7 +172,8 @@ export class WideIp<D extends AnyDriver = Driver> extends ManagedObject<D> {
 export class Adaptor<D extends AnyDriver = Driver> {
   readonly authority: string;
   readonly driver: D;
-  reference(kind: ObjectKind, path: string | ObjectPath): ManagedObject<D>;
+  /** Object from its kind in catalogue form, such as `"ltm/pool"`, and its full path. */
+  reference(kind: string, path: string | ObjectPath): ManagedObject<D>;
   virtualServer(path: string | ObjectPath): VirtualServer<D>;
   pool(path: string | ObjectPath): Pool<D>;
   rule(path: string | ObjectPath): Rule<D>;

@@ -2,13 +2,12 @@
 
 [TypeScript manual](../../../typescript.md#api-reference) · [Declarations](../../../adaptor/index.d.mts)
 
-Managed identity. It is the same for REST and tmsh, which spell paths differently.
+Key of an object. It is the same for REST and tmsh, which spell paths differently.
 
 ```ts
 export interface ObjectId {
   authority: string;
-  partition: string;
-  kind: ObjectKind;
+  kind: string;
   name: string;
 }
 ```
@@ -19,17 +18,13 @@ export interface ObjectId {
 authority: string;
 ```
 
-## partition
-
-```ts
-partition: string;
-```
-
 ## kind
 
 ```ts
-kind: ObjectKind;
+kind: string;
 ```
+
+The kind in catalogue form, such as `ltm/pool` or `gtm/wideip/a`.
 
 ## name
 
@@ -39,4 +34,4 @@ name: string;
 
 ## Usage
 
-The four fields together identify one object. For example, a pool can have authority `east`, partition `Common`, kind `pool` and name `/Common/checkout-backend`.
+The three fields together identify one object. For example, a pool can have authority `east`, kind `ltm/pool` and name `/Common/checkout-backend`. The partition is the first folder of the name.

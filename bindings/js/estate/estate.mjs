@@ -6,17 +6,16 @@ import { ObjectPath } from "../model/index.mjs";
 import { SecretToken } from "../secret/secret.mjs";
 import { settingsOf } from "../transport/transport.mjs";
 
-/** Identity of a planned object in one authority. */
+/** Key of a planned object in one authority. */
 export class EstateObjectId {
   #path;
 
-  constructor({ authority, partition, kind, name }) {
+  constructor({ authority, kind, name }) {
     this.authority = authority;
-    this.partition = partition;
     this.kind = kind;
     this.name = name;
     this.#path = null;
-    if (name.startsWith(`/${partition}/`)) {
+    if (name.startsWith("/")) {
       try {
         this.#path = new ObjectPath(name);
       } catch (error) {
@@ -25,6 +24,12 @@ export class EstateObjectId {
     }
     Object.freeze(this);
   }
+
+  /**
+   * Partition: the first folder of the name, or null when the authority gives an unqualified name.
+   * @type {string|null}
+   */
+  get partition() { return this.#path?.partition ?? null; }
 
   /**
    * Qualified path, or null when the authority gives an unqualified name.

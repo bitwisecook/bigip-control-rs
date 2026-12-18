@@ -276,7 +276,7 @@ test("an estate finds its secrets and checks them with the map of each agent", {
   const document = fixture("fixtures/estate/checkout-rehearsal.json");
   const desired = manifest(document.manifest);
   desired.objects = desired.objects.map(object =>
-    (object.id.kind === "virtual" ? { ...object, desired: { ...object.desired, password: new SecretToken("other") } } : object));
+    (object.id.kind === "ltm/virtual" ? { ...object, desired: { ...object.desired, password: new SecretToken("other") } } : object));
   const target = { observed: document.observed };
   const estate = client.estate(desired, target);
   assert.deepEqual([...estate.secrets()], [["east", [new SecretToken("other")]]]);

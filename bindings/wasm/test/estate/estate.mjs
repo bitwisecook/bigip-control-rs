@@ -20,7 +20,7 @@ assert.equal(preview.preview.steps.at(-1).requires[0].path.folder.path, "/Common
 
 const deployed = (await runEstate(fixture, "deploy")).outcome;
 assert.equal(deployed.mode, "complete");
-assert.equal(deployed.writes.at(-1).object.kind, "wide_ip");
+assert.equal(deployed.writes.at(-1).object.kind, "gtm/wideip/a");
 
 const rolledBack = (await runEstate(fixture, "rollback")).outcome;
 assert.equal(rolledBack.mode, "rolled_back");
