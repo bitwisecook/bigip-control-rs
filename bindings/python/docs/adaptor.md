@@ -37,6 +37,28 @@ with device.transaction(request_id="change-42") as tx:
 - A secret field takes a `SecretToken`. `Providers.secrets` has the resolver,
   and only a driver that verifies the device gets the value.
 
+## Check the roles of an account
+
+Give a profile the account of its session. The first `qualify` reads the login
+shell and the role in each partition of that user, and refuses an operation
+that the role does not permit before anything is sent.
+
+```python
+from bigip_control.errors import DeniedError
+
+adaptor = Adaptor.open({"east-a": Profile.rest(driver, account="tenant-op")})
+tx = adaptor.device("east-a").transaction()
+tx.edit(pool("/tenant-a/web")).members["web1:80"].ratio = 5
+try:
+    tx.commit()
+except DeniedError as error:
+    print(error.code)  # bigip.access.not-in-role: an operator cannot change a ratio
+```
+
+- The roles part of the catalogue gives what each built-in role can change.
+- A partition role reads `/Common` and does not change it. It saves only its
+  partitions.
+
 ## Typed classes for each kind
 
 `bigip_control.model` has one module for each module of the catalogue, such as

@@ -23,6 +23,7 @@ from bigip_control import (
     StaleError,
     pool,
 )
+from bigip_control.errors import DeniedError
 from bigip_control.transport import Request, RestDriver
 from bigip_control.driver.rest import Response
 from bigip_control.transport.fixture import FixtureDevice
@@ -135,6 +136,17 @@ class FrontTest(unittest.TestCase):
         self.assertEqual((device.ratio(POOL, WEB1), device.ratio(POOL, WEB2)), (5, 1))
         self.assertEqual(device.commits, 1)
         self.assertTrue(any(m == "PATCH" and p.startswith("/mgmt/tm/transaction/") for m, p in device.log))
+
+    def test_a_profile_with_an_account_refuses_what_its_role_does_not_permit(self) -> None:
+        device = fixture()
+        device.add_user("tenant-op", "tmsh", "P", "operator")
+        adaptor = Adaptor.open(
+            {"east-a": Profile.rest(device, account="tenant-op")}, providers=Providers.in_memory()
+        )
+        with self.assertRaises(DeniedError) as refused:
+            edit(adaptor.device("east-a")).commit()
+        self.assertEqual(refused.exception.code, "bigip.access.not-in-role")
+        self.assertEqual(device.ratio(POOL, WEB1), 2)
 
     def test_a_driver_of_the_program_carries_the_write(self) -> None:
         device = fixture()

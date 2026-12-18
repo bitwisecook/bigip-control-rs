@@ -90,11 +90,8 @@ fn main() {
     let open = || {
         Adaptor::open(
             [
-                ("lab", Profile::Rest(exchange.clone())),
-                (
-                    "lab-tmsh",
-                    Profile::Tmsh(Arc::new(ShellTmsh::new(shell.clone()))),
-                ),
+                ("lab", Profile::rest_shared(exchange.clone())),
+                ("lab-tmsh", Profile::tmsh(ShellTmsh::new(shell.clone()))),
             ],
             Providers::journal(&journal).expect("journal"),
         )

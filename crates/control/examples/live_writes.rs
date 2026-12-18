@@ -472,8 +472,8 @@ fn main() {
     let open = || {
         Adaptor::open(
             [
-                ("lab", Profile::Rest(exchange.clone())),
-                ("lab-tmsh", Profile::Tmsh(carrier.clone())),
+                ("lab", Profile::rest_shared(exchange.clone())),
+                ("lab-tmsh", Profile::tmsh_shared(carrier.clone())),
             ],
             Providers::journal(&journal)
                 .expect("journal")

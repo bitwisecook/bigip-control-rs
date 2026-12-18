@@ -26,6 +26,8 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::{Arc, PoisonError, RwLock};
 
+use bigip_adaptor::access::{self, AccountRef};
+use bigip_adaptor::appliance::AccessReader;
 use bigip_adaptor::port::Unit;
 use bigip_adaptor::rest::RestCodec;
 use bigip_adaptor::tmsh::TmshCodec;
@@ -50,9 +52,15 @@ fn preview_digest(preview: &Json) -> String {
     bigip_adaptor::stored_digest(preview)
 }
 
-/// How to reach one device.
+/// How to reach one device, and the account of the session.
 #[derive(Clone)]
-pub enum Profile {
+pub struct Profile {
+    route: Route,
+    account: Option<Box<str>>,
+}
+
+#[derive(Clone)]
+enum Route {
     /// iControl REST, for reads and writes.
     Rest(Arc<dyn HttpExchange>),
     /// tmsh, for reads and writes.
@@ -62,24 +70,55 @@ pub enum Profile {
 }
 
 impl Profile {
+    fn of(route: Route) -> Self {
+        Self {
+            route,
+            account: None,
+        }
+    }
+
     /// A REST profile over an exchange.
     pub fn rest(exchange: impl HttpExchange + 'static) -> Self {
-        Self::Rest(Arc::new(exchange))
+        Self::of(Route::Rest(Arc::new(exchange)))
+    }
+
+    /// A REST profile over an exchange that other profiles also use.
+    #[must_use]
+    pub fn rest_shared(exchange: Arc<dyn HttpExchange>) -> Self {
+        Self::of(Route::Rest(exchange))
     }
 
     /// A tmsh profile over a carrier.
     pub fn tmsh(carrier: impl TmshCarrier + 'static) -> Self {
-        Self::Tmsh(Arc::new(carrier))
+        Self::of(Route::Tmsh(Arc::new(carrier)))
+    }
+
+    /// A tmsh profile over a carrier that other profiles also use.
+    #[must_use]
+    pub fn tmsh_shared(carrier: Arc<dyn TmshCarrier>) -> Self {
+        Self::of(Route::Tmsh(carrier))
     }
 
     /// An archive profile.
     pub fn archive(bytes: impl ByteSource + 'static) -> Self {
-        Self::Archive(Arc::new(bytes))
+        Self::of(Route::Archive(Arc::new(bytes)))
+    }
+
+    /// The same profile, for the session of this account. The first
+    /// `qualify` reads the login shell and the roles of the account, and
+    /// refuses an operation that its roles do not permit.
+    #[must_use]
+    pub fn account(self, name: &str) -> Self {
+        Self {
+            account: Some(name.into()),
+            ..self
+        }
     }
 
     /// A REST profile over HTTPS to a management authority, such as
     /// `bigip.example:443`, with the credentials of one account. The REST
-    /// driver logs in, and renews a managed token.
+    /// driver logs in, and renews a managed token. A profile with a user
+    /// reads the roles of that user.
     ///
     /// # Errors
     /// `invalid` for an authority that is not valid or that holds credentials.
@@ -92,20 +131,43 @@ impl Profile {
         let https = bigip_transport_https::Https::new(authority, options).map_err(|error| {
             Problem::new(Class::Invalid, "bigip.profile.authority", error.to_string())
         })?;
-        Ok(Self::rest(bigip_driver_rest::Session::new(
-            https,
-            credentials,
-        )))
+        let user = match &credentials {
+            bigip_driver_rest::Credentials::Basic { user, .. }
+            | bigip_driver_rest::Credentials::Login { user, .. } => Some(user.clone()),
+            bigip_driver_rest::Credentials::Token(_) => None,
+        };
+        let profile = Self::rest(bigip_driver_rest::Session::new(https, credentials));
+        Ok(match user {
+            Some(user) => profile.account(&user),
+            None => profile,
+        })
+    }
+
+    /// The reader of the access of the account, for a route that can read it.
+    fn reader(&self, authority: &str) -> Option<AccessReader> {
+        let account = AccountRef {
+            name: self.account.clone()?,
+            authority: authority.into(),
+        };
+        match &self.route {
+            Route::Rest(exchange) => Some(access::rest_reader(Arc::clone(exchange), account)),
+            Route::Tmsh(carrier) => Some(access::tmsh_reader(Arc::clone(carrier), account)),
+            Route::Archive(_) => None,
+        }
     }
 }
 
 impl std::fmt::Debug for Profile {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
-            Self::Rest(_) => "Profile::Rest",
-            Self::Tmsh(_) => "Profile::Tmsh",
-            Self::Archive(_) => "Profile::Archive",
-        })
+        let route = match self.route {
+            Route::Rest(_) => "rest",
+            Route::Tmsh(_) => "tmsh",
+            Route::Archive(_) => "archive",
+        };
+        f.debug_struct("Profile")
+            .field("route", &route)
+            .field("account", &self.account)
+            .finish()
     }
 }
 
@@ -240,8 +302,9 @@ impl Adaptor {
                 )
                 .into());
             }
-            let (reads, writes): (Bound, Option<Writes>) = match profile {
-                Profile::Rest(exchange) => {
+            let reader = profile.reader(authority);
+            let (reads, writes): (Bound, Option<Writes>) = match profile.route {
+                Route::Rest(exchange) => {
                     let codec = match &providers.secrets {
                         Some(resolver) => RestCodec::with_secrets(exchange, Arc::clone(resolver)),
                         None => RestCodec::new(exchange),
@@ -252,7 +315,7 @@ impl Adaptor {
                     };
                     (Bound::Codec(Arc::new(codec)), Some(writes))
                 }
-                Profile::Tmsh(carrier) => {
+                Route::Tmsh(carrier) => {
                     let codec = Arc::new(TmshCodec::new(carrier));
                     let writes = Writes {
                         transactions: codec.clone(),
@@ -260,9 +323,13 @@ impl Adaptor {
                     };
                     (Bound::Codec(codec), Some(writes))
                 }
-                Profile::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
+                Route::Archive(bytes) => (Bound::Codec(Arc::new(ArchiveCodec::new(bytes))), None),
             };
-            let appliance = Arc::new(Appliance::new(authority, reads, writes));
+            let appliance = Appliance::new(authority, reads, writes);
+            let appliance = Arc::new(match reader {
+                Some(reader) => appliance.with_access_reader(reader),
+                None => appliance,
+            });
             devices.insert(
                 authority.to_owned(),
                 Registered {

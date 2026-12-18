@@ -89,6 +89,8 @@ pub struct State {
     pub log: Vec<(String, String)>,
     /// The number of commits that the device applied.
     pub commits: u32,
+    /// Users by name: the login shell, and the role in each partition.
+    pub users: BTreeMap<String, (String, BTreeMap<String, String>)>,
 }
 
 /// A simulated device. Clones share the state.
@@ -96,6 +98,18 @@ pub struct State {
 pub struct Device(Arc<Mutex<State>>);
 
 impl Device {
+    /// Adds a user with a login shell and one role in a partition, such as
+    /// `all-partitions`.
+    pub fn add_user(&self, name: &str, shell: &str, partition: &str, role: &str) {
+        self.state().users.insert(
+            name.into(),
+            (
+                shell.into(),
+                BTreeMap::from([(partition.into(), role.into())]),
+            ),
+        );
+    }
+
     /// A device with one pool in a partition.
     #[must_use]
     pub fn with_pool(pool: &str, members: &[(&str, i64)]) -> Self {
@@ -304,6 +318,25 @@ impl State {
             };
         }
         Some(json)
+    }
+
+    fn get_user(&self, route: &str) -> HttpReply {
+        let name = route.trim_start_matches("/mgmt/tm/auth/user/");
+        let Some((shell, roles)) = self.users.get(name) else {
+            return error(
+                404,
+                &format!("The requested user ({name}) was not found."),
+            );
+        };
+        let access: Vec<Value> = roles
+            .iter()
+            .map(|(partition, role)| json!({"name": partition, "role": role}))
+            .collect();
+        reply(
+            200,
+            &json!({"kind": "tm:auth:user:userstate", "name": name,
+                "partitionAccess": access, "shell": shell}),
+        )
     }
 
     fn get_monitor(&self, route: &str) -> HttpReply {
@@ -543,6 +576,7 @@ impl State {
             );
         }
         match (request.method.as_str(), route.as_str()) {
+            ("GET", r) if r.starts_with("/mgmt/tm/auth/user/") => self.get_user(r),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
                 &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {

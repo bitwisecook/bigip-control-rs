@@ -466,7 +466,7 @@ pub unsafe extern "C" fn bigip_profiles_add_driver(
         let driver = driver.ok_or_else(|| invalid("missing driver"))?.clone();
         profiles
             .0
-            .push((authority.into(), Profile::Rest(Arc::new(Exchange(driver)))));
+            .push((authority.into(), Profile::rest(Exchange(driver))));
         Ok(())
     })
 }

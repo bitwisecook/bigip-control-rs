@@ -50,6 +50,18 @@ The other languages share an [offline protocol](../../../bindings/protocol/docs/
 
 [Rust management examples](stack-examples.md).
 
+## Check the roles of an account
+
+A profile with an account reads the login shell and the role in each
+partition of that user at the first `qualify`. An operation that the role does
+not permit gives `denied`, code `bigip.access.not-in-role`, before anything is
+sent. `Profile::https` takes the account from its credentials.
+
+```rust,ignore
+let profile = Profile::rest(exchange).account("tenant-op");
+let adaptor = blocking::Adaptor::open([("east-a", profile)], Providers::in_memory())?;
+```
+
 ## Bind and inspect catalogue routes
 
 From the repository root, run

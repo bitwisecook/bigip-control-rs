@@ -724,6 +724,26 @@ impl Access {
     }
 }
 
+/// A reader of the access of an account over iControl REST.
+#[must_use]
+pub fn rest_reader(
+    exchange: std::sync::Arc<dyn HttpExchange>,
+    account: AccountRef,
+) -> crate::appliance::AccessReader {
+    let driver = RestDriver::new(exchange);
+    std::sync::Arc::new(move |call: &Call| Access::read_rest(call, &driver, account.clone()))
+}
+
+/// A reader of the access of an account over tmsh.
+#[must_use]
+pub fn tmsh_reader(
+    carrier: std::sync::Arc<dyn TmshCarrier>,
+    account: AccountRef,
+) -> crate::appliance::AccessReader {
+    let driver = TmshDriver::new(carrier);
+    std::sync::Arc::new(move |call: &Call| Access::read_tmsh(call, &driver, account.clone()))
+}
+
 /// One operation that a mechanism needs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MechanismNeed {

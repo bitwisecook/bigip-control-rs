@@ -764,6 +764,12 @@ impl PyFixture {
         Self(bigip_transport_fixture::Device::with_pool(pool, &members))
     }
 
+    /// Adds a user with a login shell and one role in a partition, such as
+    /// `all-partitions`.
+    fn add_user(&self, name: &str, shell: &str, partition: &str, role: &str) {
+        self.0.add_user(name, shell, partition, role);
+    }
+
     /// The ratio of a member, if the pool has it.
     fn ratio(&self, pool: &str, member: &str) -> Option<i64> {
         self.0.ratio(pool, member)
@@ -871,22 +877,40 @@ pub(crate) struct PyProfile(pub(crate) CoreProfile, pub(crate) bool);
 #[pymethods]
 impl PyProfile {
     /// iControl REST through a driver: a `FixtureDevice`, or an object of
-    /// the program with `send(request)`.
+    /// the program with `send(request)`. With `account`, the first qualify
+    /// reads the roles of that user, and refuses what they do not permit.
     #[staticmethod]
-    fn rest(driver: &Bound<'_, PyAny>) -> PyResult<Self> {
+    #[pyo3(signature = (driver, *, account = None))]
+    fn rest(driver: &Bound<'_, PyAny>, account: Option<&str>) -> PyResult<Self> {
+        let with = |profile: CoreProfile| match account {
+            Some(name) => profile.account(name),
+            None => profile,
+        };
         if let Ok(fixture) = driver.cast::<PyFixture>() {
-            return Ok(Self(CoreProfile::rest(fixture.get().0.clone()), false));
+            return Ok(Self(
+                with(CoreProfile::rest(fixture.get().0.clone())),
+                false,
+            ));
         }
         Ok(Self(
-            CoreProfile::Rest(Arc::new(PyExchange(driver.clone().unbind()))),
+            with(CoreProfile::rest(PyExchange(driver.clone().unbind()))),
             is_async(driver, "send")?,
         ))
     }
 
-    /// tmsh `list` of a `FixtureDevice`, for reads.
+    /// tmsh `list` of a `FixtureDevice`, for reads. With `account`, as for
+    /// `rest`.
     #[staticmethod]
-    fn tmsh(fixture: &PyFixture) -> Self {
-        Self(CoreProfile::tmsh(fixture.0.clone()), false)
+    #[pyo3(signature = (fixture, *, account = None))]
+    fn tmsh(fixture: &PyFixture, account: Option<&str>) -> Self {
+        let profile = CoreProfile::tmsh(fixture.0.clone());
+        Self(
+            match account {
+                Some(name) => profile.account(name),
+                None => profile,
+            },
+            false,
+        )
     }
 
     /// An archive (UCS or SCF) from bytes, read-only.

@@ -68,6 +68,64 @@ fn the_sync_form_commits_and_the_revert_restores_the_value() -> Result<(), Error
 }
 
 #[test]
+fn a_profile_with_an_account_reads_its_roles_and_refuses_what_they_do_not_permit()
+-> Result<(), Error> {
+    let device = fixture();
+    let partition = POOL
+        .trim_start_matches('/')
+        .split('/')
+        .next()
+        .unwrap_or_default();
+    device.add_user("tenant-op", "tmsh", partition, "operator");
+    device.add_user("tenant-mgr", "none", partition, "manager");
+    let adaptor = blocking::Adaptor::open(
+        [
+            (
+                "as-operator",
+                Profile::rest(device.clone()).account("tenant-op"),
+            ),
+            (
+                "as-manager",
+                Profile::rest(device.clone()).account("tenant-mgr"),
+            ),
+        ],
+        Providers::in_memory(),
+    )?;
+    let call = Call::new();
+    let mut tx = adaptor.device("as-operator")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(5);
+    });
+    let refused = tx.commit(&call).err().map(|e| e.problem().code.clone());
+    assert_eq!(refused.as_deref(), Some("bigip.access.not-in-role"));
+    assert_eq!(device.ratio(POOL, WEB1), Some(2));
+    let reads = |user: &str| {
+        let path = format!("/mgmt/tm/auth/user/{user}");
+        device
+            .state()
+            .log
+            .iter()
+            .filter(|(_, p)| *p == path)
+            .count()
+    };
+    assert_eq!(reads("tenant-op"), 1);
+    let mut tx = adaptor.device("as-manager")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(5);
+    });
+    assert!(tx.commit(&call)?.is_committed());
+    assert_eq!(device.ratio(POOL, WEB1), Some(5));
+    // The appliance keeps the access of its session.
+    let mut tx = adaptor.device("as-manager")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(6);
+    });
+    assert!(tx.commit(&call)?.is_committed());
+    assert_eq!(reads("tenant-mgr"), 1);
+    Ok(())
+}
+
+#[test]
 fn an_edit_that_is_already_there_is_satisfied_and_has_no_revert() -> Result<(), Error> {
     let device = fixture();
     let adaptor = blocking::Adaptor::open(

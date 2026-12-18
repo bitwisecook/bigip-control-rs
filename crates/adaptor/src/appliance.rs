@@ -4,7 +4,7 @@
 //! One device: its sources, its routes for writes and its capability records.
 
 use std::collections::BTreeMap;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{ObjectRef, Observation};
@@ -63,6 +63,9 @@ impl std::fmt::Debug for Writes {
     }
 }
 
+/// Reads the access of the account of a session, one time.
+pub type AccessReader = Arc<dyn Fn(&Call) -> Result<Access, Problem> + Send + Sync>;
+
 /// One device.
 #[derive(Clone)]
 pub struct Appliance {
@@ -70,7 +73,8 @@ pub struct Appliance {
     reads: Bound,
     writes: Option<Writes>,
     capabilities: Vec<Capability>,
-    access: Option<Access>,
+    access: Arc<OnceLock<Access>>,
+    reader: Option<AccessReader>,
 }
 
 impl std::fmt::Debug for Appliance {
@@ -90,7 +94,8 @@ impl Appliance {
             reads,
             writes,
             capabilities: capabilities(),
-            access: None,
+            access: Arc::new(OnceLock::new()),
+            reader: None,
         }
     }
 
@@ -99,7 +104,18 @@ impl Appliance {
     #[must_use]
     pub fn with_access(&self, access: Access) -> Self {
         Self {
-            access: Some(access),
+            access: Arc::new(OnceLock::from(access)),
+            ..self.clone()
+        }
+    }
+
+    /// The same appliance, with a reader of the access of the account. The
+    /// first `qualify` reads it, and the appliance keeps it.
+    #[must_use]
+    pub fn with_access_reader(&self, reader: AccessReader) -> Self {
+        Self {
+            access: Arc::new(OnceLock::new()),
+            reader: Some(reader),
             ..self.clone()
         }
     }
@@ -107,7 +123,23 @@ impl Appliance {
     /// The access of the session, when it was read.
     #[must_use]
     pub fn access(&self) -> Option<&Access> {
-        self.access.as_ref()
+        self.access.get()
+    }
+
+    /// The access of the session: read one time through the reader, if the
+    /// appliance has one.
+    ///
+    /// # Errors
+    /// The problem of the reader.
+    pub fn session_access(&self, call: &Call) -> Result<Option<&Access>, Problem> {
+        if let Some(access) = self.access.get() {
+            return Ok(Some(access));
+        }
+        let Some(reader) = &self.reader else {
+            return Ok(None);
+        };
+        let access = reader(call)?;
+        Ok(Some(self.access.get_or_init(|| access)))
     }
 
     /// The authority.
@@ -209,7 +241,7 @@ impl Appliance {
                 .map_err(|problem| problem.operation("adaptor.qualify"))?;
         }
         // The roles of the account, before any read of the device.
-        if let Some(access) = &self.access {
+        if let Some(access) = self.session_access(call)? {
             for unit in preview.units_for_execution() {
                 access.grants.check_unit(unit)?;
             }
