@@ -57,11 +57,22 @@ fn every_input_is_in_one_file_with_its_origin_and_scope() {
 #[test]
 fn the_approved_writes_are_capability_records() {
     let records = catalogue().capabilities();
-    let declared = records.iter().find(|c| &*c.driver == "declared").unwrap();
-    assert_eq!(
-        (&*declared.version, declared.build.as_deref()),
-        ("21.1.0.4", Some("0.0.3"))
-    );
+    let declared: Vec<_> = records
+        .iter()
+        .filter(|c| &*c.driver == "declared")
+        .collect();
+    assert_eq!(declared.len(), 3);
+    for record in declared {
+        assert_eq!(
+            (&*record.version, record.build.as_deref()),
+            ("21.1.0.4", Some("0.0.3")),
+            "Declarative API writes are approved for one build"
+        );
+        assert_eq!(
+            record.route.as_deref(),
+            Some(bigip_adaptor::declared::ROUTE)
+        );
+    }
     let routes = bigip_adaptor::appliance::capabilities();
     // Each operation of a pool has a record for each route that a lab run
     // proved: the whole-pool member write and the object write of REST, and
@@ -79,7 +90,7 @@ fn the_approved_writes_are_capability_records() {
         assert!(has(operation, bigip_adaptor::rest::OBJECT_ROUTE));
         assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
     }
-    assert_eq!(routes.len(), 12);
+    assert_eq!(routes.len(), 15);
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 

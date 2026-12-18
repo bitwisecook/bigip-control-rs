@@ -1,28 +1,14 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::{collections::BTreeSet, fmt};
+use std::collections::BTreeSet;
 
-use bigip_model::secret;
+use bigip_call::secret;
+use bigip_driver_declared::{ApplicationPath, Declaration, Member, is_named};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
-use super::{ApplicationPath, Declaration};
-#[cfg(not(target_family = "wasm"))]
 use super::{Plan, ResourceAction};
-
-/// The kind and the name of a resource in one application.
-#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
-pub struct Member {
-    pub kind: String,
-    pub name: String,
-}
-
-impl fmt::Display for Member {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(formatter, "{} {}", self.kind, self.name)
-    }
-}
 
 /// One resource that the device reports for an application.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -209,7 +195,9 @@ impl ObservedApplication {
     }
 
     /// Finds a resource by the kind and the name of its declaration.
-    pub(super) fn position(&self, member: &Member) -> Option<usize> {
+    #[doc(hidden)]
+    #[must_use]
+    pub fn position(&self, member: &Member) -> Option<usize> {
         self.resources.iter().position(|observed| {
             observed.kind == member.kind && self.name_of(&observed.path) == member.name
         })
@@ -218,7 +206,9 @@ impl ObservedApplication {
     /// Finds each property that a plan omits and the device still has. The
     /// device gives most omitted properties their default, but keeps some lists.
     #[cfg(not(target_family = "wasm"))]
-    pub(super) fn kept(&self, plan: &Plan) -> Vec<Unconfirmed> {
+    #[doc(hidden)]
+    #[must_use]
+    pub fn kept(&self, plan: &Plan) -> Vec<Unconfirmed> {
         let mut kept = Vec::new();
         for change in plan.changes() {
             if change.action != ResourceAction::Update {
@@ -254,7 +244,9 @@ impl ObservedApplication {
     /// Returns true if both reads show the same configuration. A field that
     /// shows the state of an object can be different.
     #[cfg(not(target_family = "wasm"))]
-    pub(super) fn same_configuration(&self, other: &Self) -> bool {
+    #[doc(hidden)]
+    #[must_use]
+    pub fn same_configuration(&self, other: &Self) -> bool {
         self.resources.len() == other.resources.len()
             && self.settings == other.settings
             && self.resources.iter().all(|resource| {
@@ -395,11 +387,4 @@ impl ObservedResource {
             (before, after) => before == after,
         }
     }
-}
-
-/// A list and a read have the full path of an application. A write has only its
-/// name.
-pub(super) fn is_named(application: &ApplicationPath, name: &str, partition: &str) -> bool {
-    partition == application.partition()
-        && (name == application.name() || name == application.to_string())
 }

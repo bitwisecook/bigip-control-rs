@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
-use serde_json::json;
+use bigip_driver_declared::*;
+use serde_json::{Value, json};
 
 fn declaration(resources: &Value) -> Result<Declaration, String> {
     let request = json!({"name": "shop", "partition": "Store", "resources": resources});
@@ -11,121 +12,6 @@ fn declaration(resources: &Value) -> Result<Declaration, String> {
 
 fn pool(name: &str, description: &str) -> Value {
     json!({"kind": "tm:ltm:pool", "properties": {"name": name, "description": description}})
-}
-
-#[test]
-fn an_application_path_has_a_partition_and_a_name() {
-    let path: ApplicationPath = "/Store/shop.v1".parse().unwrap();
-    assert_eq!((path.partition(), path.name()), ("Store", "shop.v1"));
-    assert_eq!(path.to_string(), "/Store/shop.v1");
-    for text in [
-        "shop",
-        "/shop",
-        "Store/shop",
-        "/Store/",
-        "//shop",
-        "/Store/folder/shop",
-        "/Store/..",
-        "/Store/~shop",
-        "/Store/my shop",
-    ] {
-        assert_eq!(
-            text.parse::<ApplicationPath>(),
-            Err(DeclarationError::Path { path: text.into() })
-        );
-    }
-}
-
-#[test]
-fn a_declaration_has_the_form_of_the_request() {
-    let request = json!({
-        "name": "shop", "partition": "Store", "futureField": {"a": 1},
-        "resources": [pool("web", "one"), pool("api", "two")],
-    });
-    let declared: Declaration = serde_json::from_value(request.clone()).unwrap();
-    assert_eq!(declared.application().to_string(), "/Store/shop");
-    assert_eq!(declared.settings()["futureField"], json!({"a": 1}));
-    assert_eq!(declared.resources()[1].name(), "api");
-    assert_eq!(serde_json::to_value(&declared).unwrap(), request);
-}
-
-#[test]
-fn a_declaration_refuses_what_the_device_would_lose() {
-    let same_partition = json!([
-        {"kind": "tm:ltm:pool", "properties": {"name": "web", "partition": "Store"}},
-    ]);
-    assert!(declaration(&same_partition).is_ok());
-    let cases = [
-        (
-            json!([pool("web", "one"), pool("web", "two")]),
-            "tm:ltm:pool web is in the declaration twice",
-        ),
-        (
-            json!([pool("/Store/web", "")]),
-            "needs a name in its properties",
-        ),
-        (
-            json!([{"kind": "tm:ltm:pool", "properties": {}}]),
-            "needs a name in its properties, or a path below the application, not null",
-        ),
-        (
-            json!([{"kind": "tm:ltm:pool", "name": "other", "properties": {"name": "web"}}]),
-            "name is not a setting",
-        ),
-        (
-            json!([{"kind": "tm:ltm:pool", "properties": {"name": "web", "partition": "Common"}}]),
-            "has the partition \"Common\"",
-        ),
-        (
-            json!([{"kind": "tm:ltm:pool", "properties": {"name": "web", "generation": 1}}]),
-            "has the read-only property generation",
-        ),
-        (
-            json!([{"kind": "tm:ltm:pool", "properties": {"name": "web", "membersReference": {}}}]),
-            "has the read-only property membersReference",
-        ),
-        (
-            json!([{"kind": "ltm:pool", "properties": {"name": "web"}}]),
-            "is not a resource kind",
-        ),
-        (
-            json!([{"kind": "tm:ltm:pool", "properties": []}]),
-            "the properties of tm:ltm:pool are not an object",
-        ),
-        (
-            json!([{"kind": "tm:ltm:pool:poolstate", "properties": {"name": "web"}}]),
-            "use tm:ltm:pool",
-        ),
-    ];
-    for (resources, message) in cases {
-        let error = declaration(&resources).unwrap_err();
-        assert!(error.contains(message), "{error}");
-    }
-    let probe = |password: Value| {
-        let properties = json!({"name": "web", "username": "probe", "password": password});
-        declaration(&json!([{"kind": "tm:ltm:monitor:http", "properties": properties}]))
-    };
-    assert!(probe(json!({"secret": "checkout-probe"})).is_ok());
-    let error = probe(json!("sentinel hunter2")).unwrap_err();
-    assert!(
-        error.starts_with("tm:ltm:monitor:http web: /password contains a secret value"),
-        "{error}"
-    );
-    assert!(!error.contains("hunter2"));
-    let error = serde_json::from_value::<Declaration>(json!({"name": "shop", "resources": []}));
-    assert!(error.unwrap_err().to_string().contains("partition"));
-}
-
-#[test]
-fn a_setting_cannot_replace_a_field() {
-    let declared = declaration(&json!([pool("web", "")])).unwrap();
-    let settings = Map::from_iter([("partition".into(), json!("Common"))]);
-    assert_eq!(
-        declared.with_settings(settings),
-        Err(DeclarationError::Setting {
-            field: "partition".into()
-        })
-    );
 }
 
 #[test]
@@ -227,86 +113,6 @@ fn a_plan_can_empty_an_application_but_not_create_an_empty_one() {
     assert_eq!(Plan::new(None, Some(empty.clone())), refused);
     let delete = Plan::new(Some(empty), None).unwrap();
     assert_eq!(delete.inverse(), refused);
-}
-
-#[test]
-fn a_declaration_error_has_its_fields_for_a_program() {
-    let kind = || "tm:ltm:pool".to_owned();
-    let name = || "web".to_owned();
-    let secret = Resource::new(
-        "tm:ltm:monitor:http",
-        json!({"name": "web", "password": "sentinel hunter2"}),
-    )
-    .unwrap_err();
-    let secret = serde_json::to_value(secret).unwrap();
-    assert_eq!(secret["reason"], "secret");
-    let fault = secret["fault"].as_str().unwrap();
-    assert!(fault.starts_with("/password") && !fault.contains("hunter2"));
-    let declarations = [
-        (
-            DeclarationError::Path { path: name() },
-            json!({"reason": "path", "path": "web"}),
-        ),
-        (
-            DeclarationError::Kind { kind: name() },
-            json!({"reason": "kind", "kind": "web"}),
-        ),
-        (
-            DeclarationError::ResponseKind {
-                kind: name(),
-                declared: kind(),
-            },
-            json!({"reason": "response_kind", "kind": "web", "declared": "tm:ltm:pool"}),
-        ),
-        (
-            DeclarationError::Properties { kind: kind() },
-            json!({"reason": "properties", "kind": "tm:ltm:pool"}),
-        ),
-        (
-            DeclarationError::Name {
-                kind: kind(),
-                name: name(),
-            },
-            json!({"reason": "name", "kind": "tm:ltm:pool", "name": "web"}),
-        ),
-        (
-            DeclarationError::Partition {
-                kind: kind(),
-                name: name(),
-                partition: "Common".into(),
-            },
-            json!({
-                "reason": "partition", "kind": "tm:ltm:pool", "name": "web", "partition": "Common",
-            }),
-        ),
-        (
-            DeclarationError::ReadOnly {
-                kind: kind(),
-                name: name(),
-                property: "generation".into(),
-            },
-            json!({
-                "reason": "read_only", "kind": "tm:ltm:pool", "name": "web",
-                "property": "generation",
-            }),
-        ),
-        (
-            DeclarationError::Duplicate {
-                resource: Member {
-                    kind: kind(),
-                    name: name(),
-                },
-            },
-            json!({"reason": "duplicate", "kind": "tm:ltm:pool", "name": "web"}),
-        ),
-        (
-            DeclarationError::Setting { field: name() },
-            json!({"reason": "setting", "field": "web"}),
-        ),
-    ];
-    for (error, expected) in declarations {
-        assert_eq!(serde_json::to_value(error).unwrap(), expected);
-    }
 }
 
 #[test]
@@ -579,5 +385,169 @@ fn a_resource_keeps_other_fields_and_a_read_does_not_confirm_them() {
             resource.clone().with_settings(settings),
             Err(DeclarationError::Setting { .. })
         ));
+    }
+}
+
+mod codec {
+    use std::collections::BTreeMap;
+
+    use bigip_object::{FieldState, Observation, Presence, Provenance};
+    use bigip_planner::{Change as Edit, Operation};
+
+    use super::*;
+    use crate::port::{ChangeSet, Guarantee, Step};
+
+    const SHOP: &str = "/Store/shop";
+
+    fn key() -> ObjectRef {
+        ObjectRef::new(KIND, SHOP)
+    }
+
+    fn text(resources: &Value) -> bigip_object::Value {
+        bigip_object::Value::Text(
+            json!({"name": "shop", "partition": "Store", "resources": resources})
+                .to_string()
+                .into(),
+        )
+    }
+
+    fn baseline(reply: Option<&Value>) -> Observation {
+        let provenance = Provenance {
+            source: "rest".into(),
+            revision: None,
+            complete: true,
+        };
+        let mut object = Observation::present("east-a", key(), provenance);
+        match reply {
+            Some(reply) => {
+                object.fields.insert(
+                    FIELD.into(),
+                    FieldState::explicit(bigip_object::Value::Text(reply.to_string().into())),
+                );
+            }
+            None => object.presence = Presence::Absent,
+        }
+        object
+    }
+
+    fn change(object: Observation, change: Edit, field: Option<&str>) -> ChangeSet {
+        ChangeSet {
+            baselines: vec![object],
+            operations: vec![Operation {
+                target: key(),
+                field: field.map(Into::into),
+                change,
+                inverse: Edit::Delete,
+            }],
+        }
+    }
+
+    fn device(resources: &Value) -> Value {
+        json!({"name": SHOP, "partition": "Store", "resources": resources})
+    }
+
+    #[test]
+    fn a_create_posts_and_a_delete_deletes_without_a_fence() {
+        let fields = BTreeMap::from([(FIELD.into(), text(&json!([pool("web", "one")])))]);
+        let made = units(&change(baseline(None), Edit::Create(fields), None)).unwrap();
+        assert!(matches!(&made[0].steps[0], Step::Rest { method, path, .. }
+            if method == "POST" && path == APPLICATIONS));
+        assert_eq!(made[0].guarantee, Guarantee::Atomic);
+        assert_eq!(made[0].fence, "");
+        assert_eq!(made[0].needs[0].operation, "create");
+        let reply = device(&json!([reported(
+            "tm:ltm:pool",
+            "/Store/shop/web",
+            json!({"description": "one"})
+        )]));
+        let gone = units(&change(baseline(Some(&reply)), Edit::Delete, None)).unwrap();
+        assert!(
+            matches!(&gone[0].steps[0], Step::Rest { method, path, body }
+            if method == "DELETE" && path.ends_with("~Store~shop") && body.is_null())
+        );
+    }
+
+    #[test]
+    fn a_set_replaces_unless_the_device_shows_the_declaration() {
+        let reply = device(&json!([reported(
+            "tm:ltm:pool",
+            "/Store/shop/web",
+            json!({"description": "one"})
+        )]));
+        let same = units(&change(
+            baseline(Some(&reply)),
+            Edit::Set(text(&json!([pool("web", "one")]))),
+            Some(FIELD),
+        ))
+        .unwrap();
+        assert_eq!(
+            same.len(),
+            0,
+            "a replacement that changes nothing is not sent"
+        );
+        let other = units(&change(
+            baseline(Some(&reply)),
+            Edit::Set(text(&json!([pool("web", "two")]))),
+            Some(FIELD),
+        ))
+        .unwrap();
+        assert!(matches!(&other[0].steps[0], Step::Rest { method, .. } if method == "PUT"));
+        assert_eq!(other[0].needs[0].operation, "set-field");
+    }
+
+    #[test]
+    fn an_inverse_declares_the_baseline_again_without_read_only_fields() {
+        let reply = device(&json!([
+            reported(
+                "tm:ltm:pool",
+                "/Store/shop/web",
+                json!({"description": "one", "generation": 7, "selfLink": "x", "membersReference": {}})
+            ),
+            reported("tm:sys:folder", "/Store/shop", json!({}))
+        ]));
+        let back = units(&change(
+            baseline(Some(&reply)),
+            Edit::Set(bigip_object::Value::Text(reply.to_string().into())),
+            Some(FIELD),
+        ));
+        // The baseline shows itself, so the inverse needs no step.
+        assert_eq!(back.unwrap().len(), 0);
+        let declared = declaration_of(&key(), &reply.to_string()).unwrap();
+        assert_eq!(
+            declared.resources().len(),
+            1,
+            "the folder of the application is not declared"
+        );
+        let properties = declared.resources()[0].properties();
+        assert_eq!(properties["name"], json!("web"));
+        assert!(
+            !properties.contains_key("generation") && !properties.contains_key("membersReference")
+        );
+    }
+
+    #[test]
+    fn two_reads_in_another_order_give_the_same_baseline() {
+        let web = reported("tm:ltm:pool", "/Store/shop/web", json!({}));
+        let api = reported("tm:ltm:pool", "/Store/shop/api", json!({}));
+        let one = native(&key(), &device(&json!([web.clone(), api.clone()])));
+        let two = native(&key(), &device(&json!([api, web])));
+        assert_eq!(one.input.words, two.input.words);
+    }
+
+    #[test]
+    fn a_declaration_for_another_application_or_with_a_secret_is_refused() {
+        let other = bigip_object::Value::Text(
+            json!({"name": "other", "partition": "Store", "resources": [pool("web", "")]})
+                .to_string()
+                .into(),
+        );
+        let fields = BTreeMap::from([(FIELD.into(), other)]);
+        let problem = units(&change(baseline(None), Edit::Create(fields), None)).unwrap_err();
+        assert_eq!(problem.code, "bigip.declared.declaration");
+        let secret = json!([{"kind": "tm:ltm:monitor:http", "properties": {"name": "probe",
+            "password": {"secret": "checkout-probe"}}}]);
+        let fields = BTreeMap::from([(FIELD.into(), text(&secret))]);
+        let problem = units(&change(baseline(None), Edit::Create(fields), None)).unwrap_err();
+        assert_eq!(problem.code, "bigip.units.secret");
     }
 }

@@ -60,6 +60,11 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
+    /// The codec of the Declarative API over the same session.
+    fn declared(&self) -> crate::declared::DeclaredCodec<&E> {
+        crate::declared::DeclaredCodec::new(self.driver.exchange())
+    }
+
     /// The driver.
     #[must_use]
     pub fn driver(&self) -> &RestDriver<E> {
@@ -171,6 +176,14 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             reach: crate::Reach::Kinds,
         };
         for key in &plan.names {
+            // A declared application is read through the Declarative API of
+            // the same session.
+            if key.kind == Kind::new(crate::declared::KIND) {
+                self.declared()
+                    .read_into(call, key, &mut batch)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
+                continue;
+            }
             match self.driver.get(
                 call,
                 &format!("{}?expandSubcollections=true", Self::object_path(key)),
@@ -625,9 +638,32 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
     Ok(out)
 }
 
+/// The operations on declared applications, and the others.
+fn split(change: &ChangeSet) -> (ChangeSet, ChangeSet) {
+    let declared = |key: &ObjectRef| key.kind == Kind::new(crate::declared::KIND);
+    let part = |wanted: bool| ChangeSet {
+        baselines: change
+            .baselines
+            .iter()
+            .filter(|o| declared(&o.key) == wanted)
+            .cloned()
+            .collect(),
+        operations: change
+            .operations
+            .iter()
+            .filter(|op| declared(op.owner()) == wanted)
+            .cloned()
+            .collect(),
+    };
+    (part(true), part(false))
+}
+
 impl<E: HttpExchange> Transactions for RestCodec<E> {
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        units(change)
+        let (declared, rest) = split(change);
+        let mut out = units(&rest)?;
+        out.extend(crate::declared::units(&declared)?);
+        Ok(out)
     }
 
     fn submit(
@@ -638,6 +674,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        if unit.route == crate::declared::ROUTE {
+            return self.declared().submit(call, unit, attempt, recorder);
+        }
         let not_committed = |cause: Problem| Outcome::NotCommitted { cause };
         let transaction = match self.driver.begin(call) {
             Ok(id) => id,
@@ -721,6 +760,9 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
+        if unit.route == crate::declared::ROUTE {
+            return self.declared().resolve(call, unit, attempt, receipt);
+        }
         let Some(&Receipt::Rest {
             transaction,
             commit_sent,
@@ -786,11 +828,15 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                     _ => Ok(()),
                 }
             }
-            Some(Receipt::Tmsh { .. }) | None => Ok(()),
+            Some(Receipt::Tmsh { .. } | Receipt::Declaration { .. }) | None => Ok(()),
         }
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        // A declaration has no fence.
+        if unit.fence.is_empty() {
+            return Ok(());
+        }
         let request = bigip_transport::HttpRequest::new("DELETE", Self::fence_path(unit));
         match self
             .driver

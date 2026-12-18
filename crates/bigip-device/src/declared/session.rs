@@ -3,6 +3,7 @@
 
 use std::{collections::BTreeSet, fmt};
 
+use bigip_driver_declared::is_named;
 use bigip_model::{Report, secret};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -10,7 +11,7 @@ use ureq::http::{Method, header::HeaderMap};
 
 use super::{
     Action, ApplicationPath, Comparison, Declaration, Member, ObservedApplication,
-    ObservedResource, Plan, Resource, compare::is_named,
+    ObservedResource, Plan, Resource,
 };
 use crate::{
     api::{self, Api, ApplianceError, Class, DeviceIdentity, object_path},
@@ -20,8 +21,16 @@ use crate::{
 
 pub(super) const APPLICATIONS: &str = "/mgmt/shared/declarative/app-service";
 pub(super) const PARTITIONS: &str = "/mgmt/tm/auth/partition";
-pub(crate) const KIND: &str = "tm:sys:app-service";
-pub(crate) const OPERATION: &str = "declare";
+pub(crate) const KIND: &str = bigip_adaptor::declared::KIND;
+
+/// The operation of the capability record of an action.
+fn operation(action: Action) -> &'static str {
+    match action {
+        Action::Create => "create",
+        Action::Delete => "delete",
+        Action::Replace | Action::Unchanged => "set-field",
+    }
+}
 
 /// The applications of one device.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -533,7 +542,9 @@ impl<T: Transport> Appliance<T> {
                 Ok::<_, appliance::Error>((observed, comparison, has_partition))
             })?;
         let mut blockers = Vec::new();
-        if plan.action() != Action::Unchanged && !self.has_write_capability(KIND, OPERATION) {
+        if plan.action() != Action::Unchanged
+            && !self.has_write_capability(KIND, operation(plan.action()))
+        {
             blockers.push(Blocker::Unqualified);
         }
         if creates && observed.is_some() {

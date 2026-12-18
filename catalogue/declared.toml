@@ -1,0 +1,21 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The Declarative API part: a declared application is one object, and its
+# declaration is one field.
+
+[source]
+name = "declared"
+origin = "The Declarative API of BIG-IP 21.1: the request of an application and the reply of a read"
+scope = "public"
+layer = "reviewed"
+
+[[kind]]
+id = "sys/app-service"
+display = "Declared application"
+rest = "/mgmt/shared/declarative/app-service"
+
+[[kind.field]]
+name = "declaration"
+form = "text"
+display = "Declaration"

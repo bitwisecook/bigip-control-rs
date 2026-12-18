@@ -24,6 +24,8 @@ pub struct Capability {
     pub route: String,
     /// The version of the device.
     pub version: String,
+    /// The build, where the evidence holds only for one build.
+    pub build: Option<String>,
 }
 
 /// The capability records of the routes of the adaptor, from the capability
@@ -39,6 +41,7 @@ pub fn capabilities() -> Vec<Capability> {
                 operation: record.operation.into(),
                 route: record.route?.into(),
                 version: record.version.into(),
+                build: record.build.map(Into::into),
             })
         })
         .collect()
@@ -179,6 +182,7 @@ impl Appliance {
                     c.route == need.route
                         && c.operation == need.operation
                         && c.version == identity.version
+                        && c.build.as_ref().is_none_or(|b| *b == identity.build)
                         && c.kind == need.kind
                 });
                 if !known {

@@ -126,14 +126,14 @@ pub use bigip_profiler as profile;
 ///
 /// A browser build has the tokens and the secret map, but no values.
 pub mod secret {
-    #[cfg(not(target_family = "wasm"))]
-    #[doc(inline)]
-    pub use bigip_device::secrets::{SecretField, SecretFieldError, SecretState, SecretWriteError};
     #[doc(inline)]
     pub use bigip_call::secret::{
         FormatError, MapError, Problem, Refusal, SecretLookup, SecretMap, SecretToken, Secrets,
         TokenError, find, is_secret_field, tokens,
     };
+    #[cfg(not(target_family = "wasm"))]
+    #[doc(inline)]
+    pub use bigip_device::secrets::{SecretField, SecretFieldError, SecretState, SecretWriteError};
     #[cfg(not(target_family = "wasm"))]
     #[doc(inline)]
     pub use bigip_secrets::{

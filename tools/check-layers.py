@@ -97,6 +97,7 @@ LEGACY_EDGES = {
     ("bigip-device", "bigip-archive"),
     ("bigip-device", "bigip-archive-input"),
     ("bigip-device", "bigip-conf-tree"),
+    ("bigip-device", "bigip-driver-declared"),
     ("bigip-device", "bigip-model"),
     ("bigip-device", "bigip-profiler"),
     ("bigip-device", "bigip-secrets"),

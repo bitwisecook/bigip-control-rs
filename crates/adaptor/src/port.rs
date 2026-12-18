@@ -500,6 +500,11 @@ pub enum Receipt {
         /// True once the `submit` line was sent, or possibly sent.
         submit_sent: bool,
     },
+    /// A request of the Declarative API. The device gives no task for it.
+    Declaration {
+        /// True once the request was sent, or possibly sent.
+        sent: bool,
+    },
 }
 
 impl Receipt {
@@ -512,12 +517,18 @@ impl Receipt {
                 commit_sent,
             } => json!({"rest": {"transaction": transaction, "commit_sent": commit_sent}}),
             Self::Tmsh { submit_sent } => json!({"tmsh": {"submit_sent": submit_sent}}),
+            Self::Declaration { sent } => json!({"declaration": {"sent": sent}}),
         }
     }
 
     /// Reads the stored form.
     #[must_use]
     pub fn from_json(value: &Json) -> Option<Self> {
+        if let Some(declaration) = value.get("declaration") {
+            return Some(Self::Declaration {
+                sent: declaration["sent"].as_bool()?,
+            });
+        }
         if let Some(tmsh) = value.get("tmsh") {
             return Some(Self::Tmsh {
                 submit_sent: tmsh["submit_sent"].as_bool()?,

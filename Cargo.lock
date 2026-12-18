@@ -172,6 +172,7 @@ dependencies = [
  "bigip-catalogue",
  "bigip-conf-tree",
  "bigip-driver-archive",
+ "bigip-driver-declared",
  "bigip-driver-rest",
  "bigip-driver-tmsh",
  "bigip-object",
@@ -183,6 +184,7 @@ dependencies = [
  "flate2",
  "hex",
  "russh",
+ "serde",
  "serde_json",
  "sha2",
  "tar",
@@ -327,6 +329,7 @@ dependencies = [
  "bigip-archive-input",
  "bigip-call",
  "bigip-conf-tree",
+ "bigip-driver-declared",
  "bigip-model",
  "bigip-profiler",
  "bigip-secrets",
@@ -359,6 +362,18 @@ dependencies = [
  "sha2",
  "tar",
  "x509-parser",
+]
+
+[[package]]
+name = "bigip-driver-declared"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-driver-rest",
+ "bigip-transport",
+ "serde",
+ "serde_json",
+ "thiserror",
 ]
 
 [[package]]

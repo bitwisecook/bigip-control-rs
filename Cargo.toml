@@ -20,6 +20,7 @@ bigip-archive-input = { path = "../bigip-archive-rs/crates/bigip-archive-input" 
 bigip-adaptor = { path = "crates/adaptor" }
 bigip-call = { path = "crates/call" }
 bigip-driver-archive = { path = "crates/drivers/archive" }
+bigip-driver-declared = { path = "crates/drivers/declared" }
 bigip-driver-rest = { path = "crates/drivers/rest" }
 bigip-driver-tmsh = { path = "crates/drivers/tmsh" }
 bigip-execution = { path = "crates/execution" }

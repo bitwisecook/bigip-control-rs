@@ -16,6 +16,7 @@ authors.workspace = true
 ssh = ["dep:bigip-transport-ssh"]
 
 [dependencies]
+bigip-driver-declared.workspace = true
 base64.workspace = true
 bigip-adaptor.workspace = true
 bigip-archive.workspace = true

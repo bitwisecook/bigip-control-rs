@@ -10,11 +10,32 @@ origin = "Lab writes on BIG-IP 21.1.0.4; the evidence is in the private evidence
 scope = "public"
 layer = "reviewed"
 
+# The Declarative API: one request for each application, without a fence.
+# Approved for build 0.0.3 only.
 [[capability]]
-id = "declared/app-service#declare"
-operation = "declare"
-kind = "tm:sys:app-service"
+id = "sys/app-service#create"
+operation = "create"
+kind = "sys/app-service"
 driver = "declared"
+route = "route:declared-application:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/app-service#set-field"
+operation = "set-field"
+kind = "sys/app-service"
+driver = "declared"
+route = "route:declared-application:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+[[capability]]
+id = "sys/app-service#delete"
+operation = "delete"
+kind = "sys/app-service"
+driver = "declared"
+route = "route:declared-application:1"
 version = "21.1.0.4"
 build = "0.0.3"
 

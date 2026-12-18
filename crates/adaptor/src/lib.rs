@@ -27,6 +27,7 @@ pub use bigip_object::View;
 
 pub mod appliance;
 pub mod archive;
+pub mod declared;
 pub mod port;
 pub mod preview;
 pub mod rest;

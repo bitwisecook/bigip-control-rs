@@ -4,7 +4,7 @@
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use super::{ApplicationPath, Declaration, Member, Resource};
+use bigip_driver_declared::{ApplicationPath, Declaration, Member, Resource};
 
 /// Two declarations that do not make a plan.
 ///
@@ -92,23 +92,23 @@ impl Plan {
     ) -> Result<Self, PlanError> {
         let application = match (&previous, &desired) {
             (None, None) => return Err(PlanError::NoDeclaration),
-            (Some(before), Some(after)) if before.application != after.application => {
+            (Some(before), Some(after)) if before.application() != after.application() => {
                 return Err(PlanError::Applications {
-                    previous: before.application.clone(),
-                    desired: after.application.clone(),
+                    previous: before.application().clone(),
+                    desired: after.application().clone(),
                 });
             }
-            (Some(before), Some(after)) if before.settings != after.settings => {
+            (Some(before), Some(after)) if before.settings() != after.settings() => {
                 return Err(PlanError::Settings {
-                    application: after.application.clone(),
+                    application: after.application().clone(),
                 });
             }
-            (None, Some(new)) if new.resources.is_empty() => {
+            (None, Some(new)) if new.resources().is_empty() => {
                 return Err(PlanError::NoResources {
-                    application: new.application.clone(),
+                    application: new.application().clone(),
                 });
             }
-            (Some(declaration), _) | (None, Some(declaration)) => declaration.application.clone(),
+            (Some(declaration), _) | (None, Some(declaration)) => declaration.application().clone(),
         };
         let changes = changes(previous.as_ref(), desired.as_ref());
         let action = match (&previous, &desired) {

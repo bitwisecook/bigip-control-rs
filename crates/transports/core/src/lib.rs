@@ -88,6 +88,16 @@ pub trait HttpExchange: Send + Sync {
     }
 }
 
+impl<T: HttpExchange + ?Sized> HttpExchange for &T {
+    fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        (**self).exchange(call, request)
+    }
+
+    fn protects_secrets(&self) -> bool {
+        (**self).protects_secrets()
+    }
+}
+
 impl<T: HttpExchange + ?Sized> HttpExchange for std::sync::Arc<T> {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         (**self).exchange(call, request)
