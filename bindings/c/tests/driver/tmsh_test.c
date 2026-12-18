@@ -12,6 +12,10 @@
 #define BEGIN {BIGIP_TMSH_BEGIN, NULL, NULL}
 #define END {BIGIP_TMSH_END, NULL, NULL}
 
+// A merge sends `load sys config merge from-terminal` as tmsh input, which goes
+// to the device in base64. This is the base64 form of its first 33 bytes.
+#define MERGE "bG9hZCBzeXMgY29uZmlnIG1lcmdlIGZyb20tdGVybWlu"
+
 static const char VERSION[] =
     "{\"entries\":{\"version\":{\"nestedStats\":{\"entries\":{"
     "\"Version\":{\"description\":\"21.1.0.4\"},\"Build\":{\"description\":\"0.0.3\"}}}}}}";
@@ -159,7 +163,7 @@ static void check_changes(const bigip_writer *writer, device *lab) {
     static const char STANZA[] = "ltm data-group internal /Common/a {\n    type string\n}\n";
     const bigip_bytes stanza = {(const uint8_t *)STANZA, strlen(STANZA)};
     assert(bigip_tmsh_merge(writer, stanza, BIGIP_TMSH_APPLY, 0, &delivery, &error));
-    assert(!error && delivery == 0 && strstr(lab->command, "load sys config merge file"));
+    assert(!error && delivery == 0 && strstr(lab->command, MERGE));
 }
 
 // What edit_pool() does with the text of the pool.
@@ -197,7 +201,7 @@ static void check_edits(const bigip_writer *writer, device *lab) {
         assert(done == !cases[i].message && changed == (kind == ADD_COMMENT));
         assert(delivery == (done ? 0 : BIGIP_DELIVERY_NOT_SENT) && lab->commands == before + cases[i].commands);
         if (!done) check_message(&error, cases[i].message);
-        assert(!error && strstr(lab->command, kind == ADD_COMMENT ? "load sys config merge file" : "list ltm pool /Common/web"));
+        assert(!error && strstr(lab->command, kind == ADD_COMMENT ? MERGE : "list ltm pool /Common/web"));
     }
     const int before = lab->commands;
     char *error = NULL;

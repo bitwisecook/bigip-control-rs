@@ -28,6 +28,9 @@ struct Device : bigip::RestDriver {
     bool got(std::string_view text) const { return command.find(text) != std::string::npos; }
 };
 
+// A merge sends `load sys config merge from-terminal` as tmsh input, which goes to the device in
+// base64. This is the base64 form of its first 33 bytes.
+const std::string MERGE = "bG9hZCBzeXMgY29uZmlnIG1lcmdlIGZyb20tdGVybWlu";
 const std::string DONE = R"(\n__tcl_lsp_tmsh_status=ok\n)";
 const std::string POOL = R"([api-status-warning] ltm/pool is deprecated\nltm pool web {\n    load-balancing-mode round-robin\n    members none\n}\n)" + DONE;
 
@@ -89,14 +92,14 @@ int main() {
     writer.transaction({modify}, TmshMode::validate);
     assert(device->got("base64 -d"));
     writer.merge("ltm data-group internal /Common/a {\n}\n", TmshMode::apply);
-    assert(device->got("load sys config merge file"));
+    assert(device->got(MERGE));
 
     device->answer = POOL;
     int before = device->commands;
     assert(!writer.edit("ltm pool", "/Common/web", TmshMode::apply, [](const std::string &text) { return text; }));
     assert(device->commands == before + 1 && device->got("list ltm pool /Common/web"));
     assert(writer.edit("ltm pool", "/Common/web", TmshMode::apply, [](const std::string &text) { return text + "\n"; }));
-    assert(device->commands == before + 3 && device->got("load sys config merge file"));
+    assert(device->commands == before + 3 && device->got(MERGE));
 
     device->answer = R"(01020036:3: not found\n\n__tcl_lsp_tmsh_status=failed\n)";
     assert(refused([&] { writer.run(modify); }).delivery() == TmshDelivery::answered);
