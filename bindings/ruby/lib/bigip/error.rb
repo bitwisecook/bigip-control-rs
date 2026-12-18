@@ -18,6 +18,26 @@ module BigIP
     end
   end
 
+  # Warns one time for each old name, as Ruby warns for its own deprecated names: with -w, or
+  # with Warning[:deprecated] = true on Ruby 3.0 and later.
+  module Deprecation # :nodoc:
+    @warned = {}
+    @lock = Mutex.new
+
+    # The location is the caller of the method that calls this, plus +depth+ frames.
+    def self.warn(old, replacement, depth: 0)
+      return unless @lock.synchronize { @warned[old] ? false : (@warned[old] = true) }
+
+      message = "#{old} is deprecated and goes away in the next minor version; use #{replacement}"
+      if RUBY_VERSION >= "3.0"
+        Kernel.warn(message, uplevel: 2 + depth, category: :deprecated)
+      elsif $VERBOSE
+        Kernel.warn(message, uplevel: 2 + depth)
+      end
+    end
+  end
+  private_constant :Deprecation
+
   # The bridge rejected an operation. The message has the diagnostic.
   class BindingError < StandardError
     # The rejection code as a string, for example "wrong_device".

@@ -76,6 +76,11 @@ module BigIP
       RestRoute.new(DriverClient.new(client, @sender, @verifies_tls), DriverClient::CONFIGURATION, template, parameters)
     end
 
+    # The sender and whether it verifies the device, for Profile.rest.
+    def front_sender # :nodoc:
+      [@sender, @verifies_tls]
+    end
+
     # Omits the sender and the resolver.
     def inspect
       "#<#{self.class}>"

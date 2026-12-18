@@ -7,7 +7,8 @@ Gem::Specification.new do |spec|
   spec.authors = ["BIG-IP contributors"]
   spec.email = ["noreply@users.noreply.github.com"]
   spec.summary = "Ruby bindings for BIG-IP management and offline planning"
-  spec.description = "Invokes the separately installed bigip-control-bridge executable."
+  spec.description = "Invokes the separately installed bigip-control-bridge executable. The native module " \
+                     "gives the front door, BigIP::Adaptor."
   spec.homepage = "https://github.com/bitwisecook/bigip-control-rs"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 2.6"
@@ -18,6 +19,6 @@ Gem::Specification.new do |spec|
   end
   spec.files = Dir["lib/**/*.rb", "examples/profile/sample_connections.rb", "examples/driver/declared.rb",
                    "examples/secret/secrets.rb", "examples/secret/write_secret.rb", "examples/transport/driver.rb",
-                   "examples/driver/tmsh_change.rb"] + native + ["README.rdoc", "LICENSE"]
+                   "examples/driver/tmsh_change.rb", "sig/**/*.rbs"] + native + ["README.rdoc", "LICENSE"]
   spec.metadata = { "source_code_uri" => spec.homepage }
 end

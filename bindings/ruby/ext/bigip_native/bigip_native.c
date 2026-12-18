@@ -136,10 +136,27 @@ invoke(VALUE module, VALUE request, VALUE sender, VALUE verifies)
     return rb_assoc_new(result, self.error);
 }
 
+void bigip_front_init(void);
+
+/* Adds the native methods of the front door (front.c) to the classes of lib/bigip/adaptor/front.rb.
+ * BigIP::Front calls this one time, after it defines the classes. */
+static VALUE
+init_front(VALUE module)
+{
+    (void) module;
+    static int done = 0;
+    if (!done) {
+        bigip_front_init();
+        done = 1;
+    }
+    return Qnil;
+}
+
 void
 Init_bigip_native(void)
 {
     VALUE module = rb_define_module_under(rb_define_module("BigIP"), "Native");
     rb_define_module_function(module, "invoke", invoke, 3);
+    rb_define_module_function(module, "init_front", init_front, 0);
     rb_funcall(rb_path2class("BigIP"), rb_intern("private_constant"), 1, ID2SYM(rb_intern("Native")));
 }

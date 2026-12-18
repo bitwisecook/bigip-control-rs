@@ -175,6 +175,9 @@ module BigIP
 
   # A handle: an object identity on an adaptor. If the driver cannot establish the
   # value of a property, its method raises ProjectionUnavailable.
+  #
+  # Deprecated: each property reads the device for each access. Use Device#load, and read the
+  # fields of the loaded View. The properties go away in the next minor version.
   class ManagedObject
     attr_reader :id, :path, :adaptor
     alias archive adaptor
@@ -193,6 +196,8 @@ module BigIP
     private
 
     def property(field)
+      name = "#{self.class}##{caller_locations(1, 1).first.label}"
+      Deprecation.warn(name, "BigIP::Device#load and the fields of the loaded BigIP::View", depth: 1)
       observation = observe(field)
       unless observation.state == :present && observation.value.key?(field)
         raise ProjectionUnavailable.new(id, field, observation.state)

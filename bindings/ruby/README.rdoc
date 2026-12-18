@@ -13,6 +13,35 @@ The results are Ruby hashes and arrays with string keys. If the bridge rejects
 the operation, the call raises BigIP::BindingError. If the subprocess fails, the
 call raises IOError.
 
+== Open an adaptor and change a pool
+
+BigIP::Adaptor is the front door. It is in the native module of the gem, and does
+not use the bridge. Give BigIP::Adaptor.open a Hash from each authority to a
+BigIP::Profile.
+
+  require "bigip"
+
+  lab = BigIP::FixtureDevice.with_pool("/P/checkout", [["/P/web1:8443", 2]])
+  adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::Profile.fixture(lab) })
+  device = adaptor.device("east-a")
+  pool = device.key("ltm/pool", "/P/checkout")
+  puts device.load(keys: [pool]).get(pool).field("members").value.inspect
+
+  tx = device.transaction(request_id: "change-1")
+  tx.set(pool, ["members", "/P/web1:8443", "ratio"], 5)
+  outcome = tx.commit(timeout: 30)
+  puts outcome.committed?
+
+A load gives an immutable BigIP::View, which is Enumerable over each
+BigIP::Observation. A wait takes +timeout:+ in seconds. The limit ends the wait
+with BigIP::WaitTimeoutError, and never ends the run: tx.run then gives the
+BigIP::Run, and run.outcome waits again. Each wait releases the GVL. A driver and a
+resolver always run in a Ruby thread. Each error includes BigIP::Error, and
+retryable? is the one retry question. The RBS signatures are in sig/bigip/adaptor.rbs.
+
+BigIP::Client#adaptor and the properties of BigIP::ManagedObject that read the device
+for each access are deprecated. They go away in the next minor version.
+
 == Parse BIG-IP endpoints
 
 This example parses endpoint strings from a configuration. An IP address is an
@@ -230,8 +259,9 @@ sends the tmsh commands through HTTPS with the same credentials. If the port is 
 
   :include: driver/tmsh.rb
 
-BigIP::Client#adaptor returns a BigIP::ReadAdaptor for a driver. A driver is not a
-connection: each read connects to the device and authenticates again.
+BigIP::Client#adaptor returns a BigIP::ReadAdaptor for a driver. It is deprecated: use
+BigIP::Adaptor.open. A driver is not a connection: each read connects to the device and
+authenticates again.
 BigIP::ManagedObject#observe gives the state and the revision of an observation. If
 the driver cannot establish a property, its method raises
 BigIP::ProjectionUnavailable.

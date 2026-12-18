@@ -1,0 +1,1745 @@
+/* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+ * SPDX-License-Identifier: MIT
+ *
+ * The front door over control.h: Adaptor, Device, Key, View, Transaction, Run and Outcome.
+ *
+ * Rules at this boundary:
+ *
+ * - Each wait releases the GVL, so other Ruby threads run.
+ * - A Ruby driver or resolver runs only in a context that Ruby owns. On the thread that waits,
+ *   it gets the GVL again with rb_thread_call_with_gvl(). On a thread of the library, a Ruby
+ *   thread of this module (the dispatcher) runs it, and the thread of the library waits.
+ * - An exception never goes through the frames of the library. rb_protect() catches it, and the
+ *   callback reports "no answer". A StandardError becomes the cause of the error of the call.
+ *   Another exception, or a throw, goes on after the call returns.
+ * - The registry marks each driver and resolver for the GC until the library releases it.
+ */
+
+#include <ruby.h>
+#include <ruby/thread.h>
+#include <ruby/encoding.h>
+#include <pthread.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include "bigip.h"
+
+static VALUE mFront, cAdaptor, cDevice, cKey, cView, cObservation, cField, cTransaction,
+    cPreview, cChange, cRun, cRunStatus, cOutcome, cFixtureDevice, cRestRequest, cPending,
+    cSecretToken, cExchange, cViewHandle;
+static ID id_new, id_call, id_drive_answer, id_resolve, id_error, id_raise_error, id_exchange;
+
+/* ---------------------------------------------------------------- texts and values */
+
+static VALUE
+str(const char *text)
+{
+    if (text == NULL) {
+        return Qnil;
+    }
+    return rb_obj_freeze(rb_utf8_str_new_cstr(text));
+}
+
+static VALUE
+bytes_text(bigip_bytes bytes)
+{
+    return rb_utf8_str_new((const char *) bytes.data, (long) bytes.length);
+}
+
+/* The text can have the value of a secret. */
+static void
+overwrite(VALUE string)
+{
+    if (!NIL_P(string) && RB_TYPE_P(string, T_STRING) && !OBJ_FROZEN(string)) {
+        rb_str_modify(string);
+        memset(RSTRING_PTR(string), 0, (size_t) RSTRING_LEN(string));
+    }
+}
+
+static VALUE
+data_value(const bigip_data *data)
+{
+    switch (data->type) {
+    case BIGIP_DATA_TEXT:
+    case BIGIP_DATA_ADDRESS:
+    case BIGIP_DATA_ENDPOINT:
+        return str(data->text);
+    case BIGIP_DATA_INTEGER:
+        return LL2NUM(data->integer);
+    case BIGIP_DATA_FLAG:
+        return data->flag ? Qtrue : Qfalse;
+    case BIGIP_DATA_LIST: {
+        VALUE items = rb_ary_new_capa((long) data->count);
+        for (size_t i = 0; i < data->count; ++i) {
+            rb_ary_push(items, data_value(&data->items[i]));
+        }
+        return rb_obj_freeze(items);
+    }
+    default:
+        return Qnil;
+    }
+}
+
+static VALUE
+data_type(const bigip_data *data)
+{
+    static const char *names[] = {NULL, "text", "integer", "flag", "address", "endpoint", "list"};
+    if (data->type == BIGIP_DATA_NONE || data->type > BIGIP_DATA_LIST) {
+        return Qnil;
+    }
+    return ID2SYM(rb_intern(names[data->type]));
+}
+
+/* Memory for the arguments of one call. The GC frees it if a conversion raises. */
+typedef struct {
+    void **blocks;
+    size_t count, capacity;
+} arena;
+
+static void
+arena_free(void *pointer)
+{
+    arena *self = pointer;
+    for (size_t i = 0; i < self->count; ++i) {
+        ruby_xfree(self->blocks[i]);
+    }
+    ruby_xfree(self->blocks);
+    ruby_xfree(self);
+}
+
+static const rb_data_type_t arena_type = {
+    .wrap_struct_name = "BigIP::Arena", .function = {.dfree = arena_free}, .flags = RUBY_TYPED_FREE_IMMEDIATELY};
+
+static VALUE
+arena_new(arena **out)
+{
+    arena *self = ALLOC(arena);
+    memset(self, 0, sizeof *self);
+    VALUE holder = TypedData_Wrap_Struct(0, &arena_type, self);
+    *out = self;
+    return holder;
+}
+
+static void *
+arena_alloc(arena *self, size_t size)
+{
+    if (self->count == self->capacity) {
+        self->capacity = self->capacity == 0 ? 8 : self->capacity * 2;
+        REALLOC_N(self->blocks, void *, self->capacity);
+    }
+    void *block = ruby_xcalloc(1, size == 0 ? 1 : size);
+    self->blocks[self->count++] = block;
+    return block;
+}
+
+/* A copy of a String with no NUL in it, which no Ruby thread can change during a wait. */
+static const char *
+arena_text(arena *self, VALUE value, const char *what)
+{
+    if (SYMBOL_P(value)) {
+        value = rb_sym2str(value);
+    }
+    if (!RB_TYPE_P(value, T_STRING)) {
+        rb_raise(rb_eTypeError, "%s must be a String, not %s", what, rb_obj_classname(value));
+    }
+    long length = RSTRING_LEN(value);
+    if (memchr(RSTRING_PTR(value), 0, (size_t) length) != NULL) {
+        rb_raise(rb_eArgError, "%s has a NUL character", what);
+    }
+    char *copy = arena_alloc(self, (size_t) length + 1);
+    memcpy(copy, RSTRING_PTR(value), (size_t) length);
+    return copy;
+}
+
+static const char *
+arena_optional_text(arena *self, VALUE value, const char *what)
+{
+    return NIL_P(value) ? NULL : arena_text(self, value, what);
+}
+
+static const char *const *
+arena_path(arena *self, VALUE path, size_t *count)
+{
+    path = rb_Array(path);
+    long length = RARRAY_LEN(path);
+    if (length == 0) {
+        rb_raise(rb_eArgError, "the path names at least one field");
+    }
+    const char **names = arena_alloc(self, sizeof(char *) * (size_t) length);
+    for (long i = 0; i < length; ++i) {
+        names[i] = arena_text(self, rb_ary_entry(path, i), "a name of the path");
+    }
+    *count = (size_t) length;
+    return names;
+}
+
+static void
+arena_data(arena *self, VALUE value, bigip_data *data)
+{
+    memset(data, 0, sizeof *data);
+    if (NIL_P(value)) {
+        data->type = BIGIP_DATA_NONE;
+    } else if (value == Qtrue || value == Qfalse) {
+        data->type = BIGIP_DATA_FLAG;
+        data->flag = value == Qtrue;
+    } else if (RB_INTEGER_TYPE_P(value)) {
+        data->type = BIGIP_DATA_INTEGER;
+        data->integer = NUM2LL(value);
+    } else if (RB_TYPE_P(value, T_STRING) || SYMBOL_P(value)) {
+        data->type = BIGIP_DATA_TEXT;
+        data->text = arena_text(self, value, "a value");
+    } else if (RB_TYPE_P(value, T_ARRAY)) {
+        long length = RARRAY_LEN(value);
+        bigip_data *items = arena_alloc(self, sizeof(bigip_data) * (size_t) length);
+        for (long i = 0; i < length; ++i) {
+            VALUE item = rb_ary_entry(value, i);
+            if (NIL_P(item) || RB_TYPE_P(item, T_ARRAY)) {
+                rb_raise(rb_eTypeError, "an item of a list is a String, an Integer, true or false");
+            }
+            arena_data(self, item, &items[i]);
+        }
+        data->type = BIGIP_DATA_LIST;
+        data->items = items;
+        data->count = (size_t) length;
+    } else {
+        rb_raise(rb_eTypeError, "a value is a String, an Integer, true, false or an Array, not %s",
+                 rb_obj_classname(value));
+    }
+}
+
+static uint32_t
+timeout_ms(VALUE milliseconds)
+{
+    return NIL_P(milliseconds) ? 0 : NUM2UINT(milliseconds);
+}
+
+/* ---------------------------------------------------------------- errors */
+
+static VALUE
+error_fields(const bigip_error *error)
+{
+    VALUE fields = rb_hash_new();
+#define FIELD(name, value) rb_hash_aset(fields, rb_str_new_cstr(name), value)
+    FIELD("kind", str(bigip_error_kind(error)));
+    FIELD("code", str(bigip_error_code(error)));
+    FIELD("class", str(bigip_error_class(error)));
+    FIELD("message", str(bigip_error_message(error)));
+    FIELD("retry", str(bigip_error_retry(error)));
+    FIELD("delivery", str(bigip_error_delivery(error)));
+    FIELD("retryable", bigip_error_retryable(error) ? Qtrue : Qfalse);
+    FIELD("run", str(bigip_error_run(error)));
+    FIELD("attempt", str(bigip_error_attempt(error)));
+    FIELD("winner", str(bigip_error_winner(error)));
+    uint16_t status = bigip_error_native_status(error);
+    FIELD("native_status", status == 0 ? Qnil : INT2FIX(status));
+    FIELD("record", str(bigip_error_record(error)));
+#undef FIELD
+    return fields;
+}
+
+/* An error that is not raised, such as a blocker of a preview. */
+static VALUE
+error_value(const bigip_error *error, VALUE adaptor)
+{
+    return rb_funcall(mFront, id_error, 2, error_fields(error), adaptor);
+}
+
+/* Frees the error, then raises it. The caller frees every other handle first. */
+static void
+raise_error(bigip_error *error, VALUE adaptor, VALUE cause)
+{
+    VALUE fields;
+    if (error == NULL) {
+        fields = rb_hash_new();
+        rb_hash_aset(fields, rb_str_new_cstr("class"), rb_str_new_cstr("internal"));
+        rb_hash_aset(fields, rb_str_new_cstr("code"), rb_str_new_cstr("bigip.ruby.no-error"));
+        rb_hash_aset(fields, rb_str_new_cstr("message"), rb_str_new_cstr("the library failed with no error"));
+    } else {
+        fields = error_fields(error);
+        bigip_error_free(error);
+    }
+    rb_funcall(mFront, id_raise_error, 3, fields, adaptor, cause);
+    rb_raise(rb_eRuntimeError, "the error was not raised");
+}
+
+/* ---------------------------------------------------------------- the registry of callbacks */
+
+typedef struct callback {
+    VALUE target; /* a callable for a driver; a resolver */
+    struct callback *prev, *next;
+} callback;
+
+static pthread_mutex_t registry_lock = PTHREAD_MUTEX_INITIALIZER;
+static callback registry = {Qnil, &registry, &registry};
+static VALUE registry_root = Qnil; /* a global root: its mark function marks the registry */
+
+static void
+registry_mark(void *unused)
+{
+    (void) unused;
+    pthread_mutex_lock(&registry_lock);
+    for (callback *entry = registry.next; entry != &registry; entry = entry->next) {
+        rb_gc_mark(entry->target);
+    }
+    pthread_mutex_unlock(&registry_lock);
+}
+
+static const rb_data_type_t registry_type = {.wrap_struct_name = "BigIP::Registry",
+                                             .function = {.dmark = registry_mark}};
+
+static callback *
+callback_new(VALUE target)
+{
+    callback *entry = malloc(sizeof *entry);
+    if (entry == NULL) {
+        rb_raise(rb_eNoMemError, "no memory for a callback");
+    }
+    entry->target = target;
+    pthread_mutex_lock(&registry_lock);
+    entry->next = registry.next;
+    entry->prev = &registry;
+    registry.next->prev = entry;
+    registry.next = entry;
+    pthread_mutex_unlock(&registry_lock);
+    return entry;
+}
+
+/* The library calls this from any thread, after the last use. It does not touch Ruby. */
+static void
+callback_release(void *context)
+{
+    callback *entry = context;
+    pthread_mutex_lock(&registry_lock);
+    entry->prev->next = entry->next;
+    entry->next->prev = entry->prev;
+    pthread_mutex_unlock(&registry_lock);
+    free(entry);
+}
+
+/* ---------------------------------------------------------------- calls and callbacks */
+
+/* The state of one wait, on the stack of the Ruby thread that waits. */
+typedef struct {
+    int jump;              /* an exception that is not a StandardError, or a throw */
+    volatile VALUE cause;  /* the last StandardError of a callback on this thread */
+} call_context;
+
+/* Set only while this thread waits without the GVL. */
+static _Thread_local call_context *current_call;
+
+enum { JOB_DRIVER, JOB_RESOLVER };
+
+typedef struct job {
+    int kind;
+    callback *entry;
+    const bigip_rest_message *request;
+    bigip_rest_answer *answer;
+    const bigip_secret_lookup *lookup;
+    bigip_secret_answer *secret_answer;
+    call_context *context; /* NULL on the dispatcher */
+    VALUE body, secret;    /* copies that this module overwrites */
+    VALUE keep;            /* an Array on the stack of the Ruby thread that runs the job: the GC
+                            * does not see the stack of a thread of the library */
+    struct exchange *exchange;
+    bool ok;
+    int state;             /* on the dispatcher: a jump to continue after the job */
+    int done;
+    struct job *next;
+} job;
+
+typedef struct exchange {
+    const bigip_rest_message *request;
+    bigip_rest_answer *answer;
+    bool answered;
+} exchange;
+
+static const rb_data_type_t exchange_type = {.wrap_struct_name = "BigIP::Exchange",
+                                             .function = {.dfree = RUBY_TYPED_DEFAULT_FREE},
+                                             .flags = RUBY_TYPED_FREE_IMMEDIATELY};
+
+static VALUE
+driver_body(VALUE data)
+{
+    job *self = (job *) data;
+    const bigip_rest_message *request = self->request;
+    VALUE headers = rb_hash_new();
+    for (size_t i = 0; i < request->header_count; ++i) {
+        rb_hash_aset(headers, bytes_text(request->headers[i].name), bytes_text(request->headers[i].value));
+    }
+    rb_ary_push(self->keep, headers);
+    if (request->body.length != 0) {
+        self->body = rb_str_new((const char *) request->body.data, (long) request->body.length);
+        rb_ary_push(self->keep, self->body);
+    }
+    VALUE method = rb_utf8_str_new_cstr(request->method);
+    rb_ary_push(self->keep, method);
+    VALUE target = rb_utf8_str_new_cstr(request->target);
+    rb_ary_push(self->keep, target);
+    VALUE message = rb_funcall(cRestRequest, id_new, 4, method, target, headers, self->body);
+    rb_ary_push(self->keep, message);
+    exchange *place;
+    VALUE holder = TypedData_Make_Struct(cExchange, exchange, &exchange_type, place);
+    rb_ary_push(self->keep, holder);
+    place->request = request;
+    place->answer = self->answer;
+    self->exchange = place;
+    rb_ivar_set(message, id_exchange, holder);
+
+    VALUE found = rb_funcall(self->entry->target, id_call, 1, message);
+    if (place->answered) {
+        return Qtrue;
+    }
+    VALUE answer = rb_funcall(mFront, id_drive_answer, 1, found);
+    const int status = NUM2INT(rb_ary_entry(answer, 0));
+    if (status < 0 || status > UINT16_MAX || !bigip_rest_answer_set_status(self->answer, (uint16_t) status)) {
+        rb_raise(rb_eArgError, "the status is not an HTTP status");
+    }
+    VALUE pairs = rb_ary_entry(answer, 1);
+    for (long i = 0; i < RARRAY_LEN(pairs); ++i) {
+        VALUE pair = rb_ary_entry(pairs, i);
+        VALUE name = rb_ary_entry(pair, 0), value = rb_ary_entry(pair, 1);
+        if (!bigip_rest_answer_add_header(self->answer, StringValueCStr(name), StringValueCStr(value))) {
+            rb_raise(rb_eArgError, "a header of the answer is not correct");
+        }
+    }
+    VALUE content = rb_ary_entry(answer, 2);
+    StringValue(content);
+    bigip_rest_answer_add_body(self->answer, RSTRING_PTR(content), (size_t) RSTRING_LEN(content));
+    RB_GC_GUARD(content);
+    RB_GC_GUARD(holder);
+    return Qtrue;
+}
+
+static VALUE
+driver_cleanup(VALUE data)
+{
+    job *self = (job *) data;
+    overwrite(self->body);
+    if (self->exchange != NULL) {
+        self->exchange->request = NULL;
+        self->exchange->answer = NULL;
+    }
+    return Qnil;
+}
+
+static VALUE
+driver_call(VALUE data)
+{
+    return rb_ensure(driver_body, data, driver_cleanup, data);
+}
+
+static VALUE
+resolver_body(VALUE data)
+{
+    job *self = (job *) data;
+    const bigip_secret_lookup *lookup = self->lookup;
+    VALUE settings = rb_hash_new();
+    for (size_t i = 0; i < lookup->setting_count; ++i) {
+        rb_hash_aset(settings, rb_utf8_str_new_cstr(lookup->settings[i].name),
+                     rb_utf8_str_new_cstr(lookup->settings[i].value));
+    }
+    VALUE arguments[] = {
+        self->entry->target, rb_utf8_str_new_cstr(lookup->location ? lookup->location : ""),
+        rb_utf8_str_new_cstr(lookup->source ? lookup->source : ""),
+        lookup->version ? rb_utf8_str_new_cstr(lookup->version) : Qnil,
+        rb_utf8_str_new_cstr(lookup->kind ? lookup->kind : ""), settings,
+        rb_utf8_str_new_cstr(lookup->application ? lookup->application : ""),
+    };
+    VALUE found = rb_funcallv(mFront, id_resolve, 7, arguments);
+    if (NIL_P(found)) {
+        return Qtrue; /* the store does not have the secret */
+    }
+    StringValue(found);
+    rb_ary_push(self->keep, found);
+    self->secret = found;
+    if (!bigip_secret_answer_set(self->secret_answer, RSTRING_PTR(found), (size_t) RSTRING_LEN(found))) {
+        rb_raise(rb_eArgError, "the library refused the value of the secret");
+    }
+    return Qtrue;
+}
+
+static VALUE
+resolver_cleanup(VALUE data)
+{
+    overwrite(((job *) data)->secret);
+    return Qnil;
+}
+
+static VALUE
+resolver_call(VALUE data)
+{
+    return rb_ensure(resolver_body, data, resolver_cleanup, data);
+}
+
+/* Runs the Ruby code of a job, with the GVL. Nothing leaves this function by a jump. */
+static void *
+job_run(void *data)
+{
+    job *self = data;
+    int state = 0;
+    volatile VALUE keep = rb_ary_new();
+    self->keep = keep;
+    self->body = Qnil;
+    self->secret = Qnil;
+    self->exchange = NULL;
+    rb_protect(self->kind == JOB_DRIVER ? driver_call : resolver_call, (VALUE) self, &state);
+    RB_GC_GUARD(keep);
+    self->ok = state == 0;
+    if (state != 0) {
+        VALUE error = rb_errinfo();
+        if (RB_TYPE_P(error, T_OBJECT) && RTEST(rb_obj_is_kind_of(error, rb_eStandardError))) {
+            if (self->context != NULL) {
+                self->context->cause = error;
+            }
+            rb_set_errinfo(Qnil);
+        } else if (self->context != NULL) {
+            /* The thread that waits continues it after the call. */
+            self->context->jump = state;
+        } else if (FIXNUM_P(error)) {
+            /* A kill or a terminate of the dispatcher, which continues after the job. */
+            self->state = state;
+        } else {
+            /* A throw or an exception on the dispatcher has no place to go: no answer. */
+            rb_set_errinfo(Qnil);
+        }
+    }
+    return NULL;
+}
+
+/* ------------------------------------------------ the dispatcher: a Ruby thread for callbacks */
+
+static pthread_mutex_t queue_lock = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t queue_ready = PTHREAD_COND_INITIALIZER;
+static pthread_cond_t job_done = PTHREAD_COND_INITIALIZER;
+static job *queue_head, *queue_tail;
+static int dispatcher_open, dispatcher_wake;
+static pid_t dispatcher_pid;
+static VALUE dispatcher_thread = Qnil;
+
+/* A thread of the library waits here for the dispatcher. */
+static bool
+dispatch(job *self)
+{
+    pthread_mutex_lock(&queue_lock);
+    if (!dispatcher_open || dispatcher_pid != getpid()) {
+        pthread_mutex_unlock(&queue_lock);
+        return false;
+    }
+    self->next = NULL;
+    self->done = 0;
+    self->ok = false;
+    if (queue_tail == NULL) {
+        queue_head = self;
+    } else {
+        queue_tail->next = self;
+    }
+    queue_tail = self;
+    pthread_cond_signal(&queue_ready);
+    while (!self->done) {
+        pthread_cond_wait(&job_done, &queue_lock);
+    }
+    pthread_mutex_unlock(&queue_lock);
+    return self->ok;
+}
+
+static void *
+take_job(void *unused)
+{
+    (void) unused;
+    pthread_mutex_lock(&queue_lock);
+    while (queue_head == NULL && !dispatcher_wake) {
+        pthread_cond_wait(&queue_ready, &queue_lock);
+    }
+    job *next = queue_head;
+    if (next != NULL) {
+        queue_head = next->next;
+        if (queue_head == NULL) {
+            queue_tail = NULL;
+        }
+    }
+    dispatcher_wake = 0;
+    pthread_mutex_unlock(&queue_lock);
+    return next;
+}
+
+static void
+wake_dispatcher(void *unused)
+{
+    (void) unused;
+    pthread_mutex_lock(&queue_lock);
+    dispatcher_wake = 1;
+    pthread_cond_signal(&queue_ready);
+    pthread_mutex_unlock(&queue_lock);
+}
+
+static VALUE
+dispatcher_loop(VALUE unused)
+{
+    (void) unused;
+    for (;;) {
+        job *next = rb_thread_call_without_gvl(take_job, NULL, wake_dispatcher, NULL);
+        if (next == NULL) {
+            rb_thread_check_ints();
+            continue;
+        }
+        next->context = NULL;
+        next->state = 0;
+        job_run(next);
+        const int state = next->state;
+        pthread_mutex_lock(&queue_lock);
+        next->done = 1; /* the thread of the library can now free the job */
+        pthread_cond_broadcast(&job_done);
+        pthread_mutex_unlock(&queue_lock);
+        if (state != 0) {
+            rb_jump_tag(state);
+        }
+    }
+    return Qnil;
+}
+
+/* Each waiting job gets "no answer", and later jobs too. */
+static VALUE
+dispatcher_close(VALUE unused)
+{
+    (void) unused;
+    pthread_mutex_lock(&queue_lock);
+    dispatcher_open = 0;
+    for (job *pending = queue_head; pending != NULL;) {
+        job *next = pending->next;
+        pending->ok = false;
+        pending->done = 1;
+        pending = next;
+    }
+    queue_head = queue_tail = NULL;
+    pthread_cond_broadcast(&job_done);
+    pthread_mutex_unlock(&queue_lock);
+    return Qnil;
+}
+
+static VALUE
+dispatcher_main(void *unused)
+{
+    (void) unused;
+    return rb_ensure(dispatcher_loop, Qnil, dispatcher_close, Qnil);
+}
+
+/* With the GVL. Starts the dispatcher, also again in a child process after fork. */
+static void
+ensure_dispatcher(void)
+{
+    const pid_t pid = getpid();
+    if (dispatcher_open && dispatcher_pid == pid && RTEST(rb_funcall(dispatcher_thread, rb_intern("alive?"), 0))) {
+        return;
+    }
+    if (dispatcher_pid != pid) {
+        /* After fork, only this thread exists, and the locks can be in any state. */
+        pthread_mutex_init(&queue_lock, NULL);
+        pthread_cond_init(&queue_ready, NULL);
+        pthread_cond_init(&job_done, NULL);
+        queue_head = queue_tail = NULL;
+    }
+    pthread_mutex_lock(&queue_lock);
+    dispatcher_open = 1;
+    dispatcher_wake = 0;
+    dispatcher_pid = pid;
+    pthread_mutex_unlock(&queue_lock);
+    dispatcher_thread = rb_thread_create(dispatcher_main, NULL);
+    rb_funcall(dispatcher_thread, rb_intern("name="), 1, rb_str_new_cstr("bigip-callbacks"));
+    rb_funcall(dispatcher_thread, rb_intern("report_on_exception="), 1, Qfalse);
+}
+
+/* Each callback of the library comes here, on any thread. */
+static bool
+run_job(job *self)
+{
+    call_context *context = current_call;
+    if (context != NULL) {
+        /* The Ruby thread that waits: take the GVL again for the callback. */
+        if (context->jump != 0) {
+            return false;
+        }
+        self->context = context;
+        self->state = 0;
+        current_call = NULL;
+        rb_thread_call_with_gvl(job_run, self);
+        current_call = context;
+        return self->ok;
+    }
+    if (ruby_native_thread_p()) {
+        /* A Ruby thread that holds the GVL. This module waits only without it, so this is a
+         * call of the library that does no wait. */
+        self->context = NULL;
+        self->state = 0;
+        job_run(self);
+        if (self->state != 0) {
+            rb_set_errinfo(Qnil);
+        }
+        return self->ok;
+    }
+    return dispatch(self);
+}
+
+static bool
+send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer)
+{
+    job self;
+    memset(&self, 0, sizeof self);
+    self.kind = JOB_DRIVER;
+    self.entry = context;
+    self.request = request;
+    self.answer = answer;
+    return run_job(&self);
+}
+
+static bool
+resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer)
+{
+    job self;
+    memset(&self, 0, sizeof self);
+    self.kind = JOB_RESOLVER;
+    self.entry = context;
+    self.lookup = lookup;
+    self.secret_answer = answer;
+    return run_job(&self);
+}
+
+/* ---------------------------------------------------------------- waits without the GVL */
+
+enum {
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_RUN_STATUS,
+    OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
+};
+
+typedef struct {
+    int op;
+    const void *a, *b;
+    void *subject;
+    uint32_t timeout;
+    void *out;
+    bigip_error *error;
+    bigip_result result;
+    call_context *context;
+    call_context *saved;
+} wait_call;
+
+static void *
+wait_body(void *data)
+{
+    wait_call *self = data;
+    self->saved = current_call;
+    current_call = self->context;
+    switch (self->op) {
+    case OP_OPEN:
+        self->result = bigip_adaptor_open(self->a, self->b, (bigip_adaptor **) &self->out, &self->error);
+        break;
+    case OP_LOAD:
+        self->result = bigip_device_load(self->a, self->b, (bigip_view **) &self->out, &self->error);
+        break;
+    case OP_TX_LOAD:
+        self->result = bigip_transaction_load(self->subject, self->timeout, &self->error);
+        break;
+    case OP_QUALIFY:
+        self->result = bigip_transaction_qualify(self->subject, self->timeout, (bigip_preview **) &self->out,
+                                                 &self->error);
+        break;
+    case OP_SUBMIT:
+        self->result = bigip_transaction_submit(self->subject, self->timeout, (bigip_run **) &self->out, &self->error);
+        break;
+    case OP_COMMIT:
+        self->result = bigip_transaction_commit(self->subject, self->timeout, (bigip_outcome **) &self->out,
+                                                &self->error);
+        break;
+    case OP_PREPARE:
+        self->result = bigip_transaction_prepare(self->subject, self->timeout, (bigip_run **) &self->out,
+                                                 &self->error);
+        break;
+    case OP_RUN_STATUS:
+        self->result = bigip_run_status_of(self->a, (bigip_run_status **) &self->out, &self->error);
+        break;
+    case OP_RUN_OUTCOME:
+        self->result = bigip_run_outcome(self->a, self->timeout, (bigip_outcome **) &self->out, &self->error);
+        break;
+    case OP_RUN_STOP:
+        self->result = bigip_run_stop(self->a, (bigip_run_status **) &self->out, &self->error);
+        break;
+    case OP_REVERT:
+        self->result = bigip_outcome_revert(self->a, self->timeout, (bigip_outcome **) &self->out, &self->error);
+        break;
+    case OP_ADAPTOR_RUN:
+        self->result = bigip_adaptor_run(self->a, self->b, (bigip_run **) &self->out, &self->error);
+        break;
+    case OP_RECOVER:
+        self->result = bigip_adaptor_recover(self->a, (bigip_run_statuses **) &self->out, &self->error);
+        break;
+    default:
+        self->result = BIGIP_FAILED;
+    }
+    current_call = self->saved;
+    return NULL;
+}
+
+static void
+free_output(int op, void *out)
+{
+    if (out == NULL) {
+        return;
+    }
+    switch (op) {
+    case OP_OPEN: bigip_adaptor_free(out); break;
+    case OP_LOAD: bigip_view_free(out); break;
+    case OP_QUALIFY: bigip_preview_free(out); break;
+    case OP_SUBMIT: case OP_PREPARE: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
+    case OP_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
+    case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
+    case OP_RECOVER: bigip_run_statuses_free(out); break;
+    default: break;
+    }
+}
+
+/* Waits without the GVL. Raises the error of the call, or continues the jump of a callback.
+ * Returns the output, which belongs to the caller. */
+static void *
+wait_for(wait_call *self, VALUE adaptor)
+{
+    call_context context = {0, Qnil};
+    ensure_dispatcher();
+    self->context = &context;
+    self->out = NULL;
+    self->error = NULL;
+    rb_thread_call_without_gvl(wait_body, self, NULL, NULL);
+    VALUE cause = context.cause;
+    if (context.jump != 0) {
+        free_output(self->op, self->out);
+        bigip_error_free(self->error);
+        rb_jump_tag(context.jump);
+    }
+    if (self->result != BIGIP_SUCCEEDED) {
+        free_output(self->op, self->out);
+        raise_error(self->error, adaptor, cause);
+    }
+    RB_GC_GUARD(cause);
+    return self->out;
+}
+
+/* ---------------------------------------------------------------- handles */
+
+typedef struct {
+    void *pointer;
+    VALUE adaptor; /* for the errors and the runs; Qnil for an adaptor */
+    VALUE owner;   /* keeps a lent value valid; Qnil if the handle owns it */
+} handle;
+
+static void
+handle_mark(void *data)
+{
+    handle *self = data;
+    rb_gc_mark(self->adaptor);
+    rb_gc_mark(self->owner);
+}
+
+#define HANDLE_TYPE(variable, label, free_function)                                                  \
+    static void variable##_free(void *data)                                                           \
+    {                                                                                                 \
+        handle *self = data;                                                                          \
+        if (NIL_P(self->owner)) {                                                                     \
+            free_function(self->pointer);                                                             \
+        }                                                                                             \
+        ruby_xfree(self);                                                                             \
+    }                                                                                                 \
+    static const rb_data_type_t variable = {                                                          \
+        .wrap_struct_name = label, .function = {.dmark = handle_mark, .dfree = variable##_free}};
+
+HANDLE_TYPE(adaptor_type, "BigIP::Adaptor", bigip_adaptor_free)
+HANDLE_TYPE(device_type, "BigIP::Device", bigip_device_free)
+HANDLE_TYPE(key_type, "BigIP::Key", bigip_key_free)
+HANDLE_TYPE(view_type, "BigIP::View::Handle", bigip_view_free)
+HANDLE_TYPE(transaction_type, "BigIP::Transaction", bigip_transaction_free)
+HANDLE_TYPE(run_type, "BigIP::Run", bigip_run_free)
+HANDLE_TYPE(outcome_type, "BigIP::Outcome", bigip_outcome_free)
+HANDLE_TYPE(fixture_type, "BigIP::FixtureDevice", bigip_fixture_device_free)
+
+static VALUE
+wrap(VALUE klass, const rb_data_type_t *type, void *pointer, VALUE adaptor, VALUE owner)
+{
+    handle *self = ALLOC(handle);
+    self->pointer = pointer;
+    self->adaptor = adaptor;
+    self->owner = owner;
+    return TypedData_Wrap_Struct(klass, type, self);
+}
+
+static handle *
+unwrap(VALUE object, const rb_data_type_t *type, const char *expected)
+{
+    if (!rb_typeddata_is_kind_of(object, type)) {
+        rb_raise(rb_eTypeError, "expected a %s, not %s", expected, rb_obj_classname(object));
+    }
+    return RTYPEDDATA_DATA(object);
+}
+
+#define ADAPTOR(object) unwrap(object, &adaptor_type, "BigIP::Adaptor")
+#define DEVICE(object) unwrap(object, &device_type, "BigIP::Device")
+#define TRANSACTION(object) unwrap(object, &transaction_type, "BigIP::Transaction")
+#define RUN(object) unwrap(object, &run_type, "BigIP::Run")
+#define OUTCOME(object) unwrap(object, &outcome_type, "BigIP::Outcome")
+#define FIXTURE(object) unwrap(object, &fixture_type, "BigIP::FixtureDevice")
+
+static const bigip_key *
+key_of(VALUE object)
+{
+    return unwrap(object, &key_type, "BigIP::Key")->pointer;
+}
+
+/* A Key with its kind and name. The owner keeps a lent key valid. */
+static VALUE
+key_value(const bigip_key *key, bool owned, VALUE owner)
+{
+    VALUE object = wrap(cKey, &key_type, (void *) key, Qnil, owned ? Qnil : owner);
+    rb_ivar_set(object, rb_intern("@kind"), str(bigip_key_kind(key)));
+    rb_ivar_set(object, rb_intern("@name"), str(bigip_key_name(key)));
+    return rb_obj_freeze(object);
+}
+
+static VALUE
+run_value(bigip_run *run, VALUE adaptor)
+{
+    VALUE object = wrap(cRun, &run_type, run, adaptor, Qnil);
+    rb_ivar_set(object, rb_intern("@id"), str(bigip_run_id(run)));
+    return rb_obj_freeze(object);
+}
+
+static VALUE
+status_value(const bigip_run_status *status)
+{
+    return rb_funcall(cRunStatus, id_new, 3, str(bigip_run_status_id(status)), str(bigip_run_status_state(status)),
+                      UINT2NUM(bigip_run_status_attempts(status)));
+}
+
+static VALUE
+outcome_value(bigip_outcome *outcome, VALUE adaptor)
+{
+    VALUE object = wrap(cOutcome, &outcome_type, outcome, adaptor, Qnil);
+    rb_ivar_set(object, rb_intern("@committed"), bigip_outcome_committed(outcome) ? Qtrue : Qfalse);
+    rb_ivar_set(object, rb_intern("@attempt"), str(bigip_outcome_attempt(outcome)));
+    return rb_obj_freeze(object);
+}
+
+static VALUE
+preview_value(bigip_preview *preview, VALUE adaptor)
+{
+    VALUE changes = rb_ary_new();
+    for (size_t i = 0; i < bigip_preview_change_count(preview); ++i) {
+        const bigip_change *change = bigip_preview_change_at(preview, i);
+        VALUE path = rb_ary_new_capa((long) change->path_count);
+        for (size_t j = 0; j < change->path_count; ++j) {
+            rb_ary_push(path, str(change->path[j]));
+        }
+        VALUE arguments[] = {str(change->kind), str(change->name), rb_obj_freeze(path), str(change->classification),
+                             data_value(&change->before), str(change->operation), data_value(&change->value)};
+        rb_ary_push(changes, rb_funcallv(cChange, id_new, 7, arguments));
+    }
+    VALUE blockers = rb_ary_new();
+    for (size_t i = 0; i < bigip_preview_blocker_count(preview); ++i) {
+        rb_ary_push(blockers, error_value(bigip_preview_blocker_at(preview, i), adaptor));
+    }
+    VALUE arguments[] = {str(bigip_preview_digest(preview)), bigip_preview_ready(preview) ? Qtrue : Qfalse,
+                         rb_obj_freeze(changes), rb_obj_freeze(blockers), str(bigip_preview_json(preview))};
+    return rb_funcallv(cPreview, id_new, 5, arguments);
+}
+
+struct preview_conversion {
+    bigip_preview *preview;
+    VALUE adaptor;
+};
+
+static VALUE
+convert_preview(VALUE data)
+{
+    struct preview_conversion *self = (struct preview_conversion *) data;
+    return preview_value(self->preview, self->adaptor);
+}
+
+static VALUE
+free_preview(VALUE data)
+{
+    bigip_preview_free(((struct preview_conversion *) data)->preview);
+    return Qnil;
+}
+
+/* ---------------------------------------------------------------- Adaptor */
+
+static void
+add_profile(bigip_profiles *profiles, arena *memory, VALUE entry, bigip_error **error)
+{
+    const char *authority = arena_text(memory, rb_ary_entry(entry, 0), "an authority");
+    const char *kind = rb_id2name(SYM2ID(rb_ary_entry(entry, 1)));
+    VALUE target = rb_ary_entry(entry, 2);
+    if (strcmp(kind, "rest") == 0) {
+        callback *entry_of_driver = callback_new(target);
+        char *message = NULL;
+        const bigip_rest_driver *driver =
+            bigip_rest_driver_new(send_request, entry_of_driver, callback_release, &message);
+        if (driver == NULL) {
+            callback_release(entry_of_driver);
+            VALUE text = rb_str_new_cstr(message ? message : "the driver was not made");
+            bigip_parse_error_free(message);
+            bigip_profiles_free(profiles);
+            rb_raise(rb_eArgError, "%" PRIsVALUE, text);
+        }
+        bigip_rest_driver_set_verifies_tls(driver, RTEST(rb_ary_entry(entry, 3)));
+        bigip_profiles_add_driver(profiles, authority, driver, error);
+        bigip_rest_driver_free(driver);
+    } else if (strcmp(kind, "fixture") == 0) {
+        bigip_profiles_add_fixture(profiles, authority, FIXTURE(target)->pointer, error);
+    } else {
+        const char *name = arena_text(memory, target, "the name of the archive");
+        VALUE content = rb_ary_entry(entry, 3);
+        bigip_bytes bytes = {(const uint8_t *) RSTRING_PTR(content), (size_t) RSTRING_LEN(content)};
+        bigip_profiles_add_archive(profiles, authority, name, bytes, error);
+        RB_GC_GUARD(content);
+    }
+}
+
+/* Adaptor.native_open([[authority, kind, target, extra], ...], [journal, resolver] or nil) */
+static VALUE
+adaptor_open(VALUE klass, VALUE entries, VALUE providers_spec)
+{
+    (void) klass;
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    Check_Type(entries, T_ARRAY);
+    /* Each text is copied first, so a conversion cannot raise after an allocation. */
+    for (long i = 0; i < RARRAY_LEN(entries); ++i) {
+        VALUE entry = rb_ary_entry(entries, i);
+        Check_Type(entry, T_ARRAY);
+        arena_text(memory, rb_ary_entry(entry, 0), "an authority");
+        if (rb_ary_entry(entry, 1) == ID2SYM(rb_intern("fixture"))) {
+            FIXTURE(rb_ary_entry(entry, 2));
+        } else if (rb_ary_entry(entry, 1) == ID2SYM(rb_intern("archive"))) {
+            arena_text(memory, rb_ary_entry(entry, 2), "the name of the archive");
+            Check_Type(rb_ary_entry(entry, 3), T_STRING);
+        }
+    }
+    const char *journal = NULL;
+    VALUE resolver = Qnil;
+    if (!NIL_P(providers_spec)) {
+        journal = arena_optional_text(memory, rb_ary_entry(providers_spec, 0), "the directory of the journal");
+        resolver = rb_ary_entry(providers_spec, 1);
+    }
+
+    bigip_error *error = NULL;
+    bigip_profiles *profiles = bigip_profiles_new();
+    for (long i = 0; i < RARRAY_LEN(entries); ++i) {
+        add_profile(profiles, memory, rb_ary_entry(entries, i), &error);
+        if (error != NULL) {
+            bigip_profiles_free(profiles);
+            raise_error(error, Qnil, Qnil);
+        }
+    }
+    bigip_providers *providers = NULL;
+    if (!NIL_P(providers_spec)) {
+        if (journal == NULL) {
+            providers = bigip_providers_in_memory();
+        } else if (bigip_providers_journal(journal, &providers, &error) != BIGIP_SUCCEEDED) {
+            bigip_profiles_free(profiles);
+            raise_error(error, Qnil, Qnil);
+        }
+        if (!NIL_P(resolver)) {
+            callback *entry = callback_new(resolver);
+            char *message = NULL;
+            const bigip_secret_resolver *made =
+                bigip_secret_resolver_new(resolve_secret, entry, callback_release, &message);
+            if (made == NULL) {
+                callback_release(entry);
+                bigip_parse_error_free(message);
+                bigip_providers_free(providers);
+                bigip_profiles_free(profiles);
+                rb_raise(rb_eArgError, "the resolver was not made");
+            }
+            bigip_providers_set_secrets(providers, made);
+            bigip_secret_resolver_free(made);
+        }
+    }
+    wait_call call = {.op = OP_OPEN, .a = profiles, .b = providers};
+    call_context context = {0, Qnil};
+    ensure_dispatcher();
+    call.context = &context;
+    rb_thread_call_without_gvl(wait_body, &call, NULL, NULL);
+    bigip_profiles_free(profiles);
+    bigip_providers_free(providers);
+    if (context.jump != 0) {
+        free_output(OP_OPEN, call.out);
+        bigip_error_free(call.error);
+        rb_jump_tag(context.jump);
+    }
+    if (call.result != BIGIP_SUCCEEDED) {
+        raise_error(call.error, Qnil, context.cause);
+    }
+    RB_GC_GUARD(holder);
+    return rb_obj_freeze(wrap(cAdaptor, &adaptor_type, call.out, Qnil, Qnil));
+}
+
+static VALUE
+adaptor_device(VALUE self, VALUE authority)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *name = arena_text(memory, authority, "the authority");
+    bigip_device *device = NULL;
+    bigip_error *error = NULL;
+    if (bigip_adaptor_device(ADAPTOR(self)->pointer, name, &device, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, self, Qnil);
+    }
+    RB_GC_GUARD(holder);
+    VALUE object = wrap(cDevice, &device_type, device, self, Qnil);
+    rb_ivar_set(object, rb_intern("@authority"), str(bigip_device_authority(device)));
+    return rb_obj_freeze(object);
+}
+
+static VALUE
+adaptor_run(VALUE self, VALUE id)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    wait_call call = {.op = OP_ADAPTOR_RUN, .a = ADAPTOR(self)->pointer,
+                      .b = arena_text(memory, id, "the ID of the run")};
+    bigip_run *run = wait_for(&call, self);
+    RB_GC_GUARD(holder);
+    return run_value(run, self);
+}
+
+static VALUE
+adaptor_recover(VALUE self)
+{
+    wait_call call = {.op = OP_RECOVER, .a = ADAPTOR(self)->pointer};
+    bigip_run_statuses *statuses = wait_for(&call, self);
+    VALUE list = rb_ary_new();
+    for (size_t i = 0; i < bigip_run_statuses_count(statuses); ++i) {
+        rb_ary_push(list, status_value(bigip_run_statuses_at(statuses, i)));
+    }
+    bigip_run_statuses_free(statuses);
+    return rb_obj_freeze(list);
+}
+
+/* ---------------------------------------------------------------- Device and View */
+
+static VALUE
+device_key(VALUE self, VALUE kind, VALUE path)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *kind_text = arena_text(memory, kind, "the kind");
+    const char *path_text = arena_text(memory, path, "the path");
+    bigip_key *key = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_key(device->pointer, kind_text, path_text, &key, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    RB_GC_GUARD(holder);
+    return key_value(key, true, Qnil);
+}
+
+static VALUE
+observation_value(const bigip_observation *observation, VALUE owner)
+{
+    VALUE fields = rb_hash_new();
+    for (size_t i = 0; i < bigip_observation_field_count(observation); ++i) {
+        const bigip_field *field = bigip_observation_field_at(observation, i);
+        static const char *states[] = {"known", "null", "unset", "unread", "opaque"};
+        VALUE state = ID2SYM(rb_intern(field->state <= BIGIP_FIELD_OPAQUE ? states[field->state] : "unknown"));
+        VALUE value = field->state == BIGIP_FIELD_OPAQUE && field->value.type == BIGIP_DATA_NONE
+                          ? str(field->value.text) : data_value(&field->value);
+        if (field->state != BIGIP_FIELD_KNOWN && field->state != BIGIP_FIELD_OPAQUE) {
+            value = Qnil;
+        }
+        VALUE name = str(field->name);
+        rb_hash_aset(fields, name, rb_funcall(cField, id_new, 4, name, state, value, data_type(&field->value)));
+    }
+    VALUE parts = rb_hash_new();
+    for (size_t i = 0; i < bigip_observation_part_count(observation); ++i) {
+        rb_hash_aset(parts, str(bigip_observation_part_name(observation, i)),
+                     observation_value(bigip_observation_part_at(observation, i), owner));
+    }
+    int32_t presence = bigip_observation_presence(observation);
+    uint64_t revision = 0;
+    VALUE arguments[] = {
+        key_value(bigip_observation_key(observation), false, owner),
+        str(bigip_observation_source(observation)),
+        ID2SYM(rb_intern(presence > 0 ? "present" : presence == 0 ? "absent" : "unknown")),
+        bigip_observation_revision(observation, &revision) ? ULL2NUM(revision) : Qnil,
+        rb_obj_freeze(fields),
+        rb_obj_freeze(parts),
+    };
+    return rb_funcallv(cObservation, id_new, 6, arguments);
+}
+
+/* device.native_load(kind, keys, follow, whole, timeout_ms) => [authority, observations] */
+static VALUE
+device_load(VALUE self, VALUE kind, VALUE keys, VALUE follow, VALUE whole, VALUE timeout)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    bigip_load_options options;
+    memset(&options, 0, sizeof options);
+    options.kind = arena_optional_text(memory, kind, "the kind");
+    keys = rb_Array(keys);
+    const bigip_key **key_list = arena_alloc(memory, sizeof(bigip_key *) * (size_t) RARRAY_LEN(keys));
+    for (long i = 0; i < RARRAY_LEN(keys); ++i) {
+        key_list[i] = key_of(rb_ary_entry(keys, i));
+    }
+    options.keys = key_list;
+    options.key_count = (size_t) RARRAY_LEN(keys);
+    follow = rb_Array(follow);
+    const char **paths = arena_alloc(memory, sizeof(char *) * (size_t) RARRAY_LEN(follow));
+    for (long i = 0; i < RARRAY_LEN(follow); ++i) {
+        paths[i] = arena_text(memory, rb_ary_entry(follow, i), "a link path");
+    }
+    options.follow = paths;
+    options.follow_count = (size_t) RARRAY_LEN(follow);
+    options.whole = RTEST(whole);
+    options.timeout_ms = timeout_ms(timeout);
+
+    wait_call call = {.op = OP_LOAD, .a = device->pointer, .b = &options};
+    bigip_view *view = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(keys);
+    RB_GC_GUARD(holder);
+    VALUE owner = wrap(cViewHandle, &view_type, view, Qnil, Qnil);
+    VALUE observations = rb_ary_new();
+    for (size_t i = 0; i < bigip_view_count(view); ++i) {
+        rb_ary_push(observations, observation_value(bigip_view_at(view, i), owner));
+    }
+    return rb_assoc_new(str(bigip_view_authority(view)), rb_obj_freeze(observations));
+}
+
+static VALUE
+transaction_value(bigip_transaction *transaction, VALUE adaptor)
+{
+    VALUE object = wrap(cTransaction, &transaction_type, transaction, adaptor, Qnil);
+    rb_ivar_set(object, rb_intern("@request_id"), str(bigip_transaction_request_id(transaction)));
+    return rb_obj_freeze(object);
+}
+
+static VALUE
+device_transaction(VALUE self, VALUE request_id)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *id = arena_optional_text(memory, request_id, "the request ID");
+    bigip_transaction *transaction = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_transaction(device->pointer, id, &transaction, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    RB_GC_GUARD(holder);
+    return transaction_value(transaction, device->adaptor);
+}
+
+static VALUE
+device_restore(VALUE self, VALUE stored)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *text = arena_text(memory, stored, "the stored preview");
+    bigip_transaction *transaction = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_restore(device->pointer, text, &transaction, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    RB_GC_GUARD(holder);
+    return transaction_value(transaction, device->adaptor);
+}
+
+/* ---------------------------------------------------------------- Transaction */
+
+static void
+edited(bigip_result result, bigip_error *error, VALUE adaptor)
+{
+    if (result != BIGIP_SUCCEEDED) {
+        raise_error(error, adaptor, Qnil);
+    }
+}
+
+static VALUE
+transaction_set(VALUE self, VALUE key, VALUE path, VALUE value)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = 0;
+    const char *const *names = arena_path(memory, path, &count);
+    bigip_data data;
+    arena_data(memory, value, &data);
+    bigip_error *error = NULL;
+    edited(bigip_transaction_set(tx->pointer, key_of(key), names, count, &data, &error), error, tx->adaptor);
+    RB_GC_GUARD(holder);
+    return self;
+}
+
+static VALUE
+transaction_clear(VALUE self, VALUE key, VALUE path)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = 0;
+    const char *const *names = arena_path(memory, path, &count);
+    bigip_error *error = NULL;
+    edited(bigip_transaction_clear(tx->pointer, key_of(key), names, count, &error), error, tx->adaptor);
+    RB_GC_GUARD(holder);
+    return self;
+}
+
+static VALUE
+transaction_pending(VALUE self, VALUE key, VALUE path, VALUE source)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = 0;
+    const char *const *names = arena_path(memory, path, &count);
+    const char *text = arena_text(memory, source, "the source");
+    bigip_error *error = NULL;
+    edited(bigip_transaction_pending(tx->pointer, key_of(key), names, count, text, &error), error, tx->adaptor);
+    RB_GC_GUARD(holder);
+    return self;
+}
+
+static bigip_field_value *
+field_values(arena *memory, VALUE fields, size_t *count)
+{
+    Check_Type(fields, T_HASH);
+    VALUE pairs = rb_funcall(fields, rb_intern("to_a"), 0);
+    long length = RARRAY_LEN(pairs);
+    bigip_field_value *values = arena_alloc(memory, sizeof(bigip_field_value) * (size_t) length);
+    for (long i = 0; i < length; ++i) {
+        VALUE pair = rb_ary_entry(pairs, i);
+        VALUE value = rb_ary_entry(pair, 1);
+        values[i].name = arena_text(memory, rb_ary_entry(pair, 0), "the name of a field");
+        if (rb_obj_is_kind_of(value, cPending)) {
+            values[i].pending = arena_text(memory, rb_funcall(value, rb_intern("source"), 0), "the source");
+        } else {
+            arena_data(memory, value, &values[i].value);
+        }
+    }
+    RB_GC_GUARD(pairs);
+    *count = (size_t) length;
+    return values;
+}
+
+static VALUE
+transaction_add(VALUE self, VALUE key, VALUE fields)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = 0;
+    bigip_field_value *values = field_values(memory, fields, &count);
+    bigip_error *error = NULL;
+    edited(bigip_transaction_add(tx->pointer, key_of(key), values, count, &error), error, tx->adaptor);
+    RB_GC_GUARD(holder);
+    return self;
+}
+
+static VALUE
+transaction_delete(VALUE self, VALUE key)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_error *error = NULL;
+    edited(bigip_transaction_delete(tx->pointer, key_of(key), &error), error, tx->adaptor);
+    return self;
+}
+
+static VALUE
+transaction_converge(VALUE self, VALUE key, VALUE desired, VALUE managed)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = 0, managed_count = 0;
+    bigip_field_value *values = field_values(memory, desired, &count);
+    const char **names = NULL;
+    if (!NIL_P(managed)) {
+        managed = rb_Array(managed);
+        managed_count = (size_t) RARRAY_LEN(managed);
+        names = arena_alloc(memory, sizeof(char *) * managed_count);
+        for (size_t i = 0; i < managed_count; ++i) {
+            names[i] = arena_text(memory, rb_ary_entry(managed, (long) i), "a managed field");
+        }
+    }
+    bigip_error *error = NULL;
+    edited(bigip_transaction_converge(tx->pointer, key_of(key), values, count, names, managed_count, &error), error,
+           tx->adaptor);
+    RB_GC_GUARD(managed);
+    RB_GC_GUARD(holder);
+    return self;
+}
+
+static VALUE
+transaction_secret(VALUE self, VALUE key, VALUE path, VALUE token)
+{
+    handle *tx = TRANSACTION(self);
+    if (!rb_obj_is_kind_of(token, cSecretToken)) {
+        rb_raise(rb_eTypeError, "a secret field takes a BigIP::SecretToken, not %s", rb_obj_classname(token));
+    }
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = 0;
+    const char *const *names = arena_path(memory, path, &count);
+    bigip_secret_token place = {
+        arena_text(memory, rb_funcall(token, rb_intern("secret"), 0), "the secret"),
+        arena_optional_text(memory, rb_funcall(token, rb_intern("source"), 0), "the source"),
+        arena_optional_text(memory, rb_funcall(token, rb_intern("version"), 0), "the version"),
+    };
+    bigip_error *error = NULL;
+    edited(bigip_transaction_secret(tx->pointer, key_of(key), names, count, &place, &error), error, tx->adaptor);
+    RB_GC_GUARD(holder);
+    return self;
+}
+
+static VALUE
+transaction_stored(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    char *stored = NULL;
+    bigip_error *error = NULL;
+    if (bigip_transaction_stored(tx->pointer, &stored, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, tx->adaptor, Qnil);
+    }
+    VALUE text = rb_utf8_str_new_cstr(stored);
+    bigip_text_free(stored);
+    return text;
+}
+
+static VALUE
+transaction_load(VALUE self, VALUE timeout)
+{
+    handle *tx = TRANSACTION(self);
+    wait_call call = {.op = OP_TX_LOAD, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    wait_for(&call, tx->adaptor);
+    return self;
+}
+
+static VALUE
+transaction_preview(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_preview *preview = NULL;
+    bigip_error *error = NULL;
+    if (bigip_transaction_preview(tx->pointer, &preview, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, tx->adaptor, Qnil);
+    }
+    struct preview_conversion data = {preview, tx->adaptor};
+    VALUE value = rb_ensure(convert_preview, (VALUE) &data, free_preview, (VALUE) &data);
+    return value;
+}
+
+static VALUE
+transaction_check(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_errors *errors = NULL;
+    bigip_error *error = NULL;
+    if (bigip_transaction_check(tx->pointer, &errors, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, tx->adaptor, Qnil);
+    }
+    VALUE list = rb_ary_new();
+    for (size_t i = 0; i < bigip_errors_count(errors); ++i) {
+        rb_ary_push(list, error_value(bigip_errors_at(errors, i), tx->adaptor));
+    }
+    bigip_errors_free(errors);
+    return rb_obj_freeze(list);
+}
+
+static VALUE
+transaction_qualify(VALUE self, VALUE timeout)
+{
+    handle *tx = TRANSACTION(self);
+    wait_call call = {.op = OP_QUALIFY, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    bigip_preview *preview = wait_for(&call, tx->adaptor);
+    struct preview_conversion data = {preview, tx->adaptor};
+    return rb_ensure(convert_preview, (VALUE) &data, free_preview, (VALUE) &data);
+}
+
+static VALUE
+transaction_submit(VALUE self, VALUE timeout)
+{
+    handle *tx = TRANSACTION(self);
+    wait_call call = {.op = OP_SUBMIT, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    return run_value(wait_for(&call, tx->adaptor), tx->adaptor);
+}
+
+static VALUE
+transaction_commit(VALUE self, VALUE timeout)
+{
+    handle *tx = TRANSACTION(self);
+    wait_call call = {.op = OP_COMMIT, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    return outcome_value(wait_for(&call, tx->adaptor), tx->adaptor);
+}
+
+static VALUE
+transaction_prepare(VALUE self, VALUE timeout)
+{
+    handle *tx = TRANSACTION(self);
+    wait_call call = {.op = OP_PREPARE, .subject = tx->pointer, .timeout = timeout_ms(timeout)};
+    return run_value(wait_for(&call, tx->adaptor), tx->adaptor);
+}
+
+static VALUE
+transaction_run(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_run *run = NULL;
+    if (!bigip_transaction_run(tx->pointer, &run) || run == NULL) {
+        return Qnil;
+    }
+    return run_value(run, tx->adaptor);
+}
+
+/* ---------------------------------------------------------------- Run and Outcome */
+
+static VALUE
+run_status(VALUE self)
+{
+    handle *run = RUN(self);
+    wait_call call = {.op = OP_RUN_STATUS, .a = run->pointer};
+    bigip_run_status *status = wait_for(&call, run->adaptor);
+    VALUE value = status_value(status);
+    bigip_run_status_free(status);
+    return value;
+}
+
+static VALUE
+run_outcome(VALUE self, VALUE timeout)
+{
+    handle *run = RUN(self);
+    wait_call call = {.op = OP_RUN_OUTCOME, .a = run->pointer, .timeout = timeout_ms(timeout)};
+    return outcome_value(wait_for(&call, run->adaptor), run->adaptor);
+}
+
+static VALUE
+run_stop(VALUE self)
+{
+    handle *run = RUN(self);
+    wait_call call = {.op = OP_RUN_STOP, .a = run->pointer};
+    bigip_run_status *status = wait_for(&call, run->adaptor);
+    VALUE value = status_value(status);
+    bigip_run_status_free(status);
+    return value;
+}
+
+static VALUE
+outcome_run(VALUE self)
+{
+    handle *outcome = OUTCOME(self);
+    bigip_run *run = NULL;
+    if (!bigip_outcome_run(outcome->pointer, &run) || run == NULL) {
+        return Qnil;
+    }
+    return run_value(run, outcome->adaptor);
+}
+
+static VALUE
+outcome_revert(VALUE self, VALUE timeout)
+{
+    handle *outcome = OUTCOME(self);
+    wait_call call = {.op = OP_REVERT, .a = outcome->pointer, .timeout = timeout_ms(timeout)};
+    return outcome_value(wait_for(&call, outcome->adaptor), outcome->adaptor);
+}
+
+/* ---------------------------------------------------------------- FixtureDevice */
+
+static VALUE
+fixture_with_pool(VALUE klass, VALUE pool, VALUE members)
+{
+    (void) klass;
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *name = arena_text(memory, pool, "the pool");
+    members = rb_funcall(members, rb_intern("to_a"), 0);
+    long count = RARRAY_LEN(members);
+    bigip_fixture_member *list = arena_alloc(memory, sizeof(bigip_fixture_member) * (size_t) count);
+    for (long i = 0; i < count; ++i) {
+        VALUE member = rb_Array(rb_ary_entry(members, i));
+        list[i].name = arena_text(memory, rb_ary_entry(member, 0), "the name of a member");
+        list[i].ratio = NUM2LL(rb_ary_entry(member, 1));
+    }
+    bigip_fixture_device *device = NULL;
+    bigip_error *error = NULL;
+    if (bigip_fixture_device_pool(name, list, (size_t) count, &device, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, Qnil, Qnil);
+    }
+    RB_GC_GUARD(members);
+    RB_GC_GUARD(holder);
+    return wrap(cFixtureDevice, &fixture_type, device, Qnil, Qnil);
+}
+
+static VALUE
+fixture_verified(VALUE self)
+{
+    return wrap(cFixtureDevice, &fixture_type, bigip_fixture_device_verified(FIXTURE(self)->pointer), Qnil, Qnil);
+}
+
+static VALUE
+fixture_add_monitor(VALUE self, VALUE name, VALUE interval)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    bool added = bigip_fixture_device_add_monitor(FIXTURE(self)->pointer, arena_text(memory, name, "the monitor"),
+                                                  NUM2LL(interval));
+    RB_GC_GUARD(holder);
+    if (!added) {
+        rb_raise(rb_eArgError, "the fixture did not add the monitor");
+    }
+    return self;
+}
+
+static VALUE
+fixture_ratio(VALUE self, VALUE pool, VALUE member)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    int64_t ratio = 0;
+    bool found = bigip_fixture_device_ratio(FIXTURE(self)->pointer, arena_text(memory, pool, "the pool"),
+                                            arena_text(memory, member, "the member"), &ratio);
+    RB_GC_GUARD(holder);
+    return found ? LL2NUM(ratio) : Qnil;
+}
+
+static VALUE
+fixture_has_password(VALUE self, VALUE monitor)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    bool found = bigip_fixture_device_has_password(FIXTURE(self)->pointer, arena_text(memory, monitor, "the monitor"));
+    RB_GC_GUARD(holder);
+    return found ? Qtrue : Qfalse;
+}
+
+static VALUE
+fixture_commits(VALUE self)
+{
+    return UINT2NUM(bigip_fixture_device_commits(FIXTURE(self)->pointer));
+}
+
+static VALUE
+fixture_writes(VALUE self)
+{
+    return ULL2NUM(bigip_fixture_device_writes(FIXTURE(self)->pointer));
+}
+
+/* Answers a RestRequest that a driver got in this call of the driver. */
+static VALUE
+fixture_answer(VALUE self, VALUE request)
+{
+    handle *device = FIXTURE(self);
+    VALUE holder = rb_obj_is_kind_of(request, cRestRequest) ? rb_ivar_get(request, id_exchange) : Qnil;
+    if (NIL_P(holder) || !rb_typeddata_is_kind_of(holder, &exchange_type)) {
+        rb_raise(rb_eArgError, "the request is not from the library");
+    }
+    exchange *place = RTYPEDDATA_DATA(holder);
+    if (place->request == NULL || place->answered) {
+        rb_raise(rb_eArgError, "the call of the driver for this request ended, or has an answer");
+    }
+    place->answered = bigip_fixture_device_answer(device->pointer, place->request, place->answer);
+    return place->answered ? Qtrue : Qfalse;
+}
+
+/* ---------------------------------------------------------------- Init */
+
+static VALUE
+klass(const char *path)
+{
+    return rb_path2class(path);
+}
+
+void
+bigip_front_init(void)
+{
+    id_new = rb_intern("new");
+    id_call = rb_intern("call");
+    id_drive_answer = rb_intern("driver_answer");
+    id_resolve = rb_intern("resolve_secret");
+    id_error = rb_intern("error");
+    id_raise_error = rb_intern("raise_error");
+    id_exchange = rb_intern("bigip_exchange"); /* no @: Ruby code cannot see it */
+
+    mFront = klass("BigIP::Front");
+    cAdaptor = klass("BigIP::Adaptor");
+    cDevice = klass("BigIP::Device");
+    cKey = klass("BigIP::Key");
+    cView = klass("BigIP::View");
+    cObservation = klass("BigIP::Observation");
+    cField = klass("BigIP::Field");
+    cTransaction = klass("BigIP::Transaction");
+    cPreview = klass("BigIP::Preview");
+    cChange = klass("BigIP::Change");
+    cRun = klass("BigIP::Run");
+    cRunStatus = klass("BigIP::RunStatus");
+    cOutcome = klass("BigIP::Outcome");
+    cFixtureDevice = klass("BigIP::FixtureDevice");
+    cRestRequest = klass("BigIP::RestRequest");
+    cPending = klass("BigIP::Pending");
+    cSecretToken = klass("BigIP::SecretToken");
+    cExchange = rb_define_class_under(mFront, "Exchange", rb_cObject);
+    rb_undef_alloc_func(cExchange);
+    cViewHandle = rb_define_class_under(cView, "Handle", rb_cObject);
+    rb_undef_alloc_func(cViewHandle);
+    rb_funcall(cView, rb_intern("private_constant"), 1, ID2SYM(rb_intern("Handle")));
+
+    /* Ruby calls the mark function only for a data pointer that is not NULL. */
+    registry_root = TypedData_Wrap_Struct(0, &registry_type, &registry);
+    rb_gc_register_address(&registry_root);
+    rb_gc_register_address(&dispatcher_thread);
+
+    VALUE handles[] = {cAdaptor, cDevice, cKey, cTransaction, cRun, cOutcome, cFixtureDevice};
+    for (size_t i = 0; i < sizeof handles / sizeof handles[0]; ++i) {
+        rb_undef_alloc_func(handles[i]);
+    }
+
+    rb_define_private_method(rb_singleton_class(cAdaptor), "native_open", adaptor_open, 2);
+    rb_define_private_method(cAdaptor, "native_device", adaptor_device, 1);
+    rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);
+    rb_define_private_method(cAdaptor, "native_recover", adaptor_recover, 0);
+
+    rb_define_private_method(cDevice, "native_key", device_key, 2);
+    rb_define_private_method(cDevice, "native_load", device_load, 5);
+    rb_define_private_method(cDevice, "native_transaction", device_transaction, 1);
+    rb_define_private_method(cDevice, "native_restore", device_restore, 1);
+
+    rb_define_private_method(cTransaction, "native_set", transaction_set, 3);
+    rb_define_private_method(cTransaction, "native_clear", transaction_clear, 2);
+    rb_define_private_method(cTransaction, "native_pending", transaction_pending, 3);
+    rb_define_private_method(cTransaction, "native_add", transaction_add, 2);
+    rb_define_private_method(cTransaction, "native_delete", transaction_delete, 1);
+    rb_define_private_method(cTransaction, "native_converge", transaction_converge, 3);
+    rb_define_private_method(cTransaction, "native_secret", transaction_secret, 3);
+    rb_define_private_method(cTransaction, "native_stored", transaction_stored, 0);
+    rb_define_private_method(cTransaction, "native_load", transaction_load, 1);
+    rb_define_private_method(cTransaction, "native_preview", transaction_preview, 0);
+    rb_define_private_method(cTransaction, "native_check", transaction_check, 0);
+    rb_define_private_method(cTransaction, "native_qualify", transaction_qualify, 1);
+    rb_define_private_method(cTransaction, "native_submit", transaction_submit, 1);
+    rb_define_private_method(cTransaction, "native_commit", transaction_commit, 1);
+    rb_define_private_method(cTransaction, "native_prepare", transaction_prepare, 1);
+    rb_define_private_method(cTransaction, "native_run", transaction_run, 0);
+
+    rb_define_private_method(cRun, "native_status", run_status, 0);
+    rb_define_private_method(cRun, "native_outcome", run_outcome, 1);
+    rb_define_private_method(cRun, "native_stop", run_stop, 0);
+    rb_define_private_method(cOutcome, "native_run", outcome_run, 0);
+    rb_define_private_method(cOutcome, "native_revert", outcome_revert, 1);
+
+    rb_define_private_method(rb_singleton_class(cFixtureDevice), "native_with_pool", fixture_with_pool, 2);
+    rb_define_private_method(cFixtureDevice, "native_verified", fixture_verified, 0);
+    rb_define_private_method(cFixtureDevice, "native_add_monitor", fixture_add_monitor, 2);
+    rb_define_private_method(cFixtureDevice, "native_ratio", fixture_ratio, 2);
+    rb_define_private_method(cFixtureDevice, "native_has_password", fixture_has_password, 1);
+    rb_define_private_method(cFixtureDevice, "native_commits", fixture_commits, 0);
+    rb_define_private_method(cFixtureDevice, "native_writes", fixture_writes, 0);
+    rb_define_private_method(cFixtureDevice, "native_answer", fixture_answer, 1);
+}

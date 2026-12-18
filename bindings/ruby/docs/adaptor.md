@@ -1,0 +1,107 @@
+# BigIP::Adaptor
+
+[Ruby manual](index.md#api-reference)
+
+The front door. It needs the native module of the gem. Without it, `Adaptor.open`
+raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
+
+## Adaptor
+
+| Call | Result |
+|---|---|
+| `BigIP::Adaptor.open(profiles, providers: nil)` | An `Adaptor`. `profiles` is a `Hash` from each authority to a `Profile`. |
+| `adaptor.device(authority)` | A `Device`. No I/O. |
+| `adaptor.run(id)` | The `Run` of an ID, from the journal |
+| `adaptor.recover` | An `Array` of `RunStatus`, for each run that the call continued |
+
+## Profile and Providers
+
+| Call | Result |
+|---|---|
+| `BigIP::Profile.rest(driver = nil, verifies_tls: nil) { \|request\| ... }` | iControl REST through your driver: a `CustomRestDriver`, an object with `call`, or the block |
+| `BigIP::Profile.fixture(device)` | The `FixtureDevice` in memory, for tests |
+| `BigIP::Profile.archive(name, content)` | A UCS or SCF file from its bytes. Read-only. |
+| `BigIP::Providers.in_memory(secrets: nil) { \|lookup\| ... }` | A journal that ends with the process |
+| `BigIP::Providers.journal(directory, secrets: nil) { \|lookup\| ... }` | A durable journal |
+| `providers.with_secrets(resolver)` | The same providers with this resolver |
+
+A driver gets a `RestRequest` and returns `[status, headers, body]`. A resolver has
+`resolve` or `call`. It gets a `SecretLookup` and returns a `String`, a
+`SecretValue` or `nil`.
+
+## Device and View
+
+| Call | Result |
+|---|---|
+| `device.authority` | The authority |
+| `device.key(kind, path)` | A `Key`. No I/O. Two keys with the same kind and name are equal. |
+| `device.load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)` | A `View`. Give a kind, or keys, or both. |
+| `device.transaction(request_id: nil)` | A `Transaction`. No I/O. |
+| `device.restore(stored)` | A `Transaction` from `tx.stored`, as a `Hash` or JSON text |
+| `view.get(key)`, `view[key]`, `view.fetch(key)` | The `Observation`, `nil`, or `KeyError` from `fetch` |
+| `view.each`, `view.size`, `view.keys` | `View` is `Enumerable` |
+| `observation.key`, `.source`, `.presence`, `.revision` | `presence` is `:present`, `:absent` or `:unknown` |
+| `observation.fields`, `observation.field(name)` | A frozen `Hash` of `Field`, or one `Field` |
+| `observation.parts` | A frozen `Hash` from each part name to its `Observation` |
+| `field.name`, `.state`, `.value`, `.type` | `state` is `:known`, `:null`, `:unset`, `:unread` or `:opaque` |
+
+## Transaction
+
+| Call | Result |
+|---|---|
+| `tx.set(key, path, value)` | Sets a field. `nil` is not a value: use `clear`. |
+| `tx.clear(key, path)` | Gives a field its default |
+| `tx.pending(key, path, source)` | A value that another resource gives later |
+| `tx.add(key, fields)` | Creates an object. A value can be a `BigIP::Pending`. |
+| `tx.delete(key)` | Deletes an object |
+| `tx.converge(key, desired, managed: nil)` | Each managed field gets its desired value. `nil` is a null. |
+| `tx.secret(key, path, token)` | A secret field. It takes only a `SecretToken`. |
+| `tx.stored` | The preview as a frozen `Hash` with no secret |
+| `tx.load(timeout: nil)` | Reads the baseline |
+| `tx.preview`, `tx.check` | A `Preview`, and an `Array` of errors. No I/O. |
+| `tx.qualify(timeout: nil)` | Reads again and checks. Gives a `Preview`. |
+| `tx.submit(timeout: nil)`, `tx.prepare(timeout: nil)` | A `Run` |
+| `tx.commit(timeout: nil)` | An `Outcome` |
+| `tx.run`, `tx.request_id` | The `Run` after the admission, or `nil` |
+
+Each edit returns the transaction.
+
+## Preview, Run and Outcome
+
+| Call | Result |
+|---|---|
+| `preview.ready?`, `.digest`, `.changes`, `.blockers`, `.blocker_codes`, `.to_h` | Each `Change` has `kind`, `name`, `path`, `classification`, `before`, `operation` and `value` |
+| `run.id`, `run.status`, `run.stop` | `status` and `stop` give a `RunStatus` with `id`, `state` and `attempts` |
+| `run.outcome(timeout: nil)` | Continues the run until it has an `Outcome` |
+| `outcome.committed?`, `.attempt`, `.run` | `committed?` is false when the device already had the values |
+| `outcome.revert(timeout: nil)` | Restores the values before the run, and gives its `Outcome` |
+
+## Errors
+
+| Class | Extends | Class of the taxonomy |
+|---|---|---|
+| `InvalidError` | `ArgumentError` | `invalid` |
+| `MissingInputError`, `NotFoundError`, `NotLoadedError` | `KeyError` | `missing-input`, `not-found`, `invalid` |
+| `UnavailableError` | `IOError` | `unavailable` |
+| `InternalError` | `RuntimeError` | `internal` |
+| `WaitTimeoutError` | `Timeout::Error` | `cancelled`, with the code `bigip.wait.timeout` |
+| `ConflictError` and its subclass `LostRaceError` | `StandardError` | `conflict` |
+| `UnsupportedError`, `UnauthenticatedError`, `DeniedError`, `StaleError`, `RefusedError`, `ExhaustedError`, `DeadlineError`, `CancelledError`, `IntegrityError` | `StandardError` | The name of the class |
+| `InDoubtError`, `PartialError` | `StandardError` | The class of the last cause |
+| `UnknownError` | `StandardError` | A class that this version does not know. It is never retryable. |
+
+Each class includes `BigIP::Error`, with `code`, `error_class`, `retry_advice`,
+`delivery`, `operation`, `target`, `native`, `run_id`, `run`, `record` and
+`retryable?`.
+
+```ruby
+begin
+  tx.commit(timeout: 30)
+rescue BigIP::WaitTimeoutError
+  outcome = tx.run&.outcome
+rescue BigIP::InDoubtError => error
+  keep(error.run_id)
+rescue BigIP::Error => error
+  raise unless error.retryable?
+end
+```

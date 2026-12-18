@@ -1,0 +1,306 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The front door: BigIP::Adaptor.open, then adaptor.device(authority). A wait takes `timeout:` in
+# seconds; the limit ends the wait (WaitTimeoutError) and never the run.
+module BigIP
+  type scalar = String | Integer | bool
+  type field_value = scalar | Array[scalar]
+
+  interface _Driver
+    def call: (RestRequest request) -> untyped
+  end
+
+  interface _CallResolver
+    def call: (SecretLookup lookup) -> (String | SecretValue | nil)
+  end
+
+  interface _Resolver
+    def resolve: (SecretLookup lookup) -> (String | SecretValue | nil)
+  end
+
+  type resolver = _Resolver | _CallResolver
+
+  class Profile
+    attr_reader kind: :rest | :fixture | :archive
+
+    def self.rest: (?(_Driver | CustomRestDriver | FixtureDevice)? driver, ?verifies_tls: bool?) -> Profile
+                 | (?verifies_tls: bool?) { (RestRequest request) -> untyped } -> Profile
+    def self.fixture: (FixtureDevice device) -> Profile
+    def self.archive: (String name, String content) -> Profile
+  end
+
+  class Providers
+    attr_reader journal: String?
+
+    def self.in_memory: (?secrets: resolver?) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
+    def self.journal: (String | _ToS directory, ?secrets: resolver?) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
+    def with_secrets: (?resolver? resolver) ?{ (SecretLookup lookup) -> (String | SecretValue | nil) } -> Providers
+    def secrets?: () -> bool
+  end
+
+  class Adaptor
+    def self.open: (Hash[String | Symbol, Profile] profiles, ?providers: Providers?) -> Adaptor
+    def device: (String | Symbol authority) -> Device
+    def run: (String id) -> Run
+    def recover: () -> Array[RunStatus]
+  end
+
+  class Device
+    attr_reader authority: String
+
+    def key: (String kind, String path) -> Key
+    def load: (?kind: String?, ?keys: Array[Key], ?follow: Array[String], ?whole: bool, ?timeout: Numeric?) -> View
+    def transaction: (?request_id: String?) -> Transaction
+    def restore: (Hash[String, untyped] | String stored) -> Transaction
+  end
+
+  class Key
+    attr_reader kind: String
+    attr_reader name: String
+
+    def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
+  end
+
+  class Field
+    attr_reader name: String
+    attr_reader state: :known | :null | :unset | :unread | :opaque
+    attr_reader value: field_value?
+    attr_reader type: (:text | :integer | :flag | :address | :endpoint | :list)?
+
+    def known?: () -> bool
+    def to_a: () -> [String, Symbol, field_value?, Symbol?]
+  end
+
+  class Observation
+    attr_reader key: Key
+    attr_reader source: String
+    attr_reader presence: :present | :absent | :unknown
+    attr_reader revision: Integer?
+    attr_reader fields: Hash[String, Field]
+    attr_reader parts: Hash[String, Observation]
+
+    def field: (String | Symbol name) -> Field?
+    def []: (String | Symbol name) -> Field?
+    def present?: () -> bool
+  end
+
+  class View
+    include Enumerable[Observation]
+
+    attr_reader authority: String
+
+    def each: () { (Observation observation) -> void } -> self
+            | () -> Enumerator[Observation, self]
+    def size: () -> Integer
+    def length: () -> Integer
+    def keys: () -> Array[Key]
+    def get: (Key key) -> Observation?
+    def []: (Key key) -> Observation?
+    def fetch: (Key key) -> Observation
+    def key?: (Key key) -> bool
+  end
+
+  class Pending
+    attr_reader source: String
+
+    def initialize: (String source) -> void
+  end
+
+  class Change
+    attr_reader kind: String
+    attr_reader name: String
+    attr_reader path: Array[String]
+    attr_reader classification: String
+    attr_reader before: field_value?
+    attr_reader operation: String
+    attr_reader value: field_value?
+
+    def to_h: () -> Hash[Symbol, untyped]
+  end
+
+  class Preview
+    attr_reader digest: String
+    attr_reader changes: Array[Change]
+    attr_reader blockers: Array[Error]
+
+    def ready?: () -> bool
+    def blocker_codes: () -> Array[String]
+    def units: () -> Array[untyped]
+    def requirements: () -> Array[untyped]
+    def to_h: () -> Hash[String, untyped]
+  end
+
+  class Transaction
+    attr_reader request_id: String
+
+    def run: () -> Run?
+    def set: (Key key, Array[String] path, field_value value) -> self
+    def clear: (Key key, Array[String] path) -> self
+    def pending: (Key key, Array[String] path, String source) -> self
+    def add: (Key key, Hash[String | Symbol, field_value | Pending] fields) -> self
+    def delete: (Key key) -> self
+    def converge: (Key key, Hash[String | Symbol, field_value | Pending | nil] desired, ?managed: Array[String]?) -> self
+    def secret: (Key key, Array[String] path, SecretToken token) -> self
+    def stored: () -> Hash[String, untyped]
+    def load: (?timeout: Numeric?) -> self
+    def preview: () -> Preview
+    def check: () -> Array[Error]
+    def qualify: (?timeout: Numeric?) -> Preview
+    def submit: (?timeout: Numeric?) -> Run
+    def commit: (?timeout: Numeric?) -> Outcome
+    def prepare: (?timeout: Numeric?) -> Run
+  end
+
+  class RunStatus
+    attr_reader id: String
+    attr_reader state: String
+    attr_reader attempts: Integer
+  end
+
+  class Run
+    attr_reader id: String
+
+    def status: () -> RunStatus
+    def outcome: (?timeout: Numeric?) -> Outcome
+    def stop: () -> RunStatus
+  end
+
+  class Outcome
+    attr_reader attempt: String?
+
+    def committed?: () -> bool
+    def run: () -> Run?
+    def revert: (?timeout: Numeric?) -> Outcome
+  end
+
+  class FixtureDevice
+    def self.with_pool: (String pool, Array[[String, Integer]] | Hash[String, Integer] members) -> FixtureDevice
+    def verified: () -> FixtureDevice
+    def add_monitor: (String name, Integer interval) -> self
+    def ratio: (String pool, String member) -> Integer?
+    def password?: (String monitor) -> bool
+    def commits: () -> Integer
+    def writes: () -> Integer
+    def answer: (RestRequest request) -> bool
+  end
+
+  # Every error of the taxonomy includes this module.
+  module Error : Exception
+    class NativeInfo
+      attr_reader status: Integer?
+      attr_reader message_id: String?
+      attr_reader text: String
+    end
+
+    class LastAttempt
+      attr_reader error_class: String?
+      attr_reader delivery: String?
+      attr_reader code: String?
+    end
+
+    attr_reader code: String
+    attr_reader error_class: String
+    attr_reader retry_advice: String?
+    attr_reader delivery: String?
+    attr_reader operation: String?
+    attr_reader target: String?
+    attr_reader native: NativeInfo
+    attr_reader run_id: String?
+    attr_reader record: Hash[String, untyped]
+
+    def retryable?: () -> bool
+    def run: () -> Run?
+  end
+
+  class InvalidError < ArgumentError
+    include Error
+  end
+
+  class UnsupportedError < StandardError
+    include Error
+  end
+
+  class MissingInputError < KeyError
+    include Error
+  end
+
+  class UnauthenticatedError < StandardError
+    include Error
+  end
+
+  class DeniedError < StandardError
+    include Error
+  end
+
+  class NotFoundError < KeyError
+    include Error
+  end
+
+  class NotLoadedError < KeyError
+    include Error
+  end
+
+  class ConflictError < StandardError
+    include Error
+  end
+
+  class LostRaceError < ConflictError
+    attr_reader winner: String?
+  end
+
+  class StaleError < StandardError
+    include Error
+  end
+
+  class RefusedError < StandardError
+    include Error
+  end
+
+  class UnavailableError < IOError
+    include Error
+  end
+
+  class ExhaustedError < StandardError
+    include Error
+  end
+
+  class DeadlineError < StandardError
+    include Error
+  end
+
+  class CancelledError < StandardError
+    include Error
+  end
+
+  class WaitTimeoutError < Timeout::Error
+    include Error
+  end
+
+  class InDoubtError < StandardError
+    include Error
+
+    attr_reader attempt: String?
+    attr_reader last_attempt: Error::LastAttempt
+  end
+
+  class PartialError < StandardError
+    include Error
+
+    attr_reader outcomes: Array[[String, Error?]]
+  end
+
+  class IntegrityError < StandardError
+    include Error
+  end
+
+  class InternalError < RuntimeError
+    include Error
+  end
+
+  class UnknownError < StandardError
+    include Error
+  end
+end

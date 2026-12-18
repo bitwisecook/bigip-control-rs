@@ -14,6 +14,7 @@ require_relative "bigip/model/types"
 require_relative "bigip/adaptor/managed"
 require_relative "bigip/adaptor/archive"
 require_relative "bigip/adaptor/tmsh"
+require_relative "bigip/adaptor/front"
 require_relative "bigip/application/release"
 require_relative "bigip/estate/deployment"
 require_relative "bigip/secret/secrets"
@@ -113,7 +114,11 @@ module BigIP
 
     # Returns a ReadAdaptor for a driver. The authority is the name of the configuration
     # source in each ObjectIdentity.
+    #
+    # Deprecated: use BigIP::Adaptor.open with a BigIP::Profile, then Adaptor#device and
+    # Device#load. This goes away in the next minor version.
     def adaptor(driver:, authority:)
+      Deprecation.warn("BigIP::Client#adaptor", "BigIP::Adaptor.open(profiles)")
       driver.adaptor(self, authority: authority)
     end
 

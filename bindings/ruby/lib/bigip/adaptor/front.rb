@@ -1,0 +1,793 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+require "json"
+require_relative "../error"
+require_relative "../secret/secrets"
+require_relative "../transport/custom_rest"
+require_relative "errors"
+
+module BigIP
+  # The front door, in the native module of the gem:
+  #
+  #   adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::Profile.rest(driver) })
+  #   device = adaptor.device("east-a")
+  #   pool = device.key("ltm/pool", "/Common/checkout")
+  #   view = device.load(keys: [pool])
+  #   tx = device.transaction(request_id: "change-1")
+  #   tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5)
+  #   outcome = tx.commit(timeout: 30)
+  #
+  # A wait takes +timeout:+ in seconds. The limit ends the wait and raises WaitTimeoutError, and
+  # never ends the run: tx.run then gives the run, and run.outcome waits again. Each wait releases
+  # the GVL, so other Ruby threads run. A driver and a resolver always run in a Ruby thread.
+  module Front # :nodoc:
+    MAXIMUM_MS = 0xFFFF_FFFF
+    @loaded = false
+
+    # Loads the native module. Raises LoadError if the gem has none for this Ruby.
+    def self.load_native
+      return if @loaded
+
+      DriverClient.load_native
+      Native.init_front
+      @loaded = true
+    end
+
+    # Seconds to milliseconds, rounded up. nil has no limit.
+    def self.milliseconds(timeout)
+      return nil if timeout.nil?
+      unless timeout.is_a?(Numeric) && timeout.real? && timeout.to_f.finite?
+        raise TypeError, "timeout is a number of seconds"
+      end
+      raise ArgumentError, "timeout must be more than 0 seconds" unless timeout.positive?
+
+      milliseconds = (timeout * 1000).ceil
+      raise ArgumentError, "timeout is too long" if milliseconds > MAXIMUM_MS
+
+      milliseconds
+    end
+
+    # The answer of a driver as [status, pairs of headers, body].
+    def self.driver_answer(found)
+      unless found.is_a?(Array) && found.size == 3
+        raise TypeError, "a driver returns [status, headers, body], not #{found.class}"
+      end
+
+      status, headers, body = found
+      pairs = headers.to_a.flat_map do |name, values|
+        Array(values).map { |value| [name.to_s, value.to_s] }
+      end
+      [Integer(status), pairs, body.to_s]
+    end
+
+    # Asks a resolver of the program. Returns a copy of the value that the native code overwrites.
+    def self.resolve_secret(resolver, location, source, version, kind, settings, application)
+      lookup = SecretLookup.new(location.freeze, source: source.freeze, version: version&.freeze,
+                                                 kind: kind.freeze, settings: settings.freeze,
+                                                 application: application.freeze)
+      found = resolver.respond_to?(:resolve) ? resolver.resolve(lookup) : resolver.call(lookup)
+      case found
+      when nil then nil
+      when SecretValue
+        revealed = found.reveal
+        begin
+          copy(revealed)
+        ensure
+          revealed.bytesize.times { |index| revealed.setbyte(index, 0) }
+          found.clear
+        end
+      when String then copy(found)
+      else raise TypeError, "a resolver returns a String, a SecretValue or nil, not #{found.class}"
+      end
+    end
+
+    def self.copy(text)
+      (String.new(capacity: text.bytesize) << text).force_encoding(Encoding::BINARY)
+    end
+
+    def self.error(fields, adaptor)
+      ErrorRecord.from_fields(fields, adaptor)
+    end
+
+    # Raises the error of a call. With a cause from a driver or a resolver, that is the cause.
+    # Without one, Ruby sets the cause when the call was in a rescue.
+    def self.raise_error(fields, adaptor, cause)
+      error = ErrorRecord.from_fields(fields, adaptor)
+      raise error if cause.nil?
+
+      raise error, cause: cause
+    end
+
+    def self.deep_freeze(value)
+      case value
+      when Hash then value.each_value { |item| deep_freeze(item) }
+      when Array then value.each { |item| deep_freeze(item) }
+      when String then value.freeze
+      end
+      value.freeze
+    end
+
+    def self.callable(target, block, what)
+      raise ArgumentError, "give #{what} or a block, not both" if target && block
+
+      target ||= block
+      raise ArgumentError, "give #{what} or a block" if target.nil?
+
+      target
+    end
+  end
+
+  # Where an adaptor reaches one device. Give a Hash from each authority to a Profile to
+  # Adaptor.open.
+  class Profile
+    # :rest, :fixture or :archive.
+    attr_reader :kind
+
+    # iControl REST through a driver of the program: a CustomRestDriver, an object with the
+    # method +call+, or the block. It gets a RestRequest and returns [status, headers, body].
+    # Give +verifies_tls: true+ only if the driver verifies the certificate of the device: only
+    # such a driver gets a secret. A FixtureDevice gives Profile.fixture.
+    def self.rest(driver = nil, verifies_tls: nil, &block)
+      if driver.is_a?(FixtureDevice)
+        raise ArgumentError, "a fixture has no verifies_tls" unless verifies_tls.nil? && block.nil?
+
+        return fixture(driver)
+      end
+      if driver.is_a?(CustomRestDriver)
+        raise ArgumentError, "give a CustomRestDriver or a block, not both" if block
+
+        sender, verifies = driver.front_sender
+        return new(:rest, sender, verifies_tls.nil? ? verifies : verifies_tls)
+      end
+      target = Front.callable(driver, block, "a driver")
+      raise TypeError, "a driver has the method call" unless target.respond_to?(:call)
+
+      new(:rest, target, verifies_tls ? true : false)
+    end
+
+    # The fixture device in memory, for tests.
+    def self.fixture(device)
+      raise TypeError, "expected a BigIP::FixtureDevice, not #{device.class}" unless device.is_a?(FixtureDevice)
+
+      new(:fixture, device, nil)
+    end
+
+    # A saved archive (UCS or SCF), from its bytes. It is read-only.
+    def self.archive(name, content)
+      raise TypeError, "the name is a String" unless name.is_a?(String)
+      raise TypeError, "the content is a String of bytes" unless content.is_a?(String)
+
+      new(:archive, name.dup.freeze, content.b.freeze)
+    end
+
+    def initialize(kind, target, extra)
+      @kind = kind
+      @target = target
+      @extra = extra
+      freeze
+    end
+    private_class_method :new
+
+    def to_native(authority) # :nodoc:
+      [authority, kind, @target, @extra]
+    end
+
+    # Omits the driver.
+    def inspect
+      "#<#{self.class} #{kind}>"
+    end
+  end
+
+  # The providers of an adaptor: the journal and the resolver of secrets.
+  #
+  # A resolver is an object with the method +resolve+, a Proc, or the block. It gets a
+  # SecretLookup and returns a String, a SecretValue, or nil if it does not have the secret.
+  class Providers
+    # The directory of a durable journal, or nil for a journal in memory.
+    attr_reader :journal
+
+    # A journal in memory, which ends with the process.
+    def self.in_memory(secrets: nil, &block)
+      new(nil, resolver(secrets, block))
+    end
+
+    # A durable journal in a directory. A run continues from it in another process.
+    def self.journal(directory, secrets: nil, &block)
+      new(directory.to_s.dup.freeze, resolver(secrets, block))
+    end
+
+    def self.resolver(secrets, block)
+      return nil if secrets.nil? && block.nil?
+
+      target = Front.callable(secrets, block, "a resolver")
+      unless target.respond_to?(:resolve) || target.respond_to?(:call)
+        raise TypeError, "a resolver has the method resolve or call"
+      end
+
+      target
+    end
+    private_class_method :resolver
+
+    def initialize(journal, secrets)
+      @journal = journal
+      @secrets = secrets
+      freeze
+    end
+    private_class_method :new
+
+    # The same providers with this resolver.
+    def with_secrets(resolver = nil, &block)
+      self.class.__send__(:new, journal, self.class.__send__(:resolver, resolver, block))
+    end
+
+    # True if a resolver gives secrets.
+    def secrets?
+      !@secrets.nil?
+    end
+
+    def to_native # :nodoc:
+      [journal, @secrets]
+    end
+
+    # Omits the resolver.
+    def inspect
+      "#<#{self.class} journal=#{journal.inspect} secrets=#{secrets?}>"
+    end
+  end
+
+  # An open adaptor. Adaptor.open gives it.
+  class Adaptor
+    # Opens an adaptor. The profiles are a Hash from each authority to a Profile. Without
+    # providers, the journal is in memory. Raises LoadError if the gem has no native module for
+    # this Ruby.
+    def self.open(profiles, providers: nil)
+      raise TypeError, "the profiles are a Hash from each authority to a BigIP::Profile" unless profiles.is_a?(Hash)
+      unless providers.nil? || providers.is_a?(Providers)
+        raise TypeError, "expected BigIP::Providers, not #{providers.class}"
+      end
+
+      Front.load_native
+      entries = profiles.map do |authority, profile|
+        raise TypeError, "expected a BigIP::Profile, not #{profile.class}" unless profile.is_a?(Profile)
+
+        profile.to_native(authority.to_s)
+      end
+      native_open(entries, providers&.to_native)
+    end
+
+    # The Device of an authority. No I/O.
+    def device(authority)
+      native_device(authority.to_s)
+    end
+
+    # Finds a Run by its ID, from this or another process.
+    def run(id)
+      native_run(id.to_s)
+    end
+
+    # Continues each run of the journal that has no final outcome. Returns each RunStatus.
+    def recover
+      native_recover
+    end
+
+    def inspect
+      "#<#{self.class}>"
+    end
+  end
+
+  # One device of an adaptor. Adaptor#device gives it.
+  class Device
+    attr_reader :authority
+
+    # The Key of an object of a catalogue kind, such as "ltm/pool". No I/O. Raises InvalidError
+    # for a kind that the catalogue does not have.
+    def key(kind, path)
+      native_key(kind, path)
+    end
+
+    # Loads objects into a View: every object of the kind, or the keys, or both, and each object
+    # that a link path of +follow+ reaches. With +whole+, the account sees every partition, so a
+    # missing object is absent.
+    def load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)
+      authority, observations = native_load(kind, Array(keys), Array(follow), whole ? true : false,
+                                            Front.milliseconds(timeout))
+      View.__send__(:new, authority, observations)
+    end
+
+    # A Transaction on this device. No I/O. The request ID finds the same run again.
+    def transaction(request_id: nil)
+      native_transaction(request_id&.to_s)
+    end
+
+    # A Transaction from the stored form of a preview: a Hash, or its JSON text. Qualify reads
+    # again.
+    def restore(stored)
+      native_restore(stored.is_a?(String) ? stored : JSON.generate(stored))
+    end
+
+    def inspect
+      "#<#{self.class} #{authority}>"
+    end
+  end
+
+  # The key of an object: its catalogue kind and its full name. Two keys with the same kind and
+  # name are equal.
+  class Key
+    attr_reader :kind, :name
+
+    def ==(other)
+      other.is_a?(Key) && kind == other.kind && name == other.name
+    end
+    alias eql? ==
+
+    def hash
+      [Key, kind, name].hash
+    end
+
+    def to_s
+      "#{kind} #{name}"
+    end
+
+    def inspect
+      "#<#{self.class} #{kind} #{name}>"
+    end
+  end
+
+  # One field of an Observation.
+  class Field
+    # The catalogue name.
+    attr_reader :name
+    # :known, :null, :unset, :unread or :opaque.
+    attr_reader :state
+    # The value of a known field, or the text of an opaque one. Else nil. A list is a frozen
+    # Array.
+    attr_reader :value
+    # :text, :integer, :flag, :address, :endpoint or :list, or nil.
+    attr_reader :type
+
+    def initialize(name, state, value, type)
+      @name = name
+      @state = state
+      @value = value
+      @type = type
+      freeze
+    end
+    private_class_method :new
+
+    def known?
+      state == :known
+    end
+
+    def ==(other)
+      other.is_a?(Field) && to_a == other.to_a
+    end
+    alias eql? ==
+
+    def hash
+      to_a.hash
+    end
+
+    def to_a
+      [name, state, value, type]
+    end
+
+    def inspect
+      "#<#{self.class} #{name} #{state} #{value.inspect}>"
+    end
+  end
+
+  # The facts about one object from one source.
+  class Observation
+    # The Key.
+    attr_reader :key
+    # The source of the facts, such as "rest" or "archive".
+    attr_reader :source
+    # :present, :absent if a read proved that the object does not exist, or :unknown.
+    attr_reader :presence
+    # The revision of the object, or nil.
+    attr_reader :revision
+    # A frozen Hash from each catalogue name to its Field, in name order.
+    attr_reader :fields
+    # A frozen Hash from the name of each part, such as a pool member, to its Observation.
+    attr_reader :parts
+
+    def initialize(key, source, presence, revision, fields, parts)
+      @key = key
+      @source = source
+      @presence = presence
+      @revision = revision
+      @fields = fields
+      @parts = parts
+      freeze
+    end
+    private_class_method :new
+
+    # The Field of a catalogue name, or nil if the source did not give it.
+    def field(name)
+      fields[name.to_s]
+    end
+    alias [] field
+
+    def present?
+      presence == :present
+    end
+
+    def inspect
+      "#<#{self.class} #{key} #{presence} source=#{source} fields=#{fields.size} parts=#{parts.size}>"
+    end
+  end
+
+  # A loaded view. It never changes, and access does no I/O. It is Enumerable over each
+  # Observation, in key order.
+  class View
+    include Enumerable
+
+    attr_reader :authority
+
+    def initialize(authority, observations)
+      @authority = authority
+      @observations = observations
+      @index = observations.map { |observation| [observation.key, observation] }.to_h.freeze
+      freeze
+    end
+    private_class_method :new
+
+    def each(&block)
+      return enum_for(:each) { size } unless block
+
+      @observations.each(&block)
+      self
+    end
+
+    def size
+      @observations.size
+    end
+    alias length size
+
+    # Each Key, in order.
+    def keys
+      @index.keys
+    end
+
+    # The Observation of a key, or nil if the view does not have it.
+    def get(key)
+      @index[key]
+    end
+    alias [] get
+
+    # The Observation of a key. Raises KeyError if the view does not have it.
+    def fetch(key)
+      @index.fetch(key)
+    end
+
+    def key?(key)
+      @index.key?(key)
+    end
+
+    def inspect
+      "#<#{self.class} #{authority} size=#{size}>"
+    end
+  end
+
+  # A value that another resource gives later, for Transaction#add and Transaction#converge.
+  # Qualify refuses the transaction until a later edit gives the value.
+  class Pending
+    attr_reader :source
+
+    def initialize(source)
+      raise TypeError, "the source is a String" unless source.is_a?(String)
+
+      @source = source.dup.freeze
+      freeze
+    end
+
+    def ==(other)
+      other.is_a?(Pending) && source == other.source
+    end
+    alias eql? ==
+
+    def hash
+      [Pending, source].hash
+    end
+  end
+
+  # One change of a Preview.
+  class Change
+    attr_reader :kind, :name, :path, :classification, :before, :operation, :value
+
+    def initialize(kind, name, path, classification, before, operation, value)
+      @kind = kind
+      @name = name
+      @path = path
+      @classification = classification
+      @before = before
+      @operation = operation
+      @value = value
+      freeze
+    end
+    private_class_method :new
+
+    def to_h
+      { kind: kind, name: name, path: path, classification: classification, before: before,
+        operation: operation, value: value }
+    end
+
+    def inspect
+      "#<#{self.class} #{name} #{path.join('.')} #{classification}>"
+    end
+  end
+
+  # A preview: the changes, the units and the blockers. It never changes.
+  class Preview
+    # The digest that a stored preview and an approval name.
+    attr_reader :digest
+    # Each Change.
+    attr_reader :changes
+    # Each blocker, as an error of the taxonomy.
+    attr_reader :blockers
+
+    def initialize(digest, ready, changes, blockers, json)
+      @digest = digest
+      @ready = ready
+      @changes = changes
+      @blockers = blockers
+      @document = Front.deep_freeze(JSON.parse(json.to_s))
+      freeze
+    end
+    private_class_method :new
+
+    # True when nothing blocks the change.
+    def ready?
+      @ready
+    end
+
+    # The code of each blocker.
+    def blocker_codes
+      blockers.map(&:code)
+    end
+
+    def units
+      @document.fetch("units", [])
+    end
+
+    def requirements
+      @document.fetch("requirements", [])
+    end
+
+    # The whole preview as a frozen Hash.
+    def to_h
+      @document
+    end
+
+    def inspect
+      "#<#{self.class} #{digest} ready=#{ready?} changes=#{changes.size}>"
+    end
+  end
+
+  # A transaction: edits bound to a device and its journal. Device#transaction gives it. Each
+  # edit does no I/O and returns the transaction. A wait takes +timeout:+ in seconds.
+  class Transaction
+    attr_reader :request_id
+
+    # The Run, from admission, or nil before it.
+    def run
+      native_run
+    end
+
+    # Sets a field. The path names the field, such as ["members", "/Common/web1:80", "ratio"]. The
+    # value is a String, an Integer, true, false or an Array of them. Clear gives a field its
+    # default.
+    def set(key, path, value)
+      raise ArgumentError, "nil is not a value: clear gives the field its default" if value.nil?
+
+      native_set(key, path, value)
+    end
+
+    # Gives a field back its default.
+    def clear(key, path)
+      native_clear(key, path)
+    end
+
+    # A value that another resource gives later.
+    def pending(key, path, source)
+      native_pending(key, path, source)
+    end
+
+    # Creates an object with these fields: a Hash from each catalogue name to a value or a
+    # Pending.
+    def add(key, fields)
+      native_add(key, fields)
+    end
+
+    # Deletes an object.
+    def delete(key)
+      native_delete(key)
+    end
+
+    # Makes each managed field have its desired value: a value, a Pending, or nil for a null. A
+    # managed field with no desired value is cleared. Without +managed+, the transaction manages
+    # exactly the fields given.
+    def converge(key, desired, managed: nil)
+      native_converge(key, desired, managed)
+    end
+
+    # Sets a field for a secret to a SecretToken. Only the driver gets the value, from the
+    # resolver of the providers, just before the send, and only through a driver that verifies
+    # the device.
+    def secret(key, path, token)
+      native_secret(key, path, token)
+    end
+
+    # The stored form of the preview, as a frozen Hash with no secret. Device#restore takes it.
+    def stored
+      Front.deep_freeze(JSON.parse(native_stored))
+    end
+
+    # Reads the baseline of each object that the edits name.
+    def load(timeout: nil)
+      native_load(Front.milliseconds(timeout))
+    end
+
+    # The pure Preview. It does no I/O.
+    def preview
+      native_preview
+    end
+
+    # Every reason why the end result of the edits is not valid, as errors. Pure.
+    def check
+      native_check
+    end
+
+    # Reads the footprint again and checks it. No effect. Returns the Preview.
+    def qualify(timeout: nil)
+      native_qualify(Front.milliseconds(timeout))
+    end
+
+    # Qualifies, admits with the request ID, and gives the Run without a wait for its outcome.
+    def submit(timeout: nil)
+      native_submit(Front.milliseconds(timeout))
+    end
+
+    # Submits, then waits for the Outcome.
+    def commit(timeout: nil)
+      native_commit(Front.milliseconds(timeout))
+    end
+
+    # Stages and locks, and stops before the switch. Returns the Run.
+    def prepare(timeout: nil)
+      native_prepare(Front.milliseconds(timeout))
+    end
+
+    def inspect
+      "#<#{self.class} #{request_id}>"
+    end
+  end
+
+  # The status of a run, from the journal.
+  class RunStatus
+    # The ID of the run.
+    attr_reader :id
+    # Such as "admitted", "committed", "satisfied" or "in-doubt".
+    attr_reader :state
+    attr_reader :attempts
+
+    def initialize(id, state, attempts)
+      @id = id
+      @state = state
+      @attempts = attempts
+      freeze
+    end
+    private_class_method :new
+
+    def inspect
+      "#<#{self.class} #{id} #{state} attempts=#{attempts}>"
+    end
+  end
+
+  # A durable run. Adaptor#run finds it from its ID, also in another process.
+  class Run
+    attr_reader :id
+
+    # The RunStatus. It reads only the journal.
+    def status
+      native_status
+    end
+
+    # Continues the run until it has an Outcome or is in doubt. The limit ends the wait only.
+    def outcome(timeout: nil)
+      native_outcome(Front.milliseconds(timeout))
+    end
+
+    # Asks the core to stop the run at the next safe point. Returns the RunStatus.
+    def stop
+      native_stop
+    end
+
+    def ==(other)
+      other.is_a?(Run) && id == other.id
+    end
+    alias eql? ==
+
+    def hash
+      [Run, id].hash
+    end
+
+    def inspect
+      "#<#{self.class} #{id}>"
+    end
+  end
+
+  # The outcome of a run.
+  class Outcome
+    # The attempt that committed, or nil.
+    attr_reader :attempt
+
+    # True when the run committed. False when the device already had the values.
+    def committed?
+      @committed
+    end
+
+    # The Run of the outcome.
+    def run
+      native_run
+    end
+
+    # A new transaction that restores the values before the run, and its Outcome.
+    def revert(timeout: nil)
+      native_revert(Front.milliseconds(timeout))
+    end
+
+    def inspect
+      "#<#{self.class} committed=#{committed?} attempt=#{attempt.inspect}>"
+    end
+  end
+
+  # A device in memory with one pool, for tests. Give it to Profile.fixture, or answer the
+  # requests of your own driver with #answer.
+  class FixtureDevice
+    # The members are pairs of a full name and a ratio, or a Hash.
+    def self.with_pool(pool, members)
+      Front.load_native
+      native_with_pool(pool, members)
+    end
+
+    # A copy that verifies its transport, so it carries secrets.
+    def verified
+      native_verified
+    end
+
+    def add_monitor(name, interval)
+      native_add_monitor(name, interval)
+    end
+
+    # The ratio of a member, or nil.
+    def ratio(pool, member)
+      native_ratio(pool, member)
+    end
+
+    # True once a monitor has a password. The fixture never gives it back.
+    def password?(monitor)
+      native_has_password(monitor)
+    end
+
+    def commits
+      native_commits
+    end
+
+    # The number of requests that were not a GET.
+    def writes
+      native_writes
+    end
+
+    # Answers a RestRequest that your driver got, during that call of the driver. The driver
+    # then returns anything: the library uses this answer.
+    def answer(request)
+      native_answer(request)
+    end
+
+    def inspect
+      "#<#{self.class}>"
+    end
+  end
+end

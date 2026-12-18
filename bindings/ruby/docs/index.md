@@ -26,8 +26,97 @@ raises `IOError`.
 To render the README and the API reference, run `rdoc -i examples README.rdoc lib` in
 the folder of the Ruby binding.
 
+## Open an adaptor and change a pool
+
+`BigIP::Adaptor` is the front door. It is in the native module of the gem, and does
+not use the bridge. Give `Adaptor.open` a `Hash` from each authority to a `Profile`.
+
+```ruby
+require "bigip"
+
+# The block sends the request with your HTTP client, and returns [status, headers, body].
+driver = BigIP::CustomRestDriver.new(verifies_tls: true) { |request| http.call(request) }
+adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::Profile.rest(driver) })
+device = adaptor.device("east-a")
+pool = device.key("ltm/pool", "/Common/checkout")
+
+view = device.load(keys: [pool], timeout: 30)
+puts view.get(pool).field("load-balancing-mode").value
+
+tx = device.transaction(request_id: "checkout-ratio-1")
+tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5)
+tx.load
+puts tx.preview.changes.map(&:classification)
+outcome = tx.commit(timeout: 60)
+puts outcome.committed?
+```
+
+- A load gives an immutable `View`. A `View` is `Enumerable` over each `Observation`.
+  An `Observation` has the key, the source, the presence, the revision, the fields
+  and the parts. Each `Field` has a state (`:known`, `:null`, `:unset`, `:unread` or
+  `:opaque`), a value and a type. Access to a view does no I/O.
+- `Profile.rest` takes a `CustomRestDriver`, an object with the method `call`, or a
+  block. `Profile.fixture` takes a `FixtureDevice`, for tests. `Profile.archive`
+  takes the name and the bytes of a UCS or SCF file, and is read-only.
+- `Providers.in_memory` and `Providers.journal(directory)` set the journal. Give
+  `secrets:` or a block for the resolver of secrets. A secret field takes a
+  `SecretToken`. Only a driver with `verifies_tls: true` gets the value.
+- The edits of a transaction are `set`, `clear`, `pending`, `add`, `delete`,
+  `converge` and `secret`. They do no I/O, and each returns the transaction.
+  `preview` and `check` do no I/O. `load`, `qualify`, `submit`, `commit` and
+  `prepare` wait.
+- `stored` gives the preview as a `Hash` with no secret. `device.restore(stored)`
+  gives the same transaction in another adaptor or process.
+- `submit` and `prepare` give a `Run`. `adaptor.run(id)` finds a run again, also from
+  another process with the same journal. `adaptor.recover` continues each run that
+  has no outcome.
+
+### Waits and threads
+
+- Each wait takes `timeout:` in seconds. The limit ends the wait and never the run.
+  The wait raises `BigIP::WaitTimeoutError`, which is a `Timeout::Error`. After the
+  admission, `tx.run` gives the run, and `run.outcome` waits again.
+- Each wait releases the GVL, so other Ruby threads run during the wait. A wait
+  cannot be interrupted before it returns: use `timeout:`.
+- A driver and a resolver always run in a Ruby thread. Without a limit, they run in
+  the thread that waits. With a limit, or after the wait, they run in the thread
+  `bigip-callbacks` of the binding. Thus they must be safe in threads.
+- The library keeps each driver and resolver from the GC until it does not use it.
+
+### Errors
+
+Each error includes the module `BigIP::Error`, so `rescue BigIP::Error` catches all
+of them. Each class also extends the built-in class with the same meaning:
+`InvalidError` extends `ArgumentError`, `NotFoundError` extends `KeyError`, and
+`UnavailableError` extends `IOError`.
+
+- Each error has `code`, `error_class`, `retry_advice`, `delivery`, `native` and
+  `record`. `retryable?` is the one retry question.
+- An `InDoubtError` extends only `StandardError`. An effect was possibly applied.
+  Keep `run_id`, call `run.outcome` later, and never send the change again.
+- A `PartialError` gives each item in `outcomes`. A `LostRaceError` gives the
+  `winner`.
+- If a driver or a resolver raises a `StandardError`, the library gets no answer.
+  The exception is the `cause` of the error, and its text is not in the message. In
+  the thread that waits, a `throw` or another exception continues after the wait. In
+  the thread `bigip-callbacks`, it gives only no answer.
+
+The [test](../test/adaptor/front_test.rb) uses each call with the fixture device.
+The RBS signatures are in [sig/bigip/adaptor.rbs](../sig/bigip/adaptor.rbs).
+
+### Older names
+
+These names stay for one minor version. With `ruby -w`, or with
+`Warning[:deprecated] = true` on Ruby 3.0 and later, each gives one warning.
+
+| Older name | Use |
+|---|---|
+| `client.adaptor(driver:, authority:)` | `BigIP::Adaptor.open(profiles)` |
+| A property of `ManagedObject` that reads the device for each access, such as `ManagedPool#members` | `device.load`, then the fields of the loaded view |
+
 ## API reference
 
+- [BigIP::Adaptor](adaptor.md)
 - [BigIP::Client](client.md)
 - [BigIP::BindingError](binding-error.md)
 
