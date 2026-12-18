@@ -30,7 +30,7 @@ public final class Adaptor: Sendable {
     public static func open(profiles: [String: Profile], providers: Providers = .inMemory)
         async throws -> Adaptor
     {
-        try await offThePool {
+        try await offThePool { call in
             let profileHandle = Handle(bigip_profiles_new(), free: bigip_profiles_free)
             for authority in profiles.keys.sorted() {
                 switch profiles[authority]!.source {
@@ -61,7 +61,7 @@ public final class Adaptor: Sendable {
                     throw BigipError.argument("the providers refused the resolver")
                 }
             }
-            let adaptor = try make { bigip_adaptor_open(profileHandle.pointer, providerHandle.pointer, $0, $1) }
+            let adaptor = try make { bigip_adaptor_open(profileHandle.pointer, providerHandle.pointer, call, $0, $1) }
             return Adaptor(handle: Handle(adaptor, free: bigip_adaptor_free))
         }
     }
@@ -75,16 +75,16 @@ public final class Adaptor: Sendable {
     /// Finds a run by its ID, from this or another process.
     public func run(_ id: String) async throws -> Run {
         let handle = self.handle
-        return try await offThePool {
-            Run(handle: Handle(try make { bigip_adaptor_run(handle.pointer, id, $0, $1) }, free: bigip_run_free))
+        return try await offThePool { call in
+            Run(handle: Handle(try make { bigip_adaptor_run(handle.pointer, id, call, $0, $1) }, free: bigip_run_free))
         }
     }
 
     /// Continues each run of the journal that has no final outcome.
     public func recover() async throws -> [RunStatus] {
         let handle = self.handle
-        return try await offThePool {
-            let statuses = try make { bigip_adaptor_recover(handle.pointer, $0, $1) }
+        return try await offThePool { call in
+            let statuses = try make { bigip_adaptor_recover(handle.pointer, call, $0, $1) }
             defer { bigip_run_statuses_free(statuses) }
             return (0..<bigip_run_statuses_count(statuses)).compactMap { index in
                 bigip_run_statuses_at(statuses, index).map { RunStatus(borrowing: $0) }
@@ -127,9 +127,9 @@ public final class Device: Sendable {
         let keyHandles = try keys.map { key throws(BigipError) in
             Handle(try make { bigip_device_key(handle.pointer, key.kind, key.name, $0, $1) }, free: bigip_key_free)
         }
-        return try await offThePool {
+        return try await offThePool { call in
             let arena = Arena()
-        defer { withExtendedLifetime(arena) {} }
+            defer { withExtendedLifetime(arena) {} }
             var options = bigip_load_options()
             options.kind = arena.optionalCString(kind)
             options.keys = arena.buffer(keyHandles.map { Optional($0.pointer) })
@@ -137,7 +137,7 @@ public final class Device: Sendable {
             options.follow = arena.strings(follow)
             options.follow_count = follow.count
             options.whole = whole
-            options.timeout_ms = 0
+            options.call = call
             let view = try withExtendedLifetime((arena, keyHandles)) { () throws(BigipError) in
                 try make { bigip_device_load(handle.pointer, &options, $0, $1) }
             }
@@ -322,45 +322,49 @@ public final class Transaction: Sendable {
         }
     }
 
-    // I/O: async, off the cooperative pool. A cancellation of the task ends the wait only.
+    // I/O: async, off the cooperative pool. A cancellation of the task ends the wait, and
+    // before the admission the request.
 
     /// Reads the baseline of each object that the edits name.
     public func load() async throws {
         let handle = self.handle
-        try await offThePool { try attempt { bigip_transaction_load(handle.pointer, 0, $0) } }
+        try await offThePool { call in try attempt { bigip_transaction_load(handle.pointer, call, $0) } }
     }
 
     /// Reads the footprint again and checks it. No effect.
     public func qualify() async throws -> Preview {
         let handle = self.handle
-        return try await offThePool {
-            Preview(taking: try make { bigip_transaction_qualify(handle.pointer, 0, $0, $1) })
+        return try await offThePool { call in
+            Preview(taking: try make { bigip_transaction_qualify(handle.pointer, call, $0, $1) })
         }
     }
 
     /// Qualifies, admits with the request ID, and gives the run without a wait.
     public func submit() async throws -> Run {
         let handle = self.handle
-        return try await offThePool {
-            Run(handle: Handle(try make { bigip_transaction_submit(handle.pointer, 0, $0, $1) }, free: bigip_run_free))
+        return try await offThePool { call in
+            Run(handle: Handle(
+                try make { bigip_transaction_submit(handle.pointer, call, $0, $1) }, free: bigip_run_free))
         }
     }
 
-    /// Submits, then waits for the outcome. A cancellation ends the wait: the run continues,
-    /// and `run` has it.
+    /// Submits, then waits for the outcome. A cancellation ends the wait with
+    /// `CancellationError`. Before the admission, it ends the request, and `run` stays nil.
+    /// After the admission, the run continues, and `run` has it.
     public func commit() async throws -> Outcome {
         let handle = self.handle
-        return try await offThePool {
+        return try await offThePool { call in
             Outcome(handle: Handle(
-                try make { bigip_transaction_commit(handle.pointer, 0, $0, $1) }, free: bigip_outcome_free))
+                try make { bigip_transaction_commit(handle.pointer, call, $0, $1) }, free: bigip_outcome_free))
         }
     }
 
     /// Stages and locks, and stops before the switch.
     public func prepare() async throws -> Run {
         let handle = self.handle
-        return try await offThePool {
-            Run(handle: Handle(try make { bigip_transaction_prepare(handle.pointer, 0, $0, $1) }, free: bigip_run_free))
+        return try await offThePool { call in
+            Run(handle: Handle(
+                try make { bigip_transaction_prepare(handle.pointer, call, $0, $1) }, free: bigip_run_free))
         }
     }
 }
@@ -398,24 +402,25 @@ public final class Run: Sendable {
     /// The status. It reads only the journal.
     public func status() async throws -> RunStatus {
         let handle = self.handle
-        return try await offThePool {
-            RunStatus(taking: try make { bigip_run_status_of(handle.pointer, $0, $1) })
+        return try await offThePool { call in
+            RunStatus(taking: try make { bigip_run_status_of(handle.pointer, call, $0, $1) })
         }
     }
 
     /// Continues the run until it has an outcome or is in doubt. A cancellation ends the wait only.
     public func outcome() async throws -> Outcome {
         let handle = self.handle
-        return try await offThePool {
-            Outcome(handle: Handle(try make { bigip_run_outcome(handle.pointer, 0, $0, $1) }, free: bigip_outcome_free))
+        return try await offThePool { call in
+            Outcome(handle: Handle(
+                try make { bigip_run_outcome(handle.pointer, call, $0, $1) }, free: bigip_outcome_free))
         }
     }
 
     /// Asks the core to stop the run at the next safe point.
     public func stop() async throws -> RunStatus {
         let handle = self.handle
-        return try await offThePool {
-            RunStatus(taking: try make { bigip_run_stop(handle.pointer, $0, $1) })
+        return try await offThePool { call in
+            RunStatus(taking: try make { bigip_run_stop(handle.pointer, call, $0, $1) })
         }
     }
 }
@@ -444,9 +449,9 @@ public final class Outcome: Sendable {
     /// A new transaction that restores the values before the run, and its outcome.
     public func revert() async throws -> Outcome {
         let handle = self.handle
-        return try await offThePool {
+        return try await offThePool { call in
             Outcome(handle: Handle(
-                try make { bigip_outcome_revert(handle.pointer, 0, $0, $1) }, free: bigip_outcome_free))
+                try make { bigip_outcome_revert(handle.pointer, call, $0, $1) }, free: bigip_outcome_free))
         }
     }
 }

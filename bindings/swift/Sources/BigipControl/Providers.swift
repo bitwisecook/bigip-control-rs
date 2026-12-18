@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 import CBigip
-import Synchronization
 
 /// One HTTP header.
 public struct Header: Sendable, Hashable {
@@ -12,29 +11,6 @@ public struct Header: Sendable, Hashable {
     public init(_ name: String, _ value: String) {
         self.name = name
         self.value = value
-    }
-}
-
-/// The request and the place for its answer, while the library waits in the callback.
-final class Exchange: @unchecked Sendable {
-    // The pointers are valid only while `open` is true: the thread of the library waits
-    // in the callback until `close()`.
-    private let message: UnsafePointer<bigip_rest_message>
-    private let answer: OpaquePointer
-    private let open = Mutex(true)
-
-    init(message: UnsafePointer<bigip_rest_message>, answer: OpaquePointer) {
-        self.message = message
-        self.answer = answer
-    }
-
-    func close() {
-        open.withLock { $0 = false }
-    }
-
-    /// Runs a function with the C request and answer, if the callback has not returned.
-    func with(_ body: (UnsafePointer<bigip_rest_message>, OpaquePointer) -> Bool) -> Bool {
-        open.withLock { open in open ? body(message, answer) : false }
     }
 }
 
@@ -49,9 +25,8 @@ public struct Request: Sendable {
     public let headers: [Header]
     /// Body. It is empty for a read.
     public let body: [UInt8]
-    let exchange: Exchange?
 
-    init(_ message: UnsafePointer<bigip_rest_message>, exchange: Exchange) {
+    init(_ message: UnsafePointer<bigip_rest_message>) {
         let m = message.pointee
         method = text(m.method) ?? ""
         target = text(m.target) ?? ""
@@ -59,7 +34,6 @@ public struct Request: Sendable {
             Header(string($0.name), string($0.value))
         }
         body = bytes(m.body)
-        self.exchange = exchange
     }
 }
 
@@ -69,25 +43,14 @@ public struct Response: Sendable {
     public var status: UInt16
     public var headers: [Header]
     public var body: [UInt8]
-    // An answer that the fixture already wrote for this exchange.
-    let forwarded: Exchange?
 
     public init(status: UInt16, headers: [Header] = [], body: [UInt8] = []) {
         self.status = status
         self.headers = headers
         self.body = body
-        forwarded = nil
     }
 
-    init(forwarded exchange: Exchange) {
-        status = 0
-        headers = []
-        body = []
-        forwarded = exchange
-    }
-
-    func write(to answer: OpaquePointer, for exchange: Exchange) -> Bool {
-        if let forwarded { return forwarded === exchange }
+    func write(to answer: OpaquePointer) -> Bool {
         guard bigip_rest_answer_set_status(answer, status) else { return false }
         for header in headers where !bigip_rest_answer_add_header(answer, header.name, header.value) {
             return false
@@ -231,14 +194,32 @@ public final class FixtureDevice: @unchecked Sendable {
     /// Number of requests that were not a GET.
     public var writes: Int { bigip_fixture_device_writes(handle) }
 
-    /// Answers a request that your driver got. Return the response from `send` for the same
-    /// request: the fixture writes the answer directly. Nil after `send` returned.
-    public func answer(_ request: Request) -> Response? {
-        guard let exchange = request.exchange else { return nil }
-        let answered = exchange.with { message, answer in
-            bigip_fixture_device_answer(handle, message, answer)
+    /// Sends one request to the fixture and gives its answer, so a driver of a test can
+    /// return it from `send`.
+    public func answer(_ request: Request) throws(BigipError) -> Response {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        let headers = request.headers.map {
+            bigip_rest_header(name: arena.bytes(Array($0.name.utf8)), value: arena.bytes(Array($0.value.utf8)))
         }
-        return answered ? Response(forwarded: exchange) : nil
+        var message = bigip_rest_message(
+            method: arena.cString(request.method), target: arena.cString(request.target),
+            headers: arena.buffer(headers), header_count: headers.count, body: arena.bytes(request.body))
+        var reply: OpaquePointer?
+        try attempt { bigip_fixture_device_exchange(handle, &message, &reply, $0) }
+        guard let reply else {
+            throw BigipError.internal(ErrorDetail(
+                code: "bigip.swift.no-handle", errorClass: "internal", message: "the fixture gave no reply"))
+        }
+        defer { bigip_rest_response_free(reply) }
+        let replyHeaders = (0..<bigip_rest_response_header_count(reply)).compactMap { index -> Header? in
+            var header = bigip_rest_header()
+            guard bigip_rest_response_header(reply, index, &header) else { return nil }
+            return Header(string(header.name), string(header.value))
+        }
+        return Response(
+            status: bigip_rest_response_status(reply), headers: replyHeaders,
+            body: bytes(bigip_rest_response_body(reply)))
     }
 }
 
@@ -324,13 +305,11 @@ private func sendTrampoline(
 ) -> Bool {
     guard let context, let request, let answer else { return false }
     let box = Unmanaged<DriverBox>.fromOpaque(context).takeUnretainedValue()
-    let exchange = Exchange(message: request, answer: answer)
-    let swiftRequest = Request(request, exchange: exchange)
+    let swiftRequest = Request(request)
     let driver = box.driver
     let result = callback { try await driver.send(swiftRequest) }
-    defer { exchange.close() }
     guard case .success(let response) = result else { return false }
-    return response.write(to: answer, for: exchange)
+    return response.write(to: answer)
 }
 
 private func resolveTrampoline(

@@ -101,18 +101,18 @@ swift run
 
 - Each I/O call is `async throws`. Swift has no sync form.
 - Each I/O call runs the sync C call on its own thread, never on the
-  cooperative pool. The task waits on a continuation.
-- A cancellation of the task stops the wait at once, and the call throws
-  `CancellationError`. The call continues on its thread. After the admission,
-  the run continues, and `tx.run` has it. `run.outcome()` gives the outcome
-  later.
-- If the task is cancelled before the call starts, the call does not start,
-  and nothing is sent.
-- If the task is cancelled after the call starts and before the admission,
-  the request does not stop. Read `tx.run` to know if it was admitted. Refer to
-  [limits](#limits).
-- The binding gives no limit to a wait. Use a task group with a timer to stop
-  a wait.
+  cooperative pool, with a `bigip_call` of the C ABI. The task waits on a
+  continuation.
+- A cancellation of the task calls `bigip_call_cancel`. The wait stops at once,
+  and the call throws `CancellationError`, never a `BigipError`.
+- Before the admission, the cancellation ends the request. Nothing is sent,
+  and `tx.run` stays `nil`. If the task is cancelled before the call starts,
+  the call does not start.
+- After the admission, the run continues, and `tx.run` has it.
+  `run.outcome()` gives the outcome later.
+- The binding gives no limit to a wait. To stop a wait at a limit, cancel its
+  task with a timer, for example in a task group. It is a cancellation, with
+  the same rules.
 
 ## Callbacks
 
@@ -130,8 +130,8 @@ swift run
   it after its last use.
 - A driver that verifies the certificate of the device sets `verifiesTLS`. The
   library sends a secret only through such a driver.
-- In a test driver, `FixtureDevice.answer(_:)` writes the answer of the fixture
-  for the request. Return its result from `send` for the same request.
+- In a test driver, `FixtureDevice.answer(_:)` sends the request to the
+  fixture, and gives its answer as a `Response`. Return it from `send`.
 
 ## Errors
 
@@ -144,13 +144,7 @@ swift run
 
 ## Limits
 
-- The C ABI has no token to stop a wait. Only a limit in milliseconds stops
-  it. Thus a cancellation before the admission stops the wait, but not the
-  request.
 - The C ABI has no scan, watch or progress stream. Thus the binding has no
   `AsyncSequence` yet.
-- The C ABI has no way to read an answer that a driver wrote. Thus the
-  response of `FixtureDevice.answer(_:)` is good only as the return of `send`
-  for the same request.
 - The binding supports macOS 15 and later. It does not yet have a test on
   Linux.

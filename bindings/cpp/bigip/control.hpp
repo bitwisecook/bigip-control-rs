@@ -42,8 +42,12 @@
  *   Observation, a KeyView and a Change are views into their View or Preview.
  * - Each failure throws. The exception derives from bigip::error and from one standard type, as
  *   the taxonomy says. There is no second form with a result type: use the C API for that.
- * - A wait takes a `timeout`. Zero has no limit. The limit ends the wait and never the run:
- *   the wait throws bigip::timeout_error, and Transaction::run() then gives the run.
+ * - Each function that does I/O takes a bigip::Call. With no Call, the work runs on the thread of
+ *   the caller and has no limit. With a Call, the work runs on a thread of the library, and the wait
+ *   ends when another thread calls Call::cancel() or when the limit of the Call passes. Then the
+ *   wait throws bigip::cancelled_error, never bigip::deadline_error. A cancel before the admission
+ *   ends the request: there is no run, and nothing is sent. After the admission, the run continues:
+ *   error::run_id() has it, and Transaction::run() gives it.
  * - C++ is sync only.
  */
 
@@ -252,8 +256,6 @@ BIGIP_SYSTEM_ERROR_TYPE(unavailable_error, unavailable)
 BIGIP_SYSTEM_ERROR_TYPE(exhausted_error, exhausted)
 /** `deadline`: a phase deadline of the run passed before an effect was possibly delivered. */
 BIGIP_ERROR_TYPE(deadline_error, std::runtime_error)
-/** `cancelled`: the caller cancelled. It matches errc::operation_canceled. */
-BIGIP_SYSTEM_ERROR_TYPE(cancelled_error, cancelled)
 /** `integrity`: a digest, a readback or an invariant does not agree. Stop, and report. */
 BIGIP_ERROR_TYPE(integrity_error, std::runtime_error)
 /** `internal`: a fault in the library. */
@@ -278,14 +280,29 @@ public:
 };
 
 /**
- * `bigip.wait.timeout`: the limit of a wait passed. This is the native timeout of C++: its code()
- * is errc::timed_out. The limit ends the wait and never the run. After the admission, run_id() has
- * the run, and Transaction::run() gives it.
+ * `cancelled`: Call::cancel() ended a wait, with the code `bigip.wait.cancelled`, or the limit of
+ * the Call passed, as timeout_error. It matches errc::operation_canceled. It ends the wait and never
+ * the run. After the admission, run_id() has the run, and Transaction::run() gives it. Before the
+ * admission, the request ends: there is no run, and nothing is sent.
  */
-class timeout_error : public std::system_error, public error {
+class cancelled_error : public std::system_error, public error {
+public:
+    explicit cancelled_error(const std::shared_ptr<const detail::ErrorRecord> &record)
+        : cancelled_error(make_error_code(error_class::cancelled), record) {}
+
+protected:
+    cancelled_error(std::error_code code, const std::shared_ptr<const detail::ErrorRecord> &record)
+        : std::system_error(code, what_text(*record)), error(record) {}
+};
+
+/**
+ * `bigip.wait.timeout`: the limit of a Call passed. It is a cancelled_error, with the native timeout
+ * of C++: its code() is errc::timed_out. Its class is `cancelled`, never `deadline`.
+ */
+class timeout_error : public cancelled_error {
 public:
     explicit timeout_error(const std::shared_ptr<const detail::ErrorRecord> &record)
-        : std::system_error(std::make_error_code(std::errc::timed_out), what_text(*record)), error(record) {}
+        : cancelled_error(std::make_error_code(std::errc::timed_out), record) {}
 };
 
 namespace detail {
@@ -365,8 +382,8 @@ inline std::string c_text(std::string_view value) {
     return std::string(value);
 }
 
-inline std::uint32_t timeout_ms(std::chrono::milliseconds timeout) {
-    if (timeout.count() < 0) throw_argument("The timeout is less than zero");
+inline std::uint32_t limit_ms(std::chrono::milliseconds timeout) {
+    if (timeout.count() < 0) throw_argument("The limit of the call is less than zero");
     using Limit = std::numeric_limits<std::uint32_t>;
     return timeout.count() > static_cast<std::chrono::milliseconds::rep>(Limit::max())
                ? Limit::max()
@@ -400,6 +417,49 @@ inline void error::raise() const {
     detail::with_typed(record_, [](const auto &typed) { throw typed; });
     throw internal_error(record_);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Call
+
+/**
+ * The limit and the cancellation of the waits that use it. Give it to each function that does I/O.
+ * You can move it but not copy it. Destroy it only after each wait that uses it has returned.
+ *
+ * ```cpp
+ * bigip::Call call(std::chrono::seconds(30));          // the limit counts from now
+ * std::thread stop([&call] { wait_for_stop(); call.cancel(); });
+ * const auto outcome = tx.commit(call);                // throws bigip::cancelled_error
+ * ```
+ */
+class Call {
+public:
+    /** A call with no limit. Call::cancel() ends its waits. */
+    Call() : Call(std::chrono::milliseconds::zero()) {}
+    /**
+     * A call with a limit, which counts from now, for each wait that uses it. Zero has no limit.
+     * @throws invalid_error If the limit is less than zero.
+     */
+    explicit Call(std::chrono::milliseconds limit) : call_(bigip_call_new(detail::limit_ms(limit))) {
+        if (!call_) throw std::bad_alloc();
+    }
+
+    /** No call: the work runs on the thread of the caller, with no limit. It is the default of each wait. */
+    static const Call &none() noexcept {
+        static const Call none{nullptr};
+        return none;
+    }
+
+    /** Ends each wait that uses the call, now and later. Any thread can call it. */
+    void cancel() const noexcept { bigip_call_cancel(call_.get()); }
+    /** True after cancel(). */
+    bool cancelled() const noexcept { return call_ && bigip_call_cancelled(call_.get()); }
+    /** The C handle, or nullptr for none(). It stays valid while the Call lives. */
+    const bigip_call *native() const noexcept { return call_.get(); }
+
+private:
+    explicit Call(std::nullptr_t) noexcept {}
+    detail::Owned<bigip_call, bigip_call_free> call_;
+};
 
 // ---------------------------------------------------------------------------------------------
 // Values
@@ -783,17 +843,19 @@ public:
     /** Run ID. Adaptor::run() finds it, also from another process. */
     std::string_view id() const noexcept { return bigip_run_id(run_.get()); }
     /** The status. It reads only the journal. */
-    RunStatus status() const {
+    RunStatus status(const Call &call = Call::none()) const {
         bigip_run_status *status = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_run_status_of(run_.get(), &status, error); });
+        detail::control_call([&](bigip_error **error) {
+            return bigip_run_status_of(run_.get(), call.native(), &status, error);
+        });
         return status_of(status);
     }
-    /** Continues the run until it has an outcome or is in doubt. The limit ends the wait only. */
-    Outcome outcome(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) const;
+    /** Continues the run until it has an outcome or is in doubt. The call ends the wait only. */
+    Outcome outcome(const Call &call = Call::none()) const;
     /** Asks the core to stop the run at the next safe point. */
-    RunStatus stop() const {
+    RunStatus stop(const Call &call = Call::none()) const {
         bigip_run_status *status = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_run_stop(run_.get(), &status, error); });
+        detail::control_call([&](bigip_error **error) { return bigip_run_stop(run_.get(), call.native(), &status, error); });
         return status_of(status);
     }
 
@@ -831,11 +893,10 @@ public:
         return Run(run);
     }
     /** A new transaction that restores the values before the run, and its outcome. */
-    Outcome revert(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) const {
-        const auto limit = detail::timeout_ms(timeout);
+    Outcome revert(const Call &call = Call::none()) const {
         bigip_outcome *reverted = nullptr;
         detail::control_call([&](bigip_error **error) {
-            return bigip_outcome_revert(outcome_.get(), limit, &reverted, error);
+            return bigip_outcome_revert(outcome_.get(), call.native(), &reverted, error);
         });
         return Outcome(reverted);
     }
@@ -847,10 +908,11 @@ private:
     detail::Owned<bigip_outcome, bigip_outcome_free> outcome_;
 };
 
-inline Outcome Run::outcome(std::chrono::milliseconds timeout) const {
-    const auto limit = detail::timeout_ms(timeout);
+inline Outcome Run::outcome(const Call &call) const {
     bigip_outcome *outcome = nullptr;
-    detail::control_call([&](bigip_error **error) { return bigip_run_outcome(run_.get(), limit, &outcome, error); });
+    detail::control_call([&](bigip_error **error) {
+        return bigip_run_outcome(run_.get(), call.native(), &outcome, error);
+    });
     return Outcome(outcome);
 }
 
@@ -942,9 +1004,8 @@ public:
         return owned ? std::string(owned.get()) : std::string();
     }
     /** Reads the baseline of each object that the edits name. */
-    void load(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
-        const auto limit = detail::timeout_ms(timeout);
-        detail::control_call([&](bigip_error **error) { return bigip_transaction_load(tx_.get(), limit, error); });
+    void load(const Call &call = Call::none()) {
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_load(tx_.get(), call.native(), error); });
     }
     /** The pure preview. It does no I/O. */
     Preview preview() const {
@@ -963,36 +1024,34 @@ public:
         return problems;
     }
     /** Reads the footprint again and checks it. No effect. */
-    Preview qualify(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
-        const auto limit = detail::timeout_ms(timeout);
+    Preview qualify(const Call &call = Call::none()) {
         bigip_preview *preview = nullptr;
         detail::control_call([&](bigip_error **error) {
-            return bigip_transaction_qualify(tx_.get(), limit, &preview, error);
+            return bigip_transaction_qualify(tx_.get(), call.native(), &preview, error);
         });
         return Preview(preview);
     }
     /** Qualifies, admits with the request ID, and gives the run without a wait. */
-    Run submit(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
-        const auto limit = detail::timeout_ms(timeout);
+    Run submit(const Call &call = Call::none()) {
         bigip_run *run = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_transaction_submit(tx_.get(), limit, &run, error); });
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_submit(tx_.get(), call.native(), &run, error);
+        });
         return Run(run);
     }
     /** Submits, then waits for the outcome. */
-    Outcome commit(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
-        const auto limit = detail::timeout_ms(timeout);
+    Outcome commit(const Call &call = Call::none()) {
         bigip_outcome *outcome = nullptr;
         detail::control_call([&](bigip_error **error) {
-            return bigip_transaction_commit(tx_.get(), limit, &outcome, error);
+            return bigip_transaction_commit(tx_.get(), call.native(), &outcome, error);
         });
         return Outcome(outcome);
     }
     /** Stages and locks, and stops before the switch. */
-    Run prepare(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
-        const auto limit = detail::timeout_ms(timeout);
+    Run prepare(const Call &call = Call::none()) {
         bigip_run *run = nullptr;
         detail::control_call([&](bigip_error **error) {
-            return bigip_transaction_prepare(tx_.get(), limit, &run, error);
+            return bigip_transaction_prepare(tx_.get(), call.native(), &run, error);
         });
         return Run(run);
     }
@@ -1034,7 +1093,7 @@ struct LoadOptions {
     std::vector<KeyView> keys = {}; /**< Objects by key. */
     std::vector<std::string_view> follow = {}; /**< Link paths to follow, such as `pool`. */
     bool whole = false; /**< The account sees every partition, so a missing object is absent. */
-    std::chrono::milliseconds timeout = std::chrono::milliseconds::zero(); /**< Limit of the wait, or zero. */
+    const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
 };
 
 /** A device of an adaptor. It stays usable after the Adaptor is destroyed. */
@@ -1062,16 +1121,16 @@ public:
                                         values.texts(options.follow),
                                         options.follow.size(),
                                         options.whole,
-                                        detail::timeout_ms(options.timeout)};
+                                        options.call ? options.call->native() : nullptr};
         bigip_view *view = nullptr;
         detail::control_call([&](bigip_error **error) { return bigip_device_load(device_.get(), &native, &view, error); });
         return View(view);
     }
     /** Loads one object into a view. */
-    View load(KeyView key, std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) const {
+    View load(KeyView key, const Call &call = Call::none()) const {
         LoadOptions options;
         options.keys = {key};
-        options.timeout = timeout;
+        options.call = &call;
         return load(options);
     }
     /** A transaction on the device. No I/O. */
@@ -1107,7 +1166,7 @@ struct FixtureMember {
 
 /**
  * A device in memory with one pool, for tests. A driver of your program can give each request to
- * it with answer().
+ * it with answer(), on any thread.
  */
 class FixtureDevice {
 public:
@@ -1152,26 +1211,39 @@ public:
     /** Number of requests that were not a GET. */
     std::size_t writes() const noexcept { return bigip_fixture_device_writes(device_.get()); }
     /**
-     * Answers the request that RestDriver::send() got, in place. Call it only in send(), with its
-     * request, and return the result from send() unchanged.
-     * @throws std::logic_error If no request of the library is in progress on this thread.
-     * @throws std::runtime_error If the fixture gives no answer.
+     * Sends one request to the fixture and gives its answer, so a RestDriver of a test can return it
+     * from send().
+     * @throws bigip::error If the fixture gives no answer.
      */
     RestAnswer answer(const RestMessage &request) const {
-        auto *exchange = detail::native_exchange();
-        if (!exchange || exchange->answered || request.method.data() != exchange->request->method) {
-            throw std::logic_error("FixtureDevice::answer() needs the request of RestDriver::send()");
+        detail::NativeValues values;
+        std::vector<bigip_rest_header> headers;
+        for (const auto &[name, value] : request.headers) headers.push_back({bytes(name), bytes(value)});
+        const bigip_rest_message native{values.text(request.method), values.text(request.target), headers.data(),
+                                        headers.size(), bytes(request.body)};
+        const bigip_rest_response *reply = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_fixture_device_exchange(device_.get(), &native, &reply, error);
+        });
+        const std::unique_ptr<const bigip_rest_response, decltype(&bigip_rest_response_free)> owned(
+            reply, bigip_rest_response_free);
+        RestAnswer answer{bigip_rest_response_status(reply), {}, detail::read_text(bigip_rest_response_body(reply))};
+        const auto count = bigip_rest_response_header_count(reply);
+        for (std::size_t i = 0; i < count; ++i) {
+            bigip_rest_header header{};
+            if (bigip_rest_response_header(reply, i, &header)) {
+                answer.headers.emplace_back(detail::read_text(header.name), detail::read_text(header.value));
+            }
         }
-        if (!bigip_fixture_device_answer(device_.get(), exchange->request, exchange->answer)) {
-            throw std::runtime_error("The fixture device gave no answer");
-        }
-        exchange->answered = true;
-        return RestAnswer{0};
+        return answer;
     }
 
 private:
     friend class Profiles;
     explicit FixtureDevice(bigip_fixture_device *device) noexcept : device_(device) {}
+    static bigip_bytes bytes(std::string_view text) noexcept {
+        return {text.empty() ? nullptr : reinterpret_cast<const std::uint8_t *>(text.data()), text.size()};
+    }
     detail::Owned<bigip_fixture_device, bigip_fixture_device_free> device_;
 };
 
@@ -1202,7 +1274,8 @@ public:
 
     /**
      * Adds iControl REST through your driver, a subclass of RestDriver. If send() throws, the library
-     * gets no answer, and the exception is nested in the error of a call that waits with no limit.
+     * gets no answer. A wait with no Call runs send() on its own thread, so the exception is nested in
+     * its error.
      */
     Profiles &add_driver(std::string_view authority, const std::shared_ptr<RestDriver> &driver) {
         const auto name = detail::c_text(authority);
@@ -1292,10 +1365,12 @@ private:
 class Adaptor {
 public:
     /** Opens an adaptor for the profiles. The journal is in memory. */
-    static Adaptor open(const Profiles &profiles) { return open(profiles, nullptr); }
+    static Adaptor open(const Profiles &profiles, const Call &call = Call::none()) {
+        return open(profiles, nullptr, call);
+    }
     /** Opens an adaptor for the profiles and the providers. */
-    static Adaptor open(const Profiles &profiles, const Providers &providers) {
-        return open(profiles, providers.providers_.get());
+    static Adaptor open(const Profiles &profiles, const Providers &providers, const Call &call = Call::none()) {
+        return open(profiles, providers.providers_.get(), call);
     }
     /** The device of an authority. No I/O. */
     Device device(std::string_view authority) const {
@@ -1307,16 +1382,20 @@ public:
         return Device(device);
     }
     /** Finds a run by its ID, from this or another process. */
-    Run run(std::string_view id) const {
+    Run run(std::string_view id, const Call &call = Call::none()) const {
         const auto text = detail::c_text(id);
         bigip_run *run = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_adaptor_run(adaptor_.get(), text.c_str(), &run, error); });
+        detail::control_call([&](bigip_error **error) {
+            return bigip_adaptor_run(adaptor_.get(), text.c_str(), call.native(), &run, error);
+        });
         return Run(run);
     }
     /** Continues each run of the journal that has no final outcome, and gives their statuses. */
-    std::vector<RunStatus> recover() const {
+    std::vector<RunStatus> recover(const Call &call = Call::none()) const {
         bigip_run_statuses *statuses = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_adaptor_recover(adaptor_.get(), &statuses, error); });
+        detail::control_call([&](bigip_error **error) {
+            return bigip_adaptor_recover(adaptor_.get(), call.native(), &statuses, error);
+        });
         const detail::Owned<bigip_run_statuses, bigip_run_statuses_free> owned(statuses);
         std::vector<RunStatus> result;
         const auto count = bigip_run_statuses_count(statuses);
@@ -1325,10 +1404,10 @@ public:
     }
 
 private:
-    static Adaptor open(const Profiles &profiles, const bigip_providers *providers) {
+    static Adaptor open(const Profiles &profiles, const bigip_providers *providers, const Call &call) {
         bigip_adaptor *adaptor = nullptr;
         detail::control_call([&](bigip_error **error) {
-            return bigip_adaptor_open(profiles.profiles_.get(), providers, &adaptor, error);
+            return bigip_adaptor_open(profiles.profiles_.get(), providers, call.native(), &adaptor, error);
         });
         return Adaptor(adaptor);
     }

@@ -58,11 +58,12 @@ auto tx = device.transaction("change-42");
 tx.set(pool, {"members", "/Common/web1:80", "ratio"}, 5);
 tx.load();
 const auto preview = tx.preview();
+bigip::Call call(std::chrono::seconds(30)); // another thread can call.cancel()
 try {
-    const auto outcome = tx.commit(std::chrono::seconds(30));
+    const auto outcome = tx.commit(call);
     std::cout << "committed: " << outcome.committed() << '\n';
-} catch (const bigip::timeout_error &e) {
-    keep(*e.run_id()); // the run continues: adaptor.run(id).outcome() later
+} catch (const bigip::cancelled_error &e) {
+    if (e.run_id()) keep(*e.run_id()); // the run continues: adaptor.run(id).outcome() later
 } catch (const bigip::error &e) {
     std::cerr << e.code_text() << ": " << e.message() << '\n';
 }
@@ -75,13 +76,21 @@ try {
 - Each failure throws. Each exception derives from `bigip::error` and from one
   standard type, such as `bigip::not_found_error` from `std::out_of_range`.
   `error::retryable()` is the one retry question.
-- A wait takes a `std::chrono::milliseconds` limit. Zero has no limit. The limit
-  ends the wait, never the run: the wait throws `bigip::timeout_error`, whose
-  `code()` is `std::errc::timed_out`. `Transaction::run()` then gives the run,
-  and `Run::outcome()` waits again.
+- Each function that does I/O takes a `bigip::Call`. With no call, the work
+  runs on your thread and has no limit. A call has an optional limit, which
+  counts from its creation, and another thread can end its waits with
+  `Call::cancel()`. A call is move-only. Destroy it only after its waits return.
+- A cancel or the limit ends the wait, never the run. The wait throws
+  `bigip::cancelled_error`, never `bigip::deadline_error`. The code is
+  `bigip.wait.cancelled`, or `bigip.wait.timeout` for the limit, which throws
+  `bigip::timeout_error`, a `cancelled_error` whose `code()` is
+  `std::errc::timed_out`. After the admission, `run_id()` has the run,
+  `Transaction::run()` gives it, and `Run::outcome()` waits again. Before the
+  admission, the request ends: there is no run, and nothing is sent.
 - A driver is a subclass of `bigip::RestDriver` or a function. A resolver goes
   to `Providers::secrets`. If your function throws, the library gets no answer,
-  and the exception does not go into the C library.
+  and the exception does not go into the C library. A wait with no call nests
+  the exception in its error.
 - A secret field takes a `bigip::SecretToken`. Only a driver that verifies the
   device gets the value.
 

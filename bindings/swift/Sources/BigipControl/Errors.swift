@@ -66,8 +66,8 @@ public struct ErrorDetail: Sendable, Hashable, CustomStringConvertible {
 
 /// An error of the library. Each case is one type of the taxonomy, with its fields.
 ///
-/// A cancelled task throws `CancellationError`, never a case of this type. The run then
-/// continues, and `Transaction.run` has it.
+/// A cancelled task throws `CancellationError`, never a case of this type. Before the
+/// admission, the request ends. After it, the run continues, and `Transaction.run` has it.
 public enum BigipError: Error, Sendable, CustomStringConvertible {
     case invalid(ErrorDetail)
     case notLoaded(ErrorDetail)

@@ -31,23 +31,45 @@ func code(of body: () async throws -> Void) async -> String? {
     }
 }
 
-/// A driver written in Swift: it gives each request to the fixture, and can wait before a write.
+/// A driver written in Swift: it gives each request to the fixture, and can wait before a write
+/// or a read.
 struct ForwardingDriver: RestDriver {
     let device: FixtureDevice
     var pause: Duration = .zero
+    var pauseReads: Duration = .zero
     var verifiesTLS = false
     let calls = Counter()
 
     func send(_ request: Request) async throws -> Response {
         calls.value.add(1, ordering: .relaxed)
-        if pause > .zero && request.method != "GET" {
-            try await Task.sleep(for: pause)
+        let wait = request.method == "GET" ? pauseReads : pause
+        if wait > .zero {
+            try await Task.sleep(for: wait)
         }
-        guard let response = device.answer(request) else {
-            throw CancellationError()
-        }
-        return response
+        return try device.answer(request)
     }
+}
+
+/// Waits for the body, and cancels it when the limit passes first.
+func withLimit<T: Sendable>(_ limit: Duration, _ body: @escaping @Sendable () async throws -> T)
+    async throws -> T
+{
+    let waiting = Task { try await body() }
+    let timer = Task {
+        try await Task.sleep(for: limit)
+        waiting.cancel()
+    }
+    defer { timer.cancel() }
+    return try await waiting.value
+}
+
+/// Waits until the transaction has a run.
+func admitted(_ tx: Transaction) async throws -> Run {
+    for _ in 0..<200 {
+        if let run = tx.run { return run }
+        try await Task.sleep(for: .milliseconds(5))
+    }
+    return try #require(tx.run)
 }
 
 final class Counter: Sendable {
@@ -212,12 +234,7 @@ final class Counter: Sendable {
         try tx.set(key, ["members", web1, "ratio"], to: 6)
 
         let waiting = Task { try await tx.commit() }
-        var run = tx.run
-        for _ in 0..<200 where run == nil {
-            try await Task.sleep(for: .milliseconds(5))
-            run = tx.run
-        }
-        let admitted = try #require(run)
+        let run = try await admitted(tx)
         waiting.cancel()
         let started = ContinuousClock.now
         switch await waiting.result {
@@ -228,9 +245,73 @@ final class Counter: Sendable {
         }
         #expect(ContinuousClock.now - started < .milliseconds(250))
 
-        let outcome = try await admitted.outcome()
+        let outcome = try await run.outcome()
         #expect(outcome.committed && lab.ratio(pool: pool, member: web1) == 6)
         #expect(lab.commits == 1)
+    }
+
+    @Test func aCancelFromAnotherTaskEndsAHeldWaitAndNotTheRun() async throws {
+        let lab = try fixture()
+        let driver = ForwardingDriver(device: lab, pause: .milliseconds(200))
+        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let tx = try device.transaction(requestID: "cancelled")
+        try tx.set(key, ["members", web1, "ratio"], to: 8)
+
+        let waiting = Task { try await tx.commit() }
+        let canceller = Task.detached {
+            try await Task.sleep(for: .milliseconds(50))
+            waiting.cancel()
+        }
+        let result = await waiting.result
+        try await canceller.value
+        #expect(throws: CancellationError.self) { try result.get() }
+
+        let run = try await admitted(tx)
+        let outcome = try await run.outcome()
+        #expect(outcome.committed && lab.ratio(pool: pool, member: web1) == 8)
+        #expect(lab.commits == 1)
+    }
+
+    @Test func aLimitEndsTheWaitAndNotTheRun() async throws {
+        let lab = try fixture()
+        let driver = ForwardingDriver(device: lab, pause: .milliseconds(300))
+        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let tx = try device.transaction(requestID: "limited")
+        try tx.set(key, ["members", web1, "ratio"], to: 6)
+
+        let started = ContinuousClock.now
+        await #expect(throws: CancellationError.self) {
+            _ = try await withLimit(.milliseconds(50)) { try await tx.commit() }
+        }
+        #expect(ContinuousClock.now - started < .milliseconds(250))
+
+        let run = try await admitted(tx)
+        let outcome = try await run.outcome()
+        #expect(outcome.committed && lab.ratio(pool: pool, member: web1) == 6)
+        #expect(lab.commits == 1)
+    }
+
+    @Test func aCancelBeforeTheAdmissionEndsTheRequest() async throws {
+        let lab = try fixture()
+        let driver = ForwardingDriver(device: lab, pauseReads: .milliseconds(200))
+        let adaptor = try await Adaptor.open(profiles: ["east-a": .rest(driver)])
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let tx = try device.transaction(requestID: "unread")
+        try tx.set(key, ["members", web1, "ratio"], to: 4)
+
+        await #expect(throws: CancellationError.self) {
+            _ = try await withLimit(.milliseconds(50)) { try await tx.commit() }
+        }
+        // The read in progress ends; the work then stops before the admission.
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(tx.run == nil)
+        #expect(lab.writes == 0 && lab.commits == 0)
+        #expect(lab.ratio(pool: pool, member: web1) == 2)
     }
 
     @Test func aCancelledTaskBeforeTheCallSendsNothing() async throws {
@@ -246,6 +327,6 @@ final class Counter: Sendable {
         }
         let result = await waiting.result
         #expect(throws: CancellationError.self) { try result.get() }
-        #expect(tx.run == nil && lab.writes == 0)
+        #expect(tx.run == nil && lab.writes == 0 && lab.commits == 0)
     }
 }

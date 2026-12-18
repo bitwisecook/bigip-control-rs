@@ -1,11 +1,12 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+import CBigip
 import Dispatch
 import Foundation
 import Synchronization
 
-/// One wait of an async call. The first of the result and the cancellation resumes it.
+/// One wait of an async call. A cancellation before the start stops the call from starting.
 final class Waiter<T: Sendable>: Sendable {
     private enum State {
         case idle
@@ -27,7 +28,7 @@ final class Waiter<T: Sendable>: Sendable {
         return !cancelled
     }
 
-    /// Gives the result to the waiter. After a cancellation, the result is dropped and freed.
+    /// Gives the result to the waiter.
     func finish(_ result: Result<T, any Error>) {
         let continuation = state.withLock { state -> CheckedContinuation<T, any Error>? in
             guard case .waiting(let continuation) = state else { return nil }
@@ -37,37 +38,61 @@ final class Waiter<T: Sendable>: Sendable {
         continuation?.resume(with: result)
     }
 
-    /// Ends the wait with `CancellationError`. The call continues on its thread.
+    /// Stops a call that has not started. A call in progress ends through its `NativeCall`.
     func cancel() {
-        let continuation = state.withLock { state -> CheckedContinuation<T, any Error>? in
-            switch state {
-            case .waiting(let continuation):
-                state = .cancelled
-                return continuation
-            case .idle:
-                state = .cancelled
-                return nil
-            case .cancelled, .done:
-                return nil
-            }
+        state.withLock { state in
+            if case .idle = state { state = .cancelled }
         }
-        continuation?.resume(throwing: CancellationError())
     }
+}
+
+/// The C call of one wait: `bigip_call_cancel` ends the wait from any thread. The last
+/// reference frees it, after the C function has returned.
+final class NativeCall: @unchecked Sendable {
+    // The library makes a call safe to share between threads.
+    let pointer: OpaquePointer
+
+    init() throws(BigipError) {
+        guard let pointer = bigip_call_new(0) else {
+            throw BigipError.internal(ErrorDetail(
+                code: "bigip.swift.no-handle", errorClass: "internal", message: "the library gave no call"))
+        }
+        self.pointer = pointer
+    }
+
+    func cancel() {
+        bigip_call_cancel(pointer)
+    }
+
+    deinit {
+        bigip_call_free(pointer)
+    }
+}
+
+/// The error of a wait that the cancellation of its task ended is `CancellationError`, as the
+/// usual cancellation of Swift. An admitted run continues, and `Transaction.run` has it.
+func swiftError(_ error: any Error) -> any Error {
+    if case BigipError.cancelled(let detail) = error, detail.code == "bigip.wait.cancelled" {
+        return CancellationError()
+    }
+    return error
 }
 
 /// Size of the stack of a thread of a wait. The library uses more than the default of a thread.
 let waitStackSize = 8 << 20
 
-/// Runs a sync call of the C ABI on its own thread, never on the cooperative pool. A
-/// cancellation of the task ends the wait at once and throws `CancellationError`. The call
-/// continues on its thread: an admitted run continues, and `Transaction.run` has it.
-func offThePool<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
+/// Runs a sync call of the C ABI on its own thread, never on the cooperative pool. The work
+/// gets the C call of the wait. A cancellation of the task cancels the C call, so the wait
+/// ends at once and throws `CancellationError`. Before the admission, the request ends, and
+/// nothing is sent. After the admission, the run continues, and `Transaction.run` has it.
+func offThePool<T: Sendable>(_ work: @escaping @Sendable (OpaquePointer) throws -> T) async throws -> T {
+    let call = try NativeCall()
     let waiter = Waiter<T>()
     return try await withTaskCancellationHandler {
         try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, any Error>) in
             guard waiter.start(continuation) else { return }
             let thread = Thread {
-                waiter.finish(Result { try work() })
+                waiter.finish(Result { try work(call.pointer) }.mapError(swiftError))
             }
             thread.name = "bigip-swift-wait"
             thread.stackSize = waitStackSize
@@ -75,6 +100,7 @@ func offThePool<T: Sendable>(_ work: @escaping @Sendable () throws -> T) async t
         }
     } onCancel: {
         waiter.cancel()
+        call.cancel()
     }
 }
 

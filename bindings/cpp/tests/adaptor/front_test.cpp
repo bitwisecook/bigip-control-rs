@@ -12,6 +12,7 @@
 #include <chrono>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 #include <type_traits>
@@ -29,6 +30,9 @@ static_assert(std::is_base_of_v<std::invalid_argument, bigip::invalid_error>);
 static_assert(std::is_base_of_v<bigip::error, bigip::invalid_error>);
 static_assert(std::is_base_of_v<bigip::conflict_error, bigip::lost_race_error>);
 static_assert(std::is_base_of_v<std::system_error, bigip::timeout_error>);
+static_assert(std::is_base_of_v<bigip::cancelled_error, bigip::timeout_error>);
+static_assert(!std::is_base_of_v<bigip::deadline_error, bigip::cancelled_error>);
+static_assert(!std::is_copy_constructible_v<bigip::Call> && std::is_move_constructible_v<bigip::Call>);
 static_assert(!std::is_base_of_v<std::system_error, bigip::in_doubt_error>);
 
 static bigip::FixtureDevice fixture() { return bigip::FixtureDevice::pool(POOL, {{WEB1, 2}, {WEB2, 1}}); }
@@ -268,21 +272,72 @@ static void a_limit_ends_the_wait_and_not_the_run() {
     auto tx = device.transaction("late");
     set_ratio(tx, pool, WEB1, 6);
 
-    const auto error = expect<bigip::timeout_error>([&] { tx.commit(50ms); }, "bigip.wait.timeout");
+    const auto error = expect<bigip::timeout_error>([&] { tx.commit(bigip::Call(50ms)); }, "bigip.wait.timeout");
     assert(error.code() == std::errc::timed_out && error.class_name() == "cancelled");
+    assert(error.error_code() == bigip::error_class::cancelled);
     try {
         error.raise();
     } catch (const bigip::deadline_error &) {
         assert(false);
-    } catch (const std::system_error &raised) {
+    } catch (const bigip::cancelled_error &raised) {
         assert(raised.code() == std::errc::timed_out);
     }
 
     std::optional<bigip::Run> run;
     for (int i = 0; i < 100 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
     assert(run);
+    assert(error.run_id() && *error.run_id() == run->id());
     const auto outcome = run->outcome();
     assert(outcome.committed() && ratio(lab, WEB1) == 6);
+    assert(lab.commits() == 1);
+}
+
+static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
+    const auto lab = fixture();
+    bigip::Profiles profiles;
+    profiles.add_driver("east-a", std::make_shared<ForwardDriver>(lab, 200ms, false));
+    const auto adaptor = bigip::Adaptor::open(profiles);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+
+    // A call that was cancelled before the wait ends the request: no run, and nothing is sent.
+    const bigip::Call done;
+    assert(!done.cancelled());
+    done.cancel();
+    assert(done.cancelled());
+    auto early = device.transaction("early");
+    set_ratio(early, pool, WEB1, 7);
+    const auto refused = expect<bigip::cancelled_error>([&] { early.commit(done); }, "bigip.wait.cancelled");
+    assert(refused.code() == std::errc::operation_canceled && !refused.run_id());
+    assert(!early.run() && lab.commits() == 0 && lab.writes() == 0);
+
+    // A cancel from another thread ends a wait in progress. The run continues.
+    auto tx = device.transaction("cancelled");
+    set_ratio(tx, pool, WEB1, 8);
+    std::optional<bigip::cancelled_error> error;
+    {
+        const bigip::Call call;
+        std::thread canceller([&call] {
+            std::this_thread::sleep_for(50ms);
+            call.cancel();
+        });
+        try {
+            tx.commit(call);
+        } catch (const bigip::cancelled_error &caught) {
+            error = caught;
+        }
+        canceller.join();
+    }
+    assert(error && error->code_text() == "bigip.wait.cancelled" && error->class_name() == "cancelled");
+    assert(error->code() == std::errc::operation_canceled);
+    assert(!dynamic_cast<const bigip::timeout_error *>(&*error));
+
+    std::optional<bigip::Run> run;
+    for (int i = 0; i < 100 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
+    assert(run);
+    assert(error->run_id() && *error->run_id() == run->id());
+    const auto outcome = run->outcome();
+    assert(outcome.committed() && ratio(lab, WEB1) == 8);
     assert(lab.commits() == 1);
 }
 
@@ -293,6 +348,7 @@ int main() {
     a_driver_of_the_program_carries_a_secret();
     a_driver_function_that_throws_gives_no_answer();
     a_limit_ends_the_wait_and_not_the_run();
+    a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     std::cout << "front: ok\n";
     return 0;
 }

@@ -321,6 +321,10 @@ final class Arena {
         return UnsafePointer(pointer)
     }
 
+    func bytes(_ items: [UInt8]) -> bigip_bytes {
+        bigip_bytes(data: buffer(items), length: items.count)
+    }
+
     func strings(_ items: [String]) -> UnsafePointer<UnsafePointer<CChar>?>? {
         buffer(items.map { Optional(cString($0)) })
     }
