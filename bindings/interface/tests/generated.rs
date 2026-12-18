@@ -36,3 +36,11 @@ fn the_java_classes_are_current() {
         "bindings/java/src/io/github/bitwisecook/bigip/model",
     );
 }
+
+#[test]
+fn the_kotlin_properties_are_current() {
+    check(
+        "kotlin",
+        "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/model",
+    );
+}

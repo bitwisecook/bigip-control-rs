@@ -23,6 +23,39 @@ Adaptor.open(mapOf("east-a" to Profile.driver(driver, verifiesTls = true)),
 }
 ```
 
+## Generated classes
+
+Kotlin uses the generated Java classes, such as
+`io.github.bitwisecook.bigip.model.ltm.Pool`. The generated packages
+`io.github.bitwisecook.bigip.kotlin.model.ltm` and so on give a `val` for each
+field of a read class, a `var` for each field of an edit class, and
+`edit(target)` in a transaction block for each kind that the library can manage.
+`bigip-control-generate kotlin` writes them. Do not edit them.
+
+```kotlin
+import io.github.bitwisecook.bigip.kotlin.model.ltm.*
+import io.github.bitwisecook.bigip.model.ltm.Pool
+
+val key = device.key(Pool.KIND, "/Common/web")
+val pool = Pool(device.load(key).get(key).orElseThrow())
+pool.loadBalancingMode                      // String?, null when it is not set
+pool.members.getValue("/Common/web1:80").ratio  // Long?
+device.transaction {
+    val edit = edit(pool)                   // PoolEdit; no I/O
+    edit.description = "checkout"
+    edit.members["/Common/web1:80"].ratio = 5
+    edit.clearSlowRampTime()
+    commit()
+}
+```
+
+- A `val` is null when the field is not set or is null. A field that the load did
+  not read throws `NotLoadedException`.
+- A `var` of an edit takes a value that is not null: call its `clear` method to
+  clear it. Its getter throws `UnsupportedOperationException`, because an edit holds
+  only changes.
+- `edit(key, ::PoolEdit)` edits by key. The test `test/KindsTest.kt` shows each call.
+
 ## Rules
 
 - **Cancellation.** A `suspend fun` calls `await()` on the future of one wait. A
@@ -53,8 +86,11 @@ coroutines=/path/to/kotlinx-coroutines-core-jvm.jar
 kotlinc -jvm-target 21 -cp "$scratch/java:$coroutines" -d "$scratch/kotlin" bindings/kotlin/src
 kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-test" \
     bindings/kotlin/test/FrontTest.kt
+kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-kinds" \
+    bindings/kotlin/test/KindsTest.kt
 java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
     -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:/path/to/kotlin-stdlib.jar:$coroutines" FrontTestKt
 ```
 
-The test `test/FrontTest.kt` shows each call.
+The tests `test/FrontTest.kt` and `test/KindsTest.kt` show each call. Run
+`KindsTestKt` with the classpath of `kotlin-kinds` in place of `kotlin-test`.

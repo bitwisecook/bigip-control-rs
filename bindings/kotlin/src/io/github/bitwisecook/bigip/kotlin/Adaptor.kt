@@ -9,6 +9,7 @@ import io.github.bitwisecook.bigip.adaptor.AsyncOutcome
 import io.github.bitwisecook.bigip.adaptor.AsyncRun
 import io.github.bitwisecook.bigip.adaptor.AsyncTransaction
 import io.github.bitwisecook.bigip.adaptor.Desired
+import io.github.bitwisecook.bigip.adaptor.Draft
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.Preview
@@ -16,6 +17,7 @@ import io.github.bitwisecook.bigip.adaptor.RunStatus
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.adaptor.View
 import io.github.bitwisecook.bigip.errors.BigipException
+import io.github.bitwisecook.bigip.model.Edit
 import io.github.bitwisecook.bigip.secret.SecretToken
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -111,6 +113,12 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
 
     /** The run, from admission. It stays after a cancellation of a wait after the admission. */
     val run: Run? get() = tx.run().map(::Run).orElse(null)
+
+    /**
+     * Returns the typed edit of an object, such as `edit(pool, ::PoolEdit)`. No I/O. The generated
+     * `edit(target)` of each kind that the library can manage calls it.
+     */
+    fun <E : Edit> edit(key: Key, make: (Draft, Key) -> E): E = make(tx, key)
 
     /** Sets a field. A path names it, such as `listOf("members", "/Common/web1:80", "ratio")`. */
     fun set(key: Key, path: List<String>, value: Value) = tx.set(key, path, value)
