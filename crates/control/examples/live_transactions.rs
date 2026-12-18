@@ -133,8 +133,8 @@ fn teardown(shell: &Shell) {
     );
 }
 
-/// A unit that sets the ratio of the first member, from the current
-/// baseline.
+/// A qualified unit that sets the ratio of the first member, from the
+/// current baseline.
 fn ratio_unit(adaptor: &Adaptor, device: &str, call: &Call, value: i64) -> Unit {
     let device = adaptor.device(device).expect("device");
     let mut tx = device.transaction(Some(&format!("live-12c-{value}")));
@@ -142,7 +142,10 @@ fn ratio_unit(adaptor: &Adaptor, device: &str, call: &Call, value: i64) -> Unit 
         p.member(WEB1).set_ratio(value);
     });
     tx.load(call).expect("load");
-    tx.preview()
+    // The qualified units: `qualify` names each fence from its scope and
+    // the epoch of its key.
+    tx.qualify(call)
+        .expect("qualify")
         .units_for_execution()
         .first()
         .cloned()
@@ -168,7 +171,7 @@ fn case(
     between();
     let before = sent();
     let resolved = match &submitted {
-        Outcome::InDoubt { .. } | Outcome::NotCommitted { .. } => {
+        Outcome::InDoubt { .. } => {
             Some(codec.resolve(call, unit, run, &attempt, journal.last(&attempt).as_ref()))
         }
         _ => None,
@@ -208,47 +211,64 @@ fn ltm(shell: &Shell, journal: &str) {
     let nothing = || {};
 
     // REST: a drop at each point of the transaction.
+    // A drop before send goes again in the driver, up to three tries: one
+    // drop shows the retry, three show the attempt that never went out.
     let points = [
         (
             "rest-begin-lost-reply",
             "POST",
             "/mgmt/tm/transaction",
             Drop::AfterApply,
+            1,
         ),
         (
             "rest-queue-lost-reply",
             "POST",
             "/mgmt/tm/ltm/data-group",
             Drop::AfterApply,
+            1,
         ),
         (
-            "rest-step-not-sent",
-            "PATCH",
+            "rest-step-not-sent-once",
+            "PUT",
             "/mgmt/tm/ltm/pool/",
             Drop::BeforeSend,
+            1,
         ),
         (
-            "rest-commit-not-sent",
+            "rest-commit-not-sent-once",
             "PATCH",
             "/mgmt/tm/transaction/",
             Drop::BeforeSend,
+            1,
+        ),
+        (
+            "rest-commit-not-sent-each-try",
+            "PATCH",
+            "/mgmt/tm/transaction/",
+            Drop::BeforeSend,
+            3,
         ),
         (
             "rest-commit-lost-reply",
             "PATCH",
             "/mgmt/tm/transaction/",
             Drop::AfterApply,
+            1,
         ),
         (
             "rest-commit-during-restart",
             "PATCH",
             "/mgmt/tm/transaction/",
             Drop::Restart,
+            1,
         ),
     ];
-    for (index, (name, method, path, drop)) in points.into_iter().enumerate() {
+    for (index, (name, method, path, drop, times)) in points.into_iter().enumerate() {
         let unit = ratio_unit(&adaptor, "lab", &call, 10 + i64::try_from(index).unwrap());
-        exchange.fault(method, path, drop);
+        for _ in 0..times {
+            exchange.fault(method, path, drop);
+        }
         let restart = || {
             if drop == Drop::Restart {
                 record("rest-back-after-s", json!(rest_back(shell)));
@@ -284,22 +304,27 @@ fn ltm(shell: &Shell, journal: &str) {
         &restart,
     );
 
-    // tmsh: the submit not sent, and its reply lost.
-    let unit = ratio_unit(&adaptor, "lab-tmsh", &call, 30);
-    carrier
-        .refuse_next_submit
-        .store(true, std::sync::atomic::Ordering::SeqCst);
+    // tmsh: the submit not sent once, then at each try, and its reply lost.
     let submits = || carrier.submits();
-    case(
-        "tmsh-submit-not-sent",
-        &tmsh_codec,
-        &call,
-        &unit,
-        "t1",
-        &submits,
-        &device,
-        &nothing,
-    );
+    for (name, times, value) in [
+        ("tmsh-submit-not-sent-once", 1, 30),
+        ("tmsh-submit-not-sent-each-try", 3, 32),
+    ] {
+        let unit = ratio_unit(&adaptor, "lab-tmsh", &call, value);
+        carrier
+            .refuse_submits
+            .store(times, std::sync::atomic::Ordering::SeqCst);
+        case(
+            name,
+            &tmsh_codec,
+            &call,
+            &unit,
+            &format!("t{value}"),
+            &submits,
+            &device,
+            &nothing,
+        );
+    }
     let unit = ratio_unit(&adaptor, "lab-tmsh", &call, 31);
     carrier
         .lose_next_submit
@@ -345,11 +370,18 @@ fn ltm(shell: &Shell, journal: &str) {
             shell,
             &format!("/ltm/data-group/internal/~{PARTITION}~{}", unit.fence),
         );
+        let (groups, _, _) = shell
+            .run(&format!(
+                "tmsh -q -c 'cd /{PARTITION}; list ltm data-group internal one-line' 2>&1\n"
+            ))
+            .expect("shell");
         record(
             name,
-            json!({"a": outcome(&a), "b": outcome(&b), "fence": fence["records"], "device": device()}),
+            json!({"a": outcome(&a), "b": outcome(&b), "fence": fence["records"], "device": device(),
+                   "fences": [&tmsh_unit.fence, &unit.fence], "groups": groups.lines().collect::<Vec<_>>()}),
         );
         let _ = rest_codec.release(&call, &unit);
+        let _ = tmsh_codec.release(&call, &tmsh_unit);
     }
 }
 

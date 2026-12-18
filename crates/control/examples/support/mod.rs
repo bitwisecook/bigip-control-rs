@@ -270,8 +270,8 @@ pub struct ShellTmsh {
     pub shell: Shell,
     /// Loses the reply of the next `cli transaction`, after tmsh ran it.
     pub lose_next_submit: AtomicBool,
-    /// Fails the next `cli transaction` before it goes out.
-    pub refuse_next_submit: AtomicBool,
+    /// Fails this many next `cli transaction` inputs before they go out.
+    pub refuse_submits: std::sync::atomic::AtomicUsize,
     /// Each command, or the first line of each input.
     pub log: Mutex<Vec<String>>,
 }
@@ -281,7 +281,7 @@ impl ShellTmsh {
         Self {
             shell,
             lose_next_submit: AtomicBool::new(false),
-            refuse_next_submit: AtomicBool::new(false),
+            refuse_submits: std::sync::atomic::AtomicUsize::new(0),
             log: Mutex::new(vec![]),
         }
     }
@@ -310,7 +310,12 @@ impl TmshCarrier for ShellTmsh {
                 ));
             }
         };
-        if request.input.is_some() && self.refuse_next_submit.swap(false, Ordering::SeqCst) {
+        if request.input.is_some()
+            && self
+                .refuse_submits
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |n| n.checked_sub(1))
+                .is_ok()
+        {
             return Err(Problem::new(
                 Class::Unavailable,
                 "bigip.transport.refused",
