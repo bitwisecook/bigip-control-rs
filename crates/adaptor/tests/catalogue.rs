@@ -87,12 +87,14 @@ fn the_approved_writes_are_capability_records() {
     for operation in ["set-member-field", "clear-member-field"] {
         assert!(has(operation, bigip_adaptor::rest::ROUTE));
         assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
+        // The member write of a role that cannot write the whole pool.
+        assert!(has(operation, bigip_adaptor::rest::MEMBER_ROUTE));
     }
     for operation in ["create", "delete", "set-field", "clear-field"] {
         assert!(has(operation, bigip_adaptor::rest::OBJECT_ROUTE));
         assert!(has(operation, bigip_adaptor::tmsh::ROUTE));
     }
-    assert_eq!(routes.len(), 21);
+    assert_eq!(routes.len(), 23);
     assert!(routes.iter().all(|c| c.version == "21.1.0.4"));
 }
 
