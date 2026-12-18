@@ -1151,6 +1151,11 @@ Neither is always right, so the choice is a qualified strategy, with its costs i
 - **Proof with the real principal.** The import or copy of a policy is qualified with the account of the tenant, because many tenant roles have no shell. A change of WAF inheritance is qualified for its effect on each child policy before the plan writes the parent.
 - **Exposure only when ready.** A staged copy is on each member that serves, and verified there, before the switch exposes it. The previous copy stays through a verified drain and the rollback window.
 
+**Names and records of copies.**
+
+- A copy has the name `<name>_g<digest>`: the logical name, then `_g`, then the first 12 hexadecimal digits of the digest of the staged content. A stage of the same content gives the same name, so a stage is idempotent. The logical name is the name without this suffix, so names do not become longer with each generation.
+- The data group `bigip_gen_<key>`, in the partition of the logical resource, records the generations. Its record `current` names the copy in effect, and its record `previous` names the copy before it. The switch changes the data group in the same native transaction as the reference. Thus the record and the traffic always agree, and each process and host finds the generation in effect.
+
 **Inverses that are not proved.** A WAF document and a revision of the history are candidates for an inverse until a restore is proved. In the lab, an overwrite removed the parts that the document left out, and one reload changed the template that the GUI showed. A restore checks the template and signature versions, the inheritance from the parent, content that is not known, and the state at run time. A revert to a weaker mode of protection can need its own approval, also when the switch back is mechanical.
 
 **What prepare checks for an apply cycle.** The adaptor applies each staged copy and reads back its active revision before the switch. For a WAF policy, it is active and not modified. For an access profile, the active generation is higher than the receipt. The marker "apply required" is not proof alone. `qualify` refuses a switch to an owner with stored changes that the plan did not make, because the attach would put them into effect.
