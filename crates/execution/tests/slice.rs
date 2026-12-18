@@ -245,6 +245,7 @@ fn a_change_after_admission_of_a_managed_field_ends_the_run_with_nothing_sent() 
     device.operator_edit(POOL, WEB1, Some(3), None);
     let record = executor.drive(&call, &run).unwrap();
     assert_eq!(record.state, RunState::NotCommitted);
+    assert_eq!(record.proof.as_deref(), Some("stale"));
     assert_eq!(
         bigip_execution::problem_of(&record).unwrap().class,
         Class::Stale
@@ -292,6 +293,10 @@ fn a_lost_reply_of_the_commit_resumes_and_is_never_sent_again() {
         let record = executor.drive(&call, &run).unwrap();
         assert_eq!(record.state, RunState::InDoubt);
         assert!(
+            record.next_check.is_some(),
+            "the journal keeps the time of the next check"
+        );
+        assert!(
             record.attempts[0].receipt.is_some(),
             "the receipt is in the journal before the commit"
         );
@@ -308,6 +313,10 @@ fn a_lost_reply_of_the_commit_resumes_and_is_never_sent_again() {
         .count();
     let record = executor.drive(&call, &run).unwrap();
     assert_eq!(record.state, RunState::Committed);
+    assert!(
+        record.next_check.is_none(),
+        "a settled run has no next check"
+    );
     assert_eq!(
         record.winner.as_deref(),
         Some(format!("{}.1", run.0).as_str())

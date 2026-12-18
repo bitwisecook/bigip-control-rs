@@ -35,8 +35,8 @@ use bigip_transport::HttpExchange;
 use serde_json::{Map, Value as Json};
 
 use crate::port::{
-    ChangeSet, Evidence, Guarantee, Need, Outcome, Receipt, Recorder, Step, Unit, baseline_digest,
-    expect, operation_name,
+    ChangeSet, Evidence, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Unit,
+    baseline_digest, expect, next_check, operation_name,
 };
 use crate::{Batch, Native};
 
@@ -181,10 +181,12 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                 },
             },
             Ok(_) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: Some(Receipt::Declaration { sent: true }),
                 cause: sent,
             },
             Err(cause) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: Some(Receipt::Declaration { sent: true }),
                 cause,
             },
@@ -455,6 +457,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
     ) -> Outcome {
         let Some(Step::Rest { method, path, body }) = unit.steps.first() else {
             return Outcome::NotCommitted {
+                proof: Proof::NotSent,
                 cause: Problem::new(
                     Class::Invalid,
                     "bigip.units.step",
@@ -463,7 +466,10 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             };
         };
         if let Err(cause) = recorder.receipt(attempt, &Receipt::Declaration { sent: true }) {
-            return Outcome::NotCommitted { cause };
+            return Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            };
         }
         match self.driver.send(call, method, path, body) {
             Ok(_) => match self.readback(call, unit) {
@@ -477,17 +483,24 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                     },
                 },
                 Err(cause) => Outcome::InDoubt {
+                    next_check: next_check(),
                     receipt: Some(Receipt::Declaration { sent: true }),
                     cause,
                 },
             },
-            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted { cause },
+            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            },
             // After a gateway error the change can still complete.
             Err(cause)
                 if cause.delivery == Delivery::Answered
                     && !matches!(cause.native.status, Some(502 | 504)) =>
             {
-                Outcome::Refused { problem: cause }
+                Outcome::Refused {
+                    step: None,
+                    problem: cause,
+                }
             }
             Err(cause) => self.outcome(call, unit, cause),
         }
@@ -504,6 +517,7 @@ impl<E: HttpExchange> DeclaredCodec<E> {
         let _ = attempt;
         if !matches!(receipt, Some(Receipt::Declaration { sent: true })) {
             return Outcome::NotCommitted {
+                proof: Proof::NotSent,
                 cause: Problem::new(
                     Class::Unavailable,
                     "bigip.attempt.not-sent",

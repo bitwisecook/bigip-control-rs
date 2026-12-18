@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions, Unit};
+use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
@@ -109,6 +109,12 @@ pub struct RunRecord {
     /// commit.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub clear: Vec<String>,
+    /// Why nothing took effect, for a run that did not commit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub proof: Option<String>,
+    /// Seconds since 1970 of the next check of a run in doubt.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_check: Option<u64>,
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -525,6 +531,8 @@ impl<'a> Executor<'a> {
             released: false,
             readback: None,
             clear: vec![],
+            proof: None,
+            next_check: None,
         })?;
         Ok(RunRef(id))
     }
@@ -591,6 +599,72 @@ impl<'a> Executor<'a> {
         Ok(None)
     }
 
+    /// Qualifies the approved edits again. Gives the unit to submit, or the
+    /// outcome that ends the run without a submission.
+    fn requalify(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+    ) -> Result<Result<Unit, Outcome>, Problem> {
+        let (edits, approved): (Vec<Edit>, Vec<Unit>) = {
+            let record = shared.lock().map_err(store_problem)?;
+            (
+                record.edits.iter().filter_map(json_edit).collect(),
+                record
+                    .units
+                    .iter()
+                    .map(Unit::from_json)
+                    .collect::<Result<_, _>>()?,
+            )
+        };
+        let approved_preview = Preview::from_units(approved.clone());
+        let fresh = match self.appliance.refresh(call, &approved_preview, &edits) {
+            Ok(fresh) => fresh,
+            Err(cause) => {
+                return Ok(Err(Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                }));
+            }
+        };
+        let units = fresh.units_for_execution();
+        if units.is_empty() && fresh.blockers.is_empty() {
+            return Ok(Err(Outcome::Satisfied {
+                readback: bigip_adaptor::port::Evidence {
+                    revision: None,
+                    digest: None,
+                    drift: vec![],
+                    clear: vec![],
+                },
+            }));
+        }
+        let Some(unit) = units.first().cloned() else {
+            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| {
+                Problem::new(
+                    Class::Stale,
+                    "bigip.preview.changed",
+                    "the baseline changed",
+                )
+            });
+            return Ok(Err(Outcome::NotCommitted {
+                proof: Proof::Stale,
+                cause,
+            }));
+        };
+        if approved.first().is_some_and(|old| material(old, &unit)) {
+            let cause = Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "a managed field, the footprint or the guarantee changed after admission",
+            );
+            return Ok(Err(Outcome::NotCommitted {
+                proof: Proof::Stale,
+                cause,
+            }));
+        }
+        Ok(Ok(unit))
+    }
+
     /// Drives a run until it has a final state or is in doubt.
     ///
     /// # Errors
@@ -627,54 +701,10 @@ impl<'a> Executor<'a> {
             return Ok(done);
         }
         // 2. A fresh qualification against the approved edits.
-        let (edits, approved): (Vec<Edit>, Vec<Unit>) = {
-            let record = shared.lock().map_err(store_problem)?;
-            (
-                record.edits.iter().filter_map(json_edit).collect(),
-                record
-                    .units
-                    .iter()
-                    .map(Unit::from_json)
-                    .collect::<Result<_, _>>()?,
-            )
+        let unit = match self.requalify(call, &shared)? {
+            Ok(unit) => unit,
+            Err(outcome) => return self.finish(&shared, &outcome),
         };
-        let approved_preview = Preview::from_units(approved.clone());
-        let fresh = match self.appliance.refresh(call, &approved_preview, &edits) {
-            Ok(fresh) => fresh,
-            Err(cause) => return self.finish(&shared, &Outcome::NotCommitted { cause }),
-        };
-        let units = fresh.units_for_execution();
-        if units.is_empty() && fresh.blockers.is_empty() {
-            return self.finish(
-                &shared,
-                &Outcome::Satisfied {
-                    readback: bigip_adaptor::port::Evidence {
-                        revision: None,
-                        digest: None,
-                        drift: vec![],
-                        clear: vec![],
-                    },
-                },
-            );
-        }
-        let Some(unit) = units.first().cloned() else {
-            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| {
-                Problem::new(
-                    Class::Stale,
-                    "bigip.preview.changed",
-                    "the baseline changed",
-                )
-            });
-            return self.finish(&shared, &Outcome::NotCommitted { cause });
-        };
-        if approved.first().is_some_and(|old| material(old, &unit)) {
-            let cause = Problem::new(
-                Class::Stale,
-                "bigip.preview.changed",
-                "a managed field, the footprint or the guarantee changed after admission",
-            );
-            return self.finish(&shared, &Outcome::NotCommitted { cause });
-        }
         // 3. Record the attempt before anything is sent, then submit one time.
         let attempt = {
             let mut record = shared.lock().map_err(store_problem)?;
@@ -705,6 +735,8 @@ impl<'a> Executor<'a> {
     fn finish(&self, shared: &Mutex<RunRecord>, outcome: &Outcome) -> Result<RunRecord, Problem> {
         let mut record = shared.lock().map_err(store_problem)?.clone();
         let cause = |p: &Problem| Some((p.code.clone(), p.message.clone()));
+        record.proof = None;
+        record.next_check = None;
         match outcome {
             Outcome::Committed { attempt, readback } => {
                 record.state = RunState::Committed;
@@ -714,11 +746,12 @@ impl<'a> Executor<'a> {
                 record.clear.clone_from(&readback.clear);
             }
             Outcome::Satisfied { .. } => record.state = RunState::Satisfied,
-            Outcome::NotCommitted { cause: c } => {
+            Outcome::NotCommitted { proof, cause: c } => {
                 record.state = RunState::NotCommitted;
+                record.proof = Some(proof.as_str().to_owned());
                 record.cause = cause(c);
             }
-            Outcome::Refused { problem } => {
+            Outcome::Refused { problem, .. } => {
                 record.state = RunState::Refused;
                 record.cause = cause(problem);
             }
@@ -726,8 +759,16 @@ impl<'a> Executor<'a> {
                 record.state = RunState::LostRace;
                 record.winner = Some(winner.clone());
             }
-            Outcome::InDoubt { cause: c, .. } => {
+            Outcome::InDoubt {
+                cause: c,
+                next_check,
+                ..
+            } => {
                 record.state = RunState::InDoubt;
+                record.next_check = next_check
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .ok()
+                    .map(|d| d.as_secs());
                 record.cause = cause(c);
             }
         }

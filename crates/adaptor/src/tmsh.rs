@@ -19,8 +19,8 @@ use bigip_planner::{Change, Operation};
 use bigip_transport::{TmshCarrier, TmshRequest};
 
 use crate::port::{
-    ChangeSet, Guarantee, Need, Outcome, Receipt, Recorder, Step, Transactions, Unit, expect,
-    fence_name, operation_name,
+    ChangeSet, Guarantee, Need, Outcome, Proof, Receipt, Recorder, Step, Transactions, Unit,
+    expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
@@ -637,10 +637,12 @@ impl<C: TmshCarrier> TmshCodec<C> {
             }
             Ok(Some((winner, _))) => Outcome::LostRace { winner },
             Ok(None) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: Some(Receipt::Tmsh { submit_sent: true }),
                 cause,
             },
             Err(problem) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: Some(Receipt::Tmsh { submit_sent: true }),
                 cause: problem,
             },
@@ -684,27 +686,38 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 sent: true,
             };
             if let Err(cause) = recorder.receipt(attempt, &receipt) {
-                return Outcome::NotCommitted { cause };
+                return Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                };
             }
             return match self.driver.merge(call, stanza) {
                 Ok(_) => crate::port::verify(self, call, unit, attempt),
-                Err(cause) if cause.delivery == Delivery::NotSent => {
-                    Outcome::NotCommitted { cause }
-                }
+                Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
+                    proof: Proof::NotSent,
+                    cause,
+                },
                 // A merge has no fence: the readback of the whole object
                 // tells whether it applied.
                 Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
+                    next_check: next_check(),
                     receipt: Some(receipt),
                     cause,
                 },
-                Err(problem) => Outcome::Refused { problem },
+                Err(problem) => Outcome::Refused {
+                    step: None,
+                    problem,
+                },
             };
         }
         // The input goes as one piece, so the `submit` line is possibly sent
         // as soon as any of it is.
         let receipt = Receipt::Tmsh { submit_sent: true };
         if let Err(cause) = recorder.receipt(attempt, &receipt) {
-            return Outcome::NotCommitted { cause };
+            return Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            };
         }
         let mut lines = vec![format!(
             "create ltm data-group internal {} type string records add {{ {} {{ data {} }} }}",
@@ -715,6 +728,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         for step in &unit.steps {
             let Step::Tmsh { command } = step else {
                 return Outcome::NotCommitted {
+                    proof: Proof::NotSent,
                     cause: Problem::new(
                         Class::Invalid,
                         "bigip.units.step",
@@ -729,7 +743,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             .transaction(call, &format!("/{}", unit.partition()), &lines)
         {
             Ok(_) => crate::port::verify(self, call, unit, attempt),
-            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted { cause },
+            Err(cause) if cause.delivery == Delivery::NotSent => Outcome::NotCommitted {
+                proof: Proof::NotSent,
+                cause,
+            },
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => {
                 self.by_fence(call, unit, run, attempt, cause)
             }
@@ -745,7 +762,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
             }
             // tmsh refused a line before `submit`, so the transaction did not
             // commit.
-            Err(problem) => Outcome::Refused { problem },
+            Err(problem) => Outcome::Refused {
+                step: None,
+                problem,
+            },
         }
     }
 
@@ -759,6 +779,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     ) -> Outcome {
         if !receipt.is_some_and(Receipt::sent) {
             return Outcome::NotCommitted {
+                proof: Proof::NotSent,
                 cause: Problem::new(
                     Class::Unavailable,
                     "bigip.attempt.not-sent",

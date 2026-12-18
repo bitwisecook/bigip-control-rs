@@ -6,6 +6,7 @@
 //! execution and the journal.
 
 use std::collections::BTreeMap;
+use std::time::{Duration, SystemTime};
 
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
@@ -694,6 +695,40 @@ pub struct Evidence {
     pub clear: Vec<String>,
 }
 
+/// How long an attempt stays in doubt before the next check: the execution
+/// limit of a path, after which no late commit of it can start.
+pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
+
+/// The wall-clock time of the next check of an attempt in doubt. It is a
+/// wall clock, so the journal keeps it.
+#[must_use]
+pub fn next_check() -> SystemTime {
+    SystemTime::now() + IN_DOUBT_CHECK
+}
+
+/// Why nothing took effect.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Proof {
+    /// No change was sent.
+    NotSent,
+    /// The attempt was revoked, so it cannot commit.
+    Revoked,
+    /// The baseline changed before the change was sent.
+    Stale,
+}
+
+impl Proof {
+    /// The stored name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::NotSent => "not-sent",
+            Self::Revoked => "revoked",
+            Self::Stale => "stale",
+        }
+    }
+}
+
 /// The result of a submission or a resolution.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
@@ -711,11 +746,15 @@ pub enum Outcome {
     },
     /// Nothing took effect.
     NotCommitted {
+        /// Why nothing took effect.
+        proof: Proof,
         /// The cause.
         cause: Problem,
     },
     /// The device examined the change and refused it.
     Refused {
+        /// The step that the device refused, if it named one.
+        step: Option<usize>,
         /// The native refusal.
         problem: Problem,
     },
@@ -726,9 +765,12 @@ pub enum Outcome {
     },
     /// An effect was possibly applied.
     InDoubt {
-        /// The receipt.
+        /// The receipt. A readback that failed after an answered commit has
+        /// none.
         receipt: Option<Receipt>,
-        /// The last cause.
+        /// When to check again.
+        next_check: SystemTime,
+        /// The last cause, for the error that the program gets.
         cause: Problem,
     },
 }
@@ -741,6 +783,7 @@ pub fn verify(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
         Ok(view) => view,
         Err(cause) => {
             return Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: None,
                 cause,
             };

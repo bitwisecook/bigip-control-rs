@@ -25,8 +25,8 @@ mod reply;
 pub use reply::{ReplyError, read_object};
 
 use crate::port::{
-    ChangeSet, Guarantee, Need, Outcome, QueueReceipt, Receipt, Recorder, Step, Transactions, Unit,
-    expect, fence_name, operation_name,
+    ChangeSet, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
+    Transactions, Unit, expect, fence_name, next_check, operation_name,
 };
 use crate::{Batch, DeviceIdentity, Native, POOL, ReadPlan, Source};
 
@@ -124,8 +124,13 @@ impl<E: HttpExchange> RestCodec<E> {
                 crate::port::verify(self, call, unit, &winner)
             }
             Ok(Some((winner, _))) => Outcome::LostRace { winner },
-            Ok(None) => Outcome::InDoubt { receipt, cause },
+            Ok(None) => Outcome::InDoubt {
+                receipt,
+                next_check: next_check(),
+                cause,
+            },
             Err(problem) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt,
                 cause: problem,
             },
@@ -704,7 +709,10 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         if unit.route == crate::declared::ROUTE {
             return self.declared().submit(call, unit, attempt, recorder);
         }
-        let not_committed = |cause: Problem| Outcome::NotCommitted { cause };
+        let not_committed = |cause: Problem| Outcome::NotCommitted {
+            proof: Proof::NotSent,
+            cause,
+        };
         let transaction = match self.driver.begin(call) {
             Ok(id) => id,
             Err(cause) => return not_committed(cause.operation("adaptor.submit")),
@@ -761,6 +769,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 crate::port::verify(self, call, unit, attempt)
             }
             Ok(state) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: Some(receipt),
                 cause: Problem::new(
                     Class::Unavailable,
@@ -771,6 +780,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             },
             Err(cause) if cause.delivery == Delivery::NotSent => not_committed(cause),
             Err(cause) if cause.delivery == Delivery::MaybeDelivered => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: Some(receipt),
                 cause,
             },
@@ -784,7 +794,10 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             {
                 self.by_fence(call, unit, run, attempt, Some(receipt), cause)
             }
-            Err(problem) => Outcome::Refused { problem },
+            Err(problem) => Outcome::Refused {
+                step: None,
+                problem,
+            },
         }
     }
 
@@ -806,6 +819,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }) = receipt
         else {
             return Outcome::NotCommitted {
+                proof: Proof::NotSent,
                 cause: Problem::new(
                     Class::Unavailable,
                     "bigip.attempt.not-sent",
@@ -816,6 +830,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         if !commit_sent {
             let _ = self.driver.discard(call, transaction);
             return Outcome::NotCommitted {
+                proof: Proof::NotSent,
                 cause: Problem::new(
                     Class::Unavailable,
                     "bigip.attempt.not-sent",
@@ -836,6 +851,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             Ok(state) if state.state == "FAILED" => match self.read_fence(call, unit) {
                 Ok(Some((winner, winner_run))) if winner_run != run => Outcome::LostRace { winner },
                 _ => Outcome::Refused {
+                    step: None,
                     problem: Problem::new(
                         Class::Refused,
                         "bigip.commit.failed",
@@ -844,6 +860,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 },
             },
             Ok(_) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: receipt.cloned(),
                 cause: lost,
             },
@@ -851,6 +868,7 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
                 self.by_fence(call, unit, run, attempt, receipt.cloned(), lost)
             }
             Err(cause) => Outcome::InDoubt {
+                next_check: next_check(),
                 receipt: receipt.cloned(),
                 cause,
             },
