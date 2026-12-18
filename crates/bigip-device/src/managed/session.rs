@@ -134,12 +134,6 @@ impl ReadSession {
         })
     }
 
-    /// Returns typed LTM reads for one configuration authority.
-    #[must_use]
-    pub fn ltm<'a>(&'a self, authority: &'a str) -> super::ltm::LtmReader<'a> {
-        super::ltm::LtmReader::new(self, authority)
-    }
-
     /// Returns the identity of the REST device or the SSH host. An archive has
     /// none.
     #[must_use]

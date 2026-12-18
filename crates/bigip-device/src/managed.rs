@@ -6,8 +6,6 @@
 #[cfg(not(target_family = "wasm"))]
 mod connections;
 #[cfg(not(target_family = "wasm"))]
-pub mod ltm;
-#[cfg(not(target_family = "wasm"))]
 mod native;
 #[cfg(not(target_family = "wasm"))]
 mod session;

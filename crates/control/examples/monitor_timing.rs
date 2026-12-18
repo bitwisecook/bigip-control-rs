@@ -2,7 +2,11 @@
 
 use std::{env, error::Error};
 
-use bigip_control::managed::{ObjectPath, ReadSession, RestConnection, ltm::LtmRead};
+use bigip_control::{
+    lifecycle::{ObjectId, Observation},
+    managed::{ObjectPath, ReadSession, RestConnection},
+};
+use serde_json::json;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let path = env::args()
@@ -22,9 +26,14 @@ fn main() -> Result<(), Box<dyn Error>> {
             env::var("BIGIP_PASSWORD")?,
         )
     })?;
-    let LtmRead::Present { value, revision } = session.ltm("site").monitor_timing(&path)? else {
+    let id = ObjectId::new("site", "ltm/monitor/tcp", &path.to_string());
+    let fields = json!({"interval": null, "timeout": null});
+    let Observation::Present {
+        value, revision, ..
+    } = session.observe(None, &id, &fields)?
+    else {
         return Err("monitor timing could not be established".into());
     };
-    println!("{} {} {revision}", value.interval, value.timeout);
+    println!("{} {} {revision}", value["interval"], value["timeout"]);
     Ok(())
 }

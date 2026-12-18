@@ -195,7 +195,7 @@ fn managed_archive_normalises_monitor_policy_and_irule_names() {
 
 #[test]
 fn typed_ltm_preserves_unavailable_archive_fields() {
-    use bigip_device::managed::{ArchiveFile, ObjectPath, ReadSession, ltm::LtmRead};
+    use bigip_device::managed::{ArchiveFile, ReadSession};
 
     let source = include_str!("../../../../fixtures/archive-objects.scf");
     let file = std::env::temp_dir().join(format!("typed-ltm-{}.qkview", std::process::id()));
@@ -207,25 +207,30 @@ fn typed_ltm_preserves_unavailable_archive_fields() {
     });
     fs::remove_file(file).unwrap();
     let session = session.unwrap();
-    let ltm = session.ltm("snapshot");
-    let virtual_server = ObjectPath::parse_qualified("/Tenant/App/without-rules").unwrap();
+    let read = |kind, name, field: &str| {
+        let id = ObjectId::new("snapshot", kind, name);
+        session.observe(None, &id, &json!({field: null})).unwrap()
+    };
+    let virtual_server = "/Tenant/App/without-rules";
     assert!(matches!(
-        ltm.virtual_destination(&virtual_server).unwrap(),
-        LtmRead::Present { value, revision } if value.port.port == 443 && !revision.is_empty()
+        read("ltm/virtual", virtual_server, "destination"),
+        Observation::Present { value, revision, .. }
+            if value["destination"].as_str().is_some_and(|text| text.ends_with(":443"))
+                && !revision.is_empty()
     ));
     assert!(matches!(
-        ltm.virtual_pool(&virtual_server).unwrap(),
-        LtmRead::Present { value: None, .. }
+        read("ltm/virtual", virtual_server, "pool"),
+        Observation::Present { value, .. } if value["pool"].is_null()
     ));
     assert_eq!(
-        ltm.virtual_rules(&virtual_server).unwrap(),
-        LtmRead::Unknown
+        read("ltm/virtual", virtual_server, "rule_paths"),
+        Observation::Unknown
     );
-    let pool = ObjectPath::parse_qualified("/Tenant/App/unresolved").unwrap();
     assert!(matches!(
-        ltm.pool_members(&pool).unwrap(),
-        LtmRead::Present { value, .. }
-            if value.len() == 2 && value[0].endpoint.is_some() && value[1].endpoint.is_none()
+        read("ltm/pool", "/Tenant/App/unresolved", "member_endpoints"),
+        Observation::Present { value, .. }
+            if value["member_endpoints"].as_array().is_some_and(|members| members.len() == 2
+                && !members[0]["endpoint"].is_null() && members[1]["endpoint"].is_null())
     ));
 }
 

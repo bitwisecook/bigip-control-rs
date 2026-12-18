@@ -243,7 +243,8 @@ between pages are correct. Each member has its full name, and its endpoint if
 the driver can resolve it.
 
 To read the members and the monitor policy in one observation, add
-`--with-monitor`. The example then calls `LtmReader::pool_configuration`.
+`--with-monitor`. The example then reads `member_endpoints` and `monitor_policy`
+in one observation.
 
 <!-- example: source crates/control/examples/pool_members.rs -->
 

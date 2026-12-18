@@ -336,12 +336,6 @@ TMSH_TOPOLOGY_PROGRAMS = {
     "Ruby": ("bindings/ruby/examples/driver/tmsh.rb", ["ruby", "-I", "bindings/ruby/lib", "bindings/ruby/examples/driver/tmsh.rb"]),
 }
 
-TMSH_RUST_METHODS = {
-    "virtual": "virtual_destination",
-    "pool": "pool_members",
-    "rule": "rule_source",
-    "monitor": "monitor_interval",
-}
 TMSH_JS_METHODS = {
     "virtual": ("VirtualServer", "readConfiguration"),
     "pool": ("Pool", "members"),
@@ -378,15 +372,14 @@ def tmsh_topology_example(root, language):
 
 def tmsh_topology_api(language, kind):
     if language == "Rust":
-        method = TMSH_RUST_METHODS[kind]
-        return (f"Rust API for LtmReader::{method}", "bigip_control/managed/ltm/struct.LtmReader", f"method.{method}")
+        return ("Rust API for ReadSession::observe", "bigip_control/managed/struct.ReadSession", "method.observe")
     if language == "C":
         return ("C API for bigip_session_read_object", "adaptor_8h", "tmsh_read_c")
     if language == "C++":
         return ("C++ API for ReadSession::read", "classbigip_1_1ReadSession", "tmsh_read_cpp")
     if language == "Java":
         return ("Java API for ReadSession.observe", "io/github/bitwisecook/bigip/adaptor/ReadSession",
-                "observe(io.github.bitwisecook.bigip.adaptor.Archive.Kind,java.lang.String,java.lang.String...)")
+                "observe(java.lang.String,java.lang.String,java.lang.String...)")
     if language == "Ruby":
         cls, member = TMSH_RUBY_METHODS[kind]
         return (f"Ruby API for {cls}#{member}", f"BigIP/{cls}", f"method-i-{member}")

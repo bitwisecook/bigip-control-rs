@@ -6,10 +6,12 @@ use std::{
     ptr,
 };
 
-use bigip_control::managed::{
-    MonitorPolicy, ObjectPath, ReadSession, SshConnection,
-    ltm::{self, LtmRead, LtmReader, MonitorTiming, PoolReadback},
+use bigip_control::{
+    lifecycle::Observation,
+    managed::{Destination, MonitorPolicy, ObjectPath, ReadSession, SshConnection},
 };
+use serde::Deserialize;
+use serde_json::{Map, Value};
 
 use crate::{
     archive::{ArchiveRead, ReadState, read_fields},
@@ -121,27 +123,82 @@ pub struct PoolMonitorPolicy {
     monitor_count: usize,
 }
 
+/// A pool member as the view reader gives it.
+#[derive(Deserialize)]
+struct MemberFields {
+    name: String,
+    endpoint: Option<String>,
+}
+
+/// A monitor policy as the view reader gives it.
+#[derive(Deserialize)]
+#[serde(tag = "mode", rename_all = "snake_case")]
+enum PolicyFields {
+    Inherit,
+    Disabled,
+    AllOf {
+        monitors: Vec<String>,
+    },
+    AtLeast {
+        minimum: usize,
+        monitors: Vec<String>,
+    },
+}
+
+impl PolicyFields {
+    fn into_policy(self, owner: &ObjectPath) -> Result<MonitorPolicy> {
+        let qualify = |names: Vec<String>| linked(owner, &names);
+        Ok(match self {
+            Self::Inherit => MonitorPolicy::Inherit,
+            Self::Disabled => MonitorPolicy::Disabled,
+            Self::AllOf { monitors } if !monitors.is_empty() => {
+                MonitorPolicy::AllOf(qualify(monitors)?)
+            }
+            Self::AtLeast { minimum, monitors } if (1..=monitors.len()).contains(&minimum) => {
+                MonitorPolicy::AtLeast {
+                    minimum,
+                    monitors: qualify(monitors)?,
+                }
+            }
+            _ => return Err("the monitor policy is not valid".into()),
+        })
+    }
+}
+
 impl PoolMembers {
-    fn from_read<T>(
-        result: LtmRead<T>,
-        parts: impl FnOnce(T) -> (Vec<ltm::PoolMember>, Option<MonitorPolicy>),
-    ) -> Result<Self> {
-        let (state, revision, value) = read_parts(result);
-        let (members, policy) = value.map_or_else(|| (Vec::new(), None), parts);
-        let entries = members
-            .into_iter()
-            .map(|member| {
-                Ok((
-                    CString::new(member.name)?,
-                    member.endpoint.map(Endpoint::try_from).transpose()?,
-                ))
-            })
-            .collect::<Result<_>>()?;
+    fn read(session: &Session, path: &ObjectPath, with_policy: bool) -> Result<Self> {
+        let fields: &[&str] = if with_policy {
+            &["member_endpoints", "monitor_policy"]
+        } else {
+            &["member_endpoints"]
+        };
+        let (state, revision, value) = observe(session, "ltm/pool", path, fields)?;
+        let (entries, policy) = match value {
+            Some(mut value) => {
+                let members: Vec<MemberFields> = take(&mut value, "member_endpoints")?;
+                let entries = members
+                    .into_iter()
+                    .map(|member| {
+                        let endpoint = member.endpoint.as_deref().map(Destination::parse);
+                        let endpoint = endpoint.transpose()?.map(Endpoint::try_from);
+                        Ok((CString::new(member.name)?, endpoint.transpose()?))
+                    })
+                    .collect::<Result<_>>()?;
+                let policy = if with_policy {
+                    let fields: PolicyFields = take(&mut value, "monitor_policy")?;
+                    Some(PoolPolicy::try_from(fields.into_policy(path)?)?)
+                } else {
+                    None
+                };
+                (entries, policy)
+            }
+            None => (Vec::new(), None),
+        };
         Ok(Self {
             state,
-            revision: revision.map(CString::new).transpose()?,
+            revision,
             entries,
-            policy: policy.map(PoolPolicy::try_from).transpose()?,
+            policy,
         })
     }
 }
@@ -186,8 +243,8 @@ pub unsafe extern "C" fn bigip_session_pool_members(
 ) -> Option<Box<PoolMembers>> {
     // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |ltm, path| {
-            PoolMembers::from_read(ltm.pool_members(path)?, |members| (members, None))
+        read_typed(session, name, error, |session, path| {
+            PoolMembers::read(session, path, false)
         })
     }
 }
@@ -202,46 +259,76 @@ pub unsafe extern "C" fn bigip_session_pool_configuration(
 ) -> Option<Box<PoolMembers>> {
     // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |ltm, path| {
-            PoolMembers::from_read(
-                ltm.pool_configuration(path)?,
-                |PoolReadback {
-                     members,
-                     monitor_policy,
-                 }| { (members, Some(monitor_policy)) },
-            )
+        read_typed(session, name, error, |session, path| {
+            PoolMembers::read(session, path, true)
         })
     }
 }
 
-fn read_parts<T>(result: LtmRead<T>) -> (ReadState, Option<String>, Option<T>) {
-    match result {
-        LtmRead::Present { revision, value } => (ReadState::Present, Some(revision), Some(value)),
-        LtmRead::Absent { revision } => {
-            let state = if revision.is_some() {
-                ReadState::VersionedAbsent
-            } else {
-                ReadState::Absent
+/// The state, the revision and the fields of one observation.
+type Read = (ReadState, Option<CString>, Option<Map<String, Value>>);
+
+/// The state, the revision and the fields of one observation of `fields`.
+fn observe(
+    session: &Session,
+    kind: &str,
+    path: &ObjectPath,
+    fields: &[&str],
+) -> Result<Read> {
+    let id = object_id(path, kind, &session.authority)?;
+    let projection = fields
+        .iter()
+        .map(|field| ((*field).to_owned(), Value::Null));
+    let observation = session
+        .reader
+        .observe(None, &id, &Value::Object(projection.collect()))?;
+    let (state, revision, value) = match observation {
+        Observation::Present {
+            revision, value, ..
+        } => {
+            let Value::Object(value) = value else {
+                return Err("the observation has no fields".into());
             };
-            (state, revision, None)
+            (ReadState::Present, Some(revision), Some(value))
         }
-        LtmRead::Unknown => (ReadState::Unknown, None, None),
-    }
+        Observation::VersionedAbsent { revision } => {
+            (ReadState::VersionedAbsent, Some(revision), None)
+        }
+        Observation::Absent => (ReadState::Absent, None, None),
+        Observation::Unknown => (ReadState::Unknown, None, None),
+    };
+    Ok((state, revision.map(CString::new).transpose()?, value))
+}
+
+/// Takes one field of an observation, as type `T`.
+fn take<T: serde::de::DeserializeOwned>(value: &mut Map<String, Value>, field: &str) -> Result<T> {
+    let field = value
+        .remove(field)
+        .ok_or_else(|| format!("the observation omitted {field}"))?;
+    Ok(serde_json::from_value(field)?)
+}
+
+/// The full paths of names that `owner` gives.
+fn linked(owner: &ObjectPath, names: &[String]) -> Result<Vec<ObjectPath>> {
+    names
+        .iter()
+        .map(|name| Ok(owner.qualify_reference(name)?))
+        .collect()
 }
 
 /// # Safety
 /// A non-null name must be a readable C string.
-unsafe fn read_ltm<T>(
+unsafe fn read_typed<T>(
     session: Option<&Session>,
     name: *const c_char,
     error: Out<'_, OwnedText>,
-    read: impl FnOnce(&LtmReader<'_>, &ObjectPath) -> Result<T>,
+    read: impl FnOnce(&Session, &ObjectPath) -> Result<T>,
 ) -> Option<Box<T>> {
     reply(error, "managed LTM read failed", || {
         let session = session.ok_or("missing managed session")?;
         // SAFETY: the caller has the same obligation.
         let path = ObjectPath::parse_qualified(unsafe { string(name) }?)?;
-        read(&session.reader.ltm(&session.authority), &path)
+        read(session, &path)
     })
 }
 
@@ -316,18 +403,19 @@ struct VirtualConfiguration {
     rules: Vec<CString>,
 }
 
-impl TryFrom<ltm::VirtualReadback> for VirtualConfiguration {
-    type Error = Box<dyn std::error::Error>;
-
-    fn try_from(value: ltm::VirtualReadback) -> Result<Self> {
+impl VirtualConfiguration {
+    fn read(path: &ObjectPath, mut value: Map<String, Value>) -> Result<Self> {
+        let destination: String = take(&mut value, "destination")?;
+        let pool: Option<String> = take(&mut value, "pool")?;
+        let rules: Vec<String> = take(&mut value, "rule_paths")?;
         Ok(Self {
-            destination: value.destination.try_into()?,
-            pool: value
-                .pool
-                .map(|pool| CString::new(pool.to_string()))
+            destination: Destination::parse(&destination)?.try_into()?,
+            pool: pool
+                .map(|pool| -> Result<_> {
+                    Ok(CString::new(path.qualify_reference(&pool)?.to_string())?)
+                })
                 .transpose()?,
-            rules: value
-                .rules
+            rules: linked(path, &rules)?
                 .into_iter()
                 .map(|rule| CString::new(rule.to_string()))
                 .collect::<std::result::Result<_, _>>()?,
@@ -352,12 +440,15 @@ pub unsafe extern "C" fn bigip_session_virtual_configuration(
 ) -> Option<Box<VirtualRead>> {
     // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |ltm, path| {
-            let (state, revision, value) = read_parts(ltm.virtual_configuration(path)?);
+        read_typed(session, name, error, |session, path| {
+            let fields = ["destination", "pool", "rule_paths"];
+            let (state, revision, value) = observe(session, "ltm/virtual", path, &fields)?;
             Ok(VirtualRead {
                 state,
-                configuration: value.map(VirtualConfiguration::try_from).transpose()?,
-                revision: revision.map(CString::new).transpose()?,
+                configuration: value
+                    .map(|value| VirtualConfiguration::read(path, value))
+                    .transpose()?,
+                revision,
             })
         })
     }
@@ -407,9 +498,10 @@ pub extern "C" fn bigip_virtual_read_rule_at(
 pub struct MonitorRead {
     state: ReadState,
     revision: Option<CString>,
-    timing: Option<MonitorTiming>,
+    timing: Option<MonitorTimingValues>,
 }
 
+#[derive(Clone, Copy)]
 #[repr(C)]
 pub struct MonitorTimingValues {
     interval: u64,
@@ -426,11 +518,20 @@ pub unsafe extern "C" fn bigip_session_monitor_timing(
 ) -> Option<Box<MonitorRead>> {
     // SAFETY: the caller has the same obligation.
     unsafe {
-        read_ltm(session, name, error, |ltm, path| {
-            let (state, revision, timing) = read_parts(ltm.monitor_timing(path)?);
+        read_typed(session, name, error, |session, path| {
+            let fields = ["interval", "timeout"];
+            let (state, revision, value) = observe(session, "ltm/monitor/tcp", path, &fields)?;
+            let timing = value
+                .map(|mut value| -> Result<_> {
+                    Ok(MonitorTimingValues {
+                        interval: take(&mut value, "interval")?,
+                        timeout: take(&mut value, "timeout")?,
+                    })
+                })
+                .transpose()?;
             Ok(MonitorRead {
                 state,
-                revision: revision.map(CString::new).transpose()?,
+                revision,
                 timing,
             })
         })
@@ -457,11 +558,5 @@ pub extern "C" fn bigip_monitor_read_timing(
     output: Out<'_, MonitorTimingValues>,
 ) -> bool {
     let timing = read.and_then(|read| read.timing);
-    write_view(
-        output,
-        timing.map(|timing| MonitorTimingValues {
-            interval: timing.interval,
-            timeout: timing.timeout,
-        }),
-    )
+    write_view(output, timing)
 }

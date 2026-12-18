@@ -2,7 +2,20 @@
 
 use std::{env, error::Error};
 
-use bigip_control::managed::{ObjectPath, ReadSession, RestConnection, ltm::LtmRead};
+use bigip_control::{
+    lifecycle::{ObjectId, Observation},
+    managed::{Destination, ObjectPath, ReadSession, RestConnection},
+};
+use serde::Deserialize;
+use serde_json::json;
+
+/// The fields of a virtual server that this example reads.
+#[derive(Deserialize)]
+struct Virtual {
+    destination: String,
+    pool: Option<String>,
+    rule_paths: Vec<String>,
+}
 
 fn main() -> Result<(), Box<dyn Error>> {
     let path = env::args()
@@ -22,11 +35,16 @@ fn main() -> Result<(), Box<dyn Error>> {
             env::var("BIGIP_PASSWORD")?,
         )
     })?;
-    let LtmRead::Present { value, revision } = session.ltm("site").virtual_configuration(&path)?
+    let id = ObjectId::new("site", "ltm/virtual", &path.to_string());
+    let fields = json!({"destination": null, "pool": null, "rule_paths": null});
+    let Observation::Present {
+        value, revision, ..
+    } = session.observe(None, &id, &fields)?
     else {
         return Err("virtual configuration could not be established".into());
     };
-    let endpoint = value.destination;
+    let value: Virtual = serde_json::from_value(value)?;
+    let endpoint = Destination::parse(&value.destination)?;
     let domain = endpoint
         .route_domain
         .map_or_else(|| "-".into(), |domain| domain.id.to_string());
@@ -36,14 +54,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         endpoint.port.port.to_string()
     };
     println!("{} {domain} {port} {revision}", endpoint.address);
-    println!(
-        "pool {}",
-        value
-            .pool
-            .map_or_else(|| "-".into(), |pool| pool.to_string())
-    );
-    for rule in value.rules {
-        println!("rule {rule}");
+    match value.pool {
+        Some(pool) => println!("pool {}", path.qualify_reference(&pool)?),
+        None => println!("pool -"),
+    }
+    for rule in value.rule_paths {
+        println!("rule {}", path.qualify_reference(&rule)?);
     }
     Ok(())
 }

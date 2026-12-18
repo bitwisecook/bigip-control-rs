@@ -27,10 +27,10 @@ observation blocks it.
 
 ## Names and structured reads
 
-Rust callers can bind `ReadSession::ltm` to an authority and give an
-`ObjectPath` to each typed read. `LtmRead` keeps confirmed values, verified
-absence and unknown properties. The same interface takes an SSH, REST or
-archive session. Each driver sets which properties it can find.
+Rust callers give `ReadSession::observe` a key and the managed names of the
+fields. The observation keeps confirmed values, verified absence and unknown
+properties. The same interface takes an SSH, REST or archive session. Each
+driver sets which properties it can find.
 [Rust SSH walkthrough](../../crates/control/docs/index.md#read-managed-objects-over-ssh)
 
 The managed names `source` and `rule_paths` map to `apiAnonymous` and `rules`
