@@ -540,6 +540,12 @@ impl Planner<'_> {
                 } => {
                     fields.insert(name.clone(), value.clone());
                 }
+                // A field that the catalogue does not describe keeps the
+                // native name and the text of the source that read it. One
+                // word goes back as it was, through the same route.
+                FieldState::Opaque(text) if is_word(text) => {
+                    fields.insert(name.clone(), Value::Text(text.clone()));
+                }
                 FieldState::Unread(_) | FieldState::Opaque(_) => {
                     return refuse(
                         self,
@@ -566,6 +572,15 @@ impl Planner<'_> {
             baseline: baseline.provenance.revision,
         });
     }
+}
+
+/// Whether opaque text is one plain word, which a codec can write back as
+/// it was read.
+fn is_word(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-./:%,+=@~".contains(&b))
 }
 
 /// The change that gives a field its state in the baseline again.
@@ -760,6 +775,29 @@ mod tests {
         assert!(
             matches!(&result.operations[0].inverse, Change::Create(fields) if fields.contains_key("source"))
         );
+    }
+
+    #[test]
+    fn a_delete_restores_an_opaque_word_and_refuses_other_opaque_text() {
+        let (key, mut rule) = rule(Some("when HTTP_REQUEST {}"));
+        rule.fields
+            .insert("allowNat".into(), FieldState::Opaque("yes".into()));
+        let words = plan(
+            &BTreeMap::from([(key.clone(), rule.clone())]),
+            &[Edit::Delete { key: key.clone() }],
+        );
+        assert!(
+            matches!(&words.operations[0].inverse, Change::Create(fields) if fields.get("allowNat") == Some(&Value::Text("yes".into())))
+        );
+        rule.fields.insert(
+            "fqdn".into(),
+            FieldState::Opaque("{ autopopulate disabled }".into()),
+        );
+        let nested = plan(
+            &BTreeMap::from([(key.clone(), rule)]),
+            &[Edit::Delete { key }],
+        );
+        assert_eq!(nested.blockers[0].code, "bigip.preview.inverse");
     }
 
     #[test]
