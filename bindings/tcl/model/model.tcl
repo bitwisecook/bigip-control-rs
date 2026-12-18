@@ -191,7 +191,7 @@ oo::class create ::bigip::Record {
 # an empty value, and `counter` also gives an integer. Other shapes give TclOO records.
 foreach {name fields} {
     VirtualReadback {revision - destination - pool - rules -}
-    ObjectId {authority - partition - kind - name -}
+    ObjectId {authority - kind - name -}
     Authority {kind - writer - members -}
     ServingPath {name - listener ObjectId dns_member ObjectId}
     DesiredObject {id ObjectId desired - requires {list ObjectId} borrowed -}
@@ -271,23 +271,50 @@ foreach {name fields} {
 }
 unset name fields field shape
 
+# The names of the kinds before they were in catalogue form. They go in the next minor version.
+namespace eval ::bigip {
+    variable retired_kinds {
+        virtual ltm/virtual pool ltm/pool rule ltm/rule monitor ltm/monitor/tcp
+        dns_pool gtm/pool/* wide_ip gtm/wideip/*
+    }
+}
+
+# The catalogue form of a kind, such as ltm/pool. A retired name gives a warning on stderr.
+proc ::bigip::_kind {kind} {
+    if {[dict exists $::bigip::retired_kinds $kind]} {
+        set text [dict get $::bigip::retired_kinds $kind]
+        puts stderr "bigip: the kind $kind is deprecated: use $text"
+        return $text
+    }
+    return $kind
+}
+
+# A key from a full path. The kind is in catalogue form, such as ltm/pool.
 oo::objdefine ::bigip::ObjectId method from_path {authority kind path} {
-    set parts [::bigip::_path_parts $path 2]
-    my new [dict create authority $authority partition [lindex $parts 0] kind $kind name $path]
+    ::bigip::_path_parts $path 2
+    my new [dict create authority $authority kind [::bigip::_kind $kind] name $path]
 }
 
 oo::define ::bigip::ObjectId {
     variable qualifiedPath
 
+    # The full path, or empty if the name is not a full path.
     method path {} {
         if {![info exists qualifiedPath] || ![info object isa object $qualifiedPath]} {
             set name [my name]
-            if {[catch {::bigip::_path_parts $name 2} parts] || [lindex $parts 0] ne [my partition]} {
+            if {[catch {::bigip::_path_parts $name 2}]} {
                 return {}
             }
             set qualifiedPath [my own ::bigip::ObjectPath $name]
         }
         return $qualifiedPath
+    }
+
+    # The first folder of the name, or empty if the name is not a full path.
+    method partition {} {
+        set path [my path]
+        if {$path eq {}} {return {}}
+        return [[$path partition] name]
     }
 }
 

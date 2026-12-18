@@ -30,7 +30,14 @@ oo::class create ::bigip::Adaptor {
 
     # A caller can destroy a handle, so a cached handle is used only if it still exists.
     method object {kind path} {
-        set class [dict get $::bigip::managed_classes $kind]
+        set kind [::bigip::_kind $kind]
+        set class ::bigip::ManagedObject
+        dict for {family handle} $::bigip::managed_classes {
+            if {$kind eq $family || ([string match */ $family] && [string match $family* $kind])} {
+                set class $handle
+                break
+            }
+        }
         if {![dict exists $handles $kind $path] ||
             ![info object isa object [dict get $handles $kind $path]]} {
             dict set handles $kind $path [my own $class [self] $authority $kind $path]
@@ -43,11 +50,7 @@ oo::class create ::bigip::Adaptor {
             return -code error -errorcode {BIGIP wrong_authority} \
                 "object belongs to [$id authority]; adaptor is bound to $authority"
         }
-        set object [my object [$id kind] [$id name]]
-        if {[[$object partition] name] ne [$id partition]} {
-            return -code error -errorcode {BIGIP invalid_request} "object identity does not match its partition"
-        }
-        return $object
+        return [my object [$id kind] [$id name]]
     }
 
     method parse_monitor_policy {expression} {
@@ -171,8 +174,8 @@ oo::class create ::bigip::ManagedObject {
     constructor {connection authority kind qualifiedPath} {
         set adaptor $connection
         set path $qualifiedPath
-        set parts [::bigip::_path_parts $path 2]
-        set id [my own ::bigip::ObjectId [dict create authority $authority partition [lindex $parts 0] kind $kind name $path]]
+        ::bigip::_path_parts $path 2
+        set id [my own ::bigip::ObjectId [dict create authority $authority kind $kind name $path]]
     }
     method id {} {return $id}
     method path {} {return $path}
@@ -247,19 +250,19 @@ oo::class create ::bigip::ObjectLink {
 oo::class create ::bigip::VirtualServer {
     superclass ::bigip::ManagedObject
     method destination {} {return [[my adaptor] endpoint [my property destination]]}
-    method pool {} {return [my link pool [my property pool]]}
+    method pool {} {return [my link ltm/pool [my property pool]]}
     method pool_link {} {
         set pool [my pool]
         if {$pool eq {}} {return {}}
         return [my own ::bigip::ObjectLink [self] pool $pool]
     }
-    method rules {} {return [lmap path [my property rule_paths] {my link rule $path}]}
+    method rules {} {return [lmap path [my property rule_paths] {my link ltm/rule $path}]}
     method read_configuration {} {
         lassign [my read_fields {virtual configuration} {destination pool rule_paths}] revision value
         return [my own ::bigip::VirtualReadback [dict create revision $revision \
             destination [[my adaptor] endpoint [dict get $value destination]] \
-            pool [my link pool [dict get $value pool]] \
-            rules [lmap path [dict get $value rule_paths] {my link rule $path}]]]
+            pool [my link ltm/pool [dict get $value pool]] \
+            rules [lmap path [dict get $value rule_paths] {my link ltm/rule $path}]]]
     }
 }
 
@@ -335,7 +338,7 @@ oo::class create ::bigip::Pool {
     method monitors {} {
         set policy [my monitor_policy]
         try {
-            return [lmap path [$policy monitors] {my link monitor $path}]
+            return [lmap path [$policy monitors] {my link ltm/monitor/tcp $path}]
         } finally {
             $policy destroy
         }
@@ -368,28 +371,41 @@ oo::class create ::bigip::DnsPool {
 oo::class create ::bigip::WideIp {
     superclass ::bigip::ManagedObject
     method record_type {} {return [my property record_type]}
-    method pools {} {return [lmap path [my property pools] {my link dns_pool $path}]}
+    method pools {} {return [lmap path [my property pools] {my link gtm/pool/* $path}]}
 }
 
 namespace eval ::bigip {
+    # Each class with its kind, or with its family of kinds when the text ends in "/", and
+    # the kind that its constructor gives.
     variable managed_classes {}
-    foreach {kind constructor class} {
-        virtual virtual_server VirtualServer
-        pool pool Pool
-        rule rule Rule
-        monitor monitor Monitor
-        dns_pool dns_pool DnsPool
-        wide_ip wide_ip WideIp
-        dns_server_virtual dns_server_virtual DnsServerVirtual
-        profile profile Profile
-        firewall_policy firewall_policy FirewallPolicy
-        waf_policy waf_policy WafPolicy
+    foreach {family kind constructor class} {
+        ltm/virtual ltm/virtual virtual_server VirtualServer
+        ltm/pool ltm/pool pool Pool
+        ltm/rule ltm/rule rule Rule
+        ltm/monitor/ ltm/monitor/tcp monitor Monitor
+        gtm/pool/ gtm/pool/* dns_pool DnsPool
+        gtm/wideip/ gtm/wideip/* wide_ip WideIp
     } {
         if {![info object isa class ::bigip::$class]} {
             oo::class create ::bigip::$class {superclass ::bigip::ManagedObject}
         }
-        dict set managed_classes $kind ::bigip::$class
+        dict set managed_classes $family ::bigip::$class
         oo::define ::bigip::Adaptor method $constructor {path} [format {my object %s $path} $kind]
     }
-    unset kind constructor class
+    unset family kind constructor class
+
+    # Constructors for kinds that no driver reads. They go in the next minor version: use
+    # `object` with the kind in catalogue form.
+    foreach {constructor kind} {
+        dns_server_virtual gtm/server/virtual-servers
+        profile ltm/profile/http
+        firewall_policy security/firewall/policy
+        waf_policy asm/policy
+    } {
+        oo::define ::bigip::Adaptor method $constructor {path} [format {
+            puts stderr "bigip: %s is deprecated: use object %s"
+            my object %s $path
+        } $constructor $kind $kind]
+    }
+    unset constructor kind
 }

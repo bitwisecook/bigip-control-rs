@@ -11,7 +11,7 @@ if {$argc != 2} {error {usage: tclsh rollout.tcl FQDN GREEN_BASIS_POINTS}}
 lassign $argv fqdn weight
 
 proc id {authority kind name} {
-    dict create authority $authority partition Common kind $kind name /Common/$name
+    dict create authority $authority kind $kind name /Common/$name
 }
 proc desired {id values {requires {}}} {
     dict create id $id desired [::bigip::Value dict $values] requires $requires
@@ -21,8 +21,8 @@ proc pool {id address} {
     desired $id [dict create members $members]
 }
 
-set dnsPool [id dns dns_pool checkout-a]
-set publication [id dns wide_ip $fqdn]
+set dnsPool [id dns gtm/pool/a checkout-a]
+set publication [id dns gtm/wideip/a $fqdn]
 set recordA [dict create record_type [::bigip::Value text A]]
 set authorities {dns {kind dns writer dns-a members dns-a}}
 set ingress {}
@@ -33,10 +33,10 @@ foreach {name address blueAddress greenAddress} {
     east 192.0.2.10 192.0.2.20 192.0.2.21
     west 198.51.100.10 198.51.100.20 198.51.100.21
 } {
-    set listener [id $name virtual checkout]
-    set blue [id $name pool checkout-blue]
-    set green [id $name pool checkout-green]
-    set member [id dns dns_server_virtual checkout-$name]
+    set listener [id $name ltm/virtual checkout]
+    set blue [id $name ltm/pool checkout-blue]
+    set green [id $name ltm/pool checkout-green]
+    set member [id dns gtm/server/virtual-servers checkout-$name]
     set target [::bigip::Value text ${address}%0:443]
     dict set authorities $name [dict create kind ltm writer $name-a members [list $name-a]]
     dict set ingress $name [dict create listener $listener blue $blue green $green]

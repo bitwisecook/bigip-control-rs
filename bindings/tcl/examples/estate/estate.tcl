@@ -34,11 +34,11 @@ if {$argc == 2 && [lindex $argv 0] eq "scf"} {
     exit 2
 }
 
-set pool [::bigip::ObjectId from_path east pool /Common/checkout-backend]
-set listener [::bigip::ObjectId from_path east virtual /Common/checkout]
-set member [::bigip::ObjectId from_path dns dns_server_virtual /Common/checkout-east]
-set dnsPool [::bigip::ObjectId from_path dns dns_pool /Common/checkout-a]
-set publication [::bigip::ObjectId from_path dns wide_ip /Common/checkout.example.net]
+set pool [::bigip::ObjectId from_path east ltm/pool /Common/checkout-backend]
+set listener [::bigip::ObjectId from_path east ltm/virtual /Common/checkout]
+set member [::bigip::ObjectId from_path dns gtm/server/virtual-servers /Common/checkout-east]
+set dnsPool [::bigip::ObjectId from_path dns gtm/pool/a /Common/checkout-a]
+set publication [::bigip::ObjectId from_path dns gtm/wideip/a /Common/checkout.example.net]
 set recordA [dict create record_type [::bigip::Value text A]]
 
 set objects [list \

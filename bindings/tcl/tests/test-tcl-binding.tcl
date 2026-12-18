@@ -90,7 +90,7 @@ if {[$quorum mode] ne "at_least" || [$quorum minimum] != 1 ||
 set estate [::json::json2dict [fixture fixtures/estate/checkout-estate.json]]
 dict set estate manifest [prepare_manifest [dict get $estate manifest]]
 set preview [$planner preview [dict get $estate manifest] [dict get $estate observed]]
-if {[dict get [lindex $preview end] id kind] ne "wide_ip"} {
+if {[dict get [lindex $preview end] id kind] ne "gtm/wideip/a"} {
     error "unexpected estate preview: $preview"
 }
 
@@ -211,7 +211,7 @@ if {[$fqdn address] ne "backend.example.net" || [$fqdn port] ne {} ||
     [$fqdn route_domain] ne {} || [$fqdn ip] ne {}} {
     error "an omitted endpoint component did not stay empty"
 }
-set unknown [$adaptor observe [$adaptor profile /Common/unsupported] {missing}]
+set unknown [$adaptor observe [$adaptor object ltm/profile/http /Common/unsupported] {missing}]
 if {[[$unknown observation] state] ni {absent unknown}} {error "unexpected identity-only projection"}
 set obs [$vs observe {destination}]
 if {[[$obs observation] state] ne "present" || [$obs writer] ne {}} {error "typed observation failed"}
@@ -219,7 +219,7 @@ if {[[$obs observation] state] ne "present" || [$obs writer] ne {}} {error "type
 set m [::bigip::Manifest new $deploymentManifest]
 set site [lindex [$m sites] 0]
 set mId [$m publication]
-if {[[$site listener] kind] ne "virtual" || [$mId kind] ne "wide_ip"} {
+if {[[$site listener] kind] ne "ltm/virtual" || [$mId kind] ne "gtm/wideip/a"} {
     error "manifest did not return linked TclOO values"
 }
 set publicationPath [$mId path]
@@ -232,19 +232,20 @@ if {![info object isa typeof $publicationPath ::bigip::ObjectPath] ||
     [$mId path] ne $publicationPath} {
     error "qualified identity did not expose a stable TclOO object path"
 }
-set qualified [::bigip::ObjectId from_path east pool /Tenant/App/backend]
+set qualified [::bigip::ObjectId from_path east ltm/pool /Tenant/App/backend]
 if {[$qualified partition] ne "Tenant" || [[$qualified path] name] ne "backend" ||
-    [catch {::bigip::ObjectId from_path east pool backend}] != 1} {
+    [catch {::bigip::ObjectId from_path east ltm/pool backend}] != 1} {
     error "constructing an ObjectId did not validate and derive its partition"
 }
 $qualified destroy
-set dnsIdentity [::bigip::ObjectId new {authority dns kind wide_ip partition Common name checkout.example.net}]
-set mismatched [::bigip::ObjectId new {authority dns kind wide_ip partition Common name /Tenant/checkout.example.net}]
-if {[$dnsIdentity path] ne {} || [$dnsIdentity name] ne "checkout.example.net" || [$mismatched path] ne {}} {
+set dnsIdentity [::bigip::ObjectId new {authority dns kind gtm/wideip/a name checkout.example.net}]
+set nested [::bigip::ObjectId new {authority dns kind gtm/wideip/a name /Tenant/checkout.example.net}]
+if {[$dnsIdentity path] ne {} || [$dnsIdentity partition] ne {} || [$dnsIdentity name] ne "checkout.example.net" ||
+    [$nested partition] ne "Tenant"} {
     error "authority-only name was treated as a qualified path"
 }
 $dnsIdentity destroy
-$mismatched destroy
+$nested destroy
 set connected [$planner preview_with_drivers $m [dict create east $source]]
 if {[[lindex [$connected diagnostics] 0] id] eq {}} {
     error "connected preview lost typed diagnostic identity"
@@ -253,7 +254,7 @@ set checkTarget [::bigip::FixtureBackend new $deploymentBaseline [dict create re
 if {![[$planner check_deployment $m $checkTarget] ready]} {error "unexpected typed preflight blocker"}
 set result [$planner deploy $m $checkTarget]
 set restored [[lindex [$result writes] end] object]
-if {[$result mode] ne "rolled_back" || [$restored kind] ne "monitor" ||
+if {[$result mode] ne "rolled_back" || [$restored kind] ne "ltm/monitor/tcp" ||
     [[$restored path] name] ne "checkout-tcp"} {
     error "typed deployment outcome did not preserve compensation receipts"
 }
@@ -326,13 +327,15 @@ set namedDriver [::bigip::SCF new $modelFile]
 set namedAdaptor [::bigip::Adaptor new $namedDriver]
 try {
     set namedPool [$namedAdaptor pool /Common/App/backend]
-    lassign [$namedPool members] named unresolved noPort
+    # Members come in name order. BIG-IP stores a port for each member, so a member
+    # without one has no endpoint.
+    lassign [$namedPool members] named noPort unresolved
     if {[$named name] ne "/Common/App/named:8443" ||
         [[$named endpoint] address] ne "192.0.2.45" ||
         [[$named endpoint] route_domain] != 7 ||
         [$unresolved endpoint] ne {} ||
-        [[$noPort endpoint] port] ne {} ||
-        [llength [$namedPool destinations]] != 2} {
+        [$noPort name] ne "/Common/App/no-port" || [$noPort endpoint] ne {} ||
+        [llength [$namedPool destinations]] != 1} {
         error "pool member identity and endpoint did not stay distinct"
     }
 } finally {
@@ -699,7 +702,7 @@ set driver [::bigip::IControlRest new {host test.invalid port 9 username u passw
 set reader [::bigip::Adaptor new $driver]
 foreach script {
     {[$reader pool /C/p] members}
-    {$reader observe {kind pool name /C/p} x}
+    {$reader observe {kind ltm/pool name /C/p} x}
     {$reader tmsh {component {ltm pool}}}
 } {
     if {![catch $script message options]} {error "expected an error: $script"}
@@ -812,7 +815,7 @@ foreach object [list $program $adaptor $source] {$object destroy}
 set secretManifest [prepare_manifest [dict get [::json::json2dict [fixture \
     fixtures/estate/checkout-rehearsal.json]] manifest]]
 set secretObjects [lmap object [dict get $secretManifest objects] {
-    if {[dict get $object id kind] eq "virtual"} {
+    if {[dict get $object id kind] eq "ltm/virtual"} {
         dict set object desired [::bigip::Value dict [dict create password [::bigip::SecretToken new other]]]
     }
     set object

@@ -33,10 +33,12 @@ include a passphrase.
 [call [cmd ::bigip::Adaptor] new [arg driver] [opt {-bridge bridge}] [opt {-authority authority}]]
 To get a TclOO handle from a qualified path, use [method virtual_server],
 [method pool], [method monitor], [method rule], [method dns_pool] or
-[method wide_ip]. [method profile], [method dns_server_virtual],
-[method firewall_policy] and [method waf_policy] give only identities for
-plans and diagnostics. To get the handle of an ObjectId on the same
-authority, pass the ObjectId to [method resolve].
+[method wide_ip]. For any other kind, use [method object] [arg kind]
+[arg path], with the kind in catalogue form, such as [const ltm/profile/http].
+[method profile], [method dns_server_virtual], [method firewall_policy] and
+[method waf_policy] are deprecated and go in the next minor version. To get the
+handle of an ObjectId on the same authority, pass the ObjectId to
+[method resolve].
 [def {Parse a monitor expression}]
 The adaptor method [method parse_monitor_policy] [arg expression] returns a
 MonitorPolicy that the adaptor owns. [method mode] gives the selection mode,
@@ -52,10 +54,13 @@ The parent of the root folder is empty. A partition has [method name] and
 [method text] gives the full path and [method name] gives its last part.
 [method folder] and [method partition] return TclOO handles.
 [call [cmd ::bigip::ObjectId] [method from_path] [arg authority] [arg kind] [arg path]]
-Create an identity. The partition comes from the path.
-If the name is qualified in the recorded partition, [method path] returns
-an ObjectPath that the ObjectId owns. If the authority gives an unqualified
-name, [method path] is empty and [method name] still gives the name.
+Create a key. An ObjectId has [method authority], [method kind] and
+[method name]. The kind is in catalogue form, such as [const ltm/pool]. The
+names of the kinds before, such as [const pool] and [const wide_ip], are
+deprecated and give a warning. If the name is a full path, [method path]
+returns an ObjectPath that the ObjectId owns, and [method partition] gives its
+first folder. If the authority gives an unqualified name, [method path] and
+[method partition] are empty and [method name] still gives the name.
 [def {VirtualServer}]
 [method destination] returns an Endpoint. [method pool] returns a Pool. If the
 device confirms that no pool is set, it returns an empty value.
