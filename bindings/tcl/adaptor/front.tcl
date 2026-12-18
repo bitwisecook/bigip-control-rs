@@ -19,8 +19,12 @@
 #
 # An error has -errorcode {BIGIP TYPE code fields}. TYPE is the class in capitals, such as INVALID
 # or STALE, or IN-DOUBT or PARTIAL. code is the stable code, such as bigip.preview.pending. fields
-# is a dictionary with the class, the kind, the retry advice, the delivery, retryable, and the run,
-# the attempt and the winner where they apply.
+# is a dictionary with the class, the kind, the retry advice, the delivery, retryable, in_doubt and
+# attempts, the number of failed tries. It also has these fields where they apply: the run, the
+# attempt, the winner, the operation, the device, the source, the step that the device refused,
+# retry_after in seconds, the HTTP status, and errno, the POSIX name of the class, such as
+# ECONNREFUSED. An error in doubt and a partial error have no errno. cause is the fields and the
+# message of the error of the layer below.
 #
 # A wait takes -timeout ms, and 0 has no limit. The limit ends the wait, never the run: the error
 # then has the code bigip.wait.timeout, the type CANCELLED, and the run in its fields. interp
@@ -74,6 +78,13 @@ proc ::bigip::retryable {options} {
     set fields [lindex $code 3]
     if {[catch {dict exists $fields retryable} found] || !$found} {return 0}
     return [dict get $fields retryable]
+}
+
+# Throws the error of a record, such as the record of an error in another process. The error has
+# the same -errorcode as the error of a call.
+proc ::bigip::raise {record} {
+    package require bigip::native 1.0
+    tailcall ::bigip::_front raise $record
 }
 
 # A handle of the native extension. The destructor frees it.

@@ -144,6 +144,25 @@ put(Tcl_Obj *dict, const char *key, Tcl_Obj *value)
 
 /* Errors. -errorcode is {BIGIP TYPE code fields}, as in docs/design/errors.md. */
 
+static Tcl_Obj *error_value(State *state, const bigip_error *error);
+
+/* The POSIX name of the class, such as ECONNREFUSED, or NULL. An error in doubt and a partial error
+ * have none, because they are never a network failure or a timeout. */
+static const char *
+error_errno(const bigip_error *error)
+{
+    const char *kind = bigip_error_kind(error);
+    int number = bigip_error_errno(error);
+    if (number == 0 || bigip_error_is_in_doubt(error) || (kind != NULL && strcmp(kind, "partial") == 0)) {
+        return NULL;
+    }
+    int saved = Tcl_GetErrno();
+    Tcl_SetErrno(number);
+    const char *name = Tcl_ErrnoId();
+    Tcl_SetErrno(saved);
+    return name;
+}
+
 static Tcl_Obj *
 error_fields(State *state, const bigip_error *error)
 {
@@ -158,6 +177,11 @@ error_fields(State *state, const bigip_error *error)
         {"run", bigip_error_run(error)},
         {"attempt", bigip_error_attempt(error)},
         {"winner", bigip_error_winner(error)},
+        {"operation", bigip_error_operation(error)},
+        {"device", bigip_error_device(error)},
+        {"source", bigip_error_source(error)},
+        {"step", bigip_error_step(error)},
+        {"errno", error_errno(error)},
     };
     for (size_t i = 0; i < sizeof optional / sizeof optional[0]; ++i) {
         if (optional[i][1] != NULL) {
@@ -166,6 +190,15 @@ error_fields(State *state, const bigip_error *error)
     }
     if (bigip_error_native_status(error) != 0) {
         put(fields, "status", Tcl_NewIntObj(bigip_error_native_status(error)));
+    }
+    if (bigip_error_retry_after(error) != 0) {
+        put(fields, "retry_after", Tcl_NewWideIntObj((Tcl_WideInt) bigip_error_retry_after(error)));
+    }
+    put(fields, "attempts", Tcl_NewWideIntObj((Tcl_WideInt) bigip_error_attempts(error)));
+    put(fields, "in_doubt", Tcl_NewBooleanObj(bigip_error_is_in_doubt(error)));
+    const bigip_error *cause = bigip_error_cause(error);
+    if (cause != NULL) {
+        put(fields, "cause", error_value(state, cause));
     }
     return fields;
 }
@@ -2429,6 +2462,19 @@ cmd_fixture_answer(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
+/* The error of a record from another process: the command fails with it. */
+static int
+cmd_raise(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Arena arena = {0};
+    bigip_error *error = bigip_error_from_record(arena_text(&arena, state, objv[0]));
+    arena_free(&arena);
+    if (error == NULL) {
+        return invalid(interp, "the text is not the record of an error");
+    }
+    return fail(interp, state, error);
+}
+
 typedef struct {
     const char *name;
     Subcommand *function;
@@ -2492,6 +2538,7 @@ static const Entry ENTRIES[] = {
     {"fixture_password", cmd_fixture_password, 2, "fixture monitor"},
     {"fixture_counts", cmd_fixture_counts, 1, "fixture"},
     {"fixture_answer", cmd_fixture_answer, 2, "fixture request"},
+    {"raise", cmd_raise, 1, "record"},
     {NULL, NULL, 0, NULL},
 };
 

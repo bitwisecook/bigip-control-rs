@@ -154,6 +154,8 @@ fixture, which writes the answer. [method verified], [method add_monitor],
 [method has_password], [method commits], [method writes] and [method locks] help a test.
 [call [cmd ::bigip::retryable] [arg options]]
 Returns true if the same call can run again, from the options of a caught error.
+[call [cmd ::bigip::raise] [arg record]]
+Throws the error of a record, such as the record of an error in another process.
 [list_end]
 [para]
 A wait takes [option -timeout] [arg ms], and 0 has no limit. The limit ends the wait,

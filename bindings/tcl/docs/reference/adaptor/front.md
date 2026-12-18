@@ -108,8 +108,11 @@ A callback cannot call the library while the library waits for it: the code is
 
 `-errorcode` is `{BIGIP TYPE code fields}`. TYPE is the class in capitals, such as
 `INVALID` or `STALE`, or `IN-DOUBT` or `PARTIAL`. `fields` is a dictionary with `class`,
-`kind`, `code`, `retry`, `delivery` and `retryable`, and `run`, `attempt`, `winner` and
-`status` where they apply. `trap` matches a prefix:
+`kind`, `code`, `retry`, `delivery`, `retryable`, `in_doubt` and `attempts`, and `run`,
+`attempt`, `winner`, `operation`, `device`, `source`, `step`, `retry_after`, `status`, `errno`
+and `cause` where they apply. `errno` is the POSIX name of the class, such as `ECONNREFUSED`. An
+error in doubt and a partial error have no `errno`. `cause` has the fields and the message of the
+error of the layer below. `trap` matches a prefix:
 
 ```tcl
 try {
@@ -122,6 +125,7 @@ try {
 ```
 
 `::bigip::retryable $options` gives the answer of the retry rule for a caught error.
+`::bigip::raise $record` throws the error of a record, such as the record of another process.
 
 ## Tests
 
