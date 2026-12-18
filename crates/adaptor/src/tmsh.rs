@@ -120,6 +120,46 @@ pub struct TmshCodec<C> {
 }
 
 impl<C: TmshCarrier> TmshCodec<C> {
+    /// The copies that the data group of generations of a copy names.
+    fn generations(&self, call: &Call, copy: &ObjectRef) -> Result<Vec<String>, Problem> {
+        let (partition, group) = crate::copy::generation_place(copy);
+        let request = TmshRequest {
+            command: Some(format!(
+                "list ltm data-group internal {} records",
+                quote(&format!("/{partition}/{group}"))
+            )),
+            input: None,
+            secret: false,
+        };
+        match self.driver.run(call, &request, RetryClass::Read) {
+            // Each record is `name { data <copy> }`.
+            Ok(reply) => Ok(reply
+                .stdout
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .windows(2)
+                .filter(|w| w[0] == "data")
+                .map(|w| w[1].to_owned())
+                .collect()),
+            Err(problem) if problem.class == Class::NotFound => Ok(vec![]),
+            Err(problem) => Err(problem),
+        }
+    }
+
+    /// After the release window: removes each copy of the logical WAF
+    /// policy of a copy unit that the record of generations no longer
+    /// names.
+    fn remove_old_copies(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        let keep = self.generations(call, &unit.key)?;
+        if keep.is_empty() {
+            return Ok(());
+        }
+        let logical = crate::copy::logical(&unit.key);
+        let logical = logical.name.as_deref().unwrap_or_default();
+        self.waf_or_refuse()?
+            .remove_old_copies(call, logical, &keep)
+    }
+
     /// The stage of a copy, for a unit of a copy route. A copy of a WAF
     /// policy goes through the WAF service; a copy of an access profile
     /// needs iControl REST.
@@ -1201,21 +1241,7 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     fn unstage(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         let name = unit.key.name.as_deref().unwrap_or_default();
         let command = if unit.route == crate::copy::WAF_COPY_ROUTE {
-            let (partition, group) = crate::copy::generation_place(&unit.key);
-            let request = TmshRequest {
-                command: Some(format!(
-                    "list ltm data-group internal {} one-line",
-                    quote(&format!("/{partition}/{group}"))
-                )),
-                input: None,
-                secret: false,
-            };
-            let named = match self.driver.run(call, &request, RetryClass::Read) {
-                Ok(reply) => reply.stdout.split_whitespace().any(|word| word == name),
-                Err(problem) if problem.class == Class::NotFound => false,
-                Err(problem) => return Err(problem),
-            };
-            if named {
+            if self.generations(call, &unit.key)?.iter().any(|g| g == name) {
                 return Ok(());
             }
             return self.waf_or_refuse()?.remove_copy(call, name);
@@ -1240,6 +1266,11 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        // The old copies go after the window. A copy that stays is one that
+        // no traffic uses, so the release goes on.
+        if unit.route == crate::copy::WAF_COPY_ROUTE {
+            let _ = self.remove_old_copies(call, unit);
+        }
         if unit.route == crate::waf::ROUTE {
             return self.waf_or_refuse()?.release(call, unit);
         }

@@ -171,6 +171,24 @@ impl<E: HttpExchange> RestCodec<E> {
         Ok(())
     }
 
+    /// Removes each copy of a logical access profile that `keep` does not
+    /// name. The device refuses to delete a profile that a virtual server
+    /// uses.
+    pub(super) fn remove_old_access_copies(
+        &self,
+        call: &Call,
+        logical: &str,
+        keep: &[String],
+    ) -> Result<(), Problem> {
+        let listed = self
+            .driver
+            .get(call, &format!("{PROFILES}?%24select=fullPath"))?;
+        for name in crate::copy::old_copies(&listed, logical, keep) {
+            self.remove_access_copy(call, &name)?;
+        }
+        Ok(())
+    }
+
     fn profile_exists(&self, call: &Call, profile: &str) -> Result<bool, Problem> {
         let path = format!("{PROFILES}/{}", bigip_driver_rest::rest_name(profile));
         match self.driver.get(call, &path) {

@@ -308,6 +308,21 @@ pub fn generation_place(copy: &ObjectRef) -> (String, String) {
     (partition.to_owned(), generation_group(&logical(copy)))
 }
 
+/// The copies of a logical object in a listed collection that `keep` does
+/// not name. The logical object itself is not a copy.
+#[must_use]
+pub fn old_copies(listed: &Json, logical: &str, keep: &[String]) -> Vec<String> {
+    listed["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|item| item["fullPath"].as_str())
+        .filter(|name| *name != logical && logical_name(name) == logical)
+        .filter(|name| !keep.iter().any(|k| k == name))
+        .map(str::to_owned)
+        .collect()
+}
+
 /// The draft that a unit of the prepare made, if it is one: the unit
 /// that makes the draft of a published owner.
 #[must_use]
@@ -478,6 +493,27 @@ impl<X: WafExchange> WafCodec<X> {
                 cause,
             },
         }
+    }
+
+    /// Removes each copy of a logical WAF policy that `keep` does not name.
+    /// The source keeps its name, and stays.
+    ///
+    /// # Errors
+    /// The problem of the WAF service.
+    pub fn remove_old_copies(
+        &self,
+        call: &Call,
+        logical: &str,
+        keep: &[String],
+    ) -> Result<(), Problem> {
+        let listed = self.driver().get(
+            call,
+            &format!("{}?%24select=fullPath", bigip_driver_waf::POLICIES),
+        )?;
+        for name in old_copies(&listed, logical, keep) {
+            self.remove_copy(call, &name)?;
+        }
+        Ok(())
     }
 
     /// Removes a staged copy that no virtual server uses. A copy that is

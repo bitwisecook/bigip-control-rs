@@ -947,8 +947,8 @@ impl<E: HttpExchange> RestCodec<E> {
     /// Sends the unit in one fenced REST transaction and commits it one
     /// time.
     /// True when the device has this data group.
-    /// True when the data group of generations of a copy names it.
-    fn in_generations(&self, call: &Call, copy: &ObjectRef) -> Result<bool, Problem> {
+    /// The copies that the data group of generations of a copy names.
+    fn generations(&self, call: &Call, copy: &ObjectRef) -> Result<Vec<String>, Problem> {
         let (partition, name) = crate::copy::generation_place(copy);
         let path = format!(
             "/mgmt/tm/ltm/data-group/internal/{}",
@@ -959,9 +959,32 @@ impl<E: HttpExchange> RestCodec<E> {
                 .as_array()
                 .into_iter()
                 .flatten()
-                .any(|r| r["data"].as_str() == copy.name.as_deref())),
-            Err(problem) if problem.class == Class::NotFound => Ok(false),
+                .filter_map(|r| r["data"].as_str().map(str::to_owned))
+                .collect()),
+            Err(problem) if problem.class == Class::NotFound => Ok(vec![]),
             Err(problem) => Err(problem),
+        }
+    }
+
+    /// True when the data group of generations of a copy names it.
+    fn in_generations(&self, call: &Call, copy: &ObjectRef) -> Result<bool, Problem> {
+        let name = copy.name.as_deref().unwrap_or_default();
+        Ok(self.generations(call, copy)?.iter().any(|g| g == name))
+    }
+
+    /// After the release window: removes each copy of the logical object
+    /// of a copy unit that the record of generations no longer names.
+    fn remove_old_copies(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        let keep = self.generations(call, &unit.key)?;
+        if keep.is_empty() {
+            return Ok(());
+        }
+        let logical = crate::copy::logical(&unit.key);
+        let logical = logical.name.as_deref().unwrap_or_default();
+        if unit.route == crate::copy::WAF_COPY_ROUTE {
+            self.waf().remove_old_copies(call, logical, &keep)
+        } else {
+            self.remove_old_access_copies(call, logical, &keep)
         }
     }
 
@@ -1428,6 +1451,14 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
     }
 
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
+        // The old copies go after the window. A copy that stays is one that
+        // no traffic uses, so the release goes on.
+        if matches!(
+            unit.route.as_str(),
+            crate::copy::WAF_COPY_ROUTE | crate::copy::access::ACCESS_COPY_ROUTE
+        ) {
+            let _ = self.remove_old_copies(call, unit);
+        }
         // A declaration has no fence.
         if unit.fence.is_empty() {
             return Ok(());
