@@ -1239,10 +1239,12 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
             Class::Unavailable
         }
     };
-    let delivery = if run.state == RunState::InDoubt {
-        Delivery::MaybeDelivered
-    } else {
-        Delivery::Answered
+    // A run that did not commit has the proof that no effect came: as for
+    // an exchange that was not sent, the same request can go again.
+    let delivery = match run.state {
+        RunState::InDoubt => Delivery::MaybeDelivered,
+        RunState::NotCommitted | RunState::Admitted | RunState::Prepared => Delivery::NotSent,
+        _ => Delivery::Answered,
     };
     Some(
         Problem::new(class, &code, message)

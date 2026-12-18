@@ -55,6 +55,23 @@ pub struct Monitor {
     pub generation: u64,
 }
 
+/// Where a fault stops an exchange (errors.md "Tests": the transport
+/// closes, delays or loses each exchange at each point).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Point {
+    /// The connection fails before the request: not sent.
+    BeforeSend,
+    /// The connection closes after the request and before the device
+    /// applies it: maybe delivered, and not applied.
+    AfterSend,
+    /// The device applies the request, and the reply is lost: maybe
+    /// delivered, and applied.
+    AfterApply,
+    /// The device applies the request, and the reply comes after this
+    /// delay. If the deadline of the call comes first, no reply comes.
+    Delay(std::time::Duration),
+}
+
 /// A fault for one exchange, matched by method and a part of the path.
 #[derive(Clone, Debug)]
 pub struct Fault {
@@ -62,8 +79,8 @@ pub struct Fault {
     pub method: String,
     /// A part of the path.
     pub path: String,
-    /// Apply the request, then lose the reply.
-    pub lose_reply: bool,
+    /// Where the fault stops the exchange.
+    pub point: Point,
 }
 
 /// A queued command: method, path and body.
@@ -175,12 +192,23 @@ impl Device {
         self.0.lock().unwrap()
     }
 
-    /// Adds a fault.
+    /// Adds a fault: after the device applies the request when
+    /// `lose_reply`, and before the request goes out if not.
     pub fn fault(&self, method: &str, path: &str, lose_reply: bool) {
+        let point = if lose_reply {
+            Point::AfterApply
+        } else {
+            Point::BeforeSend
+        };
+        self.fault_at(method, path, point);
+    }
+
+    /// Adds a fault at a point of the exchange.
+    pub fn fault_at(&self, method: &str, path: &str, point: Point) {
         self.state().faults.push(Fault {
             method: method.into(),
             path: path.into(),
-            lose_reply,
+            point,
         });
     }
 
@@ -1594,18 +1622,32 @@ impl HttpExchange for Device {
             .faults
             .iter()
             .position(|f| f.method == request.method && request.path.contains(&f.path));
-        let fault = fault.map(|index| state.faults.remove(index));
-        if let Some(Fault {
-            lose_reply: false, ..
-        }) = fault
-        {
-            return Err(not_sent("connection refused"));
+        let point = fault.map(|index| state.faults.remove(index).point);
+        match point {
+            Some(Point::BeforeSend) => return Err(not_sent("connection refused")),
+            Some(Point::AfterSend) => {
+                return Err(lost_reply("the connection closed after the request"));
+            }
+            _ => {}
         }
         let reply = state.handle(request);
-        if fault.is_some() {
-            return Err(lost_reply("the connection closed before the reply"));
+        drop(state);
+        match point {
+            Some(Point::AfterApply) => Err(lost_reply("the connection closed before the reply")),
+            Some(Point::Delay(delay)) => {
+                call.sleep(delay);
+                if call.check().is_err() {
+                    return Err(Problem::new(
+                        bigip_call::Class::Unavailable,
+                        "bigip.transport.no-reply",
+                        "no reply came before the deadline",
+                    )
+                    .delivered(bigip_call::Delivery::MaybeDelivered));
+                }
+                Ok(reply)
+            }
+            _ => Ok(reply),
         }
-        Ok(reply)
     }
 
     fn protects_secrets(&self) -> bool {
