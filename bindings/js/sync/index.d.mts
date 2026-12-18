@@ -89,6 +89,26 @@ export class Run {
   stop(options?: SyncOptions): RunStatus;
 }
 
+/**
+ * A transaction that ran each step before its switch, and holds its locks. The handle renews the locks until
+ * `commit`, `stop`, `close` or the hold limit. A commit or a stop uses the handle up. A second use gives
+ * `bigip.prepare.done`, a `ConflictError`. `using` closes it.
+ */
+export class Prepared implements Disposable {
+  private constructor();
+  /** The run. Its state is `prepared` until a commit or a stop. */
+  readonly run: Run;
+  /** The qualified preview that the run prepared. */
+  readonly preview: Preview;
+  /** Sends the switch, then waits for the outcome. A limit ends the wait only. */
+  commit(options?: SyncOptions): Outcome;
+  /** Aborts before the switch and gives up the locks. */
+  stop(options?: SyncOptions): RunStatus;
+  /** Frees the handle. Without a commit or a stop, the locks expire, and the hold limit aborts the run. */
+  close(): void;
+  [Symbol.dispose](): void;
+}
+
 /** The outcome of a run. */
 export class Outcome {
   private constructor();
@@ -145,8 +165,13 @@ export class Transaction implements Disposable {
   submit(options?: SyncOptions): Run;
   /** Submits, then waits for the outcome. A limit ends the wait; the run continues in `tx.run`. */
   commit(options?: SyncOptions): Outcome;
-  /** Stages and locks, and stops before the switch. */
-  prepare(options?: SyncOptions): Run;
+  /**
+   * Locks, runs each step before the switch, and stops before it. The `Prepared` renews the locks until its commit,
+   * its stop, its close or the hold limit.
+   */
+  prepare(options?: SyncOptions): Prepared;
+  /** Sets how long a prepared transaction waits for the program before it aborts, in seconds. No I/O. */
+  setHoldLimit(seconds: number | bigint): void;
   /** Discards a draft without a submit. After a submit, the run continues. */
   close(): void;
   [Symbol.dispose](): void;

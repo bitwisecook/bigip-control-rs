@@ -263,6 +263,50 @@ export class Run {
   }
 }
 
+/**
+ * A transaction that ran each step before its switch, and holds its locks. The handle renews the locks until
+ * `commit`, `stop`, `close` or the hold limit. A commit or a stop uses the handle up. A second use gives
+ * `bigip.prepare.done`.
+ */
+export class Prepared {
+  #handle;
+  #sync;
+  #closed = false;
+
+  constructor(token, [handle, run, preview], sync) {
+    if (token !== keyBrand) throw new TypeError("a prepared transaction comes from tx.prepare()");
+    this.#handle = handle;
+    this.#sync = sync;
+    /** The run. Its state is `prepared` until a commit or a stop. @readonly */
+    this.run = run === null ? null : new Run(keyBrand, run, sync);
+    /** The qualified preview that the run prepared. @readonly */
+    this.preview = preview === null ? null : new Preview(preview);
+    Object.freeze(this);
+  }
+
+  /** Sends the switch, then waits for the outcome. An abort or a limit ends the wait only. */
+  commit(options) {
+    const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, call) => native().preparedCommit(sync, call, this.#handle));
+    return this.#sync ? outcome(result) : result.then(outcome);
+  }
+
+  /** Aborts before the switch and gives up the locks. */
+  stop(options) {
+    const result = io(this.#sync, options, (sync, call) => native().preparedStop(sync, call, this.#handle));
+    return this.#sync ? status(result) : result.then(status);
+  }
+
+  /** Frees the handle. Without a commit or a stop, the locks expire, and the hold limit aborts the run. */
+  close() {
+    if (!this.#closed) {
+      this.#closed = true;
+      native().close(this.#handle);
+    }
+    return this.#sync ? undefined : Promise.resolve();
+  }
+}
+
 /** The outcome of a run. */
 export class Outcome {
   #handle;
@@ -387,21 +431,29 @@ export class Transaction {
   }
 
   /** Qualifies, admits with the request ID, and gives the run without a wait. */
-  submit(options) { return this.#runOf("txSubmit", options); }
-  /** Stages and locks, and stops before the switch. */
-  prepare(options) { return this.#runOf("txPrepare", options); }
+  submit(options) {
+    const run = raw => new Run(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, call) => native().txSubmit(sync, call, this.#handle));
+    return this.#sync ? run(result) : result.then(run);
+  }
+  /**
+   * Locks, runs each step before the switch, and stops before it. It gives a `Prepared`, which renews the locks until
+   * its commit, its stop, its close or the hold limit.
+   */
+  prepare(options) {
+    const prepared = raw => new Prepared(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, call) => native().txPrepare(sync, call, this.#handle));
+    return this.#sync ? prepared(result) : result.then(prepared);
+  }
+
+  /** Sets how long a prepared transaction waits for the program before it aborts, in seconds. No I/O. */
+  setHoldLimit(seconds) { unwrap(native().txSetHoldLimit(this.#handle, seconds)); }
 
   /** Submits, then waits for the outcome. An abort or a limit ends the wait; the run continues in `tx.run`. */
   commit(options) {
     const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
     const result = io(this.#sync, options, (sync, call) => native().txCommit(sync, call, this.#handle));
     return this.#sync ? outcome(result) : result.then(outcome);
-  }
-
-  #runOf(name, options) {
-    const run = raw => new Run(keyBrand, raw, this.#sync);
-    const result = io(this.#sync, options, (sync, call) => native()[name](sync, call, this.#handle));
-    return this.#sync ? run(result) : result.then(run);
   }
 
   /** Discards a draft without a submit. After a submit, the run continues. */
@@ -478,6 +530,13 @@ export class FixtureDevice {
   ratio(pool, member) { return native().fixtureRatio(this.#handle, String(pool), String(member)); }
   /** True once a monitor has a password. */
   hasPassword(monitor) { return native().fixtureHasPassword(this.#handle, String(monitor)); }
+  /**
+   * Adds an access profile, applied, with a policy of two items: `<profile>_ent` with the caption `Start`, and
+   * `<profile>_end` with `Allow`. A change of an item is an apply cycle, so with another change it makes a switch.
+   */
+  addPortal(profile) { return native().fixtureAddPortal(this.#handle, String(profile)); }
+  /** Number of lock and token data groups on the device. */
+  get locks() { return native().fixtureLocks(this.#handle); }
   /** Number of commits. */
   get commits() { return native().fixtureCounts(this.#handle)[0]; }
   /** Number of requests that were not a GET. */
@@ -642,3 +701,5 @@ export const dispose = Symbol.dispose ?? Symbol.for("nodejs.dispose");
 
 Transaction.prototype[asyncDispose] = function () { return Promise.resolve(this.close()); };
 Transaction.prototype[dispose] = function () { this.close(); };
+Prepared.prototype[asyncDispose] = function () { return Promise.resolve(this.close()); };
+Prepared.prototype[dispose] = function () { this.close(); };

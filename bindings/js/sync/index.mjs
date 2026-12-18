@@ -9,7 +9,8 @@ import "../adaptor/native.mjs";
 import { OpenAdaptor, dispose } from "../adaptor/front.mjs";
 
 export {
-  Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Preview, Profile, Providers, Run, Transaction, View,
+  Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Prepared, Preview, Profile, Providers, Run,
+  Transaction, View,
 } from "../adaptor/front.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,

@@ -7,7 +7,8 @@ export {
   ProjectionError, Rule, VirtualReadback, VirtualServer, WideIp,
 } from "./adaptor.mjs";
 export {
-  Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Preview, Profile, Providers, Run, Transaction, View,
+  Device, FixtureDevice, Key, ObservedObject, Outcome, Pending, Prepared, Preview, Profile, Providers, Run,
+  Transaction, View,
 } from "./front.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,

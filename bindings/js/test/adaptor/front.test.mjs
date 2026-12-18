@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import {
-  Adaptor, BigipError, FixtureDevice, InvalidError, Pending, Profile, Providers, SecretToken,
+  Adaptor, BigipError, ConflictError, FixtureDevice, InvalidError, Pending, Prepared, Profile, Providers, SecretToken,
   isBigipError, isRetryable,
 } from "../../index.mjs";
 
@@ -357,6 +357,53 @@ test("a Worker closes while a run waits for its driver", { skip }, async () => {
     await sleep(40);
     await worker.terminate();
   }
+});
+
+test("a prepared transaction switches on commit, or stops", { skip }, async () => {
+  const lab = fixture();
+  assert.equal(lab.addPortal("/P/portal"), true);
+  const adaptor = await open(lab);
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const item = device.key("apm/policy/policy-item", "/P/portal_ent");
+
+  const tx = device.transaction();
+  tx.set(item, ["caption"], "Begin");
+  setRatio(tx, pool, WEB1, 7);
+  tx.setHoldLimit(120);
+  const prepared = await tx.prepare();
+  assert.ok(prepared instanceof Prepared);
+  assert.ok(Object.isFrozen(prepared));
+  assert.equal(prepared.preview.ready, true);
+  assert.equal((await prepared.run.status()).state, "prepared");
+  assert.equal(lab.ratio(POOL, WEB1), 2n);
+  assert.equal(lab.locks, 6);
+  const outcome = await prepared.commit();
+  assert.equal(outcome.committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 7n);
+  assert.equal(lab.locks, 0);
+  // A commit uses the handle up.
+  await assert.rejects(prepared.stop(), error => {
+    assert.ok(error instanceof ConflictError, `not a ConflictError: ${error}`);
+    assert.equal(error.code, "bigip.prepare.done");
+    return true;
+  });
+  await prepared.close();
+  await tx.close();
+
+  // A stop gives up the locks and leaves traffic alone.
+  const second = device.transaction();
+  second.set(item, ["caption"], "Again");
+  setRatio(second, pool, WEB1, 3);
+  const held = await second.prepare();
+  const status = await held.stop();
+  assert.equal(status.state, "stopped");
+  assert.equal(lab.ratio(POOL, WEB1), 7n);
+  assert.equal(lab.locks, 0);
+  await held[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
+  assert.throws(() => second.setHoldLimit(-1), RangeError);
+  await second.close();
+  await adaptor.close();
 });
 
 test("a closed adaptor refuses a device", { skip }, async () => {

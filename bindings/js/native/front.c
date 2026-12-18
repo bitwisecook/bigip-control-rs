@@ -1,8 +1,8 @@
 /* Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
  * SPDX-License-Identifier: MIT
  *
- * The front door over bigip/control.h: an adaptor, its devices, views, transactions, runs and
- * outcomes. bigip.c includes this file, so that the module stays one translation unit.
+ * The front door over bigip/control.h: an adaptor, its devices, views, transactions, prepared
+ * transactions, runs and outcomes. bigip.c includes this file, so that the module stays one translation unit.
  *
  * Each call that does I/O runs on its own thread, not on a thread of libuv: a driver of the
  * program can need those, for example for `fs` or `dns`. It takes a bigip_call, or null:
@@ -26,7 +26,7 @@
 #include <string.h>
 
 /* Kinds of handle. */
-enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME, H_CALL };
+enum { H_FIXTURE = 1, H_ADAPTOR, H_DEVICE, H_TX, H_RUN, H_OUTCOME, H_CALL, H_PREPARED };
 
 /* A bigip_call with a count of references: the value of JavaScript, and each job that uses it. */
 typedef struct {
@@ -75,6 +75,7 @@ static void free_pointer(uint32_t type, void *ptr) {
     case H_RUN: bigip_run_free(ptr); break;
     case H_OUTCOME: bigip_outcome_free(ptr); break;
     case H_CALL: wait_call_release(ptr); break;
+    case H_PREPARED: bigip_prepared_free(ptr); break;
     default: break;
     }
 }
@@ -488,6 +489,33 @@ static napi_value outcome_value(napi_env env, bigip_outcome *outcome) {
     napi_set_element(env, result, 0, wrapped);
     napi_set_element(env, result, 1, committed);
     napi_set_element(env, result, 2, attempt);
+    return result;
+}
+
+/* [handle, [run handle, run id] or null, preview] of a prepared transaction. */
+static napi_value prepared_value(napi_env env, bigip_prepared *prepared) {
+    napi_value result, run = NULL, preview = NULL;
+    bigip_run *held = NULL;
+    bigip_preview *qualified = NULL;
+    if (bigip_prepared_run(prepared, &held) && held != NULL) {
+        run = run_value(env, held);
+        if (run == NULL) {
+            bigip_prepared_free(prepared);
+            return NULL;
+        }
+    }
+    if (bigip_prepared_preview(prepared, &qualified) && qualified != NULL) {
+        preview = preview_value(env, qualified);
+        bigip_preview_free(qualified);
+    }
+    napi_value wrapped = wrap(env, H_PREPARED, prepared);
+    if (wrapped == NULL) return NULL;
+    napi_value nothing;
+    napi_get_null(env, &nothing);
+    napi_create_array_with_length(env, 3, &result);
+    napi_set_element(env, result, 0, wrapped);
+    napi_set_element(env, result, 1, run != NULL ? run : nothing);
+    napi_set_element(env, result, 2, preview != NULL ? preview : nothing);
     return result;
 }
 
@@ -924,7 +952,7 @@ static napi_value slot_pending(napi_env env, napi_callback_info info) {
 
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
-    OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER
+    OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP
 };
 
 typedef struct {
@@ -990,7 +1018,13 @@ static void execute(job *self) {
         self->result = bigip_transaction_commit(subject, call, (bigip_outcome **)&self->out, error);
         break;
     case OP_PREPARE:
-        self->result = bigip_transaction_prepare(subject, call, (bigip_run **)&self->out, error);
+        self->result = bigip_transaction_prepare(subject, call, (bigip_prepared **)&self->out, error);
+        break;
+    case OP_PREPARED_COMMIT:
+        self->result = bigip_prepared_commit(subject, call, (bigip_outcome **)&self->out, error);
+        break;
+    case OP_PREPARED_STOP:
+        self->result = bigip_prepared_stop(subject, call, (bigip_run_status **)&self->out, error);
         break;
     case OP_STATUS:
         self->result = bigip_run_status_of(subject, call, (bigip_run_status **)&self->out, error);
@@ -1058,13 +1092,15 @@ static napi_value job_value(napi_env env, job *self) {
         bigip_preview_free(out);
         break;
     case OP_SUBMIT:
-    case OP_PREPARE:
     case OP_RUN: value = run_value(env, out); break;
+    case OP_PREPARE: value = prepared_value(env, out); break;
     case OP_COMMIT:
     case OP_OUTCOME:
-    case OP_REVERT: value = outcome_value(env, out); break;
+    case OP_REVERT:
+    case OP_PREPARED_COMMIT: value = outcome_value(env, out); break;
     case OP_STATUS:
     case OP_STOP:
+    case OP_PREPARED_STOP:
         value = status_value(env, out);
         bigip_run_status_free(out);
         break;
@@ -1299,6 +1335,8 @@ SUBJECT_CALL(run_outcome, OP_OUTCOME, H_RUN)
 SUBJECT_CALL(run_stop, OP_STOP, H_RUN)
 SUBJECT_CALL(outcome_revert, OP_REVERT, H_OUTCOME)
 SUBJECT_CALL(adaptor_recover, OP_RECOVER, H_ADAPTOR)
+SUBJECT_CALL(prepared_commit, OP_PREPARED_COMMIT, H_PREPARED)
+SUBJECT_CALL(prepared_stop, OP_PREPARED_STOP, H_PREPARED)
 
 /* adaptorRun(sync, call, adaptor, id) */
 static napi_value adaptor_run(napi_env env, napi_callback_info info) {
@@ -1795,6 +1833,35 @@ static napi_value tx_forbid_irreversible(napi_env env, napi_callback_info info) 
     return pair(env, NULL, NULL);
 }
 
+/* txSetHoldLimit(tx, seconds): how long a prepared transaction waits for the program. Seconds are a
+ * safe integer from 0, or a bigint. */
+static napi_value tx_set_hold_limit(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    handle *tx = handle_of(env, args[0], H_TX);
+    if (tx == NULL) return NULL;
+    napi_valuetype kind;
+    uint64_t seconds = 0;
+    bool lossless = true;
+    if (napi_typeof(env, args[1], &kind) != napi_ok) return NULL;
+    if (kind == napi_bigint) {
+        if (napi_get_value_bigint_uint64(env, args[1], &seconds, &lossless) != napi_ok || !lossless) {
+            napi_throw_range_error(env, NULL, "a hold limit is a whole number of seconds from 0");
+            return NULL;
+        }
+    } else {
+        double number;
+        if (kind != napi_number || napi_get_value_double(env, args[1], &number) != napi_ok || !(number >= 0) ||
+            !(number <= 9007199254740991.0) || number != (double)(uint64_t)number) {
+            napi_throw_range_error(env, NULL, "a hold limit is a whole number of seconds from 0");
+            return NULL;
+        }
+        seconds = (uint64_t)number;
+    }
+    bigip_error *error = NULL;
+    if (bigip_transaction_set_hold_limit(tx->ptr, seconds, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    return pair(env, NULL, NULL);
+}
+
 /* txRun(tx) gives [handle, id], or null before the admission. */
 static napi_value tx_run(napi_env env, napi_callback_info info) {
     ARGS(1)
@@ -1952,6 +2019,32 @@ static napi_value fixture_has_password(napi_env env, napi_callback_info info) {
     return result;
 }
 
+/* fixtureAddPortal(device, profile): an access profile with a policy of two items. */
+static napi_value fixture_add_portal(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    arena texts = {0};
+    napi_value result;
+    handle *device = handle_of(env, args[0], H_FIXTURE);
+    char *profile = device != NULL ? text_arg(env, args[1], &texts) : NULL;
+    if (profile == NULL) {
+        arena_free(&texts);
+        return NULL;
+    }
+    napi_get_boolean(env, bigip_fixture_device_add_portal(device->ptr, profile), &result);
+    arena_free(&texts);
+    return result;
+}
+
+/* fixtureLocks(device) gives the number of lock and token data groups. */
+static napi_value fixture_locks(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    napi_value result;
+    handle *device = handle_of(env, args[0], H_FIXTURE);
+    if (device == NULL) return NULL;
+    napi_create_double(env, (double)bigip_fixture_device_locks(device->ptr), &result);
+    return result;
+}
+
 /* fixtureCounts(device) gives [commits, writes]. */
 static napi_value fixture_counts(napi_env env, napi_callback_info info) {
     ARGS(1)
@@ -2047,7 +2140,9 @@ static bool front_init(napi_env env, napi_value exports) {
         {"txClear", tx_clear}, {"txPending", tx_pending}, {"txAdd", tx_add}, {"txDelete", tx_delete},
         {"txConverge", tx_converge}, {"txSecret", tx_secret}, {"txStored", tx_stored}, {"txPreview", tx_preview},
         {"txCheck", tx_check}, {"txRun", tx_run}, {"txLoad", tx_load}, {"txQualify", tx_qualify},
-        {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare}, {"runStatus", run_status},
+        {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare},
+        {"txSetHoldLimit", tx_set_hold_limit}, {"preparedCommit", prepared_commit}, {"preparedStop", prepared_stop},
+        {"runStatus", run_status},
         {"runOutcome", run_outcome}, {"runStop", run_stop}, {"outcomeRevert", outcome_revert},
         {"outcomeRun", outcome_run}, {"txAcceptIrreversible", tx_accept_irreversible},
         {"txForbidIrreversible", tx_forbid_irreversible}, {"outcomeAcceptIrreversible", outcome_accept_irreversible},
@@ -2056,6 +2151,7 @@ static bool front_init(napi_env env, napi_value exports) {
         {"slotPending", slot_pending}, {"fixturePool", fixture_pool}, {"fixtureVerified", fixture_verified},
         {"fixtureAddMonitor", fixture_add_monitor}, {"fixtureRatio", fixture_ratio},
         {"fixtureHasPassword", fixture_has_password}, {"fixtureCounts", fixture_counts},
+        {"fixtureAddPortal", fixture_add_portal}, {"fixtureLocks", fixture_locks},
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},
         {"interfaceModule", interface_module},
     };

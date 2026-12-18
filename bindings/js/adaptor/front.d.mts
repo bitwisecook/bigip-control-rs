@@ -263,7 +263,7 @@ export class Preview {
 /** The status of a run, from the journal. */
 export interface RunStatus {
   readonly id: string;
-  /** Such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
+  /** Such as `admitted`, `prepared`, `committed`, `stopped`, `satisfied` or `in-doubt`. */
   readonly state: string;
   readonly attempts: number;
 }
@@ -288,6 +288,13 @@ export class FixtureDevice {
   ratio(pool: string, member: string): bigint | null;
   /** True once a monitor has a password. */
   hasPassword(monitor: string): boolean;
+  /**
+   * Adds an access profile, applied, with a policy of two items: `<profile>_ent` with the caption `Start`, and
+   * `<profile>_end` with `Allow`. A change of an item is an apply cycle, so with another change it makes a switch.
+   */
+  addPortal(profile: string): boolean;
+  /** Number of lock and token data groups on the device. */
+  readonly locks: number;
   readonly commits: number;
   /** Number of requests that were not a GET. */
   readonly writes: number;
@@ -355,6 +362,26 @@ export class Run {
   stop(options?: WaitOptions): Promise<RunStatus>;
 }
 
+/**
+ * A transaction that ran each step before its switch, and holds its locks. The handle renews the locks until
+ * `commit`, `stop`, `close` or the hold limit. A commit or a stop uses the handle up. A second use gives
+ * `bigip.prepare.done`, a `ConflictError`. `await using` closes it.
+ */
+export class Prepared implements AsyncDisposable {
+  private constructor();
+  /** The run. Its state is `prepared` until a commit or a stop. */
+  readonly run: Run;
+  /** The qualified preview that the run prepared. */
+  readonly preview: Preview;
+  /** Sends the switch, then waits for the outcome. An abort ends the wait only. */
+  commit(options?: WaitOptions): Promise<Outcome>;
+  /** Aborts before the switch and gives up the locks. */
+  stop(options?: WaitOptions): Promise<RunStatus>;
+  /** Frees the handle. Without a commit or a stop, the locks expire, and the hold limit aborts the run. */
+  close(): Promise<void>;
+  [Symbol.asyncDispose](): Promise<void>;
+}
+
 /** The outcome of a run. */
 export class Outcome {
   private constructor();
@@ -420,8 +447,13 @@ export class Transaction implements AsyncDisposable {
   submit(options?: WaitOptions): Promise<Run>;
   /** Submits, then waits for the outcome. An abort ends the wait; the run continues in `tx.run`. */
   commit(options?: WaitOptions): Promise<Outcome>;
-  /** Stages and locks, and stops before the switch. */
-  prepare(options?: WaitOptions): Promise<Run>;
+  /**
+   * Locks, runs each step before the switch, and stops before it. The `Prepared` renews the locks until its commit,
+   * its stop, its close or the hold limit.
+   */
+  prepare(options?: WaitOptions): Promise<Prepared>;
+  /** Sets how long a prepared transaction waits for the program before it aborts, in seconds. No I/O. */
+  setHoldLimit(seconds: number | bigint): void;
   /** Discards a draft without a submit. After a submit, the run continues. */
   close(): Promise<void>;
   [Symbol.asyncDispose](): Promise<void>;

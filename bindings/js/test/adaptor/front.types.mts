@@ -5,7 +5,8 @@
 
 import {
   Adaptor, BigipError, FixtureDevice, InDoubtError, Pending, Profile, Providers, SecretToken, isRetryable,
-  type Field, type IrreversibleStep, type ObservedObject, type Outcome, type Run, type Value, type View,
+  type Field, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type Run,
+  type RunStatus, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
 
@@ -64,6 +65,41 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
     refusedPending = error instanceof TypeError;
   }
   check(refusedPending, "set refuses a pending value");
+}
+
+{
+  const portal = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
+  const added: boolean = portal.addPortal("/P/portal");
+  check(added, "the fixture adds a portal");
+  await using adaptor = await Adaptor.open({ "east-a": Profile.rest(portal) });
+  const device = adaptor.device("east-a");
+  const tx = device.transaction();
+  tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
+  tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
+  tx.setHoldLimit(120);
+  await using prepared: Prepared = await tx.prepare();
+  const preview: Preview = prepared.preview;
+  const run: Run = prepared.run;
+  check(preview.ready && (await run.status()).state === "prepared", "the run is prepared");
+  const locks: number = portal.locks;
+  check(locks === 6, "the prepared run holds its locks");
+  const stopped: RunStatus = await prepared.stop();
+  check(stopped.state === "stopped" && portal.locks === 0, "a stop gives up the locks");
+}
+
+{
+  const portal = sync.FixtureDevice.withPool(POOL, [[WEB1, 2]]);
+  portal.addPortal("/P/portal");
+  using adaptor = sync.Adaptor.open({ "east-a": sync.Profile.rest(portal) });
+  const device = adaptor.device("east-a");
+  const tx = device.transaction();
+  tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
+  tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 7);
+  tx.setHoldLimit(120n);
+  using prepared: sync.Prepared = tx.prepare({ timeout: 10_000 });
+  const outcome: sync.Outcome = prepared.commit();
+  check(outcome.committed && portal.ratio(POOL, WEB1) === 7n, "a commit sends the switch");
+  refuses(() => prepared.stop(), "bigip.prepare.done");
 }
 
 {

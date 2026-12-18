@@ -9,7 +9,8 @@ import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import * as main from "../../index.mjs";
 import {
-  Adaptor, BigipError, FixtureDevice, Profile, Providers, SecretToken, UnsupportedError, WaitTimeoutError,
+  Adaptor, BigipError, ConflictError, FixtureDevice, Prepared, Profile, Providers, SecretToken, UnsupportedError,
+  WaitTimeoutError,
 } from "../../sync/index.mjs";
 
 // The front door needs the native module, which tools/node_binding.py builds.
@@ -103,6 +104,47 @@ test("a sync driver and resolver run on the thread that waits", { skip }, () => 
   assert.equal(lab.hasPassword("/P/probe"), true);
   assert.ok(calls > 0);
   assert.throws(() => outcome.revert(), { code: "bigip.revert.irreversible" });
+  adaptor.close();
+});
+
+test("a sync prepared transaction switches on commit, or stops", { skip }, () => {
+  const lab = fixture();
+  assert.equal(lab.addPortal("/P/portal"), true);
+  const adaptor = Adaptor.open({ "east-a": Profile.rest(lab) });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const item = device.key("apm/policy/policy-item", "/P/portal_ent");
+
+  const tx = device.transaction();
+  tx.set(item, ["caption"], "Begin");
+  tx.set(pool, ["members", WEB1, "ratio"], 7);
+  tx.setHoldLimit(120n);
+  const prepared = tx.prepare();
+  assert.ok(prepared instanceof Prepared);
+  assert.equal(prepared.preview.ready, true);
+  assert.equal(prepared.run.status().state, "prepared");
+  assert.equal(lab.ratio(POOL, WEB1), 2n);
+  assert.equal(lab.locks, 6);
+  assert.equal(prepared.commit().committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 7n);
+  assert.equal(lab.locks, 0);
+  // A commit uses the handle up.
+  assert.throws(() => prepared.stop(), error => {
+    assert.ok(error instanceof ConflictError);
+    assert.equal(error.code, "bigip.prepare.done");
+    return true;
+  });
+  prepared.close();
+
+  // A stop gives up the locks and leaves traffic alone.
+  const second = device.transaction();
+  second.set(item, ["caption"], "Again");
+  second.set(pool, ["members", WEB1, "ratio"], 3);
+  const held = second.prepare();
+  assert.equal(held.stop().state, "stopped");
+  assert.equal(lab.ratio(POOL, WEB1), 7n);
+  assert.equal(lab.locks, 0);
+  held[Symbol.dispose ?? Symbol.for("nodejs.dispose")]();
   adaptor.close();
 });
 
