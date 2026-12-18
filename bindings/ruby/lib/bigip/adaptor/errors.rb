@@ -36,6 +36,20 @@ module BigIP
       end
     end
 
+    # One failed try of an exchange: its time in milliseconds since 1970, its class, its delivery
+    # and its code.
+    class Attempt
+      attr_reader :at, :error_class, :delivery, :code
+
+      def initialize(at, error_class, delivery, code)
+        @at = at.is_a?(Integer) ? at : nil
+        @error_class = error_class.to_s.dup.freeze
+        @delivery = delivery.to_s.dup.freeze
+        @code = code.to_s.dup.freeze
+        freeze
+      end
+    end
+
     # A stable code with a namespace, such as "bigip.preview.changed".
     attr_reader :code
     # The class of the taxonomy, such as "stale". "unknown" for a class that this version does not
@@ -43,14 +57,22 @@ module BigIP
     attr_reader :error_class
     # The advice: "never", "refresh", "after-delay", "inspect-attempt" or "operator-action".
     attr_reader :retry_advice
+    # The delay in seconds of the advice "after-delay", or nil.
+    attr_reader :retry_after
     # "not-sent", "maybe-delivered" or "answered", from the transport.
     attr_reader :delivery
-    # The name of the operation, or nil.
+    # The name of the operation, such as "adaptor.commit", or nil.
     attr_reader :operation
     # The object, the key and the field path, or nil.
     attr_reader :target
+    # The authority of the device, or nil.
+    attr_reader :device
+    # The layer and the driver, such as "driver:rest", or nil.
+    attr_reader :source
     # A NativeInfo, with the HTTP status of the device.
     attr_reader :native
+    # An Array of Attempt: each failed try of the exchange, the oldest first.
+    attr_reader :attempts
     # The ID of the run, when a wait stopped after admission, or for an error in doubt. Else nil.
     attr_reader :run_id
     # The whole record of the library, as a frozen Hash.
@@ -77,14 +99,29 @@ module BigIP
       @adaptor = adaptor
       @code = record["code"].to_s.freeze
       @error_class = record["class"].to_s.freeze
-      @retry_advice = record["retry"]&.freeze
-      @delivery = record["delivery"]&.freeze
-      @operation = record["operation"]&.freeze
-      @target = record["target"]&.freeze
-      @run_id = record["run"]&.freeze
+      advice = record["retry"]
+      advice = {} unless advice.is_a?(Hash)
+      @retry_advice = text(advice["advice"] || record["retry"])
+      seconds = record["retry_after"] || advice["seconds"]
+      @retry_after = seconds.is_a?(Numeric) && seconds.positive? ? seconds : nil
+      @delivery = text(record["delivery"])
+      @operation = text(record["operation"], "name")
+      @target = text(record["target"], "object")
+      @device = text(record["device"], "authority")
+      @source = text(record["source"])
+      @run_id = text(record["run"])
       native = record["native"] || {}
       @native = NativeInfo.new(native["status"], native["message_id"], native["text"])
+      @attempts = Array(record["attempts"]).map do |item|
+        Attempt.new(item["at"], item["class"], item["delivery"], item["code"])
+      end.freeze
       @retryable = record["retryable"] == true
+    end
+
+    # The text of a value, or of one key of it when the record has an object there.
+    def text(value, key = nil)
+      value = value[key] if key && value.is_a?(Hash)
+      value.is_a?(String) ? value.dup.freeze : nil
     end
   end
 
@@ -121,7 +158,20 @@ module BigIP
   # The baseline changed after the plan. Read again and plan again.
   class StaleError < StandardError; include Error; end
   # The device examined the change and refused it. Fix the change.
-  class RefusedError < StandardError; include Error; end
+  class RefusedError < StandardError
+    include Error
+
+    # The native step that the device refused, or nil.
+    attr_reader :step
+
+    private
+
+    def fill(record, adaptor)
+      super
+      @step = text(record["step"])
+    end
+  end
+
   # The device or a service did not answer, after the retries. Try later.
   class UnavailableError < IOError; include Error; end
   # A limit of the device or of the caller, after the retries.
@@ -159,12 +209,16 @@ module BigIP
     end
   end
 
-  # Some items or participants failed, and others succeeded. #outcomes has each one.
+  # Some items or participants failed, and others succeeded. #outcomes has each one, and #items has
+  # the error of each item that failed. The error does not take the class of an item: handle each
+  # item. A retry of one item is safe only when its own retryable? permits it.
   class PartialError < StandardError
     include Error
 
     # An Array of pairs: the name of each item, and nil for a success or its error.
     attr_reader :outcomes
+    # An Array of the errors of the items that failed, in the order of #outcomes.
+    attr_reader :items
 
     def retryable?
       false
@@ -175,8 +229,9 @@ module BigIP
     def fill(record, adaptor)
       super
       @outcomes = Array(record["outcomes"]).map do |name, item|
-        [name.to_s.freeze, item && ErrorRecord.build(item, adaptor)].freeze
+        [name.to_s.freeze, item && ErrorRecord.value(item, adaptor)].freeze
       end.freeze
+      @items = @outcomes.map(&:last).compact.freeze
     end
   end
 
@@ -198,8 +253,9 @@ module BigIP
     }.freeze
     WAIT_TIMEOUT = "bigip.wait.timeout"
 
-    # The fields of the C accessors win over the record, which has the same names.
-    def self.from_fields(fields, adaptor)
+    # The fields of the C accessors win over the record, which has the same names. A field that
+    # the record has as an object, such as "retry" or "operation", keeps the object.
+    def self.record_of(fields)
       record = begin
         JSON.parse(fields["record"].to_s)
       rescue JSON::ParserError
@@ -207,14 +263,51 @@ module BigIP
       end
       record = {} unless record.is_a?(Hash)
       fields.each do |name, value|
-        next if name == "record" || name == "native_status" || value.nil?
+        next if %w[record native_status cause].include?(name) || value.nil? || record[name].is_a?(Hash)
 
         record[name] = value
       end
       if fields["native_status"]
         record["native"] = (record["native"] || {}).merge("status" => fields["native_status"])
       end
-      build(record, adaptor)
+      record
+    end
+
+    # The error of the fields of the native module, for a raise. Its cause is not set: the raise
+    # sets it.
+    def self.from_fields(fields, adaptor)
+      build(record_of(fields), adaptor)
+    end
+
+    # The error of the layer below, from the fields of the native module or from the record.
+    def self.cause_of(fields, adaptor)
+      return value_of_fields(fields["cause"], adaptor) if fields["cause"].is_a?(Hash)
+
+      cause = record_of(fields)["cause"]
+      cause.is_a?(Hash) ? value(cause, adaptor) : nil
+    end
+
+    # The error of the fields of the native module, with its cause, for an error that is not
+    # raised.
+    def self.value_of_fields(fields, adaptor)
+      chained(from_fields(fields, adaptor), cause_of(fields, adaptor))
+    end
+
+    # The error of a record, with its cause, for an error that is not raised.
+    def self.value(record, adaptor)
+      cause = record["cause"].is_a?(Hash) ? value(record["cause"], adaptor) : nil
+      chained(build(record, adaptor), cause)
+    end
+
+    # Ruby sets the cause of an error only when it raises it.
+    def self.chained(error, cause)
+      return error if cause.nil?
+
+      begin
+        raise error, cause: cause
+      rescue Exception => raised # rubocop:disable Lint/RescueException
+        raised
+      end
     end
 
     def self.build(record, adaptor)

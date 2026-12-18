@@ -240,7 +240,16 @@ error_fields(const bigip_error *error)
     FIELD("winner", str(bigip_error_winner(error)));
     uint16_t status = bigip_error_native_status(error);
     FIELD("native_status", status == 0 ? Qnil : INT2FIX(status));
+    FIELD("operation", str(bigip_error_operation(error)));
+    FIELD("device", str(bigip_error_device(error)));
+    FIELD("source", str(bigip_error_source(error)));
+    FIELD("step", str(bigip_error_step(error)));
+    uint64_t seconds = bigip_error_retry_after(error);
+    FIELD("retry_after", seconds == 0 ? Qnil : ULL2NUM(seconds));
     FIELD("record", str(bigip_error_record(error)));
+    /* The error lends its cause, so the fields of the cause are read before the caller frees it. */
+    const bigip_error *cause = bigip_error_cause(error);
+    FIELD("cause", cause == NULL ? Qnil : error_fields(cause));
 #undef FIELD
     return fields;
 }
@@ -2134,6 +2143,21 @@ front_interface_module(VALUE self, VALUE module)
     return text;
 }
 
+/* The fields of the error of one record of the library, or nil if the text is not a record. */
+static VALUE
+front_error_fields(VALUE self, VALUE record)
+{
+    (void) self;
+    bigip_error *error = bigip_error_from_record(StringValueCStr(record));
+    RB_GC_GUARD(record);
+    if (error == NULL) {
+        return Qnil;
+    }
+    VALUE fields = error_fields(error);
+    bigip_error_free(error);
+    return fields;
+}
+
 /* ---------------------------------------------------------------- Init */
 
 static VALUE
@@ -2246,4 +2270,5 @@ bigip_front_init(void)
     rb_define_private_method(cFixtureDevice, "native_answer", fixture_answer, 1);
 
     rb_define_singleton_method(mFront, "interface_module", front_interface_module, 1);
+    rb_define_singleton_method(mFront, "native_error_fields", front_error_fields, 1);
 }

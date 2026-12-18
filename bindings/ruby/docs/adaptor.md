@@ -159,8 +159,12 @@ edit.clear_description
 | `UnknownError` | `StandardError` | A class that this version does not know. It is never retryable. |
 
 Each class includes `BigIP::Error`, with `code`, `error_class`, `retry_advice`,
-`delivery`, `operation`, `target`, `native`, `run_id`, `run`, `record` and
-`retryable?`.
+`retry_after`, `delivery`, `operation`, `target`, `device`, `source`, `native`,
+`attempts`, `run_id`, `run`, `record` and `retryable?`. A `RefusedError` also
+has `step`. `cause` has the error of the layer below. A `PartialError` has
+`outcomes`, each name with nil for a success or its error, and `items`, the
+error of each item that failed. It does not take the class of an item: handle
+each item.
 
 ```ruby
 begin

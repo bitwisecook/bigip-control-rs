@@ -236,13 +236,24 @@ module BigIP
       attr_reader code: String?
     end
 
+    class Attempt
+      attr_reader at: Integer?
+      attr_reader error_class: String
+      attr_reader delivery: String
+      attr_reader code: String
+    end
+
     attr_reader code: String
     attr_reader error_class: String
     attr_reader retry_advice: String?
+    attr_reader retry_after: Numeric?
     attr_reader delivery: String?
     attr_reader operation: String?
     attr_reader target: String?
+    attr_reader device: String?
+    attr_reader source: String?
     attr_reader native: NativeInfo
+    attr_reader attempts: Array[Attempt]
     attr_reader run_id: String?
     attr_reader record: Hash[String, untyped]
 
@@ -292,6 +303,8 @@ module BigIP
 
   class RefusedError < StandardError
     include Error
+
+    attr_reader step: String?
   end
 
   class UnavailableError < IOError
@@ -325,6 +338,7 @@ module BigIP
     include Error
 
     attr_reader outcomes: Array[[String, Error?]]
+    attr_reader items: Array[Error]
   end
 
   class IntegrityError < StandardError

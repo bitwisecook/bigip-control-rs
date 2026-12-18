@@ -93,8 +93,10 @@ of them. Each class also extends the built-in class with the same meaning:
 `InvalidError` extends `ArgumentError`, `NotFoundError` extends `KeyError`, and
 `UnavailableError` extends `IOError`.
 
-- Each error has `code`, `error_class`, `retry_advice`, `delivery`, `native` and
-  `record`. `retryable?` is the one retry question.
+- Each error has `code`, `error_class`, `retry_advice`, `retry_after`,
+  `delivery`, `operation`, `target`, `device`, `source`, `native`, `attempts`
+  and `record`. `cause` has the error of the layer below. `retryable?` is the
+  one retry question.
 - An `InDoubtError` extends only `StandardError`. An effect was possibly applied.
   Keep `run_id`, call `run.outcome` later, and never send the change again.
 - A `PartialError` gives each item in `outcomes`. A `LostRaceError` gives the

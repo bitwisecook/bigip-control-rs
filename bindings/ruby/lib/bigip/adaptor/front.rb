@@ -90,13 +90,23 @@ module BigIP
     end
 
     def self.error(fields, adaptor)
-      ErrorRecord.from_fields(fields, adaptor)
+      ErrorRecord.value_of_fields(fields, adaptor)
+    end
+
+    # The error of one record of the library, as bigip_error_record gives it, with its cause. Nil
+    # if the text is not a record.
+    def self.error_from_record(json)
+      load_native
+      fields = native_error_fields(json.to_s)
+      fields && ErrorRecord.value_of_fields(fields, nil)
     end
 
     # Raises the error of a call. With a cause from a driver or a resolver, that is the cause.
-    # Without one, Ruby sets the cause when the call was in a rescue.
+    # Else the error of the layer below in the record is the cause. Without either, Ruby sets the
+    # cause when the call was in a rescue.
     def self.raise_error(fields, adaptor, cause)
       error = ErrorRecord.from_fields(fields, adaptor)
+      cause ||= ErrorRecord.cause_of(fields, adaptor)
       raise error if cause.nil?
 
       raise error, cause: cause

@@ -158,12 +158,15 @@ for language in "$@"; do
             ;;
         tcl)
             shell=$(python3 tools/package-bindings.py --tcl-shell)
+            BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" python3 bindings/tests/test_errors.py tcl -- \
+                "$shell" bindings/tcl/tests/errors/test-errors.tcl >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"
             ;;
         ruby)
             python3 tools/ruby_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             ruby -w -Ibindings/ruby/lib bindings/ruby/test/adaptor/front_test.rb >&2
             ruby -w -Ibindings/ruby/lib bindings/ruby/test/model/kinds_test.rb >&2
+            python3 bindings/tests/test_errors.py ruby -- ruby -w -Ibindings/ruby/lib bindings/ruby/test/adaptor/errors_fixture.rb >&2
             ruby bindings/ruby/examples/layers.rb "${requests[@]}"
             ;;
         swift)
