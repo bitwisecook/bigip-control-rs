@@ -58,22 +58,22 @@ void bigip_archive_free(const bigip_archive *archive);
 
 /**
  * @anchor archive_read_c
- * Reads fields of an object in an archive. The name must be a full path. If the archive
- * cannot establish all the fields, the read succeeds but has no value and no revision. Free
- * the result with bigip_archive_read_free().
+ * Reads fields of an object in an archive. The kind is in catalogue form, such as "ltm/pool".
+ * The name must be a full path. If the archive cannot establish all the fields, the read
+ * succeeds but has no value and no revision. Free the result with bigip_archive_read_free().
  */
 const bigip_archive_read *bigip_archive_read_object(
-    const bigip_archive *archive, bigip_object_kind kind, const char *name,
+    const bigip_archive *archive, const char *kind, const char *name,
     const char *const *fields, size_t field_count, char **error);
 
 /**
  * @anchor tmsh_read_c
- * Reads fields of an object on a device. The name must be a full path. A read that succeeds
- * can have the state BIGIP_READ_UNKNOWN, thus examine bigip_read_state(). Free the result
- * with bigip_archive_read_free().
+ * Reads fields of an object on a device. The kind is in catalogue form, such as "ltm/pool".
+ * The name must be a full path. A read that succeeds can have the state BIGIP_READ_UNKNOWN,
+ * thus examine bigip_read_state(). Free the result with bigip_archive_read_free().
  */
 const bigip_archive_read *bigip_session_read_object(
-    const bigip_session *session, bigip_object_kind kind, const char *name,
+    const bigip_session *session, const char *kind, const char *name,
     const char *const *fields, size_t field_count, char **error);
 
 /** Configuration of a virtual server from one read. */

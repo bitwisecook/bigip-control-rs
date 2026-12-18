@@ -5,7 +5,6 @@ import java.nio.file.Path;
 import java.util.Map;
 import io.github.bitwisecook.bigip.adaptor.Archive;
 import io.github.bitwisecook.bigip.adaptor.Estate;
-import io.github.bitwisecook.bigip.model.ObjectKind;
 
 public class EstateTest {
     public static void main(String[] args) throws Exception {
@@ -17,7 +16,7 @@ public class EstateTest {
         assert result.pending().isEmpty();
         var writes = result.writes();
         var publication = writes.get(writes.size() - 1).object();
-        assert publication.kind() == ObjectKind.WIDE_IP;
+        assert publication.kind().equals("gtm/wideip/a");
         assert publication.path().orElseThrow().name().equals("checkout.example.net");
         assert result.observations().stream().allMatch(item -> item.revision().isPresent() &&
             item.owner().orElseThrow().equals("checkout") && item.restorable());

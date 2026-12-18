@@ -520,19 +520,34 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
     }
 
     /**
-     * Reads fields of one object. Examine the state before you use the value.
+     * Reads fields of one object.
      * @param kind object kind
+     * @param name full path of the object
+     * @param fields field names
+     * @return the observation
+     * @throws IOException if the read fails
+     * @deprecated Give the kind as text, such as {@code "ltm/pool"}.
+     */
+    @Deprecated(forRemoval = true)
+    @SuppressWarnings("removal")
+    public Observation observe(Archive.Kind kind, String name, String... fields) throws IOException {
+        return observe(Objects.requireNonNull(kind, "kind").text, name, fields);
+    }
+
+    /**
+     * Reads fields of one object. Examine the state before you use the value.
+     * @param kind kind in catalogue form, such as {@code "ltm/pool"}
      * @param name full path of the object
      * @param fields field names
      * @return the observation
      * @throws IOException if the read fails
      * @throws IllegalStateException if the session is closed
      */
-    public Observation observe(Archive.Kind kind, String name, String... fields) throws IOException {
-        Objects.requireNonNull(kind, "kind");
+    public Observation observe(String kind, String name, String... fields) throws IOException {
+        var kindText = NativeText.encode(Objects.requireNonNull(kind, "kind"), "object kind");
         var selected = Archive.selectFields(fields);
         synchronized (handle) {
-            long read = Archive.Native.readSession(pointer(), kind.code,
+            long read = Archive.Native.readSession(pointer(), kindText,
                 NativeText.encode(name, "object path"), selected);
             try {
                 return new Observation(State.decode(Archive.Native.state(read)),
@@ -569,7 +584,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @throws IllegalStateException if the session is closed
      */
     public List<PoolMember> poolMembers(String name) throws IOException {
-        var observation = observe(Archive.Kind.POOL, name, "member_endpoints");
+        var observation = observe("ltm/pool", name, "member_endpoints");
         var fields = observation.value().orElseThrow(() ->
             new IOException("Pool members are unavailable for " + name + " (" + observation.state() + ")"));
         return decodePoolMembers(fields.field("member_endpoints"));
@@ -618,7 +633,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @throws IllegalStateException if the session is closed
      */
     public PoolReadback poolConfiguration(String name) throws IOException {
-        var observation = observe(Archive.Kind.POOL, name, "member_endpoints", "monitor_policy");
+        var observation = observe("ltm/pool", name, "member_endpoints", "monitor_policy");
         if (observation.value().isEmpty() || observation.revision().isEmpty()) {
             throw new IOException("Pool configuration is unavailable for " + name + " (" + observation.state() + ")");
         }
@@ -671,7 +686,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @throws IllegalStateException if the session is closed
      */
     public VirtualReadback virtualConfiguration(String name) throws IOException {
-        var observation = observe(Archive.Kind.VIRTUAL_SERVER, name, "destination", "pool", "rule_paths");
+        var observation = observe("ltm/virtual", name, "destination", "pool", "rule_paths");
         if (observation.value().isEmpty() || observation.revision().isEmpty()) {
             throw new IOException("Virtual configuration is unavailable for " + name + " (" + observation.state() + ")");
         }
@@ -710,7 +725,7 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @throws IllegalStateException if the session is closed
      */
     public MonitorTiming monitorTiming(String name) throws IOException {
-        var observation = observe(Archive.Kind.MONITOR, name, "interval", "timeout");
+        var observation = observe("ltm/monitor/tcp", name, "interval", "timeout");
         if (observation.value().isEmpty() || observation.revision().isEmpty()) {
             throw new IOException("Monitor timing is unavailable for " + name + " (" + observation.state() + ")");
         }

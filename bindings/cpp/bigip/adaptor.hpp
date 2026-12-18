@@ -180,14 +180,21 @@ public:
 
     /**
      * @anchor archive_read_cpp
-     * Reads fields of an object. The name must be a full path.
+     * Reads fields of an object. The kind is in catalogue form, such as "ltm/pool". The name must
+     * be a full path.
      */
-    ArchiveRead read(ObjectKind kind, std::string_view name, std::initializer_list<std::string_view> fields) const {
-        return ArchiveRead(detail::read_projection(name, fields, [this, kind](const auto *path,
+    ArchiveRead read(const std::string &kind, std::string_view name,
+                     std::initializer_list<std::string_view> fields) const {
+        return ArchiveRead(detail::read_projection(name, fields, [this, &kind](const auto *path,
             const auto *keys, auto count, char **error) {
-            return bigip_archive_read_object(archive_.get(), static_cast<std::uint32_t>(kind),
-                                             path, keys, count, error);
+            return bigip_archive_read_object(archive_.get(), kind.c_str(), path, keys, count, error);
         }));
+    }
+
+    /** @deprecated Write the kind as text, such as "ltm/pool". */
+    [[deprecated("use the kind as text, such as \"ltm/pool\"")]]
+    ArchiveRead read(ObjectKind kind, std::string_view name, std::initializer_list<std::string_view> fields) const {
+        return read(std::string(detail::kind_text(kind)), name, fields);
     }
 
 private:
@@ -198,14 +205,25 @@ private:
 /** Result of one object read from an archive or a session. */
 using ObjectRead = ArchiveRead;
 
-inline ObjectRead ReadSession::read(ObjectKind kind, std::string_view name,
+inline ObjectRead ReadSession::read(const std::string &kind, std::string_view name,
                                     std::initializer_list<std::string_view> fields) const {
-    return ObjectRead(detail::read_projection(name, fields, [this, kind](const auto *path,
+    return ObjectRead(detail::read_projection(name, fields, [this, &kind](const auto *path,
         const auto *keys, auto count, char **error) {
-        return bigip_session_read_object(session_.get(), static_cast<std::uint32_t>(kind),
-                                         path, keys, count, error);
+        return bigip_session_read_object(session_.get(), kind.c_str(), path, keys, count, error);
     }));
 }
+
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+inline ObjectRead ReadSession::read(ObjectKind kind, std::string_view name,
+                                    std::initializer_list<std::string_view> fields) const {
+    return read(std::string(detail::kind_text(kind)), name, fields);
+}
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline SecretState Writer::write_secret(std::string_view component, std::string_view object,
                                         std::string_view field, const SecretToken &token) const {

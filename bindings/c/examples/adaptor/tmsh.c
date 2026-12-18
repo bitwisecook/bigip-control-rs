@@ -21,7 +21,7 @@ static const char *required_env(const char *key) {
     return value;
 }
 
-static const bigip_archive_read *read_object(const bigip_session *session, bigip_object_kind kind,
+static const bigip_archive_read *read_object(const bigip_session *session, const char *kind,
                                             const char *path, const char *const *fields, size_t count) {
     char *error = NULL;
     const bigip_archive_read *read = bigip_session_read_object(session, kind, path, fields, count, &error);
@@ -87,7 +87,7 @@ int main(int argc, char **argv) {
     const char *pool_fields[] = {"member_endpoints", "monitor_policy"};
     const char *rule_fields[] = {"source"};
     const char *monitor_fields[] = {"type", "interval", "timeout"};
-    const bigip_archive_read *virtual_read = read_object(session, BIGIP_OBJECT_VIRTUAL,
+    const bigip_archive_read *virtual_read = read_object(session, "ltm/virtual",
         argc > 1 ? argv[1] : "/Common/checkout", virtual_fields, COUNT(virtual_fields));
     const bigip_archive_value *virtual_server = bigip_archive_read_value(virtual_read);
     const char *destination = text(bigip_archive_value_field(virtual_server, "destination"));
@@ -101,7 +101,7 @@ int main(int argc, char **argv) {
     const bigip_archive_value *rules = bigip_archive_value_field(virtual_server, "rule_paths");
     for (size_t i = 0; i < bigip_archive_value_size(rules); ++i) {
         const char *path = text(bigip_archive_value_at(rules, i));
-        const bigip_archive_read *rule = read_object(session, BIGIP_OBJECT_RULE, path, rule_fields, COUNT(rule_fields));
+        const bigip_archive_read *rule = read_object(session, "ltm/rule", path, rule_fields, COUNT(rule_fields));
         printf("rule %s\n%s\n", path, text(bigip_archive_value_field(bigip_archive_read_value(rule), "source")));
         bigip_archive_read_free(rule);
     }
@@ -109,7 +109,7 @@ int main(int argc, char **argv) {
     const bigip_archive_value *pool_reference = bigip_archive_value_field(virtual_server, "pool");
     if (bigip_archive_value_kind(pool_reference) != BIGIP_VALUE_NULL) {
         const char *path = text(pool_reference);
-        const bigip_archive_read *read = read_object(session, BIGIP_OBJECT_POOL, path, pool_fields, COUNT(pool_fields));
+        const bigip_archive_read *read = read_object(session, "ltm/pool", path, pool_fields, COUNT(pool_fields));
         const bigip_archive_value *pool = bigip_archive_read_value(read);
         printf("pool %s\n", path);
         const bigip_archive_value *members = bigip_archive_value_field(pool, "member_endpoints");
@@ -124,7 +124,7 @@ int main(int argc, char **argv) {
         const bigip_archive_value *monitors = bigip_archive_value_field(policy, "monitors");
         for (size_t i = 0; i < bigip_archive_value_size(monitors); ++i) {
             const char *name = text(bigip_archive_value_at(monitors, i));
-            const bigip_archive_read *monitor_read = read_object(session, BIGIP_OBJECT_MONITOR, name,
+            const bigip_archive_read *monitor_read = read_object(session, "ltm/monitor/tcp", name,
                 monitor_fields, COUNT(monitor_fields));
             const bigip_archive_value *monitor = bigip_archive_read_value(monitor_read);
             printf("monitor %s %s interval %" PRIu64 " timeout %" PRIu64 "\n", name,

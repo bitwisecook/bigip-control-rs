@@ -39,7 +39,7 @@ folders with the same names.
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
 | `io.github.bitwisecook.bigip.transport` | `RestDriver`, `RestRequest` and `RestResponse`, for the HTTP client that you write |
 | `io.github.bitwisecook.bigip.driver` | `Tmsh`, `TmshWriter` and `Declared` |
-| `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectKind`, `ObjectIdentity` and `ObjectPath` |
+| `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath` |
 | `io.github.bitwisecook.bigip.adaptor` | `ReadSession`, `Archive` and `Estate` |
 | `io.github.bitwisecook.bigip.application` | `Application` |
 | `io.github.bitwisecook.bigip.secret` | `SecretToken`, `SecretMap`, `SecretAgent` and the resolvers |

@@ -10,8 +10,8 @@ final class TmshTest {
         var session = BigipTmsh.openSession();
         ReadSession.Observation known;
         try (session) {
-            known = session.observe(Archive.Kind.VIRTUAL_SERVER, path, "destination");
-            var unknown = session.observe(Archive.Kind.VIRTUAL_SERVER, path, "unsupported_field");
+            known = session.observe("ltm/virtual", path, "destination");
+            var unknown = session.observe("ltm/virtual", path, "unsupported_field");
             if (known.state() != ReadSession.State.PRESENT || known.revision().isEmpty() ||
                 unknown.state() != ReadSession.State.UNKNOWN || unknown.value().isPresent() ||
                 unknown.revision().isPresent()) {
@@ -24,7 +24,7 @@ final class TmshTest {
             throw new AssertionError("projection did not survive session close");
         }
         try {
-            session.observe(Archive.Kind.VIRTUAL_SERVER, path, "destination");
+            session.observe("ltm/virtual", path, "destination");
             throw new AssertionError("secondary read after close");
         } catch (IllegalStateException expected) {
             // A closed session must refuse the read.

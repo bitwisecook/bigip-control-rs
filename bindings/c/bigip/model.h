@@ -48,21 +48,39 @@ const bigip_endpoint *bigip_endpoint_parse(const char *source, char **error);
 /** Frees an endpoint and its strings. NULL is safe. */
 void bigip_endpoint_free(const bigip_endpoint *endpoint);
 
-/**
- * Kind of a managed object. Use a BIGIP_OBJECT_* constant. A read accepts the first six
- * kinds. The other kinds occur only in an estate.
- */
-typedef uint32_t bigip_object_kind;
-enum { BIGIP_OBJECT_VIRTUAL = 1, BIGIP_OBJECT_POOL, BIGIP_OBJECT_MONITOR,
-       BIGIP_OBJECT_RULE, BIGIP_OBJECT_DNS_POOL, BIGIP_OBJECT_WIDE_IP,
-       BIGIP_OBJECT_DNS_SERVER_VIRTUAL, BIGIP_OBJECT_PROFILE,
-       BIGIP_OBJECT_FIREWALL_POLICY, BIGIP_OBJECT_WAF_POLICY };
+#if defined(__GNUC__) || defined(__clang__)
+#define BIGIP_DEPRECATED(message) __attribute__((deprecated(message)))
+#else
+#define BIGIP_DEPRECATED(message)
+#endif
 
-/** Identity of an object in an estate. */
+/**
+ * @deprecated Kinds are text in catalogue form, such as "ltm/pool". This name goes in the
+ * next minor version.
+ */
+typedef const char *bigip_object_kind BIGIP_DEPRECATED("use the kind as text, such as \"ltm/pool\"");
+
+/**
+ * @deprecated Write the kind as text, such as "ltm/virtual". These names go in the next minor
+ * version. A family kind ends in a star and selects the record type from the fields.
+ */
+#define BIGIP_OBJECT_KIND_(name) BIGIP_DEPRECATED("use the kind as text, such as \"ltm/pool\"") \
+    static const char *const name
+BIGIP_OBJECT_KIND_(BIGIP_OBJECT_VIRTUAL) = "ltm/virtual";
+BIGIP_OBJECT_KIND_(BIGIP_OBJECT_POOL) = "ltm/pool";
+BIGIP_OBJECT_KIND_(BIGIP_OBJECT_MONITOR) = "ltm/monitor/tcp";
+BIGIP_OBJECT_KIND_(BIGIP_OBJECT_RULE) = "ltm/rule";
+BIGIP_OBJECT_KIND_(BIGIP_OBJECT_DNS_POOL) = "gtm/pool/*";
+BIGIP_OBJECT_KIND_(BIGIP_OBJECT_WIDE_IP) = "gtm/wideip/*";
+#undef BIGIP_OBJECT_KIND_
+
+/**
+ * Key of an object: its authority, its kind and its name. The partition is the first folder
+ * of the name.
+ */
 typedef struct {
     bigip_bytes authority; /**< Authority that owns the object. */
-    bigip_bytes partition; /**< Partition that the authority recorded. */
-    bigip_object_kind kind; /**< Object kind. */
+    bigip_bytes kind; /**< Kind in catalogue form, such as "ltm/pool". */
     bigip_bytes name; /**< Name that the authority recorded. It is usually a full path. */
 } bigip_plan_object;
 

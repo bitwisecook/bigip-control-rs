@@ -3,23 +3,29 @@
 
 package io.github.bitwisecook.bigip.model;
 
-/** Kind of an object in an estate. */
+/**
+ * Kind of an object in an estate.
+ *
+ * @deprecated A kind is text in catalogue form, such as {@code "ltm/pool"}. This type goes in the
+ *     next minor version.
+ */
+@Deprecated(forRemoval = true)
 public enum ObjectKind {
-    /** LTM virtual server. */ VIRTUAL_SERVER,
-    /** LTM pool. */ POOL,
-    /** LTM monitor. */ MONITOR,
-    /** iRule. */ RULE,
-    /** BIG-IP DNS pool. */ DNS_POOL,
-    /** BIG-IP DNS wide IP. */ WIDE_IP,
-    /** Server virtual of BIG-IP DNS. */ DNS_SERVER_VIRTUAL,
-    /** LTM profile. */ PROFILE,
-    /** Firewall policy. */ FIREWALL_POLICY,
-    /** Advanced WAF policy. */ WAF_POLICY;
+    /** LTM virtual server. */ VIRTUAL_SERVER("ltm/virtual"),
+    /** LTM pool. */ POOL("ltm/pool"),
+    /** LTM TCP monitor. */ MONITOR("ltm/monitor/tcp"),
+    /** iRule. */ RULE("ltm/rule"),
+    /** BIG-IP DNS pool of any record type. */ DNS_POOL("gtm/pool/*"),
+    /** BIG-IP DNS wide IP of any record type. */ WIDE_IP("gtm/wideip/*");
 
-    private static final ObjectKind[] BY_CODE = values();
+    private final String text;
 
-    static ObjectKind fromNative(int code) {
-        if (code < 1 || code > BY_CODE.length) throw new IllegalStateException("Unknown native object kind");
-        return BY_CODE[code - 1];
-    }
+    ObjectKind(String text) { this.text = text; }
+
+    /**
+     * Returns the kind in catalogue form.
+     *
+     * @return the kind, such as {@code "ltm/pool"}
+     */
+    public String text() { return text; }
 }

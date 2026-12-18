@@ -79,14 +79,20 @@ JNIEXPORT void JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Nat
 }
 
 static jlong read_object(
-    JNIEnv *env, jclass type, jlong handle, bool connected, jint kind, jbyteArray name, jobjectArray selected
+    JNIEnv *env, jclass type, jlong handle, bool connected, jbyteArray kind_text, jbyteArray name,
+    jobjectArray selected
 ) {
     if (selected == NULL) {
         jni_throw(env, "java/lang/NullPointerException", "missing BIG-IP field names");
         return 0;
     }
+    char *kind = jni_copy_text(env, kind_text);
+    if (kind == NULL) return 0;
     char *path = jni_copy_text(env, name);
-    if (path == NULL) return 0;
+    if (path == NULL) {
+        free(kind);
+        return 0;
+    }
 
     const jsize count = (*env)->GetArrayLength(env, selected);
     const char **fields = calloc(count == 0 ? 1 : (size_t)count, sizeof(*fields));
@@ -108,26 +114,25 @@ static jlong read_object(
     if (copied == count) {
         char *error = NULL;
         read = connected
-            ? bigip_session_read_object(SESSION(handle), (bigip_object_kind)kind,
-                                        path, fields, (size_t)count, &error)
-            : bigip_archive_read_object(ARCHIVE(handle), (bigip_object_kind)kind,
-                                        path, fields, (size_t)count, &error);
+            ? bigip_session_read_object(SESSION(handle), kind, path, fields, (size_t)count, &error)
+            : bigip_archive_read_object(ARCHIVE(handle), kind, path, fields, (size_t)count, &error);
         if (read == NULL) jni_fail(env, type, error);
     }
     for (jsize index = 0; index < copied; ++index) free((void *)fields[index]);
     free(fields);
     free(path);
+    free(kind);
     return (jlong)(intptr_t)read;
 }
 
 JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_read(
-    JNIEnv *env, jclass type, jlong archive, jint kind, jbyteArray name, jobjectArray selected
+    JNIEnv *env, jclass type, jlong archive, jbyteArray kind, jbyteArray name, jobjectArray selected
 ) {
     return read_object(env, type, archive, false, kind, name, selected);
 }
 
 JNIEXPORT jlong JNICALL Java_io_github_bitwisecook_bigip_adaptor_Archive_00024Native_readSession(
-    JNIEnv *env, jclass type, jlong session, jint kind, jbyteArray name, jobjectArray selected
+    JNIEnv *env, jclass type, jlong session, jbyteArray kind, jbyteArray name, jobjectArray selected
 ) {
     return read_object(env, type, session, true, kind, name, selected);
 }

@@ -40,17 +40,23 @@ public final class Archive implements AutoCloseable, Estate.Reader {
         Format(int code) { this.code = code; }
     }
 
-    /** Kind of an object that the library can read. */
+    /**
+     * Kind of an object that the library can read.
+     *
+     * @deprecated Give the kind as text in catalogue form, such as {@code "ltm/pool"}. This type
+     *     goes in the next minor version.
+     */
+    @Deprecated(forRemoval = true)
     public enum Kind {
-        /** LTM virtual server. */ VIRTUAL_SERVER(1),
-        /** LTM pool. */ POOL(2),
-        /** LTM monitor. */ MONITOR(3),
-        /** iRule. */ RULE(4),
-        /** BIG-IP DNS pool. */ DNS_POOL(5),
-        /** BIG-IP DNS wide IP. */ WIDE_IP(6);
+        /** LTM virtual server. */ VIRTUAL_SERVER("ltm/virtual"),
+        /** LTM pool. */ POOL("ltm/pool"),
+        /** LTM TCP monitor. */ MONITOR("ltm/monitor/tcp"),
+        /** iRule. */ RULE("ltm/rule"),
+        /** BIG-IP DNS pool of any record type. */ DNS_POOL("gtm/pool/*"),
+        /** BIG-IP DNS wide IP of any record type. */ WIDE_IP("gtm/wideip/*");
 
-        final int code;
-        Kind(int code) { this.code = code; }
+        final String text;
+        Kind(String text) { this.text = text; }
     }
 
     /**
@@ -198,17 +204,32 @@ public final class Archive implements AutoCloseable, Estate.Reader {
      * @param kind object kind
      * @param name full path of the object
      * @param fields field names
+     * @return the observation
+     * @throws IOException if the read fails
+     * @deprecated Give the kind as text, such as {@code "ltm/pool"}.
+     */
+    @Deprecated(forRemoval = true)
+    @SuppressWarnings("removal")
+    public Observation observe(Kind kind, String name, String... fields) throws IOException {
+        return observe(Objects.requireNonNull(kind, "kind").text, name, fields);
+    }
+
+    /**
+     * Reads fields of one object. The observation stays valid after the archive closes.
+     * @param kind kind in catalogue form, such as {@code "ltm/pool"}
+     * @param name full path of the object
+     * @param fields field names
      * @return the observation, which is empty if the archive does not establish all the
      *     fields
      * @throws IOException if the read fails
      * @throws IllegalStateException if the archive is closed
      */
-    public Observation observe(Kind kind, String name, String... fields) throws IOException {
-        Objects.requireNonNull(kind, "kind");
+    public Observation observe(String kind, String name, String... fields) throws IOException {
+        var kindText = NativeText.encode(Objects.requireNonNull(kind, "kind"), "object kind");
         var selected = selectFields(fields);
         synchronized (handle) {
             if (handle.pointer == 0) throw new IllegalStateException("Archive is closed");
-            long read = Native.read(handle.pointer, kind.code, NativeText.encode(name, "object path"), selected);
+            long read = Native.read(handle.pointer, kindText, NativeText.encode(name, "object path"), selected);
             try {
                 return new Observation(readFields(read), readRevision(read));
             } finally {
@@ -270,7 +291,7 @@ public final class Archive implements AutoCloseable, Estate.Reader {
 
         private static native long open(byte[] path, int format, byte[] passphrase) throws IOException;
         private static native void free(long archive);
-        private static native long read(long archive, int kind, byte[] name, byte[][] fields) throws IOException;
+        private static native long read(long archive, byte[] kind, byte[] name, byte[][] fields) throws IOException;
         static native long openSsh(byte[] host, byte[] username, byte[] password, byte[] knownHosts, int port)
             throws IOException;
         static native long openRest(byte[] host, byte[] username, byte[] password, int port, boolean verifyTls)
@@ -285,7 +306,7 @@ public final class Archive implements AutoCloseable, Estate.Reader {
         static native int restStatus(long response);
         static native void freeRest(long response);
         static native void freeSession(long session);
-        static native long readSession(long session, int kind, byte[] name, byte[][] fields) throws IOException;
+        static native long readSession(long session, byte[] kind, byte[] name, byte[][] fields) throws IOException;
         static native int state(long read);
         static native void freeRead(long read);
         private static native long value(long read);

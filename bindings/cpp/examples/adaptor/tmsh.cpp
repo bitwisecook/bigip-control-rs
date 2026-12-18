@@ -42,9 +42,8 @@ static bigip::ReadSession open_session() {
 
 int main(int argc, char **argv) {
     try {
-        using bigip::ObjectKind;
         const auto session = open_session();
-        const auto virtual_server = session.read(ObjectKind::virtual_server,
+        const auto virtual_server = session.read("ltm/virtual",
             argc > 1 ? argv[1] : "/Common/checkout", {"destination", "pool", "rule_paths"}).value().value();
         const auto destination = virtual_server.at("destination").text();
         const auto endpoint = bigip::parse_endpoint(destination);
@@ -56,14 +55,14 @@ int main(int argc, char **argv) {
         const auto rules = virtual_server.at("rule_paths");
         for (std::size_t i = 0; i < rules.size(); ++i) {
             const auto path = rules.at(i).text();
-            const auto rule = session.read(ObjectKind::rule, path, {"source"}).value().value();
+            const auto rule = session.read("ltm/rule", path, {"source"}).value().value();
             std::cout << "rule " << path << '\n' << rule.at("source").text() << '\n';
         }
 
         const auto pool_reference = virtual_server.at("pool");
         if (pool_reference.is_null()) return 0;
         const auto pool_path = pool_reference.text();
-        const auto pool = session.read(ObjectKind::pool, pool_path,
+        const auto pool = session.read("ltm/pool", pool_path,
             {"member_endpoints", "monitor_policy"}).value().value();
         std::cout << "pool " << pool_path << '\n';
         const auto members = pool.at("member_endpoints");
@@ -80,7 +79,7 @@ int main(int argc, char **argv) {
         const auto monitors = policy.at("monitors");
         for (std::size_t i = 0; i < monitors.size(); ++i) {
             const auto path = monitors.at(i).text();
-            const auto monitor = session.read(ObjectKind::monitor, path,
+            const auto monitor = session.read("ltm/monitor/tcp", path,
                 {"type", "interval", "timeout"}).value().value();
             std::cout << "monitor " << path << ' ' << monitor.at("type").text()
                 << " interval " << monitor.at("interval").number()

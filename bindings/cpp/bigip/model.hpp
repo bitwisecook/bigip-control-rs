@@ -31,14 +31,11 @@
 namespace bigip {
 
 /**
- * Kind of a managed object. A read accepts the first six kinds. The other kinds occur only in an
- * estate.
+ * @deprecated Write the kind as text in catalogue form, such as "ltm/pool". This name goes in
+ * the next minor version.
  */
-enum class ObjectKind : std::uint32_t {
-    virtual_server = BIGIP_OBJECT_VIRTUAL, pool = BIGIP_OBJECT_POOL, monitor = BIGIP_OBJECT_MONITOR,
-    rule = BIGIP_OBJECT_RULE, dns_pool = BIGIP_OBJECT_DNS_POOL, wide_ip = BIGIP_OBJECT_WIDE_IP,
-    dns_server_virtual = BIGIP_OBJECT_DNS_SERVER_VIRTUAL, profile = BIGIP_OBJECT_PROFILE,
-    firewall_policy = BIGIP_OBJECT_FIREWALL_POLICY, waf_policy = BIGIP_OBJECT_WAF_POLICY
+enum class [[deprecated("use the kind as text, such as \"ltm/pool\"")]] ObjectKind : std::uint32_t {
+    virtual_server = 1, pool, monitor, rule, dns_pool, wide_ip
 };
 
 /**
@@ -108,11 +105,10 @@ inline Endpoint parse_endpoint(std::string_view source) {
     return detail::endpoint_value(*value);
 }
 
-/** Identity of an object in an estate. */
+/** Key of an object: its authority, its kind and its name. */
 struct PlanObject {
     std::string authority; /**< Authority that owns the object. */
-    std::string partition; /**< Partition that the authority recorded. */
-    ObjectKind kind; /**< Object kind. */
+    std::string kind; /**< Kind in catalogue form, such as "ltm/pool". */
     std::string name; /**< Name that the authority recorded. It is usually a full path. */
 };
 
@@ -123,9 +119,28 @@ inline std::string release_text(bigip_bytes bytes) {
 }
 
 inline PlanObject release_object(const bigip_plan_object &object) {
-    return {release_text(object.authority), release_text(object.partition), static_cast<ObjectKind>(object.kind),
-            release_text(object.name)};
+    return {release_text(object.authority), release_text(object.kind), release_text(object.name)};
 }
+
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+/** The catalogue kind of a deprecated kind number. */
+inline const char *kind_text(ObjectKind kind) {
+    switch (kind) {
+    case ObjectKind::virtual_server: return "ltm/virtual";
+    case ObjectKind::pool: return "ltm/pool";
+    case ObjectKind::monitor: return "ltm/monitor/tcp";
+    case ObjectKind::rule: return "ltm/rule";
+    case ObjectKind::dns_pool: return "gtm/pool/*";
+    case ObjectKind::wide_ip: return "gtm/wideip/*";
+    }
+    return "";
+}
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 }
 

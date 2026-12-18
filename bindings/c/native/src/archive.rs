@@ -123,12 +123,12 @@ pub unsafe extern "C" fn bigip_archive_open(
 pub extern "C" fn bigip_archive_free(_: Option<Box<Archive>>) {}
 
 /// # Safety
-/// A non-null name must be a readable C string. Non-null fields must contain
+/// A non-null kind and name must be readable C strings. Non-null fields must contain
 /// `field_count` pointers, each null or a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_archive_read_object(
     archive: Option<&Archive>,
-    kind: u32,
+    kind: *const c_char,
     name: *const c_char,
     fields: *const *const c_char,
     field_count: usize,
@@ -138,6 +138,8 @@ pub unsafe extern "C" fn bigip_archive_read_object(
         let archive = archive.ok_or("missing archive")?;
         // SAFETY: the caller passes null or a readable C string.
         let path = ObjectPath::parse(unsafe { string(name) }?)?;
+        // SAFETY: the caller passes null or a readable C string.
+        let kind = unsafe { string(kind) }?;
         let id = object_id(&path, kind, "snapshot")?;
         // SAFETY: the caller passes null or `field_count` strings.
         let projection = unsafe { read_fields(fields, field_count) }?;

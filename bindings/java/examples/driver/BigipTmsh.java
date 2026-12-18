@@ -6,7 +6,6 @@ import java.nio.file.Path;
 import io.github.bitwisecook.bigip.adaptor.Archive;
 import io.github.bitwisecook.bigip.model.Endpoint;
 import io.github.bitwisecook.bigip.adaptor.ReadSession;
-import static io.github.bitwisecook.bigip.adaptor.Archive.Kind.*;
 
 public class BigipTmsh {
     private static String required(String key) {
@@ -15,7 +14,7 @@ public class BigipTmsh {
         return value;
     }
 
-    private static Archive.Fields read(ReadSession session, Archive.Kind kind, String path, String... fields)
+    private static Archive.Fields read(ReadSession session, String kind, String path, String... fields)
         throws IOException {
         var result = session.observe(kind, path, fields);
         return result.value().orElseThrow(() -> new IOException(path + ": " + result.state()));
@@ -37,7 +36,7 @@ public class BigipTmsh {
 
     public static void main(String[] args) throws IOException {
         try (var session = openSession()) {
-            var virtual = read(session, VIRTUAL_SERVER, args.length > 0 ? args[0] : "/Common/checkout",
+            var virtual = read(session, "ltm/virtual", args.length > 0 ? args[0] : "/Common/checkout",
                 "destination", "pool", "rule_paths");
             var destination = virtual.field("destination").text();
             var endpoint = Endpoint.parse(destination);
@@ -51,13 +50,13 @@ public class BigipTmsh {
             for (var link : virtual.field("rule_paths").elements()) {
                 var path = link.text();
                 System.out.println("rule " + path);
-                System.out.println(read(session, RULE, path, "source").field("source").text());
+                System.out.println(read(session, "ltm/rule", path, "source").field("source").text());
             }
 
             var poolReference = virtual.field("pool");
             if (poolReference == Archive.NullValue.INSTANCE) return;
             var poolPath = poolReference.text();
-            var pool = read(session, POOL, poolPath, "member_endpoints", "monitor_policy");
+            var pool = read(session, "ltm/pool", poolPath, "member_endpoints", "monitor_policy");
             System.out.println("pool " + poolPath);
             for (var item : pool.field("member_endpoints").elements()) {
                 var member = item.object();
@@ -71,7 +70,7 @@ public class BigipTmsh {
             if (mode.equals("inherit") || mode.equals("disabled")) return;
             for (var link : policy.field("monitors").elements()) {
                 var path = link.text();
-                var monitor = read(session, MONITOR, path, "type", "interval", "timeout");
+                var monitor = read(session, "ltm/monitor/tcp", path, "type", "interval", "timeout");
                 System.out.printf("monitor %s %s interval %s timeout %s%n", path, monitor.field("type").text(),
                     monitor.field("interval").number(), monitor.field("timeout").number());
             }

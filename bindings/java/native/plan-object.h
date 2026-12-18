@@ -20,13 +20,13 @@ static inline bool valid_plan_view(JNIEnv *env, bool valid) {
 static inline jobject plan_identity(JNIEnv *env, const bigip_plan_object *object) {
     jclass type = (*env)->FindClass(env, IDENTITY_CLASS);
     if (type == NULL) return NULL;
-    jmethodID decode = (*env)->GetStaticMethodID(env, type, "fromNative", "([B[BI[B)" IDENTITY);
+    jmethodID decode = (*env)->GetStaticMethodID(env, type, "fromNative", "([B[B[B)" IDENTITY);
     if (decode == NULL) return NULL;
     jbyteArray authority = plan_text(env, object->authority);
-    jbyteArray partition = plan_text(env, object->partition);
+    jbyteArray kind = plan_text(env, object->kind);
     jbyteArray name = plan_text(env, object->name);
-    if (authority == NULL || partition == NULL || name == NULL || (*env)->ExceptionCheck(env)) return NULL;
-    return (*env)->CallStaticObjectMethod(env, type, decode, authority, partition, (jint)object->kind, name);
+    if (authority == NULL || kind == NULL || name == NULL || (*env)->ExceptionCheck(env)) return NULL;
+    return (*env)->CallStaticObjectMethod(env, type, decode, authority, kind, name);
 }
 
 #endif

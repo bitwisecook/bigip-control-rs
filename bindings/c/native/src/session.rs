@@ -68,12 +68,12 @@ pub unsafe fn ssh_connection(options: Option<&SshOptions>) -> Result<SshConnecti
 pub extern "C" fn bigip_session_free(_: Option<Box<Session>>) {}
 
 /// # Safety
-/// A non-null name must be a readable C string. Non-null fields must contain
+/// A non-null kind and name must be readable C strings. Non-null fields must contain
 /// `field_count` pointers, each null or a readable C string.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn bigip_session_read_object(
     session: Option<&Session>,
-    kind: u32,
+    kind: *const c_char,
     name: *const c_char,
     fields: *const *const c_char,
     field_count: usize,
@@ -83,6 +83,8 @@ pub unsafe extern "C" fn bigip_session_read_object(
         let session = session.ok_or("missing managed session")?;
         // SAFETY: the caller passes null or a readable C string.
         let path = ObjectPath::parse_qualified(unsafe { string(name) }?)?;
+        // SAFETY: the caller passes null or a readable C string.
+        let kind = unsafe { string(kind) }?;
         let id = object_id(&path, kind, &session.authority)?;
         // SAFETY: the caller passes null or `field_count` strings.
         let projection = unsafe { read_fields(fields, field_count) }?;

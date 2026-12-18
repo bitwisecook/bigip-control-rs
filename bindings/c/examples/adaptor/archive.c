@@ -13,7 +13,7 @@ static _Noreturn void fail(const char *fallback, char *error) {
     exit(EXIT_FAILURE);
 }
 
-static const bigip_archive_read *read_object(const bigip_archive *archive, bigip_object_kind kind,
+static const bigip_archive_read *read_object(const bigip_archive *archive, const char *kind,
                                             const char *path, const char *const *fields, size_t count) {
     char *error = NULL;
     const bigip_archive_read *read = bigip_archive_read_object(archive, kind, path, fields, count, &error);
@@ -56,7 +56,7 @@ int main(int argc, char **argv) {
     const char *dns_pool_fields[] = {"members", "record_type"};
     const char *omitted_fields[] = {"rule_paths"};
 
-    const bigip_archive_read *virtual = read_object(archive, BIGIP_OBJECT_VIRTUAL,
+    const bigip_archive_read *virtual = read_object(archive, "ltm/virtual",
         "/Tenant/App/checkout", virtual_fields, 3);
     const bigip_archive_value *fields = bigip_archive_read_value(virtual);
     const char *first = bigip_archive_value_field_name(fields, 0);
@@ -72,16 +72,16 @@ int main(int argc, char **argv) {
 
     const char *pool_path = text(field(virtual, "pool"));
     const char *rule_path = text(bigip_archive_value_at(field(virtual, "rule_paths"), 0));
-    const bigip_archive_read *pool = read_object(archive, BIGIP_OBJECT_POOL, pool_path, pool_fields, 3);
-    const bigip_archive_read *rule = read_object(archive, BIGIP_OBJECT_RULE, rule_path, rule_fields, 1);
+    const bigip_archive_read *pool = read_object(archive, "ltm/pool", pool_path, pool_fields, 3);
+    const bigip_archive_read *rule = read_object(archive, "ltm/rule", rule_path, rule_fields, 1);
     const bigip_archive_value *policy = field(pool, "monitor_policy");
     const char *monitor_path = text(bigip_archive_value_at(bigip_archive_value_field(policy, "monitors"), 0));
-    const bigip_archive_read *monitor = read_object(archive, BIGIP_OBJECT_MONITOR, monitor_path, monitor_fields, 3);
-    const bigip_archive_read *wide_ip = read_object(archive, BIGIP_OBJECT_WIDE_IP,
+    const bigip_archive_read *monitor = read_object(archive, "ltm/monitor/tcp", monitor_path, monitor_fields, 3);
+    const bigip_archive_read *wide_ip = read_object(archive, "gtm/wideip/a",
         "/Tenant/App/checkout.example.test", wide_ip_fields, 2);
     const char *dns_pool_path = text(bigip_archive_value_at(field(wide_ip, "pools"), 0));
-    const bigip_archive_read *dns_pool = read_object(archive, BIGIP_OBJECT_DNS_POOL, dns_pool_path, dns_pool_fields, 2);
-    const bigip_archive_read *omitted = read_object(archive, BIGIP_OBJECT_VIRTUAL,
+    const bigip_archive_read *dns_pool = read_object(archive, "gtm/pool/a", dns_pool_path, dns_pool_fields, 2);
+    const bigip_archive_read *omitted = read_object(archive, "ltm/virtual",
         "/Tenant/App/without-rules", omitted_fields, 1);
     bigip_archive_free(archive);
 
