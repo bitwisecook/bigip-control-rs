@@ -17,6 +17,9 @@
 //!
 //! [`Report`] gives an error and all its causes as one line.
 //!
+//! [`model`] has a generated read type and edit type for each kind of the
+//! catalogue, with a cargo feature for each module, such as `model-ltm`.
+//!
 //! **The new front door.** [`Adaptor::open`], then [`Adaptor::device`], then
 //! [`Device::transaction`]. The async form is at the root, and the sync form is
 //! [`blocking`], with the same names. [`Error`] is the one taxonomy, and
@@ -28,6 +31,7 @@
 
 pub mod blocking;
 mod front;
+pub mod model;
 mod pool;
 pub mod record;
 

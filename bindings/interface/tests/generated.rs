@@ -23,3 +23,8 @@ fn check(language: &str, folder: &str) {
 fn the_python_modules_are_current() {
     check("python", "bindings/python/python/bigip_control/model");
 }
+
+#[test]
+fn the_rust_modules_are_current() {
+    check("rust", "crates/control/src/model");
+}

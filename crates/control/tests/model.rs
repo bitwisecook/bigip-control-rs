@@ -1,0 +1,138 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The generated types of `bigip_control::model`, over the fixture device.
+
+use bigip_control::blocking::{self, Profile, Providers};
+use bigip_control::model::{self, Access, ltm};
+use bigip_control::{Call, Error, FieldState, View, pool};
+use bigip_transport_fixture::Device;
+
+const POOL: &str = "/P/checkout";
+const WEB1: &str = "/P/web1:8443";
+const WEB2: &str = "/P/web2:8443";
+
+fn opened() -> Result<(Device, blocking::Device), Error> {
+    let device = Device::with_pool(POOL, &[(WEB1, 2), (WEB2, 3)]);
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )?;
+    Ok((device, adaptor.device("east-a")?))
+}
+
+fn loaded() -> Result<View, Error> {
+    opened()?.1.load(&Call::new(), &[pool(POOL)])
+}
+
+fn code<T: std::fmt::Debug>(result: Result<T, Error>) -> String {
+    result.expect_err("an error").problem().code.clone()
+}
+
+#[test]
+fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
+    let view = loaded()?;
+    let checkout: ltm::Pool = model::get(&view, &pool(POOL))?;
+    assert_eq!(checkout.name(), Some(POOL));
+    assert_eq!(
+        checkout.load_balancing_mode()?.as_deref(),
+        Some("round-robin")
+    );
+    assert_eq!(checkout.description()?, None);
+    let members = checkout.members();
+    assert_eq!(members.keys().copied().collect::<Vec<_>>(), [WEB1, WEB2]);
+    let member: ltm::PoolMembers = members[WEB1];
+    assert_eq!(member.ratio()?, Some(2));
+    assert_eq!(members[WEB2].ratio()?, Some(3));
+    assert_eq!(member.node()?.as_deref(), Some("/P/web1"));
+    let all = model::all::<ltm::Pool>(&view);
+    assert_eq!(all.into_iter().collect::<Vec<_>>(), [(POOL, checkout)]);
+    Ok(())
+}
+
+#[test]
+fn a_field_that_the_load_did_not_read_is_an_error_not_none() -> Result<(), Error> {
+    let view = loaded()?;
+    let checkout: ltm::Pool = model::get(&view, &pool(POOL))?;
+    assert!(matches!(
+        checkout.field_state("allow-nat"),
+        FieldState::Unread(_)
+    ));
+    assert_eq!(code(checkout.allow_nat()), "bigip.view.not-loaded");
+    let missing = ltm::Pool::KIND;
+    let other = bigip_control::ObjectRef::new(missing, "/P/nowhere");
+    assert_eq!(
+        code(model::get::<ltm::Pool>(&view, &other)),
+        "bigip.view.not-loaded"
+    );
+    Ok(())
+}
+
+#[test]
+fn a_type_refuses_an_observation_of_another_kind() -> Result<(), Error> {
+    let view = loaded()?;
+    let observation = view.observation(&pool(POOL)).expect("the pool");
+    assert_eq!(code(ltm::Virtual::try_from(observation)), "bigip.view.kind");
+    assert!(ltm::Pool::try_from(observation).is_ok());
+    let (_, device) = opened()?;
+    let mut tx = device.transaction(None);
+    let virtual_key = device.key(ltm::Virtual::KIND, "/P/checkout")?;
+    assert_eq!(
+        code(ltm::PoolEdit::new(&mut tx, &virtual_key)),
+        "bigip.view.kind"
+    );
+    Ok(())
+}
+
+#[test]
+fn an_edit_type_sets_and_clears_through_the_transaction() -> Result<(), Error> {
+    let (fixture, device) = opened()?;
+    let mut tx = device.transaction(None);
+    let mut edit = ltm::PoolEdit::new(&mut tx, &pool(POOL))?;
+    edit.members().at(WEB1).set_ratio(7);
+    edit.members().at(WEB2).clear_ratio();
+    assert!(tx.commit(&Call::new())?.is_committed());
+    assert_eq!(fixture.ratio(POOL, WEB1), Some(7));
+    assert_eq!(fixture.ratio(POOL, WEB2), Some(1));
+    Ok(())
+}
+
+#[test]
+fn an_edit_of_a_pool_field_is_in_the_preview() -> Result<(), Error> {
+    // The fixture device writes only members, so this checks the preview.
+    let (_, device) = opened()?;
+    let mut tx = device.transaction(None);
+    ltm::PoolEdit::new(&mut tx, &pool(POOL))?.set_description("checkout");
+    tx.load(&Call::new())?;
+    let paths: Vec<Vec<String>> = tx
+        .preview()
+        .differences
+        .iter()
+        .map(|d| d.path.0.iter().map(ToString::to_string).collect())
+        .collect();
+    assert_eq!(paths, [["description"]]);
+    Ok(())
+}
+
+#[test]
+fn a_field_that_the_device_sets_has_no_edit() {
+    let source = include_str!("../src/model/ltm.rs");
+    assert!(source.contains("pub fn fw_active(&self)"));
+    assert!(!source.contains("fn set_fw_active("));
+    assert!(source.contains("pub fn set_load_balancing_mode("));
+    assert!(source.contains("pub fn clear_load_balancing_mode("));
+    assert_eq!(
+        (ltm::Pool::KIND, ltm::PoolEdit::KIND),
+        ("ltm/pool", "ltm/pool")
+    );
+    assert_eq!(ltm::Pool::ACCESS, Access::Manage);
+}
+
+#[test]
+fn the_types_come_from_the_catalogue_of_the_library() {
+    assert_eq!(
+        model::CATALOGUE,
+        format!("sha256:{}", bigip_adaptor::catalogue().digest())
+    );
+    assert!(model::MODULES.contains(&"ltm"));
+}

@@ -14,6 +14,36 @@ authors.workspace = true
 
 [features]
 ssh = ["bigip-device/ssh", "dep:bigip-transport-ssh"]
+# The generated types of the model: one feature for each module of the
+# catalogue, and `model` for all of them.
+model = ["model-access", "model-adc", "model-analytics", "model-api-protection", "model-apm", "model-asm", "model-auth", "model-cli", "model-cloud", "model-cm", "model-file", "model-gtm", "model-ilx", "model-live-update", "model-ltm", "model-mgmt", "model-net", "model-pem", "model-saas", "model-security", "model-sys", "model-task", "model-transaction", "model-util", "model-vcmp", "model-wam", "model-wom"]
+model-access = []
+model-adc = []
+model-analytics = []
+model-api-protection = []
+model-apm = []
+model-asm = []
+model-auth = []
+model-cli = []
+model-cloud = []
+model-cm = []
+model-file = []
+model-gtm = []
+model-ilx = []
+model-live-update = []
+model-ltm = []
+model-mgmt = []
+model-net = []
+model-pem = []
+model-saas = []
+model-security = []
+model-sys = []
+model-task = []
+model-transaction = []
+model-util = []
+model-vcmp = []
+model-wam = []
+model-wom = []
 
 [dependencies]
 bigip-adaptor.workspace = true
@@ -46,6 +76,10 @@ bigip-archive-input.workspace = true
 bigip-transport-fixture.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[[test]]
+name = "model"
+required-features = ["model-ltm"]
 
 [lints]
 workspace = true

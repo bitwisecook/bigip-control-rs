@@ -267,6 +267,52 @@ A virtual server with no pool or with an empty list of iRules is a valid result.
 
 <!-- example: source crates/control/examples/virtual_configuration.rs -->
 
+## Generated types for each kind
+
+`bigip_control::model` has one module for each module of the catalogue, such
+as `ltm`, `net` and `sys`. Each module has a cargo feature, such as
+`model-ltm`. The feature `model` enables all modules. Enable only the modules
+that you use, to keep the compile time short.
+
+```toml
+bigip-control = { version = "0.1", features = ["model-ltm"] }
+```
+
+Each kind has a type that reads an observation of a view. Each kind that the
+library can manage also has an edit type, which changes it through a
+`blocking::Transaction`.
+
+```rust,ignore
+use bigip_control::model::{self, ltm};
+
+let key = device.key(ltm::Pool::KIND, "/Common/checkout")?;
+let view = device.load(&call, &[key.clone()])?;
+let checkout: ltm::Pool = model::get(&view, &key)?;
+checkout.load_balancing_mode()?;       // Some("round-robin"), or None when it is not set
+checkout.members()["/Common/web1:80"].ratio()?;
+
+let mut tx = device.transaction(None);
+let mut edit = ltm::PoolEdit::new(&mut tx, &key)?;
+edit.members().at("/Common/web1:80").set_ratio(5);
+edit.clear_description();
+tx.commit(&call)?;
+```
+
+- A field gives `Ok(None)` when it is not set or is null. A field that the load
+  did not read gives the error `bigip.view.not-loaded`, so an absent value
+  never looks empty. A value that does not fit the field gives
+  `bigip.view.not-recognised`.
+- `model::all::<ltm::Pool>(&view)` gives each pool in a view, by its full path.
+  `ltm::Pool::try_from(observation)` refuses an observation of another kind.
+- A field takes the name of the catalogue in snake case. A field with the name
+  of a member, such as `name`, gets the suffix `_value`. A reserved word gets
+  the suffix `_`, such as `type_`.
+- A field that the device sets has no edit. Each other field has a `set_` and
+  a `clear_` method. A parts field, such as `members`, gives a `PartsEdit`:
+  `at(name)` edits one part, and `remove(name)` removes it.
+- `bigip-control-generate rust crates/control/src/model` writes the modules.
+  `runtime.rs` in that folder is written by hand.
+
 ## Follow linked objects and plan changes
 
 Each object has links to the objects that it uses, and `used_by` gives the objects
