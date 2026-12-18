@@ -157,8 +157,10 @@ class RestDriver(ABC):
         adaptor = Adaptor(driver=SessionDriver(session, "https://bigip.shop.example", EnvSecretResolver()))
 
     The library makes each request, and decodes and checks each answer. The driver adds the
-    credentials. It is for an :class:`.adaptor.Adaptor` and :meth:`.objects.View.load`. An
-    estate and :meth:`.adaptor.Adaptor.apply_declared` need a driver of the library.
+    credentials. It is for :meth:`bigip_control.Adaptor.open` and
+    :meth:`bigip_control.AsyncAdaptor.open`. With ``AsyncAdaptor``, ``send`` can be
+    ``async def``: it runs on the event loop of the call. ``Adaptor`` refuses an async ``send``
+    when it opens. An estate needs a driver of the library.
     """
 
     #: Gets the value of a token. The library calls it, and then gives ``send`` a request

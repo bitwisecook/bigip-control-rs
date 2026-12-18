@@ -1,0 +1,123 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+"""Where the core calls a function of the program, and how an async call ends.
+
+The native module uses this module. A call of the async API runs on a thread of
+the core, which binds the event loop of the call. A driver, a source or a
+resolver of the program can then be sync or async:
+
+- A coroutine runs on the loop of the call.
+- A sync function with the place ``ANY`` runs on the thread of the core, so it
+  does not stop the loop. One with the place ``CALLER`` runs on the loop.
+
+A call of the sync API has no loop. It accepts only sync functions, and refuses
+to start in a thread with a running loop.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import concurrent.futures
+import inspect
+import threading
+from collections.abc import Callable
+from typing import Any
+
+_local = threading.local()
+
+#: How long a thread of the core waits before it checks that the loop still runs.
+_TICK = 0.1
+
+
+def bind(loop: asyncio.AbstractEventLoop | None) -> None:
+    """Binds the loop of an async call to this thread of the core."""
+    _local.loop = loop
+
+
+def is_async(function: Any) -> bool:
+    """Says whether a function of the program is a coroutine function."""
+    return inspect.iscoroutinefunction(function) or inspect.iscoroutinefunction(
+        getattr(function, "__call__", None)
+    )
+
+
+def refuse_in_loop() -> None:
+    """Refuses a sync call in a thread with a running loop, as ``asyncio.run`` does."""
+    if asyncio._get_running_loop() is not None:
+        raise RuntimeError(
+            "the sync API cannot wait in a thread with a running event loop: use AsyncAdaptor"
+        )
+
+
+def settle(future: asyncio.Future[Any], ok: bool, value: Any) -> None:
+    """Completes the future of an async call on its loop. A cancelled wait drops the answer."""
+    if future.cancelled() or future.done():
+        return
+    if ok:
+        future.set_result(value)
+    else:
+        future.set_exception(value)
+
+
+def call(function: Callable[..., Any], *arguments: Any, caller: bool = False) -> Any:
+    """Calls a function of the program from a thread of the core."""
+    loop: asyncio.AbstractEventLoop | None = getattr(_local, "loop", None)
+    if loop is None:
+        result = function(*arguments)
+        if inspect.isawaitable(result):
+            if inspect.iscoroutine(result):
+                result.close()
+            raise TypeError("the sync API cannot call an async function: use AsyncAdaptor")
+        return result
+    if caller:
+        return _on_loop(loop, function, arguments)
+    result = function(*arguments)
+    if inspect.isawaitable(result):
+        return _wait(loop, asyncio.run_coroutine_threadsafe(_await(result), loop))
+    return result
+
+
+async def _await(awaitable: Any) -> Any:
+    return await awaitable
+
+
+def _on_loop(
+    loop: asyncio.AbstractEventLoop, function: Callable[..., Any], arguments: tuple[Any, ...]
+) -> Any:
+    done: concurrent.futures.Future[Any] = concurrent.futures.Future()
+
+    def run() -> None:
+        try:
+            result = function(*arguments)
+        except BaseException as error:  # noqa: BLE001 - the thread of the core raises it again
+            done.set_exception(error)
+            return
+        if not inspect.isawaitable(result):
+            done.set_result(result)
+            return
+        task = asyncio.ensure_future(result)
+
+        def finished(task: asyncio.Future[Any]) -> None:
+            if task.cancelled():
+                done.set_exception(concurrent.futures.CancelledError())
+            elif task.exception() is not None:
+                done.set_exception(task.exception())  # type: ignore[arg-type]
+            else:
+                done.set_result(task.result())
+
+        task.add_done_callback(finished)
+
+    loop.call_soon_threadsafe(run)
+    return _wait(loop, done)
+
+
+def _wait(loop: asyncio.AbstractEventLoop, done: concurrent.futures.Future[Any]) -> Any:
+    # A loop that closes never runs the call, so the thread of the core stops waiting.
+    while True:
+        try:
+            return done.result(timeout=_TICK)
+        except concurrent.futures.TimeoutError:
+            if loop.is_closed():
+                done.cancel()
+                raise RuntimeError("the event loop of the call closed") from None

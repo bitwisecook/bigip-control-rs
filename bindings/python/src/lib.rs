@@ -4,6 +4,7 @@
 use pyo3::prelude::*;
 
 mod adaptor;
+mod aio;
 mod driver;
 mod front;
 mod graph;
@@ -42,6 +43,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<rollout::WriteReceipt>()?;
     module.add_class::<rollout::ManagedObjectId>()?;
     front::register(module)?;
+    aio::register(module)?;
     Ok(())
 }
 

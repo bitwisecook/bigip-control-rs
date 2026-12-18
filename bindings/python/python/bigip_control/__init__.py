@@ -3,6 +3,8 @@
 
 """The control of BIG-IP devices: ``Adaptor.open``, then ``adaptor.device(authority)``.
 
+``AsyncAdaptor`` is the async form for asyncio, with the same methods.
+
 Every verb for one device is on the device, and ``device.transaction()`` is the one write path.
 """
 
@@ -30,6 +32,11 @@ from bigip_control._native import (
 )
 from bigip_control._native import (
     Adaptor,
+    AsyncAdaptor,
+    AsyncDevice,
+    AsyncOutcome,
+    AsyncRun,
+    AsyncTransaction,
     CommitOutcome,
     Device,
     FieldState,
@@ -72,6 +79,11 @@ def invoke(operation: str, input_data: object) -> dict[str, object]:
 
 __all__ = [
     "Adaptor",
+    "AsyncAdaptor",
+    "AsyncDevice",
+    "AsyncOutcome",
+    "AsyncRun",
+    "AsyncTransaction",
     "CommitOutcome",
     "BigipError",
     "ConflictError",

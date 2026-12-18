@@ -7,10 +7,10 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
+use bigip_control::Desired;
 use bigip_control::blocking::{
     self, Entry, Place as CorePlace, Profile as CoreProfile, Providers as CoreProviders,
 };
-use bigip_control::Desired;
 use bigip_control::secret::{
     ResolverError, SecretLookup, SecretResolver, SecretToken as CoreToken, SecretValue,
 };
@@ -141,13 +141,62 @@ fn problem_of_raised(py: Python<'_>, error: &PyErr, code: &str) -> Problem {
     Problem::new(Class::Unknown, code, format!("the program raised {kind}"))
 }
 
-fn core<T>(py: Python<'_>, result: Result<T, CoreError>) -> PyResult<T> {
+pub(crate) fn core<T>(py: Python<'_>, result: Result<T, CoreError>) -> PyResult<T> {
     result.map_err(|error| raise(py, &error))
 }
 
 // Values.
 
-fn value_of(value: &Bound<'_, PyAny>) -> PyResult<Value> {
+/// Calls a function of the program from a thread of the core: a coroutine on
+/// the loop of an async call, and a sync function where its place permits.
+pub(crate) fn call_program<'py>(
+    function: &Bound<'py, PyAny>,
+    arguments: &[Bound<'py, PyAny>],
+    caller: bool,
+) -> PyResult<Bound<'py, PyAny>> {
+    let py = function.py();
+    let mut all = vec![function.clone()];
+    all.extend(arguments.iter().cloned());
+    let kwargs = PyDict::new(py);
+    kwargs.set_item("caller", caller)?;
+    py.import("bigip_control._calls")?
+        .getattr("call")?
+        .call(PyTuple::new(py, all)?, Some(&kwargs))
+}
+
+/// Says whether a function of the program is a coroutine function: the
+/// method `name` of an object, or the object itself when it has no such
+/// method.
+pub(crate) fn is_async(object: &Bound<'_, PyAny>, name: &str) -> PyResult<bool> {
+    let function = object.getattr(name).unwrap_or_else(|_| object.clone());
+    object
+        .py()
+        .import("bigip_control._calls")?
+        .call_method1("is_async", (function,))?
+        .extract()
+}
+
+/// The refusal of an async function in the sync form.
+pub(crate) fn async_in_sync(py: Python<'_>) -> PyErr {
+    raise(
+        py,
+        &Problem::new(
+            Class::Unsupported,
+            "bigip.call.async-in-sync",
+            "the sync form cannot call an async function of the program: use AsyncAdaptor",
+        )
+        .into(),
+    )
+}
+
+/// Refuses a sync wait in a thread with a running event loop.
+pub(crate) fn refuse_in_loop(py: Python<'_>) -> PyResult<()> {
+    py.import("bigip_control._calls")?
+        .call_method0("refuse_in_loop")
+        .map(drop)
+}
+
+pub(crate) fn value_of(value: &Bound<'_, PyAny>) -> PyResult<Value> {
     if let Ok(flag) = value.cast::<pyo3::types::PyBool>() {
         return Ok(Value::Flag(flag.is_true()));
     }
@@ -179,7 +228,10 @@ fn py_value<'py>(py: Python<'py>, value: &Value) -> PyResult<Bound<'py, PyAny>> 
     })
 }
 
-fn py_json<'py>(py: Python<'py>, value: &serde_json::Value) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn py_json<'py>(
+    py: Python<'py>,
+    value: &serde_json::Value,
+) -> PyResult<Bound<'py, PyAny>> {
     py.import("json")?
         .call_method1("loads", (value.to_string(),))
 }
@@ -479,12 +531,35 @@ fn with_authority(observation: &mut CoreObservation, authority: &str) {
     }
 }
 
+/// Registers a source of the customer for the reads of an authority.
+pub(crate) fn add_source(
+    adaptor: &blocking::Adaptor,
+    authority: &str,
+    source: &Bound<'_, PyAny>,
+    place: PyPlace,
+) -> PyResult<()> {
+    let name: String = source.getattr("name")?.extract()?;
+    let source = PySource {
+        object: source.clone().unbind(),
+        name,
+        authority: authority.into(),
+        caller: place == PyPlace::Caller,
+    };
+    let place = match place {
+        PyPlace::Caller => CorePlace::Caller,
+        PyPlace::Any => CorePlace::Any,
+    };
+    adaptor.add_source(authority, Entry::Observations(Arc::new(source)), place);
+    Ok(())
+}
+
 /// A source of the customer, written in Python: an object with `name` and
 /// `observe(keys)`.
 struct PySource {
     object: Py<PyAny>,
     name: String,
     authority: String,
+    caller: bool,
 }
 
 impl ObservationSource for PySource {
@@ -498,7 +573,11 @@ impl ObservationSource for PySource {
             let answer = self
                 .object
                 .bind(py)
-                .call_method1("observe", (keys,))
+                .getattr("observe")
+                .and_then(|observe| {
+                    let keys = keys.into_pyobject(py)?.into_any();
+                    call_program(&observe, &[keys], self.caller)
+                })
                 .map_err(|e| problem_of_raised(py, &e, "bigip.source.raised"))?;
             let mut out = Vec::new();
             for item in answer
@@ -553,7 +632,8 @@ impl HttpExchange for PyExchange {
             let answer = self
                 .0
                 .bind(py)
-                .call_method1("send", (message,))
+                .getattr("send")
+                .and_then(|send| call_program(&send, &[message], false))
                 .map_err(raised)?;
             let status = answer
                 .getattr("status")
@@ -714,34 +794,36 @@ impl PyFixture {
     name = "Profile"
 )]
 #[derive(Clone)]
-pub(crate) struct PyProfile(CoreProfile);
+pub(crate) struct PyProfile(pub(crate) CoreProfile, pub(crate) bool);
 
 #[pymethods]
 impl PyProfile {
     /// iControl REST through a driver: a `FixtureDevice`, or an object of
     /// the program with `send(request)`.
     #[staticmethod]
-    fn rest(driver: &Bound<'_, PyAny>) -> Self {
+    fn rest(driver: &Bound<'_, PyAny>) -> PyResult<Self> {
         if let Ok(fixture) = driver.cast::<PyFixture>() {
-            return Self(CoreProfile::rest(fixture.get().0.clone()));
+            return Ok(Self(CoreProfile::rest(fixture.get().0.clone()), false));
         }
-        Self(CoreProfile::Rest(Arc::new(PyExchange(
-            driver.clone().unbind(),
-        ))))
+        Ok(Self(
+            CoreProfile::Rest(Arc::new(PyExchange(driver.clone().unbind()))),
+            is_async(driver, "send")?,
+        ))
     }
 
     /// tmsh `list` of a `FixtureDevice`, for reads.
     #[staticmethod]
     fn tmsh(fixture: &PyFixture) -> Self {
-        Self(CoreProfile::tmsh(fixture.0.clone()))
+        Self(CoreProfile::tmsh(fixture.0.clone()), false)
     }
 
     /// An archive (UCS or SCF) from bytes, read-only.
     #[staticmethod]
     fn archive(name: &str, content: Vec<u8>) -> Self {
-        Self(CoreProfile::archive(
-            bigip_control::transport::file::Bytes::new(name, content),
-        ))
+        Self(
+            CoreProfile::archive(bigip_control::transport::file::Bytes::new(name, content)),
+            false,
+        )
     }
 }
 
@@ -753,31 +835,32 @@ impl PyProfile {
     name = "Providers"
 )]
 #[derive(Clone)]
-pub(crate) struct PyProviders(CoreProviders);
+pub(crate) struct PyProviders(pub(crate) CoreProviders, pub(crate) bool);
 
 #[pymethods]
 impl PyProviders {
     /// A journal in memory, for previews, tests and examples.
     #[staticmethod]
     fn in_memory() -> Self {
-        Self(CoreProviders::in_memory())
+        Self(CoreProviders::in_memory(), false)
     }
 
     /// A durable journal in a directory. Every live write has one.
     #[staticmethod]
     fn journal(py: Python<'_>, directory: std::path::PathBuf) -> PyResult<Self> {
-        core(py, CoreProviders::journal(directory)).map(Self)
+        core(py, CoreProviders::journal(directory)).map(|p| Self(p, false))
     }
 
     /// The providers with a secret resolver: an object with
     /// `resolve(lookup)`, or a function. The driver calls it in this process
     /// just before it sends a change with a token.
-    fn secrets(&self, resolver: &Bound<'_, PyAny>) -> Self {
-        Self(
+    fn secrets(&self, resolver: &Bound<'_, PyAny>) -> PyResult<Self> {
+        Ok(Self(
             self.0
                 .clone()
                 .secrets(Arc::new(PyResolver(resolver.clone().unbind()))),
-        )
+            self.1 || is_async(resolver, "resolve")?,
+        ))
     }
 }
 
@@ -789,7 +872,8 @@ impl SecretResolver for PyResolver {
         Python::attach(|py| {
             // The error of the program can repeat a part of the answer of its
             // store, so it is not kept.
-            let failed = |_: PyErr| -> ResolverError { "the resolver of the program raised".into() };
+            let failed =
+                |_: PyErr| -> ResolverError { "the resolver of the program raised".into() };
             let secret = py.import("bigip_control.secret").map_err(failed)?;
             let settings = PyDict::new(py);
             for (name, value) in &lookup.settings {
@@ -797,20 +881,23 @@ impl SecretResolver for PyResolver {
             }
             let kwargs = PyDict::new(py);
             kwargs.set_item("source", &lookup.source).map_err(failed)?;
-            kwargs.set_item("version", &lookup.version).map_err(failed)?;
+            kwargs
+                .set_item("version", &lookup.version)
+                .map_err(failed)?;
             kwargs.set_item("kind", &lookup.kind).map_err(failed)?;
             kwargs.set_item("settings", settings).map_err(failed)?;
-            kwargs.set_item("application", &lookup.application).map_err(failed)?;
+            kwargs
+                .set_item("application", &lookup.application)
+                .map_err(failed)?;
             let lookup = secret
                 .getattr("SecretLookup")
                 .and_then(|class| class.call((&lookup.location,), Some(&kwargs)))
                 .map_err(failed)?;
             let resolver = self.0.bind(py);
-            let found = match resolver.getattr("resolve") {
-                Ok(method) => method.call1((lookup,)),
-                Err(_) => resolver.call1((lookup,)),
-            }
-            .map_err(failed)?;
+            let function = resolver
+                .getattr("resolve")
+                .unwrap_or_else(|_| resolver.clone());
+            let found = call_program(&function, &[lookup], false).map_err(failed)?;
             if found.is_none() {
                 return Ok(None);
             }
@@ -832,7 +919,12 @@ impl SecretResolver for PyResolver {
 
 /// A field value that is known only after another resource applies, such as
 /// an address from a cloud provider. `source` says where it comes from.
-#[pyclass(frozen, from_py_object, module = "bigip_control._native", name = "Pending")]
+#[pyclass(
+    frozen,
+    from_py_object,
+    module = "bigip_control._native",
+    name = "Pending"
+)]
 #[derive(Clone)]
 pub(crate) struct PyPending {
     #[pyo3(get)]
@@ -852,7 +944,7 @@ impl PyPending {
 }
 
 /// The token of a Python `SecretToken`.
-fn token_of(token: &Bound<'_, PyAny>) -> PyResult<CoreToken> {
+pub(crate) fn token_of(token: &Bound<'_, PyAny>) -> PyResult<CoreToken> {
     let class = token
         .py()
         .import("bigip_control.secret")?
@@ -879,7 +971,7 @@ fn token_of(token: &Bound<'_, PyAny>) -> PyResult<CoreToken> {
 
 /// The desired state of one field: a value, `None` for an explicit null, or
 /// a `Pending`.
-fn desired_of(value: &Bound<'_, PyAny>) -> PyResult<Desired> {
+pub(crate) fn desired_of(value: &Bound<'_, PyAny>) -> PyResult<Desired> {
     if value.is_none() {
         return Ok(Desired::Null);
     }
@@ -928,6 +1020,9 @@ impl PyAdaptor {
         profiles: BTreeMap<String, PyProfile>,
         providers: Option<PyProviders>,
     ) -> PyResult<Self> {
+        if profiles.values().any(|p| p.1) || providers.as_ref().is_some_and(|p| p.1) {
+            return Err(async_in_sync(py));
+        }
         let providers = providers.map_or_else(CoreProviders::in_memory, |p| p.0);
         core(
             py,
@@ -948,19 +1043,10 @@ impl PyAdaptor {
         source: &Bound<'_, PyAny>,
         place: PyPlace,
     ) -> PyResult<()> {
-        let name: String = source.getattr("name")?.extract()?;
-        let source = PySource {
-            object: source.clone().unbind(),
-            name,
-            authority: authority.into(),
-        };
-        let place = match place {
-            PyPlace::Caller => CorePlace::Caller,
-            PyPlace::Any => CorePlace::Any,
-        };
-        self.0
-            .add_source(authority, Entry::Observations(Arc::new(source)), place);
-        Ok(())
+        if is_async(source, "observe")? {
+            return Err(async_in_sync(source.py()));
+        }
+        add_source(&self.0, authority, source, place)
     }
 
     /// The device of an authority. No I/O.
@@ -976,6 +1062,7 @@ impl PyAdaptor {
     /// Continues each run without a final outcome, and releases what
     /// committed runs left once no late commit can use it.
     fn recover(&self, py: Python<'_>) -> PyResult<Vec<PyRunStatus>> {
+        refuse_in_loop(py)?;
         let adaptor = self.0.clone();
         let result = py.detach(move || adaptor.recover(&Call::new()));
         core(py, result).map(|v| v.into_iter().map(PyRunStatus).collect())
@@ -1026,23 +1113,8 @@ impl PyDevice {
         follow: Vec<String>,
         whole: bool,
     ) -> PyResult<PyView> {
-        let mut read = Read {
-            names: keys.unwrap_or_default().into_iter().map(|k| k.0).collect(),
-            follow,
-            whole,
-            ..Read::default()
-        };
-        match (kind, name) {
-            (Some(kind), Some(name)) => read.names.push(core(py, self.0.key(kind, name))?),
-            (Some(kind), None) => read.kind = Some(Kind::new(kind)),
-            (None, Some(_)) => {
-                return Err(PyValueError::new_err("a name needs its kind"));
-            }
-            (None, None) if read.names.is_empty() => {
-                return Err(PyValueError::new_err("give a kind or keys"));
-            }
-            (None, None) => {}
-        }
+        let read = read_of(py, &self.0, kind, name, keys, follow, whole)?;
+        refuse_in_loop(py)?;
         let device = self.0.clone();
         let result = if device.place() == CorePlace::Caller {
             device.load(&Call::new(), read)
@@ -1055,7 +1127,7 @@ impl PyDevice {
     /// A transaction: a draft bound to this device and its journal. No I/O.
     #[pyo3(signature = (request_id = None))]
     fn transaction(&self, request_id: Option<&str>) -> PyTransaction {
-        PyTransaction(Arc::new(Mutex::new(self.0.transaction(request_id))))
+        PyTransaction(shared(self.0.transaction(request_id)))
     }
 
     /// A transaction from the stored form of a preview, such as `terraform
@@ -1068,13 +1140,44 @@ impl PyDevice {
             .extract()?;
         let stored: serde_json::Value =
             serde_json::from_str(&text).map_err(|e| PyValueError::new_err(e.to_string()))?;
-        core(py, self.0.restore(&stored)).map(|tx| PyTransaction(Arc::new(Mutex::new(tx))))
+        core(py, self.0.restore(&stored)).map(|tx| PyTransaction(shared(tx)))
     }
+}
+
+/// What a load reads: every object of `kind`, the one named `name`, or the
+/// `keys`, with each `follow` path.
+pub(crate) fn read_of(
+    py: Python<'_>,
+    device: &blocking::Device,
+    kind: Option<&str>,
+    name: Option<&str>,
+    keys: Option<Vec<PyKey>>,
+    follow: Vec<String>,
+    whole: bool,
+) -> PyResult<Read> {
+    let mut read = Read {
+        names: keys.unwrap_or_default().into_iter().map(|k| k.0).collect(),
+        follow,
+        whole,
+        ..Read::default()
+    };
+    match (kind, name) {
+        (Some(kind), Some(name)) => read.names.push(core(py, device.key(kind, name))?),
+        (Some(kind), None) => read.kind = Some(Kind::new(kind)),
+        (None, Some(_)) => {
+            return Err(PyValueError::new_err("a name needs its kind"));
+        }
+        (None, None) if read.names.is_empty() => {
+            return Err(PyValueError::new_err("give a kind or keys"));
+        }
+        (None, None) => {}
+    }
+    Ok(read)
 }
 
 /// The observations of one load. It never changes, and access does no I/O.
 #[pyclass(frozen, module = "bigip_control._native", name = "View")]
-pub(crate) struct PyView(bigip_control::View);
+pub(crate) struct PyView(pub(crate) bigip_control::View);
 
 #[pymethods]
 impl PyView {
@@ -1105,7 +1208,7 @@ impl PyView {
 
 /// The pure preview of a transaction.
 #[pyclass(frozen, module = "bigip_control._native", name = "Preview")]
-pub(crate) struct PyPreview(bigip_control::Preview);
+pub(crate) struct PyPreview(pub(crate) bigip_control::Preview);
 
 #[pymethods]
 impl PyPreview {
@@ -1182,209 +1285,185 @@ impl PyPreview {
 
 /// A draft bound to one device. One owner; an edit does no I/O.
 #[pyclass(frozen, module = "bigip_control._native", name = "Transaction")]
-pub(crate) struct PyTransaction(Arc<Mutex<blocking::Transaction>>);
+pub(crate) struct PyTransaction(pub(crate) Shared);
 
 impl PyTransaction {
-    fn lock(&self) -> std::sync::MutexGuard<'_, blocking::Transaction> {
-        self.0.lock().unwrap_or_else(PoisonError::into_inner)
-    }
-
     fn io<T: Send>(
         &self,
         py: Python<'_>,
-        work: impl FnOnce(&mut blocking::Transaction, &Call) -> Result<T, CoreError> + Send,
+        work: impl FnOnce(&Shared, &Call) -> Result<T, CoreError> + Send,
     ) -> PyResult<T> {
+        refuse_in_loop(py)?;
         let tx = Arc::clone(&self.0);
-        let caller = tx
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .device()
-            .place()
-            == CorePlace::Caller;
-        let run = move || {
-            work(
-                &mut tx.lock().unwrap_or_else(PoisonError::into_inner),
-                &Call::new(),
-            )
-        };
+        let caller = locked(&tx)?.device().place() == CorePlace::Caller;
+        let run = move || work(&tx, &Call::new());
         let result = if caller { run() } else { py.detach(run) };
         core(py, result)
     }
 }
 
-#[pymethods]
-impl PyTransaction {
-    #[getter]
-    fn request_id(&self) -> String {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .request_id()
-            .into()
-    }
+/// The methods of a draft that do no I/O, the same in the sync and the async
+/// transaction, with the methods of each form after them.
+macro_rules! draft_methods {
+    ($ty:ident { $($extra:tt)* }) => {
+        #[pymethods]
+        impl $ty {
+            #[getter]
+            fn request_id(&self) -> PyResult<String> {
+                Ok($crate::front::locked(&self.0)?.request_id().into())
+            }
 
+            /// The typed edit handle of a pool.
+            fn edit(&self, key: &$crate::front::PyKey) -> PyResult<$crate::front::PyPoolEdit> {
+                $crate::front::pool_edit(&self.0, key)
+            }
+
+            /// The generic edit, for a kind that the program does not know.
+            fn set(
+                &self,
+                key: &$crate::front::PyKey,
+                path: Vec<String>,
+                value: &Bound<'_, PyAny>,
+            ) -> PyResult<()> {
+                let path: Vec<&str> = path.iter().map(String::as_str).collect();
+                let value = $crate::front::value_of(value)?;
+                $crate::front::locked(&self.0)?.set(&key.0, &path, value);
+                Ok(())
+            }
+
+            /// Gives a field back its default.
+            fn clear(&self, key: &$crate::front::PyKey, path: Vec<String>) -> PyResult<()> {
+                let path: Vec<&str> = path.iter().map(String::as_str).collect();
+                $crate::front::locked(&self.0)?.clear(&key.0, &path);
+                Ok(())
+            }
+
+            /// A value that is known only after another resource applies.
+            /// Qualify refuses until a later edit gives the value.
+            fn pending(
+                &self,
+                key: &$crate::front::PyKey,
+                path: Vec<String>,
+                source: &str,
+            ) -> PyResult<()> {
+                let path: Vec<&str> = path.iter().map(String::as_str).collect();
+                $crate::front::locked(&self.0)?.pending(&key.0, &path, source);
+                Ok(())
+            }
+
+            /// Creates an object with these fields.
+            fn add(&self, key: &$crate::front::PyKey, fields: &Bound<'_, pyo3::types::PyDict>) -> PyResult<()> {
+                let mut values = Vec::new();
+                for (name, value) in fields.iter() {
+                    values.push((name.extract::<String>()?, $crate::front::value_of(&value)?));
+                }
+                $crate::front::locked(&self.0)?.add(&key.0, values);
+                Ok(())
+            }
+
+            /// Deletes an object.
+            fn delete(&self, key: &$crate::front::PyKey) -> PyResult<()> {
+                $crate::front::locked(&self.0)?.delete(&key.0);
+                Ok(())
+            }
+
+            /// Makes each field in `managed` have its value in `desired`: a
+            /// value, `None` for a null, or a `Pending`. A managed field with
+            /// no value is cleared, and a field that is not managed does not
+            /// change.
+            #[pyo3(signature = (key, desired, managed = None))]
+            fn converge(
+                &self,
+                key: &$crate::front::PyKey,
+                desired: &Bound<'_, pyo3::types::PyDict>,
+                managed: Option<Vec<String>>,
+            ) -> PyResult<()> {
+                let mut fields = Vec::new();
+                for (name, value) in desired.iter() {
+                    fields.push((name.extract::<String>()?, $crate::front::desired_of(&value)?));
+                }
+                let managed = managed
+                    .unwrap_or_else(|| fields.iter().map(|(name, _)| name.clone()).collect());
+                $crate::front::locked(&self.0)?.converge(&key.0, fields, managed);
+                Ok(())
+            }
+
+            /// Sets a field for a secret to a token. The value exists only in
+            /// the driver, which gets it from the resolver of the providers.
+            fn secret(
+                &self,
+                key: &$crate::front::PyKey,
+                path: Vec<String>,
+                token: &Bound<'_, PyAny>,
+            ) -> PyResult<()> {
+                let path: Vec<&str> = path.iter().map(String::as_str).collect();
+                let token = $crate::front::token_of(token)?;
+                $crate::front::locked(&self.0)?.secret(&key.0, &path, token);
+                Ok(())
+            }
+
+            /// The stored form of the preview: its edits, its units and its
+            /// digest. It holds no secret. `device.restore()` qualifies it
+            /// again in another process.
+            fn stored<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+                let stored = $crate::front::locked(&self.0)?.stored();
+                $crate::front::py_json(py, &stored)
+            }
+
+            /// Every reason why the end result of the edits is not valid.
+            /// Pure.
+            fn check(&self, py: Python<'_>) -> PyResult<Vec<PyErr>> {
+                let problems = $crate::front::locked(&self.0)?.check();
+                Ok(problems
+                    .into_iter()
+                    .map(|p| $crate::front::raise(py, &bigip_control::Error::from(p)))
+                    .collect())
+            }
+
+            /// The pure preview. It does no I/O.
+            fn preview(&self) -> PyResult<$crate::front::PyPreview> {
+                Ok($crate::front::PyPreview($crate::front::locked(&self.0)?.preview()))
+            }
+
+            $($extra)*
+        }
+    };
+}
+pub(crate) use draft_methods;
+
+draft_methods!(PyTransaction {
     /// The run, from admission.
     #[getter]
     fn run(&self) -> Option<PyRun> {
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .run()
-            .cloned()
-            .map(PyRun)
-    }
-
-    /// The typed edit handle of a pool.
-    fn edit(slf: &Bound<'_, Self>, key: &PyKey) -> PyResult<PyPoolEdit> {
-        if key.0.kind.path() != "ltm/pool" {
-            return Err(PyValueError::new_err(format!(
-                "{} has no typed edit handle yet",
-                key.0.kind.path()
-            )));
-        }
-        Ok(PyPoolEdit {
-            tx: slf.clone().unbind(),
-            key: key.0.clone(),
-        })
-    }
-
-    /// The generic edit, for a kind that the program does not know.
-    #[expect(
-        clippy::needless_pass_by_value,
-        reason = "a Python list arrives by value"
-    )]
-    fn set(&self, key: &PyKey, path: Vec<String>, value: &Bound<'_, PyAny>) -> PyResult<()> {
-        let path: Vec<&str> = path.iter().map(String::as_str).collect();
-        self.0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .set(&key.0, &path, value_of(value)?);
-        Ok(())
-    }
-
-    /// Gives a field back its default.
-    #[expect(
-        clippy::needless_pass_by_value,
-        reason = "a Python list arrives by value"
-    )]
-    fn clear(&self, key: &PyKey, path: Vec<String>) {
-        let path: Vec<&str> = path.iter().map(String::as_str).collect();
-        self.lock().clear(&key.0, &path);
-    }
-
-    /// A value that is known only after another resource applies. Qualify
-    /// refuses until a later edit gives the value.
-    #[expect(
-        clippy::needless_pass_by_value,
-        reason = "a Python list arrives by value"
-    )]
-    fn pending(&self, key: &PyKey, path: Vec<String>, source: &str) {
-        let path: Vec<&str> = path.iter().map(String::as_str).collect();
-        self.lock().pending(&key.0, &path, source);
-    }
-
-    /// Creates an object with these fields.
-    fn add(&self, key: &PyKey, fields: &Bound<'_, PyDict>) -> PyResult<()> {
-        let mut values = Vec::new();
-        for (name, value) in fields.iter() {
-            values.push((name.extract::<String>()?, value_of(&value)?));
-        }
-        self.lock().add(&key.0, values);
-        Ok(())
-    }
-
-    /// Deletes an object.
-    fn delete(&self, key: &PyKey) {
-        self.lock().delete(&key.0);
-    }
-
-    /// Makes each field in `managed` have its value in `desired`: a value,
-    /// `None` for a null, or a `Pending`. A managed field with no value is
-    /// cleared, and a field that is not managed does not change.
-    #[pyo3(signature = (key, desired, managed = None))]
-    fn converge(
-        &self,
-        key: &PyKey,
-        desired: &Bound<'_, PyDict>,
-        managed: Option<Vec<String>>,
-    ) -> PyResult<()> {
-        let mut fields = Vec::new();
-        for (name, value) in desired.iter() {
-            fields.push((name.extract::<String>()?, desired_of(&value)?));
-        }
-        let managed =
-            managed.unwrap_or_else(|| fields.iter().map(|(name, _)| name.clone()).collect());
-        self.lock().converge(&key.0, fields, managed);
-        Ok(())
-    }
-
-    /// Sets a field for a secret to a token. The value exists only in the
-    /// driver, which gets it from the resolver of the providers.
-    #[expect(
-        clippy::needless_pass_by_value,
-        reason = "a Python list arrives by value"
-    )]
-    fn secret(&self, key: &PyKey, path: Vec<String>, token: &Bound<'_, PyAny>) -> PyResult<()> {
-        let path: Vec<&str> = path.iter().map(String::as_str).collect();
-        self.lock().secret(&key.0, &path, token_of(token)?);
-        Ok(())
-    }
-
-    /// The stored form of the preview: its edits, its units and its digest.
-    /// It holds no secret. `device.restore()` qualifies it again in another
-    /// process.
-    fn stored<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        py_json(py, &self.lock().stored())
+        run_of(&self.0).map(PyRun)
     }
 
     /// Reads the baseline of each object that the edits name.
     fn load(&self, py: Python<'_>) -> PyResult<()> {
-        self.io(py, blocking::Transaction::load)
-    }
-
-    /// Every reason why the end result of the edits is not valid. Pure.
-    fn check(&self, py: Python<'_>) -> Vec<PyErr> {
-        let problems = self
-            .0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .check();
-        problems
-            .into_iter()
-            .map(|p| raise(py, &CoreError::from(p)))
-            .collect()
-    }
-
-    /// The pure preview. It does no I/O.
-    fn preview(&self) -> PyPreview {
-        PyPreview(
-            self.0
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .preview(),
-        )
+        self.io(py, |tx, call| with_draft(tx, call, blocking::Transaction::load))
     }
 
     /// Reads the footprint again and checks it. No effect.
     fn qualify(&self, py: Python<'_>) -> PyResult<PyPreview> {
-        self.io(py, blocking::Transaction::qualify).map(PyPreview)
+        self.io(py, |tx, call| with_draft(tx, call, blocking::Transaction::qualify))
+            .map(PyPreview)
     }
 
     /// Qualifies, admits with the request ID, and returns the run without a
     /// wait.
     fn submit(&self, py: Python<'_>) -> PyResult<PyRun> {
-        self.io(py, blocking::Transaction::submit).map(PyRun)
+        self.io(py, submit).map(PyRun)
     }
 
     /// Submits, then waits for the outcome.
     fn commit(&self, py: Python<'_>) -> PyResult<PyCommitOutcome> {
-        self.io(py, blocking::Transaction::commit)
-            .map(PyCommitOutcome)
+        self.io(py, commit).map(PyCommitOutcome)
     }
 
     /// Stages and locks, and stops before the switch.
     fn prepare(&self, py: Python<'_>) -> PyResult<PyRun> {
-        self.io(py, blocking::Transaction::prepare).map(PyRun)
+        self.io(py, |tx, call| with_draft(tx, call, blocking::Transaction::prepare))
+            .map(PyRun)
     }
 
     fn __enter__(slf: Py<Self>) -> Py<Self> {
@@ -1400,13 +1479,102 @@ impl PyTransaction {
     ) -> bool {
         false
     }
+});
+
+/// The typed edit handle of a pool in a draft.
+pub(crate) fn pool_edit(tx: &Shared, key: &PyKey) -> PyResult<PyPoolEdit> {
+    if key.0.kind.path() != "ltm/pool" {
+        return Err(PyValueError::new_err(format!(
+            "{} has no typed edit handle yet",
+            key.0.kind.path()
+        )));
+    }
+    Ok(PyPoolEdit {
+        tx: Arc::clone(tx),
+        key: key.0.clone(),
+    })
 }
 
 /// The edit handle of a pool.
 #[pyclass(frozen, module = "bigip_control._native", name = "PoolEdit")]
 pub(crate) struct PyPoolEdit {
-    tx: Py<PyTransaction>,
+    tx: Shared,
     key: ObjectRef,
+}
+
+/// The draft that a transaction, its async form and its edit handles share,
+/// and its run from admission. The draft is locked only while it changes, so
+/// `tx.run` answers during a wait.
+pub(crate) struct Draft {
+    tx: Mutex<blocking::Transaction>,
+    run: Mutex<Option<blocking::Run>>,
+}
+
+/// A shared draft.
+pub(crate) type Shared = Arc<Draft>;
+
+/// Shares a new draft.
+pub(crate) fn shared(tx: blocking::Transaction) -> Shared {
+    let run = tx.run().cloned();
+    Arc::new(Draft {
+        tx: Mutex::new(tx),
+        run: Mutex::new(run),
+    })
+}
+
+/// The draft, for one user at a time: a transaction has one owner, and a
+/// second concurrent user gets `bigip.transaction.busy`.
+///
+/// # Errors
+/// `conflict` while another call uses the draft.
+pub(crate) fn draft(
+    tx: &Shared,
+) -> Result<std::sync::MutexGuard<'_, blocking::Transaction>, CoreError> {
+    match tx.tx.try_lock() {
+        Ok(guard) => Ok(guard),
+        Err(std::sync::TryLockError::Poisoned(poisoned)) => Ok(poisoned.into_inner()),
+        Err(std::sync::TryLockError::WouldBlock) => Err(Problem::new(
+            Class::Conflict,
+            "bigip.transaction.busy",
+            "another call uses this transaction: a transaction has one owner",
+        )
+        .into()),
+    }
+}
+
+/// The draft, with the error of the binding.
+pub(crate) fn locked(tx: &Shared) -> PyResult<std::sync::MutexGuard<'_, blocking::Transaction>> {
+    draft(tx).map_err(|error| Python::attach(|py| raise(py, &error)))
+}
+
+/// The run from admission. It never waits for the draft.
+pub(crate) fn run_of(tx: &Shared) -> Option<blocking::Run> {
+    tx.run
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone()
+}
+
+/// Qualifies and admits, and keeps the run.
+pub(crate) fn submit(tx: &Shared, call: &Call) -> Result<blocking::Run, CoreError> {
+    let run = draft(tx)?.submit(call)?;
+    *tx.run.lock().unwrap_or_else(PoisonError::into_inner) = Some(run.clone());
+    Ok(run)
+}
+
+/// Submits, then waits for the outcome without the draft locked.
+pub(crate) fn commit(tx: &Shared, call: &Call) -> Result<blocking::CommitOutcome, CoreError> {
+    submit(tx, call)?.outcome(call)
+}
+
+/// Runs I/O on the draft and keeps it locked for the call.
+pub(crate) fn with_draft<T>(
+    tx: &Shared,
+    call: &Call,
+    work: impl FnOnce(&mut blocking::Transaction, &Call) -> Result<T, CoreError>,
+) -> Result<T, CoreError> {
+    let mut guard = draft(tx)?;
+    work(&mut guard, call)
 }
 
 #[pymethods]
@@ -1414,9 +1582,9 @@ impl PyPoolEdit {
     /// The members, by full name or by a short name in the partition of the
     /// pool.
     #[getter]
-    fn members(&self, py: Python<'_>) -> PyMembers {
+    fn members(&self) -> PyMembers {
         PyMembers {
-            tx: self.tx.clone_ref(py),
+            tx: Arc::clone(&self.tx),
             key: self.key.clone(),
         }
     }
@@ -1425,15 +1593,15 @@ impl PyPoolEdit {
 /// The members of a pool edit.
 #[pyclass(frozen, module = "bigip_control._native", name = "MemberEdits")]
 pub(crate) struct PyMembers {
-    tx: Py<PyTransaction>,
+    tx: Shared,
     key: ObjectRef,
 }
 
 #[pymethods]
 impl PyMembers {
-    fn __getitem__(&self, py: Python<'_>, name: &str) -> PyMemberEdit {
+    fn __getitem__(&self, name: &str) -> PyMemberEdit {
         PyMemberEdit {
-            tx: self.tx.clone_ref(py),
+            tx: Arc::clone(&self.tx),
             key: self.key.clone(),
             name: blocking::member_name(&self.key, name),
         }
@@ -1443,7 +1611,7 @@ impl PyMembers {
 /// The edit handle of one member.
 #[pyclass(frozen, module = "bigip_control._native", name = "MemberEdit")]
 pub(crate) struct PyMemberEdit {
-    tx: Py<PyTransaction>,
+    tx: Shared,
     key: ObjectRef,
     name: String,
 }
@@ -1457,15 +1625,10 @@ impl PyMemberEdit {
 
     /// The ratio that this transaction sets, or `None`.
     #[getter]
-    fn ratio(&self, py: Python<'_>) -> Option<i64> {
-        let tx = self
-            .tx
-            .get()
-            .0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        let _ = py;
-        tx.edits()
+    fn ratio(&self) -> PyResult<Option<i64>> {
+        let tx = locked(&self.tx)?;
+        Ok(tx
+            .edits()
             .filter_map(|edit| {
                 let bigip_control::Edit::Set { key, path, value } = edit else {
                     return None;
@@ -1485,22 +1648,17 @@ impl PyMemberEdit {
                 } else {
                     None
                 }
-            })
+            }))
     }
 
     #[setter]
-    fn set_ratio(&self, ratio: i64) {
-        let mut tx = self
-            .tx
-            .get()
-            .0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        tx.set(
+    fn set_ratio(&self, ratio: i64) -> PyResult<()> {
+        locked(&self.tx)?.set(
             &self.key,
             &["members", self.name.as_str(), "ratio"],
             Value::Integer(ratio),
         );
+        Ok(())
     }
 }
 
@@ -1508,7 +1666,7 @@ impl PyMemberEdit {
 
 /// The status of a run, from the journal.
 #[pyclass(frozen, module = "bigip_control._native", name = "RunStatus")]
-pub(crate) struct PyRunStatus(blocking::RunStatus);
+pub(crate) struct PyRunStatus(pub(crate) blocking::RunStatus);
 
 #[pymethods]
 impl PyRunStatus {
@@ -1530,7 +1688,7 @@ impl PyRunStatus {
 
 /// The handle of a durable run.
 #[pyclass(frozen, module = "bigip_control._native", name = "Run")]
-pub(crate) struct PyRun(blocking::Run);
+pub(crate) struct PyRun(pub(crate) blocking::Run);
 
 #[pymethods]
 impl PyRun {
@@ -1546,6 +1704,7 @@ impl PyRun {
 
     /// Continues the run until it has an outcome or is in doubt.
     fn outcome(&self, py: Python<'_>) -> PyResult<PyCommitOutcome> {
+        refuse_in_loop(py)?;
         let run = self.0.clone();
         let result = py.detach(move || run.outcome(&Call::new()));
         core(py, result).map(PyCommitOutcome)
@@ -1559,7 +1718,7 @@ impl PyRun {
 
 /// The outcome of a commit: committed, or satisfied with nothing to own.
 #[pyclass(frozen, module = "bigip_control._native", name = "CommitOutcome")]
-pub(crate) struct PyCommitOutcome(blocking::CommitOutcome);
+pub(crate) struct PyCommitOutcome(pub(crate) blocking::CommitOutcome);
 
 #[pymethods]
 impl PyCommitOutcome {
@@ -1580,6 +1739,7 @@ impl PyCommitOutcome {
 
     /// A new transaction that restores the values before the run.
     fn revert(&self, py: Python<'_>) -> PyResult<Self> {
+        refuse_in_loop(py)?;
         let outcome = self.0.clone();
         let result = py.detach(move || outcome.revert(&Call::new()));
         core(py, result).map(Self)
