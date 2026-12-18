@@ -73,6 +73,7 @@ pub struct Profile {
     route: Route,
     account: Option<Box<str>>,
     waf: Option<Arc<dyn bigip_transport::WafExchange>>,
+    shell: Option<Arc<dyn bigip_transport::ShellCarrier>>,
 }
 
 #[derive(Clone)]
@@ -93,7 +94,18 @@ impl Profile {
             route,
             account: None,
             waf: None,
+            shell: None,
         }
+    }
+
+    /// The profile with a shell of the same device, such as SSH with a bash
+    /// login, for `ZoneRunner`. Without one, a tmsh profile runs the commands
+    /// of the name server through `run util bash -c`. Only an administrator
+    /// has a shell.
+    #[must_use]
+    pub fn with_shell(mut self, carrier: impl bigip_transport::ShellCarrier + 'static) -> Self {
+        self.shell = Some(Arc::new(carrier));
+        self
     }
 
     /// The profile with the WAF service of the same device, such as a WAF
@@ -154,6 +166,7 @@ impl Profile {
             route: Route::Ordered(flat),
             account,
             waf: None,
+            shell: None,
         }
     }
 
@@ -234,6 +247,10 @@ fn bind(
         }
         Route::Tmsh(carrier) => {
             let codec = TmshCodec::new(carrier);
+            let codec = match &profile.shell {
+                Some(shell) => codec.with_shell(Arc::clone(shell)),
+                None => codec,
+            };
             let codec = Arc::new(match &profile.waf {
                 Some(waf) => codec.with_waf(Arc::clone(waf)),
                 None => codec,
@@ -292,6 +309,7 @@ impl std::fmt::Debug for Profile {
             .field("route", &route)
             .field("account", &self.account)
             .field("waf", &self.waf.is_some())
+            .field("shell", &self.shell.is_some())
             .finish()
     }
 }
