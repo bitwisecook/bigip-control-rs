@@ -60,6 +60,7 @@ fn teardown(shell: &Shell) {
              for group in $(tmsh -q -c 'cd /{PARTITION}; list ltm data-group internal one-line' 2>/dev/null | awk '{{print $4}}'); do\n\
              tmsh -q delete ltm data-group internal /{PARTITION}/$group 2>&1\n\
              done\n\
+             curl -s -o /dev/null -u admin: -X DELETE http://localhost:8100/mgmt/shared/declarative/app-service/~{PARTITION}~shop\n\
              tmsh -q delete auth partition {PARTITION} 2>&1\n"
         ))
         .expect("shell");
@@ -120,6 +121,7 @@ fn commit(
             "native": native,
             "blockers": preview.blockers.iter().map(|b| b.code.clone()).collect::<Vec<_>>(),
             "committed": outcome.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(),
+            "satisfied": outcome.as_ref().map(|o| !o.is_committed()).ok(),
             "error": outcome.as_ref().err().map(error_json),
             "after": after,
         }),
@@ -207,6 +209,46 @@ fn operations(call: &Call, device: &Device, route: &str) {
     });
 }
 
+/// A declared application through the Declarative API of the REST session.
+fn declared(call: &Call, device: &Device, exchange: &CurlExchange) {
+    let application = ObjectRef::new("sys/app-service", &format!("/{PARTITION}/shop"));
+    let declaration = |description: &str| {
+        Value::Text(
+            json!({"name": "shop", "partition": PARTITION, "resources": [
+                {"kind": "tm:ltm:pool", "properties": {"name": "web", "description": description}}
+            ]})
+            .to_string()
+            .into(),
+        )
+    };
+    commit(call, device, "declared-create", &application, |tx| {
+        tx.add(
+            &application,
+            [("declaration".to_owned(), declaration("one"))],
+        );
+    });
+    let replaced = commit(call, device, "declared-set-field", &application, |tx| {
+        tx.set(&application, &["declaration"], declaration("two"));
+    });
+    commit(call, device, "declared-unchanged", &application, |tx| {
+        tx.set(&application, &["declaration"], declaration("two"));
+    });
+    if let Some(replaced) = replaced {
+        let reverted = replaced.revert(call);
+        record(
+            "declared-revert",
+            json!({"committed": reverted.as_ref().map(bigip_control::blocking::CommitOutcome::is_committed).ok(), "error": reverted.as_ref().err().map(error_json)}),
+        );
+    }
+    exchange.lose_next_declaration.store(true, Ordering::SeqCst);
+    commit(call, device, "declared-lost-reply", &application, |tx| {
+        tx.set(&application, &["declaration"], declaration("three"));
+    });
+    commit(call, device, "declared-delete", &application, |tx| {
+        tx.delete(&application);
+    });
+}
+
 /// Two attempts of different runs from the same baseline: the fence lets one
 /// commit, and the other loses the race.
 fn race(call: &Call, device: &Device, codec: &dyn Transactions, route: &str) {
@@ -244,6 +286,7 @@ fn main() {
     let exchange = Arc::new(CurlExchange {
         shell: shell.clone(),
         lose_next_commit: AtomicBool::new(false),
+        lose_next_declaration: AtomicBool::new(false),
         log: std::sync::Mutex::new(vec![]),
     });
     let carrier = Arc::new(ShellTmsh::new(shell.clone()));
@@ -270,6 +313,7 @@ fn main() {
     operations(&call, &rest, "rest");
     operations(&call, &tmsh_device, "tmsh");
 
+    declared(&call, &rest, &exchange);
     race(&call, &rest, &RestCodec::new(exchange.clone()), "rest");
     race(
         &call,

@@ -71,6 +71,9 @@ pub struct CurlExchange {
     /// Loses the reply of the next commit of a REST transaction, after the
     /// device applied it.
     pub lose_next_commit: AtomicBool,
+    /// Loses the reply of the next write of the Declarative API, after the
+    /// device applied it.
+    pub lose_next_declaration: AtomicBool,
     pub log: Mutex<Vec<(String, String, u16)>>,
 }
 
@@ -115,6 +118,18 @@ impl HttpExchange for CurlExchange {
             .unwrap()
             .push((request.method.clone(), request.path.clone(), status));
         let commit = request.method == "PATCH" && request.path.starts_with("/mgmt/tm/transaction/");
+        let declaration =
+            request.method != "GET" && request.path.starts_with("/mgmt/shared/declarative/");
+        let declaration = declaration
+            || (request.method == "POST" && request.path == "/mgmt/shared/declarative/app-service");
+        if declaration && self.lose_next_declaration.swap(false, Ordering::SeqCst) {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.lost-reply",
+                "the reply was lost after the device applied the declaration",
+            )
+            .delivered(Delivery::MaybeDelivered));
+        }
         if commit && self.lose_next_commit.swap(false, Ordering::SeqCst) {
             return Err(Problem::new(
                 Class::Unavailable,

@@ -78,6 +78,7 @@ fn main() {
     let exchange = Arc::new(CurlExchange {
         shell: shell.clone(),
         lose_next_commit: AtomicBool::new(false),
+        lose_next_declaration: AtomicBool::new(false),
         log: Mutex::new(vec![]),
     });
     let call = Call::new();
