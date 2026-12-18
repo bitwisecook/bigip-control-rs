@@ -21,7 +21,8 @@ use bigip_control::blocking;
 use pyo3::prelude::*;
 
 use crate::front::{
-    PyKey, PyPlace, PyPreview, PyProfile, PyProviders, PyRunStatus, PyView, Shared, add_source,
+    PyKey, PyPlace, PyPrepared, PyPreview, PyProfile, PyProviders, PyRunStatus, PyView, Shared,
+    add_source,
     core, draft_methods, raise, read_of, run_of, shared, submit, with_draft,
 };
 
@@ -312,12 +313,12 @@ draft_methods!(AsyncTransaction {
         )
     }
 
-    /// Stages and locks, and stops before the switch.
+    /// Locks, runs each step before the switch, and stops before it.
     fn prepare<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(
             py,
             |tx, call| with_draft(tx, call, blocking::Transaction::prepare),
-            |py, run| object(py, AsyncRun(run)),
+            |py, prepared| object(py, AsyncPrepared(PyPrepared::new(prepared))),
         )
     }
 
@@ -375,6 +376,46 @@ impl AsyncRun {
         spawn(
             py,
             move |_| run.stop(),
+            |py, status| object(py, PyRunStatus(status)),
+        )
+    }
+}
+
+/// A prepared transaction in the async form.
+#[pyclass(frozen, module = "bigip_control._native", name = "AsyncPrepared")]
+pub(crate) struct AsyncPrepared(PyPrepared);
+
+#[pymethods]
+impl AsyncPrepared {
+    /// The run.
+    #[getter]
+    fn run(&self) -> AsyncRun {
+        AsyncRun(self.0.run.clone())
+    }
+
+    /// The qualified preview that the run prepared.
+    #[getter]
+    fn preview(&self) -> PyPreview {
+        PyPreview(self.0.preview.clone())
+    }
+
+    /// Sends the switch, then waits for the outcome. A cancellation stops
+    /// the wait, never the run.
+    fn commit<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let prepared = core(py, self.0.take())?;
+        spawn(
+            py,
+            move |_| prepared.commit(&Call::new()),
+            |py, outcome| object(py, AsyncOutcome::new(outcome)),
+        )
+    }
+
+    /// Aborts before the switch and gives up the locks.
+    fn stop<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        let prepared = core(py, self.0.take())?;
+        spawn(
+            py,
+            move |_| prepared.stop(),
             |py, status| object(py, PyRunStatus(status)),
         )
     }
@@ -438,6 +479,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<AsyncDevice>()?;
     module.add_class::<AsyncTransaction>()?;
     module.add_class::<AsyncRun>()?;
+    module.add_class::<AsyncPrepared>()?;
     module.add_class::<AsyncOutcome>()?;
     module.add_class::<Canceller>()?;
     Ok(())

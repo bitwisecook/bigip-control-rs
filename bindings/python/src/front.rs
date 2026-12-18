@@ -808,6 +808,31 @@ impl PyFixture {
         self.0.add_monitor(name, interval);
     }
 
+    /// Adds an access profile, applied, with a policy of two items:
+    /// `<profile>_ent` with the caption `Start`, and `<profile>_end` with
+    /// `Allow`. A change of an item is an apply cycle, so with another
+    /// change it makes a switch.
+    fn add_portal(&self, profile: &str) {
+        let (entry, end) = (format!("{profile}_ent"), format!("{profile}_end"));
+        self.0.add_access_profile(profile, 1);
+        self.0.add_access_policy(
+            profile,
+            &format!("{profile}_ap"),
+            &[(&entry, "Start"), (&end, "Allow")],
+        );
+    }
+
+    /// The number of lock and token data groups on the device.
+    #[getter]
+    fn locks(&self) -> usize {
+        self.0
+            .state()
+            .data_groups
+            .keys()
+            .filter(|n| n.contains("bigip_lock_") || n.contains("bigip_held_"))
+            .count()
+    }
+
     /// The device as if its transport verified it, so a secret can go
     /// through it.
     fn verified(&self) -> Self {
@@ -1446,6 +1471,18 @@ macro_rules! draft_methods {
                 Ok(())
             }
 
+            /// Sets how long a prepared transaction waits for the program
+            /// before it aborts, in seconds.
+            fn set_hold_limit(&self, seconds: f64) -> PyResult<()> {
+                let limit = std::time::Duration::try_from_secs_f64(seconds).map_err(|_| {
+                    pyo3::exceptions::PyValueError::new_err(
+                        "a hold limit is a positive number of seconds",
+                    )
+                })?;
+                $crate::front::locked(&self.0)?.set_hold_limit(limit);
+                Ok(())
+            }
+
             /// The typed edit handle of a pool.
             fn edit(&self, key: &$crate::front::PyKey) -> PyResult<$crate::front::PyPoolEdit> {
                 $crate::front::pool_edit(&self.0, key)
@@ -1600,12 +1637,15 @@ draft_methods!(PyTransaction {
         self.io(py, timeout, commit).map(PyCommitOutcome::new)
     }
 
-    /// Stages and locks, and stops before the switch.
+    /// Locks, runs each step before the switch, and stops before it. The
+    /// handle renews the locks until `commit`, `stop`, its release or the
+    /// hold limit.
     #[pyo3(signature = (*, timeout = None))]
-    fn prepare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyRun> {
+    fn prepare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyPrepared> {
         self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::prepare))
-            .map(PyRun)
+            .map(PyPrepared::new)
     }
+
 
     fn __enter__(slf: Py<Self>) -> Py<Self> {
         slf
@@ -1866,6 +1906,76 @@ impl PyRun {
     }
 }
 
+/// A transaction that ran each step before its switch and holds its locks.
+/// `commit` or `stop` uses it up.
+#[pyclass(frozen, module = "bigip_control._native", name = "Prepared")]
+pub(crate) struct PyPrepared {
+    prepared: Mutex<Option<blocking::Prepared>>,
+    pub(crate) run: blocking::Run,
+    pub(crate) preview: bigip_control::Preview,
+}
+
+impl PyPrepared {
+    pub(crate) fn new(prepared: blocking::Prepared) -> Self {
+        Self {
+            run: prepared.run().clone(),
+            preview: prepared.preview().clone(),
+            prepared: Mutex::new(Some(prepared)),
+        }
+    }
+
+    pub(crate) fn take(&self) -> Result<blocking::Prepared, CoreError> {
+        self.prepared
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
+            .ok_or_else(|| {
+                bigip_control::Problem::new(
+                    bigip_control::Class::Conflict,
+                    "bigip.prepare.done",
+                    "the prepared transaction was committed or stopped already",
+                )
+                .into()
+            })
+    }
+}
+
+#[pymethods]
+impl PyPrepared {
+    /// The run.
+    #[getter]
+    fn run(&self) -> PyRun {
+        PyRun(self.run.clone())
+    }
+
+    /// The qualified preview that the run prepared.
+    #[getter]
+    fn preview(&self) -> PyPreview {
+        PyPreview(self.preview.clone())
+    }
+
+    /// Sends the switch, then waits for the outcome.
+    #[pyo3(signature = (*, timeout = None))]
+    fn commit(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyCommitOutcome> {
+        let prepared = core(py, self.take())?;
+        let handle = self.run.clone();
+        wait(
+            py,
+            timeout,
+            false,
+            move || Some(handle),
+            move |_| prepared.commit(&Call::new()),
+        )
+        .map(PyCommitOutcome::new)
+    }
+
+    /// Aborts before the switch and gives up the locks.
+    fn stop(&self, py: Python<'_>) -> PyResult<PyRunStatus> {
+        let prepared = core(py, self.take())?;
+        core(py, prepared.stop()).map(PyRunStatus)
+    }
+}
+
 /// The outcome of a commit: committed, or satisfied with nothing to own.
 #[pyclass(frozen, module = "bigip_control._native", name = "CommitOutcome")]
 pub(crate) struct PyCommitOutcome(Mutex<blocking::CommitOutcome>);
@@ -1943,6 +2053,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyMemberEdit>()?;
     module.add_class::<PyRunStatus>()?;
     module.add_class::<PyRun>()?;
+    module.add_class::<PyPrepared>()?;
     module.add_class::<PyCommitOutcome>()?;
     Ok(())
 }

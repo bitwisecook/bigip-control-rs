@@ -98,6 +98,30 @@ class AsyncFormTest(unittest.TestCase):
         self.assertEqual(device.ratio(POOL, WEB1), 2)
         self.assertEqual(sync_device.ratio(POOL, WEB1), 5)
 
+    def test_an_async_prepared_transaction_switches_on_commit_or_stops(self) -> None:
+        device = fixture()
+        device.add_portal("/P/portal")
+
+        async def main() -> None:
+            async with AsyncAdaptor.open({"east-a": Profile.rest(device)}) as adaptor:
+                east = adaptor.device("east-a")
+                item = east.key("apm/policy/policy-item", "/P/portal_ent")
+                async with east.transaction() as tx:
+                    tx.edit(pool(POOL)).members["web1:8443"].ratio = 7
+                    tx.set(item, ["caption"], "Begin")
+                    prepared = await tx.prepare()
+                self.assertEqual((await prepared.run.status()).state, "prepared")
+                self.assertEqual((device.ratio(POOL, WEB1), device.locks), (2, 6))
+                self.assertTrue((await prepared.commit()).committed)
+                async with east.transaction() as tx:
+                    tx.edit(pool(POOL)).members["web1:8443"].ratio = 3
+                    tx.set(item, ["caption"], "Again")
+                    stopped = await (await tx.prepare()).stop()
+                self.assertEqual(stopped.state, "stopped")
+
+        asyncio.run(main())
+        self.assertEqual((device.ratio(POOL, WEB1), device.locks), (7, 0))
+
     def test_an_async_driver_source_and_resolver_run_on_the_loop_of_the_call(self) -> None:
         device = fixture().verified()
         device.add_monitor(PROBE, 5)

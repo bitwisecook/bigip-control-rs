@@ -216,5 +216,29 @@ class FrontTest(unittest.TestCase):
             self.assertEqual(device.ratio(POOL, WEB1), 5)
 
 
+    def test_a_prepared_transaction_switches_on_commit_or_stops(self) -> None:
+        device = fixture()
+        device.add_portal("/P/portal")
+        adaptor = Adaptor.open({"east-a": Profile.rest(device)}, providers=Providers.in_memory())
+        east = adaptor.device("east-a")
+        item = east.key("apm/policy/policy-item", "/P/portal_ent")
+
+        tx = edit(east, ratio=7)
+        tx.set(item, ["caption"], "Begin")
+        tx.set_hold_limit(120)
+        prepared = tx.prepare()
+        self.assertEqual(len(prepared.preview.units), 3)
+        self.assertEqual(prepared.run.status().state, "prepared")
+        self.assertEqual((device.ratio(POOL, WEB1), device.locks), (2, 6))
+        self.assertTrue(prepared.commit().committed)
+        self.assertEqual((device.ratio(POOL, WEB1), device.locks), (7, 0))
+        with self.assertRaises(ConflictError):
+            prepared.stop()
+
+        tx = edit(east, ratio=3)
+        tx.set(item, ["caption"], "Again")
+        self.assertEqual(tx.prepare().stop().state, "stopped")
+        self.assertEqual((device.ratio(POOL, WEB1), device.locks), (7, 0))
+
 if __name__ == "__main__":
     unittest.main()
