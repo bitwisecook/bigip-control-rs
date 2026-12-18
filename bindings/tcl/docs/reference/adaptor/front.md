@@ -39,7 +39,8 @@ try {
 |---|---|
 | `::bigip::Adaptor open profiles ?-providers p?` | `device authority`, `run id`, `recover` |
 | Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id?`, `restore stored` |
-| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `qualify`, `submit`, `commit`, `prepare`, `run`, `request_id` |
+| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
+| Prepared | `run`, `preview`, `commit ?-timeout ms?`, `stop` |
 | Run | `id`, `status`, `outcome ?-timeout ms?`, `stop` |
 | Outcome | `committed`, `attempt`, `run`, `accept_irreversible`, `forbid_irreversible`, `revert ?-timeout ms?` |
 
@@ -70,10 +71,17 @@ try {
 - **`forbid_irreversible`.** Refuses these steps, also after an accept:
   `bigip.call.irreversible`. On an outcome, the two calls apply to `revert`.
 - **Status.** A dictionary with `id`, `state` and `attempts`.
+- **Prepared.** `prepare` locks, runs each step before the switch, and stops before it.
+  The prepared transaction renews the locks until `commit`, `stop`, its destructor or the
+  hold limit, which `set_hold_limit` sets in seconds. Its run has the state `prepared`.
+  `commit` sends the switch and gives the outcome. `stop` aborts before the switch, gives
+  up the locks and gives the status. A second `commit` or `stop` gives
+  `bigip.prepare.done`.
 
 ## Waits and callbacks
 
-`load`, `qualify`, `submit`, `commit`, `prepare`, `outcome` and `revert` take
+`load`, `qualify`, `submit`, `commit`, `prepare`, the `commit` of a prepared transaction,
+`outcome` and `revert` take
 `-timeout ms`. 0 has no limit. The limit ends the wait, never the run. The error code is
 then `bigip.wait.timeout`, the type is `CANCELLED`, and the fields have the run if it was
 admitted. `$tx run` also gives it.
@@ -116,7 +124,9 @@ try {
 
 `::bigip::FixtureDevice new pool members` is a device in memory with one pool. Give it to a
 profile as `{fixture $lab}`. A driver in Tcl can call `$lab answer $request` to give each
-request to the fixture.
+request to the fixture. `$lab add_portal /P/portal` adds an access profile with a policy,
+so a change of its item `/P/portal_ent` with another change makes a switch. `$lab locks`
+gives the number of lock and token data groups.
 [bindings/tcl/tests/adaptor/test-front.tcl](../../../tests/adaptor/test-front.tcl) shows
 each call.
 

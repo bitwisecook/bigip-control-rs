@@ -38,9 +38,9 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::front"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, OUTCOME, FIXTURE } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE } Type;
 
-static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "outcome", "fixture"};
+static const char *const TYPE_NAMES[] = {"adaptor", "device", "transaction", "run", "prepared", "outcome", "fixture"};
 
 typedef struct Handle {
     Type type;
@@ -260,6 +260,7 @@ release(Handle *handle)
     case DEVICE: bigip_device_free(handle->pointer); break;
     case TRANSACTION: bigip_transaction_free(handle->pointer); break;
     case RUN: bigip_run_free(handle->pointer); break;
+    case PREPARED: bigip_prepared_free(handle->pointer); break;
     case OUTCOME: bigip_outcome_free(handle->pointer); break;
     case FIXTURE: bigip_fixture_device_free(handle->pointer); break;
     }
@@ -1162,8 +1163,8 @@ limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit)
  * the callbacks of its queue until the call returns. */
 
 typedef enum {
-    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_RUN_STATUS, OP_RUN_STOP,
-    OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
+    OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER
 } Operation;
 
 typedef struct {
@@ -1202,10 +1203,16 @@ wait_thread_body(Wait *wait)
         wait->result = bigip_transaction_submit(wait->subject, call, (bigip_run **) out, error);
         break;
     case OP_PREPARE:
-        wait->result = bigip_transaction_prepare(wait->subject, call, (bigip_run **) out, error);
+        wait->result = bigip_transaction_prepare(wait->subject, call, (bigip_prepared **) out, error);
         break;
     case OP_COMMIT:
         wait->result = bigip_transaction_commit(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_PREPARED_COMMIT:
+        wait->result = bigip_prepared_commit(wait->subject, call, (bigip_outcome **) out, error);
+        break;
+    case OP_PREPARED_STOP:
+        wait->result = bigip_prepared_stop(wait->subject, call, (bigip_run_status **) out, error);
         break;
     case OP_RUN_STATUS:
         wait->result = bigip_run_status_of(wait->subject, call, (bigip_run_status **) out, error);
@@ -1251,9 +1258,10 @@ free_output(Operation op, void *out)
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
-    case OP_SUBMIT: case OP_PREPARE: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
-    case OP_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
-    case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
+    case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
+    case OP_PREPARE: bigip_prepared_free(out); break;
+    case OP_COMMIT: case OP_PREPARED_COMMIT: case OP_RUN_OUTCOME: case OP_REVERT: bigip_outcome_free(out); break;
+    case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     case OP_TX_LOAD: break;
     }
@@ -1925,7 +1933,25 @@ cmd_forbid_irreversible(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return tx_irreversible(interp, state, objv, false);
 }
 
-/* A wait of a transaction, a run or an outcome that gives a run or an outcome. */
+/* hold_limit transaction seconds: how long a prepared transaction waits for the program before it
+ * aborts. */
+static int
+cmd_hold_limit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
+    if (tx == NULL) {
+        return TCL_ERROR;
+    }
+    Tcl_WideInt seconds;
+    if (Tcl_GetWideIntFromObj(NULL, objv[1], &seconds) != TCL_OK || seconds < 0) {
+        return invalid(interp, "a hold limit is a number of seconds from 0");
+    }
+    bigip_error *error = NULL;
+    bigip_result result = bigip_transaction_set_hold_limit(tx->pointer, (uint64_t) seconds, &error);
+    return result == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);
+}
+
+/* A wait of a transaction, a prepared transaction, a run or an outcome that gives a handle. */
 static int
 handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to)
 {
@@ -1951,7 +1977,7 @@ cmd_submit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 static int
 cmd_prepare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    return handle_wait(interp, state, objv, TRANSACTION, OP_PREPARE, RUN);
+    return handle_wait(interp, state, objv, TRANSACTION, OP_PREPARE, PREPARED);
 }
 
 static int
@@ -1985,14 +2011,15 @@ cmd_run_id(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
+/* A wait of a run or a prepared transaction that gives a status. */
 static int
-run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Operation op)
+run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op)
 {
-    Handle *run = get_handle(interp, state, objv[0], RUN);
-    if (run == NULL || busy(interp, state)) {
+    Handle *handle = get_handle(interp, state, objv[0], from);
+    if (handle == NULL || busy(interp, state)) {
         return TCL_ERROR;
     }
-    Wait wait = {.op = op, .subject = run->pointer};
+    Wait wait = {.op = op, .subject = handle->pointer};
     if (wait_for(interp, state, &wait, 0) != TCL_OK) {
         return TCL_ERROR;
     }
@@ -2004,13 +2031,56 @@ run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Operation op
 static int
 cmd_run_status(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    return run_status(interp, state, objv, OP_RUN_STATUS);
+    return run_status(interp, state, objv, RUN, OP_RUN_STATUS);
 }
 
 static int
 cmd_run_stop(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    return run_status(interp, state, objv, OP_RUN_STOP);
+    return run_status(interp, state, objv, RUN, OP_RUN_STOP);
+}
+
+static int
+cmd_prepared_run(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *prepared = get_handle(interp, state, objv[0], PREPARED);
+    if (prepared == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_run *run = NULL;
+    if (!bigip_prepared_run(prepared->pointer, &run)) {
+        return refuse(interp, "internal", "bigip.tcl.handle", "the prepared transaction has no run");
+    }
+    Tcl_SetObjResult(interp, add_handle(state, RUN, run, NULL));
+    return TCL_OK;
+}
+
+static int
+cmd_prepared_preview(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *prepared = get_handle(interp, state, objv[0], PREPARED);
+    if (prepared == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_preview *preview = NULL;
+    if (!bigip_prepared_preview(prepared->pointer, &preview)) {
+        return refuse(interp, "internal", "bigip.tcl.handle", "the prepared transaction has no preview");
+    }
+    Tcl_SetObjResult(interp, preview_out(state, preview));
+    bigip_preview_free(preview);
+    return TCL_OK;
+}
+
+static int
+cmd_prepared_commit(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return handle_wait(interp, state, objv, PREPARED, OP_PREPARED_COMMIT, OUTCOME);
+}
+
+static int
+cmd_prepared_stop(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return run_status(interp, state, objv, PREPARED, OP_PREPARED_STOP);
 }
 
 static int
@@ -2189,6 +2259,19 @@ cmd_fixture_monitor(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 }
 
 static int
+cmd_fixture_portal(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *fixture = get_handle(interp, state, objv[0], FIXTURE);
+    if (fixture == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    bool added = bigip_fixture_device_add_portal(fixture->pointer, arena_text(&arena, state, objv[1]));
+    arena_free(&arena);
+    return added ? TCL_OK : invalid(interp, "the fixture cannot add the portal");
+}
+
+static int
 cmd_fixture_ratio(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *fixture = get_handle(interp, state, objv[0], FIXTURE);
@@ -2231,6 +2314,7 @@ cmd_fixture_counts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     Tcl_Obj *counts = Tcl_NewDictObj();
     put(counts, "commits", Tcl_NewWideIntObj((Tcl_WideInt) bigip_fixture_device_commits(fixture->pointer)));
     put(counts, "writes", Tcl_NewWideIntObj((Tcl_WideInt) bigip_fixture_device_writes(fixture->pointer)));
+    put(counts, "locks", Tcl_NewWideIntObj((Tcl_WideInt) bigip_fixture_device_locks(fixture->pointer)));
     Tcl_SetObjResult(interp, counts);
     return TCL_OK;
 }
@@ -2319,11 +2403,16 @@ static const Entry ENTRIES[] = {
     {"check", cmd_check, 1, "transaction"},
     {"accept_irreversible", cmd_accept_irreversible, 1, "transaction"},
     {"forbid_irreversible", cmd_forbid_irreversible, 1, "transaction"},
+    {"hold_limit", cmd_hold_limit, 2, "transaction seconds"},
     {"qualify", cmd_qualify, 2, "transaction timeout"},
     {"submit", cmd_submit, 2, "transaction timeout"},
     {"commit", cmd_commit, 2, "transaction timeout"},
     {"prepare", cmd_prepare, 2, "transaction timeout"},
     {"tx_run", cmd_tx_run, 1, "transaction"},
+    {"prepared_run", cmd_prepared_run, 1, "prepared"},
+    {"prepared_preview", cmd_prepared_preview, 1, "prepared"},
+    {"prepared_commit", cmd_prepared_commit, 2, "prepared timeout"},
+    {"prepared_stop", cmd_prepared_stop, 1, "prepared"},
     {"run_id", cmd_run_id, 1, "run"},
     {"run_status", cmd_run_status, 1, "run"},
     {"run_stop", cmd_run_stop, 1, "run"},
@@ -2339,6 +2428,7 @@ static const Entry ENTRIES[] = {
     {"fixture", cmd_fixture, 2, "pool members"},
     {"fixture_verified", cmd_fixture_verified, 1, "fixture"},
     {"fixture_monitor", cmd_fixture_monitor, 3, "fixture name interval"},
+    {"fixture_portal", cmd_fixture_portal, 2, "fixture profile"},
     {"fixture_ratio", cmd_fixture_ratio, 3, "fixture pool member"},
     {"fixture_password", cmd_fixture_password, 2, "fixture monitor"},
     {"fixture_counts", cmd_fixture_counts, 1, "fixture"},

@@ -14,7 +14,7 @@
 #   set outcome [$tx commit]
 #
 # An object owns the objects that it gives: an adaptor its devices and runs, a device its
-# transactions, a transaction its runs and outcomes. Destroy an object to free its handle and the
+# transactions, a transaction its runs, prepared transactions and outcomes. Destroy an object to free its handle and the
 # objects that it owns.
 #
 # An error has -errorcode {BIGIP TYPE code fields}. TYPE is the class in capitals, such as INVALID
@@ -282,8 +282,15 @@ oo::class create ::bigip::adaptor::Transaction {
         return [my own ::bigip::adaptor::Outcome [my Native commit [my Timeout $args]]]
     }
 
-    # Stages and locks, and stops before the switch. Returns the run.
-    method prepare {args} {return [my Run [my Native prepare [my Timeout $args]]]}
+    # Locks, runs each step before the switch, and stops before it. Returns a prepared
+    # transaction, which renews the locks until its commit, its stop, its destructor or the hold
+    # limit.
+    method prepare {args} {
+        return [my own ::bigip::adaptor::Prepared [my Native prepare [my Timeout $args]]]
+    }
+
+    # Sets how long a prepared transaction waits for the program before it aborts, in seconds.
+    method set_hold_limit {seconds} {my Native hold_limit $seconds}
 
     # The run, from admission, or an empty string before it.
     method run {} {
@@ -318,6 +325,30 @@ oo::class create ::bigip::adaptor::Run {
     }
     # Asks the core to stop the run at the next safe point. Returns the status.
     method stop {} {return [my Native run_stop]}
+}
+
+# A transaction that ran each step before its switch and holds its locks. A commit or a stop
+# uses it up: a second use gives the error bigip.prepare.done. Without a commit or a stop, the
+# destructor lets the locks expire, and the hold limit aborts the run.
+oo::class create ::bigip::adaptor::Prepared {
+    superclass ::bigip::adaptor::Handle
+    variable runObject
+
+    # The run. Its status is prepared until the commit or the stop.
+    method run {} {
+        if {![info exists runObject] || ![info object isa object $runObject]} {
+            set runObject [my own ::bigip::adaptor::Run [my Native prepared_run]]
+        }
+        return $runObject
+    }
+    # The qualified preview that the run prepared, as the preview of a transaction. No I/O.
+    method preview {} {return [my Native prepared_preview]}
+    # Sends the switch, then waits for the outcome.
+    method commit {args} {
+        return [my own ::bigip::adaptor::Outcome [my Native prepared_commit [my Timeout $args]]]
+    }
+    # Aborts before the switch and gives up the locks. Returns the status.
+    method stop {} {return [my Native prepared_stop]}
 }
 
 # The outcome of a run.
@@ -365,12 +396,18 @@ oo::class create ::bigip::FixtureDevice {
         return [my own ::bigip::FixtureDevice -handle [my Native fixture_verified]]
     }
     method add_monitor {name interval} {my Native fixture_monitor $name $interval}
+    # Adds an access profile, applied, with a policy of two items: <profile>_ent with the caption
+    # Start, and <profile>_end with Allow. A change of an item is an apply cycle, so with another
+    # change it makes a switch.
+    method add_portal {profile} {my Native fixture_portal $profile}
     method ratio {pool member} {return [my Native fixture_ratio $pool $member]}
     # True once a monitor has a password. The fixture never gives it back.
     method has_password {monitor} {return [my Native fixture_password $monitor]}
     method commits {} {return [dict get [my Native fixture_counts] commits]}
     # The number of requests that were not a GET.
     method writes {} {return [dict get [my Native fixture_counts] writes]}
+    # The number of lock and token data groups on the device.
+    method locks {} {return [dict get [my Native fixture_counts] locks]}
 
     # Answers one request in the command of a driver, so a driver in Tcl can give each request to
     # the fixture. The fixture writes the answer for the library, and the command result is then

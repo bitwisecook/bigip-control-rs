@@ -104,11 +104,24 @@ Returns the stored form of the preview, as JSON text with no secret.
 [call [arg tx] [method qualify] [opt {-timeout ms}]]
 Reads the footprint again, checks it, and returns the preview.
 [call [arg tx] [method submit] [opt {-timeout ms}]]
-[call [arg tx] [method prepare] [opt {-timeout ms}]]
 [call [arg tx] [method commit] [opt {-timeout ms}]]
 [method submit] admits the transaction and returns its run without a wait.
-[method prepare] stages and locks, and stops before the switch. [method commit] submits
-and returns the outcome.
+[method commit] submits and returns the outcome.
+[call [arg tx] [method prepare] [opt {-timeout ms}]]
+[call [arg tx] [method set_hold_limit] [arg seconds]]
+[method prepare] locks, runs each step before the switch, and stops before it. It returns
+a prepared transaction, which renews the locks until its commit, its stop, its destructor
+or the hold limit. [method set_hold_limit] sets how long a prepared transaction waits for
+the program before it aborts.
+[call [arg prepared] [method run]]
+[call [arg prepared] [method preview]]
+[call [arg prepared] [method commit] [opt {-timeout ms}]]
+[call [arg prepared] [method stop]]
+[method run] returns the run, with the state [const prepared] until the commit or the
+stop. [method preview] returns the qualified preview of the run. [method commit] sends the
+switch and returns the outcome. [method stop] aborts before the switch, gives up the locks
+and returns the status. A commit or a stop uses the prepared transaction up: a second use
+gives [const bigip.prepare.done].
 [call [arg tx] [method run]]
 Returns the run after the admission, or an empty string before it.
 [call [arg run] [method id]]
@@ -131,7 +144,8 @@ the revert that have no inverse.
 A device in memory with one pool, for tests. [arg members] maps each member to its ratio.
 In the command of a driver, [method answer] [arg request] gives the request to the
 fixture, which writes the answer. [method verified], [method add_monitor],
-[method ratio], [method has_password], [method commits] and [method writes] help a test.
+[method add_portal], [method ratio], [method has_password], [method commits],
+[method writes] and [method locks] help a test.
 [call [cmd ::bigip::retryable] [arg options]]
 Returns true if the same call can run again, from the options of a caught error.
 [list_end]

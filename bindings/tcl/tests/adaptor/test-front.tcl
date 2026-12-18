@@ -234,6 +234,60 @@ proc ::front_test::each_edit_and_each_wait {} {
     }
 }
 
+# A transaction of an access policy item and a pool member. The item is an apply cycle, so the
+# change has a switch.
+proc ::front_test::switch_transaction {device caption ratio} {
+    variable pool
+    variable web1
+    set tx [$device transaction]
+    $tx set [$device key apm/policy/policy-item /P/portal_ent] {caption} [::bigip::value text $caption]
+    $tx set [$device key ltm/pool $pool] [list members $web1 ratio] $ratio
+    return $tx
+}
+
+proc ::front_test::a_prepared_transaction_switches_on_commit_or_stops {} {
+    variable pool
+    variable web1
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        $lab add_portal /P/portal
+        set device [$adaptor device east-a]
+
+        set tx [switch_transaction $device Begin 7]
+        $tx set_hold_limit 120
+        refused {BIGIP INVALID bigip.tcl.argument} {$tx set_hold_limit -1}
+        set prepared [$tx prepare]
+        same [$lab ratio $pool $web1] 2 "web1 after the prepare"
+        same [$lab locks] 6 "locks after the prepare"
+        same [dict get [$prepared preview] ready] 1 "ready of the prepared preview"
+        set run [$prepared run]
+        same [$prepared run] $run "cached prepared run"
+        same [dict get [$run status] state] prepared "state of a prepared run"
+        same [[$tx run] id] [$run id] "run of the transaction"
+        set outcome [$prepared commit -timeout 10000]
+        same [$outcome committed] 1 "prepared commit"
+        same [$lab ratio $pool $web1] 7 "web1 after the commit"
+        same [$lab locks] 0 "locks after the commit"
+        # A commit uses the handle up.
+        set options [refused {BIGIP CONFLICT bigip.prepare.done} {$prepared stop}]
+        same [dict get [lindex [dict get $options -errorcode] 3] class] conflict "class of a second use"
+        $tx destroy
+        if {[info object isa object $prepared]} {error "destroying the transaction left its prepared transaction"}
+
+        # A stop gives up the locks and leaves traffic alone.
+        set second [switch_transaction $device Again 3]
+        set prepared [$second prepare]
+        same [dict get [$prepared stop] state] stopped "state after the stop"
+        same [$lab ratio $pool $web1] 7 "web1 after the stop"
+        same [$lab locks] 0 "locks after the stop"
+        refused {BIGIP CONFLICT bigip.prepare.done} {$prepared commit}
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
 # An interpreter that is deleted frees its handles, also with a driver in Tcl.
 proc ::front_test::a_deleted_interpreter_frees_its_handles {} {
     set child [interp create]
@@ -455,6 +509,7 @@ set ::front_test::root [file normalize [file join [file dirname [info script]] .
 ::front_test::a_transaction_commits_and_reverts
 ::front_test::edits_converge_pending_and_a_stored_preview
 ::front_test::each_edit_and_each_wait
+::front_test::a_prepared_transaction_switches_on_commit_or_stops
 ::front_test::a_deleted_interpreter_frees_its_handles
 ::front_test::a_driver_in_tcl_carries_a_secret
 ::front_test::a_limit_ends_a_held_wait_and_not_the_run
