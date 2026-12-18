@@ -4,11 +4,16 @@
 //! Offline BIG-IP operations for a browser.
 
 mod adaptor;
+mod front;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;
 
 pub use adaptor::ArchiveReader;
+pub use front::{
+    NativeAdaptor, NativeDevice, NativeFixture, NativeKey, NativeOutcome, NativeProfiles,
+    NativeRun, NativeTransaction, use_browser_clock,
+};
 
 fn js_error(error: impl std::error::Error) -> JsError {
     JsError::new(&Report::new(&error).to_string())

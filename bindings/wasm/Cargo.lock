@@ -214,6 +214,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-control",
  "bigip-control-protocol",
+ "bigip-transport-fixture",
  "serde",
  "serde_json",
  "wasm-bindgen",
@@ -401,6 +402,15 @@ version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-transport",
+]
+
+[[package]]
+name = "bigip-transport-fixture"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "serde_json",
 ]
 
 [[package]]
