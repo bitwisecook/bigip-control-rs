@@ -168,23 +168,9 @@ static jobject view_tree(const jni_context *c, const bigip_view *view) {
     return keep(c, tree);
 }
 
-/* Object[]{kind, code, class, message, retry, delivery, Long retryable, run, attempt, winner, Long status, record}. */
+/* The record of an error as bytes. Java reads each field from it, with the cause and the outcomes. */
 static jobject error_tree(const jni_context *c, const bigip_error *error) {
-    if (!frame(c)) return NULL;
-    jobjectArray tree = objects(c, 12);
-    put(c, tree, 0, text(c, bigip_error_kind(error)));
-    put(c, tree, 1, text(c, bigip_error_code(error)));
-    put(c, tree, 2, text(c, bigip_error_class(error)));
-    put(c, tree, 3, text(c, bigip_error_message(error)));
-    put(c, tree, 4, text(c, bigip_error_retry(error)));
-    put(c, tree, 5, text(c, bigip_error_delivery(error)));
-    put(c, tree, 6, box(c, bigip_error_retryable(error) ? 1 : 0));
-    put(c, tree, 7, text(c, bigip_error_run(error)));
-    put(c, tree, 8, text(c, bigip_error_attempt(error)));
-    put(c, tree, 9, text(c, bigip_error_winner(error)));
-    put(c, tree, 10, box(c, bigip_error_native_status(error)));
-    put(c, tree, 11, text(c, bigip_error_record(error)));
-    return keep(c, tree);
+    return text(c, bigip_error_record(error));
 }
 
 static jobject change_tree(const jni_context *c, const bigip_change *change) {
@@ -256,7 +242,7 @@ static void throw_error(JNIEnv *env, bigip_error *error) {
         } else if (context_init(env, &c)) {
             jclass front = (*env)->FindClass(env, FRONT_CLASS);
             jmethodID make = front == NULL ? NULL : (*env)->GetStaticMethodID(env, front, "error",
-                "([Ljava/lang/Object;)Ljava/lang/RuntimeException;");
+                "([B)Ljava/lang/RuntimeException;");
             jobject tree = make == NULL ? NULL : error_tree(&c, error);
             jobject thrown = tree == NULL || failed(&c) ? NULL
                 : (*env)->CallStaticObjectMethod(env, front, make, tree);

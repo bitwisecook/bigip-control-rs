@@ -9,7 +9,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
@@ -233,14 +232,8 @@ final class Front {
         return new View(text(parts[0]), objects);
     }
 
-    static BigipException.Details details(Object tree) {
-        var parts = (Object[]) tree;
-        int status = (int) number(parts[10]);
-        return new BigipException.Details(text(parts[0]), text(parts[1]), text(parts[2]), text(parts[3]),
-            text(parts[4]), text(parts[5]), number(parts[6]) != 0, Optional.ofNullable(text(parts[7])),
-            Optional.ofNullable(text(parts[8])), Optional.ofNullable(text(parts[9])),
-            status == 0 ? OptionalInt.empty() : OptionalInt.of(status), text(parts[11]));
-    }
+    /** The fields of a native error, from the record that the native library gives. */
+    static BigipException.Details details(Object record) { return BigipException.Details.of(text(record)); }
 
     static List<BigipException> problems(Object[] trees) {
         var problems = new ArrayList<BigipException>();
@@ -312,7 +305,7 @@ final class Front {
         private Native() {}
 
         /** Makes the exception of a native error. The native library calls it. */
-        private static RuntimeException error(Object[] tree) { return BigipException.of(details(tree)); }
+        private static RuntimeException error(byte[] record) { return BigipException.of(details(record)); }
 
         static native long callNew();
         static native void callCancel(long call);

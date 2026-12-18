@@ -10,7 +10,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
 import java.util.function.Function;
@@ -111,10 +110,10 @@ public abstract class TypedObject implements BigipObject {
     private RuntimeException notLoaded(String id, String why) {
         var message = kind + " " + id + ": " + why + "; load it with device.load";
         var record = "{\"kind\":\"error\",\"code\":\"bigip.view.not-loaded\",\"class\":\"invalid\",\"message\":"
-            + quote(message) + ",\"retry\":\"refresh\",\"delivery\":\"not-sent\",\"retryable\":false}";
-        return BigipException.describe(new BigipException.Details("error", "bigip.view.not-loaded", "invalid",
-            message, "refresh", "not-sent", false, Optional.empty(), Optional.empty(), Optional.empty(),
-            OptionalInt.empty(), record));
+            + quote(message) + ",\"retry\":{\"advice\":\"refresh\",\"seconds\":null},\"delivery\":\"not-sent\","
+            + "\"retryable\":false,\"target\":{\"object\":" + quote(kind + " " + id) + "},\"attempts\":[],"
+            + "\"cause\":null}";
+        return BigipException.describe(BigipException.Details.of(record));
     }
 
     private static String quote(String text) {

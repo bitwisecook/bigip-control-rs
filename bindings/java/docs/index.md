@@ -108,6 +108,13 @@ try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
 - **Errors.** Each failure is an unchecked `BigipException`. It is sealed, so a
   `switch` can be complete. `retryable()` is the one retry question. An
   `InDoubtException` gives the run ID: keep it, and never send the change again.
+  Each error has the typed fields of the record: `code()`, `errorClass()`,
+  `retry()`, `retryAfter()`, `delivery()`, `operation()`, `target()`, `device()`,
+  `source()`, `nativeInfo()` and `attempts()`. `getCause()` gives the error of the
+  layer below. `RefusedException.step()` gives the step that the device refused.
+  `PartialException.outcomes()` gives each item, and each failed item is also a
+  suppressed exception. `BigipException.fromRecord(record)` makes the error of a
+  record that you kept, with the same type and fields.
 - **Null.** No method returns null. An absent value is an empty `Optional`. A
   method takes null only where its Javadoc says so.
 - **Tests.** `FixtureDevice` is a device in memory. `Profile.fixture` uses it, and
