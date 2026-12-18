@@ -9,6 +9,10 @@
 //! [`Transactions`](bigip_adaptor::port::Transactions) of the adaptor, so it
 //! never names a driver.
 
+mod gate;
+
+pub use gate::{Gate, PARALLEL, Pass};
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -354,6 +358,7 @@ impl Recorder for StoreRecorder<'_> {
 pub struct Executor<'a> {
     store: &'a dyn Store,
     appliance: &'a Appliance,
+    gate: Option<&'a Gate>,
 }
 
 impl std::fmt::Debug for Executor<'_> {
@@ -368,7 +373,19 @@ impl<'a> Executor<'a> {
     /// An executor over a store and a device.
     #[must_use]
     pub fn new(store: &'a dyn Store, appliance: &'a Appliance) -> Self {
-        Self { store, appliance }
+        Self {
+            store,
+            appliance,
+            gate: None,
+        }
+    }
+
+    /// The executor with the gate of its appliance, which the threads of one
+    /// process share.
+    #[must_use]
+    pub fn gated(mut self, gate: &'a Gate) -> Self {
+        self.gate = Some(gate);
+        self
     }
 
     /// Admits a qualified preview. The same request ID and the same preview
@@ -384,6 +401,10 @@ impl<'a> Executor<'a> {
         edits: &[Edit],
     ) -> Result<RunRef, Problem> {
         let id = run_id(request_id);
+        let units = preview.units_for_execution().len();
+        if units > 1 {
+            return Err(gate::more_than_one_unit(units));
+        }
         let digest = preview.digest();
         if let Some(existing) = self.store.get(&id)? {
             if existing.digest != digest {
@@ -504,7 +525,17 @@ impl<'a> Executor<'a> {
         if let Some(done) = self.resolve_last(call, run, &shared, transactions.as_ref())? {
             return Ok(done);
         }
-        // 2. A fresh qualification against the approved edits.
+        // 2. A fresh qualification against the approved edits, after any
+        // other unit of this process with the same conflict key ended.
+        let key = shared
+            .lock()
+            .map_err(store_problem)?
+            .units
+            .first()
+            .and_then(|u| Unit::from_json(u).ok())
+            .map_or_else(String::new, |u| u.key.to_string());
+        // A wait that ends sends nothing, and the run can go on later.
+        let _pass = self.gate.map(|gate| gate.enter(call, &key)).transpose()?;
         let (edits, approved): (Vec<Edit>, Vec<Unit>) = {
             let record = shared.lock().map_err(store_problem)?;
             (
