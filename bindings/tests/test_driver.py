@@ -12,7 +12,7 @@ import sys
 
 from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
 from test_rest_pool_members import POOL, ROUTE, ROWS, pool
-from test_write_secret import PATH, VALUE
+from test_write_secret import PATH, VALUE, reported
 
 AGENT = "shop-release/1"
 MEMBER_LINE = f"{POOL} has {len(ROWS)} members\n"
@@ -95,7 +95,7 @@ def main():
             assert (result.returncode, result.stdout) == (0, SUCCESS), f"{mode}: {result}"
         else:
             assert result.returncode != 0 and result.stdout == MEMBER_LINE, f"{mode}: {result}"
-            assert result.stderr.startswith(f"{reason}: "), f"{mode}: {result.stderr!r}"
+            assert reported(result.stderr).startswith(f"{reason}: "), f"{mode}: {result.stderr!r}"
     result = run(command, port, VALUE)  # the server stopped
     assert result.returncode != 0 and result.stderr and not result.stdout, f"offline: {result}"
     print("The driver of the example sent each request, and the program printed no secret")

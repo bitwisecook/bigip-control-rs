@@ -28,6 +28,134 @@ Your command sends each request, as in [sectref {Write a driver}].
 These drivers read a saved file. They cannot write. The UCS options can
 include a passphrase.
 [list_end]
+[section {Front door}]
+Open an adaptor, get the device of an authority, load objects into a view, and change
+them through a transaction. The transaction gives a durable run and its outcome. Each
+handle with state is a TclOO object. Each result without state is a typed dictionary or
+list. An object owns the objects that it gives. Destroy an object to free its handle and
+the objects that it owns. When the interpreter is deleted, the handles that stay are freed.
+[list_begin definitions]
+[call [cmd ::bigip::Adaptor] [method open] [arg profiles] [opt {-providers providers}]]
+Opens an adaptor. [arg profiles] is a dictionary from an authority to a profile:
+[list_begin definitions]
+[def "[const fixture] [arg device]"] A [cmd ::bigip::FixtureDevice], for tests.
+[def "[const rest] [arg command] [opt {-verify_tls bool}]"] iControl REST through a driver
+that you write. The command gets a request and returns an answer, as for
+[cmd ::bigip::RestDriver].
+[def "[const archive] [arg name] [arg bytes]"] A UCS or an SCF. It is read-only.
+[list_end]
+[arg providers] is a dictionary. [const journal] is a folder for a durable journal.
+Without it, the journal is in memory. [const secrets] is a resolver, as in
+[sectref {Use secrets}].
+[call [arg adaptor] [method device] [arg authority]]
+Returns the device of the authority. No I/O.
+[call [arg adaptor] [method run] [arg id]]
+Finds a run by its ID, also a run of another process.
+[call [arg adaptor] [method recover]]
+Continues each run of the journal that has no final outcome. Returns a list of statuses.
+[call [arg device] [method key] [arg kind] [arg path]]
+Returns the key of an object: the list of its catalogue kind and its full name. No I/O.
+[call [arg device] [method load] [opt {-kind kind}] [opt {-keys keys}] [opt {-follow paths}] [opt {-whole bool}] [opt {-timeout ms}]]
+Loads every object of a kind, or the objects of the keys, into a view. The view is a
+dictionary with [const authority] and [const objects]. [const objects] maps each key to
+an observation: a dictionary with [const key], [const source], [const presence]
+(present, absent or unknown), [const revision] if the source gives one, [const fields] and
+[const parts]. Each field has a [const state] (known, null, unset, unread or opaque). A
+known field also has its [const type] and its [const value]. [const parts], such as the
+members of a pool, maps each name to an observation.
+[call [arg device] [method transaction] [opt {-request-id id}]]
+Returns a transaction. No I/O.
+[call [arg device] [method restore] [arg stored]]
+Returns a transaction from the stored form of a preview. Qualify reads again.
+[call [arg tx] [method set] [arg key] [arg path] [arg value]]
+[call [arg tx] [method clear] [arg key] [arg path]]
+[call [arg tx] [method pending] [arg key] [arg path] [arg source]]
+[call [arg tx] [method add] [arg key] [arg fields]]
+[call [arg tx] [method delete] [arg key]]
+[call [arg tx] [method converge] [arg key] [arg desired] [opt {-managed fields}]]
+[call [arg tx] [method secret] [arg key] [arg path] [arg token]]
+The edits. No I/O. A path names a field, such as [const {members /Common/web1:80 ratio}].
+A value is an integer if its text is a decimal integer, and text otherwise.
+[cmd ::bigip::value] gives a value its type, such as [const {[::bigip::value text 80]}].
+[method clear] gives a field back its default, because a null is not a value of
+[method set]. [cmd ::bigip::pending] [arg source] is a value that another resource gives
+later. [method converge] clears each managed field that has no desired value. Without
+[option -managed], the fields of [arg desired] are the managed fields. The token of
+[method secret] is a [cmd ::bigip::SecretToken] or the name of a secret. Only the driver
+gets its value, from the resolver of the providers.
+[call [arg tx] [method load] [opt {-timeout ms}]]
+Reads the baseline of each object that the edits name.
+[call [arg tx] [method preview]]
+Returns the preview, with no I/O: a dictionary with [const digest], [const ready],
+[const changes], [const blockers] and [const json]. A change has [const key],
+[const path], [const classification], [const operation], and [const before] and
+[const value] if there is one. A blocker is an error as a dictionary, with its message.
+[call [arg tx] [method check]]
+Returns every reason why the end result is not valid, as a list of errors. No I/O.
+[call [arg tx] [method stored]]
+Returns the stored form of the preview, as JSON text with no secret.
+[call [arg tx] [method qualify] [opt {-timeout ms}]]
+Reads the footprint again, checks it, and returns the preview.
+[call [arg tx] [method submit] [opt {-timeout ms}]]
+[call [arg tx] [method prepare] [opt {-timeout ms}]]
+[call [arg tx] [method commit] [opt {-timeout ms}]]
+[method submit] admits the transaction and returns its run without a wait.
+[method prepare] stages and locks, and stops before the switch. [method commit] submits
+and returns the outcome.
+[call [arg tx] [method run]]
+Returns the run after the admission, or an empty string before it.
+[call [arg run] [method id]]
+[call [arg run] [method status]]
+[call [arg run] [method stop]]
+[call [arg run] [method outcome] [opt {-timeout ms}]]
+A status is a dictionary with [const id], [const state] and [const attempts].
+[method stop] asks the core to stop the run at the next safe point.
+[call [arg outcome] [method committed]]
+[call [arg outcome] [method attempt]]
+[call [arg outcome] [method run]]
+[call [arg outcome] [method revert] [opt {-timeout ms}]]
+[method committed] is false when the device already had the values. [method revert]
+restores the values before the run with a new transaction, and returns its outcome.
+[call [cmd ::bigip::FixtureDevice] new [arg pool] [arg members]]
+A device in memory with one pool, for tests. [arg members] maps each member to its ratio.
+In the command of a driver, [method answer] [arg request] gives the request to the
+fixture, which writes the answer. [method verified], [method add_monitor],
+[method ratio], [method has_password], [method commits] and [method writes] help a test.
+[call [cmd ::bigip::retryable] [arg options]]
+Returns true if the same call can run again, from the options of a caught error.
+[list_end]
+[para]
+A wait takes [option -timeout] [arg ms], and 0 has no limit. The limit ends the wait,
+never the run. Then the error code is [const bigip.wait.timeout], the type is CANCELLED,
+and the fields have the run if it was admitted. A Tcl driver or resolver runs only on the
+thread of its interpreter, while its command waits. A wait with a limit runs on a thread
+of the library. Thus an adaptor with a Tcl callback refuses [option -timeout] with the
+code [const bigip.tcl.timeout]. A callback cannot call the library during its wait.
+[para]
+An error has the error code [const {BIGIP TYPE code fields}]. TYPE is the class in
+capitals, such as INVALID or STALE, or IN-DOUBT or PARTIAL. [arg fields] is a dictionary
+with [const class], [const kind], [const code], [const retry], [const delivery],
+[const retryable], and [const run], [const attempt], [const winner] and [const status]
+where they apply. [cmd try] [const trap] matches a prefix, so a program can match a class
+or one code.
+[example {
+set adaptor [::bigip::Adaptor open [dict create east-a [list rest send]] \
+    -providers [dict create secrets [::bigip::EnvSecretResolver]]]
+try {
+    set device [$adaptor device east-a]
+    set pool [$device key ltm/pool /Common/checkout]
+    set tx [$device transaction -request-id change-1]
+    $tx set $pool {members /Common/web1:80 ratio} 5
+    $tx load
+    puts [dict get [$tx preview] changes]
+    set outcome [$tx commit]
+    puts "run [[$outcome run] id]: committed [$outcome committed]"
+} trap {BIGIP IN-DOUBT} {message options} {
+    puts "keep run [dict get [lindex [dict get $options -errorcode] 3] run]"
+} finally {
+    $adaptor destroy
+}
+}]
 [section {Managed objects}]
 [list_begin definitions]
 [call [cmd ::bigip::Adaptor] new [arg driver] [opt {-bridge bridge}] [opt {-authority authority}]]
@@ -293,7 +421,9 @@ have only a [uri SecretToken.html SecretToken], and the driver gets the value im
 before it sends the change.
 [para]
 The adaptor method [method write_secret] [arg component] [arg path] [arg field] [arg token]
-changes one field of an object that exists. Then it reads the field again, and makes sure
+is deprecated and goes in the next minor version. It writes a warning. Use
+[method secret] of a transaction, as in [sectref {Front door}]. It changes one field of an
+object that exists. Then it reads the field again, and makes sure
 that the device encrypted the value. It does not save the configuration. It returns
 encrypted, or not_shown if the device accepted the change but does not show the field.
 [para]

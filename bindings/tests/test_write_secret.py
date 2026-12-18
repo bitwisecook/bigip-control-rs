@@ -8,6 +8,7 @@ from http import HTTPStatus
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,24 @@ VALUE = 'sentinel "hunter2" \\ é'
 PATH = "/mgmt/tm/ltm/monitor/http/~Common~probe"
 ABSENT = {"code": 404, "apiError": 3, "message": "01020036:3: The requested Monitor (/Common/probe) was not found."}
 SUCCESS = "password of ltm monitor http /Common/probe: encrypted\n"
+
+DEPRECATED = re.compile(
+    r"^bigip: \S+ is deprecated: |DeprecationWarning: |: warning: .*deprecated|^\s+warnings\.warn\("
+)
+
+
+def reported(stderr):
+    """The error that a program reported, without the warnings for names that go away."""
+    lines = stderr.splitlines(keepends=True)
+    kept = []
+    for index, line in enumerate(lines):
+        if DEPRECATED.search(line):
+            continue
+        # Python prints the source line of a warning after it, indented.
+        if index and "DeprecationWarning: " in lines[index - 1] and line.startswith("  "):
+            continue
+        kept.append(line)
+    return "".join(kept)
 
 
 class MonitorHandler(Handler):
@@ -84,7 +103,7 @@ def main():
     ):
         result, requests = run(command, mode, **places)
         assert result.returncode != 0 and not result.stdout, f"{reason}: {result.stdout!r}"
-        assert result.stderr.startswith(f"{reason}: "), f"{reason}: {result.stderr!r}"
+        assert reported(result.stderr).startswith(f"{reason}: "), f"{reason}: {result.stderr!r}"
         assert requests == sent, f"{reason}: the device got {requests}"
     print("Only the driver sent the secret, and the program printed no part of it")
 

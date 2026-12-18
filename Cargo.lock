@@ -317,6 +317,7 @@ name = "bigip-control-tcl"
 version = "0.1.0"
 dependencies = [
  "bigip-control",
+ "bigip-control-c",
  "bigip-control-protocol",
  "serde_json",
 ]

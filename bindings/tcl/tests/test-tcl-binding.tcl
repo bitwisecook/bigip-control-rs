@@ -841,6 +841,9 @@ foreach {options expected} [list {} 0 [list agents [dict create east $map]] 1] {
 
 puts "Tcl [info patchlevel]: native operations, managed reads and estate compensation verified"
 
+# The front door: adaptor, device, view, transaction, run and outcome.
+source [file join [file dirname [info script]] adaptor test-front.tcl]
+
 if {[info object isa object $vs] || [info object isa object $endpoint] ||
     [info object isa object $result] || [info object isa object $dis]} {
     error "destroying TclOO owners left child commands"

@@ -1,0 +1,368 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The front door in Tcl: an adaptor, a device, a load, and a transaction with its run and outcome,
+# over the fixture device. It mirrors bindings/c/tests/adaptor/front_test.c.
+
+if {[info exists ::env(BIGIP_TCL_PACKAGE_DIR)] && $::env(BIGIP_TCL_PACKAGE_DIR) ni $auto_path} {
+    lappend auto_path $::env(BIGIP_TCL_PACKAGE_DIR)
+}
+package require bigip::binding 2.0
+
+namespace eval ::front_test {
+    variable pool /P/checkout
+    variable web1 /P/web1:8443
+    variable web2 /P/web2:8443
+    variable calls 0
+}
+
+proc ::front_test::same {found expected {what value}} {
+    if {$found ne $expected} {error "$what: expected $expected, not $found"}
+}
+
+# Runs a script that must fail with an -errorcode that starts with `prefix`. Returns the options.
+proc ::front_test::refused {prefix script} {
+    if {![catch {uplevel 1 $script} message options]} {
+        error "expected $prefix, but the script succeeded"
+    }
+    set code [dict get $options -errorcode]
+    if {[lrange $code 0 [llength $prefix]-1] ne $prefix} {
+        error "expected $prefix, not $code: $message"
+    }
+    return $options
+}
+
+proc ::front_test::fixture {} {
+    variable pool
+    variable web1
+    variable web2
+    return [::bigip::FixtureDevice new $pool [dict create $web1 2 $web2 1]]
+}
+
+proc ::front_test::open_fixture {lab} {
+    return [::bigip::Adaptor open [dict create east-a [list fixture $lab]]]
+}
+
+proc ::front_test::a_load_gives_a_typed_view {} {
+    variable pool
+    variable web1
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        set device [$adaptor device east-a]
+        same [$device authority] east-a authority
+        same [$adaptor device east-a] $device "cached device"
+        set key [$device key ltm/pool $pool]
+        same $key [list ltm/pool $pool] key
+
+        set view [$device load -keys [list $key]]
+        same [dict get $view authority] east-a "view authority"
+        same [dict size [dict get $view objects]] 1 "view size"
+        set observed [dict get $view objects $key]
+        same [dict get $observed presence] present presence
+        same [dict get $observed source] rest source
+        set mode [dict get $observed fields load-balancing-mode]
+        same [dict get $mode state] known "mode state"
+        same [dict get $mode type] text "mode type"
+        same [dict size [dict get $observed parts]] 2 parts
+        set ratio [dict get $observed parts $web1 fields ratio]
+        same [list [dict get $ratio type] [dict get $ratio value]] {integer 2} "web1 ratio"
+        set members [dict get $observed fields members]
+        same [dict get $members type] list "members type"
+        same [lindex [dict get $members value] 0] $web1 "first member"
+        same [dict get [$device load -keys [list $key] -timeout 5000] objects] [dict get $view objects] "load with a limit"
+
+        set options [refused {BIGIP INVALID bigip.c.argument} {$device load}]
+        set fields [lindex [dict get $options -errorcode] 3]
+        same [dict get $fields class] invalid class
+        same [dict get $fields retryable] 0 retryable
+        same [::bigip::retryable $options] 0 "retry rule"
+        refused {BIGIP INVALID bigip.key.invalid} {$device key ltm/no-such-kind /P/x}
+        refused {BIGIP INVALID bigip.tcl.argument} {$device load -colour blue}
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+    if {[info object isa object $device]} {error "destroying the adaptor left its device"}
+}
+
+proc ::front_test::a_transaction_commits_and_reverts {} {
+    variable pool
+    variable web1
+    variable web2
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+        set tx [$device transaction -request-id change-1]
+        same [$tx request_id] change-1 "request ID"
+        $tx set $key [list members $web1 ratio] 5
+        refused {BIGIP INVALID bigip.tcl.argument} {$tx set $key [list members $web1 ratio] [::bigip::value null]}
+
+        $tx load
+        set preview [$tx preview]
+        same [dict get $preview ready] 1 ready
+        same [llength [dict get $preview changes]] 1 changes
+        set change [lindex [dict get $preview changes] 0]
+        same [dict get $change classification] managed_change classification
+        same [dict get $change key] $key "change key"
+        same [lindex [dict get $change path] 1] $web1 "change path"
+        same [dict get $change before] 2 before
+        same [list [dict get $change operation] [dict get $change value]] {set 5} edit
+        same [string length [dict get $preview digest]] 64 digest
+        same [$tx check] {} check
+
+        same [$tx run] {} "run before the admission"
+        set outcome [$tx commit]
+        same [$outcome committed] 1 committed
+        if {[$outcome attempt] eq {}} {error "the outcome has no attempt"}
+        same [$lab ratio $pool $web1] 5 "web1 after the commit"
+        same [$lab ratio $pool $web2] 1 "web2 after the commit"
+
+        set run [$tx run]
+        same [$tx run] $run "cached run"
+        set found [$adaptor run [$run id]]
+        set status [$found status]
+        same [dict get $status state] committed state
+        same [dict get $status id] [$run id] "status ID"
+        same [[$outcome run] id] [$run id] "outcome run"
+
+        set reverted [$outcome revert -timeout 10000]
+        same [$reverted committed] 1 "revert committed"
+        same [$lab ratio $pool $web1] 2 "web1 after the revert"
+
+        $tx destroy
+        if {[info object isa object $outcome] || [info object isa object $run]} {
+            error "destroying the transaction left its outcome or its run"
+        }
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
+proc ::front_test::edits_converge_pending_and_a_stored_preview {} {
+    variable pool
+    variable web1
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    set other {}
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+
+        set later [$device transaction]
+        $later converge $key [dict create description [::bigip::pending "the cloud address"]]
+        $later load
+        set options [refused {BIGIP} {$later qualify}]
+        same [lindex [dict get $options -errorcode] 2] bigip.preview.pending code
+        same [dict get [lindex [dict get $options -errorcode] 3] code] bigip.preview.pending "code field"
+
+        set planned [$device transaction -request-id plan-1]
+        $planned set $key [list members $web1 ratio] 7
+        $planned load
+        set stored [$planned stored]
+        if {[string first {"digest"} $stored] < 0} {error "the stored preview has no digest"}
+
+        set other [open_fixture $lab]
+        set again [$other device east-a]
+        set restored [$again restore $stored]
+        set outcome [$restored commit]
+        same [$outcome committed] 1 "restored commit"
+        same [$lab ratio $pool $web1] 7 "web1 after the restored commit"
+        refused {BIGIP} {$again restore {{"version":0}}}
+    } finally {
+        $adaptor destroy
+        if {$other ne {}} {$other destroy}
+        $lab destroy
+    }
+}
+
+proc ::front_test::each_edit_and_each_wait {} {
+    variable pool
+    variable web1
+    variable web2
+    set lab [fixture]
+    set adaptor [open_fixture $lab]
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+
+        # Submit gives the run without a wait, and the run gives the outcome.
+        set tx [$device transaction -request-id submit-1]
+        $tx set $key [list members $web2 ratio] [::bigip::value number 4]
+        set run [$tx submit]
+        same [$tx run] $run "run of a submit"
+        set outcome [$run outcome -timeout 10000]
+        same [$outcome committed] 1 "outcome of a submit"
+        same [$lab ratio $pool $web2] 4 "web2 after the submit"
+        same [dict get [$run status] state] committed "state of a submit"
+        same [dict get [$run stop] id] [$run id] "status of a stop"
+        same [$adaptor recover] {} "recovery with no open run"
+
+        # A transaction with the same values commits nothing.
+        set again [$device transaction]
+        $again set $key [list members $web2 ratio] 4
+        same [[$again commit] committed] 0 "commit of the same values"
+
+        # The other edits, in a preview.
+        set edits [$device transaction]
+        $edits clear $key [list members $web1 ratio]
+        $edits pending $key description "the cloud address"
+        set monitor [$device key ltm/monitor/http /P/new-probe]
+        $edits add $monitor [dict create interval 7 description [::bigip::value text 42]]
+        $edits delete [$device key ltm/monitor/http /P/old-probe]
+        $edits converge $key [dict create description [::bigip::value null]] -managed {description}
+        $edits load
+        set preview [$edits preview]
+        set operations [lmap change [dict get $preview changes] {dict get $change operation}]
+        set classes [lmap change [dict get $preview changes] {dict get $change classification}]
+        foreach operation {clear add delete} {
+            if {$operation ni $operations} {error "the preview has no $operation: $operations"}
+        }
+        if {"pending" ni $classes} {error "the preview has no pending value: $classes"}
+        same [dict get $preview ready] 0 "ready with a blocker"
+        same [lmap problem [$edits check] {dict get $problem code}] bigip.units.field "problems of a check"
+        same [lmap blocker [dict get $preview blockers] {dict get $blocker class}] unsupported "class of a blocker"
+        refused {BIGIP INVALID bigip.tcl.argument} {$edits set $key {description} [::bigip::value number 1.5]}
+        refused {BIGIP INVALID bigip.tcl.argument} {$edits converge $key {} -manage {description}}
+        refused {BIGIP INVALID bigip.tcl.argument} {$edits load -timeout soon}
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
+# An interpreter that is deleted frees its handles, also with a driver in Tcl.
+proc ::front_test::a_deleted_interpreter_frees_its_handles {} {
+    set child [interp create]
+    try {
+        $child eval [list set auto_path $::auto_path]
+        $child eval {
+            package require bigip::binding 2.0
+            set lab [::bigip::FixtureDevice new /P/checkout {/P/web1:8443 2}]
+            proc send {request} {$::lab answer $request}
+            set adaptor [::bigip::Adaptor open [dict create east-a [list rest send]]]
+            set device [$adaptor device east-a]
+            set tx [$device transaction]
+            $tx set [$device key ltm/pool /P/checkout] {members /P/web1:8443 ratio} 3
+            $tx commit
+        }
+    } finally {
+        interp delete $child
+    }
+}
+
+# A driver of the program in Tcl: it gives each request to the fixture.
+proc ::front_test::send {lab request} {
+    variable calls
+    incr calls
+    if {![dict exists $request method] || ![dict exists $request target]} {
+        error "the request has no method or target"
+    }
+    $lab answer $request
+}
+
+# A resolver in Tcl. The value is a dummy.
+proc ::front_test::resolve {lookup} {
+    if {[dict get $lookup location] ne "probe-v1"} {
+        throw {BIGIP SECRET not_found} "no such secret"
+    }
+    return dummy-one
+}
+
+proc ::front_test::a_driver_in_tcl_carries_a_secret {} {
+    variable calls
+    set plain [fixture]
+    set lab [$plain verified]
+    $lab add_monitor /P/probe 5
+    set calls 0
+    set adaptor [::bigip::Adaptor open \
+        [dict create east-a [list rest [list ::front_test::send $lab] -verify_tls 1]] \
+        -providers [dict create secrets ::front_test::resolve]]
+    try {
+        set device [$adaptor device east-a]
+        set probe [$device key ltm/monitor/http /P/probe]
+        set tx [$device transaction]
+        $tx secret $probe password [::bigip::SecretToken new probe-v1]
+        $tx load
+        set preview [$tx preview]
+        if {[string first dummy $preview] >= 0} {error "the preview has the secret"}
+        set options [refused {BIGIP UNSUPPORTED bigip.tcl.timeout} {$tx commit -timeout 1000}]
+        same [::bigip::retryable $options] 0 "retry rule of a refused limit"
+        set outcome [$tx commit]
+        same [$outcome committed] 1 "secret committed"
+        same [$lab has_password /P/probe] 1 "the fixture has the password"
+        if {$calls == 0} {error "the driver in Tcl got no request"}
+
+        set options [refused {BIGIP} {$outcome revert}]
+        same [lindex [dict get $options -errorcode] 2] bigip.revert.irreversible "revert code"
+        if {[string first dummy $options] >= 0} {error "the error has the secret"}
+
+        # The library refuses a second call while it waits for the driver.
+        proc ::front_test::reenter {device request} {
+            $device load -kind ltm/pool
+        }
+        set nested [::bigip::Adaptor open [dict create east-a \
+            [list rest [list ::front_test::reenter $device]]]]
+        try {
+            set options [refused {BIGIP} {[$nested device east-a] load -kind ltm/pool}]
+            same [dict get [lindex [dict get $options -errorcode] 3] delivery] maybe-delivered \
+                "delivery of a driver without an answer"
+        } finally {
+            $nested destroy
+        }
+    } finally {
+        $adaptor destroy
+        $lab destroy
+        $plain destroy
+    }
+}
+
+proc ::front_test::an_archive_is_a_profile {root} {
+    set file [open [file join $root fixtures estate checkout.scf] rb]
+    try {
+        set content [read $file]
+    } finally {
+        close $file
+    }
+    set adaptor [::bigip::Adaptor open [dict create east [list archive checkout.scf $content]]]
+    try {
+        set view [[$adaptor device east] load -kind ltm/pool -timeout 10000]
+        set pools [lsearch -all -inline -index 0 [dict keys [dict get $view objects]] ltm/pool]
+        if {[llength $pools] == 0} {error "the archive has no pool"}
+        same [dict get $view objects [lindex $pools 0] source] archive "source of an archive object"
+        # A short limit can end the wait. The error is then the cancellation of the wait.
+        if {[catch {[$adaptor device east] load -kind ltm/pool -timeout 1} message options]} {
+            same [lrange [dict get $options -errorcode] 0 2] {BIGIP CANCELLED bigip.wait.timeout} "limit of a wait"
+        }
+    } finally {
+        $adaptor destroy
+    }
+}
+
+proc ::front_test::older_names_warn {root} {
+    set source [::bigip::SCF new [file join $root fixtures estate checkout.scf]]
+    try {
+        set older [::bigip::Adaptor new $source]
+        catch {$older write_secret "ltm monitor http" /P/probe password [::bigip::SecretToken new probe-v1]}
+        $older destroy
+        if {![info exists ::bigip::deprecated(write_secret)]} {
+            error "write_secret does not warn"
+        }
+    } finally {
+        $source destroy
+    }
+}
+
+set ::front_test::root [file normalize [file join [file dirname [info script]] .. .. .. ..]]
+::front_test::a_load_gives_a_typed_view
+::front_test::a_transaction_commits_and_reverts
+::front_test::edits_converge_pending_and_a_stored_preview
+::front_test::each_edit_and_each_wait
+::front_test::a_deleted_interpreter_frees_its_handles
+::front_test::a_driver_in_tcl_carries_a_secret
+::front_test::an_archive_is_a_profile $::front_test::root
+::front_test::older_names_warn $::front_test::root
+puts "Tcl [info patchlevel]: front door verified"

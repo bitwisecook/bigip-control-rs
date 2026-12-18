@@ -1,0 +1,109 @@
+# Front door: adaptor, device, view and transaction
+
+[Adaptor and drivers](index.md) · [Tcl manual](../../index.md) · [TclOO reference](../../../bigip.man)
+
+Open an adaptor, get the device of an authority, load objects into a view, and change them
+through a transaction. The transaction gives a durable run and its outcome. The
+[layers](../../../../../docs/design/layers.md#sync-and-async-calls) page gives the design.
+
+```tcl
+package require bigip::binding 2.0
+
+proc send {request} {
+    # Send the request one time with your HTTP client, and return
+    # [dict create status 200 headers {} body $bytes].
+}
+
+set adaptor [::bigip::Adaptor open [dict create east-a [list rest send -verify_tls 1]] \
+    -providers [dict create secrets [::bigip::EnvSecretResolver]]]
+try {
+    set device [$adaptor device east-a]
+    set pool [$device key ltm/pool /Common/checkout]
+    set view [$device load -keys [list $pool]]
+    puts [dict get $view objects $pool fields load-balancing-mode value]
+
+    set tx [$device transaction -request-id change-1]
+    $tx set $pool {members /Common/web1:80 ratio} 5
+    $tx load
+    puts [dict get [$tx preview] changes]
+    set outcome [$tx commit]
+    puts "run [[$outcome run] id]: committed [$outcome committed]"
+} finally {
+    $adaptor destroy
+}
+```
+
+## Objects and values
+
+| Object | Methods |
+|---|---|
+| `::bigip::Adaptor open profiles ?-providers p?` | `device authority`, `run id`, `recover` |
+| Device | `authority`, `key kind path`, `load`, `transaction ?-request-id id?`, `restore stored` |
+| Transaction | `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `qualify`, `submit`, `commit`, `prepare`, `run`, `request_id` |
+| Run | `id`, `status`, `outcome ?-timeout ms?`, `stop` |
+| Outcome | `committed`, `attempt`, `run`, `revert ?-timeout ms?` |
+
+- **Ownership.** An object owns the objects that it gives. Destroy an object to free its
+  handle and the objects that it owns. When the interpreter is deleted, the handles that
+  stay are freed.
+- **Profiles.** A dictionary from an authority to `{fixture device}`,
+  `{rest command ?-verify_tls bool?}` or `{archive name bytes}`. The command of `rest` has
+  the contract of [`RestDriver`](../../index.md#write-a-driver-in-tcl). An archive is
+  read-only.
+- **Providers.** A dictionary. `journal` is a folder for a durable journal. Without it,
+  the journal is in memory. `secrets` is a resolver, as in
+  [Use secrets](../../index.md#use-secrets).
+- **Key.** The list `{kind name}`, such as `{ltm/pool /Common/checkout}`.
+- **View.** A dictionary with `authority` and `objects`. `objects` maps each key to an
+  observation: `key`, `source`, `presence`, `revision`, `fields` and `parts`. A field has
+  its `state`, and a known field also has its `type` and its `value`.
+- **Values.** A path names a field, such as `{members /Common/web1:80 ratio}`. Text that is
+  a decimal integer is an integer, and other text is text. `::bigip::value text 80` keeps
+  the type text. `::bigip::value null` is a null for `converge`. `::bigip::pending source`
+  is a value that another resource gives later: `qualify` refuses it.
+- **Preview.** A dictionary with `digest`, `ready`, `changes`, `blockers` and `json`.
+- **Status.** A dictionary with `id`, `state` and `attempts`.
+
+## Waits and callbacks
+
+`load`, `qualify`, `submit`, `commit`, `prepare`, `outcome` and `revert` take
+`-timeout ms`. 0 has no limit. The limit ends the wait, never the run. The error code is
+then `bigip.wait.timeout`, the type is `CANCELLED`, and the fields have the run if it was
+admitted. `$tx run` also gives it.
+
+A driver or a resolver in Tcl runs only on the thread of its interpreter, while its
+command waits. A wait with a limit runs on a thread of the library. Thus an adaptor with
+a Tcl callback refuses `-timeout` with the code `bigip.tcl.timeout`. A callback cannot
+call the library while the library waits for it: the code is `bigip.tcl.reentry`.
+
+## Errors
+
+`-errorcode` is `{BIGIP TYPE code fields}`. TYPE is the class in capitals, such as
+`INVALID` or `STALE`, or `IN-DOUBT` or `PARTIAL`. `fields` is a dictionary with `class`,
+`kind`, `code`, `retry`, `delivery` and `retryable`, and `run`, `attempt`, `winner` and
+`status` where they apply. `trap` matches a prefix:
+
+```tcl
+try {
+    $tx commit
+} trap {BIGIP IN-DOUBT} {message options} {
+    keep [dict get [lindex [dict get $options -errorcode] 3] run]
+} trap {BIGIP STALE} {} {
+    plan_again
+}
+```
+
+`::bigip::retryable $options` gives the answer of the retry rule for a caught error.
+
+## Tests
+
+`::bigip::FixtureDevice new pool members` is a device in memory with one pool. Give it to a
+profile as `{fixture $lab}`. A driver in Tcl can call `$lab answer $request` to give each
+request to the fixture.
+[bindings/tcl/tests/adaptor/test-front.tcl](../../../tests/adaptor/test-front.tcl) shows
+each call.
+
+## Older names
+
+`$adaptor write_secret` writes a warning and goes in the next minor version. Use
+`$tx secret key path token`.

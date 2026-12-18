@@ -13,6 +13,29 @@ The package loads a C extension for the stubs ABI of the interpreter.
 TclOO objects call the Rust library in the same process and wait for the result.
 [Build and install](../../../docs/build-bindings.md#build-the-native-tcl-package)
 
+## Open an adaptor and change a device
+
+`::bigip::Adaptor open` takes a profile for each authority: a driver that you write, an
+archive or the fixture device. `$adaptor device` gives a device. `$device load` gives a
+view, which is a typed dictionary. `$device transaction` gives a transaction, and
+`$tx commit` gives the outcome of its durable run. Each wait takes `-timeout ms`, and an
+error has `-errorcode {BIGIP TYPE code fields}`.
+
+```tcl
+set adaptor [::bigip::Adaptor open [dict create east-a [list rest send -verify_tls 1]]]
+try {
+    set device [$adaptor device east-a]
+    set pool [$device key ltm/pool /Common/checkout]
+    set tx [$device transaction -request-id change-1]
+    $tx set $pool {members /Common/web1:80 ratio} 5
+    set outcome [$tx commit]
+} finally {
+    $adaptor destroy
+}
+```
+
+[Front door reference](reference/adaptor/front.md)
+
 ## Read a pool monitor policy
 
 From the repository root, run
@@ -148,6 +171,9 @@ dictionary with the `reason` or the `outcome`.
 Give the driver a resolver. The adaptor and everything above it have only a
 `SecretToken`, and the driver gets the value immediately before it sends the change.
 The example writes a password to a monitor, and makes sure that the device encrypted it.
+`write_secret` is deprecated and goes in the next minor version: in a transaction, use
+`$tx secret key path token`, with the resolver in the providers of
+[`Adaptor open`](reference/adaptor/front.md).
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME`, `BIGIP_PASSWORD` and `SECRETS_DIRECTORY`. Add the
 native package to `auto_path`. Then run

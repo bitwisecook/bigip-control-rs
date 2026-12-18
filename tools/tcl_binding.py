@@ -133,7 +133,7 @@ def build(root, out, env, *, release=False):
         destination = out / f"libbigipnative{abi}{suffix}"
         subprocess.run(
             ["cc", "-std=c11", "-O2", "-fPIC", "-Wall", "-Wextra", "-Werror",
-             *shared, *includes, str(source / "native/bigip.c"), str(library),
+             *shared, *includes, str(source / "native/bigip.c"), str(source / "native/front.c"), str(library),
              str(stubs), *shlex.split(native.group(1)), "-o", str(destination)],
             cwd=root, env=native_env, check=True,
         )

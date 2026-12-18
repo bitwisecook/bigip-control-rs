@@ -102,6 +102,7 @@ oo::class create ::bigip::Adaptor {
     # of the field. If the value is not available or is not on the device, the error code is
     # {BIGIP SECRET reason}.
     method write_secret {component path field token} {
+        ::bigip::_deprecated write_secret "a secret field of a transaction: \$tx secret key path token"
         ::bigip::_check_token $token
         if {[$driver command] eq {}} {
             set settings [$driver configuration]

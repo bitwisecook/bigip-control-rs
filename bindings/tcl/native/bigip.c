@@ -44,6 +44,9 @@ extern void bigip_tcl_answer(Answer *, View, bool);
 extern Response bigip_tcl_response(const Reply *);
 extern void bigip_tcl_free(Reply *);
 
+/* The front door, in front.c. */
+extern int Bigipfront_Init(Tcl_Interp *);
+
 static int
 error(Tcl_Interp *interp, const char *code, const char *message)
 {
@@ -338,5 +341,8 @@ Bigipnative_Init(Tcl_Interp *interp)
     Tcl_CreateObjCommand(interp, "::bigip::_native_call", call, NULL, NULL);
     Tcl_CreateObjCommand(interp, "::bigip::_native_json", call, &raw, NULL);
 #endif
+    if (Bigipfront_Init(interp) != TCL_OK) {
+        return TCL_ERROR;
+    }
     return Tcl_PkgProvide(interp, "bigip::native", "1.0");
 }
