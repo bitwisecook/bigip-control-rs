@@ -195,7 +195,12 @@ reference, actual = (
 assert len(reference) == 6 and all("result" in reply for reply in reference[:5])
 assert reference[5]["error"]["code"] == "invalid_request"
 assert len(actual) == len(reference), f"{language} returned {len(actual)} envelopes"
+# Each reply names the catalogue that made it. An example writes only the
+# version, the result and the error again, so the comparison leaves it out.
+assert all(reply["catalogue"].startswith("sha256:") for reply in reference)
 for index, (observed, expected) in enumerate(zip(actual, reference, strict=True), start=1):
+    observed.pop("catalogue", None)
+    expected.pop("catalogue", None)
     assert observed == expected, f"{language} differs on request {index}"
 print(f"{language}: {len(actual)} matching management operation responses")
 PY
