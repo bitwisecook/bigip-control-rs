@@ -8,8 +8,16 @@
 //! `NotSent`. It reports the delivery of every other exchange as it is. A
 //! write through this driver is a raw write: it has no fence, journal,
 //! preview or outcome.
+//!
+//! A body can hold a secret token in a field for a secret. Just before the
+//! send, the driver gets the value from its resolver and puts it in place of
+//! the token, only over a transport that protects secrets. No problem that it
+//! gives contains the value.
+
+use std::sync::Arc;
 
 use bigip_call::{Call, Class, Delivery, Native, Problem, RetryClass};
+use bigip_secrets::SecretResolver;
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde_json::{Value, json};
 
@@ -17,14 +25,44 @@ mod session;
 
 pub use session::{Credentials, Session};
 
+/// Removes each value of a secret from the text of a problem.
+fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem {
+    for value in values {
+        let Ok(text) = value.reveal_text() else {
+            continue;
+        };
+        if text.is_empty() {
+            continue;
+        }
+        if let Some(native) = problem.native.text.as_mut() {
+            *native = native.replace(text, "<secret>");
+        }
+        problem.message = problem.message.replace(text, "<secret>");
+    }
+    problem
+}
+
+/// Overwrites each string of a JSON value in memory.
+fn zeroize_strings(value: &mut Value) {
+    match value {
+        Value::String(text) => zeroize::Zeroize::zeroize(text),
+        Value::Array(items) => items.iter_mut().for_each(zeroize_strings),
+        Value::Object(fields) => fields.values_mut().for_each(zeroize_strings),
+        _ => {}
+    }
+}
+
 /// The header that queues a request in a transaction.
 pub const COORDINATION: &str = "X-F5-REST-Coordination-Id";
 
 /// The REST driver over one HTTP exchange.
-#[derive(Debug)]
 pub struct RestDriver<E> {
     exchange: E,
     attempts: u32,
+    secrets: Option<Arc<dyn SecretResolver>>,
+    /// Set once a body held a secret. From then on, an error keeps its status
+    /// and codes, and loses the text of the device, which can repeat a value.
+    sent_secret: std::sync::atomic::AtomicBool,
 }
 
 /// A transaction as the device gives it.
@@ -45,18 +83,61 @@ pub struct Queued {
     pub reply: Value,
 }
 
+impl<E: std::fmt::Debug> std::fmt::Debug for RestDriver<E> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("RestDriver")
+            .field("exchange", &self.exchange)
+            .field("attempts", &self.attempts)
+            .field("secrets", &self.secrets.is_some())
+            .field("sent_secret", &self.sent_secret)
+            .finish()
+    }
+}
+
 impl<E: HttpExchange> RestDriver<E> {
     /// A driver over the exchange, with three tries for a read.
     pub fn new(exchange: E) -> Self {
         Self {
             exchange,
             attempts: 3,
+            secrets: None,
+            sent_secret: std::sync::atomic::AtomicBool::new(false),
         }
+    }
+
+    /// The driver with the resolver for the secret tokens in its bodies.
+    #[must_use]
+    pub fn with_secrets(mut self, resolver: Arc<dyn SecretResolver>) -> Self {
+        self.secrets = Some(resolver);
+        self
     }
 
     /// The exchange.
     pub fn exchange(&self) -> &E {
         &self.exchange
+    }
+
+    /// Whether a body of this driver can hold a secret token: the exchange
+    /// verifies the device, and the driver has a resolver.
+    ///
+    /// # Errors
+    /// `bigip.secret.not-allowed` or `bigip.secret.no-resolver`, sent never.
+    pub fn carries_secrets(&self) -> Result<(), Problem> {
+        if !self.exchange.protects_secrets() {
+            return Err(bigip_call::secret::problem(
+                "not_allowed",
+                "a secret goes only through a transport that verifies the device",
+            )
+            .delivered(Delivery::NotSent));
+        }
+        if self.secrets.is_none() {
+            return Err(bigip_call::secret::problem(
+                "no_resolver",
+                "the driver has no secret resolver",
+            )
+            .delivered(Delivery::NotSent));
+        }
+        Ok(())
     }
 
     /// Sends one request with the retry class of its operation, and gives the
@@ -90,7 +171,13 @@ impl<E: HttpExchange> RestDriver<E> {
                         })
                     };
                 }
-                Ok(reply) => return Err(native_error(reply.status, &reply.body, class)),
+                Ok(reply) => {
+                    let mut problem = native_error(reply.status, &reply.body, class);
+                    if self.sent_secret.load(std::sync::atomic::Ordering::SeqCst) {
+                        problem.native.text = None;
+                    }
+                    return Err(problem);
+                }
                 Err(problem) => {
                     let problem = problem.step(class);
                     if tries < self.attempts && class.driver_may_resend(problem.delivery) {
@@ -145,13 +232,56 @@ impl<E: HttpExchange> RestDriver<E> {
     ) -> Result<Queued, Problem> {
         let request = HttpRequest::new(method, path).header(COORDINATION, transaction.to_string());
         // A DELETE has no body.
-        let request = if body.is_null() {
-            request
-        } else {
-            request.json(&body.to_string())
-        };
-        let reply = self.send(call, &request, RetryClass::Session)?;
+        if body.is_null() {
+            let reply = self.send(call, &request, RetryClass::Session)?;
+            return Ok(Queued { reply });
+        }
+        let (mut text, values) = self.filled(body)?;
+        if !values.is_empty() {
+            self.sent_secret
+                .store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+        let result = self.send(call, &request.json(&text), RetryClass::Session);
+        zeroize::Zeroize::zeroize(&mut text);
+        let reply = result.map_err(|problem| hide(problem, &values))?;
         Ok(Queued { reply })
+    }
+
+    /// The body as text, with the value of each secret token in its place,
+    /// and the values, so a problem can hide them.
+    fn filled(&self, body: &Value) -> Result<(String, Vec<bigip_secrets::SecretValue>), Problem> {
+        let refuse = |reason: &str, message: String| {
+            bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        let found = bigip_call::secret::tokens(body)
+            .map_err(|error| refuse(error.reason(), error.to_string()))?;
+        if found.is_empty() {
+            return Ok((body.to_string(), vec![]));
+        }
+        self.carries_secrets()?;
+        let resolver = self
+            .secrets
+            .as_deref()
+            .ok_or_else(|| refuse("no_resolver", "the driver has no secret resolver".into()))?;
+        let mut filled = body.clone();
+        let mut values = Vec::new();
+        for (pointer, token) in found {
+            let value = bigip_secrets::resolve(resolver, &token)
+                .map_err(|error| refuse(error.reason(), error.to_string()))?;
+            let text = value.reveal_text().map_err(|_| {
+                refuse(
+                    "invalid_value",
+                    format!("the value for {token} is not text"),
+                )
+            })?;
+            if let Some(place) = filled.pointer_mut(&pointer) {
+                *place = Value::String(text.to_owned());
+            }
+            values.push(value);
+        }
+        let text = filled.to_string();
+        zeroize_strings(&mut filled);
+        Ok((text, values))
     }
 
     /// Lists the commands of a transaction.

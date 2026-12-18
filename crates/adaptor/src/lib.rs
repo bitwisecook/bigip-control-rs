@@ -278,8 +278,46 @@ fn observe(
                 .insert(name.clone(), FieldState::Opaque(text.into()));
         }
     }
+    for (name, state) in &mut observation.fields {
+        if bigip_call::secret::is_secret_field(name) {
+            *state = sealed(state);
+        }
+    }
     observation
 }
+
+/// What a sealed field shows: `$M$` text is [`ENCRYPTED`] with a short digest
+/// of that text, and other text is [`CLEAR`], which a readback after a write
+/// refuses. The view never holds the text of a secret field. BIG-IP makes new
+/// `$M$` text at each write, so the digest shows a write that leaves the
+/// generation as it was, and no one can learn the value from it.
+fn sealed(state: &FieldState) -> FieldState {
+    let text = match state {
+        FieldState::Known { value, .. } => value.to_string(),
+        FieldState::Opaque(text) => text.to_string(),
+        other => return other.clone(),
+    };
+    match text.as_str() {
+        "" | "none" => FieldState::Unset,
+        t if t.starts_with("$M$") => {
+            use sha2::Digest as _;
+            let digest = hex::encode(sha2::Sha256::digest(t.as_bytes()));
+            FieldState::Opaque(format!("{ENCRYPTED} {}", &digest[..12]).into())
+        }
+        _ => FieldState::Opaque(CLEAR.into()),
+    }
+}
+
+/// The start of what a secret field shows that the device encrypted.
+pub const ENCRYPTED: &str = "<encrypted>";
+
+/// True for what a secret field shows when the device encrypted it.
+#[must_use]
+pub fn is_encrypted(state: &FieldState) -> bool {
+    matches!(state, FieldState::Opaque(text) if text.starts_with(ENCRYPTED))
+}
+/// A secret field that the device shows as clear text.
+pub const CLEAR: &str = "<clear>";
 
 /// The state of a collection of parts. An empty collection is a known empty
 /// list, and one that the source left out is unset. A collection that the
@@ -755,4 +793,23 @@ pub fn unknown(authority: &str, key: ObjectRef, source: &str, reason: UnreadReas
     );
     observation.presence = Presence::Unknown(reason);
     observation
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_secret_field_shows_only_whether_the_device_encrypted_it() {
+        let read = |text: &str| sealed(&FieldState::explicit(Value::Text(text.into())));
+        let first = read("$M$ab$c2VjcmV0");
+        let second = read("$M$cd$c2VjcmV0");
+        assert!(is_encrypted(&first));
+        assert!(is_encrypted(&second));
+        // New `$M$` text after a write shows as a change, with no value in it.
+        assert_ne!(first, second);
+        assert!(!format!("{first:?}").contains("c2VjcmV0"));
+        assert_eq!(read("dummy-value"), FieldState::Opaque(CLEAR.into()));
+        assert_eq!(read("none"), FieldState::Unset);
+    }
 }

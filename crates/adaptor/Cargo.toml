@@ -26,6 +26,7 @@ bigip-driver-rest.workspace = true
 bigip-driver-tmsh.workspace = true
 bigip-object.workspace = true
 bigip-planner.workspace = true
+bigip-secrets.workspace = true
 bigip-transport.workspace = true
 serde.workspace = true
 serde_json.workspace = true

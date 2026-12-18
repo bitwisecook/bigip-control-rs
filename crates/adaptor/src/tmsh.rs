@@ -295,6 +295,17 @@ fn tmsh_change(
             Some(known) if known.keywords.iter().any(|k| &**k == "none") => Ok("none".into()),
             _ => Err(unsupported(key, format!("{name} has no null"))),
         },
+        Change::Secret(_) => Err(Problem::new(
+            Class::Unsupported,
+            "bigip.units.secret",
+            "the tmsh codec does not write a secret yet: use the REST route",
+        )
+        .target(key.to_string())),
+        Change::Irreversible => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.irreversible",
+            format!("{key} {name} has no earlier value to write"),
+        )),
         Change::Create(_) | Change::Delete => Err(Problem::new(
             Class::Invalid,
             "bigip.units.field",

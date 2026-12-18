@@ -22,7 +22,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use bigip_adaptor::port::{Outcome, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Preview};
 use bigip_call::{Call, Class, Delivery, Problem, RunRef};
-use bigip_planner::{Desired, Edit, FieldPath};
+use bigip_planner::{Change, Desired, Edit, FieldPath};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest, Sha256};
@@ -102,6 +102,13 @@ pub struct RunRecord {
     pub committed_at: Option<u64>,
     /// True once the fences of the run were removed.
     pub released: bool,
+    /// The digest of the object in the readback after the commit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub readback: Option<String>,
+    /// Secret fields that showed clear text in the readback after the
+    /// commit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub clear: Vec<String>,
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -226,6 +233,62 @@ pub fn run_id(request_id: &str) -> String {
     format!("run-{}", &hex::encode(Sha256::digest(request_id))[..16])
 }
 
+/// The last write of a secret field that the store records.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SecretRecord {
+    /// The token that the write used.
+    pub token: bigip_call::secret::SecretToken,
+    /// The digest of the object in the readback after the write.
+    pub readback: Option<String>,
+}
+
+/// The last write of a secret field that the store records for an
+/// authority: the token of the newest committed run that wrote the field, and
+/// the digest of its readback.
+///
+/// # Errors
+/// The problem of the store.
+pub fn recorded_secret(
+    store: &dyn Store,
+    authority: &str,
+    target: &bigip_object::ObjectRef,
+    field: &str,
+) -> Result<Option<SecretRecord>, Problem> {
+    let mut newest: Option<(u64, SecretRecord)> = None;
+    for run in store.all()? {
+        if run.authority != authority || run.state != RunState::Committed {
+            continue;
+        }
+        let Some(unit) = run
+            .attempts
+            .iter()
+            .find(|a| Some(&a.id) == run.winner.as_ref())
+            .and_then(|a| Unit::from_json(&a.unit).ok())
+        else {
+            continue;
+        };
+        let token = unit.operations.iter().find_map(|op| match &op.change {
+            Change::Secret(token) if op.target == *target && op.field.as_deref() == Some(field) => {
+                Some(token.clone())
+            }
+            _ => None,
+        });
+        let at = run.committed_at.unwrap_or_default();
+        if let Some(token) = token
+            && newest.as_ref().is_none_or(|(when, _)| at >= *when)
+        {
+            newest = Some((
+                at,
+                SecretRecord {
+                    token,
+                    readback: run.readback.clone(),
+                },
+            ));
+        }
+    }
+    Ok(newest.map(|(_, record)| record))
+}
+
 /// The stored form of an edit. It is lossless.
 #[must_use]
 pub fn edit_json(edit: &Edit) -> Json {
@@ -259,6 +322,15 @@ pub fn edit_json(edit: &Edit) -> Json {
             serde_json::json!({"op": "add", "key": key_json(key), "fields": fields(f)})
         }
         Edit::Delete { key } => serde_json::json!({"op": "delete", "key": key_json(key)}),
+        Edit::Secret {
+            key,
+            path: p,
+            token,
+            recorded,
+        } => serde_json::json!({
+            "op": "secret", "key": key_json(key), "path": path(p), "token": token,
+            "recorded": recorded,
+        }),
         Edit::Converge {
             key,
             desired,
@@ -306,6 +378,15 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
                 .collect::<Option<_>>()?,
         },
         "delete" => Edit::Delete { key },
+        "secret" => Edit::Secret {
+            key,
+            path: path()?,
+            token: serde_json::from_value(value["token"].clone()).ok()?,
+            recorded: match &value["recorded"] {
+                Json::Null => None,
+                recorded => Some(serde_json::from_value(recorded.clone()).ok()?),
+            },
+        },
         "converge" => Edit::Converge {
             key,
             desired: value["desired"]
@@ -434,6 +515,8 @@ impl<'a> Executor<'a> {
             winner: None,
             committed_at: None,
             released: false,
+            readback: None,
+            clear: vec![],
         })?;
         Ok(RunRef(id))
     }
@@ -559,7 +642,9 @@ impl<'a> Executor<'a> {
                 &Outcome::Satisfied {
                     readback: bigip_adaptor::port::Evidence {
                         revision: None,
+                        digest: None,
                         drift: vec![],
+                        clear: vec![],
                     },
                 },
             );
@@ -613,10 +698,12 @@ impl<'a> Executor<'a> {
         let mut record = shared.lock().map_err(store_problem)?.clone();
         let cause = |p: &Problem| Some((p.code.clone(), p.message.clone()));
         match outcome {
-            Outcome::Committed { attempt, .. } => {
+            Outcome::Committed { attempt, readback } => {
                 record.state = RunState::Committed;
                 record.winner = Some(attempt.clone());
                 record.committed_at = Some(now());
+                record.readback.clone_from(&readback.digest);
+                record.clear.clone_from(&readback.clear);
             }
             Outcome::Satisfied { .. } => record.state = RunState::Satisfied,
             Outcome::NotCommitted { cause: c } => {

@@ -212,6 +212,39 @@ pub enum TokenError {
     Field(String),
 }
 
+/// The problem of a secret, from its reason, as the bindings give it: the
+/// code is `bigip.secret.` and the reason with hyphens, such as
+/// `bigip.secret.not-allowed`. A reason that is not known is `invalid`. An
+/// effect in doubt is not a class: execution gives it as an outcome.
+#[must_use]
+pub fn problem(reason: &str, message: impl Into<String>) -> crate::Problem {
+    use crate::Class;
+    let class = match reason {
+        "no_resolver" | "not_found" => Class::MissingInput,
+        "not_allowed" => Class::Denied,
+        "resolver_failed" => Class::Unavailable,
+        "refused" => Class::Refused,
+        "not_encrypted" => Class::Integrity,
+        _ => Class::Invalid,
+    };
+    crate::Problem::new(
+        class,
+        &format!("bigip.secret.{}", reason.replace('_', "-")),
+        message,
+    )
+}
+
+impl TokenError {
+    /// Returns the code that every language binding gives.
+    #[must_use]
+    pub const fn reason(&self) -> &'static str {
+        match self {
+            Self::Value(_) => "invalid_value",
+            Self::Token(_) | Self::Field(_) => "invalid_token",
+        }
+    }
+}
+
 /// Returns each token in the fields of an object, with the JSON pointer of its
 /// field.
 ///

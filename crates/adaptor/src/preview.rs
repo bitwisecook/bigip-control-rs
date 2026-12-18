@@ -130,6 +130,14 @@ fn proposed_json(proposed: &Proposed) -> Json {
         Proposed::Pending(source) => json!({"op": "set", "pending": source.as_ref()}),
         Proposed::Present => json!({"op": "add"}),
         Proposed::Absent => json!({"op": "delete"}),
+        Proposed::Secret(token, evidence) => json!({
+            "op": "secret",
+            "token": token,
+            "evidence": match evidence {
+                bigip_planner::SecretEvidence::Recorded => "recorded",
+                bigip_planner::SecretEvidence::Unknown => "unknown",
+            },
+        }),
     }
 }
 

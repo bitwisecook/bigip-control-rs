@@ -175,7 +175,9 @@ impl<E: HttpExchange> DeclaredCodec<E> {
             Ok(read) if read.shows => Outcome::Satisfied {
                 readback: Evidence {
                     revision: read.revision,
+                    digest: None,
                     drift: read.drift,
+                    clear: vec![],
                 },
             },
             Ok(_) => Outcome::InDoubt {
@@ -469,7 +471,9 @@ impl<E: HttpExchange> DeclaredCodec<E> {
                     attempt: attempt.into(),
                     readback: Evidence {
                         revision: read.revision,
+                        digest: None,
                         drift: read.drift,
+                        clear: vec![],
                     },
                 },
                 Err(cause) => Outcome::InDoubt {

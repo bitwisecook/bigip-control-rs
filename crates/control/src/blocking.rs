@@ -32,12 +32,14 @@ use bigip_adaptor::tmsh::TmshCodec;
 use bigip_adaptor::{
     Appliance, Bound, ObservationSource, Preview, Read, Source, View, Writes, archive::ArchiveCodec,
 };
+use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_execution::{
     Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store, problem_of,
 };
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
+use bigip_secrets::SecretResolver;
 use bigip_transport::{ByteSource, HttpExchange, TmshCarrier};
 use serde_json::{Value as Json, json};
 
@@ -107,10 +109,11 @@ impl std::fmt::Debug for Profile {
     }
 }
 
-/// The providers of an adaptor: for now, the journal.
+/// The providers of an adaptor: the journal, and the resolver of secrets.
 #[derive(Clone)]
 pub struct Providers {
     store: Arc<dyn Store>,
+    secrets: Option<Arc<dyn SecretResolver>>,
 }
 
 impl std::fmt::Debug for Providers {
@@ -155,6 +158,7 @@ impl Providers {
     pub fn journal(directory: impl Into<PathBuf>) -> Result<Self, Error> {
         Ok(Self {
             store: Arc::new(FileStore::open(&directory.into())?),
+            secrets: None,
         })
     }
 
@@ -163,13 +167,25 @@ impl Providers {
     pub fn in_memory() -> Self {
         Self {
             store: Arc::new(MemoryStore::default()),
+            secrets: None,
         }
     }
 
     /// A store that the host gives.
     #[must_use]
     pub fn store(store: Arc<dyn Store>) -> Self {
-        Self { store }
+        Self {
+            store,
+            secrets: None,
+        }
+    }
+
+    /// The providers with the resolver that the drivers call for each secret
+    /// token, just before the send.
+    #[must_use]
+    pub fn secrets(mut self, resolver: Arc<dyn SecretResolver>) -> Self {
+        self.secrets = Some(resolver);
+        self
     }
 }
 
@@ -226,7 +242,10 @@ impl Adaptor {
             }
             let (reads, writes): (Bound, Option<Writes>) = match profile {
                 Profile::Rest(exchange) => {
-                    let codec = RestCodec::new(exchange);
+                    let codec = match &providers.secrets {
+                        Some(resolver) => RestCodec::with_secrets(exchange, Arc::clone(resolver)),
+                        None => RestCodec::new(exchange),
+                    };
                     let writes = Writes {
                         transactions: Arc::new(codec.clone()),
                         source: Arc::new(codec.clone()),
@@ -592,7 +611,7 @@ impl MemberEdit<'_> {
 }
 
 /// The edit that makes one semantic operation on an object of `owner`.
-fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Edit {
+fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Result<Edit, Problem> {
     let key = owner.clone();
     let mut path = Vec::new();
     if op.target != *owner {
@@ -603,7 +622,7 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Edit {
         path.push(field.clone());
     }
     let path = FieldPath(path);
-    match &op.change {
+    Ok(match &op.change {
         Change::Set(value) => Edit::Set {
             key,
             path,
@@ -620,7 +639,24 @@ fn edit_of(owner: &ObjectRef, op: &bigip_planner::Operation) -> Edit {
             fields: fields.clone(),
         },
         Change::Delete => Edit::Delete { key },
-    }
+        Change::Secret(token) => Edit::Secret {
+            key,
+            path,
+            token: token.clone(),
+            recorded: None,
+        },
+        Change::Irreversible => {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.revert.irreversible",
+                format!(
+                    "{} {} has no earlier value that a revert can write, such as a secret that no record names",
+                    op.target,
+                    op.field.as_deref().unwrap_or_default()
+                ),
+            ));
+        }
+    })
 }
 
 /// The full name of a member: a short name resolves in the partition of the
@@ -720,6 +756,20 @@ impl Transaction {
         });
     }
 
+    /// Writes a secret field from a token, such as the `password` of a
+    /// monitor. The value exists only in the driver, which gets it from the
+    /// resolver of the adaptor just before the send. The plan writes it again
+    /// unless the journal records this token and the object did not change
+    /// after.
+    pub fn secret(&mut self, key: &ObjectRef, path: &[&str], token: SecretToken) {
+        self.push(Edit::Secret {
+            key: key.clone(),
+            path: FieldPath::new(path.iter().copied()),
+            token,
+            recorded: None,
+        });
+    }
+
     /// Deletes an object.
     pub fn delete(&mut self, key: &ObjectRef) {
         self.push(Edit::Delete { key: key.clone() });
@@ -754,6 +804,35 @@ impl Transaction {
         keys.sort();
         keys.dedup();
         self.baseline = Some(self.device.load(call, &keys)?);
+        // The evidence of each secret: the token that the journal says this
+        // library last wrote to the field, if the object did not change after
+        // that write. The device never gives the value, and the `$M$` text
+        // differs after each write, so the digest of the whole readback is
+        // the proof.
+        let store = &self.device.adaptor.0.store;
+        let baseline = self.baseline.as_ref();
+        for edit in &mut self.edits {
+            if let Edit::Secret {
+                key,
+                path,
+                recorded,
+                ..
+            } = edit
+                && let [field] = path.0.as_slice()
+            {
+                let now = baseline
+                    .and_then(|view| view.observation(key))
+                    .map(bigip_adaptor::port::baseline_digest);
+                *recorded = bigip_execution::recorded_secret(
+                    store.as_ref(),
+                    &self.device.authority,
+                    key,
+                    field,
+                )?
+                .filter(|record| record.readback.is_some() && record.readback == now)
+                .map(|record| record.token);
+            }
+        }
         Ok(())
     }
 
@@ -966,6 +1045,17 @@ fn outcome_of(
         authority: authority.into(),
     };
     match record.state {
+        // The write committed, and the device keeps the secret as clear
+        // text.
+        RunState::Committed if !record.clear.is_empty() => Err(bigip_call::secret::problem(
+            "not_encrypted",
+            format!(
+                "run {} committed, and {} shows clear text, not encrypted text",
+                record.id,
+                record.clear.join(", ")
+            ),
+        )
+        .into()),
         RunState::Committed => Ok(CommitOutcome {
             run,
             committed: true,
@@ -1065,7 +1155,7 @@ impl CommitOutcome {
         let device = self.run.adaptor.device(&self.run.authority)?;
         let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
         for op in unit.inverse() {
-            tx.push(edit_of(&unit.key, &op));
+            tx.push(edit_of(&unit.key, &op)?);
         }
         tx.commit(call)
     }

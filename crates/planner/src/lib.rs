@@ -8,6 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
+use bigip_call::secret::{SecretToken, is_secret_field};
 use bigip_call::{Class, Problem};
 use bigip_object::{FieldState, ObjectRef, Observation, Origin, Presence, UnreadReason, Value};
 
@@ -82,6 +83,20 @@ pub enum Edit {
         /// The object.
         key: ObjectRef,
     },
+    /// Write a secret field from a token. The value exists only in the driver.
+    Secret {
+        /// The object.
+        key: ObjectRef,
+        /// The path in the object.
+        path: FieldPath,
+        /// The secret, and maybe its version.
+        token: SecretToken,
+        /// The token that the journal says this library last wrote to the
+        /// field, given only when the object did not change after that write:
+        /// the digest of the readback of the write equals that of the
+        /// baseline. `tx.load()` fills it.
+        recorded: Option<SecretToken>,
+    },
     /// Make the edits that give each field in `managed` its value in
     /// `desired`. A managed field without a value in `desired` is cleared.
     /// A field that is not managed does not change. If the object is absent,
@@ -106,9 +121,21 @@ impl Edit {
             | Self::Clear { key, .. }
             | Self::Add { key, .. }
             | Self::Delete { key }
+            | Self::Secret { key, .. }
             | Self::Converge { key, .. } => key,
         }
     }
+}
+
+/// How a plan knows which version of a secret is on the device.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SecretEvidence {
+    /// The journal says that this library wrote this version, and the object
+    /// did not change after.
+    Recorded,
+    /// Nothing proves the version, so the plan writes it again. This is safe
+    /// to repeat.
+    Unknown,
 }
 
 /// A native-independent change of one field or one object.
@@ -124,6 +151,11 @@ pub enum Change {
     Create(BTreeMap<Box<str>, Value>),
     /// Delete the object.
     Delete,
+    /// Write the secret of this token to the field.
+    Secret(SecretToken),
+    /// Only as an inverse: the earlier value is not known, such as a secret
+    /// that no record names. A revert refuses it.
+    Irreversible,
 }
 
 /// What a difference proposes.
@@ -141,6 +173,8 @@ pub enum Proposed {
     Present,
     /// The object does not exist.
     Absent,
+    /// The secret of this token, and how the plan knows what is there.
+    Secret(SecretToken, SecretEvidence),
 }
 
 /// How a difference relates to the request.
@@ -270,6 +304,12 @@ impl Planner<'_> {
             Edit::Clear { path, .. } => self.field(baseline, path, &FieldEdit::Clear),
             Edit::Add { fields, .. } => self.add(baseline, fields),
             Edit::Delete { .. } => self.delete(baseline),
+            Edit::Secret {
+                path,
+                token,
+                recorded,
+                ..
+            } => self.secret(baseline, path, token, recorded.as_ref()),
             Edit::Converge {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
@@ -405,6 +445,15 @@ impl Planner<'_> {
             FieldEdit::Null => (Proposed::Null, Change::Null),
             FieldEdit::Clear => (Proposed::Default, Change::Clear),
         };
+        if matches!(edit, FieldEdit::Set(_)) && is_secret_field(&field) {
+            self.plan.blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.secret-value",
+                format!("{key} {path} is a field for a secret: give a token, not a value"),
+                key,
+            ));
+            return;
+        }
         let before = object.field(&field);
         match &before {
             FieldState::Unread(_) => {
@@ -461,8 +510,73 @@ impl Planner<'_> {
         });
     }
 
+    /// A secret field: written again unless the journal records this token
+    /// and the object did not change after.
+    fn secret(
+        &mut self,
+        baseline: &Observation,
+        path: &FieldPath,
+        token: &SecretToken,
+        recorded: Option<&SecretToken>,
+    ) {
+        if !self.present(baseline) {
+            return;
+        }
+        let key = &baseline.key;
+        let Some((object, field)) = self.target(baseline, path) else {
+            return;
+        };
+        if !is_secret_field(&field) {
+            self.plan.blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.secret-field",
+                format!("{key} {path} is not a field for a secret, so it takes no token"),
+                key,
+            ));
+            return;
+        }
+        let current = recorded;
+        let same = current.is_some_and(|r| r == token);
+        if !same {
+            self.plan.operations.push(Operation {
+                target: object.key.clone(),
+                field: Some(field),
+                change: Change::Secret(token.clone()),
+                inverse: current.map_or(Change::Irreversible, |r| Change::Secret(r.clone())),
+            });
+        }
+        self.plan.differences.push(Difference {
+            key: key.clone(),
+            path: path.clone(),
+            before: object.field(path.0.last().map_or("", AsRef::as_ref)),
+            proposed: Proposed::Secret(
+                token.clone(),
+                if same {
+                    SecretEvidence::Recorded
+                } else {
+                    SecretEvidence::Unknown
+                },
+            ),
+            classification: if same {
+                Classification::NoChange
+            } else {
+                Classification::ManagedChange
+            },
+            baseline: baseline.provenance.revision,
+        });
+    }
+
     fn add(&mut self, baseline: &Observation, fields: &BTreeMap<Box<str>, Value>) {
         let key = &baseline.key;
+        if let Some(name) = fields.keys().find(|name| is_secret_field(name)) {
+            self.plan.blockers.push(blocker(
+                Class::Invalid,
+                "bigip.preview.secret-value",
+                format!("{key} {name} is a field for a secret: add the object, then give a token"),
+                key,
+            ));
+            return;
+        }
         match baseline.presence {
             Presence::Absent => {
                 self.plan.operations.push(Operation {
@@ -495,11 +609,20 @@ impl Planner<'_> {
                 let Some(fields) = self.restorable(baseline) else {
                     return;
                 };
+                // A create cannot give back a secret, so such a delete has
+                // no inverse.
+                let sealed = baseline.fields.iter().any(|(name, state)| {
+                    is_secret_field(name) && !matches!(state, FieldState::Unset)
+                });
                 self.plan.operations.push(Operation {
                     target: key.clone(),
                     field: None,
                     change: Change::Delete,
-                    inverse: Change::Create(fields),
+                    inverse: if sealed {
+                        Change::Irreversible
+                    } else {
+                        Change::Create(fields)
+                    },
                 });
                 self.object_difference(baseline, Proposed::Absent, true);
             }
@@ -533,6 +656,9 @@ impl Planner<'_> {
         }
         let mut fields = BTreeMap::new();
         for (name, state) in &baseline.fields {
+            if is_secret_field(name) {
+                continue;
+            }
             match state {
                 FieldState::Known {
                     value,
@@ -658,6 +784,119 @@ mod tests {
             &[set(&key, "/P/web1:8443", 5)],
         );
         assert_eq!(result.blockers[0].class, Class::Stale);
+    }
+
+    fn monitor(password: FieldState) -> (ObjectRef, Observation) {
+        let key = ObjectRef::new("ltm/monitor/http", "/P/probe");
+        let mut monitor = Observation::present("east-a", key.clone(), provenance(true));
+        monitor.fields.insert("password".into(), password);
+        monitor
+            .fields
+            .insert("interval".into(), FieldState::explicit(5));
+        (key, monitor)
+    }
+
+    fn token(name: &str) -> SecretToken {
+        SecretToken::new(name).expect("a valid token")
+    }
+
+    fn secret(key: &ObjectRef, name: &str, recorded: Option<&str>) -> Edit {
+        Edit::Secret {
+            key: key.clone(),
+            path: FieldPath::new(["password"]),
+            token: token(name),
+            recorded: recorded.map(token),
+        }
+    }
+
+    #[test]
+    fn a_secret_with_no_record_is_written_and_has_no_inverse() {
+        let (key, monitor) = monitor(FieldState::Opaque("<encrypted>".into()));
+        let plan = plan(
+            &BTreeMap::from([(key.clone(), monitor)]),
+            &[secret(&key, "probe-v2", None)],
+        );
+        assert_eq!(plan.blockers, vec![]);
+        assert_eq!(plan.operations[0].change, Change::Secret(token("probe-v2")));
+        assert_eq!(plan.operations[0].inverse, Change::Irreversible);
+        assert_eq!(
+            plan.differences[0].proposed,
+            Proposed::Secret(token("probe-v2"), SecretEvidence::Unknown)
+        );
+    }
+
+    #[test]
+    fn a_recorded_secret_on_an_unchanged_object_is_no_change() {
+        let (key, monitor) = monitor(FieldState::Opaque("<encrypted>".into()));
+        let baselines = BTreeMap::from([(key.clone(), monitor)]);
+        let plan = plan(&baselines, &[secret(&key, "probe-v2", Some("probe-v2"))]);
+        assert_eq!(plan.operations, vec![]);
+        assert_eq!(plan.differences[0].classification, Classification::NoChange);
+        assert_eq!(
+            plan.differences[0].proposed,
+            Proposed::Secret(token("probe-v2"), SecretEvidence::Recorded)
+        );
+        // A new token over a current record can go back to the recorded one.
+        let next = super::plan(&baselines, &[secret(&key, "probe-v3", Some("probe-v2"))]);
+        assert_eq!(
+            next.operations[0].inverse,
+            Change::Secret(token("probe-v2"))
+        );
+    }
+
+    #[test]
+    fn a_secret_field_takes_only_a_token() {
+        let (key, monitor) = monitor(FieldState::Opaque("<encrypted>".into()));
+        let baselines = BTreeMap::from([(key.clone(), monitor)]);
+        let literal = Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(["password"]),
+            value: Value::Text("hunter2".into()),
+        };
+        assert_eq!(
+            plan(&baselines, &[literal]).blockers[0].code,
+            "bigip.preview.secret-value"
+        );
+        let elsewhere = Edit::Secret {
+            key: key.clone(),
+            path: FieldPath::new(["interval"]),
+            token: token("probe-v2"),
+            recorded: None,
+        };
+        assert_eq!(
+            plan(&baselines, &[elsewhere]).blockers[0].code,
+            "bigip.preview.secret-field"
+        );
+        let new = ObjectRef::new("ltm/monitor/http", "/P/other");
+        let mut absent = Observation::present("east-a", new.clone(), provenance(true));
+        absent.presence = Presence::Absent;
+        let add = Edit::Add {
+            key: new.clone(),
+            fields: BTreeMap::from([("password".into(), Value::Text("hunter2".into()))]),
+        };
+        let blockers = plan(&BTreeMap::from([(new, absent)]), &[add]).blockers;
+        assert_eq!(blockers[0].code, "bigip.preview.secret-value");
+        assert!(!blockers[0].message.contains("hunter2"));
+    }
+
+    #[test]
+    fn the_delete_of_an_object_with_a_secret_cannot_be_reverted() {
+        let (key, monitor) = monitor(FieldState::Opaque("<encrypted>".into()));
+        let plan = plan(
+            &BTreeMap::from([(key.clone(), monitor)]),
+            &[Edit::Delete { key: key.clone() }],
+        );
+        assert_eq!(plan.operations[0].change, Change::Delete);
+        assert_eq!(plan.operations[0].inverse, Change::Irreversible);
+        let (key, monitor) = self::monitor(FieldState::Unset);
+        let plan = super::plan(
+            &BTreeMap::from([(key.clone(), monitor)]),
+            &[Edit::Delete { key }],
+        );
+        let Change::Create(fields) = &plan.operations[0].inverse else {
+            panic!("a create");
+        };
+        assert!(!fields.contains_key("password"));
     }
 
     #[test]

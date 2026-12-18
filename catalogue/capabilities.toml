@@ -184,3 +184,13 @@ kind = "ltm/virtual"
 driver = "tmsh"
 route = "route:tmsh-transaction:1"
 version = "21.1.0.4"
+
+# A secret field from a token: the REST driver puts the value in the body
+# just before the send, and the readback shows it only as encrypted text.
+[[capability]]
+id = "ltm/monitor/http#set-secret@rest-object"
+operation = "set-secret"
+kind = "ltm/monitor/http"
+driver = "rest"
+route = "route:rest-object:1"
+version = "21.1.0.4"

@@ -529,3 +529,176 @@ fn threads_write_in_parallel_and_the_same_pool_waits_its_turn() -> Result<(), Er
     }
     Ok(())
 }
+
+const PROBE: &str = "/P/probe";
+
+/// A resolver with two dummy values, by the location of the token.
+fn resolver() -> Arc<dyn bigip_control::secret::SecretResolver> {
+    Arc::new(|lookup: &bigip_control::secret::SecretLookup| {
+        Ok(match lookup.location.as_str() {
+            "probe-v1" => Some("dummy-one".to_owned().into()),
+            "probe-v2" => Some("dummy-two".to_owned().into()),
+            _ => None,
+        })
+    })
+}
+
+fn monitor_device() -> Device {
+    let device = fixture().verified();
+    device.add_monitor(PROBE, 5);
+    device
+}
+
+fn token(name: &str) -> bigip_control::secret::SecretToken {
+    bigip_control::secret::SecretToken::new(name).expect("a valid token")
+}
+
+fn password(device: &Device) -> Option<String> {
+    device.state().monitors[PROBE].password.clone()
+}
+
+#[test]
+fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Result<(), Error> {
+    let device = monitor_device();
+    let store = Arc::new(bigip_control::journal::MemoryStore::default());
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::store(store.clone()).secrets(resolver()),
+    )?;
+    let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
+    let call = Call::new();
+
+    let mut tx = adaptor.device("east-a")?.transaction(Some("secret-1"));
+    tx.secret(&probe, &["password"], token("probe-v1"));
+    let first = tx.commit(&call)?;
+    assert!(first.is_committed());
+    assert_eq!(password(&device).as_deref(), Some("dummy-one"));
+    // The value is in no stored form of the run.
+    let runs = bigip_control::journal::Store::all(store.as_ref())?;
+    let stored = serde_json::to_string(&runs).unwrap();
+    assert!(!stored.contains("dummy-one"));
+    assert!(stored.contains("probe-v1"));
+
+    // The journal says that this token is there, so the plan writes nothing.
+    let commits = device.state().commits;
+    let mut again = adaptor.device("east-a")?.transaction(None);
+    again.secret(&probe, &["password"], token("probe-v1"));
+    again.load(&call)?;
+    let preview = again.preview().to_json().to_string();
+    assert!(preview.contains("\"evidence\":\"recorded\""), "{preview}");
+    assert!(!again.commit(&call)?.is_committed());
+    assert_eq!(device.state().commits, commits);
+
+    // A new token over a current record can go back to that record.
+    let mut next = adaptor.device("east-a")?.transaction(None);
+    next.secret(&probe, &["password"], token("probe-v2"));
+    let second = next.commit(&call)?;
+    assert_eq!(password(&device).as_deref(), Some("dummy-two"));
+    assert!(second.revert(&call)?.is_committed());
+    assert_eq!(password(&device).as_deref(), Some("dummy-one"));
+
+    // An operator changes the monitor: the record no longer proves what is
+    // there, so the same token is written again.
+    {
+        let mut state = device.state();
+        state.generation += 1;
+        let generation = state.generation;
+        let monitor = state.monitors.get_mut(PROBE).unwrap();
+        monitor.interval = 9;
+        monitor.generation = generation;
+    }
+    let mut after = adaptor.device("east-a")?.transaction(None);
+    after.secret(&probe, &["password"], token("probe-v1"));
+    after.load(&call)?;
+    let preview = after.preview().to_json().to_string();
+    assert!(preview.contains("\"evidence\":\"unknown\""), "{preview}");
+    assert!(after.commit(&call)?.is_committed());
+
+    // The first write had no record before it: nothing says what was there.
+    let error = first.revert(&call).expect_err("an irreversible revert");
+    assert_eq!(error.problem().code, "bigip.revert.irreversible");
+    Ok(())
+}
+
+#[test]
+fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(), Error> {
+    let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
+    let call = Call::new();
+    for (device, providers, code) in [
+        (
+            fixture(),
+            Providers::in_memory().secrets(resolver()),
+            "bigip.secret.not-allowed",
+        ),
+        (
+            monitor_device(),
+            Providers::in_memory(),
+            "bigip.secret.no-resolver",
+        ),
+        (
+            monitor_device(),
+            Providers::in_memory()
+                .secrets(Arc::new(|_: &bigip_control::secret::SecretLookup| Ok(None))),
+            "bigip.secret.not-found",
+        ),
+    ] {
+        device.add_monitor(PROBE, 5);
+        let adaptor =
+            blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], providers)?;
+        let mut tx = adaptor.device("east-a")?.transaction(None);
+        tx.secret(&probe, &["password"], token("probe-v1"));
+        let error = tx.commit(&call).expect_err("a refusal");
+        assert_eq!(error.problem().code, code);
+        assert_eq!(device.state().commits, 0);
+        assert_eq!(password(&device), None);
+        // Qualify refuses a route that cannot carry the secret before any
+        // write is sent.
+        if code != "bigip.secret.not-found" {
+            let state = device.state();
+            assert!(
+                state.log.iter().all(|(method, _)| method == "GET"),
+                "{:?}",
+                state.log
+            );
+        }
+    }
+    Ok(())
+}
+
+fn secret_adaptor(device: &Device) -> Result<blocking::Adaptor, Error> {
+    blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory().secrets(resolver()),
+    )
+}
+
+#[test]
+fn a_secret_that_the_device_keeps_as_clear_text_is_an_integrity_error() -> Result<(), Error> {
+    let device = monitor_device();
+    device.state().clear_passwords = true;
+    let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
+    let mut tx = secret_adaptor(&device)?.device("east-a")?.transaction(None);
+    tx.secret(&probe, &["password"], token("probe-v1"));
+    let error = tx.commit(&Call::new()).expect_err("not encrypted");
+    assert_eq!(error.problem().class, Class::Integrity);
+    assert_eq!(error.problem().code, "bigip.secret.not-encrypted");
+    assert!(error.problem().message.contains("/P/probe.password"));
+    let shown = format!("{error} {error:?}");
+    assert!(!shown.contains("dummy-one"), "{shown}");
+    Ok(())
+}
+
+#[test]
+fn a_device_error_that_repeats_the_secret_loses_the_text_of_the_device() -> Result<(), Error> {
+    let device = monitor_device();
+    device.state().refuse_passwords = true;
+    let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
+    let mut tx = secret_adaptor(&device)?.device("east-a")?.transaction(None);
+    tx.secret(&probe, &["password"], token("probe-v1"));
+    let error = tx.commit(&Call::new()).expect_err("refused");
+    let shown = format!("{error} {error:?} {:?}", error.problem());
+    assert!(!shown.contains("dummy-one"), "{shown}");
+    // The code keeps the status.
+    assert_eq!(error.problem().code, "bigip.rest.400");
+    Ok(())
+}

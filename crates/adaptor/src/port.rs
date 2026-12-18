@@ -122,6 +122,8 @@ pub enum Expected {
     Present,
     /// The object does not exist.
     Absent,
+    /// A secret that the device encrypted, or does not show.
+    Sealed,
 }
 
 /// One entry of the after-image.
@@ -346,6 +348,7 @@ fn expected_json(expected: &Expected) -> Json {
         Expected::Default => json!("default"),
         Expected::Present => json!("present"),
         Expected::Absent => json!("absent"),
+        Expected::Sealed => json!("sealed"),
     }
 }
 
@@ -355,6 +358,7 @@ fn json_expected(value: &Json) -> Option<Expected> {
         Some("default") => Expected::Default,
         Some("present") => Expected::Present,
         Some("absent") => Expected::Absent,
+        Some("sealed") => Expected::Sealed,
         _ => Expected::Value(untagged(value.get("value")?)?),
     })
 }
@@ -369,6 +373,8 @@ fn change_json(change: &Change) -> Json {
             .iter()
             .map(|(name, value)| (name.to_string(), tagged(value)))
             .collect::<Map<_, _>>()}),
+        Change::Secret(token) => json!({"secret": token}),
+        Change::Irreversible => json!("irreversible"),
     }
 }
 
@@ -377,8 +383,12 @@ fn json_change(value: &Json) -> Option<Change> {
         Some("null") => Change::Null,
         Some("clear") => Change::Clear,
         Some("delete") => Change::Delete,
+        Some("irreversible") => Change::Irreversible,
         _ => match value.as_object()?.iter().next()? {
             (tag, inner) if tag == "set" => Change::Set(untagged(inner)?),
+            (tag, inner) if tag == "secret" => {
+                Change::Secret(serde_json::from_value(inner.clone()).ok()?)
+            }
             (tag, inner) if tag == "create" => Change::Create(
                 inner
                     .as_object()?
@@ -547,8 +557,14 @@ impl Receipt {
 pub struct Evidence {
     /// The revision that the read saw.
     pub revision: Option<u64>,
+    /// The digest of the object that the read saw, as
+    /// [`baseline_digest`] gives it.
+    pub digest: Option<String>,
     /// Fields of the unit that do not show the after-image.
     pub drift: Vec<String>,
+    /// Secret fields that show clear text after the write: the device did
+    /// not encrypt them.
+    pub clear: Vec<String>,
 }
 
 /// The result of a submission or a resolution.
@@ -604,6 +620,12 @@ pub fn verify(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
         }
     };
     let owner = view.observation(&unit.key);
+    let clear = unit
+        .expect
+        .iter()
+        .filter(|e| e.expected == Expected::Sealed && shows_clear(owner, e))
+        .map(|e| format!("{}.{}", e.target, e.field.as_deref().unwrap_or_default()))
+        .collect();
     let drift = unit
         .expect
         .iter()
@@ -617,9 +639,28 @@ pub fn verify(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
         attempt: attempt.into(),
         readback: Evidence {
             revision: owner.and_then(|o| o.provenance.revision),
+            digest: owner.map(baseline_digest),
             drift,
+            clear,
         },
     }
+}
+
+/// True when a secret field of the after-image shows clear text.
+fn shows_clear(owner: Option<&Observation>, expect: &Expect) -> bool {
+    let mut object = owner;
+    let mut chain = vec![&expect.target];
+    while let Some(parent) = chain.last().and_then(|k| k.parent.as_deref()) {
+        chain.push(parent);
+    }
+    chain.pop();
+    for key in chain.iter().rev() {
+        object = object.and_then(|o| o.parts.get(key.name.as_deref().unwrap_or_default()));
+    }
+    let field = expect.field.as_deref().unwrap_or_default();
+    object.is_some_and(
+        |o| matches!(o.field(field), FieldState::Opaque(text) if &*text == crate::CLEAR),
+    )
 }
 
 /// True when the observation of the owner shows one entry of the after-image.
@@ -655,6 +696,13 @@ fn shows(owner: Option<&Observation>, expect: &Expect) -> bool {
                     ..
                 }
         ),
+        // A field that the device does not show is not shown in the
+        // readback either; clear text is not a sealed secret.
+        Expected::Sealed => match state {
+            FieldState::Opaque(_) => crate::is_encrypted(&state),
+            FieldState::Unset | FieldState::Unread(_) => true,
+            _ => false,
+        },
         Expected::Present | Expected::Absent => false,
     }
 }
@@ -668,6 +716,8 @@ pub fn expect(op: &Operation) -> Expect {
         Change::Clear => (op.field.clone(), Expected::Default),
         Change::Create(_) => (None, Expected::Present),
         Change::Delete => (None, Expected::Absent),
+        // Only an inverse is irreversible, and a revert refuses it first.
+        Change::Secret(_) | Change::Irreversible => (op.field.clone(), Expected::Sealed),
     };
     Expect {
         target: op.target.clone(),
@@ -691,6 +741,9 @@ pub fn operation_name(op: &Operation) -> &'static str {
         (Change::Set(_), true) => "set-member-field",
         (Change::Clear, true) => "clear-member-field",
         (Change::Null, true) => "null-member-field",
+        (Change::Secret(_), false) => "set-secret",
+        (Change::Secret(_), true) => "set-member-secret",
+        (Change::Irreversible, _) => "irreversible",
     }
 }
 
@@ -712,6 +765,19 @@ pub trait Transactions: Send + Sync {
     /// # Errors
     /// `invalid` or `unsupported` for a change that no route can carry.
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem>;
+
+    /// Whether this route can carry a secret: its transport verifies the
+    /// device, and its driver has a resolver. Qualify asks this before any
+    /// send. No I/O.
+    ///
+    /// # Errors
+    /// `bigip.secret.not-allowed` or `bigip.secret.no-resolver`.
+    fn carries_secrets(&self) -> Result<(), Problem> {
+        Err(bigip_call::secret::problem(
+            "not_allowed",
+            "this route does not carry a secret",
+        ))
+    }
 
     /// Takes a lock for the key.
     ///

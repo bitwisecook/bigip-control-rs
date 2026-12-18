@@ -39,6 +39,18 @@ pub struct Pool {
     pub generation: u64,
 }
 
+/// One HTTP monitor.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Monitor {
+    /// Its interval.
+    pub interval: i64,
+    /// The clear text of the password that the device last got. A read shows
+    /// it only as `$M$` text, as BIG-IP does.
+    pub password: Option<String>,
+    /// The generation of its last change.
+    pub generation: u64,
+}
+
 /// A fault for one exchange, matched by method and a part of the path.
 #[derive(Clone, Debug)]
 pub struct Fault {
@@ -62,6 +74,14 @@ pub struct State {
     pub pools: BTreeMap<String, Pool>,
     /// Internal data groups: name to records.
     pub data_groups: BTreeMap<String, (BTreeMap<String, String>, u64)>,
+    /// HTTP monitors by full name.
+    pub monitors: BTreeMap<String, Monitor>,
+    /// True if the exchange says that it protects secrets.
+    pub verified: bool,
+    /// True if a read shows a password as clear text, not `$M$` text.
+    pub clear_passwords: bool,
+    /// True if the device refuses a password, and repeats it in its message.
+    pub refuse_passwords: bool,
     transactions: BTreeMap<u64, (String, Vec<Command>)>,
     next_transaction: u64,
     faults: Vec<Fault>,
@@ -123,6 +143,28 @@ impl Device {
             path: path.into(),
             lose_reply,
         });
+    }
+
+    /// Adds an HTTP monitor, with no password.
+    pub fn add_monitor(&self, name: &str, interval: i64) {
+        let mut state = self.state();
+        let generation = state.generation;
+        state.monitors.insert(
+            name.into(),
+            Monitor {
+                interval,
+                password: None,
+                generation,
+            },
+        );
+    }
+
+    /// The device as if the transport verified it, so a secret can go
+    /// through it.
+    #[must_use]
+    pub fn verified(self) -> Self {
+        self.state().verified = true;
+        self
     }
 
     /// The ratio of a member.
@@ -244,6 +286,70 @@ impl State {
         )
     }
 
+    fn monitor_json(&self, name: &str) -> Option<Value> {
+        let monitor = self.monitors.get(name)?;
+        let (partition, short) = name.trim_start_matches('/').split_once('/').unwrap();
+        let mut json = json!({"kind": "tm:ltm:monitor:http:httpstate", "name": short,
+            "partition": partition, "fullPath": name, "generation": monitor.generation,
+            "interval": monitor.interval});
+        if let Some(password) = &monitor.password {
+            // Not a real encryption: enough to show that the read never gives
+            // the clear text.
+            json["password"] = if self.clear_passwords {
+                json!(password)
+            } else {
+                // New text at each write, as BIG-IP makes, from the generation
+                // of the write; never the value.
+                json!(format!("$M$fx${}", monitor.generation))
+            };
+        }
+        Some(json)
+    }
+
+    fn get_monitor(&self, route: &str) -> HttpReply {
+        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        self.monitor_json(&name).map_or_else(
+            || {
+                error(
+                    404,
+                    &format!("01020036:3: The requested monitor ({name}) was not found."),
+                )
+            },
+            |v| reply(200, &v),
+        )
+    }
+
+    fn apply_monitor(
+        &mut self,
+        method: &str,
+        route: &str,
+        body: &Value,
+        generation: u64,
+    ) -> Result<Value, (u16, String)> {
+        let name = path_name(route.trim_start_matches("/mgmt/tm/ltm/monitor/http/"));
+        let monitor = self.monitors.get_mut(&name).ok_or((
+            404,
+            format!("01020036:3: The requested monitor ({name}) was not found."),
+        ))?;
+        if method != "PATCH" {
+            return Err((400, format!("unsupported {method} {route}")));
+        }
+        if let Some(interval) = body["interval"].as_i64() {
+            monitor.interval = interval;
+        }
+        match &body["password"] {
+            Value::String(text) if self.refuse_passwords => {
+                return Err((400, format!("01070734:3: invalid password ({text})")));
+            }
+            Value::Null => {}
+            Value::String(text) => monitor.password = Some(text.clone()),
+            _ => return Err((400, "password must be text".into())),
+        }
+        monitor.generation = generation;
+        self.generation = generation;
+        Ok(json!({"generation": generation}))
+    }
+
     fn apply_data_group(
         &mut self,
         method: &str,
@@ -306,6 +412,9 @@ impl State {
             && let Some(answer) = self.apply_data_group(method, route, body, generation)
         {
             return answer;
+        }
+        if route.starts_with("/mgmt/tm/ltm/monitor/http/") {
+            return self.apply_monitor(method, route, body, generation);
         }
         if let Some(rest) = route.strip_prefix("/mgmt/tm/ltm/pool/") {
             let (pool_name, member) = match rest.split_once("/members") {
@@ -386,10 +495,11 @@ impl State {
             self.generation,
             self.pools.clone(),
             self.data_groups.clone(),
+            self.monitors.clone(),
         );
         for (method, path, body) in &commands {
             if let Err((status, text)) = self.apply(method, path, body) {
-                (self.generation, self.pools, self.data_groups) = saved;
+                (self.generation, self.pools, self.data_groups, self.monitors) = saved;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
                 return error(status, &format!("transaction failed:{text}"));
             }
@@ -481,6 +591,7 @@ impl State {
                     |v| reply(200, &v),
                 )
             }
+            ("GET", r) if r.starts_with("/mgmt/tm/ltm/monitor/http/") => self.get_monitor(r),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/data-group/internal/") => {
                 let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/data-group/internal/"));
                 match self.data_groups.get(&name) {
@@ -532,6 +643,10 @@ impl HttpExchange for Device {
             return Err(lost_reply("the connection closed before the reply"));
         }
         Ok(reply)
+    }
+
+    fn protects_secrets(&self) -> bool {
+        self.state().verified
     }
 }
 

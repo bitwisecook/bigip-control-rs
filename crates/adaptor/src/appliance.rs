@@ -175,6 +175,19 @@ impl Appliance {
             )
             .operation("adaptor.qualify"));
         }
+        // A secret goes only through a route that protects it: refused here,
+        // before any send.
+        let secret = preview.units_for_execution().iter().any(|unit| {
+            unit.operations
+                .iter()
+                .any(|op| matches!(op.change, bigip_planner::Change::Secret(_)))
+        });
+        if secret {
+            writes
+                .transactions
+                .carries_secrets()
+                .map_err(|problem| problem.operation("adaptor.qualify"))?;
+        }
         let identity = writes.source.identity(call)?;
         for unit in preview.units_for_execution() {
             for need in &unit.needs {

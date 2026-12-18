@@ -104,6 +104,7 @@ dependencies = [
  "bigip-driver-tmsh",
  "bigip-object",
  "bigip-planner",
+ "bigip-secrets",
  "bigip-transport",
  "hex",
  "serde",
@@ -272,8 +273,10 @@ version = "0.1.0"
 dependencies = [
  "base64",
  "bigip-call",
+ "bigip-secrets",
  "bigip-transport",
  "serde_json",
+ "zeroize",
 ]
 
 [[package]]

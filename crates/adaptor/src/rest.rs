@@ -60,6 +60,14 @@ impl<E: HttpExchange> RestCodec<E> {
         }
     }
 
+    /// A codec over the exchange whose driver resolves the secret tokens of
+    /// its bodies just before the send.
+    pub fn with_secrets(exchange: E, resolver: Arc<dyn bigip_secrets::SecretResolver>) -> Self {
+        Self {
+            driver: Arc::new(RestDriver::new(exchange).with_secrets(resolver)),
+        }
+    }
+
     /// The codec of the Declarative API over the same session.
     fn declared(&self) -> crate::declared::DeclaredCodec<&E> {
         crate::declared::DeclaredCodec::new(self.driver.exchange())
@@ -332,6 +340,14 @@ fn rest_change(kind: &Kind, key: &ObjectRef, name: &str, change: &Change) -> Res
             Some(known) if known.keywords.iter().any(|k| &**k == "none") => Ok(json!("none")),
             _ => Err(unsupported(key, format!("{name} has no null"))),
         },
+        // The token goes in the body; the driver puts the value in its place
+        // just before the send.
+        Change::Secret(token) => Ok(json!(token)),
+        Change::Irreversible => Err(Problem::new(
+            Class::Invalid,
+            "bigip.units.irreversible",
+            format!("{key} {name} has no earlier value to write"),
+        )),
         Change::Create(_) | Change::Delete => Err(Problem::new(
             Class::Invalid,
             "bigip.units.field",
@@ -666,6 +682,10 @@ fn split(change: &ChangeSet) -> (ChangeSet, ChangeSet) {
 }
 
 impl<E: HttpExchange> Transactions for RestCodec<E> {
+    fn carries_secrets(&self) -> Result<(), Problem> {
+        self.driver.carries_secrets()
+    }
+
     fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         let (declared, rest) = split(change);
         let mut out = units(&rest)?;
