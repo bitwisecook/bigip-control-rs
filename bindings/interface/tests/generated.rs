@@ -1,0 +1,25 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The generated files in the repository are the files that the generator
+//! writes from this catalogue.
+
+use std::process::Command;
+
+fn check(language: &str, folder: &str) {
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+    let output = Command::new(env!("CARGO_BIN_EXE_bigip-control-generate"))
+        .args([language, &format!("{root}/{folder}"), "--check"])
+        .output()
+        .expect("the generator runs");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn the_python_modules_are_current() {
+    check("python", "bindings/python/python/bigip_control/model");
+}

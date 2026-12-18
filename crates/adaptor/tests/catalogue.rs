@@ -35,7 +35,9 @@ fn every_input_is_in_one_file_with_its_origin_and_scope() {
     assert!(compiled.sources().iter().all(|s| &*s.scope == "public"));
     // The REST routes and the tmsh topics are in it.
     assert!(compiled.records_of(Part::Rest, "route").count() > 5000);
-    assert!(compiled.records_of(Part::Tmsh, "kind").count() > 2000);
+    // The iRule pages of the tmsh manual are topics, not kinds.
+    assert!(compiled.records_of(Part::Tmsh, "kind").count() > 1000);
+    assert!(compiled.records_of(Part::Tmsh, "topic").count() > 1000);
     // So is the summary of each field of the virtual server.
     let server = compiled.kind("ltm/virtual").unwrap();
     let limit = server

@@ -1,0 +1,529 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The name of each item in each language.
+
+/// A language with generated classes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Language {
+    /// Python.
+    Python,
+    /// Ruby.
+    Ruby,
+    /// JavaScript and TypeScript.
+    JavaScript,
+    /// Tcl.
+    Tcl,
+    /// Go.
+    Go,
+    /// Java.
+    Java,
+    /// Kotlin.
+    Kotlin,
+    /// Swift.
+    Swift,
+    /// Rust.
+    Rust,
+    /// C++.
+    Cpp,
+    /// C.
+    C,
+}
+
+impl Language {
+    /// Every language.
+    pub const ALL: [Self; 11] = [
+        Self::Python,
+        Self::Ruby,
+        Self::JavaScript,
+        Self::Tcl,
+        Self::Go,
+        Self::Java,
+        Self::Kotlin,
+        Self::Swift,
+        Self::Rust,
+        Self::Cpp,
+        Self::C,
+    ];
+
+    /// The name on the command line of the generator.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Python => "python",
+            Self::Ruby => "ruby",
+            Self::JavaScript => "js",
+            Self::Tcl => "tcl",
+            Self::Go => "go",
+            Self::Java => "java",
+            Self::Kotlin => "kotlin",
+            Self::Swift => "swift",
+            Self::Rust => "rust",
+            Self::Cpp => "cpp",
+            Self::C => "c",
+        }
+    }
+
+    /// The language of a name on the command line.
+    #[must_use]
+    pub fn of(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|l| l.as_str() == name)
+    }
+
+    /// True if every class of every module is in one scope: Go has one
+    /// package, and C has one global name space.
+    #[must_use]
+    pub const fn one_scope(self) -> bool {
+        matches!(self, Self::Go | Self::C)
+    }
+
+    const fn case(self) -> Case {
+        match self {
+            Self::Python | Self::Ruby | Self::Tcl | Self::Rust | Self::Cpp | Self::C => Case::Snake,
+            Self::JavaScript | Self::Java | Self::Kotlin | Self::Swift => Case::Camel,
+            Self::Go => Case::Pascal,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+enum Case {
+    Snake,
+    Camel,
+    Pascal,
+}
+
+/// The words of a catalogue name: `default-pool` and `ltm/monitor/http` give
+/// `default`, `pool` and `ltm`, `monitor`, `http`.
+fn words(name: &str) -> impl Iterator<Item = String> + '_ {
+    name.split(['-', '/', '_', '.', ':'])
+        .filter(|w| !w.is_empty())
+        .map(str::to_lowercase)
+}
+
+fn capital(word: &str) -> String {
+    let mut chars = word.chars();
+    chars.next().map_or_else(String::new, |first| {
+        first.to_uppercase().chain(chars).collect()
+    })
+}
+
+fn cased(case: Case, name: &str) -> String {
+    let mut out = String::new();
+    for (index, word) in words(name).enumerate() {
+        match case {
+            Case::Snake => {
+                if index > 0 {
+                    out.push('_');
+                }
+                out.push_str(&word);
+            }
+            Case::Camel if index == 0 => out.push_str(&word),
+            Case::Camel | Case::Pascal => out.push_str(&capital(&word)),
+        }
+    }
+    // An identifier cannot start with a digit.
+    if out.starts_with(|c: char| c.is_ascii_digit()) {
+        out.insert(
+            0,
+            if matches!(case, Case::Pascal) {
+                'N'
+            } else {
+                'n'
+            },
+        );
+    }
+    out
+}
+
+fn pascal(name: &str) -> String {
+    cased(Case::Pascal, name)
+}
+
+/// The kind without its module: `ltm/pool` gives `pool`, and `cli` gives
+/// `cli`.
+fn local(kind: &str) -> &str {
+    kind.split_once('/').map_or(kind, |(_, rest)| rest)
+}
+
+/// True if a class name is the name of a type of the runtime of a language.
+fn runtime(language: Language, name: &str) -> bool {
+    const COMMON: &[&str] = &[
+        "Adaptor",
+        "AsyncAdaptor",
+        "Device",
+        "View",
+        "Key",
+        "Transaction",
+        "Run",
+        "Outcome",
+        "Preview",
+        "Observation",
+        "Profile",
+        "Providers",
+        "Pending",
+        "Field",
+        "FieldState",
+        "Value",
+        "Change",
+        "Estate",
+        "Stage",
+        "Link",
+        "Error",
+        "Kind",
+    ];
+    const JAVA: &[&str] = &[
+        "Object", "String", "Class", "Integer", "Long", "Boolean", "Record", "Enum", "Void",
+        "Thread", "System", "Override", "Optional", "List", "Map", "Set",
+    ];
+    const KOTLIN: &[&str] = &["Any", "Unit", "Nothing", "String", "Int", "Long", "Boolean"];
+    const SWIFT: &[&str] = &[
+        "Type", "Protocol", "Self", "String", "Int", "Bool", "Optional",
+    ];
+    let own: &[&str] = match language {
+        Language::Java => JAVA,
+        Language::Kotlin => KOTLIN,
+        Language::Swift => SWIFT,
+        _ => &[],
+    };
+    COMMON.contains(&name) || own.contains(&name)
+}
+
+/// The members of a generated class. A field with one of these names, without
+/// case and `_`, gets a suffix. The names are in snake case, and take the case of each language.
+const MEMBERS: &[&str] = &[
+    "key",
+    "kind",
+    "name",
+    "parent",
+    "observation",
+    "view",
+    "fields",
+    "parts",
+    "access",
+    "field_state",
+];
+
+/// Members that a language gives every object, which a field must not hide.
+/// Names with a leading `_`, such as `__proto__` or `__class__`, are not here:
+/// no name of a field starts with `_`, and the fold would match `proto` or
+/// `class`.
+fn language_members(language: Language) -> &'static [&'static str] {
+    match language {
+        Language::JavaScript => &[
+            "constructor",
+            "prototype",
+            "toString",
+            "valueOf",
+            "toJSON",
+            "then",
+        ],
+        Language::Ruby => &[
+            "class",
+            "hash",
+            "send",
+            "object_id",
+            "method",
+            "freeze",
+            "dup",
+        ],
+        Language::Java => &[
+            "hashCode", "equals", "toString", "getClass", "wait", "notify",
+        ],
+        Language::Kotlin => &["hashCode", "equals", "toString"],
+        Language::Swift => &["description", "hash", "self"],
+        // The class methods of the runtime base in `bigip_control.model._kinds`.
+        Language::Python => &["key_of", "all_in"],
+        _ => &[],
+    }
+}
+
+/// The reserved words of a language, which get the suffix `_`.
+#[expect(clippy::too_many_lines, reason = "one list of words for each language")]
+fn reserved(language: Language) -> &'static [&'static str] {
+    match language {
+        Language::Python => &[
+            "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
+            "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in",
+            "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
+            "with", "yield", "none", "true", "false", "type", "match",
+        ],
+        Language::Ruby => &[
+            "alias", "and", "begin", "break", "case", "class", "def", "defined", "do", "else",
+            "elsif", "end", "ensure", "false", "for", "if", "in", "module", "next", "nil", "not",
+            "or", "redo", "rescue", "retry", "return", "self", "super", "then", "true", "undef",
+            "unless", "until", "when", "while", "yield",
+        ],
+        Language::Java => &[
+            "abstract",
+            "assert",
+            "boolean",
+            "break",
+            "byte",
+            "case",
+            "catch",
+            "char",
+            "class",
+            "const",
+            "continue",
+            "default",
+            "do",
+            "double",
+            "else",
+            "enum",
+            "extends",
+            "final",
+            "finally",
+            "float",
+            "for",
+            "goto",
+            "if",
+            "implements",
+            "import",
+            "instanceof",
+            "int",
+            "interface",
+            "long",
+            "native",
+            "new",
+            "package",
+            "private",
+            "protected",
+            "public",
+            "return",
+            "short",
+            "static",
+            "strictfp",
+            "super",
+            "switch",
+            "synchronized",
+            "this",
+            "throw",
+            "throws",
+            "transient",
+            "try",
+            "void",
+            "volatile",
+            "while",
+            "var",
+            "record",
+            "yield",
+            "true",
+            "false",
+            "null",
+        ],
+        Language::Kotlin => &[
+            "as",
+            "break",
+            "class",
+            "continue",
+            "do",
+            "else",
+            "false",
+            "for",
+            "fun",
+            "if",
+            "in",
+            "interface",
+            "is",
+            "null",
+            "object",
+            "package",
+            "return",
+            "super",
+            "this",
+            "throw",
+            "true",
+            "try",
+            "typealias",
+            "typeof",
+            "val",
+            "var",
+            "when",
+            "while",
+        ],
+        Language::Swift => &[
+            "associatedtype",
+            "class",
+            "deinit",
+            "enum",
+            "extension",
+            "fileprivate",
+            "func",
+            "import",
+            "init",
+            "inout",
+            "internal",
+            "let",
+            "open",
+            "operator",
+            "private",
+            "protocol",
+            "public",
+            "rethrows",
+            "static",
+            "struct",
+            "subscript",
+            "typealias",
+            "var",
+            "break",
+            "case",
+            "continue",
+            "default",
+            "defer",
+            "do",
+            "else",
+            "fallthrough",
+            "for",
+            "guard",
+            "if",
+            "in",
+            "repeat",
+            "return",
+            "switch",
+            "where",
+            "while",
+            "as",
+            "any",
+            "catch",
+            "false",
+            "is",
+            "nil",
+            "super",
+            "throw",
+            "throws",
+            "true",
+            "try",
+        ],
+        Language::Rust => &[
+            "as", "break", "const", "continue", "crate", "else", "enum", "extern", "false", "fn",
+            "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref",
+            "return", "self", "static", "struct", "super", "trait", "true", "type", "unsafe",
+            "use", "where", "while", "async", "await", "dyn", "abstract", "become", "box", "do",
+            "final", "macro", "override", "priv", "typeof", "unsized", "virtual", "yield", "try",
+        ],
+        Language::Cpp => &[
+            "alignas",
+            "alignof",
+            "and",
+            "asm",
+            "auto",
+            "bool",
+            "break",
+            "case",
+            "catch",
+            "char",
+            "class",
+            "const",
+            "constexpr",
+            "continue",
+            "decltype",
+            "default",
+            "delete",
+            "do",
+            "double",
+            "else",
+            "enum",
+            "explicit",
+            "export",
+            "extern",
+            "false",
+            "float",
+            "for",
+            "friend",
+            "goto",
+            "if",
+            "inline",
+            "int",
+            "long",
+            "mutable",
+            "namespace",
+            "new",
+            "noexcept",
+            "not",
+            "nullptr",
+            "operator",
+            "or",
+            "private",
+            "protected",
+            "public",
+            "register",
+            "return",
+            "short",
+            "signed",
+            "sizeof",
+            "static",
+            "struct",
+            "switch",
+            "template",
+            "this",
+            "throw",
+            "true",
+            "try",
+            "typedef",
+            "typeid",
+            "typename",
+            "union",
+            "unsigned",
+            "using",
+            "virtual",
+            "void",
+            "volatile",
+            "while",
+            "xor",
+        ],
+        Language::JavaScript | Language::Tcl | Language::Go | Language::C => &[],
+    }
+}
+
+/// The name of a class.
+pub(crate) fn class(language: Language, kind: &str) -> String {
+    let name = match language {
+        Language::Go => pascal(kind),
+        Language::C => format!("bigip_{}", cased(Case::Snake, kind)),
+        _ => pascal(local(kind)),
+    };
+    if runtime(language, &name) {
+        format!("{name}Object")
+    } else {
+        name
+    }
+}
+
+/// The name of a module.
+pub(crate) fn module(language: Language, module: &str) -> String {
+    match language {
+        Language::Ruby | Language::Swift => pascal(module),
+        Language::JavaScript => cased(Case::Camel, module),
+        // A Java or Kotlin package is in lower case, without `_`.
+        Language::Java | Language::Kotlin => words(module).collect(),
+        _ => cased(Case::Snake, module),
+    }
+}
+
+/// The name of a field.
+pub(crate) fn field(language: Language, id: &str) -> String {
+    let name = cased(language.case(), id);
+    // A field takes the suffix when it is the same as a member without case
+    // and `_`, as the conflict check compares them: `proto` and `__proto__`.
+    let folded = crate::fold(&name);
+    if members(language).iter().any(|m| crate::fold(m) == folded) {
+        return match language.case() {
+            Case::Snake => format!("{name}_value"),
+            Case::Camel | Case::Pascal => format!("{name}Value"),
+        };
+    }
+    if reserved(language).contains(&name.to_lowercase().as_str()) {
+        return format!("{name}_");
+    }
+    name
+}
+
+/// The members of a generated class, in the case of the language.
+pub(crate) fn members(language: Language) -> Vec<String> {
+    MEMBERS
+        .iter()
+        .map(|m| cased(language.case(), m))
+        .chain(language_members(language).iter().map(|m| (*m).to_owned()))
+        .collect()
+}

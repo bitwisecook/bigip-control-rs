@@ -31,3 +31,7 @@ form = "pack"
 [[input]]
 path = "declared.toml"
 form = "pack"
+
+[[input]]
+path = "aliases.toml"
+form = "pack"

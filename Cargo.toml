@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/bigip-device", "crates/bigip-model", "crates/control", "crates/estate", "crates/orchestrator", "crates/journal", "crates/secrets", "crates/profiler", "crates/call", "crates/adaptor", "crates/planner", "crates/execution", "crates/transports/*", "crates/drivers/*", "bindings/protocol", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
+members = ["crates/bigip-device", "crates/bigip-model", "crates/control", "crates/estate", "crates/orchestrator", "crates/journal", "crates/secrets", "crates/profiler", "crates/call", "crates/adaptor", "crates/planner", "crates/execution", "crates/transports/*", "crates/drivers/*", "bindings/protocol", "bindings/interface", "bindings/bridge", "bindings/tcl/native", "bindings/c/native"]
 exclude = ["bindings/python", "bindings/wasm"]
 
 [workspace.package]

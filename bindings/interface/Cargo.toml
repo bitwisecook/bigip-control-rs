@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-control-interface"
+description = "The interface of the generated classes: kinds, fields and their names in each language, from the compiled catalogue"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "bigip-control-generate"
+path = "src/main.rs"
+
+[dependencies]
+bigip-adaptor.workspace = true
+bigip-object.workspace = true
+
+[lints]
+workspace = true

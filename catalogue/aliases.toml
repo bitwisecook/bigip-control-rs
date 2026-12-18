@@ -1,0 +1,22 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# Kinds that iControl REST and tmsh name differently. The kind has the REST
+# ID, and the alias is the ID of the tmsh topic. This pack reviews only the
+# alias, not the kind.
+
+[source]
+name = "aliases"
+origin = "Reviewed by hand from the public tmsh and iControl REST references: one object that the two name differently"
+scope = "public"
+layer = "reviewed"
+
+[[kind]]
+id = "ltm/profile/map-t"
+reviewed = "false"
+aliases = "ltm/profile/mapt"
+
+[[kind]]
+id = "sys/iapp-restricted-key"
+reviewed = "false"
+aliases = "sys/iapprestricted/key"
