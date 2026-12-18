@@ -650,6 +650,33 @@ impl<C: TmshCarrier> TmshCodec<C> {
     }
 }
 
+/// Refuses a merge into an object that exists: it changes the object
+/// without a fence. Content stages as a new object, named by its digest, and
+/// a fenced unit then changes the references to it.
+///
+/// # Errors
+/// `unsupported` for a merge with an operation other than a create.
+pub fn check_merge(unit: &Unit) -> Result<(), Problem> {
+    let merged = unit
+        .steps
+        .iter()
+        .any(|step| matches!(step, Step::TmshMerge { .. }));
+    let creates = unit
+        .operations
+        .iter()
+        .all(|op| matches!(op.change, Change::Create(_)));
+    if merged && !creates {
+        return Err(Problem::new(
+            Class::Unsupported,
+            "bigip.content.unfenced-merge",
+            "a merge into an object that exists changes it without a fence: \
+             stage the content as a new object and change the references to it",
+        )
+        .target(unit.key.to_string()));
+    }
+    Ok(())
+}
+
 /// The first record of a data group in tmsh text: its name and its data.
 fn fence_record(text: &str) -> Option<(String, String)> {
     let records = text.split_once("records {")?.1;
@@ -922,6 +949,38 @@ mod write_tests {
                     .into()
             }]
         );
+        // A merge that makes a new object stages it.
+        assert!(check_merge(&merged[0]).is_ok());
+    }
+
+    #[test]
+    fn a_merge_into_an_object_that_exists_is_refused() {
+        let key = ObjectRef::new("ltm/rule", "/P/redirect");
+        let present = Observation::present(
+            "east-a",
+            key.clone(),
+            Provenance {
+                source: "tmsh".into(),
+                revision: None,
+                complete: true,
+            },
+        );
+        let change = ChangeSet {
+            baselines: vec![present],
+            operations: vec![Operation {
+                target: key.clone(),
+                field: Some(crate::CODE.into()),
+                change: Change::Set(Value::Text(
+                    "when HTTP_REQUEST {\n    log local0. hit\n}".into(),
+                )),
+                inverse: Change::Clear,
+            }],
+        };
+        let units = units(&change).unwrap();
+        assert!(matches!(&units[0].steps[0], Step::TmshMerge { .. }));
+        let refused = check_merge(&units[0]).unwrap_err();
+        assert_eq!(refused.code, "bigip.content.unfenced-merge");
+        assert_eq!(refused.class, Class::Unsupported);
     }
 
     #[test]

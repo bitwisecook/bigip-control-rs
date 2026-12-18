@@ -248,6 +248,11 @@ impl Appliance {
                     .map_err(|problem| problem.operation("adaptor.qualify"))?;
             }
         }
+        // A merge stages only new names.
+        for unit in preview.units_for_execution() {
+            crate::tmsh::check_merge(unit)
+                .map_err(|problem| problem.operation("adaptor.qualify"))?;
+        }
         // The roles of the account, before any read of the device.
         if let Some(access) = self.session_access(call)? {
             for unit in preview.units_for_execution() {
