@@ -1,5 +1,5 @@
 PROJECT_NAME = "BIG-IP C and C++ binding"
-INPUT = c/bigip.h c/bigip c/manual.dox cpp/bigip.hpp cpp/bigip cpp/manual.dox
+INPUT = c/bigip.h c/bigip c/bigip/model/kinds.h c/manual.dox cpp/bigip.hpp cpp/bigip cpp/bigip/model/kinds.hpp cpp/manual.dox
 EXAMPLE_PATH = c/examples cpp/examples
 EXAMPLE_RECURSIVE = YES
 OUTPUT_DIRECTORY = doxygen-output

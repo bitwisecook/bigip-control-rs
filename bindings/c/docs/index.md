@@ -49,9 +49,10 @@ C++ binding](../../cpp/docs/index.md).
 `c/bigip.h` includes all the headers of the typed API. Each layer has its own
 header in the folder [bigip](../bigip): `model.h`, `secret.h`, `transport.h`,
 `driver.h`, `adaptor.h`, `control.h`, `profile.h`, `application.h` and
-`estate.h`. `call.h` has the types that all the layers use. Include one layer
-header if your program uses only that layer. The examples and the tests are in
-folders with the same names as the layers.
+`estate.h`. `call.h` has the types that all the layers use. The folder
+`bigip/model` has one generated header for each module of the model. Include
+one layer header if your program uses only that layer. The examples and the
+tests are in folders with the same names as the layers.
 
 ## Open an adaptor and change a pool
 
@@ -95,6 +96,54 @@ bigip_call_free(call);
 
 The [test](../tests/adaptor/front_test.c) uses each function with the fixture
 device.
+
+## Read and change typed objects
+
+The folder [bigip/model](../bigip/model) has one generated header for each
+module of the catalogue, such as `ltm.h`. `catalogue.h` includes them all, and
+[`kinds.h`](../bigip/model/kinds.h) has the rules. Each function is
+`static inline` over `control.h`, so a header links nothing new.
+
+```c
+#include "c/bigip/model/ltm.h"
+
+bigip_ltm_pool pool;
+const char *mode;
+if (bigip_ltm_pool_of(bigip_view_get(view, key), &pool) &&
+    bigip_ltm_pool_get_load_balancing_mode(pool, &mode) == BIGIP_GOT_VALUE) {
+    puts(mode);
+}
+size_t cursor = 0;
+const char *name;
+bigip_ltm_pool_members member;
+while (bigip_ltm_pool_next_members(pool, &cursor, &name, &member)) {
+    int64_t ratio;
+    if (bigip_ltm_pool_members_get_ratio(member, &ratio) == BIGIP_GOT_VALUE) {
+        printf("%s %lld\n", name, (long long) ratio);
+    }
+}
+
+bigip_ltm_pool_edit edit;
+bigip_ltm_pool_edit_of(tx, key, &edit);
+bigip_ltm_pool_set_description(edit, "checkout", &error);
+bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error);
+bigip_ltm_pool_clear_description(edit, &error);
+```
+
+- `bigip_<kind>_of` refuses an observation of another kind, and
+  `bigip_<kind>_edit_of` a key of another kind.
+- A getter returns `BIGIP_GOT_VALUE`, `BIGIP_GOT_EMPTY` for a field that is not
+  set or is null, or `BIGIP_GOT_NOT_LOADED` for a field that the load did not
+  read. An absent value never looks empty.
+- Text values are borrowed from the view. A link is its name, and an address
+  or an endpoint is its text: `bigip_endpoint_parse` gives its parts. A field
+  of links gives a `bigip_links`.
+- An edit has a `set` and a `clear` function for each field that a program can
+  change. A field that the device sets has none.
+
+The [test](../tests/model/kinds_test.c) uses the pool and its members with the
+fixture device. After a change of the catalogue, `bigip-control-generate c
+bindings/c/bigip/model` writes the headers again.
 
 ## API reference
 

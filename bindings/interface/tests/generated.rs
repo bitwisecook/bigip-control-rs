@@ -54,3 +54,8 @@ fn the_kotlin_properties_are_current() {
         "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/model",
     );
 }
+
+#[test]
+fn the_c_headers_are_current() {
+    check("c", "bindings/c/bigip/model");
+}
