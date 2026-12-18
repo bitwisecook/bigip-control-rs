@@ -10,6 +10,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use bigip_control::blocking::{
     self, Entry, Place as CorePlace, Profile as CoreProfile, Providers as CoreProviders,
 };
+use bigip_control::Desired;
+use bigip_control::secret::{
+    ResolverError, SecretLookup, SecretResolver, SecretToken as CoreToken, SecretValue,
+};
 use bigip_control::transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_control::{
     Call, Class, Error as CoreError, FieldState as CoreState, Kind, ObjectRef,
@@ -641,6 +645,26 @@ impl PyFixture {
         self.0.fault(method, path, lose_reply);
     }
 
+    /// Adds an HTTP monitor with no password.
+    fn add_monitor(&self, name: &str, interval: i64) {
+        self.0.add_monitor(name, interval);
+    }
+
+    /// The device as if its transport verified it, so a secret can go
+    /// through it.
+    fn verified(&self) -> Self {
+        Self(self.0.clone().verified())
+    }
+
+    /// True once a monitor has a password. The fixture never gives it.
+    fn has_password(&self, monitor: &str) -> bool {
+        self.0
+            .state()
+            .monitors
+            .get(monitor)
+            .is_some_and(|m| m.password.is_some())
+    }
+
     /// The commits that the device applied.
     #[getter]
     fn commits(&self) -> u32 {
@@ -744,6 +768,125 @@ impl PyProviders {
     fn journal(py: Python<'_>, directory: std::path::PathBuf) -> PyResult<Self> {
         core(py, CoreProviders::journal(directory)).map(Self)
     }
+
+    /// The providers with a secret resolver: an object with
+    /// `resolve(lookup)`, or a function. The driver calls it in this process
+    /// just before it sends a change with a token.
+    fn secrets(&self, resolver: &Bound<'_, PyAny>) -> Self {
+        Self(
+            self.0
+                .clone()
+                .secrets(Arc::new(PyResolver(resolver.clone().unbind()))),
+        )
+    }
+}
+
+/// A resolver of the program, called with the interpreter lock.
+struct PyResolver(Py<PyAny>);
+
+impl SecretResolver for PyResolver {
+    fn resolve(&self, lookup: &SecretLookup) -> Result<Option<SecretValue>, ResolverError> {
+        Python::attach(|py| {
+            // The error of the program can repeat a part of the answer of its
+            // store, so it is not kept.
+            let failed = |_: PyErr| -> ResolverError { "the resolver of the program raised".into() };
+            let secret = py.import("bigip_control.secret").map_err(failed)?;
+            let settings = PyDict::new(py);
+            for (name, value) in &lookup.settings {
+                settings.set_item(name, value).map_err(failed)?;
+            }
+            let kwargs = PyDict::new(py);
+            kwargs.set_item("source", &lookup.source).map_err(failed)?;
+            kwargs.set_item("version", &lookup.version).map_err(failed)?;
+            kwargs.set_item("kind", &lookup.kind).map_err(failed)?;
+            kwargs.set_item("settings", settings).map_err(failed)?;
+            kwargs.set_item("application", &lookup.application).map_err(failed)?;
+            let lookup = secret
+                .getattr("SecretLookup")
+                .and_then(|class| class.call((&lookup.location,), Some(&kwargs)))
+                .map_err(failed)?;
+            let resolver = self.0.bind(py);
+            let found = match resolver.getattr("resolve") {
+                Ok(method) => method.call1((lookup,)),
+                Err(_) => resolver.call1((lookup,)),
+            }
+            .map_err(failed)?;
+            if found.is_none() {
+                return Ok(None);
+            }
+            let value = secret.getattr("SecretValue").map_err(failed)?;
+            let found = if found.is_instance(&value).map_err(failed)? {
+                found
+            } else {
+                value.call1((found,)).map_err(failed)?
+            };
+            let bytes: Vec<u8> = found
+                .call_method0("reveal_bytes")
+                .and_then(|b| b.extract())
+                .map_err(failed)?;
+            found.call_method0("clear").map_err(failed)?;
+            Ok(Some(bytes.into()))
+        })
+    }
+}
+
+/// A field value that is known only after another resource applies, such as
+/// an address from a cloud provider. `source` says where it comes from.
+#[pyclass(frozen, from_py_object, module = "bigip_control._native", name = "Pending")]
+#[derive(Clone)]
+pub(crate) struct PyPending {
+    #[pyo3(get)]
+    source: String,
+}
+
+#[pymethods]
+impl PyPending {
+    #[new]
+    fn new(source: String) -> Self {
+        Self { source }
+    }
+
+    fn __repr__(&self) -> String {
+        format!("Pending({:?})", self.source)
+    }
+}
+
+/// The token of a Python `SecretToken`.
+fn token_of(token: &Bound<'_, PyAny>) -> PyResult<CoreToken> {
+    let class = token
+        .py()
+        .import("bigip_control.secret")?
+        .getattr("SecretToken")?;
+    if !token.is_instance(&class)? {
+        return Err(PyTypeError::new_err(format!(
+            "a secret field takes a SecretToken, not {}",
+            token.get_type().name()?
+        )));
+    }
+    let secret: String = token.getattr("secret")?.extract()?;
+    let source: Option<String> = token.getattr("source")?.extract()?;
+    let version: Option<String> = token.getattr("version")?.extract()?;
+    let invalid = |e: bigip_control::secret::FormatError| PyValueError::new_err(e.to_string());
+    let core = match source {
+        Some(source) => CoreToken::at(source, secret).map_err(invalid)?,
+        None => CoreToken::new(secret).map_err(invalid)?,
+    };
+    match version {
+        Some(version) => core.with_version(version).map_err(invalid),
+        None => Ok(core),
+    }
+}
+
+/// The desired state of one field: a value, `None` for an explicit null, or
+/// a `Pending`.
+fn desired_of(value: &Bound<'_, PyAny>) -> PyResult<Desired> {
+    if value.is_none() {
+        return Ok(Desired::Null);
+    }
+    if let Ok(pending) = value.cast::<PyPending>() {
+        return Ok(Desired::Pending(pending.get().source.clone().into()));
+    }
+    value_of(value).map(Desired::Value)
 }
 
 /// Where the core can call a function of the program.
@@ -914,6 +1057,19 @@ impl PyDevice {
     fn transaction(&self, request_id: Option<&str>) -> PyTransaction {
         PyTransaction(Arc::new(Mutex::new(self.0.transaction(request_id))))
     }
+
+    /// A transaction from the stored form of a preview, such as `terraform
+    /// apply` after `terraform plan`. Qualify reads again and refuses with
+    /// `StaleError` if a baseline changed.
+    fn restore(&self, py: Python<'_>, stored: &Bound<'_, PyAny>) -> PyResult<PyTransaction> {
+        let text: String = py
+            .import("json")?
+            .call_method1("dumps", (stored,))?
+            .extract()?;
+        let stored: serde_json::Value =
+            serde_json::from_str(&text).map_err(|e| PyValueError::new_err(e.to_string()))?;
+        core(py, self.0.restore(&stored)).map(|tx| PyTransaction(Arc::new(Mutex::new(tx))))
+    }
 }
 
 /// The observations of one load. It never changes, and access does no I/O.
@@ -1029,6 +1185,10 @@ impl PyPreview {
 pub(crate) struct PyTransaction(Arc<Mutex<blocking::Transaction>>);
 
 impl PyTransaction {
+    fn lock(&self) -> std::sync::MutexGuard<'_, blocking::Transaction> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     fn io<T: Send>(
         &self,
         py: Python<'_>,
@@ -1100,6 +1260,81 @@ impl PyTransaction {
             .unwrap_or_else(PoisonError::into_inner)
             .set(&key.0, &path, value_of(value)?);
         Ok(())
+    }
+
+    /// Gives a field back its default.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a Python list arrives by value"
+    )]
+    fn clear(&self, key: &PyKey, path: Vec<String>) {
+        let path: Vec<&str> = path.iter().map(String::as_str).collect();
+        self.lock().clear(&key.0, &path);
+    }
+
+    /// A value that is known only after another resource applies. Qualify
+    /// refuses until a later edit gives the value.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a Python list arrives by value"
+    )]
+    fn pending(&self, key: &PyKey, path: Vec<String>, source: &str) {
+        let path: Vec<&str> = path.iter().map(String::as_str).collect();
+        self.lock().pending(&key.0, &path, source);
+    }
+
+    /// Creates an object with these fields.
+    fn add(&self, key: &PyKey, fields: &Bound<'_, PyDict>) -> PyResult<()> {
+        let mut values = Vec::new();
+        for (name, value) in fields.iter() {
+            values.push((name.extract::<String>()?, value_of(&value)?));
+        }
+        self.lock().add(&key.0, values);
+        Ok(())
+    }
+
+    /// Deletes an object.
+    fn delete(&self, key: &PyKey) {
+        self.lock().delete(&key.0);
+    }
+
+    /// Makes each field in `managed` have its value in `desired`: a value,
+    /// `None` for a null, or a `Pending`. A managed field with no value is
+    /// cleared, and a field that is not managed does not change.
+    #[pyo3(signature = (key, desired, managed = None))]
+    fn converge(
+        &self,
+        key: &PyKey,
+        desired: &Bound<'_, PyDict>,
+        managed: Option<Vec<String>>,
+    ) -> PyResult<()> {
+        let mut fields = Vec::new();
+        for (name, value) in desired.iter() {
+            fields.push((name.extract::<String>()?, desired_of(&value)?));
+        }
+        let managed =
+            managed.unwrap_or_else(|| fields.iter().map(|(name, _)| name.clone()).collect());
+        self.lock().converge(&key.0, fields, managed);
+        Ok(())
+    }
+
+    /// Sets a field for a secret to a token. The value exists only in the
+    /// driver, which gets it from the resolver of the providers.
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a Python list arrives by value"
+    )]
+    fn secret(&self, key: &PyKey, path: Vec<String>, token: &Bound<'_, PyAny>) -> PyResult<()> {
+        let path: Vec<&str> = path.iter().map(String::as_str).collect();
+        self.lock().secret(&key.0, &path, token_of(token)?);
+        Ok(())
+    }
+
+    /// The stored form of the preview: its edits, its units and its digest.
+    /// It holds no secret. `device.restore()` qualifies it again in another
+    /// process.
+    fn stored<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        py_json(py, &self.lock().stored())
     }
 
     /// Reads the baseline of each object that the edits name.
@@ -1359,6 +1594,7 @@ pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyFixture>()?;
     module.add_class::<PyProfile>()?;
     module.add_class::<PyProviders>()?;
+    module.add_class::<PyPending>()?;
     module.add_class::<PyPlace>()?;
     module.add_class::<PyAdaptor>()?;
     module.add_class::<PyDevice>()?;
