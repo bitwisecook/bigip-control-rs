@@ -397,6 +397,39 @@ static void a_prepared_transaction_switches_on_commit_or_stops() {
     assert(ratio(lab, WEB1) == 7 && lab.locks() == 0);
 }
 
+static void an_owner_that_traffic_uses_changes_by_copy_or_in_place() {
+    const auto lab = fixture();
+    lab.add_portal("/P/portal");
+    lab.serve("/P/vs", "/P/portal");
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto item = device.key("apm/policy/policy-item", "/P/portal_ent");
+    const auto profile = device.key("apm/profile/access", "/P/portal");
+
+    auto tx = device.transaction();
+    tx.set(item, {"caption"}, std::string("Begin"));
+    expect<bigip::invalid_error>([&] { tx.activation(profile, "maybe"); }, "bigip.c.argument");
+    tx.activation(profile, "in-place");
+    tx.load();
+    const auto preview = tx.preview();
+    assert(preview.ready());
+    const auto owners = preview.in_place();
+    assert(owners.size() == 1 && owners[0].code_text() == "bigip.activation.in-place");
+    assert(owners[0].message().find("before the switch") != std::string::npos);
+    assert(tx.commit().committed());
+    // In place: the virtual server keeps the profile, with no copy.
+    assert(lab.virtual_profiles("/P/vs") == 2);
+
+    // A kind without a choice of activation is a blocker.
+    auto other = device.transaction();
+    other.activation(device.key("ltm/pool", POOL), "copy");
+    other.load();
+    const auto blocked = other.preview();
+    assert(!blocked.ready());
+    const auto blockers = blocked.blockers();
+    assert(blockers.size() == 1 && blockers[0].code_text() == "bigip.activation.kind");
+}
+
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -406,6 +439,7 @@ int main() {
     a_limit_ends_the_wait_and_not_the_run();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
+    an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     std::cout << "front: ok\n";
     return 0;
 }

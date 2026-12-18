@@ -191,6 +191,17 @@ public final class FixtureDevice: @unchecked Sendable {
         bigip_fixture_device_add_portal(handle, profile)
     }
 
+    /// Adds a virtual server that uses the profile, so traffic uses it.
+    @discardableResult
+    public func serve(_ virtualServer: String, profile: String) -> Bool {
+        bigip_fixture_device_serve(handle, virtualServer, profile)
+    }
+
+    /// Number of profiles of a virtual server.
+    public func virtualProfiles(_ virtualServer: String) -> Int {
+        bigip_fixture_device_virtual_profiles(handle, virtualServer)
+    }
+
     /// Number of lock and token data groups on the device.
     public var locks: Int { bigip_fixture_device_locks(handle) }
 

@@ -391,4 +391,42 @@ final class Counter: Sendable {
         #expect(try await held.stop().state == "stopped")
         #expect(lab.ratio(pool: pool, member: web1) == 7 && lab.locks == 0)
     }
+
+    @Test func anOwnerThatTrafficUsesChangesByCopyOrInPlace() async throws {
+        let lab = try fixture()
+        #expect(lab.addPortal("/P/portal"))
+        #expect(lab.serve("/P/vs", profile: "/P/portal"))
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+        let item = try device.key(kind: "apm/policy/policy-item", path: "/P/portal_ent")
+        let profile = try device.key(kind: "apm/profile/access", path: "/P/portal")
+
+        let tx = try device.transaction()
+        try tx.set(item, ["caption"], to: .text("Begin"))
+        do {
+            try tx.activation(profile, "maybe")
+            Issue.record("an activation of no mode was accepted")
+        } catch BigipError.invalid(let detail) {
+            #expect(detail.message.contains("maybe"))
+        }
+        try tx.activation(profile, "in-place")
+        try await tx.load()
+        let preview = try tx.preview()
+        #expect(preview.isReady)
+        #expect(preview.inPlace.count == 1)
+        let owner = try #require(preview.inPlace.first)
+        #expect(owner.code == "bigip.activation.in-place")
+        #expect(owner.detail.message.contains("before the switch"))
+        #expect(try await tx.commit().committed)
+        // In place: the virtual server keeps the profile, with no copy.
+        #expect(lab.virtualProfiles("/P/vs") == 2)
+
+        // A kind without a choice of activation is a blocker.
+        let other = try device.transaction()
+        try other.activation(try device.key(kind: "ltm/pool", path: pool), "copy")
+        try await other.load()
+        let blocked = try other.preview()
+        #expect(!blocked.isReady)
+        #expect(blocked.blockers.map(\.code) == ["bigip.activation.kind"])
+    }
 }

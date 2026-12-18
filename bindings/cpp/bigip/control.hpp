@@ -834,6 +834,19 @@ public:
         }
         return steps;
     }
+    /**
+     * Each owner that traffic uses and that changes in place, before the switch. code_text() is
+     * `bigip.activation.in-place`, message() gives the effect, and record() names the owner.
+     * Transaction::activation() with `in-place` adds them.
+     */
+    std::vector<error> in_place() const {
+        std::vector<error> owners;
+        const auto count = bigip_preview_in_place_count(preview_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            owners.emplace_back(detail::error_record(bigip_preview_in_place_at(preview_.get(), i)));
+        }
+        return owners;
+    }
 
 private:
     friend class Transaction;
@@ -1037,6 +1050,19 @@ public:
     /** Deletes an object. The name is not `delete`, which is a keyword of C++. */
     void remove(KeyView key) {
         detail::control_call([&](bigip_error **error) { return bigip_transaction_delete(tx_.get(), key.key_, error); });
+    }
+    /**
+     * Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes into
+     * effect: `copy` or `in-place`. With `in-place` the store and the apply run before the switch,
+     * and Preview::in_place() lists the owner. An activation for another kind is the blocker
+     * `bigip.activation.kind`.
+     * @throws invalid_error For another mode.
+     */
+    void activation(KeyView key, std::string_view mode) {
+        const auto text = detail::c_text(mode);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_activation(tx_.get(), key.key_, text.c_str(), error);
+        });
     }
     /**
      * Makes each managed field have its desired value. A managed field with no desired value is
@@ -1309,6 +1335,22 @@ public:
         if (!bigip_fixture_device_add_portal(device_.get(), text.c_str())) {
             detail::throw_argument("The fixture device did not add the portal");
         }
+    }
+    /**
+     * Adds a virtual server that uses the profile, so traffic uses it.
+     * @throws invalid_error If the device refuses it.
+     */
+    void serve(std::string_view virtual_server, std::string_view profile) const {
+        const auto name = detail::c_text(virtual_server);
+        const auto used = detail::c_text(profile);
+        if (!bigip_fixture_device_serve(device_.get(), name.c_str(), used.c_str())) {
+            detail::throw_argument("The fixture device did not add the virtual server");
+        }
+    }
+    /** Number of profiles of a virtual server. */
+    std::size_t virtual_profiles(std::string_view virtual_server) const {
+        const auto name = detail::c_text(virtual_server);
+        return bigip_fixture_device_virtual_profiles(device_.get(), name.c_str());
     }
     /** Number of lock and token data groups on the device. */
     std::size_t locks() const noexcept { return bigip_fixture_device_locks(device_.get()); }

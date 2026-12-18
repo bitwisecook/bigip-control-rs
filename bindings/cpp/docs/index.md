@@ -97,6 +97,10 @@ try {
   `bigip::error`. `commit()` throws `bigip.qualify.irreversible` until
   `Transaction::accept_irreversible()`. `forbid_irreversible()` refuses them
   always. `Outcome` has the same two for a revert.
+- `Transaction::activation(key, "in-place")` changes a WAF policy or an access
+  profile that traffic uses before the switch, with no copy, and
+  `Preview::in_place()` lists it. `"copy"` stages a copy and switches to it.
+  Another mode throws `invalid_error`.
 
 `ReadSession::pool_members`, `pool_configuration`, `virtual_configuration`,
 `monitor_timing` and `Writer::write_secret` are deprecated. Use

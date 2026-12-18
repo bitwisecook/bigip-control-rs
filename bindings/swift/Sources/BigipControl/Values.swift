@@ -267,6 +267,10 @@ public struct Preview: Sendable {
     /// Each step that has no inverse: code `bigip.preview.irreversible`, the reason as the message,
     /// and the target in the record. `Transaction.acceptIrreversible()` accepts them.
     public let irreversible: [BigipError]
+    /// Each owner that traffic uses and that changes in place, before the switch: code
+    /// `bigip.activation.in-place`, the effect as the message, and the owner in the record.
+    /// `Transaction.activation(_:_:)` with `in-place` adds them.
+    public let inPlace: [BigipError]
 
     init(taking preview: OpaquePointer) {
         defer { bigip_preview_free(preview) }
@@ -281,6 +285,9 @@ public struct Preview: Sendable {
         }
         irreversible = (0..<bigip_preview_irreversible_count(preview)).compactMap { index in
             bigip_preview_irreversible_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
+        }
+        inPlace = (0..<bigip_preview_in_place_count(preview)).compactMap { index in
+            bigip_preview_in_place_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
         }
     }
 }

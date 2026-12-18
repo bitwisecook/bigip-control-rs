@@ -252,6 +252,16 @@ public final class Transaction: Sendable {
         }
     }
 
+    /// Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes
+    /// into effect: `copy` or `in-place`. With `in-place` the store and the apply run before the
+    /// switch, and `Preview.inPlace` lists the owner. Another mode throws `invalid`, and an
+    /// activation for another kind is the blocker `bigip.activation.kind`. No I/O.
+    public func activation(_ key: Key, _ mode: String) throws(BigipError) {
+        try device.withKey(key) { (c) throws(BigipError) in
+            try attempt { bigip_transaction_activation(handle.pointer, c, mode, $0) }
+        }
+    }
+
     /// Makes each managed field have its desired value. A managed field with no desired value
     /// is cleared, and a field that is not managed does not change. Nil `managed` manages
     /// exactly the fields given.
