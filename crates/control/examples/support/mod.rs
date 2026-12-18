@@ -14,7 +14,8 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use bigip_control::transport::{
-    HttpExchange, HttpReply, HttpRequest, TmshCarrier, TmshReply, TmshRequest,
+    HttpExchange, HttpReply, HttpRequest, ShellCarrier, ShellReply, ShellRequest, TmshCarrier,
+    TmshReply, TmshRequest,
 };
 use bigip_control::{Call, Class, Delivery, Error, Problem};
 use serde_json::json;
@@ -74,6 +75,35 @@ impl Shell {
             stderr,
             out.status.code().unwrap_or(-1),
         ))
+    }
+}
+
+/// A command line in the root shell. The input goes as base64 in the
+/// script, so the command keeps its own standard input.
+impl ShellCarrier for Shell {
+    fn run(&self, _call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        use base64::Engine as _;
+        let script = match &request.input {
+            Some(input) => format!(
+                "printf '%s' {} | base64 -d | {}\n",
+                base64::engine::general_purpose::STANDARD.encode(input),
+                request.command
+            ),
+            None => format!("{} </dev/null\n", request.command),
+        };
+        let (out, err, exit) = Shell::run(self, &script).map_err(|error| {
+            Problem::new(
+                Class::Unavailable,
+                "bigip.transport.shell",
+                format!("the shell did not start: {error}"),
+            )
+            .delivered(Delivery::NotSent)
+        })?;
+        Ok(ShellReply {
+            stdout: out.into_bytes(),
+            stderr: err.into_bytes(),
+            exit: Some(exit),
+        })
     }
 }
 
