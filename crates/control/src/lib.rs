@@ -106,6 +106,13 @@ pub use bigip_device::{archive, declared, managed, routes};
 /// The encrypted local journal, and the coordinator session that uses it.
 #[cfg(unix)]
 pub mod journal {
+    /// The store interface of execution: a host gives its own store, such as
+    /// the private state of a Terraform resource, through
+    /// [`Providers::store`](crate::blocking::Providers::store).
+    #[doc(inline)]
+    pub use bigip_execution::{
+        AttemptRecord, FileStore, Gate, MemoryStore, PARALLEL, RunRecord, RunState, Store,
+    };
     #[doc(inline)]
     pub use bigip_journal::*;
     #[doc(inline)]

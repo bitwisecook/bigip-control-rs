@@ -110,8 +110,15 @@ impl Preview {
     /// The digest of the stored form.
     #[must_use]
     pub fn digest(&self) -> String {
-        hex::encode(Sha256::digest(self.to_json().to_string()))
+        stored_digest(&self.to_json())
     }
+}
+
+/// The digest of a stored preview, as [`Preview::digest`] gives it for the
+/// preview that made it.
+#[must_use]
+pub fn stored_digest(stored: &Json) -> String {
+    hex::encode(Sha256::digest(stored.to_string()))
 }
 
 /// The stored form of what a difference proposes.

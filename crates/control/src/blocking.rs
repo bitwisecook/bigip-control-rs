@@ -33,10 +33,20 @@ use bigip_adaptor::{
     Appliance, Bound, ObservationSource, Preview, Read, Source, View, Writes, archive::ArchiveCodec,
 };
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
-use bigip_execution::{Executor, FileStore, MemoryStore, RunRecord, RunState, Store, problem_of};
+use bigip_execution::{
+    Executor, FileStore, Gate, MemoryStore, RunRecord, RunState, Store, problem_of,
+};
 use bigip_object::{ObjectRef, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath};
 use bigip_transport::{ByteSource, HttpExchange, TmshCarrier};
+use serde_json::{Value as Json, json};
+
+/// The version of the stored form of a preview.
+const STORED_VERSION: u64 = 1;
+
+fn preview_digest(preview: &Json) -> String {
+    bigip_adaptor::stored_digest(preview)
+}
 
 /// How to reach one device.
 #[derive(Clone)]
@@ -166,6 +176,8 @@ impl Providers {
 struct Registered {
     appliance: Arc<Appliance>,
     place: Place,
+    /// The writes in parallel of this process on the appliance.
+    gate: Arc<Gate>,
 }
 
 struct Shared {
@@ -237,6 +249,7 @@ impl Adaptor {
                 Registered {
                     appliance,
                     place: Place::Any,
+                    gate: Arc::new(Gate::default()),
                 },
             );
         }
@@ -263,11 +276,16 @@ impl Adaptor {
             || Appliance::new(authority, reads.clone(), None),
             |r| r.appliance.with_reads(reads.clone()),
         );
+        // A new source keeps the gate, so the writes that run now still hold it.
+        let gate = devices
+            .get(authority)
+            .map_or_else(|| Arc::new(Gate::default()), |r| Arc::clone(&r.gate));
         devices.insert(
             authority.into(),
             Registered {
                 appliance: Arc::new(appliance),
                 place,
+                gate,
             },
         );
     }
@@ -334,16 +352,16 @@ impl Adaptor {
     /// The problem of the journal.
     pub fn recover(&self, call: &Call) -> Result<Vec<RunStatus>, Error> {
         let mut out = Vec::new();
-        let appliances: Vec<Arc<Appliance>> = self
+        let appliances: Vec<(Arc<Appliance>, Arc<Gate>)> = self
             .0
             .devices
             .read()
             .unwrap_or_else(PoisonError::into_inner)
             .values()
-            .map(|r| Arc::clone(&r.appliance))
+            .map(|r| (Arc::clone(&r.appliance), Arc::clone(&r.gate)))
             .collect();
-        for appliance in appliances.iter().filter(|a| a.writes().is_some()) {
-            let executor = Executor::new(self.0.store.as_ref(), appliance);
+        for (appliance, gate) in appliances.iter().filter(|(a, _)| a.writes().is_some()) {
+            let executor = Executor::new(self.0.store.as_ref(), appliance).gated(gate);
             out.extend(
                 executor
                     .recover(call, bigip_execution::LATE_COMMIT)?
@@ -378,8 +396,25 @@ impl Adaptor {
         authority: &str,
         work: impl FnOnce(&Executor<'_>) -> Result<T, Error>,
     ) -> Result<T, Error> {
-        let appliance = self.appliance(authority)?;
-        work(&Executor::new(self.0.store.as_ref(), &appliance))
+        let (appliance, gate) = {
+            let devices = self
+                .0
+                .devices
+                .read()
+                .unwrap_or_else(PoisonError::into_inner);
+            let registered = devices.get(authority).ok_or_else(|| {
+                Problem::new(
+                    Class::NotFound,
+                    "bigip.adaptor.authority",
+                    format!("no profile for {authority}"),
+                )
+            })?;
+            (
+                Arc::clone(&registered.appliance),
+                Arc::clone(&registered.gate),
+            )
+        };
+        work(&Executor::new(self.0.store.as_ref(), &appliance).gated(&gate))
     }
 }
 
@@ -422,6 +457,67 @@ impl Device {
         Ok(ObjectRef::new(kind, path))
     }
 
+    /// A transaction from the stored form of its preview, made by
+    /// [`Transaction::stored`], maybe in another process. Its `qualify` reads
+    /// again and refuses with `stale`, code `bigip.preview.changed`, when a
+    /// baseline changed. No I/O.
+    ///
+    /// # Errors
+    /// `invalid` for a stored form of another version or device, and
+    /// `integrity` for one whose digest does not match its preview.
+    pub fn restore(&self, stored: &Json) -> Result<Transaction, Error> {
+        let invalid =
+            |message: String| Problem::new(Class::Invalid, "bigip.preview.stored", message);
+        if stored["version"] != json!(STORED_VERSION) {
+            return Err(
+                invalid(format!("a stored preview of version {}", stored["version"])).into(),
+            );
+        }
+        if stored["authority"].as_str() != Some(self.authority.as_str()) {
+            return Err(invalid(format!(
+                "the stored preview is for {}, not {}",
+                stored["authority"], self.authority
+            ))
+            .into());
+        }
+        let preview = &stored["preview"];
+        if stored["digest"].as_str() != Some(preview_digest(preview).as_str()) {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.preview.digest",
+                "the digest of the stored preview does not match it",
+            )
+            .into());
+        }
+        let edits = stored["edits"]
+            .as_array()
+            .and_then(|all| {
+                all.iter()
+                    .map(bigip_execution::json_edit)
+                    .collect::<Option<Vec<_>>>()
+            })
+            .ok_or_else(|| invalid("an edit of the stored preview does not parse".into()))?;
+        let units = preview["units"].as_array().map_or_else(
+            || Ok(vec![]),
+            |all| {
+                all.iter()
+                    .map(Unit::from_json)
+                    .collect::<Result<Vec<_>, _>>()
+            },
+        )?;
+        let request_id = stored["request_id"]
+            .as_str()
+            .ok_or_else(|| invalid("the stored preview has no request ID".into()))?;
+        Ok(Transaction {
+            device: self.clone(),
+            request_id: request_id.to_owned(),
+            edits,
+            baseline: None,
+            approved: Some(units),
+            run: None,
+        })
+    }
+
     /// Loads objects into an immutable view.
     ///
     /// # Errors
@@ -440,6 +536,7 @@ impl Device {
             request_id,
             edits: vec![],
             baseline: None,
+            approved: None,
             run: None,
         }
     }
@@ -548,6 +645,8 @@ pub struct Transaction {
     request_id: String,
     edits: Vec<Edit>,
     baseline: Option<View>,
+    /// The units of a stored preview, which `qualify` checks again.
+    approved: Option<Vec<Unit>>,
     run: Option<Run>,
 }
 
@@ -693,15 +792,47 @@ impl Transaction {
     /// `stale` with the code `bigip.preview.changed` when a baseline changed;
     /// `unsupported` without a capability record.
     pub fn qualify(&mut self, call: &Call) -> Result<Preview, Error> {
-        if self.baseline.is_none() {
-            self.load(call)?;
+        let appliance = self.device.adaptor.appliance(&self.device.authority)?;
+        let Some(approved) = &self.approved else {
+            if self.baseline.is_none() {
+                self.load(call)?;
+            }
+            let preview = self.preview();
+            return Ok(appliance.qualify(call, &preview, &self.edits)?);
+        };
+        let stored = Preview::from_units(approved.clone());
+        // A stored preview always qualifies against a fresh read. After a
+        // change, `preview()` gives the new preview from that read.
+        self.load(call)?;
+        match appliance.qualify(call, &stored, &self.edits) {
+            Ok(fresh) => Ok(fresh),
+            Err(problem) => {
+                if problem.class == Class::Stale {
+                    self.approved = None;
+                }
+                Err(problem.into())
+            }
         }
-        let preview = self.preview();
-        Ok(self
-            .device
-            .adaptor
-            .appliance(&self.device.authority)?
-            .qualify(call, &preview, &self.edits)?)
+    }
+
+    /// The stored form of the preview, with the edits that make it again and
+    /// its digest. It holds no secret value and no endpoint. Another process
+    /// loads it with [`Device::restore`].
+    #[must_use]
+    pub fn stored(&self) -> Json {
+        let preview = match &self.approved {
+            Some(units) => Preview::from_units(units.clone()),
+            None => self.preview(),
+        }
+        .to_json();
+        json!({
+            "version": STORED_VERSION,
+            "authority": self.device.authority,
+            "request_id": self.request_id,
+            "edits": self.edits.iter().map(bigip_execution::edit_json).collect::<Vec<_>>(),
+            "digest": preview_digest(&preview),
+            "preview": preview,
+        })
     }
 
     /// Qualifies the preview, admits it with the request ID, and returns the

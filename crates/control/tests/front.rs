@@ -392,3 +392,140 @@ fn an_https_profile_keeps_credentials_out_of_the_authority() {
     let error = Profile::https("admin:pw@bigip.example", login(), &options).unwrap_err();
     assert_eq!(error.problem().class, Class::Invalid);
 }
+
+fn open(device: &Device) -> Result<blocking::Adaptor, Error> {
+    blocking::Adaptor::open(
+        [("east-a", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )
+}
+
+#[test]
+fn a_stored_preview_commits_in_another_adaptor() -> Result<(), Error> {
+    let device = fixture();
+    let call = Call::new();
+    let mut tx = open(&device)?.device("east-a")?.transaction(Some("plan-1"));
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    tx.load(&call)?;
+    let stored = tx.stored();
+    assert_eq!(stored["digest"], serde_json::json!(tx.preview().digest()));
+
+    // The stored form goes through text, as a plan file does.
+    let stored: serde_json::Value = serde_json::from_str(&stored.to_string()).unwrap();
+    let mut later = open(&device)?.device("east-a")?.restore(&stored)?;
+    assert_eq!(later.request_id(), "plan-1");
+    assert!(later.commit(&call)?.is_committed());
+    assert_eq!(device.ratio(POOL, WEB1), Some(7));
+    Ok(())
+}
+
+#[test]
+fn a_stored_preview_of_a_changed_baseline_is_stale_and_gives_the_new_preview() -> Result<(), Error>
+{
+    let device = fixture();
+    let call = Call::new();
+    let mut tx = open(&device)?.device("east-a")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    tx.load(&call)?;
+    let stored = tx.stored();
+    let commits = device.state().commits;
+
+    device.operator_edit(POOL, WEB2, Some(4), None);
+    let mut later = open(&device)?.device("east-a")?.restore(&stored)?;
+    let error = later.commit(&call).unwrap_err();
+    assert!(matches!(error, Error::Stale(_)));
+    assert_eq!(error.problem().code, "bigip.preview.changed");
+    assert_eq!(device.state().commits, commits, "nothing was sent");
+    assert_ne!(later.preview().digest(), stored["digest"].as_str().unwrap());
+
+    // The program approves the new preview, and it commits.
+    assert!(later.commit(&call)?.is_committed());
+    assert_eq!(device.ratio(POOL, WEB1), Some(7));
+    assert_eq!(device.ratio(POOL, WEB2), Some(4));
+    Ok(())
+}
+
+#[test]
+fn a_stored_preview_that_was_changed_or_is_for_another_device_is_refused() -> Result<(), Error> {
+    let device = fixture();
+    let mut tx = open(&device)?.device("east-a")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    tx.load(&Call::new())?;
+    let mut stored = tx.stored();
+    stored["preview"]["units"][0]["guarantee"] = serde_json::json!("best-effort");
+    let restored = open(&device)?.device("east-a")?.restore(&stored);
+    assert!(matches!(restored, Err(Error::Integrity(_))));
+
+    let other = blocking::Adaptor::open(
+        [("east-b", Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    )?;
+    let restored = other.device("east-b")?.restore(&tx.stored());
+    assert!(matches!(restored, Err(Error::Invalid(_))));
+    Ok(())
+}
+
+#[test]
+fn a_change_of_two_objects_waits_for_the_virtual_transaction() -> Result<(), Error> {
+    let device = fixture();
+    let other = device.state().pools[POOL].clone();
+    device.state().pools.insert("/P/second".into(), other);
+    let call = Call::new();
+    let mut tx = open(&device)?.device("east-a")?.transaction(None);
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    tx.edit(&pool("/P/second"), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    let error = tx.commit(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.transaction.units");
+    assert_eq!(device.state().commits, 0, "no unit was sent");
+    Ok(())
+}
+
+#[test]
+fn threads_write_in_parallel_and_the_same_pool_waits_its_turn() -> Result<(), Error> {
+    let device = fixture();
+    for n in 0..4 {
+        let copy = device.state().pools[POOL].clone();
+        device.state().pools.insert(format!("/P/pool{n}"), copy);
+    }
+    let adaptor = open(&device)?;
+    let threads: Vec<_> = (0..8)
+        .map(|n| {
+            let adaptor = adaptor.clone();
+            std::thread::spawn(move || -> Result<&'static str, Error> {
+                // Two threads for each pool, with the same edit.
+                let mut tx = adaptor.device("east-a")?.transaction(None);
+                tx.edit(&pool(&format!("/P/pool{}", n % 4)), |p| {
+                    p.member(WEB1).set_ratio(9);
+                });
+                Ok(match tx.commit(&Call::new()) {
+                    Ok(outcome) if outcome.is_committed() => "committed",
+                    Ok(_) => "satisfied",
+                    // The other thread committed before this one qualified.
+                    Err(Error::Stale(_)) => "stale",
+                    Err(other) => return Err(other),
+                })
+            })
+        })
+        .collect();
+    let outcomes: Vec<&str> = threads
+        .into_iter()
+        .map(|t| t.join().unwrap())
+        .collect::<Result<_, _>>()?;
+    // One thread of each pool commits. The other waited for it and found the
+    // value there, or qualified after it and found a changed baseline.
+    assert_eq!(outcomes.iter().filter(|o| **o == "committed").count(), 4);
+    for n in 0..4 {
+        assert_eq!(device.ratio(&format!("/P/pool{n}"), WEB1), Some(9));
+    }
+    Ok(())
+}

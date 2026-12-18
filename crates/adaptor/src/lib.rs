@@ -35,7 +35,7 @@ pub mod tls;
 pub mod tmsh;
 
 pub use appliance::{Appliance, Capability, Writes};
-pub use preview::{Preview, UnitPreview};
+pub use preview::{Preview, UnitPreview, stored_digest};
 
 /// The kind of a pool, in catalogue form.
 pub const POOL: &str = "ltm/pool";
