@@ -320,7 +320,7 @@ impl<T: Transport> ReadDriver for Appliance<T> {
         id: &ObjectId,
         projection: &Value,
     ) -> Result<Observation, ReadError> {
-        projected(id.kind, projection, |native| {
+        projected(id.kind(), projection, |native| {
             self.observe_rest(writer, id, native)
         })
     }
@@ -333,7 +333,7 @@ impl ReadDriver for ArchiveDriver {
         id: &ObjectId,
         projection: &Value,
     ) -> Result<Observation, ReadError> {
-        projected(id.kind, projection, |native| Ok(self.observe(id, native)))
+        projected(id.kind(), projection, |native| Ok(self.observe(id, native)))
     }
 }
 
@@ -362,13 +362,13 @@ impl ObservationSource for ReadSession {
 
 // Each row applies to one kind only. A manifest can also contain the native
 // name, which `projected` uses unchanged.
-const PROPERTY_NAMES: &[(Kind, &str, &str)] = &[
-    (Kind::Rule, "source", "apiAnonymous"),
-    (Kind::Virtual, "rule_paths", "rules"),
+const PROPERTY_NAMES: &[(&str, &str, &str)] = &[
+    ("ltm rule", "source", "apiAnonymous"),
+    ("ltm virtual", "rule_paths", "rules"),
 ];
 
 fn projected(
-    kind: Kind,
+    kind: &Kind,
     projection: &Value,
     observe: impl FnOnce(&Value) -> Result<Observation, ReadError>,
 ) -> Result<Observation, ReadError> {
@@ -378,7 +378,7 @@ fn projected(
     let native = |field: &str| -> String {
         PROPERTY_NAMES
             .iter()
-            .find(|&&(owner, managed, _)| owner == kind && managed == field)
+            .find(|&&(owner, managed, _)| kind.as_str() == owner && managed == field)
             .map_or(field, |&(_, _, native)| native)
             .into()
     };

@@ -12,7 +12,7 @@ use bigip_device::{
 };
 use bigip_model::{
     Report,
-    lifecycle::{Kind, ObjectId, Observation},
+    lifecycle::{ObjectId, Observation},
 };
 use serde_json::json;
 
@@ -33,12 +33,7 @@ fn list_output() -> String {
 }
 
 fn id() -> ObjectId {
-    ObjectId {
-        authority: "east".into(),
-        partition: "Common".into(),
-        kind: Kind::Virtual,
-        name: PATH.into(),
-    }
+    ObjectId::new("east", "ltm/virtual", PATH)
 }
 
 struct FixtureSsh(&'static str, String);
@@ -148,10 +143,11 @@ fn tmsh_driver_blocks_invalid_paths_and_distrusts_partial_output() {
     let fields = json!({"destination":null});
     let mock = Script::new([]);
     let driver = TmshDriver::new("writer".into(), Api::new(&mock));
-    let forged = ObjectId {
-        name: format!("{PATH}; invalid"),
-        ..id()
-    };
+    let forged = ObjectId::new(
+        id().authority.clone(),
+        id().kind().as_str(),
+        &format!("{PATH}; invalid"),
+    );
     assert_eq!(
         driver.observe("writer", &forged, &fields).unwrap(),
         Observation::Unknown
@@ -171,11 +167,7 @@ fn tmsh_driver_blocks_invalid_paths_and_distrusts_partial_output() {
 
 #[test]
 fn tmsh_pool_uses_the_shared_structured_monitor_policy() {
-    let object = ObjectId {
-        kind: Kind::Pool,
-        name: "/Common/App/web".into(),
-        ..id()
-    };
+    let object = ObjectId::new(id().authority.clone(), "ltm/pool", "/Common/App/web");
     let driver = TmshDriver::new(
         "writer".into(),
         FixtureSsh(
@@ -198,11 +190,7 @@ fn tmsh_pool_uses_the_shared_structured_monitor_policy() {
 
 #[test]
 fn tmsh_pool_members_distinguish_explicit_empty_and_omitted_lists() {
-    let object = ObjectId {
-        kind: Kind::Pool,
-        name: "/Common/App/web".into(),
-        ..id()
-    };
+    let object = ObjectId::new(id().authority.clone(), "ltm/pool", "/Common/App/web");
     let fields = json!({"member_endpoints":null});
     let observe = |members: &str| {
         let driver = TmshDriver::new(
@@ -234,12 +222,7 @@ fn tmsh_pool_members_distinguish_explicit_empty_and_omitted_lists() {
 
 #[test]
 fn the_source_of_a_rule_has_no_settings_of_tmsh() {
-    let rule = ObjectId {
-        partition: "Tenant".into(),
-        kind: Kind::Rule,
-        name: "/Tenant/trace".into(),
-        ..id()
-    };
+    let rule = ObjectId::new(id().authority.clone(), "ltm/rule", "/Tenant/trace");
     let output = "\
 ltm rule /Tenant/trace {
     app-service none
@@ -264,11 +247,7 @@ when HTTP_REQUEST {
 
 #[test]
 fn tmsh_names_without_a_folder_are_in_common() {
-    let listener = ObjectId {
-        partition: "Tenant".into(),
-        name: "/Tenant/web".into(),
-        ..id()
-    };
+    let listener = ObjectId::new(id().authority.clone(), id().kind().as_str(), "/Tenant/web");
     let output = "\
 ltm virtual /Tenant/web {
     destination 192.0.2.10:443
@@ -291,11 +270,7 @@ ltm virtual /Tenant/web {
         "{observed:?}"
     );
 
-    let pool = ObjectId {
-        kind: Kind::Pool,
-        name: "/Common/backend".into(),
-        ..id()
-    };
+    let pool = ObjectId::new(id().authority.clone(), "ltm/pool", "/Common/backend");
     let output = "\
 ltm pool backend {
     members {
@@ -329,11 +304,7 @@ fn tmsh_service_names_give_the_same_ports_as_the_other_sources() {
     assert!(matches!(listener, Observation::Present { value, .. }
         if value == json!({"destination":"/Common/192.0.2.10:443"})));
 
-    let pool = ObjectId {
-        kind: Kind::Pool,
-        name: "/Common/site.http".into(),
-        ..id()
-    };
+    let pool = ObjectId::new(id().authority.clone(), "ltm/pool", "/Common/site.http");
     let output = "\
 ltm pool /Common/site.http {
     members {

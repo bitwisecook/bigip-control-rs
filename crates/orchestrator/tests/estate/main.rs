@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_model::{
     Report,
-    lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult},
+    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
     observe::{Class, Delivery, ObservationSource, ReadFailure},
 };
 use bigip_orchestrator::estate::{
@@ -209,8 +209,8 @@ fn estate_withdraws_publication_and_waits_for_drain_before_restoring_sites() {
 fn retirement_rechecks_ownership_and_incoming_references_before_sweeping() {
     let manifest = manifest();
     let authority = &manifest.authorities["east"];
-    let pool = object("east", Kind::Pool, "/Common/old", &[]).id;
-    let virtual_id = object("east", Kind::Virtual, "/Common/old", &[]).id;
+    let pool = object("east", "ltm/pool", "/Common/old", &[]).id;
+    let virtual_id = object("east", "ltm/virtual", "/Common/old", &[]).id;
     let observed = Observation::Present {
         revision: "1".into(),
         owner: Some("checkout".into()),
@@ -499,15 +499,15 @@ fn estate_router_blocks_a_denied_plan_then_compensates_a_failed_dns_commit() {
         let operations: Vec<_> = worker
             .writes
             .iter()
-            .map(|(id, undo)| (id.kind, *undo))
+            .map(|(id, undo)| (id.kind().as_str(), *undo))
             .collect();
         assert_eq!(
             operations,
             [
-                (Kind::Pool, false),
-                (Kind::Virtual, false),
-                (Kind::Virtual, true),
-                (Kind::Pool, true),
+                ("ltm pool", false),
+                ("ltm virtual", false),
+                ("ltm virtual", true),
+                ("ltm pool", true),
             ]
         );
         assert!(worker.values.values().all(Observation::is_absent));

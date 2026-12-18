@@ -7,7 +7,7 @@ use bigip_conf_tree::value::{Endpoint, Folder, ObjectPath, PoolMember};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 
 use super::plan::{Plan, PlanError, PlanStep, order};
 
@@ -83,10 +83,10 @@ impl Plan {
             requests.contains_key(&object.id) || dependencies.contains(&object.id)
         });
         for object in &mut manifest.objects {
-            if matches!(object.id.kind, Kind::Pool | Kind::Virtual) {
-                let path = ObjectPath::parse_qualified(&object.id.name)
-                    .map_err(|error| invalid(&format!("{}: {error}", object.id.name)))?;
-                if path.partition().short_name() != object.id.partition {
+            if object.id.is("ltm/pool") || object.id.is("ltm/virtual") {
+                let path = ObjectPath::parse_qualified(object.id.name())
+                    .map_err(|error| invalid(&format!("{}: {error}", object.id.name())))?;
+                if Some(path.partition().short_name()) != object.id.partition() {
                     return Err(invalid("managed object partition does not match its path"));
                 }
                 object.desired = project(&object.id, &object.desired)?;
@@ -173,7 +173,7 @@ fn canonical(id: &ObjectId, value: &Value) -> Value {
     let full = |text: &str| {
         let mut endpoint = Endpoint::parse(text).ok()?;
         if endpoint.folder.is_none() {
-            endpoint.folder = Some(Folder::parse(&format!("/{}", id.partition)).ok()?);
+            endpoint.folder = Some(Folder::parse(&format!("/{}", id.partition()?)).ok()?);
         }
         Some(Value::from(endpoint.to_string()))
     };
@@ -183,28 +183,24 @@ fn canonical(id: &ObjectId, value: &Value) -> Value {
         }
     };
     let mut value = value.clone();
-    match id.kind {
-        Kind::Pool => {
-            if let Some(Value::Array(members)) = value.get_mut("members") {
-                members.iter_mut().for_each(qualify);
-                members.sort_by_cached_key(Value::to_string);
-            }
+    if id.is("ltm/pool") {
+        if let Some(Value::Array(members)) = value.get_mut("members") {
+            members.iter_mut().for_each(qualify);
+            members.sort_by_cached_key(Value::to_string);
         }
-        Kind::Virtual | Kind::DnsServerVirtual => {
-            if let Some(destination) = value.get_mut("destination") {
-                qualify(destination);
-            }
-        }
-        _ => {}
+    } else if (id.is("ltm/virtual") || id.is("gtm/server/virtual-servers"))
+        && let Some(destination) = value.get_mut("destination")
+    {
+        qualify(destination);
     }
     value
 }
 
 fn project(id: &ObjectId, value: &Value) -> Result<Value, PlanError> {
     let mut value = value.clone();
-    let error = |field: &str, reason: &str| invalid(&format!("{}.{}: {reason}", id.name, field));
-    match id.kind {
-        Kind::Pool => {
+    let error = |field: &str, reason: &str| invalid(&format!("{}.{}: {reason}", id.name(), field));
+    if id.is("ltm/pool") {
+        {
             let fields = value
                 .as_object_mut()
                 .ok_or_else(|| error("members", "expected a pool object"))?;
@@ -220,7 +216,8 @@ fn project(id: &ObjectId, value: &Value) -> Result<Value, PlanError> {
                     .map_err(|cause| error("members", &cause.to_string()))?,
             );
         }
-        Kind::Virtual => {
+    } else if id.is("ltm/virtual") {
+        {
             let destination = value["destination"]
                 .as_str()
                 .ok_or_else(|| error("destination", "expected an endpoint string"))?;
@@ -229,7 +226,6 @@ fn project(id: &ObjectId, value: &Value) -> Result<Value, PlanError> {
                 .to_string()
                 .into();
         }
-        _ => {}
     }
     Ok(value)
 }
@@ -241,7 +237,7 @@ fn weights<'a>(
 ) -> Result<BTreeMap<&'a ObjectId, u16>, PlanError> {
     let mut weights = BTreeMap::new();
     for target in targets {
-        if target.target.kind != Kind::Pool
+        if !target.target.is("ltm/pool")
             || target.target.authority != ingress.authority
             || !dependencies.contains(&target.target)
             || weights

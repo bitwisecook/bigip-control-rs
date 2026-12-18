@@ -8,7 +8,7 @@ use std::{
 
 use bigip_estate::{Authority, AuthorityKind};
 use bigip_model::{
-    lifecycle::{Change, CheckedChange, Kind, ObjectId, ObjectMutation, Observation},
+    lifecycle::{Change, CheckedChange, ObjectId, ObjectMutation, Observation},
     secret::{self, SecretToken},
 };
 use serde::{Deserialize, Serialize, Serializer, ser::SerializeStruct as _};
@@ -86,7 +86,7 @@ impl Plan {
         if manifest.application.trim().is_empty()
             || manifest.revision.trim().is_empty()
             || manifest.sites.is_empty()
-            || manifest.publication.kind != Kind::WideIp
+            || !manifest.publication.is("gtm/wideip/*")
         {
             return Err(invalid(
                 "application, revision, sites and an A wide IP are required",
@@ -292,18 +292,21 @@ fn validate_object(manifest: &Manifest, object: &Object) -> Result<(), PlanError
         .authorities
         .get(&object.id.authority)
         .ok_or_else(|| invalid(format!("unknown authority {:?}", object.id.authority)))?;
-    let expected = match object.id.kind {
-        Kind::DnsServerVirtual | Kind::DnsPool | Kind::WideIp => Dns,
-        Kind::WafPolicy => Waf,
-        Kind::FirewallPolicy => Firewall,
-        _ => Ltm,
+    let id = &object.id;
+    let expected = if id.is("gtm/*") {
+        Dns
+    } else if id.is("asm/policy") {
+        Waf
+    } else if id.is("security/firewall/policy") {
+        Firewall
+    } else {
+        Ltm
     };
     if authority.kind != expected
         || authority.writer.trim().is_empty()
         || !authority.members.contains(&authority.writer)
         || authority.members.iter().any(|id| id.trim().is_empty())
-        || object.id.partition.trim().is_empty()
-        || object.id.name.trim().is_empty()
+        || object.id.name().trim().is_empty()
         || (expected == Ltm && !object.id.is_qualified())
         || !object.desired.is_object()
     {
@@ -313,7 +316,7 @@ fn validate_object(manifest: &Manifest, object: &Object) -> Result<(), PlanError
         )));
     }
     secret::tokens(&object.desired).map_err(|error| invalid(format!("{}: {error}", object.id)))?;
-    if (object.id.kind == Kind::WideIp && object.id != manifest.publication)
+    if (object.id.is("gtm/wideip/*") && object.id != manifest.publication)
         || (matches!(expected, Waf | Firewall) && !object.borrowed)
     {
         return Err(invalid(format!("unsupported managed object {}", object.id)));
@@ -377,14 +380,14 @@ fn validate_publication(
     }
     let mut linked_members = BTreeSet::new();
     for pool in &wide_ip.requires {
-        if pool.kind != Kind::DnsPool || pool.authority != manifest.publication.authority {
+        if !pool.is("gtm/pool/*") || pool.authority != manifest.publication.authority {
             return Err(invalid(
                 "Wide IP dependencies must be pools on its DNS authority",
             ));
         }
         let mut has_member = false;
         for member in &objects[pool].requires {
-            if member.kind == Kind::DnsServerVirtual {
+            if member.is("gtm/server/virtual-servers") {
                 if member.authority != pool.authority {
                     return Err(invalid("DNS pool member must be on the pool's authority"));
                 }
@@ -404,7 +407,7 @@ fn validate_publication(
         if site.name.trim().is_empty()
             || !names.insert(&site.name)
             || !listeners.insert(&site.listener)
-            || site.listener.kind != Kind::Virtual
+            || !site.listener.is("ltm/virtual")
             || !objects.contains_key(&site.listener)
             || !linked_members.remove(&site.dns_member)
             || !objects[&site.dns_member].requires.contains(&site.listener)
@@ -417,7 +420,7 @@ fn validate_publication(
         if !objects[&site.listener]
             .requires
             .iter()
-            .any(|pool| pool.kind == Kind::Pool && pool.authority == site.listener.authority)
+            .any(|pool| pool.is("ltm/pool") && pool.authority == site.listener.authority)
         {
             return Err(invalid(format!(
                 "missing backend pool for site {:?}",

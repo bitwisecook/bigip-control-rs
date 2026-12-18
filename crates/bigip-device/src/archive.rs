@@ -4,7 +4,6 @@
 //! Read-only views of the configuration in BIG-IP archives.
 
 use std::{
-    collections::BTreeMap,
     fmt,
     fs::File,
     io::Read,
@@ -19,7 +18,7 @@ use bigip_archive::{
     ucs::ConfigMember,
 };
 use bigip_archive_input::{PassphraseOptions, resolve_passphrase};
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 use bigip_model::object::View;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -294,23 +293,13 @@ impl ArchiveDriver {
         &self.provenance
     }
 
-    /// Returns the paths of the supported objects. A name with two
-    /// definitions, such as a DNS name with two record types, is not in the
-    /// result.
-    pub fn inventory(&self) -> impl Iterator<Item = (Kind, &str)> {
-        let managed: Vec<_> = self
-            .view
-            .objects()
-            .filter_map(|object| Some((managed_kind(object.kind())?, object.name()?)))
-            .collect();
-        let mut counts = BTreeMap::<_, usize>::new();
-        for found in &managed {
-            *counts.entry(*found).or_default() += 1;
-        }
-        counts
-            .into_iter()
-            .filter(|&(_, count)| count == 1)
-            .map(|(found, _)| found)
+    /// Returns the kind and the path of each object that the view reader
+    /// knows. A DNS name has one object for each record type.
+    pub fn inventory(&self) -> impl Iterator<Item = (&bigip_model::object::Kind, &str)> {
+        self.view.objects().filter_map(|object| {
+            crate::managed::view::exact(object.kind())?;
+            Some((object.kind(), object.name()?))
+        })
     }
 
     /// Reads only the fields in a plan.
@@ -332,18 +321,4 @@ impl ArchiveDriver {
         };
         crate::managed::view::observe_in(&self.view, id, desired, &options)
     }
-}
-
-/// The managed kind of a catalogue kind.
-fn managed_kind(kind: &bigip_model::object::Kind) -> Option<Kind> {
-    let kind = kind.as_str();
-    Some(match kind {
-        "ltm rule" => Kind::Rule,
-        "ltm virtual" => Kind::Virtual,
-        "ltm pool" => Kind::Pool,
-        _ if kind.starts_with("ltm monitor ") => Kind::Monitor,
-        _ if kind.starts_with("gtm pool ") => Kind::DnsPool,
-        _ if kind.starts_with("gtm wideip ") => Kind::WideIp,
-        _ => return None,
-    })
 }

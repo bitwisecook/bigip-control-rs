@@ -447,14 +447,14 @@ impl<T: Transport> Appliance<T> {
     /// path in its partition.
     pub(crate) fn check_target(&self, writer: &str, object: &ObjectId) -> Result<(), Error> {
         if !object.is_qualified() {
-            return Err(Error::InvalidPath(object.name.clone()));
+            return Err(Error::InvalidPath(object.name().to_owned()));
         }
         if self
             .identity
             .as_ref()
             .is_none_or(|own| own.member != writer)
         {
-            return Err(Error::WrongDevice(object.name.clone()));
+            return Err(Error::WrongDevice(object.name().to_owned()));
         }
         Ok(())
     }

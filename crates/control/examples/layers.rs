@@ -16,7 +16,7 @@ use bigip_control::{
         Authority, Backend, BackendError, Journal, JournalStore, Manifest, Mode, Plan, PlanStep,
     },
     http::{Method, Request, Response},
-    lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult},
+    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
     managed::{
         ConnectionDriver, ConnectionQuery, MonitorPolicy, ReadDriver, ReadError, TmshDriver,
         TmshList, TmshTransport,
@@ -109,12 +109,7 @@ fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
         println!("{} timing executions: {:?}", event.event, event.executions);
     }
 
-    let object = ObjectId {
-        authority: "east".into(),
-        partition: "Common".into(),
-        kind: Kind::Virtual,
-        name: VIRTUAL.into(),
-    };
+    let object = ObjectId::new("east", "ltm/virtual", VIRTUAL);
     let tmsh = TmshDriver::new("east-a".into(), RecordedTmsh);
     let projection = json!({"rule_paths": null});
     let read = tmsh.observe("east-a", &object, &projection)?;
@@ -170,7 +165,7 @@ fn preview_estate() -> Result<(), Box<dyn Error>> {
         .collect();
     let plan = Plan::build(input.manifest)?;
     for step in plan.preview(&observations) {
-        println!("{:?} {}", step.action, step.id.name);
+        println!("{:?} {}", step.action, step.id.name());
     }
     Ok(())
 }
@@ -186,7 +181,7 @@ impl Backend for FixtureWorker {
         self.objects
             .get(id)
             .cloned()
-            .ok_or_else(|| format!("missing {}", id.name).into())
+            .ok_or_else(|| format!("missing {}", id.name()).into())
     }
 
     fn qualify(&mut self, _: &Authority, change: CheckedChange<'_>) -> Result<(), BackendError> {

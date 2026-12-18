@@ -8,7 +8,7 @@ use bigip_device::{
     routes::{InspectMethod, PathError, RouteCatalogue},
     transport::Delivery,
 };
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 use serde_json::json;
 
 use super::{Script, Step, answered, local_device};
@@ -284,12 +284,7 @@ fn the_pool_adapter_normalises_the_captured_monitor_forms() {
         .pool_monitor_policy("/Common/example")
         .unwrap()
         .unwrap();
-    let id = ObjectId {
-        authority: "site".into(),
-        partition: "Common".into(),
-        kind: Kind::Pool,
-        name: "/Common/example".into(),
-    };
+    let id = ObjectId::new("site", "ltm/pool", "/Common/example");
     let observed = appliance
         .observe("machineId:east", &id, &json!({"monitor_policy": null}))
         .unwrap();
@@ -330,17 +325,12 @@ fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
             .chain(local_device("east")),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let virtual_id = ObjectId {
-        authority: "site".into(),
-        partition: "Common".into(),
-        kind: Kind::Virtual,
-        name: "/Common/checkout".into(),
-    };
-    let monitor_id = ObjectId {
-        kind: Kind::Monitor,
-        name: "/Common/checkout-tcp".into(),
-        ..virtual_id.clone()
-    };
+    let virtual_id = ObjectId::new("site", "ltm/virtual", "/Common/checkout");
+    let monitor_id = ObjectId::new(
+        virtual_id.clone().authority.clone(),
+        "ltm/monitor/tcp",
+        "/Common/checkout-tcp",
+    );
     let object = appliance
         .observe(
             "machineId:east",
@@ -381,12 +371,7 @@ fn a_virtual_server_without_a_pool_or_irules_is_present() {
             .chain(local_device("east")),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let id = ObjectId {
-        authority: "site".into(),
-        partition: "Common".into(),
-        kind: Kind::Virtual,
-        name: "/Common/idle".into(),
-    };
+    let id = ObjectId::new("site", "ltm/virtual", "/Common/idle");
     let fields = json!({"pool":null,"rule_paths":null});
     let object = appliance.observe("machineId:east", &id, &fields).unwrap();
     assert!(matches!(object, Observation::Present { value, .. }

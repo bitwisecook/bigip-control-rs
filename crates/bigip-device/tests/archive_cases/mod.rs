@@ -6,7 +6,7 @@ use std::fs;
 use bigip_archive::open::{Limits, Options, Scope, open};
 use bigip_archive_input::PassphraseOptions;
 use bigip_device::archive::{ArchiveDriver, Format};
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 use flate2::{Compression, write::GzEncoder};
 use serde_json::json;
 
@@ -33,13 +33,8 @@ fn tar_gzip(members: &[(&str, &str)]) -> Vec<u8> {
     tar.into_inner().unwrap().finish().unwrap()
 }
 
-fn id(kind: Kind, partition: &str, name: &str) -> ObjectId {
-    ObjectId {
-        authority: "east".into(),
-        partition: partition.into(),
-        kind,
-        name: format!("/{partition}/{name}"),
-    }
+fn id(kind: &str, partition: &str, name: &str) -> ObjectId {
+    ObjectId::new("east", kind, &format!("/{partition}/{name}"))
 }
 
 fn check_archive(format: Format, bytes: &[u8], partition: &str) {
@@ -55,7 +50,7 @@ fn check_archive(format: Format, bytes: &[u8], partition: &str) {
         memory.inventory().collect::<Vec<_>>(),
         driver.inventory().collect::<Vec<_>>()
     );
-    let rule = id(Kind::Rule, partition, "test");
+    let rule = id("ltm/rule", partition, "test");
     let reading = driver.observe(&rule, &json!({"apiAnonymous": ""}));
     assert!(
         matches!(&reading, Observation::Present { value, restorable: false, owner: None, .. }
@@ -65,7 +60,7 @@ fn check_archive(format: Format, bytes: &[u8], partition: &str) {
     assert!(
         driver
             .inventory()
-            .any(|(kind, path)| kind == rule.kind && path == rule.name)
+            .any(|(kind, path)| kind == rule.kind() && path == rule.name())
     );
     assert_eq!(
         driver.observe(&rule, &json!({"unrecorded": true})),
@@ -73,12 +68,12 @@ fn check_archive(format: Format, bytes: &[u8], partition: &str) {
     );
     assert_eq!(
         driver.observe(
-            &id(Kind::Rule, partition, "missing"),
+            &id("ltm/rule", partition, "missing"),
             &json!({"apiAnonymous": ""})
         ),
         Observation::Unknown
     );
-    let virtual_server = id(Kind::Virtual, "Tenant", "checkout");
+    let virtual_server = id("ltm/virtual", "Tenant", "checkout");
     assert!(
         matches!(driver.observe(&virtual_server, &json!({"rules": []})),
         Observation::Present { value, .. } if value["rules"] == json!(["/Tenant/test", "/Common/second"]))
@@ -159,15 +154,15 @@ fn managed_archive_normalises_monitor_policy_and_irule_names() {
     let monitor = json!({"mode":"at_least","minimum":2,
         "monitors":["/Tenant/tcp","/Tenant/App/http","/Common/icmp"]});
     assert!(matches!(
-        observe(Kind::Pool, "Tenant", "web", &json!({"monitor_policy":null})),
+        observe("ltm/pool", "Tenant", "web", &json!({"monitor_policy":null})),
         Observation::Present { value, .. } if value["monitor_policy"] == monitor
     ));
     assert!(matches!(
-        observe(Kind::Virtual, "Tenant", "checkout", &json!({"rule_paths":[]})),
+        observe("ltm/virtual", "Tenant", "checkout", &json!({"rule_paths":[]})),
         Observation::Present { value, .. } if value["rule_paths"] == json!(["/Tenant/test", "/Common/second"])
     ));
     assert!(matches!(
-        observe(Kind::Rule, "Common", "test", &json!({"source":""})),
+        observe("ltm/rule", "Common", "test", &json!({"source":""})),
         Observation::Present { value, .. } if value["source"].as_str().unwrap().contains("HTTP_REQUEST")
     ));
     for (syntax, mode) in [
@@ -268,14 +263,14 @@ ltm pool /Tenant/App/duplicate {
         // `members none` states an empty list, as an empty block does.
         for name in ["App/empty", "App/unqualified"] {
             assert!(matches!(
-                driver.observe(&id(Kind::Pool, "Tenant", name), &fields),
+                driver.observe(&id("ltm/pool", "Tenant", name), &fields),
                 Observation::Present { value, owner: None, restorable: false, .. }
                     if value == json!({"members":[],"member_endpoints":[]})
             ));
         }
         for name in ["App/omitted", "App/repeated", "App/duplicate"] {
             assert_eq!(
-                driver.observe(&id(Kind::Pool, "Tenant", name), &fields),
+                driver.observe(&id("ltm/pool", "Tenant", name), &fields),
                 Observation::Unknown,
                 "{format:?} {name}"
             );
@@ -298,7 +293,7 @@ gtm wideip aaaa /Common/www.example.net {
 }
 ";
     let driver = ArchiveDriver::from_bytes(source.as_bytes(), Format::Scf).unwrap();
-    let name = id(Kind::WideIp, "Common", "www.example.net");
+    let name = id("gtm/wideip/*", "Common", "www.example.net");
     for (record_type, pool) in [("A", "/Common/ipv4"), ("AAAA", "/Common/ipv6")] {
         let fields = json!({"record_type": record_type, "pools": null});
         assert!(

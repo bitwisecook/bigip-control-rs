@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 use bigip_control::{
-    lifecycle::{Kind, ObjectId, Observation},
+    lifecycle::{ObjectId, Observation},
     managed::{ArchiveFile, ReadSession},
 };
 use serde_json::{Value, json};
@@ -13,7 +13,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let format = args.next().ok_or(usage)?.parse()?;
     let path = args.next().ok_or(usage)?.into();
     let folder = args.next().unwrap_or_else(|| "/Tenant/App".to_owned());
-    let partition = folder
+    folder
         .split('/')
         .nth(1)
         .filter(|value| !value.is_empty())
@@ -23,13 +23,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         format,
         passphrase: None,
     })?;
-    let observe = |kind, name: &str, fields: Value| {
-        let id = ObjectId {
-            authority: "snapshot".into(),
-            partition: partition.into(),
-            kind,
-            name: format!("{folder}/{name}"),
-        };
+    let observe = |kind: &str, name: &str, fields: Value| {
+        let id = ObjectId::new("snapshot", kind, &format!("{folder}/{name}"));
         session.observe(None, &id, &fields)
     };
     let read = |kind, name: &str, fields| -> Result<Value, Box<dyn std::error::Error>> {
@@ -39,28 +34,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     };
     let virtual_server = read(
-        Kind::Virtual,
+        "ltm/virtual",
         "checkout",
         json!({"destination":null,"pool":null,"rule_paths":null}),
     )?;
     let pool = read(
-        Kind::Pool,
+        "ltm/pool",
         "backend",
         json!({"members":null,"member_endpoints":null,"monitor_policy":null}),
     )?;
-    let rule = read(Kind::Rule, "policy", json!({"source":null}))?;
+    let rule = read("ltm/rule", "policy", json!({"source":null}))?;
     let monitor = read(
-        Kind::Monitor,
+        "ltm/monitor/tcp",
         "check",
         json!({"type":null,"interval":null,"timeout":null}),
     )?;
     let wide_ip = read(
-        Kind::WideIp,
+        "gtm/wideip/*",
         "checkout.example.test",
         json!({"pools":null,"record_type":null}),
     )?;
     let dns_pool = read(
-        Kind::DnsPool,
+        "gtm/pool/*",
         "dns",
         json!({"record_type":null,"members":null}),
     )?;
@@ -88,7 +83,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ => return Err("snapshot projection has an unexpected value".into()),
         }
     }
-    let omitted = match observe(Kind::Virtual, "without-rules", json!({"rule_paths":null}))? {
+    let omitted = match observe("ltm/virtual", "without-rules", json!({"rule_paths":null}))? {
         Observation::Present { .. } => "present",
         Observation::Unknown => "unknown",
         _ => return Err("unexpected observation for omitted iRule attachments".into()),

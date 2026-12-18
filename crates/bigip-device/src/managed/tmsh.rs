@@ -26,7 +26,7 @@ pub use words::Argument;
 
 use bigip_adaptor::{Batch, Native, Reach, Read};
 use bigip_conf_tree::{objects::read_objects, value::ObjectPath};
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 use bigip_model::object::ObjectRef;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -44,18 +44,9 @@ pub struct TmshList {
 
 impl TmshList {
     fn object(id: &ObjectId) -> Option<Self> {
-        let path = ObjectPath::parse_qualified(&id.name).ok()?;
-        if path.partition().short_name() != id.partition {
-            return None;
-        }
-        let collection = match id.kind {
-            Kind::Rule => "ltm rule",
-            Kind::Virtual => "ltm virtual",
-            Kind::Pool => "ltm pool",
-            Kind::Monitor => "ltm monitor tcp",
-            _ => return None,
-        };
-        let line = format!("list {collection} {}", id.name);
+        ObjectPath::parse_qualified(id.name()).ok()?;
+        let collection = view::exact(id.kind())?;
+        let line = format!("list {collection} {}", id.name());
         Some(Self {
             command: format!("tmsh {line}"),
             input: line + "\n",
@@ -176,8 +167,8 @@ impl<T: TmshTransport> ReadDriver for TmshDriver<T> {
         let Some(request) = TmshList::object(id) else {
             return Ok(Observation::Unknown);
         };
-        projected(id.kind, projection, |native| {
-            if !view::reads(id.kind, native) {
+        projected(id.kind(), projection, |native| {
+            if !view::reads(id.kind(), native) {
                 return Ok(Observation::Unknown);
             }
             let output = read(&self.transport, &request)?.text;
@@ -191,14 +182,14 @@ impl<T: TmshTransport> ReadDriver for TmshDriver<T> {
 /// digest of the whole output, because tmsh gives no generation.
 fn observe_output(id: &ObjectId, output: &str, fields: &Value) -> Result<Observation, ReadError> {
     let unexpected = || ReadError::invalid("tmsh output", "it is not the requested object");
-    let kind = view::exact(id.kind).ok_or_else(unexpected)?;
-    let key = ObjectRef::new(kind, &id.name);
+    let kind = view::exact(id.kind()).ok_or_else(unexpected)?;
+    let key = ObjectRef::new(kind, id.name());
     // The session starts in /Common, and tmsh gives names there without it.
     let read = read_objects(output, "/Common", bigip_adaptor::schema());
     let [input] = read.inputs.as_slice() else {
         return Err(unexpected());
     };
-    if !read.complete || input.kind != key.kind || input.name.as_deref() != Some(id.name.as_str()) {
+    if !read.complete || input.kind != key.kind || input.name.as_deref() != Some(id.name()) {
         return Err(unexpected());
     }
     let batch = Batch {

@@ -53,7 +53,7 @@ def main():
     program = sys.argv[sys.argv.index("--") + 1:]
     document = json.loads((ROOT / "fixtures/estate/checkout-rehearsal.json").read_text())
     manifest = document["manifest"]
-    virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "virtual")
+    virtual = next(item for item in manifest["objects"] if item["id"]["kind"] == "ltm/virtual")
     virtual["desired"]["probes"] = [{"password": token} for token, _ in CASES]
     authority = virtual["id"]["authority"]
     with tempfile.TemporaryDirectory() as folder:

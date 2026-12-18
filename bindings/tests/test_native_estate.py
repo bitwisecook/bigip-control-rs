@@ -57,7 +57,7 @@ def main():
         assert all(line.startswith("preview blocked ") and "observation is missing" in line for line in blocked_preview), blocked_preview
 
         fixture = json.loads(FIXTURE.read_text())
-        monitor = next(item for item in fixture["manifest"]["objects"] if item["id"]["kind"] == "monitor")
+        monitor = next(item for item in fixture["manifest"]["objects"] if item["id"]["kind"] == "ltm/monitor/tcp")
         baseline = next(item for item in fixture["observed"] if item["id"] == monitor["id"])
         baseline["observation"] = {
             "state": "present", "revision": "verified", "owner": "checkout",

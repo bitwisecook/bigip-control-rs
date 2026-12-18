@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_model::{
-    lifecycle::{Change, CheckedChange, Kind, ObjectId, Observation, WriteResult},
+    lifecycle::{Change, CheckedChange, ObjectId, Observation, WriteResult},
     secret::SecretToken,
 };
 use bigip_orchestrator::estate::{
@@ -15,14 +15,9 @@ use bigip_orchestrator::estate::{
 };
 use serde_json::json;
 
-pub fn object(authority: &str, kind: Kind, name: &str, requires: &[ObjectId]) -> Object {
+pub fn object(authority: &str, kind: &str, name: &str, requires: &[ObjectId]) -> Object {
     Object {
-        id: ObjectId {
-            authority: authority.into(),
-            partition: "Common".into(),
-            kind,
-            name: name.into(),
-        },
+        id: ObjectId::new(authority, kind, name),
         desired: json!({"value": name}),
         requires: requires.iter().cloned().collect(),
         borrowed: false,
@@ -51,16 +46,16 @@ pub fn manifest() -> Manifest {
     let mut objects = Vec::new();
     let mut sites = Vec::new();
     for name in ["west", "east"] {
-        let pool = object(name, Kind::Pool, &format!("/Common/{name}-pool"), &[]);
+        let pool = object(name, "ltm/pool", &format!("/Common/{name}-pool"), &[]);
         let listener = object(
             name,
-            Kind::Virtual,
+            "ltm/virtual",
             &format!("/Common/{name}-listener"),
             std::slice::from_ref(&pool.id),
         );
         let member = object(
             "dns",
-            Kind::DnsServerVirtual,
+            "gtm/server/virtual-servers",
             &format!("/Common/{name}-member"),
             std::slice::from_ref(&listener.id),
         );
@@ -73,7 +68,7 @@ pub fn manifest() -> Manifest {
     }
     let pool = object(
         "dns",
-        Kind::DnsPool,
+        "gtm/pool/a",
         "/Common/checkout-pool",
         &sites
             .iter()
@@ -82,7 +77,7 @@ pub fn manifest() -> Manifest {
     );
     let mut wide = object(
         "dns",
-        Kind::WideIp,
+        "gtm/wideip/a",
         "/Common/checkout.example.net",
         std::slice::from_ref(&pool.id),
     );

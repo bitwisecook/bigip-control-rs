@@ -380,10 +380,7 @@ fn device_on(machine: &str, version: &str, build: &str) -> [Step; 2] {
 #[test]
 fn managed_read_preserves_rest_denial_and_delivery() {
     use bigip_device::{api::Class, managed::ReadDriver, transport::Delivery};
-    use bigip_model::{
-        lifecycle::{Kind, ObjectId},
-        observe::ReadFailure,
-    };
+    use bigip_model::{lifecycle::ObjectId, observe::ReadFailure};
     let denied = answered(
         "GET",
         "/mgmt/tm/ltm/rule/~Common~sub~rule?expandSubcollections=true",
@@ -397,12 +394,7 @@ fn managed_read_preserves_rest_denial_and_delivery() {
             .chain([denied]),
     );
     let appliance = Appliance::connect(Api::new(&script)).unwrap();
-    let object = ObjectId {
-        authority: "east".into(),
-        partition: "Common".into(),
-        kind: Kind::Rule,
-        name: RULE.into(),
-    };
+    let object = ObjectId::new("east", "ltm/rule", RULE);
     let error = appliance
         .observe("machineId:lab", &object, &json!({"apiAnonymous":""}))
         .unwrap_err();

@@ -5,7 +5,7 @@ use bigip_device::{
     appliance::Appliance,
     managed::ReadDriver,
 };
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 use serde_json::{Value, json};
 
 use super::{Script, Step, local_device};
@@ -14,12 +14,7 @@ const POOL: &str = "/Tenant/Apps/backend";
 const ROUTE: &str = "/mgmt/tm/ltm/pool/~Tenant~Apps~backend?expandSubcollections=true";
 
 fn id() -> ObjectId {
-    ObjectId {
-        authority: "site".into(),
-        partition: "Tenant".into(),
-        kind: Kind::Pool,
-        name: POOL.into(),
-    }
+    ObjectId::new("site", "ltm/pool", POOL)
 }
 
 /// The reply to one read of the pool. `members` is the list of its members,

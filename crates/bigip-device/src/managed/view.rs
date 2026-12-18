@@ -30,41 +30,43 @@ pub(crate) struct Options {
     pub implicit_empty_rules: bool,
 }
 
-/// The catalogue kind or family of a managed kind. The other kinds have no
-/// managed fields.
-pub(crate) fn family(kind: Kind) -> Option<&'static str> {
-    Some(match kind {
-        Kind::Rule => "ltm rule",
-        Kind::Virtual => "ltm virtual",
-        Kind::Pool => "ltm pool",
-        Kind::Monitor => "ltm monitor *",
-        Kind::DnsPool => "gtm pool *",
-        Kind::WideIp => "gtm wideip *",
-        _ => return None,
+/// The families that the view reader knows, with the native names of the
+/// fields that it reads for each.
+const MANAGED: [(&str, &[&str]); 6] = [
+    ("ltm rule", &["apiAnonymous"]),
+    ("ltm virtual", &["destination", "pool", "rules"]),
+    (
+        "ltm pool",
+        &["members", "member_endpoints", "monitor_policy"],
+    ),
+    ("ltm monitor *", &["type", "interval", "timeout"]),
+    ("gtm pool *", &["members", "record_type"]),
+    ("gtm wideip *", &["pools", "record_type"]),
+];
+
+/// The fields that the view reader knows for a kind, or `None` for a kind
+/// that it does not read.
+fn managed(kind: &Kind) -> Option<&'static [&'static str]> {
+    let wildcard = |family: &str| family.ends_with('*');
+    MANAGED.iter().find_map(|(family, fields)| {
+        let family = Kind::new(family);
+        // A key can name a family, such as a DNS pool with its record type in
+        // the projection.
+        (kind.is(&family) || (wildcard(kind.as_str()) && *kind == family)).then_some(*fields)
     })
 }
 
-/// The exact catalogue kind that a driver reads for a managed kind. Until the
-/// key names the type of a monitor, a driver reads TCP monitors.
-pub(crate) fn exact(kind: Kind) -> Option<&'static str> {
-    Some(match kind {
-        Kind::Monitor => "ltm monitor tcp",
-        kind => family(kind).filter(|family| !family.ends_with('*'))?,
-    })
+/// The exact kind that a driver reads for a key: the kind of the key, when
+/// it is not a family.
+pub(crate) fn exact(kind: &Kind) -> Option<&str> {
+    managed(kind)?;
+    (!kind.as_str().ends_with('*')).then_some(kind.as_str())
 }
 
 /// True when the view reader knows each field of `fields` for this kind,
 /// with its native name. A driver asks before it reads.
-pub(crate) fn reads(kind: Kind, fields: &Value) -> bool {
-    let known: &[&str] = match kind {
-        Kind::Rule => &["apiAnonymous"],
-        Kind::Virtual => &["destination", "pool", "rules"],
-        Kind::Pool => &["members", "member_endpoints", "monitor_policy"],
-        Kind::Monitor => &["type", "interval", "timeout"],
-        Kind::DnsPool => &["members", "record_type"],
-        Kind::WideIp => &["pools", "record_type"],
-        _ => &[],
-    };
+pub(crate) fn reads(kind: &Kind, fields: &Value) -> bool {
+    let known = managed(kind).unwrap_or_default();
     fields.as_object().is_some_and(|fields| {
         !fields.is_empty() && fields.keys().all(|field| known.contains(&field.as_str()))
     })
@@ -80,12 +82,13 @@ pub(crate) fn observe_in(
     let Some(requested) = fields.as_object().filter(|fields| !fields.is_empty()) else {
         return Observation::Unknown;
     };
-    let Some(family) = family(id.kind).filter(|_| id.is_qualified()) else {
+    if managed(id.kind()).is_none() || !id.is_qualified() {
         return Observation::Unknown;
-    };
-    let Some(object) = find(view, family, &id.name, requested.get("record_type")) else {
+    }
+    let family = id.kind();
+    let Some(object) = find(view, family, id.name(), requested.get("record_type")) else {
         // Only a read of the key itself can prove that the object is absent.
-        let key = ObjectRef::new(family, &id.name);
+        let key = ObjectRef::new(family.clone(), id.name());
         let absent = view.observation(&key).map(|o| &o.presence) == Some(&Presence::Absent);
         return if absent {
             Observation::Absent
@@ -134,14 +137,13 @@ fn digest(value: &Value) -> String {
 /// type, and `record_type` selects one.
 fn find<'v>(
     view: &'v View,
-    family: &str,
+    family: &Kind,
     name: &str,
     record_type: Option<&Value>,
 ) -> Option<Object<'v>> {
-    let family = bigip_model::object::Kind::new(family);
     let record_type = record_type.and_then(Value::as_str);
     let mut found = view.objects().filter(|object| {
-        object.kind().is(&family)
+        object.kind().is(family)
             && object.name() == Some(name)
             && record_type.is_none_or(|wanted| last_word(*object).eq_ignore_ascii_case(wanted))
     });
@@ -185,7 +187,7 @@ fn monitor_policy(object: Object<'_>) -> Option<MonitorPolicy> {
 
 /// The monitor policy of the pool with this name in a view.
 pub(crate) fn pool_monitor(view: &View, name: &str) -> Option<MonitorPolicy> {
-    monitor_policy(find(view, "ltm pool", name, None)?)
+    monitor_policy(find(view, &Kind::new("ltm pool"), name, None)?)
 }
 
 /// The state of a field: its value when the source gave one.

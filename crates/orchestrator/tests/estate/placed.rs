@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 use bigip_orchestrator::estate::{
     Action, Authority, AuthorityKind, Call, Change, Configures, Demand, Device, Error, Estate,
     Group, Manifest, Placement, PlacementError, Plan, Role, Rule, Snapshot, Space, SyncMode,
@@ -63,8 +63,11 @@ fn customer() -> Manifest {
     let is_ltm = |id: &ObjectId| id.authority != "dns";
     let rename = |id: &mut ObjectId| {
         if is_ltm(id) {
-            "acme".clone_into(&mut id.partition);
-            id.name = id.name.replace("/Common/", "/acme/");
+            *id = ObjectId::new(
+                id.authority.clone(),
+                id.kind().as_str(),
+                &id.name().replace("/Common/", "/acme/"),
+            );
         }
     };
     for object in &mut manifest.objects {
@@ -72,14 +75,12 @@ fn customer() -> Manifest {
         let mut requires: Vec<_> = std::mem::take(&mut object.requires).into_iter().collect();
         requires.iter_mut().for_each(rename);
         object.requires = requires.into_iter().collect();
-        object.desired = match object.id.kind {
-            Kind::Virtual => {
-                json!({"destination": "/acme/10.1.0.10%1:443", "profiles": ["/Common/http"]})
-            }
-            Kind::Pool => {
-                json!({"members": ["10.1.0.20:8443"], "monitor": "min 1 of { /Common/http }"})
-            }
-            _ => object.desired.clone(),
+        object.desired = if object.id.is("ltm/virtual") {
+            json!({"destination": "/acme/10.1.0.10%1:443", "profiles": ["/Common/http"]})
+        } else if object.id.is("ltm/pool") {
+            json!({"members": ["10.1.0.20:8443"], "monitor": "min 1 of { /Common/http }"})
+        } else {
+            object.desired.clone()
         };
     }
     for site in &mut manifest.sites {
@@ -93,7 +94,7 @@ fn customer() -> Manifest {
 fn with_pool(name: &str, desired: &Value) -> Manifest {
     let mut manifest = customer();
     for object in &mut manifest.objects {
-        if object.id.name == name {
+        if object.id.name() == name {
             object.desired = desired.clone();
         }
     }
@@ -182,7 +183,7 @@ fn a_rule_knows_if_an_object_is_new() {
     let pools = manifest
         .objects
         .iter()
-        .filter(|object| object.id.kind == Kind::Pool);
+        .filter(|object| object.id.is("ltm/pool"));
     let mut observed: BTreeMap<ObjectId, Observation> = pools
         .map(|object| (object.id.clone(), Observation::Unknown))
         .collect();

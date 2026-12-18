@@ -7,7 +7,7 @@ use bigip_conf_tree::value::{Destination, ObjectPath};
 use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
-use bigip_model::lifecycle::{Kind, ObjectId, Observation};
+use bigip_model::lifecycle::{ObjectId, Observation};
 
 use super::{MonitorPolicy, MonitorPolicyError, ReadError, ReadSession};
 
@@ -81,7 +81,7 @@ impl<'a> LtmReader<'a> {
         &self,
         path: &ObjectPath,
     ) -> Result<LtmRead<Destination>, ReadError> {
-        self.property(Kind::Virtual, path, "destination", |raw: String| {
+        self.property("ltm/virtual", path, "destination", |raw: String| {
             destination(&raw)
         })
     }
@@ -94,7 +94,7 @@ impl<'a> LtmReader<'a> {
         &self,
         path: &ObjectPath,
     ) -> Result<LtmRead<Option<ObjectPath>>, ReadError> {
-        self.property(Kind::Virtual, path, "pool", |raw: Option<String>| {
+        self.property("ltm/virtual", path, "pool", |raw: Option<String>| {
             raw.map(|reference| linked_path(path, &reference))
                 .transpose()
         })
@@ -105,7 +105,7 @@ impl<'a> LtmReader<'a> {
     /// # Errors
     /// Returns an error if the driver fails or the value is not valid.
     pub fn virtual_rules(&self, path: &ObjectPath) -> Result<LtmRead<Vec<ObjectPath>>, ReadError> {
-        self.property(Kind::Virtual, path, "rule_paths", |paths: Vec<String>| {
+        self.property("ltm/virtual", path, "rule_paths", |paths: Vec<String>| {
             linked_paths(path, &paths)
         })
     }
@@ -121,7 +121,7 @@ impl<'a> LtmReader<'a> {
         path: &ObjectPath,
     ) -> Result<LtmRead<VirtualReadback>, ReadError> {
         self.read(
-            Kind::Virtual,
+            "ltm/virtual",
             path,
             &json!({"destination":null, "pool":null, "rule_paths":null}),
             |value| {
@@ -150,7 +150,7 @@ impl<'a> LtmReader<'a> {
     /// # Errors
     /// Returns an error if the driver fails or the value is not valid.
     pub fn pool_members(&self, path: &ObjectPath) -> Result<LtmRead<Vec<PoolMember>>, ReadError> {
-        self.property(Kind::Pool, path, "member_endpoints", pool_members)
+        self.property("ltm/pool", path, "member_endpoints", pool_members)
     }
 
     /// Reads the members and monitor policy of a pool in one observation.
@@ -166,7 +166,7 @@ impl<'a> LtmReader<'a> {
         path: &ObjectPath,
     ) -> Result<LtmRead<PoolReadback>, ReadError> {
         self.read(
-            Kind::Pool,
+            "ltm/pool",
             path,
             &json!({"member_endpoints":null, "monitor_policy":null}),
             |value| {
@@ -188,7 +188,7 @@ impl<'a> LtmReader<'a> {
         path: &ObjectPath,
     ) -> Result<LtmRead<MonitorPolicy>, ReadError> {
         self.property(
-            Kind::Pool,
+            "ltm/pool",
             path,
             "monitor_policy",
             |wire: PolicyProjection| wire.into_policy(path),
@@ -200,7 +200,7 @@ impl<'a> LtmReader<'a> {
     /// # Errors
     /// Returns an error if the driver fails or the value is not valid.
     pub fn rule_source(&self, path: &ObjectPath) -> Result<LtmRead<String>, ReadError> {
-        self.property(Kind::Rule, path, "source", Ok)
+        self.property("ltm/rule", path, "source", Ok)
     }
 
     /// Reads the native type of a monitor, if the driver can give it.
@@ -208,7 +208,7 @@ impl<'a> LtmReader<'a> {
     /// # Errors
     /// Returns an error if the driver fails or the value is not valid.
     pub fn monitor_kind(&self, path: &ObjectPath) -> Result<LtmRead<String>, ReadError> {
-        self.property(Kind::Monitor, path, "type", Ok)
+        self.property("ltm/monitor/tcp", path, "type", Ok)
     }
 
     /// Reads the interval and timeout of a monitor in one observation.
@@ -220,7 +220,7 @@ impl<'a> LtmReader<'a> {
     /// Returns an error if the driver fails or a value is not valid.
     pub fn monitor_timing(&self, path: &ObjectPath) -> Result<LtmRead<MonitorTiming>, ReadError> {
         self.read(
-            Kind::Monitor,
+            "ltm/monitor/tcp",
             path,
             &json!({"interval":null, "timeout":null}),
             decode,
@@ -232,7 +232,7 @@ impl<'a> LtmReader<'a> {
     /// # Errors
     /// Returns an error if the driver fails or the value is not valid.
     pub fn monitor_interval(&self, path: &ObjectPath) -> Result<LtmRead<u64>, ReadError> {
-        self.property(Kind::Monitor, path, "interval", Ok)
+        self.property("ltm/monitor/tcp", path, "interval", Ok)
     }
 
     /// Reads the timeout of a monitor, in seconds.
@@ -240,12 +240,12 @@ impl<'a> LtmReader<'a> {
     /// # Errors
     /// Returns an error if the driver fails or the value is not valid.
     pub fn monitor_timeout(&self, path: &ObjectPath) -> Result<LtmRead<u64>, ReadError> {
-        self.property(Kind::Monitor, path, "timeout", Ok)
+        self.property("ltm/monitor/tcp", path, "timeout", Ok)
     }
 
     fn property<T, Wire: DeserializeOwned>(
         &self,
-        kind: Kind,
+        kind: &str,
         path: &ObjectPath,
         field: &str,
         convert: impl FnOnce(Wire) -> Result<T, ReadError>,
@@ -263,7 +263,7 @@ impl<'a> LtmReader<'a> {
 
     fn read<T>(
         &self,
-        kind: Kind,
+        kind: &str,
         path: &ObjectPath,
         fields: &Value,
         convert: impl FnOnce(Value) -> Result<T, ReadError>,
@@ -271,12 +271,7 @@ impl<'a> LtmReader<'a> {
         let name = path.to_string();
         ObjectPath::parse_qualified(&name)
             .map_err(|error| ReadError::invalid("object path", error))?;
-        let id = ObjectId {
-            authority: self.authority.into(),
-            partition: path.partition().short_name().into(),
-            kind,
-            name,
-        };
+        let id = ObjectId::new(self.authority, kind, &name);
         Ok(match self.session.observe(None, &id, fields)? {
             Observation::Present {
                 revision, value, ..

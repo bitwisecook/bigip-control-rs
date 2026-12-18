@@ -92,16 +92,16 @@ impl Plan {
         let mut uses: BTreeSet<_> = requires
             .iter()
             .filter(|other| other.authority == id.authority)
-            .map(|other| other.name.clone())
+            .map(|other| other.name().to_owned())
             .collect();
-        add_paths(id.kind, desired, &mut uses);
-        let mut change = Change::new(action, unit, tmsh_type(id.kind), &id.name).uses(uses);
-        if id.kind == Kind::Virtual
+        add_paths(id.kind(), desired, &mut uses);
+        let mut change = Change::new(action, unit, id.kind().as_str(), id.name()).uses(uses);
+        if id.is("ltm/virtual")
             && let Some(destination) = desired.get("destination")
         {
             change = change.address(endpoint(id, destination)?);
         }
-        if id.kind == Kind::Pool
+        if id.is("ltm/pool")
             && let Some(Value::Array(members)) = desired.get("members")
         {
             let members = members.iter().map(|member| endpoint(id, member));
@@ -111,24 +111,9 @@ impl Plan {
     }
 }
 
-const fn tmsh_type(kind: Kind) -> &'static str {
-    match kind {
-        Kind::Monitor => "ltm monitor",
-        Kind::Pool => "ltm pool",
-        Kind::Rule => "ltm rule",
-        Kind::Virtual => "ltm virtual",
-        Kind::Profile => "ltm profile",
-        Kind::FirewallPolicy => "security firewall policy",
-        Kind::WafPolicy => "asm policy",
-        Kind::DnsServerVirtual => "gtm server virtual-servers",
-        Kind::DnsPool => "gtm pool",
-        Kind::WideIp => "gtm wideip",
-    }
-}
-
 /// Reads an address that a virtual server or a pool member has.
 fn endpoint(id: &ObjectId, value: &Value) -> Result<Endpoint, PlanError> {
-    let invalid = |reason: &str| PlanError::Invalid(format!("{}: {value} {reason}", id.name));
+    let invalid = |reason: &str| PlanError::Invalid(format!("{}: {value} {reason}", id.name()));
     let member =
         serde_json::from_value(value.clone()).map_err(|_| invalid("is not an endpoint"))?;
     let endpoint = match member {
@@ -162,7 +147,7 @@ fn endpoint(id: &ObjectId, value: &Value) -> Result<Endpoint, PlanError> {
 ///
 /// The text of an iRule, a description, the requests of a monitor and the
 /// location of a secret can contain other text that looks like a path.
-fn add_paths(kind: Kind, value: &Value, paths: &mut BTreeSet<String>) {
+fn add_paths(kind: &Kind, value: &Value, paths: &mut BTreeSet<String>) {
     match value {
         Value::String(text) => {
             let words = text.split_whitespace();
@@ -174,11 +159,12 @@ fn add_paths(kind: Kind, value: &Value, paths: &mut BTreeSet<String>) {
             .for_each(|value| add_paths(kind, value, paths)),
         Value::Object(fields) => {
             for (name, value) in fields {
-                let is_reference = match kind {
-                    _ if is_secret_field(name) => false,
-                    Kind::Rule => false,
-                    Kind::Monitor => name == "defaultsFrom",
-                    _ => !matches!(name.as_str(), "destination" | "members" | "description"),
+                let is_reference = if is_secret_field(name) || kind.is(&Kind::new("ltm/rule")) {
+                    false
+                } else if kind.is(&Kind::new("ltm/monitor/*")) {
+                    name == "defaultsFrom"
+                } else {
+                    !matches!(name.as_str(), "destination" | "members" | "description")
                 };
                 if is_reference {
                     add_paths(kind, value, paths);

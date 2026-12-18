@@ -60,12 +60,7 @@ impl<T: Transport> Appliance<T> {
     /// # Errors
     /// Returns an error if the route or the response is not valid.
     pub fn pool_monitor_policy(&self, name: &str) -> Result<Option<MonitorPolicy>, ReadError> {
-        let id = ObjectId {
-            authority: "appliance".into(),
-            partition: name.split('/').nth(1).unwrap_or_default().into(),
-            kind: Kind::Pool,
-            name: name.into(),
-        };
+        let id = ObjectId::new("appliance", "ltm/pool", name);
         let Some((_, view)) = self.view_of(&id)? else {
             return Ok(None);
         };
@@ -80,7 +75,7 @@ impl<T: Transport> Appliance<T> {
         fields: &Value,
     ) -> Result<Observation, ReadError> {
         self.check_target(writer, id)?;
-        if !super::view::reads(id.kind, fields) {
+        if !super::view::reads(id.kind(), fields) {
             return Ok(Observation::Unknown);
         }
         let Some((device, view)) = self.view_of(id)? else {
@@ -98,12 +93,12 @@ impl<T: Transport> Appliance<T> {
     /// the device keeps its identity. `None` for a kind that REST does not
     /// read here.
     fn view_of(&self, id: &ObjectId) -> Result<Option<(DeviceIdentity, View)>, ReadError> {
-        let Some((template, kind, state)) = route(id.kind) else {
+        let Some((template, kind, state)) = route(id.kind()) else {
             return Ok(None);
         };
-        let endpoint =
-            bind_catalogued(template, &[&id.name])?.with_query(&[("expandSubcollections", "true")]);
-        let key = ObjectRef::new(kind, &id.name);
+        let endpoint = bind_catalogued(&template, &[id.name()])?
+            .with_query(&[("expandSubcollections", "true")]);
+        let key = ObjectRef::new(kind, id.name());
         let mut batch = Batch {
             inputs: vec![],
             absent: vec![],
@@ -113,8 +108,8 @@ impl<T: Transport> Appliance<T> {
             reach: Reach::Kinds,
         };
         let shape = ReadShape::Object {
-            kind: state,
-            full_path: &id.name,
+            kind: &state,
+            full_path: id.name(),
             projected: false,
         };
         let device = match self.read_endpoint(&endpoint, shape) {
@@ -129,7 +124,7 @@ impl<T: Transport> Appliance<T> {
             Ok(_) => return Err(api::Error::response("expected one object").into()),
             Err(error) if error.class() == Some(Class::NotFound) => {
                 batch.absent.push(key.clone());
-                self.verify_device(&id.name)?.clone()
+                self.verify_device(id.name())?.clone()
             }
             Err(error) => return Err(error),
         };
@@ -187,22 +182,24 @@ impl<T: Transport> Appliance<T> {
     }
 }
 
-/// The catalogued route and the REST kind of each managed kind that REST
-/// reads, with its catalogue kind.
-fn route(kind: Kind) -> Option<(&'static str, &'static str, &'static str)> {
+/// The catalogued route and the REST kind of a kind that the view reader
+/// knows, from the catalogue. BIG-IP names the REST kind after the route, as
+/// in `tm:ltm:monitor:tcp:tcpstate`.
+fn route(kind: &Kind) -> Option<(String, Kind, String)> {
     let exact = super::view::exact(kind)?;
-    let (template, state) = match exact {
-        "ltm rule" => ("/mgmt/tm/ltm/rule/{resource-id}", "tm:ltm:rule:rulestate"),
-        "ltm virtual" => (
-            "/mgmt/tm/ltm/virtual/{resource-id}",
-            "tm:ltm:virtual:virtualstate",
-        ),
-        "ltm pool" => ("/mgmt/tm/ltm/pool/{resource-id}", "tm:ltm:pool:poolstate"),
-        "ltm monitor tcp" => (
-            "/mgmt/tm/ltm/monitor/tcp/{resource-id}",
-            "tm:ltm:monitor:tcp:tcpstate",
-        ),
-        _ => return None,
-    };
-    Some((template, exact, state))
+    let kind = Kind::new(exact);
+    let entry = bigip_adaptor::catalogue()
+        .kinds()
+        .into_iter()
+        .find(|entry| Kind::new(&entry.id) == kind)?;
+    let route = entry.rest.as_deref()?;
+    let state = entry.tm.as_deref().map_or_else(
+        || {
+            let path = route.strip_prefix("/mgmt/tm/").unwrap_or(route);
+            let last = path.rsplit('/').next().unwrap_or(path);
+            format!("tm:{}:{last}state", path.replace('/', ":"))
+        },
+        str::to_owned,
+    );
+    Some((format!("{route}/{{resource-id}}"), kind, state))
 }

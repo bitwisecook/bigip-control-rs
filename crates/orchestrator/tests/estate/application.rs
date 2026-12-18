@@ -18,7 +18,7 @@ fn release(rollout: Strategy) -> Release {
         let blue = listener.requires.first().unwrap().clone();
         let mut green = object(
             &blue.authority,
-            Kind::Pool,
+            "ltm/pool",
             &format!("/Common/{}-green", site.name),
             &[],
         );
@@ -130,12 +130,7 @@ fn blue_green_promotes_and_rolls_back_without_writing_to_dependencies() {
     assert_eq!(pending, []);
     assert_eq!(journal.mode(), Mode::RolledBack);
     assert_eq!(backend.writes.len(), 4);
-    assert!(
-        backend
-            .writes
-            .iter()
-            .all(|(id, _)| id.kind == Kind::Virtual)
-    );
+    assert!(backend.writes.iter().all(|(id, _)| id.is("ltm/virtual")));
 }
 
 #[test]

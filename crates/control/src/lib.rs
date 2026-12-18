@@ -90,6 +90,9 @@ pub mod transport {
     }
 }
 
+/// The TLS findings, which read a view.
+#[doc(inline)]
+pub use bigip_adaptor::tls;
 #[cfg(not(target_family = "wasm"))]
 pub use bigip_device::http;
 #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
@@ -100,9 +103,6 @@ pub use bigip_device::ssh;
 pub use bigip_device::{api, appliance, backup};
 #[doc(inline)]
 pub use bigip_device::{archive, declared, managed, routes};
-/// The TLS findings, which read a view.
-#[doc(inline)]
-pub use bigip_adaptor::tls;
 /// The encrypted local journal, and the coordinator session that uses it.
 #[cfg(unix)]
 pub mod journal {

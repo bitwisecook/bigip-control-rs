@@ -7,7 +7,8 @@
 An object with a `manifest`. It can also have an `observed` array, in which each
 entry has an `id` and an `observation`:
 
-- The ID has `authority`, `partition`, `kind` and `name`.
+- The ID is a key with `authority`, `kind` and `name`. The kind is in catalogue
+  form, such as `ltm/pool`. The partition is the first folder of the name.
 - The `state` of the observation is `unknown`, `absent`, `versioned_absent` or
   `present`.
 - `versioned_absent` must have a `revision`. `absent` has no revision, so its

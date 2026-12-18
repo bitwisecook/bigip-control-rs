@@ -268,7 +268,7 @@ fn rehearsal(token: &Value, agents: &Value) -> Rehearsal {
     let objects = document["manifest"]["objects"].as_array_mut().unwrap();
     let object = objects
         .iter_mut()
-        .find(|object| object["id"]["kind"] == "virtual")
+        .find(|object| object["id"]["kind"] == "ltm/virtual")
         .unwrap();
     object["desired"]["password"] = token.clone();
     document["agents"] = agents.clone();
