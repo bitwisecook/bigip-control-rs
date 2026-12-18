@@ -265,17 +265,15 @@ ltm pool /Tenant/App/duplicate {
         (Format::Qkview, archived.as_slice()),
     ] {
         let driver = ArchiveDriver::from_bytes(input, format).unwrap();
-        assert!(matches!(
-            driver.observe(&id(Kind::Pool, "Tenant", "App/empty"), &fields),
-            Observation::Present { value, owner: None, restorable: false, .. }
-                if value == json!({"members":[],"member_endpoints":[]})
-        ));
-        for name in [
-            "App/omitted",
-            "App/unqualified",
-            "App/repeated",
-            "App/duplicate",
-        ] {
+        // `members none` states an empty list, as an empty block does.
+        for name in ["App/empty", "App/unqualified"] {
+            assert!(matches!(
+                driver.observe(&id(Kind::Pool, "Tenant", name), &fields),
+                Observation::Present { value, owner: None, restorable: false, .. }
+                    if value == json!({"members":[],"member_endpoints":[]})
+            ));
+        }
+        for name in ["App/omitted", "App/repeated", "App/duplicate"] {
             assert_eq!(
                 driver.observe(&id(Kind::Pool, "Tenant", name), &fields),
                 Observation::Unknown,

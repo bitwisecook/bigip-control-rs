@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from bigip_control import estate
-from bigip_control.adaptor import Adaptor, DriverError
+from bigip_control.adaptor import Adaptor, DriverError, ObservationState
 from bigip_control.driver.declared import Declaration, Resource, plan
 from bigip_control.transport import SCF, IControlRest, RestDriver
 from bigip_control.driver.rest import Response
@@ -265,10 +265,9 @@ class WriteTest(unittest.TestCase):
         adaptor = Adaptor(driver=Device())
         answer = adaptor.rest["/mgmt/tm/sys/version"].get()
         self.assertEqual(answer.status, 200)
+        # An object that is not there is absent, not a failure of the driver.
         absent = adaptor.virtual_server("/Common/absent")
-        with self.assertRaises(DriverError) as raised:
-            absent.observe("pool")
-        self.assertEqual((raised.exception.classification, raised.exception.delivery), ("NotFound", "Answered"))
+        self.assertIs(absent.observe("pool").state, ObservationState.ABSENT)
 
         class Offline(Device):
             def send(self, request):

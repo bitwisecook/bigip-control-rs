@@ -260,7 +260,7 @@ fn the_adapter_reads_an_unpaged_collection_without_claiming_completeness() {
 
 #[test]
 fn the_pool_adapter_normalises_the_captured_monitor_forms() {
-    let path = "/mgmt/tm/ltm/pool/~Common~example";
+    let path = "/mgmt/tm/ltm/pool/~Common~example?expandSubcollections=true";
     let native = |monitor: Option<&str>| {
         let mut value =
             json!({"kind":"tm:ltm:pool:poolstate","fullPath":"/Common/example","generation":7});
@@ -314,9 +314,9 @@ fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
             .chain(local_device("east"))
             .chain([Step::json(
                 "GET",
-                "/mgmt/tm/ltm/virtual/~Common~checkout?%24select=fullPath%2Cgeneration%2Cdestination%2Cpool",
+                "/mgmt/tm/ltm/virtual/~Common~checkout?expandSubcollections=true",
                 &json!({
-                    "fullPath":"/Common/checkout","generation":8,
+                    "kind":"tm:ltm:virtual:virtualstate","fullPath":"/Common/checkout","generation":8,
                     "destination":"/Common/192.0.2.10%0:443","pool":"/Common/checkout-backend"
                 }),
             )])
@@ -324,8 +324,8 @@ fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
             .chain(local_device("east"))
             .chain([Step::json(
                 "GET",
-                "/mgmt/tm/ltm/monitor/tcp/~Common~checkout-tcp?%24select=fullPath%2Cgeneration%2Cinterval%2Ctimeout",
-                &json!({"fullPath":"/Common/checkout-tcp","generation":9,"interval":5,"timeout":16}),
+                "/mgmt/tm/ltm/monitor/tcp/~Common~checkout-tcp?expandSubcollections=true",
+                &json!({"kind":"tm:ltm:monitor:tcp:tcpstate","fullPath":"/Common/checkout-tcp","generation":9,"interval":5,"timeout":16}),
             )])
             .chain(local_device("east")),
     );
@@ -349,8 +349,9 @@ fn managed_virtual_and_tcp_monitor_reads_use_catalogued_projections() {
         )
         .unwrap();
     assert!(
-        matches!(object, Observation::Present { value, owner: None, restorable: false, .. }
-        if value == json!({"destination":"/Common/192.0.2.10%0:443","pool":"/Common/checkout-backend"}))
+        matches!(&object, Observation::Present { value, owner: None, restorable: false, .. }
+        if *value == json!({"destination":"/Common/192.0.2.10%0:443","pool":"/Common/checkout-backend"})),
+        "{object:?}"
     );
     let monitor = appliance
         .observe(
@@ -374,8 +375,8 @@ fn a_virtual_server_without_a_pool_or_irules_is_present() {
             .chain(local_device("east"))
             .chain([Step::json(
                 "GET",
-                "/mgmt/tm/ltm/virtual/~Common~idle?%24select=fullPath%2Cgeneration%2Cpool%2Crules",
-                &json!({"fullPath":"/Common/idle","generation":8}),
+                "/mgmt/tm/ltm/virtual/~Common~idle?expandSubcollections=true",
+                &json!({"kind":"tm:ltm:virtual:virtualstate","fullPath":"/Common/idle","generation":8}),
             )])
             .chain(local_device("east")),
     );

@@ -12,13 +12,15 @@
 use std::collections::BTreeSet;
 use std::sync::{Arc, OnceLock};
 
-use bigip_call::{Call, Class, Problem};
+use bigip_call::Class;
 use bigip_object::catalogue::Catalogue;
 use bigip_object::{
     Coverage, Field, FieldState, Form, Input, Kind, KindSchema, ObjectRef, Observation, Origin,
     Presence, Provenance, Schema, UnreadReason, Value,
 };
 
+/// The call and the problem of each function here.
+pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, Problem};
 /// The objects of one load, with their links and the facts of each
 /// observation. It never changes, and access to it does no I/O.
 pub use bigip_object::View;
@@ -674,6 +676,17 @@ fn read_codec(
         }
         batch = again;
     }
+    assemble(authority, batch, read)
+}
+
+/// Makes the view of one batch that a codec read for `read`: the coverage,
+/// the observations and the links. A driver that reads its own replies, such
+/// as the legacy appliance, gives its batch here.
+///
+/// # Errors
+/// As [`view`]; `invalid` for an unknown kind.
+pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Problem> {
+    let kinds = kinds(read)?;
     let whole = read.whole || batch.reach == Reach::Archive;
     let coverage = if whole && batch.complete && batch.reach != Reach::Kinds {
         Coverage::Everything

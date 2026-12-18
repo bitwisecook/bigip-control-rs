@@ -11,8 +11,8 @@ import subprocess
 from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
 
 MONITOR = "/Tenant/Apps/probe"
-TARGET = "/mgmt/tm/ltm/monitor/tcp/~Tenant~Apps~probe?%24select=fullPath%2Cgeneration%2Cinterval%2Ctimeout"
-COMPLETE = {"fullPath": MONITOR, "generation": 9, "interval": 5, "timeout": 16}
+TARGET = "/mgmt/tm/ltm/monitor/tcp/~Tenant~Apps~probe?expandSubcollections=true"
+COMPLETE = {"kind": "tm:ltm:monitor:tcp:tcpstate", "fullPath": MONITOR, "generation": 9, "interval": 5, "timeout": 16}
 
 
 class MonitorHandler(Handler):
@@ -51,7 +51,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     widths = parser.add_mutually_exclusive_group()
     widths.add_argument("--safe-integers", action="store_true", help="require rejection of values outside the exact integer range")
-    widths.add_argument("--full-width", action="store_true", help="require an exact unsigned 64-bit result")
+    widths.add_argument("--full-width", action="store_true", help="require an exact signed 64-bit result")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command
@@ -64,6 +64,8 @@ if __name__ == "__main__":
     verify(command, {key: value for key, value in COMPLETE.items() if key != "timeout"}, None)
     verify(command, dict(COMPLETE, timeout="16"), None)
     verify(command, dict(COMPLETE, fullPath="/Tenant/Apps/other"), None)
-    wide = (1 << 64) - 1 if args.full_width else 9_007_199_254_740_993
+    # The catalogue gives these fields as integers, which hold 64 bits with a sign.
+    verify(command, dict(COMPLETE, interval=1 << 63), None)
+    wide = (1 << 63) - 1 if args.full_width else 9_007_199_254_740_993
     expected_wide = None if args.safe_integers else f"{wide} 16 machineId:sdk-fixture:21.1.0:0.0.26:9\n"
     verify(command, dict(COMPLETE, interval=wide), expected_wide)

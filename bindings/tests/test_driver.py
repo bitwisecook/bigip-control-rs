@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
-from test_rest_pool_members import KIND, MEMBERS, POOL, ROWS
+from test_rest_pool_members import POOL, ROUTE, ROWS, pool
 from test_write_secret import PATH, VALUE
 
 AGENT = "shop-release/1"
@@ -38,13 +38,13 @@ class DriverHandler(Handler):
             return
         if self.path in IDENTITY:
             self.send(HTTPStatus.OK, IDENTITY[self.path])
-        elif self.path == MEMBERS:
+        elif self.path == ROUTE:
             self.requests.append(self.path)
-            self.send(HTTPStatus.OK, {"kind": KIND, "items": list(ROWS)},
+            self.send(HTTPStatus.OK, pool(ROWS),
                       (("Set-Cookie", "a=1"), ("Set-Cookie", "b=2"), ("X-Note", "café")))
         elif self.path == PATH:
             monitor = {"kind": "tm:ltm:monitor:http:httpstate", "name": "probe", "fullPath": "/Common/probe"}
-            if self.requests[-1:] != [MEMBERS]:
+            if self.requests[-1:] != [ROUTE]:
                 monitor["password"] = VALUE if self.mode == "clear" else "$M$ab$sealed"
             self.send(HTTPStatus.OK, monitor)
         else:
@@ -90,7 +90,7 @@ def main():
         requests = []
         with serve_https(partial(DriverHandler, mode, requests)) as port:
             result = run(command, port, value)
-        assert requests == [MEMBERS, *sent], f"{mode}: the device got {requests}: {result.stderr!r}"
+        assert requests == [ROUTE, *sent], f"{mode}: the device got {requests}: {result.stderr!r}"
         if reason is None:
             assert (result.returncode, result.stdout) == (0, SUCCESS), f"{mode}: {result}"
         else:

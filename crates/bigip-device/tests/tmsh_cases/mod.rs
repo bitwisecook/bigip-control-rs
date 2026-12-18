@@ -216,13 +216,15 @@ fn tmsh_pool_members_distinguish_explicit_empty_and_omitted_lists() {
         );
         driver.observe("writer", &object, &fields).unwrap()
     };
-    assert!(matches!(
-        observe("members { }"),
-        Observation::Present { value, owner: None, restorable: false, .. }
-            if value == json!({"member_endpoints":[]})
-    ));
+    // `members none` states an empty list, as an empty block does.
+    for members in ["members { }", "members none"] {
+        assert!(matches!(
+            observe(members),
+            Observation::Present { value, owner: None, restorable: false, .. }
+                if value == json!({"member_endpoints":[]})
+        ));
+    }
     assert_eq!(observe(""), Observation::Unknown);
-    assert_eq!(observe("members none"), Observation::Unknown);
     assert!(matches!(
         observe("members { /Common/App/unknown:80 { } }"),
         Observation::Present { value, .. }
@@ -355,8 +357,8 @@ ltm pool /Common/site.http {
     assert!(
         matches!(&members, Observation::Present { value, .. }
         if *value == json!({"member_endpoints":[
-            {"name":"/Common/web:80","endpoint":"/Common/192.0.2.20:80"},
             {"name":"/Common/2001:db8::20.443","endpoint":"/Common/[2001:db8::20]:443"},
+            {"name":"/Common/web:80","endpoint":"/Common/192.0.2.20:80"},
             {"name":"/Common/web:no-such-service","endpoint":null}
         ]})),
         "{members:?}"

@@ -24,20 +24,14 @@ pub use output::{Entry, Output};
 pub use query::Query;
 pub use words::Argument;
 
-use std::borrow::Cow;
-
-use bigip_conf_tree::{
-    model::{ModelObject, port_names::name_to_port},
-    parser::driver::parse_single_bigip_conf,
-    value::{Folder, ListItemValue, MonitorExpression, ObjectPath},
-};
+use bigip_adaptor::{Batch, Native, Reach, Read};
+use bigip_conf_tree::{objects::read_objects, value::ObjectPath};
 use bigip_model::lifecycle::{Kind, ObjectId, Observation};
-use serde_json::{Map, Value};
+use bigip_model::object::ObjectRef;
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::archive::{MembersBlock, members_block, model_kind, project};
-
-use super::{ReadDriver, ReadError, projected};
+use super::{ReadDriver, ReadError, projected, view};
 
 const MAX_OUTPUT: usize = 8 * 1024 * 1024;
 
@@ -200,126 +194,45 @@ impl<T: TmshTransport> ReadDriver for TmshDriver<T> {
             return Ok(Observation::Unknown);
         };
         projected(id.kind, projection, |native| {
+            if !view::reads(id.kind, native) {
+                return Ok(Observation::Unknown);
+            }
             let output = read(&self.transport, &request)?.text;
-            let output = match id.kind {
-                Kind::Virtual => with_port_numbers(&output, |line| {
-                    line.starts_with("destination ").then_some(line)
-                }),
-                Kind::Pool => with_port_numbers(&output, |line| {
-                    let member = line.strip_suffix(" {")?;
-                    (!member.starts_with("ltm pool ")).then_some(member)
-                }),
-                Kind::Rule => only_source(&output),
-                _ => output,
-            };
-            decode(id, &output, native)
+            observe_output(id, &output, native)
         })
     }
 }
 
-/// Removes the settings that tmsh writes before the source of an iRule. For
-/// example, it shows the partition if this is not `/Common`. No other source of
-/// an iRule has these lines.
-fn only_source(output: &str) -> String {
-    let mut lines = output.split_inclusive('\n').peekable();
-    let mut kept: String = lines.next().unwrap_or_default().into();
-    while lines
-        .next_if(|line| line.starts_with("    partition ") || line.starts_with("    app-service "))
-        .is_some()
-    {}
-    kept.extend(lines);
-    kept
-}
-
-/// By default, tmsh shows the name of a service in place of its port number. The
-/// name of a pool member and all other sources have the number.
-fn with_port_numbers(output: &str, endpoint: impl Fn(&str) -> Option<&str>) -> String {
-    let numbered = |line: &str| {
-        let (_, service) = endpoint(line.trim())?.rsplit_once([':', '.'])?;
-        let port = name_to_port(&service.to_ascii_lowercase())?;
-        let (start, end) = line.rsplit_once(service)?;
-        Some(format!("{start}{port}{end}"))
-    };
-    output
-        .split_inclusive('\n')
-        .map(|line| numbered(line).map_or(Cow::Borrowed(line), Cow::Owned))
-        .collect()
-}
-
-/// The folder in which a tmsh session starts. The output gives the names in this
-/// folder without the folder. All other sources give full names.
-const SESSION_FOLDER: &str = "Common";
-
-fn qualify(object: &mut ModelObject) {
-    let full = |name: &mut String| {
-        if !name.is_empty() && name != "none" && !name.starts_with('/') {
-            *name = format!("/{SESSION_FOLDER}/{name}");
-        }
-    };
-    match object {
-        ModelObject::VirtualServer(listener) => {
-            full(&mut listener.pool);
-            for rule in &mut listener.rules.items {
-                if let ListItemValue::Str(name) = &mut rule.value {
-                    full(name);
-                }
-            }
-            if let Some(destination) = &mut listener.destination
-                && destination.folder.is_none()
-            {
-                destination.folder = Folder::parse(&format!("/{SESSION_FOLDER}")).ok();
-            }
-        }
-        ModelObject::Pool(pool) => {
-            for member in &mut pool.members.items {
-                if let ListItemValue::PoolMember(member) = &mut member.value {
-                    full(&mut member.name);
-                }
-            }
-            if let Some(mut policy) = MonitorExpression::try_parse(&pool.monitor) {
-                policy.monitors.iter_mut().for_each(full);
-                pool.monitor = policy.to_string();
-            }
-        }
-        _ => {}
-    }
-}
-
-fn decode(id: &ObjectId, output: &str, projection: &Value) -> Result<Observation, ReadError> {
+/// Reads one object of tmsh output through the text reader of the adaptor.
+/// The output must hold exactly the requested object. Its revision is the
+/// digest of the whole output, because tmsh gives no generation.
+fn observe_output(id: &ObjectId, output: &str, fields: &Value) -> Result<Observation, ReadError> {
     let unexpected = || ReadError::invalid("tmsh output", "it is not the requested object");
-    let mut config = parse_single_bigip_conf(output, SESSION_FOLDER).ok_or_else(unexpected)?;
-    let [row] = config.objects.as_mut_slice() else {
+    let kind = view::exact(id.kind).ok_or_else(unexpected)?;
+    let key = ObjectRef::new(kind, &id.name);
+    // The session starts in /Common, and tmsh gives names there without it.
+    let read = read_objects(output, "/Common", bigip_adaptor::schema());
+    let [input] = read.inputs.as_slice() else {
         return Err(unexpected());
     };
-    qualify(&mut row.object);
-    let [(_, generic)] = config.generic_objects.as_slice() else {
-        return Err(unexpected());
-    };
-    if row.full_path != id.name
-        || model_kind(&row.object, row.table_name) != Some(id.kind)
-        || matches!(&row.object, ModelObject::Monitor(monitor) if monitor.monitor_type != "tcp")
-    {
+    if !read.complete || input.kind != key.kind || input.name.as_deref() != Some(id.name.as_str()) {
         return Err(unexpected());
     }
-    let members_block = if id.kind == Kind::Pool {
-        members_block(&generic.body)
-    } else {
-        MembersBlock::Unknown
+    let batch = Batch {
+        inputs: vec![Native {
+            input: input.clone(),
+            revision: None,
+        }],
+        absent: vec![],
+        source: "tmsh".into(),
+        complete: true,
+        supplied: false,
+        reach: Reach::Kinds,
     };
-    let fields: Option<Map<_, _>> = projection
-        .as_object()
-        .into_iter()
-        .flatten()
-        .map(|(key, _)| {
-            project(&row.object, key, false, members_block).map(|value| (key.clone(), value))
-        })
-        .collect();
-    Ok(
-        fields.map_or(Observation::Unknown, |fields| Observation::Present {
-            revision: format!("tmsh:{}", hex::encode(Sha256::digest(output))),
-            owner: None,
-            value: Value::Object(fields),
-            restorable: false,
-        }),
-    )
+    let view = bigip_adaptor::assemble(&id.authority, batch, &Read::key(key))?;
+    let options = view::Options {
+        revision: view::Revision::Fixed(format!("tmsh:{}", hex::encode(Sha256::digest(output)))),
+        implicit_empty_rules: true,
+    };
+    Ok(view::observe_in(&view, id, fields, &options))
 }

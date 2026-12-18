@@ -12,8 +12,9 @@ import subprocess
 from test_rest_fixture import AUTHORIZATION, IDENTITY, Handler, serve_https
 
 VIRTUAL = "/Tenant/Apps/frontend"
-TARGET = "/mgmt/tm/ltm/virtual/~Tenant~Apps~frontend?%24select=fullPath%2Cgeneration%2Cdestination%2Cpool%2Crules"
+TARGET = "/mgmt/tm/ltm/virtual/~Tenant~Apps~frontend?expandSubcollections=true"
 COMPLETE = {
+    "kind": "tm:ltm:virtual:virtualstate",
     "fullPath": VIRTUAL,
     "generation": 9,
     "destination": "/Tenant/Apps/[2001:db8::1%0]:0",

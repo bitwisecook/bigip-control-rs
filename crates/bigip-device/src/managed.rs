@@ -24,6 +24,7 @@ mod monitors;
 mod rest;
 #[cfg(not(target_family = "wasm"))]
 pub mod tmsh;
+pub(crate) mod view;
 
 pub use bigip_conf_tree::value::{Address, Destination, ObjectPath};
 #[cfg(not(target_family = "wasm"))]
@@ -84,6 +85,9 @@ pub enum ReadError {
     TmshRefused(String),
     #[error("the configuration kept changing while it was read")]
     Unstable,
+    /// The adaptor could not load the object.
+    #[error(transparent)]
+    Driver(Box<bigip_adaptor::Problem>),
     /// The driver or the caller gave a value that is not valid.
     #[error("invalid {subject}")]
     Invalid {
@@ -97,6 +101,12 @@ pub enum ReadError {
 impl From<api::Error> for ReadError {
     fn from(error: api::Error) -> Self {
         Self::Rest(error.into())
+    }
+}
+
+impl From<bigip_adaptor::Problem> for ReadError {
+    fn from(problem: bigip_adaptor::Problem) -> Self {
+        Self::Driver(Box::new(problem))
     }
 }
 
@@ -118,6 +128,15 @@ impl ReadError {
             #[cfg(not(target_family = "wasm"))]
             Self::Rest(error) => error.class(),
             Self::TmshRefused(_) => Some(Class::Unrecognised),
+            Self::Driver(problem) => match problem.class {
+                bigip_adaptor::ProblemClass::NotFound => Some(Class::NotFound),
+                bigip_adaptor::ProblemClass::Denied => Some(Class::Denied),
+                bigip_adaptor::ProblemClass::Unauthenticated => Some(Class::Unauthenticated),
+                bigip_adaptor::ProblemClass::Refused => Some(Class::Rejected),
+                bigip_adaptor::ProblemClass::Unavailable
+                | bigip_adaptor::ProblemClass::Exhausted => Some(Class::Busy),
+                _ => None,
+            },
             _ => None,
         }
     }
@@ -129,6 +148,11 @@ impl ReadError {
             #[cfg(not(target_family = "wasm"))]
             Self::Rest(error) => error.delivery(),
             Self::TmshRefused(_) => Some(Delivery::Answered),
+            Self::Driver(problem) => Some(match problem.delivery {
+                bigip_adaptor::ProblemDelivery::NotSent => Delivery::NotSent,
+                bigip_adaptor::ProblemDelivery::MaybeDelivered => Delivery::MaybeDelivered,
+                bigip_adaptor::ProblemDelivery::Answered => Delivery::Answered,
+            }),
             _ => None,
         }
     }
@@ -298,17 +322,8 @@ impl<T: Transport> ReadDriver for Appliance<T> {
         id: &ObjectId,
         projection: &Value,
     ) -> Result<Observation, ReadError> {
-        if id.kind == Kind::Pool {
-            return self.observe_pool(writer, id, projection);
-        }
-        projected(id.kind, projection, |native| match id.kind {
-            Kind::Monitor => self.observe_ltm_fields(writer, id, native),
-            Kind::Virtual
-                if native.get("destination").is_some() || native.get("pool").is_some() =>
-            {
-                self.observe_ltm_fields(writer, id, native)
-            }
-            _ => Ok(self.estate_observation(writer, id)?),
+        projected(id.kind, projection, |native| {
+            self.observe_rest(writer, id, native)
         })
     }
 }

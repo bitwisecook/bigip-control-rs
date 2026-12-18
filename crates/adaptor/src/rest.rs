@@ -192,9 +192,13 @@ fn key_kind(unit: &Unit) -> bigip_object::Kind {
     unit.key.kind.clone()
 }
 
-/// The record of a reply, with model field names. The revision is the
-/// highest generation of the object and of its parts.
-fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem> {
+/// The native record of one REST reply that has its subcollections expanded,
+/// with model field names. The revision is the highest generation of the
+/// object and of its parts.
+///
+/// # Errors
+/// `invalid` for a reply that does not fit the catalogue.
+pub fn native(kind: &bigip_object::Kind, reply: &Json) -> Result<Native, Problem> {
     let input = read_object(kind, reply, crate::schema())
         .map_err(|error| Problem::new(Class::Invalid, "bigip.rest.reply", error.to_string()))?;
     let parts = reply.as_object().into_iter().flatten();

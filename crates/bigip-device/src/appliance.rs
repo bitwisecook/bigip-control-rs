@@ -17,10 +17,7 @@ use bigip_conf_tree::{
     },
     value::{ListEdit, ListTransition, ObjectPath},
 };
-use bigip_model::{
-    Report,
-    lifecycle::{Kind, ObjectId, Observation},
-};
+use bigip_model::{Report, lifecycle::ObjectId};
 use bigip_secrets::SecretResolver;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
@@ -460,45 +457,6 @@ impl<T: Transport> Appliance<T> {
             return Err(Error::WrongDevice(object.name.clone()));
         }
         Ok(())
-    }
-
-    /// Reads a rule or a virtual server for an estate preview. Other kinds
-    /// return `Unknown`.
-    ///
-    /// The result has no owner and is never restorable, because a separate
-    /// inventory must supply those facts.
-    ///
-    /// # Errors
-    /// Returns a REST error, or an error if the device is not the expected
-    /// writer.
-    pub fn estate_observation(
-        &self,
-        expected_writer: &str,
-        object: &ObjectId,
-    ) -> Result<Observation, Error> {
-        let resource = match object.kind {
-            Kind::Rule => RULE,
-            Kind::Virtual => ATTACHMENTS,
-            _ => return Ok(Observation::Unknown),
-        };
-        self.check_target(expected_writer, object)?;
-        let (device, snapshot) = self.on_same_device(&object.name, || {
-            match self.read::<Value>(resource, &object.name) {
-                Err(error) if error.class() == Some(Class::NotFound) => Ok(None),
-                result => result.map(Some),
-            }
-        })?;
-        let Some(snapshot) = snapshot else {
-            return Ok(Observation::Absent);
-        };
-        Ok(snapshot
-            .generation
-            .map_or(Observation::Unknown, |generation| Observation::Present {
-                revision: device.revision(generation),
-                owner: None,
-                value: json!({ (resource.field): snapshot.value }),
-                restorable: false,
-            }))
     }
 
     /// Changes the source of an iRule that exists. If the source is already

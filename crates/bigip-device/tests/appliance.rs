@@ -386,7 +386,7 @@ fn managed_read_preserves_rest_denial_and_delivery() {
     };
     let denied = answered(
         "GET",
-        RULE_PATH,
+        "/mgmt/tm/ltm/rule/~Common~sub~rule?expandSubcollections=true",
         400,
         &json!({"code":400, "apiError":3, "message":"01070822:3: Access Denied"}),
     );
