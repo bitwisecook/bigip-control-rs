@@ -31,10 +31,12 @@ const (
 	restProfile
 	archiveProfile
 	fixtureProfile
+	fixtureTmshProfile
+	orderedProfile
 )
 
 // Profile says how an adaptor reaches one authority. Make one with [REST],
-// [Archive] or [Fixture].
+// [Archive], [Fixture], [FixtureTmsh] or [Ordered].
 type Profile struct {
 	kind     profileKind
 	driver   Driver
@@ -42,6 +44,7 @@ type Profile struct {
 	name     string
 	content  []byte
 	fixture  *FixtureDevice
+	parts    []Profile
 }
 
 // Profiles are the profiles of an adaptor, keyed by authority.
@@ -60,8 +63,24 @@ func Archive(name string, content []byte) Profile {
 	return Profile{kind: archiveProfile, name: name, content: slices.Clone(content)}
 }
 
-// Fixture is the fixture device, for tests.
+// Fixture is iControl REST of the fixture device, for tests.
 func Fixture(device *FixtureDevice) Profile { return Profile{kind: fixtureProfile, fixture: device} }
+
+// FixtureTmsh is tmsh of the fixture device, for tests.
+func FixtureTmsh(device *FixtureDevice) Profile {
+	return Profile{kind: fixtureTmshProfile, fixture: device}
+}
+
+// Ordered reaches one device through more than one driver, in this order,
+// such as Ordered(REST(driver, true), FixtureTmsh(lab)). A read uses the next
+// driver only when the one before it did not send. A write goes through the
+// first driver that carries the whole change. When no driver carries it
+// alone, it runs as ordered groups, which need [Transaction.AcceptOrdered].
+// When two drivers give a field differently, the first driver wins. A part is
+// REST or tmsh: an archive is an error.
+func Ordered(parts ...Profile) Profile {
+	return Profile{kind: orderedProfile, parts: slices.Clone(parts)}
+}
 
 // Providers are the journal and the resolver of secrets of an adaptor.
 type Providers struct {
@@ -169,6 +188,13 @@ func addProfile(table *C.bigip_profiles, args *memory, authority string, profile
 		}
 		result = C.bigip_profiles_add_fixture(table, name, (*C.bigip_fixture_device)(device), &problem)
 		profile.fixture.h.done()
+	case fixtureTmshProfile, orderedProfile:
+		made, err := cProfile(authority, profile)
+		if err != nil {
+			return err
+		}
+		result = C.bigip_profiles_add(table, name, made, &problem)
+		C.bigip_profile_free(made)
 	default:
 		return argumentError("the profile of " + authority + " is empty")
 	}
@@ -176,6 +202,69 @@ func addProfile(table *C.bigip_profiles, args *memory, authority string, profile
 		return failure(problem)
 	}
 	return nil
+}
+
+// cProfile makes the profile value of the library. The caller frees it.
+func cProfile(authority string, profile Profile) (*C.bigip_profile, error) {
+	var made *C.bigip_profile
+	var problem *C.bigip_error
+	var result C.bigip_result
+	switch profile.kind {
+	case restProfile:
+		if profile.driver == nil {
+			return nil, argumentError("the REST profile of " + authority + " has no driver")
+		}
+		driver, err := newDriver(profile.driver, profile.verifies)
+		if err != nil {
+			return nil, err
+		}
+		result = C.bigip_profile_driver(driver, &made, &problem)
+		C.bigip_rest_driver_free(driver)
+	case fixtureProfile, fixtureTmshProfile:
+		if profile.fixture == nil {
+			return nil, argumentError("the fixture profile of " + authority + " has no device")
+		}
+		device, ok := profile.fixture.h.use()
+		if !ok {
+			return nil, closedError("fixture device")
+		}
+		if profile.kind == fixtureProfile {
+			result = C.bigip_profile_fixture((*C.bigip_fixture_device)(device), &made, &problem)
+		} else {
+			result = C.bigip_profile_fixture_tmsh((*C.bigip_fixture_device)(device), &made, &problem)
+		}
+		profile.fixture.h.done()
+	case orderedProfile:
+		parts := make([]*C.bigip_profile, 0, len(profile.parts))
+		defer func() {
+			for _, part := range parts {
+				C.bigip_profile_free(part)
+			}
+		}()
+		for _, part := range profile.parts {
+			value, err := cProfile(authority, part)
+			if err != nil {
+				return nil, err
+			}
+			parts = append(parts, value)
+		}
+		// The array holds only pointers of the library, so C can read it.
+		var first **C.bigip_profile
+		if len(parts) != 0 {
+			first = &parts[0]
+		}
+		result = C.bigip_profile_ordered(first, C.size_t(len(parts)), &made, &problem)
+	case archiveProfile:
+		// The same refusal as the core gives for a part that is not REST or tmsh.
+		return nil, &bigip.Error{Code: "bigip.profile.drivers", Class: bigip.ClassInvalid,
+			Message: "the ordered profile of " + authority + " has an archive: a part is REST or tmsh"}
+	default:
+		return nil, argumentError("the profile of " + authority + " is empty")
+	}
+	if result != C.BIGIP_SUCCEEDED {
+		return nil, failure(problem)
+	}
+	return made, nil
 }
 
 // Close frees the adaptor. A device, a transaction or a run that it gave
@@ -333,7 +422,36 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	for index := range C.bigip_view_count(loaded) {
 		view.observations = append(view.observations, observation(C.bigip_view_at(loaded, index)))
 	}
+	// The library gives one entry for each other driver of a field, in order.
+	for index := range C.bigip_view_difference_count(loaded) {
+		entry := C.bigip_view_difference_at(loaded, index)
+		key := Key{Kind: goText(C.bigip_key_kind(entry.key)), Name: goText(C.bigip_key_name(entry.key))}
+		name, source := goText(entry.field), goText(entry.kept_source)
+		other := SourceField{Source: goText(entry.source), Field: field(entry.other)}
+		if last := len(view.differences) - 1; last >= 0 && view.differences[last].Key == key &&
+			view.differences[last].Field == name && view.differences[last].Source == source {
+			view.differences[last].Others = append(view.differences[last].Others, other)
+			continue
+		}
+		difference := SourceDifference{Key: key, Field: name, Source: source, Others: []SourceField{other}}
+		if entry.kept != nil {
+			kept := field(entry.kept)
+			difference.Kept = &kept
+		}
+		view.differences = append(view.differences, difference)
+	}
+	for _, observed := range view.observations {
+		observed.attach(view.differences)
+	}
 	return view, nil
+}
+
+// field copies a field that the library lends.
+func field(source *C.bigip_field) Field {
+	if source == nil {
+		return Field{State: Unread}
+	}
+	return Field{Name: goText(source.name), State: FieldState(source.state), Value: value(&source.value)}
 }
 
 func observation(source *C.bigip_observation) *Observation {
@@ -353,10 +471,16 @@ func observation(source *C.bigip_observation) *Observation {
 		made.revision, made.hasRevision = uint64(revision), true
 	}
 	for index := range C.bigip_observation_field_count(source) {
-		field := C.bigip_observation_field_at(source, index)
-		made.fields = append(made.fields, Field{
-			Name: goText(field.name), State: FieldState(field.state), Value: value(&field.value),
-		})
+		item := C.bigip_observation_field_at(source, index)
+		copied := field(item)
+		made.fields = append(made.fields, copied)
+		// A field that another driver gave has the name of that driver.
+		if driver := goText(C.bigip_observation_field_source(source, item.name)); driver != "" && driver != made.source {
+			if made.sources == nil {
+				made.sources = map[string]string{}
+			}
+			made.sources[copied.Name] = driver
+		}
 	}
 	for index := range C.bigip_observation_part_count(source) {
 		made.parts = append(made.parts, Part{
@@ -657,6 +781,16 @@ func (tx *Transaction) AcceptIrreversible() error {
 	})
 }
 
+// AcceptOrdered accepts an ordered plan: a change that no single driver of an
+// [Ordered] profile carries runs as the groups that [Preview.Groups] lists,
+// each in its own native transaction, not as one switch. Without it, Submit,
+// Commit and Prepare refuse such a plan with the code bigip.plan.ordered.
+func (tx *Transaction) AcceptOrdered() error {
+	return tx.setting(func(ptr *C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_accept_ordered(ptr, problem)
+	})
+}
+
 // ForbidIrreversible refuses each step that has no inverse, also after an
 // accept, with the code bigip.call.irreversible.
 func (tx *Transaction) ForbidIrreversible() error {
@@ -815,6 +949,14 @@ func preview(made *C.bigip_preview) *Preview {
 	}
 	for index := range C.bigip_preview_in_place_count(made) {
 		copied.inPlace = append(copied.inPlace, lent(C.bigip_preview_in_place_at(made, index)))
+	}
+	for index := range C.bigip_preview_group_count(made) {
+		group := Group{Driver: goText(C.bigip_preview_group_driver(made, index))}
+		for at := range C.bigip_preview_group_key_count(made, index) {
+			key := C.bigip_preview_group_key_at(made, index, at)
+			group.Keys = append(group.Keys, Key{Kind: goText(C.bigip_key_kind(key)), Name: goText(C.bigip_key_name(key))})
+		}
+		copied.groups = append(copied.groups, group)
 	}
 	return copied
 }
@@ -1051,6 +1193,17 @@ func (outcome *Outcome) AcceptIrreversible() {
 	}
 	defer outcome.h.done()
 	C.bigip_outcome_accept_irreversible((*C.bigip_outcome)(ptr))
+}
+
+// AcceptOrdered accepts a revert that runs as ordered groups. It does nothing
+// after Close.
+func (outcome *Outcome) AcceptOrdered() {
+	ptr, ok := outcome.h.use()
+	if !ok {
+		return
+	}
+	defer outcome.h.done()
+	C.bigip_outcome_accept_ordered((*C.bigip_outcome)(ptr))
 }
 
 // ForbidIrreversible refuses each step of the revert that has no inverse, also

@@ -42,7 +42,13 @@ device, err := adaptor.Device("east-a")
   driver verifies the certificate of the appliance. The library sends a secret
   only through such a driver.
 - `Archive(name, content)` reads a UCS or an SCF file. It is read-only.
-- `Fixture(device)` uses a `FixtureDevice` in memory, for tests.
+- `Fixture(device)` uses iControl REST of a `FixtureDevice` in memory, for
+  tests. `FixtureTmsh(device)` uses tmsh of the same device.
+- `Ordered(parts...)` reaches one device through more than one driver, in this
+  order, such as `Ordered(REST(driver, true), FixtureTmsh(lab))`. A read uses
+  the next driver only when the one before it did not send. A write goes
+  through the first driver that carries the whole change. A part is REST or
+  tmsh: an archive is the error `bigip.profile.drivers`.
 - An empty `Journal` keeps the journal in memory, until the process ends.
 - `Secrets` is a `secret.SecretResolver`. The driver calls it just before the
   send. Use `secret.SecretResolverFunc` for a function.
@@ -64,6 +70,18 @@ for _, part := range observed.Parts() { // the members
 and access does no I/O. A field has a state: `Known`, `Null`, `Unset`, `Unread` or
 `Opaque`. Examine the state before you use the value. A `Value` is a tagged
 value: text, integer, flag, address, endpoint or list.
+
+With an `Ordered` profile, the first driver in the order of the profile gives
+`Observation.Source`. When two drivers give a field differently, the first
+driver wins.
+
+- `Observation.SourceOf(name)` gives the driver of a field.
+- `Observation.Sources()` gives the driver of each field that another driver
+  gave, because the first driver does not give it.
+- `Observation.Differences()` gives each field that another driver gives with a
+  different value: each other driver and its `Field`, as a `SourceField`.
+- `View.Differences()` lists each such field as a `SourceDifference`: `Key`,
+  `Field`, `Kept` (or nil), `Source` and `Others`.
 
 ## Change a device
 
@@ -90,6 +108,7 @@ reverted, err := outcome.Revert(ctx)
 | `SetHoldLimit` | No | Sets how long a prepared transaction waits for the program |
 | `Run` | No | The run, from admission |
 | `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
+| `AcceptOrdered` | No | Accepts a plan that runs as ordered groups |
 | `Activation` | No | Sets how the change of an owner that traffic uses goes into effect |
 
 - `Converge` makes each managed field have its desired value. A nil `managed`
@@ -105,6 +124,11 @@ reverted, err := outcome.Revert(ctx)
   `bigip.qualify.irreversible` until `AcceptIrreversible`. After
   `ForbidIrreversible`, they refuse it with `bigip.call.irreversible`, also
   after an accept.
+- With an `Ordered` profile, a change that no single driver carries runs as
+  ordered groups, each in its own native transaction, not as one switch.
+  `Preview.Groups` lists each `Group`: its `Driver` and its `Keys`. The list is
+  empty when one driver carries the whole change. `Submit`, `Commit` and
+  `Prepare` refuse groups with `bigip.plan.ordered` until `AcceptOrdered`.
 - `Activation(key, mode)` sets how the change of a WAF policy or an access
   profile that traffic uses goes into effect: `"copy"` stages a copy and
   switches to it, and `"in-place"` runs the store and the apply before the
@@ -142,8 +166,8 @@ outcome, err := prepared.Commit(ctx) // or prepared.Stop(ctx)
 `Run` has `ID`, `Status`, `Outcome` and `Stop`. `Adaptor.Run(ctx, id)` finds a run
 by its ID, also from another process. `Adaptor.Recover(ctx)` continues each run of
 the journal that has no final outcome. `Outcome` has `Committed`, `Attempt`, `Run`,
-`Revert`, `AcceptIrreversible` and `ForbidIrreversible`. The last two apply to
-the steps of the revert.
+`Revert`, `AcceptIrreversible`, `ForbidIrreversible` and `AcceptOrdered`. The
+last three apply to the revert.
 
 ## Waits and contexts
 

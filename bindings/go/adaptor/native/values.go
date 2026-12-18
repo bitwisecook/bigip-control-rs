@@ -6,6 +6,7 @@ package native
 import (
 	"context"
 	"fmt"
+	"maps"
 	"net/http"
 	"slices"
 	"strconv"
@@ -214,6 +215,15 @@ type Observation struct {
 	hasRevision bool
 	fields      []Field
 	parts       []Part
+	sources     map[string]string
+	differences map[string][]SourceField
+}
+
+// SourceField is a field as one driver of the device gives it.
+type SourceField struct {
+	// Source is the driver, such as rest or tmsh.
+	Source string
+	Field  Field
 }
 
 // Part is a named part of an object, such as a member of a pool.
@@ -250,6 +260,48 @@ func (observation *Observation) Field(name string) (Field, bool) {
 	return Field{}, false
 }
 
+// Sources returns the driver of each field that another driver of the device
+// gave, because the driver of [Observation.Source] does not give it. It is
+// empty for a profile with one driver.
+func (observation *Observation) Sources() map[string]string {
+	return maps.Clone(observation.sources)
+}
+
+// SourceOf returns the driver that gave a field.
+func (observation *Observation) SourceOf(name string) string {
+	if driver, ok := observation.sources[name]; ok {
+		return driver
+	}
+	return observation.source
+}
+
+// Differences returns each field that another driver gives with a different
+// value: each other driver and its field. The field keeps the value of the
+// first driver in the order of the profile.
+func (observation *Observation) Differences() map[string][]SourceField {
+	copied := make(map[string][]SourceField, len(observation.differences))
+	for name, others := range observation.differences {
+		copied[name] = slices.Clone(others)
+	}
+	return copied
+}
+
+// attach gives the observation and its parts their differences.
+func (observation *Observation) attach(differences []SourceDifference) {
+	for _, difference := range differences {
+		if difference.Key != observation.key {
+			continue
+		}
+		if observation.differences == nil {
+			observation.differences = map[string][]SourceField{}
+		}
+		observation.differences[difference.Field] = append(observation.differences[difference.Field], difference.Others...)
+	}
+	for _, part := range observation.parts {
+		part.Observation.attach(differences)
+	}
+}
+
 // Parts returns the parts in name order.
 func (observation *Observation) Parts() []Part { return slices.Clone(observation.parts) }
 
@@ -267,6 +319,33 @@ func (observation *Observation) Part(name string) (*Observation, bool) {
 type View struct {
 	authority    string
 	observations []*Observation
+	differences  []SourceDifference
+}
+
+// SourceDifference is one field that two drivers of a device give with
+// different values. The view keeps the value of the first driver in the order
+// of the profile.
+type SourceDifference struct {
+	// Key is the object or the part.
+	Key Key
+	// Field is the catalogue name of the field.
+	Field string
+	// Kept is the field that the view keeps, or nil.
+	Kept *Field
+	// Source is the driver of the kept field.
+	Source string
+	// Others is each other driver and its field.
+	Others []SourceField
+}
+
+// Differences returns each field that two drivers of the device give with
+// different values, in key order, the parts after their object.
+func (view *View) Differences() []SourceDifference {
+	copied := slices.Clone(view.differences)
+	for index := range copied {
+		copied[index].Others = slices.Clone(copied[index].Others)
+	}
+	return copied
 }
 
 // Authority returns the authority of the device.
@@ -337,6 +416,16 @@ type Preview struct {
 	blockers     []error
 	irreversible []error
 	inPlace      []error
+	groups       []Group
+}
+
+// Group is one ordered group of a plan: the driver, and the objects that it
+// changes in its own native transaction.
+type Group struct {
+	// Driver is the driver of the group, such as tmsh.
+	Driver string
+	// Keys are the objects of the group.
+	Keys []Key
 }
 
 // Digest returns the digest that a stored preview and an approval name.
@@ -365,6 +454,17 @@ func (preview *Preview) Irreversible() []error { return slices.Clone(preview.irr
 // the code bigip.activation.in-place, the owner as the target and the effect
 // as the message.
 func (preview *Preview) InPlace() []error { return slices.Clone(preview.inPlace) }
+
+// Groups returns the ordered groups of a plan for an [Ordered] profile. It is
+// empty when one driver carries the whole change as one switch. A commit
+// refuses groups until [Transaction.AcceptOrdered].
+func (preview *Preview) Groups() []Group {
+	copied := slices.Clone(preview.groups)
+	for index := range copied {
+		copied[index].Keys = slices.Clone(copied[index].Keys)
+	}
+	return copied
+}
 
 // RunStatus is the status of a run, from the journal.
 type RunStatus struct {
