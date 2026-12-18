@@ -628,6 +628,8 @@ fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Re
 
     let mut tx = adaptor.device("east-a")?.transaction(Some("secret-1"));
     tx.secret(&probe, &["password"], token("probe-v1"));
+    // No record gives the secret that it replaces.
+    tx.accept_irreversible();
     let first = tx.commit(&call)?;
     assert!(first.is_committed());
     assert_eq!(password(&device).as_deref(), Some("dummy-one"));
@@ -652,6 +654,7 @@ fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Re
     next.secret(&probe, &["password"], token("probe-v2"));
     let second = next.commit(&call)?;
     assert_eq!(password(&device).as_deref(), Some("dummy-two"));
+
     assert!(second.revert(&call)?.is_committed());
     assert_eq!(password(&device).as_deref(), Some("dummy-one"));
 
@@ -667,6 +670,7 @@ fn a_secret_goes_from_its_token_to_the_device_and_the_journal_records_it() -> Re
     }
     let mut after = adaptor.device("east-a")?.transaction(None);
     after.secret(&probe, &["password"], token("probe-v1"));
+    after.accept_irreversible();
     after.load(&call)?;
     let preview = after.preview().to_json().to_string();
     assert!(preview.contains("\"evidence\":\"unknown\""), "{preview}");
@@ -705,6 +709,7 @@ fn a_secret_is_not_sent_without_a_verified_transport_or_a_resolver() -> Result<(
             blocking::Adaptor::open([("east-a", Profile::rest(device.clone()))], providers)?;
         let mut tx = adaptor.device("east-a")?.transaction(None);
         tx.secret(&probe, &["password"], token("probe-v1"));
+        tx.accept_irreversible();
         let error = tx.commit(&call).expect_err("a refusal");
         assert_eq!(error.problem().code, code);
         assert_eq!(device.state().commits, 0);
@@ -737,6 +742,7 @@ fn a_secret_that_the_device_keeps_as_clear_text_is_an_integrity_error() -> Resul
     let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
     let mut tx = secret_adaptor(&device)?.device("east-a")?.transaction(None);
     tx.secret(&probe, &["password"], token("probe-v1"));
+    tx.accept_irreversible();
     let error = tx.commit(&Call::new()).expect_err("not encrypted");
     assert_eq!(error.problem().class, Class::Integrity);
     assert_eq!(error.problem().code, "bigip.secret.not-encrypted");
@@ -753,6 +759,7 @@ fn a_device_error_that_repeats_the_secret_loses_the_text_of_the_device() -> Resu
     let probe = bigip_control::ObjectRef::new("ltm/monitor/http", PROBE);
     let mut tx = secret_adaptor(&device)?.device("east-a")?.transaction(None);
     tx.secret(&probe, &["password"], token("probe-v1"));
+    tx.accept_irreversible();
     let error = tx.commit(&Call::new()).expect_err("refused");
     let shown = format!("{error} {error:?} {:?}", error.problem());
     assert!(!shown.contains("dummy-one"), "{shown}");

@@ -37,6 +37,8 @@ pub struct Preview {
     pub requirements: Vec<Requirement>,
     /// Reasons that the change cannot go on.
     pub blockers: Vec<Problem>,
+    /// The steps that have no inverse, each with its reason.
+    pub irreversible: Vec<Problem>,
     /// The internal units, for qualification and execution.
     pub(crate) raw: Vec<Unit>,
 }
@@ -64,6 +66,7 @@ impl Preview {
             units: shown,
             requirements: plan.requirements,
             blockers: plan.blockers,
+            irreversible: plan.irreversible,
             raw: units,
         }
     }
@@ -78,6 +81,48 @@ impl Preview {
     #[must_use]
     pub fn units_for_execution(&self) -> &[Unit] {
         &self.raw
+    }
+
+    /// Admits the steps that have no inverse: none, or each one that the
+    /// program accepted, unless the call forbids them.
+    ///
+    /// # Errors
+    /// `invalid`, code `bigip.call.irreversible` when the call forbids such
+    /// a step, or `bigip.qualify.irreversible` when the program did not
+    /// accept it. The message gives the reason of each step.
+    pub fn admit_irreversible(
+        &self,
+        accepted: bool,
+        call: &bigip_call::Call,
+    ) -> Result<(), Problem> {
+        if self.irreversible.is_empty() {
+            return Ok(());
+        }
+        let reasons = self
+            .irreversible
+            .iter()
+            .map(|p| p.message.as_str())
+            .collect::<Vec<_>>()
+            .join("; ");
+        let (code, rule) = if call.forbids_irreversible() {
+            (
+                "bigip.call.irreversible",
+                "the call forbids a step that cannot be undone",
+            )
+        } else if accepted {
+            return Ok(());
+        } else {
+            (
+                "bigip.qualify.irreversible",
+                "the plan has a step that cannot be undone; accept it with accept_irreversible() before the commit",
+            )
+        };
+        Err(Problem::new(
+            bigip_call::Class::Invalid,
+            code,
+            format!("{rule}: {reasons}"),
+        )
+        .operation("adaptor.qualify"))
     }
 
     /// True when the preview has no blocker and no requirement.
@@ -104,6 +149,9 @@ impl Preview {
             })).collect::<Vec<_>>(),
             "units": self.raw.iter().map(Unit::to_json).collect::<Vec<_>>(),
             "blockers": self.blockers.iter().map(|b| b.code.clone()).collect::<Vec<_>>(),
+            "irreversible": self.irreversible.iter().map(|p| json!({
+                "code": p.code, "target": p.target, "reason": p.message,
+            })).collect::<Vec<_>>(),
         })
     }
 

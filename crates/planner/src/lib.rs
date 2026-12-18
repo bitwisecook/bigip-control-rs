@@ -251,6 +251,9 @@ pub struct Plan {
     pub requirements: Vec<Requirement>,
     /// Reasons that the plan cannot go on.
     pub blockers: Vec<Problem>,
+    /// The steps that have no inverse, each with its reason. The plan
+    /// declares them, and a revert of the run refuses them.
+    pub irreversible: Vec<Problem>,
 }
 
 impl Plan {
@@ -583,6 +586,16 @@ impl Planner<'_> {
         let current = recorded;
         let same = current.is_some_and(|r| r == token);
         if !same {
+            if current.is_none() {
+                self.plan.irreversible.push(blocker(
+                    Class::Unsupported,
+                    "bigip.preview.irreversible",
+                    format!(
+                        "the write of {key} {path} cannot be undone: no record gives the secret that it replaces"
+                    ),
+                    key,
+                ));
+            }
             self.plan.operations.push(Operation {
                 target: object.key.clone(),
                 field: Some(field),
@@ -651,23 +664,36 @@ impl Planner<'_> {
         let key = &baseline.key;
         match baseline.presence {
             Presence::Present => {
-                let Some(fields) = self.restorable(baseline) else {
-                    return;
-                };
                 // A create cannot give back a secret, so such a delete has
                 // no inverse.
-                let sealed = baseline.fields.iter().any(|(name, state)| {
-                    is_secret_field(name) && !matches!(state, FieldState::Unset)
-                });
+                let sealed = baseline
+                    .fields
+                    .iter()
+                    .find(|(name, state)| {
+                        is_secret_field(name) && !matches!(state, FieldState::Unset)
+                    })
+                    .map(|(name, _)| {
+                        format!("{key} {name} is a secret that a create cannot give back")
+                    });
+                let inverse = match sealed.map_or_else(|| restorable(baseline), Err) {
+                    Ok(fields) => Change::Create(fields),
+                    // The delete goes on, and the plan declares that it has
+                    // no inverse.
+                    Err(why) => {
+                        self.plan.irreversible.push(blocker(
+                            Class::Unsupported,
+                            "bigip.preview.irreversible",
+                            format!("the delete of {key} cannot be undone: {why}"),
+                            key,
+                        ));
+                        Change::Irreversible
+                    }
+                };
                 self.plan.operations.push(Operation {
                     target: key.clone(),
                     field: None,
                     change: Change::Delete,
-                    inverse: if sealed {
-                        Change::Irreversible
-                    } else {
-                        Change::Create(fields)
-                    },
+                    inverse,
                 });
                 self.object_difference(baseline, Proposed::Absent, true);
             }
@@ -679,54 +705,6 @@ impl Planner<'_> {
                 key,
             )),
         }
-    }
-
-    /// The explicit fields of an object, if a create can restore it.
-    fn restorable(&mut self, baseline: &Observation) -> Option<BTreeMap<Box<str>, Value>> {
-        let key = &baseline.key;
-        let refuse = |planner: &mut Self, why: String| {
-            planner.plan.blockers.push(blocker(
-                Class::Unsupported,
-                "bigip.preview.inverse",
-                why,
-                key,
-            ));
-            None
-        };
-        if !baseline.parts.is_empty() {
-            return refuse(
-                self,
-                format!("{key} has parts that a delete cannot restore yet"),
-            );
-        }
-        let mut fields = BTreeMap::new();
-        for (name, state) in &baseline.fields {
-            if is_secret_field(name) {
-                continue;
-            }
-            match state {
-                FieldState::Known {
-                    value,
-                    origin: Origin::Explicit,
-                } => {
-                    fields.insert(name.clone(), value.clone());
-                }
-                // A field that the catalogue does not describe keeps the
-                // native name and the text of the source that read it. One
-                // word goes back as it was, through the same route.
-                FieldState::Opaque(text) if is_word(text) => {
-                    fields.insert(name.clone(), Value::Text(text.clone()));
-                }
-                FieldState::Unread(_) | FieldState::Opaque(_) => {
-                    return refuse(
-                        self,
-                        format!("{key} {name} cannot be restored after a delete"),
-                    );
-                }
-                _ => {}
-            }
-        }
-        Some(fields)
     }
 
     fn object_difference(&mut self, baseline: &Observation, proposed: Proposed, change: bool) {
@@ -743,6 +721,42 @@ impl Planner<'_> {
             baseline: baseline.provenance.revision,
         });
     }
+}
+
+/// The explicit fields of an object, if a create can restore it, or why
+/// it cannot.
+fn restorable(baseline: &Observation) -> Result<BTreeMap<Box<str>, Value>, String> {
+    let key = &baseline.key;
+    if !baseline.parts.is_empty() {
+        return Err(format!(
+            "{key} has parts that a create does not restore yet"
+        ));
+    }
+    let mut fields = BTreeMap::new();
+    for (name, state) in &baseline.fields {
+        if is_secret_field(name) {
+            continue;
+        }
+        match state {
+            FieldState::Known {
+                value,
+                origin: Origin::Explicit,
+            } => {
+                fields.insert(name.clone(), value.clone());
+            }
+            // A field that the catalogue does not describe keeps the
+            // native name and the text of the source that read it. One
+            // word goes back as it was, through the same route.
+            FieldState::Opaque(text) if is_word(text) => {
+                fields.insert(name.clone(), Value::Text(text.clone()));
+            }
+            FieldState::Unread(_) | FieldState::Opaque(_) => {
+                return Err(format!("{name} has a value that a create cannot give back"));
+            }
+            _ => {}
+        }
+    }
+    Ok(fields)
 }
 
 /// Whether opaque text is one plain word, which a codec can write back as
@@ -864,6 +878,7 @@ mod tests {
         assert_eq!(plan.blockers, vec![]);
         assert_eq!(plan.operations[0].change, Change::Secret(token("probe-v2")));
         assert_eq!(plan.operations[0].inverse, Change::Irreversible);
+        assert_eq!(plan.irreversible[0].code, "bigip.preview.irreversible");
         assert_eq!(
             plan.differences[0].proposed,
             Proposed::Secret(token("probe-v2"), SecretEvidence::Unknown)
@@ -933,6 +948,7 @@ mod tests {
         );
         assert_eq!(plan.operations[0].change, Change::Delete);
         assert_eq!(plan.operations[0].inverse, Change::Irreversible);
+        assert!(plan.irreversible[0].message.contains("secret"));
         let (key, monitor) = self::monitor(FieldState::Unset);
         let plan = super::plan(
             &BTreeMap::from([(key.clone(), monitor)]),
@@ -1062,7 +1078,7 @@ mod tests {
     }
 
     #[test]
-    fn a_delete_restores_an_opaque_word_and_refuses_other_opaque_text() {
+    fn a_delete_restores_an_opaque_word_and_declares_other_opaque_text_irreversible() {
         let (key, mut rule) = rule(Some("when HTTP_REQUEST {}"));
         rule.fields
             .insert("allowNat".into(), FieldState::Opaque("yes".into()));
@@ -1077,11 +1093,34 @@ mod tests {
             "fqdn".into(),
             FieldState::Opaque("{ autopopulate disabled }".into()),
         );
+        // Other opaque text cannot be given back: the delete goes on, and
+        // the plan declares that it has no inverse.
         let nested = plan(
             &BTreeMap::from([(key.clone(), rule)]),
             &[Edit::Delete { key }],
         );
-        assert_eq!(nested.blockers[0].code, "bigip.preview.inverse");
+        assert_eq!(nested.blockers, vec![]);
+        assert_eq!(nested.operations[0].inverse, Change::Irreversible);
+        assert_eq!(nested.irreversible[0].code, "bigip.preview.irreversible");
+        assert!(nested.irreversible[0].message.contains("fqdn"));
+    }
+
+    #[test]
+    fn each_step_without_an_inverse_is_declared() {
+        let (key, monitor) = monitor(FieldState::Opaque("<encrypted>".into()));
+        let baselines = BTreeMap::from([(key.clone(), monitor)]);
+        for edits in [
+            vec![secret(&key, "probe-v2", None)],
+            vec![Edit::Delete { key: key.clone() }],
+        ] {
+            let plan = plan(&baselines, &edits);
+            let undeclared = plan
+                .operations
+                .iter()
+                .filter(|op| op.inverse == Change::Irreversible)
+                .count();
+            assert_eq!(undeclared, plan.irreversible.len());
+        }
     }
 
     #[test]

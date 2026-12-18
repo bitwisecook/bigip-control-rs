@@ -294,6 +294,7 @@ For an independently programmed pair, one logical virtual server produces two ph
 - Put the step after every check that can run without it.
 - The plan marks the step as a point of no return. It lists the rollback targets that the step removes, and it shows which recovery is still possible.
 - If an inverse is missing and the plan does not declare this, it is an error.
+- The transaction sends such a step only after the program accepts it. A program or a call can forbid such steps. Refer to [See the preview](layers.md#see-the-preview).
 
 ### Bundles
 

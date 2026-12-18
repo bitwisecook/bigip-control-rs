@@ -151,8 +151,12 @@ impl Policies {
                 }
                 let mut item = body.clone();
                 item["id"] = json!(next);
-                if segment == "urls" && item.get("protocol").is_none() {
-                    item["protocol"] = json!("http");
+                if segment == "urls" {
+                    if item.get("protocol").is_none() {
+                        item["protocol"] = json!("http");
+                    }
+                    // The service gives a new URL record fields of its own.
+                    item["urlContentProfiles"] = json!([{"headerName": "*", "headerValue": "*", "type": "apply-value-and-content-signatures"}]);
                 }
                 items.push(item);
             }

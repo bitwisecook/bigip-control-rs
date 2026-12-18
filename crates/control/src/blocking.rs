@@ -617,6 +617,7 @@ impl Device {
             baseline: None,
             approved: Some(units),
             run: None,
+            irreversible: Irreversible::Refuse,
         })
     }
 
@@ -640,6 +641,7 @@ impl Device {
             baseline: None,
             approved: None,
             run: None,
+            irreversible: Irreversible::Refuse,
         }
     }
 }
@@ -791,6 +793,28 @@ pub struct Transaction {
     /// The units of a stored preview, which `qualify` checks again.
     approved: Option<Vec<Unit>>,
     run: Option<Run>,
+    /// What the transaction does with a step that has no inverse.
+    irreversible: Irreversible,
+}
+
+/// What a transaction does with a step that has no inverse.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+enum Irreversible {
+    /// Refuse it until the program accepts it.
+    #[default]
+    Refuse,
+    /// Send it.
+    Accept,
+    /// Refuse it always. Accepting it later does not change this.
+    Forbid,
+}
+
+impl Irreversible {
+    fn accept(&mut self) {
+        if *self == Self::Refuse {
+            *self = Self::Accept;
+        }
+    }
 }
 
 impl Transaction {
@@ -1032,6 +1056,10 @@ impl Transaction {
             return Ok(run.clone());
         }
         let preview = self.qualify(call)?;
+        preview.admit_irreversible(
+            self.irreversible == Irreversible::Accept,
+            &self.call_for(call),
+        )?;
         let id = self
             .device
             .adaptor
@@ -1045,6 +1073,28 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    /// Accepts the steps of the plan that have no inverse, such as a delete
+    /// whose fields a create cannot give back. The preview lists each one in
+    /// `irreversible`, with its reason. Without this, `submit` and `commit`
+    /// refuse such a plan; a call that forbids such steps refuses it anyway.
+    pub fn accept_irreversible(&mut self) {
+        self.irreversible.accept();
+    }
+
+    /// Refuses every step of the plan that has no inverse, also after
+    /// `accept_irreversible`.
+    pub fn forbid_irreversible(&mut self) {
+        self.irreversible = Irreversible::Forbid;
+    }
+
+    fn call_for(&self, call: &Call) -> Call {
+        if self.irreversible == Irreversible::Forbid {
+            call.clone().forbid_irreversible()
+        } else {
+            call.clone()
+        }
     }
 
     /// Submits, then waits for the outcome of the run.
@@ -1167,11 +1217,13 @@ fn outcome_of(
             run,
             committed: true,
             attempt: record.winner.clone(),
+            irreversible: Irreversible::Refuse,
         }),
         RunState::Satisfied => Ok(CommitOutcome {
             run,
             committed: false,
             attempt: None,
+            irreversible: Irreversible::Refuse,
         }),
         RunState::InDoubt | RunState::Admitted => {
             let attempt = record
@@ -1204,9 +1256,23 @@ pub struct CommitOutcome {
     run: Run,
     committed: bool,
     attempt: Option<String>,
+    irreversible: Irreversible,
 }
 
 impl CommitOutcome {
+    /// Accepts the steps of the revert that have no inverse, such as the
+    /// delete of an object that this run made and that a create could not
+    /// give back. Without this, `revert` refuses such a revert.
+    pub fn accept_irreversible(&mut self) {
+        self.irreversible.accept();
+    }
+
+    /// Refuses every step of the revert that has no inverse, also after
+    /// `accept_irreversible`.
+    pub fn forbid_irreversible(&mut self) {
+        self.irreversible = Irreversible::Forbid;
+    }
+
     /// True when an attempt of this run committed. False for `Satisfied`: the
     /// state is there, but this run did not make it, and owns nothing.
     #[must_use]
@@ -1259,6 +1325,7 @@ impl CommitOutcome {
         }
         let device = self.run.adaptor.device(&self.run.authority)?;
         let mut tx = device.transaction(Some(&format!("revert-{}", record.id)));
+        tx.irreversible = self.irreversible;
         for unit in committed.iter().rev() {
             let unit = Unit::from_json(unit)?;
             for op in unit.inverse() {
@@ -1388,7 +1455,13 @@ impl EstateTransaction {
     /// # Errors
     /// `Partial` with the outcome of each participant.
     pub fn commit(&mut self, call: &Call) -> Result<Vec<(String, CommitOutcome)>, Error> {
-        self.preview(call)?;
+        let previews = self.preview(call)?;
+        // A step without an inverse on any device refuses the stage before
+        // the first device commits.
+        for (tx, (_, preview)) in self.transactions.iter().zip(&previews) {
+            preview
+                .admit_irreversible(tx.irreversible == Irreversible::Accept, &tx.call_for(call))?;
+        }
         let mut done = Vec::new();
         let mut outcomes = Vec::new();
         for tx in &mut self.transactions {

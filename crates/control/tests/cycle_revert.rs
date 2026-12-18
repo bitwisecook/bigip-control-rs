@@ -77,7 +77,7 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
         &policy.clone().part("asm/policy/url", "https:/new"),
         [("is-allowed".to_owned(), Value::Flag(true))],
     );
-    let outcome = tx.commit(&call)?;
+    let mut outcome = tx.commit(&call)?;
     assert!(outcome.is_committed());
     {
         let state = device.state();
@@ -86,6 +86,28 @@ fn a_waf_change_and_its_revert_each_go_in_one_bulk_task() -> Result<(), Error> {
         assert_eq!(state.waf.applies, 1);
     }
 
+    // The revert deletes the new URL, and a create cannot give back the
+    // record fields that the service gave it. So the revert refuses until
+    // the program accepts that, and a call that forbids it refuses anyway.
+    let refused = outcome.revert(&call).expect_err("not accepted");
+    assert_eq!(refused.problem().code, "bigip.qualify.irreversible");
+    assert!(
+        refused.problem().message.contains("urlContentProfiles"),
+        "{}",
+        refused.problem().message
+    );
+    outcome.accept_irreversible();
+    let forbidden = outcome
+        .revert(&Call::new().forbid_irreversible())
+        .expect_err("forbidden");
+    assert_eq!(forbidden.problem().code, "bigip.call.irreversible");
+    // A forbid stays, also after an accept.
+    let mut forbidding = outcome.clone();
+    forbidding.forbid_irreversible();
+    forbidding.accept_irreversible();
+    let forbidden = forbidding.revert(&call).expect_err("forbidden");
+    assert_eq!(forbidden.problem().code, "bigip.call.irreversible");
+    assert_eq!(device.state().waf.applies, 1, "nothing was sent");
     let reverted = outcome.revert(&call)?;
     assert!(reverted.is_committed());
     let state = device.state();

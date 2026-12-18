@@ -143,6 +143,22 @@ impl Transaction {
         }
     }
 
+    /// Accepts the steps of the plan that have no inverse. The preview lists
+    /// each one in `irreversible`, with its reason.
+    pub fn accept_irreversible(&self) {
+        if let Ok(mut tx) = self.0.lock() {
+            tx.accept_irreversible();
+        }
+    }
+
+    /// Refuses every step of the plan that has no inverse, also after
+    /// `accept_irreversible`.
+    pub fn forbid_irreversible(&self) {
+        if let Ok(mut tx) = self.0.lock() {
+            tx.forbid_irreversible();
+        }
+    }
+
     /// The pure preview.
     #[must_use]
     pub fn preview(&self) -> Option<Preview> {

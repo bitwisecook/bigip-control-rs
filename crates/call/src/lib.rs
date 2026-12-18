@@ -21,6 +21,7 @@ use std::time::{Duration, Instant};
 pub struct Call {
     deadline: Option<Instant>,
     cancelled: Arc<AtomicBool>,
+    forbid_irreversible: bool,
 }
 
 impl Call {
@@ -36,7 +37,22 @@ impl Call {
         Self {
             deadline: Instant::now().checked_add(limit),
             cancelled: Arc::default(),
+            forbid_irreversible: false,
         }
+    }
+
+    /// The call, which refuses every step that has no inverse, even one that
+    /// a transaction accepted. Its clones refuse them too.
+    #[must_use]
+    pub fn forbid_irreversible(mut self) -> Self {
+        self.forbid_irreversible = true;
+        self
+    }
+
+    /// True when the call refuses every step that has no inverse.
+    #[must_use]
+    pub fn forbids_irreversible(&self) -> bool {
+        self.forbid_irreversible
     }
 
     /// The time that is left, if the call has a deadline.
