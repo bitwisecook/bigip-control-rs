@@ -323,10 +323,7 @@ impl State {
     fn get_user(&self, route: &str) -> HttpReply {
         let name = route.trim_start_matches("/mgmt/tm/auth/user/");
         let Some((shell, roles)) = self.users.get(name) else {
-            return error(
-                404,
-                &format!("The requested user ({name}) was not found."),
-            );
+            return error(404, &format!("The requested user ({name}) was not found."));
         };
         let access: Vec<Value> = roles
             .iter()
