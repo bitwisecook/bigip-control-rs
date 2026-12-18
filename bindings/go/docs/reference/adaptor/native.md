@@ -27,7 +27,7 @@ so a program that calls `Open` does not compile.
 ## Open an adaptor
 
 ```go
-adaptor, err := native.Open(native.Profiles{
+adaptor, err := native.Open(ctx, native.Profiles{
 	"east-a": native.REST(driver, true),
 	"lab":    native.Archive("lab.ucs", content),
 }, native.Providers{Journal: "/var/lib/shop/journal", Secrets: resolver})
@@ -118,9 +118,15 @@ Go has no async form. Each call that does I/O blocks, and takes a
 - After admission, the run continues. `WaitError.Run` has its ID when it was
   known, and `tx.Run()` gives the run later. Call `run.Outcome(ctx)` to wait again.
 - `run.Stop(ctx)` is the one way to stop a run.
-- The deadline of the context is the limit of the wait in the library. A cancel
-  ends the wait at once. The call of the library then continues in the
-  background with its own memory, and frees its result.
+- A context that ended before the call starts no work. No run starts, and the
+  library sends nothing.
+- Each wait has a call of the library. The deadline of the context is the limit
+  of the call, and the end of the context cancels it. The C call then returns at
+  once, on the goroutine of the wait. It holds no Go memory after it returns.
+- `context.Background()` has no deadline and no `Done` channel. With it, the
+  work runs in line on the goroutine of the wait, with no limit.
+- `Open`, `Adaptor.Run`, `Adaptor.Recover`, `Run.Status` and `Run.Stop` also
+  take a context, and obey it in the same way.
 
 ## Your driver
 
@@ -143,6 +149,9 @@ driver := native.DriverFunc(func(ctx context.Context, request *native.Request) (
   until the library frees its last copy.
 - `FixtureDevice.Send` answers a request of the library. A test driver can give
   each request to the fixture.
+- With a context that has a deadline or a `Done` channel, the library calls the
+  driver on a thread of its own. After the wait ends, an admitted run continues
+  and calls the driver again.
 
 ## Handles
 

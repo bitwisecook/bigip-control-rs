@@ -5,7 +5,7 @@
 // an adaptor, get the device of an authority, load objects into a view, and
 // change them through a transaction, which gives a durable run and its outcome.
 //
-//	adaptor, err := native.Open(native.Profiles{"east-a": native.REST(driver, true)}, native.Providers{})
+//	adaptor, err := native.Open(ctx, native.Profiles{"east-a": native.REST(driver, true)}, native.Providers{})
 //	device, err := adaptor.Device("east-a")
 //	pool, err := device.Key("ltm/pool", "/P/checkout")
 //	view, err := device.Load(ctx, native.LoadOptions{Keys: []native.Key{pool}})
@@ -24,10 +24,16 @@
 // Go has no async form. Each call that does I/O blocks, and takes a
 // [context.Context]. The end of the context ends the wait, and never the run.
 // Then the call returns a [*WaitError], which unwraps to the error of the
-// context, so errors.Is(err, context.DeadlineExceeded) works. A run that was
+// context, so errors.Is(err, context.DeadlineExceeded) works. A context that
+// ended before the call starts no work, and sends nothing. A run that was
 // admitted continues: [Transaction.Run] gives it, and [Run.Outcome] waits for it
 // again. [Run.Stop] is the one way to stop a run. Use goroutines for
 // concurrency.
+//
+// Each wait has a call of the library. The deadline of the context is its
+// limit, and the end of the context cancels it, so the C call returns at once on
+// the goroutine of the wait. A context with no deadline and no Done channel,
+// such as context.Background(), runs the work in line, with no limit.
 //
 // # Handles
 //

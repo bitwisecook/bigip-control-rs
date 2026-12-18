@@ -77,7 +77,7 @@ type Providers struct {
 type Adaptor struct{ h *handle }
 
 // Open opens an adaptor for the profiles.
-func Open(profiles Profiles, providers Providers) (*Adaptor, error) {
+func Open(ctx context.Context, profiles Profiles, providers Providers) (*Adaptor, error) {
 	table := C.bigip_profiles_new()
 	defer C.bigip_profiles_free(table)
 	var args memory
@@ -117,11 +117,13 @@ func Open(profiles Profiles, providers Providers) (*Adaptor, error) {
 			return nil, &bigip.Error{Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "the providers refused the resolver"}
 		}
 	}
-	var adaptor *C.bigip_adaptor
-	if C.bigip_adaptor_open(table, held, &adaptor, &problem) != C.BIGIP_SUCCEEDED {
-		return nil, failure(problem)
+	found, err := wait(ctx, nil, &memory{}, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_adaptor_open(table, held, call, (**C.bigip_adaptor)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return nil, err
 	}
-	opened := &Adaptor{newHandle(unsafe.Pointer(adaptor), func(p unsafe.Pointer) { C.bigip_adaptor_free((*C.bigip_adaptor)(p)) })}
+	opened := &Adaptor{newHandle(found, func(p unsafe.Pointer) { C.bigip_adaptor_free((*C.bigip_adaptor)(p)) })}
 	runtime.SetFinalizer(opened, (*Adaptor).Close)
 	return opened, nil
 }
@@ -216,9 +218,9 @@ func (adaptor *Adaptor) Run(ctx context.Context, id string) (*Run, error) {
 	}
 	args := &memory{}
 	text := args.text(id, "run ID")
-	found, err := wait(ctx, []*handle{adaptor.h}, args, nil, freeRun,
-		func(_ C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			return C.bigip_adaptor_run((*C.bigip_adaptor)(ptr), text, (**C.bigip_run)(unsafe.Pointer(out)), problem)
+	found, err := wait(ctx, []*handle{adaptor.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_adaptor_run((*C.bigip_adaptor)(ptr), text, call, (**C.bigip_run)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err
@@ -233,10 +235,9 @@ func (adaptor *Adaptor) Recover(ctx context.Context) ([]RunStatus, error) {
 	if !ok {
 		return nil, closedError("adaptor")
 	}
-	found, err := wait(ctx, []*handle{adaptor.h}, &memory{}, nil,
-		func(p unsafe.Pointer) { C.bigip_run_statuses_free((*C.bigip_run_statuses)(p)) },
-		func(_ C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			return C.bigip_adaptor_recover((*C.bigip_adaptor)(ptr), (**C.bigip_run_statuses)(unsafe.Pointer(out)), problem)
+	found, err := wait(ctx, []*handle{adaptor.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_adaptor_recover((*C.bigip_adaptor)(ptr), call, (**C.bigip_run_statuses)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err
@@ -317,10 +318,9 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 		settings.keys, settings.key_count = &keys[0], C.size_t(len(keys))
 	}
 	settings.follow, settings.follow_count = args.texts(options.Follow, "follow path"), C.size_t(len(options.Follow))
-	found, err := wait(ctx, []*handle{device.h}, args, nil,
-		func(p unsafe.Pointer) { C.bigip_view_free((*C.bigip_view)(p)) },
-		func(limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			settings.timeout_ms = limit
+	found, err := wait(ctx, []*handle{device.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			settings.call = call
 			return C.bigip_device_load((*C.bigip_device)(ptr), settings, (**C.bigip_view)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
@@ -638,40 +638,32 @@ func lent(problem *C.bigip_error) error {
 }
 
 // wait runs one wait on the transaction.
-func (tx *Transaction) wait(ctx context.Context, drop func(unsafe.Pointer),
-	call func(ptr *C.bigip_transaction, limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result,
+func (tx *Transaction) wait(ctx context.Context,
+	work func(ptr *C.bigip_transaction, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result,
 ) (unsafe.Pointer, error) {
 	ptr, ok := tx.h.use()
 	if !ok {
 		return nil, closedError("transaction")
 	}
-	return wait(ctx, []*handle{tx.h}, &memory{}, tx.runID, drop,
-		func(limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			return call((*C.bigip_transaction)(ptr), limit, out, problem)
+	return wait(ctx, []*handle{tx.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return work((*C.bigip_transaction)(ptr), call, out, problem)
 		})
-}
-
-func (tx *Transaction) runID() string {
-	if run, ok := tx.Run(); ok {
-		defer run.Close()
-		return run.ID()
-	}
-	return ""
 }
 
 // Load reads the baseline of each object that the edits name.
 func (tx *Transaction) Load(ctx context.Context) error {
-	_, err := tx.wait(ctx, nil, func(ptr *C.bigip_transaction, limit C.uint32_t, _ *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_transaction_load(ptr, limit, problem)
+	_, err := tx.wait(ctx, func(ptr *C.bigip_transaction, call *C.bigip_call, _ *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_load(ptr, call, problem)
 	})
 	return err
 }
 
 // Qualify reads the footprint again and checks it. It has no effect.
 func (tx *Transaction) Qualify(ctx context.Context) (*Preview, error) {
-	found, err := tx.wait(ctx, func(p unsafe.Pointer) { C.bigip_preview_free((*C.bigip_preview)(p)) },
-		func(ptr *C.bigip_transaction, limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			return C.bigip_transaction_qualify(ptr, limit, (**C.bigip_preview)(unsafe.Pointer(out)), problem)
+	found, err := tx.wait(ctx,
+		func(ptr *C.bigip_transaction, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_transaction_qualify(ptr, call, (**C.bigip_preview)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err
@@ -682,8 +674,8 @@ func (tx *Transaction) Qualify(ctx context.Context) (*Preview, error) {
 // Submit qualifies, admits with the request ID, and returns the run without a
 // wait for its outcome.
 func (tx *Transaction) Submit(ctx context.Context) (*Run, error) {
-	found, err := tx.wait(ctx, freeRun, func(ptr *C.bigip_transaction, limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_transaction_submit(ptr, limit, (**C.bigip_run)(unsafe.Pointer(out)), problem)
+	found, err := tx.wait(ctx, func(ptr *C.bigip_transaction, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_submit(ptr, call, (**C.bigip_run)(unsafe.Pointer(out)), problem)
 	})
 	if err != nil {
 		return nil, err
@@ -693,8 +685,8 @@ func (tx *Transaction) Submit(ctx context.Context) (*Run, error) {
 
 // Commit submits, then waits for the outcome.
 func (tx *Transaction) Commit(ctx context.Context) (*Outcome, error) {
-	found, err := tx.wait(ctx, freeOutcome, func(ptr *C.bigip_transaction, limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_transaction_commit(ptr, limit, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)
+	found, err := tx.wait(ctx, func(ptr *C.bigip_transaction, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_commit(ptr, call, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)
 	})
 	if err != nil {
 		return nil, err
@@ -704,8 +696,8 @@ func (tx *Transaction) Commit(ctx context.Context) (*Outcome, error) {
 
 // Prepare stages and locks, and stops before the switch.
 func (tx *Transaction) Prepare(ctx context.Context) (*Run, error) {
-	found, err := tx.wait(ctx, freeRun, func(ptr *C.bigip_transaction, limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_transaction_prepare(ptr, limit, (**C.bigip_run)(unsafe.Pointer(out)), problem)
+	found, err := tx.wait(ctx, func(ptr *C.bigip_transaction, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_prepare(ptr, call, (**C.bigip_run)(unsafe.Pointer(out)), problem)
 	})
 	if err != nil {
 		return nil, err
@@ -781,16 +773,16 @@ func (run *Run) Close() error {
 // process.
 func (run *Run) ID() string { return run.id }
 
-func (run *Run) wait(ctx context.Context, drop func(unsafe.Pointer),
-	call func(ptr *C.bigip_run, limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result,
+func (run *Run) wait(ctx context.Context,
+	work func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result,
 ) (unsafe.Pointer, error) {
 	ptr, ok := run.h.use()
 	if !ok {
 		return nil, closedError("run")
 	}
-	return wait(ctx, []*handle{run.h}, &memory{}, run.ID, drop,
-		func(limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			return call((*C.bigip_run)(ptr), limit, out, problem)
+	return wait(ctx, []*handle{run.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return work((*C.bigip_run)(ptr), call, out, problem)
 		})
 }
 
@@ -811,8 +803,8 @@ func ownedStatus(found unsafe.Pointer) RunStatus {
 
 // Status returns the status. It reads only the journal.
 func (run *Run) Status(ctx context.Context) (RunStatus, error) {
-	found, err := run.wait(ctx, freeStatus, func(ptr *C.bigip_run, _ C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_run_status_of(ptr, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
+	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_run_status_of(ptr, call, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
 	})
 	if err != nil {
 		return RunStatus{}, err
@@ -823,8 +815,8 @@ func (run *Run) Status(ctx context.Context) (RunStatus, error) {
 // Outcome continues the run until it has an outcome or is in doubt. The end
 // of the context ends the wait only.
 func (run *Run) Outcome(ctx context.Context) (*Outcome, error) {
-	found, err := run.wait(ctx, freeOutcome, func(ptr *C.bigip_run, limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_run_outcome(ptr, limit, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)
+	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_run_outcome(ptr, call, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)
 	})
 	if err != nil {
 		return nil, err
@@ -834,8 +826,8 @@ func (run *Run) Outcome(ctx context.Context) (*Outcome, error) {
 
 // Stop asks the core to stop the run at the next safe point.
 func (run *Run) Stop(ctx context.Context) (RunStatus, error) {
-	found, err := run.wait(ctx, freeStatus, func(ptr *C.bigip_run, _ C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_run_stop(ptr, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
+	found, err := run.wait(ctx, func(ptr *C.bigip_run, call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_run_stop(ptr, call, (**C.bigip_run_status)(unsafe.Pointer(out)), problem)
 	})
 	if err != nil {
 		return RunStatus{}, err
@@ -903,9 +895,9 @@ func (outcome *Outcome) Revert(ctx context.Context) (*Outcome, error) {
 	if !ok {
 		return nil, closedError("outcome")
 	}
-	found, err := wait(ctx, []*handle{outcome.h}, &memory{}, nil, freeOutcome,
-		func(limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-			return C.bigip_outcome_revert((*C.bigip_outcome)(ptr), limit, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)
+	found, err := wait(ctx, []*handle{outcome.h}, &memory{},
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_outcome_revert((*C.bigip_outcome)(ptr), call, (**C.bigip_outcome)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err

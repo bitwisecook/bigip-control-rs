@@ -26,9 +26,11 @@ import (
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/internal/wire"
 )
 
-// waitTimeout is the code of a wait that ended at the limit that this package
-// gave from the deadline of the context.
-const waitTimeout = "bigip.wait.timeout"
+// The codes of a wait that its call ended: a cancel, or the limit.
+const (
+	waitCancelled = "bigip.wait.cancelled"
+	waitTimeout   = "bigip.wait.timeout"
+)
 
 // handle is one object of the library. It counts its users: the owner, each
 // handle that depends on it, and each call in progress. The last one frees the
@@ -97,8 +99,8 @@ func argumentError(message string) error {
 	return &bigip.Error{Code: "bigip.go.argument", Class: bigip.ClassInvalid, Message: message}
 }
 
-// memory is C memory for the arguments of one call. A C call never holds Go
-// memory after the Go call returns, so a wait that the context ends can go on.
+// memory is C memory for the arguments of one call. The C call copies what it
+// keeps, so a run that continues after the wait holds none of it.
 type memory struct {
 	blocks  []unsafe.Pointer
 	cleanup []func()
@@ -229,100 +231,104 @@ func limit(ctx context.Context) C.uint32_t {
 	return C.uint32_t(ms)
 }
 
-// waitCall is one wait of the library. It writes its result to out and its
-// error to problem, which are C memory.
-type waitCall func(limit C.uint32_t, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result
+// callHandle is the bigip_call of one wait. The end of the context cancels it.
+type callHandle struct {
+	lock sync.Mutex
+	ptr  *C.bigip_call
+	stop func() bool
+}
 
-// wait runs one wait of the library. The deadline of the context is the limit
-// of the C wait. The end of the context also ends the wait: the C call then
-// continues in its goroutine, with only C memory, and frees its result. The
-// holds stay in use until the C call returns. run gives the run ID after the
-// context ended the wait.
-func wait(ctx context.Context, holds []*handle, args *memory, run func() string,
-	drop func(unsafe.Pointer), call waitCall,
-) (unsafe.Pointer, error) {
-	finish := func() {
+// newCall makes the call of a wait. The deadline of the context is its limit,
+// and the end of the context cancels it, also before the wait starts.
+func newCall(ctx context.Context) *callHandle {
+	made := &callHandle{ptr: C.bigip_call_new(limit(ctx))}
+	if ctx.Err() != nil {
+		C.bigip_call_cancel(made.ptr)
+	}
+	made.stop = context.AfterFunc(ctx, made.cancel)
+	return made
+}
+
+// cancel ends each wait that uses the call. It does nothing after free.
+func (c *callHandle) cancel() {
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	if c.ptr != nil {
+		C.bigip_call_cancel(c.ptr)
+	}
+}
+
+// free frees the call after its wait returned. A cancel that runs now ends
+// before the free.
+func (c *callHandle) free() {
+	c.stop()
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	C.bigip_call_free(c.ptr)
+	c.ptr = nil
+}
+
+// waitCall is one wait of the library, with its call, or NULL. It writes its
+// result to out and its error to problem, which are C memory.
+type waitCall func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result
+
+// wait runs one wait of the library on this goroutine. A context with no Done
+// channel and no deadline gives NULL, so the work runs inline with no limit.
+// Another context gets a call of its own: the deadline is the limit, and the
+// end of the context cancels the call, so the C call returns at once. The C call
+// never holds Go memory after it returns. The holds stay in use until then.
+func wait(ctx context.Context, holds []*handle, args *memory, work waitCall) (unsafe.Pointer, error) {
+	defer func() {
 		args.release()
 		for _, h := range holds {
 			h.done()
 		}
-	}
+	}()
 	if args.err != nil {
-		finish()
 		return nil, args.err
 	}
-	if err := ctx.Err(); err != nil {
-		finish()
-		return nil, err
-	}
-	limit := limit(ctx)
 	slots := args.alloc(2 * unsafe.Sizeof(uintptr(0)))
 	out := (*unsafe.Pointer)(slots)
 	problem := (**C.bigip_error)(unsafe.Add(slots, unsafe.Sizeof(uintptr(0))))
-	type ended struct {
-		ok      bool
-		result  unsafe.Pointer
-		problem *C.bigip_error
-	}
-	settle := func(ended ended) (unsafe.Pointer, error) {
-		if ended.ok {
-			return ended.result, nil
+	if _, hasDeadline := ctx.Deadline(); ctx.Done() == nil && !hasDeadline {
+		if work(nil, out, problem) == C.BIGIP_SUCCEEDED {
+			return *out, nil
 		}
-		if ended.problem != nil && C.GoString(C.bigip_error_code(ended.problem)) == waitTimeout && limit != 0 {
-			// The error lends the run ID, so copy it before the free.
-			waited := &WaitError{Run: goText(C.bigip_error_run(ended.problem)), err: ctx.Err()}
-			C.bigip_error_free(ended.problem)
-			if waited.err == nil {
-				waited.err = context.DeadlineExceeded
-			}
-			return nil, waited
-		}
-		return nil, failure(ended.problem)
+		return nil, failure(*problem)
 	}
-	runCall := func() ended {
-		result := call(limit, out, problem)
-		ended := ended{ok: result == C.BIGIP_SUCCEEDED, result: *out, problem: *problem}
-		finish()
-		return ended
+	waiting := newCall(ctx)
+	result := work(waiting.ptr, out, problem)
+	waiting.free()
+	if result == C.BIGIP_SUCCEEDED {
+		return *out, nil
 	}
-	if ctx.Done() == nil {
-		return settle(runCall())
+	return nil, ended(ctx, *problem)
+}
+
+// ended returns the error of a failed wait, and frees the C error. The end of
+// the wait is a [*WaitError] with the error of the context; if the context has
+// none yet, the limit gives context.DeadlineExceeded and a cancel gives
+// context.Canceled.
+func ended(ctx context.Context, problem *C.bigip_error) error {
+	if problem == nil {
+		return failure(problem)
 	}
-	var lock sync.Mutex
-	abandoned := false
-	results := make(chan ended, 1)
-	go func() {
-		ended := runCall()
-		lock.Lock()
-		defer lock.Unlock()
-		if !abandoned {
-			results <- ended
-			return
-		}
-		if ended.result != nil && drop != nil {
-			drop(ended.result)
-		}
-		C.bigip_error_free(ended.problem)
-	}()
-	select {
-	case ended := <-results:
-		return settle(ended)
-	case <-ctx.Done():
-	}
-	lock.Lock()
-	select {
-	case ended := <-results:
-		lock.Unlock()
-		return settle(ended)
+	var cause error
+	switch C.GoString(C.bigip_error_code(problem)) {
+	case waitTimeout:
+		cause = context.DeadlineExceeded
+	case waitCancelled:
+		cause = context.Canceled
 	default:
+		return failure(problem)
 	}
-	abandoned = true
-	lock.Unlock()
-	waited := &WaitError{err: ctx.Err()}
-	if run != nil {
-		waited.Run = run()
+	if err := ctx.Err(); err != nil {
+		cause = err
 	}
-	return nil, waited
+	// The error lends the run ID, so copy it before the free.
+	waited := &WaitError{Run: goText(C.bigip_error_run(problem)), err: cause}
+	C.bigip_error_free(problem)
+	return waited
 }
 
 // value copies a C value.
