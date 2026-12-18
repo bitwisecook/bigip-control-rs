@@ -19,7 +19,19 @@ use std::{
 
 use bigip_control_interface::{Interface, Language};
 
+mod java;
+mod kotlin;
 mod python;
+mod rust;
+
+// The host generators. The design does not name the format or the folder of
+// their output yet, so no renderer reads their forms, and only tests run them.
+#[expect(dead_code, reason = "no renderer and no output folder yet")]
+mod ansible;
+#[cfg_attr(not(test), expect(dead_code, reason = "no output folder yet"))]
+mod hosts;
+#[expect(dead_code, reason = "no renderer and no output folder yet")]
+mod terraform;
 
 /// The files of one language: the path in the folder, and the text.
 type Files = BTreeMap<PathBuf, String>;
@@ -27,6 +39,9 @@ type Files = BTreeMap<PathBuf, String>;
 fn files(language: Language, interface: &Interface) -> Option<Files> {
     match language {
         Language::Python => Some(python::files(interface)),
+        Language::Rust => Some(rust::files(interface)),
+        Language::Java => Some(java::files(interface)),
+        Language::Kotlin => Some(kotlin::files(interface)),
         _ => None,
     }
 }
