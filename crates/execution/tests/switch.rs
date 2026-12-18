@@ -176,3 +176,68 @@ fn an_apply_cycle_prepares_before_a_switch_of_two_pools() {
     assert_eq!(pools.len(), 2);
     assert!(release < pools[0], "the switch gives up its locks first");
 }
+
+/// A unit of one REST step, with one need.
+fn unit(kind: &str, name: &str, operation: &str, path: &str) -> Unit {
+    let key = bigip_object::ObjectRef::new(kind, name);
+    Unit {
+        key: key.clone(),
+        route: format!("route:{kind}:1"),
+        guarantee: bigip_adaptor::port::Guarantee::AtomicFenced,
+        baseline: Some(100),
+        baseline_digest: String::new(),
+        fence: bigip_adaptor::port::fence_name(&key, operation),
+        guard: vec![],
+        joined: vec![],
+        steps: vec![bigip_adaptor::port::Step::Rest {
+            method: "PATCH".into(),
+            path: path.into(),
+            body: serde_json::json!({}),
+        }],
+        footprint: vec![],
+        expect: vec![],
+        needs: vec![bigip_adaptor::port::Need {
+            kind: kind.into(),
+            operation: operation.into(),
+            route: format!("route:{kind}:1"),
+        }],
+        operations: vec![],
+    }
+}
+
+#[test]
+fn the_draft_is_made_before_the_switch_and_published_in_it() {
+    let draft = unit(
+        "ltm/policy",
+        "/P/lp",
+        "create-draft",
+        "/lp?options=create-draft",
+    );
+    let publish = unit("ltm/policy", "/P/lp", "publish", "/Drafts/lp");
+    let profile = unit("apm/profile/access", "/P/portal", "apply", "/portal");
+    let pool = unit("ltm/pool", "/P/checkout", "set-member-field", "/checkout");
+    let (units, switch) = bigip_execution::arrange(&[
+        draft.clone(),
+        publish.clone(),
+        profile.clone(),
+        pool.clone(),
+    ])
+    .unwrap();
+    assert_eq!(switch, Some(2), "{units:#?}");
+    assert_eq!(units[0], draft, "the draft is a step of the prepare");
+    assert_eq!(units[1], profile);
+    assert_eq!(units[2].key, publish.key, "the publish is in the switch");
+    assert_eq!(units[2].joined, vec![pool]);
+
+    // Without an apply cycle, the change is one native transaction after
+    // the draft, which is still made first.
+    let (units, switch) = bigip_execution::arrange(&[
+        publish,
+        draft.clone(),
+        unit("ltm/virtual", "/P/vs", "set-field", "/vs"),
+    ])
+    .unwrap();
+    assert_eq!(switch, Some(1));
+    assert_eq!(units[0], draft);
+    assert_eq!(units[1].joined.len(), 1);
+}

@@ -67,20 +67,33 @@ impl LockRecord {
 }
 
 /// The units of a change in the order of a virtual transaction, and the
-/// index of the switch: the units of apply cycles first, then the one unit
-/// of the configuration database. A change of one unit, or of one apply
-/// cycle, has no switch and no locks.
+/// index of the switch: the units of apply cycles first, then one unit that
+/// joins every unit of the configuration database and each publish of a
+/// draft. A change of one unit, or of one apply cycle, has no switch and no
+/// locks; nor has a change of the configuration database alone, which is
+/// one native transaction.
 ///
 /// # Errors
-/// `unsupported` for a change with more than one unit of the configuration
-/// database, or with apply cycles of more than one owner and no other unit.
+/// `unsupported` for units that one native transaction cannot carry
+/// together, or for apply cycles of more than one owner and no other unit.
 pub fn arrange(units: &[Unit]) -> Result<(Vec<Unit>, Option<usize>), Problem> {
     if units.len() <= 1 || crate::one_cycle(units) {
         return Ok((units.to_vec(), None));
     }
-    let (cycles, rest): (Vec<&Unit>, Vec<&Unit>) = units
-        .iter()
-        .partition(|u| bigip_adaptor::cycle::cycle_of(&u.key.kind).is_some());
+    // A unit of an apply cycle goes before the switch, except the publish of
+    // a draft, which the switch carries.
+    let (cycles, rest): (Vec<&Unit>, Vec<&Unit>) = units.iter().partition(|u| {
+        bigip_adaptor::cycle::cycle_of(&u.key.kind).is_some()
+            && !u.needs.iter().any(|n| n.operation == "publish")
+    });
+    if rest.is_empty() {
+        return Err(Problem::new(
+            Class::Unsupported,
+            "bigip.transaction.switch",
+            "the apply cycles of more than one owner need a switch: add the change that attaches them",
+        )
+        .operation("execution.admit"));
+    }
     // The units of the configuration database commit together: one native
     // transaction, which is the switch.
     let switch = Unit::join(rest.into_iter().cloned().collect())?;

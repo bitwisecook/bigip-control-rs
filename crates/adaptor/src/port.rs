@@ -237,10 +237,10 @@ impl Unit {
     }
 
     /// One switch of several units: the first, with the others joined. Each
-    /// goes in one native transaction of the same route.
+    /// goes in one native transaction of the same driver.
     ///
     /// # Errors
-    /// `unsupported` for units of different routes, or for a unit that no
+    /// `unsupported` for units of REST and tmsh together, or for a unit that no
     /// native transaction carries: a WAF task, an apply, a declaration or a
     /// merge.
     pub fn join(units: Vec<Unit>) -> Result<Unit, Problem> {
@@ -252,22 +252,27 @@ impl Unit {
                 "a switch needs a unit",
             ));
         };
+        // A unit that a native transaction carries: not a WAF task, an
+        // apply, a declaration, a merge or steps that go each alone.
         let carried = |unit: &Unit| {
             !matches!(
                 unit.route.as_str(),
                 crate::waf::ROUTE | crate::declared::ROUTE | crate::rest::ACCESS_APPLY_ROUTE
-            ) && !unit
-                .steps
-                .iter()
-                .any(|s| matches!(s, Step::TmshMerge { .. }))
+            ) && unit.guarantee != Guarantee::PerStep
+                && !unit
+                    .steps
+                    .iter()
+                    .any(|s| matches!(s, Step::TmshMerge { .. }))
         };
+        // The driver of a unit: the REST and tmsh transactions are apart.
+        let tmsh = |unit: &Unit| unit.steps.iter().any(|s| matches!(s, Step::Tmsh { .. }));
         for unit in units {
-            if unit.route != first.route || !carried(&unit) || !carried(&first) {
+            if tmsh(&unit) != tmsh(&first) || !carried(&unit) || !carried(&first) {
                 return Err(Problem::new(
                     Class::Unsupported,
                     "bigip.transaction.switch",
                     format!(
-                        "{} ({}) and {} ({}) cannot commit in one native transaction: a switch across routes needs ordered groups, which are not built yet",
+                        "{} ({}) and {} ({}) cannot commit in one native transaction: a switch across drivers or routes needs ordered groups, which are not built yet",
                         first.key, first.route, unit.key, unit.route
                     ),
                 )
