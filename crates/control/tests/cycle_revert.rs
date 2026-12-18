@@ -362,3 +362,112 @@ fn a_refused_switch_removes_the_staged_access_copy() -> Result<(), Error> {
     assert_eq!(state.access.keys().collect::<Vec<_>>(), [PROFILE]);
     Ok(())
 }
+
+#[test]
+fn an_attached_waf_policy_set_in_place_changes_without_a_copy() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_waf_policy_at(
+        "wpid",
+        WAF,
+        &json!({"enforcementMode": "blocking", "virtualServers": ["/P/vs"]}),
+    );
+    device.add_ltm_policy("/P/lp", &[("r1", "0", WAF)]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let policy = ObjectRef::new("asm/policy", WAF);
+    let mut tx = adaptor
+        .device("east-a")?
+        .transaction(Some("waf-in-place-1"));
+    tx.set(
+        &policy,
+        &["enforcement-mode"],
+        Value::Text("transparent".into()),
+    );
+    tx.activation(&policy, bigip_control::Activation::InPlace);
+    tx.load(&call)?;
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(
+        preview
+            .in_place
+            .iter()
+            .map(|p| p.target.as_deref())
+            .collect::<Vec<_>>(),
+        [Some(policy.to_string().as_str())]
+    );
+    assert!(
+        preview
+            .units
+            .iter()
+            .any(|u| u.native.contains("effect: in place, before the switch")),
+        "{:?}",
+        preview.units
+    );
+    assert!(tx.commit(&call)?.is_committed());
+    // No copy: the LTM policy still enables the policy, which holds the
+    // change and was applied.
+    assert_eq!(
+        device.ltm_policy_waf("/P/lp", "r1", "0").as_deref(),
+        Some(WAF)
+    );
+    let state = device.state();
+    assert_eq!(state.waf.by_id.len(), 1);
+    assert_eq!(
+        state.waf.by_id["wpid"].fields["enforcementMode"],
+        "transparent"
+    );
+    assert!(!state.waf.by_id["wpid"].modified, "the policy was applied");
+    Ok(())
+}
+
+#[test]
+fn an_attached_access_profile_set_in_place_is_stored_and_applied() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_access_profile(PROFILE, 4);
+    device.add_access_policy(
+        PROFILE,
+        "/P/portal_ap",
+        &[(ENTRY, "Start"), ("/P/portal_end", "Allow")],
+    );
+    device.add_virtual("/P/vs", &["/Common/http", PROFILE]);
+    let adaptor = open(&device)?;
+    let call = Call::new();
+    let item = ObjectRef::new("apm/policy/policy-item", ENTRY);
+    let profile = ObjectRef::new("apm/profile/access", PROFILE);
+    let mut tx = adaptor
+        .device("east-a")?
+        .transaction(Some("access-in-place-1"));
+    tx.set(&item, &["caption"], Value::Text("Begin".into()));
+    tx.activation(&profile, bigip_control::Activation::InPlace);
+    tx.load(&call)?;
+    let preview = tx.preview();
+    assert!(preview.is_ready(), "{:?}", preview.blockers);
+    assert_eq!(preview.in_place.len(), 1);
+    assert_eq!(
+        preview.in_place[0].target.as_deref(),
+        Some(profile.to_string().as_str())
+    );
+    assert!(tx.commit(&call)?.is_committed());
+    assert_eq!(device.virtual_profiles("/P/vs"), ["/Common/http", PROFILE]);
+    let state = device.state();
+    assert_eq!(state.access_objects.items[ENTRY], "Begin");
+    assert_eq!(state.access[PROFILE], 5, "one apply of the profile");
+    assert!(state.access_objects.unapplied.is_empty());
+    Ok(())
+}
+
+#[test]
+fn an_activation_for_a_kind_without_a_choice_is_a_blocker() -> Result<(), Error> {
+    let device = Device::default();
+    device.add_virtual("/P/vs", &["/Common/http"]);
+    let adaptor = open(&device)?;
+    let mut tx = adaptor.device("east-a")?.transaction(Some("in-place-kind"));
+    tx.activation(
+        &ObjectRef::new("ltm/virtual", "/P/vs"),
+        bigip_control::Activation::InPlace,
+    );
+    tx.load(&Call::new())?;
+    let codes: Vec<String> = tx.preview().blockers.into_iter().map(|p| p.code).collect();
+    assert_eq!(codes, ["bigip.activation.kind"]);
+    Ok(())
+}

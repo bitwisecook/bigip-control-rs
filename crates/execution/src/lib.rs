@@ -489,6 +489,9 @@ pub fn edit_json(edit: &Edit) -> Json {
             })).collect::<serde_json::Map<_, _>>(),
             "managed": managed.iter().map(AsRef::as_ref).collect::<Vec<&str>>(),
         }),
+        Edit::Activation { key, mode } => {
+            serde_json::json!({"op": "activation", "key": key_json(key), "mode": mode.as_str()})
+        }
     }
 }
 
@@ -531,6 +534,10 @@ pub fn json_edit(value: &Json) -> Option<Edit> {
                 Json::Null => None,
                 recorded => Some(serde_json::from_value(recorded.clone()).ok()?),
             },
+        },
+        "activation" => Edit::Activation {
+            key,
+            mode: bigip_planner::Activation::parse(value["mode"].as_str()?)?,
         },
         "converge" => Edit::Converge {
             key,

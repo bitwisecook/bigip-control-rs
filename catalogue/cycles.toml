@@ -23,7 +23,8 @@
 #   markers      how each driver reads `unapplied`
 #   settle       the seconds that a marker needs to show a change
 #   atomic       the atomic unit of a store
-#   activation   copy or in-place
+#   activation   copy or in-place: how a change of an owner that traffic
+#                uses goes into effect, unless the program sets it
 #   traffic      the effect of an apply on traffic
 #
 # The reviewed fields of the access kinds give the links from a policy item
@@ -44,7 +45,7 @@ idempotent = "no"
 applier = "plan"
 active = "tm-generation"
 settle = "2"
-activation = "in-place"
+activation = "copy"
 traffic = "new-sessions"
 display = "Access profile"
 

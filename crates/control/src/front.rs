@@ -143,6 +143,14 @@ impl Transaction {
         }
     }
 
+    /// Sets how the change of an owner that traffic uses goes into effect,
+    /// as [`blocking::Transaction::activation`]. No I/O.
+    pub fn activation(&self, key: &ObjectRef, mode: crate::Activation) {
+        if let Ok(mut tx) = self.0.lock() {
+            tx.activation(key, mode);
+        }
+    }
+
     /// Accepts the steps of the plan that have no inverse. The preview lists
     /// each one in `irreversible`, with its reason.
     pub fn accept_irreversible(&self) {

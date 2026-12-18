@@ -109,6 +109,45 @@ pub enum Edit {
         /// The fields that the host manages.
         managed: BTreeSet<Box<str>>,
     },
+    /// Put the change of the owner of an apply cycle into effect this way,
+    /// in place of the setting of the catalogue. It changes no field.
+    Activation {
+        /// The owner of the cycle.
+        key: ObjectRef,
+        /// The activation.
+        mode: Activation,
+    },
+}
+
+/// How the change of the owner of an apply cycle goes into effect.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Activation {
+    /// A staged copy, which the switch attaches. Atomic for traffic.
+    Copy,
+    /// The store and the apply of the owner, before the switch. Traffic
+    /// sees the change when the apply ends.
+    InPlace,
+}
+
+impl Activation {
+    /// The wire spelling: `copy` or `in-place`.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Copy => "copy",
+            Self::InPlace => "in-place",
+        }
+    }
+
+    /// The activation of a wire spelling.
+    #[must_use]
+    pub fn parse(text: &str) -> Option<Self> {
+        match text {
+            "copy" => Some(Self::Copy),
+            "in-place" => Some(Self::InPlace),
+            _ => None,
+        }
+    }
 }
 
 impl Edit {
@@ -122,7 +161,8 @@ impl Edit {
             | Self::Add { key, .. }
             | Self::Delete { key }
             | Self::Secret { key, .. }
-            | Self::Converge { key, .. } => key,
+            | Self::Converge { key, .. }
+            | Self::Activation { key, .. } => key,
         }
     }
 }
@@ -359,6 +399,8 @@ impl Planner<'_> {
             Edit::Converge {
                 desired, managed, ..
             } => self.converge(baseline, desired, managed),
+            // The adaptor reads it when it arranges the units.
+            Edit::Activation { .. } => {}
         }
     }
 

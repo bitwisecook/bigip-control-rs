@@ -30,6 +30,7 @@ use bigip_object::{
     Activation, Applier, FieldState, Form, Kind, ObjectRef, Observation, Presence, Unapplied,
     Value, catalogue::Part,
 };
+use bigip_planner::Activation as Mode;
 use serde_json::{Value as Json, json};
 
 use crate::port::{Guarantee, Need, Step, Unit, fence_name};
@@ -82,6 +83,9 @@ pub struct Cycle {
     pub settle: u64,
     /// The effect of an apply on traffic.
     pub traffic: Option<Box<str>>,
+    /// How a change of an owner that traffic uses goes into effect, unless
+    /// the program sets it for the owner.
+    pub activation: Mode,
     /// The name in messages.
     pub display: Box<str>,
 }
@@ -176,6 +180,10 @@ pub fn cycles() -> &'static [Cycle] {
                         .and_then(|s| s.parse().ok())
                         .unwrap_or(0),
                     traffic: record.get("traffic").map(Into::into),
+                    activation: record
+                        .get("activation")
+                        .and_then(Mode::parse)
+                        .unwrap_or(Mode::Copy),
                     display: record.get("display").unwrap_or(&record.id).into(),
                 }
             })
@@ -333,6 +341,22 @@ pub fn arrange(
     units: Vec<Unit>,
     tmsh: bool,
 ) -> Result<Vec<Unit>, Problem> {
+    arrange_with(baselines, units, tmsh, &BTreeMap::new())
+}
+
+/// [`arrange`], with the activation that the program set for some owners.
+///
+/// # Errors
+/// As [`arrange`].
+pub fn arrange_with(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    units: Vec<Unit>,
+    tmsh: bool,
+    activations: &BTreeMap<ObjectRef, Mode>,
+) -> Result<Vec<Unit>, Problem> {
+    let by_copy = |owner: &ObjectRef, cycle: &Cycle| {
+        activations.get(owner).copied().unwrap_or(cycle.activation) == Mode::Copy
+    };
     let mut out: Vec<Unit> = Vec::new();
     // Each owner with a revision, with the index after its last store.
     let mut applies: Vec<(ObjectRef, &Cycle, Driver, usize)> = Vec::new();
@@ -359,7 +383,7 @@ pub fn arrange(
             Apply::Task if unit.route == crate::waf::ROUTE && !unit.operations.is_empty() => {
                 pending(baselines, cycle, &unit.key)?;
                 let attached = baselines.get(&unit.key).is_some_and(crate::copy::attached);
-                if attached {
+                if attached && by_copy(&unit.key, cycle) {
                     out.extend(waf_copied(baselines, unit, tmsh)?);
                 } else {
                     out.push(applied_in_task(unit));
@@ -380,7 +404,10 @@ pub fn arrange(
                 let driver = driver_of(&unit);
                 // A change of an access profile that traffic uses goes to a
                 // staged copy.
-                if let Some(owner) = copies.attached(&owners) {
+                if let Some(owner) = copies
+                    .attached(&owners)
+                    .filter(|owner| by_copy(owner, cycle))
+                {
                     let copy = copies.store(cycle, &owners, &owner, unit, tmsh, &mut out)?;
                     match applies.iter_mut().find(|(o, ..)| *o == copy) {
                         Some(entry) => entry.3 = out.len(),

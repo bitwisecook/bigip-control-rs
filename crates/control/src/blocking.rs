@@ -925,6 +925,20 @@ impl Transaction {
         self.push(Edit::Delete { key: key.clone() });
     }
 
+    /// Sets how the change of an owner that traffic uses, a WAF policy or
+    /// an access profile, goes into effect, in place of the setting of the
+    /// catalogue. With [`Activation::InPlace`] the store and the apply run
+    /// before the switch: the preview lists the owner in `in_place`, and a
+    /// stop after the store cannot remove the change. No I/O.
+    pub fn activation(&mut self, key: &ObjectRef, mode: crate::Activation) {
+        self.edits
+            .retain(|edit| !matches!(edit, Edit::Activation { key: k, .. } if k == key));
+        self.push(Edit::Activation {
+            key: key.clone(),
+            mode,
+        });
+    }
+
     /// Makes the edits that give each managed field its desired value, as a
     /// host states the whole object.
     pub fn converge(

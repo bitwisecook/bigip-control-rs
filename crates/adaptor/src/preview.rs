@@ -3,7 +3,8 @@
 
 //! The pure preview: the planner and the codecs, with no I/O.
 
-use bigip_call::Problem;
+use bigip_call::{Class, Problem};
+use bigip_object::ObjectRef;
 use bigip_planner::{Classification, Difference, Plan, Proposed, Requirement};
 use serde_json::{Value as Json, json};
 use sha2::{Digest, Sha256};
@@ -39,6 +40,10 @@ pub struct Preview {
     pub blockers: Vec<Problem>,
     /// The steps that have no inverse, each with its reason.
     pub irreversible: Vec<Problem>,
+    /// Each owner that traffic uses and whose change goes into effect in
+    /// place, before the switch: the guarantee is weaker, and a stop after
+    /// its store cannot remove the change.
+    pub in_place: Vec<Problem>,
     /// The internal units, for qualification and execution.
     pub(crate) raw: Vec<Unit>,
 }
@@ -72,8 +77,35 @@ impl Preview {
             requirements: plan.requirements,
             blockers: plan.blockers,
             irreversible: plan.irreversible,
+            in_place: Vec::new(),
             raw: units,
         }
+    }
+
+    /// Records that the change of `owner` goes into effect in place, and
+    /// shows it on the unit that puts it into effect.
+    pub(crate) fn add_in_place(&mut self, owner: &ObjectRef) {
+        let message = format!(
+            "{owner} changes in place: traffic uses the change when its apply ends, before the switch, and a stop after its store cannot remove it"
+        );
+        let target = owner.to_string();
+        if let Some(position) = self.raw.iter().rposition(|unit| {
+            unit.each().any(|one| {
+                one.key == *owner
+                    || one
+                        .needs
+                        .iter()
+                        .any(|need| need.operation == "apply" && need.kind == owner.kind.path())
+            })
+        }) && let Some(shown) = self.units.get_mut(position)
+        {
+            shown
+                .native
+                .push_str("; effect: in place, before the switch");
+        }
+        self.in_place.push(
+            Problem::new(Class::Invalid, "bigip.activation.in-place", message).target(target),
+        );
     }
 
     /// A preview of stored units, for a fresh qualification.
@@ -156,6 +188,9 @@ impl Preview {
             "blockers": self.blockers.iter().map(|b| b.code.clone()).collect::<Vec<_>>(),
             "irreversible": self.irreversible.iter().map(|p| json!({
                 "code": p.code, "target": p.target, "reason": p.message,
+            })).collect::<Vec<_>>(),
+            "in_place": self.in_place.iter().map(|p| json!({
+                "target": p.target, "reason": p.message,
             })).collect::<Vec<_>>(),
         })
     }

@@ -469,12 +469,14 @@ pub fn preview(
         preview_with(baselines, edits, codec)
     } else {
         let mut plan = plan(baselines, edits);
+        let activations = activations(edits, &mut plan);
         let units = crate::rest::units(&change(baselines, &plan)).unwrap_or_default();
-        let units = crate::cycle::arrange(baselines, units, false).unwrap_or_else(|problem| {
-            plan.blockers.push(problem);
-            vec![]
-        });
-        Preview::new(plan, units)
+        let units = crate::cycle::arrange_with(baselines, units, false, &activations)
+            .unwrap_or_else(|problem| {
+                plan.blockers.push(problem);
+                vec![]
+            });
+        in_place(Preview::new(plan, units), baselines, &activations)
     }
 }
 
@@ -484,9 +486,10 @@ fn preview_with(
     codec: &dyn Transactions,
 ) -> Preview {
     let mut plan = plan(baselines, edits);
+    let activations = activations(edits, &mut plan);
     let units = codec
         .units(&change(baselines, &plan))
-        .and_then(|units| crate::cycle::arrange(baselines, units, codec.tmsh()));
+        .and_then(|units| crate::cycle::arrange_with(baselines, units, codec.tmsh(), &activations));
     let units: Vec<Unit> = match units {
         Ok(units) => units,
         Err(problem) => {
@@ -494,7 +497,74 @@ fn preview_with(
             vec![]
         }
     };
-    Preview::new(plan, units)
+    in_place(Preview::new(plan, units), baselines, &activations)
+}
+
+/// The activation that the program set for each owner. An owner of a kind
+/// without a choice is a blocker.
+fn activations(
+    edits: &[Edit],
+    plan: &mut bigip_planner::Plan,
+) -> BTreeMap<ObjectRef, bigip_planner::Activation> {
+    let mut out = BTreeMap::new();
+    for edit in edits {
+        let Edit::Activation { key, mode } = edit else {
+            continue;
+        };
+        let choice = crate::cycle::cycle_of(&key.kind).filter(|cycle| {
+            cycle.owner == key.kind
+                && matches!(
+                    cycle.apply,
+                    crate::cycle::Apply::Task | crate::cycle::Apply::Increment
+                )
+        });
+        if choice.is_none() {
+            plan.blockers.push(
+                Problem::new(
+                    Class::Invalid,
+                    "bigip.activation.kind",
+                    format!(
+                        "{key} has no choice of activation: only a WAF policy and an access profile can go into effect by a copy or in place"
+                    ),
+                )
+                .target(key.to_string()),
+            );
+            continue;
+        }
+        out.insert(key.clone(), *mode);
+    }
+    out
+}
+
+/// Adds each owner that traffic uses and whose change goes into effect in
+/// place: traffic sees the change when its apply ends, before the switch.
+fn in_place(
+    mut preview: Preview,
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    activations: &BTreeMap<ObjectRef, bigip_planner::Activation>,
+) -> Preview {
+    for (owner, mode) in activations {
+        if *mode != bigip_planner::Activation::InPlace {
+            continue;
+        }
+        let name = owner.name.as_deref().unwrap_or_default();
+        let used = baselines.get(owner).is_some_and(crate::copy::attached)
+            || !crate::copy::access::access_users(baselines, name).is_empty();
+        let changed = preview.raw.iter().any(|unit| {
+            unit.each().any(|one| {
+                one.key == *owner
+                    || one.operations.iter().any(|op| op.owner() == owner)
+                    || one
+                        .needs
+                        .iter()
+                        .any(|need| need.operation == "apply" && need.kind == owner.kind.path())
+            })
+        });
+        if used && changed {
+            preview.add_in_place(owner);
+        }
+    }
+    preview
 }
 
 fn change(baselines: &BTreeMap<ObjectRef, Observation>, plan: &bigip_planner::Plan) -> ChangeSet {
