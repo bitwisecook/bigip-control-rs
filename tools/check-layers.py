@@ -60,13 +60,12 @@ RANKS: dict[str, int] = {
     "bigip-transport-waf-shell": 3,
     "bigip-driver-rest": 4,
     "bigip-driver-tmsh": 4,
+    "bigip-driver-tmctl": 4,
     "bigip-driver-tmstat": 4,
     "bigip-driver-archive": 4,
     "bigip-driver-gui": 4,
-    # Packages that use another driver: the iControl REST driver, or the raw
-    # rows of the tmstat driver.
+    # Packages that use another driver: the iControl REST driver.
     "bigip-transport-shell-rest": 5,
-    "bigip-driver-tmctl": 5,
     "bigip-driver-declared": 5,
     "bigip-driver-waf": 5,
     # Above the drivers.

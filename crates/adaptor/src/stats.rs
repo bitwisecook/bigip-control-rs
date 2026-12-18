@@ -481,7 +481,27 @@ pub struct NativeRows {
 }
 
 impl NativeRows {
-    /// The rows of the tmctl or the tmstat driver.
+    /// The rows of the tmctl driver. CSV gives no merge rule.
+    #[must_use]
+    pub fn from_tmctl(rows: &bigip_driver_tmctl::Rows) -> Self {
+        Self {
+            driver: Driver::Tmctl,
+            rows: rows
+                .rows
+                .iter()
+                .map(|row| {
+                    rows.columns
+                        .iter()
+                        .map(|name| name.as_str().into())
+                        .zip(row.iter().map(|value| value.as_str().into()))
+                        .collect()
+                })
+                .collect(),
+            rules: BTreeMap::new(),
+        }
+    }
+
+    /// The rows of the tmstat driver, with the merge rule of each column.
     #[must_use]
     pub fn from_rows(driver: Driver, rows: &Rows) -> Self {
         let names: Vec<Box<str>> = rows
@@ -871,12 +891,7 @@ pub fn read_tmctl<C: ShellCarrier>(
     let mut query = Query::table(table);
     query.directory = directory.map(Into::into);
     let rows = driver.table(call, &query)?;
-    join(
-        view,
-        kind,
-        &NativeRows::from_rows(Driver::Tmctl, &rows),
-        reading,
-    )
+    join(view, kind, &NativeRows::from_tmctl(&rows), reading)
 }
 
 /// Joins the statistics of a kind in segments that the tmstat driver read,

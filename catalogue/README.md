@@ -20,6 +20,11 @@ change which routes are available and the shapes of the fields.
 - `capabilities.toml` is the capability part: the operations that have
   evidence of a live write.
 - `ltm-adaptor.toml` adds reviewed facts of the adaptor to the LTM pack.
+- `statistics.toml` is the tmstat part. For each kind with statistics, it
+  gives the rows: the REST route, the tmsh command and the tmctl table, with
+  the key columns that join a row to an object. For each statistic, it gives
+  the sort, the unit, the merge rule and the name in each driver, with a scale
+  where a driver gives another unit.
 - `catalogue.toml` lists the inputs of the compiler, with the origin and the
   scope of each one.
 

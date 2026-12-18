@@ -188,7 +188,10 @@ impl Connections {
 }
 
 fn leg(sample: &Sample, side: &str) -> Option<Leg> {
-    let kind = sample.object.kind.as_str();
+    // The statistics name the kind of the catalogue, such as
+    // `ltm/pool/members`; the reference of a part names only its own part.
+    let first = sample.values.keys().next()?;
+    let kind = first.as_str().split_once('#')?.0;
     let number = |name: &str| sample.number(&StatId::new(kind, &format!("{side}.{name}")));
     let leg = Leg {
         current: number("cur-conns"),

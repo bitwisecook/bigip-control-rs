@@ -60,8 +60,8 @@ fn every_table_reads_from_one_command() {
     assert_eq!(shell.commands.lock().unwrap()[0], "tmctl -c -a");
     assert_eq!(tables.len(), 2);
     assert_eq!(tables[0].table, "example_stat");
-    assert_eq!(tables[0].to_csv(), "name,hits\na,5\nb,0\n");
-    assert_eq!(tables[0].columns[0].rule, None);
+    assert_eq!(tables[0].columns, ["name", "hits"]);
+    assert_eq!(tables[0].get(1, "hits"), Some("0"));
     assert_eq!(tables[1].table, "other");
     assert_eq!(tables[1].rows.len(), 0);
 }

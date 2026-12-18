@@ -407,7 +407,6 @@ name = "bigip-driver-tmctl"
 version = "0.1.0"
 dependencies = [
  "bigip-call",
- "bigip-driver-tmstat",
  "bigip-transport",
 ]
 

@@ -14,7 +14,6 @@ authors.workspace = true
 
 [dependencies]
 bigip-call.workspace = true
-bigip-driver-tmstat.workspace = true
 bigip-transport.workspace = true
 
 [lints]

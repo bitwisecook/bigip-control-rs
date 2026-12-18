@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 //! The tmctl driver. It runs tmctl in the shell of the device and reads its
-//! CSV output into [`Rows`], the raw form that the tmstat driver also gives.
+//! CSV output into [`Rows`]: the names of the columns and a text value for
+//! each column of each row.
 //! tmctl merges the segments itself, so the rows have no merge rules.
 //!
 //! tmctl has no tmsh or REST command, so the driver needs a [`ShellCarrier`]:
@@ -13,7 +14,32 @@
 use bigip_call::{Advice, Call, Class, Delivery, Native, Problem, RetryClass};
 use bigip_transport::{ShellCarrier, ShellReply, ShellRequest};
 
-pub use bigip_driver_tmstat::{RowColumn, Rows};
+/// The rows of one table, as tmctl prints them. CSV gives no merge rule, so
+/// a column is only its name.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Rows {
+    /// The name of the table.
+    pub table: String,
+    /// The names of the columns.
+    pub columns: Vec<String>,
+    /// The rows. Each row has one value for each column.
+    pub rows: Vec<Vec<String>>,
+}
+
+impl Rows {
+    /// The position of a column.
+    #[must_use]
+    pub fn position(&self, column: &str) -> Option<usize> {
+        self.columns.iter().position(|name| name == column)
+    }
+
+    /// The value of a column in a row.
+    #[must_use]
+    pub fn get(&self, row: usize, column: &str) -> Option<&str> {
+        let at = self.position(column)?;
+        self.rows.get(row)?.get(at).map(String::as_str)
+    }
+}
 
 /// What one tmctl command reads.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -218,13 +244,7 @@ pub fn parse_table(table: &str, text: &str) -> Result<Rows, Problem> {
     let header = lines
         .next()
         .ok_or_else(|| not_csv(table, "it has no line of column names"))?;
-    let columns: Vec<RowColumn> = header
-        .split(',')
-        .map(|name| RowColumn {
-            name: name.into(),
-            rule: None,
-        })
-        .collect();
+    let columns: Vec<String> = header.split(',').map(str::to_owned).collect();
     let mut rows = Vec::new();
     for line in lines {
         let row: Vec<String> = line.split(',').map(str::to_owned).collect();
