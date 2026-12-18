@@ -346,7 +346,7 @@ impl<E: HttpExchange> Source for RestCodec<E> {
             supplied: true,
             reach: crate::Reach::Kinds,
             activations: std::collections::BTreeMap::new(),
-            joined: std::collections::BTreeMap::new(),
+            joined: crate::Joined::default(),
         };
         for key in &plan.names {
             // A declared application is read through the Declarative API of

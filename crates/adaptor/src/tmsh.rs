@@ -85,7 +85,7 @@ pub fn read_files(files: &[TextFile<'_>], plan: &ReadPlan, source: &str) -> Batc
         supplied: false,
         reach: crate::Reach::Kinds,
         activations: std::collections::BTreeMap::new(),
-        joined: std::collections::BTreeMap::new(),
+        joined: crate::Joined::default(),
     };
     for input in &read.inputs {
         if crate::in_kinds(&plan.kinds, &input.kind) {
@@ -256,7 +256,7 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             supplied: true,
             reach: crate::Reach::Kinds,
             activations: std::collections::BTreeMap::new(),
-            joined: std::collections::BTreeMap::new(),
+            joined: crate::Joined::default(),
         };
         // WAF policies come from the WAF service where the profile has one.
         let (waf_names, names): (Vec<&ObjectRef>, Vec<&ObjectRef>) = plan

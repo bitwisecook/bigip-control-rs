@@ -9,7 +9,7 @@
 //! source ends in the same [`Observation`] records, through one normaliser, so
 //! a view does not know its source.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, OnceLock};
 
 use bigip_call::Class;
@@ -147,9 +147,20 @@ pub struct Batch {
     pub reach: Reach,
     /// The activation of each owner of an apply cycle that the read gave.
     pub activations: std::collections::BTreeMap<ObjectRef, bigip_object::Activation>,
-    /// The fields that another driver of the device gave, because this one
-    /// does not give them: the name of that driver for each field.
-    pub joined: std::collections::BTreeMap<ObjectRef, std::collections::BTreeMap<Box<str>, String>>,
+    /// What other drivers of the device gave for the objects of this batch.
+    pub joined: Joined,
+}
+
+/// What other drivers of a device gave for the objects of a batch: the
+/// fields that this driver does not give, and the batch of each driver, to
+/// report the fields that two drivers give with different values.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Joined {
+    /// The fields that another driver gave, because this one does not give
+    /// them: the name of that driver for each field.
+    pub fields: std::collections::BTreeMap<ObjectRef, std::collections::BTreeMap<Box<str>, String>>,
+    /// The batch of each other driver that the read asked, in order.
+    pub others: Vec<Batch>,
 }
 
 /// How much of the configuration one read gives.
@@ -307,6 +318,61 @@ fn undeclared_parts(
             .parts
             .entry(format!("{word}/{part_name}").into())
             .or_insert(part);
+    }
+}
+
+/// Records the source of each field that another driver gave, and each
+/// field that another driver gives with a different value. The first driver
+/// keeps its value.
+fn annotate(authority: &str, observations: &mut [Observation], joined: &Joined) {
+    for other in &joined.others {
+        let theirs: BTreeMap<ObjectRef, Observation> = normalise(authority, other)
+            .into_iter()
+            .map(|o| (o.key.clone(), o))
+            .collect();
+        for mine in observations.iter_mut() {
+            let Some(found) = theirs.get(&mine.key) else {
+                continue;
+            };
+            let given = joined.fields.get(&mine.key);
+            compare(mine, found, given);
+        }
+    }
+}
+
+fn compare(
+    mine: &mut Observation,
+    theirs: &Observation,
+    given: Option<&BTreeMap<Box<str>, String>>,
+) {
+    for (name, state) in &theirs.fields {
+        if given.is_some_and(|g| {
+            g.get(name)
+                .is_some_and(|s| **s == *theirs.provenance.source)
+        }) {
+            mine.sources.insert(name.clone(), theirs.provenance.clone());
+            continue;
+        }
+        let Some(kept) = mine.fields.get(name) else {
+            continue;
+        };
+        let opaque = |s: &FieldState| matches!(s, FieldState::Opaque(_));
+        if kept.is_read()
+            && state.is_read()
+            && !opaque(kept)
+            && !opaque(state)
+            && !kept.same_value(state)
+        {
+            mine.differences
+                .entry(name.clone())
+                .or_default()
+                .push((theirs.provenance.clone(), state.clone()));
+        }
+    }
+    for (name, part) in &mut mine.parts {
+        if let Some(other) = theirs.parts.get(name) {
+            compare(part, other, None);
+        }
     }
 }
 
@@ -937,7 +1003,8 @@ pub fn assemble(authority: &str, batch: Batch, read: &Read) -> Result<View, Prob
     } else {
         Coverage::Kinds(BTreeSet::new())
     };
-    let observations = normalise(authority, &batch);
+    let mut observations = normalise(authority, &batch);
+    annotate(authority, &mut observations, &batch.joined);
     let inputs = batch
         .inputs
         .into_iter()

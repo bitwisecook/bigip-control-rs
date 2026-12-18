@@ -108,7 +108,7 @@ impl<T: Transport> Appliance<T> {
             supplied: true,
             reach: Reach::Kinds,
             activations: std::collections::BTreeMap::new(),
-            joined: std::collections::BTreeMap::new(),
+            joined: bigip_adaptor::Joined::default(),
         };
         let shape = ReadShape::Object {
             kind: &state,

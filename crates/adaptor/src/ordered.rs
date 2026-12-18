@@ -262,6 +262,7 @@ impl Source for Ordered {
                 Err(problem) => return Err(problem),
             };
             join(&mut batch, &other);
+            batch.joined.others.push(other);
         }
         Ok(batch)
     }
@@ -304,6 +305,7 @@ fn join(batch: &mut Batch, other: &Batch) {
                 native.input.not_given.remove(&field);
                 batch
                     .joined
+                    .fields
                     .entry(ObjectRef::new(
                         native.input.kind.clone(),
                         native.input.name.as_deref().unwrap_or_default(),
@@ -463,5 +465,178 @@ impl Transactions for Ordered {
         permits: &dyn Fn(&str, &str, Option<&str>) -> bool,
     ) -> Option<Unit> {
         self.owner(unit).transactions.narrow(unit, permits)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bigip_object::{Form, Input, Kind, Value};
+
+    use super::*;
+    use crate::{Bound, Read};
+
+    /// A source that gives one pool with these text fields, and leaves the
+    /// `missing` fields out.
+    struct Fixed {
+        name: &'static str,
+        words: Vec<(String, String)>,
+        missing: Vec<String>,
+    }
+
+    impl Source for Fixed {
+        fn identity(&self, _call: &Call) -> Result<DeviceIdentity, Problem> {
+            Ok(DeviceIdentity {
+                version: "21.1.0.4".into(),
+                build: "0.0.3".into(),
+            })
+        }
+
+        fn read(&self, _call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
+            let mut input = Input::new(Kind::new("ltm/pool"), "/P/checkout");
+            for (field, value) in &self.words {
+                input
+                    .words
+                    .insert(field.as_str().into(), value.as_str().into());
+            }
+            input.not_given = self.missing.iter().map(|f| f.as_str().into()).collect();
+            let wanted = plan
+                .names
+                .iter()
+                .any(|k| k.name.as_deref() == Some("/P/checkout"));
+            Ok(Batch {
+                inputs: if wanted {
+                    vec![Native {
+                        input,
+                        revision: Some(1),
+                    }]
+                } else {
+                    vec![]
+                },
+                absent: vec![],
+                epochs: BTreeMap::new(),
+                source: self.name.into(),
+                complete: true,
+                supplied: true,
+                reach: crate::Reach::Kinds,
+                activations: BTreeMap::new(),
+                joined: crate::Joined::default(),
+            })
+        }
+    }
+
+    impl Transactions for Fixed {
+        fn units(&self, _change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+            Ok(vec![])
+        }
+
+        fn submit(&self, _: &Call, _: &Unit, _: &str, _: &str, _: &dyn Recorder) -> Outcome {
+            unreachable!("no write")
+        }
+
+        fn resolve(&self, _: &Call, _: &Unit, _: &str, _: &str, _: Option<&Receipt>) -> Outcome {
+            unreachable!("no write")
+        }
+
+        fn revoke(&self, _: &Call, _: &Unit, _: Option<&Receipt>) -> Result<(), Problem> {
+            Ok(())
+        }
+
+        fn release(&self, _: &Call, _: &Unit) -> Result<(), Problem> {
+            Ok(())
+        }
+    }
+
+    fn driver(source: Fixed) -> Driver {
+        let source = Arc::new(source);
+        Driver {
+            name: source.name.into(),
+            source: source.clone(),
+            transactions: source,
+        }
+    }
+
+    /// Two text fields of a pool in the schema.
+    fn fields() -> (String, String) {
+        let schema = crate::schema();
+        let pool = schema.get(&Kind::new("ltm/pool")).expect("a pool");
+        let mut text = pool
+            .fields
+            .iter()
+            .filter(|f| matches!(f.form, Form::Text))
+            .map(|f| f.name.to_string());
+        (text.next().unwrap(), text.next().unwrap())
+    }
+
+    #[test]
+    fn a_field_that_the_first_driver_does_not_give_comes_from_the_next() {
+        let (shared, only) = fields();
+        let first = Fixed {
+            name: "first",
+            words: vec![(shared.clone(), "one".into())],
+            missing: vec![only.clone()],
+        };
+        let second = Fixed {
+            name: "second",
+            words: vec![
+                (shared.clone(), "two".into()),
+                (only.clone(), "given".into()),
+            ],
+            missing: vec![],
+        };
+        let ordered = Ordered::new(vec![driver(first), driver(second)]).unwrap();
+        let key = ObjectRef::new("ltm/pool", "/P/checkout");
+        let view = crate::load(
+            &Call::new(),
+            "east-a",
+            &Bound::Codec(Arc::new(ordered)),
+            &Read::keys([key.clone()]),
+        )
+        .unwrap();
+        let observation = view.observation(&key).unwrap();
+        // The field that the first driver does not give, with its source.
+        assert_eq!(
+            observation.field(&only).value().cloned(),
+            Some(Value::Text("given".into()))
+        );
+        assert_eq!(&*observation.source_of(&only).source, "second");
+        assert_eq!(&*observation.source_of(&shared).source, "first");
+        // The first driver keeps its value, and the view reports the other.
+        assert_eq!(
+            observation.field(&shared).value().cloned(),
+            Some(Value::Text("one".into()))
+        );
+        let differences = view.differences();
+        assert_eq!(differences.len(), 1, "{differences:?}");
+        assert_eq!(differences[0].field, shared);
+        assert_eq!(&*differences[0].others[0].0.source, "second");
+        assert_eq!(
+            differences[0].others[0].1.value().cloned(),
+            Some(Value::Text("two".into()))
+        );
+    }
+
+    #[test]
+    fn a_driver_that_gives_every_field_is_the_only_one_read() {
+        let (shared, _) = fields();
+        let first = Fixed {
+            name: "first",
+            words: vec![(shared.clone(), "one".into())],
+            missing: vec![],
+        };
+        let second = Fixed {
+            name: "second",
+            words: vec![(shared, "two".into())],
+            missing: vec![],
+        };
+        let ordered = Ordered::new(vec![driver(first), driver(second)]).unwrap();
+        let key = ObjectRef::new("ltm/pool", "/P/checkout");
+        let view = crate::load(
+            &Call::new(),
+            "east-a",
+            &Bound::Codec(Arc::new(ordered)),
+            &Read::keys([key]),
+        )
+        .unwrap();
+        assert_eq!(view.differences(), vec![]);
     }
 }
