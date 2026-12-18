@@ -45,9 +45,15 @@ impl<C: TmshCarrier> TmshDriver<C> {
         name: Option<&str>,
     ) -> Result<String, Problem> {
         let mut command = format!("cd / ; list {component}");
-        if let Some(name) = name {
-            command.push(' ');
-            command.push_str(name);
+        match name {
+            Some(name) => {
+                command.push(' ');
+                command.push_str(name);
+            }
+            // In the root folder, `list` without a name gives only the
+            // objects of the root folder, which has none: `recursive` gives
+            // the objects of every folder.
+            None => command.push_str(" recursive"),
         }
         command.push_str(" all-properties");
         self.run(

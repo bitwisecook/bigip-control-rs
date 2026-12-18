@@ -89,6 +89,7 @@ impl TmshCarrier for Shell {
         let component = command
             .strip_prefix("cd / ; list ")
             .and_then(|rest| rest.strip_suffix(" all-properties"))
+            .and_then(|rest| rest.strip_suffix(" recursive"))
             .unwrap();
         let (stanzas, _) = bigip_conf_tree::tmsh::stanzas(TEXT);
         let header = format!("{component} ");

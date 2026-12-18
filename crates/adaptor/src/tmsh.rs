@@ -201,19 +201,36 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             }
         }
         for kind in &plan.kinds {
-            // A family is one component of tmsh, such as `ltm monitor`.
-            let component = kind.as_str().strip_suffix(" *").unwrap_or(kind.as_str());
-            let text = self
-                .driver
-                .list(call, component, None)
-                .map_err(|problem| problem.operation("adaptor.load"))?;
-            let plan = ReadPlan {
-                kinds: std::collections::BTreeSet::from([kind.clone()]),
-                ..ReadPlan::default()
+            // tmsh lists a family, such as `ltm monitor`, as nothing: each
+            // kind in it is listed alone.
+            let kinds: Vec<Kind> = match kind.as_str().strip_suffix(" *") {
+                Some(stem) => crate::schema()
+                    .kinds()
+                    .map(|known| known.kind.clone())
+                    .filter(|k| {
+                        crate::in_kinds(&std::collections::BTreeSet::from([kind.clone()]), k)
+                    })
+                    .filter(|k| {
+                        k.as_str()
+                            .strip_prefix(stem)
+                            .is_some_and(|r| !r.trim().contains(' '))
+                    })
+                    .collect(),
+                None => vec![kind.clone()],
             };
-            let all = read_text(&text, "/", &plan, "tmsh");
-            batch.complete &= all.complete;
-            batch.inputs.extend(all.inputs);
+            for one in kinds {
+                let text = self
+                    .driver
+                    .list(call, one.as_str(), None)
+                    .map_err(|problem| problem.operation("adaptor.load"))?;
+                let plan = ReadPlan {
+                    kinds: std::collections::BTreeSet::from([kind.clone()]),
+                    ..ReadPlan::default()
+                };
+                let all = read_text(&text, "/", &plan, "tmsh");
+                batch.complete &= all.complete;
+                batch.inputs.extend(all.inputs);
+            }
         }
         Ok(batch)
     }
