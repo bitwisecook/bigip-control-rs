@@ -277,6 +277,11 @@ pub extern "C" fn bigip_error_is_in_doubt(error: Option<&ErrorHandle>) -> bool {
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_error_errno(error: Option<&ErrorHandle>) -> i32 {
     let Some(error) = error else { return 0 };
+    // An error in doubt or a partial error is never a network failure or a
+    // timeout: some effect may have come.
+    if matches!(error.kind.to_str(), Ok("in-doubt" | "partial")) {
+        return 0;
+    }
     let code = error.code.to_str().unwrap_or_default();
     match error.class.to_str().unwrap_or_default() {
         "invalid" | "missing-input" => libc::EINVAL,

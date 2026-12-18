@@ -52,7 +52,10 @@ def expected(case: dict) -> dict:
         "cause": (record["cause"] or {}).get("code"),
     }
     code = record["code"]
-    if record["class"] == "unavailable":
+    # An error in doubt or a partial error gives no errno: errors.md "C".
+    if record["kind"] in ("in-doubt", "partial"):
+        out["errno"] = None
+    elif record["class"] == "unavailable":
         out["errno"] = {"refused": "ECONNREFUSED", "no-reply": "ETIMEDOUT"}.get(code.rsplit(".", 1)[-1], "ECONNRESET")
     else:
         out["errno"] = ERRNO.get(record["class"])
