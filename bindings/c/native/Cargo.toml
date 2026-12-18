@@ -22,6 +22,7 @@ serde_json.workspace = true
 bigip-conf-tree.workspace = true
 bigip-control = { workspace = true, features = ["ssh"] }
 bigip-control-protocol = { workspace = true, features = ["ssh"] }
+bigip-control-interface = { path = "../../interface" }
 bigip-transport-fixture.workspace = true
 
 # The workspace forbids unsafe code, and a C interface needs it.

@@ -422,6 +422,15 @@ bigip_result bigip_fixture_device_exchange(const bigip_fixture_device *device,
                                            const bigip_rest_response **reply, bigip_error **error);
 void bigip_fixture_device_free(bigip_fixture_device *device);
 
+/**
+ * The interface of the generated classes of one module of the catalogue, such as `ltm`, as JSON
+ * with the names of a language, such as `js` or `ruby`: the digest of the catalogue, and each
+ * kind with its class, access, documentation and fields. A binding that builds its classes at
+ * run time reads it. Free the text with bigip_text_free(). No I/O.
+ */
+bigip_result bigip_interface_module(const char *language, const char *module, char **json,
+                                    bigip_error **error);
+
 #ifdef __cplusplus
 }
 #endif
