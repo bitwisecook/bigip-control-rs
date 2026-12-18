@@ -1465,6 +1465,30 @@ pub extern "C" fn bigip_transaction_delete(
     })
 }
 
+/// Sets how the change of an owner that traffic uses, a WAF policy or an
+/// access profile, goes into effect: `copy` or `in-place`. With `in-place`
+/// the store and the apply run before the switch, and the preview lists the
+/// owner in its in-place list.
+///
+/// # Safety
+/// The mode is a readable text.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_transaction_activation(
+    tx: Option<&TransactionHandle>,
+    key: Option<&KeyHandle>,
+    mode: *const c_char,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        // SAFETY: the caller promises a readable text.
+        let text = unsafe { text_in(mode, "mode")? };
+        let mode = bigip_control::Activation::parse(text)
+            .ok_or_else(|| invalid(format!("no activation {text}: copy or in-place")))?;
+        tx.activation(key_of(key)?, mode);
+        Ok(())
+    })
+}
+
 /// Makes each managed field have its desired value: a value, a null (NONE)
 /// or a pending value. A managed field with no desired value is cleared, and
 /// a field that is not managed does not change. NULL `managed` manages
@@ -1924,6 +1948,7 @@ pub struct PreviewHandle {
     changes: Vec<ChangeHandle>,
     blockers: Vec<ErrorHandle>,
     irreversible: Vec<ErrorHandle>,
+    in_place: Vec<ErrorHandle>,
 }
 
 impl PreviewHandle {
@@ -1942,6 +1967,11 @@ impl PreviewHandle {
                 .collect(),
             irreversible: preview
                 .irreversible
+                .iter()
+                .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
+                .collect(),
+            in_place: preview
+                .in_place
                 .iter()
                 .map(|p| ErrorHandle::from(&CoreError::from(p.clone())))
                 .collect(),
@@ -2016,6 +2046,22 @@ pub extern "C" fn bigip_preview_irreversible_at(
     index: usize,
 ) -> Option<&ErrorHandle> {
     preview.and_then(|p| p.irreversible.get(index))
+}
+
+/// The number of owners that traffic uses and that change in place.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_in_place_count(preview: Option<&PreviewHandle>) -> usize {
+    preview.map_or(0, |p| p.in_place.len())
+}
+
+/// An owner that changes in place, by index, with the owner as the target
+/// and the effect as the message; lent until the preview is freed, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_preview_in_place_at(
+    preview: Option<&PreviewHandle>,
+    index: usize,
+) -> Option<&ErrorHandle> {
+    preview.and_then(|p| p.in_place.get(index))
 }
 
 // Runs and outcomes.
@@ -2308,6 +2354,48 @@ pub unsafe extern "C" fn bigip_fixture_device_add_portal(
         &[(&entry, "Start"), (&end, "Allow")],
     );
     true
+}
+
+/// Adds a virtual server that uses the profile, so traffic uses it.
+///
+/// # Safety
+/// Both are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_serve(
+    device: Option<&FixtureDevice>,
+    virtual_server: *const c_char,
+    profile: *const c_char,
+) -> bool {
+    // SAFETY: the caller promises readable strings.
+    let texts = unsafe {
+        (
+            text_in(virtual_server, "virtual"),
+            text_in(profile, "profile"),
+        )
+    };
+    let (Some(device), (Ok(virtual_server), Ok(profile))) = (device, texts) else {
+        return false;
+    };
+    device
+        .0
+        .add_virtual(virtual_server, &["/Common/http", profile]);
+    true
+}
+
+/// The number of profiles of a virtual server.
+///
+/// # Safety
+/// The name is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_virtual_profiles(
+    device: Option<&FixtureDevice>,
+    virtual_server: *const c_char,
+) -> usize {
+    // SAFETY: the caller promises a readable string.
+    let (Some(device), Ok(name)) = (device, unsafe { text_in(virtual_server, "virtual") }) else {
+        return 0;
+    };
+    device.0.virtual_profiles(name).len()
 }
 
 /// The number of lock and token data groups on the device.

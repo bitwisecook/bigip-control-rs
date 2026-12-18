@@ -297,6 +297,13 @@ bigip_result bigip_transaction_add(bigip_transaction *transaction, const bigip_k
 bigip_result bigip_transaction_delete(bigip_transaction *transaction, const bigip_key *key,
                                       bigip_error **error);
 /**
+ * Sets how the change of an owner that traffic uses (a WAF policy or an access profile) goes
+ * into effect: "copy" or "in-place". With "in-place" the store and the apply run before the
+ * switch, and the preview lists the owner with bigip_preview_in_place_at.
+ */
+bigip_result bigip_transaction_activation(bigip_transaction *transaction, const bigip_key *key,
+                                          const char *mode, bigip_error **error);
+/**
  * Makes each managed field have its desired value. A managed field with no desired value is
  * cleared, and a field that is not managed does not change. NULL `managed` manages exactly the
  * fields given.
@@ -393,6 +400,9 @@ const bigip_error *bigip_preview_blocker_at(const bigip_preview *preview, size_t
 /** Steps that have no inverse. The message of each gives the reason. */
 size_t bigip_preview_irreversible_count(const bigip_preview *preview);
 const bigip_error *bigip_preview_irreversible_at(const bigip_preview *preview, size_t index);
+/** Owners that traffic uses and that change in place, before the switch. */
+size_t bigip_preview_in_place_count(const bigip_preview *preview);
+const bigip_error *bigip_preview_in_place_at(const bigip_preview *preview, size_t index);
 
 /** Frees a run. The run continues. */
 void bigip_run_free(bigip_run *run);
@@ -448,6 +458,12 @@ bool bigip_fixture_device_ratio(const bigip_fixture_device *device, const char *
  *  with the caption `Start`, and `<profile>_end` with `Allow`. A change of an
  *  item is an apply cycle, so with another change it makes a switch. */
 bool bigip_fixture_device_add_portal(const bigip_fixture_device *device, const char *profile);
+/** Adds a virtual server that uses the profile, so traffic uses it. */
+bool bigip_fixture_device_serve(const bigip_fixture_device *device, const char *virtual_server,
+                                const char *profile);
+/** The number of profiles of a virtual server. */
+size_t bigip_fixture_device_virtual_profiles(const bigip_fixture_device *device,
+                                             const char *virtual_server);
 /** The number of lock and token data groups on the device. */
 size_t bigip_fixture_device_locks(const bigip_fixture_device *device);
 /** True once a monitor has a password. The fixture never gives it back. */

@@ -534,6 +534,62 @@ static void a_prepared_transaction_switches_on_commit_or_stops(void) {
     bigip_fixture_device_free(lab);
 }
 
+static void an_owner_that_traffic_uses_changes_by_copy_or_in_place(void) {
+    bigip_fixture_device *lab = fixture();
+    assert(bigip_fixture_device_add_portal(lab, "/P/portal"));
+    assert(bigip_fixture_device_serve(lab, "/P/vs", "/P/portal"));
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *item = key_of(device, "apm/policy/policy-item", "/P/portal_ent");
+    bigip_key *profile = key_of(device, "apm/profile/access", "/P/portal");
+    bigip_key *pool = key_of(device, "ltm/pool", POOL);
+    const char *caption[] = {"caption"};
+    bigip_data text = {.type = BIGIP_DATA_TEXT, .text = "Begin"};
+
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_set(tx, item, caption, 1, &text, NULL) == BIGIP_SUCCEEDED);
+    bigip_error *error = NULL;
+    assert(bigip_transaction_activation(tx, profile, "maybe", &error) == BIGIP_FAILED);
+    assert(strcmp(bigip_error_class(error), "invalid") == 0);
+    bigip_error_free(error);
+    assert(bigip_transaction_activation(tx, profile, "in-place", NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+    bigip_preview *preview = NULL;
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_preview_ready(preview));
+    assert(bigip_preview_in_place_count(preview) == 1);
+    const bigip_error *owner = bigip_preview_in_place_at(preview, 0);
+    assert(strcmp(bigip_error_code(owner), "bigip.activation.in-place") == 0);
+    assert(strstr(bigip_error_message(owner), "before the switch") != NULL);
+    assert(bigip_preview_in_place_at(preview, 1) == NULL);
+    bigip_preview_free(preview);
+    bigip_outcome *outcome = NULL;
+    assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome));
+    // In place: the virtual server keeps the profile, with no copy.
+    assert(bigip_fixture_device_virtual_profiles(lab, "/P/vs") == 2);
+    bigip_outcome_free(outcome);
+    bigip_transaction_free(tx);
+
+    // A kind without a choice of activation is a blocker.
+    tx = NULL;
+    assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_activation(tx, pool, "copy", NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+    assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+    assert(!bigip_preview_ready(preview));
+    assert(strcmp(bigip_error_code(bigip_preview_blocker_at(preview, 0)), "bigip.activation.kind") == 0);
+    bigip_preview_free(preview);
+    bigip_transaction_free(tx);
+    bigip_key_free(pool);
+    bigip_key_free(profile);
+    bigip_key_free(item);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
 int main(void) {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -542,6 +598,7 @@ int main(void) {
     a_limit_ends_the_wait_and_not_the_run();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
     a_prepared_transaction_switches_on_commit_or_stops();
+    an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     puts("front: ok");
     return 0;
 }
