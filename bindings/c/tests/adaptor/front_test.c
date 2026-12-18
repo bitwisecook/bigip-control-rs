@@ -459,6 +459,81 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run(void) {
     bigip_fixture_device_free(lab);
 }
 
+static bigip_transaction *switch_transaction(bigip_fixture_device *lab, bigip_device *device,
+                                             bigip_key **pool, bigip_key **item) {
+    assert(bigip_fixture_device_add_portal(lab, "/P/portal"));
+    *pool = key_of(device, "ltm/pool", POOL);
+    *item = key_of(device, "apm/policy/policy-item", "/P/portal_ent");
+    bigip_transaction *tx = NULL;
+    assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+    const char *caption[] = {"caption"};
+    bigip_data text = {.type = BIGIP_DATA_TEXT, .text = "Begin"};
+    assert(bigip_transaction_set(tx, *item, caption, 1, &text, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(tx, *pool, WEB1, 7);
+    return tx;
+}
+
+static void a_prepared_transaction_switches_on_commit_or_stops(void) {
+    bigip_fixture_device *lab = fixture();
+    bigip_adaptor *adaptor = open_fixture(lab);
+    bigip_device *device = device_of(adaptor);
+    bigip_key *pool = NULL, *item = NULL;
+
+    bigip_transaction *tx = switch_transaction(lab, device, &pool, &item);
+    bigip_error *error = NULL;
+    assert(bigip_transaction_set_hold_limit(tx, 120, &error) == BIGIP_SUCCEEDED);
+    bigip_prepared *prepared = NULL;
+    assert(bigip_transaction_prepare(tx, NULL, &prepared, &error) == BIGIP_SUCCEEDED);
+    assert(error == NULL && prepared != NULL);
+    assert(ratio(lab, WEB1) == 2 && bigip_fixture_device_locks(lab) == 6);
+    bigip_preview *preview = NULL;
+    assert(bigip_prepared_preview(prepared, &preview) && bigip_preview_ready(preview));
+    bigip_run *run = NULL;
+    assert(bigip_prepared_run(prepared, &run));
+    bigip_run_status *status = NULL;
+    assert(bigip_run_status_of(run, NULL, &status, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_run_status_state(status), "prepared") == 0);
+    bigip_outcome *outcome = NULL;
+    assert(bigip_prepared_commit(prepared, NULL, &outcome, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_outcome_committed(outcome));
+    assert(ratio(lab, WEB1) == 7 && bigip_fixture_device_locks(lab) == 0);
+    // Commit uses the handle up.
+    assert(bigip_prepared_stop(prepared, NULL, &status, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.prepare.done");
+    error = NULL;
+    bigip_outcome_free(outcome);
+    bigip_run_status_free(status);
+    bigip_run_free(run);
+    bigip_preview_free(preview);
+    bigip_prepared_free(prepared);
+    bigip_transaction_free(tx);
+
+    // A stop gives up the locks and leaves traffic alone.
+    bigip_key_free(pool);
+    bigip_key_free(item);
+    tx = NULL;
+    bigip_transaction *second = NULL;
+    assert(bigip_device_transaction(device, NULL, &second, NULL) == BIGIP_SUCCEEDED);
+    const char *caption[] = {"caption"};
+    bigip_data text = {.type = BIGIP_DATA_TEXT, .text = "Again"};
+    item = key_of(device, "apm/policy/policy-item", "/P/portal_ent");
+    pool = key_of(device, "ltm/pool", POOL);
+    assert(bigip_transaction_set(second, item, caption, 1, &text, NULL) == BIGIP_SUCCEEDED);
+    set_ratio(second, pool, WEB1, 3);
+    assert(bigip_transaction_prepare(second, NULL, &prepared, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_prepared_stop(prepared, NULL, &status, &error) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_run_status_state(status), "stopped") == 0);
+    assert(ratio(lab, WEB1) == 7 && bigip_fixture_device_locks(lab) == 0);
+    bigip_run_status_free(status);
+    bigip_prepared_free(prepared);
+    bigip_transaction_free(second);
+    bigip_key_free(item);
+    bigip_key_free(pool);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_fixture_device_free(lab);
+}
+
 int main(void) {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -466,6 +541,7 @@ int main(void) {
     a_driver_of_the_program_carries_a_secret();
     a_limit_ends_the_wait_and_not_the_run();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
+    a_prepared_transaction_switches_on_commit_or_stops();
     puts("front: ok");
     return 0;
 }

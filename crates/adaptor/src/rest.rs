@@ -875,6 +875,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guarantee: Guarantee::AtomicFenced,
             baseline: object.provenance.revision,
             fence: fence_name(owner, &digest),
+            guard: vec![],
             baseline_digest: digest,
             steps,
             footprint,
@@ -942,10 +943,12 @@ impl<E: HttpExchange> RestCodec<E> {
             let _ = self.driver.discard(call, transaction);
             return not_committed(cause);
         }
-        // The fence is step 0; a unit without one starts at step 1.
+        // The guard and the fence are step 0: checks before the changes. A
+        // unit without them starts at step 1.
         let fence = Self::fence_step(unit, run, attempt);
         let steps = unit.steps.iter().enumerate().map(|(i, step)| (i + 1, step));
-        for (index, step) in fence.iter().map(|f| (0, f)).chain(steps) {
+        let checks = unit.guard.iter().chain(fence.iter()).map(|f| (0, f));
+        for (index, step) in checks.chain(steps) {
             let Step::Rest { method, path, body } = step else {
                 let _ = self.driver.discard(call, transaction);
                 return not_committed(Problem::new(
@@ -1145,6 +1148,13 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        let transaction = !matches!(
+            unit.route.as_str(),
+            crate::declared::ROUTE | WAF_BULK_ROUTE | ACCESS_APPLY_ROUTE
+        );
+        if let Some(refused) = crate::port::unguarded(unit).filter(|_| !transaction) {
+            return refused;
+        }
         match unit.route.as_str() {
             crate::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
             WAF_BULK_ROUTE => self.waf().submit(call, unit, attempt, recorder),

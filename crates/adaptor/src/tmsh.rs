@@ -663,6 +663,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             } else {
                 fence_name(owner, &digest)
             },
+            guard: vec![],
             baseline_digest: digest,
             steps,
             footprint,
@@ -972,6 +973,12 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
+        let merge = matches!(unit.steps.as_slice(), [Step::TmshMerge { .. }]);
+        if let Some(refused) =
+            crate::port::unguarded(unit).filter(|_| merge || unit.route == crate::waf::ROUTE)
+        {
+            return refused;
+        }
         if unit.route == crate::waf::ROUTE {
             return match self.waf_or_refuse() {
                 Ok(waf) => waf.submit(call, unit, attempt, recorder),
@@ -1020,8 +1027,20 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
                 cause,
             };
         }
-        let mut lines: Vec<String> = Self::fence_line(unit, run, attempt).into_iter().collect();
-        for step in &unit.steps {
+        let mut lines = Vec::new();
+        let fence = Self::fence_line(unit, run, attempt);
+        for step in unit
+            .guard
+            .iter()
+            .map(Some)
+            .chain([None])
+            .chain(unit.steps.iter().map(Some))
+        {
+            // The fence goes after the guard and before the changes.
+            let Some(step) = step else {
+                lines.extend(fence.clone());
+                continue;
+            };
             let Step::Tmsh { command } = step else {
                 return Outcome::NotCommitted {
                     proof: Proof::NotSent,

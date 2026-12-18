@@ -452,6 +452,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guarantee: Guarantee::Atomic,
             baseline: None,
             fence: fence_name(owner, &digest),
+            guard: vec![],
             baseline_digest: digest,
             steps,
             footprint,
@@ -506,6 +507,7 @@ pub fn bulk_unit(policy: ObjectRef, steps: Vec<Step>) -> Unit {
     };
     Unit {
         fence: fence_name(&policy, &digest),
+        guard: vec![],
         footprint: vec![policy.to_string()],
         key: policy,
         route: ROUTE.into(),

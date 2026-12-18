@@ -595,6 +595,7 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
         guarantee: Guarantee::AtomicFenced,
         baseline: unit.baseline,
         fence: fence_name(owner, &digest),
+        guard: vec![],
         baseline_digest: unit.baseline_digest.clone(),
         steps: vec![step],
         footprint: unit.footprint.clone(),
@@ -648,6 +649,7 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
     let name = owner.name.as_deref().unwrap_or_default().to_owned();
     Unit {
         fence: fence_name(&owner, &digest),
+        guard: vec![],
         footprint: vec![owner.to_string()],
         steps: vec![Step::Tmsh {
             command: format!(

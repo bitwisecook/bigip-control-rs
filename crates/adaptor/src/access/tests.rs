@@ -41,6 +41,7 @@ fn unit(op: Operation) -> Unit {
         baseline: Some(1),
         baseline_digest: String::new(),
         fence: String::new(),
+        guard: vec![],
         steps: vec![],
         footprint: vec![],
         expect: vec![],

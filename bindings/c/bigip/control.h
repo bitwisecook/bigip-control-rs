@@ -161,6 +161,8 @@ typedef struct bigip_transaction bigip_transaction;
 typedef struct bigip_preview bigip_preview;
 /** A durable run. */
 typedef struct bigip_run bigip_run;
+/** A transaction that ran each step before its switch and holds its locks. */
+typedef struct bigip_prepared bigip_prepared;
 /** The status of a run, from the journal. */
 typedef struct bigip_run_status bigip_run_status;
 /** The statuses of the runs that a recovery continued. */
@@ -340,9 +342,28 @@ bigip_result bigip_transaction_submit(bigip_transaction *transaction, const bigi
 /** Submits, then waits for the outcome. */
 bigip_result bigip_transaction_commit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_outcome **outcome, bigip_error **error);
-/** Stages and locks, and stops before the switch. */
+/** Locks, runs each step before the switch, and stops before it. The handle
+ *  renews the locks until commit, stop, free or the hold limit. */
 bigip_result bigip_transaction_prepare(bigip_transaction *transaction, const bigip_call *call,
-                                       bigip_run **run, bigip_error **error);
+                                       bigip_prepared **prepared, bigip_error **error);
+/** Sets how long a prepared transaction waits for the program before it
+ *  aborts, in seconds. */
+bigip_result bigip_transaction_set_hold_limit(bigip_transaction *transaction, uint64_t seconds,
+                                              bigip_error **error);
+/** Frees a prepared transaction. Without a commit or a stop, its locks expire,
+ *  and the hold limit aborts the run. */
+void bigip_prepared_free(bigip_prepared *prepared);
+/** The run of a prepared transaction. */
+bool bigip_prepared_run(const bigip_prepared *prepared, bigip_run **run);
+/** The qualified preview that the run prepared. */
+bool bigip_prepared_preview(const bigip_prepared *prepared, bigip_preview **preview);
+/** Sends the switch, then waits for the outcome. Commit or stop uses the
+ *  handle up; a second use gives `bigip.prepare.done`. */
+bigip_result bigip_prepared_commit(bigip_prepared *prepared, const bigip_call *call,
+                                   bigip_outcome **outcome, bigip_error **error);
+/** Aborts before the switch and gives up the locks. */
+bigip_result bigip_prepared_stop(bigip_prepared *prepared, const bigip_call *call,
+                                 bigip_run_status **status, bigip_error **error);
 /** The run, from admission. Returns false before it. */
 bool bigip_transaction_run(const bigip_transaction *transaction, bigip_run **run);
 
@@ -423,6 +444,12 @@ bool bigip_fixture_device_add_monitor(const bigip_fixture_device *device, const 
                                       int64_t interval);
 bool bigip_fixture_device_ratio(const bigip_fixture_device *device, const char *pool,
                                 const char *member, int64_t *ratio);
+/** Adds an access profile, applied, with a policy of two items: `<profile>_ent`
+ *  with the caption `Start`, and `<profile>_end` with `Allow`. A change of an
+ *  item is an apply cycle, so with another change it makes a switch. */
+bool bigip_fixture_device_add_portal(const bigip_fixture_device *device, const char *profile);
+/** The number of lock and token data groups on the device. */
+size_t bigip_fixture_device_locks(const bigip_fixture_device *device);
 /** True once a monitor has a password. The fixture never gives it back. */
 bool bigip_fixture_device_has_password(const bigip_fixture_device *device, const char *monitor);
 uint32_t bigip_fixture_device_commits(const bigip_fixture_device *device);

@@ -402,6 +402,7 @@ mod tests {
             baseline: None,
             baseline_digest: String::new(),
             fence: "bigip_fence_test".into(),
+            guard: vec![],
             steps: vec![],
             footprint: vec![],
             expect: vec![expect(&op)],

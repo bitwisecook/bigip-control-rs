@@ -618,6 +618,7 @@ impl Device {
             approved: Some(units),
             run: None,
             irreversible: Irreversible::Refuse,
+            hold_limit: HOLD_LIMIT,
         })
     }
 
@@ -642,6 +643,7 @@ impl Device {
             approved: None,
             run: None,
             irreversible: Irreversible::Refuse,
+            hold_limit: HOLD_LIMIT,
         }
     }
 }
@@ -795,7 +797,12 @@ pub struct Transaction {
     run: Option<Run>,
     /// What the transaction does with a step that has no inverse.
     irreversible: Irreversible,
+    /// How long a prepared run waits for the program before it aborts.
+    hold_limit: std::time::Duration,
 }
+
+/// The hold limit of a prepared transaction when the program sets none.
+pub const HOLD_LIMIT: std::time::Duration = std::time::Duration::from_secs(300);
 
 /// What a transaction does with a step that has no inverse.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -1106,17 +1113,164 @@ impl Transaction {
         self.submit(call)?.outcome(call)
     }
 
-    /// Stages and locks, and stops before the switch.
+    /// Sets how long a prepared transaction waits for the program before
+    /// it aborts. The default is [`HOLD_LIMIT`].
+    pub fn set_hold_limit(&mut self, limit: std::time::Duration) {
+        self.hold_limit = limit;
+    }
+
+    /// Locks the keys of the change, runs each step before the switch, such
+    /// as a store and an apply, and stops before the switch. The handle
+    /// renews the locks until the program commits or stops it, or until the
+    /// hold limit, when the run aborts.
     ///
     /// # Errors
-    /// `unsupported`: locks and staged copies are not built yet.
-    pub fn prepare(&mut self, _call: &Call) -> Result<Run, Error> {
-        Err(Problem::new(
-            Class::Unsupported,
-            "bigip.prepare.unsupported",
-            "prepare needs locks, which are not built yet",
-        )
-        .into())
+    /// `unsupported` for a change without a switch, the problem of a lock or
+    /// a step before the switch, or the errors of `submit`.
+    pub fn prepare(&mut self, call: &Call) -> Result<Prepared, Error> {
+        if self.run.is_some() {
+            return Err(Problem::new(
+                Class::Conflict,
+                "bigip.prepare.submitted",
+                "the transaction was submitted already",
+            )
+            .into());
+        }
+        let preview = self.qualify(call)?;
+        preview.admit_irreversible(
+            self.irreversible == Irreversible::Accept,
+            &self.call_for(call),
+        )?;
+        let limit = self.hold_limit;
+        let (id, record) = self
+            .device
+            .adaptor
+            .with_executor(&self.device.authority, |e| {
+                let id = e.prepare(&self.request_id, &preview, &self.edits, limit)?;
+                let record = e.drive(call, &id)?;
+                Ok((id, record))
+            })?;
+        let run = Run {
+            adaptor: self.device.adaptor.clone(),
+            id,
+            authority: self.device.authority.clone(),
+        };
+        self.run = Some(run.clone());
+        if record.state != RunState::Prepared {
+            outcome_of(&self.device.adaptor, &self.device.authority, &record)?;
+            return Err(Problem::new(
+                Class::Internal,
+                "bigip.prepare.state",
+                format!("the run is {:?}, not prepared", record.state),
+            )
+            .into());
+        }
+        Ok(Prepared::new(run, preview))
+    }
+}
+
+/// A transaction that ran each step before its switch and holds its locks.
+/// A thread renews the locks until `commit`, `stop`, the drop of the handle
+/// or the hold limit. After a drop, the locks expire, and the hold limit
+/// aborts the run at the next recovery.
+#[derive(Debug)]
+pub struct Prepared {
+    run: Run,
+    preview: Preview,
+    keeper: Option<Keeper>,
+}
+
+#[derive(Debug)]
+struct Keeper {
+    stop: Arc<(std::sync::Mutex<bool>, std::sync::Condvar)>,
+    thread: std::thread::JoinHandle<()>,
+}
+
+impl Prepared {
+    fn new(run: Run, preview: Preview) -> Self {
+        let stop = Arc::new((std::sync::Mutex::new(false), std::sync::Condvar::new()));
+        let thread = {
+            let (run, stop) = (run.clone(), Arc::clone(&stop));
+            std::thread::spawn(move || {
+                let every = std::time::Duration::from_secs(bigip_execution::LOCK_SECONDS / 4);
+                let (flag, wake) = &*stop;
+                let mut stopped = flag.lock().unwrap_or_else(PoisonError::into_inner);
+                loop {
+                    let (guard, _) = wake
+                        .wait_timeout(stopped, every)
+                        .unwrap_or_else(PoisonError::into_inner);
+                    stopped = guard;
+                    if *stopped {
+                        return;
+                    }
+                    let kept = run
+                        .adaptor
+                        .with_executor(&run.authority, |e| Ok(e.keep(&Call::new(), &run.id)?));
+                    if kept.is_ok_and(|r| r.state != RunState::Prepared) {
+                        return;
+                    }
+                }
+            })
+        };
+        Self {
+            run,
+            preview,
+            keeper: Some(Keeper { stop, thread }),
+        }
+    }
+
+    fn stop_keeper(&mut self) {
+        if let Some(keeper) = self.keeper.take() {
+            let (flag, wake) = &*keeper.stop;
+            *flag.lock().unwrap_or_else(PoisonError::into_inner) = true;
+            wake.notify_all();
+            let _ = keeper.thread.join();
+        }
+    }
+
+    /// The run.
+    #[must_use]
+    pub fn run(&self) -> &Run {
+        &self.run
+    }
+
+    /// The qualified preview that the run prepared.
+    #[must_use]
+    pub fn preview(&self) -> &Preview {
+        &self.preview
+    }
+
+    /// Sends the switch: one native transaction that gives up the locks,
+    /// sets the fence and makes each change that traffic uses. Then waits
+    /// for the outcome.
+    ///
+    /// # Errors
+    /// As [`Transaction::commit`]. A lock that another writer took makes
+    /// the switch fail as a whole.
+    pub fn commit(mut self, call: &Call) -> Result<CommitOutcome, Error> {
+        self.stop_keeper();
+        let record = self
+            .run
+            .adaptor
+            .with_executor(&self.run.authority, |e| Ok(e.proceed(call, &self.run.id)?))?;
+        outcome_of(&self.run.adaptor, &self.run.authority, &record)
+    }
+
+    /// Aborts before the switch: gives up the locks. What the steps before
+    /// the switch changed stays, as the outcome of the run records; traffic
+    /// does not use it.
+    ///
+    /// # Errors
+    /// The problem of the journal.
+    pub fn stop(mut self) -> Result<RunStatus, Error> {
+        self.stop_keeper();
+        self.run.stop()
+    }
+}
+
+impl Drop for Prepared {
+    fn drop(&mut self) {
+        self.stop_keeper();
     }
 }
 
@@ -1225,6 +1379,15 @@ fn outcome_of(
             attempt: None,
             irreversible: Irreversible::Refuse,
         }),
+        RunState::Prepared => Err(Problem::new(
+            Class::Conflict,
+            "bigip.run.prepared",
+            format!(
+                "run {} waits before its switch: commit or stop its prepared handle",
+                record.id
+            ),
+        )
+        .into()),
         RunState::InDoubt | RunState::Admitted => {
             let attempt = record
                 .attempts

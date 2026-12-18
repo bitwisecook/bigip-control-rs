@@ -530,7 +530,8 @@ fn a_stored_preview_that_was_changed_or_is_for_another_device_is_refused() -> Re
 }
 
 #[test]
-fn a_change_of_two_objects_waits_for_the_virtual_transaction() -> Result<(), Error> {
+fn a_change_of_two_objects_of_the_configuration_database_waits_for_one_switch() -> Result<(), Error>
+{
     let device = fixture();
     let other = device.state().pools[POOL].clone();
     device.state().pools.insert("/P/second".into(), other);
@@ -543,8 +544,83 @@ fn a_change_of_two_objects_waits_for_the_virtual_transaction() -> Result<(), Err
         p.member(WEB1).set_ratio(7);
     });
     let error = tx.commit(&call).unwrap_err();
-    assert_eq!(error.problem().code, "bigip.transaction.units");
+    assert_eq!(error.problem().code, "bigip.transaction.switch");
     assert_eq!(device.state().commits, 0, "no unit was sent");
+    Ok(())
+}
+
+fn with_portal(device: &Device) -> bigip_control::ObjectRef {
+    device.add_access_profile("/P/portal", 4);
+    device.add_access_policy(
+        "/P/portal",
+        "/P/portal_ap",
+        &[("/P/portal_ent", "Start"), ("/P/portal_end", "Allow")],
+    );
+    bigip_control::ObjectRef::new("apm/policy/policy-item", "/P/portal_ent")
+}
+
+fn ratio(device: &Device) -> i64 {
+    device.state().pools[POOL].members[WEB1].ratio
+}
+
+fn lock_groups(device: &Device) -> usize {
+    device
+        .state()
+        .data_groups
+        .keys()
+        .filter(|n| n.contains("bigip_lock_") || n.contains("bigip_held_"))
+        .count()
+}
+
+#[test]
+fn a_prepared_transaction_switches_on_commit() -> Result<(), Error> {
+    let device = fixture();
+    let item = with_portal(&device);
+    let call = Call::new();
+    let mut tx = open(&device)?.device("east-a")?.transaction(None);
+    tx.set(
+        &item,
+        &["caption"],
+        bigip_control::Value::Text("Begin".into()),
+    );
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    let prepared = tx.prepare(&call)?;
+    assert_eq!(prepared.preview().units.len(), 3);
+    assert_eq!(ratio(&device), 2, "the switch waits for the program");
+    assert_eq!(lock_groups(&device), 6);
+    assert_eq!(prepared.run().status()?.state, "prepared");
+    let outcome = prepared.commit(&call)?;
+    assert!(outcome.is_committed());
+    assert_eq!(ratio(&device), 7);
+    assert_eq!(lock_groups(&device), 0);
+    Ok(())
+}
+
+#[test]
+fn a_stopped_prepared_transaction_leaves_traffic_alone() -> Result<(), Error> {
+    let device = fixture();
+    let item = with_portal(&device);
+    let call = Call::new();
+    let adaptor = block_on(bigip_control::Adaptor::open(
+        vec![("east-a".to_owned(), Profile::rest(device.clone()))],
+        Providers::in_memory(),
+    ))?;
+    let tx = adaptor.device("east-a")?.transaction(None);
+    tx.set(
+        &item,
+        &["caption"],
+        bigip_control::Value::Text("Begin".into()),
+    );
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(7);
+    });
+    let prepared = block_on(tx.prepare(&call))?;
+    let status = block_on(prepared.stop())?;
+    assert_eq!(status.state, "stopped");
+    assert_eq!(ratio(&device), 2);
+    assert_eq!(lock_groups(&device), 0);
     Ok(())
 }
 

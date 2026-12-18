@@ -178,6 +178,11 @@ pub struct Unit {
     pub baseline_digest: String,
     /// The name of the fence data group, from the key and the baseline.
     pub fence: String,
+    /// Native steps before the fence that make the whole transaction fail
+    /// when another writer took a lock of the run: the release of each lock
+    /// in a switch. A codec that cannot carry them in its transaction
+    /// refuses the unit.
+    pub guard: Vec<Step>,
     /// The native steps, in order, after the fence.
     pub steps: Vec<Step>,
     /// Each physical write of the steps, wider than the edits where the
@@ -239,6 +244,7 @@ impl Unit {
         json!({
             "key": key_json(&self.key), "route": self.route, "guarantee": self.guarantee.as_str(),
             "baseline": self.baseline, "baseline_digest": self.baseline_digest, "fence": self.fence,
+            "guard": self.guard.iter().map(Step::to_json).collect::<Vec<_>>(),
             "steps": self.steps.iter().map(Step::to_json).collect::<Vec<_>>(),
             "footprint": self.footprint,
             "expect": self.expect.iter().map(|e| json!({
@@ -274,6 +280,11 @@ impl Unit {
             baseline: value["baseline"].as_u64(),
             baseline_digest: text(&value["baseline_digest"])?,
             fence: text(&value["fence"])?,
+            guard: list(&value["guard"])
+                .unwrap_or_default()
+                .iter()
+                .map(Step::from_json)
+                .collect::<Option<_>>()?,
             steps: list(&value["steps"])?
                 .iter()
                 .map(Step::from_json)
@@ -498,6 +509,24 @@ pub fn fence_prefix(key: &ObjectRef) -> String {
         "bigip_fence_{}_",
         &hex::encode(Sha256::digest(key.to_string()))[..12]
     )
+}
+
+/// The refusal of a unit with a [guard](Unit::guard) on a route that is not a
+/// native transaction: the guard would not make its change fail.
+#[must_use]
+pub fn unguarded(unit: &Unit) -> Option<Outcome> {
+    (!unit.guard.is_empty()).then(|| Outcome::NotCommitted {
+        proof: Proof::NotSent,
+        cause: Problem::new(
+            Class::Unsupported,
+            "bigip.units.guard",
+            format!(
+                "the route {} is not a native transaction, so it cannot check the locks of a switch",
+                unit.route
+            ),
+        )
+        .operation("adaptor.submit"),
+    })
 }
 
 /// The name of the fence of a key and its baseline.
@@ -1146,7 +1175,8 @@ pub trait Transactions: Send + Sync {
     }
 
     /// Validates and commits the unit one time. It records each receipt
-    /// before the next step.
+    /// before the next step. A unit with a [guard](Unit::guard) goes only
+    /// in a native transaction of the configuration database.
     fn submit(
         &self,
         call: &Call,
@@ -1270,6 +1300,7 @@ mod tests {
             baseline: None,
             baseline_digest: String::new(),
             fence: "bigip_fence_a_b".into(),
+            guard: vec![],
             steps: vec![],
             footprint: vec![],
             expect: vec![],
@@ -1377,6 +1408,7 @@ mod tests {
             baseline: Some(7),
             baseline_digest: "d".into(),
             fence: fence_name(&pool, "d"),
+            guard: vec![],
             steps: vec![Step::Tmsh {
                 command: "modify ltm pool /P/checkout".into(),
             }],

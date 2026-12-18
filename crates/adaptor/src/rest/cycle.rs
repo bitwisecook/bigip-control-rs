@@ -42,6 +42,7 @@ pub fn access_apply_unit(profile: ObjectRef, active: Option<u64>) -> Unit {
     let digest = digest_of(&format!("active {}", active.unwrap_or_default()));
     Unit {
         fence: fence_name(&profile, &digest),
+        guard: vec![],
         footprint: vec![profile.to_string()],
         steps: vec![Step::Rest {
             method: "PATCH".into(),

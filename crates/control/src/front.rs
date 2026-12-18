@@ -213,6 +213,61 @@ impl Transaction {
         let run = self.submit(call).await?;
         run.outcome(call).await
     }
+
+    /// Sets how long a prepared transaction waits for the program before
+    /// it aborts.
+    pub fn set_hold_limit(&self, limit: std::time::Duration) {
+        if let Ok(mut tx) = self.0.lock() {
+            tx.set_hold_limit(limit);
+        }
+    }
+
+    /// Locks, runs each step before the switch, and stops before it.
+    ///
+    /// # Errors
+    /// As [`blocking::Transaction::prepare`].
+    pub async fn prepare(&self, call: &Call) -> Result<Prepared, Error> {
+        self.with(call, blocking::Transaction::prepare)
+            .await
+            .map(Prepared)
+    }
+}
+
+/// A prepared transaction, in the async form. Its locks stay renewed until
+/// `commit`, `stop`, the drop of the handle or the hold limit.
+#[derive(Debug)]
+pub struct Prepared(blocking::Prepared);
+
+impl Prepared {
+    /// The run.
+    #[must_use]
+    pub fn run(&self) -> Run {
+        Run(self.0.run().clone())
+    }
+
+    /// The qualified preview that the run prepared.
+    #[must_use]
+    pub fn preview(&self) -> &Preview {
+        self.0.preview()
+    }
+
+    /// Sends the switch, then waits for the outcome.
+    ///
+    /// # Errors
+    /// As [`blocking::Prepared::commit`].
+    pub async fn commit(self, call: &Call) -> Result<blocking::CommitOutcome, Error> {
+        let (prepared, call) = (self.0, call.clone());
+        pool::run(move || prepared.commit(&call)).await
+    }
+
+    /// Aborts before the switch and gives up the locks.
+    ///
+    /// # Errors
+    /// As [`blocking::Prepared::stop`].
+    pub async fn stop(self) -> Result<RunStatus, Error> {
+        let prepared = self.0;
+        pool::run(move || prepared.stop()).await
+    }
 }
 
 /// The handle of a run, in the async form.

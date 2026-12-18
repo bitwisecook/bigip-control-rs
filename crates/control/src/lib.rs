@@ -43,7 +43,7 @@ pub use bigip_object::{
     FieldState, Kind, ObjectRef, Observation, Origin, Presence, Provenance, UnreadReason, Value,
 };
 pub use bigip_planner::{Change, Desired, Edit, FieldPath, Proposed, Requirement};
-pub use front::{Adaptor, Device, Run, Transaction};
+pub use front::{Adaptor, Device, Prepared, Run, Transaction};
 
 /// The key of a pool, such as `/Payments/checkout`.
 #[must_use]

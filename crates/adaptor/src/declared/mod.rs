@@ -433,6 +433,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             baseline: object.provenance.revision,
             baseline_digest: digest,
             fence: String::new(),
+            guard: vec![],
             steps: vec![step],
             footprint: vec![key.name.as_deref().unwrap_or_default().to_owned()],
             expect: ops.iter().map(|op| expect(op)).collect(),

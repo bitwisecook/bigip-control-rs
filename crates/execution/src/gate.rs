@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 use std::sync::{Condvar, Mutex, PoisonError};
 use std::time::Duration;
 
-use bigip_call::{Call, Class, Problem};
+use bigip_call::{Call, Problem};
 
 /// The limit of units in parallel on one appliance, as a host such as
 /// Terraform applies ten resources at a time.
@@ -109,19 +109,6 @@ impl Drop for Pass<'_> {
     }
 }
 
-/// The problem of a change set that needs more than one unit.
-#[must_use]
-pub fn more_than_one_unit(units: usize) -> Problem {
-    Problem::new(
-        Class::Unsupported,
-        "bigip.transaction.units",
-        format!(
-            "the change needs {units} units: more than one unit needs a virtual transaction, which is not built yet; give each object its own transaction"
-        ),
-    )
-    .operation("execution.admit")
-}
-
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -129,6 +116,7 @@ mod tests {
     use std::thread;
 
     use super::*;
+    use bigip_call::Class;
 
     #[test]
     fn units_with_separate_keys_run_together_and_the_same_key_waits() {

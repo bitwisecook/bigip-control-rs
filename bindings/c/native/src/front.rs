@@ -1683,16 +1683,134 @@ pub extern "C" fn bigip_transaction_commit(
     })
 }
 
-/// Stages and locks, and stops before the switch.
+/// Locks, runs each step before the switch, and stops before it. The
+/// handle renews the locks until commit, stop, free or the hold limit.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_prepare(
     tx: Option<&TransactionHandle>,
     call: Option<&CallHandle>,
-    out: Out<'_, Option<Box<RunHandle>>>,
+    out: Out<'_, Option<Box<PreparedHandle>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
     status(out, error, || {
-        io(tx, call, |tx, call| draft(tx)?.prepare(call)).map(RunHandle::new)
+        io(tx, call, |tx, call| {
+            let prepared = draft(tx)?.prepare(call)?;
+            *tx.run.lock().unwrap_or_else(PoisonError::into_inner) = Some(prepared.run().clone());
+            Ok(prepared)
+        })
+        .map(PreparedHandle::new)
+    })
+}
+
+/// Sets how long a prepared transaction waits for the program before it
+/// aborts, in seconds.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_set_hold_limit(
+    tx: Option<&TransactionHandle>,
+    seconds: u64,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        tx.set_hold_limit(std::time::Duration::from_secs(seconds));
+        Ok(())
+    })
+}
+
+/// A prepared transaction. Commit or stop uses it up.
+pub struct PreparedHandle {
+    prepared: Mutex<Option<blocking::Prepared>>,
+    run: blocking::Run,
+    preview: bigip_control::Preview,
+}
+
+impl PreparedHandle {
+    fn new(prepared: blocking::Prepared) -> Self {
+        Self {
+            run: prepared.run().clone(),
+            preview: prepared.preview().clone(),
+            prepared: Mutex::new(Some(prepared)),
+        }
+    }
+
+    fn take(&self) -> Outcome<blocking::Prepared> {
+        self.prepared
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Conflict,
+                    "bigip.prepare.done",
+                    "the prepared transaction was committed or stopped already",
+                )
+                .into()
+            })
+    }
+}
+
+/// Frees a prepared transaction. Without a commit or a stop, its locks
+/// expire, and the hold limit aborts the run.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_prepared_free(_: Option<Box<PreparedHandle>>) {}
+
+/// The run of a prepared transaction.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_prepared_run(
+    prepared: Option<&PreparedHandle>,
+    out: Out<'_, Option<Box<RunHandle>>>,
+) -> bool {
+    let run = prepared.map(|p| RunHandle::new(p.run.clone()));
+    let found = run.is_some();
+    if let Some(out) = out {
+        out.write(run.map(Box::new));
+    }
+    found
+}
+
+/// The qualified preview that the run prepared.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_prepared_preview(
+    prepared: Option<&PreparedHandle>,
+    out: Out<'_, Option<Box<PreviewHandle>>>,
+) -> bool {
+    let preview = prepared.map(|p| PreviewHandle::new(&p.preview));
+    let found = preview.is_some();
+    if let Some(out) = out {
+        out.write(preview.map(Box::new));
+    }
+    found
+}
+
+/// Sends the switch, then waits for the outcome. The limit ends the wait,
+/// never the run.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_prepared_commit(
+    prepared: Option<&PreparedHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<OutcomeHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let prepared = prepared.ok_or_else(|| invalid("missing prepared transaction"))?;
+        let id = prepared.run.id().to_owned();
+        let taken = prepared.take()?;
+        wait(call, move || Some(id), move |_| taken.commit(&Call::new())).map(OutcomeHandle::new)
+    })
+}
+
+/// Aborts before the switch and gives up the locks.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_prepared_stop(
+    prepared: Option<&PreparedHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<RunStatusHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let prepared = prepared.ok_or_else(|| invalid("missing prepared transaction"))?;
+        let taken = prepared.take()?;
+        let status = wait(call, || None, move |_| taken.stop())?;
+        Ok(RunStatusHandle::new(&status))
     })
 }
 
@@ -2165,6 +2283,43 @@ pub unsafe extern "C" fn bigip_fixture_device_add_monitor(
     };
     device.0.add_monitor(name, interval);
     true
+}
+
+/// Adds an access profile, applied, with a policy of two items: `<profile>_ent`
+/// with the caption `Start`, and `<profile>_end` with `Allow`. A change of an
+/// item is an apply cycle, so with another change it makes a switch.
+///
+/// # Safety
+/// The profile is a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_fixture_device_add_portal(
+    device: Option<&FixtureDevice>,
+    profile: *const c_char,
+) -> bool {
+    // SAFETY: the caller promises a readable string.
+    let (Some(device), Ok(profile)) = (device, unsafe { text_in(profile, "profile") }) else {
+        return false;
+    };
+    let (entry, end) = (format!("{profile}_ent"), format!("{profile}_end"));
+    device.0.add_access_profile(profile, 1);
+    device.0.add_access_policy(
+        profile,
+        &format!("{profile}_ap"),
+        &[(&entry, "Start"), (&end, "Allow")],
+    );
+    true
+}
+
+/// The number of lock and token data groups on the device.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_fixture_device_locks(device: Option<&FixtureDevice>) -> usize {
+    device.map_or(0, |d| {
+        d.0.state()
+            .data_groups
+            .keys()
+            .filter(|n| n.contains("bigip_lock_") || n.contains("bigip_held_"))
+            .count()
+    })
 }
 
 /// The ratio of a member, or false if it has none.

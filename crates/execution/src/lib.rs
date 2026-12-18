@@ -10,8 +10,10 @@
 //! never names a driver.
 
 mod gate;
+mod prepare;
 
 pub use gate::{Gate, PARALLEL, Pass};
+pub use prepare::{LOCK_SECONDS, LockRecord, LockState, arrange};
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -69,13 +71,16 @@ pub enum RunState {
     LostRace,
     /// The program stopped it before an effect.
     Stopped,
+    /// Every unit before the switch committed, and the run holds its locks
+    /// until the program goes on or stops.
+    Prepared,
 }
 
 impl RunState {
     /// True for a state that does not change again.
     #[must_use]
     pub fn is_final(self) -> bool {
-        !matches!(self, Self::Admitted | Self::InDoubt)
+        !matches!(self, Self::Admitted | Self::InDoubt | Self::Prepared)
     }
 }
 
@@ -127,6 +132,21 @@ pub struct RunRecord {
     /// cycle commits its units one after the other.
     #[serde(default)]
     pub done: usize,
+    /// The index of the switch of a virtual transaction: the units before
+    /// it prepare, under the locks of the run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub switch: Option<usize>,
+    /// The locks of a virtual transaction.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub locks: Vec<LockRecord>,
+    /// The hold limit in seconds, while the run waits for the program
+    /// before its switch.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hold: Option<u64>,
+    /// Seconds since 1970 when a prepared run aborts, if the program has not
+    /// gone on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held_until: Option<u64>,
 }
 
 /// The durable store of runs. A host gives one; the journal is one
@@ -517,10 +537,42 @@ impl<'a> Executor<'a> {
         preview: &Preview,
         edits: &[Edit],
     ) -> Result<RunRef, Problem> {
+        self.admit_with(request_id, preview, edits, None)
+    }
+
+    /// Admits a qualified preview, as [`Self::admit`] does, for a run that
+    /// stops before its switch: it prepares and holds its locks until
+    /// [`Self::proceed`] or [`Self::stop`], or until the hold limit after
+    /// the prepare, when [`Self::keep`] aborts it.
+    ///
+    /// # Errors
+    /// As [`Self::admit`], or `unsupported` for a change without a switch.
+    pub fn prepare(
+        &self,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+        limit: Duration,
+    ) -> Result<RunRef, Problem> {
+        self.admit_with(request_id, preview, edits, Some(limit.as_secs()))
+    }
+
+    fn admit_with(
+        &self,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+        hold: Option<u64>,
+    ) -> Result<RunRef, Problem> {
         let id = run_id(request_id);
-        let units = preview.units_for_execution();
-        if units.len() > 1 && !one_cycle(units) {
-            return Err(gate::more_than_one_unit(units.len()));
+        let (units, switch) = arrange(preview.units_for_execution())?;
+        if hold.is_some() && switch.is_none() {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.prepare.switch",
+                "this change has no switch to hold: it goes in one unit",
+            )
+            .operation("execution.admit"));
         }
         let digest = preview.digest();
         if let Some(existing) = self.store.get(&id)? {
@@ -540,11 +592,7 @@ impl<'a> Executor<'a> {
             authority: self.appliance.authority().into(),
             digest,
             edits: edits.iter().map(edit_json).collect(),
-            units: preview
-                .units_for_execution()
-                .iter()
-                .map(Unit::to_json)
-                .collect(),
+            units: units.iter().map(Unit::to_json).collect(),
             attempts: vec![],
             state: RunState::Admitted,
             cause: None,
@@ -557,6 +605,10 @@ impl<'a> Executor<'a> {
             next_check: None,
             audit: None,
             done: 0,
+            switch,
+            locks: vec![],
+            hold,
+            held_until: None,
         })?;
         Ok(RunRef(id))
     }
@@ -581,13 +633,48 @@ impl<'a> Executor<'a> {
     /// # Errors
     /// The problem of the store.
     pub fn stop(&self, run: &RunRef) -> Result<RunRecord, Problem> {
-        let mut record = self.status(run)?;
+        let record = self.status(run)?;
+        // A prepared run gives up its locks. What its prepare changed stays:
+        // only its inverse undoes it.
+        if record.state == RunState::Prepared {
+            let shared = Mutex::new(record);
+            if let Some(writes) = self.appliance.writes() {
+                self.release_locks(&Call::new(), &shared, writes.transactions.as_ref())?;
+            }
+            let mut record = shared.into_inner().map_err(store_problem)?;
+            record.state = RunState::Stopped;
+            record.hold = None;
+            self.store.put(&record)?;
+            return Ok(record);
+        }
+        let mut record = record;
         if record.state == RunState::Admitted && record.attempts.iter().all(|a| a.receipt.is_none())
         {
             record.state = RunState::Stopped;
             self.store.put(&record)?;
         }
         Ok(record)
+    }
+
+    /// Lets a prepared run go on to its switch, then drives it.
+    ///
+    /// # Errors
+    /// `conflict` for a run that is not prepared, or as [`Self::drive`].
+    pub fn proceed(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
+        let mut record = self.status(run)?;
+        if record.hold.is_none() {
+            return Err(Problem::new(
+                Class::Conflict,
+                "bigip.run.not-prepared",
+                format!("run {run} does not wait before a switch"),
+            ));
+        }
+        record.hold = None;
+        if record.state == RunState::Prepared {
+            record.state = RunState::Admitted;
+        }
+        self.store.put(&record)?;
+        self.drive(call, run)
     }
 
     /// Resolves the last attempt of the current unit that is not revoked.
@@ -763,21 +850,44 @@ impl<'a> Executor<'a> {
                 )
             })?
             .transactions;
+        let tx = transactions.as_ref();
         loop {
             // 1. An attempt with a possible effect is resolved first, never
             //    sent again.
-            if let Some(outcome) = self.resolve_last(call, run, &shared, transactions.as_ref())? {
+            let switch = Self::at_switch(&shared)?;
+            if let Some(outcome) = self.resolve_last(call, run, &shared, tx)? {
+                if switch && matches!(outcome, Outcome::Committed { .. }) {
+                    self.switched(&shared)?;
+                }
                 if self.advance(&shared, &outcome)? {
                     continue;
                 }
-                return self.finish(&shared, &outcome);
+                return self.end(call, &shared, tx, &outcome);
             }
-            // 2. A fresh qualification against the approved edits.
+            // 2. The locks of a virtual transaction, before its first unit,
+            //    and renewed before each later one.
+            if let Some(outcome) = self.take_locks(call, &shared, tx)? {
+                return self.end(call, &shared, tx, &outcome);
+            }
+            if Self::at_hold(&shared)? {
+                let mut record = shared.lock().map_err(store_problem)?.clone();
+                if record.state != RunState::Prepared {
+                    record.state = RunState::Prepared;
+                    record.held_until = record.hold.map(|limit| now() + limit);
+                    self.store.put(&record)?;
+                }
+                return Ok(record);
+            }
+            if let Some(outcome) = self.renew_locks(call, &shared, tx)? {
+                return self.end(call, &shared, tx, &outcome);
+            }
+            // 3. A fresh qualification against the approved edits.
             let unit = match self.next_unit(call, &shared)? {
+                Ok(unit) if switch => Self::switch_unit(&shared, tx, unit)?,
                 Ok(unit) => unit,
-                Err(outcome) => return self.finish(&shared, &outcome),
+                Err(outcome) => return self.end(call, &shared, tx, &outcome),
             };
-            // 3. Record the attempt before anything is sent, then submit one
+            // 4. Record the attempt before anything is sent, then submit one
             //    time.
             let attempt = {
                 let mut record = shared.lock().map_err(store_problem)?;
@@ -793,8 +903,8 @@ impl<'a> Executor<'a> {
                 self.store.put(&record)?;
                 attempt
             };
-            transactions.stage(call, &unit)?;
-            let outcome = transactions.submit(
+            tx.stage(call, &unit)?;
+            let outcome = tx.submit(
                 call,
                 &unit,
                 &run.0,
@@ -804,11 +914,30 @@ impl<'a> Executor<'a> {
                     run: &shared,
                 },
             );
+            if switch && matches!(outcome, Outcome::Committed { .. }) {
+                self.switched(&shared)?;
+            }
             if self.advance(&shared, &outcome)? {
                 continue;
             }
-            return self.finish(&shared, &outcome);
+            return self.end(call, &shared, tx, &outcome);
         }
+    }
+
+    /// Records the outcome of a run. A run that ends before its switch
+    /// commits gives up its locks; a run in doubt keeps them until it
+    /// settles.
+    fn end(
+        &self,
+        call: &Call,
+        shared: &Mutex<RunRecord>,
+        tx: &dyn Transactions,
+        outcome: &Outcome,
+    ) -> Result<RunRecord, Problem> {
+        if !matches!(outcome, Outcome::Committed { .. } | Outcome::InDoubt { .. }) {
+            self.release_locks(call, shared, tx)?;
+        }
+        self.finish(shared, outcome)
     }
 
     fn finish(&self, shared: &Mutex<RunRecord>, outcome: &Outcome) -> Result<RunRecord, Problem> {
@@ -890,7 +1019,11 @@ impl<'a> Executor<'a> {
             if run.authority != self.appliance.authority() {
                 continue;
             }
-            if !run.state.is_final() {
+            if run.state == RunState::Prepared {
+                // It waits for its program: keep its locks, or abort it at
+                // its hold limit.
+                out.push(self.keep(call, &RunRef(run.id.clone()))?);
+            } else if !run.state.is_final() {
                 out.push(self.drive(call, &RunRef(run.id.clone()))?);
             } else if run.state == RunState::Committed
                 && !run.released
@@ -967,7 +1100,9 @@ pub fn problem_of(run: &RunRecord) -> Option<Problem> {
         {
             Class::Stale
         }
-        RunState::InDoubt | RunState::Admitted | RunState::NotCommitted => Class::Unavailable,
+        RunState::InDoubt | RunState::Admitted | RunState::Prepared | RunState::NotCommitted => {
+            Class::Unavailable
+        }
     };
     let delivery = if run.state == RunState::InDoubt {
         Delivery::MaybeDelivered
