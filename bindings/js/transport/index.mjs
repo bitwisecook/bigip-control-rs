@@ -4,6 +4,7 @@
 import { AsyncResource } from "node:async_hooks";
 import { createRequire } from "node:module";
 import { openEnvelope } from "../errors.mjs";
+import { senders } from "../internal.mjs";
 
 export { ArchiveDriver, RestDriver, TmshDriver } from "./transport.mjs";
 
@@ -130,6 +131,7 @@ export class CustomRestDriver {
   constructor(send, { secrets = null, verifiesTls = false } = {}) {
     if (typeof send !== "function") throw new TypeError("expected a function that sends a request");
     this.#send = send;
+    senders.set(this, send);
     this.#secrets = secrets;
     this.#verifiesTls = verifiesTls === true;
   }

@@ -9,6 +9,9 @@ import type { Endpoint, Folder, JsonValue, ObjectPath } from "../model/index.mjs
 import type { AnyDriver, Driver, Read } from "../transport/index.mjs";
 import type { SecretState, SecretToken } from "../secret/index.mjs";
 import type { ConnectionSample, TimingSample } from "../profile/index.mjs";
+import type { Device, Profiles, Providers, Run, RunStatus, WaitOptions } from "./front.mjs";
+
+export * from "./front.mjs";
 
 /**
  * Kind of an object.
@@ -75,9 +78,13 @@ export class ManagedObject<D extends AnyDriver = Driver> {
 
 /** LTM virtual server with links to its pool and iRules. */
 export class VirtualServer<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly destination: Read<D, Endpoint>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly pool: Read<D, Pool<D> | null>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly poolLink: Read<D, ObjectLink<Pool<D>> | null>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly rules: Read<D, Rule<D>[]>;
   /** Read the listener, optional pool and ordered iRules in one observation, so that they share a revision. */
   readConfiguration(): Read<D, VirtualReadback<D>>;
@@ -117,19 +124,29 @@ export class PoolReadback<D extends AnyDriver = Driver> {
 
 /** LTM pool with named members and links to its monitors. */
 export class Pool<D extends AnyDriver = Driver> extends ManagedObject<D> {
-  /** Configured members. A REST read throws if the driver cannot make sure that the collection is complete. */
+  /**
+   * Configured members. A REST read throws if the driver cannot make sure that the collection is complete.
+   * @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view.
+   */
   readonly members: Read<D, PoolMember<D>[]>;
   /** Read members and monitor policy in one observation. If the pool changes during the read, this throws. */
   readConfiguration(): Read<D, PoolReadback<D>>;
-  /** Endpoints parsed from the member names in the configuration. */
+  /**
+   * Endpoints parsed from the member names in the configuration.
+   * @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view.
+   */
   readonly configuredEndpoints: Read<D, Endpoint[]>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly destinations: Read<D, Endpoint[]>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly monitorPolicy: Read<D, NativeMonitorPolicy>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly monitors: Read<D, Monitor<D>[]>;
 }
 
 /** LTM iRule. */
 export class Rule<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly source: Read<D, string>;
   /** Read event counters through direct REST. If the device changes during the read, this throws. */
   sampleTiming(): Read<D, TimingSample>;
@@ -145,9 +162,14 @@ export class MonitorTiming {
 
 /** LTM TCP monitor. The interval and timeout are in seconds. */
 export class Monitor<D extends AnyDriver = Driver> extends ManagedObject<D> {
-  /** Monitor type that the driver reports. */
+  /**
+   * Monitor type that the driver reports.
+   * @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view.
+   */
   readonly type: Read<D, string>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly interval: Read<D, number>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly timeout: Read<D, number>;
   /** Read the two durations in one observation. If one is not available or is not a safe integer, this throws. */
   readTiming(): Read<D, MonitorTiming>;
@@ -155,22 +177,55 @@ export class Monitor<D extends AnyDriver = Driver> extends ManagedObject<D> {
 
 /** BIG-IP DNS pool. Each member name includes its server. */
 export class DnsPool<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly recordType: Read<D, string>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly memberNames: Read<D, string[]>;
 }
 
 /** BIG-IP DNS wide IP with links to its pools. */
 export class WideIp<D extends AnyDriver = Driver> extends ManagedObject<D> {
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly recordType: Read<D, string>;
+  /** @deprecated Each access reads the device. Use `device.load({ keys })` and the field of the loaded view. */
   readonly pools: Read<D, DnsPool<D>[]>;
 }
 
 /**
- * Managed reads of one authority through one driver, the write of a secret, and tmsh. `D` is the type of the driver.
- * With a `CustomRestDriver`, each read gives a Promise.
+ * The adaptor. `Adaptor.open(profiles)` opens it, and `adaptor.device(authority)` gives a device, which loads views and
+ * makes transactions. Each call that does I/O gives a Promise and takes `{ signal }`.
+ *
+ * @example
+ * ```ts
+ * await using adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+ * const device = adaptor.device("east-a");
+ * const pool = device.key("ltm/pool", "/Common/web");
+ * await using tx = device.transaction({ requestId: "change-1" });
+ * tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5);
+ * const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
+ * ```
+ *
+ * The older form, from `createClient().adaptor({ authority, driver })`, has managed reads of one authority through one
+ * driver, the write of a secret, and tmsh. `D` is the type of its driver. Its members are deprecated.
  */
-export class Adaptor<D extends AnyDriver = Driver> {
+export class Adaptor<D extends AnyDriver = Driver> implements AsyncDisposable {
+  /**
+   * Opens an adaptor for profiles keyed by authority. `providers` has the journal and the resolver of secrets; by
+   * default the journal is in memory.
+   */
+  static open(profiles: Profiles, options?: { providers?: Providers | null } & WaitOptions): Promise<Adaptor>;
+  /** The device of an authority. No I/O. */
+  device(authority: string): Device;
+  /** Finds a run by its ID, from this or another process. */
+  run(id: string, options?: WaitOptions): Promise<Run>;
+  /** Continues each run of the journal that has no final outcome, and gives their statuses. */
+  recover(options?: WaitOptions): Promise<readonly RunStatus[]>;
+  /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */
+  close(): Promise<void>;
+  [Symbol.asyncDispose](): Promise<void>;
+  /** @deprecated Only the older form from `createClient().adaptor` has it. Use `device.authority`. */
   readonly authority: string;
+  /** @deprecated Only the older form from `createClient().adaptor` has it. Use `Profile.rest(driver)`. */
   readonly driver: D;
   /** Object from its kind in catalogue form, such as `"ltm/pool"`, and its full path. */
   reference(kind: string, path: string | ObjectPath): ManagedObject<D>;

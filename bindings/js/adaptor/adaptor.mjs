@@ -2,7 +2,8 @@
 
 // The adaptor. The package exports it through adaptor/index.mjs.
 
-import { frozen, then } from "../internal.mjs";
+import { deprecated, frozen, then } from "../internal.mjs";
+import { OpenAdaptor, asyncDispose } from "./front.mjs";
 import { ObjectPath } from "../model/index.mjs";
 import { RestDriver, TmshDriver, driverSettings } from "../transport/transport.mjs";
 import { Route } from "../driver/rest.mjs";
@@ -330,9 +331,22 @@ function classOf(kind) {
   return found?.[1] ?? ManagedObject;
 }
 
+const opened = new WeakMap();
+
+function openOf(adaptor) {
+  const state = opened.get(adaptor);
+  if (state === undefined) {
+    throw new TypeError("this adaptor comes from createClient().adaptor: use Adaptor.open(profiles) for the device");
+  }
+  return state;
+}
+
 /**
- * Managed reads of one authority through one driver, the write of a secret, and tmsh. With a `CustomRestDriver`, each
- * read gives a Promise of its result.
+ * The adaptor. `Adaptor.open(profiles)` opens it, and `adaptor.device(authority)` gives a device, which loads views
+ * and makes transactions. Each call that does I/O gives a Promise and takes `{ signal }`.
+ *
+ * The older form, from `createClient().adaptor({ authority, driver })`, has managed reads of one authority through
+ * one driver, the write of a secret, and tmsh. It is deprecated.
  */
 export class Adaptor {
   constructor(client, { authority, driver }) {
@@ -340,6 +354,47 @@ export class Adaptor {
     this.authority = authority;
     this.driver = driver;
   }
+
+  /**
+   * Opens an adaptor for profiles keyed by authority.
+   * @param {Record<string, Profile>|Map<string, Profile>} profiles How to reach each device.
+   * @param {object} [options] Settings.
+   * @param {Providers} [options.providers] The journal and the resolver of secrets. By default a journal in memory.
+   * @param {AbortSignal} [options.signal] Stops the wait.
+   * @returns {Promise<Adaptor>}
+   */
+  static async open(profiles, { providers = null, signal } = {}) {
+    const handle = await OpenAdaptor.open(profiles, { providers, signal }, false);
+    const adaptor = Object.create(Adaptor.prototype);
+    opened.set(adaptor, new OpenAdaptor(handle, false));
+    return adaptor;
+  }
+
+  /** The device of an authority. No I/O. */
+  device(authority) { return openOf(this).device(authority); }
+
+  /** Finds a run by its ID, from this or another process. */
+  run(id, options) {
+    try {
+      return openOf(this).run(id, options);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+
+  /** Continues each run of the journal that has no final outcome, and gives their statuses. */
+  recover(options) {
+    try {
+      return openOf(this).recover(options);
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+
+  /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */
+  async close() { opened.get(this)?.close(); }
+
+  async [asyncDispose]() { await this.close(); }
 
   reference(kind, path) {
     const text = catalogueKind(kind);
@@ -505,6 +560,29 @@ export class Adaptor {
   route(template, ...parameters) {
     if (!isDirectREST(this.driver)) throw new TypeError("route inspection requires direct REST");
     return new Route(this, template, parameters);
+  }
+}
+
+// Properties that read the device for each access go in the next minor version.
+for (const [Type, names] of [
+  [VirtualServer, ["destination", "pool", "poolLink", "rules"]],
+  [Pool, ["members", "configuredEndpoints", "destinations", "monitorPolicy", "monitors"]],
+  [Rule, ["source"]],
+  [Monitor, ["type", "interval", "timeout"]],
+  [DnsPool, ["recordType", "memberNames"]],
+  [WideIp, ["recordType", "pools"]],
+]) {
+  for (const name of names) {
+    const descriptor = Object.getOwnPropertyDescriptor(Type.prototype, name);
+    if (descriptor?.get === undefined) continue;
+    const read = descriptor.get;
+    Object.defineProperty(Type.prototype, name, {
+      ...descriptor,
+      get() {
+        deprecated(`${Type.name}.${name}`, "device.load({ keys }) and the field of the loaded view");
+        return read.call(this);
+      },
+    });
   }
 }
 

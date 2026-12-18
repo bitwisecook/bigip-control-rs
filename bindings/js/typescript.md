@@ -30,6 +30,48 @@ Each layer has a module with its declarations, for example
 `bigip-control/adaptor`. The [Node.js guide](README.md#modules-by-layer) gives
 the list. `index.mjs` exports the declarations of all layers.
 
+## Open an adaptor
+
+`Adaptor.open` is the front door. The [Node.js guide](README.md#open-an-adaptor)
+tells how to build the native module.
+
+```typescript
+import { Adaptor, InDoubtError, Profile, type View } from "./index.mjs";
+
+await using adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+const device = adaptor.device("east-a");
+const pool = device.key("ltm/pool", "/Common/web");
+const view: View = await device.load({ keys: [pool] });
+const ratio = view.get(pool)?.parts.get("/Common/web1:80")?.field("ratio");
+if (ratio?.state === "known" && ratio.value.type === "integer") {
+  const value: bigint = ratio.value.value;
+  console.log(value);
+}
+await using tx = device.transaction({ requestId: "change-1" });
+tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5);
+try {
+  await tx.commit({ signal: AbortSignal.timeout(30_000) });
+} catch (error) {
+  if (error instanceof InDoubtError) console.error(error.run.id);
+  else throw error;
+}
+```
+
+- `Field` and `Value` are discriminated unions. Test `state`, then `type`.
+- Each call that does I/O returns a `Promise`. Only the functions that you give
+  can return a value or a `Promise`.
+- `bigint` holds each 64-bit integer.
+- `error.class` is a string union of the classes of the
+  [taxonomy](../../docs/design/errors.md#one-taxonomy).
+
+The sync entry is `bigip-control/sync`, with the declarations in
+[sync/index.d.mts](sync/index.d.mts). Its types accept only a sync driver and a
+sync resolver, so an `async` function does not compile. `using` closes an
+adaptor or a transaction.
+
+`ManagementClient.adaptor` and the properties that read the device for each
+access have the `@deprecated` tag. They go in the next minor version.
+
 ## API reference
 
 - [Planning inputs and profiling types](docs/typescript/operation-types.md)

@@ -14,6 +14,11 @@ export class ManagementClient {
   /** Encode a v21 route template, path parameters and query as a request target. This opens no connection. */
   restRequestTarget(template: string, parameters?: readonly string[], query?: Query): string;
   constructor(request: (operation: string, input: unknown) => unknown);
+  /**
+   * Bind a driver to one configuration authority.
+   * @deprecated Use `Adaptor.open(profiles)`, then `adaptor.device(authority)` and `device.load`. This goes in the next
+   * minor version.
+   */
   adaptor<D extends AnyDriver>(options: { authority: string; driver: D }): Adaptor<D>;
   endpoint(source: string): Endpoint;
   endpoints(sources: string[]): Endpoint[];

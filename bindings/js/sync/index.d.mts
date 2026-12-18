@@ -1,0 +1,180 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+/**
+ * The sync entry, for Node.js scripts: the names of the main entry, with sync results. Each call that does I/O waits
+ * on the thread of the caller, and takes `{ timeout }` in milliseconds. A limit ends only the wait: a run that was
+ * admitted continues, `tx.run` gives it, and the error is a `WaitTimeoutError` with the name `TimeoutError`.
+ *
+ * It accepts only sync drivers and resolvers, and runs them on the thread that waits. An async function needs the
+ * event loop, which a sync call holds, so the types refuse it and `Adaptor.open` throws `UnsupportedError`.
+ *
+ * @example
+ * ```ts
+ * using adaptor = Adaptor.open({ "east-a": Profile.rest(driver) });
+ * const device = adaptor.device("east-a");
+ * using tx = device.transaction({ requestId: "change-1" });
+ * tx.set(device.key("ltm/pool", "/Common/web"), ["members", "/Common/web1:80", "ratio"], 5);
+ * const outcome = tx.commit({ timeout: 30_000 });
+ * ```
+ * @module
+ */
+
+import type { RestAnswer, RestRequest } from "../transport/index.mjs";
+import type { FoundSecret, SecretLookup, SecretToken } from "../secret/index.mjs";
+import type {
+  BigipError, FieldInput, FieldPath, FixtureAnswer, FixtureDevice, Key, LoadOptions, Pending, Preview, RunStatus,
+  StoredPreview, View,
+} from "../adaptor/front.mjs";
+
+export {
+  BigipError, CancelledError, Change, ConflictError, DeadlineError, DeniedError, ErrorClass, ExhaustedError, Field,
+  FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, IntegrityError, InternalError, InvalidError, Key,
+  LoadOptions, LostRaceError, MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject,
+  PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError, StoredPreview,
+  UnauthenticatedError, UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError, isRetryable,
+} from "../adaptor/front.mjs";
+export { SecretToken } from "../secret/index.mjs";
+
+/** What a driver of the sync entry gives: never a Promise. A `Response` of `fetch` needs the main entry. */
+export type SyncDriverAnswer = RestAnswer | FixtureAnswer;
+
+/** A driver of the sync entry. `send` returns its answer, and is not `async`. */
+export interface SyncRestDriver {
+  send(request: RestRequest): SyncDriverAnswer;
+  /** True if `send` verifies the certificate of the appliance. Only then does the library send a secret through it. */
+  readonly verifiesTls?: boolean;
+}
+
+/** A resolver of the sync entry. It returns its answer, and is not `async`. */
+export type SyncResolver =
+  | { resolve(lookup: SecretLookup): FoundSecret }
+  | ((lookup: SecretLookup) => FoundSecret);
+
+/** How the adaptor reaches one device. */
+export class Profile {
+  private constructor();
+  /** iControl REST through a sync driver: a `FixtureDevice`, an object with `send(request)`, or a function. */
+  static rest(driver: FixtureDevice | SyncRestDriver | ((request: RestRequest) => SyncDriverAnswer)): Profile;
+  /** An archive (UCS or SCF) from bytes. It is read-only. */
+  static archive(name: string, content: Uint8Array): Profile;
+}
+
+/** The providers of an adaptor: the journal and the resolver of secrets. */
+export class Providers {
+  private constructor();
+  /** A journal in memory, which ends with the process. */
+  static inMemory(): Providers;
+  /** A durable journal in a directory. */
+  static journal(directory: string): Providers;
+  /** The same providers with a sync resolver of secrets. */
+  secrets(resolver: SyncResolver): Providers;
+}
+
+/** The limit of a sync wait in milliseconds. 0 or no value has no limit. */
+export interface SyncOptions {
+  timeout?: number;
+}
+
+/** A durable run. `adaptor.run(id)` finds it from another process. */
+export class Run {
+  private constructor();
+  readonly id: string;
+  /** The status. It reads only the journal. */
+  status(options?: SyncOptions): RunStatus;
+  /** Continues the run until it has an outcome or is in doubt. A limit ends the wait only. */
+  outcome(options?: SyncOptions): Outcome;
+  /** Asks the core to stop the run at the next safe point. */
+  stop(options?: SyncOptions): RunStatus;
+}
+
+/** The outcome of a run. */
+export class Outcome {
+  private constructor();
+  /** True when the run committed. False when the device already had the values. */
+  readonly committed: boolean;
+  /** Attempt that committed, or null. */
+  readonly attempt: string | null;
+  readonly run: Run | null;
+  /** A new transaction that restores the values before the run, and its outcome. */
+  revert(options?: SyncOptions): Outcome;
+}
+
+/** A transaction: a draft bound to a device and its journal. `using` discards a draft without a submit. */
+export class Transaction implements Disposable {
+  private constructor();
+  /** The request ID. A second submit with it finds the same run. */
+  readonly requestId: string;
+  /** The run, from admission, or null before it. No I/O. */
+  readonly run: Run | null;
+  /** Sets a field. Null is not a value: use `clear`. */
+  set(key: Key, path: FieldPath, value: FieldInput): void;
+  /** Gives a field back its default. */
+  clear(key: Key, path: FieldPath): void;
+  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+  pending(key: Key, path: FieldPath, source: string): void;
+  /** Creates an object with these fields. */
+  add(key: Key, fields: Readonly<Record<string, FieldInput>>): void;
+  /** Deletes an object. */
+  delete(key: Key): void;
+  /** Makes each managed field have its desired value. Without `managed`, the fields given are managed. */
+  converge(key: Key, desired: Readonly<Record<string, FieldInput | Pending | null>>,
+    options?: { managed?: readonly string[] | null }): void;
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  secret(key: Key, path: FieldPath, token: SecretToken): void;
+  /** The stored form of the preview, with no secret. */
+  stored(): StoredPreview;
+  /** The pure preview. It does no I/O. */
+  preview(): Preview;
+  /** Every reason why the end result of the edits is not valid. Pure. */
+  check(): readonly BigipError[];
+  /** Reads the baseline of each object that the edits name. */
+  load(options?: SyncOptions): void;
+  /** Reads the footprint again and checks it. No effect. */
+  qualify(options?: SyncOptions): Preview;
+  /** Qualifies, admits with the request ID, and gives the run without a wait. */
+  submit(options?: SyncOptions): Run;
+  /** Submits, then waits for the outcome. A limit ends the wait; the run continues in `tx.run`. */
+  commit(options?: SyncOptions): Outcome;
+  /** Stages and locks, and stops before the switch. */
+  prepare(options?: SyncOptions): Run;
+  /** Discards a draft without a submit. After a submit, the run continues. */
+  close(): void;
+  [Symbol.dispose](): void;
+}
+
+/** A device of an adaptor. */
+export class Device {
+  private constructor();
+  readonly authority: string;
+  /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
+  key(kind: string, path: string): Key;
+  /** Loads objects into an immutable view. */
+  load(options: LoadOptions & SyncOptions): View;
+  /** A transaction on the device. No I/O. */
+  transaction(options?: { requestId?: string | null }): Transaction;
+  /** A transaction from the stored form of a preview. Qualify reads again. */
+  restore(stored: StoredPreview | string): Transaction;
+}
+
+/** The adaptor of the sync entry. */
+export class Adaptor implements Disposable {
+  private constructor();
+  /**
+   * Opens an adaptor for profiles keyed by authority.
+   * @throws `UnsupportedError` with the code `bigip.call.async-in-sync` for an async driver or resolver.
+   */
+  static open(
+    profiles: Readonly<Record<string, Profile>> | ReadonlyMap<string, Profile>,
+    options?: { providers?: Providers | null } & SyncOptions,
+  ): Adaptor;
+  /** The device of an authority. No I/O. */
+  device(authority: string): Device;
+  /** Finds a run by its ID, from this or another process. */
+  run(id: string, options?: SyncOptions): Run;
+  /** Continues each run of the journal that has no final outcome, and gives their statuses. */
+  recover(options?: SyncOptions): readonly RunStatus[];
+  /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */
+  close(): void;
+  [Symbol.dispose](): void;
+}

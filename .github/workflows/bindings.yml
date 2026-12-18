@@ -350,6 +350,9 @@ jobs:
           python bindings/tests/test_write_secret.py -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/secret/write_secret.mjs"
           python bindings/tests/test_tmsh_change.py --example -- npm exec --yes --package=node@18.20.8 -- node "$transpiled/examples/driver/tmsh_change.mjs"
           node --test bindings/js/test/transport/driver.test.mjs
+          BIGIP_NATIVE_REQUIRED=1 node --test bindings/js/test/adaptor/front.test.mjs bindings/js/test/adaptor/front-sync.test.mjs
+          BIGIP_NATIVE_REQUIRED=1 npm exec --yes --package=node@18.20.8 -- node --test bindings/js/test/adaptor/front.test.mjs bindings/js/test/adaptor/front-sync.test.mjs
+          node bindings/js/test/adaptor/front.types.mts
           python bindings/tests/test_tmsh_change.py -- node bindings/js/test/driver/tmsh-change.fixture.mjs
           python bindings/tests/test_tmsh_change.py -- npm exec --yes --package=node@18.20.8 -- node bindings/js/test/driver/tmsh-change.fixture.mjs
           npm exec --yes --package=node@18.20.8 -- node --test bindings/js/test/transport/driver.test.mjs

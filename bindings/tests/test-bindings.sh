@@ -132,8 +132,16 @@ for language in "$@"; do
             fi
             java -cp "$scratch/java" BigipLayers "${requests[@]}"
             ;;
-        js) node bindings/js/examples/layers.mjs "${requests[@]}" ;;
-        ts) node bindings/js/examples/layers.mts "${requests[@]}" ;;
+        js)
+            python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
+            BIGIP_NATIVE_REQUIRED=1 node --test bindings/js/test/adaptor/front.test.mjs bindings/js/test/adaptor/front-sync.test.mjs >&2
+            node bindings/js/examples/layers.mjs "${requests[@]}"
+            ;;
+        ts)
+            python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
+            node bindings/js/test/adaptor/front.types.mts >&2
+            node bindings/js/examples/layers.mts "${requests[@]}"
+            ;;
         tcl)
             shell=$(python3 tools/package-bindings.py --tcl-shell)
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"

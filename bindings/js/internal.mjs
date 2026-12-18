@@ -14,3 +14,20 @@ export function frozen(value) {
   }
   return value;
 }
+
+/** The function of each CustomRestDriver, for the front door. */
+export const senders = new WeakMap();
+
+const warned = new Set();
+
+/** Warns one time for each name that goes away. */
+export function deprecated(name, replacement) {
+  if (warned.has(name)) return;
+  warned.add(name);
+  const text = `${name} is deprecated and goes in the next minor version: use ${replacement}`;
+  if (typeof globalThis.process?.emitWarning === "function") {
+    globalThis.process.emitWarning(text, { type: "DeprecationWarning", code: "BIGIP_CONTROL_DEPRECATED" });
+  } else {
+    globalThis.console?.warn?.(`DeprecationWarning: ${text}`);
+  }
+}

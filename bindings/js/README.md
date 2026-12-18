@@ -30,9 +30,91 @@ the [Wasm guide](../wasm/README.md).
 `index.mjs` exports all of the binding. Each layer also has a module in a
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
-`driver`, `model`, `adaptor`, `application`, `estate`, `secret` and
-`profile`. The examples and the tests are in folders with the same names.
+`driver`, `model`, `adaptor`, `application`, `estate`, `secret`, `profile`
+and `sync`. The examples and the tests are in folders with the same names.
 The [layers guide](../../docs/design/layers.md) tells what each layer does.
+
+## Open an adaptor
+
+The front door is `Adaptor.open`. It needs the native module. From the
+repository root, build it:
+
+```sh
+cargo build --locked -p bigip-control-c
+python3 tools/node_binding.py "${CARGO_TARGET_DIR:-target}/debug/libbigip_control_c.a"
+```
+
+Then open an adaptor, get a device, load a view and change it in a
+transaction:
+
+```js
+import { Adaptor, Profile, Providers } from "./index.mjs";
+
+const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) },
+  { providers: Providers.inMemory().secrets(resolver) });
+try {
+  const device = adaptor.device("east-a");              // no I/O
+  const pool = device.key("ltm/pool", "/Common/web");   // no I/O
+  const view = await device.load({ keys: [pool] });
+  const ratio = view.get(pool).parts.get("/Common/web1:80").field("ratio");
+  if (ratio.state === "known") console.log(ratio.value);  // { type: "integer", value: 2n }
+
+  const tx = device.transaction({ requestId: "change-1" });
+  tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5);
+  await tx.load();
+  console.log(tx.preview().changes);
+  const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
+  console.log(outcome.committed, tx.run.id);
+} finally {
+  await adaptor.close();
+}
+```
+
+- Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
+  stops the wait, and the Promise rejects with `signal.reason`. A run that the
+  device admitted continues. `tx.run` gives it, and `run.outcome()` waits for
+  its outcome. `adaptor.run(id)` finds it from another process.
+- `adaptor.device`, `device.key`, `device.transaction`, each edit,
+  `tx.preview()` and `tx.check()` do no I/O.
+- A view never changes. A field has a `state`: `known`, `null`, `unset`,
+  `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
+  An integer is a `bigint`.
+- A driver is a `FixtureDevice`, a `CustomRestDriver`, an object with
+  `send(request)` and `verifiesTls`, or a function. `send` and a resolver can
+  be sync or `async`. They run on the event loop, and the event loop does not
+  stop while the library waits.
+- `Profile.archive(name, bytes)` reads an archive.
+- `await using` closes an adaptor or a transaction. A close before a submit
+  discards the draft.
+
+### The sync entry
+
+For a Node.js script, import `bigip-control/sync` (`sync/index.mjs`). It has
+the same names. Each call gives its result, and takes `{ timeout }` in
+milliseconds. It accepts only a sync driver and a sync resolver, and runs them
+on the thread that waits. `Adaptor.open` refuses an `async` function with an
+`UnsupportedError` with the code `bigip.call.async-in-sync`. When the limit
+passes, the call throws a `WaitTimeoutError` with the name `TimeoutError`.
+Its `run` has the run, if the device admitted it.
+
+### Errors
+
+Each error of the front door has the class of the
+[taxonomy](../../docs/design/errors.md#one-taxonomy), such as `StaleError`
+or `InDoubtError`. `instanceof BigipError` matches each class. `InvalidError`
+is also a `TypeError`, and `PartialError` is also an `AggregateError`. Each
+error has `code`, `class`, `retry`, `delivery` and `native`. `retryable()` and
+`isRetryable(error)` are the one retry question. An `InDoubtError` is never
+retryable: keep `error.run.id`, and do not send again.
+
+### Names that go away
+
+`createClient().adaptor({ … })` and the properties that read the device for
+each access, such as `pool.members`, give a `DeprecationWarning` one time.
+Use `Adaptor.open`, `adaptor.device` and `device.load`. They go in the next
+minor version. A `RestDriver` or a `TmshDriver` of the library has no profile
+in the front door yet, so `createClient().adaptor` with one of them gives no
+warning.
 
 ## API reference
 
@@ -65,7 +147,8 @@ the object. If an authority gives an unqualified name, the identity keeps that
 name and its `path` is null.
 
 Pass an `ArchiveDriver`, a `RestDriver` or a `TmshDriver` to
-`createClient().adaptor({ authority, driver })`. Managed objects have links to
+`createClient().adaptor({ authority, driver })`. This form is deprecated: see
+[Open an adaptor](#open-an-adaptor). Managed objects have links to
 other objects, for example `virtual.pool.members`. A driver is not a connection:
 each read connects to the device and authenticates again. If a member has no
 qualified address, its endpoint is null. The counters of a profile replay are

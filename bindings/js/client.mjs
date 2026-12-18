@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-import { frozen } from "./internal.mjs";
+import { deprecated, frozen } from "./internal.mjs";
 import { Endpoint } from "./model/index.mjs";
 import { restBinding } from "./driver/rest.mjs";
+import { RestDriver, TmshDriver } from "./transport/transport.mjs";
 import { appliedDeclaration, declaredComparison, declaredPlan, observedApplication } from "./driver/declared.mjs";
 import { Adaptor, monitorPolicy } from "./adaptor/adaptor.mjs";
 import { SecretMap } from "./secret/secret.mjs";
@@ -20,8 +21,18 @@ export class ManagementClient {
     return this._request("rest_bind", restBinding(template, parameters, query));
   }
 
-  /** Bind a driver to one configuration authority. */
-  adaptor(options) { return new Adaptor(this, options); }
+  /**
+   * Bind a driver to one configuration authority.
+   * @deprecated Use `Adaptor.open(profiles)`, then `adaptor.device(authority)` and `device.load`. This goes in the
+   * next minor version. A `RestDriver` or a `TmshDriver` of the library gives no warning yet, because the front door
+   * has no profile for them.
+   */
+  adaptor(options) {
+    if (!(options?.driver instanceof RestDriver || options?.driver instanceof TmshDriver)) {
+      deprecated("createClient().adaptor({…})", "Adaptor.open(profiles), adaptor.device(authority) and device.load");
+    }
+    return new Adaptor(this, options);
+  }
 
   /** Parse a BIG-IP address with an optional route domain and port. */
   endpoint(source) { return new Endpoint(source, this._request("endpoint_parse", source)); }

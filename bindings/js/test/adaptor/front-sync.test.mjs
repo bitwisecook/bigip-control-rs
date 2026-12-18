@@ -1,0 +1,130 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The sync entry: the same names with sync results. It accepts only sync drivers and resolvers, and runs them on
+// the thread that waits.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as main from "../../index.mjs";
+import {
+  Adaptor, BigipError, FixtureDevice, Profile, Providers, SecretToken, UnsupportedError, WaitTimeoutError,
+} from "../../sync/index.mjs";
+
+// The front door needs the native module, which tools/node_binding.py builds.
+let skip = false;
+try {
+  FixtureDevice.withPool("/P/x", [["/P/y:80", 1]]);
+} catch (error) {
+  // After the native build, a missing module is a failure, not a skip.
+  if (process.env.BIGIP_NATIVE_REQUIRED === "1") throw error;
+  skip = `no native module: ${error.message}`;
+}
+
+const POOL = "/P/checkout";
+const WEB1 = "/P/web1:8443";
+const WEB2 = "/P/web2:8443";
+
+const fixture = () => FixtureDevice.withPool(POOL, [[WEB1, 2], [WEB2, 1]]);
+const pause = milliseconds => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
+
+test("the sync entry gives the same preview and outcome as the main entry", { skip }, async () => {
+  const asyncLab = main.FixtureDevice.withPool(POOL, [[WEB1, 2], [WEB2, 1]]);
+  const asyncAdaptor = await main.Adaptor.open({ "east-a": main.Profile.rest(asyncLab) });
+  const asyncDevice = asyncAdaptor.device("east-a");
+  const asyncTx = asyncDevice.transaction({ requestId: "r-1" });
+  asyncTx.set(asyncDevice.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 5);
+  await asyncTx.load();
+  const expected = asyncTx.preview();
+  const asyncOutcome = await asyncTx.commit();
+
+  const lab = fixture();
+  const adaptor = Adaptor.open({ "east-a": Profile.rest(lab) });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const view = device.load({ keys: [pool] });
+  assert.equal(view.get(pool).presence, "present");
+  const tx = device.transaction({ requestId: "r-1" });
+  tx.set(pool, ["members", WEB1, "ratio"], 5n);
+  assert.equal(tx.load(), undefined);
+  const preview = tx.preview();
+  assert.deepEqual(preview.changes, expected.changes);
+  assert.equal(preview.ready, expected.ready);
+  const outcome = tx.commit();
+  assert.equal(outcome.committed, asyncOutcome.committed);
+  assert.equal(lab.ratio(POOL, WEB1), 5n);
+  assert.equal(adaptor.run(tx.run.id).status().state, "committed");
+  assert.equal(outcome.revert().committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 2n);
+  // Symbol.dispose gives `using`.
+  tx[Symbol.dispose ?? Symbol.for("nodejs.dispose")]();
+  adaptor[Symbol.dispose ?? Symbol.for("nodejs.dispose")]();
+  await asyncAdaptor.close();
+});
+
+test("the sync entry refuses an async driver and an async resolver", { skip }, () => {
+  const driver = { async send() { return { status: 200 }; } };
+  assert.throws(() => Adaptor.open({ "east-a": Profile.rest(driver) }), error => {
+    assert.ok(error instanceof UnsupportedError && error instanceof BigipError);
+    assert.equal(error.code, "bigip.call.async-in-sync");
+    return true;
+  });
+  const resolver = async () => "dummy";
+  assert.throws(() => Adaptor.open({ "east-a": Profile.rest(fixture()) },
+    { providers: Providers.inMemory().secrets(resolver) }), { code: "bigip.call.async-in-sync" });
+});
+
+test("a sync driver and resolver run on the thread that waits", { skip }, () => {
+  const lab = fixture().verified();
+  lab.addMonitor("/P/probe", 5);
+  let calls = 0;
+  const driver = { verifiesTls: true, send(request) { calls += 1; return lab.send(request); } };
+  const resolver = { resolve: ({ location }) => (location === "probe-v1" ? "dummy-one" : null) };
+  const adaptor = Adaptor.open({ "east-a": Profile.rest(driver) },
+    { providers: Providers.inMemory().secrets(resolver) });
+  const device = adaptor.device("east-a");
+  const tx = device.transaction();
+  tx.secret(device.key("ltm/monitor/http", "/P/probe"), ["password"], new SecretToken("probe-v1"));
+  tx.load();
+  const outcome = tx.commit();
+  assert.equal(outcome.committed, true);
+  assert.equal(lab.hasPassword("/P/probe"), true);
+  assert.ok(calls > 0);
+  assert.throws(() => outcome.revert(), { code: "bigip.revert.irreversible" });
+  adaptor.close();
+});
+
+test("a sync limit ends the wait and not the run", { skip }, () => {
+  const lab = fixture();
+  const driver = {
+    send(request) {
+      if (request.method !== "GET") pause(150);
+      return lab.send(request);
+    },
+  };
+  const adaptor = Adaptor.open({ "east-a": Profile.rest(driver) });
+  const device = adaptor.device("east-a");
+  const tx = device.transaction({ requestId: "late" });
+  tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 6);
+  let waited;
+  assert.throws(() => tx.commit({ timeout: 50 }), error => {
+    waited = error;
+    assert.ok(error instanceof WaitTimeoutError);
+    assert.equal(error.name, "TimeoutError");
+    assert.equal(error.class, "cancelled");
+    assert.equal(error.code, "bigip.wait.timeout");
+    return true;
+  });
+  let run = tx.run;
+  for (let i = 0; run === null && i < 100; ++i) {
+    pause(10);
+    run = tx.run;
+  }
+  assert.notEqual(run, null);
+  assert.equal(waited.run?.id, run.id);
+  const outcome = run.outcome();
+  assert.equal(outcome.committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 6n);
+  assert.equal(lab.commits, 1);
+  adaptor.close();
+});

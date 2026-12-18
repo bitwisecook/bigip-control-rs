@@ -1,0 +1,265 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The front door with Promises: an adaptor, a device, a load, and a transaction with its run and outcome, over the
+// fixture device. The same cases as bindings/c/tests/adaptor/front_test.c.
+
+import test from "node:test";
+import assert from "node:assert/strict";
+import { setTimeout as sleep } from "node:timers/promises";
+import { Worker } from "node:worker_threads";
+import {
+  Adaptor, BigipError, FixtureDevice, InvalidError, Pending, Profile, Providers, SecretToken,
+  isBigipError, isRetryable,
+} from "../../index.mjs";
+
+// The front door needs the native module, which tools/node_binding.py builds.
+let skip = false;
+try {
+  FixtureDevice.withPool("/P/x", [["/P/y:80", 1]]);
+} catch (error) {
+  // After the native build, a missing module is a failure, not a skip.
+  if (process.env.BIGIP_NATIVE_REQUIRED === "1") throw error;
+  skip = `no native module: ${error.message}`;
+}
+
+const POOL = "/P/checkout";
+const WEB1 = "/P/web1:8443";
+const WEB2 = "/P/web2:8443";
+
+const fixture = () => FixtureDevice.withPool(POOL, [[WEB1, 2], [WEB2, 1]]);
+const open = lab => Adaptor.open({ "east-a": Profile.rest(lab) });
+
+function setRatio(tx, pool, member, value) { tx.set(pool, ["members", member, "ratio"], value); }
+
+async function rejectsWith(promise, code) {
+  await assert.rejects(promise, error => {
+    assert.ok(error instanceof BigipError, `not a BigipError: ${error}`);
+    assert.equal(error.code, code, error.message);
+    return true;
+  });
+}
+
+test("a load gives a typed view", { skip }, async () => {
+  const adaptor = await open(fixture());
+  const device = adaptor.device("east-a");
+  assert.equal(device.authority, "east-a");
+  const pool = device.key("ltm/pool", POOL);
+  assert.equal(pool.kind, "ltm/pool");
+  assert.equal(pool.name, POOL);
+
+  const view = await device.load({ keys: [pool] });
+  assert.equal(view.size, 1);
+  assert.ok(Object.isFrozen(view));
+  const observed = view.get(pool);
+  assert.equal(observed.presence, "present");
+  assert.equal(observed.source, "rest");
+  assert.ok(observed.key.equals(pool));
+  const mode = observed.field("load-balancing-mode");
+  assert.equal(mode.state, "known");
+  assert.equal(mode.value.type, "text");
+  assert.equal(observed.parts.size, 2);
+  const web1 = observed.parts.get(WEB1);
+  assert.deepEqual(web1.field("ratio").value, { type: "integer", value: 2n });
+  const members = observed.field("members");
+  assert.equal(members.state, "known");
+  assert.equal(members.value.type, "list");
+  assert.deepEqual(members.value.items.map(item => item.value), [WEB1, WEB2]);
+  assert.equal(observed.field("no-such-field").state, "unread");
+  assert.throws(() => observed.fields.set("x", null), TypeError);
+
+  await assert.rejects(device.load({}), error => {
+    assert.ok(error instanceof InvalidError && error instanceof TypeError && error instanceof BigipError);
+    assert.equal(error.class, "invalid");
+    assert.equal(error.code, "bigip.c.argument");
+    assert.equal(isRetryable(error), false);
+    return true;
+  });
+  assert.throws(() => device.key("ltm/no-such-kind", "/P/x"), error => isBigipError(error));
+  await adaptor.close();
+});
+
+test("a transaction commits and reverts", { skip }, async () => {
+  const lab = fixture();
+  const adaptor = await open(lab);
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const tx = device.transaction({ requestId: "change-1" });
+  assert.equal(tx.requestId, "change-1");
+  setRatio(tx, pool, WEB1, 5);
+  assert.throws(() => tx.set(pool, ["members", WEB1, "ratio"], null), { code: "bigip.c.argument" });
+
+  await tx.load();
+  const preview = tx.preview();
+  assert.equal(preview.ready, true);
+  assert.equal(preview.changes.length, 1);
+  const [change] = preview.changes;
+  assert.equal(change.classification, "managed_change");
+  assert.equal(change.kind, "ltm/pool");
+  assert.equal(change.name, POOL);
+  assert.deepEqual(change.path, ["members", WEB1, "ratio"]);
+  assert.deepEqual(change.before, { type: "integer", value: 2n });
+  assert.equal(change.operation, "set");
+  assert.deepEqual(change.value, { type: "integer", value: 5n });
+  assert.equal(preview.digest.length, 64);
+  assert.deepEqual(tx.check(), []);
+
+  assert.equal(tx.run, null);
+  const outcome = await tx.commit();
+  assert.equal(outcome.committed, true);
+  assert.notEqual(outcome.attempt, null);
+  assert.equal(lab.ratio(POOL, WEB1), 5n);
+  assert.equal(lab.ratio(POOL, WEB2), 1n);
+
+  const run = tx.run;
+  assert.equal(outcome.run.id, run.id);
+  const found = await adaptor.run(run.id);
+  const status = await found.status();
+  assert.equal(status.state, "committed");
+  assert.equal(status.id, run.id);
+
+  const reverted = await outcome.revert();
+  assert.equal(reverted.committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 2n);
+  // Symbol.asyncDispose gives `await using`.
+  await tx[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
+  await adaptor[Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose")]();
+  assert.throws(() => adaptor.device("east-a"), { code: "bigip.adaptor.closed" });
+});
+
+test("converge with a pending value, then a stored preview in a second adaptor", { skip }, async () => {
+  const lab = fixture();
+  const adaptor = await open(lab);
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+
+  const later = device.transaction();
+  later.converge(pool, { description: new Pending("the cloud address") });
+  await later.load();
+  await rejectsWith(later.qualify(), "bigip.preview.pending");
+
+  const planned = device.transaction({ requestId: "plan-1" });
+  setRatio(planned, pool, WEB1, 7);
+  await planned.load();
+  const stored = planned.stored();
+  assert.equal(typeof stored.digest, "string");
+
+  const other = await open(lab);
+  const again = other.device("east-a");
+  const restored = again.restore(stored);
+  const outcome = await restored.commit();
+  assert.equal(outcome.committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 7n);
+  assert.throws(() => again.restore({ version: 0 }), error => error instanceof BigipError);
+  await other.close();
+  await adaptor.close();
+});
+
+test("an async driver of the program carries a secret from a resolver", { skip }, async () => {
+  const lab = fixture().verified();
+  assert.equal(lab.addMonitor("/P/probe", 5), true);
+  let calls = 0;
+  const driver = {
+    verifiesTls: true, // the fixture stands for a device that the driver verifies
+    async send(request) {
+      calls += 1;
+      await sleep(0);
+      return lab.send(request);
+    },
+  };
+  const resolver = {
+    async resolve({ location }) {
+      await sleep(0);
+      return location === "probe-v1" ? "dummy-one" : null;
+    },
+  };
+  const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) },
+    { providers: Providers.inMemory().secrets(resolver) });
+  const device = adaptor.device("east-a");
+  const probe = device.key("ltm/monitor/http", "/P/probe");
+
+  const tx = device.transaction();
+  tx.secret(probe, ["password"], new SecretToken("probe-v1"));
+  await tx.load();
+  assert.equal(JSON.stringify(tx.preview().toJSON()).includes("dummy"), false);
+  const outcome = await tx.commit();
+  assert.equal(outcome.committed, true);
+  assert.equal(lab.hasPassword("/P/probe"), true);
+  assert.ok(calls > 0);
+  await rejectsWith(outcome.revert(), "bigip.revert.irreversible");
+  await adaptor.close();
+});
+
+test("an abort ends the wait and not the run", { skip }, async () => {
+  const lab = fixture();
+  const driver = {
+    async send(request) {
+      if (request.method !== "GET") await sleep(150);
+      return lab.send(request);
+    },
+  };
+  const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+  const device = adaptor.device("east-a");
+  const pool = device.key("ltm/pool", POOL);
+  const tx = device.transaction({ requestId: "late" });
+  setRatio(tx, pool, WEB1, 6);
+
+  const signal = AbortSignal.timeout(50);
+  await assert.rejects(tx.commit({ signal }), error => {
+    assert.equal(error, signal.reason);
+    assert.equal(error.name, "TimeoutError");
+    return true;
+  });
+  let run = tx.run;
+  for (let i = 0; run === null && i < 100; ++i) {
+    await sleep(10);
+    run = tx.run;
+  }
+  assert.notEqual(run, null);
+  const outcome = await run.outcome();
+  assert.equal(outcome.committed, true);
+  assert.equal(lab.ratio(POOL, WEB1), 6n);
+  assert.equal(lab.commits, 1);
+
+  const aborted = new AbortController();
+  aborted.abort(new Error("stop"));
+  await assert.rejects(device.load({ keys: [pool], signal: aborted.signal }), { message: "stop" });
+  await adaptor.close();
+});
+
+test("the event loop stays free during a wait", { skip }, async () => {
+  const lab = fixture();
+  let ticks = 0;
+  const timer = setInterval(() => { ticks += 1; }, 5);
+  try {
+    // Each answer needs a timer, so the wait can end only if the event loop runs.
+    const driver = { send: async request => (await sleep(20), lab.send(request)) };
+    const adaptor = await Adaptor.open({ "east-a": Profile.rest(driver) });
+    const device = adaptor.device("east-a");
+    const pool = device.key("ltm/pool", POOL);
+    const before = ticks;
+    const view = await device.load({ keys: [pool] });
+    assert.equal(view.size, 1);
+    assert.ok(ticks > before, "no timer fired during the wait");
+    await adaptor.close();
+  } finally {
+    clearInterval(timer);
+  }
+});
+
+test("a Worker closes while a run waits for its driver", { skip }, async () => {
+  for (let i = 0; i < 3; ++i) {
+    const worker = new Worker(new URL("./front-worker.fixture.mjs", import.meta.url));
+    assert.equal(await new Promise((resolve, reject) => worker.once("message", resolve).once("error", reject)),
+      "started");
+    await sleep(40);
+    await worker.terminate();
+  }
+});
+
+test("a closed adaptor refuses a device", { skip }, async () => {
+  const adaptor = await open(fixture());
+  await adaptor.close();
+  assert.throws(() => adaptor.device("east-a"), { code: "bigip.adaptor.closed" });
+  assert.throws(() => Profile.rest({}), TypeError);
+});

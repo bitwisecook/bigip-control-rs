@@ -1,0 +1,619 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The front door: `Adaptor.open`, then `adaptor.device(authority)`. The package exports it through
+// adaptor/index.mjs (Promises) and sync/index.mjs (sync results, for Node scripts). The two forms have the same
+// classes here: `#sync` selects the form. This module has no import of Node, so that the browser can load it.
+
+import { frozen } from "../internal.mjs";
+import { SecretToken } from "../secret/secret.mjs";
+import { bindingError, makeError } from "./errors.mjs";
+
+let host = null;
+
+/** Node.js gives the native module and the functions that call the program. adaptor/native.mjs calls this. */
+export function bindHost(value) { host ??= value; }
+
+function native() {
+  if (host === null) {
+    throw bindingError("unsupported", "bigip.call.no-native",
+      "the front door needs Node.js and the native module: import bigip-control or bigip-control/sync");
+  }
+  return host.native();
+}
+
+/** Gives the value of [error, value], or throws the error of its class. */
+function unwrap(result) {
+  const [error, value] = result;
+  if (error !== null) throw makeError(error);
+  return value;
+}
+
+/** The wait of an async call: an abort rejects with `signal.reason` at once, and the work continues. */
+function waited(start, signal) {
+  if (signal?.aborted) return Promise.reject(signal.reason);
+  let settled;
+  try {
+    settled = Promise.resolve(start()).then(unwrap);
+  } catch (error) {
+    return Promise.reject(error);
+  }
+  if (!signal) return settled;
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    settled.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
+  });
+}
+
+function limit(timeout) {
+  if (timeout === undefined || timeout === null) return 0;
+  if (typeof timeout !== "number" || !(timeout >= 0) || timeout > 0xffffffff) {
+    throw new RangeError("timeout is a number of milliseconds from 0");
+  }
+  return timeout;
+}
+
+/**
+ * One call with I/O. The async form gives a Promise and takes `{ signal }`. The sync form waits, and takes
+ * `{ timeout }` in milliseconds.
+ */
+function io(sync, options, call) {
+  if (sync) return unwrap(call(true, limit(options?.timeout)));
+  return waited(() => call(false, 0), options?.signal);
+}
+
+function path(value) {
+  const list = typeof value === "string" ? [value] : [...value];
+  if (!list.every(part => typeof part === "string")) throw new TypeError("a path is a string or an array of strings");
+  return list;
+}
+
+/** A value of the program as the native module reads it. A value from a view is also accepted. */
+function plain(value) {
+  if (value instanceof Pending) throw new TypeError("give a Pending value to converge, or use tx.pending");
+  if (Array.isArray(value)) return value.map(plain);
+  if (value !== null && typeof value === "object" && typeof value.type === "string") {
+    return value.type === "list" ? value.items.map(plain) : value.value;
+  }
+  return value;
+}
+
+const keyBrand = Symbol("key");
+
+/** The key of an object: its kind in catalogue form, such as `ltm/pool`, and its full name. */
+export class Key {
+  #kind;
+  #name;
+
+  /** Use `device.key(kind, path)`. */
+  constructor(token, kind, name) {
+    if (token !== keyBrand) throw new TypeError("use device.key(kind, path) to make a key");
+    this.#kind = kind;
+    this.#name = name;
+    Object.freeze(this);
+  }
+
+  /** True for a key that the library made. */
+  static isKey(value) { return value !== null && typeof value === "object" && #kind in value; }
+
+  /** Catalogue kind, such as `ltm/pool`. */
+  get kind() { return this.#kind; }
+  /** Full name, such as `/Common/web`. */
+  get name() { return this.#name; }
+  /** True if the other key names the same object. */
+  equals(other) { return Key.isKey(other) && other.kind === this.#kind && other.name === this.#name; }
+  toString() { return `${this.#kind} ${this.#name}`; }
+  toJSON() { return { kind: this.#kind, name: this.#name }; }
+}
+
+function keyOf(value) {
+  if (!Key.isKey(value)) throw new TypeError("expected a Key from device.key(kind, path)");
+  return value;
+}
+
+const lookupName = key => `${key.kind}\u0000${key.name}`;
+
+/** A value that another resource gives later, for `tx.converge`. Qualify refuses until a later edit gives it. */
+export class Pending {
+  /** @param {string} source What gives the value, such as `the cloud address`. */
+  constructor(source) {
+    if (typeof source !== "string") throw new TypeError("the source of a pending value is text");
+    this.source = source;
+    Object.freeze(this);
+  }
+}
+
+/** The facts about one object from one source. It never changes, and access does no I/O. */
+export class ObservedObject {
+  constructor(raw) {
+    /** @readonly */
+    this.key = new Key(keyBrand, raw.kind, raw.name);
+    /** Source of the facts, such as `rest` or `archive`. @readonly */
+    this.source = raw.source;
+    /** `present`, `absent`, or `unknown` if no source can tell. @readonly */
+    this.presence = raw.presence;
+    /** Revision of the object, or null. @readonly */
+    this.revision = raw.revision;
+    /** Each field that the source gave, by catalogue name. @readonly */
+    this.fields = new ReadonlyMap(raw.fields.map(field => [field.name, frozen(field)]));
+    /** Parts, such as the members of a pool, by name. @readonly */
+    this.parts = new ReadonlyMap(raw.parts.map(([name, part]) => [name, new ObservedObject(part)]));
+    Object.freeze(this);
+  }
+
+  /** A field by catalogue name. A field that the source did not give is `unread`. */
+  field(name) { return this.fields.get(name) ?? Object.freeze({ name, state: "unread" }); }
+}
+
+const sealed = new WeakSet();
+
+/** A map that cannot change. */
+class ReadonlyMap extends Map {
+  constructor(entries) {
+    super(entries);
+    sealed.add(this);
+    Object.freeze(this);
+  }
+
+  set(key, value) {
+    if (sealed.has(this)) throw new TypeError("a view cannot change");
+    return super.set(key, value);
+  }
+
+  delete() { throw new TypeError("a view cannot change"); }
+  clear() { throw new TypeError("a view cannot change"); }
+}
+
+/** A loaded view. It never changes, and access does no I/O. Iteration gives each object in key order. */
+export class View {
+  #objects;
+
+  constructor(raw) {
+    /** @readonly */
+    this.authority = raw.authority;
+    const objects = raw.observations.map(observed => new ObservedObject(observed));
+    this.#objects = new Map(objects.map(observed => [lookupName(observed.key), observed]));
+    Object.freeze(this);
+  }
+
+  /** Number of objects. */
+  get size() { return this.#objects.size; }
+  /** The object of a key, or undefined if the view does not have it. */
+  get(key) { return this.#objects.get(lookupName(keyOf(key))); }
+  /** True if the view has the object of the key. */
+  has(key) { return this.#objects.has(lookupName(keyOf(key))); }
+  /** The keys, in key order. */
+  keys() { return [...this.#objects.values()].map(observed => observed.key); }
+  /** The objects, in key order. */
+  values() { return [...this.#objects.values()]; }
+  [Symbol.iterator]() { return this.#objects.values(); }
+}
+
+/** A preview: the changes, the units and the blockers. It never changes. */
+export class Preview {
+  #json;
+
+  constructor(raw) {
+    const json = raw.json ? JSON.parse(raw.json) : {};
+    this.#json = json;
+    /** Digest that a stored preview and an approval name. @readonly */
+    this.digest = raw.digest;
+    /** True when nothing blocks the change. @readonly */
+    this.ready = raw.ready;
+    /** Each change. @readonly */
+    this.changes = frozen(raw.changes);
+    /** Each reason that blocks the change. @readonly */
+    this.blockers = Object.freeze(raw.blockers.map(blocker => makeError(blocker)));
+    /** The units of the change. @readonly */
+    this.units = frozen(json.units ?? []);
+    /** What the change needs. @readonly */
+    this.requirements = frozen(json.requirements ?? []);
+    Object.freeze(this);
+  }
+
+  /** The whole preview, as the library gives it. */
+  toJSON() { return structuredClone(this.#json); }
+}
+
+function status(raw) { return Object.freeze({ id: raw.id, state: raw.state, attempts: raw.attempts }); }
+
+/** A durable run. `adaptor.run(id)` finds it from another process. */
+export class Run {
+  #handle;
+  #sync;
+
+  constructor(token, [handle, id], sync) {
+    if (token !== keyBrand) throw new TypeError("a run comes from a transaction or adaptor.run(id)");
+    this.#handle = handle;
+    this.#sync = sync;
+    /** Run ID. @readonly */
+    this.id = id;
+    Object.freeze(this);
+  }
+
+  /** The status. It reads only the journal. */
+  status(options) {
+    return io(this.#sync, options, (sync, timeout) => native().runStatus(sync, timeout, this.#handle));
+  }
+
+  /** Continues the run until it has an outcome or is in doubt. An abort or a limit ends the wait only. */
+  outcome(options) {
+    const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, timeout) => native().runOutcome(sync, timeout, this.#handle));
+    return this.#sync ? outcome(result) : result.then(outcome);
+  }
+
+  /** Asks the core to stop the run at the next safe point. */
+  stop(options) {
+    const result = io(this.#sync, options, (sync, timeout) => native().runStop(sync, timeout, this.#handle));
+    return this.#sync ? status(result) : result.then(status);
+  }
+}
+
+/** The outcome of a run. */
+export class Outcome {
+  #handle;
+  #sync;
+  #run;
+
+  constructor(token, [handle, committed, attempt], sync) {
+    if (token !== keyBrand) throw new TypeError("an outcome comes from a run");
+    this.#handle = handle;
+    this.#sync = sync;
+    /** True when the run committed. False when the device already had the values. @readonly */
+    this.committed = committed;
+    /** Attempt that committed, or null. @readonly */
+    this.attempt = attempt;
+  }
+
+  /** The run of the outcome. */
+  get run() {
+    if (this.#run === undefined) {
+      const raw = native().outcomeRun(this.#handle);
+      this.#run = raw === null ? null : new Run(keyBrand, raw, this.#sync);
+    }
+    return this.#run;
+  }
+
+  /** A new transaction that restores the values before the run, and its outcome. */
+  revert(options) {
+    const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, timeout) => native().outcomeRevert(sync, timeout, this.#handle));
+    return this.#sync ? outcome(result) : result.then(outcome);
+  }
+}
+
+/** A transaction: a draft bound to a device and its journal. An edit does no I/O. */
+export class Transaction {
+  #handle;
+  #device;
+  #sync;
+  #closed = false;
+
+  constructor(token, [handle, requestId], device, sync) {
+    if (token !== keyBrand) throw new TypeError("use device.transaction() or device.restore(stored)");
+    this.#handle = handle;
+    this.#device = device;
+    this.#sync = sync;
+    /** The request ID. A second submit with it finds the same run. @readonly */
+    this.requestId = requestId;
+  }
+
+  #edit(name, key, ...rest) {
+    const { kind, name: object } = keyOf(key);
+    unwrap(native()[name](this.#handle, this.#device, kind, object, ...rest));
+  }
+
+  /** The run, from admission, or null before it. No I/O. */
+  get run() {
+    const raw = native().txRun(this.#handle);
+    return raw === null ? null : new Run(keyBrand, raw, this.#sync);
+  }
+
+  /** Sets a field, such as `["members", "/Common/web1:80", "ratio"]`. Null is not a value: use `clear`. */
+  set(key, fieldPath, value) { this.#edit("txSet", key, path(fieldPath), plain(value)); }
+  /** Gives a field back its default. */
+  clear(key, fieldPath) { this.#edit("txClear", key, path(fieldPath)); }
+  /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+  pending(key, fieldPath, source) { this.#edit("txPending", key, path(fieldPath), String(source)); }
+
+  /** Creates an object with these fields. */
+  add(key, fields) {
+    this.#edit("txAdd", key, Object.entries(fields).map(([name, value]) => [name, plain(value), null]));
+  }
+
+  /** Deletes an object. */
+  delete(key) { this.#edit("txDelete", key); }
+
+  /**
+   * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
+   * that is not managed does not change. Without `managed`, the fields given are managed.
+   */
+  converge(key, desired, { managed } = {}) {
+    const fields = Object.entries(desired).map(([name, value]) => value instanceof Pending
+      ? [name, null, value.source] : [name, plain(value), null]);
+    this.#edit("txConverge", key, fields, managed === undefined || managed === null ? null : path(managed));
+  }
+
+  /** Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the providers. */
+  secret(key, fieldPath, token) {
+    if (!(token instanceof SecretToken)) throw new TypeError("expected a SecretToken");
+    this.#edit("txSecret", key, path(fieldPath), token.secret, token.source, token.version);
+  }
+
+  /** The stored form of the preview, with no secret. `device.restore(stored)` gives the transaction again. */
+  stored() { return JSON.parse(unwrap(native().txStored(this.#handle))); }
+  /** The pure preview. It does no I/O. */
+  preview() { return new Preview(unwrap(native().txPreview(this.#handle))); }
+  /** Every reason why the end result of the edits is not valid. Pure. */
+  check() { return Object.freeze(unwrap(native().txCheck(this.#handle)).map(problem => makeError(problem))); }
+
+  /** Reads the baseline of each object that the edits name. */
+  load(options) {
+    const result = io(this.#sync, options, (sync, timeout) => native().txLoad(sync, timeout, this.#handle));
+    return this.#sync ? undefined : result.then(() => undefined);
+  }
+
+  /** Reads the footprint again and checks it. No effect. */
+  qualify(options) {
+    const result = io(this.#sync, options, (sync, timeout) => native().txQualify(sync, timeout, this.#handle));
+    return this.#sync ? new Preview(result) : result.then(raw => new Preview(raw));
+  }
+
+  /** Qualifies, admits with the request ID, and gives the run without a wait. */
+  submit(options) { return this.#runOf("txSubmit", options); }
+  /** Stages and locks, and stops before the switch. */
+  prepare(options) { return this.#runOf("txPrepare", options); }
+
+  /** Submits, then waits for the outcome. An abort or a limit ends the wait; the run continues in `tx.run`. */
+  commit(options) {
+    const outcome = raw => new Outcome(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, timeout) => native().txCommit(sync, timeout, this.#handle));
+    return this.#sync ? outcome(result) : result.then(outcome);
+  }
+
+  #runOf(name, options) {
+    const run = raw => new Run(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, timeout) => native()[name](sync, timeout, this.#handle));
+    return this.#sync ? run(result) : result.then(run);
+  }
+
+  /** Discards a draft without a submit. After a submit, the run continues. */
+  close() {
+    if (!this.#closed) {
+      this.#closed = true;
+      native().close(this.#handle);
+    }
+    return this.#sync ? undefined : Promise.resolve();
+  }
+}
+
+/** A device of an adaptor. */
+export class Device {
+  #handle;
+  #sync;
+
+  constructor(token, handle, authority, sync) {
+    if (token !== keyBrand) throw new TypeError("use adaptor.device(authority)");
+    this.#handle = handle;
+    this.#sync = sync;
+    /** @readonly */
+    this.authority = authority;
+    Object.freeze(this);
+  }
+
+  /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
+  key(kind, objectPath) {
+    const [canonical, name] = unwrap(native().deviceKey(this.#handle, String(kind), String(objectPath)));
+    return new Key(keyBrand, canonical, name);
+  }
+
+  /** Loads objects into an immutable view: every object of `kind`, or the `keys`, and each link of `follow`. */
+  load({ kind = null, keys = [], follow = [], whole = false, ...options } = {}) {
+    const names = [...keys].map(key => [keyOf(key).kind, key.name]);
+    const result = io(this.#sync, options, (sync, timeout) =>
+      native().deviceLoad(sync, timeout, this.#handle, kind, names, path(follow), whole === true));
+    return this.#sync ? new View(result) : result.then(raw => new View(raw));
+  }
+
+  /** A transaction on the device. No I/O. */
+  transaction({ requestId = null } = {}) {
+    const raw = unwrap(native().deviceTransaction(this.#handle, requestId));
+    return new Transaction(keyBrand, raw, this.#handle, this.#sync);
+  }
+
+  /** A transaction from the stored form of a preview. Qualify reads again. */
+  restore(stored) {
+    const text = typeof stored === "string" ? stored : JSON.stringify(stored);
+    return new Transaction(keyBrand, unwrap(native().deviceRestore(this.#handle, text)), this.#handle, this.#sync);
+  }
+}
+
+/** A device in memory with one pool, for tests. It never gives a secret back. */
+export class FixtureDevice {
+  #handle;
+
+  constructor(token, handle) {
+    if (token !== keyBrand) throw new TypeError("use FixtureDevice.withPool(pool, members)");
+    this.#handle = handle;
+    Object.freeze(this);
+  }
+
+  /** A device with one pool. `members` are `[name, ratio]`. */
+  static withPool(pool, members) {
+    return new FixtureDevice(keyBrand, unwrap(native().fixturePool(String(pool), [...members])));
+  }
+
+  /** A copy that verifies its transport, so that it carries secrets. */
+  verified() { return new FixtureDevice(keyBrand, native().fixtureVerified(this.#handle)); }
+  /** Adds an HTTP monitor. */
+  addMonitor(name, interval) { return native().fixtureAddMonitor(this.#handle, String(name), interval); }
+  /** The ratio of a member, or null. */
+  ratio(pool, member) { return native().fixtureRatio(this.#handle, String(pool), String(member)); }
+  /** True once a monitor has a password. */
+  hasPassword(monitor) { return native().fixtureHasPassword(this.#handle, String(monitor)); }
+  /** Number of commits. */
+  get commits() { return native().fixtureCounts(this.#handle)[0]; }
+  /** Number of requests that were not a GET. */
+  get writes() { return native().fixtureCounts(this.#handle)[1]; }
+
+  /**
+   * Answers a request that the library gave to your driver, so that a test driver can give it to the fixture.
+   * Return the result from `send`.
+   */
+  send(request) { return host.fixtureSend(this.#handle, request); }
+
+  /** For Profile.rest. */
+  get _handle() { return this.#handle; }
+}
+
+/** How the adaptor reaches one device. */
+export class Profile {
+  #parts;
+
+  constructor(token, parts) {
+    if (token !== keyBrand) throw new TypeError("use Profile.rest(driver) or Profile.archive(name, content)");
+    this.#parts = parts;
+    Object.freeze(this);
+  }
+
+  /**
+   * iControl REST through a driver: a `FixtureDevice`, a `CustomRestDriver`, an object with `send(request)` and
+   * `verifiesTls`, or a function that sends one request.
+   */
+  static rest(driver) {
+    if (driver instanceof FixtureDevice) return new Profile(keyBrand, ["fixture", driver]);
+    if (typeof driver === "function") return new Profile(keyBrand, ["driver", driver, false]);
+    const send = host?.senderOf?.(driver) ?? (typeof driver?.send === "function" ? driver.send.bind(driver) : null);
+    if (send === null) throw new TypeError("a driver has send(request), or is a function");
+    return new Profile(keyBrand, ["driver", send, driver.verifiesTls === true]);
+  }
+
+  /** An archive (UCS or SCF) from bytes. It is read-only. */
+  static archive(name, content) {
+    if (!(content instanceof Uint8Array)) throw new TypeError("the content of an archive is a Uint8Array");
+    return new Profile(keyBrand, ["archive", String(name), content]);
+  }
+
+  /** For Adaptor.open. */
+  get _parts() { return this.#parts; }
+}
+
+/** The providers of an adaptor: the journal and the resolver of secrets. */
+export class Providers {
+  #journal;
+  #secrets;
+
+  constructor(token, journal, secrets) {
+    if (token !== keyBrand) throw new TypeError("use Providers.inMemory() or Providers.journal(directory)");
+    this.#journal = journal;
+    this.#secrets = secrets;
+    Object.freeze(this);
+  }
+
+  /** A journal in memory, which ends with the process. */
+  static inMemory() { return new Providers(keyBrand, null, null); }
+  /** A durable journal in a directory. */
+  static journal(directory) { return new Providers(keyBrand, String(directory), null); }
+  /** The same providers with a resolver of secrets: a `SecretResolver` or a function. */
+  secrets(resolver) {
+    if (typeof resolver !== "function" && typeof resolver?.resolve !== "function") {
+      throw new TypeError("a resolver has resolve(lookup), or is a function");
+    }
+    return new Providers(keyBrand, this.#journal, resolver);
+  }
+
+  get _journal() { return this.#journal; }
+  get _secrets() { return this.#secrets; }
+}
+
+/** The state of an open adaptor, for the Adaptor class of each form. */
+export class OpenAdaptor {
+  #handle;
+  #sync;
+  #closed = false;
+
+  constructor(handle, sync) {
+    this.#handle = handle;
+    this.#sync = sync;
+  }
+
+  /** Opens an adaptor. Profiles are keyed by authority, in an object or a Map. */
+  static open(profiles, { providers = null, signal, timeout } = {}, sync = false) {
+    const entries = profiles instanceof Map ? [...profiles] : Object.entries(profiles ?? {});
+    const list = entries.map(([authority, profile]) => {
+      if (!(profile instanceof Profile)) throw new TypeError("a profile comes from Profile.rest or Profile.archive");
+      const [kind, a, b] = profile._parts;
+      if (kind === "fixture") return [authority, kind, a._handle, null];
+      if (kind === "archive") return [authority, kind, a, b];
+      if (sync && isAsyncFunction(a)) throw asyncInSync("driver");
+      return [authority, kind, host?.driver(a, sync) ?? a, b];
+    });
+    if (providers !== null && !(providers instanceof Providers)) throw new TypeError("expected Providers");
+    let resolver = providers?._secrets ?? null;
+    if (resolver !== null) {
+      const resolve = typeof resolver === "function" ? resolver : resolver.resolve.bind(resolver);
+      if (sync && isAsyncFunction(typeof resolver === "function" ? resolver : resolver.resolve)) {
+        throw asyncInSync("resolver");
+      }
+      resolver = host?.resolver(resolve, sync) ?? null;
+    }
+    const journal = providers?._journal ?? null;
+    return io(sync, { signal, timeout }, (form, limitMs) =>
+      native().adaptorOpen(form, limitMs, list, journal, resolver));
+  }
+
+  /** The device of an authority. No I/O. */
+  device(authority) {
+    this.#check();
+    return new Device(keyBrand, unwrap(native().adaptorDevice(this.#handle, String(authority))), String(authority),
+      this.#sync);
+  }
+
+  /** Finds a run by its ID, from this or another process. */
+  run(id, options) {
+    this.#check();
+    const run = raw => new Run(keyBrand, raw, this.#sync);
+    const result = io(this.#sync, options, (sync, timeout) => native().adaptorRun(sync, timeout, this.#handle,
+      String(id)));
+    return this.#sync ? run(result) : result.then(run);
+  }
+
+  /** Continues each run of the journal that has no final outcome, and gives their statuses. */
+  recover(options) {
+    this.#check();
+    const statuses = list => Object.freeze(list.map(status));
+    const result = io(this.#sync, options, (sync, timeout) => native().adaptorRecover(sync, timeout, this.#handle));
+    return this.#sync ? statuses(result) : result.then(statuses);
+  }
+
+  /** Frees the adaptor. A device, a transaction or a run that it gave stays usable. */
+  close() {
+    if (!this.#closed) {
+      this.#closed = true;
+      native().close(this.#handle);
+    }
+  }
+
+  #check() {
+    if (this.#closed) throw bindingError("invalid", "bigip.adaptor.closed", "the adaptor is closed");
+  }
+}
+
+function isAsyncFunction(value) {
+  return typeof value === "function" && (value.constructor?.name === "AsyncFunction"
+    || value.constructor?.name === "AsyncGeneratorFunction");
+}
+
+function asyncInSync(what) {
+  return bindingError("unsupported", "bigip.call.async-in-sync",
+    `the sync entry needs a sync ${what}: an async ${what} needs the event loop, which a sync call holds`);
+}
+
+/** Symbol.asyncDispose and Symbol.dispose, also on a Node.js that does not define them. */
+export const asyncDispose = Symbol.asyncDispose ?? Symbol.for("nodejs.asyncDispose");
+export const dispose = Symbol.dispose ?? Symbol.for("nodejs.dispose");
+
+Transaction.prototype[asyncDispose] = function () { return Promise.resolve(this.close()); };
+Transaction.prototype[dispose] = function () { this.close(); };

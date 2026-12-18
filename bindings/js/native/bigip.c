@@ -251,10 +251,12 @@ static napi_value invoke(napi_env env, napi_callback_info info) {
     return promise;
 }
 
+#include "front.c"
+
 NAPI_MODULE_INIT() {
     napi_value function;
     if (napi_create_function(env, "invoke", NAPI_AUTO_LENGTH, invoke, NULL, &function) != napi_ok ||
-        napi_set_named_property(env, exports, "invoke", function) != napi_ok) {
+        napi_set_named_property(env, exports, "invoke", function) != napi_ok || !front_init(env, exports)) {
         return NULL;
     }
     return exports;
