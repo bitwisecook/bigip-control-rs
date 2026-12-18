@@ -107,6 +107,29 @@ func (device *FixtureDevice) AddMonitor(name string, interval int64) error {
 	return nil
 }
 
+// AddPortal adds an access profile, applied, with a policy of two items:
+// <profile>_ent with the caption Start, and <profile>_end with Allow. A change
+// of an item is an apply cycle, so with another change it makes a switch.
+func (device *FixtureDevice) AddPortal(profile string) error {
+	if !device.with(func(ptr *C.bigip_fixture_device, args *memory) bool {
+		text := args.text(profile, "profile")
+		return args.err == nil && bool(C.bigip_fixture_device_add_portal(ptr, text))
+	}) {
+		return argumentError("the fixture device refused the access profile " + profile)
+	}
+	return nil
+}
+
+// Locks returns the number of lock and token data groups on the device.
+func (device *FixtureDevice) Locks() int {
+	var locks int
+	device.with(func(ptr *C.bigip_fixture_device, _ *memory) bool {
+		locks = int(C.bigip_fixture_device_locks(ptr))
+		return true
+	})
+	return locks
+}
+
 // Ratio returns the ratio of a member of a pool.
 func (device *FixtureDevice) Ratio(pool, member string) (int64, bool) {
 	var ratio C.int64_t

@@ -86,7 +86,8 @@ reverted, err := outcome.Revert(ctx)
 | `Qualify` | Yes | Reads the footprint again and checks it. No effect. |
 | `Submit` | Yes | Qualifies, admits, and returns the `Run` without a wait |
 | `Commit` | Yes | Submits, then waits for the `Outcome` |
-| `Prepare` | Yes | Stages and locks, and stops before the switch |
+| `Prepare` | Yes | Locks, runs each step before the switch, and returns a `Prepared` |
+| `SetHoldLimit` | No | Sets how long a prepared transaction waits for the program |
 | `Run` | No | The run, from admission |
 | `AcceptIrreversible`, `ForbidIrreversible` | No | Accepts or refuses the steps that have no inverse |
 
@@ -107,6 +108,29 @@ reverted, err := outcome.Revert(ctx)
   another process. `Qualify` reads the device again.
 - A transaction has one owner. A second call at the same time gets the code
   `bigip.transaction.busy`.
+
+## Prepare, then switch
+
+```go
+tx.SetHoldLimit(2 * time.Minute)
+prepared, err := tx.Prepare(ctx)
+defer prepared.Close()
+// Do the other work of the change. The locks stay.
+outcome, err := prepared.Commit(ctx) // or prepared.Stop(ctx)
+```
+
+- `Prepare` locks the footprint, runs each step before the switch, and stops
+  before it. The status of the run is `prepared`. The handle renews the locks
+  until `Commit`, `Stop`, its `Close` or the hold limit.
+- `Prepared` has `Run`, `Preview`, `Commit` and `Stop`. `Commit` sends the
+  switch and waits for the `Outcome`. `Stop` aborts before the switch, gives up
+  the locks, and returns the status `stopped`.
+- `Commit` or `Stop` uses the handle up. A second use gets the code
+  `bigip.prepare.done`, of the class conflict.
+- `SetHoldLimit` sets how long the run waits for the program before it aborts.
+  The library counts whole seconds, so a part of a second counts as one second.
+- `Close` without a commit or a stop lets the locks expire, and the hold limit
+  aborts the run.
 
 `Run` has `ID`, `Status`, `Outcome` and `Stop`. `Adaptor.Run(ctx, id)` finds a run
 by its ID, also from another process. `Adaptor.Recover(ctx)` continues each run of
