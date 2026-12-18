@@ -52,6 +52,7 @@ pub struct ErrorHandle {
     run: Option<CString>,
     attempt: Option<CString>,
     winner: Option<CString>,
+    target: Option<CString>,
     native_status: Option<u16>,
     record: CString,
 }
@@ -75,6 +76,7 @@ impl From<&CoreError> for ErrorHandle {
             run: field("run"),
             attempt: field("attempt"),
             winner: field("winner"),
+            target: field("target"),
             native_status: record["native"]["status"]
                 .as_u64()
                 .and_then(|s| u16::try_from(s).ok()),
@@ -185,6 +187,12 @@ pub extern "C" fn bigip_error_run(error: Option<&ErrorHandle>) -> *const c_char 
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_error_attempt(error: Option<&ErrorHandle>) -> *const c_char {
     borrowed(error.and_then(|e| e.attempt.as_ref()))
+}
+
+/// The object or field that the error is about, or NULL.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_error_target(error: Option<&ErrorHandle>) -> *const c_char {
+    borrowed(error.and_then(|e| e.target.as_ref()))
 }
 
 /// The run that won a lost race, or NULL.

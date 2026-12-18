@@ -75,6 +75,8 @@ bool bigip_error_retryable(const bigip_error *error);
 const char *bigip_error_run(const bigip_error *error);
 /** Attempt of an error in doubt, or NULL. */
 const char *bigip_error_attempt(const bigip_error *error);
+/** Object or field that the error is about, or NULL. */
+const char *bigip_error_target(const bigip_error *error);
 /** Run that won a lost race, or NULL. */
 const char *bigip_error_winner(const bigip_error *error);
 /** HTTP status of the device, or 0. */
