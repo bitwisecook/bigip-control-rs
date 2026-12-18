@@ -72,6 +72,33 @@ adaptor or a transaction.
 `ManagementClient.adaptor` and the properties that read the device for each
 access have the `@deprecated` tag. They go in the next minor version.
 
+## Typed classes for each kind
+
+Each module of the catalogue has a subpath with generated declarations, such
+as `bigip-control/model/ltm`. The [Node.js guide](README.md#typed-classes-for-each-kind)
+tells what the classes do.
+
+```typescript
+import { Pool, PoolEdit, type PoolMembers } from "bigip-control/model/ltm";
+
+const view = await device.load({ keys: [Pool.keyOf(device, "/Common/checkout")] });
+const checkout: Pool | undefined = Pool.allIn(view).get("/Common/checkout");
+const mode: string | null | undefined = checkout?.loadBalancingMode;
+const member: PoolMembers | undefined = checkout?.members.get("/Common/web1:80");
+const ratio: bigint | null | undefined = member?.ratio;
+
+const edit = new PoolEdit(tx, Pool.keyOf(device, "/Common/checkout"));
+edit.members.get("/Common/web1:80").ratio = 5;   // bigint or number
+edit.clearDescription();
+```
+
+- `Pool.KIND` has the type `"ltm/pool"`, and `Pool.ACCESS` has the type
+  `"manage"`, `"read"` or `"refer"`.
+- The type check rejects a misspelt field, an assignment to a read class, an
+  assignment of `null`, and a value of the wrong type.
+- A field of an edit class has a setter. Its getter has the type `never`,
+  because an edit holds only changes.
+
 ## API reference
 
 - [Planning inputs and profiling types](docs/typescript/operation-types.md)

@@ -31,7 +31,8 @@ the [Wasm guide](../wasm/README.md).
 folder with the name of the layer. In the package, import a layer by its
 subpath, for example `bigip-control/adaptor`. The subpaths are `transport`,
 `driver`, `model`, `adaptor`, `application`, `estate`, `secret`, `profile`
-and `sync`. The examples and the tests are in folders with the same names.
+and `sync`. Each module of the catalogue has a subpath of the model, such as
+`bigip-control/model/ltm`: see [Typed classes for each kind](#typed-classes-for-each-kind). The examples and the tests are in folders with the same names.
 The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
 ## Open an adaptor
@@ -109,6 +110,44 @@ is also a `TypeError`, and `PartialError` is also an `AggregateError`. Each
 error has `code`, `class`, `retry`, `delivery` and `native`. `retryable()` and
 `isRetryable(error)` are the one retry question. An `InDoubtError` is never
 retryable: keep `error.run.id`, and do not send again.
+
+### Typed classes for each kind
+
+Each module of the catalogue, such as `ltm`, `net` or `sys`, has a subpath:
+`bigip-control/model/ltm`. A name with more than one word is in camel case,
+such as `bigip-control/model/apiProtection`. Each kind has a class that reads
+an `ObservedObject` of a view. Each kind that the library can manage also has
+an edit class, which changes it through a transaction.
+
+```js
+import { Pool, PoolEdit } from "bigip-control/model/ltm";
+
+const view = await device.load({ keys: [Pool.keyOf(device, "/Common/checkout")] });
+const checkout = Pool.allIn(view).get("/Common/checkout");
+checkout.loadBalancingMode;                    // "round-robin", or null when it is not set
+checkout.members.get("/Common/web1:80").ratio; // 2n
+
+const edit = new PoolEdit(tx, checkout.key);
+edit.members.get("/Common/web1:80").ratio = 5;
+edit.clearDescription();
+```
+
+- A field gives `null` when it is not set or is null. A field that the load
+  did not read throws `NotLoadedError`, so an absent value never looks empty.
+- An integer is a `bigint`, a flag is a `boolean`, and a list of links is a
+  frozen array of full paths. Each other field is a string.
+- A field takes the name of the catalogue in camel case. A field with the
+  name of a member, such as `name`, gets the suffix `Value`.
+- Each field is a getter on the prototype, and each object is frozen. There
+  are no proxies: an assignment to a misspelt field throws a `TypeError`.
+- A field that the device sets has no edit. To clear a field, call its
+  `clear` method. An assignment of `null` throws a `TypeError`. An edit holds
+  only changes: read a field from the view.
+- The classes work with the main entry and with `bigip-control/sync`.
+- The first import of a module builds its classes from the compiled catalogue
+  of the native module. Each module has a generated `.d.mts` with the types.
+  `bigip-control-generate js bindings/js/model` writes the modules and their
+  types.
 
 ### Names that go away
 

@@ -143,3 +143,6 @@ function fixtureSend(fixture, request) {
 }
 
 bindHost({ native: load, driver, resolver, fixtureSend, senderOf: value => senders.get(value) });
+
+/** The functions of the native module. model/_kinds.mjs reads the interface of the generated classes with it. */
+export { load as nativeFront };

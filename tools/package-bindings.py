@@ -31,8 +31,9 @@ TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
 C_LIBRARY = TARGET / "release/libbigip_control_c.a"
 GO_MODULE = (BINDING / "go/go.mod").read_text().split()[1]
 # The folder of each layer of the JavaScript binding, as the subpath exports of its package give them.
+# A subpath in a layer, such as `./model/ltm`, is a file of the folder of its layer.
 JS_LAYERS = tuple(key.removeprefix("./") for key in json.loads((BINDING / "js/package.json").read_text())["exports"]
-                  if key != ".")
+                  if key != "." and "/" not in key.removeprefix("./"))
 
 REQUIREMENTS = {
     "cargo": ("git", "cargo"),

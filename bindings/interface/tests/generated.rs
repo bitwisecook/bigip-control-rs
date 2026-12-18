@@ -25,6 +25,11 @@ fn the_python_modules_are_current() {
 }
 
 #[test]
+fn the_js_modules_are_current() {
+    check("js", "bindings/js/model");
+}
+
+#[test]
 fn the_rust_modules_are_current() {
     check("rust", "crates/control/src/model");
 }

@@ -20,6 +20,12 @@
       "types": "./model/index.d.mts",
       "default": "./model/index.mjs"
     },
+    "./model/index": null,
+    "./model/_*": null,
+    "./model/*": {
+      "types": "./model/*.d.mts",
+      "default": "./model/*.mjs"
+    },
     "./adaptor": {
       "types": "./adaptor/index.d.mts",
       "default": "./adaptor/index.mjs"

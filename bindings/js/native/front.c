@@ -1964,6 +1964,23 @@ static void hub_closed(napi_env env, void *data, void *hint) {
     hub_release(self);
 }
 
+/* interfaceModule(module) gives the JSON text of the interface of one module of the catalogue, with the names of
+ * JavaScript. model/_kinds.mjs builds the generated classes from it. */
+static napi_value interface_module(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    arena texts = {0};
+    const char *module = text_arg(env, args[0], &texts);
+    if (module == NULL) return NULL;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_interface_module("js", module, &json, &error);
+    arena_free(&texts);
+    if (result != BIGIP_SUCCEEDED) return failed(env, error);
+    napi_value value = string_or_null(env, json);
+    bigip_text_free(json);
+    return pair(env, NULL, value);
+}
+
 static bool front_init(napi_env env, napi_value exports) {
     hub *self = calloc(1, sizeof *self);
     if (self == NULL) return false;
@@ -2000,6 +2017,7 @@ static bool front_init(napi_env env, napi_value exports) {
         {"fixtureAddMonitor", fixture_add_monitor}, {"fixtureRatio", fixture_ratio},
         {"fixtureHasPassword", fixture_has_password}, {"fixtureCounts", fixture_counts},
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},
+        {"interfaceModule", interface_module},
     };
     napi_value front;
     if (napi_create_object(env, &front) != napi_ok) return false;
