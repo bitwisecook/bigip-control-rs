@@ -7,6 +7,11 @@
 #include <cstdlib>
 #include <iostream>
 
+// This program uses older calls. They go in the next minor version: use Device::load.
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+
 static std::string_view required(const char *variable) {
     if (const auto value = std::getenv(variable)) return value;
     throw std::invalid_argument(std::string("set ") + variable);

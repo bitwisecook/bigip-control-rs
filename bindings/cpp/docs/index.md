@@ -40,6 +40,58 @@ std::invalid_argument.
 
 Run doxygen c/Doxyfile from the binding folder to make the Doxygen manual.
 
+## Open an adaptor and change a pool
+
+[`control.hpp`](../bigip/control.hpp) is the front door. Open an adaptor for
+your profiles, get the device of an authority, load objects into a view, and
+change them through a transaction. A transaction gives a durable run and its
+outcome.
+
+```cpp
+bigip::Profiles profiles;
+profiles.add_driver("east-a", std::make_shared<CurlDriver>());
+const auto adaptor = bigip::Adaptor::open(profiles);
+const auto device = adaptor.device("east-a");
+const auto pool = device.key("ltm/pool", "/Common/checkout");
+
+auto tx = device.transaction("change-42");
+tx.set(pool, {"members", "/Common/web1:80", "ratio"}, 5);
+tx.load();
+const auto preview = tx.preview();
+try {
+    const auto outcome = tx.commit(std::chrono::seconds(30));
+    std::cout << "committed: " << outcome.committed() << '\n';
+} catch (const bigip::timeout_error &e) {
+    keep(*e.run_id()); // the run continues: adaptor.run(id).outcome() later
+} catch (const bigip::error &e) {
+    std::cerr << e.code_text() << ": " << e.message() << '\n';
+}
+```
+
+- Each handle owns its object of the library. You can move it but not copy it.
+  A `std::string_view` from a handle stays valid until you destroy that handle.
+- A field value is a `bigip::Value`, which holds a `std::variant`. `5` is an
+  integer and `"x"` is text.
+- Each failure throws. Each exception derives from `bigip::error` and from one
+  standard type, such as `bigip::not_found_error` from `std::out_of_range`.
+  `error::retryable()` is the one retry question.
+- A wait takes a `std::chrono::milliseconds` limit. Zero has no limit. The limit
+  ends the wait, never the run: the wait throws `bigip::timeout_error`, whose
+  `code()` is `std::errc::timed_out`. `Transaction::run()` then gives the run,
+  and `Run::outcome()` waits again.
+- A driver is a subclass of `bigip::RestDriver` or a function. A resolver goes
+  to `Providers::secrets`. If your function throws, the library gets no answer,
+  and the exception does not go into the C library.
+- A secret field takes a `bigip::SecretToken`. Only a driver that verifies the
+  device gets the value.
+
+`ReadSession::pool_members`, `pool_configuration`, `virtual_configuration`,
+`monitor_timing` and `Writer::write_secret` are deprecated. Use
+`Device::load` and `Transaction::secret`. They go in the next minor version.
+
+The [test](../tests/adaptor/front_test.cpp) uses each call with the fixture
+device.
+
 ## API reference
 
 The typed API parses BIG-IP addresses. See the [complete C++

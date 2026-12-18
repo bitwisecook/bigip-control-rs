@@ -8,6 +8,11 @@
 #include <cstdlib>
 #include <iostream>
 
+// This program uses older calls. They go in the next minor version: use Device::load and Transaction::secret.
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+
 // A driver for one device. Each request has its own connection.
 class CurlDriver : public bigip::RestDriver {
 public:

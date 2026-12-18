@@ -1,0 +1,298 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The front door in C++: an adaptor, a device, a load, and a transaction with its run and outcome,
+// over the fixture device.
+
+#include "cpp/bigip.hpp"
+
+#undef NDEBUG
+#include <atomic>
+#include <cassert>
+#include <chrono>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <thread>
+#include <type_traits>
+
+using namespace std::chrono_literals;
+
+static const std::string POOL = "/P/checkout";
+static const std::string WEB1 = "/P/web1:8443";
+static const std::string WEB2 = "/P/web2:8443";
+
+static_assert(!std::is_copy_constructible_v<bigip::Adaptor> && std::is_move_constructible_v<bigip::Adaptor>);
+static_assert(!std::is_copy_constructible_v<bigip::Transaction> && std::is_move_constructible_v<bigip::Transaction>);
+static_assert(!std::is_copy_constructible_v<bigip::Run> && !std::is_copy_constructible_v<bigip::View>);
+static_assert(std::is_base_of_v<std::invalid_argument, bigip::invalid_error>);
+static_assert(std::is_base_of_v<bigip::error, bigip::invalid_error>);
+static_assert(std::is_base_of_v<bigip::conflict_error, bigip::lost_race_error>);
+static_assert(std::is_base_of_v<std::system_error, bigip::timeout_error>);
+static_assert(!std::is_base_of_v<std::system_error, bigip::in_doubt_error>);
+
+static bigip::FixtureDevice fixture() { return bigip::FixtureDevice::pool(POOL, {{WEB1, 2}, {WEB2, 1}}); }
+
+static std::int64_t ratio(const bigip::FixtureDevice &device, const std::string &member) {
+    const auto value = device.ratio(POOL, member);
+    assert(value);
+    return *value;
+}
+
+static bigip::Adaptor open_fixture(const bigip::FixtureDevice &device) {
+    bigip::Profiles profiles;
+    profiles.add_fixture("east-a", device);
+    return bigip::Adaptor::open(profiles);
+}
+
+static bigip::Device device_of(const bigip::Adaptor &adaptor) {
+    auto device = adaptor.device("east-a");
+    assert(device.authority() == "east-a");
+    return device;
+}
+
+static void set_ratio(bigip::Transaction &tx, const bigip::Key &pool, const std::string &member, std::int64_t value) {
+    tx.set(pool, {"members", member, "ratio"}, value);
+}
+
+// Runs a call that must throw an error of the library, and gives the error.
+template <typename Error, typename Call>
+static Error expect(Call call, const std::string &code) {
+    try {
+        call();
+    } catch (const Error &error) {
+        if (error.code_text() != code) {
+            std::cerr << "expected " << code << ", got " << error.code_text() << ": " << error.message() << '\n';
+            assert(false);
+        }
+        return error;
+    }
+    std::cerr << "expected " << code << ", got no error\n";
+    assert(false);
+    std::abort();
+}
+
+static void a_load_gives_a_typed_view() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    assert(pool.kind() == "ltm/pool" && pool.name() == POOL);
+
+    const auto view = device.load(pool);
+    assert(view.size() == 1 && view.authority() == "east-a");
+    const auto observed = view.at(pool);
+    assert(observed.key() == pool && observed.presence() == bigip::Presence::present);
+    assert(observed.source() == "rest");
+    const auto mode = observed.field("load-balancing-mode");
+    assert(mode && mode->state == bigip::FieldState::known && mode->value.get_if<std::string>());
+    assert(observed.part_count() == 2 && observed.part_name(0) == WEB1);
+    const auto web1 = observed.part(WEB1);
+    assert(web1 && web1->at("ratio").value == bigip::Value(2));
+    const auto field = observed.at("members");
+    const auto *members = field.value.get_if<bigip::List>();
+    assert(members && members->items.size() == 2);
+    const auto &first = members->items[0].variant();
+    assert(std::visit([](const auto &item) {
+        using Item = std::decay_t<decltype(item)>;
+        if constexpr (std::is_same_v<Item, std::string>) return item == WEB1;
+        else if constexpr (std::is_same_v<Item, bigip::EndpointText>) return item.text == WEB1;
+        else return false;
+    }, first));
+    std::size_t count = 0;
+    for (const auto &observation : view) count += observation.key() == pool;
+    assert(count == 1);
+
+    const auto error = expect<bigip::invalid_error>([&] { device.load(bigip::LoadOptions{}); }, "bigip.c.argument");
+    assert(error.class_name() == "invalid" && !error.retryable());
+    assert(error.error_code() == bigip::error_class::invalid);
+    try {
+        device.key("ltm/no-such-kind", "/P/x");
+        assert(false);
+    } catch (const bigip::error &) {
+    }
+}
+
+static void a_transaction_commits_and_reverts() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    auto tx = device.transaction("change-1");
+    assert(tx.request_id() == "change-1");
+    set_ratio(tx, pool, WEB1, 5);
+    expect<bigip::invalid_error>([&] { tx.set(pool, {"members", WEB1, "ratio"}, bigip::Value()); },
+                                 "bigip.c.argument");
+
+    tx.load();
+    const auto preview = tx.preview();
+    assert(preview.ready() && preview.blockers().empty());
+    const auto changes = preview.changes();
+    assert(changes.size() == 1);
+    const auto &change = changes[0];
+    assert(change.classification == "managed_change" && change.kind == "ltm/pool" && change.name == POOL);
+    assert(change.path.size() == 3 && change.path[1] == WEB1);
+    assert(change.before == bigip::Value(2) && change.operation == "set" && change.value == bigip::Value(5));
+    assert(preview.digest().size() == 64);
+    assert(tx.check().empty());
+
+    assert(!tx.run());
+    const auto outcome = tx.commit();
+    assert(outcome.committed() && outcome.attempt());
+    assert(ratio(lab, WEB1) == 5 && ratio(lab, WEB2) == 1);
+
+    const auto run = tx.run();
+    assert(run);
+    const auto found = adaptor.run(run->id());
+    const auto status = found.status();
+    assert(status.state == "committed" && status.id == run->id());
+    assert(outcome.run().id() == run->id());
+
+    const auto reverted = outcome.revert();
+    assert(reverted.committed() && ratio(lab, WEB1) == 2);
+    for (const auto &recovered : adaptor.recover()) assert(recovered.state != "admitted");
+}
+
+static void edits_converge_pending_and_a_stored_preview() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+
+    auto later = device.transaction();
+    later.converge(pool, {{"description", bigip::Pending{"the cloud address"}}});
+    later.load();
+    expect<bigip::error>([&] { later.qualify(); }, "bigip.preview.pending");
+
+    auto planned = device.transaction("plan-1");
+    set_ratio(planned, pool, WEB1, 7);
+    planned.load();
+    const auto stored = planned.stored();
+    assert(stored.find("\"digest\"") != std::string::npos);
+
+    const auto other = open_fixture(lab);
+    const auto again = device_of(other);
+    auto restored = again.restore(stored);
+    const auto outcome = restored.commit();
+    assert(outcome.committed() && ratio(lab, WEB1) == 7);
+    try {
+        again.restore(R"({"version":0})");
+        assert(false);
+    } catch (const bigip::error &) {
+    }
+}
+
+// A driver of the program: it gives each request to the fixture, and can wait before a write.
+class ForwardDriver : public bigip::RestDriver {
+public:
+    ForwardDriver(const bigip::FixtureDevice &device, std::chrono::milliseconds pause, bool verifies)
+        : device_(device), pause_(pause), verifies_(verifies) {}
+
+    bigip::RestAnswer send(const bigip::RestMessage &request) override {
+        ++calls;
+        if (pause_ > 0ms && request.method != "GET") std::this_thread::sleep_for(pause_);
+        return device_.answer(request);
+    }
+    bool verifies_tls() const override { return verifies_; }
+
+    std::atomic<int> calls{0};
+
+private:
+    const bigip::FixtureDevice &device_;
+    std::chrono::milliseconds pause_;
+    bool verifies_;
+};
+
+static void a_driver_of_the_program_carries_a_secret() {
+    const auto plain = fixture();
+    const auto lab = plain.verified();
+    lab.add_monitor("/P/probe", 5);
+    const auto driver = std::make_shared<ForwardDriver>(lab, 0ms, true);
+    int asked = 0;
+    auto providers = bigip::Providers::in_memory();
+    providers.secrets([&asked](const bigip::SecretLookup &lookup) -> std::optional<bigip::SecretValue> {
+        ++asked;
+        if (lookup.location != "probe-v1") return std::nullopt;
+        return std::string("dummy-one");
+    });
+    bigip::Profiles profiles;
+    profiles.add_driver("east-a", driver);
+    const auto adaptor = bigip::Adaptor::open(profiles, providers);
+    const auto device = device_of(adaptor);
+    const auto probe = device.key("ltm/monitor/http", "/P/probe");
+
+    auto tx = device.transaction();
+    tx.secret(probe, {"password"}, bigip::SecretToken{"probe-v1"});
+    tx.load();
+    const auto preview = tx.preview();
+    assert(preview.json().find("dummy") == std::string_view::npos);
+    const auto outcome = tx.commit();
+    assert(outcome.committed() && lab.has_password("/P/probe"));
+    assert(driver->calls > 0 && asked == 1);
+
+    const auto error = expect<bigip::error>([&] { outcome.revert(); }, "bigip.revert.irreversible");
+    assert(!error.retryable());
+}
+
+static void a_driver_function_that_throws_gives_no_answer() {
+    const auto lab = fixture();
+    bigip::Profiles profiles;
+    profiles.add_driver("east-a", [](const bigip::RestMessage &) -> bigip::RestAnswer {
+        throw std::runtime_error("the client has no route");
+    });
+    const auto adaptor = bigip::Adaptor::open(profiles);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    try {
+        device.load(pool);
+        assert(false);
+    } catch (const bigip::error &error) {
+        assert(error.message().find("no route") == std::string::npos);
+        bool nested = false;
+        try {
+            std::rethrow_if_nested(dynamic_cast<const std::exception &>(error));
+        } catch (const std::runtime_error &cause) {
+            nested = std::string(cause.what()) == "the client has no route";
+        }
+        assert(nested);
+    }
+}
+
+static void a_limit_ends_the_wait_and_not_the_run() {
+    const auto lab = fixture();
+    bigip::Profiles profiles;
+    profiles.add_driver("east-a", std::make_shared<ForwardDriver>(lab, 150ms, false));
+    const auto adaptor = bigip::Adaptor::open(profiles);
+    const auto device = device_of(adaptor);
+    const auto pool = device.key("ltm/pool", POOL);
+    auto tx = device.transaction("late");
+    set_ratio(tx, pool, WEB1, 6);
+
+    const auto error = expect<bigip::timeout_error>([&] { tx.commit(50ms); }, "bigip.wait.timeout");
+    assert(error.code() == std::errc::timed_out && error.class_name() == "cancelled");
+    try {
+        error.raise();
+    } catch (const bigip::deadline_error &) {
+        assert(false);
+    } catch (const std::system_error &raised) {
+        assert(raised.code() == std::errc::timed_out);
+    }
+
+    std::optional<bigip::Run> run;
+    for (int i = 0; i < 100 && !(run = tx.run()); ++i) std::this_thread::sleep_for(10ms);
+    assert(run);
+    const auto outcome = run->outcome();
+    assert(outcome.committed() && ratio(lab, WEB1) == 6);
+    assert(lab.commits() == 1);
+}
+
+int main() {
+    a_load_gives_a_typed_view();
+    a_transaction_commits_and_reverts();
+    edits_converge_pending_and_a_stored_preview();
+    a_driver_of_the_program_carries_a_secret();
+    a_driver_function_that_throws_gives_no_answer();
+    a_limit_ends_the_wait_and_not_the_run();
+    std::cout << "front: ok\n";
+    return 0;
+}

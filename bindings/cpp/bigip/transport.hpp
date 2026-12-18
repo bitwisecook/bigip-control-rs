@@ -95,13 +95,45 @@ inline std::string_view view(bigip_bytes bytes) {
     return bytes.length ? std::string_view(reinterpret_cast<const char *>(bytes.data), bytes.length) : std::string_view{};
 }
 
+/**
+ * The request of the C library that a driver answers now, on this thread. A test device in this
+ * process, such as FixtureDevice, answers it in place, and sets `answered`.
+ */
+struct NativeExchange {
+    const bigip_rest_message *request;
+    bigip_rest_answer *answer;
+    bool answered;
+};
+
+inline NativeExchange *&native_exchange() noexcept {
+    thread_local NativeExchange *exchange = nullptr;
+    return exchange;
+}
+
+/** Makes an exchange current for the time of one call of a driver. */
+class CurrentExchange {
+public:
+    CurrentExchange(const bigip_rest_message *request, bigip_rest_answer *answer) noexcept
+        : exchange_{request, answer, false}, previous_(std::exchange(native_exchange(), &exchange_)) {}
+    CurrentExchange(const CurrentExchange &) = delete;
+    CurrentExchange &operator=(const CurrentExchange &) = delete;
+    ~CurrentExchange() { native_exchange() = previous_; }
+    bool answered() const noexcept { return exchange_.answered; }
+
+private:
+    NativeExchange exchange_;
+    NativeExchange *previous_;
+};
+
 inline bool call_driver(void *context, const bigip_rest_message *native, bigip_rest_answer *output) noexcept {
     try {
         RestMessage request{native->method, native->target, {}, view(native->body)};
         for (std::size_t i = 0; i < native->header_count; ++i) {
             request.headers.emplace_back(view(native->headers[i].name), view(native->headers[i].value));
         }
+        const CurrentExchange exchange(native, output);
         const auto answer = (*static_cast<const std::shared_ptr<RestDriver> *>(context))->send(request);
+        if (exchange.answered()) return true;
         bool valid = bigip_rest_answer_set_status(output, answer.status) &&
                      bigip_rest_answer_add_body(output, answer.body.data(), answer.body.size());
         for (const auto &[name, value] : answer.headers) {
@@ -219,26 +251,36 @@ public:
      */
     DeclaredCheck check_declared(const DeclaredPlan &plan) const;
 
-    /** Reads the configured members of an LTM pool. See @ref cpp_pool_members_example. */
+    /**
+     * Reads the configured members of an LTM pool. See @ref cpp_pool_members_example.
+     * @deprecated Use Adaptor::open(), Adaptor::device() and Device::load(). This name goes in the next minor version.
+     */
+    [[deprecated("use bigip::Adaptor::open, Adaptor::device and Device::load")]]
     PoolMembers pool_members(std::string_view pool) const;
 
     /**
      * Reads the members and the monitor policy of a pool together. If the pool changes during the
      * read, the state is unknown. See @ref cpp_pool_members_example.
+     * @deprecated Use Adaptor::open(), Adaptor::device() and Device::load(). This name goes in the next minor version.
      */
+    [[deprecated("use bigip::Adaptor::open, Adaptor::device and Device::load")]]
     PoolMembers pool_configuration(std::string_view pool) const;
 
     /**
      * @anchor virtual_configuration_cpp
      * Reads the listener, the default pool and the iRules with one revision. See
      * @ref cpp_virtual_configuration_example.
+     * @deprecated Use Adaptor::open(), Adaptor::device() and Device::load(). This name goes in the next minor version.
      */
+    [[deprecated("use bigip::Adaptor::open, Adaptor::device and Device::load")]]
     VirtualRead virtual_configuration(std::string_view name) const;
 
     /**
      * Reads the interval and the timeout of a monitor with one revision. The REST and tmsh drivers
      * read TCP monitors only. See @ref cpp_monitor_timing_example.
+     * @deprecated Use Adaptor::open(), Adaptor::device() and Device::load(). This name goes in the next minor version.
      */
+    [[deprecated("use bigip::Adaptor::open, Adaptor::device and Device::load")]]
     MonitorRead monitor_timing(std::string_view monitor) const;
 
     /**
@@ -344,7 +386,9 @@ public:
      * @param token Secret. Do not put the value in it.
      * @throws SecretError If the value is not available or is not on the device.
      * @throws std::invalid_argument If the field is not for a secret, or another argument is not correct.
+     * @deprecated Use a secret field of a transaction: Transaction::secret(). This name goes in the next minor version.
      */
+    [[deprecated("use a secret field of a transaction: bigip::Transaction::secret")]]
     SecretState write_secret(std::string_view component, std::string_view object, std::string_view field,
                              const SecretToken &token) const;
 

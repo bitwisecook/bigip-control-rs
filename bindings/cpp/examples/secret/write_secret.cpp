@@ -10,6 +10,11 @@
 #include <iostream>
 #include <iterator>
 
+// This program uses older calls. They go in the next minor version: use Transaction::secret.
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+
 // A resolver for secrets that another program, such as Vault Agent, writes to files.
 class DirectorySecretResolver : public bigip::SecretResolver {
 public:

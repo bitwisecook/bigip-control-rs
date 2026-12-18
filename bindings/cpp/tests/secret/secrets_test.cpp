@@ -6,6 +6,11 @@
 #include <cassert>
 #include <type_traits>
 
+// This program uses older calls. They go in the next minor version: use Transaction::secret.
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+
 static const std::string secret = "sentinel-hunter2";
 static const std::string toml = R"(
 [sources.vault-prod]

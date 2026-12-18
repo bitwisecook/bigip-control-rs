@@ -41,8 +41,10 @@ for language in "$@"; do
             "$scratch/endpoint-test"
             if [[ "$language" == c ]]; then
                 "${compiler[@]}" bindings/c/tests/adaptor/front_test.c "$library" -lpthread -ldl -lm -o "$scratch/front-test"
-                "$scratch/front-test" >&2
+            else
+                "${compiler[@]}" bindings/cpp/tests/adaptor/front_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/front-test"
             fi
+            "$scratch/front-test" >&2
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
@@ -137,6 +139,11 @@ for language in "$@"; do
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"
             ;;
         ruby) ruby bindings/ruby/examples/layers.rb "${requests[@]}" ;;
+        swift)
+            library_dir="${CARGO_TARGET_DIR:-$root/target}/debug"
+            (cd bindings/swift && BIGIP_CONTROL_LIB_DIR="$library_dir" swift test >&2)
+            (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run >&2)
+            ;;
         python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;
     esac > "$scratch/$language.jsonl"

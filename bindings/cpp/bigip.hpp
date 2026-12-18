@@ -11,6 +11,7 @@
 #include "bigip/transport.hpp"
 #include "bigip/driver.hpp"
 #include "bigip/adaptor.hpp"
+#include "bigip/control.hpp"
 #include "bigip/profile.hpp"
 #include "bigip/application.hpp"
 #include "bigip/estate.hpp"

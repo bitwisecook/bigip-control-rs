@@ -1,0 +1,1340 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+#ifndef TCL_LSP_BIGIP_BINDING_CONTROL_HPP
+#define TCL_LSP_BIGIP_BINDING_CONTROL_HPP
+
+#include "call.hpp"
+#include "secret.hpp"
+#include "transport.hpp"
+#include "model.hpp"
+#include "../../c/bigip/control.h"
+
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
+#include <functional>
+#include <iterator>
+#include <limits>
+#include <memory>
+#include <new>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <type_traits>
+#include <utility>
+#include <variant>
+#include <vector>
+
+/**
+ * @file
+ * The front door: open an adaptor, get the device of an authority, load objects into a view, and
+ * change them through a transaction, which gives a durable run and its outcome.
+ *
+ * Rules for every class here:
+ *
+ * - A handle, such as Adaptor, Device, Key, View, Transaction, Preview, Run and Outcome, owns its
+ *   object of the C library. You can move it but not copy it. The destructor frees the object.
+ * - A std::string_view that a handle gives stays valid until that handle is destroyed. An
+ *   Observation, a KeyView and a Change are views into their View or Preview.
+ * - Each failure throws. The exception derives from bigip::error and from one standard type, as
+ *   the taxonomy says. There is no second form with a result type: use the C API for that.
+ * - A wait takes a `timeout`. Zero has no limit. The limit ends the wait and never the run:
+ *   the wait throws bigip::timeout_error, and Transaction::run() then gives the run.
+ * - C++ is sync only.
+ */
+
+namespace bigip {
+
+// ---------------------------------------------------------------------------------------------
+// Errors
+
+/** Value of a std::error_code in bigip::category(): the class of the taxonomy. Zero is not used. */
+enum class error_class : int {
+    invalid = 1, /**< The request is not correct. */
+    unsupported, /**< The build, the driver or the module cannot do this. */
+    missing_input, /**< A secret, a file or a value is not available. */
+    unauthenticated, /**< The device refused the credentials. */
+    denied, /**< The role or the partition does not permit the operation. */
+    not_found, /**< The object, the file or the task does not exist. */
+    conflict, /**< The object exists, a lock is held, or a fence exists. */
+    stale, /**< The baseline changed after the plan. */
+    refused, /**< The device examined the change and refused it. */
+    unavailable, /**< The device or a service did not answer, after the retries. */
+    exhausted, /**< A limit of the device or of the caller. */
+    deadline, /**< A phase deadline of the run passed before an effect was possibly delivered. */
+    cancelled, /**< The caller cancelled, or the limit of a wait passed. */
+    integrity, /**< A digest, a readback or an invariant does not agree. */
+    internal, /**< A fault in the library. */
+    in_doubt, /**< An effect was possibly applied. Never a network or timeout condition. */
+    partial, /**< Some items failed and others succeeded. */
+    unknown /**< A class that this version does not know. It is never retryable. */
+};
+
+namespace detail {
+inline const char *class_text(error_class value) noexcept {
+    switch (value) {
+    case error_class::invalid: return "invalid";
+    case error_class::unsupported: return "unsupported";
+    case error_class::missing_input: return "missing-input";
+    case error_class::unauthenticated: return "unauthenticated";
+    case error_class::denied: return "denied";
+    case error_class::not_found: return "not-found";
+    case error_class::conflict: return "conflict";
+    case error_class::stale: return "stale";
+    case error_class::refused: return "refused";
+    case error_class::unavailable: return "unavailable";
+    case error_class::exhausted: return "exhausted";
+    case error_class::deadline: return "deadline";
+    case error_class::cancelled: return "cancelled";
+    case error_class::integrity: return "integrity";
+    case error_class::internal: return "internal";
+    case error_class::in_doubt: return "in-doubt";
+    case error_class::partial: return "partial";
+    case error_class::unknown: break;
+    }
+    return "unknown";
+}
+
+inline error_class class_of(std::string_view text) noexcept {
+    for (int value = static_cast<int>(error_class::invalid); value < static_cast<int>(error_class::in_doubt); ++value) {
+        if (text == class_text(static_cast<error_class>(value))) return static_cast<error_class>(value);
+    }
+    return error_class::unknown;
+}
+
+class ErrorCategory final : public std::error_category {
+public:
+    const char *name() const noexcept override { return "bigip"; }
+    std::string message(int value) const override { return class_text(static_cast<error_class>(value)); }
+    // Only a class with the same meaning maps to a standard condition. An error in doubt maps to none.
+    std::error_condition default_error_condition(int value) const noexcept override {
+        switch (static_cast<error_class>(value)) {
+        case error_class::unsupported: return std::errc::not_supported;
+        case error_class::unauthenticated:
+        case error_class::denied: return std::errc::permission_denied;
+        case error_class::exhausted: return std::errc::resource_unavailable_try_again;
+        case error_class::cancelled: return std::errc::operation_canceled;
+        default: return {value, *this};
+        }
+    }
+};
+
+/** The fields of one error, copied from the C library. */
+struct ErrorRecord {
+    std::string kind, code, class_name, message, retry, delivery;
+    bool retryable = false;
+    std::optional<std::string> run, attempt, winner;
+    std::optional<std::uint16_t> native_status;
+    std::string record;
+};
+}
+
+/** The category of the library. Its value is an error_class. */
+inline const std::error_category &category() noexcept {
+    static const detail::ErrorCategory instance;
+    return instance;
+}
+
+/** Makes a std::error_code of the library. */
+inline std::error_code make_error_code(error_class value) noexcept { return {static_cast<int>(value), category()}; }
+
+}
+
+namespace std {
+template <> struct is_error_code_enum<bigip::error_class> : true_type {};
+}
+
+namespace bigip {
+
+/**
+ * The fields of an error of the taxonomy. Each exception of the library derives from this mixin and
+ * from one standard type, so `catch (const std::exception &)` and `catch (const bigip::error &)` both
+ * work. Transaction::check() and Preview::blockers() give it as a value. The fields never hold the
+ * value of a secret.
+ */
+class error {
+public:
+    /** For the library. */
+    explicit error(std::shared_ptr<const detail::ErrorRecord> record) noexcept : record_(std::move(record)) {}
+    virtual ~error() = default;
+
+    /** Kind: `error`, `in-doubt`, `lost-race` or `partial`. */
+    const std::string &kind() const noexcept { return record_->kind; }
+    /**
+     * Stable code with a namespace, such as `bigip.preview.changed`. The name is not code(),
+     * because std::system_error has a code() too.
+     */
+    const std::string &code_text() const noexcept { return record_->code; }
+    /** Class of the taxonomy as text, such as `stale`. An error in doubt has the class of its last cause. */
+    const std::string &class_name() const noexcept { return record_->class_name; }
+    /** Message for people. */
+    const std::string &message() const noexcept { return record_->message; }
+    /** Advice: `never`, `refresh`, `after-delay`, `inspect-attempt` or `operator-action`. */
+    const std::string &retry() const noexcept { return record_->retry; }
+    /** Delivery that the transport reported, such as `not-sent` or `maybe-delivered`. */
+    const std::string &delivery() const noexcept { return record_->delivery; }
+    /** The one retry question: true if the same call can run again. */
+    bool retryable() const noexcept { return record_->retryable; }
+    /** Run of an error in doubt, or of a wait that stopped after the admission. */
+    const std::optional<std::string> &run_id() const noexcept { return record_->run; }
+    /** Attempt of an error in doubt. */
+    const std::optional<std::string> &attempt() const noexcept { return record_->attempt; }
+    /** Run that won a lost race. */
+    const std::optional<std::string> &winner() const noexcept { return record_->winner; }
+    /** HTTP status of the device. */
+    std::optional<std::uint16_t> native_status() const noexcept { return record_->native_status; }
+    /** The whole record as JSON, with the outcomes of a partial error. */
+    const std::string &record() const noexcept { return record_->record; }
+
+    /** The class in bigip::category(). An error in doubt and a partial error have their own value. */
+    std::error_code error_code() const noexcept {
+        if (record_->kind == "in-doubt") return make_error_code(error_class::in_doubt);
+        if (record_->kind == "partial") return make_error_code(error_class::partial);
+        return make_error_code(detail::class_of(record_->class_name));
+    }
+
+    /** Throws the exception of this error, with its type. */
+    [[noreturn]] void raise() const;
+
+protected:
+    static std::string what_text(const detail::ErrorRecord &record) {
+        return record.message + " (" + record.code + ")";
+    }
+    const detail::ErrorRecord &fields() const noexcept { return *record_; }
+
+private:
+    std::shared_ptr<const detail::ErrorRecord> record_;
+};
+
+#define BIGIP_ERROR_TYPE(name, base)                                                                             \
+    class name : public base, public error {                                                                     \
+    public:                                                                                                      \
+        explicit name(const std::shared_ptr<const detail::ErrorRecord> &record)                                  \
+            : base(what_text(*record)), error(record) {}                                                         \
+    };
+#define BIGIP_SYSTEM_ERROR_TYPE(name, value)                                                                     \
+    class name : public std::system_error, public error {                                                        \
+    public:                                                                                                      \
+        explicit name(const std::shared_ptr<const detail::ErrorRecord> &record)                                  \
+            : std::system_error(make_error_code(error_class::value), what_text(*record)), error(record) {}       \
+    };
+
+/** `invalid`: the request is not correct. Fix the input. */
+BIGIP_ERROR_TYPE(invalid_error, std::invalid_argument)
+/** `unsupported`: the build, the driver or the module cannot do this. It matches errc::not_supported. */
+BIGIP_SYSTEM_ERROR_TYPE(unsupported_error, unsupported)
+/** `missing-input`: a secret, a file or a value is not available. */
+BIGIP_ERROR_TYPE(missing_input_error, std::runtime_error)
+/** `unauthenticated`: the device refused the credentials. It matches errc::permission_denied. */
+BIGIP_SYSTEM_ERROR_TYPE(unauthenticated_error, unauthenticated)
+/** `denied`: the role or the partition does not permit the operation. It matches errc::permission_denied. */
+BIGIP_SYSTEM_ERROR_TYPE(denied_error, denied)
+/** `not-found`: the object, the file or the task does not exist. */
+BIGIP_ERROR_TYPE(not_found_error, std::out_of_range)
+/** `bigip.view.not-loaded`: the view did not load a link or a kind. Load it, then read again. */
+BIGIP_ERROR_TYPE(not_loaded_error, std::out_of_range)
+/** `conflict`: the object exists, a lock is held, or a fence exists. */
+BIGIP_ERROR_TYPE(conflict_error, std::runtime_error)
+/** `stale`: the baseline changed after the plan. Read again and plan again. */
+BIGIP_ERROR_TYPE(stale_error, std::runtime_error)
+/** `refused`: the device examined the change and refused it. */
+BIGIP_ERROR_TYPE(refused_error, std::runtime_error)
+/**
+ * `unavailable`: the device or a service did not answer, after the retries. Its std::error_code is
+ * in bigip::category(), because the C library does not give the errno of the cause.
+ */
+BIGIP_SYSTEM_ERROR_TYPE(unavailable_error, unavailable)
+/** `exhausted`: a limit of the device or of the caller. It matches errc::resource_unavailable_try_again. */
+BIGIP_SYSTEM_ERROR_TYPE(exhausted_error, exhausted)
+/** `deadline`: a phase deadline of the run passed before an effect was possibly delivered. */
+BIGIP_ERROR_TYPE(deadline_error, std::runtime_error)
+/** `cancelled`: the caller cancelled. It matches errc::operation_canceled. */
+BIGIP_SYSTEM_ERROR_TYPE(cancelled_error, cancelled)
+/** `integrity`: a digest, a readback or an invariant does not agree. Stop, and report. */
+BIGIP_ERROR_TYPE(integrity_error, std::runtime_error)
+/** `internal`: a fault in the library. */
+BIGIP_ERROR_TYPE(internal_error, std::logic_error)
+/** A class that this version does not know. It is never retryable. */
+BIGIP_ERROR_TYPE(unknown_error, std::runtime_error)
+/**
+ * An effect was possibly applied. Keep run_id(), and use Adaptor::run() and Run::outcome() later.
+ * Never send again. It is never a network or timeout error.
+ */
+BIGIP_ERROR_TYPE(in_doubt_error, std::runtime_error)
+/** Some items or participants failed and others succeeded. record() has each outcome. */
+BIGIP_ERROR_TYPE(partial_error, std::runtime_error)
+
+#undef BIGIP_ERROR_TYPE
+#undef BIGIP_SYSTEM_ERROR_TYPE
+
+/** A different run committed the same fence. Read the winner(). */
+class lost_race_error : public conflict_error {
+public:
+    explicit lost_race_error(const std::shared_ptr<const detail::ErrorRecord> &record) : conflict_error(record) {}
+};
+
+/**
+ * `bigip.wait.timeout`: the limit of a wait passed. This is the native timeout of C++: its code()
+ * is errc::timed_out. The limit ends the wait and never the run. After the admission, run_id() has
+ * the run, and Transaction::run() gives it.
+ */
+class timeout_error : public std::system_error, public error {
+public:
+    explicit timeout_error(const std::shared_ptr<const detail::ErrorRecord> &record)
+        : std::system_error(std::make_error_code(std::errc::timed_out), what_text(*record)), error(record) {}
+};
+
+namespace detail {
+inline std::string error_text(const char *text) { return text ? text : ""; }
+
+inline std::optional<std::string> error_optional(const char *text) {
+    return text ? std::optional<std::string>(text) : std::nullopt;
+}
+
+inline std::shared_ptr<const ErrorRecord> error_record(const bigip_error *native) {
+    auto record = std::make_shared<ErrorRecord>();
+    record->kind = error_text(bigip_error_kind(native));
+    record->code = error_text(bigip_error_code(native));
+    record->class_name = error_text(bigip_error_class(native));
+    record->message = error_text(bigip_error_message(native));
+    record->retry = error_text(bigip_error_retry(native));
+    record->delivery = error_text(bigip_error_delivery(native));
+    record->retryable = bigip_error_retryable(native);
+    record->run = error_optional(bigip_error_run(native));
+    record->attempt = error_optional(bigip_error_attempt(native));
+    record->winner = error_optional(bigip_error_winner(native));
+    if (const auto status = bigip_error_native_status(native)) record->native_status = status;
+    record->record = error_text(bigip_error_record(native));
+    // An open set: a class that this version does not know is never retryable.
+    if (class_of(record->class_name) == error_class::unknown) record->retryable = false;
+    return record;
+}
+
+/** An argument that the binding refuses before it calls the C library. */
+inline std::shared_ptr<const ErrorRecord> argument_record(const std::string &message) {
+    auto record = std::make_shared<ErrorRecord>();
+    record->kind = "error";
+    record->code = "bigip.c.argument";
+    record->class_name = "invalid";
+    record->message = message;
+    record->retry = "never";
+    record->delivery = "not-sent";
+    record->record = "{}";
+    return record;
+}
+
+/** Gives the typed exception of a record to `apply`, which throws it. */
+template <typename Apply>
+void with_typed(const std::shared_ptr<const ErrorRecord> &record, Apply &&apply) {
+    if (record->kind == "in-doubt") return apply(in_doubt_error(record));
+    if (record->kind == "partial") return apply(partial_error(record));
+    if (record->kind == "lost-race") return apply(lost_race_error(record));
+    if (record->code == "bigip.wait.timeout") return apply(timeout_error(record));
+    if (record->code == "bigip.view.not-loaded") return apply(not_loaded_error(record));
+    switch (class_of(record->class_name)) {
+    case error_class::invalid: return apply(invalid_error(record));
+    case error_class::unsupported: return apply(unsupported_error(record));
+    case error_class::missing_input: return apply(missing_input_error(record));
+    case error_class::unauthenticated: return apply(unauthenticated_error(record));
+    case error_class::denied: return apply(denied_error(record));
+    case error_class::not_found: return apply(not_found_error(record));
+    case error_class::conflict: return apply(conflict_error(record));
+    case error_class::stale: return apply(stale_error(record));
+    case error_class::refused: return apply(refused_error(record));
+    case error_class::unavailable: return apply(unavailable_error(record));
+    case error_class::exhausted: return apply(exhausted_error(record));
+    case error_class::deadline: return apply(deadline_error(record));
+    case error_class::cancelled: return apply(cancelled_error(record));
+    case error_class::integrity: return apply(integrity_error(record));
+    case error_class::internal: return apply(internal_error(record));
+    default: return apply(unknown_error(record));
+    }
+}
+
+[[noreturn]] inline void throw_argument(const std::string &message) {
+    throw invalid_error(argument_record(message));
+}
+
+/** Copies a text for C. A NUL byte throws invalid_error. */
+inline std::string c_text(std::string_view value) {
+    if (value.find('\0') != std::string_view::npos) throw_argument("A text argument contains a NUL byte");
+    return std::string(value);
+}
+
+inline std::uint32_t timeout_ms(std::chrono::milliseconds timeout) {
+    if (timeout.count() < 0) throw_argument("The timeout is less than zero");
+    using Limit = std::numeric_limits<std::uint32_t>;
+    return timeout.count() > static_cast<std::chrono::milliseconds::rep>(Limit::max())
+               ? Limit::max()
+               : static_cast<std::uint32_t>(timeout.count());
+}
+
+/**
+ * Calls one function of control.h. A failure throws the typed exception. The exception of a driver
+ * or a resolver that ran on this thread during the call is nested in it.
+ */
+template <typename Call>
+void control_call(Call call) {
+    const NativeCall native;
+    bigip_error *raw = nullptr;
+    if (call(&raw) == BIGIP_SUCCEEDED) return;
+    const std::unique_ptr<bigip_error, decltype(&bigip_error_free)> owned(raw, bigip_error_free);
+    if (!owned) throw internal_error(argument_record("The C library failed without an error"));
+    with_typed(error_record(owned.get()), [&native](const auto &typed) { native.fail(typed); });
+    throw internal_error(argument_record("unreachable"));
+}
+
+template <typename Type, void (*Free)(Type *)>
+struct Free_ {
+    void operator()(Type *value) const noexcept { Free(value); }
+};
+template <typename Type, void (*Free)(Type *)>
+using Owned = std::unique_ptr<Type, Free_<Type, Free>>;
+}
+
+inline void error::raise() const {
+    detail::with_typed(record_, [](const auto &typed) { throw typed; });
+    throw internal_error(record_);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Values
+
+/** An address, as text such as `10.0.0.1%2`. */
+struct AddressText {
+    std::string text; /**< The address as the source wrote it. */
+    friend bool operator==(const AddressText &a, const AddressText &b) { return a.text == b.text; }
+};
+
+/** An endpoint, as text such as `/Common/web1:80`. parse_endpoint() gives its parts. */
+struct EndpointText {
+    std::string text; /**< The endpoint as the source wrote it. */
+    friend bool operator==(const EndpointText &a, const EndpointText &b) { return a.text == b.text; }
+};
+
+class Value;
+
+/** A list of values, such as the names of the members of a pool. */
+struct List {
+    std::vector<Value> items; /**< The items. */
+    std::string text = {}; /**< The text form that the source gave. Empty as input. */
+};
+
+/**
+ * A value of a field. The variant holds nothing for a null, text, an integer, a flag, an address,
+ * an endpoint or a list. The constructors take the C++ type for each, so `5` is an integer and
+ * `"x"` is text, never a flag.
+ */
+class Value {
+public:
+    /** The alternatives. std::monostate is a null. */
+    using Variant = std::variant<std::monostate, std::string, std::int64_t, bool, AddressText, EndpointText, List>;
+
+    Value() noexcept = default;
+    Value(bool flag) : value_(flag) {}
+    template <typename Integer,
+              typename = std::enable_if_t<std::is_integral_v<Integer> && !std::is_same_v<Integer, bool>>>
+    Value(Integer integer) : value_(static_cast<std::int64_t>(integer)) {}
+    Value(const char *text) : value_(std::string(text)) {}
+    Value(std::string_view text) : value_(std::string(text)) {}
+    Value(std::string text) : value_(std::move(text)) {}
+    Value(AddressText address) : value_(std::move(address)) {}
+    Value(EndpointText endpoint) : value_(std::move(endpoint)) {}
+    Value(List list) : value_(std::move(list)) {}
+
+    /** The variant, for std::visit, std::get and std::holds_alternative. */
+    const Variant &variant() const noexcept { return value_; }
+    /** True for a null. */
+    bool is_null() const noexcept { return std::holds_alternative<std::monostate>(value_); }
+    /** The alternative of a type, or nullptr. */
+    template <typename Type>
+    const Type *get_if() const noexcept { return std::get_if<Type>(&value_); }
+
+private:
+    Variant value_;
+};
+
+inline bool operator==(const List &a, const List &b);
+inline bool operator==(const Value &a, const Value &b) { return a.variant() == b.variant(); }
+inline bool operator!=(const Value &a, const Value &b) { return !(a == b); }
+inline bool operator==(const List &a, const List &b) { return a.items == b.items; }
+
+/** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+struct Pending {
+    std::string source; /**< What gives the value, such as `the cloud address`. */
+};
+
+/** A desired value of a converge: a value, a null, or a Pending value. */
+using Desired = std::variant<Value, Pending>;
+
+/** A field and its value, for Transaction::add() and Transaction::converge(). */
+struct FieldValue {
+    std::string_view name; /**< Catalogue name. */
+    Desired value = Value(); /**< Value. A null in a converge gives the field back its default. */
+};
+
+/** The path of a field, such as `{"members", "/Common/web1:80", "ratio"}`. */
+using Path = std::vector<std::string_view>;
+
+namespace detail {
+inline Value value_of(const bigip_data &data) {
+    const auto text = [&data] { return data.text ? std::string(data.text) : std::string(); };
+    switch (data.type) {
+    case BIGIP_DATA_TEXT: return Value(text());
+    case BIGIP_DATA_INTEGER: return Value(data.integer);
+    case BIGIP_DATA_FLAG: return Value(data.flag);
+    case BIGIP_DATA_ADDRESS: return Value(AddressText{text()});
+    case BIGIP_DATA_ENDPOINT: return Value(EndpointText{text()});
+    case BIGIP_DATA_LIST: {
+        List list{{}, text()};
+        list.items.reserve(data.count);
+        for (std::size_t i = 0; i < data.count; ++i) list.items.push_back(value_of(data.items[i]));
+        return Value(std::move(list));
+    }
+    default: return Value();
+    }
+}
+
+/** Keeps the texts and the items of values while C reads them. */
+class NativeValues {
+public:
+    bigip_data add(const Value &value) {
+        bigip_data data{};
+        std::visit([&](const auto &item) { fill(data, item); }, value.variant());
+        return data;
+    }
+
+    const char *text(std::string_view value) {
+        texts_.push_back(c_text(value));
+        return texts_.back().c_str();
+    }
+
+    const char *const *texts(const std::vector<std::string_view> &values) {
+        std::vector<const char *> pointers;
+        for (const auto &value : values) pointers.push_back(text(value));
+        arrays_.push_back(std::move(pointers));
+        return arrays_.back().data();
+    }
+
+private:
+    void fill(bigip_data &data, std::monostate) { data.type = BIGIP_DATA_NONE; }
+    void fill(bigip_data &data, const std::string &item) { data.type = BIGIP_DATA_TEXT; data.text = text(item); }
+    void fill(bigip_data &data, std::int64_t item) { data.type = BIGIP_DATA_INTEGER; data.integer = item; }
+    void fill(bigip_data &data, bool item) { data.type = BIGIP_DATA_FLAG; data.flag = item; }
+    void fill(bigip_data &data, const AddressText &item) { data.type = BIGIP_DATA_ADDRESS; data.text = text(item.text); }
+    void fill(bigip_data &data, const EndpointText &item) { data.type = BIGIP_DATA_ENDPOINT; data.text = text(item.text); }
+    void fill(bigip_data &data, const List &item) {
+        std::vector<bigip_data> items;
+        for (const auto &value : item.items) items.push_back(add(value));
+        lists_.push_back(std::move(items));
+        data.type = BIGIP_DATA_LIST;
+        data.items = lists_.back().data();
+        data.count = lists_.back().size();
+        data.text = item.text.empty() ? nullptr : text(item.text);
+    }
+
+    // A deque keeps each element at its address when it grows.
+    std::deque<std::string> texts_;
+    std::deque<std::vector<const char *>> arrays_;
+    std::deque<std::vector<bigip_data>> lists_;
+};
+}
+
+// ---------------------------------------------------------------------------------------------
+// Keys and views
+
+/** The key of an object, lent by a Key or an Observation: its catalogue kind and its full name. */
+class KeyView {
+public:
+    /** Catalogue kind, such as `ltm/pool`. */
+    std::string_view kind() const noexcept { return bigip_key_kind(key_); }
+    /** Full name, such as `/Common/checkout`. */
+    std::string_view name() const noexcept { return bigip_key_name(key_); }
+    friend bool operator==(const KeyView &a, const KeyView &b) noexcept {
+        return a.kind() == b.kind() && a.name() == b.name();
+    }
+    friend bool operator!=(const KeyView &a, const KeyView &b) noexcept { return !(a == b); }
+
+private:
+    friend class Key;
+    friend class Device;
+    friend class View;
+    friend class Observation;
+    friend class Transaction;
+    explicit KeyView(const bigip_key *key) noexcept : key_(key) {}
+    const bigip_key *key_;
+};
+
+/** The key of an object, from Device::key(). No I/O. It converts to a KeyView. */
+class Key {
+public:
+    std::string_view kind() const noexcept { return bigip_key_kind(key_.get()); }
+    std::string_view name() const noexcept { return bigip_key_name(key_.get()); }
+    operator KeyView() const noexcept { return KeyView(key_.get()); }
+
+private:
+    friend class Device;
+    explicit Key(bigip_key *key) noexcept : key_(key) {}
+    detail::Owned<bigip_key, bigip_key_free> key_;
+};
+
+/** State of a field. */
+enum class FieldState : std::uint32_t {
+    known = BIGIP_FIELD_KNOWN, /**< The field has a value. */
+    null = BIGIP_FIELD_NULL, /**< The source gave an explicit null. */
+    unset = BIGIP_FIELD_UNSET, /**< The source proved that the field is not set. */
+    unread = BIGIP_FIELD_UNREAD, /**< The source did not give the field. */
+    opaque = BIGIP_FIELD_OPAQUE /**< A value that the catalogue does not describe. The value is its text. */
+};
+
+/** One field of an observation. */
+struct Field {
+    std::string_view name; /**< Catalogue name. */
+    FieldState state; /**< State. */
+    Value value; /**< Value of a known field, and the text of an opaque one. Otherwise a null. */
+};
+
+/** Whether an object exists. */
+enum class Presence : std::int32_t {
+    absent = 0, /**< A read proved that the object does not exist. */
+    present = 1, /**< The object exists. */
+    unknown = -1 /**< No source can tell. */
+};
+
+/** The facts about one object from one source. A View lends it, so it is valid while the View lives. */
+class Observation {
+public:
+    KeyView key() const noexcept { return KeyView(bigip_observation_key(observation_)); }
+    /** Source of the facts, such as `rest` or `archive`. */
+    std::string_view source() const noexcept { return bigip_observation_source(observation_); }
+    Presence presence() const noexcept { return static_cast<Presence>(bigip_observation_presence(observation_)); }
+    /** Revision of the object, if the source gives one. */
+    std::optional<std::uint64_t> revision() const noexcept {
+        std::uint64_t revision = 0;
+        if (!bigip_observation_revision(observation_, &revision)) return std::nullopt;
+        return revision;
+    }
+    /** Each field, in name order. */
+    std::vector<Field> fields() const {
+        std::vector<Field> fields;
+        const auto count = bigip_observation_field_count(observation_);
+        for (std::size_t i = 0; i < count; ++i) fields.push_back(field_of(*bigip_observation_field_at(observation_, i)));
+        return fields;
+    }
+    /** A field by catalogue name, or std::nullopt if the source did not give it. */
+    std::optional<Field> field(std::string_view name) const {
+        const auto text = detail::c_text(name);
+        const auto *field = bigip_observation_field(observation_, text.c_str());
+        if (!field) return std::nullopt;
+        return field_of(*field);
+    }
+    /** A field by catalogue name. @throws std::out_of_range If the source did not give it. */
+    Field at(std::string_view name) const {
+        auto found = field(name);
+        if (!found) throw std::out_of_range("The observation has no field " + std::string(name));
+        return std::move(*found);
+    }
+    /** Number of parts, such as the members of a pool. */
+    std::size_t part_count() const noexcept { return bigip_observation_part_count(observation_); }
+    /** Name of a part, such as `/Common/web1:80`. */
+    std::string_view part_name(std::size_t index) const {
+        const auto *name = index < part_count() ? bigip_observation_part_name(observation_, index) : nullptr;
+        if (!name) throw std::out_of_range("The observation has no such part");
+        return name;
+    }
+    /** A part by index. */
+    Observation part(std::size_t index) const {
+        const auto *part = index < part_count() ? bigip_observation_part_at(observation_, index) : nullptr;
+        if (!part) throw std::out_of_range("The observation has no such part");
+        return Observation(part);
+    }
+    /** A part by name, or std::nullopt. */
+    std::optional<Observation> part(std::string_view name) const {
+        for (std::size_t i = 0; i < part_count(); ++i) {
+            if (part_name(i) == name) return part(i);
+        }
+        return std::nullopt;
+    }
+
+private:
+    friend class View;
+    explicit Observation(const bigip_observation *observation) noexcept : observation_(observation) {}
+    static Field field_of(const bigip_field &field) {
+        return {field.name, static_cast<FieldState>(field.state), detail::value_of(field.value)};
+    }
+    const bigip_observation *observation_;
+};
+
+/** A loaded view. It never changes, and access does no I/O. Iterate it for each observation, in key order. */
+class View {
+public:
+    /** Iterator over the observations. */
+    class iterator {
+    public:
+        using iterator_category = std::forward_iterator_tag;
+        using value_type = Observation;
+        using difference_type = std::ptrdiff_t;
+        using pointer = void;
+        using reference = Observation;
+        Observation operator*() const { return Observation(bigip_view_at(view_, index_)); }
+        iterator &operator++() noexcept { ++index_; return *this; }
+        iterator operator++(int) noexcept { auto copy = *this; ++index_; return copy; }
+        friend bool operator==(const iterator &a, const iterator &b) noexcept { return a.index_ == b.index_; }
+        friend bool operator!=(const iterator &a, const iterator &b) noexcept { return a.index_ != b.index_; }
+
+    private:
+        friend class View;
+        iterator(const bigip_view *view, std::size_t index) noexcept : view_(view), index_(index) {}
+        const bigip_view *view_;
+        std::size_t index_;
+    };
+
+    std::string_view authority() const noexcept { return bigip_view_authority(view_.get()); }
+    std::size_t size() const noexcept { return bigip_view_count(view_.get()); }
+    bool empty() const noexcept { return size() == 0; }
+    iterator begin() const noexcept { return iterator(view_.get(), 0); }
+    iterator end() const noexcept { return iterator(view_.get(), size()); }
+    /** The object of a key, or std::nullopt if the view does not have it. */
+    std::optional<Observation> find(KeyView key) const noexcept {
+        const auto *found = bigip_view_get(view_.get(), key.key_);
+        if (!found) return std::nullopt;
+        return Observation(found);
+    }
+    /** The object of a key. @throws std::out_of_range If the view does not have it. */
+    Observation at(KeyView key) const {
+        auto found = find(key);
+        if (!found) throw std::out_of_range("The view has no object " + std::string(key.name()));
+        return *found;
+    }
+
+private:
+    friend class Device;
+    explicit View(bigip_view *view) noexcept : view_(view) {}
+    detail::Owned<bigip_view, bigip_view_free> view_;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Preview, run and outcome
+
+/** One change of a preview. The views are valid while the Preview lives. */
+struct Change {
+    std::string_view kind; /**< Catalogue kind of the object. */
+    std::string_view name; /**< Full name of the object. */
+    std::vector<std::string_view> path; /**< Path of the field. */
+    std::string_view classification; /**< Such as `managed_change`, `pending` or `no_change`. */
+    Value before; /**< Value before the change, or a null. */
+    std::string_view operation; /**< Edit: `set`, `clear`, `pending`, `secret` and others. */
+    Value value; /**< Value of the edit, or a null. A secret has no value here. */
+};
+
+/** A preview: the changes, the units and the blockers. */
+class Preview {
+public:
+    /** Digest that a stored preview and an approval name. */
+    std::string_view digest() const noexcept { return bigip_preview_digest(preview_.get()); }
+    /** True when nothing blocks the change. */
+    bool ready() const noexcept { return bigip_preview_ready(preview_.get()); }
+    /** The whole preview as JSON: changes, units, requirements and blockers. */
+    std::string_view json() const noexcept { return bigip_preview_json(preview_.get()); }
+    std::vector<Change> changes() const {
+        std::vector<Change> changes;
+        const auto count = bigip_preview_change_count(preview_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            const auto &change = *bigip_preview_change_at(preview_.get(), i);
+            Change item{change.kind, change.name, {}, change.classification, detail::value_of(change.before),
+                        change.operation, detail::value_of(change.value)};
+            for (std::size_t p = 0; p < change.path_count; ++p) item.path.emplace_back(change.path[p]);
+            changes.push_back(std::move(item));
+        }
+        return changes;
+    }
+    /** Each reason why the change cannot go. error::raise() throws one. */
+    std::vector<error> blockers() const {
+        std::vector<error> blockers;
+        const auto count = bigip_preview_blocker_count(preview_.get());
+        for (std::size_t i = 0; i < count; ++i) {
+            blockers.emplace_back(detail::error_record(bigip_preview_blocker_at(preview_.get(), i)));
+        }
+        return blockers;
+    }
+
+private:
+    friend class Transaction;
+    explicit Preview(bigip_preview *preview) noexcept : preview_(preview) {}
+    detail::Owned<bigip_preview, bigip_preview_free> preview_;
+};
+
+/** The status of a run, from the journal. */
+struct RunStatus {
+    std::string id; /**< Run ID. */
+    std::string state; /**< Such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
+    std::uint32_t attempts; /**< Number of attempts. */
+};
+
+class Outcome;
+
+/** A durable run. Its destructor frees the handle, and the run continues. */
+class Run {
+public:
+    /** Run ID. Adaptor::run() finds it, also from another process. */
+    std::string_view id() const noexcept { return bigip_run_id(run_.get()); }
+    /** The status. It reads only the journal. */
+    RunStatus status() const {
+        bigip_run_status *status = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_run_status_of(run_.get(), &status, error); });
+        return status_of(status);
+    }
+    /** Continues the run until it has an outcome or is in doubt. The limit ends the wait only. */
+    Outcome outcome(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) const;
+    /** Asks the core to stop the run at the next safe point. */
+    RunStatus stop() const {
+        bigip_run_status *status = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_run_stop(run_.get(), &status, error); });
+        return status_of(status);
+    }
+
+private:
+    friend class Adaptor;
+    friend class Transaction;
+    friend class Outcome;
+    explicit Run(bigip_run *run) noexcept : run_(run) {}
+    static RunStatus status_of(bigip_run_status *native) {
+        const detail::Owned<bigip_run_status, bigip_run_status_free> owned(native);
+        return copy_status(native);
+    }
+    static RunStatus copy_status(const bigip_run_status *status) {
+        return {bigip_run_status_id(status), bigip_run_status_state(status), bigip_run_status_attempts(status)};
+    }
+    detail::Owned<bigip_run, bigip_run_free> run_;
+};
+
+/** The outcome of a run. */
+class Outcome {
+public:
+    /** True when the run committed. False when the device already had the values. */
+    bool committed() const noexcept { return bigip_outcome_committed(outcome_.get()); }
+    /** Attempt that committed. */
+    std::optional<std::string_view> attempt() const noexcept {
+        const auto *attempt = bigip_outcome_attempt(outcome_.get());
+        return attempt ? std::optional<std::string_view>(attempt) : std::nullopt;
+    }
+    /** The run of the outcome. */
+    Run run() const {
+        bigip_run *run = nullptr;
+        if (!bigip_outcome_run(outcome_.get(), &run) || !run) {
+            throw internal_error(detail::argument_record("The outcome has no run"));
+        }
+        return Run(run);
+    }
+    /** A new transaction that restores the values before the run, and its outcome. */
+    Outcome revert(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) const {
+        const auto limit = detail::timeout_ms(timeout);
+        bigip_outcome *reverted = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_outcome_revert(outcome_.get(), limit, &reverted, error);
+        });
+        return Outcome(reverted);
+    }
+
+private:
+    friend class Run;
+    friend class Transaction;
+    explicit Outcome(bigip_outcome *outcome) noexcept : outcome_(outcome) {}
+    detail::Owned<bigip_outcome, bigip_outcome_free> outcome_;
+};
+
+inline Outcome Run::outcome(std::chrono::milliseconds timeout) const {
+    const auto limit = detail::timeout_ms(timeout);
+    bigip_outcome *outcome = nullptr;
+    detail::control_call([&](bigip_error **error) { return bigip_run_outcome(run_.get(), limit, &outcome, error); });
+    return Outcome(outcome);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Transaction
+
+/**
+ * A transaction: a draft bound to a device and its journal. The edits do no I/O. The destructor
+ * discards a draft without a submit; a submitted run continues. One transaction has one user at a
+ * time: a second concurrent call throws conflict_error with `bigip.transaction.busy`.
+ */
+class Transaction {
+public:
+    std::string_view request_id() const noexcept { return bigip_transaction_request_id(tx_.get()); }
+
+    /** Sets a field. A null is not a value: use clear() to give the field back its default. */
+    void set(KeyView key, const Path &path, const Value &value) {
+        detail::NativeValues values;
+        const auto *names = values.texts(path);
+        const auto data = values.add(value);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_set(tx_.get(), key.key_, names, path.size(), &data, error);
+        });
+    }
+    /** Gives a field back its default. */
+    void clear(KeyView key, const Path &path) {
+        detail::NativeValues values;
+        const auto *names = values.texts(path);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_clear(tx_.get(), key.key_, names, path.size(), error);
+        });
+    }
+    /** A value that another resource gives later. Qualify refuses until a later edit gives it. */
+    void pending(KeyView key, const Path &path, std::string_view source) {
+        detail::NativeValues values;
+        const auto *names = values.texts(path);
+        const auto *text = values.text(source);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_pending(tx_.get(), key.key_, names, path.size(), text, error);
+        });
+    }
+    /** Creates an object with these fields. */
+    void add(KeyView key, const std::vector<FieldValue> &fields) {
+        detail::NativeValues values;
+        const auto native = field_values(values, fields);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_add(tx_.get(), key.key_, native.data(), native.size(), error);
+        });
+    }
+    /** Deletes an object. The name is not `delete`, which is a keyword of C++. */
+    void remove(KeyView key) {
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_delete(tx_.get(), key.key_, error); });
+    }
+    /**
+     * Makes each managed field have its desired value. A managed field with no desired value is
+     * cleared, and a field that is not managed does not change. Without `managed`, the fields given
+     * are the managed fields.
+     */
+    void converge(KeyView key, const std::vector<FieldValue> &desired,
+                  const std::optional<std::vector<std::string_view>> &managed = std::nullopt) {
+        detail::NativeValues values;
+        const auto native = field_values(values, desired);
+        const char *const *names = managed ? values.texts(*managed) : nullptr;
+        const auto count = managed ? managed->size() : 0;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_converge(tx_.get(), key.key_, native.data(), native.size(), names, count, error);
+        });
+    }
+    /**
+     * Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the
+     * providers, just before the send, and only through a driver that verifies the device.
+     */
+    void secret(KeyView key, const Path &path, const SecretToken &token) {
+        detail::NativeValues values;
+        const auto *names = values.texts(path);
+        const auto *secret = values.text(token.secret);
+        const auto *source = token.source ? values.text(*token.source) : nullptr;
+        const auto *version = token.version ? values.text(*token.version) : nullptr;
+        const bigip_secret_token native{secret, source, version};
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_secret(tx_.get(), key.key_, names, path.size(), &native, error);
+        });
+    }
+    /** The stored form of the preview, as JSON with no secret. Device::restore() takes it. */
+    std::string stored() const {
+        char *stored = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_stored(tx_.get(), &stored, error); });
+        const std::unique_ptr<char, decltype(&bigip_text_free)> owned(stored, bigip_text_free);
+        return owned ? std::string(owned.get()) : std::string();
+    }
+    /** Reads the baseline of each object that the edits name. */
+    void load(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
+        const auto limit = detail::timeout_ms(timeout);
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_load(tx_.get(), limit, error); });
+    }
+    /** The pure preview. It does no I/O. */
+    Preview preview() const {
+        bigip_preview *preview = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_preview(tx_.get(), &preview, error); });
+        return Preview(preview);
+    }
+    /** Every reason why the end result of the edits is not valid. Pure. error::raise() throws one. */
+    std::vector<error> check() const {
+        bigip_errors *errors = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_check(tx_.get(), &errors, error); });
+        const detail::Owned<bigip_errors, bigip_errors_free> owned(errors);
+        std::vector<error> problems;
+        const auto count = bigip_errors_count(errors);
+        for (std::size_t i = 0; i < count; ++i) problems.emplace_back(detail::error_record(bigip_errors_at(errors, i)));
+        return problems;
+    }
+    /** Reads the footprint again and checks it. No effect. */
+    Preview qualify(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
+        const auto limit = detail::timeout_ms(timeout);
+        bigip_preview *preview = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_qualify(tx_.get(), limit, &preview, error);
+        });
+        return Preview(preview);
+    }
+    /** Qualifies, admits with the request ID, and gives the run without a wait. */
+    Run submit(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
+        const auto limit = detail::timeout_ms(timeout);
+        bigip_run *run = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_submit(tx_.get(), limit, &run, error); });
+        return Run(run);
+    }
+    /** Submits, then waits for the outcome. */
+    Outcome commit(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
+        const auto limit = detail::timeout_ms(timeout);
+        bigip_outcome *outcome = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_commit(tx_.get(), limit, &outcome, error);
+        });
+        return Outcome(outcome);
+    }
+    /** Stages and locks, and stops before the switch. */
+    Run prepare(std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) {
+        const auto limit = detail::timeout_ms(timeout);
+        bigip_run *run = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_prepare(tx_.get(), limit, &run, error);
+        });
+        return Run(run);
+    }
+    /** The run, from the admission. std::nullopt before it. */
+    std::optional<Run> run() const {
+        bigip_run *run = nullptr;
+        if (!bigip_transaction_run(tx_.get(), &run) || !run) return std::nullopt;
+        return Run(run);
+    }
+
+private:
+    friend class Device;
+    explicit Transaction(bigip_transaction *tx) noexcept : tx_(tx) {}
+
+    static std::vector<bigip_field_value> field_values(detail::NativeValues &values,
+                                                       const std::vector<FieldValue> &fields) {
+        std::vector<bigip_field_value> native;
+        for (const auto &field : fields) {
+            bigip_field_value item{values.text(field.name), {}, nullptr};
+            if (const auto *pending = std::get_if<Pending>(&field.value)) {
+                item.pending = values.text(pending->source);
+            } else {
+                item.value = values.add(std::get<Value>(field.value));
+            }
+            native.push_back(item);
+        }
+        return native;
+    }
+
+    detail::Owned<bigip_transaction, bigip_transaction_free> tx_;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Device, profiles, providers and adaptor
+
+/** What a load reads. Give a kind, or keys, or both. */
+struct LoadOptions {
+    std::optional<std::string_view> kind = std::nullopt; /**< Every object of a catalogue kind. */
+    std::vector<KeyView> keys = {}; /**< Objects by key. */
+    std::vector<std::string_view> follow = {}; /**< Link paths to follow, such as `pool`. */
+    bool whole = false; /**< The account sees every partition, so a missing object is absent. */
+    std::chrono::milliseconds timeout = std::chrono::milliseconds::zero(); /**< Limit of the wait, or zero. */
+};
+
+/** A device of an adaptor. It stays usable after the Adaptor is destroyed. */
+class Device {
+public:
+    std::string_view authority() const noexcept { return bigip_device_authority(device_.get()); }
+    /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
+    Key key(std::string_view kind, std::string_view path) const {
+        const auto kind_text = detail::c_text(kind);
+        const auto path_text = detail::c_text(path);
+        bigip_key *key = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_key(device_.get(), kind_text.c_str(), path_text.c_str(), &key, error);
+        });
+        return Key(key);
+    }
+    /** Loads objects into a view. */
+    View load(const LoadOptions &options) const {
+        detail::NativeValues values;
+        std::vector<const bigip_key *> keys;
+        for (const auto &key : options.keys) keys.push_back(key.key_);
+        const bigip_load_options native{options.kind ? values.text(*options.kind) : nullptr,
+                                        keys.data(),
+                                        keys.size(),
+                                        values.texts(options.follow),
+                                        options.follow.size(),
+                                        options.whole,
+                                        detail::timeout_ms(options.timeout)};
+        bigip_view *view = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_device_load(device_.get(), &native, &view, error); });
+        return View(view);
+    }
+    /** Loads one object into a view. */
+    View load(KeyView key, std::chrono::milliseconds timeout = std::chrono::milliseconds::zero()) const {
+        LoadOptions options;
+        options.keys = {key};
+        options.timeout = timeout;
+        return load(options);
+    }
+    /** A transaction on the device. No I/O. */
+    Transaction transaction(std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_transaction(device_.get(), request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+    /** A transaction from the stored form of a preview. Qualify reads again. */
+    Transaction restore(std::string_view stored) const {
+        const auto text = detail::c_text(stored);
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_restore(device_.get(), text.c_str(), &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+private:
+    friend class Adaptor;
+    explicit Device(bigip_device *device) noexcept : device_(device) {}
+    detail::Owned<bigip_device, bigip_device_free> device_;
+};
+
+/** A member of a pool of the fixture device. */
+struct FixtureMember {
+    std::string name; /**< Full name, such as `/Common/web1:80`. */
+    std::int64_t ratio; /**< Ratio. */
+};
+
+/**
+ * A device in memory with one pool, for tests. A driver of your program can give each request to
+ * it with answer().
+ */
+class FixtureDevice {
+public:
+    /** A device with one pool and its members. */
+    static FixtureDevice pool(std::string_view pool, const std::vector<FixtureMember> &members) {
+        const auto name = detail::c_text(pool);
+        std::vector<std::string> names;
+        for (const auto &member : members) names.push_back(detail::c_text(member.name));
+        std::vector<bigip_fixture_member> native;
+        for (std::size_t i = 0; i < members.size(); ++i) native.push_back({names[i].c_str(), members[i].ratio});
+        bigip_fixture_device *device = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_fixture_device_pool(name.c_str(), native.data(), native.size(), &device, error);
+        });
+        return FixtureDevice(device);
+    }
+    /** A copy that verifies its transport, so it carries secrets. */
+    FixtureDevice verified() const { return FixtureDevice(bigip_fixture_device_verified(device_.get())); }
+    /** Adds an HTTP monitor. @throws invalid_error If the device refuses it. */
+    void add_monitor(std::string_view name, std::int64_t interval) const {
+        const auto text = detail::c_text(name);
+        if (!bigip_fixture_device_add_monitor(device_.get(), text.c_str(), interval)) {
+            detail::throw_argument("The fixture device did not add the monitor");
+        }
+    }
+    /** Ratio of a member of a pool, or std::nullopt. */
+    std::optional<std::int64_t> ratio(std::string_view pool, std::string_view member) const {
+        const auto pool_text = detail::c_text(pool);
+        const auto member_text = detail::c_text(member);
+        std::int64_t ratio = 0;
+        if (!bigip_fixture_device_ratio(device_.get(), pool_text.c_str(), member_text.c_str(), &ratio)) {
+            return std::nullopt;
+        }
+        return ratio;
+    }
+    /** True once a monitor has a password. The fixture never gives it back. */
+    bool has_password(std::string_view monitor) const {
+        const auto text = detail::c_text(monitor);
+        return bigip_fixture_device_has_password(device_.get(), text.c_str());
+    }
+    std::uint32_t commits() const noexcept { return bigip_fixture_device_commits(device_.get()); }
+    /** Number of requests that were not a GET. */
+    std::size_t writes() const noexcept { return bigip_fixture_device_writes(device_.get()); }
+    /**
+     * Answers the request that RestDriver::send() got, in place. Call it only in send(), with its
+     * request, and return the result from send() unchanged.
+     * @throws std::logic_error If no request of the library is in progress on this thread.
+     * @throws std::runtime_error If the fixture gives no answer.
+     */
+    RestAnswer answer(const RestMessage &request) const {
+        auto *exchange = detail::native_exchange();
+        if (!exchange || exchange->answered || request.method.data() != exchange->request->method) {
+            throw std::logic_error("FixtureDevice::answer() needs the request of RestDriver::send()");
+        }
+        if (!bigip_fixture_device_answer(device_.get(), exchange->request, exchange->answer)) {
+            throw std::runtime_error("The fixture device gave no answer");
+        }
+        exchange->answered = true;
+        return RestAnswer{0};
+    }
+
+private:
+    friend class Profiles;
+    explicit FixtureDevice(bigip_fixture_device *device) noexcept : device_(device) {}
+    detail::Owned<bigip_fixture_device, bigip_fixture_device_free> device_;
+};
+
+namespace detail {
+/** A driver from a function. */
+class FunctionDriver final : public RestDriver {
+public:
+    FunctionDriver(std::function<RestAnswer(const RestMessage &)> send, bool verifies)
+        : send_(std::move(send)), verifies_(verifies) {}
+    RestAnswer send(const RestMessage &request) override { return send_(request); }
+    bool verifies_tls() const override { return verifies_; }
+
+private:
+    std::function<RestAnswer(const RestMessage &)> send_;
+    bool verifies_;
+};
+}
+
+/**
+ * The profiles of an adaptor, by authority. Each authority has one source: your driver, an archive,
+ * or the fixture device. An adaptor takes a copy, so you can use the profiles again.
+ */
+class Profiles {
+public:
+    Profiles() : profiles_(bigip_profiles_new()) {
+        if (!profiles_) throw std::bad_alloc();
+    }
+
+    /**
+     * Adds iControl REST through your driver, a subclass of RestDriver. If send() throws, the library
+     * gets no answer, and the exception is nested in the error of a call that waits with no limit.
+     */
+    Profiles &add_driver(std::string_view authority, const std::shared_ptr<RestDriver> &driver) {
+        const auto name = detail::c_text(authority);
+        const auto native = detail::make_driver(driver);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_profiles_add_driver(profiles_.get(), name.c_str(), native.get(), error);
+        });
+        return *this;
+    }
+    /** Adds iControl REST through a copy of your driver. */
+    template <typename Driver, typename = std::enable_if_t<std::is_base_of_v<RestDriver, std::decay_t<Driver>>>>
+    Profiles &add_driver(std::string_view authority, Driver &&driver) {
+        return add_driver(authority, std::shared_ptr<RestDriver>(std::make_shared<std::decay_t<Driver>>(
+                                         std::forward<Driver>(driver))));
+    }
+    /**
+     * Adds iControl REST through a function, such as a lambda, that sends one request. Set
+     * `verifies_tls` only if it verifies the certificate of the appliance.
+     */
+    Profiles &add_driver(std::string_view authority, std::function<RestAnswer(const RestMessage &)> send,
+                         bool verifies_tls = false) {
+        if (!send) detail::throw_argument("The driver function is empty");
+        return add_driver(authority, std::shared_ptr<RestDriver>(
+                                         std::make_shared<detail::FunctionDriver>(std::move(send), verifies_tls)));
+    }
+    /** Adds an archive (UCS or SCF) from its bytes. It is read-only. */
+    Profiles &add_archive(std::string_view authority, std::string_view name, std::string_view content) {
+        const auto authority_text = detail::c_text(authority);
+        const auto name_text = detail::c_text(name);
+        const bigip_bytes bytes{content.empty() ? nullptr : reinterpret_cast<const std::uint8_t *>(content.data()),
+                                content.size()};
+        detail::control_call([&](bigip_error **error) {
+            return bigip_profiles_add_archive(profiles_.get(), authority_text.c_str(), name_text.c_str(), bytes, error);
+        });
+        return *this;
+    }
+    /** Adds the fixture device, for tests. */
+    Profiles &add_fixture(std::string_view authority, const FixtureDevice &device) {
+        const auto name = detail::c_text(authority);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_profiles_add_fixture(profiles_.get(), name.c_str(), device.device_.get(), error);
+        });
+        return *this;
+    }
+
+private:
+    friend class Adaptor;
+    detail::Owned<bigip_profiles, bigip_profiles_free> profiles_;
+};
+
+/** The providers of an adaptor: the journal and the resolver of secrets. */
+class Providers {
+public:
+    /** A journal in memory, which ends with the process. */
+    static Providers in_memory() {
+        auto *providers = bigip_providers_in_memory();
+        if (!providers) throw std::bad_alloc();
+        return Providers(providers);
+    }
+    /** A durable journal in a directory. */
+    static Providers journal(std::string_view directory) {
+        const auto path = detail::c_text(directory);
+        bigip_providers *providers = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_providers_journal(path.c_str(), &providers, error); });
+        return Providers(providers);
+    }
+    /**
+     * Gives the providers a resolver: a subclass of SecretResolver or a function. The driver calls it
+     * just before the send. If it throws, the library reports that it cannot answer.
+     */
+    Providers &secrets(const SecretSource &resolver) {
+        if (!bigip_providers_set_secrets(providers_.get(), resolver.resolver_.get())) {
+            detail::throw_argument("The providers did not take the resolver");
+        }
+        return *this;
+    }
+
+private:
+    friend class Adaptor;
+    explicit Providers(bigip_providers *providers) noexcept : providers_(providers) {}
+    detail::Owned<bigip_providers, bigip_providers_free> providers_;
+};
+
+/**
+ * An open adaptor. A Device, a Transaction or a Run that it gave stays usable after it is destroyed.
+ */
+class Adaptor {
+public:
+    /** Opens an adaptor for the profiles. The journal is in memory. */
+    static Adaptor open(const Profiles &profiles) { return open(profiles, nullptr); }
+    /** Opens an adaptor for the profiles and the providers. */
+    static Adaptor open(const Profiles &profiles, const Providers &providers) {
+        return open(profiles, providers.providers_.get());
+    }
+    /** The device of an authority. No I/O. */
+    Device device(std::string_view authority) const {
+        const auto name = detail::c_text(authority);
+        bigip_device *device = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_adaptor_device(adaptor_.get(), name.c_str(), &device, error);
+        });
+        return Device(device);
+    }
+    /** Finds a run by its ID, from this or another process. */
+    Run run(std::string_view id) const {
+        const auto text = detail::c_text(id);
+        bigip_run *run = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_adaptor_run(adaptor_.get(), text.c_str(), &run, error); });
+        return Run(run);
+    }
+    /** Continues each run of the journal that has no final outcome, and gives their statuses. */
+    std::vector<RunStatus> recover() const {
+        bigip_run_statuses *statuses = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_adaptor_recover(adaptor_.get(), &statuses, error); });
+        const detail::Owned<bigip_run_statuses, bigip_run_statuses_free> owned(statuses);
+        std::vector<RunStatus> result;
+        const auto count = bigip_run_statuses_count(statuses);
+        for (std::size_t i = 0; i < count; ++i) result.push_back(Run::copy_status(bigip_run_statuses_at(statuses, i)));
+        return result;
+    }
+
+private:
+    static Adaptor open(const Profiles &profiles, const bigip_providers *providers) {
+        bigip_adaptor *adaptor = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_adaptor_open(profiles.profiles_.get(), providers, &adaptor, error);
+        });
+        return Adaptor(adaptor);
+    }
+    explicit Adaptor(bigip_adaptor *adaptor) noexcept : adaptor_(adaptor) {}
+    detail::Owned<bigip_adaptor, bigip_adaptor_free> adaptor_;
+};
+
+}
+#endif

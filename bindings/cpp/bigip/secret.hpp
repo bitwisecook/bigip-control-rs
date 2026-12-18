@@ -305,6 +305,7 @@ private:
     friend class ChainSecretResolver;
     friend class SecretAgent;
     friend class Writer;
+    friend class Providers;
     friend SecretValue resolve_secret(const SecretSource &source, const SecretToken &token);
 
     explicit SecretSource(detail::SecretResolverHandle resolver) : resolver_(std::move(resolver)) {}
