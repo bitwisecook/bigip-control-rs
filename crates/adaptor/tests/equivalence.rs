@@ -283,3 +283,23 @@ fn an_unfamiliar_property_is_kept_under_its_native_name() {
             .same_facts(rest.observation(&pool).unwrap())
     );
 }
+
+#[test]
+fn a_number_that_rest_gives_as_text_does_not_fit() {
+    let member = |name: &str, ratio: Json| json!({"name": name, "fullPath": format!("/P/{name}"), "ratio": ratio});
+    let members = json!({
+        "link": "https://localhost/mgmt/tm/ltm/pool/~P~empty/members",
+        "isSubcollection": true,
+        "items": [member("a:80", json!(2)), member("b:80", json!("2")), member("c:80", json!("x"))],
+    });
+    let (_, rest) = pools(
+        "",
+        vec![("/mgmt/tm/ltm/pool/~P~empty", pool_reply("empty", Some(members)))],
+    );
+    let pool = ObjectRef::new("ltm/pool", "/P/empty");
+    let ratio = |part: &str| field(&rest, &pool, &[part, "ratio"]).clone();
+    assert_eq!(ratio("/P/a:80").value(), Some(&Value::Integer(2)));
+    // BIG-IP gives a number as a JSON number. A string keeps its JSON form.
+    assert_eq!(ratio("/P/b:80"), FieldState::Opaque("\"2\"".into()));
+    assert_eq!(ratio("/P/c:80"), FieldState::Opaque("x".into()));
+}

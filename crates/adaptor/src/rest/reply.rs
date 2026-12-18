@@ -118,6 +118,15 @@ fn read_field(
         }
         _ => {
             let text = match value {
+                // REST gives a number or a flag as a JSON number or flag. A
+                // string that reads as one does not fit, so it keeps its JSON
+                // form and stays opaque.
+                Some(value @ Value::String(text))
+                    if matches!(field.form, Form::Integer | Form::Flag)
+                        && !matches!(field.form.read(text), bigip_object::Value::Text(_)) =>
+                {
+                    value.to_string()
+                }
                 Some(Value::String(text)) => unescape(text),
                 Some(value @ (Value::Bool(_) | Value::Number(_))) => value.to_string(),
                 _ => return Ok(()),
