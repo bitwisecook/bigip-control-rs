@@ -845,6 +845,10 @@ impl<C: TmshCarrier> Transactions for TmshCodec<C> {
         self.by_fence(call, unit, run, attempt, lost)
     }
 
+    fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
+        self.epoch(call, key).map(Some)
+    }
+
     fn revoke(
         &self,
         _call: &Call,

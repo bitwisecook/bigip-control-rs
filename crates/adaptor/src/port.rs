@@ -504,7 +504,11 @@ pub fn fence_name(key: &ObjectRef, digest: &str) -> String {
 /// fences give the same epoch, and each commit adds a fence.
 #[must_use]
 pub fn fence_epoch<'a>(names: impl IntoIterator<Item = &'a str>) -> u64 {
-    let mut names: Vec<&str> = names.into_iter().collect();
+    // The last part of each name: REST gives `name`, tmsh a path.
+    let mut names: Vec<&str> = names
+        .into_iter()
+        .map(|name| name.rsplit('/').next().unwrap_or(name))
+        .collect();
     names.sort_unstable();
     let digest = Sha256::digest(names.join("\n"));
     u64::from_be_bytes(digest[..8].try_into().unwrap_or_default())
@@ -1055,6 +1059,55 @@ pub trait Transactions: Send + Sync {
     /// # Errors
     /// The problem of the driver.
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem>;
+
+    /// The epoch of a key: a digest of the names of its fences, which every
+    /// driver of the device can read. Each commit adds a fence, so the
+    /// epoch moves with each fenced write.
+    ///
+    /// # Errors
+    /// The problem of the driver.
+    fn fence_epoch(&self, _call: &Call, _key: &ObjectRef) -> Result<Option<u64>, Problem> {
+        Ok(None)
+    }
+}
+
+/// The digest of the facts of a whole scope, as every source reads them:
+/// the presence, each field that a schema describes, and each part. It
+/// leaves out the revision and the origin of a value, which differ between
+/// sources.
+#[must_use]
+pub fn scope_digest(object: Option<&Observation>) -> String {
+    fn feed(hash: &mut Sha256, object: &Observation) {
+        hash.update(object.key.to_string());
+        hash.update(format!("|{:?}|", object.presence));
+        for (name, state) in &object.fields {
+            let text = match state {
+                FieldState::Known { value, .. } => format!("={value}"),
+                FieldState::ExplicitNull => "null".into(),
+                FieldState::Unset => "unset".into(),
+                FieldState::Unread(_) => "unread".into(),
+                // The native form of one source: never a shared fact.
+                FieldState::Opaque(_) => continue,
+            };
+            hash.update(format!("{name}{text}\n"));
+        }
+        for part in object.parts.values() {
+            feed(hash, part);
+        }
+    }
+    let mut hash = Sha256::new();
+    match object {
+        Some(object) => feed(&mut hash, object),
+        None => hash.update("absent"),
+    }
+    hex::encode(hash.finalize())
+}
+
+/// The fence of a key from the facts of its scope and its epoch: every
+/// driver and agent with the same baseline derives the same name.
+#[must_use]
+pub fn scope_fence(key: &ObjectRef, object: Option<&Observation>, epoch: u64) -> String {
+    fence_name(key, &format!("{}|{epoch}", scope_digest(object)))
 }
 
 #[cfg(test)]

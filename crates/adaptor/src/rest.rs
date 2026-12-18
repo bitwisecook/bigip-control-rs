@@ -980,6 +980,36 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
     }
 
+    fn fence_epoch(&self, call: &Call, key: &ObjectRef) -> Result<Option<u64>, Problem> {
+        let partition = key
+            .name
+            .as_deref()
+            .unwrap_or_default()
+            .trim_start_matches('/')
+            .split('/')
+            .next()
+            .unwrap_or("Common");
+        let prefix = crate::port::fence_prefix(key);
+        let reply = match self.driver.get(
+            call,
+            &format!(
+                "/mgmt/tm/ltm/data-group/internal?$filter=partition+eq+{partition}&$select=name"
+            ),
+        ) {
+            Ok(reply) => reply,
+            Err(problem) if problem.class == Class::NotFound => Json::Null,
+            Err(problem) => return Err(problem.operation("adaptor.qualify")),
+        };
+        Ok(Some(crate::port::fence_epoch(
+            reply["items"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|item| item["name"].as_str())
+                .filter(|name| name.starts_with(&prefix)),
+        )))
+    }
+
     fn release(&self, call: &Call, unit: &Unit) -> Result<(), Problem> {
         // A declaration has no fence.
         if unit.fence.is_empty() {

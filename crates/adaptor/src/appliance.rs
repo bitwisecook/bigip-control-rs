@@ -283,7 +283,9 @@ impl Appliance {
             }
         }
         let fresh = self.refresh(call, preview, edits)?;
-        if fresh.units_for_execution() != preview.units_for_execution() || !fresh.is_ready() {
+        if unfenced(fresh.units_for_execution()) != unfenced(preview.units_for_execution())
+            || !fresh.is_ready()
+        {
             return Err(Problem::new(
                 Class::Stale,
                 "bigip.preview.changed",
@@ -323,12 +325,41 @@ impl Appliance {
             &Bound::Codec(Arc::clone(&writes.source)),
             &Read::keys(keys),
         )?;
-        Ok(preview_with(
-            fresh.observations(),
-            edits,
-            writes.transactions.as_ref(),
-        ))
+        let observations = fresh.observations();
+        let mut preview = preview_with(observations, edits, writes.transactions.as_ref());
+        // Each fence from the facts of its scope and the epoch of its key, so
+        // that every driver with the same baseline makes the same fence.
+        for unit in &mut preview.raw {
+            if unit.guarantee != crate::port::Guarantee::AtomicFenced || unit.fence.is_empty() {
+                continue;
+            }
+            if let Some(epoch) = writes
+                .transactions
+                .fence_epoch(call, &unit.key)
+                .map_err(|problem| problem.operation("adaptor.qualify"))?
+            {
+                let baseline = observations
+                    .get(&unit.key)
+                    .filter(|o| o.presence == bigip_object::Presence::Present);
+                unit.fence = crate::port::scope_fence(&unit.key, baseline, epoch);
+            }
+        }
+        Ok(preview)
     }
+}
+
+/// The units without the names of their fences: the pure preview cannot
+/// read the epoch of a fence, so the names do not count when `qualify`
+/// compares it with a fresh read.
+fn unfenced(units: &[Unit]) -> Vec<Unit> {
+    units
+        .iter()
+        .cloned()
+        .map(|mut unit| {
+            unit.fence.clear();
+            unit
+        })
+        .collect()
 }
 
 /// The pure preview: the planner, then the units of the codec.

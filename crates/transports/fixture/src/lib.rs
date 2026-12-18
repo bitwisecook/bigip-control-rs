@@ -648,6 +648,22 @@ impl State {
         reply(200, &json!({"transId": id, "state": "COMPLETED"}))
     }
 
+    /// Lists the internal data groups by name.
+    fn list_data_groups(&self) -> HttpReply {
+        let items: Vec<Value> = self
+            .data_groups
+            .keys()
+            .map(|name| {
+                let (partition, short) = name
+                    .trim_start_matches('/')
+                    .split_once('/')
+                    .unwrap_or(("Common", name));
+                json!({"name": short, "partition": partition, "fullPath": name})
+            })
+            .collect();
+        reply(200, &json!({ "items": items }))
+    }
+
     /// Reads one internal data group.
     fn get_data_group(&self, r: &str) -> HttpReply {
         let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/data-group/internal/"));
@@ -793,6 +809,7 @@ impl State {
             {
                 self.handle_cycle(request, r, &body)
             }
+            ("GET", "/mgmt/tm/ltm/data-group/internal") => self.list_data_groups(),
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/data-group/internal/") => {
                 self.get_data_group(r)
             }

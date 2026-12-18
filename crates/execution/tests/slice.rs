@@ -430,3 +430,53 @@ fn a_restart_of_the_rest_service_resolves_by_the_fence() {
         Outcome::Committed { .. }
     ));
 }
+
+#[test]
+fn rest_and_tmsh_derive_the_same_fence_for_one_baseline() {
+    let device = device();
+    let call = Call::new();
+    let rest = RestCodec::new(device.clone());
+    let tmsh = TmshCodec::new(device.clone());
+    let key = pool(POOL);
+    let fence = |call: &Call| {
+        let read = |source: Arc<dyn bigip_adaptor::Source>| {
+            Appliance::new("east-a", Bound::Codec(source), None)
+                .load(call, std::slice::from_ref(&key))
+                .unwrap()
+        };
+        let by_rest = read(Arc::new(rest.clone()));
+        let by_tmsh = read(Arc::new(TmshCodec::new(device.clone())));
+        let epochs = (
+            rest.fence_epoch(call, &key).unwrap().unwrap(),
+            tmsh.fence_epoch(call, &key).unwrap().unwrap(),
+        );
+        assert_eq!(epochs.0, epochs.1, "both drivers read one epoch");
+        let names = (
+            bigip_adaptor::port::scope_fence(&key, by_rest.observation(&key), epochs.0),
+            bigip_adaptor::port::scope_fence(&key, by_tmsh.observation(&key), epochs.1),
+        );
+        assert_eq!(names.0, names.1, "both drivers derive one fence");
+        names.0
+    };
+    let before = fence(&call);
+    // A fenced commit adds a fence, so the epoch and the name move for both.
+    let appliance = appliance(&device);
+    let view = appliance.load(&call, std::slice::from_ref(&key)).unwrap();
+    let preview = appliance
+        .qualify(&call, &appliance.preview(&view, &[ratio(5)]), &[ratio(5)])
+        .unwrap();
+    assert_eq!(
+        preview.units_for_execution()[0].fence,
+        before,
+        "qualify names the fence from the scope and its epoch"
+    );
+    let outcome = rest.submit(
+        &call,
+        &preview.units_for_execution()[0],
+        "run",
+        "run.1",
+        &NoStore,
+    );
+    assert!(matches!(outcome, Outcome::Committed { .. }), "{outcome:?}");
+    assert_ne!(fence(&call), before);
+}
