@@ -80,13 +80,13 @@ swift run
 | --- | --- |
 | `Adaptor` | `open(profiles:providers:) async throws`, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
 | `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `transaction(requestID:)`, `restore(_:)` |
-| `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
+| `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
 | `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws` |
-| `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `revert() async throws` |
-| `View`, `Observation`, `Field`, `Key`, `Preview`, `Change` | Value types. Access does no I/O. |
+| `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `revert() async throws` |
+| `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
-| `Profile` | `.fixture(_:)`, `.rest(_:)`, `.rest(verifiesTLS:_:)`, `.archive(name:content:)` |
+| `Profile` | `.fixture(_:)`, `.tmsh(_:)`, `.rest(_:)`, `.rest(verifiesTLS:_:)`, `.archive(name:content:)`, `.ordered(_:)` |
 | `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)` |
 | `RestDriver`, `SecretResolver` | `Sendable` protocols. A function also makes one. |
 | `BigipError` | One case for each type of the taxonomy, with an `ErrorDetail` |
@@ -185,6 +185,8 @@ sources again.
   `record` of a partial error has each outcome, as JSON.
 - `preview().blockers` and `check()` give a list of `BigipError`.
 - `preview().irreversible` gives each step that has no inverse as a `BigipError`. Commit refuses them with `bigip.qualify.irreversible` until `acceptIrreversible()`.
+- `Profile.ordered([.rest(driver), .tmsh(fixture)])` reaches one device through more than one driver, in this order. A read uses the next driver only when the one before it did not send. A write goes through the first driver that carries the whole change. When no driver carries it, it runs as ordered groups, each in its own native transaction, and `preview().groups` lists them. Commit refuses them with `bigip.plan.ordered` until `acceptOrdered()`.
+- When two drivers give a field differently, the first driver in the order of the profile wins. `Observation.sources` gives the driver of each field that another driver gave, and `sourceOf(_:)` the driver of one field. `Observation.differences` and `View.differences` give the values of the other drivers.
 - `activation(key, "in-place")` changes a WAF policy or an access profile that traffic uses before the switch, with no copy, and `preview().inPlace` lists it as a `BigipError`. `"copy"` stages a copy and switches to it.
 
 ## Limits

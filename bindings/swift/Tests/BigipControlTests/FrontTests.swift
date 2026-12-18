@@ -429,4 +429,41 @@ final class Counter: Sendable {
         #expect(!blocked.isReady)
         #expect(blocked.blockers.map(\.code) == ["bigip.activation.kind"])
     }
+
+    @Test func anOrderedProfileReadsAndWritesThroughItsFirstDriver() async throws {
+        let lab = try fixture()
+        let driver = ForwardingDriver(device: lab)
+        let adaptor = try await Adaptor.open(profiles: ["east-a": .ordered([.tmsh(lab), .rest(driver)])])
+        let device = try adaptor.device("east-a")
+        let key = try device.key(kind: "ltm/pool", path: pool)
+
+        // tmsh answers first and gives each field that it reads.
+        let view = try await device.load(keys: [key])
+        let observed = try #require(view[key])
+        #expect(observed.source == "tmsh")
+        let name = try #require(observed.fields.first?.name)
+        #expect(observed.sourceOf(name) == "tmsh")
+        #expect(observed.sources.isEmpty)
+        for difference in view.differences {
+            #expect(difference.source == "tmsh" && !difference.others.isEmpty)
+            #expect(view[difference.key]?.differences[difference.field] == difference.others)
+        }
+
+        // tmsh carries the whole change, so it is one switch, not groups.
+        let tx = try device.transaction(requestID: "ordered-1")
+        try tx.set(key, ["members", web1, "ratio"], to: 5)
+        try await tx.load()
+        #expect(try tx.preview().groups.isEmpty)
+        try tx.acceptOrdered()
+        let outcome = try await tx.commit()
+        #expect(outcome.committed && lab.ratio(pool: pool, member: web1) == 5)
+        // REST only read the identity, which each driver gives, to compare.
+        #expect(driver.calls.value.load(ordering: .relaxed) == 1)
+        outcome.acceptOrdered()
+    }
+
+    @Test func anOrderedProfileTakesOnlyRestAndTmsh() async throws {
+        let profile = Profile.ordered([.fixture(try fixture()), .archive(name: "a.scf", content: [])])
+        #expect(await code { _ = try await Adaptor.open(profiles: ["east-a": profile]) } == "bigip.profile.drivers")
+    }
 }

@@ -162,10 +162,21 @@ public struct Observation: Sendable, Hashable {
     public let fields: [Field]
     /// Parts in order.
     public let parts: [Part]
+    /// The driver of each field that another driver of the device gave, because the driver of
+    /// `source` does not give it.
+    public let sources: [String: String]
+    /// Each field that another driver gives with a different value: each other driver and its
+    /// state. The field keeps the value of the first driver in the order of the profile.
+    public let differences: [String: [SourceDifference.Other]]
 
     /// The field of a catalogue name, or nil if the source did not give it.
     public func field(_ name: String) -> Field? {
         fields.first { $0.name == name }
+    }
+
+    /// The driver that gave a field: `source`, or another driver of the device.
+    public func sourceOf(_ name: String) -> String {
+        sources[name] ?? source
     }
 
     public subscript(field name: String) -> Field? { field(name) }
@@ -175,9 +186,12 @@ public struct Observation: Sendable, Hashable {
         parts.first { $0.name == name }?.observation
     }
 
-    init(borrowing observation: OpaquePointer) {
-        key = Key(borrowing: bigip_observation_key(observation))
-        source = text(bigip_observation_source(observation)) ?? ""
+    init(borrowing observation: OpaquePointer, differences: [Key: [String: [SourceDifference.Other]]] = [:]) {
+        let key = Key(borrowing: bigip_observation_key(observation))
+        let source = text(bigip_observation_source(observation)) ?? ""
+        self.key = key
+        self.source = source
+        self.differences = differences[key] ?? [:]
         switch bigip_observation_presence(observation) {
         case 1: presence = .present
         case 0: presence = .absent
@@ -185,16 +199,46 @@ public struct Observation: Sendable, Hashable {
         }
         var number: UInt64 = 0
         revision = bigip_observation_revision(observation, &number) ? number : nil
-        fields = (0..<bigip_observation_field_count(observation)).compactMap { index in
+        let fields = (0..<bigip_observation_field_count(observation)).compactMap { index in
             bigip_observation_field_at(observation, index).map { Field($0.pointee) }
         }
+        self.fields = fields
+        var sources: [String: String] = [:]
+        for field in fields {
+            if let driver = text(bigip_observation_field_source(observation, field.name)), driver != source {
+                sources[field.name] = driver
+            }
+        }
+        self.sources = sources
         parts = (0..<bigip_observation_part_count(observation)).compactMap { index in
             guard let part = bigip_observation_part_at(observation, index) else { return nil }
             return Part(
                 name: text(bigip_observation_part_name(observation, index)) ?? "",
-                observation: Observation(borrowing: part))
+                observation: Observation(borrowing: part, differences: differences))
         }
     }
+}
+
+/// One field that two drivers of a device give with different values. The view keeps the value
+/// of the first driver in the order of the profile.
+public struct SourceDifference: Sendable, Hashable {
+    /// The value of another driver.
+    public struct Other: Sendable, Hashable {
+        /// The other driver.
+        public let source: String
+        public let state: Field.State
+    }
+
+    /// The object or the part.
+    public let key: Key
+    /// Catalogue name of the field.
+    public let field: String
+    /// The value that the view keeps, or nil.
+    public let kept: Field.State?
+    /// The driver of the kept value.
+    public let source: String
+    /// The driver and the value of each other driver.
+    public let others: [Other]
 }
 
 /// A loaded view. It is a value that never changes, and access does no I/O.
@@ -202,6 +246,9 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
     public let authority: String
     /// Observations in key order.
     public let observations: [Observation]
+    /// Each field that two drivers of the device give with different values, in key order, the
+    /// parts after their object.
+    public let differences: [SourceDifference]
 
     public var startIndex: Int { observations.startIndex }
     public var endIndex: Int { observations.endIndex }
@@ -218,8 +265,33 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
     init(taking view: OpaquePointer) {
         defer { bigip_view_free(view) }
         authority = text(bigip_view_authority(view)) ?? ""
+        // The library gives one entry for each other driver of each field, in order: join the
+        // entries of a field.
+        var differences: [SourceDifference] = []
+        for index in 0..<bigip_view_difference_count(view) {
+            guard let entry = bigip_view_difference_at(view, index)?.pointee, let keyPointer = entry.key
+            else { continue }
+            let key = Key(borrowing: keyPointer)
+            let field = text(entry.field) ?? ""
+            let other = SourceDifference.Other(
+                source: text(entry.source) ?? "",
+                state: entry.other.map { Field($0.pointee).state } ?? .unread)
+            if let last = differences.last, last.key == key, last.field == field {
+                differences[differences.count - 1] = SourceDifference(
+                    key: key, field: field, kept: last.kept, source: last.source, others: last.others + [other])
+            } else {
+                differences.append(SourceDifference(
+                    key: key, field: field, kept: entry.kept.map { Field($0.pointee).state },
+                    source: text(entry.kept_source) ?? "", others: [other]))
+            }
+        }
+        self.differences = differences
+        var byKey: [Key: [String: [SourceDifference.Other]]] = [:]
+        for difference in differences {
+            byKey[difference.key, default: [:]][difference.field] = difference.others
+        }
         observations = (0..<bigip_view_count(view)).compactMap { index in
-            bigip_view_at(view, index).map { Observation(borrowing: $0) }
+            bigip_view_at(view, index).map { Observation(borrowing: $0, differences: byKey) }
         }
     }
 }
@@ -271,6 +343,16 @@ public struct Preview: Sendable {
     /// `bigip.activation.in-place`, the effect as the message, and the owner in the record.
     /// `Transaction.activation(_:_:)` with `in-place` adds them.
     public let inPlace: [BigipError]
+    /// The ordered groups, each in its own native transaction. Empty when one driver carries the
+    /// whole change as one switch. `Transaction.acceptOrdered()` accepts them.
+    public let groups: [Group]
+
+    /// One group of an ordered plan: the driver and the keys that it changes.
+    public struct Group: Sendable, Hashable {
+        /// The driver, such as `rest` or `tmsh`.
+        public let driver: String
+        public let keys: [Key]
+    }
 
     init(taking preview: OpaquePointer) {
         defer { bigip_preview_free(preview) }
@@ -288,6 +370,13 @@ public struct Preview: Sendable {
         }
         inPlace = (0..<bigip_preview_in_place_count(preview)).compactMap { index in
             bigip_preview_in_place_at(preview, index).map { BigipError(ErrorDetail(borrowing: $0)) }
+        }
+        groups = (0..<bigip_preview_group_count(preview)).map { index in
+            Group(
+                driver: text(bigip_preview_group_driver(preview, index)) ?? "",
+                keys: (0..<bigip_preview_group_key_count(preview, index)).compactMap { key in
+                    bigip_preview_group_key_at(preview, index, key).map { Key(borrowing: $0) }
+                })
         }
     }
 }

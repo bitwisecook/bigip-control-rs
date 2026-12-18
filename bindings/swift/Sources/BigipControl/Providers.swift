@@ -246,17 +246,34 @@ public final class FixtureDevice: @unchecked Sendable {
 
 /// How the adaptor reaches the device of an authority.
 public struct Profile: Sendable {
-    enum Source: Sendable {
+    indirect enum Source: Sendable {
         case fixture(FixtureDevice)
+        case tmsh(FixtureDevice)
         case rest(any RestDriver)
         case archive(name: String, content: [UInt8])
+        case ordered([Profile])
     }
 
     let source: Source
 
-    /// The fixture device, for tests.
+    /// iControl REST of the fixture device, for tests.
     public static func fixture(_ device: FixtureDevice) -> Profile {
         Profile(source: .fixture(device))
+    }
+
+    /// tmsh of the fixture device, for tests.
+    public static func tmsh(_ device: FixtureDevice) -> Profile {
+        Profile(source: .tmsh(device))
+    }
+
+    /// One device through more than one driver, in this order, such as
+    /// `.ordered([.rest(driver), .tmsh(fixture)])`. A read uses the next driver only when the one
+    /// before it did not send. A write goes through the first driver that carries the whole
+    /// change; when none does, it runs as ordered groups, which need
+    /// `Transaction.acceptOrdered()`. Each part is a REST or a tmsh profile: `Adaptor.open`
+    /// refuses another part with `bigip.profile.drivers`.
+    public static func ordered(_ parts: [Profile]) -> Profile {
+        Profile(source: .ordered(parts))
     }
 
     /// iControl REST through your driver.

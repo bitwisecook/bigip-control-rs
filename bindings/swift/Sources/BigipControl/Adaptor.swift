@@ -33,17 +33,16 @@ public final class Adaptor: Sendable {
         try await offThePool { call in
             let profileHandle = Handle(bigip_profiles_new(), free: bigip_profiles_free)
             for authority in profiles.keys.sorted() {
-                switch profiles[authority]!.source {
-                case .fixture(let device):
-                    try attempt { bigip_profiles_add_fixture(profileHandle.pointer, authority, device.handle, $0) }
-                case .rest(let driver):
-                    let c = try cDriver(driver)
-                    defer { bigip_rest_driver_free(c) }
-                    try attempt { bigip_profiles_add_driver(profileHandle.pointer, authority, c, $0) }
-                case .archive(let name, let content):
+                let profile = profiles[authority]!
+                if case .archive(let name, let content) = profile.source {
                     try content.withUnsafeBufferPointer { buffer throws(BigipError) in
                         let bytes = bigip_bytes(data: buffer.baseAddress, length: buffer.count)
                         try attempt { bigip_profiles_add_archive(profileHandle.pointer, authority, name, bytes, $0) }
+                    }
+                } else {
+                    let c = try cProfile(profile, authority: authority)
+                    try withExtendedLifetime(c) { () throws(BigipError) in
+                        try attempt { bigip_profiles_add(profileHandle.pointer, authority, c.pointer, $0) }
                     }
                 }
             }
@@ -90,6 +89,41 @@ public final class Adaptor: Sendable {
                 bigip_run_statuses_at(statuses, index).map { RunStatus(borrowing: $0) }
             }
         }
+    }
+}
+
+/// The C value of a profile that is not an archive. An ordered profile holds only REST and
+/// tmsh profiles.
+private func cProfile(_ profile: Profile, authority: String) throws(BigipError) -> Handle {
+    switch profile.source {
+    case .fixture(let device):
+        return Handle(try make { bigip_profile_fixture(device.handle, $0, $1) }, free: bigip_profile_free)
+    case .tmsh(let device):
+        return Handle(try make { bigip_profile_fixture_tmsh(device.handle, $0, $1) }, free: bigip_profile_free)
+    case .rest(let driver):
+        let c = try cDriver(driver)
+        defer { bigip_rest_driver_free(c) }
+        return Handle(try make { bigip_profile_driver(c, $0, $1) }, free: bigip_profile_free)
+    case .ordered(let parts):
+        let handles = try parts.map { (part) throws(BigipError) -> Handle in
+            switch part.source {
+            case .archive, .ordered:
+                throw BigipError.invalid(ErrorDetail(
+                    code: "bigip.profile.drivers", errorClass: "invalid",
+                    message: "an ordered profile of \(authority) holds only REST and tmsh profiles"))
+            default:
+                return try cProfile(part, authority: authority)
+            }
+        }
+        let pointers: [OpaquePointer?] = handles.map(\.pointer)
+        let ordered = try withExtendedLifetime(handles) { () throws(BigipError) in
+            try pointers.withUnsafeBufferPointer { buffer throws(BigipError) in
+                try make { bigip_profile_ordered(buffer.baseAddress, buffer.count, $0, $1) }
+            }
+        }
+        return Handle(ordered, free: bigip_profile_free)
+    case .archive:
+        throw BigipError.argument("an archive profile has no C profile value")
     }
 }
 
@@ -344,6 +378,14 @@ public final class Transaction: Sendable {
         try attempt { bigip_transaction_forbid_irreversible(handle.pointer, $0) }
     }
 
+    /// Accepts an ordered plan: a change that no single driver carries runs as ordered groups,
+    /// each in its own native transaction, not as one switch. `Preview.groups` lists them.
+    /// Without this, submit, commit and prepare refuse such a plan with `bigip.plan.ordered`.
+    /// No I/O.
+    public func acceptOrdered() throws(BigipError) {
+        try attempt { bigip_transaction_accept_ordered(handle.pointer, $0) }
+    }
+
     // I/O: async, off the cooperative pool. A cancellation of the task ends the wait, and
     // before the admission the request.
 
@@ -533,6 +575,9 @@ public final class Outcome: Sendable {
 
     /// Refuses every step of the revert that has no inverse, also after an accept. No I/O.
     public func forbidIrreversible() { bigip_outcome_forbid_irreversible(handle.pointer) }
+
+    /// Accepts a revert that runs as ordered groups. No I/O.
+    public func acceptOrdered() { bigip_outcome_accept_ordered(handle.pointer) }
 
     /// A new transaction that restores the values before the run, and its outcome.
     public func revert() async throws -> Outcome {
