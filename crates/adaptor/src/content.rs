@@ -182,7 +182,8 @@ impl Content {
     ///
     /// # Errors
     /// `invalid`, code `bigip.content.form`, for a line break in a field of
-    /// the form `Line` or `Unknown`; `unsupported`, code
+    /// the form `Line` or `Unknown`, and code `bigip.content.quote` for a
+    /// double quote in a field that is not a script body; `unsupported`, code
     /// `bigip.content.file`, for the content of a file, which goes through a
     /// file transfer.
     pub fn check(&self, kind: &str, field: &str, value: &Value) -> Result<(), Problem> {
@@ -194,6 +195,28 @@ impl Content {
                 format!(
                     "{kind} field {field} is the content of a file: it goes through a file transfer"
                 ),
+            );
+            problem.retry = Advice::Never;
+            return Err(problem);
+        }
+        // BIG-IP keeps no double quote in a value of a field other than a
+        // script body: tmsh keeps the backslash of an escaped quote, and
+        // REST ends the value at the quote, so the rest of the text can
+        // write another field.
+        let quoted = match value {
+            Value::Text(text) => text.contains('"'),
+            Value::List(items) => items
+                .iter()
+                .any(|item| matches!(item, Value::Text(text) if text.contains('"'))),
+            _ => false,
+        };
+        // A declaration is a JSON document, which goes as the body.
+        let document = field == crate::declared::FIELD;
+        if quoted && form != ContentForm::Script && field != crate::CODE && !document {
+            let mut problem = Problem::new(
+                Class::Invalid,
+                "bigip.content.quote",
+                format!("{kind} field {field}: BIG-IP does not keep a double quote in this field"),
             );
             problem.retry = Advice::Never;
             return Err(problem);
@@ -268,6 +291,39 @@ mod tests {
     use bigip_object::ObjectRef;
 
     use super::*;
+
+    #[test]
+    fn a_double_quote_is_refused_except_in_a_script_body() {
+        let content = content();
+        let quoted = Value::Text("a \"b\" c".into());
+        for (kind, field) in [
+            ("ltm/pool", "description"),
+            ("ltm/monitor/http", "send"),
+            ("ltm/monitor/http", "recv"),
+            ("ltm/pool", "load-balancing-mode"),
+        ] {
+            let refused = content.check(kind, field, &quoted).unwrap_err();
+            assert_eq!(refused.code, "bigip.content.quote", "{kind} {field}");
+        }
+        let list = Value::List(vec![Value::Text("x\"y".into())]);
+        assert!(content.check("ltm/virtual", "rules", &list).is_err());
+        assert!(content.check("ltm/rule", "definition", &quoted).is_ok());
+        assert!(content.check("ltm/rule", crate::CODE, &quoted).is_ok());
+        assert!(
+            content
+                .check("sys/icall/script", "definition", &quoted)
+                .is_ok()
+        );
+        assert!(
+            content
+                .check(
+                    "ltm/pool",
+                    "description",
+                    &Value::Text("a 'b' {c} $d \\ e".into())
+                )
+                .is_ok()
+        );
+    }
 
     #[test]
     fn the_catalogue_gives_the_form_of_each_tested_field() {
