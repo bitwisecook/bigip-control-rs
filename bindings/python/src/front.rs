@@ -1076,7 +1076,7 @@ pub(crate) enum PyPlace {
 
 /// The one front door: devices, providers and the journal.
 #[pyclass(frozen, module = "bigip_control._native", name = "Adaptor")]
-pub(crate) struct PyAdaptor(blocking::Adaptor);
+pub(crate) struct PyAdaptor(pub(crate) blocking::Adaptor);
 
 #[pymethods]
 impl PyAdaptor {
@@ -1601,7 +1601,7 @@ pub(crate) struct PyPoolEdit {
 /// and its run from admission. The draft is locked only while it changes, so
 /// `tx.run` answers during a wait.
 pub(crate) struct Draft {
-    tx: Mutex<blocking::Transaction>,
+    pub(crate) tx: Mutex<blocking::Transaction>,
     run: Mutex<Option<blocking::Run>>,
 }
 

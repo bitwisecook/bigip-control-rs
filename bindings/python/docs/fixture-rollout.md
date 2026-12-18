@@ -2,6 +2,12 @@
 
 [Python manual](index.md#api-reference)
 
+> **Deprecated.** Use `Estate(adaptor).transaction(release, stage)` over
+> fixture profiles, and `outcome.revert()`. See
+> [the estate transaction](adaptor.md#change-many-devices-in-one-transaction).
+> `FixtureRollout.from_json` gives a `DeprecationWarning`, and the class goes
+> away after one minor version.
+
 Runs an application release against an estate in memory. It opens no connection. Each call uses the checked transitions of the Rust rollout.
 
 ## Example

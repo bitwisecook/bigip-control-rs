@@ -37,6 +37,30 @@ with device.transaction(request_id="change-42") as tx:
 - A secret field takes a `SecretToken`. `Providers.secrets` has the resolver,
   and only a driver that verifies the device gets the value.
 
+## Change many devices in one transaction
+
+`Estate(adaptor, rules)` is the one surface for more than one device.
+`estate.transaction(release, stage)` gives one transaction across the devices
+of a stage. Each participant has the request ID `release/stage/authority`.
+
+```python
+from bigip_control import Estate, Stage, pool
+
+estate = Estate(adaptor, {"no-drain": lambda authority, preview: None})
+tx = estate.transaction("release-7", Stage("canary", ["east-a", "west-a"]))
+tx.edit_each(lambda authority, device_tx: device_tx.set(
+    pool("/Common/checkout"), ["members", "/Common/web1:80", "ratio"], 5))
+previews = tx.preview()
+outcomes = tx.commit(timeout=60)
+```
+
+- A rule gets the authority and the preview of each device. It returns `None`,
+  or the reason of a violation. A violation stops the preview with
+  `InvalidError`, and nothing is sent.
+- `commit` commits each device in the order of the stage. A participant that
+  fails stops the stage with `PartialError`, which has the outcome of each
+  device. `outcome.revert()` undoes one participant.
+
 <!-- example: source bindings/python/examples/adaptor/observe.py -->
 
 Select the driver when you build the adaptor. The read calls are the same for all

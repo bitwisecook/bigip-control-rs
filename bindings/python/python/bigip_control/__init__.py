@@ -6,6 +6,7 @@
 ``AsyncAdaptor`` is the async form for asyncio, with the same methods.
 
 Every verb for one device is on the device, and ``device.transaction()`` is the one write path.
+``Estate(adaptor).transaction(release, stage)`` is the one surface for more than one device.
 """
 
 import json
@@ -39,6 +40,8 @@ from bigip_control._native import (
     AsyncTransaction,
     CommitOutcome,
     Device,
+    Estate,
+    EstateTransaction,
     FieldState,
     Key,
     Observation,
@@ -49,6 +52,7 @@ from bigip_control._native import (
     Providers,
     Run,
     RunStatus,
+    Stage,
     Transaction,
     View,
     pool,
@@ -88,6 +92,8 @@ __all__ = [
     "BigipError",
     "ConflictError",
     "Device",
+    "Estate",
+    "EstateTransaction",
     "FieldState",
     "InDoubtError",
     "InvalidError",
@@ -104,6 +110,7 @@ __all__ = [
     "RefusedError",
     "Run",
     "RunStatus",
+    "Stage",
     "StaleError",
     "Transaction",
     "UnavailableError",

@@ -35,7 +35,14 @@ pub(crate) struct FixtureRollout {
 impl FixtureRollout {
     /// Return a rollout in a simulated estate, with all traffic on blue.
     #[staticmethod]
-    fn from_json(manifest: &str) -> PyResult<Self> {
+    fn from_json(py: Python<'_>, manifest: &str) -> PyResult<Self> {
+        PyErr::warn(
+            py,
+            &py.get_type::<pyo3::exceptions::PyDeprecationWarning>(),
+            c"FixtureRollout is deprecated: use bigip_control.Estate(adaptor).transaction(release, \
+              stage) over fixture profiles, and outcome.revert()",
+            1,
+        )?;
         let release: Release = serde_json::from_str(manifest).map_err(value_error)?;
         let owner = release.topology.application.clone();
         let ingress = release.ingress.clone();

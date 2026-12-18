@@ -1,0 +1,115 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+"""The estate transaction: one surface for the devices of a stage."""
+
+import json
+import unittest
+
+from bigip_control import (
+    Adaptor,
+    Estate,
+    InDoubtError,
+    InvalidError,
+    PartialError,
+    Preview,
+    Profile,
+    Stage,
+    Transaction,
+    pool,
+)
+from bigip_control.transport.fixture import FixtureDevice
+
+POOL = "/P/checkout"
+WEB1 = "/P/web1:8443"
+WEB2 = "/P/web2:8443"
+
+
+def fixture() -> FixtureDevice:
+    return FixtureDevice.with_pool(POOL, [(WEB1, 2), (WEB2, 1)])
+
+
+def open_estate(**rules: object) -> tuple[Estate, FixtureDevice, FixtureDevice]:
+    east, west = fixture(), fixture()
+    adaptor = Adaptor.open({"east-a": Profile.rest(east), "west-a": Profile.rest(west)})
+    return Estate(adaptor, rules or None), east, west  # type: ignore[arg-type]
+
+
+def ratio_to(value: int):
+    def edit(authority: str, tx: Transaction) -> None:
+        tx.edit(pool(POOL)).members["web1:8443"].ratio = value
+
+    return edit
+
+
+class EstateTest(unittest.TestCase):
+    def test_a_stage_commits_each_device_and_each_reverts(self) -> None:
+        estate, east, west = open_estate()
+        tx = estate.transaction("r-1", Stage("canary", ["east-a", "west-a"]))
+        seen: list[str] = []
+
+        def edit(authority: str, device_tx: Transaction) -> None:
+            seen.append(authority)
+            self.assertEqual(device_tx.request_id, f"r-1/canary/{authority}")
+            ratio_to(5)(authority, device_tx)
+
+        tx.edit_each(edit)
+        self.assertEqual(seen, ["east-a", "west-a"])
+        previews = tx.preview()
+        self.assertEqual(sorted(previews), ["east-a", "west-a"])
+        self.assertTrue(all(p.is_ready() for p in previews.values()))
+        outcomes = tx.commit(timeout=10)
+        self.assertTrue(all(o.committed for o in outcomes.values()))
+        self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (5, 5))
+        for outcome in outcomes.values():
+            self.assertTrue(outcome.revert().committed)
+        self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (2, 2))
+
+    def test_a_rule_of_the_estate_stops_the_preview(self) -> None:
+        def no_ratio_over_four(authority: str, preview: Preview) -> str | None:
+            text = json.dumps(preview.as_dict())
+            return f"{authority} sets a ratio over 4" if '"value": 9' in text or ": 9," in text else None
+
+        estate, east, _ = open_estate(ratio=no_ratio_over_four)
+        tx = estate.transaction("r-2", Stage("all", ["east-a", "west-a"]))
+        tx.edit_each(ratio_to(9))
+        with self.assertRaises(InvalidError) as raised:
+            tx.commit()
+        self.assertEqual(raised.exception.code, "bigip.estate.violations")
+        self.assertIn("east-a sets a ratio over 4", raised.exception.message)
+        self.assertEqual(east.commits, 0)
+
+    def test_a_participant_that_fails_gives_each_outcome(self) -> None:
+        estate, east, west = open_estate()
+        west.fault("PATCH", "/mgmt/tm/transaction/", True)
+        tx = estate.transaction("r-3", Stage("all", ["east-a", "west-a"]))
+        tx.edit_each(ratio_to(6))
+        with self.assertRaises(PartialError) as raised:
+            tx.commit()
+        outcomes = dict(raised.exception.outcomes)
+        self.assertIsNone(outcomes["east-a"])
+        self.assertIsInstance(outcomes["west-a"], InDoubtError)
+        self.assertEqual(east.ratio(POOL, WEB1), 6)
+
+    def test_an_error_in_the_edit_function_is_raised(self) -> None:
+        estate, _, _ = open_estate()
+        tx = estate.transaction("r-4", Stage("all", ["east-a", "west-a"]))
+
+        def broken(authority: str, device_tx: Transaction) -> None:
+            raise RuntimeError(f"no edit for {authority}")
+
+        with self.assertRaisesRegex(RuntimeError, "no edit for east-a"):
+            tx.edit_each(broken)
+
+    def test_the_fixture_rollout_is_deprecated(self) -> None:
+        from bigip_control import FixtureRollout
+
+        with self.assertWarnsRegex(DeprecationWarning, r"Estate\(adaptor\)\.transaction"):
+            try:
+                FixtureRollout.from_json("{}")
+            except ValueError:
+                pass
+
+
+if __name__ == "__main__":
+    unittest.main()

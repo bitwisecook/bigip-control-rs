@@ -1196,6 +1196,12 @@ impl Estate {
         Self { adaptor, rules }
     }
 
+    /// The adaptor of the estate.
+    #[must_use]
+    pub fn adaptor(&self) -> &Adaptor {
+        &self.adaptor
+    }
+
     /// The transaction of one stage of a release.
     #[must_use]
     pub fn transaction(&self, release: &str, stage: &Stage) -> EstateTransaction {
@@ -1222,7 +1228,7 @@ impl EstateTransaction {
     ///
     /// # Errors
     /// `not-found` for a device that the adaptor does not have.
-    pub fn edit_each(&mut self, edit: impl Fn(&str, &mut Transaction)) -> Result<(), Error> {
+    pub fn edit_each(&mut self, mut edit: impl FnMut(&str, &mut Transaction)) -> Result<(), Error> {
         let mut transactions = Vec::new();
         for authority in &self.stage.devices {
             let device = self.estate.adaptor.device(authority)?;
