@@ -282,35 +282,195 @@ fn an_estate_rule_stops_the_stage_before_anything_is_sent() -> Result<(), Error>
 }
 
 #[test]
-fn a_failed_participant_gives_a_partial_outcome() -> Result<(), Error> {
+fn a_participant_that_cannot_prepare_aborts_every_participant() -> Result<(), Error> {
     let (a, b) = (fixture(), Device::with_pool(POOL, &[(WEB2, 1)]));
-    let adaptor = blocking::Adaptor::open(
+    let adaptor = two(&a, &b)?;
+    let call = Call::new();
+    let estate = Estate::new(adaptor, vec![]);
+    let mut tx = estate.transaction("release-9", &both());
+    set_ratio(&mut tx, 4)?;
+    let error = tx.commit(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.preview.absent");
+    // No participant switched: a prepared, then aborted.
+    assert_eq!((a.ratio(POOL, WEB1), b.state().commits), (Some(2), 0));
+    let status = &estate.recover(&call)?;
+    assert!(status.is_empty(), "the run is final: {status:?}");
+    Ok(())
+}
+
+fn two(a: &Device, b: &Device) -> Result<blocking::Adaptor, Error> {
+    blocking::Adaptor::open(
         [
             ("east-a", Profile::rest(a.clone())),
             ("east-b", Profile::rest(b.clone())),
         ],
         Providers::in_memory(),
-    )?;
-    let call = Call::new();
-    let stage = Stage {
+    )
+}
+
+fn both() -> Stage {
+    Stage {
         name: "all".into(),
         devices: vec!["east-a".into(), "east-b".into()],
-    };
-    let mut tx = Estate::new(adaptor, vec![]).transaction("release-9", &stage);
+    }
+}
+
+fn set_ratio(tx: &mut blocking::EstateTransaction, ratio: i64) -> Result<(), Error> {
     tx.edit_each(|_, t| {
         t.edit(&pool(POOL), |p| {
-            p.member(WEB1).set_ratio(4);
+            p.member(WEB1).set_ratio(ratio);
         });
-    })?;
-    match tx.commit(&call) {
-        Err(Error::Partial(partial)) => {
-            assert_eq!(partial.outcomes.len(), 2);
-            assert!(partial.outcomes[0].1.is_none());
-            assert!(partial.outcomes[1].1.is_some());
-        }
-        other => panic!("expected a partial outcome, not {other:?}"),
+    })
+}
+
+/// Makes the device refuse each switch: each REST transaction fails to
+/// commit, before the request goes out.
+fn refuse_switches(device: &Device) {
+    for _ in 0..8 {
+        device.fault("PATCH", "/mgmt/tm/transaction/", false);
     }
-    assert_eq!((a.ratio(POOL, WEB1), b.state().commits), (Some(4), 0));
+}
+
+#[test]
+fn a_refusal_after_the_decision_switches_back_the_participants_that_switched() -> Result<(), Error>
+{
+    let (a, b) = (fixture(), fixture());
+    let adaptor = two(&a, &b)?;
+    let call = Call::new();
+    let estate = Estate::new(adaptor, vec![]);
+    let mut tx = estate.transaction("release-10", &both());
+    set_ratio(&mut tx, 4)?;
+    let prepared = tx.prepare(&call)?;
+    let id = prepared.id().to_owned();
+    refuse_switches(&b);
+    let Err(Error::Partial(partial)) = prepared.commit(&call) else {
+        panic!("expected a partial outcome");
+    };
+    b.clear_faults();
+    assert_eq!(partial.problem.code, "bigip.estate.partial");
+    assert!(partial.outcomes[0].1.is_none(), "the switch back of a");
+    assert!(partial.outcomes[1].1.is_some());
+    // The default policy is revert: a switched, then switched back.
+    assert_eq!(
+        (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+        (Some(2), Some(2))
+    );
+    let status = estate.status(&id)?;
+    assert_eq!(status.state, blocking::EstateState::Partial);
+    assert!(status.decided);
+    assert_eq!(
+        status.participants,
+        [
+            ("east-a".into(), blocking::Phase::Reverted),
+            ("east-b".into(), blocking::Phase::Refused)
+        ]
+    );
+    assert_eq!(status.first_failure.as_ref().map(|f| &*f.0), Some("east-b"));
+    Ok(())
+}
+
+#[test]
+fn the_policy_hold_keeps_the_participants_that_switched() -> Result<(), Error> {
+    let (a, b) = (fixture(), fixture());
+    let adaptor = two(&a, &b)?;
+    let call = Call::new();
+    let estate = Estate::new(adaptor, vec![]);
+    let mut tx = estate.transaction("release-11", &both());
+    tx.policy(blocking::ReleasePolicy::Hold);
+    set_ratio(&mut tx, 4)?;
+    let prepared = tx.prepare(&call)?;
+    refuse_switches(&b);
+    assert!(matches!(prepared.commit(&call), Err(Error::Partial(_))));
+    b.clear_faults();
+    assert_eq!(
+        (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+        (Some(4), Some(2))
+    );
+    Ok(())
+}
+
+#[test]
+fn the_policy_retry_prepares_the_refused_participant_again() -> Result<(), Error> {
+    let (a, b) = (fixture(), fixture());
+    let adaptor = two(&a, &b)?;
+    let call = Call::new();
+    let estate = Estate::new(adaptor, vec![]);
+    let mut tx = estate.transaction("release-12", &both());
+    tx.policy(blocking::ReleasePolicy::Retry);
+    set_ratio(&mut tx, 4)?;
+    let prepared = tx.prepare(&call)?;
+    let id = prepared.id().to_owned();
+    // One refusal: the switch of b fails before it goes out, on each of
+    // the three tries of the driver.
+    for _ in 0..3 {
+        b.fault("PATCH", "/mgmt/tm/transaction/", false);
+    }
+    let outcomes = prepared.commit(&call)?;
+    assert_eq!(outcomes.len(), 2);
+    assert_eq!(
+        (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+        (Some(4), Some(4))
+    );
+    let status = estate.status(&id)?;
+    assert_eq!(status.state, blocking::EstateState::Committed);
+    // The first switch of b was refused, and the retry switched it.
+    assert_eq!(status.first_failure.as_ref().map(|f| &*f.0), Some("east-b"));
+    Ok(())
+}
+
+#[test]
+fn a_coordinator_that_stops_before_the_decision_leaves_a_run_that_recovery_aborts()
+-> Result<(), Error> {
+    let (a, b) = (fixture(), fixture());
+    let adaptor = two(&a, &b)?;
+    let call = Call::new();
+    let estate = Estate::new(adaptor, vec![]);
+    let mut tx = estate.transaction("release-13", &both());
+    set_ratio(&mut tx, 4)?;
+    let prepared = tx.prepare(&call)?;
+    let id = prepared.id().to_owned();
+    // The coordinator stops: no decision.
+    drop(prepared);
+    let recovered = estate.recover(&call)?;
+    assert_eq!(recovered.len(), 1);
+    assert_eq!(recovered[0].state, blocking::EstateState::Aborted);
+    assert_eq!(
+        recovered[0].epoch, 2,
+        "the recovery takes the run with a higher epoch"
+    );
+    assert_eq!(
+        (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+        (Some(2), Some(2))
+    );
+    assert_eq!(estate.status(&id)?.state, blocking::EstateState::Aborted);
+    Ok(())
+}
+
+#[test]
+fn a_coordinator_that_stops_after_the_decision_leaves_a_run_that_recovery_completes()
+-> Result<(), Error> {
+    let (a, b) = (fixture(), fixture());
+    let adaptor = two(&a, &b)?;
+    let call = Call::new();
+    let estate = Estate::new(adaptor, vec![]);
+    let mut tx = estate.transaction("release-14", &both());
+    set_ratio(&mut tx, 4)?;
+    let prepared = tx.prepare(&call)?;
+    let id = prepared.id().to_owned();
+    // The reply of the switch of a is lost after the device ran it: the
+    // coordinator stops in doubt, after the decision.
+    a.fault("PATCH", "/mgmt/tm/transaction/", true);
+    let error = prepared.commit(&call).unwrap_err();
+    assert!(matches!(error, Error::InDoubt(_)), "{error:?}");
+    assert_eq!(b.ratio(POOL, WEB1), Some(2), "b did not switch yet");
+    let status = estate.status(&id)?;
+    assert_eq!(status.state, blocking::EstateState::Decided);
+    let recovered = estate.recover(&call)?;
+    assert_eq!(recovered[0].state, blocking::EstateState::Committed);
+    assert_eq!(
+        (a.ratio(POOL, WEB1), b.ratio(POOL, WEB1)),
+        (Some(4), Some(4))
+    );
     Ok(())
 }
 

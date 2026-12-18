@@ -9,6 +9,7 @@
 //! [`Transactions`](bigip_adaptor::port::Transactions) of the adaptor, so it
 //! never names a driver.
 
+pub mod estate;
 mod gate;
 mod prepare;
 
@@ -167,6 +168,35 @@ pub trait Store: Send + Sync {
     /// # Errors
     /// The problem of the store.
     fn all(&self) -> Result<Vec<RunRecord>, Problem>;
+    /// Writes an estate transaction durably. A store without estate
+    /// records refuses.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn put_estate(&self, record: &estate::EstateRecord) -> Result<(), Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.journal.estate",
+            format!(
+                "this journal keeps no estate records, so {} cannot run",
+                record.id
+            ),
+        ))
+    }
+    /// Reads an estate transaction.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn get_estate(&self, _id: &str) -> Result<Option<estate::EstateRecord>, Problem> {
+        Ok(None)
+    }
+    /// Every estate transaction.
+    ///
+    /// # Errors
+    /// The problem of the store.
+    fn estates(&self) -> Result<Vec<estate::EstateRecord>, Problem> {
+        Ok(vec![])
+    }
 }
 
 fn store_problem(error: impl std::fmt::Display) -> Problem {
@@ -197,49 +227,94 @@ impl FileStore {
     }
 }
 
+/// Writes a record to a new file, then renames it.
+fn write_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<(), Problem> {
+    let path = directory.join(format!("{id}.json"));
+    let temporary = directory.join(format!(".{id}.json.new"));
+    let text = serde_json::to_vec_pretty(record).map_err(store_problem)?;
+    let file = fs::File::create(&temporary).map_err(store_problem)?;
+    std::io::Write::write_all(&mut &file, &text).map_err(store_problem)?;
+    file.sync_all().map_err(store_problem)?;
+    fs::rename(&temporary, &path).map_err(store_problem)
+}
+
+fn read_record<T: serde::de::DeserializeOwned>(
+    directory: &Path,
+    id: &str,
+) -> Result<Option<T>, Problem> {
+    match fs::read(directory.join(format!("{id}.json"))) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map(Some)
+            .map_err(store_problem),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(store_problem(e)),
+    }
+}
+
+fn read_records<T: serde::de::DeserializeOwned>(directory: &Path) -> Result<Vec<T>, Problem> {
+    let mut records = Vec::new();
+    let entries = match fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(records),
+        Err(e) => return Err(store_problem(e)),
+    };
+    for entry in entries {
+        let path = entry.map_err(store_problem)?.path();
+        if path.extension().is_some_and(|e| e == "json")
+            && !path
+                .file_name()
+                .is_some_and(|n| n.to_string_lossy().starts_with('.'))
+        {
+            records.push(
+                serde_json::from_slice(&fs::read(&path).map_err(store_problem)?)
+                    .map_err(store_problem)?,
+            );
+        }
+    }
+    Ok(records)
+}
+
+impl FileStore {
+    /// The folder of the estate records, apart from the runs.
+    fn estate_directory(&self) -> PathBuf {
+        self.directory.join("estates")
+    }
+}
+
 impl Store for FileStore {
     fn put(&self, run: &RunRecord) -> Result<(), Problem> {
-        let path = self.directory.join(format!("{}.json", run.id));
-        let temporary = self.directory.join(format!(".{}.json.new", run.id));
-        let text = serde_json::to_vec_pretty(run).map_err(store_problem)?;
-        let file = fs::File::create(&temporary).map_err(store_problem)?;
-        std::io::Write::write_all(&mut &file, &text).map_err(store_problem)?;
-        file.sync_all().map_err(store_problem)?;
-        fs::rename(&temporary, &path).map_err(store_problem)
+        write_record(&self.directory, &run.id, run)
     }
 
     fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
-        match fs::read(self.directory.join(format!("{id}.json"))) {
-            Ok(bytes) => serde_json::from_slice(&bytes)
-                .map(Some)
-                .map_err(store_problem),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-            Err(e) => Err(store_problem(e)),
-        }
+        read_record(&self.directory, id)
     }
 
     fn all(&self) -> Result<Vec<RunRecord>, Problem> {
-        let mut runs = Vec::new();
-        for entry in fs::read_dir(&self.directory).map_err(store_problem)? {
-            let path = entry.map_err(store_problem)?.path();
-            if path.extension().is_some_and(|e| e == "json")
-                && !path
-                    .file_name()
-                    .is_some_and(|n| n.to_string_lossy().starts_with('.'))
-            {
-                runs.push(
-                    serde_json::from_slice(&fs::read(&path).map_err(store_problem)?)
-                        .map_err(store_problem)?,
-                );
-            }
-        }
-        Ok(runs)
+        read_records(&self.directory)
+    }
+
+    fn put_estate(&self, record: &estate::EstateRecord) -> Result<(), Problem> {
+        let directory = self.estate_directory();
+        fs::create_dir_all(&directory).map_err(store_problem)?;
+        write_record(&directory, &record.id, record)
+    }
+
+    fn get_estate(&self, id: &str) -> Result<Option<estate::EstateRecord>, Problem> {
+        read_record(&self.estate_directory(), id)
+    }
+
+    fn estates(&self) -> Result<Vec<estate::EstateRecord>, Problem> {
+        read_records(&self.estate_directory())
     }
 }
 
 /// A store in memory, for tests and previews.
 #[derive(Debug, Default)]
-pub struct MemoryStore(Mutex<BTreeMap<String, RunRecord>>);
+pub struct MemoryStore(
+    Mutex<BTreeMap<String, RunRecord>>,
+    Mutex<BTreeMap<String, estate::EstateRecord>>,
+);
 
 impl Store for MemoryStore {
     fn put(&self, run: &RunRecord) -> Result<(), Problem> {
@@ -257,6 +332,28 @@ impl Store for MemoryStore {
     fn all(&self) -> Result<Vec<RunRecord>, Problem> {
         Ok(self
             .0
+            .lock()
+            .map_err(store_problem)?
+            .values()
+            .cloned()
+            .collect())
+    }
+
+    fn put_estate(&self, record: &estate::EstateRecord) -> Result<(), Problem> {
+        self.1
+            .lock()
+            .map_err(store_problem)?
+            .insert(record.id.clone(), record.clone());
+        Ok(())
+    }
+
+    fn get_estate(&self, id: &str) -> Result<Option<estate::EstateRecord>, Problem> {
+        Ok(self.1.lock().map_err(store_problem)?.get(id).cloned())
+    }
+
+    fn estates(&self) -> Result<Vec<estate::EstateRecord>, Problem> {
+        Ok(self
+            .1
             .lock()
             .map_err(store_problem)?
             .values()
@@ -565,12 +662,22 @@ impl<'a> Executor<'a> {
         hold: Option<u64>,
     ) -> Result<RunRef, Problem> {
         let id = run_id(request_id);
-        let (units, switch) = arrange(preview.units_for_execution())?;
+        let (units, mut switch) = arrange(preview.units_for_execution())?;
+        // A held run of one unit of the configuration database: the unit is
+        // the switch, and the prepare takes its locks. A unit of an apply
+        // cycle has no native transaction to give up the locks in.
+        if hold.is_some()
+            && switch.is_none()
+            && units.len() == 1
+            && bigip_adaptor::cycle::cycle_of(&units[0].key.kind).is_none()
+        {
+            switch = Some(0);
+        }
         if hold.is_some() && switch.is_none() {
             return Err(Problem::new(
                 Class::Unsupported,
                 "bigip.prepare.switch",
-                "this change has no switch to hold: it goes in one unit",
+                "this change has no switch to hold: it is one apply cycle",
             )
             .operation("execution.admit"));
         }

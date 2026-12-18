@@ -46,7 +46,19 @@ use bigip_transport::{ByteSource, HttpExchange, TmshCarrier};
 use serde_json::{Value as Json, json};
 
 /// The version of the stored form of a preview.
+mod estate;
+
+pub use bigip_execution::estate::{EstateState, Phase, ReleasePolicy};
+pub use estate::{EstateStatus, PreparedEstate};
+
 const STORED_VERSION: u64 = 1;
+
+/// Seconds since 1970.
+fn now_seconds() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
+}
 
 fn preview_digest(preview: &Json) -> String {
     bigip_adaptor::stored_digest(preview)
@@ -1256,9 +1268,9 @@ impl Prepared {
         outcome_of(&self.run.adaptor, &self.run.authority, &record)
     }
 
-    /// Aborts before the switch: gives up the locks. What the steps before
-    /// the switch changed stays, as the outcome of the run records; traffic
-    /// does not use it.
+    /// Aborts before the switch: removes the copies and drafts that the
+    /// prepare staged, and gives up the locks. A store in place stays, as
+    /// the outcome of the run records.
     ///
     /// # Errors
     /// The problem of the journal.
@@ -1555,6 +1567,7 @@ impl Estate {
             release: release.into(),
             stage: stage.clone(),
             transactions: vec![],
+            policy: ReleasePolicy::default(),
         }
     }
 }
@@ -1562,6 +1575,7 @@ impl Estate {
 /// One transaction across the devices of a stage.
 #[derive(Debug)]
 pub struct EstateTransaction {
+    policy: ReleasePolicy,
     estate: Estate,
     release: String,
     stage: Stage,
@@ -1615,42 +1629,5 @@ impl EstateTransaction {
             .into());
         }
         Ok(out)
-    }
-
-    /// Commits each device in the order of the stage. A participant that fails
-    /// stops the stage; the outcomes so far are in the error.
-    ///
-    /// # Errors
-    /// `Partial` with the outcome of each participant.
-    pub fn commit(&mut self, call: &Call) -> Result<Vec<(String, CommitOutcome)>, Error> {
-        let previews = self.preview(call)?;
-        // A step without an inverse on any device refuses the stage before
-        // the first device commits.
-        for (tx, (_, preview)) in self.transactions.iter().zip(&previews) {
-            preview
-                .admit_irreversible(tx.irreversible == Irreversible::Accept, &tx.call_for(call))?;
-        }
-        let mut done = Vec::new();
-        let mut outcomes = Vec::new();
-        for tx in &mut self.transactions {
-            match tx.commit(call) {
-                Ok(outcome) => {
-                    outcomes.push((tx.device.authority.clone(), None));
-                    done.push((tx.device.authority.clone(), outcome));
-                }
-                Err(error) => {
-                    outcomes.push((tx.device.authority.clone(), Some(error.clone())));
-                    return Err(Error::Partial(Box::new(bigip_call::Partial {
-                        problem: Problem::new(
-                            error.problem().class,
-                            "bigip.estate.partial",
-                            "a participant did not commit",
-                        ),
-                        outcomes,
-                    })));
-                }
-            }
-        }
-        Ok(done)
     }
 }

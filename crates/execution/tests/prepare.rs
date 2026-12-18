@@ -208,7 +208,7 @@ fn a_switch_after_a_steal_fails_as_a_whole() {
 }
 
 #[test]
-fn a_change_without_a_switch_cannot_be_held() {
+fn a_change_of_one_unit_is_held_as_its_own_switch() {
     let device = device();
     let store = MemoryStore::default();
     let appliance = appliance(&device);
@@ -218,15 +218,27 @@ fn a_change_without_a_switch_cannot_be_held() {
     let preview = appliance
         .qualify(&call, &appliance.preview(&view, &edits), &edits)
         .unwrap();
-    let refused = Executor::new(&store, &appliance)
+    let executor = Executor::new(&store, &appliance);
+    let run = executor
         .prepare(
             "req-1",
             &preview,
             &edits,
             std::time::Duration::from_secs(300),
         )
-        .unwrap_err();
-    assert_eq!(refused.code, "bigip.prepare.switch");
+        .unwrap();
+    // The prepare takes only the locks: nothing comes before the switch.
+    let record = executor.drive(&call, &run).unwrap();
+    assert_eq!(record.state, RunState::Prepared);
+    assert_eq!((record.switch, record.done), (Some(0), 0));
+    assert_eq!(locks(&device).len(), 2, "the lock and its held object");
+    let record = executor.proceed(&call, &run).unwrap();
+    assert_eq!(record.state, RunState::Committed);
+    assert_eq!(
+        locks(&device),
+        Vec::<String>::new(),
+        "the switch gave up the locks"
+    );
 }
 
 #[test]

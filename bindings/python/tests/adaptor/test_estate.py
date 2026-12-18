@@ -79,17 +79,50 @@ class EstateTest(unittest.TestCase):
         self.assertIn("east-a sets a ratio over 4", raised.exception.message)
         self.assertEqual(east.commits, 0)
 
-    def test_a_participant_that_fails_gives_each_outcome(self) -> None:
+    def test_a_switch_in_doubt_after_the_decision_is_completed_by_recovery(self) -> None:
         estate, east, west = open_estate()
-        west.fault("PATCH", "/mgmt/tm/transaction/", True)
         tx = estate.transaction("r-3", Stage("all", ["east-a", "west-a"]))
         tx.edit_each(ratio_to(6))
-        with self.assertRaises(PartialError) as raised:
-            tx.commit()
-        outcomes = dict(raised.exception.outcomes)
-        self.assertIsNone(outcomes["east-a"])
-        self.assertIsInstance(outcomes["west-a"], InDoubtError)
-        self.assertEqual(east.ratio(POOL, WEB1), 6)
+        prepared = tx.prepare(timeout=10)
+        estate_id = prepared.id
+        # The reply of the switch of west is lost after the device ran it.
+        west.fault("PATCH", "/mgmt/tm/transaction/", True)
+        with self.assertRaises(InDoubtError):
+            prepared.commit(timeout=10)
+        status = estate.status(estate_id)
+        self.assertEqual((status.state, status.decided), ("decided", True))
+        self.assertEqual(status.participants, [("east-a", "switched"), ("west-a", "in-doubt")])
+        recovered = estate.recover(timeout=10)
+        self.assertEqual([s.state for s in recovered], ["committed"])
+        self.assertEqual(recovered[0].epoch, 2)
+        self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (6, 6))
+
+    def test_a_refusal_after_the_decision_reverts_by_default_and_holds_on_request(self) -> None:
+        for policy, expected in (("revert", 2), ("hold", 7)):
+            estate, east, west = open_estate()
+            tx = estate.transaction(f"r-5-{policy}", Stage("all", ["east-a", "west-a"]))
+            self.assertEqual(tx.policy, "revert")
+            tx.policy = policy
+            tx.edit_each(ratio_to(7))
+            prepared = tx.prepare(timeout=10)
+            # The device refuses each try of the switch of west.
+            for _ in range(8):
+                west.fault("PATCH", "/mgmt/tm/transaction/", False)
+            with self.assertRaises(PartialError) as raised:
+                prepared.commit(timeout=10)
+            self.assertEqual(raised.exception.code, "bigip.estate.partial")
+            self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (expected, 2))
+        with self.assertRaises(ValueError):
+            tx.policy = "maybe"
+
+    def test_a_stop_before_the_decision_aborts_every_participant(self) -> None:
+        estate, east, west = open_estate()
+        tx = estate.transaction("r-6", Stage("all", ["east-a", "west-a"]))
+        tx.edit_each(ratio_to(8))
+        status = tx.prepare(timeout=10).stop()
+        self.assertEqual(status.state, "aborted")
+        self.assertFalse(status.decided)
+        self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (2, 2))
 
     def test_an_error_in_the_edit_function_is_raised(self) -> None:
         estate, _, _ = open_estate()
