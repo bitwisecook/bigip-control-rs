@@ -178,10 +178,26 @@ test("an async driver of the program carries a secret from a resolver", { skip }
   const device = adaptor.device("east-a");
   const probe = device.key("ltm/monitor/http", "/P/probe");
 
+  const refused = device.transaction();
+  refused.secret(probe, ["password"], new SecretToken("probe-v1"));
+  await refused.load();
+  assert.equal(JSON.stringify(refused.preview().toJSON()).includes("dummy"), false);
+  // No record gives the secret that it replaces, so the step has no inverse: the preview says so, and the commit
+  // needs an accept.
+  const [step, ...others] = refused.preview().irreversible;
+  assert.deepEqual(others, []);
+  assert.equal(step.code, "bigip.preview.irreversible");
+  assert.ok(step.reason.includes("password"), step.reason);
+  assert.ok(Object.isFrozen(step));
+  await rejectsWith(refused.commit(), "bigip.qualify.irreversible");
+  refused.acceptIrreversible();
+  refused.forbidIrreversible();
+  await rejectsWith(refused.commit(), "bigip.call.irreversible");
+  assert.equal(lab.hasPassword("/P/probe"), false);
+
   const tx = device.transaction();
   tx.secret(probe, ["password"], new SecretToken("probe-v1"));
-  await tx.load();
-  assert.equal(JSON.stringify(tx.preview().toJSON()).includes("dummy"), false);
+  tx.acceptIrreversible();
   const outcome = await tx.commit();
   assert.equal(outcome.committed, true);
   assert.equal(lab.hasPassword("/P/probe"), true);

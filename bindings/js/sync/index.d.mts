@@ -30,9 +30,9 @@ import type {
 
 export {
   BigipError, CancelledError, Change, ConflictError, DeadlineError, DeniedError, ErrorClass, ExhaustedError, Field,
-  FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, IntegrityError, InternalError, InvalidError, Key,
-  LoadOptions, LostRaceError, MissingInputError, NativeDetail, NotFoundError, NotLoadedError, ObservedObject,
-  PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError, StoredPreview,
+  FieldInput, FieldPath, FixtureAnswer, FixtureDevice, InDoubtError, IntegrityError, InternalError, InvalidError,
+  IrreversibleStep, Key, LoadOptions, LostRaceError, MissingInputError, NativeDetail, NotFoundError, NotLoadedError,
+  ObservedObject, PartialError, Pending, Preview, RefusedError, RunRef, RunStatus, Scalar, StaleError, StoredPreview,
   UnauthenticatedError, UnavailableError, UnsupportedError, Value, View, WaitTimeoutError, isBigipError, isRetryable,
 } from "../adaptor/front.mjs";
 export { SecretToken } from "../secret/index.mjs";
@@ -97,6 +97,10 @@ export class Outcome {
   /** Attempt that committed, or null. */
   readonly attempt: string | null;
   readonly run: Run | null;
+  /** Accepts the steps of the revert that have no inverse. Without this, `revert` refuses them. */
+  acceptIrreversible(): void;
+  /** Refuses every step of the revert that has no inverse, also after an accept. */
+  forbidIrreversible(): void;
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options?: SyncOptions): Outcome;
 }
@@ -129,6 +133,10 @@ export class Transaction implements Disposable {
   preview(): Preview;
   /** Every reason why the end result of the edits is not valid. Pure. */
   check(): readonly BigipError[];
+  /** Accepts the steps that have no inverse. Without this, `submit` and `commit` refuse them. No I/O. */
+  acceptIrreversible(): void;
+  /** Refuses every step that has no inverse, also after an accept. No I/O. */
+  forbidIrreversible(): void;
   /** Reads the baseline of each object that the edits name. */
   load(options?: SyncOptions): void;
   /** Reads the footprint again and checks it. No effect. */

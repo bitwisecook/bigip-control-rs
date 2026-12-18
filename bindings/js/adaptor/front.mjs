@@ -215,6 +215,8 @@ export class Preview {
     this.changes = frozen(raw.changes);
     /** Each reason that blocks the change. @readonly */
     this.blockers = Object.freeze(raw.blockers.map(blocker => makeError(blocker)));
+    /** Each step that has no inverse: `{ code, target, reason }`. A commit refuses it until an accept. @readonly */
+    this.irreversible = frozen((json.irreversible ?? []).map(({ code, target, reason }) => ({ code, target, reason })));
     /** The units of the change. @readonly */
     this.units = frozen(json.units ?? []);
     /** What the change needs. @readonly */
@@ -285,6 +287,11 @@ export class Outcome {
     }
     return this.#run;
   }
+
+  /** Accepts the steps of the revert that have no inverse. Without this, `revert` refuses them. */
+  acceptIrreversible() { native().outcomeAcceptIrreversible(this.#handle); }
+  /** Refuses every step of the revert that has no inverse, also after an accept. */
+  forbidIrreversible() { native().outcomeForbidIrreversible(this.#handle); }
 
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options) {
@@ -358,6 +365,14 @@ export class Transaction {
   preview() { return new Preview(unwrap(native().txPreview(this.#handle))); }
   /** Every reason why the end result of the edits is not valid. Pure. */
   check() { return Object.freeze(unwrap(native().txCheck(this.#handle)).map(problem => makeError(problem))); }
+
+  /**
+   * Accepts the steps that have no inverse, which `preview().irreversible` lists. Without this, `submit` and `commit`
+   * refuse them with `bigip.qualify.irreversible`. No I/O.
+   */
+  acceptIrreversible() { unwrap(native().txAcceptIrreversible(this.#handle)); }
+  /** Refuses every step that has no inverse, also after an accept, with `bigip.call.irreversible`. No I/O. */
+  forbidIrreversible() { unwrap(native().txForbidIrreversible(this.#handle)); }
 
   /** Reads the baseline of each object that the edits name. */
   load(options) {

@@ -1775,6 +1775,26 @@ static napi_value tx_check(napi_env env, napi_callback_info info) {
     return pair(env, NULL, list);
 }
 
+/* txAcceptIrreversible(tx): accepts the steps that have no inverse. */
+static napi_value tx_accept_irreversible(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *tx = handle_of(env, args[0], H_TX);
+    if (tx == NULL) return NULL;
+    bigip_error *error = NULL;
+    if (bigip_transaction_accept_irreversible(tx->ptr, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    return pair(env, NULL, NULL);
+}
+
+/* txForbidIrreversible(tx): refuses the steps that have no inverse, also after an accept. */
+static napi_value tx_forbid_irreversible(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *tx = handle_of(env, args[0], H_TX);
+    if (tx == NULL) return NULL;
+    bigip_error *error = NULL;
+    if (bigip_transaction_forbid_irreversible(tx->ptr, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    return pair(env, NULL, NULL);
+}
+
 /* txRun(tx) gives [handle, id], or null before the admission. */
 static napi_value tx_run(napi_env env, napi_callback_info info) {
     ARGS(1)
@@ -1801,6 +1821,24 @@ static napi_value outcome_run(napi_env env, napi_callback_info info) {
         return nothing;
     }
     return run_value(env, run);
+}
+
+/* outcomeAcceptIrreversible(outcome): accepts the steps of the revert that have no inverse. */
+static napi_value outcome_accept_irreversible(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *outcome = handle_of(env, args[0], H_OUTCOME);
+    if (outcome == NULL) return NULL;
+    bigip_outcome_accept_irreversible(outcome->ptr);
+    return NULL;
+}
+
+/* outcomeForbidIrreversible(outcome): refuses the steps of the revert that have no inverse. */
+static napi_value outcome_forbid_irreversible(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *outcome = handle_of(env, args[0], H_OUTCOME);
+    if (outcome == NULL) return NULL;
+    bigip_outcome_forbid_irreversible(outcome->ptr);
+    return NULL;
 }
 
 /* close(handle): frees it now, or after the last job that uses it. */
@@ -2011,9 +2049,11 @@ static bool front_init(napi_env env, napi_value exports) {
         {"txCheck", tx_check}, {"txRun", tx_run}, {"txLoad", tx_load}, {"txQualify", tx_qualify},
         {"txSubmit", tx_submit}, {"txCommit", tx_commit}, {"txPrepare", tx_prepare}, {"runStatus", run_status},
         {"runOutcome", run_outcome}, {"runStop", run_stop}, {"outcomeRevert", outcome_revert},
-        {"outcomeRun", outcome_run}, {"close", close_handle}, {"slotAnswer", slot_answer},
-        {"slotSecret", slot_secret}, {"slotFail", slot_fail}, {"slotPending", slot_pending},
-        {"fixturePool", fixture_pool}, {"fixtureVerified", fixture_verified},
+        {"outcomeRun", outcome_run}, {"txAcceptIrreversible", tx_accept_irreversible},
+        {"txForbidIrreversible", tx_forbid_irreversible}, {"outcomeAcceptIrreversible", outcome_accept_irreversible},
+        {"outcomeForbidIrreversible", outcome_forbid_irreversible}, {"close", close_handle},
+        {"slotAnswer", slot_answer}, {"slotSecret", slot_secret}, {"slotFail", slot_fail},
+        {"slotPending", slot_pending}, {"fixturePool", fixture_pool}, {"fixtureVerified", fixture_verified},
         {"fixtureAddMonitor", fixture_add_monitor}, {"fixtureRatio", fixture_ratio},
         {"fixtureHasPassword", fixture_has_password}, {"fixtureCounts", fixture_counts},
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callCancel", call_cancel},

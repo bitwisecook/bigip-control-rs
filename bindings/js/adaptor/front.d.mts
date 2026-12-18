@@ -233,6 +233,16 @@ export interface Change {
   readonly value: Value | null;
 }
 
+/** A step of the plan that has no inverse. */
+export interface IrreversibleStep {
+  /** `bigip.preview.irreversible`. */
+  readonly code: string;
+  /** The object of the step, or null. */
+  readonly target: string | null;
+  /** Why the step has no inverse. */
+  readonly reason: string;
+}
+
 /** A preview: the changes, the units and the blockers. It never changes. */
 export class Preview {
   private constructor();
@@ -242,6 +252,8 @@ export class Preview {
   readonly ready: boolean;
   readonly changes: readonly Change[];
   readonly blockers: readonly BigipError[];
+  /** Each step that has no inverse. A commit refuses it until `tx.acceptIrreversible()`. */
+  readonly irreversible: readonly IrreversibleStep[];
   readonly units: readonly unknown[];
   readonly requirements: readonly unknown[];
   /** The whole preview, as the library gives it. */
@@ -351,6 +363,10 @@ export class Outcome {
   /** Attempt that committed, or null. */
   readonly attempt: string | null;
   readonly run: Run | null;
+  /** Accepts the steps of the revert that have no inverse. Without this, `revert` refuses them. */
+  acceptIrreversible(): void;
+  /** Refuses every step of the revert that has no inverse, also after an accept. */
+  forbidIrreversible(): void;
   /** A new transaction that restores the values before the run, and its outcome. */
   revert(options?: WaitOptions): Promise<Outcome>;
 }
@@ -389,6 +405,13 @@ export class Transaction implements AsyncDisposable {
   preview(): Preview;
   /** Every reason why the end result of the edits is not valid. Pure. */
   check(): readonly BigipError[];
+  /**
+   * Accepts the steps that have no inverse, which `preview().irreversible` lists. Without this, `submit` and `commit`
+   * refuse them with `bigip.qualify.irreversible`. No I/O.
+   */
+  acceptIrreversible(): void;
+  /** Refuses every step that has no inverse, also after an accept, with `bigip.call.irreversible`. No I/O. */
+  forbidIrreversible(): void;
   /** Reads the baseline of each object that the edits name. */
   load(options?: WaitOptions): Promise<void>;
   /** Reads the footprint again and checks it. No effect. */

@@ -578,6 +578,33 @@ impl NativeTransaction {
         Ok(js(self.draft())?.stored().to_string())
     }
 
+    /// Accepts the steps that have no inverse, which the `irreversible` of
+    /// the preview lists. Without this, `submit` and `commit` refuse them
+    /// with `bigip.qualify.irreversible`.
+    ///
+    /// # Errors
+    /// `bigip.transaction.busy` while another call uses the transaction.
+    #[wasm_bindgen(js_name = acceptIrreversible)]
+    pub fn accept_irreversible(&self) -> Result<(), JsValue> {
+        self.edit(|tx| {
+            tx.accept_irreversible();
+            Ok(())
+        })
+    }
+
+    /// Refuses every step that has no inverse, also after an accept, with
+    /// `bigip.call.irreversible`.
+    ///
+    /// # Errors
+    /// `bigip.transaction.busy` while another call uses the transaction.
+    #[wasm_bindgen(js_name = forbidIrreversible)]
+    pub fn forbid_irreversible(&self) -> Result<(), JsValue> {
+        self.edit(|tx| {
+            tx.forbid_irreversible();
+            Ok(())
+        })
+    }
+
     /// Reads the baseline of each object that the edits name.
     ///
     /// # Errors
@@ -586,7 +613,8 @@ impl NativeTransaction {
         js(self.draft().and_then(|mut tx| tx.load(&Call::new())))
     }
 
-    /// The pure preview, as JSON, with its digest and `ready`.
+    /// The pure preview, as JSON, with its digest, `ready` and the
+    /// `irreversible` steps.
     ///
     /// # Errors
     /// The record of the error.
@@ -703,6 +731,20 @@ impl NativeOutcome {
     #[must_use]
     pub fn run(&self) -> NativeRun {
         NativeRun(self.0.run().clone())
+    }
+
+    /// Accepts the steps of the revert that have no inverse. Without this,
+    /// `revert` refuses them.
+    #[wasm_bindgen(js_name = acceptIrreversible)]
+    pub fn accept_irreversible(&mut self) {
+        self.0.accept_irreversible();
+    }
+
+    /// Refuses every step of the revert that has no inverse, also after an
+    /// accept.
+    #[wasm_bindgen(js_name = forbidIrreversible)]
+    pub fn forbid_irreversible(&mut self) {
+        self.0.forbid_irreversible();
     }
 
     /// A new transaction that restores the values before the run.

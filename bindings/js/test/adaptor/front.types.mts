@@ -5,7 +5,7 @@
 
 import {
   Adaptor, BigipError, FixtureDevice, InDoubtError, Pending, Profile, Providers, SecretToken, isRetryable,
-  type Field, type ObservedObject, type Outcome, type Run, type Value, type View,
+  type Field, type IrreversibleStep, type ObservedObject, type Outcome, type Run, type Value, type View,
 } from "../../index.mjs";
 import * as sync from "../../sync/index.mjs";
 
@@ -42,7 +42,11 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   check(ratioOf(view.get(pool)) === 2n, "the view has the ratio");
   await using tx = device.transaction({ requestId: "typed" });
   tx.set(pool, ["members", WEB1, "ratio"], 4n);
+  const steps: readonly IrreversibleStep[] = tx.preview().irreversible;
+  check(steps.length === 0, "a ratio has an inverse");
+  tx.acceptIrreversible();
   const outcome: Outcome = await tx.commit();
+  outcome.forbidIrreversible();
   const run: Run | null = tx.run;
   check(outcome.committed && run?.id === outcome.run?.id, "the outcome has the run");
   try {
@@ -67,8 +71,12 @@ const lab = FixtureDevice.withPool(POOL, [[WEB1, 2]]);
   const device = adaptor.device("east-a");
   using tx = device.transaction();
   tx.set(device.key("ltm/pool", POOL), ["members", WEB1, "ratio"], 3);
+  tx.forbidIrreversible();
   const outcome: sync.Outcome = tx.commit({ timeout: 10_000 });
   check(outcome.committed, "the sync entry commits");
+  outcome.acceptIrreversible();
+  const step: sync.IrreversibleStep | undefined = tx.preview().irreversible[0];
+  check(step === undefined, "a ratio has an inverse");
   // @ts-expect-error The sync entry refuses an async driver.
   const refused = sync.Profile.rest({ send: async () => ({ status: 200 }) });
   refuses(() => sync.Adaptor.open({ "east-a": refused }), "bigip.call.async-in-sync");

@@ -84,9 +84,20 @@ test("a sync driver and resolver run on the thread that waits", { skip }, () => 
   const adaptor = Adaptor.open({ "east-a": Profile.rest(driver) },
     { providers: Providers.inMemory().secrets(resolver) });
   const device = adaptor.device("east-a");
+  const probe = device.key("ltm/monitor/http", "/P/probe");
+  const refused = device.transaction();
+  refused.secret(probe, ["password"], new SecretToken("probe-v1"));
+  refused.load();
+  assert.equal(refused.preview().irreversible.length, 1);
+  assert.throws(() => refused.commit(), { code: "bigip.qualify.irreversible" });
+  refused.acceptIrreversible();
+  refused.forbidIrreversible();
+  assert.throws(() => refused.commit(), { code: "bigip.call.irreversible" });
+
   const tx = device.transaction();
-  tx.secret(device.key("ltm/monitor/http", "/P/probe"), ["password"], new SecretToken("probe-v1"));
+  tx.secret(probe, ["password"], new SecretToken("probe-v1"));
   tx.load();
+  tx.acceptIrreversible();
   const outcome = tx.commit();
   assert.equal(outcome.committed, true);
   assert.equal(lab.hasPassword("/P/probe"), true);

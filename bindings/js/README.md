@@ -79,6 +79,12 @@ try {
   another process.
 - `adaptor.device`, `device.key`, `device.transaction`, each edit,
   `tx.preview()` and `tx.check()` do no I/O.
+- `tx.preview().irreversible` lists each step that has no inverse, such as a
+  secret write with no record of the old secret. `tx.commit()` refuses it with
+  `bigip.qualify.irreversible` until `tx.acceptIrreversible()`.
+  `tx.forbidIrreversible()` refuses it also after an accept, with
+  `bigip.call.irreversible`. `outcome.acceptIrreversible()` and
+  `outcome.forbidIrreversible()` do the same for `outcome.revert()`.
 - A view never changes. A field has a `state`: `known`, `null`, `unset`,
   `unread` or `opaque`. Only a known field has a `value`. A value has a `type`.
   An integer is a `bigint`.
