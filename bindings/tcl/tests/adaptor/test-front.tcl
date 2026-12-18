@@ -329,6 +329,60 @@ proc ::front_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place {} {
     }
 }
 
+# An ordered profile: tmsh of the fixture first, then iControl REST through a driver in Tcl.
+proc ::front_test::an_ordered_profile_reads_and_writes_through_its_first_driver {} {
+    variable pool
+    variable web1
+    variable calls
+    set lab [fixture]
+    set calls 0
+    set profile [list ordered [list tmsh $lab] [list rest [list ::front_test::send $lab]]]
+    set adaptor [::bigip::Adaptor open [dict create east-a $profile]]
+    try {
+        set device [$adaptor device east-a]
+        set key [$device key ltm/pool $pool]
+
+        # The first driver answers, and gives each field that it reads.
+        set view [$device load -keys [list $key]]
+        set observed [dict get $view objects $key]
+        same [dict get $observed source] tmsh source
+        set name [lindex [dict keys [dict get $observed fields]] 0]
+        same [::bigip::source_of $observed $name] tmsh "source of $name"
+        same [dict get $observed sources] {} sources
+        same [dict get $observed parts $web1 source] tmsh "source of a part"
+        foreach difference [dict get $view differences] {
+            same [dict get $difference source] tmsh "source of the kept value"
+            if {[dict size [dict get $difference others]] == 0} {error "a difference has no other driver"}
+            same [dict exists [dict get $view objects [dict get $difference key] differences] \
+                [dict get $difference field]] 1 "difference of the observation"
+        }
+
+        # tmsh carries the whole change, so it is one switch and has no groups.
+        set tx [$device transaction -request-id ordered-1]
+        $tx set $key [list members $web1 ratio] 5
+        $tx load
+        same [dict get [$tx preview] groups] {} groups
+        $tx accept_ordered
+        set outcome [$tx commit]
+        same [$outcome committed] 1 "ordered commit"
+        same [$lab ratio $pool $web1] 5 "web1 after the ordered commit"
+        # REST only read the identity, which each driver gives, to compare.
+        same $calls 1 "requests of the REST driver"
+        $outcome accept_ordered
+    } finally {
+        $adaptor destroy
+    }
+    try {
+        refused {BIGIP INVALID bigip.profile.drivers} {
+            ::bigip::Adaptor open [dict create east-a [list ordered [list fixture $lab] {archive a.scf {}}]]
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {::bigip::Adaptor open [dict create east-a ordered]}
+        refused {BIGIP INVALID bigip.tcl.argument} {::bigip::Adaptor open [dict create east-a [list tmsh nothing]]}
+    } finally {
+        $lab destroy
+    }
+}
+
 # An interpreter that is deleted frees its handles, also with a driver in Tcl.
 proc ::front_test::a_deleted_interpreter_frees_its_handles {} {
     set child [interp create]
@@ -552,6 +606,7 @@ set ::front_test::root [file normalize [file join [file dirname [info script]] .
 ::front_test::each_edit_and_each_wait
 ::front_test::a_prepared_transaction_switches_on_commit_or_stops
 ::front_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place
+::front_test::an_ordered_profile_reads_and_writes_through_its_first_driver
 ::front_test::a_deleted_interpreter_frees_its_handles
 ::front_test::a_driver_in_tcl_carries_a_secret
 ::front_test::a_limit_ends_a_held_wait_and_not_the_run

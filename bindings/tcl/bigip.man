@@ -38,10 +38,18 @@ the objects that it owns. When the interpreter is deleted, the handles that stay
 [call [cmd ::bigip::Adaptor] [method open] [arg profiles] [opt {-providers providers}]]
 Opens an adaptor. [arg profiles] is a dictionary from an authority to a profile:
 [list_begin definitions]
-[def "[const fixture] [arg device]"] A [cmd ::bigip::FixtureDevice], for tests.
+[def "[const fixture] [arg device]"] iControl REST of a [cmd ::bigip::FixtureDevice], for
+tests.
+[def "[const tmsh] [arg device]"] tmsh of a [cmd ::bigip::FixtureDevice], for tests.
 [def "[const rest] [arg command] [opt {-verify_tls bool}]"] iControl REST through a driver
 that you write. The command gets a request and returns an answer, as for
 [cmd ::bigip::RestDriver].
+[def "[const ordered] [arg profile] [opt [arg {profile ...}]]"] One device through more
+than one driver, in this order. Each part is a [const fixture], [const tmsh] or [const rest]
+profile; another part is the error [const bigip.profile.drivers]. A read uses the next
+driver only when the one before it did not send. A write goes through the first driver that
+carries the whole change. When no driver does, it runs as ordered groups, which need
+[method accept_ordered].
 [def "[const archive] [arg name] [arg bytes]"] A UCS or an SCF. It is read-only.
 [list_end]
 [arg providers] is a dictionary. [const journal] is a folder for a durable journal.
@@ -57,12 +65,19 @@ Continues each run of the journal that has no final outcome. Returns a list of s
 Returns the key of an object: the list of its catalogue kind and its full name. No I/O.
 [call [arg device] [method load] [opt {-kind kind}] [opt {-keys keys}] [opt {-follow paths}] [opt {-whole bool}] [opt {-timeout ms}]]
 Loads every object of a kind, or the objects of the keys, into a view. The view is a
-dictionary with [const authority] and [const objects]. [const objects] maps each key to
-an observation: a dictionary with [const key], [const source], [const presence]
-(present, absent or unknown), [const revision] if the source gives one, [const fields] and
-[const parts]. Each field has a [const state] (known, null, unset, unread or opaque). A
-known field also has its [const type] and its [const value]. [const parts], such as the
-members of a pool, maps each name to an observation.
+dictionary with [const authority], [const objects] and [const differences].
+[const objects] maps each key to an observation: a dictionary with [const key],
+[const source], [const presence] (present, absent or unknown), [const revision] if the
+source gives one, [const fields], [const sources], [const differences] and [const parts].
+Each field has a [const state] (known, null, unset, unread or opaque). A known field also
+has its [const type] and its [const value]. [const sources] maps each field that another
+driver gave to that driver. [const differences] maps each field that another driver gives
+with a different value to a dictionary from that driver to its value. The field keeps the
+value of the first driver in the order of the profile. [const parts], such as the members
+of a pool, maps each name to an observation. Each item of the [const differences] of the
+view has [const key], [const field], [const source], the driver of the kept value,
+[const kept] if there is a kept value, and [const others], a dictionary from each other
+driver to its value.
 [call [arg device] [method transaction] [opt {-request-id id}]]
 Returns a transaction. No I/O.
 [call [arg device] [method restore] [arg stored]]
@@ -92,17 +107,23 @@ gets its value, from the resolver of the providers.
 Reads the baseline of each object that the edits name.
 [call [arg tx] [method preview]]
 Returns the preview, with no I/O: a dictionary with [const digest], [const ready],
-[const changes], [const blockers], [const irreversible], [const in_place] and [const json].
+[const changes], [const blockers], [const irreversible], [const in_place], [const groups]
+and [const json].
 A change has [const key], [const path], [const classification], [const operation], and
 [const before] and [const value] if there is one. A blocker is an error as a dictionary,
 with its message. A step of [const irreversible] has no inverse: a dictionary with
 [const code], [const target] and [const reason]. An owner of [const in_place] changes in
-place, before the switch: a dictionary with [const target] and [const reason].
+place, before the switch: a dictionary with [const target] and [const reason]. An ordered
+group is a dictionary with [const driver] and [const keys]. The list is empty when one
+driver carries the whole change as one switch.
 [call [arg tx] [method accept_irreversible]]
 Accepts the steps that have no inverse. Without it, a commit refuses them:
 [const bigip.qualify.irreversible].
 [call [arg tx] [method forbid_irreversible]]
 Refuses the steps that have no inverse, also after an accept: [const bigip.call.irreversible].
+[call [arg tx] [method accept_ordered]]
+Accepts an ordered plan: the change runs as the groups of the preview, each in its own
+native transaction. Without it, a commit refuses the plan: [const bigip.plan.ordered].
 [call [arg tx] [method check]]
 Returns every reason why the end result is not valid, as a list of errors. No I/O.
 [call [arg tx] [method stored]]
@@ -141,17 +162,22 @@ A status is a dictionary with [const id], [const state] and [const attempts].
 [call [arg outcome] [method run]]
 [call [arg outcome] [method accept_irreversible]]
 [call [arg outcome] [method forbid_irreversible]]
+[call [arg outcome] [method accept_ordered]]
 [call [arg outcome] [method revert] [opt {-timeout ms}]]
 [method committed] is false when the device already had the values. [method revert]
 restores the values before the run with a new transaction, and returns its outcome.
 [method accept_irreversible] and [method forbid_irreversible] accept or refuse the steps of
-the revert that have no inverse.
+the revert that have no inverse. [method accept_ordered] accepts a revert that runs as
+ordered groups.
 [call [cmd ::bigip::FixtureDevice] new [arg pool] [arg members]]
 A device in memory with one pool, for tests. [arg members] maps each member to its ratio.
 In the command of a driver, [method answer] [arg request] gives the request to the
 fixture, which writes the answer. [method verified], [method add_monitor],
 [method add_portal], [method serve], [method virtual_profiles], [method ratio],
 [method has_password], [method commits], [method writes] and [method locks] help a test.
+[call [cmd ::bigip::source_of] [arg observation] [arg name]]
+Returns the driver that gave a field: the driver of [const sources], or the
+[const source] of the observation.
 [call [cmd ::bigip::retryable] [arg options]]
 Returns true if the same call can run again, from the options of a caught error.
 [call [cmd ::bigip::raise] [arg record]]

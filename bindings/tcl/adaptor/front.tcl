@@ -80,6 +80,15 @@ proc ::bigip::retryable {options} {
     return [dict get $fields retryable]
 }
 
+# The driver that gave a field of an observation: the source of the observation, or the driver
+# of its sources.
+proc ::bigip::source_of {observation name} {
+    if {[dict exists $observation sources $name]} {
+        return [dict get $observation sources $name]
+    }
+    return [dict get $observation source]
+}
+
 # Throws the error of a record, such as the record of an error in another process. The error has
 # the same -errorcode as the error of a call.
 proc ::bigip::raise {record} {
@@ -116,9 +125,16 @@ oo::class create ::bigip::adaptor::Adaptor {
 
     # Opens an adaptor. `profiles` is a dictionary from an authority to its profile:
     #
-    #   fixture device                    A ::bigip::FixtureDevice, for tests.
+    #   fixture device                    iControl REST of a ::bigip::FixtureDevice, for tests.
+    #   tmsh device                       tmsh of a ::bigip::FixtureDevice, for tests.
     #   rest command ?-verify_tls bool?   iControl REST through a driver that you write, as for
     #                                     ::bigip::RestDriver.
+    #   ordered profile ?profile ...?     One device through more than one driver, in this order.
+    #                                     Each part is a fixture, tmsh or rest profile. A read uses
+    #                                     the next driver only when the one before it did not
+    #                                     send. A write goes through the first driver that carries
+    #                                     the whole change. When no driver does, it runs as
+    #                                     ordered groups, which need accept_ordered.
     #   archive name bytes                A UCS or an SCF, which is read-only.
     #
     # -providers is a dictionary: `journal` is a folder for a durable journal, which is in memory
@@ -132,28 +148,47 @@ oo::class create ::bigip::adaptor::Adaptor {
         }
         set native {}
         dict for {authority profile} $profiles {
-            set rest [lassign $profile kind]
-            switch -- $kind {
-                fixture {
-                    if {[llength $rest] != 1 || ![info object isa typeof [lindex $rest 0] ::bigip::FixtureDevice]} {
-                        ::bigip::_invalid "a fixture profile is {fixture device}"
-                    }
-                    set profile [list fixture [[info object namespace [lindex $rest 0]]::my Handle]]
-                }
-                rest {
-                    set rest [lassign $rest command]
-                    set verifies [dict get [::bigip::_options $rest {-verify_tls 0}] -verify_tls]
-                    if {![string is boolean -strict $verifies]} {::bigip::_invalid "-verify_tls takes a Boolean"}
-                    set profile [list rest $command [expr {$verifies ? 1 : 0}]]
-                }
-                archive {
-                    if {[llength $rest] != 2} {::bigip::_invalid "an archive profile is {archive name bytes}"}
-                }
-                default {::bigip::_invalid "unknown profile $kind: use fixture, rest or archive"}
+            if {[lindex $profile 0] eq "archive"} {
+                if {[llength $profile] != 3} {::bigip::_invalid "an archive profile is {archive name bytes}"}
+            } else {
+                set profile [my Profile $profile 0]
             }
             dict set native $authority $profile
         }
         return [my new [::bigip::_front open $native $providers]]
+    }
+
+    # The native form of a profile that is not an archive.
+    self method Profile {profile depth} {
+        set rest [lassign $profile kind]
+        switch -- $kind {
+            fixture - tmsh {
+                if {[llength $rest] != 1 || ![info object isa typeof [lindex $rest 0] ::bigip::FixtureDevice]} {
+                    ::bigip::_invalid "a $kind profile is {$kind device}"
+                }
+                return [list $kind [[info object namespace [lindex $rest 0]]::my Handle]]
+            }
+            rest {
+                set rest [lassign $rest command]
+                set verifies [dict get [::bigip::_options $rest {-verify_tls 0}] -verify_tls]
+                if {![string is boolean -strict $verifies]} {::bigip::_invalid "-verify_tls takes a Boolean"}
+                return [list rest $command [expr {$verifies ? 1 : 0}]]
+            }
+            ordered {
+                if {[llength $rest] == 0} {::bigip::_invalid "an ordered profile is {ordered profile ?profile ...?}"}
+                if {$depth > 8} {::bigip::_invalid "an ordered profile is too deep"}
+                set parts [list ordered]
+                foreach part $rest {
+                    if {[lindex $part 0] eq "archive"} {
+                        ::bigip::_invalid "an ordered profile holds only rest, fixture and tmsh profiles" \
+                            bigip.profile.drivers
+                    }
+                    lappend parts [my Profile $part [expr {$depth + 1}]]
+                }
+                return $parts
+            }
+            default {::bigip::_invalid "unknown profile $kind: use fixture, tmsh, rest, ordered or archive"}
+        }
     }
 
     constructor {name} {
@@ -196,14 +231,20 @@ oo::class create ::bigip::adaptor::Device {
 
     # Loads objects into a view, which is a dictionary:
     #
-    #   authority  The authority.
-    #   objects    A dictionary from each key to its observation.
+    #   authority    The authority.
+    #   objects      A dictionary from each key to its observation.
+    #   differences  Each field that two drivers give with different values: a dictionary with
+    #                the key, the field, the source of the kept value, the kept value if there
+    #                is one, and others, a dictionary from each other driver to its value.
     #
     # An observation is a dictionary with the key, the source, the presence (present, absent or
-    # unknown), the revision if the source gives one, the fields and the parts. Each field is a
-    # dictionary with its state (known, null, unset, unread or opaque), and the type and the
-    # value of a known field. The parts, such as the members of a pool, are a dictionary from a
-    # name to an observation.
+    # unknown), the revision if the source gives one, the fields, the sources, the differences
+    # and the parts. Each field is a dictionary with its state (known, null, unset, unread or
+    # opaque), and the type and the value of a known field. The sources are a dictionary from
+    # each field that another driver gave to that driver. The differences are a dictionary from
+    # each field that another driver gives with a different value to a dictionary from that
+    # driver to its value; the field keeps the value of the first driver. The parts, such as the
+    # members of a pool, are a dictionary from a name to an observation.
     method load {args} {
         set options [::bigip::_options $args {-kind {} -keys {} -follow {} -whole 0 -timeout 0}]
         if {![string is boolean -strict [dict get $options -whole]]} {::bigip::_invalid "-whole takes a Boolean"}
@@ -271,12 +312,13 @@ oo::class create ::bigip::adaptor::Transaction {
     # Reads the baseline of each object that the edits name.
     method load {args} {my Native tx_load [my Timeout $args]}
 
-    # The preview, which is a dictionary: digest, ready, changes, blockers, irreversible, in_place
-    # and json. Each change has the key, the path, the classification, the operation, and the value
+    # The preview, which is a dictionary: digest, ready, changes, blockers, irreversible, in_place,
+    # groups and json. Each change has the key, the path, the classification, the operation, and the value
     # before and after where there is one. Each blocker has the fields of an error and its message.
     # Each step of irreversible has no inverse: a dictionary with its code, target and reason. Each
     # owner of in_place changes in place, before the switch: a dictionary with its target and
-    # reason. No I/O.
+    # reason. Each ordered group is a dictionary with its driver and its keys; the list is empty
+    # when one driver carries the whole change as one switch. No I/O.
     method preview {} {return [my Native preview]}
 
     # Every reason why the end result of the edits is not valid, as a list of errors. No I/O.
@@ -288,6 +330,11 @@ oo::class create ::bigip::adaptor::Transaction {
 
     # Refuses each step that has no inverse, also after an accept, with bigip.call.irreversible.
     method forbid_irreversible {} {my Native forbid_irreversible}
+
+    # Accepts an ordered plan: a change that no single driver carries runs as the groups of the
+    # preview, each in its own native transaction. Without this, submit, commit and prepare
+    # refuse it with bigip.plan.ordered.
+    method accept_ordered {} {my Native accept_ordered}
 
     # Reads the footprint again and checks it. Returns the preview.
     method qualify {args} {return [my Native qualify [my Timeout $args]]}
@@ -388,6 +435,8 @@ oo::class create ::bigip::adaptor::Outcome {
     method accept_irreversible {} {my Native outcome_accept_irreversible}
     # Refuses each step of the revert that has no inverse, also after an accept.
     method forbid_irreversible {} {my Native outcome_forbid_irreversible}
+    # Accepts a revert that runs as ordered groups.
+    method accept_ordered {} {my Native outcome_accept_ordered}
     # A new transaction that restores the values before the run. Returns its outcome.
     method revert {args} {
         return [my own ::bigip::adaptor::Outcome [my Native revert [my Timeout $args]]]
