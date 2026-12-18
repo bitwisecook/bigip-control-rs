@@ -702,3 +702,48 @@ fn a_device_error_that_repeats_the_secret_loses_the_text_of_the_device() -> Resu
     assert_eq!(error.problem().code, "bigip.rest.400");
     Ok(())
 }
+
+/// The fixture, with a pause before each write.
+struct Slow(Device);
+
+impl bigip_control::transport::HttpExchange for Slow {
+    fn exchange(
+        &self,
+        call: &Call,
+        request: &bigip_control::transport::HttpRequest,
+    ) -> Result<bigip_control::transport::HttpReply, bigip_control::Problem> {
+        if request.method != "GET" {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        self.0.exchange(call, request)
+    }
+}
+
+#[test]
+fn two_waiters_of_one_run_get_one_outcome_and_one_write() -> Result<(), Error> {
+    let device = fixture();
+    let adaptor = blocking::Adaptor::open(
+        [("east-a", Profile::rest(Slow(device.clone())))],
+        Providers::in_memory(),
+    )?;
+    let mut tx = adaptor.device("east-a")?.transaction(Some("two-waiters"));
+    tx.edit(&pool(POOL), |p| {
+        p.member(WEB1).set_ratio(5);
+    });
+    let run = tx.submit(&Call::new())?;
+    let waiters: Vec<_> = (0..2)
+        .map(|_| {
+            let run = run.clone();
+            std::thread::spawn(move || run.outcome(&Call::new()))
+        })
+        .collect();
+    let outcomes = waiters
+        .into_iter()
+        .map(|w| w.join().expect("the waiter ends"))
+        .collect::<Result<Vec<_>, _>>()?;
+    assert!(outcomes.iter().all(blocking::CommitOutcome::is_committed));
+    assert_eq!(outcomes[0].attempt(), outcomes[1].attempt());
+    assert_eq!(device.state().commits, 1);
+    assert_eq!(run.status()?.state, "committed");
+    Ok(())
+}

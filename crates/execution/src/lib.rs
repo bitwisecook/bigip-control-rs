@@ -450,6 +450,16 @@ impl std::fmt::Debug for Executor<'_> {
     }
 }
 
+/// The conflict key of the first unit of a run: one driver at a time for
+/// each key in this process.
+fn conflict_key(record: &RunRecord) -> String {
+    record
+        .units
+        .first()
+        .and_then(|u| Unit::from_json(u).ok())
+        .map_or_else(String::new, |u| u.key.to_string())
+}
+
 impl<'a> Executor<'a> {
     /// An executor over a store and a device.
     #[must_use]
@@ -592,6 +602,16 @@ impl<'a> Executor<'a> {
         if record.state.is_final() {
             return Ok(record);
         }
+        // One driver at a time for each conflict key in this process. A
+        // second waiter of the same run waits here, then reads the record
+        // again, so it never settles an attempt that the first driver has in
+        // flight. A wait that ends sends nothing, and the run can go on later.
+        let key = conflict_key(&record);
+        let _pass = self.gate.map(|gate| gate.enter(call, &key)).transpose()?;
+        let record = self.status(run)?;
+        if record.state.is_final() {
+            return Ok(record);
+        }
         let shared = Mutex::new(record);
         let transactions = &self
             .appliance
@@ -608,17 +628,7 @@ impl<'a> Executor<'a> {
         if let Some(done) = self.resolve_last(call, run, &shared, transactions.as_ref())? {
             return Ok(done);
         }
-        // 2. A fresh qualification against the approved edits, after any
-        // other unit of this process with the same conflict key ended.
-        let key = shared
-            .lock()
-            .map_err(store_problem)?
-            .units
-            .first()
-            .and_then(|u| Unit::from_json(u).ok())
-            .map_or_else(String::new, |u| u.key.to_string());
-        // A wait that ends sends nothing, and the run can go on later.
-        let _pass = self.gate.map(|gate| gate.enter(call, &key)).transpose()?;
+        // 2. A fresh qualification against the approved edits.
         let (edits, approved): (Vec<Edit>, Vec<Unit>) = {
             let record = shared.lock().map_err(store_problem)?;
             (
