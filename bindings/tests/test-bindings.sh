@@ -45,6 +45,8 @@ for language in "$@"; do
                 "${compiler[@]}" bindings/cpp/tests/adaptor/front_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/front-test"
             fi
             "$scratch/front-test" >&2
+            "${compiler[@]}" "bindings/$language/tests/model/kinds_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/kinds-test"
+            "$scratch/kinds-test" >&2
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
@@ -62,9 +64,12 @@ for language in "$@"; do
             javac --release 17 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
-            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/FrontTest.java
+            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/FrontTest.java \
+                bindings/java/test/model/KindsTest.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 FrontTest >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                KindsTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
@@ -138,11 +143,13 @@ for language in "$@"; do
         js)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             BIGIP_NATIVE_REQUIRED=1 node --test bindings/js/test/adaptor/front.test.mjs bindings/js/test/adaptor/front-sync.test.mjs >&2
+            node --test bindings/js/test/model/kinds.test.mjs >&2
             node bindings/js/examples/layers.mjs "${requests[@]}"
             ;;
         ts)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             node bindings/js/test/adaptor/front.types.mts >&2
+            node bindings/js/test/model/kinds.types.mts >&2
             node bindings/js/examples/layers.mts "${requests[@]}"
             ;;
         tcl)
@@ -152,6 +159,7 @@ for language in "$@"; do
         ruby)
             python3 tools/ruby_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             ruby -w -Ibindings/ruby/lib bindings/ruby/test/adaptor/front_test.rb >&2
+            ruby -w -Ibindings/ruby/lib bindings/ruby/test/model/kinds_test.rb >&2
             ruby bindings/ruby/examples/layers.rb "${requests[@]}"
             ;;
         swift)
@@ -171,6 +179,10 @@ for language in "$@"; do
                 bindings/kotlin/test/FrontTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines" FrontTestKt >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-kinds" \
+                bindings/kotlin/test/KindsTest.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-kinds:$kotlin_lib/kotlin-stdlib.jar:$coroutines" KindsTestKt >&2
             ;;
         python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;
