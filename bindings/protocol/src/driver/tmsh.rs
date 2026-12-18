@@ -408,7 +408,8 @@ mod tests {
                     "change": {"action": "merge", "configuration": "ltm pool a { }", "mode": "apply"},
                     "limit_seconds": 90,
                 }),
-                "load sys config merge file",
+                // The base64 of "load sys config merge from-terminal\n".
+                "'bG9hZCBzeXMgY29uZmlnIG1lcmdlIGZyb20tdGVybWluYWwK",
             ),
         ] {
             let device = Device::new(DONE);

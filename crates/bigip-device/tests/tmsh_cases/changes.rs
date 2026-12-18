@@ -182,7 +182,7 @@ fn a_refused_unit_has_no_effect_on_each_path() {
 }
 
 #[test]
-fn a_merge_checks_the_size_and_deletes_its_file() {
+fn a_merge_goes_as_tmsh_input() {
     let recorder = Recorder::default();
     let writer = Writer::new(&recorder);
     let rule = "ltm pool /Tenant/web {\n    description \"a b\"\n}\n";
@@ -190,18 +190,20 @@ fn a_merge_checks_the_size_and_deletes_its_file() {
     writer.merge(&"a".repeat(200_000), Mode::Apply).unwrap();
     let sent = recorder.0.take();
     let (command, input, tmsh_input, _) = &sent[0];
-    assert_eq!(input.as_deref(), Some(rule));
-    assert!(command.contains(&format!("-eq {} ]", rule.len())));
-    assert!(command.contains("merge file \"$f\" verify;") && command.contains("rm -f \"$f\""));
-    let line = tmsh_input.as_deref().unwrap();
-    assert!(line.starts_with("run util bash -c \"{ printf %s '") && line.lines().count() == 1);
-    assert!(sent[1].0.contains("merge file \"$f\";"));
-    assert_eq!(sent[1].2, None, "it does not fit in an argument");
+    let expected = format!("load sys config merge from-terminal verify\n{rule}");
+    assert_eq!(input.as_deref(), Some(expected.as_str()));
+    assert_eq!(tmsh_input.as_deref(), Some(expected.as_str()));
+    assert!(command.contains("tmsh -q") && !command.contains("mktemp"));
+    let long = sent[1].2.as_deref().unwrap();
+    assert!(long.starts_with("load sys config merge from-terminal\naaa"));
+    assert!(
+        long.len() > 200_000,
+        "the input has no limit of an argument"
+    );
 }
 
-/// A merge with a secret that the device has not encrypted goes only as the
-/// standard input of a shell. Over REST and to a tmsh login shell, tmsh would
-/// put it in the command of a shell, which the process list shows.
+/// A merge with a secret that the device has not encrypted is only in the
+/// standard input, also to a tmsh login shell. It is never in a command.
 #[test]
 fn a_merge_with_a_secret_is_only_in_the_input() {
     let recorder = Recorder::default();
@@ -217,7 +219,7 @@ fn a_merge_with_a_secret_is_only_in_the_input() {
     for (command, input, tmsh_input, _) in recorder.0.take() {
         assert!(!command.contains("hunter2"));
         assert!(input.unwrap().contains("hunter2"));
-        assert_eq!(tmsh_input, None, "a tmsh login shell refuses it");
+        assert!(tmsh_input.unwrap().contains("hunter2"));
     }
 
     // A value of the device and `none` are not secrets.
@@ -226,13 +228,7 @@ fn a_merge_with_a_secret_is_only_in_the_input() {
     let none = "ltm monitor http /Tenant/probe { password none }\n";
     writer.merge(encrypted, Mode::Apply).unwrap();
     writer.merge(none, Mode::Apply).unwrap();
-    assert!(
-        recorder
-            .0
-            .take()
-            .iter()
-            .all(|(.., tmsh_input, _)| tmsh_input.is_some())
-    );
+    assert_eq!(recorder.0.take().len(), 2);
 
     // Code, and text that the parser cannot read, can hold a secret that no
     // field name shows.
@@ -244,11 +240,9 @@ fn a_merge_with_a_secret_is_only_in_the_input() {
         writer.merge(text, Mode::Apply).unwrap();
     }
     assert!(
-        recorder
-            .0
-            .take()
-            .iter()
-            .all(|(.., tmsh_input, _)| tmsh_input.is_none())
+        recorder.0.take().iter().all(
+            |(command, .., tmsh_input, _)| tmsh_input.is_some() && !command.contains("hunter2")
+        )
     );
 
     let script = Script::new([]);
@@ -536,6 +530,7 @@ fn an_edit_merges_the_new_text_of_one_object() {
     assert_eq!(device.0.0.borrow().len(), 0);
     assert!(edit(|text| text.replace("old", "new")).unwrap());
     let sent = device.0.0.take();
-    let expected = "ltm pool /Tenant/web {\n    description new\n}\n";
+    let expected =
+        "load sys config merge from-terminal\nltm pool /Tenant/web {\n    description new\n}\n";
     assert_eq!(sent[0].1.as_deref(), Some(expected));
 }

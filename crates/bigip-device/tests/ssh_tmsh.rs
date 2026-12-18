@@ -334,6 +334,9 @@ fn a_refused_read_has_the_message_of_tmsh() {
     }
 }
 
+/// The input of a merge.
+const MERGE: &str = "load sys config merge from-terminal\nltm pool a { }\n";
+
 #[test]
 fn a_change_has_the_form_for_the_login_shell() {
     for login in [Login::Shell, Login::Tmsh] {
@@ -351,16 +354,15 @@ fn a_change_has_the_form_for_the_login_shell() {
         if login == Login::Shell {
             let command = "tmsh -q delete ltm pool /Common/web";
             assert_eq!(received[0], (Some(command.into()), String::new()));
-            assert_eq!(received[2].1, "ltm pool a { }\n");
+            assert_eq!(received[2].1, MERGE);
         } else {
             // tmsh gives an exit status for a command, so only the transaction
             // goes as input.
             let command = "delete ltm pool /Common/web";
             assert_eq!(received[0], (Some(command.into()), String::new()));
             assert_eq!(received[1].0, None);
-            let merge = received[2].0.as_deref().unwrap();
-            assert!(merge.starts_with("run util bash -c "), "{merge}");
-            assert_eq!(received[2].1, "");
+            // The merge goes as input too: it needs no shell and no file.
+            assert_eq!(received[2], (None, MERGE.into()));
         }
     }
 }
@@ -425,16 +427,19 @@ fn a_wrong_password_is_refused_with_each_login_method() {
 }
 
 #[test]
+fn a_large_merge_goes_as_input() {
+    let device = Device::new(Login::Tmsh, DONE);
+    let (connection, _hosts) = device.serve();
+    // Input has no limit of an argument.
+    let large = "a".repeat(200_000);
+    Writer::new(connection).merge(&large, Mode::Apply).unwrap();
+    assert_eq!(device.received()[0].1.len(), 36 + 200_000 + 1);
+}
+
+#[test]
 fn a_change_without_a_connection_is_not_sent() {
     let device = Device::new(Login::Tmsh, DONE);
     let (connection, _hosts) = device.serve();
-    let large = "a".repeat(200_000);
-    let error = Writer::new(connection.clone())
-        .merge(&large, Mode::Apply)
-        .unwrap_err();
-    assert_eq!(error.delivery(), Delivery::NotSent);
-    assert_eq!(device.received().len(), 0);
-
     let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let port = closed.local_addr().unwrap().port();
     drop(closed);

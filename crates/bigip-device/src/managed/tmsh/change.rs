@@ -907,17 +907,14 @@ impl<T: ChangeTransport> Writer<T> {
     /// running configuration. This is the way to send an iRule, because tmsh
     /// does not accept its source as an argument.
     ///
-    /// The text goes to a temporary file on the device that only the user of
-    /// the connection can read. The command deletes the file.
-    ///
-    /// Over REST, and for an account whose login shell is tmsh, the text is also
-    /// in the process list of the device for a short time, and these two have a
-    /// limit of about 90 KB. A text with a secret that the device has not
-    /// encrypted goes only to an account whose login shell is a shell, where it
-    /// is only in the standard input. The other two refuse it, and an error
-    /// does not show its values. Code, such as an iRule, and text that the
-    /// parser cannot read can hold a secret that no field name shows, so they
-    /// go only to a shell too.
+    /// The text goes as tmsh input after `load sys config merge
+    /// from-terminal`, so it needs no file and no shell, and a partition
+    /// manager can send it. It is only in the standard input, also when it
+    /// has a secret. Over REST the input goes through `util/bash`, which only
+    /// an administrator can use; REST refuses a text with a secret that the
+    /// device has not encrypted, and an error does not show its values.
+    /// Code, such as an iRule, and text that the parser cannot read can hold
+    /// a secret that no field name shows, so they count as a secret.
     ///
     /// # Errors
     /// Returns an error if the text is empty, or if the device did not confirm
@@ -936,24 +933,17 @@ impl<T: ChangeTransport> Writer<T> {
                 Mode::Validate => " verify",
                 Mode::Apply => "",
             };
-            // The size shows that the device has the full text.
-            let command = format!(
-                "(f=$(mktemp /var/tmp/bigip-control.XXXXXXXXXX) && cat > \"$f\" \
-                 && [ \"$(wc -c < \"$f\")\" -eq {} ] \
-                 && tmsh -q load sys config merge file \"$f\"{verify}; \
-                 s=$?; rm -f \"$f\"; exit $s)",
-                configuration.len()
-            );
-            let has_secret = found.has_secret();
+            let mut input = format!("load sys config merge from-terminal{verify}\n");
+            input.push_str(configuration);
+            if !configuration.ends_with('\n') {
+                input.push('\n');
+            }
             Ok(Parts {
-                // tmsh would put the text in the command of a shell.
-                tmsh_input: (!has_secret)
-                    .then(|| in_bash(&with_input(&command, configuration)))
-                    .flatten(),
-                command,
-                input: Some(configuration.into()),
+                command: FROM_INPUT.into(),
+                input: Some(input.clone()),
+                tmsh_input: Some(input),
                 tmsh_command: None,
-                has_secret,
+                has_secret: found.has_secret(),
             })
         })?;
         self.send(&change, &secrets).map(|_| ())

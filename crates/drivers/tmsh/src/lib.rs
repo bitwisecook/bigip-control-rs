@@ -105,6 +105,55 @@ impl<C: TmshCarrier> TmshDriver<C> {
         Ok(reply)
     }
 
+    /// Merges configuration text through tmsh input, with
+    /// `load sys config merge from-terminal`. The text names each object by
+    /// its full path. The merge is sent once and never again.
+    ///
+    /// # Errors
+    /// The problem of the carrier, or the refusal of tmsh.
+    pub fn merge(&self, call: &Call, stanza: &str) -> Result<TmshReply, Problem> {
+        let mut input = String::from("cd /\nload sys config merge from-terminal\n");
+        input.push_str(stanza);
+        if !stanza.ends_with('\n') {
+            input.push('\n');
+        }
+        self.input(call, input, false, RetryClass::Once)
+    }
+
+    /// Runs tmsh input, such as a command with a secret, which goes only in
+    /// the input. tmsh input always exits 0, so a refusal is in the output
+    /// or the error output.
+    ///
+    /// # Errors
+    /// The problem of the carrier, or the refusal of tmsh.
+    pub fn input(
+        &self,
+        call: &Call,
+        input: String,
+        secret: bool,
+        class: RetryClass,
+    ) -> Result<TmshReply, Problem> {
+        let reply = self.run(
+            call,
+            &TmshRequest {
+                command: None,
+                input: Some(input),
+                secret,
+            },
+            class,
+        )?;
+        if failed(&reply.stdout) {
+            return Err(native_error(
+                &TmshReply {
+                    stderr: reply.stdout.clone(),
+                    ..reply
+                },
+                class,
+            ));
+        }
+        Ok(reply)
+    }
+
     /// Runs one request with the retry class of its operation.
     ///
     /// # Errors
