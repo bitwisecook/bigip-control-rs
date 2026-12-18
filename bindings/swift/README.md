@@ -80,7 +80,8 @@ swift run
 | --- | --- |
 | `Adaptor` | `open(profiles:providers:) async throws`, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
 | `Device` | `authority`, `key(kind:path:)`, `load(kind:keys:follow:whole:) async throws`, `transaction(requestID:)`, `restore(_:)` |
-| `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. The property `run`. |
+| `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
+| `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
 | `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws` |
 | `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `revert() async throws` |
 | `View`, `Observation`, `Field`, `Key`, `Preview`, `Change` | Value types. Access does no I/O. |
@@ -89,7 +90,7 @@ swift run
 | `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)` |
 | `RestDriver`, `SecretResolver` | `Sendable` protocols. A function also makes one. |
 | `BigipError` | One case for each type of the taxonomy, with an `ErrorDetail` |
-| `FixtureDevice` | A device in memory, for tests |
+| `FixtureDevice` | A device in memory, for tests. `addPortal(_:)` and `locks` test a prepared transaction. |
 
 - An edit, `stored()`, `preview()` and `check()` are sync and do no I/O.
 - `add` takes values. `converge` takes `Desired`, which can also be `.null` or

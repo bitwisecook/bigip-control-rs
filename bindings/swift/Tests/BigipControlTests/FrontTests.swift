@@ -349,4 +349,46 @@ final class Counter: Sendable {
         #expect(throws: CancellationError.self) { try result.get() }
         #expect(tx.run == nil && lab.writes == 0 && lab.commits == 0)
     }
+
+    /// A transaction with a change of a policy item and of a pool. The item has an apply cycle,
+    /// so the change makes a switch.
+    func switchTransaction(_ device: Device, caption: String, ratio: Int64) throws -> Transaction {
+        let key = try device.key(kind: "ltm/pool", path: pool)
+        let item = try device.key(kind: "apm/policy/policy-item", path: "/P/portal_ent")
+        let tx = try device.transaction()
+        try tx.edit {
+            Edit.set(item, ["caption"], .text(caption))
+            Edit.set(key, ["members", web1, "ratio"], .integer(ratio))
+        }
+        return tx
+    }
+
+    @Test func aPreparedTransactionSwitchesOnCommitOrStops() async throws {
+        let lab = try fixture()
+        #expect(lab.addPortal("/P/portal"))
+        let adaptor = try await openFixture(lab)
+        let device = try adaptor.device("east-a")
+
+        let tx = try switchTransaction(device, caption: "Begin", ratio: 7)
+        try tx.setHoldLimit(.seconds(120))
+        let prepared = try await tx.prepare()
+        #expect(prepared.preview.isReady)
+        #expect(try await prepared.run.status().state == "prepared")
+        #expect(lab.ratio(pool: pool, member: web1) == 2 && lab.locks == 6)
+        #expect(try await prepared.commit().committed)
+        #expect(lab.ratio(pool: pool, member: web1) == 7 && lab.locks == 0)
+        // Commit uses the handle up.
+        do {
+            _ = try await prepared.stop()
+            Issue.record("a second stop of a prepared transaction did not fail")
+        } catch BigipError.conflict(let detail) {
+            #expect(detail.code == "bigip.prepare.done")
+        }
+
+        // A stop gives up the locks and leaves traffic alone.
+        let second = try switchTransaction(device, caption: "Again", ratio: 3)
+        let held = try await second.prepare()
+        #expect(try await held.stop().state == "stopped")
+        #expect(lab.ratio(pool: pool, member: web1) == 7 && lab.locks == 0)
+    }
 }

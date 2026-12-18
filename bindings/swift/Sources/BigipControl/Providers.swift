@@ -184,6 +184,16 @@ public final class FixtureDevice: @unchecked Sendable {
         return bigip_fixture_device_ratio(handle, pool, member, &value) ? value : nil
     }
 
+    /// Adds an access profile, applied, with a policy of two items: `<profile>_ent` with the
+    /// caption `Start`, and `<profile>_end` with `Allow`. A change of an item is an apply cycle.
+    @discardableResult
+    public func addPortal(_ profile: String) -> Bool {
+        bigip_fixture_device_add_portal(handle, profile)
+    }
+
+    /// Number of lock and token data groups on the device.
+    public var locks: Int { bigip_fixture_device_locks(handle) }
+
     /// True once a monitor has a password. The fixture never gives it back.
     public func hasPassword(monitor: String) -> Bool {
         bigip_fixture_device_has_password(handle, monitor)

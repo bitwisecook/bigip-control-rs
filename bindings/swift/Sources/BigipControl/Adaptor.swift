@@ -371,12 +371,72 @@ public final class Transaction: Sendable {
         }
     }
 
-    /// Stages and locks, and stops before the switch.
-    public func prepare() async throws -> Run {
+    /// Locks, runs each step before the switch, and stops before it. The handle renews the
+    /// locks until `Prepared.commit()`, `Prepared.stop()` or the hold limit.
+    public func prepare() async throws -> Prepared {
         let handle = self.handle
         return try await offThePool { call in
-            Run(handle: Handle(
-                try make { bigip_transaction_prepare(handle.pointer, call, $0, $1) }, free: bigip_run_free))
+            try Prepared(handle: Handle(
+                try make { bigip_transaction_prepare(handle.pointer, call, $0, $1) }, free: bigip_prepared_free))
+        }
+    }
+
+    /// Sets how long a prepared transaction waits for the program before it aborts. The
+    /// library counts whole seconds, so a part of a second counts as one second. No I/O.
+    public func setHoldLimit(_ limit: Duration) throws(BigipError) {
+        let (seconds, attoseconds) = limit.components
+        guard seconds >= 0, attoseconds >= 0 else {
+            throw BigipError.argument("the hold limit is negative")
+        }
+        let whole = UInt64(seconds) + (attoseconds > 0 ? 1 : 0)
+        try attempt { bigip_transaction_set_hold_limit(handle.pointer, whole, $0) }
+    }
+}
+
+/// A transaction that ran each step before its switch and holds its locks. The handle renews
+/// the locks until `commit()`, `stop()` or the hold limit. Commit or stop uses the handle up: a
+/// second use gives `bigip.prepare.done`. Dropping it without a commit or a stop lets the locks
+/// expire, and the hold limit then aborts the run.
+public final class Prepared: Sendable {
+    let handle: Handle
+    /// The run. Its state is `prepared` until a commit or a stop.
+    public let run: Run
+    /// The qualified preview that the run prepared.
+    public let preview: Preview
+
+    init(handle: Handle) throws(BigipError) {
+        var run: OpaquePointer?
+        var preview: OpaquePointer?
+        guard bigip_prepared_run(handle.pointer, &run), let run else {
+            throw BigipError.internal(ErrorDetail(
+                code: "bigip.swift.no-handle", errorClass: "internal",
+                message: "the prepared transaction gave no run"))
+        }
+        let runHandle = Handle(run, free: bigip_run_free)
+        guard bigip_prepared_preview(handle.pointer, &preview), let preview else {
+            throw BigipError.internal(ErrorDetail(
+                code: "bigip.swift.no-handle", errorClass: "internal",
+                message: "the prepared transaction gave no preview"))
+        }
+        self.handle = handle
+        self.run = Run(handle: runHandle)
+        self.preview = Preview(taking: preview)
+    }
+
+    /// Sends the switch, then waits for the outcome. A cancellation ends the wait only.
+    public func commit() async throws -> Outcome {
+        let handle = self.handle
+        return try await offThePool { call in
+            Outcome(handle: Handle(
+                try make { bigip_prepared_commit(handle.pointer, call, $0, $1) }, free: bigip_outcome_free))
+        }
+    }
+
+    /// Aborts before the switch and gives up the locks.
+    public func stop() async throws -> RunStatus {
+        let handle = self.handle
+        return try await offThePool { call in
+            RunStatus(taking: try make { bigip_prepared_stop(handle.pointer, call, $0, $1) })
         }
     }
 }

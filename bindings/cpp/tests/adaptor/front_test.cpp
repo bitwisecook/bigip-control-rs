@@ -26,6 +26,7 @@ static const std::string WEB2 = "/P/web2:8443";
 static_assert(!std::is_copy_constructible_v<bigip::Adaptor> && std::is_move_constructible_v<bigip::Adaptor>);
 static_assert(!std::is_copy_constructible_v<bigip::Transaction> && std::is_move_constructible_v<bigip::Transaction>);
 static_assert(!std::is_copy_constructible_v<bigip::Run> && !std::is_copy_constructible_v<bigip::View>);
+static_assert(!std::is_copy_constructible_v<bigip::Prepared> && std::is_move_constructible_v<bigip::Prepared>);
 static_assert(std::is_base_of_v<std::invalid_argument, bigip::invalid_error>);
 static_assert(std::is_base_of_v<bigip::error, bigip::invalid_error>);
 static_assert(std::is_base_of_v<bigip::conflict_error, bigip::lost_race_error>);
@@ -359,6 +360,43 @@ static void a_cancel_from_another_thread_ends_the_wait_and_not_the_run() {
     assert(lab.commits() == 1);
 }
 
+// A transaction with a change of a policy item and of a pool. The item has an apply cycle, so the
+// change makes a switch.
+static bigip::Transaction switch_transaction(const bigip::Device &device, const std::string &caption,
+                                             std::int64_t value) {
+    const auto pool = device.key("ltm/pool", POOL);
+    const auto item = device.key("apm/policy/policy-item", "/P/portal_ent");
+    auto tx = device.transaction();
+    tx.set(item, {"caption"}, caption);
+    set_ratio(tx, pool, WEB1, value);
+    return tx;
+}
+
+static void a_prepared_transaction_switches_on_commit_or_stops() {
+    const auto lab = fixture();
+    lab.add_portal("/P/portal");
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+
+    auto tx = switch_transaction(device, "Begin", 7);
+    tx.set_hold_limit(120s);
+    auto prepared = tx.prepare();
+    assert(prepared.preview().ready());
+    assert(prepared.run().status().state == "prepared");
+    assert(ratio(lab, WEB1) == 2 && lab.locks() == 6);
+    assert(prepared.commit().committed());
+    assert(ratio(lab, WEB1) == 7 && lab.locks() == 0);
+    // Commit uses the handle up.
+    const auto done = expect<bigip::conflict_error>([&] { prepared.stop(); }, "bigip.prepare.done");
+    assert(done.class_name() == "conflict");
+
+    // A stop gives up the locks and leaves traffic alone.
+    auto second = switch_transaction(device, "Again", 3);
+    auto held = second.prepare();
+    assert(held.stop().state == "stopped");
+    assert(ratio(lab, WEB1) == 7 && lab.locks() == 0);
+}
+
 int main() {
     a_load_gives_a_typed_view();
     a_transaction_commits_and_reverts();
@@ -367,6 +405,7 @@ int main() {
     a_driver_function_that_throws_gives_no_answer();
     a_limit_ends_the_wait_and_not_the_run();
     a_cancel_from_another_thread_ends_the_wait_and_not_the_run();
+    a_prepared_transaction_switches_on_commit_or_stops();
     std::cout << "front: ok\n";
     return 0;
 }

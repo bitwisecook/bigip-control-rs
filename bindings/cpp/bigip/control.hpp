@@ -36,8 +36,9 @@
  *
  * Rules for every class here:
  *
- * - A handle, such as Adaptor, Device, Key, View, Transaction, Preview, Run and Outcome, owns its
- *   object of the C library. You can move it but not copy it. The destructor frees the object.
+ * - A handle, such as Adaptor, Device, Key, View, Transaction, Preview, Run, Prepared and Outcome,
+ *   owns its object of the C library. You can move it but not copy it. The destructor frees the
+ *   object.
  * - A std::string_view that a handle gives stays valid until that handle is destroyed. An
  *   Observation, a KeyView and a Change are views into their View or Preview.
  * - Each failure throws. The exception derives from bigip::error and from one standard type, as
@@ -836,6 +837,7 @@ public:
 
 private:
     friend class Transaction;
+    friend class Prepared;
     explicit Preview(bigip_preview *preview) noexcept : preview_(preview) {}
     detail::Owned<bigip_preview, bigip_preview_free> preview_;
 };
@@ -875,6 +877,7 @@ private:
     friend class Adaptor;
     friend class Transaction;
     friend class Outcome;
+    friend class Prepared;
     explicit Run(bigip_run *run) noexcept : run_(run) {}
     static RunStatus status_of(bigip_run_status *native) {
         const detail::Owned<bigip_run_status, bigip_run_status_free> owned(native);
@@ -920,6 +923,7 @@ public:
 private:
     friend class Run;
     friend class Transaction;
+    friend class Prepared;
     explicit Outcome(bigip_outcome *outcome) noexcept : outcome_(outcome) {}
     detail::Owned<bigip_outcome, bigip_outcome_free> outcome_;
 };
@@ -931,6 +935,58 @@ inline Outcome Run::outcome(const Call &call) const {
     });
     return Outcome(outcome);
 }
+
+/**
+ * A transaction that ran each step before its switch and holds its locks. It is move-only. The
+ * handle renews the locks until commit(), stop() or the hold limit. Without a commit or a stop, the
+ * destructor frees the handle: the locks expire, and the hold limit aborts the run.
+ */
+class Prepared {
+public:
+    /** The run. Its status is `prepared` until commit() or stop(). */
+    Run run() const {
+        bigip_run *run = nullptr;
+        if (!bigip_prepared_run(prepared_.get(), &run) || !run) {
+            throw internal_error(detail::argument_record("The prepared transaction has no run"));
+        }
+        return Run(run);
+    }
+    /** The qualified preview that the run prepared. */
+    Preview preview() const {
+        bigip_preview *preview = nullptr;
+        if (!bigip_prepared_preview(prepared_.get(), &preview) || !preview) {
+            throw internal_error(detail::argument_record("The prepared transaction has no preview"));
+        }
+        return Preview(preview);
+    }
+    /**
+     * Sends the switch, then waits for the outcome. Commit or stop uses the handle up.
+     * @throws conflict_error With `bigip.prepare.done` after a commit or a stop.
+     */
+    Outcome commit(const Call &call = Call::none()) {
+        bigip_outcome *outcome = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_prepared_commit(prepared_.get(), call.native(), &outcome, error);
+        });
+        return Outcome(outcome);
+    }
+    /**
+     * Aborts before the switch and gives up the locks. Commit or stop uses the handle up.
+     * @throws conflict_error With `bigip.prepare.done` after a commit or a stop.
+     */
+    RunStatus stop(const Call &call = Call::none()) {
+        bigip_run_status *status = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_prepared_stop(prepared_.get(), call.native(), &status, error);
+        });
+        return Run::status_of(status);
+    }
+
+private:
+    friend class Transaction;
+    explicit Prepared(bigip_prepared *prepared) noexcept : prepared_(prepared) {}
+    detail::Owned<bigip_prepared, bigip_prepared_free> prepared_;
+};
 
 // ---------------------------------------------------------------------------------------------
 // Transaction
@@ -1078,13 +1134,23 @@ public:
         });
         return Outcome(outcome);
     }
-    /** Stages and locks, and stops before the switch. */
-    Run prepare(const Call &call = Call::none()) {
-        bigip_run *run = nullptr;
+    /**
+     * Locks, runs each step before the switch, and stops before it. The handle renews the locks
+     * until Prepared::commit(), Prepared::stop() or the hold limit.
+     */
+    Prepared prepare(const Call &call = Call::none()) {
+        bigip_prepared *prepared = nullptr;
         detail::control_call([&](bigip_error **error) {
-            return bigip_transaction_prepare(tx_.get(), call.native(), &run, error);
+            return bigip_transaction_prepare(tx_.get(), call.native(), &prepared, error);
         });
-        return Run(run);
+        return Prepared(prepared);
+    }
+    /** Sets how long a prepared transaction waits for the program before it aborts. */
+    void set_hold_limit(std::chrono::seconds limit) {
+        if (limit.count() < 0) detail::throw_argument("The hold limit is negative");
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_set_hold_limit(tx_.get(), static_cast<std::uint64_t>(limit.count()), error);
+        });
     }
     /** The run, from the admission. std::nullopt before it. */
     std::optional<Run> run() const {
@@ -1233,6 +1299,19 @@ public:
         }
         return ratio;
     }
+    /**
+     * Adds an access profile, applied, with a policy of two items: `<profile>_ent` with the caption
+     * `Start`, and `<profile>_end` with `Allow`. A change of an item is an apply cycle.
+     * @throws invalid_error If the device refuses it.
+     */
+    void add_portal(std::string_view profile) const {
+        const auto text = detail::c_text(profile);
+        if (!bigip_fixture_device_add_portal(device_.get(), text.c_str())) {
+            detail::throw_argument("The fixture device did not add the portal");
+        }
+    }
+    /** Number of lock and token data groups on the device. */
+    std::size_t locks() const noexcept { return bigip_fixture_device_locks(device_.get()); }
     /** True once a monitor has a password. The fixture never gives it back. */
     bool has_password(std::string_view monitor) const {
         const auto text = detail::c_text(monitor);
