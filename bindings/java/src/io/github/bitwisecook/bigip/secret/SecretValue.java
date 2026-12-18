@@ -8,9 +8,8 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * Value of one secret. A {@link SecretResolver} makes it, and
- * {@link io.github.bitwisecook.bigip.adaptor.ReadSession#writeSecret ReadSession.writeSecret} closes
- * it after the write. If you get it from {@link SecretAgent#get}, use a {@code try} statement with
+ * Value of one secret. A {@link SecretResolver} makes it. The adaptor copies it to the native
+ * library and closes it before the send. If you get it from {@link SecretAgent#get}, use a {@code try} statement with
  * resources. You cannot serialise it, and its text does not show the secret.
  */
 public final class SecretValue implements AutoCloseable {

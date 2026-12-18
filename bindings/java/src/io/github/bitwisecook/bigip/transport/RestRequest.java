@@ -18,9 +18,19 @@ public final class RestRequest {
     private final String target;
     private final Map<String, List<String>> headers;
     private final byte[] body;
+    /** The native request and the place for its answer, while the front driver waits, or zero. */
+    private long message;
+    private long answer;
 
     /** Takes the method, the target, the body, and the name and the value of each header. */
     RestRequest(byte[][] parts) {
+        this(parts, 0, 0);
+    }
+
+    /** Also takes the native request and the place for its answer, which are valid during the call. */
+    RestRequest(byte[][] parts, long message, long answer) {
+        this.message = message;
+        this.answer = answer;
         method = NativeText.decode(parts[0]);
         target = NativeText.decode(parts[1]);
         body = parts[2];
@@ -48,6 +58,20 @@ public final class RestRequest {
      * @return the body itself, and not a copy
      */
     public byte[] body() { return body; }
+
+    /**
+     * Gives the native request and the place for its answer to a function, while they are valid.
+     * Returns false if they are not valid.
+     */
+    synchronized boolean answerWith(java.util.function.LongBinaryOperator answer) {
+        return message != 0 && this.answer != 0 && answer.applyAsLong(message, this.answer) != 0;
+    }
+
+    /** Ends the native call: the native request and the place for its answer are not valid after it. */
+    synchronized void end() {
+        message = 0;
+        answer = 0;
+    }
 
     /** Returns the method and the target, but not the body. */
     @Override

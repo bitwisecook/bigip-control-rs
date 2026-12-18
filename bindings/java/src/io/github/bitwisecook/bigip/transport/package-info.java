@@ -3,6 +3,7 @@
 
 /**
  * The HTTP client that you write for iControl REST, and the connection of that client to the
- * native library.
+ * native library. {@link io.github.bitwisecook.bigip.transport.FixtureDevice} is a device in memory,
+ * for tests.
  */
 package io.github.bitwisecook.bigip.transport;

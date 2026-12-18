@@ -1,0 +1,26 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package io.github.bitwisecook.bigip.adaptor;
+
+/** A durable run. A free of this object does not stop the run. */
+public final class Run {
+    private final AsyncRun run;
+
+    Run(AsyncRun run) { this.run = run; }
+
+    /** {@return the run ID, which {@link Adaptor#run} finds from another process} */
+    public String id() { return run.id(); }
+
+    /** {@return the status, which it reads from the journal only} */
+    public RunStatus status() { return Front.await(run.status()); }
+
+    /** {@return the outcome, after the run continues until it has one or is in doubt} */
+    public Outcome outcome() { return new Outcome(Front.await(run.outcome())); }
+
+    /** {@return the status after the core stops the run at the next safe point} */
+    public RunStatus stop() { return Front.await(run.stop()); }
+
+    @Override
+    public String toString() { return "Run[" + id() + ']'; }
+}

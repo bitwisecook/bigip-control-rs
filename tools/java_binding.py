@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Build the Java 17 classes and the platform's JNI library."""
+"""Build the Java 21 classes and the platform's JNI library."""
 
 import argparse
 import os
@@ -24,7 +24,7 @@ def build(classes, native, library):
     else:
         jdk = javac.parents[1]
     sources = sorted((BINDING / "src").rglob("*.java"))
-    subprocess.run([javac, "--release", "17", "-h", native, "-d", classes, *sources], check=True)
+    subprocess.run([javac, "--release", "21", "-h", native, "-d", classes, *sources], check=True)
     if platform == "darwin":
         flags = ["-dynamiclib", "-Wl,-dead_strip"]
         for header in sorted(native.glob("io_github_bitwisecook_bigip_*_Native.h")):

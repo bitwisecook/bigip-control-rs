@@ -17,14 +17,18 @@ import io.github.bitwisecook.bigip.secret.SecretException.Reason;
  * Secret map with a resolver for each kind of source.
  *
  * <p>Use it in an agent that serves the plans of more than one application. The map gives a name to
- * each secret, and says which application can use it. Then give the session the resolver for one
+ * each secret, and says which application can use it. Then give the adaptor the resolver for one
  * application:
  * <pre>{@code
  * var map = SecretMap.parse(Files.readString(Path.of("agent.toml")));
  * var agent = new SecretAgent(map, Map.of("vault", new VaultSecretResolver(vault)));
  * agent.check("shop", token); // before the first write
- * try (var session = ReadSession.openRest(host, user, password, 443, true, agent.forApplication("shop"))) {
- *     session.writeSecret("ltm monitor http", "/Common/probe", "password", token);
+ * var providers = Providers.inMemory().secrets(agent.forApplication("shop"));
+ * try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)), providers);
+ *      var tx = adaptor.device("east-a").transaction()) {
+ *     tx.secret(adaptor.device("east-a").key("ltm/monitor/http", "/Common/probe"), List.of("password"), token);
+ *     tx.load();
+ *     tx.commit();
  * }
  * }</pre>
  *

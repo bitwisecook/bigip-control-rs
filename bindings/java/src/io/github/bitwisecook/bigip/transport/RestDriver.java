@@ -6,8 +6,10 @@ package io.github.bitwisecook.bigip.transport;
 
 /**
  * iControl REST driver that you write with your own HTTP client. Give one to
+ * {@link io.github.bitwisecook.bigip.adaptor.Profile#driver(RestDriver) Profile.driver}, or to
  * {@link io.github.bitwisecook.bigip.adaptor.ReadSession#open(RestDriver) ReadSession.open(RestDriver)}. The library makes
- * each request, and decodes and checks each response.
+ * each request, and decodes and checks each response. {@code Profile.driver} calls it on a new
+ * virtual thread for each request.
  *
  * <p>This driver uses the HTTP client of the JDK:
  *

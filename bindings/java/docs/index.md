@@ -8,12 +8,13 @@
 
 [Manual index](../../README.md) · [Source](../src/io/github/bitwisecook/bigip/package-info.java)
 
-The Java binding has two parts. `Endpoint`, `Archive`, `ReadSession`,
+The Java binding has two parts. `Adaptor`, `Endpoint`, `Archive`, `ReadSession`,
 `TmshWriter`, `RuleTiming`, `Estate` and `Application` use a native library in your process.
 `Client` and `ReadSession.writeSecret` send requests of the binding protocol to the
 bigip-control-bridge program.
 
-For these two, put bigip-control-bridge on PATH. To make the manual, use JDK 21
+For these two, put bigip-control-bridge on PATH. The binding needs Java 21 or newer,
+because the front door uses virtual threads. To make the manual, use JDK 21
 or newer. From the binding folder, run
 `javadoc --snippet-path examples -d api $(find src -name '*.java')`.
 
@@ -37,10 +38,11 @@ folders with the same names.
 | Package | Contents |
 |---|---|
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
-| `io.github.bitwisecook.bigip.transport` | `RestDriver`, `RestRequest` and `RestResponse`, for the HTTP client that you write |
+| `io.github.bitwisecook.bigip.transport` | `RestDriver`, `AsyncRestDriver`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
 | `io.github.bitwisecook.bigip.driver` | `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `ObjectIdentity` and `ObjectPath` |
-| `io.github.bitwisecook.bigip.adaptor` | `ReadSession`, `Archive` and `Estate` |
+| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Run`, `Outcome`, `View`, `Profile` and `Providers`. Also `ReadSession`, `Archive` and `Estate` |
+| `io.github.bitwisecook.bigip.errors` | `BigipException` and its subtypes, one for each class of the taxonomy |
 | `io.github.bitwisecook.bigip.application` | `Application` |
 | `io.github.bitwisecook.bigip.secret` | `SecretToken`, `SecretMap`, `SecretAgent` and the resolvers |
 | `io.github.bitwisecook.bigip.profile` | `RuleTiming`, `TimingSample` and `ConnectionSample` |
@@ -48,6 +50,66 @@ folders with the same names.
 `Estate` is in the adaptor package, because `Estate.Reader` permits only `Archive`
 and `ReadSession`. A sealed interface and the classes that it permits must be in
 one package.
+
+## Open the front door
+
+`Adaptor.open` takes a `Profile` for each authority and the `Providers`. Then
+`adaptor.device(authority)` gives a device, `device.load` gives a view, and
+`device.transaction` gives a transaction. A commit gives a durable run and its
+outcome.
+
+```java
+try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)),
+                                Providers.inMemory().secrets(resolver));
+     var tx = adaptor.device("east-a").transaction("change-1")) {
+    var device = adaptor.device("east-a");
+    var pool = device.key("ltm/pool", "/Common/web");
+    var view = device.load(pool);                       // records; no I/O after the load
+    tx.set(pool, List.of("members", "/Common/web1:80", "ratio"), 5);
+    tx.load();                                          // reads the baseline
+    var preview = tx.preview();                         // no I/O
+    var outcome = tx.commit();
+    outcome.revert();                                   // a new transaction
+}
+```
+
+- **Records.** A `View` holds `Observation` records. A `Field` has a `FieldState` and
+  an optional `Value`, which is a sealed interface. A view does no I/O, and more
+  than one thread can use it.
+- **Edits.** `set`, `clear`, `pending`, `add`, `delete`, `converge` and `secret` do
+  no I/O. `stored` gives the preview as JSON, and `device.restore` reads it, also in
+  another adaptor.
+- **Blocking calls.** The native call runs on a platform thread of the binding. Your
+  thread waits with `get`, so a virtual thread parks. An interrupt stops the wait,
+  keeps the interrupt flag and throws `CancellationException`. The run continues:
+  `tx.run()` gives it, and `run.outcome()` waits for it.
+- **Async calls.** `AsyncAdaptor` gives a `BigipFuture`, which is a
+  `CompletableFuture`. `cancel` stops that wait only. `orTimeout` gives
+  `TimeoutException`. A future completes on the executor of the adaptor: by default,
+  a new virtual thread.
+- **Your code.** A `RestDriver` or a `SecretResolver` runs on the executor of its
+  registration, by default a new virtual thread, never on a thread of the core. An
+  exception of your code is "no answer" for the library, and it is the cause of the
+  error of the call.
+- **Errors.** Each failure is an unchecked `BigipException`. It is sealed, so a
+  `switch` can be complete. `retryable()` is the one retry question. An
+  `InDoubtException` gives the run ID: keep it, and never send the change again.
+- **Null.** No method returns null. An absent value is an empty `Optional`. A
+  method takes null only where its Javadoc says so.
+- **Tests.** `FixtureDevice` is a device in memory. `Profile.fixture` uses it, and
+  `FixtureDevice.answer` gives a request of your driver to it.
+
+The test `bindings/java/test/adaptor/FrontTest.java` shows each call.
+[Kotlin](../../kotlin/README.md) has `suspend` functions over the async form.
+
+## Old names
+
+These names stay for one minor version, and the compiler gives a warning.
+
+| Old name | New name |
+|---|---|
+| `ReadSession.openSsh`, `openRest` and `openTmshOverRest`, with checked exceptions | `Adaptor.open` with a `Profile`, and the unchecked `BigipException` |
+| `ReadSession.writeSecret` | `Transaction.secret`, with the resolver of `Providers.secrets` |
 
 ## API reference
 

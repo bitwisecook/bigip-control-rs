@@ -14,7 +14,7 @@ trap 'rm -rf "$scratch"' EXIT
 python3 bindings/tests/prepare.py "$scratch"
 requests=("$scratch"/*.json)
 if (( $# == 0 )); then
-    set -- c cpp go java js ts tcl ruby
+    set -- c cpp go java kotlin js ts tcl ruby
 fi
 
 for request in "${requests[@]}"; do
@@ -62,6 +62,9 @@ for language in "$@"; do
             javac --release 17 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
+            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/FrontTest.java
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                FrontTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" EndpointTest
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" BigipEndpoint > "$scratch/endpoint.log"
             grep -Fxq 'Route domain 0' "$scratch/endpoint.log"
@@ -156,9 +159,28 @@ for language in "$@"; do
             (cd bindings/swift && BIGIP_CONTROL_LIB_DIR="$library_dir" swift test >&2)
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run >&2)
             ;;
+        kotlin)
+            library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
+            kotlin_home=$(dirname "$(dirname "$(readlink -f "$(command -v kotlinc)")")")
+            kotlin_lib="$kotlin_home/lib"
+            [[ -d "$kotlin_home/libexec/lib" ]] && kotlin_lib="$kotlin_home/libexec/lib"
+            coroutines="$kotlin_lib/kotlinx-coroutines-core-jvm.jar"
+            python3 tools/java_binding.py "$scratch/java" "$scratch/jni" "$library" >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$coroutines" -d "$scratch/kotlin" bindings/kotlin/src >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-test" \
+                bindings/kotlin/test/FrontTest.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines" FrontTestKt >&2
+            ;;
         python) python3 bindings/python/examples/layers.py "${requests[@]}" ;;
         *) printf 'Unknown test language: %s\n' "$language" >&2; exit 2 ;;
     esac > "$scratch/$language.jsonl"
+
+    # Swift and Kotlin have only the front door, which their own tests check.
+    if [[ "$language" == swift || "$language" == kotlin ]]; then
+        printf '%s: front door tests passed\n' "$language"
+        continue
+    fi
 
     python3 - "$language" "$scratch/reference.jsonl" "$scratch/$language.jsonl" <<'PY'
 import json

@@ -1,0 +1,375 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+// The front door in Java: an adaptor, a device, a load, and a transaction with its run and
+// outcome, over the fixture device. Run it with -ea and -Xcheck:jni.
+
+import java.nio.file.Files;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import io.github.bitwisecook.bigip.adaptor.Adaptor;
+import io.github.bitwisecook.bigip.adaptor.AsyncAdaptor;
+import io.github.bitwisecook.bigip.adaptor.AsyncOutcome;
+import io.github.bitwisecook.bigip.adaptor.AsyncRun;
+import io.github.bitwisecook.bigip.adaptor.Desired;
+import io.github.bitwisecook.bigip.adaptor.Device;
+import io.github.bitwisecook.bigip.adaptor.FieldState;
+import io.github.bitwisecook.bigip.adaptor.Key;
+import io.github.bitwisecook.bigip.adaptor.LoadOptions;
+import io.github.bitwisecook.bigip.adaptor.Presence;
+import io.github.bitwisecook.bigip.adaptor.Profile;
+import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.adaptor.Run;
+import io.github.bitwisecook.bigip.adaptor.Transaction;
+import io.github.bitwisecook.bigip.adaptor.Value;
+import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.errors.InvalidException;
+import io.github.bitwisecook.bigip.secret.SecretToken;
+import io.github.bitwisecook.bigip.secret.SecretValue;
+import io.github.bitwisecook.bigip.transport.FixtureDevice;
+import io.github.bitwisecook.bigip.transport.RestDriver;
+import io.github.bitwisecook.bigip.transport.RestRequest;
+import io.github.bitwisecook.bigip.transport.RestResponse;
+
+public class FrontTest {
+    static final String POOL = "/P/checkout";
+    static final String WEB1 = "/P/web1:8443";
+    static final String WEB2 = "/P/web2:8443";
+
+    public static void main(String[] args) throws Exception {
+        assertionsOn();
+        aLoadGivesATypedView();
+        aTransactionCommitsAndReverts();
+        editsConvergePendingAndAStoredPreview();
+        aDriverOfTheProgramCarriesASecret();
+        aFailingDriverGivesNoAnswer();
+        anInterruptEndsTheWaitAndNotTheRun();
+        theAsyncFormGivesTheSameOutcome();
+        aCancelOfTheFutureStopsOnlyTheWait();
+        System.out.println("front: ok");
+    }
+
+    static void assertionsOn() {
+        boolean on = false;
+        assert on = true;
+        if (!on) throw new AssertionError("Run with -ea");
+    }
+
+    static FixtureDevice fixture() {
+        var members = new LinkedHashMap<String, Long>();
+        members.put(WEB1, 2L);
+        members.put(WEB2, 1L);
+        return FixtureDevice.pool(POOL, members);
+    }
+
+    static long ratio(FixtureDevice lab, String member) { return lab.ratio(POOL, member).orElseThrow(); }
+
+    static List<String> ratioPath(String member) { return List.of("members", member, "ratio"); }
+
+    static <T extends Throwable> T expect(Class<T> type, Runnable call) {
+        try {
+            call.run();
+        } catch (Throwable thrown) {
+            if (type.isInstance(thrown)) return type.cast(thrown);
+            throw new AssertionError("Expected " + type.getSimpleName() + ", got " + thrown, thrown);
+        }
+        throw new AssertionError("Expected " + type.getSimpleName());
+    }
+
+    static void expectCode(String code, Runnable call) {
+        var error = expect(BigipException.class, call);
+        assert error.code().equals(code) : "expected " + code + ", got " + error.code() + ": " + error.getMessage();
+    }
+
+    /** A driver of the program: it gives each request to the fixture, and can wait before a write. */
+    static final class Forward implements RestDriver {
+        final FixtureDevice device;
+        final long pauseMillis;
+        final AtomicInteger calls = new AtomicInteger();
+        final AtomicReference<Thread> lastThread = new AtomicReference<>();
+
+        Forward(FixtureDevice device, long pauseMillis) {
+            this.device = device;
+            this.pauseMillis = pauseMillis;
+        }
+
+        @Override
+        public RestResponse send(RestRequest request) throws Exception {
+            calls.incrementAndGet();
+            lastThread.set(Thread.currentThread());
+            if (pauseMillis > 0 && !request.method().equals("GET")) Thread.sleep(pauseMillis);
+            return device.answer(request);
+        }
+
+        @Override
+        public boolean verifiesTls() { return true; }
+    }
+
+    static void aLoadGivesATypedView() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            Device device = adaptor.device("east-a");
+            assert device.authority().equals("east-a");
+            Key pool = device.key("ltm/pool", POOL);
+            assert pool.kind().equals("ltm/pool") && pool.name().equals(POOL);
+
+            var view = device.load(pool);
+            assert view.size() == 1 && view.authority().equals("east-a");
+            var observed = view.get(pool).orElseThrow();
+            assert observed.presence() == Presence.PRESENT;
+            assert observed.source().equals("rest");
+            var mode = observed.field("load-balancing-mode").orElseThrow();
+            assert mode.state() == FieldState.KNOWN && mode.value().orElseThrow() instanceof Value.Text;
+            assert observed.parts().size() == 2;
+            var web1 = observed.parts().values().iterator().next();
+            assert web1.value("ratio").orElseThrow().equals(new Value.Number(2));
+            var members = (Value.Items) observed.value("members").orElseThrow();
+            assert members.items().size() == 2 && members.items().get(0).equals(new Value.Text(WEB1));
+
+            var nothing = expect(InvalidException.class,
+                () -> device.load(new LoadOptions(Optional.empty(), List.of(), List.of(), false)));
+            assert nothing.code().equals("bigip.c.argument") && nothing.errorClass().equals("invalid");
+            assert !nothing.retryable();
+            expect(BigipException.class, () -> device.key("ltm/no-such-kind", "/P/x"));
+        }
+    }
+
+    static void aTransactionCommitsAndReverts() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            try (Transaction tx = device.transaction("change-1")) {
+                assert tx.requestId().equals("change-1");
+                tx.set(pool, ratioPath(WEB1), 5);
+                expectCode("bigip.c.argument", () -> tx.set(pool, ratioPath(WEB1), (Value) null));
+
+                tx.load();
+                var preview = tx.preview();
+                assert preview.ready() && preview.changes().size() == 1;
+                var change = preview.changes().get(0);
+                assert change.classification().equals("managed_change");
+                assert change.kind().equals("ltm/pool") && change.name().equals(POOL);
+                assert change.path().equals(ratioPath(WEB1));
+                assert change.before().orElseThrow().equals(new Value.Number(2));
+                assert change.operation().equals("set") && change.value().orElseThrow().equals(new Value.Number(5));
+                assert preview.digest().length() == 64;
+                assert tx.check().isEmpty();
+
+                assert tx.run().isEmpty();
+                var outcome = tx.commit();
+                assert outcome.committed() && outcome.attempt().isPresent();
+                assert ratio(lab, WEB1) == 5 && ratio(lab, WEB2) == 1;
+
+                Run run = tx.run().orElseThrow();
+                var found = adaptor.run(run.id());
+                var status = found.status();
+                assert status.state().equals("committed") && status.id().equals(run.id());
+                assert outcome.run().id().equals(run.id());
+
+                var reverted = outcome.revert();
+                assert reverted.committed() && ratio(lab, WEB1) == 2;
+            }
+        }
+    }
+
+    static void editsConvergePendingAndAStoredPreview() {
+        try (var lab = fixture(); var adaptor = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+
+            try (var later = device.transaction()) {
+                later.converge(pool, Map.of("description", Desired.pending("the cloud address")));
+                later.load();
+                expectCode("bigip.preview.pending", later::qualify);
+            }
+
+            String stored;
+            try (var planned = device.transaction("plan-1")) {
+                planned.set(pool, ratioPath(WEB1), 7);
+                planned.load();
+                stored = planned.stored();
+                assert stored.contains("\"digest\"");
+            }
+
+            try (var other = Adaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+                var again = other.device("east-a");
+                try (var restored = again.restore(stored)) {
+                    var outcome = restored.commit();
+                    assert outcome.committed() && ratio(lab, WEB1) == 7;
+                }
+                expect(BigipException.class, () -> again.restore("{\"version\":0}"));
+            }
+        }
+    }
+
+    static void aDriverOfTheProgramCarriesASecret() {
+        try (var plain = fixture(); var lab = plain.verified()) {
+            lab.addMonitor("/P/probe", 5);
+            var driver = new Forward(lab, 0);
+            var resolved = new AtomicInteger();
+            var providers = Providers.inMemory().secrets(lookup -> {
+                if (!lookup.location().equals("probe-v1")) return Optional.empty();
+                resolved.incrementAndGet();
+                return Optional.of(SecretValue.of("dummy-one"));
+            });
+            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)), providers)) {
+                var device = adaptor.device("east-a");
+                var probe = device.key("ltm/monitor/http", "/P/probe");
+                try (var tx = device.transaction()) {
+                    tx.secret(probe, List.of("password"), SecretToken.named("probe-v1"));
+                    tx.load();
+                    var preview = tx.preview();
+                    assert !preview.json().contains("dummy");
+                    var outcome = tx.commit();
+                    assert outcome.committed() && lab.hasPassword("/P/probe");
+                    assert driver.calls.get() > 0 && resolved.get() == 1;
+                    assert driver.lastThread.get().isVirtual() : "the driver runs on a virtual thread";
+                    expectCode("bigip.revert.irreversible", outcome::revert);
+                }
+            }
+        }
+    }
+
+    static void aFailingDriverGivesNoAnswer() {
+        var failure = new java.io.IOException("no route to the dummy device");
+        RestDriver broken = request -> {
+            throw failure;
+        };
+        try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(broken)))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            var error = expect(BigipException.class, () -> device.load(pool));
+            assert error.getCause() == failure : "the exception of the driver is the cause";
+            assert !error.getMessage().contains("dummy device") : "its text is not in the message";
+        }
+    }
+
+    static Transaction lateChange(Device device, Key pool) {
+        var tx = device.transaction("late");
+        tx.set(pool, ratioPath(WEB1), 6);
+        return tx;
+    }
+
+    static void anInterruptEndsTheWaitAndNotTheRun() throws Exception {
+        try (var lab = fixture()) {
+            var driver = new Forward(lab, 300);
+            try (var adaptor = Adaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+                var device = adaptor.device("east-a");
+                var pool = device.key("ltm/pool", POOL);
+                try (var tx = lateChange(device, pool)) {
+                    var waiter = Thread.currentThread();
+                    var interrupter = Thread.ofVirtual().start(() -> {
+                        try {
+                            Thread.sleep(100);
+                        } catch (InterruptedException stop) {
+                            return;
+                        }
+                        waiter.interrupt();
+                    });
+                    expect(CancellationException.class, tx::commit);
+                    assert Thread.interrupted() : "the interrupt flag stays";
+                    interrupter.join();
+
+                    var run = waitForRun(tx);
+                    var outcome = run.outcome();
+                    assert outcome.committed() && ratio(lab, WEB1) == 6;
+                    assert lab.commits() == 1;
+                }
+            }
+        }
+    }
+
+    static Run waitForRun(Transaction tx) throws InterruptedException {
+        for (int i = 0; i < 200; i++) {
+            var run = tx.run();
+            if (run.isPresent()) return run.get();
+            Thread.sleep(10);
+        }
+        throw new AssertionError("The run was not admitted");
+    }
+
+    static void theAsyncFormGivesTheSameOutcome() throws Exception {
+        try (var lab = fixture(); var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.fixture(lab)))) {
+            var device = adaptor.device("east-a");
+            var pool = device.key("ltm/pool", POOL);
+            var view = device.load(LoadOptions.keys(pool)).get(10, TimeUnit.SECONDS);
+            assert view.get(pool).orElseThrow().presence() == Presence.PRESENT;
+            try (var tx = device.transaction("async-1")) {
+                tx.set(pool, ratioPath(WEB1), 9);
+                var thread = new AtomicReference<Thread>();
+                AsyncOutcome outcome = tx.load()
+                    .thenCompose(loaded -> tx.commit())
+                    .whenComplete((done, failure) -> thread.set(Thread.currentThread()))
+                    .get(10, TimeUnit.SECONDS);
+                assert outcome.committed() && ratio(lab, WEB1) == 9;
+                assert thread.get().isVirtual() : "a stage of the program runs on the executor";
+                var status = outcome.run().status().get(10, TimeUnit.SECONDS);
+                assert status.state().equals("committed");
+                var reverted = outcome.revert().get(10, TimeUnit.SECONDS);
+                assert reverted.committed() && ratio(lab, WEB1) == 2;
+                var found = adaptor.run(outcome.run().id()).get(10, TimeUnit.SECONDS);
+                assert found.id().equals(outcome.run().id());
+                assert adaptor.recover().get(10, TimeUnit.SECONDS).isEmpty();
+            }
+            try (var tx = device.transaction()) {
+                tx.converge(pool, Map.of("description", Desired.pending("later")));
+                try {
+                    tx.load().thenCompose(loaded -> tx.qualify()).get(10, TimeUnit.SECONDS);
+                    throw new AssertionError("Qualify accepted a pending value");
+                } catch (ExecutionException failed) {
+                    assert failed.getCause() instanceof BigipException error
+                        && error.code().equals("bigip.preview.pending") : failed;
+                }
+            }
+        }
+    }
+
+    static void aCancelOfTheFutureStopsOnlyTheWait() throws Exception {
+        try (var lab = fixture()) {
+            var driver = new Forward(lab, 300);
+            try (var adaptor = AsyncAdaptor.open(Map.of("east-a", Profile.driver(driver)))) {
+                var device = adaptor.device("east-a");
+                var pool = device.key("ltm/pool", POOL);
+                try (var tx = device.transaction("cancel-1")) {
+                    tx.set(pool, ratioPath(WEB1), 4);
+                    var commit = tx.commit();
+                    Thread.sleep(100);
+                    assert commit.cancel(true) && commit.isCancelled();
+                    AsyncRun run = null;
+                    for (int i = 0; i < 200 && run == null; i++) {
+                        run = tx.run().orElse(null);
+                        if (run == null) Thread.sleep(10);
+                    }
+                    assert run != null : "the run was admitted";
+                    var outcome = run.outcome().get(10, TimeUnit.SECONDS);
+                    assert outcome.committed() && ratio(lab, WEB1) == 4;
+                    assert lab.commits() == 1;
+                }
+                try (var tx = device.transaction("timeout-1")) {
+                    tx.set(pool, ratioPath(WEB2), 3);
+                    try {
+                        tx.commit().orTimeout(50, TimeUnit.MILLISECONDS).get(10, TimeUnit.SECONDS);
+                        throw new AssertionError("The wait did not end at its limit");
+                    } catch (ExecutionException limit) {
+                        assert limit.getCause() instanceof TimeoutException : limit;
+                    }
+                    AsyncRun run = null;
+                    for (int i = 0; i < 200 && run == null; i++) {
+                        run = tx.run().orElse(null);
+                        if (run == null) Thread.sleep(10);
+                    }
+                    assert run != null : "the run was admitted";
+                    assert run.outcome().get(10, TimeUnit.SECONDS).committed() && ratio(lab, WEB2) == 3;
+                    assert lab.commits() == 2;
+                }
+            }
+        }
+    }
+}

@@ -7,14 +7,17 @@
  * <p>Each layer has a package, such as {@code io.github.bitwisecook.bigip.adaptor}. This package
  * has the client of the bridge program.
  *
+ * <p>{@link io.github.bitwisecook.bigip.adaptor.Adaptor} is the front door: it loads views of a
+ * device and changes it through a transaction. It needs Java 21.
+ *
  * <p>{@link io.github.bitwisecook.bigip.model.Endpoint} parses addresses,
  * {@link io.github.bitwisecook.bigip.adaptor.Archive} reads saved configuration and
  * {@link io.github.bitwisecook.bigip.adaptor.ReadSession} reads a device. These classes use a
  * native library, which must be on {@code java.library.path}.
  *
  * <p>Put a {@link io.github.bitwisecook.bigip.secret.SecretToken} in a plan in place of a secret. Only
- * a session has a {@link io.github.bitwisecook.bigip.secret.SecretResolver}, and
- * {@link io.github.bitwisecook.bigip.adaptor.ReadSession#writeSecret} sends the value to a device.
+ * the providers of an adaptor have a {@link io.github.bitwisecook.bigip.secret.SecretResolver}, and
+ * a secret field of a transaction sends the value to a device.
  *
  * <p>{@link io.github.bitwisecook.bigip.adaptor.ReadSession#tmsh} reads any component of tmsh, and
  * {@link io.github.bitwisecook.bigip.driver.TmshWriter} changes a device through it.

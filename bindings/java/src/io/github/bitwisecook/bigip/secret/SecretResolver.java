@@ -6,8 +6,9 @@ package io.github.bitwisecook.bigip.secret;
 import java.util.Optional;
 
 /**
- * Gets secrets from one place, such as a store or a file. Give one to a
- * {@link io.github.bitwisecook.bigip.adaptor.ReadSession ReadSession}.
+ * Gets secrets from one place, such as a store or a file. Give one to
+ * {@link io.github.bitwisecook.bigip.adaptor.Providers#secrets(SecretResolver) Providers.secrets}.
+ * The driver gets each value from it just before the send.
  *
  * <p>For a store, write a resolver with the client library of that store. This one reads Vault with
  * Spring Vault:

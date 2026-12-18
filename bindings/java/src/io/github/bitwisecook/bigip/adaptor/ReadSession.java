@@ -104,7 +104,12 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param port SSH port, from 1 to 65535
      * @return the session
      * @throws IOException if the library cannot make the session
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
+     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
+     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
+     *     later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openSsh(String host, String username, String password, Path knownHosts, int port)
         throws IOException {
         return makeSsh(host, username, password, knownHosts, port, null);
@@ -122,7 +127,12 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param secrets resolver for {@link #writeSecret}
      * @return the session
      * @throws IOException if the library cannot make the session
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
+     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
+     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
+     *     later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openSsh(String host, String username, String password, Path knownHosts, int port,
                                       SecretResolver secrets) throws IOException {
         return makeSsh(host, username, password, knownHosts, port, Objects.requireNonNull(secrets, "secrets"));
@@ -172,7 +182,12 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param port HTTPS port, from 1 to 65535
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
+     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
+     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
+     *     later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openRest(String host, String username, String password, int port)
         throws IOException {
         return openRest(host, username, password, port, true);
@@ -188,7 +203,12 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param verifyTls false disables the validation of the server certificate
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
+     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
+     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
+     *     later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls)
         throws IOException {
         return openHttps(host, username, password, port, verifyTls, false, null);
@@ -207,7 +227,12 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param secrets resolver for {@link #writeSecret}
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
+     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
+     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
+     *     later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openRest(String host, String username, String password, int port, boolean verifyTls,
                                        SecretResolver secrets) throws IOException {
         return openHttps(host, username, password, port, verifyTls, false, Objects.requireNonNull(secrets, "secrets"));
@@ -223,7 +248,12 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param port HTTPS port, from 1 to 65535
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
+     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
+     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
+     *     later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openTmshOverRest(String host, String username, String password, int port)
         throws IOException {
         return openTmshOverRest(host, username, password, port, true);
@@ -250,7 +280,12 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @param verifyTls false disables the validation of the server certificate
      * @return the open session
      * @throws IOException if the library cannot read the identity of the device
+     * @deprecated Use {@link Adaptor#open(java.util.Map, Providers)} with a {@link Profile} for each
+     *     authority, and {@code adaptor.device(authority)} with {@code device.load}. Errors are the
+     *     unchecked {@link io.github.bitwisecook.bigip.errors.BigipException}. This method goes in a
+     *     later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public static ReadSession openTmshOverRest(String host, String username, String password,
                                               int port, boolean verifyTls) throws IOException {
         return openHttps(host, username, password, port, verifyTls, true, null);
@@ -328,7 +363,10 @@ public final class ReadSession implements AutoCloseable, Estate.Reader {
      * @throws InterruptedException if another thread interrupts the write. The device possibly has the
      *     value, so read the object before you write again
      * @throws IllegalStateException if the session is closed
+     * @deprecated Set the field to a token in a transaction: {@link Draft#secret}, with the resolver
+     *     of {@link Providers#secrets(SecretResolver)}. This method goes in a later minor version.
      */
+    @Deprecated(since = "0.2.0", forRemoval = true)
     public SecretState writeSecret(String component, String object, String field, SecretToken token)
         throws IOException, InterruptedException {
         Objects.requireNonNull(token, "token");

@@ -1,0 +1,234 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+package io.github.bitwisecook.bigip.adaptor;
+
+import java.lang.ref.Cleaner;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.Executor;
+import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.errors.BigipException;
+import io.github.bitwisecook.bigip.secret.SecretToken;
+
+/**
+ * The edits of a transaction, which are the same in the sync and the async form. They do no I/O.
+ * A transaction has one owner: a second concurrent user gets {@code bigip.transaction.busy}.
+ *
+ * <p>A path names a field, such as {@code List.of("members", "/Common/web1:80", "ratio")}. A null
+ * is not a value: {@link #clear} gives the field back its default.
+ */
+public abstract sealed class Draft implements AutoCloseable permits Transaction, AsyncTransaction {
+    final Front.Handle handle;
+    private final Cleaner.Cleanable cleanable;
+    final AsyncDevice device;
+    private final String requestId;
+
+    Draft(AsyncDevice device, long pointer) {
+        handle = new Front.Handle("transaction", pointer, Front.Native::transactionFree);
+        cleanable = Front.own(this, handle);
+        this.device = device;
+        requestId = Front.text(handle.use(Front.Native::transactionRequestId));
+    }
+
+    /** {@return the request ID. A second submit with the same ID finds the same run} */
+    public String requestId() { return requestId; }
+
+    @FunctionalInterface
+    private interface Edit {
+        void apply(long tx, long device, byte[] kind, byte[] name);
+    }
+
+    private void edit(Key key, Edit edit) {
+        Objects.requireNonNull(key, "key");
+        var kind = NativeText.encode(key.kind(), "kind");
+        var name = NativeText.encode(key.name(), "name");
+        handle.use(tx -> device.handle.use(dev -> {
+            edit.apply(tx, dev, kind, name);
+            return null;
+        }));
+    }
+
+    private static byte[][] path(List<String> path) { return Front.texts(path, "path"); }
+
+    /**
+     * Sets a field.
+     *
+     * @param key object
+     * @param path path of the field
+     * @param value value. Null is refused with {@code bigip.c.argument}
+     */
+    public void set(Key key, List<String> path, Value value) {
+        var names = path(path);
+        var encoded = Front.encode(value);
+        edit(key, (tx, dev, kind, name) -> Front.Native.transactionSet(tx, dev, kind, name, names, encoded));
+    }
+
+    /**
+     * Sets a field to a whole number.
+     *
+     * @param key object
+     * @param path path of the field
+     * @param value value
+     */
+    public void set(Key key, List<String> path, long value) { set(key, path, Value.of(value)); }
+
+    /**
+     * Sets a field to text.
+     *
+     * @param key object
+     * @param path path of the field
+     * @param value value
+     */
+    public void set(Key key, List<String> path, String value) { set(key, path, Value.of(value)); }
+
+    /**
+     * Sets a flag.
+     *
+     * @param key object
+     * @param path path of the field
+     * @param value value
+     */
+    public void set(Key key, List<String> path, boolean value) { set(key, path, Value.of(value)); }
+
+    /**
+     * Gives a field back its default.
+     *
+     * @param key object
+     * @param path path of the field
+     */
+    public void clear(Key key, List<String> path) {
+        var names = path(path);
+        edit(key, (tx, dev, kind, name) -> Front.Native.transactionClear(tx, dev, kind, name, names));
+    }
+
+    /**
+     * Marks a value that another resource gives later. Qualify refuses until a later edit gives it.
+     *
+     * @param key object
+     * @param path path of the field
+     * @param source the resource that gives it
+     */
+    public void pending(Key key, List<String> path, String source) {
+        var names = path(path);
+        var from = NativeText.encode(source, "source");
+        edit(key, (tx, dev, kind, name) -> Front.Native.transactionPending(tx, dev, kind, name, names, from));
+    }
+
+    /**
+     * Creates an object with these fields.
+     *
+     * @param key object
+     * @param fields value of each field, in order
+     */
+    public void add(Key key, Map<String, ? extends Desired> fields) {
+        var parts = Front.Fields.of(fields);
+        edit(key, (tx, dev, kind, name) ->
+            Front.Native.transactionAdd(tx, dev, kind, name, parts.names(), parts.values(), parts.pending()));
+    }
+
+    /**
+     * Deletes an object.
+     *
+     * @param key object
+     */
+    public void delete(Key key) {
+        edit(key, (tx, dev, kind, name) -> Front.Native.transactionDelete(tx, dev, kind, name));
+    }
+
+    /**
+     * Makes exactly the given fields have their desired values. A field that is not given does not
+     * change. {@link Desired#none()} clears a field.
+     *
+     * @param key object
+     * @param desired desired value of each field
+     */
+    public void converge(Key key, Map<String, ? extends Desired> desired) { converge(key, desired, null); }
+
+    /**
+     * Makes each managed field have its desired value. A managed field with no desired value is
+     * cleared, and a field that is not managed does not change.
+     *
+     * @param key object
+     * @param desired desired value of each field
+     * @param managed the managed fields, or null for exactly the fields of {@code desired}
+     */
+    public void converge(Key key, Map<String, ? extends Desired> desired, Collection<String> managed) {
+        var parts = Front.Fields.of(desired);
+        var names = managed == null ? null : Front.texts(List.copyOf(managed), "field");
+        edit(key, (tx, dev, kind, name) -> Front.Native.transactionConverge(tx, dev, kind, name, parts.names(),
+            parts.values(), parts.pending(), names));
+    }
+
+    /**
+     * Sets a field for a secret to a token. Only the driver gets the value, from the resolver of the
+     * providers, just before the send, and only through a driver that verifies the device.
+     *
+     * @param key object
+     * @param path path of the field, such as {@code List.of("password")}
+     * @param token secret
+     */
+    public void secret(Key key, List<String> path, SecretToken token) {
+        Objects.requireNonNull(token, "token");
+        var names = path(path);
+        var secret = NativeText.encode(token.secret(), "secret");
+        var source = token.source().map(text -> NativeText.encode(text, "source")).orElse(null);
+        var version = token.version().map(text -> NativeText.encode(text, "version")).orElse(null);
+        edit(key, (tx, dev, kind, name) ->
+            Front.Native.transactionSecret(tx, dev, kind, name, names, secret, source, version));
+    }
+
+    /**
+     * Returns the stored form of the preview, as JSON with no secret. {@code device.restore} reads
+     * it, also in another process.
+     *
+     * @return the stored form
+     */
+    public String stored() { return Front.text(handle.use(Front.Native::transactionStored)); }
+
+    /** {@return every reason why the end result of the edits is not valid. No I/O} */
+    public List<BigipException> check() {
+        return List.copyOf(Front.problems(handle.use(Front.Native::transactionCheck)));
+    }
+
+    /** {@return the preview of the edits on the baseline that the transaction read. No I/O} */
+    public Preview preview() { return Front.preview(handle.use(Front.Native::transactionPreview)); }
+
+    BigipFuture<Void> loadOn(Executor executor) {
+        return Front.start(executor, () -> handle.use(tx -> {
+            Front.Native.transactionLoad(tx);
+            return null;
+        }));
+    }
+
+    BigipFuture<Preview> qualifyOn(Executor executor) {
+        return Front.start(executor, () -> Front.preview(handle.use(Front.Native::transactionQualify)));
+    }
+
+    BigipFuture<AsyncRun> submitOn(Executor executor) {
+        return Front.start(executor, () -> new AsyncRun(handle.use(Front.Native::transactionSubmit), executor));
+    }
+
+    BigipFuture<AsyncOutcome> commitOn(Executor executor) {
+        return Front.start(executor, () -> new AsyncOutcome(handle.use(Front.Native::transactionCommit), executor));
+    }
+
+    BigipFuture<AsyncRun> prepareOn(Executor executor) {
+        return Front.start(executor, () -> new AsyncRun(handle.use(Front.Native::transactionPrepare), executor));
+    }
+
+    Optional<AsyncRun> runOn(Executor executor) {
+        long run = handle.use(Front.Native::transactionRun);
+        return run == 0 ? Optional.empty() : Optional.of(new AsyncRun(run, executor));
+    }
+
+    /**
+     * Frees the transaction. A draft without a submit is discarded. A submitted run continues, and
+     * a wait that is in progress ends first.
+     */
+    @Override
+    public void close() { cleanable.clean(); }
+}
