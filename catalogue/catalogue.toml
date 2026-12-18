@@ -35,3 +35,7 @@ form = "pack"
 [[input]]
 path = "aliases.toml"
 form = "pack"
+
+[[input]]
+path = "statistics.toml"
+form = "pack"

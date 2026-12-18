@@ -1,0 +1,460 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The tmstat part: statistics of the objects of a view, and the native form
+# of each one in iControl REST, tmsh, tmctl and tmstat.
+#
+# A `rows` record tells how the rows of each driver join to the objects of a
+# kind. `keys` maps native names to the roles that identify an object:
+#
+#   name     the full path of the object
+#   owner    the full path of the object that the part is in, such as a pool
+#   address  the address of the part, or of the node that it is named after
+#   port     the port of the part, from its name
+#
+# `a|b=role` takes the first of the names that the row has. `@name` is the
+# name in the header of a tmsh block, and `@owner` the name of the block
+# around it. `table` and `keys` are for tmctl and tmstat, which share them.
+#
+# A `statistic` record has the ID of the statistic beside the fields of the
+# kind. `sort` is counter, gauge, maximum, text or key. `unit` is the unit of
+# the value. Each driver form has a name, and a `scale` when its unit is not
+# the unit of the statistic, such as bits for bytes. `column` is the column of
+# tmctl and tmstat, and `merge` is its merge rule over the segments.
+#
+# Only the table and column names that public F5 documents give are here.
+# The tmctl and tmstat forms of other statistics belong to a private pack.
+
+[source]
+name = "statistics"
+origin = "The public iControl REST and tmsh references of BIG-IP 21.1, and the public tmctl table names; the merge rules were checked on lab segments, and that evidence is private"
+scope = "public"
+layer = "reviewed"
+
+# Virtual servers.
+
+[[record]]
+part = "tmstat"
+record = "rows"
+id = "ltm/virtual"
+
+[record.facts]
+"rest.route" = "/mgmt/tm/ltm/virtual/stats"
+"rest.keys" = "tmName=name"
+"tmsh.command" = "show ltm virtual raw field-fmt recursive"
+"tmsh.header" = "ltm virtual"
+"tmsh.keys" = "tm-name|@name=name"
+"table" = "virtual_server_stat"
+"keys" = "name=name"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#clientside.bytes-in"
+
+[record.facts]
+sort = "counter"
+unit = "bytes"
+merge = "sum"
+rest = "clientside.bitsIn"
+"rest.scale" = "1/8"
+tmsh = "clientside.bits-in"
+"tmsh.scale" = "1/8"
+column = "clientside.bytes_in"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#clientside.bytes-out"
+
+[record.facts]
+sort = "counter"
+unit = "bytes"
+merge = "sum"
+rest = "clientside.bitsOut"
+"rest.scale" = "1/8"
+tmsh = "clientside.bits-out"
+"tmsh.scale" = "1/8"
+column = "clientside.bytes_out"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#clientside.pkts-in"
+
+[record.facts]
+sort = "counter"
+unit = "packets"
+merge = "sum"
+rest = "clientside.pktsIn"
+tmsh = "clientside.pkts-in"
+column = "clientside.pkts_in"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#clientside.pkts-out"
+
+[record.facts]
+sort = "counter"
+unit = "packets"
+merge = "sum"
+rest = "clientside.pktsOut"
+tmsh = "clientside.pkts-out"
+column = "clientside.pkts_out"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#clientside.cur-conns"
+
+[record.facts]
+sort = "gauge"
+unit = "connections"
+merge = "sum"
+rest = "clientside.curConns"
+tmsh = "clientside.cur-conns"
+column = "clientside.cur_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#clientside.max-conns"
+
+[record.facts]
+sort = "maximum"
+unit = "connections"
+merge = "sum"
+rest = "clientside.maxConns"
+tmsh = "clientside.max-conns"
+column = "clientside.max_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#clientside.tot-conns"
+
+[record.facts]
+sort = "counter"
+unit = "connections"
+merge = "sum"
+rest = "clientside.totConns"
+tmsh = "clientside.tot-conns"
+column = "clientside.tot_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#serverside.bytes-in"
+
+[record.facts]
+sort = "counter"
+unit = "bytes"
+merge = "sum"
+rest = "serverside.bitsIn"
+"rest.scale" = "1/8"
+tmsh = "serverside.bits-in"
+"tmsh.scale" = "1/8"
+column = "serverside.bytes_in"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#serverside.bytes-out"
+
+[record.facts]
+sort = "counter"
+unit = "bytes"
+merge = "sum"
+rest = "serverside.bitsOut"
+"rest.scale" = "1/8"
+tmsh = "serverside.bits-out"
+"tmsh.scale" = "1/8"
+column = "serverside.bytes_out"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#serverside.pkts-in"
+
+[record.facts]
+sort = "counter"
+unit = "packets"
+merge = "sum"
+rest = "serverside.pktsIn"
+tmsh = "serverside.pkts-in"
+column = "serverside.pkts_in"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#serverside.pkts-out"
+
+[record.facts]
+sort = "counter"
+unit = "packets"
+merge = "sum"
+rest = "serverside.pktsOut"
+tmsh = "serverside.pkts-out"
+column = "serverside.pkts_out"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#serverside.cur-conns"
+
+[record.facts]
+sort = "gauge"
+unit = "connections"
+merge = "sum"
+rest = "serverside.curConns"
+tmsh = "serverside.cur-conns"
+column = "serverside.cur_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#serverside.max-conns"
+
+[record.facts]
+sort = "maximum"
+unit = "connections"
+merge = "sum"
+rest = "serverside.maxConns"
+tmsh = "serverside.max-conns"
+column = "serverside.max_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/virtual#serverside.tot-conns"
+
+[record.facts]
+sort = "counter"
+unit = "connections"
+merge = "sum"
+rest = "serverside.totConns"
+tmsh = "serverside.tot-conns"
+column = "serverside.tot_conns"
+
+# Pool members. A row names the pool, the address and the port; the view
+# joins it to the member through the address of the member or of its node.
+
+[[record]]
+part = "tmstat"
+record = "rows"
+id = "ltm/pool/members"
+
+[record.facts]
+"owner" = "ltm/pool"
+"rest.route" = "/mgmt/tm/ltm/pool/{owner}/members/stats"
+"rest.keys" = "poolName=owner,addr=address,port=port"
+"tmsh.command" = "show ltm pool raw field-fmt recursive members"
+"tmsh.header" = "ltm pool"
+"tmsh.section" = "members"
+"tmsh.keys" = "pool-name|@owner=owner,addr=address,port=port"
+"table" = "pool_member_stat"
+"keys" = "pool_name=owner,addr=address,port=port"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#serverside.bytes-in"
+
+[record.facts]
+sort = "counter"
+unit = "bytes"
+merge = "sum"
+rest = "serverside.bitsIn"
+"rest.scale" = "1/8"
+tmsh = "serverside.bits-in"
+"tmsh.scale" = "1/8"
+column = "serverside.bytes_in"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#serverside.bytes-out"
+
+[record.facts]
+sort = "counter"
+unit = "bytes"
+merge = "sum"
+rest = "serverside.bitsOut"
+"rest.scale" = "1/8"
+tmsh = "serverside.bits-out"
+"tmsh.scale" = "1/8"
+column = "serverside.bytes_out"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#serverside.pkts-in"
+
+[record.facts]
+sort = "counter"
+unit = "packets"
+merge = "sum"
+rest = "serverside.pktsIn"
+tmsh = "serverside.pkts-in"
+column = "serverside.pkts_in"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#serverside.pkts-out"
+
+[record.facts]
+sort = "counter"
+unit = "packets"
+merge = "sum"
+rest = "serverside.pktsOut"
+tmsh = "serverside.pkts-out"
+column = "serverside.pkts_out"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#serverside.cur-conns"
+
+[record.facts]
+sort = "gauge"
+unit = "connections"
+merge = "sum"
+rest = "serverside.curConns"
+tmsh = "serverside.cur-conns"
+column = "serverside.cur_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#serverside.max-conns"
+
+[record.facts]
+sort = "maximum"
+unit = "connections"
+merge = "sum"
+rest = "serverside.maxConns"
+tmsh = "serverside.max-conns"
+column = "serverside.max_conns"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/pool/members#serverside.tot-conns"
+
+[record.facts]
+sort = "counter"
+unit = "connections"
+merge = "sum"
+rest = "serverside.totConns"
+tmsh = "serverside.tot-conns"
+column = "serverside.tot_conns"
+
+# iRule timing. A row is one event and priority of one rule. The event and
+# the priority are keys of the sample, not of the object.
+
+[[record]]
+part = "tmstat"
+record = "rows"
+id = "ltm/rule"
+
+[record.facts]
+"rest.route" = "/mgmt/tm/ltm/rule/{name}/stats"
+"rest.keys" = "tmName=name"
+"tmsh.command" = "show ltm rule raw field-fmt recursive"
+"tmsh.keys" = "tm-name=name"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#event-type"
+
+[record.facts]
+sort = "key"
+unit = "event"
+rest = "eventType"
+tmsh = "event-type"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#priority"
+
+[record.facts]
+sort = "key"
+unit = "priority"
+rest = "priority"
+tmsh = "priority"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#total-executions"
+
+[record.facts]
+sort = "counter"
+unit = "executions"
+merge = "sum"
+rest = "totalExecutions"
+tmsh = "total-executions"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#failures"
+
+[record.facts]
+sort = "counter"
+unit = "executions"
+merge = "sum"
+rest = "failures"
+tmsh = "failures"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#aborts"
+
+[record.facts]
+sort = "counter"
+unit = "executions"
+merge = "sum"
+rest = "aborts"
+tmsh = "aborts"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#min-cycles"
+
+[record.facts]
+sort = "gauge"
+unit = "cycles"
+merge = "min"
+rest = "minCycles"
+tmsh = "min-cycles"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#avg-cycles"
+
+[record.facts]
+sort = "gauge"
+unit = "cycles"
+merge = "max"
+rest = "avgCycles"
+tmsh = "avg-cycles"
+
+[[record]]
+part = "tmstat"
+record = "statistic"
+id = "ltm/rule#max-cycles"
+
+[record.facts]
+sort = "maximum"
+unit = "cycles"
+merge = "max"
+rest = "maxCycles"
+tmsh = "max-cycles"

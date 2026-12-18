@@ -1,0 +1,27 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-driver-tmstat"
+publish.workspace = true
+description = "The tmstat driver: statistics segments read as files, and merged with the rule of each column"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[features]
+# Writes synthetic segments, for tests of the driver and of its users.
+writer = []
+
+[dependencies]
+bigip-call.workspace = true
+bigip-transport.workspace = true
+
+[dev-dependencies]
+bigip-transport-file.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,284 @@
+// Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! The tmctl driver. It runs tmctl in the shell of the device and reads its
+//! CSV output into [`Rows`], the raw form that the tmstat driver also gives.
+//! tmctl merges the segments itself, so the rows have no merge rules.
+//!
+//! tmctl has no tmsh or REST command, so the driver needs a [`ShellCarrier`]:
+//! SSH with a bash login, `run util bash -c` with a tmsh login, or shell
+//! over REST. Only an administrator has one. The driver does not know which
+//! carrier it has. It holds no semantic logic.
+
+use bigip_call::{Advice, Call, Class, Delivery, Native, Problem, RetryClass};
+use bigip_transport::{ShellCarrier, ShellReply, ShellRequest};
+
+pub use bigip_driver_tmstat::{RowColumn, Rows};
+
+/// What one tmctl command reads.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Query {
+    /// One table. Without it, every table, as `-a` gives.
+    pub table: Option<String>,
+    /// The directory of segments to subscribe to, as `-d` gives. Without it,
+    /// tmctl reads its default directory.
+    pub directory: Option<String>,
+    /// Leave intermediate keys out of the key, as `-I` does.
+    pub ignore_intermediate_keys: bool,
+}
+
+impl Query {
+    /// Every table.
+    #[must_use]
+    pub fn all() -> Self {
+        Self::default()
+    }
+
+    /// One table.
+    #[must_use]
+    pub fn table(name: &str) -> Self {
+        Self {
+            table: Some(name.into()),
+            ..Self::default()
+        }
+    }
+
+    /// Subscribes to a directory of segments.
+    #[must_use]
+    pub fn directory(mut self, directory: &str) -> Self {
+        self.directory = Some(directory.into());
+        self
+    }
+
+    /// The command line.
+    ///
+    /// # Errors
+    /// `invalid` for a table or a directory with a character that the shell
+    /// would read, or that starts with `-`.
+    pub fn command(&self) -> Result<String, Problem> {
+        let mut command = String::from("tmctl -c");
+        if let Some(directory) = &self.directory {
+            command.push_str(" -d ");
+            command.push_str(word(directory)?);
+        }
+        if self.ignore_intermediate_keys {
+            command.push_str(" -I");
+        }
+        match &self.table {
+            Some(table) => {
+                command.push(' ');
+                command.push_str(word(table)?);
+            }
+            None => command.push_str(" -a"),
+        }
+        Ok(command)
+    }
+}
+
+/// A name or a path that the shell reads as one word, without quotes.
+fn word(text: &str) -> Result<&str, Problem> {
+    let plain = !text.is_empty()
+        && !text.starts_with('-')
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'/' | b'-'));
+    if plain {
+        Ok(text)
+    } else {
+        let mut problem = Problem::new(
+            Class::Invalid,
+            "bigip.tmctl.name",
+            format!("{text:?} is not a table or a directory that tmctl can read"),
+        );
+        problem.retry = Advice::Never;
+        Err(problem)
+    }
+}
+
+/// The tmctl driver over one shell carrier.
+#[derive(Debug)]
+pub struct TmctlDriver<C> {
+    carrier: C,
+    attempts: u32,
+}
+
+impl<C: ShellCarrier> TmctlDriver<C> {
+    /// A driver over the carrier.
+    pub fn new(carrier: C) -> Self {
+        Self {
+            carrier,
+            attempts: 3,
+        }
+    }
+
+    /// The carrier.
+    pub fn carrier(&self) -> &C {
+        &self.carrier
+    }
+
+    /// Reads the tables of a query.
+    ///
+    /// # Errors
+    /// `invalid` for a query that the driver cannot send, or for output that
+    /// is not CSV; the problem of the carrier; a refusal with the error
+    /// output when tmctl exits with an error.
+    pub fn read(&self, call: &Call, query: &Query) -> Result<Vec<Rows>, Problem> {
+        let command = query.command()?;
+        let reply = self.run(call, &ShellRequest::new(command))?;
+        let text = String::from_utf8_lossy(&reply.stdout);
+        match &query.table {
+            Some(table) => Ok(vec![parse_table(table, &text)?]),
+            None => parse_all(&text),
+        }
+    }
+
+    /// Reads one table.
+    ///
+    /// # Errors
+    /// As [`Self::read`].
+    pub fn table(&self, call: &Call, query: &Query) -> Result<Rows, Problem> {
+        let name = query.table.clone().ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.tmctl.name",
+                "the query names no table",
+            )
+        })?;
+        self.read(call, query)?
+            .pop()
+            .ok_or_else(|| Problem::new(Class::NotFound, "bigip.tmctl.table", name))
+    }
+
+    /// Runs one command. A read can be sent again when the device did not
+    /// get it.
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        let mut tries = 0;
+        loop {
+            tries += 1;
+            call.check()?;
+            match self.carrier.run(call, request) {
+                Ok(reply) if reply.exit.is_some_and(|code| code != 0) => {
+                    return Err(native_error(&reply));
+                }
+                Ok(reply) => return Ok(reply),
+                Err(problem) => {
+                    let problem = problem.step(RetryClass::Read);
+                    if tries < self.attempts && RetryClass::Read.driver_may_resend(problem.delivery)
+                    {
+                        continue;
+                    }
+                    return Err(problem);
+                }
+            }
+        }
+    }
+}
+
+/// The native error of a tmctl command that exited with an error.
+#[must_use]
+pub fn native_error(reply: &ShellReply) -> Problem {
+    let text = if reply.stderr.is_empty() {
+        &reply.stdout
+    } else {
+        &reply.stderr
+    };
+    let text = String::from_utf8_lossy(text).trim().to_owned();
+    Problem::new(
+        Class::Refused,
+        "bigip.tmctl.error",
+        "tmctl refused the request",
+    )
+    .step(RetryClass::Read)
+    .delivered(Delivery::Answered)
+    .native(Native {
+        status: None,
+        message_id: None,
+        text: Some(text),
+    })
+}
+
+fn not_csv(table: &str, message: &str) -> Problem {
+    let mut problem = Problem::new(
+        Class::Invalid,
+        "bigip.tmctl.output",
+        format!("the output of {table} is not CSV: {message}"),
+    );
+    problem.retry = Advice::Never;
+    problem
+}
+
+/// Reads the CSV of one table: a line of column names, then one line for
+/// each row. tmctl does not quote a value, so a row with another number of
+/// values than the header is refused, not guessed.
+///
+/// # Errors
+/// `invalid` for output with no header, or a row of another length.
+pub fn parse_table(table: &str, text: &str) -> Result<Rows, Problem> {
+    let mut lines = text.lines().filter(|line| !line.is_empty());
+    let header = lines
+        .next()
+        .ok_or_else(|| not_csv(table, "it has no line of column names"))?;
+    let columns: Vec<RowColumn> = header
+        .split(',')
+        .map(|name| RowColumn {
+            name: name.into(),
+            rule: None,
+        })
+        .collect();
+    let mut rows = Vec::new();
+    for line in lines {
+        let row: Vec<String> = line.split(',').map(str::to_owned).collect();
+        if row.len() != columns.len() {
+            return Err(not_csv(
+                table,
+                &format!(
+                    "a row has {} values for {} columns",
+                    row.len(),
+                    columns.len()
+                ),
+            ));
+        }
+        rows.push(row);
+    }
+    Ok(Rows {
+        table: table.into(),
+        columns,
+        rows,
+    })
+}
+
+/// Reads the CSV of every table, as `-a` gives it: for each table, its name,
+/// a line of `=` of the same length, an empty line, and then its CSV up to
+/// the next empty line.
+///
+/// # Errors
+/// As [`parse_table`].
+pub fn parse_all(text: &str) -> Result<Vec<Rows>, Problem> {
+    let lines: Vec<&str> = text.lines().collect();
+    let mut out = Vec::new();
+    let mut at = 0;
+    while at < lines.len() {
+        let title = lines[at];
+        let underline = lines.get(at + 1).copied().unwrap_or_default();
+        let titled = !title.is_empty()
+            && underline.len() == title.len()
+            && underline.bytes().all(|b| b == b'=');
+        if !titled {
+            at += 1;
+            continue;
+        }
+        at += 2;
+        while lines.get(at).is_some_and(|line| line.is_empty()) {
+            at += 1;
+        }
+        let start = at;
+        while lines.get(at).is_some_and(|line| !line.is_empty()) {
+            at += 1;
+        }
+        out.push(parse_table(title, &lines[start..at].join("\n"))?);
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,21 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-driver-tmctl"
+publish.workspace = true
+description = "The tmctl driver: tables of statistics as CSV, through the shell of the device"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bigip-call.workspace = true
+bigip-driver-tmstat.workspace = true
+bigip-transport.workspace = true
+
+[lints]
+workspace = true

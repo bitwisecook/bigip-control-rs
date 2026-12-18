@@ -31,6 +31,7 @@ pub mod declared;
 pub mod port;
 pub mod preview;
 pub mod rest;
+pub mod stats;
 pub mod tls;
 pub mod tmsh;
 

@@ -174,7 +174,9 @@ dependencies = [
  "bigip-driver-archive",
  "bigip-driver-declared",
  "bigip-driver-rest",
+ "bigip-driver-tmctl",
  "bigip-driver-tmsh",
+ "bigip-driver-tmstat",
  "bigip-object",
  "bigip-planner",
  "bigip-secrets",
@@ -292,6 +294,7 @@ version = "0.1.0"
 dependencies = [
  "bigip-conf-tree",
  "bigip-control",
+ "bigip-control-interface",
  "bigip-control-protocol",
  "bigip-transport-fixture",
  "serde",
@@ -400,11 +403,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-driver-tmctl"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-driver-tmstat",
+ "bigip-transport",
+]
+
+[[package]]
 name = "bigip-driver-tmsh"
 version = "0.1.0"
 dependencies = [
  "bigip-call",
  "bigip-transport",
+]
+
+[[package]]
+name = "bigip-driver-tmstat"
+version = "0.1.0"
+dependencies = [
+ "bigip-call",
+ "bigip-transport",
+ "bigip-transport-file",
 ]
 
 [[package]]

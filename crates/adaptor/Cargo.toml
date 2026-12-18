@@ -23,7 +23,9 @@ bigip-conf-tree.workspace = true
 bigip-driver-archive.workspace = true
 bigip-driver-declared.workspace = true
 bigip-driver-rest.workspace = true
+bigip-driver-tmctl.workspace = true
 bigip-driver-tmsh.workspace = true
+bigip-driver-tmstat.workspace = true
 bigip-object.workspace = true
 bigip-planner.workspace = true
 bigip-secrets.workspace = true
@@ -42,6 +44,7 @@ workspace = true
 
 [dev-dependencies]
 base64.workspace = true
+bigip-driver-tmstat = { workspace = true, features = ["writer"] }
 flate2 = "1"
 tar = "0.4"
 bigip-transport-file.workspace = true
