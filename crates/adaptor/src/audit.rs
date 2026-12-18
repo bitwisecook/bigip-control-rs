@@ -156,7 +156,14 @@ pub fn audit(
     attempt: &str,
     settled: Settled,
 ) -> Outcome {
-    let view = match crate::read_codec(call, "audit", source, &Read::keys([unit.key.clone()])) {
+    // A unit with no operations, such as an apply, has no field to audit:
+    // its path gives the evidence.
+    let read = if unit.operations.is_empty() {
+        Ok(None)
+    } else {
+        crate::read_codec(call, "audit", source, &Read::keys([unit.key.clone()])).map(Some)
+    };
+    let view = match read {
         Ok(view) => view,
         Err(cause) => {
             return match settled {
@@ -169,7 +176,7 @@ pub fn audit(
             };
         }
     };
-    let owner = view.observation(&unit.key);
+    let owner = view.as_ref().and_then(|v| v.observation(&unit.key));
     let fields = images(owner, unit);
     let revision = owner.and_then(|o| o.provenance.revision);
     let verdict = judge(&fields, revision, &settled);

@@ -91,6 +91,15 @@ pub struct State {
     pub commits: u32,
     /// Users by name: the login shell, and the role in each partition.
     pub users: BTreeMap<String, (String, BTreeMap<String, String>)>,
+    /// The URLs of each WAF policy, by the ID of the policy.
+    pub waf_urls: BTreeMap<String, std::collections::BTreeSet<String>>,
+    /// WAF bulk tasks by ID, as the service shows them.
+    pub bulk_tasks: BTreeMap<String, Value>,
+    next_task: u64,
+    /// The active generation of each access profile, by full name.
+    pub access: BTreeMap<String, u64>,
+    /// The number of access applies that the device ran.
+    pub applies: u32,
 }
 
 /// A simulated device. Clones share the state.
@@ -190,6 +199,25 @@ impl Device {
             .members
             .get(member)
             .map(|m| m.ratio)
+    }
+
+    /// Adds a WAF policy with no URLs, by its ID.
+    pub fn add_waf_policy(&self, id: &str) {
+        self.state()
+            .waf_urls
+            .insert(id.into(), std::collections::BTreeSet::default());
+    }
+
+    /// Adds an access profile with its active generation.
+    pub fn add_access_profile(&self, name: &str, active: u64) {
+        self.state().access.insert(name.into(), active);
+    }
+
+    /// Applies an access profile as another writer would.
+    pub fn operator_apply(&self, name: &str) {
+        let mut state = self.state();
+        *state.access.get_mut(name).unwrap() += 1;
+        state.applies += 1;
     }
 
     /// Changes a member as another writer would, outside any fence.
@@ -434,10 +462,72 @@ impl State {
         None
     }
 
+    /// Runs a WAF bulk task: every command or none.
+    fn bulk(&mut self, body: &Value) -> HttpReply {
+        self.next_task += 1;
+        let id = format!("task{}", self.next_task);
+        let saved = self.waf_urls.clone();
+        let mut errors = vec![];
+        for command in body["commands"].as_array().into_iter().flatten() {
+            let uri = command["uri"].as_str().unwrap_or_default();
+            let route = uri.split('?').next().unwrap_or_default();
+            let name = command["body"]["name"].as_str().unwrap_or_default();
+            let policy = route
+                .strip_prefix("/mgmt/tm/asm/policies/")
+                .and_then(|r| r.strip_suffix("/urls"));
+            let result = match (command["method"].as_str(), policy) {
+                (Some("POST"), Some(policy)) => match self.waf_urls.get_mut(policy) {
+                    Some(urls) => {
+                        if urls.insert(name.to_owned()) {
+                            Ok(())
+                        } else {
+                            Err(format!(
+                                "URL '[HTTP] {name}' already exists in this policy."
+                            ))
+                        }
+                    }
+                    None => Err(format!("Policy {policy} not found")),
+                },
+                _ => Err(format!("unsupported command {uri}")),
+            };
+            if let Err(error) = result {
+                errors.push(error);
+                self.waf_urls = saved;
+                break;
+            }
+        }
+        let status = if errors.is_empty() {
+            "COMPLETED"
+        } else {
+            "FAILURE"
+        };
+        self.bulk_tasks.insert(
+            id.clone(),
+            json!({"id": id, "status": status, "commands": body["commands"], "errors": errors}),
+        );
+        reply(
+            200,
+            &json!({"id": id, "status": "NEW", "commands": body["commands"]}),
+        )
+    }
+
     /// Applies one write. Returns an error text for a refusal.
     fn apply(&mut self, method: &str, path: &str, body: &Value) -> Result<Value, (u16, String)> {
         let generation = self.generation + 1;
         let route = path.split('?').next().unwrap_or(path);
+        if let Some(name) = route.strip_prefix("/mgmt/tm/apm/profile/access/") {
+            let name = path_name(name);
+            let active = self.access.get_mut(&name).ok_or((
+                404,
+                format!("01020036:3: The requested Access Profile ({name}) was not found."),
+            ))?;
+            if body["generationAction"] == "increment" {
+                *active += 1;
+                self.applies += 1;
+            }
+            self.generation = generation;
+            return Ok(json!({"generation": generation, "tmGeneration": *active}));
+        }
         if route.starts_with("/mgmt/tm/ltm/data-group/internal")
             && let Some(answer) = self.apply_data_group(method, route, body, generation)
         {
@@ -526,10 +616,19 @@ impl State {
             self.pools.clone(),
             self.data_groups.clone(),
             self.monitors.clone(),
+            self.access.clone(),
+            self.applies,
         );
         for (method, path, body) in &commands {
             if let Err((status, text)) = self.apply(method, path, body) {
-                (self.generation, self.pools, self.data_groups, self.monitors) = saved;
+                (
+                    self.generation,
+                    self.pools,
+                    self.data_groups,
+                    self.monitors,
+                    self.access,
+                    self.applies,
+                ) = saved;
                 self.transactions.get_mut(&id).unwrap().0 = "FAILED".into();
                 return error(status, &format!("transaction failed:{text}"));
             }
@@ -547,6 +646,70 @@ impl State {
         self.commits += 1;
         self.transactions.get_mut(&id).unwrap().0 = "COMPLETED".into();
         reply(200, &json!({"transId": id, "state": "COMPLETED"}))
+    }
+
+    /// Reads one internal data group.
+    fn get_data_group(&self, r: &str) -> HttpReply {
+        let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/data-group/internal/"));
+        match self.data_groups.get(&name) {
+            Some((records, generation)) => reply(
+                200,
+                &json!({"fullPath": name, "generation": generation,
+                        "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
+            ),
+            None => error(
+                404,
+                &format!("01020036:3: The requested value list ({name}) was not found."),
+            ),
+        }
+    }
+
+    /// The routes of the WAF bulk tasks and the reads of access profiles.
+    fn handle_cycle(&mut self, request: &HttpRequest, route: &str, body: &Value) -> HttpReply {
+        match (request.method.as_str(), route) {
+            ("POST", "/mgmt/tm/asm/tasks/bulk") => self.bulk(body),
+            ("GET", "/mgmt/tm/asm/tasks/bulk") => reply(
+                200,
+                &json!({"items": self.bulk_tasks.values().cloned().collect::<Vec<_>>()}),
+            ),
+            ("GET" | "DELETE", r) if r.starts_with("/mgmt/tm/asm/tasks/bulk/") => {
+                let id = r.trim_start_matches("/mgmt/tm/asm/tasks/bulk/");
+                let task = if request.method == "DELETE" {
+                    self.bulk_tasks.remove(id)
+                } else {
+                    self.bulk_tasks.get(id).cloned()
+                };
+                task.map_or_else(
+                    || {
+                        error(
+                            404,
+                            "Could not get the Bulk Task, No matching record was found.",
+                        )
+                    },
+                    |task| reply(200, &task),
+                )
+            }
+            ("GET", r) if r.starts_with("/mgmt/tm/apm/profile/access/") => {
+                let name = path_name(r.trim_start_matches("/mgmt/tm/apm/profile/access/"));
+                self.access.get(&name).map_or_else(
+                    || {
+                        error(
+                            404,
+                            &format!(
+                                "01020036:3: The requested Access Profile ({name}) was not found."
+                            ),
+                        )
+                    },
+                    |active| {
+                        reply(
+                            200,
+                            &json!({"fullPath": name, "tmGeneration": active, "generation": self.generation}),
+                        )
+                    },
+                )
+            }
+            _ => error(400, &format!("unsupported {} {route}", request.method)),
+        }
     }
 
     fn handle(&mut self, request: &HttpRequest) -> HttpReply {
@@ -623,19 +786,15 @@ impl State {
                 )
             }
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/monitor/http/") => self.get_monitor(r),
+            (_, r)
+                if r.starts_with("/mgmt/tm/asm/tasks/bulk")
+                    || (request.method == "GET"
+                        && r.starts_with("/mgmt/tm/apm/profile/access/")) =>
+            {
+                self.handle_cycle(request, r, &body)
+            }
             ("GET", r) if r.starts_with("/mgmt/tm/ltm/data-group/internal/") => {
-                let name = path_name(r.trim_start_matches("/mgmt/tm/ltm/data-group/internal/"));
-                match self.data_groups.get(&name) {
-                    Some((records, generation)) => reply(
-                        200,
-                        &json!({"fullPath": name, "generation": generation,
-                        "records": records.iter().map(|(k, v)| json!({"name": k, "data": v})).collect::<Vec<_>>()}),
-                    ),
-                    None => error(
-                        404,
-                        &format!("01020036:3: The requested value list ({name}) was not found."),
-                    ),
-                }
+                self.get_data_group(r)
             }
             (method, _) => {
                 let path = request.path.clone();

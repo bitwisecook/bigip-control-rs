@@ -20,9 +20,17 @@ use bigip_planner::{Change, Operation};
 use bigip_transport::HttpExchange;
 use serde_json::{Value as Json, json};
 
+mod cycle;
 mod reply;
 
+pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_unit};
 pub use reply::{ReplyError, read_object};
+
+/// The REST path of an object.
+fn object_path(key: &ObjectRef) -> String {
+    let name = key.name.as_deref().unwrap_or_default();
+    format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
+}
 
 use crate::port::{
     ChangeSet, Guarantee, Need, Outcome, Proof, QueueReceipt, Receipt, Recorder, Step,
@@ -81,8 +89,7 @@ impl<E: HttpExchange> RestCodec<E> {
 
     /// The path of an object, with its subcollections.
     pub(crate) fn object_path(key: &ObjectRef) -> String {
-        let name = key.name.as_deref().unwrap_or_default();
-        format!("/mgmt/tm/{}/{}", key.kind.path(), rest_name(name))
+        object_path(key)
     }
 
     fn fence_path(unit: &Unit) -> String {
@@ -726,19 +733,10 @@ fn split(change: &ChangeSet) -> (ChangeSet, ChangeSet) {
     (part(true), part(false))
 }
 
-impl<E: HttpExchange> Transactions for RestCodec<E> {
-    fn carries_secrets(&self) -> Result<(), Problem> {
-        self.driver.carries_secrets()
-    }
-
-    fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
-        let (declared, rest) = split(change);
-        let mut out = units(&rest)?;
-        out.extend(crate::declared::units(&declared)?);
-        Ok(out)
-    }
-
-    fn submit(
+impl<E: HttpExchange> RestCodec<E> {
+    /// Sends the unit in one fenced REST transaction and commits it one
+    /// time.
+    fn transaction_submit(
         &self,
         call: &Call,
         unit: &Unit,
@@ -746,9 +744,6 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome {
-        if unit.route == crate::declared::ROUTE {
-            return self.declared().submit(call, unit, attempt, recorder);
-        }
         let not_committed = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
             cause,
@@ -841,7 +836,8 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         }
     }
 
-    fn resolve(
+    /// Resolves a REST transaction by its state, then by the fence.
+    fn transaction_resolve(
         &self,
         call: &Call,
         unit: &Unit,
@@ -849,9 +845,6 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         attempt: &str,
         receipt: Option<&Receipt>,
     ) -> Outcome {
-        if unit.route == crate::declared::ROUTE {
-            return self.declared().resolve(call, unit, attempt, receipt);
-        }
         let Some(&Receipt::Rest {
             transaction,
             commit_sent,
@@ -924,17 +917,66 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
             },
         }
     }
+}
+
+impl<E: HttpExchange> Transactions for RestCodec<E> {
+    fn carries_secrets(&self) -> Result<(), Problem> {
+        self.driver.carries_secrets()
+    }
+
+    fn units(&self, change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
+        let (declared, rest) = split(change);
+        let mut out = units(&rest)?;
+        out.extend(crate::declared::units(&declared)?);
+        Ok(out)
+    }
+
+    fn submit(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
+        match unit.route.as_str() {
+            crate::declared::ROUTE => self.declared().submit(call, unit, attempt, recorder),
+            WAF_BULK_ROUTE => self.bulk_submit(call, unit, attempt, recorder),
+            ACCESS_APPLY_ROUTE => self.apply_submit(call, unit, run, attempt, recorder),
+            _ => self.transaction_submit(call, unit, run, attempt, recorder),
+        }
+    }
+
+    fn resolve(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        run: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        match unit.route.as_str() {
+            crate::declared::ROUTE => self.declared().resolve(call, unit, attempt, receipt),
+            WAF_BULK_ROUTE => self.bulk_resolve(call, unit, attempt, receipt),
+            ACCESS_APPLY_ROUTE => self.apply_resolve(call, unit, run, attempt, receipt),
+            _ => self.transaction_resolve(call, unit, run, attempt, receipt),
+        }
+    }
 
     fn revoke(&self, call: &Call, _unit: &Unit, receipt: Option<&Receipt>) -> Result<(), Problem> {
-        match receipt {
-            Some(Receipt::Rest { transaction, .. }) => {
-                match self.driver.discard(call, *transaction) {
-                    Err(problem) if problem.class != Class::NotFound => Err(problem),
-                    _ => Ok(()),
-                }
-            }
+        let transaction = match receipt {
+            Some(Receipt::Rest { transaction, .. }) => Some(*transaction),
+            // An apply goes in a REST transaction, which its task names.
+            Some(Receipt::Apply { task, .. }) => task.as_deref().and_then(|t| t.parse().ok()),
+            _ => None,
+        };
+        match transaction {
+            Some(transaction) => match self.driver.discard(call, transaction) {
+                Err(problem) if problem.class != Class::NotFound => Err(problem),
+                _ => Ok(()),
+            },
             // Every other path is never sent again, so nothing stays to revoke.
-            Some(_) | None => Ok(()),
+            None => Ok(()),
         }
     }
 
@@ -942,6 +984,11 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
         // A declaration has no fence.
         if unit.fence.is_empty() {
             return Ok(());
+        }
+        // A bulk task has no fence: its mark names it, and the service keeps
+        // it until a client deletes it.
+        if unit.route == WAF_BULK_ROUTE {
+            return self.bulk_release(call, unit);
         }
         let request = bigip_transport::HttpRequest::new("DELETE", Self::fence_path(unit));
         match self

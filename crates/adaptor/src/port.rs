@@ -781,6 +781,20 @@ pub enum Outcome {
 /// after-image of the unit. Any codec uses it after a commit.
 #[must_use]
 pub fn verify(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    // A unit with no after-image, such as an apply, has nothing to read
+    // back here: its path gives the evidence.
+    if unit.expect.is_empty() && unit.operations.is_empty() {
+        return Outcome::Committed {
+            attempt: attempt.into(),
+            readback: Evidence {
+                revision: None,
+                digest: None,
+                drift: vec![],
+                clear: vec![],
+                audit: None,
+            },
+        };
+    }
     let view = match crate::read_codec(call, "readback", source, &Read::keys([unit.key.clone()])) {
         Ok(view) => view,
         Err(cause) => {
