@@ -20,8 +20,11 @@ can be 16 MiB or smaller, with its envelope.
 
 ## Response
 
-The response is `{"version":1,"result":…}` or
-`{"version":1,"error":{"code":"…","message":"…"}}`. Rust, Python, C, C++, Tcl, Java
+The response is `{"version":1,"catalogue":"…","result":…}` or
+`{"version":1,"catalogue":"…","error":{"code":"…","message":"…"}}`. The
+`catalogue` field is the digest of the catalogue that the library was built with.
+A process on the other side of the protocol compares it with its own digest, so
+two builds with different kinds or fields do not mix silently. Rust, Python, C, C++, Tcl, Java
 and Wasm return this envelope in the form that their manual describes. Go, Ruby,
 JavaScript and TypeScript return only the result. In those languages, a rejected
 operation is an error.

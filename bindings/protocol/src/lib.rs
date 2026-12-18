@@ -247,9 +247,14 @@ fn reply(
             .map_err(Failure::from)
             .and_then(|request| dispatch(request, run))
     };
+    let catalogue = bigip_adaptor::catalogue().digest();
     match result {
-        Ok(value) => serde_json::to_string(&json!({"version": VERSION, "result": value})),
-        Err(error) => serde_json::to_string(&json!({"version": VERSION, "error": error})),
+        Ok(value) => serde_json::to_string(
+            &json!({"version": VERSION, "catalogue": catalogue, "result": value}),
+        ),
+        Err(error) => serde_json::to_string(
+            &json!({"version": VERSION, "catalogue": catalogue, "error": error}),
+        ),
     }
 }
 
@@ -524,6 +529,18 @@ mod tests {
             error.message,
             "tm:ltm:pool web has the read-only property generation"
         );
+    }
+
+    #[test]
+    fn each_reply_names_the_catalogue_it_was_made_with() {
+        let digest = bigip_adaptor::catalogue().digest();
+        for request in [
+            r#"{"version":1,"operation":"endpoint_parse","input":"/Common/a:80"}"#,
+            r#"{"version":1,"operation":"no_such_operation","input":null}"#,
+        ] {
+            let reply: Value = serde_json::from_str(&invoke(request).unwrap()).unwrap();
+            assert_eq!(reply["catalogue"], digest, "{reply}");
+        }
     }
 
     #[test]
